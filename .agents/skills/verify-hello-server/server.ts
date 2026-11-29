@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { copyFile, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -28,11 +29,16 @@ export class VerifyHelloServer extends VerifyCli {
   }
 
   protected async launch(run: VerifyRun) {
+    await Promise.all([
+      copyFile(join(server, "wrangler.jsonc"), join(run.directory, "wrangler.jsonc")),
+      symlink(join(server, "src"), join(run.directory, "src"), "dir"),
+      symlink(join(server, "migrations"), join(run.directory, "migrations"), "dir"),
+    ]);
     const data = join(run.directory, "d1");
     const local = ["--local", "--persist-to", data];
     const runEnv = { ...env, WRANGLER_LOG_PATH: join(run.directory, "wrangler.log") };
     await exec(wrangler, ["d1", "migrations", "apply", "DB", ...local], {
-      cwd: server,
+      cwd: run.directory,
       env: runEnv,
     });
     return {
@@ -47,7 +53,7 @@ export class VerifyHelloServer extends VerifyCli {
         "--inspector-port",
         "0",
       ],
-      cwd: server,
+      cwd: run.directory,
       env: runEnv,
     };
   }

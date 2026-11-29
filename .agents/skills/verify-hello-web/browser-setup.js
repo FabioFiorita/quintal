@@ -4,10 +4,10 @@
   if (locale) Object.defineProperty(navigator, "languages", { value: [locale] });
 
   const state = params.get("verify-state");
-  if (!["loading", "load-failure", "submitting"].includes(state)) return;
+  if (!["loading", "load-failure", "submitting", "save-failure"].includes(state)) return;
 
   const fetchFromWorker = window.fetch.bind(window);
-  const expectedMethod = state === "submitting" ? "POST" : "GET";
+  const expectedMethod = state === "submitting" || state === "save-failure" ? "POST" : "GET";
   let intercepted = false;
   window.fetch = async (input, options) => {
     const url = new URL(input instanceof Request ? input.url : input, location.href);
@@ -19,7 +19,9 @@
       method === expectedMethod
     ) {
       intercepted = true;
-      if (state === "load-failure") throw new TypeError("Verification: first list request failed");
+      if (state === "load-failure" || state === "save-failure") {
+        throw new TypeError(`Verification: first ${expectedMethod} request failed`);
+      }
       await new Promise((release) => {
         window.__releaseHelloRequest = release;
       });
