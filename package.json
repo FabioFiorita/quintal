@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "typecheck": "pnpm -r --if-present run typecheck",
-    "lint": "oxlint",
+    "lint": "pnpm -r --if-present run prepare:types && oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "pnpm -r --if-present run test",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
+    "check:changed": "node tooling/checks/check-changed.ts",
     "prepare": "lefthook install"
   },
   "devDependencies": {
