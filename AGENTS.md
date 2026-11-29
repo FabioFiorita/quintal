@@ -22,4 +22,4 @@ The monorepo where Fábio builds his apps. The source is licensed under the Poly
 - Run `pnpm check` before you push. It must pass.
 - Commits and PR titles follow Conventional Commits. The `commit-msg` hook checks commits.
 - One concern per PR, kept small. Fábio reads every change.
-- The planned app stack is Node 24, pnpm, TypeScript and Effect; Cloudflare Workers and D1; Expo; Vitest; oxlint and oxfmt. Adding a tool needs Fábio's approval.
+- The planned app stack is Node 24, pnpm and TypeScript; Cloudflare Workers and D1; Expo; Vitest; oxlint and oxfmt. Adding a tool needs Fábio's approval.
