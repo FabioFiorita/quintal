@@ -7,9 +7,9 @@ description: Verify Hello on an owned Android emulator with the project Worker, 
 
 Use Android on Linux. The CLI requires the Android SDK, a local emulator system
 image, Java, agent-device, and an unused emulator profile. Set `HELLO_MOBILE_AVD`
-to that profile. The launcher checks the one-minute load before native builds
-and emulator startup. It refuses native builds above 10 and emulator startup
-above 12.
+to that profile. The launcher refuses a native build above a one-minute load
+of 10. Before booting the emulator, it checks every 30 seconds for up to five
+minutes for the one-minute load to reach 12 or below.
 
 ```sh
 cli=.agents/skills/verify-hello-mobile/cli.ts
@@ -24,6 +24,7 @@ invocation as a private JSON array of argv strings and pass its path to
 `v bind`. Then use `v open`, `v snapshot`, `v type Name Ada`,
 `v tap 'Add greeting'`, and `v screenshot .verify/evidence/hello-android.png`.
 If Expo opens its development menu on first launch, use `v tap Close`.
+Use `v analytics` to read events from the running app.
 Use `v close` to release the driver session and `v stop` to stop the run.
 Keep screenshots outside the run directory.
 
