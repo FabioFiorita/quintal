@@ -6,6 +6,10 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createHelloQueryClient, createHelloRouter, HelloWeb } from "../../app.tsx";
 
+import { webPlatform } from "../../integrations/platform/desktop.ts";
+import type { Platform } from "../../integrations/platform/index.tsx";
+import { createLocalPlatform } from "../../integrations/platform/local.ts";
+
 describe.each([1280, 320])("Greetings at %i pixels", (width) => {
   let client: ReturnType<typeof createLocalHelloClient>;
   let queryClient: ReturnType<typeof createHelloQueryClient>;
@@ -29,13 +33,22 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
     container.remove();
   });
 
-  function openGreetings() {
+  function openGreetings(platform: Platform = webPlatform) {
     const router = createHelloRouter(createMemoryHistory({ initialEntries: ["/"] }));
-    root.render(<HelloWeb client={client} i18n={i18n} queryClient={queryClient} router={router} />);
+    root.render(
+      <HelloWeb
+        client={client}
+        i18n={i18n}
+        platform={platform}
+        queryClient={queryClient}
+        router={router}
+      />,
+    );
   }
 
   const list = () => page.getByRole("region", { name: "Recent greetings" });
   const name = () => page.getByRole("textbox", { name: "Name" });
+  const exportButton = () => page.getByRole("button", { name: "Export", exact: true });
   const add = () => page.getByRole("button", { name: "Add greeting" });
 
   test("shows loading while the initial list is pending", async () => {
@@ -49,9 +62,10 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
     await expect.element(list().getByRole("status")).toHaveTextContent("No greetings yet.");
   });
 
-  test("shows the empty list", async () => {
+  test("shows the empty list and hides desktop export on the web", async () => {
     openGreetings();
     await expect.element(list().getByRole("status")).toHaveTextContent("No greetings yet.");
+    await expect.element(exportButton()).not.toBeInTheDocument();
   });
 
   test("shows the latest greeting first when the list loads", async () => {
@@ -118,6 +132,55 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
     range.selectNodeContents(item.element());
     expect(range.getClientRects().length).toBeGreaterThan(1);
     expect(document.documentElement.scrollWidth).toBe(width);
+  });
+
+  test("exports the loaded greetings and shows the chosen location", async () => {
+    const choice = Promise.withResolvers<string>();
+    await client.createGreeting({ name: "Ada Lovelace" });
+    openGreetings(createLocalPlatform(() => choice.promise));
+
+    await expect.element(exportButton()).toBeEnabled();
+    try {
+      await exportButton().click();
+      await expect.element(page.getByRole("button", { name: "Exporting…" })).toBeDisabled();
+    } finally {
+      choice.resolve("/Downloads/hello.json");
+    }
+    await expect
+      .element(list().getByRole("status"))
+      .toHaveTextContent("Saved to /Downloads/hello.json.");
+    await expect.element(exportButton()).toBeEnabled();
+  });
+
+  test("returns to idle without a message when export is cancelled", async () => {
+    const choice = Promise.withResolvers<undefined>();
+    await client.createGreeting({ name: "Ada Lovelace" });
+    openGreetings(createLocalPlatform(() => choice.promise));
+
+    try {
+      await exportButton().click();
+      await expect.element(page.getByRole("button", { name: "Exporting…" })).toBeDisabled();
+    } finally {
+      choice.resolve(undefined);
+    }
+    await expect.element(exportButton()).toBeEnabled();
+    await expect.element(list().getByRole("status")).not.toBeInTheDocument();
+    await expect.element(list().getByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("shows an export failure and leaves the action available", async () => {
+    await client.createGreeting({ name: "Ada Lovelace" });
+    openGreetings(
+      createLocalPlatform(async () => {
+        throw new Error("Disk full");
+      }),
+    );
+
+    await exportButton().click();
+    await expect
+      .element(list().getByRole("alert"))
+      .toHaveTextContent("Could not export greetings. Try again.");
+    await expect.element(exportButton()).toBeEnabled();
   });
 
   test("renders a greeting and its validation message in pt-BR", async () => {

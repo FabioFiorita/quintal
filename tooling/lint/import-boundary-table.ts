@@ -97,3 +97,13 @@ export const importBoundaries: readonly Boundary[] = [
       "Derive during render. The React Compiler memoizes values and callbacks. Only src/ui/hooks is exempt.",
   },
 ];
+
+export const memberBoundaries = [
+  {
+    files: `apps/*/web/**/${source}`,
+    unless: "apps/*/web/src/integrations/platform/**",
+    name: "helloPlatform",
+    message:
+      "Only src/integrations/platform may access the desktop bridge. Use the platform interface.",
+  },
+] as const;

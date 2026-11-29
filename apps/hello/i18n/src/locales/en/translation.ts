@@ -11,5 +11,9 @@ export default {
   "greetings.retry": "Retry",
   "greetings.empty": "No greetings yet.",
   "greetings.invalidName": "Enter a name between 1 and 80 characters.",
+  "greetings.export": "Export",
+  "greetings.exporting": "Exporting…",
+  "greetings.exportSaved": "Saved to {{location}}.",
+  "greetings.exportFailed": "Could not export greetings. Try again.",
   "greetings.message": "Hello, {{name}}!",
 } as const;

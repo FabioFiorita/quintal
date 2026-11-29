@@ -13,5 +13,9 @@ export default {
   "greetings.retry": "Tentar novamente",
   "greetings.empty": "Nenhuma saudação ainda.",
   "greetings.invalidName": "Digite um nome entre 1 e 80 caracteres.",
+  "greetings.export": "Exportar",
+  "greetings.exporting": "Exportando…",
+  "greetings.exportSaved": "Arquivo salvo em {{location}}.",
+  "greetings.exportFailed": "Não foi possível exportar as saudações. Tente novamente.",
   "greetings.message": "Olá, {{name}}!",
 } as const satisfies Record<keyof typeof en, string>;

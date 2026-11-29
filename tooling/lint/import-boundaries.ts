@@ -1,6 +1,6 @@
 import { matchesGlob, relative, resolve } from "node:path";
-import { nodeName, type Node, type Rule } from "./ast.ts";
-import { importBoundaries } from "./import-boundary-table.ts";
+import { memberName, nodeName, type Node, type Rule } from "./ast.ts";
+import { importBoundaries, memberBoundaries } from "./import-boundary-table.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 
@@ -11,6 +11,16 @@ const imports = {
       // Node's glob walker skips hidden paths. Oxlint can lint files in those paths.
       .replace(/(^|\/)(?=\.[^./])/g, "$1_");
     const boundaries = importBoundaries.filter((boundary) => matchesGlob(filename, boundary.files));
+
+    const members = memberBoundaries.filter(
+      ({ files, unless }) => matchesGlob(filename, files) && !matchesGlob(filename, unless),
+    );
+
+    function checkMember(node: Node, name: string | undefined) {
+      for (const boundary of members) {
+        if (name === boundary.name) context.report({ node, message: boundary.message });
+      }
+    }
 
     function check(node: Node, source: Node, typeOnly: boolean, names: Node[] = []) {
       if (source.type !== "Literal" || typeof source.value !== "string") return;
@@ -41,6 +51,15 @@ const imports = {
     }
 
     return {
+      MemberExpression(node) {
+        checkMember(node, memberName(node));
+      },
+      ObjectPattern(node) {
+        for (const property of node.properties) {
+          if (property.type === "Property")
+            checkMember(property, nodeName(property.key, property.computed));
+        }
+      },
       ImportDeclaration(node) {
         const specifiers = node.specifiers.filter(
           (specifier) => specifier.type === "ImportSpecifier",

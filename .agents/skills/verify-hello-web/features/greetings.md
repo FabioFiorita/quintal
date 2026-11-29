@@ -21,3 +21,21 @@ Load failure rejects one request. Retry uses the real Worker.
 
 For each state, use `v snapshot` and `v screenshot <path>`. Finish with
 `v console`, `v errors`, and `v stop`. Document any unexpected errors.
+
+## Desktop platform in the browser
+
+Start a run with `v start --platform desktop`. Create a greeting, then use the
+table below. When opening another path, the real client reloads the greeting
+from the same local D1 database.
+
+| State     | Reach it with the CLI                                                 | Expected                                                            |
+| --------- | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Web mode  | Start a separate run with `v start` and open `/`.                     | Export is absent.                                                   |
+| Idle      | Open `/` in the desktop platform run.                                 | Export is enabled when the list loads.                              |
+| Exporting | Open `/?verify-export=pending` and click Export after the list loads. | Exporting… is visible and disabled.                                 |
+| Saved     | From exporting, run `v release-export`.                               | Saved to /Downloads/greetings.json. Export is enabled.              |
+| Cancelled | Open `/?verify-export=cancelled` and click Export.                    | Export returns to idle without a notice.                            |
+| Failed    | Open `/?verify-export=failed` and click Export.                       | The error offers another attempt through the enabled Export button. |
+
+Use `v viewport 1280 760`, `v snapshot`, and `v screenshot <path>` to capture
+the desktop states. The browser stand-in records exports in memory.

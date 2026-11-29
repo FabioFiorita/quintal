@@ -3,6 +3,10 @@
   "private": true,
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
+  "exports": {
+    "./platform/bridge": "./src/integrations/platform/platform.ts",
+    "./platform/testing": "./src/integrations/platform/testing.ts"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
