@@ -1,0 +1,8 @@
+{
+  "name": "@hello/theme",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "exports": {
+    "./tokens.css": "./tokens.css"
+  }
+}

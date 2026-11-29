@@ -18,6 +18,7 @@
     "@hello/client": "workspace:*",
     "@hello/contracts": "workspace:*",
     "@hello/i18n": "workspace:*",
+    "@hello/theme": "workspace:*",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
