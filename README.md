@@ -6,7 +6,9 @@ Each app lives here next to what it shares with the others: the server foundatio
 
 ## Status
 
-Just started. There is no application code yet. Tastik moves in first, one slice at a time.
+[Hello](apps/hello/AGENTS.md) is the reference product. Its greeting feature runs on the web, Linux desktop and Android against a Cloudflare Worker and D1. It also has a static marketing site. The product guide links to the verification skills for each surface.
+
+Use Node 24 and the pnpm version in `package.json`. Run `pnpm install --frozen-lockfile` to install dependencies and `pnpm --filter @hello/web browser:install` to install the browser used by the tests. Run `pnpm format` to format changes and `pnpm check` for type checking, lint, formatting and tests.
 
 ## License
 
