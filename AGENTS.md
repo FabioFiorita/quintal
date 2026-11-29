@@ -16,6 +16,7 @@ The monorepo where Fábio builds his apps. The source is public under the PolyFo
 - **Client.** The product package that owns API calls, response validation, and shared queries used by screens.
 - **Integration.** The only module allowed to import an outside vendor's SDK, with a real and a local implementation and one shared suite, such as Hello's platform export.
 - **Screen.** The UI for one route or destination.
+- **Web and mobile.** Keep `src/app` or route files thin and put the screen in `src/features/<name>/screen.tsx`, components in `src/ui`, and vendor adapters in `src/integrations`.
 - **Job.** A background or scheduled task with its own entry point.
 - **Server.** `domain.ts` owns plain TypeScript business rules and storage interfaces and may import plain TypeScript `.pure.ts` helpers, `tables.ts` defines tables, `store.ts` implements storage, `routes.ts` validates and handles HTTP, `app.ts` composes the features, and `worker.ts` supplies runtime dependencies.
 

@@ -11,10 +11,12 @@
     "test": "pnpm --filter @hello/i18n lint:translations"
   },
   "dependencies": {
+    "@hello/analytics": "workspace:*",
     "@hello/client": "workspace:*",
     "@hello/contracts": "workspace:*",
     "@hello/i18n": "workspace:*",
     "@hello/theme": "workspace:*",
+    "@tanstack/react-form": "catalog:",
     "@tanstack/react-query": "catalog:",
     "expo": "catalog:",
     "expo-constants": "catalog:",

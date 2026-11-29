@@ -7,10 +7,11 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import {
   androidDependencies,
+  androidLimits,
   androidTool,
   buildAndroid,
   mobileDirectory,
-  requireAndroidLoad,
+  waitForEmulatorLoad,
 } from "../../../apps/hello/mobile/scripts/android.ts";
 import { VerifyCli, type VerifyRun } from "../../../tooling/verify/verify-cli.ts";
 import { VerifyHelloServer } from "../verify-hello-server/server.ts";
@@ -31,10 +32,10 @@ async function adb(...args: string[]) {
 }
 
 async function startEmulator(directory: string, avd: string) {
+  await waitForEmulatorLoad();
   if (/^emulator-\d+\s/m.test(await adb("devices"))) {
     throw new Error("A running Android emulator already owns the device slot.");
   }
-  await requireAndroidLoad("starting the emulator", 12);
   await writeFile(claim, directory, { flag: "wx" }).catch(() => {
     throw new Error("Another verification run owns the emulator slot.");
   });
@@ -43,14 +44,14 @@ async function startEmulator(directory: string, avd: string) {
     "nice",
     [
       "-n",
-      "19",
+      String(androidLimits.niceness),
       androidTool("emulator"),
       "-avd",
       avd,
       "-cores",
-      "2",
+      String(androidLimits.emulatorCores),
       "-memory",
-      "3072",
+      String(androidLimits.emulatorMemoryMiB),
       "-port",
       "5554",
       "-read-only",
@@ -219,6 +220,30 @@ class VerifyHelloMobile extends VerifyCli {
         return driver(run.directory, ["open", packageName, "--foreground", "--launch-url", launch]);
       }),
       snapshot: command("snapshot", (_args, run) => driver(run.directory, ["snapshot", "-i"])),
+      analytics: command("analytics", async () => {
+        const pid = await adb("-s", serial, "shell", "pidof", packageName).catch(() => "");
+        if (!/^\d+$/.test(pid))
+          throw new Error("Open Hello with v open to start recording events.");
+        const logs = await adb(
+          "-s",
+          serial,
+          "logcat",
+          "-d",
+          "--pid",
+          pid,
+          "-v",
+          "raw",
+          "-s",
+          "ReactNativeJS:I",
+        );
+        const prefix = "HELLO_ANALYTICS ";
+        const entries = logs.split("\n").filter((line) => line.startsWith(prefix));
+        return JSON.stringify(
+          entries.map((line) => JSON.parse(line.slice(prefix.length))),
+          null,
+          2,
+        );
+      }),
       tap: command("tap <name>", ([name], run) =>
         driver(run.directory, ["press", `label=${JSON.stringify(name)}`, "--settle"]),
       ),

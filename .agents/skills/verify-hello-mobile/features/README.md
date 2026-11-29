@@ -17,3 +17,12 @@ The development fixtures use the local client to control transient states and th
 Normal launches get their language from the Android device. Capture each state
 with the bound driver and retain the transcript. Verify creation in real mode
 before evaluating the local fixtures.
+
+## Analytics
+
+Use `v analytics` after opening the app to see `screen_viewed` with
+`screen: "greetings"`. After creating Ada, it also contains one
+`greeting_created` for the same screen, with no name field. A rejected
+name or a held submission produces no creation event.
+
+Mobile records to the shared local recorder. There is no mobile PostHog adapter yet.

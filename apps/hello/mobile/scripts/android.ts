@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { setTimeout } from "node:timers/promises";
 
 export const mobileDirectory = resolve(import.meta.dirname, "..");
 const root = resolve(mobileDirectory, "../../..");
@@ -10,17 +11,58 @@ const androidDirectory = join(mobileDirectory, "android");
 const apk = join(androidDirectory, "app/build/outputs/apk/debug/app-debug.apk");
 const fingerprint = join(mobileDirectory, ".verify/android-fingerprint");
 
-export async function requireAndroidLoad(operation: string, limit = 10) {
+export const androidLimits = {
+  buildLoad: 10,
+  emulatorLoad: 12,
+  emulatorWaitMs: 300_000,
+  loadCheckMs: 30_000,
+  niceness: 19,
+  gradleWorkers: 4,
+  emulatorCores: 2,
+  emulatorMemoryMiB: 3072,
+};
+
+async function oneMinuteLoad() {
   if (process.platform !== "linux")
     throw new Error("Hello mobile verification is Android on Linux.");
   const [oneMinute] = (await readFile("/proc/loadavg", "utf8")).split(" ");
   const load = Number(oneMinute);
-  if (!Number.isFinite(load) || load > limit) {
+  if (!Number.isFinite(load))
+    throw new Error("Cannot read the one-minute load from /proc/loadavg.");
+  return load;
+}
+
+async function requireBuildLoad(operation: string) {
+  const load = await oneMinuteLoad();
+  if (load > androidLimits.buildLoad) {
     throw new Error(
-      `Stopped before ${operation}. One-minute load was ${oneMinute}; the limit is ${limit}.`,
+      `Stopped before ${operation}. One-minute load was ${load}; the build limit is ${androidLimits.buildLoad}.`,
     );
   }
-  console.log(`One-minute load before ${operation} was ${oneMinute}.`);
+  console.log(`One-minute load before ${operation} was ${load}.`);
+}
+
+export async function waitForEmulatorLoad() {
+  const { emulatorLoad, emulatorWaitMs, loadCheckMs } = androidLimits;
+  const deadline = performance.now() + emulatorWaitMs;
+  for (;;) {
+    const load = await oneMinuteLoad();
+    if (load <= emulatorLoad) {
+      console.log(`One-minute load before starting the emulator was ${load}.`);
+      return;
+    }
+    const remaining = deadline - performance.now();
+    if (remaining <= 0) {
+      throw new Error(
+        `Stopped before starting the emulator. After ${emulatorWaitMs / 60_000} minutes, one-minute load was ${load}; the limit is ${emulatorLoad}.`,
+      );
+    }
+    const delay = Math.min(remaining, loadCheckMs);
+    console.log(
+      `Waiting ${Math.ceil(delay / 1000)} seconds before checking again. One-minute load is ${load}; the emulator limit is ${emulatorLoad}.`,
+    );
+    await setTimeout(delay);
+  }
 }
 
 export function androidTool(name: "adb" | "emulator") {
@@ -73,22 +115,32 @@ export async function buildAndroid() {
     if (found) return apk;
   }
 
-  await requireAndroidLoad("Android prebuild");
+  await requireBuildLoad("Android prebuild");
   await rm(fingerprint, { force: true });
-  run(
-    "nice",
-    ["-n", "19", "pnpm", "exec", "expo", "prebuild", "--platform", "android", "--no-install"],
-    mobileDirectory,
-  );
-  await requireAndroidLoad("the Gradle build");
   run(
     "nice",
     [
       "-n",
-      "19",
+      String(androidLimits.niceness),
+      "pnpm",
+      "exec",
+      "expo",
+      "prebuild",
+      "--platform",
+      "android",
+      "--no-install",
+    ],
+    mobileDirectory,
+  );
+  await requireBuildLoad("the Gradle build");
+  run(
+    "nice",
+    [
+      "-n",
+      String(androidLimits.niceness),
       "./gradlew",
       "--no-daemon",
-      "--max-workers=4",
+      `--max-workers=${androidLimits.gradleWorkers}`,
       ":app:assembleDebug",
       `-PreactNativeArchitectures=${abi}`,
     ],
