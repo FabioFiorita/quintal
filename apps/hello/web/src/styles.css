@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-*: initial;
+  --color-page: var(--page);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-input-border: var(--input-border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-danger: var(--danger);
+  --color-danger-surface: var(--danger-surface);
+}
+
+:root {
+  color-scheme: light dark;
+  --page: #f5f4eb;
+  --text: #232c25;
+  --text-muted: #505d52;
+  --surface: #fffef8;
+  --surface-muted: #e9eee3;
+  --border: #d5dacf;
+  --input-border: #788276;
+  --primary: #2e5141;
+  --primary-hover: #244234;
+  --on-primary: #fffef8;
+  --danger: #9a302a;
+  --danger-surface: #fff2ee;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #171e19;
+    --text: #f2f4eb;
+    --text-muted: #b5c1b4;
+    --surface: #202a22;
+    --surface-muted: #2a382d;
+    --border: #465347;
+    --input-border: #89998a;
+    --primary: #b9dfc4;
+    --primary-hover: #cee9d3;
+    --on-primary: #17281d;
+    --danger: #ffb4a9;
+    --danger-surface: #392722;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-page text-text antialiased;
+  }
+}
