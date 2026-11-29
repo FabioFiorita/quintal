@@ -1,6 +1,6 @@
-# Workshop
+# Quintal
 
-The monorepo where I build my apps.
+The monorepo where I build my apps. *Quintal* is Portuguese for backyard: the place where you build things on your own time.
 
 Each app lives here next to what it shares with the others: the server foundation, the tooling, and the guidance my coding agents follow. A new idea starts from what the last app already proved.
 
