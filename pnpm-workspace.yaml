@@ -5,6 +5,7 @@ packages:
 
 catalog:
   agent-browser: 0.45.0
+  astro: 7.4.13
   "@babel/core": 8.1.4
   "@hono/zod-openapi": 1.6.3
   "@rolldown/plugin-babel": 0.3.2
