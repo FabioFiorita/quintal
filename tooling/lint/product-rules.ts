@@ -1,6 +1,7 @@
 import { isUnshadowed, memberName, nodeName, type Node, type Rule } from "./ast.ts";
 
 const typeReference = /^\/\s*<reference\s+(?:types|lib|path)=["'][^"']+["']\s*\/\s*>\s*$/;
+const jsdocTypeTag = /^@(?:(?:param|typedef)\s+\{.+\}\s+\S+|(?:returns|satisfies|type)\s+\{.+\})$/;
 
 const noSourceComments = {
   create(context) {
@@ -15,12 +16,7 @@ const noSourceComments = {
               .split("\n")
               .map((line) => line.trim().replace(/^\*\s*/, ""))
               .filter(Boolean);
-            if (
-              tags.length > 0 &&
-              tags.every((tag) => /^@(?:param|returns|satisfies|type|typedef)\s+\{.+\}/.test(tag))
-            ) {
-              continue;
-            }
+            if (tags.length > 0 && tags.every((tag) => jsdocTypeTag.test(tag))) continue;
           }
           context.report({
             loc: comment.loc,

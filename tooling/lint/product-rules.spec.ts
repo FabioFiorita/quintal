@@ -14,12 +14,21 @@ const rejected = {
     "/** Describes what the code does. */\nexport const ready = true;",
     "code comments",
   ],
+  "desktop/src/typed-prose.mjs": [
+    "/** @param {URL} url - Work around the caller. */\nexport const location = (url) => url.href;",
+    "code comments",
+  ],
+  "site/src/comment.astro": ["---\n// Explain the setup.\n---\n<div />", "code comments"],
   "web/src/later.ts": ["export const later = setTimeout;", "scheduler"],
   "mobile/src/frame.ts": ["export const nextFrame = window['requestAnimationFrame'];", "scheduler"],
   "web/src/idle.ts": ["export const { requestIdleCallback: whenIdle } = globalThis;", "scheduler"],
   "desktop/src/poll.mjs": ["export const poll = global.setInterval;", "scheduler"],
   "desktop/src/sleep.mjs": [
     'export { setTimeout as sleep } from "node:timers/promises";',
+    "scheduler",
+  ],
+  "site/src/later.astro": [
+    "<script>window.setTimeout(() => console.log('later'), 100);</script>",
     "scheduler",
   ],
 } satisfies Record<string, [string, string]>;
@@ -42,6 +51,7 @@ test("product lint rejects prose and ad hoc scheduling", () => {
 test("product lint preserves tooling, compiler directives and local timer-shaped APIs", () => {
   const result = lintAppSnippets({
     "mobile/scripts/android.ts": 'export { setTimeout as backoff } from "node:timers/promises";',
+    "server/scripts/cli.mjs": '#!/usr/bin/env node\nconsole.log("running");',
     "desktop/src/main.mjs": "/** @param {URL} url */\nexport const location = (url) => url.href;",
     "desktop/src/preload.cjs": '/** @type {string} */\nexports.name = "hello";',
     "web/src/env.d.ts": '/// <reference types="vite/client" />',

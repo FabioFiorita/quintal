@@ -9,7 +9,7 @@ interface Boundary {
   message: string;
 }
 
-const source = "*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}";
+const source = "*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}";
 const server = "apps/*/server";
 const client = "apps/*/client";
 const frontend = "apps/*/{web,mobile}";

@@ -75,6 +75,14 @@ const rejected = {
     'module.exports = require("react").useEffect;',
     "named React imports",
   ],
+  "web/src/features/react-commonjs.cts": [
+    'import React = require("react"); export const effect = React.useEffect;',
+    "named React imports",
+  ],
+  "web/src/features/react-default-export.ts": [
+    'export { default as React } from "react";',
+    "named React imports",
+  ],
   "web/src/features/electron.ts": ['import { ipcRenderer } from "electron";', "preload"],
   "desktop/src/renderer.ts": ['export { App } from "@example/web/app";', "renderer"],
   "desktop/src/renderer-relative.ts": [
