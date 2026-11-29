@@ -1,3 +1,5 @@
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { isConventionalCommit } from "./commit-message.ts";
 
@@ -41,5 +43,25 @@ describe("isConventionalCommit", () => {
     "",
   ])("rejects %j", (message) => {
     expect(isConventionalCommit(message)).toBe(false);
+  });
+});
+
+describe("commit message command", () => {
+  const script = fileURLToPath(new URL("./commit-message.ts", import.meta.url));
+
+  it.each([
+    ["ci: run checks on pull requests", 0],
+    ["update stuff", 1],
+    ["", 1],
+  ])("checks %j from COMMIT_MESSAGE", (message, status) => {
+    const result = spawnSync(process.execPath, [script], {
+      encoding: "utf8",
+      env: { ...process.env, COMMIT_MESSAGE: message },
+    });
+
+    expect(result.status).toBe(status);
+    expect(result.stderr).toEqual(
+      status === 0 ? "" : expect.stringContaining("Use a Conventional Commit subject"),
+    );
   });
 });
