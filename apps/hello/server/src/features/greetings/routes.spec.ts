@@ -14,7 +14,7 @@ let now: string;
 function request(path: string, init?: RequestInit) {
   if (!platform) throw new Error("Local D1 setup failed");
   return app.request(path, init, {
-    store: greetingStore(platform.env.DB),
+    greetings: greetingStore(platform.env.DB),
     newId: () => `00000000-0000-4000-8000-${String(++nextId).padStart(12, "0")}`,
     now: () => now,
   });

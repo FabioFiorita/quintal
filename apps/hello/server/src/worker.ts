@@ -6,7 +6,7 @@ const app = createApp();
 export default {
   fetch(request, env) {
     return app.fetch(request, {
-      store: greetingStore(env.DB),
+      greetings: greetingStore(env.DB),
       newId: () => crypto.randomUUID(),
       now: () => new Date().toISOString(),
     });

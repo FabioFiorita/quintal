@@ -10,7 +10,7 @@ import { HTTPException } from "hono/http-exception";
 import { createGreeting, listGreetings, type GreetingStore } from "./domain.ts";
 
 export interface GreetingDependencies {
-  store: GreetingStore;
+  greetings: GreetingStore;
   newId: () => string;
   now: () => string;
 }
@@ -57,9 +57,9 @@ export function greetingRoutes() {
     .openapi(
       create,
       async (context) => {
-        const { store, newId, now } = context.env;
+        const { greetings, newId, now } = context.env;
         const { name } = context.req.valid("json");
-        const greeting = await createGreeting(store, name, newId(), now());
+        const greeting = await createGreeting(greetings, name, newId(), now());
         return context.json(greeting, 201);
       },
       (result, context) => {
@@ -68,5 +68,7 @@ export function greetingRoutes() {
         }
       },
     )
-    .openapi(list, async (context) => context.json(await listGreetings(context.env.store), 200));
+    .openapi(list, async (context) =>
+      context.json(await listGreetings(context.env.greetings), 200),
+    );
 }
