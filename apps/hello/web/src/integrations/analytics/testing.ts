@@ -11,7 +11,8 @@ export function testAnalytics(create: () => AnalyticsRecorder | Promise<Analytic
     const { analytics, read } = await create();
     analytics.screenViewed("greetings");
     analytics.event("greeting_created", { screen: "greetings" });
-    analytics.event("greetings_exported", { screen: "greetings", count: 2 });
+    const exportProperties = { screen: "greetings" as const, count: 2, name: "Private name" };
+    analytics.event("greetings_exported", exportProperties);
     analytics.errorCaught({ boundary: "app_root" });
 
     await expect.poll(read).toEqual([

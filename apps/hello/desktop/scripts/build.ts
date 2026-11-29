@@ -38,7 +38,7 @@ export async function buildDesktop(
     },
   );
 
-  for (const file of ["main.mjs", "preload.cjs"]) {
+  for (const file of ["api.mjs", "main.mjs", "preload.cjs"]) {
     await copyFile(join(desktopDirectory, "src", file), join(directory, file));
   }
   const testEntry = join(directory, "dialog.mjs");
@@ -49,6 +49,7 @@ export async function buildDesktop(
     join(directory, "package.json"),
     JSON.stringify({
       name: "hello",
+      development,
       type: "module",
       main: dialogFixture ? "dialog.mjs" : "main.mjs",
     }),

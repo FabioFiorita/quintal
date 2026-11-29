@@ -74,7 +74,7 @@ class VerifyHelloDesktop extends VerifyCli {
       this.sandbox,
       [`--remote-debugging-port=${run.port}`, "--remote-debugging-address=127.0.0.1"],
       {
-        HELLO_DESKTOP_WORKER_URL: api.url,
+        HELLO_DESKTOP_API_ORIGIN: api.url,
         HELLO_DESKTOP_SAVE_PATH: this.dialogFixture ? "greetings.json" : undefined,
         HELLO_DESKTOP_BRIDGE_INPUT: undefined,
       },

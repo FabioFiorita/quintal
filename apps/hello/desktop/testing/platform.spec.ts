@@ -34,7 +34,7 @@ testPlatformExport((pick) => {
     bridge: {
       async exportGreetings(greetings) {
         const launch = await electronLaunch(runDirectory, packageDirectory, sandbox, [], {
-          HELLO_DESKTOP_WORKER_URL: workerUrl,
+          HELLO_DESKTOP_API_ORIGIN: workerUrl,
           HELLO_DESKTOP_SAVE_PATH: pick === "file" ? location : undefined,
           HELLO_DESKTOP_BRIDGE_INPUT: JSON.stringify(greetings),
         });
