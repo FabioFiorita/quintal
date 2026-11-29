@@ -6,13 +6,10 @@
   "scripts": {
     "typecheck": "tsc",
     "lint": "oxlint -c ../.oxlintrc.json",
-    "format": "cd .. && oxfmt",
-    "format:check": "cd .. && oxfmt --check",
     "test": "vitest run"
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "typescript": "catalog:",

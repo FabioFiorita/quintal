@@ -11,7 +11,7 @@ The monorepo where Fábio builds his apps. The source is public under the PolyFo
 
 ## Rules
 
-1. **Scripts are the interface.** Every package exposes `typecheck`, `lint`, `format`, `format:check` and `test` where they apply. Hooks, CI and agents call those, or `pnpm check` at the root. The `commit-msg` hook runs the commit message check with Node.
+1. **Scripts are the interface.** Every package exposes `typecheck`, `lint` and `test` where they apply, and the root handles formatting for the whole repo with `format` and `format:check`. Hooks, CI and agents call those, or `pnpm check` at the root. The `commit-msg` hook runs the commit message check with Node.
 2. **Vendors sit behind our own module.** Only that module imports the vendor's SDK.
 3. **Prefer standards:** OpenAPI, plain SQL migrations, OAuth, Conventional Commits.
 4. **Stable releases only.** No beta or release-candidate dependency and no patched dependency without a written reason next to it. Versions are exact and live in the catalog in `pnpm-workspace.yaml`.
