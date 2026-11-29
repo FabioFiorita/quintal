@@ -17,7 +17,7 @@ The monorepo where Fábio builds his apps. The source is public under the PolyFo
 - **Integration.** The only module allowed to import an outside vendor's SDK. Quintal has none yet.
 - **Screen.** The UI for one route or destination.
 - **Job.** A background or scheduled task with its own entry point.
-- **Server.** `domain.ts` owns plain TypeScript business rules and storage interfaces, `tables.ts` defines tables, `store.ts` implements storage, `routes.ts` validates and handles HTTP, `app.ts` composes the features, and `worker.ts` supplies runtime dependencies.
+- **Server.** `domain.ts` owns plain TypeScript business rules and storage interfaces and may import plain TypeScript `.pure.ts` helpers, `tables.ts` defines tables, `store.ts` implements storage, `routes.ts` validates and handles HTTP, `app.ts` composes the features, and `worker.ts` supplies runtime dependencies.
 
 ## Rules
 

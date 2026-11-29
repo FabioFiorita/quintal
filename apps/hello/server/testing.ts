@@ -29,7 +29,20 @@ export async function createTestApp(
     return {
       app,
       async reset() {
-        await db.prepare("DELETE FROM greetings").run();
+        const { results } = await db
+          .prepare("PRAGMA table_list")
+          .all<{ schema: string; name: string; type: string }>();
+        const deletes = results
+          .filter(
+            ({ schema, name, type }) =>
+              schema === "main" &&
+              (type === "table" || type === "virtual") &&
+              !/^(?:sqlite_|_cf_|d1_migrations$)/i.test(name),
+          )
+          .map(({ name }) => db.prepare(`DELETE FROM "${name.replaceAll('"', '""')}"`));
+        if (deletes.length > 0) {
+          await db.batch([db.prepare("PRAGMA defer_foreign_keys = ON"), ...deletes]);
+        }
       },
       fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
         app.request(input, init, dependencies),

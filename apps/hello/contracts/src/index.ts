@@ -20,10 +20,10 @@ export const greetingSchema = z.object({
 });
 
 export const greetingsSchema = z.array(greetingSchema).max(50);
-export const invalidGreetingSchema = z.object({ error: z.literal("invalid_greeting") });
+export const apiErrorSchema = z.object({ error: z.enum(["invalid_greeting"]) });
 
 export type Health = z.infer<typeof healthSchema>;
 export type CreateGreeting = z.infer<typeof createGreetingSchema>;
 export type Greeting = z.infer<typeof greetingSchema>;
 export type Greetings = z.infer<typeof greetingsSchema>;
-export type InvalidGreeting = z.infer<typeof invalidGreetingSchema>;
+export type ApiError = z.infer<typeof apiErrorSchema>;
