@@ -1,0 +1,7 @@
+commit-msg:
+  jobs:
+    - run: node tooling/checks/commit-message.ts "{1}"
+
+pre-push:
+  jobs:
+    - run: pnpm check
