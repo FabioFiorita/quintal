@@ -15,6 +15,13 @@ const hono = /(?:^|\/)hono(?:\/|$)|^@hono\/zod-openapi(?:\/|$)/i;
 
 export const importBoundaries: readonly Boundary[] = [
   {
+    files: "**/*",
+    unless: { files: "apps/*/i18n/**" },
+    mode: "deny",
+    modules: /^(?:i18next|react-i18next)(?:\/|$)/,
+    message: "Only the product's i18n package imports i18next or react-i18next.",
+  },
+  {
     files: `${server}/**/{domain,*.pure}.ts`,
     mode: "allow-only",
     modules: /^\.\.?\/(?:.*\/)?(?:domain|[^/]*\.pure)\.ts$/,
