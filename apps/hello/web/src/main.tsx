@@ -4,8 +4,18 @@ import { createHelloI18n } from "@hello/i18n";
 import { createRoot } from "react-dom/client";
 import { createHelloQueryClient, createHelloRouter, HelloWeb } from "./app.tsx";
 
+import { createLocalAnalytics } from "./integrations/analytics/local.ts";
 import { browserPlatform } from "./integrations/platform/desktop.ts";
 import { createDevelopmentPlatform } from "./integrations/platform/development.ts";
+
+const posthogKey = import.meta.env.VITE_POSTHOG_KEY?.trim();
+if (import.meta.env.PROD && !posthogKey) {
+  throw new Error("Set VITE_POSTHOG_KEY when building the production web app.");
+}
+const analytics =
+  import.meta.env.DEV && !posthogKey
+    ? createLocalAnalytics(true).analytics
+    : (await import("./integrations/analytics/posthog.ts")).createPostHogAnalytics(posthogKey);
 
 const platform =
   import.meta.env.DEV && import.meta.env.VITE_HELLO_PLATFORM === "desktop"
@@ -24,10 +34,11 @@ document.documentElement.lang = i18n.language;
 document.title = i18n.t("app.title");
 createRoot(root).render(
   <HelloWeb
+    analytics={analytics}
     client={client}
     i18n={i18n}
     platform={platform}
     queryClient={createHelloQueryClient()}
-    router={createHelloRouter()}
+    router={createHelloRouter(analytics)}
   />,
 );

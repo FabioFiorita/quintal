@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc",
-    "test": "pnpm build && vitest run",
+    "test": "VITE_POSTHOG_KEY=phc_build_contract_test pnpm build --outDir .verify/production && vitest run",
     "browser:install": "playwright install --only-shell chromium"
   },
   "dependencies": {
@@ -26,6 +26,7 @@
     "class-variance-authority": "catalog:",
     "cn": "catalog:",
     "lucide-react": "catalog:",
+    "posthog-js": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

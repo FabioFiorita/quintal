@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { lintAppSnippets } from "./lint-snippet.ts";
 
 const rejected = {
+  "web/src/features/posthog.ts": ['import "posthog-js/no-external";', "analytics/posthog.ts"],
   "web/src/features/export.ts": ['window["helloPlatform"];', "Only src/integrations/platform"],
   "web/src/features/direct.ts": [
     "export const { helloPlatform } = window;",
@@ -43,6 +44,7 @@ const rejected = {
 } satisfies Record<string, [string, string]>;
 
 const accepted = {
+  "web/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',
   "web/src/integrations/platform/desktop.ts": "export const bridge = window.helloPlatform;",
   "i18n/src/index.ts": 'import "i18next";',
   "server/db/tables.ts": 'import "drizzle-orm/sqlite-core";',

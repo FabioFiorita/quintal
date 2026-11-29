@@ -39,3 +39,17 @@ from the same local D1 database.
 
 Use `v viewport 1280 760`, `v snapshot`, and `v screenshot <path>` to capture
 the desktop states. The browser stand-in records exports in memory.
+
+## Analytics
+
+Run `v analytics` after opening the page and after each action. The verifier uses
+local analytics, which starts a new in-memory record on each page load.
+
+| Action                               | Expected event and properties                                                                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Navigate to Greetings                | `screen_viewed` with `{"screen":"greetings"}` once per visit.                                                                                                             |
+| Save a new greeting                  | `greeting_created` with `{"screen":"greetings"}` once. Rejected names and failed saves add no event.                                                                      |
+| Complete an export in desktop mode   | `greetings_exported` with `{"screen":"greetings","count":1}` for one greeting. Cancelled and failed exports add no event.                                                 |
+| Catch a render error at the app root | `error_caught` with `{"boundary":"app_root"}`. The translated fallback offers a retry. The browser test injects this failure and verifies that retry restores the screen. |
+
+Analytics records omit greeting names, export locations, and raw exception text.

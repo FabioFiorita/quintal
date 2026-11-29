@@ -54,6 +54,7 @@ class VerifyHelloWeb extends VerifyCli {
         HELLO_WORKER_URL: api?.url,
         VITE_HELLO_CLIENT: this.client,
         VITE_HELLO_PLATFORM: this.platform,
+        VITE_POSTHOG_KEY: "",
       },
     };
   }
@@ -84,6 +85,10 @@ class VerifyHelloWeb extends VerifyCli {
 
     return {
       ...browser.commands(readRun),
+      analytics: command("analytics", 0, () => [
+        "eval",
+        '(() => { if (!window.__helloAnalytics) throw new Error("Open the app with local analytics first."); return window.__helloAnalytics(); })()',
+      ]),
       "release-export": command("release-export", 0, () => [
         "eval",
         'dispatchEvent(new Event("hello:release-export"))',

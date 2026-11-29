@@ -1,6 +1,7 @@
 import type { Greeting } from "@hello/contracts";
 import { useHelloTranslation } from "@hello/i18n";
 import { useMutation } from "@tanstack/react-query";
+import { useAnalytics } from "../../integrations/analytics/index.tsx";
 import type { Platform } from "../../integrations/platform/index.tsx";
 import { Button, Notice } from "../../ui/index.ts";
 
@@ -12,7 +13,15 @@ export function GreetingExport({
   greetings: readonly Greeting[] | undefined;
 }) {
   const t = useHelloTranslation();
-  const job = useMutation({ mutationFn: exportGreetings });
+  const analytics = useAnalytics();
+  const job = useMutation({
+    mutationFn: exportGreetings,
+    onSuccess: (result, exported) => {
+      if (result.status === "saved") {
+        analytics.event("greetings_exported", { screen: "greetings", count: exported.length });
+      }
+    },
+  });
 
   return (
     <div className="space-y-2">
