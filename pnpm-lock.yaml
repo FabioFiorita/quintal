@@ -460,6 +460,9 @@ importers:
 
   apps/hello/mobile:
     dependencies:
+      '@hello/analytics':
+        specifier: workspace:*
+        version: link:../analytics
       '@hello/client':
         specifier: workspace:*
         version: link:../client
@@ -472,6 +475,9 @@ importers:
       '@hello/theme':
         specifier: workspace:*
         version: link:../theme
+      '@tanstack/react-form':
+        specifier: 'catalog:'
+        version: 1.33.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
