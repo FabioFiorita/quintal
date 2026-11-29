@@ -139,6 +139,17 @@ h1 {
   font-weight: 700;
 }
 
+.month-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.month-picker legend {
+  padding: 0;
+}
+
 .month-control,
 .select-control {
   border: 1px solid #d0d5c9;
@@ -165,12 +176,13 @@ h1 {
 }
 
 .month-control button:hover:enabled,
+.month-control select:hover,
 .select-control select:hover {
   background: #eef2e9;
 }
 
-.month-control input {
-  width: 170px;
+.month-control input,
+.month-control select {
   min-width: 0;
   padding: 5px 10px;
   border: 0;
@@ -180,8 +192,15 @@ h1 {
   font-size: 0.875rem;
 }
 
-.month-control input::-webkit-calendar-picker-indicator {
-  cursor: pointer;
+.month-control select {
+  flex: 1;
+  width: 124px;
+  border-inline-end: 0;
+}
+
+.month-control input {
+  width: 62px;
+  text-align: center;
 }
 
 .account-notices,
@@ -464,13 +483,14 @@ h1 {
   font-size: 0.88rem;
 }
 
-.statement-row span {
-  color: var(--muted);
-}
-
 .statement-row time {
   color: #202c26;
   font-weight: 630;
+}
+
+.statement-row .money {
+  flex: none;
+  max-width: 48%;
 }
 
 .empty-state {
@@ -538,11 +558,6 @@ h1 {
     flex-direction: column;
     gap: 18px;
     margin-bottom: 17px;
-  }
-
-  .month-control input {
-    flex: 1;
-    width: 100%;
   }
 
   .account-select {

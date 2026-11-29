@@ -1,3 +1,4 @@
+import { useFinancesTranslation } from "@finances/i18n";
 import type { ReactNode } from "react";
 import { CircleAlert } from "./icons.ts";
 
@@ -10,6 +11,7 @@ export function Notice({
   tone?: "neutral" | "warning" | "error";
   onRetry?: () => void;
 }) {
+  const { t } = useFinancesTranslation();
   const style = tone ?? "neutral";
   return (
     <div className={`notice notice--${style}`} role={style === "error" ? "alert" : "status"}>
@@ -17,7 +19,7 @@ export function Notice({
       <div>{children}</div>
       {onRetry && (
         <button type="button" className="retry-button" onClick={onRetry}>
-          Try again
+          {t("app.retry")}
         </button>
       )}
     </div>

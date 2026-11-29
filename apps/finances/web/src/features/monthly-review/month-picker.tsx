@@ -1,6 +1,7 @@
+import { useFinancesTranslation } from "@finances/i18n";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "../../ui/icons.ts";
-import { isMonth, shiftMonth } from "./format.ts";
+import { isMonth, monthOptions, shiftMonth } from "./format.ts";
 
 export function MonthPicker({
   month,
@@ -9,53 +10,68 @@ export function MonthPicker({
   month: string;
   onChange: (value: string) => void;
 }) {
-  const [draft, setDraft] = useState<string>();
+  const { t, locale } = useFinancesTranslation();
+  const [draftYear, setDraftYear] = useState<string>();
+  const year = month.slice(0, 4);
+  const monthNumber = month.slice(5);
 
   function stepMonth(steps: number) {
-    setDraft(undefined);
+    setDraftYear(undefined);
     onChange(shiftMonth(month, steps));
   }
 
   return (
-    <div className="month-picker">
-      <label htmlFor="review-month" className="field-label">
-        Review month
-      </label>
+    <fieldset className="month-picker">
+      <legend className="field-label">{t("month.label")}</legend>
       <div className="month-control">
         <button
           type="button"
-          aria-label="Previous month"
+          aria-label={t("month.previous")}
           onClick={() => stepMonth(-1)}
           disabled={shiftMonth(month, -1) === month}
         >
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
-        <input
-          id="review-month"
-          type="month"
-          min="0001-01"
-          max="9999-12"
-          value={draft ?? month}
+        <select
+          aria-label={t("month.name")}
+          value={monthNumber}
           onChange={(event) => {
-            const value = event.currentTarget.value;
+            setDraftYear(undefined);
+            onChange(`${year}-${event.currentTarget.value}`);
+          }}
+        >
+          {monthOptions(locale).map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <input
+          aria-label={t("month.year")}
+          inputMode="numeric"
+          maxLength={4}
+          value={draftYear ?? year}
+          onChange={(event) => {
+            const nextYear = event.currentTarget.value;
+            const value = `${nextYear}-${monthNumber}`;
             if (isMonth(value)) {
-              setDraft(undefined);
+              setDraftYear(undefined);
               onChange(value);
             } else {
-              setDraft(value);
+              setDraftYear(nextYear);
             }
           }}
-          onBlur={() => setDraft(undefined)}
+          onBlur={() => setDraftYear(undefined)}
         />
         <button
           type="button"
-          aria-label="Next month"
+          aria-label={t("month.next")}
           onClick={() => stepMonth(1)}
           disabled={shiftMonth(month, 1) === month}
         >
           <ChevronRight size={18} aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </fieldset>
   );
 }

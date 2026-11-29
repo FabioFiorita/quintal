@@ -1,4 +1,5 @@
 import type { AccountsResponse } from "@finances/contracts";
+import { useFinancesTranslation } from "@finances/i18n";
 import { ChevronDown, CreditCard, Landmark } from "../../ui/icons.ts";
 import { formatAmount, formatSnapshot } from "./format.ts";
 
@@ -11,14 +12,15 @@ export function AccountPanel({
   account: AccountsResponse["accounts"][number];
   onSelect: (id: string) => void;
 }) {
+  const { t, locale } = useFinancesTranslation();
   const card = account.kind === "credit_card";
   const Icon = card ? CreditCard : Landmark;
 
   return (
-    <section className="account-panel surface" aria-label="Account details">
+    <section className="account-panel surface" aria-label={t("account.details")}>
       <div className="account-select">
         <label htmlFor="review-account" className="field-label">
-          Account
+          {t("account.label")}
         </label>
         <div className="select-control">
           <select
@@ -40,23 +42,22 @@ export function AccountPanel({
           <span className="icon-tile">
             <Icon size={18} aria-hidden="true" />
           </span>
-          {card ? "Credit card" : "Bank account"}
+          {card ? t("account.creditCard") : t("account.bank")}
         </div>
         <dl>
-          <dt>Reported balance</dt>
+          <dt>{t("account.balance")}</dt>
           <dd className="account-balance">
             {account.balance === null
-              ? "Unavailable"
-              : formatAmount(account.balance, account.currency)}
+              ? t("account.balanceUnavailable")
+              : formatAmount(locale, account.balance, account.currency)}
           </dd>
           <dd className="snapshot-time">
             {account.updatedAt ? (
-              <>
-                Updated{" "}
-                <time dateTime={account.updatedAt}>{formatSnapshot(account.updatedAt)}</time>
-              </>
+              <time dateTime={account.updatedAt}>
+                {t("account.updated", { timestamp: formatSnapshot(locale, account.updatedAt) })}
+              </time>
             ) : (
-              "Update time unavailable"
+              t("account.updateUnavailable")
             )}
           </dd>
         </dl>

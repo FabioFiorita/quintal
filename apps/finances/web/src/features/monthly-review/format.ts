@@ -1,22 +1,42 @@
-const monthFormat = new Intl.DateTimeFormat("en-US", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const monthNumbers = Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, "0"));
 
-const dayFormat = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeZone: "UTC",
-});
+function dateFormats(locale: string) {
+  const monthName = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
+  return {
+    monthOptions: monthNumbers.map((value) => ({
+      value,
+      label: monthName.format(new Date(`2000-${value}-01T00:00:00Z`)),
+    })),
+    month: new Intl.DateTimeFormat(locale, {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }),
+    day: new Intl.DateTimeFormat(locale, {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    }),
+    snapshot: new Intl.DateTimeFormat(locale, {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "UTC",
+    }),
+  };
+}
 
-const snapshotFormat = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "UTC",
-});
+const dates = {
+  "en-US": dateFormats("en-US"),
+  "pt-BR": dateFormats("pt-BR"),
+};
 
-export function formatMonth(month: string) {
-  return monthFormat.format(new Date(`${month}-01T00:00:00Z`));
+type Locale = keyof typeof dates;
+
+export function monthOptions(locale: Locale) {
+  return dates[locale].monthOptions;
+}
+
+export function formatMonth(locale: Locale, month: string) {
+  return dates[locale].month.format(new Date(`${month}-01T00:00:00Z`));
 }
 
 export function isMonth(value: string) {
@@ -30,26 +50,27 @@ export function shiftMonth(month: string, steps: number) {
   return isMonth(shifted) ? shifted : month;
 }
 
-export function formatDay(date: string) {
+export function formatDay(locale: Locale, date: string) {
   const day = new Date(`${date.slice(0, 10)}T00:00:00Z`);
-  return Number.isNaN(day.getTime()) ? date : dayFormat.format(day);
+  return Number.isNaN(day.getTime()) ? date : dates[locale].day.format(day);
 }
 
-export function formatSnapshot(value: string) {
+export function formatSnapshot(locale: Locale, value: string) {
   const timestamp = new Date(value);
   if (Number.isNaN(timestamp.getTime()) || value.length <= 10) return value;
-  return `${snapshotFormat.format(timestamp)} UTC`;
+  return `${dates[locale].snapshot.format(timestamp)} UTC`;
 }
 
-export function formatAmount(amount: number, currency: string) {
-  if (!/^[A-Z]{3}$/.test(currency)) return `${amount} ${currency}`.trimEnd();
-  const digits = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-  }).resolvedOptions().minimumFractionDigits;
-  const number = new Intl.NumberFormat("en-US", {
+export function formatAmount(locale: Locale, amount: number, currency: string) {
+  const digits = /^[A-Z]{3}$/.test(currency)
+    ? new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency,
+      }).resolvedOptions().minimumFractionDigits
+    : 0;
+  const number = new Intl.NumberFormat(locale, {
     minimumFractionDigits: digits,
     maximumFractionDigits: 20,
   }).format(amount);
-  return `${number} ${currency}`;
+  return `${number} ${currency}`.trimEnd();
 }

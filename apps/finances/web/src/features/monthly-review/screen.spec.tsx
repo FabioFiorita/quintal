@@ -1,5 +1,6 @@
 import type { FinancesClient } from "@finances/client";
 import type { AccountsResponse, MonthReview } from "@finances/contracts";
+import { createFinancesI18n, FinancesI18nProvider } from "@finances/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, describe } from "vitest";
@@ -105,11 +106,14 @@ afterEach(() => {
   container.remove();
 });
 
-function openReview(client: FinancesClient) {
+async function openReview(client: FinancesClient, languages: readonly string[] = ["en"]) {
+  const i18n = await createFinancesI18n(languages);
   root.render(
-    <QueryClientProvider client={queryClient}>
-      <MonthlyReviewScreen client={client} />
-    </QueryClientProvider>,
+    <FinancesI18nProvider i18n={i18n}>
+      <QueryClientProvider client={queryClient}>
+        <MonthlyReviewScreen client={client} />
+      </QueryClientProvider>
+    </FinancesI18nProvider>,
   );
 }
 
@@ -120,12 +124,12 @@ describe.each([1280, 320])("Monthly review at %i pixels", (width) => {
   test("scopes activity and matches issuer statements by bill ID", async () => {
     await page.viewport(width, 760);
     const cardRequest = Promise.withResolvers<MonthReview>();
-    openReview({
+    await openReview({
       listAccounts: async () => accounts,
       async readMonth(account, month) {
         if (account === "bank" && month === "2026-11") return bankReview;
         if (account === "card" && month === "2026-11") return cardRequest.promise;
-        if (account === "card" && month === "2026-10") return emptyReview;
+        if (account === "card" && ["2026-10", "2025-11"].includes(month)) return emptyReview;
         throw new Error(`Unexpected request for ${account} in ${month}`);
       },
     });
@@ -172,9 +176,13 @@ describe.each([1280, 320])("Monthly review at %i pixels", (width) => {
     await expect.element(row("Community workshop")).not.toBeInTheDocument();
     await expect.element(accountSelector()).toHaveValue("card");
 
-    await page.getByLabelText("Review month").fill("2026-11");
+    await page.getByRole("combobox", { name: "Month" }).selectOptions("11");
     await expect.element(row("Community workshop")).toBeVisible();
     await expect.element(accountSelector()).toHaveValue("card");
+
+    await page.getByRole("textbox", { name: "Year" }).fill("2025");
+    await expect.element(page.getByText("November 2025", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("No transactions for this month.")).toBeVisible();
   });
 });
 
@@ -182,7 +190,7 @@ test("shows account and month loading and recovers from a rejected month request
   const accountRequest = Promise.withResolvers<AccountsResponse>();
   const monthRequest = Promise.withResolvers<MonthReview>();
   let attempt = 0;
-  openReview({
+  await openReview({
     listAccounts: () => accountRequest.promise,
     readMonth: () => (attempt++ === 0 ? monthRequest.promise : Promise.resolve(bankReview)),
   });
@@ -201,19 +209,115 @@ test("shows account and month loading and recovers from a rejected month request
   await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
 });
 
-test("retries unavailable accounts and shows the empty account state", async () => {
+test("falls back to English for unsupported languages and retries unavailable accounts", async () => {
   let attempt = 0;
-  openReview({
-    async listAccounts() {
-      if (attempt++ === 0) throw new Error("Unavailable");
-      return { accounts: [], issues: [] };
+  await openReview(
+    {
+      async listAccounts() {
+        if (attempt++ === 0) throw new Error("Unavailable");
+        return { accounts: [], issues: [] };
+      },
+      async readMonth() {
+        throw new Error("A review requires an account");
+      },
     },
-    async readMonth() {
-      throw new Error("A review requires an account");
-    },
-  });
+    ["fr-FR"],
+  );
   await expect.element(page.getByRole("alert").getByText("Could not load accounts.")).toBeVisible();
   await page.getByRole("button", { name: "Try again" }).click();
   await expect.element(page.getByRole("status")).toHaveTextContent("No accounts available.");
   await expect.element(accountSelector()).not.toBeInTheDocument();
+});
+
+test("localizes the Portuguese review at 320 pixels while preserving source records", async () => {
+  await page.viewport(320, 760);
+  await openReview(
+    {
+      listAccounts: async () => accounts,
+      async readMonth(account, month) {
+        if (account === "bank") return bankReview;
+        return month === "2026-11" ? cardReview : emptyReview;
+      },
+    },
+    ["fr-FR", "pt-BR", "en-US"],
+  );
+
+  await expect.element(page.getByRole("heading", { name: "Resumo mensal" })).toBeVisible();
+  const monthSelector = page.getByRole("combobox", { name: "Mês", exact: true });
+  await expect.element(monthSelector).toHaveValue("11");
+  await expect
+    .element(monthSelector.getByRole("option", { name: "novembro" }))
+    .toHaveAttribute("value", "11");
+  await expect.element(page.getByText("novembro de 2026", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("3.240,75 BRL")).toBeVisible();
+  await expect
+    .element(page.getByText("Atualizado em 29 de nov. de 2026, 12:00 UTC"))
+    .toHaveAttribute("datetime", "2026-11-29T12:00:00Z");
+  await expect.element(page.getByText("3 transações", { exact: true })).toBeVisible();
+  await expect.element(row("Internet payment").getByText("-109,905 BRL")).toBeVisible();
+  await expect
+    .element(row("Internet payment").getByText("30 de nov. de 2026"))
+    .toHaveAttribute("datetime", "2026-11-30");
+  await expect.element(row("Internet payment").getByText("Pendente")).toBeVisible();
+  await expect.element(row("Unclassified transfer").getByText("1.400 JPY")).toBeVisible();
+  await expect
+    .element(
+      page.getByRole("status").filter({ hasText: "Algumas transações podem estar ausentes." }),
+    )
+    .toBeVisible();
+
+  const selector = page.getByRole("combobox", { name: "Conta", exact: true });
+  await selector.selectOptions("card");
+  const statements = page.getByRole("region", { name: "Faturas do cartão" });
+  const statement = statements.getByRole("listitem").filter({ hasText: "14 de nov. de 2026" });
+  await expect.element(statement.getByText("99,50 USD")).toBeVisible();
+  await expect
+    .element(
+      row("Community workshop").getByText("Débito · Fatura com vencimento em 14 de nov. de 2026"),
+    )
+    .toBeVisible();
+  await expect.element(page.getByText("1 transação", { exact: true })).toBeVisible();
+  expect(document.documentElement.scrollWidth).toBe(320);
+
+  await page.getByRole("button", { name: "Mês anterior" }).click();
+  await expect.element(page.getByText("outubro de 2026", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("0 transações", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("Nenhuma transação neste mês.")).toBeVisible();
+  await expect.element(page.getByText("Nenhum detalhe de fatura neste mês.")).toBeVisible();
+  await expect.element(selector).toHaveValue("card");
+});
+
+test("shows Portuguese account and activity loading, errors, and retry controls", async () => {
+  const accountRequest = Promise.withResolvers<AccountsResponse>();
+  const monthRequest = Promise.withResolvers<MonthReview>();
+  let accountAttempts = 0;
+  let monthAttempts = 0;
+  await openReview(
+    {
+      listAccounts: () =>
+        accountAttempts++ === 0 ? accountRequest.promise : Promise.resolve(accounts),
+      readMonth: () => (monthAttempts++ === 0 ? monthRequest.promise : Promise.resolve(bankReview)),
+    },
+    ["pt"],
+  );
+
+  await expect.element(page.getByRole("status").getByText("Carregando contas…")).toBeVisible();
+  accountRequest.reject(new Error("Unavailable"));
+  await expect
+    .element(page.getByRole("alert").getByText("Não foi possível carregar as contas."))
+    .toBeVisible();
+  const retry = page.getByRole("button", { name: "Tentar novamente" });
+  await retry.click();
+  await expect
+    .element(page.getByRole("status").getByText("Carregando movimentações do mês…"))
+    .toBeVisible();
+  monthRequest.reject(new Error("Unavailable"));
+  await expect
+    .element(
+      page.getByRole("alert").getByText("Não foi possível carregar as movimentações do mês."),
+    )
+    .toBeVisible();
+  await retry.click();
+  await expect.element(row("Internet payment")).toBeVisible();
+  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
 });
