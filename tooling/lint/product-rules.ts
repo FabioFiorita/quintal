@@ -1,0 +1,97 @@
+import { isUnshadowed, memberName, nodeName, type Node, type Rule } from "./ast.ts";
+
+const typeReference = /^\/\s*<reference\s+(?:types|lib|path)=["'][^"']+["']\s*\/\s*>\s*$/;
+
+const noSourceComments = {
+  create(context) {
+    const javascript = /\.[cm]?jsx?$/.test(context.filename);
+    return {
+      Program() {
+        for (const comment of context.sourceCode.getAllComments()) {
+          if (comment.type === "Shebang") continue;
+          if (comment.type === "Line" && !javascript && typeReference.test(comment.value)) continue;
+          if (javascript && comment.type === "Block" && comment.value.startsWith("*")) {
+            const tags = comment.value
+              .split("\n")
+              .map((line) => line.trim().replace(/^\*\s*/, ""))
+              .filter(Boolean);
+            if (
+              tags.length > 0 &&
+              tags.every((tag) => /^@(?:param|returns|satisfies|type|typedef)\s+\{.+\}/.test(tag))
+            ) {
+              continue;
+            }
+          }
+          context.report({
+            loc: comment.loc,
+            message:
+              "Express intent with names and code structure. Keep prose out of code comments.",
+          });
+        }
+      },
+    };
+  },
+} satisfies Rule;
+
+const timers = new Set<string | undefined>([
+  "setTimeout",
+  "setInterval",
+  "requestAnimationFrame",
+  "requestIdleCallback",
+]);
+const globalObjects = new Set<string | undefined>(["globalThis", "global", "window", "self"]);
+const timerMessage =
+  "Wait for the event that makes the work ready. Keep time-based behavior in a dedicated scheduler.";
+
+const noAdHocTimers = {
+  create(context) {
+    const { sourceCode } = context;
+
+    function globalObject(node: Node) {
+      return globalObjects.has(nodeName(node)) && isUnshadowed(node, sourceCode);
+    }
+
+    function checkPattern(pattern: Node, value: Node | null) {
+      if (pattern.type !== "ObjectPattern" || !value || !globalObject(value)) return;
+      for (const property of pattern.properties) {
+        if (property.type === "Property" && timers.has(nodeName(property.key, property.computed))) {
+          context.report({ node: property, message: timerMessage });
+        }
+      }
+    }
+
+    return {
+      Program(node) {
+        const scope = sourceCode.getScope(node);
+        for (const { identifier } of scope.through) {
+          if (timers.has(identifier.name))
+            context.report({ node: identifier, message: timerMessage });
+        }
+        for (const name of timers) {
+          if (!name) continue;
+          const variable = scope.set.get(name);
+          if (variable?.defs.length !== 0) continue;
+          for (const { identifier } of variable.references) {
+            context.report({ node: identifier, message: timerMessage });
+          }
+        }
+      },
+      MemberExpression(node) {
+        if (timers.has(memberName(node)) && globalObject(node.object)) {
+          context.report({ node, message: timerMessage });
+        }
+      },
+      VariableDeclarator(node) {
+        checkPattern(node.id, node.init);
+      },
+      AssignmentExpression(node) {
+        checkPattern(node.left, node.right);
+      },
+    };
+  },
+} satisfies Rule;
+
+export default {
+  meta: { name: "product-rules" },
+  rules: { "no-source-comments": noSourceComments, "no-ad-hoc-timers": noAdHocTimers },
+};

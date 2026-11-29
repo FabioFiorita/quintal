@@ -3,7 +3,9 @@ interface Boundary {
   unless?: { files: string; modules?: RegExp };
   mode: "deny" | "allow-only" | "types-only";
   modules: RegExp;
+  workspace?: RegExp;
   names?: readonly string[];
+  wholeModule?: boolean;
   message: string;
 }
 
@@ -11,6 +13,8 @@ const source = "*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}";
 const server = "apps/*/server";
 const client = "apps/*/client";
 const frontend = "apps/*/{web,mobile}";
+const app = `apps/*/*/**/${source}`;
+const reactHookOwner = { files: `${frontend}/src/ui/hooks/**` };
 const hono = /(?:^|\/)hono(?:\/|$)|^@hono\/zod-openapi(?:\/|$)/i;
 
 export const importBoundaries: readonly Boundary[] = [
@@ -117,8 +121,8 @@ export const importBoundaries: readonly Boundary[] = [
     message: "Keep native styles in the mobile app's src/ui.",
   },
   {
-    files: `${frontend}/**/${source}`,
-    unless: { files: `${frontend}/src/ui/hooks/**` },
+    files: app,
+    unless: reactHookOwner,
     mode: "deny",
     modules: /^react$/,
     names: ["useEffect", "useLayoutEffect"],
@@ -126,13 +130,55 @@ export const importBoundaries: readonly Boundary[] = [
       "Derive during render, use TanStack Query for server data, put user actions in an event handler, or use useSyncExternalStore for outside state. Put necessary effects in src/ui/hooks.",
   },
   {
-    files: `${frontend}/**/${source}`,
-    unless: { files: `${frontend}/src/ui/hooks/**` },
+    files: app,
+    unless: reactHookOwner,
     mode: "deny",
     modules: /^react$/,
     names: ["useMemo", "useCallback"],
     message:
       "Derive during render. The React Compiler memoizes values and callbacks. Only src/ui/hooks is exempt.",
+  },
+  {
+    files: app,
+    unless: reactHookOwner,
+    mode: "deny",
+    modules: /^react$/,
+    wholeModule: true,
+    message: "Use named React imports so product code can only access its supported hooks.",
+  },
+  {
+    files: app,
+    unless: { files: "apps/*/desktop/{src/main.mjs,src/preload.cjs,testing/dialog.mjs}" },
+    mode: "deny",
+    modules: /^electron(?:\/|$)/,
+    message: "Use the platform interface and preload bridge. Electron belongs to main and preload.",
+  },
+  {
+    files: `apps/*/desktop/**/${source}`,
+    // The desktop spec exercises the same export contract as the in-memory web implementation.
+    unless: {
+      files: "apps/*/desktop/testing/platform.spec.ts",
+      modules: /^@[^/]+\/web\/platform\/testing$/,
+    },
+    mode: "deny",
+    modules: /^@[^/]+\/web(?:\/|$)/,
+    workspace: /^apps\/[^/]+\/web$/,
+    message: "Keep the desktop process separate from the renderer. Share data through contracts.",
+  },
+  {
+    files: `${frontend}/**/${source}`,
+    mode: "deny",
+    modules: /^@[^/]+\/desktop(?:\/|$)/,
+    workspace: /^apps\/[^/]+\/desktop$/,
+    message: "Talk to the desktop process through the platform interface and preload bridge.",
+  },
+  {
+    files: `apps/*/*/src/**/${source}`,
+    unless: { files: "**/*.spec.{ts,tsx}" },
+    mode: "deny",
+    modules: /^(?:node:)?timers(?:\/promises)?$/,
+    message:
+      "Wait for the event that makes the work ready. Keep time-based behavior in a dedicated scheduler.",
   },
 ];
 

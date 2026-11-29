@@ -1,0 +1,55 @@
+import { expect, test } from "vitest";
+import { lintAppSnippets } from "./lint-snippet.ts";
+
+const rejected = {
+  "web/src/line.ts": [
+    "// Work around startup ordering.\nexport const ready = true;",
+    "code comments",
+  ],
+  "web/src/view.tsx": [
+    "export const view = <div>{/* Render after startup. */}</div>;",
+    "code comments",
+  ],
+  "desktop/src/prose.mjs": [
+    "/** Describes what the code does. */\nexport const ready = true;",
+    "code comments",
+  ],
+  "web/src/later.ts": ["export const later = setTimeout;", "scheduler"],
+  "mobile/src/frame.ts": ["export const nextFrame = window['requestAnimationFrame'];", "scheduler"],
+  "web/src/idle.ts": ["export const { requestIdleCallback: whenIdle } = globalThis;", "scheduler"],
+  "desktop/src/poll.mjs": ["export const poll = global.setInterval;", "scheduler"],
+  "desktop/src/sleep.mjs": [
+    'export { setTimeout as sleep } from "node:timers/promises";',
+    "scheduler",
+  ],
+} satisfies Record<string, [string, string]>;
+
+test("product lint rejects prose and ad hoc scheduling", () => {
+  const sources = Object.fromEntries(
+    Object.entries(rejected).map(([path, [source]]) => [path, source]),
+  );
+  const result = lintAppSnippets(sources);
+  expect(result.status, result.stdout).toBe(1);
+  const diagnostics = result.stdout.split("\n").filter((line) => line.includes("[Error/"));
+  for (const [path, [, message]] of Object.entries(rejected)) {
+    expect(
+      diagnostics.find((line) => line.includes(`${path}:`) && line.includes(message)),
+      result.stdout,
+    ).toBeDefined();
+  }
+});
+
+test("product lint preserves tooling, compiler directives and local timer-shaped APIs", () => {
+  const result = lintAppSnippets({
+    "mobile/scripts/android.ts": 'export { setTimeout as backoff } from "node:timers/promises";',
+    "desktop/src/main.mjs": "/** @param {URL} url */\nexport const location = (url) => url.href;",
+    "desktop/src/preload.cjs": '/** @type {string} */\nexports.name = "hello";',
+    "web/src/env.d.ts": '/// <reference types="vite/client" />',
+    "web/src/abort.ts": "export const deadline = AbortSignal.timeout(500);",
+    "web/src/shadow.ts": "export const start = (setTimeout: () => void) => setTimeout();",
+    "web/src/owner.ts":
+      "export const start = (clock: { setInterval(): void }) => clock.setInterval();",
+    "web/src/string.ts": 'export const literal = "/* oxlint-disable */";',
+  });
+  expect(result.status, result.stdout).toBe(0);
+});

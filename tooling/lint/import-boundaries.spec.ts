@@ -1,3 +1,8 @@
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { lintAppSnippets } from "./lint-snippet.ts";
 
@@ -48,6 +53,40 @@ const rejected = {
     'import { useCallback } from "react"; export const memo = useCallback;',
     "React Compiler",
   ],
+  "web/src/features/layout.ts": [
+    'export { useLayoutEffect } from "react";',
+    "useSyncExternalStore",
+  ],
+  "client/src/react.ts": ['export { useMemo } from "react";', "React Compiler"],
+  "web/src/features/namespace.ts": [
+    'import * as Hooks from "react"; export const effect = Hooks.useEffect;',
+    "named React imports",
+  ],
+  "mobile/src/features/default.ts": [
+    'import React from "react"; export const memo = React.useMemo;',
+    "named React imports",
+  ],
+  "web/src/features/react-barrel.ts": ['export * from "react";', "named React imports"],
+  "web/src/features/react-loader.ts": [
+    'export const load = () => import("react");',
+    "named React imports",
+  ],
+  "mobile/src/features/react-loader.cjs": [
+    'module.exports = require("react").useEffect;',
+    "named React imports",
+  ],
+  "web/src/features/electron.ts": ['import { ipcRenderer } from "electron";', "preload"],
+  "desktop/src/renderer.ts": ['export { App } from "@example/web/app";', "renderer"],
+  "desktop/src/renderer-relative.ts": [
+    'export const load = () => import("../../web/src/app.tsx");',
+    "renderer",
+  ],
+  "web/src/host.ts": ['import "@example/desktop/main";', "desktop process"],
+  "web/src/host-relative.cjs": [
+    'module.exports = require("../../desktop/src/api.mjs");',
+    "desktop process",
+  ],
+  "desktop/src/testing-import.ts": ['import "@example/web/platform/testing";', "renderer"],
 } satisfies Record<string, [string, string]>;
 
 const accepted = {
@@ -76,6 +115,16 @@ const accepted = {
   "web/src/ui/button.ts": 'import "@ui-sdk/react/button";',
   "web/src/ui/hooks/layout.ts": 'export { useEffect } from "react";',
   "mobile/src/ui/hooks/layout.ts": 'export { useMemo } from "react";',
+  "mobile/src/react.ts": 'export { useSyncExternalStore } from "react";',
+  "web/src/react-type.ts":
+    'import type * as React from "react"; export type Child = React.ReactNode;',
+  "desktop/src/main.mjs": 'export { app } from "electron";',
+  "desktop/src/preload.cjs": 'module.exports = require("electron").contextBridge;',
+  "desktop/src/contracts.ts": 'export { greetingSchema } from "@example/contracts";',
+  "desktop/testing/platform.spec.ts":
+    'export { testPlatformExport } from "@example/web/platform/testing";',
+  "web/src/user-loader.ts":
+    'export const load = (require: (id: string) => string) => require("electron");',
 };
 
 test("the import boundary table rejects each forbidden import", () => {
@@ -109,5 +158,110 @@ test("the test-file timer restriction still applies under server, client and web
   expect(diagnostics).toHaveLength(3);
   for (const diagnostic of diagnostics) {
     expect(diagnostic).toContain("eslint(no-restricted-imports)");
+  }
+});
+
+test("workspace imports stay within the product and use public package exports", () => {
+  const root = mkdtempSync(join(tmpdir(), "quintal-import-boundaries-"));
+  try {
+    cpSync(import.meta.dirname, join(root, "tooling/lint"), { recursive: true });
+    const files = {
+      "apps/one/web/package.json": { name: "@one/web" },
+      "apps/one/client/package.json": {
+        name: "@one/client",
+        exports: { ".": "./src/index.ts", "./testing": "./src/testing.ts" },
+      },
+      "apps/two/contracts/package.json": { name: "@team/contracts", exports: "./src/index.ts" },
+      "packages/common/package.json": {
+        name: "@quintal/common",
+        exports: { ".": "./src/index.ts", "./src/public/*": "./src/public/*.ts" },
+      },
+      "apps/one/web/src/internal.ts": "export {};",
+      "apps/one/client/src/index.ts": "export {};",
+      "apps/one/client/src/testing.ts": "export {};",
+      "apps/two/contracts/index.ts": "export {};",
+      "apps/two/contracts/src/index.ts": "export {};",
+      "packages/common/src/index.ts": "export {};",
+      "packages/common/src/public/entry.ts": "export {};",
+      "apps/one/web/src/accepted.ts": [
+        'import "./internal.ts";',
+        'import "@one/client";',
+        'import "@one/client/testing";',
+        'import "@quintal/common";',
+        'import "@quintal/common/src/public/entry";',
+        'import "@team/vendor/src/public";',
+        'import "node:fs";',
+        'export const load = (require: (id: string) => string) => require("@team/contracts");',
+      ].join("\n"),
+      "apps/one/web/src/by-name.ts": 'import "@team/contracts";',
+      "apps/one/web/src/relative.ts": 'export * from "../../../two/contracts/index.ts";',
+      "apps/one/web/src/alias.ts": 'export const load = () => import("other-contracts");',
+      "apps/one/web/src/linked.ts": 'import "../node_modules/other-contracts/index.ts";',
+      "apps/one/web/src/require.cjs": 'module.exports = require("@team/contracts");',
+      "apps/one/web/src/import-type.ts":
+        'export type Contract = import("@team/contracts").Contract;',
+      "apps/one/web/src/package-src.ts": 'import "@one/client/src/index.ts";',
+      "apps/one/web/src/sibling-src.ts": 'import "../../client/src/index.ts";',
+      "apps/one/web/src/shared-src.ts": 'import "../../../../packages/common/src/index.ts";',
+      "apps/one/web/src/shared-subpath.ts": 'import "@quintal/common/src/index.ts";',
+      "apps/one/web/src/shared-link.ts": 'import "../node_modules/common/src/public/entry.ts";',
+      "packages/common/src/foreign-src.ts": 'import "../../../apps/one/client/src/index.ts";',
+      ".oxlintrc.json": {
+        jsPlugins: ["./tooling/lint/import-boundaries.ts"],
+        rules: { "import-boundaries/imports": "error" },
+      },
+    };
+    for (const [path, content] of Object.entries(files)) {
+      const file = join(root, path);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, typeof content === "string" ? content : JSON.stringify(content));
+    }
+    const modules = join(root, "apps/one/web/node_modules");
+    mkdirSync(modules);
+    symlinkSync(join(root, "apps/two/contracts"), join(modules, "other-contracts"), "junction");
+    symlinkSync(join(root, "packages/common"), join(modules, "common"), "junction");
+
+    const oxlint = fileURLToPath(
+      new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")),
+    );
+    const result = spawnSync(
+      process.execPath,
+      [
+        oxlint,
+        "--format",
+        "unix",
+        ...Object.keys(files).filter((file) => /\.(ts|cjs)$/.test(file)),
+      ],
+      { cwd: root, encoding: "utf8" },
+    );
+    if (result.error) throw result.error;
+    expect(result.stderr).toBe("");
+    expect(result.status, result.stdout).toBe(1);
+    const diagnostics = result.stdout.split("\n").filter((line) => line.includes("[Error/"));
+    expect(diagnostics, result.stdout).toHaveLength(12);
+    for (const path of [
+      "by-name.ts",
+      "relative.ts",
+      "alias.ts",
+      "linked.ts",
+      "require.cjs",
+      "import-type.ts",
+    ]) {
+      expect(diagnostics.find((line) => line.includes(`${path}:`))).toContain(
+        "belongs to another product",
+      );
+    }
+    for (const path of [
+      "package-src",
+      "sibling-src",
+      "shared-src",
+      "shared-subpath",
+      "shared-link",
+      "foreign-src",
+    ]) {
+      expect(diagnostics.find((line) => line.includes(`${path}.ts:`))).toContain("public exports");
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

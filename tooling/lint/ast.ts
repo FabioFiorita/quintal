@@ -12,3 +12,13 @@ export function nodeName(node: Node, computed = false): string | undefined {
 export function memberName(node: Node): string | undefined {
   if (node.type === "MemberExpression") return nodeName(node.property, node.computed);
 }
+
+export function isUnshadowed(node: Node, sourceCode: RuleContext["sourceCode"]): boolean {
+  if (node.type !== "Identifier") return false;
+  let scope: ReturnType<typeof sourceCode.getScope> | null = sourceCode.getScope(node);
+  for (; scope; scope = scope.upper) {
+    const variable = scope.set.get(node.name);
+    if (variable) return variable.defs.length === 0;
+  }
+  return true;
+}

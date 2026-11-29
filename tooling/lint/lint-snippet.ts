@@ -7,7 +7,7 @@ import { expect } from "vitest";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
 
-function lintSnippets(snippets: Record<string, string>, parent: string) {
+function lintSnippets(snippets: Record<string, string>, parent: string, args: string[] = []) {
   const directory = mkdtempSync(join(root, parent, ".lint-snippet-"));
   try {
     const files = Object.entries(snippets).map(([filename, source]) => {
@@ -16,7 +16,7 @@ function lintSnippets(snippets: Record<string, string>, parent: string) {
       writeFileSync(file, source);
       return file;
     });
-    const result = spawnSync(process.execPath, [oxlint, "--format", "unix", ...files], {
+    const result = spawnSync(process.execPath, [oxlint, "--format", "unix", ...args, ...files], {
       cwd: root,
       encoding: "utf8",
     });
@@ -32,8 +32,8 @@ export function lintSnippet(source: string, filename = "example.spec.ts") {
   return lintSnippets({ [filename]: source }, ".");
 }
 
-export function lintAppSnippets(snippets: Record<string, string>) {
-  return lintSnippets(snippets, "apps");
+export function lintAppSnippets(snippets: Record<string, string>, args?: string[]) {
+  return lintSnippets(snippets, "apps", args);
 }
 
 export function expectRuleErrors(

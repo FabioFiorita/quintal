@@ -10,6 +10,15 @@
   },
   "overrides": [
     {
+      "files": ["apps/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+      "rules": { "product-rules/no-source-comments": "error" }
+    },
+    {
+      "files": ["apps/*/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}"],
+      "rules": { "product-rules/no-ad-hoc-timers": "error" }
+    },
+    {
       "files": ["**/*.spec.ts", "**/*.spec.tsx"],
       "plugins": ["oxc", "typescript", "unicorn", "vitest"],
       "jsPlugins": ["./tooling/lint/test-rules.ts"],
@@ -150,5 +159,5 @@
     }
   ],
   "ignorePatterns": ["apps/*/web/src/routeTree.gen.ts"],
-  "jsPlugins": ["./tooling/lint/import-boundaries.ts"]
+  "jsPlugins": ["./tooling/lint/import-boundaries.ts", "./tooling/lint/product-rules.ts"]
 }
