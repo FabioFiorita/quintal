@@ -1,6 +1,6 @@
 # Quintal
 
-The monorepo where Fábio builds his apps. The source is licensed under the PolyForm Strict License and will become public, so never commit secrets, credentials or private notes.
+The monorepo where Fábio builds his apps. The source is public under the PolyForm Strict License, so never commit secrets, credentials or private notes.
 
 ## Layout
 
