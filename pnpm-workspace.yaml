@@ -26,6 +26,16 @@ catalog:
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
   electron: 45.5.0
+  expo: 58.1.0
+  expo-constants: 58.0.16
+  expo-crypto: 58.0.9
+  expo-dev-client: 58.0.22
+  expo-linking: 58.0.17
+  expo-localization: 58.0.5
+  expo-router: 58.0.33
+  react-native: 0.88.1
+  react-native-safe-area-context: 5.11.1
+  react-native-screens: 4.30.1
   hono: 4.13.23
   i18next: 27.2.10
   i18next-cli: 1.95.7

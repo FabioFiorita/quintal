@@ -2,6 +2,8 @@ import { expect, test } from "vitest";
 import { lintAppSnippets } from "./lint-snippet.ts";
 
 const rejected = {
+  "mobile/src/features/design.ts": ['import "@expo/ui";', "src/ui"],
+  "mobile/src/features/styles.ts": ['export { StyleSheet } from "react-native";', "src/ui"],
   "web/src/features/posthog.ts": ['import "posthog-js/no-external";', "analytics/posthog.ts"],
   "web/src/features/export.ts": ['window["helloPlatform"];', "Only src/integrations/platform"],
   "web/src/features/direct.ts": [
@@ -44,6 +46,8 @@ const rejected = {
 } satisfies Record<string, [string, string]>;
 
 const accepted = {
+  "mobile/src/ui/field.ts": 'export { StyleSheet } from "react-native";',
+  "mobile/src/ui/button.ts": 'import "@expo/ui";',
   "web/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',
   "web/src/integrations/platform/desktop.ts": "export const bridge = window.helloPlatform;",
   "i18n/src/index.ts": 'import "i18next";',

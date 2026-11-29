@@ -43,7 +43,7 @@ export function createLocalHelloClient(sources: Partial<HelloClientSources> = {}
       signal?.throwIfAborted();
       await runNext("listGreetings");
       signal?.throwIfAborted();
-      const newest = greetings.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
+      const newest = [...greetings].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       return greetingsSchema.parse(newest.slice(0, 50));
     },
     async createGreeting(input: CreateGreeting) {
