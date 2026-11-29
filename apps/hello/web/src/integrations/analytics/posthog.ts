@@ -1,5 +1,5 @@
 import { PostHog } from "posthog-js/no-external";
-import { createAnalytics, declaredProperties } from "./events.ts";
+import { createAnalytics, declaredProperties } from "@hello/analytics/adapter";
 
 const sdkProperties = new Set(["distinct_id", "token", "$process_person_profile"]);
 

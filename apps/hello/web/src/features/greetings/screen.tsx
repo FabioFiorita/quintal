@@ -2,7 +2,7 @@ import { useCreateGreeting, useGreetings } from "@hello/client";
 import { createGreetingSchema, invalidGreetingNameCode } from "@hello/contracts";
 import { useHelloTranslation } from "@hello/i18n";
 import { useForm } from "@tanstack/react-form";
-import { useAnalytics } from "../../integrations/analytics/index.tsx";
+import { useAnalytics } from "@hello/analytics";
 import { usePlatform } from "../../integrations/platform/index.tsx";
 import { Button, Heading, Notice, Surface, TextField } from "../../ui/index.ts";
 import { GreetingExport } from "./greeting-export.tsx";

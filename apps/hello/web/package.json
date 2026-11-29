@@ -15,6 +15,7 @@
     "browser:install": "playwright install --only-shell chromium"
   },
   "dependencies": {
+    "@hello/analytics": "workspace:*",
     "@hello/client": "workspace:*",
     "@hello/contracts": "workspace:*",
     "@hello/i18n": "workspace:*",

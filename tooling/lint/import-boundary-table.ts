@@ -15,6 +15,13 @@ const hono = /(?:^|\/)hono(?:\/|$)|^@hono\/zod-openapi(?:\/|$)/i;
 
 export const importBoundaries: readonly Boundary[] = [
   {
+    files: `${frontend}/**/${source}`,
+    unless: { files: `${frontend}/src/integrations/analytics/**` },
+    mode: "deny",
+    modules: /^@[^/]+\/analytics\/adapter$/,
+    message: "Only src/integrations/analytics may use the analytics adapter entry.",
+  },
+  {
     files: "**/*",
     unless: { files: "apps/*/web/src/integrations/analytics/posthog.ts" },
     mode: "deny",

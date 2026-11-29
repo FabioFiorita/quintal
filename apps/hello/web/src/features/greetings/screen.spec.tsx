@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createHelloQueryClient, createHelloRouter, HelloWeb } from "../../app.tsx";
 
-import { createLocalAnalytics } from "../../integrations/analytics/local.ts";
+import { createLocalAnalytics } from "@hello/analytics/local";
 import { webPlatform } from "../../integrations/platform/desktop.ts";
 import type { Platform } from "../../integrations/platform/index.tsx";
 import { createLocalPlatform } from "../../integrations/platform/local.ts";

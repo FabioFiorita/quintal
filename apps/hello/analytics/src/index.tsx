@@ -18,3 +18,5 @@ export function useAnalytics() {
   if (!analytics) throw new Error("AnalyticsProvider is missing.");
   return analytics;
 }
+
+export type { Analytics, AnalyticsEntry } from "./events.ts";

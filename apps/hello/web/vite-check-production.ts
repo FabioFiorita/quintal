@@ -20,7 +20,7 @@ export function checkProductionBuild(): Plugin {
         "./src/integrations/platform/local.ts",
         "./src/integrations/platform/development.ts",
       ];
-      if (!desktopDevelopment) paths.push("./src/integrations/analytics/local.ts");
+      if (!desktopDevelopment) paths.push("../analytics/src/local.ts");
       if (!localClientRequested) paths.push("../client/src/local.ts");
 
       for (const output of Object.values(bundle)) {
