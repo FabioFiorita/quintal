@@ -8,11 +8,6 @@ import { createLocalAnalytics } from "@hello/analytics/local";
 import { browserPlatform } from "./integrations/platform/desktop.ts";
 import { createDevelopmentPlatform } from "./integrations/platform/development.ts";
 
-const posthogKey = import.meta.env.VITE_POSTHOG_KEY?.trim();
-const localAnalytics = import.meta.env.DEV || import.meta.env.MODE === "desktop-development";
-if (!localAnalytics && !posthogKey) {
-  throw new Error("Set VITE_POSTHOG_KEY when building the production web app.");
-}
 declare global {
   interface Window {
     __helloAnalytics?: ReturnType<typeof createLocalAnalytics>["read"];
@@ -20,10 +15,15 @@ declare global {
 }
 
 async function startupAnalytics() {
-  if (localAnalytics && !posthogKey) {
+  const posthogKey = import.meta.env.VITE_POSTHOG_KEY?.trim();
+  const development = import.meta.env.DEV || import.meta.env.MODE === "desktop-development";
+  if (development && !posthogKey) {
     const { analytics, read } = createLocalAnalytics();
     window.__helloAnalytics = read;
     return analytics;
+  }
+  if (!posthogKey) {
+    throw new Error("Set VITE_POSTHOG_KEY when building the production web app.");
   }
   return (await import("./integrations/analytics/posthog.ts")).createPostHogAnalytics(posthogKey);
 }

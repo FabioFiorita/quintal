@@ -20,9 +20,14 @@ before evaluating the local fixtures.
 
 ## Analytics
 
-Use `v analytics` after opening the app to see `screen_viewed` with
+Start verification without `EXPO_PUBLIC_POSTHOG_KEY` to use the development
+recorder. Use `v analytics` after opening the app to see `screen_viewed` with
 `screen: "greetings"`. After creating Ada, it also contains one
 `greeting_created` for the same screen, with no name field. A rejected
 name or a held submission produces no creation event.
 
-Mobile records to the shared local recorder. There is no mobile PostHog adapter yet.
+A configured key selects PostHog. Release startup requires the key. The
+shared contract tests use the real mobile SDK with an intercepted HTTP
+transport, and the release export check verifies the adapter ships without
+the development recorder. Delivery to PostHog remains unverified until a
+project key is available.

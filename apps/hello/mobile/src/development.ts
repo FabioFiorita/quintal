@@ -1,4 +1,4 @@
-import type { AnalyticsEntry } from "@hello/analytics";
+import { createLocalAnalytics } from "@hello/analytics/local";
 import type { HelloClient } from "@hello/client";
 import { createLocalHelloClient } from "@hello/client/local";
 import { createHelloI18n } from "@hello/i18n";
@@ -71,6 +71,7 @@ export function developmentSetup(scenario: Scenario | undefined) {
   };
 }
 
-export function reportAnalytics(entry: AnalyticsEntry) {
-  console.info(`HELLO_ANALYTICS ${JSON.stringify(entry)}`);
+export function createDevelopmentAnalytics() {
+  return createLocalAnalytics((entry) => console.info(`HELLO_ANALYTICS ${JSON.stringify(entry)}`))
+    .analytics;
 }
