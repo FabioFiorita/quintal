@@ -30,6 +30,14 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
+    unless: { files: "apps/*/mobile/src/integrations/analytics/posthog.ts" },
+    mode: "deny",
+    modules: /^posthog-react-native(?:\/|$)/,
+    message:
+      "Only mobile src/integrations/analytics/posthog.ts may import the PostHog React Native SDK.",
+  },
+  {
+    files: "**/*",
     unless: { files: "apps/*/i18n/**" },
     mode: "deny",
     modules: /^(?:i18next|react-i18next)(?:\/|$)/,

@@ -1,5 +1,4 @@
 import { AnalyticsProvider } from "@hello/analytics";
-import { createLocalAnalytics } from "@hello/analytics/local";
 import { createHelloClient, HelloClientProvider } from "@hello/client";
 import { createHelloI18n, HelloI18nProvider } from "@hello/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -7,12 +6,13 @@ import { getLocales } from "expo-localization";
 import { Stack } from "expo-router";
 import { Fragment, use, useState, useSyncExternalStore } from "react";
 import type { Scenario } from "../development.ts";
+import { startupAnalytics } from "../integrations/analytics/startup.ts";
 
 const development = __DEV__
   ? (require("../development.ts") as typeof import("../development.ts"))
   : undefined;
 const language = createHelloI18n(getLocales().map(({ languageTag }) => languageTag));
-const { analytics } = createLocalAnalytics(development?.reportAnalytics);
+const analytics = startupAnalytics();
 const links = development?.developmentLinks ?? {
   getScenario: () => undefined,
   subscribe: () => () => undefined,

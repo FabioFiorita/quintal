@@ -8,7 +8,8 @@
     "android:build": "node scripts/android.ts",
     "dev": "expo start --dev-client",
     "typecheck": "tsc",
-    "test": "pnpm --filter @hello/i18n lint:translations"
+    "test": "pnpm --filter @hello/i18n lint:translations && vitest run && pnpm release:check",
+    "release:check": "node scripts/check-release.ts"
   },
   "dependencies": {
     "@hello/analytics": "workspace:*",
@@ -25,6 +26,7 @@
     "expo-linking": "catalog:",
     "expo-localization": "catalog:",
     "expo-router": "catalog:",
+    "posthog-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
     "react-native-safe-area-context": "catalog:",
@@ -34,6 +36,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "babel-plugin-react-compiler": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
