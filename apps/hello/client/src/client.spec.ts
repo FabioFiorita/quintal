@@ -1,8 +1,8 @@
+import { createHelloClient, HelloContractError } from "@hello/client";
+import { createLocalHelloClient, type HelloClientSources } from "@hello/client/local";
+import { testHelloClient } from "@hello/client/testing";
 import { createTestApp } from "@hello/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { createHelloClient, HelloContractError } from "./index.ts";
-import { createLocalHelloClient, type HelloClientSources } from "./local.ts";
-import { testHelloClient } from "./testing.ts";
 
 const url = "http://hello.test";
 let server: Awaited<ReturnType<typeof createTestApp>>;

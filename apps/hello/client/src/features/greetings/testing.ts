@@ -1,8 +1,8 @@
 import { QueryClient } from "@tanstack/react-query";
 import { beforeEach, describe, expect, test } from "vitest";
-import type { HelloClient } from "./client.ts";
-import { HelloApiError } from "./errors.ts";
-import type { HelloClientSources } from "./local.ts";
+import type { HelloClient } from "../../client.ts";
+import { HelloApiError } from "../../errors.ts";
+import type { HelloClientSources } from "../../local.ts";
 import { createGreetingMutationOptions, greetingsQueryOptions } from "./queries.ts";
 
 export function testHelloClient(

@@ -1,54 +1,6 @@
-import {
-  greetingSchema,
-  greetingsSchema,
-  apiErrorSchema,
-  type CreateGreeting,
-  type Greeting,
-  type Greetings,
-} from "@hello/contracts";
-import type { HelloApp } from "@hello/server";
-import { hc } from "hono/client";
-import { HelloApiError, HelloContractError } from "./errors.ts";
-
-interface ApiResponse {
-  readonly ok: boolean;
-  readonly status: number;
-  json(): Promise<unknown>;
-}
-
-async function readBody<T>(response: ApiResponse, schema: { parse(value: unknown): T }) {
-  try {
-    return schema.parse(await response.json());
-  } catch (cause) {
-    throw new HelloContractError(response.status, cause);
-  }
-}
-
-async function readResponse<T>(response: ApiResponse, schema: { parse(value: unknown): T }) {
-  if (!response.ok) {
-    throw new HelloApiError(response.status, await readBody(response, apiErrorSchema));
-  }
-  return readBody(response, schema);
-}
+import type { CreateGreeting, Greeting, Greetings } from "@hello/contracts";
 
 export interface HelloClient {
   listGreetings(signal?: AbortSignal): Promise<Greetings>;
   createGreeting(input: CreateGreeting): Promise<Greeting>;
-}
-
-export function createHelloClient(
-  baseUrl: string,
-  options?: { fetch?: typeof fetch },
-): HelloClient {
-  const rpc = hc<HelloApp>(baseUrl, options);
-  return {
-    async listGreetings(signal?: AbortSignal) {
-      const response = await rpc.greetings.$get(undefined, { init: { signal } });
-      return readResponse(response, greetingsSchema);
-    },
-    async createGreeting(input: CreateGreeting) {
-      const response = await rpc.greetings.$post({ json: input });
-      return readResponse(response, greetingSchema);
-    },
-  };
 }

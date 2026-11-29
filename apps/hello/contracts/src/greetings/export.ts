@@ -1,4 +1,4 @@
-import type { Greeting } from "../index.ts";
+import type { Greeting } from "./schemas.ts";
 
 export type GreetingExport = { status: "saved"; location: string } | { status: "cancelled" };
 

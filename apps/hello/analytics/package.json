@@ -4,7 +4,7 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.tsx",
+    ".": "./src/react.tsx",
     "./adapter": "./src/events.ts",
     "./local": "./src/local.ts",
     "./testing": "./src/testing.ts"
