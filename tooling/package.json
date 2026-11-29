@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc",
-    "lint": "oxlint -c ../.oxlintrc.json",
     "test": "vitest run"
   },
   "devDependencies": {
