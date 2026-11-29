@@ -8,6 +8,23 @@
   },
   "overrides": [
     {
+      "files": ["**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["hono/client", "hono/client/**"],
+                "message": "Only apps/*/client may import hono/client. Use the product's @<product>/client package."
+              }
+            ]
+          }
+        ]
+      },
+      "excludeFiles": ["apps/*/client/**"]
+    },
+    {
       "files": ["**/*.spec.ts", "**/*.spec.tsx"],
       "plugins": ["oxc", "typescript", "unicorn", "vitest"],
       "jsPlugins": ["./tooling/lint/test-rules.ts"],
@@ -54,6 +71,12 @@
               {
                 "name": "timers/promises",
                 "message": "Await the event or advance fake timers."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["hono/client", "hono/client/**"],
+                "message": "Only apps/*/client may import hono/client. Use the product's @<product>/client package."
               }
             ]
           }
@@ -122,6 +145,10 @@
               {
                 "group": ["drizzle-orm", "drizzle-orm/**"],
                 "message": "Only tables.ts and store.ts import Drizzle ORM."
+              },
+              {
+                "group": ["hono/client", "hono/client/**"],
+                "message": "Only apps/*/client may import hono/client. Use the product's @<product>/client package."
               }
             ]
           }
@@ -184,6 +211,146 @@
                 "message": "Await the event or advance fake timers."
               }
             ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/*/client/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@*/server", "@*/server/**"],
+                "allowTypeImports": true,
+                "message": "Client code may import only types from the server package. Use the product's contracts for values. The server/testing entry is for specs."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/*/client/**/*.spec.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@*/server", "@*/server/**", "!@*/server/testing"],
+                "allowTypeImports": true,
+                "message": "Client code may import only types from the server package. Use the product's contracts for values. The server/testing entry is for specs."
+              }
+            ],
+            "paths": [
+              {
+                "name": "node:timers",
+                "importNames": ["setTimeout", "setInterval"],
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "timers",
+                "importNames": ["setTimeout", "setInterval"],
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "node:timers/promises",
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "timers/promises",
+                "message": "Await the event or advance fake timers."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/*/{mobile,web}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["hono", "hono/**", "@hono/**"],
+                "message": "Import the product's @<product>/client package for API calls."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "globals": [
+              {
+                "name": "fetch",
+                "message": "Use the product's @<product>/client package for API calls."
+              }
+            ],
+            "checkGlobalObject": true,
+            "globalObjects": ["global", "window", "self"]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/*/{mobile,web}/**/*.spec.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["hono", "hono/**", "@hono/**"],
+                "message": "Import the product's @<product>/client package for API calls."
+              }
+            ],
+            "paths": [
+              {
+                "name": "node:timers",
+                "importNames": ["setTimeout", "setInterval"],
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "timers",
+                "importNames": ["setTimeout", "setInterval"],
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "node:timers/promises",
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "timers/promises",
+                "message": "Await the event or advance fake timers."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "globals": [
+              {
+                "name": "setTimeout",
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "setInterval",
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "fetch",
+                "message": "Use the product's @<product>/client package for API calls."
+              }
+            ],
+            "checkGlobalObject": true,
+            "globalObjects": ["global", "window", "self"]
           }
         ]
       }

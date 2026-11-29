@@ -13,6 +13,7 @@ The monorepo where Fábio builds his apps. The source is public under the PolyFo
 
 - **Feature.** One folder per capability under `src/features/`, with its behavior tests alongside.
 - **Contract.** Zod schemas and inferred types for data crossing an app boundary, exported as TypeScript source.
+- **Client.** The product package that owns API calls, response validation, and shared queries used by screens.
 - **Integration.** The only module allowed to import an outside vendor's SDK. Quintal has none yet.
 - **Screen.** The UI for one route or destination.
 - **Job.** A background or scheduled task with its own entry point.

@@ -1,23 +1,14 @@
 import type { Greeting } from "@hello/contracts";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
-import { getPlatformProxy } from "wrangler";
-import { readMigrations } from "../../../scripts/migrations.ts";
-import { createApp } from "../../app.ts";
-import { greetingStore } from "./store.ts";
+import { createTestApp } from "../../../testing.ts";
 
-const app = createApp();
 const createdAt = "2026-01-01T00:00:00.000Z";
-let platform: Awaited<ReturnType<typeof getPlatformProxy<Env>>> | undefined;
+let server: Awaited<ReturnType<typeof createTestApp>>;
 let nextId: number;
 let now: string;
 
 function request(path: string, init?: RequestInit) {
-  if (!platform) throw new Error("Local D1 setup failed");
-  return app.request(path, init, {
-    greetings: greetingStore(platform.env.DB),
-    newId: () => `00000000-0000-4000-8000-${String(++nextId).padStart(12, "0")}`,
-    now: () => now,
-  });
+  return server.fetch(`http://hello.test${path}`, init);
 }
 
 function post(body: string) {
@@ -29,26 +20,24 @@ function post(body: string) {
 }
 
 beforeAll(async () => {
-  platform = await getPlatformProxy<Env>({ persist: false, remoteBindings: false });
-  const db = platform.env.DB;
-  for (const migration of await readMigrations()) {
-    const statements = migration.split("--> statement-breakpoint").filter((sql) => sql.trim());
-    await db.batch(statements.map((sql) => db.prepare(sql)));
-  }
+  server = await createTestApp({
+    newId: () => `00000000-0000-4000-8000-${String(++nextId).padStart(12, "0")}`,
+    now: () => now,
+  });
 });
 
 beforeEach(async () => {
-  await platform?.env.DB.prepare("DELETE FROM greetings").run();
+  await server.reset();
   nextId = 0;
   now = createdAt;
 });
 
 afterAll(async () => {
-  await platform?.dispose();
+  await server?.dispose();
 });
 
 test("health reports that the app is running", async () => {
-  const response = await app.request("/health");
+  const response = await request("/health");
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ status: "ok" });
 });
