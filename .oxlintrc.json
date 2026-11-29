@@ -10,6 +10,7 @@
     {
       "files": ["**/*.spec.ts", "**/*.spec.tsx"],
       "plugins": ["oxc", "typescript", "unicorn", "vitest"],
+      "jsPlugins": ["./tooling/lint/test-rules.ts"],
       "rules": {
         "vitest/no-focused-tests": "error",
         "vitest/no-disabled-tests": "error",
@@ -69,7 +70,10 @@
             "property": "now",
             "message": "Pass elapsed time in as a value or use fake timers."
           }
-        ]
+        ],
+        "test-rules/no-test-overrides": "error",
+        "test-rules/no-sleep-helpers": "error",
+        "test-rules/no-wall-clock": "error"
       }
     }
   ]
