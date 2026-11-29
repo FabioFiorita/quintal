@@ -1,11 +1,13 @@
 import { useCreateGreeting, useGreetings } from "@hello/client";
-import { createGreetingSchema } from "@hello/contracts";
+import { createGreetingSchema, invalidGreetingNameCode } from "@hello/contracts";
+import { useHelloTranslation } from "@hello/i18n";
 import { useForm } from "@tanstack/react-form";
 import { Button, Heading, Notice, Surface, TextField } from "../../ui/index.ts";
 import { GreetingList } from "./greeting-list.tsx";
 import { GreetingMark } from "./greeting-mark.tsx";
 
 export function GreetingsScreen() {
+  const t = useHelloTranslation();
   const greetings = useGreetings();
   const creation = useCreateGreeting();
   const form = useForm({
@@ -20,7 +22,7 @@ export function GreetingsScreen() {
     <main className="mx-auto max-w-2xl px-4 pt-10 pb-12 sm:px-8 sm:pt-16">
       <header className="mb-7 space-y-3">
         <GreetingMark />
-        <Heading level={1}>Greetings</Heading>
+        <Heading level={1}>{t("greetings.title")}</Heading>
       </header>
       <Surface>
         <form
@@ -37,9 +39,13 @@ export function GreetingsScreen() {
                 <TextField
                   id="greeting-name"
                   name={field.name}
-                  label="Name"
+                  label={t("greetings.name")}
                   value={field.state.value}
-                  error={field.state.meta.errors[0]?.message}
+                  error={
+                    field.state.meta.errors[0]?.message === invalidGreetingNameCode
+                      ? t("greetings.invalidName")
+                      : undefined
+                  }
                   onChange={(event) => field.handleChange(event.target.value)}
                 />
               )}
@@ -47,36 +53,36 @@ export function GreetingsScreen() {
             <Button
               type="submit"
               busy={creation.isPending}
-              busyLabel="Adding…"
+              busyLabel={t("greetings.adding")}
               className="w-full sm:mt-7 sm:w-auto"
             >
-              Add greeting
+              {t("greetings.add")}
             </Button>
           </div>
           {creation.isError && (
             <Notice state="error" inline>
-              Could not add the greeting. Try again.
+              {t("greetings.addFailure")}
             </Notice>
           )}
         </form>
       </Surface>
       <section aria-labelledby="recent-greetings" className="mt-8 space-y-3">
         <Heading level={2} id="recent-greetings">
-          Recent greetings
+          {t("greetings.recent")}
         </Heading>
         {greetings.isPending || (greetings.isFetching && greetings.isError) ? (
-          <Notice state="loading">Loading greetings…</Notice>
+          <Notice state="loading">{t("greetings.loading")}</Notice>
         ) : greetings.isError ? (
           <Notice state="error">
-            <span>Could not load greetings.</span>
+            <span>{t("greetings.loadFailure")}</span>
             <Button type="button" tone="secondary" onClick={() => void greetings.refetch()}>
-              Retry
+              {t("greetings.retry")}
             </Button>
           </Notice>
         ) : greetings.data.length > 0 ? (
           <GreetingList greetings={greetings.data} />
         ) : (
-          <Notice state="empty">No greetings yet.</Notice>
+          <Notice state="empty">{t("greetings.empty")}</Notice>
         )}
       </section>
     </main>

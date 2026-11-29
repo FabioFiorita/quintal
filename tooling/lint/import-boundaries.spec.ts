@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { lintAppSnippets } from "./lint-snippet.ts";
 
 const rejected = {
+  "web/src/i18n.ts": ['import "react-i18next";', "product's i18n package"],
   "web/src/ui/contract.ts": ['import "@example/contracts";', "Keep src/ui generic"],
   "web/src/ui/client.ts": ['import "@example/client/local";', "Keep src/ui generic"],
   "web/src/ui/feature.ts": ['import "../features/greetings";', "Keep src/ui generic"],
@@ -37,6 +38,7 @@ const rejected = {
 } satisfies Record<string, [string, string]>;
 
 const accepted = {
+  "i18n/src/index.ts": 'import "i18next";',
   "server/db/tables.ts": 'import "drizzle-orm/sqlite-core";',
   "server/db/store.ts": 'import "drizzle-orm/d1";',
   "server/http/routes.ts": 'import "hono/http-exception";',

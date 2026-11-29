@@ -2,12 +2,14 @@ import { z } from "zod";
 
 export const healthSchema = z.object({ status: z.literal("ok") });
 
+export const invalidGreetingNameCode = "invalid_name_length";
+
 export const createGreetingSchema = z.object({
   name: z
     .string()
     .overwrite((name) => name.trim().replace(/\s+/g, " "))
     .refine((name) => name.length >= 1 && name.length <= 80, {
-      message: "Enter a name between 1 and 80 characters.",
+      message: invalidGreetingNameCode,
     })
     .describe("Trimmed and whitespace-collapsed before the 1–80 character check."),
 });

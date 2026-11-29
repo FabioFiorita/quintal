@@ -1,0 +1,15 @@
+export default {
+  "app.title": "Hello",
+  "greetings.title": "Greetings",
+  "greetings.name": "Name",
+  "greetings.add": "Add greeting",
+  "greetings.adding": "Adding…",
+  "greetings.addFailure": "Could not add the greeting. Try again.",
+  "greetings.recent": "Recent greetings",
+  "greetings.loading": "Loading greetings…",
+  "greetings.loadFailure": "Could not load greetings.",
+  "greetings.retry": "Retry",
+  "greetings.empty": "No greetings yet.",
+  "greetings.invalidName": "Enter a name between 1 and 80 characters.",
+  "greetings.message": "Hello, {{name}}!",
+} as const;

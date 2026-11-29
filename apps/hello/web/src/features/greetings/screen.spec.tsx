@@ -1,4 +1,5 @@
 import { createLocalHelloClient } from "@hello/client/local";
+import { createHelloI18n, type HelloI18n } from "@hello/i18n";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -9,11 +10,13 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
   let client: ReturnType<typeof createLocalHelloClient>;
   let queryClient: ReturnType<typeof createHelloQueryClient>;
   let root: Root;
+  let i18n: HelloI18n;
   let container: HTMLDivElement;
 
   beforeEach(async () => {
     await page.viewport(width, 760);
     client = createLocalHelloClient();
+    i18n = await createHelloI18n(["en"]);
     queryClient = createHelloQueryClient();
     container = document.createElement("div");
     document.body.append(container);
@@ -28,7 +31,7 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
 
   function openGreetings() {
     const router = createHelloRouter(createMemoryHistory({ initialEntries: ["/"] }));
-    root.render(<HelloWeb client={client} queryClient={queryClient} router={router} />);
+    root.render(<HelloWeb client={client} i18n={i18n} queryClient={queryClient} router={router} />);
   }
 
   async function capture(state: string) {
@@ -128,5 +131,24 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
     expect(range.getClientRects().length).toBeGreaterThan(1);
     expect(document.documentElement.scrollWidth).toBe(width);
     await capture("long-name");
+  });
+
+  test("renders a greeting and its validation message in pt-BR", async () => {
+    i18n = await createHelloI18n(["pt-BR"]);
+    await client.createGreeting({ name: "Ada Lovelace" });
+    openGreetings();
+
+    const region = page.getByRole("region", { name: "Saudações recentes" });
+    await expect
+      .element(page.getByRole("heading", { name: "Saudações", exact: true }))
+      .toBeVisible();
+    await expect.element(region.getByRole("listitem")).toHaveTextContent("Olá, Ada Lovelace!");
+    await capture("pt-BR-loaded");
+
+    await page.getByRole("button", { name: "Adicionar saudação" }).click();
+    await expect
+      .element(page.getByRole("textbox", { name: "Nome" }))
+      .toHaveAccessibleDescription("Digite um nome entre 1 e 80 caracteres.");
+    await capture("pt-BR-invalid-name");
   });
 });
