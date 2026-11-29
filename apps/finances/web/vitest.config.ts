@@ -1,0 +1,22 @@
+import { playwright } from "@vitest/browser-playwright";
+import { defineConfig, mergeConfig } from "vitest/config";
+import shared from "../../../tooling/vitest.shared.ts";
+import web from "./vite.config.ts";
+
+export default mergeConfig(
+  web,
+  mergeConfig(
+    shared,
+    defineConfig({
+      test: {
+        maxWorkers: 1,
+        browser: {
+          enabled: true,
+          headless: true,
+          provider: playwright(),
+          instances: [{ browser: "chromium" }],
+        },
+      },
+    }),
+  ),
+);
