@@ -1,0 +1,21 @@
+{
+  "name": "@quintal/tooling",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "lint": "oxlint -c ../.oxlintrc.json",
+    "format": "cd .. && oxfmt",
+    "format:check": "cd .. && oxfmt --check",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

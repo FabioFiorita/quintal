@@ -1,0 +1,25 @@
+# Quintal
+
+The monorepo where Fábio builds his apps. The source is licensed under the PolyForm Strict License and will become public, so never commit secrets, credentials or private notes.
+
+## Layout
+
+- `apps/<product>/<part>`: one folder per product. Parts are things like `contracts`, `server`, `mobile`, `web`, `desktop` and `site`. Packages are named `@<product>/<part>`.
+- `packages/<name>`: code used by two or more products, named `@quintal/<name>`. A package moves here only when a second product needs it. Until then it lives in the product.
+- `tooling/`: shared configuration and repository checks (`@quintal/tooling`).
+- `.agents/skills/`: skills for coding agents. `.claude/skills` links to it.
+
+## Rules
+
+1. **Scripts are the interface.** Every package exposes `typecheck`, `lint`, `format`, `format:check` and `test` where they apply. Hooks, CI and agents call those, or `pnpm check` at the root. The `commit-msg` hook runs the commit message check with Node.
+2. **Vendors sit behind our own module.** Only that module imports the vendor's SDK.
+3. **Prefer standards:** OpenAPI, plain SQL migrations, OAuth, Conventional Commits.
+4. **Stable releases only.** No beta or release-candidate dependency and no patched dependency without a written reason next to it. Versions are exact and live in the catalog in `pnpm-workspace.yaml`.
+5. **Shared packages export TypeScript source.** There is no build step between packages.
+
+## Working here
+
+- Run `pnpm check` before you push. It must pass.
+- Commits and PR titles follow Conventional Commits. The `commit-msg` hook checks commits.
+- One concern per PR, kept small. Fábio reads every change.
+- The planned app stack is Node 24, pnpm, TypeScript and Effect; Cloudflare Workers and D1; Expo; Vitest; oxlint and oxfmt. Adding a tool needs Fábio's approval.
