@@ -225,6 +225,9 @@ catalogs:
     '@vitest/browser-playwright':
       specifier: 5.1.2
       version: 5.1.2
+    agent-browser:
+      specifier: 0.45.0
+      version: 0.45.0
     babel-plugin-react-compiler:
       specifier: 1.0.0
       version: 1.0.0
@@ -499,6 +502,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
+      agent-browser:
+        specifier: 'catalog:'
+        version: 0.45.0
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -507,6 +513,45 @@ importers:
         version: 5.1.2(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
 packages:
+
+  '@agent-browser/cli-darwin-arm64@0.45.0':
+    resolution: {integrity: sha512-5oXJso0waXDJ4JhRlf0HMFWPfzCVGCDsAmQKrN05cDluqCCUj55ImWK0XEtiFkjwdJDpHJIJV3f6OOJD+K85Bg==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@agent-browser/cli-darwin-x64@0.45.0':
+    resolution: {integrity: sha512-ILY9co+hxsupMFvKsh+qi3+5I2QiDM44eEgf/3S8scKpP4rVX/vXEk6gScJQ9fw4qQyg37A58JLqbVSZbKUsbw==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@agent-browser/cli-linux-arm64-gnu@0.45.0':
+    resolution: {integrity: sha512-CpYFt3QaKtnKoytgXHt/pdQjN5ZSC179YrXXhLATEGxNhyJgfuSyHGPrAtfSJ1EKDEWwhcf7Lm1yn7UKBiT8XQ==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@agent-browser/cli-linux-arm64-musl@0.45.0':
+    resolution: {integrity: sha512-LN9wXyxic18Lotfdm0K3KN/Q5dHkYJgXL+ppx4PyGMe2p0mGdOmvQsrNLF+e2iyk9+KLWWN8Y7DnJ9kejrGs3w==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@agent-browser/cli-linux-x64-gnu@0.45.0':
+    resolution: {integrity: sha512-3Ep+BDxFHLEqPElw/68w1OWJNs+/ucQ9RvJ47O2weqsXCLvjiDF2pmVhteXcMgbH0hUI3QK6+LG3/2ZIuC2jBQ==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@agent-browser/cli-linux-x64-musl@0.45.0':
+    resolution: {integrity: sha512-Tv3kZpTPFUZ7HFJj4yv5RX7ZkYaopnV9ARanKqpNI2H+hyHpV1Nb9icVLyshZdUCMRyU5rem6+YD5ZIXjv2HOg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@agent-browser/cli-win32-x64-msvc@0.45.0':
+    resolution: {integrity: sha512-rxOyErhSwNpEh9o+fJke8NCGrVRJ0j3BtdsX7HV5qpHq2OE0UDPgkIZFPaz+bzjRLCmqTNXLh20NAFqWDYXoRQ==}
+    cpu: [x64, arm64]
+    os: [win32]
 
   '@asteasolutions/zod-to-openapi@9.1.0':
     resolution: {integrity: sha512-pLMeRgRYS7/vZIgAAkOe2P6+XGTifR1MT9pqDoxZ11EmcJJ+DPmdPqLN8ZZF4U8R9KHCCQCS9c2wtuE8wSrfkw==}
@@ -2370,6 +2415,11 @@ packages:
     resolution: {integrity: sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==}
     engines: {node: '>=6.5'}
 
+  agent-browser@0.45.0:
+    resolution: {integrity: sha512-lzdtbRwTthLy/2FyxYBWpiI7rg6CGojoVjym1UP59hWwdTYDGSO13XwzQiEvYaInvDstHmNC5UBW7rXp6vMXMA==}
+    engines: {node: '>=22.0.0'}
+    hasBin: true
+
   agentkeepalive@4.6.0:
     resolution: {integrity: sha512-kja8j7PjmncONqaTsB8fQ+wE2mSU2DJ9D4XKoJ5PFWIdRMa6SLSN1ff4mOr4jCbfRSsxR4keIiySJU0N9T5hIQ==}
     engines: {node: '>= 8.0.0'}
@@ -3507,6 +3557,27 @@ packages:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
+
+  '@agent-browser/cli-darwin-arm64@0.45.0':
+    optional: true
+
+  '@agent-browser/cli-darwin-x64@0.45.0':
+    optional: true
+
+  '@agent-browser/cli-linux-arm64-gnu@0.45.0':
+    optional: true
+
+  '@agent-browser/cli-linux-arm64-musl@0.45.0':
+    optional: true
+
+  '@agent-browser/cli-linux-x64-gnu@0.45.0':
+    optional: true
+
+  '@agent-browser/cli-linux-x64-musl@0.45.0':
+    optional: true
+
+  '@agent-browser/cli-win32-x64-msvc@0.45.0':
+    optional: true
 
   '@asteasolutions/zod-to-openapi@9.1.0(zod@4.6.7)':
     dependencies:
@@ -4833,6 +4904,16 @@ snapshots:
   abort-controller@3.0.0:
     dependencies:
       event-target-shim: 5.0.1
+
+  agent-browser@0.45.0:
+    optionalDependencies:
+      '@agent-browser/cli-darwin-arm64': 0.45.0
+      '@agent-browser/cli-darwin-x64': 0.45.0
+      '@agent-browser/cli-linux-arm64-gnu': 0.45.0
+      '@agent-browser/cli-linux-arm64-musl': 0.45.0
+      '@agent-browser/cli-linux-x64-gnu': 0.45.0
+      '@agent-browser/cli-linux-x64-musl': 0.45.0
+      '@agent-browser/cli-win32-x64-msvc': 0.45.0
 
   agentkeepalive@4.6.0:
     dependencies:

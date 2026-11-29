@@ -6,6 +6,7 @@ import { defineConfig } from "vite";
 import { excludeLocalClient } from "./vite-check-local-client.ts";
 
 export default defineConfig({
+  cacheDir: process.env.HELLO_WEB_CACHE_DIR,
   plugins: [
     tanstackRouter({ target: "react" }),
     react(),

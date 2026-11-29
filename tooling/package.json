@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "agent-browser": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }
