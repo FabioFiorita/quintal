@@ -1,14 +1,7 @@
 import { PostHog } from "posthog-js/no-external";
-import { createAnalytics } from "./events.ts";
+import { createAnalytics, declaredProperties } from "./events.ts";
 
-const captureProperties = new Set([
-  "screen",
-  "count",
-  "boundary",
-  "distinct_id",
-  "token",
-  "$process_person_profile",
-]);
+const sdkProperties = new Set(["distinct_id", "token", "$process_person_profile"]);
 
 export function createPostHogAnalytics(
   key: string,
@@ -34,13 +27,20 @@ export function createPostHogAnalytics(
     person_profiles: "never",
     rageclick: false,
     request_batching: false,
-    before_send: (event) =>
-      event && {
+    before_send: (event) => {
+      if (!event) return null;
+      const properties = declaredProperties(event.event, event.properties);
+      if (!properties) return null;
+      return {
         ...event,
-        properties: Object.fromEntries(
-          Object.entries(event.properties ?? {}).filter(([key]) => captureProperties.has(key)),
-        ),
-      },
+        properties: {
+          ...Object.fromEntries(
+            Object.entries(event.properties ?? {}).filter(([key]) => sdkProperties.has(key)),
+          ),
+          ...properties,
+        },
+      };
+    },
   });
   return createAnalytics(({ event, properties }) => sdk.capture(event, properties));
 }

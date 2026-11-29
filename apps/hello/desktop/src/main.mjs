@@ -4,6 +4,8 @@ import { greetingsSchema } from "@hello/contracts";
 import { serializeGreetings } from "@hello/web/platform/bridge";
 import { app, BrowserWindow, dialog, ipcMain, protocol, session } from "electron";
 
+import { forwardApiRequest, readApiOrigin } from "./api.mjs";
+
 const appUrl = "hello://app/";
 const csp = [
   "default-src 'none'",
@@ -25,31 +27,14 @@ function isAppUrl(url) {
   return url.protocol === "hello:" && url.host === "app" && !url.username && !url.password;
 }
 
-/** @param {Request} request */
-async function serve(request) {
+/**
+ * @param {Request} request
+ * @param {URL} apiOrigin
+ */
+async function serve(request, apiOrigin) {
   const url = new URL(request.url);
   if (!isAppUrl(url)) return new Response(null, { status: 403 });
-  if (url.pathname === "/api/greetings" && ["GET", "POST"].includes(request.method)) {
-    const worker = new URL(process.env.HELLO_DESKTOP_WORKER_URL ?? "http://127.0.0.1:8787");
-    if (
-      worker.protocol !== "http:" ||
-      worker.hostname !== "127.0.0.1" ||
-      worker.username ||
-      worker.password
-    ) {
-      return new Response(null, { status: 502 });
-    }
-    try {
-      return await fetch(new URL("/greetings", worker), {
-        method: request.method,
-        headers: { "content-type": "application/json" },
-        body: request.method === "POST" ? await request.text() : undefined,
-        redirect: "error",
-      });
-    } catch {
-      return new Response(null, { status: 502 });
-    }
-  }
+  if (url.pathname.startsWith("/api/")) return forwardApiRequest(request, url, apiOrigin);
 
   if (request.method !== "GET") return new Response(null, { status: 405 });
   const path = url.pathname === "/" ? "/index.html" : url.pathname;
@@ -100,7 +85,12 @@ app.on("window-all-closed", () => app.quit());
 void app
   .whenReady()
   .then(async () => {
-    protocol.handle("hello", serve);
+    const manifest = JSON.parse(await readFile(join(app.getAppPath(), "package.json"), "utf8"));
+    const apiOrigin = readApiOrigin(
+      process.env.HELLO_DESKTOP_API_ORIGIN,
+      manifest.development === true,
+    );
+    protocol.handle("hello", (request) => serve(request, apiOrigin));
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, respond) =>
       respond(false),
     );
