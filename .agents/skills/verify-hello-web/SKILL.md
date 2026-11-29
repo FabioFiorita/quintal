@@ -23,13 +23,15 @@ v press Escape
 v screenshot .verify/evidence/greetings.png
 v console
 v errors
+v analytics
 v stop
 ```
 
 Use a distinct `--run` ID for each session. Use `start --client local` to start only the
 web app with the offline client. Use `start --platform desktop` to enable the local
 desktop export capability in the browser. `status` checks the run, `logs` reads its web server log,
-and `stop` closes its browser and removes process and database state. Save screenshots
+and `analytics` reads the local event log from the open page.
+`stop` closes its browser and removes process and database state. Save screenshots
 outside the run directory so they survive stopping it.
 
 Walk the [feature map](features/README.md) for the states and expected results.

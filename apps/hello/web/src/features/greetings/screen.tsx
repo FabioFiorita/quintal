@@ -2,6 +2,7 @@ import { useCreateGreeting, useGreetings } from "@hello/client";
 import { createGreetingSchema, invalidGreetingNameCode } from "@hello/contracts";
 import { useHelloTranslation } from "@hello/i18n";
 import { useForm } from "@tanstack/react-form";
+import { useAnalytics } from "../../integrations/analytics/index.tsx";
 import { usePlatform } from "../../integrations/platform/index.tsx";
 import { Button, Heading, Notice, Surface, TextField } from "../../ui/index.ts";
 import { GreetingExport } from "./greeting-export.tsx";
@@ -12,12 +13,18 @@ export function GreetingsScreen() {
   const t = useHelloTranslation();
   const greetings = useGreetings();
   const { exportGreetings } = usePlatform();
+  const analytics = useAnalytics();
   const creation = useCreateGreeting();
   const form = useForm({
     defaultValues: { name: "" },
     validators: { onSubmit: createGreetingSchema },
     onSubmit: ({ value, formApi }) => {
-      creation.mutate(value, { onSuccess: () => formApi.reset() });
+      creation.mutate(value, {
+        onSuccess: () => {
+          analytics.event("greeting_created", { screen: "greetings" });
+          formApi.reset();
+        },
+      });
     },
   });
 

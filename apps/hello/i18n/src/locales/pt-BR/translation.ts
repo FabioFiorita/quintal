@@ -2,6 +2,8 @@ import type en from "../en/translation.ts";
 
 export default {
   "app.title": "Olá",
+  "app.unexpectedError": "Algo deu errado.",
+  "app.retry": "Tentar novamente",
   "greetings.title": "Saudações",
   "greetings.name": "Nome",
   "greetings.add": "Adicionar saudação",

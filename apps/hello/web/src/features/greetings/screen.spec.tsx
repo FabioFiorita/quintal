@@ -6,11 +6,13 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createHelloQueryClient, createHelloRouter, HelloWeb } from "../../app.tsx";
 
+import { createLocalAnalytics } from "../../integrations/analytics/local.ts";
 import { webPlatform } from "../../integrations/platform/desktop.ts";
 import type { Platform } from "../../integrations/platform/index.tsx";
 import { createLocalPlatform } from "../../integrations/platform/local.ts";
 
 describe.each([1280, 320])("Greetings at %i pixels", (width) => {
+  let analytics: ReturnType<typeof createLocalAnalytics>;
   let client: ReturnType<typeof createLocalHelloClient>;
   let queryClient: ReturnType<typeof createHelloQueryClient>;
   let root: Root;
@@ -19,6 +21,7 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
 
   beforeEach(async () => {
     await page.viewport(width, 760);
+    analytics = createLocalAnalytics();
     client = createLocalHelloClient();
     i18n = await createHelloI18n(["en"]);
     queryClient = createHelloQueryClient();
@@ -34,9 +37,13 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
   });
 
   function openGreetings(platform: Platform = webPlatform) {
-    const router = createHelloRouter(createMemoryHistory({ initialEntries: ["/"] }));
+    const router = createHelloRouter(
+      analytics.analytics,
+      createMemoryHistory({ initialEntries: ["/"] }),
+    );
     root.render(
       <HelloWeb
+        analytics={analytics.analytics}
         client={client}
         i18n={i18n}
         platform={platform}
@@ -66,6 +73,9 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
     openGreetings();
     await expect.element(list().getByRole("status")).toHaveTextContent("No greetings yet.");
     await expect.element(exportButton()).not.toBeInTheDocument();
+    expect(analytics.read()).toEqual([
+      { event: "screen_viewed", properties: { screen: "greetings" } },
+    ]);
   });
 
   test("shows the latest greeting first when the list loads", async () => {
@@ -120,6 +130,10 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
     await expect.element(list().getByRole("listitem")).toHaveTextContent("Hello, Ada Lovelace!");
     await expect.element(add()).toBeEnabled();
     await expect.element(list().getByRole("listitem")).toHaveLength(1);
+    expect(analytics.read()).toEqual([
+      { event: "screen_viewed", properties: { screen: "greetings" } },
+      { event: "greeting_created", properties: { screen: "greetings" } },
+    ]);
   });
 
   test("wraps an 80-character name without horizontal overflow", async () => {
@@ -150,6 +164,10 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
       .element(list().getByRole("status"))
       .toHaveTextContent("Saved to /Downloads/hello.json.");
     await expect.element(exportButton()).toBeEnabled();
+    expect(analytics.read()).toEqual([
+      { event: "screen_viewed", properties: { screen: "greetings" } },
+      { event: "greetings_exported", properties: { screen: "greetings", count: 1 } },
+    ]);
   });
 
   test("returns to idle without a message when export is cancelled", async () => {
@@ -166,6 +184,9 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
     await expect.element(exportButton()).toBeEnabled();
     await expect.element(list().getByRole("status")).not.toBeInTheDocument();
     await expect.element(list().getByRole("alert")).not.toBeInTheDocument();
+    expect(analytics.read()).toEqual([
+      { event: "screen_viewed", properties: { screen: "greetings" } },
+    ]);
   });
 
   test("shows an export failure and leaves the action available", async () => {
@@ -181,6 +202,29 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
       .element(list().getByRole("alert"))
       .toHaveTextContent("Could not export greetings. Try again.");
     await expect.element(exportButton()).toBeEnabled();
+  });
+
+  test("reports an app render error and recovers on retry", async () => {
+    let shouldThrow = true;
+    const platform: Platform = {
+      get exportGreetings() {
+        if (shouldThrow) throw new Error("Private error text");
+        return undefined;
+      },
+    };
+
+    openGreetings(platform);
+    await expect
+      .element(page.getByRole("alert").getByText("Something went wrong.", { exact: true }))
+      .toBeVisible();
+    expect(analytics.read().filter(({ event }) => event === "error_caught")).toEqual([
+      { event: "error_caught", properties: { boundary: "app_root" } },
+    ]);
+
+    shouldThrow = false;
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect.element(list().getByRole("status")).toHaveTextContent("No greetings yet.");
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
   });
 
   test("renders a greeting and its validation message in pt-BR", async () => {

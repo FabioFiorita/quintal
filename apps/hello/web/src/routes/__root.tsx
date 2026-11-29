@@ -1,3 +1,5 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 
-export const Route = createRootRoute({ component: Outlet });
+import { AppError } from "../app-error.tsx";
+
+export const Route = createRootRoute({ component: Outlet, errorComponent: AppError });

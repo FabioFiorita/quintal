@@ -3,7 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { excludeLocalClient } from "./vite-check-local-client.ts";
+import { checkProductionBuild } from "./vite-check-production.ts";
 
 export default defineConfig({
   cacheDir: process.env.HELLO_WEB_CACHE_DIR,
@@ -15,7 +15,7 @@ export default defineConfig({
       presets: [reactCompilerPreset({ panicThreshold: "all_errors" })],
     }),
     tailwindcss(),
-    excludeLocalClient(),
+    checkProductionBuild(),
   ],
   server: {
     host: "127.0.0.1",

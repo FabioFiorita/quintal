@@ -34,6 +34,7 @@ catalog:
   oxfmt: 0.80.0
   oxlint: 1.95.0
   oxlint-tsgolint: 7.0.2009
+  posthog-js: 1.455.4
   playwright: 1.65.1
   react: 19.3.1
   react-dom: 19.3.1
@@ -47,6 +48,7 @@ catalog:
 minimumReleaseAge: 1440
 
 allowBuilds:
+  core-js: false # The postinstall only prints a funding banner.
   agent-browser: false
   "@swc/core": false
   lefthook: false

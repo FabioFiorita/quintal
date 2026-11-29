@@ -16,6 +16,13 @@ const hono = /(?:^|\/)hono(?:\/|$)|^@hono\/zod-openapi(?:\/|$)/i;
 export const importBoundaries: readonly Boundary[] = [
   {
     files: "**/*",
+    unless: { files: "apps/*/web/src/integrations/analytics/posthog.ts" },
+    mode: "deny",
+    modules: /^posthog-js(?:\/|$)/,
+    message: "Only src/integrations/analytics/posthog.ts may import the PostHog SDK.",
+  },
+  {
+    files: "**/*",
     unless: { files: "apps/*/i18n/**" },
     mode: "deny",
     modules: /^(?:i18next|react-i18next)(?:\/|$)/,

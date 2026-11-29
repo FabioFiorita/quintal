@@ -1,5 +1,7 @@
 export default {
   "app.title": "Hello",
+  "app.unexpectedError": "Something went wrong.",
+  "app.retry": "Try again",
   "greetings.title": "Greetings",
   "greetings.name": "Name",
   "greetings.add": "Add greeting",
