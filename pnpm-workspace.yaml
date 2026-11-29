@@ -4,7 +4,6 @@ packages:
   - tooling
 
 catalog:
-  "@cloudflare/workers-types": 5.20261128.1
   "@hono/zod-openapi": 1.6.3
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4

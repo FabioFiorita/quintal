@@ -4,8 +4,8 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "scripts": {
-    "typecheck": "tsc",
-    "test": "pnpm db:check && vitest run",
+    "typecheck": "mkdir -p .wrangler && wrangler types .wrangler/worker.d.ts && tsc && tsc -p tsconfig.node.json",
+    "test": "wrangler deploy --dry-run && pnpm db:check && vitest run",
     "db:generate": "drizzle-kit generate",
     "db:check": "node scripts/check-migrations.ts",
     "openapi:generate": "node scripts/generate-openapi.ts"
@@ -18,7 +18,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "catalog:",
     "@types/node": "catalog:",
     "drizzle-kit": "catalog:",
     "typescript": "catalog:",
