@@ -17,7 +17,6 @@ export const createGreetingSchema = z.object({
 export const greetingSchema = z.object({
   id: z.uuid(),
   name: z.string(),
-  message: z.string(),
   createdAt: z.iso.datetime(),
 });
 

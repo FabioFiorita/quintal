@@ -49,7 +49,6 @@ test("creates a normalized greeting and lists the persisted record", async () =>
   expect(greeting).toEqual({
     id: "00000000-0000-4000-8000-000000000001",
     name: "Ada Lovelace",
-    message: "Hello, Ada Lovelace!",
     createdAt,
   });
 
