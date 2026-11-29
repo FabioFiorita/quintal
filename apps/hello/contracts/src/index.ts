@@ -6,7 +6,9 @@ export const createGreetingSchema = z.object({
   name: z
     .string()
     .overwrite((name) => name.trim().replace(/\s+/g, " "))
-    .refine((name) => name.length >= 1 && name.length <= 80)
+    .refine((name) => name.length >= 1 && name.length <= 80, {
+      message: "Enter a name between 1 and 80 characters.",
+    })
     .describe("Trimmed and whitespace-collapsed before the 1–80 character check."),
 });
 
