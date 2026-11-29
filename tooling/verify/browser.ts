@@ -17,10 +17,10 @@ function browserDirectory(directory: string) {
 }
 
 export class BrowserDriver {
-  private readonly initScript?: string;
+  private readonly options: { initScript?: string; connectOverCdp?: boolean };
 
-  constructor(initScript?: string) {
-    this.initScript = initScript;
+  constructor(options: { initScript?: string; connectOverCdp?: boolean } = {}) {
+    this.options = options;
   }
 
   async check() {
@@ -33,7 +33,7 @@ export class BrowserDriver {
     }
   }
 
-  async drive(directory: string, args: string[]) {
+  async drive(directory: string, args: string[], port?: number) {
     const state = browserDirectory(directory);
     await mkdir(state, { recursive: true });
     const env = Object.fromEntries(
@@ -45,8 +45,9 @@ export class BrowserDriver {
         ...env,
         AGENT_BROWSER_SESSION: "hello",
         AGENT_BROWSER_SOCKET_DIR: state,
-        AGENT_BROWSER_PROFILE: join(state, "profile"),
-        AGENT_BROWSER_INIT_SCRIPTS: this.initScript,
+        AGENT_BROWSER_PROFILE: port ? undefined : join(state, "profile"),
+        AGENT_BROWSER_CDP: port ? String(port) : undefined,
+        AGENT_BROWSER_INIT_SCRIPTS: this.options.initScript,
         AGENT_BROWSER_NO_VERSION_CHECK: "1",
         AGENT_BROWSER_NO_WEBMCP: "1",
         AGENT_BROWSER_DOWNLOAD_PATH: state,
@@ -75,7 +76,11 @@ export class BrowserDriver {
         if (args.length !== count) throw new Error(`Use ${usage}.`);
         const run = await readRun(id);
         if (!run) throw new Error(`Run start --run ${id} before driving the browser.`);
-        return this.drive(run.directory, await argsFor(args, run));
+        return this.drive(
+          run.directory,
+          await argsFor(args, run),
+          this.options.connectOverCdp ? run.port : undefined,
+        );
       },
     };
   }

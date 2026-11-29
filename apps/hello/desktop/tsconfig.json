@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tooling/tsconfig.base.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["scripts", "src", "testing", "*.ts"]
+}

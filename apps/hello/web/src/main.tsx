@@ -9,11 +9,12 @@ import { browserPlatform } from "./integrations/platform/desktop.ts";
 import { createDevelopmentPlatform } from "./integrations/platform/development.ts";
 
 const posthogKey = import.meta.env.VITE_POSTHOG_KEY?.trim();
-if (import.meta.env.PROD && !posthogKey) {
+const localAnalytics = import.meta.env.DEV || import.meta.env.MODE === "desktop-development";
+if (!localAnalytics && !posthogKey) {
   throw new Error("Set VITE_POSTHOG_KEY when building the production web app.");
 }
 const analytics =
-  import.meta.env.DEV && !posthogKey
+  localAnalytics && !posthogKey
     ? createLocalAnalytics(true).analytics
     : (await import("./integrations/analytics/posthog.ts")).createPostHogAnalytics(posthogKey);
 
