@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Hello",
+    "slug": "hello",
+    "scheme": "hello",
+    "platforms": ["android"],
+    "android": { "package": "com.quintal.hello" },
+    "plugins": ["expo-router", "expo-localization", "expo-dev-client"],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}

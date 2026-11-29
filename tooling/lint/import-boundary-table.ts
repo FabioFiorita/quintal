@@ -86,6 +86,22 @@ export const importBoundaries: readonly Boundary[] = [
     message: "Import the web app's components from src/ui. Only src/ui may import UI vendors.",
   },
   {
+    files: `apps/*/mobile/**/${source}`,
+    unless: { files: "apps/*/mobile/src/ui/**" },
+    mode: "deny",
+    modules:
+      /^(?:@expo\/ui|nativewind|uniwind|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
+    message: "Import the mobile app's components from src/ui. Only src/ui may import UI vendors.",
+  },
+  {
+    files: `apps/*/mobile/**/${source}`,
+    unless: { files: "apps/*/mobile/src/ui/**" },
+    mode: "deny",
+    modules: /^react-native$/,
+    names: ["StyleSheet"],
+    message: "Keep native styles in the mobile app's src/ui.",
+  },
+  {
     files: `${frontend}/**/${source}`,
     unless: { files: `${frontend}/src/ui/hooks/**` },
     mode: "deny",
