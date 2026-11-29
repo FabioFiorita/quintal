@@ -5,6 +5,7 @@
   },
   "rules": {
     "typescript/await-thenable": "warn",
+    "eslint/no-empty": "error",
     "import-boundaries/imports": "error"
   },
   "overrides": [
