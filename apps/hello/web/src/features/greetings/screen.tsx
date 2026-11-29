@@ -2,13 +2,16 @@ import { useCreateGreeting, useGreetings } from "@hello/client";
 import { createGreetingSchema, invalidGreetingNameCode } from "@hello/contracts";
 import { useHelloTranslation } from "@hello/i18n";
 import { useForm } from "@tanstack/react-form";
+import { usePlatform } from "../../integrations/platform/index.tsx";
 import { Button, Heading, Notice, Surface, TextField } from "../../ui/index.ts";
+import { GreetingExport } from "./greeting-export.tsx";
 import { GreetingList } from "./greeting-list.tsx";
 import { GreetingMark } from "./greeting-mark.tsx";
 
 export function GreetingsScreen() {
   const t = useHelloTranslation();
   const greetings = useGreetings();
+  const { exportGreetings } = usePlatform();
   const creation = useCreateGreeting();
   const form = useForm({
     defaultValues: { name: "" },
@@ -70,6 +73,9 @@ export function GreetingsScreen() {
         <Heading level={2} id="recent-greetings">
           {t("greetings.recent")}
         </Heading>
+        {exportGreetings && (
+          <GreetingExport exportGreetings={exportGreetings} greetings={greetings.data} />
+        )}
         {greetings.isPending || (greetings.isFetching && greetings.isError) ? (
           <Notice state="loading">{t("greetings.loading")}</Notice>
         ) : greetings.isError ? (

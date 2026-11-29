@@ -2,6 +2,7 @@ import { HelloClientProvider, type HelloClient } from "@hello/client";
 import { HelloI18nProvider, type HelloI18n } from "@hello/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider, type RouterHistory } from "@tanstack/react-router";
+import { PlatformProvider, type Platform } from "./integrations/platform/index.tsx";
 import { routeTree } from "./routeTree.gen.ts";
 import "./styles.css";
 
@@ -16,11 +17,13 @@ export function createHelloQueryClient() {
 export function HelloWeb({
   client,
   i18n,
+  platform,
   queryClient,
   router,
 }: {
   client: HelloClient;
   i18n: HelloI18n;
+  platform: Platform;
   queryClient: QueryClient;
   router: ReturnType<typeof createHelloRouter>;
 }) {
@@ -28,7 +31,9 @@ export function HelloWeb({
     <HelloI18nProvider i18n={i18n}>
       <HelloClientProvider client={client}>
         <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router} />
+          <PlatformProvider platform={platform}>
+            <RouterProvider router={router} />
+          </PlatformProvider>
         </QueryClientProvider>
       </HelloClientProvider>
     </HelloI18nProvider>

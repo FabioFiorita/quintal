@@ -58,14 +58,16 @@ async function drive(directory: string, args: string[]) {
 
 class VerifyHelloWeb extends VerifyCli {
   private readonly client: "real" | "local";
+  private readonly platform: "web" | "desktop";
 
-  constructor(client: "real" | "local") {
+  constructor(client: "real" | "local", platform: "web" | "desktop") {
     super(join(root, ".verify/hello-web"));
     this.client = client;
+    this.platform = platform;
   }
 
   protected override get startUsage() {
-    return "start [--client real|local]";
+    return "start [--client real|local] [--platform web|desktop]";
   }
 
   protected async checkDependencies() {
@@ -90,6 +92,7 @@ class VerifyHelloWeb extends VerifyCli {
         HELLO_WEB_CACHE_DIR: join(run.directory, "vite-cache"),
         HELLO_WORKER_URL: api?.url,
         VITE_HELLO_CLIENT: this.client,
+        VITE_HELLO_PLATFORM: this.platform,
       },
     };
   }
@@ -170,6 +173,10 @@ class VerifyHelloWeb extends VerifyCli {
       }),
       console: command("console", 0, () => ["console"]),
       errors: command("errors", 0, () => ["errors"]),
+      "release-export": command("release-export", 0, () => [
+        "eval",
+        'dispatchEvent(new Event("hello:release-export"))',
+      ]),
       release: command("release", 0, () => [
         "eval",
         "(() => { const release = window.__releaseHelloRequest; if (!release) throw new Error('No held greetings request.'); delete window.__releaseHelloRequest; release(); return true; })()",
@@ -179,12 +186,19 @@ class VerifyHelloWeb extends VerifyCli {
 }
 
 const args = process.argv.slice(2);
-const index = args.indexOf("--client");
-const mode = index === -1 ? "real" : args[index + 1];
-if ((mode !== "real" && mode !== "local") || (index !== -1 && args[0] !== "start")) {
-  console.error("Use start --client real or start --client local.");
+function startOption(name: string, fallback: string) {
+  const index = args.indexOf(name);
+  if (index === -1) return fallback;
+  if (args[0] !== "start") return undefined;
+  const [, value] = args.splice(index, 2);
+  return value;
+}
+
+const client = startOption("--client", "real");
+const platform = startOption("--platform", "web");
+if ((client !== "real" && client !== "local") || (platform !== "web" && platform !== "desktop")) {
+  console.error("Use start [--client real|local] [--platform web|desktop].");
   process.exitCode = 1;
 } else {
-  if (index !== -1) args.splice(index, 2);
-  process.exitCode = await new VerifyHelloWeb(mode).run(args);
+  process.exitCode = await new VerifyHelloWeb(client, platform).run(args);
 }
