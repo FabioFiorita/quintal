@@ -48,6 +48,7 @@ catalog:
 minimumReleaseAge: 1440
 
 allowBuilds:
+  core-js: false # The postinstall only prints a funding banner.
   agent-browser: false
   "@swc/core": false
   lefthook: false
