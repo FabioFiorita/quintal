@@ -1,0 +1,19 @@
+# Hello mobile feature map
+
+Verify on an Android phone emulator. iOS is out of scope.
+
+| State                | How to reach it                                       | Expected                                                                   |
+| -------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------- |
+| Empty                | `v open` on a fresh run                               | The form is available and the list is empty.                               |
+| Loaded               | In a real run, type Ada in Name and tap Add greeting. | The real Worker saves the greeting and the screen displays “Hello, Ada!”   |
+| Invalid name         | Tap Add greeting with an empty field.                 | The length message appears beside the field.                               |
+| Loading              | `v open loading`.                                     | Loading remains visible while the first request is held.                   |
+| Failed and retry     | `v open load-failure`, then tap Retry.                | The error and Retry are visible, followed by the empty list after retry.   |
+| Submitting           | `v open submitting`, type Ada, and tap Add greeting.  | The button remains the same size and is disabled while submission is held. |
+| Long name            | `v open long-name`.                                   | The 80-character name wraps inside the card.                               |
+| Brazilian Portuguese | `v open pt-BR`.                                       | The same loaded screen displays “Saudações” and “Olá, Ada Lovelace!”       |
+
+The development fixtures use the local client to control transient states and the Portuguese locale.
+Normal launches get their language from the Android device. Capture each state
+with the bound driver and retain the transcript. Verify creation in real mode
+before evaluating the local fixtures.
