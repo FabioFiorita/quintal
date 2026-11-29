@@ -1,68 +1,52 @@
 import { createTestApp } from "@hello/server/testing";
-import { QueryClient } from "@tanstack/react-query";
-import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
-import {
-  createGreetingMutationOptions,
-  createHelloClient,
-  greetingsQueryOptions,
-  HelloApiError,
-  HelloContractError,
-} from "./index.ts";
+import { afterAll, beforeAll, expect, test } from "vitest";
+import { createHelloClient, HelloContractError } from "./index.ts";
+import { createLocalHelloClient, type HelloClientSources } from "./local.ts";
+import { testHelloClient } from "./testing.ts";
 
 const url = "http://hello.test";
 let server: Awaited<ReturnType<typeof createTestApp>>;
-let client: ReturnType<typeof createHelloClient>;
+let sources: HelloClientSources;
 
 beforeAll(async () => {
-  server = await createTestApp();
+  server = await createTestApp({ now: () => sources.now(), newId: () => sources.newId() });
   server.app.get("/broken/greetings", (context) => context.json([{ name: "Ada" }]));
-  client = createHelloClient(url, { fetch: server.fetch });
 });
 
-beforeEach(async () => server.reset());
 afterAll(async () => server?.dispose());
 
-test("starts with an empty list and returns the normalized greeting after creating it", async () => {
-  expect(await client.listGreetings()).toEqual([]);
-
-  const greeting = await client.createGreeting({ name: "  Ada \t Lovelace  " });
-  expect(greeting).toMatchObject({ name: "Ada Lovelace", message: "Hello, Ada Lovelace!" });
-  expect(await client.listGreetings()).toEqual([greeting]);
+testHelloClient("HTTP client with local D1", async (nextSources) => {
+  sources = nextSources;
+  await server.reset();
+  return createHelloClient(url, { fetch: server.fetch });
 });
 
-test("rejects an invalid name with the parsed HTTP error", async () => {
-  const creation = client.createGreeting({ name: "" });
-  await expect(creation).rejects.toBeInstanceOf(HelloApiError);
-  await expect(creation).rejects.toMatchObject({
-    status: 400,
-    body: { error: "invalid_greeting" },
-  });
-  expect(await client.listGreetings()).toEqual([]);
-});
+testHelloClient("in-memory client", createLocalHelloClient);
 
-test("rejects a successful JSON response whose body violates the contract", async () => {
+test("detects invalid response bodies at the HTTP boundary", async () => {
   const brokenClient = createHelloClient(`${url}/broken`, { fetch: server.fetch });
   const result = brokenClient.listGreetings();
-
   await expect(result).rejects.toBeInstanceOf(HelloContractError);
   await expect(result).rejects.toMatchObject({ status: 200 });
 });
 
-test("invalidates the cached list after a successful mutation", async () => {
-  const queryClient = new QueryClient();
-  try {
-    const list = greetingsQueryOptions(client);
-    expect(await queryClient.fetchQuery(list)).toEqual([]);
-    expect(queryClient.getQueryState(list.queryKey)?.isInvalidated).toBe(false);
+test("a held call has no effect until released", async () => {
+  const client = createLocalHelloClient();
+  const release = client.holdNext("createGreeting");
+  const creation = client.createGreeting({ name: "Ada" });
 
-    const mutation = queryClient
-      .getMutationCache()
-      .build(queryClient, createGreetingMutationOptions(client));
-    const greeting = await mutation.execute({ name: "Grace Hopper" });
+  expect(await client.listGreetings()).toEqual([]);
+  release();
+  const greeting = await creation;
+  expect(await client.listGreetings()).toEqual([greeting]);
+});
 
-    expect(queryClient.getQueryState(list.queryKey)?.isInvalidated).toBe(true);
-    expect(await queryClient.fetchQuery(list)).toEqual([greeting]);
-  } finally {
-    queryClient.clear();
-  }
+test("fails exactly the next call to the selected operation", async () => {
+  const client = createLocalHelloClient();
+  const error = new Error("List unavailable");
+  client.failNext("listGreetings", error);
+  const greeting = await client.createGreeting({ name: "Ada" });
+
+  await expect(client.listGreetings()).rejects.toBe(error);
+  expect(await client.listGreetings()).toEqual([greeting]);
 });

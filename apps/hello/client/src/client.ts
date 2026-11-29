@@ -3,32 +3,12 @@ import {
   greetingsSchema,
   invalidGreetingSchema,
   type CreateGreeting,
-  type InvalidGreeting,
+  type Greeting,
+  type Greetings,
 } from "@hello/contracts";
 import type { HelloApp } from "@hello/server";
 import { hc } from "hono/client";
-
-export class HelloApiError extends Error {
-  readonly status: number;
-  readonly body: InvalidGreeting;
-
-  constructor(status: number, body: InvalidGreeting) {
-    super(`Hello API returned HTTP ${status}: ${body.error}`);
-    this.name = "HelloApiError";
-    this.status = status;
-    this.body = body;
-  }
-}
-
-export class HelloContractError extends Error {
-  readonly status: number;
-
-  constructor(status: number, cause: unknown) {
-    super(`Hello API response does not match the contract (HTTP ${status})`, { cause });
-    this.name = "HelloContractError";
-    this.status = status;
-  }
-}
+import { HelloApiError, HelloContractError } from "./errors.ts";
 
 interface ApiResponse {
   readonly ok: boolean;
@@ -51,7 +31,15 @@ async function readResponse<T>(response: ApiResponse, schema: { parse(value: unk
   return readBody(response, schema);
 }
 
-export function createHelloClient(baseUrl: string, options?: { fetch?: typeof fetch }) {
+export interface HelloClient {
+  listGreetings(signal?: AbortSignal): Promise<Greetings>;
+  createGreeting(input: CreateGreeting): Promise<Greeting>;
+}
+
+export function createHelloClient(
+  baseUrl: string,
+  options?: { fetch?: typeof fetch },
+): HelloClient {
   const rpc = hc<HelloApp>(baseUrl, options);
   return {
     async listGreetings(signal?: AbortSignal) {
@@ -64,5 +52,3 @@ export function createHelloClient(baseUrl: string, options?: { fetch?: typeof fe
     },
   };
 }
-
-export type HelloClient = ReturnType<typeof createHelloClient>;
