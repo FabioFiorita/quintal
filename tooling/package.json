@@ -5,13 +5,10 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc",
-    "lint": "oxlint -c ../.oxlintrc.json",
     "test": "vitest run"
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "oxlint": "catalog:",
-    "oxlint-tsgolint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }
