@@ -1,18 +1,22 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect } from "vitest";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
 
-export function lintSnippet(source: string, filename = "example.spec.ts") {
-  const directory = mkdtempSync(join(root, ".lint-snippet-"));
+function lintSnippets(snippets: Record<string, string>, parent: string) {
+  const directory = mkdtempSync(join(root, parent, ".lint-snippet-"));
   try {
-    const file = join(directory, filename);
-    writeFileSync(file, source);
-    const result = spawnSync(process.execPath, [oxlint, "--format", "unix", file], {
+    const files = Object.entries(snippets).map(([filename, source]) => {
+      const file = join(directory, filename);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, source);
+      return file;
+    });
+    const result = spawnSync(process.execPath, [oxlint, "--format", "unix", ...files], {
       cwd: root,
       encoding: "utf8",
     });
@@ -22,6 +26,14 @@ export function lintSnippet(source: string, filename = "example.spec.ts") {
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+}
+
+export function lintSnippet(source: string, filename = "example.spec.ts") {
+  return lintSnippets({ [filename]: source }, ".");
+}
+
+export function lintAppSnippets(snippets: Record<string, string>) {
+  return lintSnippets(snippets, "apps");
 }
 
 export function expectRuleErrors(

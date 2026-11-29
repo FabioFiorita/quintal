@@ -4,26 +4,10 @@
     "typeAware": true
   },
   "rules": {
-    "typescript/await-thenable": "warn"
+    "typescript/await-thenable": "warn",
+    "import-boundaries/imports": "error"
   },
   "overrides": [
-    {
-      "files": ["**/*"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["hono/client", "hono/client/**"],
-                "message": "Only apps/*/client may import hono/client. Use the product's @<product>/client package."
-              }
-            ]
-          }
-        ]
-      },
-      "excludeFiles": ["apps/*/client/**"]
-    },
     {
       "files": ["**/*.spec.ts", "**/*.spec.tsx"],
       "plugins": ["oxc", "typescript", "unicorn", "vitest"],
@@ -72,12 +56,6 @@
                 "name": "timers/promises",
                 "message": "Await the event or advance fake timers."
               }
-            ],
-            "patterns": [
-              {
-                "group": ["hono/client", "hono/client/**"],
-                "message": "Only apps/*/client may import hono/client. Use the product's @<product>/client package."
-              }
             ]
           }
         ],
@@ -100,189 +78,8 @@
       }
     },
     {
-      "files": ["apps/*/server/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["drizzle-orm", "drizzle-orm/**"],
-                "message": "Only tables.ts and store.ts import Drizzle ORM."
-              },
-              {
-                "group": ["hono", "hono/**", "@hono/zod-openapi", "@hono/zod-openapi/**"],
-                "message": "Only routes.ts, app.ts and worker.ts import Hono."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["apps/*/server/**/{tables,store}.ts"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["hono", "hono/**", "@hono/zod-openapi", "@hono/zod-openapi/**"],
-                "message": "Only routes.ts, app.ts and worker.ts import Hono."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["apps/*/server/**/{routes,app,worker}.ts"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["drizzle-orm", "drizzle-orm/**"],
-                "message": "Only tables.ts and store.ts import Drizzle ORM."
-              },
-              {
-                "group": ["hono/client", "hono/client/**"],
-                "message": "Only apps/*/client may import hono/client. Use the product's @<product>/client package."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["apps/*/server/**/{domain,*.pure}.ts"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["*", "!*/", "!**/domain.ts", "!**/*.pure.ts"],
-                "message": "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers. Use routes.ts for contracts, store.ts for storage and worker.ts for Worker bindings."
-              },
-              {
-                "regex": "^[^.]|^\\.[^./]",
-                "message": "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers. Use routes.ts for contracts, store.ts for storage and worker.ts for Worker bindings."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["apps/*/server/**/*.spec.{ts,tsx}"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["drizzle-orm", "drizzle-orm/**"],
-                "message": "Only tables.ts and store.ts import Drizzle ORM."
-              },
-              {
-                "group": ["hono", "hono/**", "@hono/zod-openapi", "@hono/zod-openapi/**"],
-                "message": "Only routes.ts, app.ts and worker.ts import Hono."
-              }
-            ],
-            "paths": [
-              {
-                "name": "node:timers",
-                "importNames": ["setTimeout", "setInterval"],
-                "message": "Await the event or advance fake timers."
-              },
-              {
-                "name": "timers",
-                "importNames": ["setTimeout", "setInterval"],
-                "message": "Await the event or advance fake timers."
-              },
-              {
-                "name": "node:timers/promises",
-                "message": "Await the event or advance fake timers."
-              },
-              {
-                "name": "timers/promises",
-                "message": "Await the event or advance fake timers."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["apps/*/client/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["@*/server", "@*/server/**"],
-                "allowTypeImports": true,
-                "message": "Client code may import only types from the server package. Use the product's contracts for values. The server/testing entry is for specs."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["apps/*/client/**/*.spec.{ts,tsx}"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["@*/server", "@*/server/**", "!@*/server/testing"],
-                "allowTypeImports": true,
-                "message": "Client code may import only types from the server package. Use the product's contracts for values. The server/testing entry is for specs."
-              }
-            ],
-            "paths": [
-              {
-                "name": "node:timers",
-                "importNames": ["setTimeout", "setInterval"],
-                "message": "Await the event or advance fake timers."
-              },
-              {
-                "name": "timers",
-                "importNames": ["setTimeout", "setInterval"],
-                "message": "Await the event or advance fake timers."
-              },
-              {
-                "name": "node:timers/promises",
-                "message": "Await the event or advance fake timers."
-              },
-              {
-                "name": "timers/promises",
-                "message": "Await the event or advance fake timers."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
       "files": ["apps/*/{mobile,web}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
       "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["hono", "hono/**", "@hono/**"],
-                "message": "Import the product's @<product>/client package for API calls."
-              }
-            ]
-          }
-        ],
         "no-restricted-globals": [
           "error",
           {
@@ -301,37 +98,6 @@
     {
       "files": ["apps/*/{mobile,web}/**/*.spec.{ts,tsx}"],
       "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["hono", "hono/**", "@hono/**"],
-                "message": "Import the product's @<product>/client package for API calls."
-              }
-            ],
-            "paths": [
-              {
-                "name": "node:timers",
-                "importNames": ["setTimeout", "setInterval"],
-                "message": "Await the event or advance fake timers."
-              },
-              {
-                "name": "timers",
-                "importNames": ["setTimeout", "setInterval"],
-                "message": "Await the event or advance fake timers."
-              },
-              {
-                "name": "node:timers/promises",
-                "message": "Await the event or advance fake timers."
-              },
-              {
-                "name": "timers/promises",
-                "message": "Await the event or advance fake timers."
-              }
-            ]
-          }
-        ],
         "no-restricted-globals": [
           "error",
           {
@@ -353,13 +119,6 @@
             "globalObjects": ["global", "window", "self"]
           }
         ]
-      }
-    },
-    {
-      "files": ["apps/*/{web,mobile}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
-      "jsPlugins": ["./tooling/lint/frontend-boundaries.ts"],
-      "rules": {
-        "frontend-boundaries/imports": "error"
       }
     },
     {
@@ -389,5 +148,6 @@
       }
     }
   ],
-  "ignorePatterns": ["apps/*/web/src/routeTree.gen.ts"]
+  "ignorePatterns": ["apps/*/web/src/routeTree.gen.ts"],
+  "jsPlugins": ["./tooling/lint/import-boundaries.ts"]
 }
