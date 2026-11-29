@@ -3,5 +3,11 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["*.ts", "checks/**/*.ts", "lint/**/*.ts"]
+  "include": [
+    "*.ts",
+    "checks/**/*.ts",
+    "lint/**/*.ts",
+    "verify/**/*.ts",
+    "../.agents/skills/*/cli.ts"
+  ]
 }

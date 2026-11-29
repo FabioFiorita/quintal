@@ -9,13 +9,21 @@ The monorepo where Fábio builds his apps. The source is public under the PolyFo
 - `tooling/`: shared configuration and repository checks (`@quintal/tooling`).
 - `.agents/skills/`: skills for coding agents. `.claude/skills` links to it.
 
+## Building blocks
+
+- **Feature.** One folder per capability under `src/features/`, with its behavior tests alongside.
+- **Contract.** Zod schemas and inferred types for data crossing an app boundary, exported as TypeScript source.
+- **Integration.** The only module allowed to import an outside vendor's SDK. Quintal has none yet.
+- **Screen.** The UI for one route or destination.
+- **Job.** A background or scheduled task with its own entry point.
+- **Server.** `domain.ts` owns plain TypeScript business rules and storage interfaces, `tables.ts` defines tables, `store.ts` implements storage, `routes.ts` validates and handles HTTP, `app.ts` composes the features, and `worker.ts` supplies runtime dependencies.
+
 ## Rules
 
 1. **Scripts are the interface.** Every package exposes `typecheck` and `test` where they apply. The root lints and formats the whole repo with `lint`, `format` and `format:check`. Hooks, CI and agents call those, or `pnpm check` at the root. The `commit-msg` hook runs the commit message check with Node.
-2. **Vendors sit behind our own module.** Only that module imports the vendor's SDK.
-3. **Prefer standards:** OpenAPI, plain SQL migrations, OAuth, Conventional Commits.
-4. **Stable releases only.** No beta or release-candidate dependency and no patched dependency without a written reason next to it. Versions are exact and live in the catalog in `pnpm-workspace.yaml`.
-5. **Shared packages export TypeScript source.** There is no build step between packages.
+2. **Prefer standards:** OpenAPI, plain SQL migrations, OAuth, Conventional Commits.
+3. **Shared packages export TypeScript source.** There is no build step between packages.
+4. **Use the best tool, and pin it.** Versions are exact and live in the catalog in `pnpm-workspace.yaml`. A prerelease is fine when it is the better tool; keep it behind one module like any vendor. A patched dependency needs a written reason next to it.
 
 ## Working here
 

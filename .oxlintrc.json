@@ -75,6 +75,118 @@
         "test-rules/no-sleep-helpers": "error",
         "test-rules/no-wall-clock": "error"
       }
+    },
+    {
+      "files": ["apps/*/server/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["drizzle-orm", "drizzle-orm/**"],
+                "message": "Only tables.ts and store.ts import Drizzle ORM."
+              },
+              {
+                "group": ["hono", "hono/**", "@hono/zod-openapi", "@hono/zod-openapi/**"],
+                "message": "Only routes.ts, app.ts and worker.ts import Hono."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/*/server/**/{tables,store}.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["hono", "hono/**", "@hono/zod-openapi", "@hono/zod-openapi/**"],
+                "message": "Only routes.ts, app.ts and worker.ts import Hono."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/*/server/**/{routes,app,worker}.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["drizzle-orm", "drizzle-orm/**"],
+                "message": "Only tables.ts and store.ts import Drizzle ORM."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/*/server/**/{domain,*.pure}.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["*", "!*/", "!**/domain.ts", "!**/*.pure.ts"],
+                "message": "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers. Use routes.ts for contracts, store.ts for storage and worker.ts for Worker bindings."
+              },
+              {
+                "regex": "^[^.]|^\\.[^./]",
+                "message": "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers. Use routes.ts for contracts, store.ts for storage and worker.ts for Worker bindings."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/*/server/**/*.spec.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["drizzle-orm", "drizzle-orm/**"],
+                "message": "Only tables.ts and store.ts import Drizzle ORM."
+              },
+              {
+                "group": ["hono", "hono/**", "@hono/zod-openapi", "@hono/zod-openapi/**"],
+                "message": "Only routes.ts, app.ts and worker.ts import Hono."
+              }
+            ],
+            "paths": [
+              {
+                "name": "node:timers",
+                "importNames": ["setTimeout", "setInterval"],
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "timers",
+                "importNames": ["setTimeout", "setInterval"],
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "node:timers/promises",
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "timers/promises",
+                "message": "Await the event or advance fake timers."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

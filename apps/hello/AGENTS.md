@@ -1,0 +1,5 @@
+# Hello
+
+Hello is the reference product that agents copy when building apps in Quintal. Keep it small and make its code and tests worth copying.
+
+Verify changes with the [verify-hello-server skill](../../.agents/skills/verify-hello-server/SKILL.md).

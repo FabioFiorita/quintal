@@ -4,6 +4,13 @@ packages:
   - tooling
 
 catalog:
+  "@cloudflare/workers-types": 5.20261128.1
+  "@hono/zod-openapi": 1.6.3
+  drizzle-kit: 0.31.11
+  drizzle-orm: 0.45.4
+  hono: 4.13.23
+  wrangler: 4.169.0
+  zod: 4.6.7
   "@types/node": 24.19.4
   lefthook: 2.2.4
   oxfmt: 0.80.0
@@ -16,3 +23,5 @@ minimumReleaseAge: 1440
 
 allowBuilds:
   lefthook: false
+  esbuild: false
+  workerd: false

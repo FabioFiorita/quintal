@@ -1,0 +1,28 @@
+{
+  "name": "@hello/server",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "pnpm db:check && vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:check": "node scripts/check-migrations.ts",
+    "openapi:generate": "node scripts/generate-openapi.ts"
+  },
+  "dependencies": {
+    "@hello/contracts": "workspace:*",
+    "@hono/zod-openapi": "catalog:",
+    "drizzle-orm": "catalog:",
+    "hono": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
+    "@types/node": "catalog:",
+    "drizzle-kit": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}
