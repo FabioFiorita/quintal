@@ -7,18 +7,20 @@ function modulePath(relative: string) {
 
 export function checkProductionBuild(): Plugin {
   let localClientRequested = false;
+  let desktopDevelopment = false;
   return {
     name: "hello-check-production",
     apply: "build",
     configResolved(config) {
+      desktopDevelopment = config.mode === "desktop-development";
       localClientRequested = config.env.VITE_HELLO_CLIENT === "local";
     },
     generateBundle(_options, bundle) {
       const paths = [
         "./src/integrations/platform/local.ts",
         "./src/integrations/platform/development.ts",
-        "./src/integrations/analytics/local.ts",
       ];
+      if (!desktopDevelopment) paths.push("./src/integrations/analytics/local.ts");
       if (!localClientRequested) paths.push("../client/src/local.ts");
 
       for (const output of Object.values(bundle)) {
@@ -29,9 +31,7 @@ export function checkProductionBuild(): Plugin {
           }
         }
       }
-      this.info(
-        "Verified the web build excludes development integrations and the unrequested local client.",
-      );
+      this.info("Verified the web build excludes unrequested development integrations.");
     },
   };
 }

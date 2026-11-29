@@ -10,7 +10,9 @@ import { VerifyHelloServer } from "../verify-hello-server/server.ts";
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const web = join(root, "apps/hello/web");
 const vite = join(web, "node_modules/.bin/vite");
-const browser = new BrowserDriver(fileURLToPath(new URL("./browser-setup.js", import.meta.url)));
+const browser = new BrowserDriver({
+  initScript: fileURLToPath(new URL("./browser-setup.js", import.meta.url)),
+});
 const exec = promisify(execFile);
 
 function worker(directory: string) {

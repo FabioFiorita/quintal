@@ -158,9 +158,13 @@ export abstract class VerifyCli {
     (error ? console.error : console.log)(output);
   }
 
-  private async doctor() {
+  protected async doctor() {
     await this.checkDependencies();
     return { status: "ready" };
+  }
+
+  protected async runDetails(_directory: string): Promise<Record<string, unknown>> {
+    return {};
   }
 
   async start(id: string) {
@@ -207,7 +211,13 @@ export abstract class VerifyCli {
       const pending = join(directory, "run.json.tmp");
       await writeFile(pending, JSON.stringify({ ...run, pid }));
       await rename(pending, join(directory, "run.json"));
-      return { run: id, status: "healthy", url: run.url, pid };
+      return {
+        run: id,
+        status: "healthy",
+        url: run.url,
+        pid,
+        ...(await this.runDetails(directory)),
+      };
     } catch (error) {
       const logs = await this.logs(id);
       if (pid) await this.terminate(pid);
@@ -246,7 +256,13 @@ export abstract class VerifyCli {
     const running = signalGroup(run.pid, 0);
     const status =
       running && (await this.healthy(run)) ? "healthy" : running ? "unhealthy" : "exited";
-    return { run: id, status, url: run.url, pid: run.pid };
+    return {
+      run: id,
+      status,
+      url: run.url,
+      pid: run.pid,
+      ...(await this.runDetails(run.directory)),
+    };
   }
 
   private async hasDirectory(id: string) {
