@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2024"],
+    "types": ["node"]
+  },
+  "files": ["../server/.wrangler/worker.d.ts"],
+  "include": ["*.ts", "src/**/*.spec.ts"],
+  "exclude": []
+}

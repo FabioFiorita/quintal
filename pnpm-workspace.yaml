@@ -4,6 +4,9 @@ packages:
   - tooling
 
 catalog:
+  "@tanstack/react-query": 5.108.4
+  "@types/react": 19.3.3
+  react: 19.3.1
   "@hono/zod-openapi": 1.6.3
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
