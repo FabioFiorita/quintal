@@ -4,7 +4,7 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "scripts": {
-    "typecheck": "wrangler types .wrangler/worker.d.ts && tsc && tsc -p tsconfig.node.json",
+    "typecheck": "mkdir -p .wrangler && wrangler types .wrangler/worker.d.ts && tsc && tsc -p tsconfig.node.json",
     "test": "wrangler deploy --dry-run && pnpm db:check && vitest run",
     "db:generate": "drizzle-kit generate",
     "db:check": "node scripts/check-migrations.ts",
