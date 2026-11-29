@@ -20,6 +20,7 @@ The monorepo where Fábio builds his apps. The source is public under the PolyFo
 ## Working here
 
 - Run `pnpm check` before you push. It must pass.
+- If a check still fails after three attempts at fixing it, stop and ask Fábio.
 - Test behavior users or callers rely on. For a bug fix, add a test that fails before the fix. There is no coverage target.
 - Commits and PR titles follow Conventional Commits. The `commit-msg` hook checks commits.
 - One concern per PR, kept small. Fábio reads every change.
