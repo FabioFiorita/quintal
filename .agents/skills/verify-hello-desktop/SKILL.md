@@ -32,4 +32,9 @@ The renderer, preload bridge, IPC and file write stay real. Use a normal start
 and a person or computer-use agent to verify the native save dialog. Keep
 screenshots outside the run directory so they survive stopping it.
 
+For native dialog checks on an isolated Xvfb display, start the session bus
+inside that display's environment with `xvfb-run -a dbus-run-session -- bash`.
+Run the verifier from that shell and stop it before exiting. This lets the
+Linux file chooser open on the same display as Electron.
+
 Follow the [feature map](features/README.md) for release and verification requirements.
