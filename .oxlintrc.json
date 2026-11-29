@@ -5,5 +5,89 @@
   },
   "rules": {
     "typescript/await-thenable": "warn"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["**/*.spec.ts", "**/*.spec.tsx"],
+      "plugins": ["oxc", "typescript", "unicorn", "vitest"],
+      "jsPlugins": ["./tooling/checks/test-rules.mjs"],
+      "rules": {
+        "vitest/no-focused-tests": "error",
+        "vitest/no-disabled-tests": "error",
+        "vitest/warn-todo": "error",
+        "vitest/no-conditional-tests": "error",
+        "vitest/expect-expect": "off",
+        "vitest/hoisted-apis-on-top": "off",
+        "vitest/no-conditional-expect": "off",
+        "vitest/no-standalone-expect": "off",
+        "vitest/prefer-snapshot-hint": "off",
+        "vitest/require-awaited-expect-poll": "off",
+        "vitest/require-local-test-context-for-concurrent-snapshots": "off",
+        "vitest/require-mock-type-parameters": "off",
+        "vitest/require-to-throw-message": "off",
+        "vitest/valid-describe-callback": "off",
+        "vitest/valid-expect": "off",
+        "vitest/valid-expect-in-promise": "off",
+        "vitest/valid-title": "off",
+        "no-restricted-globals": [
+          "error",
+          {
+            "globals": [
+              {
+                "name": "setTimeout",
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "setInterval",
+                "message": "Await the event or advance fake timers."
+              }
+            ],
+            "checkGlobalObject": true,
+            "globalObjects": ["global"]
+          }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "node:timers",
+                "importNames": ["setTimeout", "setInterval"],
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "timers",
+                "importNames": ["setTimeout", "setInterval"],
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "node:timers/promises",
+                "message": "Await the event or advance fake timers."
+              },
+              {
+                "name": "timers/promises",
+                "message": "Await the event or advance fake timers."
+              }
+            ]
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "Date",
+            "property": "now",
+            "message": "Pass the time in as a value or read it from Vitest's fake clock."
+          },
+          {
+            "object": "performance",
+            "property": "now",
+            "message": "Pass elapsed time in as a value or use fake timers."
+          }
+        ],
+        "test-rules/no-test-overrides": "error",
+        "test-rules/no-sleep-helpers": "error",
+        "test-rules/no-wall-clock": "error"
+      }
+    }
+  ]
 }

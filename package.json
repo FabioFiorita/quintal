@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "pnpm -r --if-present run typecheck",
-    "lint": "pnpm -r --if-present run lint",
+    "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "pnpm -r --if-present run test",
@@ -14,7 +14,9 @@
   },
   "devDependencies": {
     "lefthook": "catalog:",
-    "oxfmt": "catalog:"
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:"
   },
   "engines": {
     "node": "24.x"

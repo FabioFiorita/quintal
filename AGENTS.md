@@ -20,6 +20,7 @@ The monorepo where Fábio builds his apps. The source is public under the PolyFo
 ## Working here
 
 - Run `pnpm check` before you push. It must pass.
+- Test behavior users or callers rely on. For a bug fix, add a test that fails before the fix. There is no coverage target.
 - Commits and PR titles follow Conventional Commits. The `commit-msg` hook checks commits.
 - One concern per PR, kept small. Fábio reads every change.
 - The planned app stack is Node 24, pnpm and TypeScript; Cloudflare Workers and D1; Expo; Vitest; oxlint and oxfmt. Adding a tool needs Fábio's approval.
