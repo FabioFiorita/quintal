@@ -2,8 +2,8 @@ import {
   createGreetingSchema,
   greetingSchema,
   greetingsSchema,
-  invalidGreetingSchema,
-  type InvalidGreeting,
+  apiErrorSchema,
+  type ApiError,
 } from "@hello/contracts";
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { HTTPException } from "hono/http-exception";
@@ -28,7 +28,7 @@ const create = createRoute({
     },
     400: {
       description: "Invalid greeting input",
-      content: { "application/json": { schema: invalidGreetingSchema } },
+      content: { "application/json": { schema: apiErrorSchema } },
     },
   },
 });
@@ -44,7 +44,7 @@ const list = createRoute({
   },
 });
 
-const invalidGreeting: InvalidGreeting = { error: "invalid_greeting" };
+const invalidGreeting: ApiError = { error: "invalid_greeting" };
 
 export function greetingRoutes() {
   return new OpenAPIHono<{ Bindings: GreetingDependencies }>()

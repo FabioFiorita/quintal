@@ -1,7 +1,7 @@
 import {
   greetingSchema,
   greetingsSchema,
-  invalidGreetingSchema,
+  apiErrorSchema,
   type CreateGreeting,
   type Greeting,
   type Greetings,
@@ -26,7 +26,7 @@ async function readBody<T>(response: ApiResponse, schema: { parse(value: unknown
 
 async function readResponse<T>(response: ApiResponse, schema: { parse(value: unknown): T }) {
   if (!response.ok) {
-    throw new HelloApiError(response.status, await readBody(response, invalidGreetingSchema));
+    throw new HelloApiError(response.status, await readBody(response, apiErrorSchema));
   }
   return readBody(response, schema);
 }
