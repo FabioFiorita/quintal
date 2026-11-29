@@ -61,6 +61,12 @@ async function waitUntil(check: () => boolean | Promise<boolean>, timeout: numbe
   return false;
 }
 
+function validateRunId(id: string) {
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(id)) {
+    throw new Error("Choose a run ID made of letters, numbers, underscores or hyphens.");
+  }
+}
+
 export abstract class VerifyCli {
   constructor(stateRoot: string) {
     this.stateRoot = stateRoot;
@@ -72,6 +78,14 @@ export abstract class VerifyCli {
   protected abstract launch(run: VerifyRun): Promise<Launch>;
   protected abstract healthy(run: VerifyRun): Promise<boolean>;
 
+  protected get startUsage() {
+    return "start";
+  }
+
+  protected async cleanup(_directory: string): Promise<void> {
+    return;
+  }
+
   protected targetCommands(): Record<string, VerifyCommand> {
     return {};
   }
@@ -80,7 +94,7 @@ export abstract class VerifyCli {
     const targetCommands = this.targetCommands();
     const commands = new Map<string, VerifyCommand>([
       ["doctor", { usage: "doctor", run: async () => this.doctor() }],
-      ["start", { usage: "start", run: async (_, id) => this.start(id) }],
+      ["start", { usage: this.startUsage, run: async (_, id) => this.start(id) }],
       ["stop", { usage: "stop", run: async (_, id) => this.stop(id) }],
       ["status", { usage: "status", run: async (_, id) => this.status(id) }],
       ["logs", { usage: "logs", run: async (_, id) => this.logs(id) }],
@@ -114,9 +128,7 @@ export abstract class VerifyCli {
         this.print(command ? `Usage: ${command.usage}\n\n${help}` : help, json);
         return 0;
       }
-      if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(values.run)) {
-        throw new Error("Choose a run ID made of letters, numbers, underscores or hyphens.");
-      }
+      validateRunId(values.run);
       if (args.length && !Object.hasOwn(targetCommands, name)) {
         throw new Error(`Unexpected arguments. See ${name} --help.`);
       }
@@ -151,7 +163,8 @@ export abstract class VerifyCli {
     return { status: "ready" };
   }
 
-  private async start(id: string) {
+  async start(id: string) {
+    validateRunId(id);
     const directory = join(this.stateRoot, id);
     await mkdir(this.stateRoot, { recursive: true });
     try {
@@ -198,6 +211,7 @@ export abstract class VerifyCli {
     } catch (error) {
       const logs = await this.logs(id);
       if (pid) await this.terminate(pid);
+      await this.cleanup(directory);
       await rm(directory, { recursive: true, force: true });
       throw new Error(
         `${String(error)}\n${logs}\nFix the startup error and rerun start --run ${id}.`,
@@ -211,10 +225,12 @@ export abstract class VerifyCli {
     }
   }
 
-  private async stop(id: string) {
+  async stop(id: string) {
+    validateRunId(id);
     const run = await this.readRun(id);
     if (run) {
       await this.terminate(run.pid);
+      await this.cleanup(run.directory);
       await rm(run.directory, { recursive: true, force: true });
     } else if (await this.hasDirectory(id)) {
       throw new Error(

@@ -4,6 +4,7 @@ packages:
   - tooling
 
 catalog:
+  agent-browser: 0.45.0
   "@babel/core": 8.1.4
   "@hono/zod-openapi": 1.6.3
   "@rolldown/plugin-babel": 0.3.2
@@ -45,6 +46,7 @@ catalog:
 minimumReleaseAge: 1440
 
 allowBuilds:
+  agent-browser: false
   "@swc/core": false
   lefthook: false
   esbuild: false

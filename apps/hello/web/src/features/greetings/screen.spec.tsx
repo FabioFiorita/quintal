@@ -34,12 +34,6 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
     root.render(<HelloWeb client={client} i18n={i18n} queryClient={queryClient} router={router} />);
   }
 
-  async function capture(state: string) {
-    if (import.meta.env.VITE_HELLO_CAPTURE === "1") {
-      await page.screenshot({ path: `.verify/${state}-${width}.png` });
-    }
-  }
-
   const list = () => page.getByRole("region", { name: "Recent greetings" });
   const name = () => page.getByRole("textbox", { name: "Name" });
   const add = () => page.getByRole("button", { name: "Add greeting" });
@@ -49,7 +43,6 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
     openGreetings();
     try {
       await expect.element(list().getByRole("status")).toHaveTextContent("Loading greetings…");
-      await capture("loading");
     } finally {
       release();
     }
@@ -59,7 +52,6 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
   test("shows the empty list", async () => {
     openGreetings();
     await expect.element(list().getByRole("status")).toHaveTextContent("No greetings yet.");
-    await capture("empty");
   });
 
   test("shows the latest greeting first when the list loads", async () => {
@@ -70,7 +62,6 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
     await expect.element(items).toHaveLength(2);
     await expect.element(items.nth(0)).toHaveTextContent("Hello, Grace Hopper!");
     await expect.element(items.nth(1)).toHaveTextContent("Hello, Ada Lovelace!");
-    await capture("loaded");
   });
 
   test("shows a load failure and recovers when retried", async () => {
@@ -79,7 +70,6 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
     await expect
       .element(list().getByRole("alert").getByText("Could not load greetings.", { exact: true }))
       .toBeVisible();
-    await capture("load-error");
     await list().getByRole("button", { name: "Retry" }).click();
     await expect.element(list().getByRole("status")).toHaveTextContent("No greetings yet.");
   });
@@ -94,7 +84,6 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("Enter a name between 1 and 80 characters.");
-    await capture("invalid-name");
   });
 
   test("keeps the submit button the same size and prevents a second submission", async () => {
@@ -111,7 +100,6 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
       await name().click();
       await userEvent.keyboard("{Enter}");
       await expect.element(list().getByRole("status")).toHaveTextContent("No greetings yet.");
-      await capture("submitting");
     } finally {
       release();
     }
@@ -130,7 +118,6 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
     range.selectNodeContents(item.element());
     expect(range.getClientRects().length).toBeGreaterThan(1);
     expect(document.documentElement.scrollWidth).toBe(width);
-    await capture("long-name");
   });
 
   test("renders a greeting and its validation message in pt-BR", async () => {
@@ -143,12 +130,10 @@ describe.each([1280, 320])("Greetings at %i pixels", (width) => {
       .element(page.getByRole("heading", { name: "Saudações", exact: true }))
       .toBeVisible();
     await expect.element(region.getByRole("listitem")).toHaveTextContent("Olá, Ada Lovelace!");
-    await capture("pt-BR-loaded");
 
     await page.getByRole("button", { name: "Adicionar saudação" }).click();
     await expect
       .element(page.getByRole("textbox", { name: "Nome" }))
       .toHaveAccessibleDescription("Digite um nome entre 1 e 80 caracteres.");
-    await capture("pt-BR-invalid-name");
   });
 });
