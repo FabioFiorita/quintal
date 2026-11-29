@@ -2,6 +2,10 @@ import { expect, test } from "vitest";
 import { lintAppSnippets } from "./lint-snippet.ts";
 
 const rejected = {
+  "mobile/src/features/analytics.ts": [
+    'import "@example/analytics/adapter";',
+    "src/integrations/analytics",
+  ],
   "mobile/src/features/design.ts": ['import "@expo/ui";', "src/ui"],
   "mobile/src/features/styles.ts": ['export { StyleSheet } from "react-native";', "src/ui"],
   "web/src/features/posthog.ts": ['import "posthog-js/no-external";', "analytics/posthog.ts"],
@@ -46,6 +50,7 @@ const rejected = {
 } satisfies Record<string, [string, string]>;
 
 const accepted = {
+  "web/src/integrations/analytics/adapter.ts": 'import "@example/analytics/adapter";',
   "mobile/src/ui/field.ts": 'export { StyleSheet } from "react-native";',
   "mobile/src/ui/button.ts": 'import "@expo/ui";',
   "web/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',

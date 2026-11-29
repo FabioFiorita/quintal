@@ -1,12 +1,7 @@
 import { describe } from "vitest";
 import { commands } from "vitest/browser";
-import { createLocalAnalytics } from "./local.ts";
 import { createPostHogAnalytics } from "./posthog.ts";
-import { testAnalytics } from "./testing.ts";
-
-describe("local analytics", () => {
-  testAnalytics(() => createLocalAnalytics());
-});
+import { testAnalytics } from "@hello/analytics/testing";
 
 describe("PostHog analytics", () => {
   testAnalytics(async () => {

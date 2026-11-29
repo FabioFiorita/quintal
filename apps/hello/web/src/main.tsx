@@ -4,7 +4,7 @@ import { createHelloI18n } from "@hello/i18n";
 import { createRoot } from "react-dom/client";
 import { createHelloQueryClient, createHelloRouter, HelloWeb } from "./app.tsx";
 
-import { createLocalAnalytics } from "./integrations/analytics/local.ts";
+import { createLocalAnalytics } from "@hello/analytics/local";
 import { browserPlatform } from "./integrations/platform/desktop.ts";
 import { createDevelopmentPlatform } from "./integrations/platform/development.ts";
 
@@ -13,10 +13,22 @@ const localAnalytics = import.meta.env.DEV || import.meta.env.MODE === "desktop-
 if (!localAnalytics && !posthogKey) {
   throw new Error("Set VITE_POSTHOG_KEY when building the production web app.");
 }
-const analytics =
-  localAnalytics && !posthogKey
-    ? createLocalAnalytics(true).analytics
-    : (await import("./integrations/analytics/posthog.ts")).createPostHogAnalytics(posthogKey);
+declare global {
+  interface Window {
+    __helloAnalytics?: ReturnType<typeof createLocalAnalytics>["read"];
+  }
+}
+
+async function startupAnalytics() {
+  if (localAnalytics && !posthogKey) {
+    const { analytics, read } = createLocalAnalytics();
+    window.__helloAnalytics = read;
+    return analytics;
+  }
+  return (await import("./integrations/analytics/posthog.ts")).createPostHogAnalytics(posthogKey);
+}
+
+const analytics = await startupAnalytics();
 
 const platform =
   import.meta.env.DEV && import.meta.env.VITE_HELLO_PLATFORM === "desktop"

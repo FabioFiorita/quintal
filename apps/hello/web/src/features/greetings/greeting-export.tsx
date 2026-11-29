@@ -1,7 +1,7 @@
 import type { Greeting } from "@hello/contracts";
 import { useHelloTranslation } from "@hello/i18n";
 import { useMutation } from "@tanstack/react-query";
-import { useAnalytics } from "../../integrations/analytics/index.tsx";
+import { useAnalytics } from "@hello/analytics";
 import type { Platform } from "../../integrations/platform/index.tsx";
 import { Button, Notice } from "../../ui/index.ts";
 
