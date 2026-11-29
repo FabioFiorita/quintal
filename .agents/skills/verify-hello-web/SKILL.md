@@ -29,6 +29,9 @@ v analytics
 v stop
 ```
 
+The [shared web entry](../verify-web/SKILL.md) accepts `hello` and uses the
+same commands and run IDs as this entry.
+
 Use a distinct `--run` ID for each session. Use `start --client local` for the
 offline client and `start --platform desktop` for the browser's desktop export
 stand-in. `status` checks the run, `logs` reads its web server log,

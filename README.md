@@ -8,6 +8,8 @@ Each app lives here next to what it shares with the others: the server foundatio
 
 [Hello](apps/hello/AGENTS.md) is the reference product. Its greeting feature runs on the web, Linux desktop and Android against a Cloudflare Worker and D1. It also has a static marketing site. The product guide links to the verification skills for each surface.
 
+[Finances](apps/finances/AGENTS.md) has a local, read-only monthly review for bank and card accounts. The demo uses synthetic records to show posted and pending activity, issuer statements and gaps in the available data. Both products use the [web verification skill](.agents/skills/verify-web/SKILL.md).
+
 Use Node 24 and the pnpm version in `package.json`. Run `pnpm install --frozen-lockfile` to install dependencies and `pnpm --filter @hello/web browser:install` to install the browser used by the tests. Run `pnpm format` to format changes and `pnpm check` for type checking, lint, formatting and tests.
 
 ## License
