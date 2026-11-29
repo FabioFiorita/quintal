@@ -1,0 +1,42 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { expect } from "vitest";
+
+const root = fileURLToPath(new URL("../..", import.meta.url));
+const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+
+export function lintSnippet(source: string, filename = "example.spec.ts") {
+  const directory = mkdtempSync(join(root, ".lint-snippet-"));
+  try {
+    const file = join(directory, filename);
+    writeFileSync(file, source);
+    const result = spawnSync(process.execPath, [oxlint, "--format", "unix", file], {
+      cwd: root,
+      encoding: "utf8",
+    });
+    if (result.error) throw result.error;
+    expect(result.stderr).toBe("");
+    return result;
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+export function expectRuleErrors(
+  result: ReturnType<typeof lintSnippet>,
+  rule: string,
+  lines: number[],
+) {
+  expect(result.status, result.stdout).toBe(1);
+  const diagnostics = result.stdout
+    .split("\n")
+    .filter((line) => line.endsWith(`[Error/test-rules(${rule})]`));
+  expect(diagnostics, result.stdout).toHaveLength(lines.length);
+  for (const line of lines) {
+    expect(result.stdout).toMatch(
+      new RegExp(`example\\.spec\\.tsx?:${line}:\\d+: .*\\[Error/test-rules\\(${rule}\\)\\]`),
+    );
+  }
+}
