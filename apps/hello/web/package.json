@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc",
-    "test": "VITE_POSTHOG_KEY=phc_build_contract_test pnpm build --outDir .verify/production && vitest run",
+    "test": "pnpm --filter @hello/i18n lint:translations && VITE_POSTHOG_KEY=phc_build_contract_test pnpm build --outDir .verify/production && vitest run",
     "browser:install": "playwright install --only-shell chromium"
   },
   "dependencies": {

@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
@@ -37,4 +38,7 @@ jobs:
       - name: Install Chromium headless shell
         if: steps.chromium.outputs.cache-hit != 'true'
         run: pnpm --filter @hello/web browser:install
-      - run: pnpm check
+      - if: github.event_name == 'pull_request'
+        run: pnpm check:changed
+      - if: github.event_name == 'push'
+        run: pnpm check

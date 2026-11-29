@@ -6,7 +6,8 @@
   "exports": "./src/index.ts",
   "scripts": {
     "typecheck": "tsc",
-    "test": "i18next-cli status && i18next-cli lint"
+    "test": "i18next-cli status",
+    "lint:translations": "i18next-cli lint"
   },
   "dependencies": {
     "i18next": "catalog:",

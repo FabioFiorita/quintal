@@ -9,7 +9,7 @@
     "./testing": "./src/testing.ts"
   },
   "scripts": {
-    "typecheck": "tsc && tsc -p tsconfig.node.json",
+    "typecheck": "pnpm --filter @hello/server prepare:types && tsc && tsc -p tsconfig.node.json",
     "test": "vitest run"
   },
   "dependencies": {

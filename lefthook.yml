@@ -4,4 +4,4 @@ commit-msg:
 
 pre-push:
   jobs:
-    - run: pnpm check
+    - run: pnpm check:changed
