@@ -6,7 +6,6 @@ export const greetings = sqliteTable(
     sequence: integer().primaryKey(),
     id: text().notNull().unique(),
     name: text().notNull(),
-    message: text().notNull(),
     createdAt: text("created_at").notNull(),
   },
   (table) => [index("greetings_created_at").on(table.createdAt, table.sequence)],

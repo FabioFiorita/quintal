@@ -66,15 +66,12 @@
                     "name": {
                       "type": "string"
                     },
-                    "message": {
-                      "type": "string"
-                    },
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
                     }
                   },
-                  "required": ["id", "name", "message", "createdAt"]
+                  "required": ["id", "name", "createdAt"]
                 }
               }
             }
@@ -116,15 +113,12 @@
                       "name": {
                         "type": "string"
                       },
-                      "message": {
-                        "type": "string"
-                      },
                       "createdAt": {
                         "type": "string",
                         "format": "date-time"
                       }
                     },
-                    "required": ["id", "name", "message", "createdAt"]
+                    "required": ["id", "name", "createdAt"]
                   },
                   "maxItems": 50
                 }

@@ -1,7 +1,6 @@
 export interface Greeting {
   id: string;
   name: string;
-  message: string;
   createdAt: string;
 }
 
@@ -16,7 +15,7 @@ export async function createGreeting(
   id: string,
   createdAt: string,
 ): Promise<Greeting> {
-  const greeting = { id, name, message: `Hello, ${name}!`, createdAt };
+  const greeting = { id, name, createdAt };
   await store.insert(greeting);
   return greeting;
 }

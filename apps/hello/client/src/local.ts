@@ -54,7 +54,6 @@ export function createLocalHelloClient(sources: Partial<HelloClientSources> = {}
       const greeting = {
         id: sources.newId?.() ?? crypto.randomUUID(),
         name,
-        message: `Hello, ${name}!`,
         createdAt: sources.now?.() ?? new Date().toISOString(),
       };
       const parsed = greetingSchema.safeParse(greeting);

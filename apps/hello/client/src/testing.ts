@@ -29,7 +29,6 @@ export function testHelloClient(
       expect(greeting).toEqual({
         id: "00000000-0000-4000-8000-000000000001",
         name: "Ada Lovelace",
-        message: "Hello, Ada Lovelace!",
         createdAt: start,
       });
       expect(await client.listGreetings()).toEqual([greeting]);
