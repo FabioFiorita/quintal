@@ -58,6 +58,13 @@ export const importBoundaries: readonly Boundary[] = [
       "Only apps/*/client may import hono/client. Use the product's @<product>/client package.",
   },
   {
+    files: `${frontend}/src/ui/**/${source}`,
+    mode: "deny",
+    modules:
+      /^(?:@[^/]+\/(?:contracts|client)(?:\/|$)|(?:@\/|src\/|\.\.?\/(?:[^/]+\/)*)features(?:\/|$))/,
+    message: "Keep src/ui generic. Compose with contracts and clients in src/features.",
+  },
+  {
     files: `apps/*/web/**/${source}`,
     unless: { files: "apps/*/web/src/ui/**" },
     mode: "deny",

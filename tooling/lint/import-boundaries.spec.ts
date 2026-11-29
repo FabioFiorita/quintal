@@ -2,6 +2,9 @@ import { expect, test } from "vitest";
 import { lintAppSnippets } from "./lint-snippet.ts";
 
 const rejected = {
+  "web/src/ui/contract.ts": ['import "@example/contracts";', "Keep src/ui generic"],
+  "web/src/ui/client.ts": ['import "@example/client/local";', "Keep src/ui generic"],
+  "web/src/ui/feature.ts": ['import "../features/greetings";', "Keep src/ui generic"],
   "server/drizzle/routes.ts": ['import "drizzle-orm/d1";', "tables.ts and store.ts"],
   "server/drizzle/app.ts": ['import "@example/DRIZZLE-ORM";', "tables.ts and store.ts"],
   "server/hono/nested-store.ts": ['import "@example/hono";', "routes.ts, app.ts and worker.ts"],

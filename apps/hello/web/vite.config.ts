@@ -3,6 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { excludeLocalClient } from "./vite-check-local-client.ts";
 
 export default defineConfig({
   plugins: [
@@ -13,6 +14,7 @@ export default defineConfig({
       presets: [reactCompilerPreset({ panicThreshold: "all_errors" })],
     }),
     tailwindcss(),
+    excludeLocalClient(),
   ],
   server: {
     host: "127.0.0.1",
