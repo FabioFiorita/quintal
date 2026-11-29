@@ -10,10 +10,11 @@ function schema(scripts: string[]) {
   const objects = db
     .prepare("SELECT sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name")
     .all() as { sql: string }[];
-  // SQLite preserves the original layout of CREATE statements. Keep quoted values intact.
-  return objects.map(({ sql }) =>
-    sql.replace(/("(?:[^"]|"")*"|`[^`]*`|'(?:[^']|'')*')|\s+/g, "$1"),
-  );
+  return objects.map(({ sql }) => removeUnquotedWhitespace(sql));
+}
+
+function removeUnquotedWhitespace(sql: string) {
+  return sql.replace(/("(?:[^"]|"")*"|`[^`]*`|'(?:[^']|'')*')|\s+/g, "$1");
 }
 
 const tables = execFileSync("drizzle-kit", ["export"], { encoding: "utf8" });
