@@ -1,7 +1,7 @@
 import { existsSync, globSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, matchesGlob, relative, resolve } from "node:path";
-import { isUnshadowed, memberName, nodeName, type Node, type Rule } from "./ast.ts";
-import { importBoundaries, memberBoundaries } from "./import-boundary-table.ts";
+import { isUnshadowed, nodeName, type Node, type Rule } from "./ast.ts";
+import { importBoundaries } from "./import-boundary-table.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 
@@ -58,16 +58,6 @@ const imports = {
     const importerDirectory = workspacePath.exec(workspaceFilename)?.[1];
     const importerProduct = productOf(workspaceFilename);
     const boundaries = importBoundaries.filter((boundary) => matchesGlob(filename, boundary.files));
-
-    const members = memberBoundaries.filter(
-      ({ files, unless }) => matchesGlob(filename, files) && !matchesGlob(filename, unless),
-    );
-
-    function checkMember(node: Node, name: string | undefined) {
-      for (const boundary of members) {
-        if (name === boundary.name) context.report({ node, message: boundary.message });
-      }
-    }
 
     function workspaceTarget(module: string) {
       const isFile = /^\.\.?\//.test(module) || isAbsolute(module);
@@ -165,15 +155,6 @@ const imports = {
     }
 
     return {
-      MemberExpression(node) {
-        checkMember(node, memberName(node));
-      },
-      ObjectPattern(node) {
-        for (const property of node.properties) {
-          if (property.type === "Property")
-            checkMember(property, nodeName(property.key, property.computed));
-        }
-      },
       ImportDeclaration(node) {
         const specifiers = node.specifiers.filter(
           (specifier) => specifier.type === "ImportSpecifier",

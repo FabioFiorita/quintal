@@ -181,13 +181,3 @@ export const importBoundaries: readonly Boundary[] = [
       "Wait for the event that makes the work ready. Keep time-based behavior in a dedicated scheduler.",
   },
 ];
-
-export const memberBoundaries = [
-  {
-    files: `apps/*/web/**/${source}`,
-    unless: "apps/*/web/src/integrations/platform/**",
-    name: "helloPlatform",
-    message:
-      "Only src/integrations/platform may access the desktop bridge. Use the platform interface.",
-  },
-] as const;

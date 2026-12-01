@@ -53,7 +53,7 @@ test("product lint preserves tooling, compiler directives and local timer-shaped
     "mobile/scripts/android.ts": 'export { setTimeout as backoff } from "node:timers/promises";',
     "server/scripts/cli.mjs": '#!/usr/bin/env node\nconsole.log("running");',
     "desktop/src/main.mjs": "/** @param {URL} url */\nexport const location = (url) => url.href;",
-    "desktop/src/preload.cjs": '/** @type {string} */\nexports.name = "hello";',
+    "desktop/src/preload.cjs": '/** @type {string} */\nexports.name = "example";',
     "web/src/env.d.ts": '/// <reference types="vite/client" />',
     "web/src/abort.ts": "export const deadline = AbortSignal.timeout(500);",
     "web/src/shadow.ts": "export const start = (setTimeout: () => void) => setTimeout();",
