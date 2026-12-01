@@ -1,8 +1,0 @@
-{
-  "extends": "../../../tooling/tsconfig.base.json",
-  "compilerOptions": {
-    "types": [],
-    "skipLibCheck": true
-  },
-  "include": ["*.ts", "src/**/*.ts"]
-}

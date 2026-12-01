@@ -9,6 +9,7 @@ import type { VerifyCommand, VerifyRun } from "./verify-cli.ts";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const browser = join(root, "tooling/node_modules/.bin/agent-browser");
 const exec = promisify(execFile);
+const session = "agent";
 
 type ReadRun = (id: string) => Promise<VerifyRun | undefined>;
 
@@ -28,7 +29,7 @@ export class BrowserDriver {
   }
 
   async close(directory: string) {
-    if (existsSync(join(browserDirectory(directory), "hello.pid"))) {
+    if (existsSync(join(browserDirectory(directory), `${session}.pid`))) {
       await this.drive(directory, ["close"]);
     }
   }
@@ -43,7 +44,7 @@ export class BrowserDriver {
       cwd: root,
       env: {
         ...env,
-        AGENT_BROWSER_SESSION: "hello",
+        AGENT_BROWSER_SESSION: session,
         AGENT_BROWSER_SOCKET_DIR: state,
         AGENT_BROWSER_PROFILE: port ? undefined : join(state, "profile"),
         AGENT_BROWSER_CDP: port ? String(port) : undefined,

@@ -13,13 +13,30 @@ The monorepo where Fábio builds his apps. The source is public under the PolyFo
 
 - **Feature.** One folder per capability under `src/features/`, with its behavior tests alongside. Give it a boundary where its behavior can be exercised on its own, and name it in the product's language so Fábio can trace a product decision to the code.
 - **Contract.** Zod schemas and inferred types for data crossing an app boundary, exported as TypeScript source. Contracts carry data and stable codes, and screens own the wording. Validate data where it enters an app and pass the resulting types inward. When two layers disagree on a type, fix the contract instead of re-parsing an internal value.
-- **Client.** The product package that owns API calls, response validation, and shared queries used by screens.
+- **Client.** The product package that owns API calls, response validation, and shared queries used by screens. Each operation lives in `src/features/<feature>/<operation>.ts`, and `src/features/<feature>/adapters/` holds the `http` and `local` adapters and the suite both pass.
 - **Package boundaries.** Import another package through its public exports. Group files that change together by capability, keep the tests beside them, and keep public entry points small. Extract shared code when a second product uses it.
-- **Integration.** The only module allowed to import an outside vendor's SDK, with a real and a local implementation and one shared suite, such as Hello's platform export.
+- **Integration.** The only module allowed to import an outside vendor's SDK, with a real and a local implementation and one shared suite.
 - **Screen.** The UI for one route or destination.
 - **Web and mobile.** Keep `src/app` or route files thin and put the screen in `src/features/<name>/screen.tsx`, components in `src/ui`, and vendor adapters in `src/integrations`.
 - **Job.** A background or scheduled task with its own entry point.
-- **Server.** `domain.ts` owns plain TypeScript business rules and storage interfaces and may import plain TypeScript `.pure.ts` helpers, `tables.ts` defines tables, `store.ts` implements storage, `routes.ts` validates and handles HTTP, `app.ts` composes the features, and `worker.ts` supplies runtime dependencies.
+- **Server.** `domain.ts` owns plain TypeScript business rules and storage interfaces and may import plain TypeScript `.pure.ts` helpers, `tables.ts` defines tables, `store.ts` implements storage, one route file per endpoint validates and handles its HTTP request, `app.ts` composes the features, and `worker.ts` supplies runtime dependencies.
+
+## Patterns to follow
+
+Hello, the first reference product, was removed. Its code stays at the `hello-reference` tag: read an example with `git show hello-reference:<path>`, or list a folder with `git ls-tree -r --name-only hello-reference <path>`. The examples show the pattern; where their file layout differs from the decisions below, follow the decisions. When a real product carries a pattern, replace its pointer with a path in that product.
+
+- Zod contracts shared by the server and the client: `apps/hello/contracts/src/greetings/schemas.ts`.
+- An in-memory local client passes the same suite as the HTTP client, instead of mocking requests with MSW: `apps/hello/client/src/client.spec.ts`, with the suite in `apps/hello/client/src/features/greetings/testing.ts`.
+- The server returns data and stable codes, and the UI writes the sentences: `invalidGreetingNameCode` in `apps/hello/contracts/src/greetings/schemas.ts`, worded in `apps/hello/web/src/features/greetings/screen.tsx`.
+- English and Brazilian Portuguese with typed translation keys: `apps/hello/i18n/src/index.ts`.
+- One integration module per vendor SDK, with a real and a local version and one shared suite: `apps/hello/web/src/integrations/analytics/posthog.ts`, `apps/hello/analytics/src/local.ts` and `apps/hello/analytics/src/testing.ts`.
+- Release builds refuse local adapters: `apps/hello/web/vite-check-production.ts` and `apps/hello/mobile/scripts/check-release.ts`.
+- Thin routes with one screen per feature: `apps/hello/web/src/routes/index.tsx` and `apps/hello/web/src/features/greetings/screen.tsx`.
+
+Decisions:
+
+- One file per operation. In the client, each operation lives in `src/features/<feature>/<operation>.ts`, and `src/features/<feature>/adapters/` holds `http`, `local` and the shared suite. On the server, each endpoint has its own route file.
+- Agents verify web changes with agent-browser and record a video of the run.
 
 ## Rules
 

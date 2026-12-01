@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "pnpm -r --if-present run typecheck",
-    "lint": "oxlint -c tooling/lint/no-inline-suppressions.json --disable-nested-config --ignore-pattern 'apps/*/web/src/routeTree.gen.ts' apps && pnpm -r --if-present run prepare:types && oxlint",
+    "lint": "oxlint -c tooling/lint/no-inline-suppressions.json --disable-nested-config --no-error-on-unmatched-pattern --ignore-pattern 'apps/*/web/src/routeTree.gen.ts' apps && pnpm -r --if-present run prepare:types && oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "pnpm -r --if-present run test",
