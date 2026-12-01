@@ -33,12 +33,22 @@ The monorepo where Fábio builds his apps. The source is public under the PolyFo
 
 - The pre-push hook runs `pnpm check:changed`, and `pnpm check` remains the full run.
 - If a check still fails after three attempts at fixing it, stop and ask Fábio.
-- Fix root causes. Trace a failure to the first place the system went wrong and explain why the repair changes the outcome. If two failed fixes rest on the same assumption, test that assumption directly before a third. A guard or retry belongs in the fix only when the state it handles can legitimately occur.
+- Fix root causes. Trace a failure to the first place the system went wrong and explain why the repair changes the outcome. If two failed fixes rest on the same assumption, test that assumption directly before a third.
+- Handle a failure properly when it's clear people will hit it in normal use. For a rare failure, name it in one line and leave it at "Try again" until someone reports it. Weigh what the extra handling would cost to maintain.
 - Test behavior users or callers rely on, asserting observable results, with the real filesystem or database when its behavior is what the test covers. For a bug fix, add a test that fails before the fix, and see it fail for the intended reason. There is no coverage target. Before deleting a flaky test, find what caused the failure and fix a real race or a faulty test; if another check covers the same regression, name it. Keep sole coverage of authentication, trust, persistence and races. Retries, sleeps and longer timeouts can hide the original failure.
 - Verify the outcome that was asked for. For a bug, reproduce it before editing and repeat the same action after the fix; if it won't reproduce, say what you observed and what remains unverified. For a behavior change, drive the affected part through the verification skill its product's `AGENTS.md` names, on a platform where the behavior can be observed, and say which platform you tested. Update the skill's feature map when the behavior it describes changes. For a prose edit, read back the text and check the diff.
 - Commits and PR titles follow Conventional Commits. The `commit-msg` hook checks commits.
-- One concern and one owner per PR, kept small, in its own worktree. Fábio reads every change. Open the PR with the problem in the user's terms and the evidence: the checks you ran, and before-and-after screenshots or a recording for a visible change, attached with `gh pr create --attach`, never committed or pushed to a branch. Add a small diagram when it makes the change easier to review. Merge only after the checks pass on the current commit. Other agents read the PR's state rather than watching it.
+- One concern and one owner per PR, kept small, in its own worktree. Fábio reads every change. Open the PR with the problem in the user's terms and the evidence: the checks you ran, and before-and-after screenshots or a recording for a visible change, attached with `gh pr create --attach`, never committed or pushed to a branch. Add a small diagram when it makes the change easier to review. Note rare-case findings in one line in the PR body and keep the PR moving. Merge only after the checks pass on the current commit. Other agents read the PR's state rather than watching it.
 - Concurrent runs get their own ports and data; leave what other runs own alone. When several tasks feed one change, one agent integrates them and verifies the combined result. Verify each prerequisite before building on it, and keep a sequence together when the next change depends on seeing the previous one in the app. Steps that need the same simulator or emulator run one at a time.
+- A review blocks only on:
+  - a defect people hit in normal use;
+  - incorrect or misleading output or wording;
+  - lost or corrupted data;
+  - a security, permission or privacy mistake;
+  - a change that builds more than the task needs.
+
+  Hypothetical rare failures get at most one line, marked "not blocking", and the reviewer doesn't ask for more tests of rare paths.
+
 - When two review rounds in a row find problems the previous fix created, stop patching: rethink the design or bring it to Fábio. File findings in code the change didn't touch as issues. A release waits only for problems that would make it worse than the previous one; fix the rest on `main` after it ships.
 - Bring consequential product or architecture choices to Fábio with a recommendation. When implementation convenience would make a product harder to use, explain the tradeoff and recommend the better experience. A release, migration, destructive action or rule change needs his approval unless he already gave it.
 - The planned app stack is Node 24, pnpm and TypeScript; Cloudflare Workers and D1; Expo; Vitest; oxlint and oxfmt. Adding a tool needs Fábio's approval: follow the tooling a product already has, ask whether another project should be the reference, then recommend what fits.
