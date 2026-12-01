@@ -87,6 +87,28 @@ class VerifyHelloWeb extends VerifyCli {
 
     return {
       ...browser.commands(readRun),
+      inspect: command("inspect", 0, () => [
+        "eval",
+        `(() => {
+          const submit = document.querySelector('form button[type="submit"]');
+          const size = submit?.getBoundingClientRect();
+          const name = document.querySelector('form input[name="name"]');
+          const description = name?.getAttribute("aria-describedby");
+          const item = document.querySelector("main li");
+          const range = document.createRange();
+          if (item) range.selectNodeContents(item);
+          return {
+            viewportWidth: innerWidth,
+            pageWidth: document.documentElement.scrollWidth,
+            submitButton: size && { width: size.width, height: size.height, disabled: submit.disabled },
+            nameField: name && {
+              invalid: name.getAttribute("aria-invalid") === "true",
+              description: description ? document.getElementById(description)?.textContent : null,
+            },
+            firstGreetingLines: range.getClientRects().length,
+          };
+        })()`,
+      ]),
       analytics: command("analytics", 0, () => [
         "eval",
         '(() => { if (!window.__helloAnalytics) throw new Error("Open the app with local analytics first."); return window.__helloAnalytics(); })()',

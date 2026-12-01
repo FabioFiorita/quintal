@@ -6,21 +6,35 @@ the width with `v viewport 1280 760` or `v viewport 320 760` before taking evide
 
 In the commands below, `open` parameters act only in the skill's browser. Loading
 and submitting hold one request and forward it to the Worker on `v release`.
-Load failure rejects one request. Retry uses the real Worker.
+Load and save failure reject the first matching request. Retrying uses the real Worker.
 
-| State                  | Reach it with the CLI                                                                                                            | Expected                                                                                                                                                               |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Loading                | `v open '/?verify-state=loading'`, then `v wait 'Loading greetings…'`.                                                           | Loading status is visible in Recent greetings. No list or empty message yet.                                                                                           |
-| Empty                  | From loading, `v release` and `v wait 'No greetings yet.'`.                                                                      | The list is empty. Name and Add greeting remain available.                                                                                                             |
-| Load failure and retry | `v open '/?verify-state=load-failure'`, then `v wait 'Could not load greetings.'`. Capture the alert and `v click button Retry`. | The alert offers Retry. The next request succeeds and shows the empty list on a fresh run.                                                                             |
-| Invalid name           | With the empty form, `v click button 'Add greeting'`.                                                                            | The field is invalid and its description says “Enter a name between 1 and 80 characters.” No greeting is added.                                                        |
-| Submitting             | `v open '/?verify-state=submitting'`, `v fill textbox Name 'Ada Lovelace'`, then `v click button 'Add greeting'`.                | Adding… is visible and disabled with the same button dimensions. A second press cannot create a duplicate.                                                             |
-| Loaded                 | From submitting, `v release`, then `v wait 'Hello, Ada Lovelace!'`.                                                              | One greeting appears, the name clears, and Add greeting is enabled. Reloading `/` reads the same record from D1 and the screen translates the greeting using its name. |
-| Long name              | Submit 80 consecutive uppercase `W` characters through Name and Add greeting.                                                    | The newest greeting appears first and wraps, with no horizontal page overflow at 320 px.                                                                               |
-| Brazilian Portuguese   | `v open '/?verify-locale=pt-BR'` after creating Ada's greeting.                                                                  | Saudações, Nome, and Adicionar saudação appear. The list says “Olá, Ada Lovelace!”                                                                                     |
+| State                  | Reach it with the CLI                                                                                                                               | Expected                                                                                                                                                                                               |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Loading                | `v open '/?verify-state=loading'`, then `v wait 'Loading greetings…'`.                                                                              | Loading status is visible in Recent greetings. No list or empty message yet.                                                                                                                           |
+| Empty                  | From loading, `v release` and `v wait 'No greetings yet.'`.                                                                                         | The list is empty. Name and Add greeting remain available.                                                                                                                                             |
+| Load failure and retry | `v open '/?verify-state=load-failure'`, then `v wait 'Could not load greetings.'`. Capture the alert and `v click button Retry`.                    | The alert offers Retry. The next request succeeds and shows the empty list on a fresh run.                                                                                                             |
+| Invalid name           | With the empty form, `v click button 'Add greeting'`.                                                                                               | The field is invalid and its description says “Enter a name between 1 and 80 characters.” No greeting is added.                                                                                        |
+| Submitting             | `v open '/?verify-state=submitting'`, `v fill textbox Name 'Ada Lovelace'`, then `v click button 'Add greeting'`.                                   | Adding… is visible and disabled with the same button dimensions. A second press cannot create a duplicate.                                                                                             |
+| Loaded                 | From submitting, `v release`, then `v wait 'Hello, Ada Lovelace!'`.                                                                                 | One greeting appears, the name clears, and Add greeting is enabled. Reloading `/` reads the same record from D1 and the screen translates the greeting using its name.                                 |
+| Long name              | Submit 80 consecutive uppercase `W` characters through Name and Add greeting.                                                                       | The newest greeting appears first and wraps, with no horizontal page overflow at 320 px.                                                                                                               |
+| Brazilian Portuguese   | `v open '/?verify-locale=pt-BR'` after creating Ada's greeting.                                                                                     | Saudações, Nome, and Adicionar saudação appear. The list says “Olá, Ada Lovelace!”                                                                                                                     |
+| Save failure and retry | `v open '/?verify-state=save-failure'`, fill Name with `Grace Hopper`, and click Add greeting. After capturing the alert, click Add greeting again. | “Could not add the greeting. Try again.” appears, and Grace stays in Name. The list and analytics are unchanged. Retry clears the alert and Name, adds Grace once, and records one `greeting_created`. |
 
 For each state, use `v snapshot` and `v screenshot <path>`. Finish with
 `v console`, `v errors`, and `v stop`. Document any unexpected errors.
+
+Use `v inspect` to check the Name field's invalid flag and linked description.
+Run it before and during submission to compare the button's width
+and height. While Adding… is disabled, focus Name with `v click textbox Name`
+and press Enter before releasing the request. After release, confirm there is one
+Ada greeting. When the 80-character greeting is first in the list, `v inspect`
+should report more than one line and matching page and viewport widths.
+
+## Offline client
+
+Start a separate run with `v start --client local`. Open `/`, add a greeting,
+and check the list and `v analytics`. Open `/` again to confirm that the
+in-memory greeting is cleared on a page reload.
 
 ## Desktop platform in the browser
 

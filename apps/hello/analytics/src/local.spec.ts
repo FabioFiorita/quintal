@@ -1,4 +1,4 @@
-import { createLocalAnalytics } from "./local.ts";
-import { testAnalytics } from "./testing.ts";
+import { createLocalAnalytics } from "@hello/analytics/local";
+import { testAnalytics } from "@hello/analytics/testing";
 
 testAnalytics(createLocalAnalytics);

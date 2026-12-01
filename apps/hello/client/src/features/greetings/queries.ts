@@ -1,6 +1,6 @@
 import type { CreateGreeting } from "@hello/contracts";
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
-import type { HelloClient } from "./client.ts";
+import type { HelloClient } from "../../client.ts";
 
 const greetingsKey = ["hello", "greetings"] as const;
 

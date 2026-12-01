@@ -19,9 +19,11 @@ v start
 v status
 ```
 
-Open the owned emulator in the Device panel. Store its full bound agent-device
-invocation as a private JSON array of argv strings and pass its path to
-`v bind`. Then use `v open`, `v snapshot`, `v type Name Ada`,
+Use the `emulator` serial from `v status` to open the newly booted device in the
+Device panel. Another profile can already be running on a different serial.
+Store the owned device's full bound agent-device invocation as a private JSON
+array of argv strings and pass its path to `v bind`. Then use
+`v open`, `v snapshot`, `v type Name Ada`,
 `v tap 'Add greeting'`, and `v screenshot .verify/evidence/hello-android.png`.
 If Expo opens its development menu on first launch, use `v tap Close`.
 Use `v analytics` to read events from the running app.

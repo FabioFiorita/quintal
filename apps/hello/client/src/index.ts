@@ -1,4 +1,9 @@
-export { createHelloClient, type HelloClient } from "./client.ts";
+export type { HelloClient } from "./client.ts";
 export { HelloApiError, HelloContractError } from "./errors.ts";
-export { createGreetingMutationOptions, greetingsQueryOptions } from "./queries.ts";
-export { HelloClientProvider, useCreateGreeting, useGreetings } from "./react.ts";
+export { useCreateGreeting, useGreetings } from "./features/greetings/hooks.ts";
+export {
+  createGreetingMutationOptions,
+  greetingsQueryOptions,
+} from "./features/greetings/queries.ts";
+export { createHelloClient } from "./http.ts";
+export { HelloClientProvider } from "./provider.ts";

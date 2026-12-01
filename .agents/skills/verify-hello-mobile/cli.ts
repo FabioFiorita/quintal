@@ -18,9 +18,9 @@ import { VerifyHelloServer } from "../verify-hello-server/server.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const runs = join(root, ".verify/hello-mobile");
-const claim = join(runs, "emulator-owner");
+const emulatorOwners = join(runs, "emulator-owners");
+const legacyClaim = join(runs, "emulator-owner");
 const packageName = "com.quintal.hello";
-const serial = "emulator-5554";
 const exec = promisify(execFile);
 
 function worker(directory: string) {
@@ -31,14 +31,53 @@ async function adb(...args: string[]) {
   return (await exec(androidTool("adb"), args, { timeout: 20_000 })).stdout.trim();
 }
 
+export function availableEmulatorPort(devices: string[]) {
+  for (let port = 5554; port <= 5584; port += 2) {
+    if (!devices.includes(`emulator-${port}`)) return port;
+  }
+  throw new Error("No free Android emulator slot is available.");
+}
+
+function emulatorClaim(avd: string) {
+  return join(emulatorOwners, `${avd}.owner`);
+}
+
+async function emulatorSerial(directory: string) {
+  return readFile(join(directory, "emulator.serial"), "utf8").catch(
+    async (error: NodeJS.ErrnoException) => {
+      if (
+        error.code === "ENOENT" &&
+        (await readFile(legacyClaim, "utf8").catch(() => "")) === directory
+      ) {
+        return "emulator-5554";
+      }
+      throw error;
+    },
+  );
+}
+
 async function startEmulator(directory: string, avd: string) {
   await waitForEmulatorLoad();
-  if (/^emulator-\d+\s/m.test(await adb("devices"))) {
-    throw new Error("A running Android emulator already owns the device slot.");
+  await mkdir(emulatorOwners, { recursive: true });
+  await writeFile(join(directory, "emulator.avd"), avd);
+  await writeFile(emulatorClaim(avd), directory, { flag: "wx" }).catch(
+    (error: NodeJS.ErrnoException) => {
+      if (error.code === "EEXIST")
+        throw new Error(`Another verification run owns Android profile ${avd}.`);
+      throw error;
+    },
+  );
+  const devices = Array.from(
+    (await adb("devices")).matchAll(/^emulator-\d+(?=\s)/gm),
+    ([id]) => id,
+  );
+  for (const device of devices) {
+    const name = (await adb("-s", device, "emu", "avd", "name")).split("\n")[0];
+    if (name === avd) throw new Error(`Android profile ${avd} is already running.`);
   }
-  await writeFile(claim, directory, { flag: "wx" }).catch(() => {
-    throw new Error("Another verification run owns the emulator slot.");
-  });
+  const port = availableEmulatorPort(devices);
+  const serial = `emulator-${port}`;
+  await writeFile(join(directory, "emulator.serial"), serial);
   const log = await open(join(directory, "emulator.log"), "a");
   const process = spawn(
     "nice",
@@ -53,7 +92,7 @@ async function startEmulator(directory: string, avd: string) {
       "-memory",
       String(androidLimits.emulatorMemoryMiB),
       "-port",
-      "5554",
+      String(port),
       "-read-only",
       "-no-window",
       "-no-audio",
@@ -74,7 +113,11 @@ async function startEmulator(directory: string, avd: string) {
       const booted = await adb("-s", serial, "shell", "getprop", "sys.boot_completed").catch(
         () => "",
       );
-      if (booted === "1") return;
+      if (booted === "1") {
+        const name = await adb("-s", serial, "shell", "getprop", "ro.boot.qemu.avd_name");
+        if (name !== avd) throw new Error(`Android device ${serial} is running profile ${name}.`);
+        return serial;
+      }
       await setTimeout(1_000);
     }
     throw new Error("The owned Android emulator did not finish booting.");
@@ -84,7 +127,7 @@ async function startEmulator(directory: string, avd: string) {
 }
 
 async function stopEmulator(pid: number) {
-  function signal(value: NodeJS.Signals | 0) {
+  function signal(value: "SIGTERM" | "SIGKILL" | 0) {
     try {
       process.kill(-pid, value);
       return true;
@@ -136,7 +179,7 @@ class VerifyHelloMobile extends VerifyCli {
     if (!available.includes(avd))
       throw new Error("HELLO_MOBILE_AVD does not match an installed emulator profile.");
     const apk = await buildAndroid();
-    await startEmulator(run.directory, avd);
+    const serial = await startEmulator(run.directory, avd);
     await adb("-s", serial, "install", "-r", apk);
     const api = this.client === "real" ? await worker(run.directory).start("default") : undefined;
     await writeFile(join(run.directory, "client"), this.client);
@@ -173,13 +216,18 @@ class VerifyHelloMobile extends VerifyCli {
   }
 
   protected override async runDetails(directory: string) {
-    return { emulator: serial, client: (await readFile(join(directory, "client"), "utf8")).trim() };
+    return {
+      emulator: await emulatorSerial(directory),
+      client: await readFile(join(directory, "client"), "utf8"),
+    };
   }
 
   protected override async cleanup(directory: string) {
     try {
       await worker(directory).stop("default");
     } finally {
+      const avd = await readFile(join(directory, "emulator.avd"), "utf8").catch(() => "");
+      const claim = avd ? emulatorClaim(avd) : legacyClaim;
       if ((await readFile(claim, "utf8").catch(() => "")) === directory) {
         const pid = Number(await readFile(join(directory, "emulator.pid"), "utf8").catch(() => ""));
         if (pid > 0) await stopEmulator(pid);
@@ -220,7 +268,8 @@ class VerifyHelloMobile extends VerifyCli {
         return driver(run.directory, ["open", packageName, "--foreground", "--launch-url", launch]);
       }),
       snapshot: command("snapshot", (_args, run) => driver(run.directory, ["snapshot", "-i"])),
-      analytics: command("analytics", async () => {
+      analytics: command("analytics", async (_args, run) => {
+        const serial = await emulatorSerial(run.directory);
         const pid = await adb("-s", serial, "shell", "pidof", packageName).catch(() => "");
         if (!/^\d+$/.test(pid))
           throw new Error("Open Hello with v open to start recording events.");
@@ -268,13 +317,15 @@ class VerifyHelloMobile extends VerifyCli {
   }
 }
 
-const args = process.argv.slice(2);
-const index = args.indexOf("--client");
-const client = index === -1 ? "real" : args[index + 1];
-if ((client !== "real" && client !== "local") || (index !== -1 && args[0] !== "start")) {
-  console.error("Use start --client real or start --client local.");
-  process.exitCode = 1;
-} else {
-  if (index !== -1) args.splice(index, 2);
-  process.exitCode = await new VerifyHelloMobile(client).run(args);
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  const index = args.indexOf("--client");
+  const client = index === -1 ? "real" : args[index + 1];
+  if ((client !== "real" && client !== "local") || (index !== -1 && args[0] !== "start")) {
+    console.error("Use start --client real or start --client local.");
+    process.exitCode = 1;
+  } else {
+    if (index !== -1) args.splice(index, 2);
+    process.exitCode = await new VerifyHelloMobile(client).run(args);
+  }
 }

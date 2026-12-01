@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { greetingsSchema } from "@hello/contracts";
-import { serializeGreetings } from "@hello/web/platform/bridge";
+import { serializeGreetings } from "@hello/contracts/greetings/export";
 import { app, BrowserWindow, dialog, ipcMain, protocol, session } from "electron";
 
 import { forwardApiRequest, readApiOrigin } from "./api.mjs";

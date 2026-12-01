@@ -3,12 +3,10 @@ import { gunzipSync } from "node:zlib";
 import { testAnalytics } from "@hello/analytics/testing";
 import { afterAll, afterEach, expect, test, vi } from "vitest";
 
-// PostHog is CommonJS. Stub the device globals at Node resolution so the real
-// SDK can run here without starting React Native.
-const native = `export const Platform = { OS: "android" };
+const reactNativeStub = `export const Platform = { OS: "android" };
 export const AppState = { currentState: "active", addEventListener: () => ({ remove() {} }) };
 export const Dimensions = { get: () => ({ width: 320, height: 640 }) };`;
-const nativeUrl = `data:text/javascript,${encodeURIComponent(native)}`;
+const nativeUrl = `data:text/javascript,${encodeURIComponent(reactNativeStub)}`;
 const hook = registerHooks({
   resolve(specifier, context, next) {
     if (specifier === "react-native") {
@@ -22,7 +20,7 @@ const hook = registerHooks({
   },
   load(url, context, next) {
     if (url === nativeUrl) {
-      return { format: "module", source: native, shortCircuit: true };
+      return { format: "module", source: reactNativeStub, shortCircuit: true };
     }
     return next(url, context);
   },

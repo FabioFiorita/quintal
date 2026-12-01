@@ -11,27 +11,30 @@ run `pnpm --filter @quintal/tooling exec agent-browser install` to install one i
 
 ```sh
 cli=.agents/skills/verify-hello-web/cli.ts
-v() { node "$cli" "$@" --run review; }
+run=web-review
+v() { node "$cli" "$@" --run "$run"; }
 v doctor
 v start
 v open /
 v viewport 1280 760
+v wait 'No greetings yet.'
 v snapshot
 v fill textbox Name 'Ada Lovelace'
 v click button 'Add greeting'
-v press Escape
-v screenshot .verify/evidence/greetings.png
+v wait 'Hello, Ada Lovelace!'
+v screenshot ".verify/evidence/$run/greetings.png"
 v console
 v errors
 v analytics
 v stop
 ```
 
-Use a distinct `--run` ID for each session. Use `start --client local` to start only the
-web app with the offline client. Use `start --platform desktop` to enable the local
-desktop export capability in the browser. `status` checks the run, `logs` reads its web server log,
-and `analytics` reads the local event log from the open page.
-`stop` closes its browser and removes process and database state. Save screenshots
-outside the run directory so they survive stopping it.
+Use a distinct `--run` ID for each session. Use `start --client local` for the
+offline client and `start --platform desktop` for the browser's desktop export
+stand-in. `status` checks the run, `logs` reads its web server log,
+`analytics` reads the current page's local events, and `inspect` reads field
+validation and measures the page and submit button. `stop` closes the browser
+and removes process and database state. Save screenshots in a separate
+evidence directory for each run.
 
 Walk the [feature map](features/README.md) for the states and expected results.

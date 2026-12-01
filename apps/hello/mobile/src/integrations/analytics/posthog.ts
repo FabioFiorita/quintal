@@ -1,15 +1,14 @@
 import { createAnalytics, declaredProperties } from "@hello/analytics/adapter";
 import { PostHog } from "posthog-react-native";
 
-class AnalyticsPostHog extends PostHog {
-  // The SDK fetches remote config on startup. Hello only uses event ingestion.
+class EventIngestionPostHog extends PostHog {
   override reloadRemoteConfigAsync() {
     return Promise.resolve(undefined);
   }
 }
 
 export function createPostHogAnalytics(key: string) {
-  const sdk = new AnalyticsPostHog(key, {
+  const sdk = new EventIngestionPostHog(key, {
     host: "https://us.i.posthog.com",
     captureAppLifecycleEvents: false,
     capturePushNotificationSubscriptions: false,
