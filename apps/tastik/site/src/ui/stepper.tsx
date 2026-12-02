@@ -8,7 +8,7 @@ import {
 
 const styles = {
   button:
-    "relative grid size-8 cursor-pointer place-items-center rounded-lg bg-inset font-sans text-[17px] leading-none font-medium text-text ring-1 ring-hairline after:absolute after:-inset-1.5 after:content-[''] hover:bg-control-hover",
+    "relative grid size-8 cursor-pointer place-items-center rounded-lg bg-inset font-sans text-[17px] leading-none font-medium text-text ring-1 ring-hairline after:absolute after:-inset-1.5 after:content-[''] transition-[background-color,scale] duration-150 hover:bg-control-hover active:scale-90",
   count:
     "w-[3.5ch] bg-transparent p-0 text-center text-[16px] leading-none font-semibold text-inherit tabular-nums",
 };

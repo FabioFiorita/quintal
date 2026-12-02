@@ -59,11 +59,36 @@
   --breakpoint-lg: 640px;
   --breakpoint-xl: 900px;
   --animate-arrive: arrive 300ms var(--ease-settle) both;
+  --animate-enter: enter 700ms var(--ease-settle) both;
+  --animate-reveal: enter linear both;
+  --animate-pop: pop 240ms var(--ease-settle) both;
+  --animate-settle: settle 320ms var(--ease-settle) both;
 
   @keyframes arrive {
     from {
       opacity: 0;
       transform: translateY(6px);
+    }
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0.25;
+      transform: translateY(-0.3em);
     }
   }
 }

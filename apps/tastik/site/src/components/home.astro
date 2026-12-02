@@ -40,6 +40,10 @@ const section = `${wrap} py-20 border-t border-hairline`;
 const pair = "grid gap-10 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:items-start xl:gap-16";
 const heading = "text-[clamp(32px,4.6vw,48px)] leading-[1.05] font-bold tracking-[-0.03em]";
 const lead = "mt-4 max-w-lead text-[18px] text-text-quiet";
+const reveal =
+  "supports-[animation-timeline:view()]:animate-reveal supports-[animation-timeline:view()]:[animation-timeline:view()] supports-[animation-timeline:view()]:[animation-range:entry_5%_cover_30%]";
+const revealLater =
+  "supports-[animation-timeline:view()]:animate-reveal supports-[animation-timeline:view()]:[animation-timeline:view()] supports-[animation-timeline:view()]:[animation-range:entry_20%_cover_40%]";
 ---
 
 <Layout locale={locale} page="home" title={t("meta.title")} description={t("meta.description")}>
@@ -48,22 +52,24 @@ const lead = "mt-4 max-w-lead text-[18px] text-text-quiet";
       aria-labelledby="hero-title"
     >
       <div>
-        <p class="inline-flex rounded-full px-3 py-1 text-[14px] font-medium text-text-quiet ring-1 ring-hairline">
+        <p class="inline-flex animate-enter rounded-full px-3 py-1 text-[14px] font-medium text-text-quiet ring-1 ring-hairline">
           {t("hero.soon")}
         </p>
         <h1
           id="hero-title"
-          class="mt-5 text-[clamp(44px,7vw,76px)] leading-[1.02] font-bold tracking-[-0.035em]"
+          class="mt-5 animate-enter text-[clamp(44px,7vw,76px)] leading-[1.02] font-bold tracking-[-0.035em] [animation-delay:80ms]"
         >
           {t("hero.title")}
         </h1>
-        <p class="mt-5 max-w-lead text-[19px] text-text-quiet">{t("hero.lead")}</p>
+        <p class="mt-5 max-w-lead animate-enter text-[19px] text-text-quiet [animation-delay:160ms]">
+          {t("hero.lead")}
+        </p>
       </div>
       <TryAList client:load locale={locale} />
     </section>
 
     <section class={`${section} ${pair}`} aria-labelledby="assistant-title">
-      <div>
+      <div class={reveal}>
         <h2 id="assistant-title" class={heading}>{t("assistant.title")}</h2>
         <p class={lead}>{t("assistant.lead")}</p>
         <ul class="mt-7 grid gap-2.5">
@@ -78,10 +84,12 @@ const lead = "mt-4 max-w-lead text-[18px] text-text-quiet";
         <p class="mt-6 text-[15px] text-text-quiet">{t("assistant.promise")}</p>
       </div>
       <figure class="grid gap-3">
-        <p class="max-w-[30rem] justify-self-end rounded-[18px_18px_6px_18px] bg-action px-4 py-3 text-on-action">
+        <p
+          class={`max-w-[30rem] justify-self-end rounded-[18px_18px_6px_18px] bg-action px-4 py-3 text-on-action ${reveal}`}
+        >
           {t("assistant.ask")}
         </p>
-        <div class="rounded-card bg-card px-5 pt-4.5 pb-3 ring-1 ring-hairline">
+        <div class={`rounded-card bg-card px-5 pt-4.5 pb-3 ring-1 ring-hairline ${revealLater}`}>
           <ul class="mb-4 grid gap-1 text-[14px] text-text-quiet">
             {
               steps.map((step) => (
@@ -112,7 +120,7 @@ const lead = "mt-4 max-w-lead text-[18px] text-text-quiet";
     </section>
 
     <section class={`${section} ${pair}`} aria-labelledby="price-title">
-      <div>
+      <div class={reveal}>
         <h2 id="price-title" class={heading}>{t("price.title")}</h2>
         <p class="mt-6 text-[22px] font-bold">{t("price.yearly", { price: price.yearly })}</p>
         <p class="mt-2 max-w-lead text-[18px] text-text-quiet">
@@ -123,7 +131,7 @@ const lead = "mt-4 max-w-lead text-[18px] text-text-quiet";
         </p>
         <p class="mt-4 text-[14px] text-text-quiet">{t("price.where")}</p>
       </div>
-      <ul class="grid gap-3 md:grid-cols-2 xl:pt-3">
+      <ul class={`grid gap-3 md:grid-cols-2 xl:pt-3 ${revealLater}`}>
         {
           features.map((feature) => (
             <li class="relative pl-7 before:absolute before:top-[0.45em] before:left-0 before:size-3.5 before:rounded-full before:border-2 before:border-accent before:content-['']">

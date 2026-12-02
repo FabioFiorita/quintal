@@ -26,6 +26,15 @@ import {
   type ListType,
 } from "./list.ts";
 
+const rowDelays = [
+  "[animation-delay:0ms]",
+  "[animation-delay:45ms]",
+  "[animation-delay:90ms]",
+  "[animation-delay:135ms]",
+  "[animation-delay:180ms]",
+  "[animation-delay:225ms]",
+];
+
 function openAll(locale: Locale) {
   const seeds = examples(translator(locale));
   return Object.fromEntries(listTypes.map((type) => [type, openList(type, seeds[type])])) as Record<
@@ -57,7 +66,7 @@ export function TryAList({ locale }: { locale: Locale }) {
     setDraft("");
   }
 
-  function row(entry: Item) {
+  function row(entry: Item, index: number) {
     const nextStage =
       entry.type === "kanban"
         ? stages[(stages.indexOf(entry.stage) + 1) % stages.length]
@@ -65,9 +74,8 @@ export function TryAList({ locale }: { locale: Locale }) {
     return (
       <li
         key={entry.id}
-        className="group flex min-h-14 items-center gap-3 border-b border-hairline py-1.5 data-arrive:animate-arrive"
+        className={`group flex min-h-14 animate-arrive items-center gap-3 border-b border-hairline py-1.5 ${entry.id === fresh ? "" : rowDelays[Math.min(index, rowDelays.length - 1)]}`}
         data-done={entry.type !== "kanban" && entry.done ? "" : undefined}
-        data-arrive={entry.id === fresh ? "" : undefined}
       >
         {entry.type === "kanban" ? null : (
           <Checkbox
@@ -76,8 +84,10 @@ export function TryAList({ locale }: { locale: Locale }) {
             label={entry.name}
           />
         )}
-        <span className="flex-1 truncate group-data-done:text-text-quiet group-data-done:line-through">
-          {entry.name}
+        <span className="flex-1 truncate">
+          <span className="bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle) group-data-done:bg-size-[100%_1.5px] group-data-done:text-text-quiet">
+            {entry.name}
+          </span>
         </span>
         {entry.type === "stepper" ? (
           <Stepper
@@ -91,7 +101,9 @@ export function TryAList({ locale }: { locale: Locale }) {
           />
         ) : null}
         {entry.type === "calculator" ? (
-          <span className="font-semibold">{number.format(entry.value)}</span>
+          <span key={entry.value} className="inline-block animate-settle font-semibold">
+            {number.format(entry.value)}
+          </span>
         ) : null}
         {entry.type === "kanban" && nextStage !== undefined ? (
           <Button
@@ -103,7 +115,9 @@ export function TryAList({ locale }: { locale: Locale }) {
               next: t(`try.stage.${nextStage}`),
             })}
           >
-            {t(`try.stage.${entry.stage}`)}
+            <span key={entry.stage} className="inline-block animate-settle">
+              {t(`try.stage.${entry.stage}`)}
+            </span>
           </Button>
         ) : null}
       </li>
@@ -111,7 +125,7 @@ export function TryAList({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid animate-enter gap-4 [animation-delay:240ms]">
       <SegmentedControl
         label={t("try.kinds")}
         value={type}
@@ -127,25 +141,33 @@ export function TryAList({ locale }: { locale: Locale }) {
         <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 className="text-[22px] font-bold tracking-[-0.02em]">{list.name}</h2>
           <p className="text-[15px] text-text-quiet" aria-live="polite">
-            {t("try.progress", done)}
+            <span key={done.done} className="inline-block animate-settle">
+              {t("try.progress", done)}
+            </span>
           </p>
         </header>
 
         {list.type === "kanban" ? (
-          <Kanban
-            list={list}
-            locale={locale}
-            fresh={fresh}
-            onArrange={(next) => change(arrange(list, next))}
-          />
+          <div className="animate-arrive">
+            <Kanban
+              list={list}
+              locale={locale}
+              fresh={fresh}
+              onArrange={(next) => change(arrange(list, next))}
+            />
+          </div>
         ) : (
-          <ul className="grid content-start">{list.items.map(row)}</ul>
+          <ul key={type} className="grid content-start">
+            {list.items.map(row)}
+          </ul>
         )}
 
         {list.total ? (
           <p className="flex items-baseline justify-between pt-1 text-[22px] font-bold">
             <span>{t("try.total")}</span>
-            <span className="text-accent">{number.format(total(list))}</span>
+            <span key={total(list)} className="inline-block animate-settle text-accent">
+              {number.format(total(list))}
+            </span>
           </p>
         ) : null}
 
@@ -162,7 +184,7 @@ export function TryAList({ locale }: { locale: Locale }) {
         </form>
       </div>
 
-      <p className="min-h-[3em] text-[15px] text-text-quiet">
+      <p key={type} className="min-h-[3em] animate-arrive text-[15px] text-text-quiet">
         {list.note} {t("try.unsaved")}
       </p>
     </div>

@@ -27,7 +27,7 @@ export function SegmentedControl<Value extends string>({
         <SegmentedControlItem
           key={option.value}
           value={option.value}
-          className="min-h-10 cursor-pointer rounded-full bg-control px-4 text-[15px] leading-none font-medium whitespace-nowrap text-text ring-1 ring-hairline hover:bg-control-hover data-checked:bg-action data-checked:text-on-action data-checked:ring-action"
+          className="min-h-10 cursor-pointer rounded-full bg-control px-4 text-[15px] leading-none font-medium whitespace-nowrap text-text ring-1 ring-hairline transition-[background-color,color,box-shadow,scale] duration-200 hover:bg-control-hover active:scale-95 data-checked:bg-action data-checked:text-on-action data-checked:ring-action"
         >
           {option.label}
         </SegmentedControlItem>
