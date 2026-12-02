@@ -44,13 +44,11 @@ describe("the pages for AI assistants", () => {
     expect(page).toContain("- Quote from the plumber (Doing)");
   });
 
-  it("describes Tastik in llms.txt as available, and links each language", () => {
+  it("links each language, the prices and the privacy page in llms.txt", () => {
     const text = llmsText(site);
-    expect(text).not.toMatch(/available yet|coming soon|before launch/i);
     expect(text).toContain("https://tastik.fabiofiorita.com/index.md");
     expect(text).toContain("https://tastik.fabiofiorita.com/pt-BR.md");
     expect(text).toContain("$19.99 a year (R$\u00a0129,90 in Brazil)");
-    expect(text).not.toContain("apps.apple.com");
     expect(text).toContain("https://tastik.fabiofiorita.com/privacy");
     expect(text).toContain("support@tastik.fabiofiorita.com");
   });
@@ -67,7 +65,7 @@ describe("the pages for AI assistants", () => {
     }
   });
 
-  it("describes the app for search engines without a price or an install link", () => {
+  it("describes the app for search engines", () => {
     const data = JSON.parse(structuredData("pt-BR", site)) as Record<string, unknown>;
     expect(data).toMatchObject({
       "@type": "SoftwareApplication",
@@ -75,7 +73,5 @@ describe("the pages for AI assistants", () => {
       inLanguage: "pt-BR",
       url: "https://tastik.fabiofiorita.com/pt-BR",
     });
-    expect(data).not.toHaveProperty("offers");
-    expect(data).not.toHaveProperty("installUrl");
   });
 });

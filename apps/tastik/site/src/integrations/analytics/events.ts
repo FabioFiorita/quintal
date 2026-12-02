@@ -3,7 +3,7 @@ import { z } from "zod";
 import { pages } from "../../site.ts";
 import { listTypes } from "../../features/try-a-list/list.ts";
 
-const eventSchemas = {
+export const eventSchemas = {
   page_viewed: z.object({ page: z.enum(pages), locale: z.enum(locales) }),
   list_kind_chosen: z.object({ kind: z.enum(listTypes) }),
 };

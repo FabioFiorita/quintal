@@ -48,7 +48,7 @@ export default {
   "example.stepper.oatMilk": "Leite de aveia",
   "example.stepper.eggs": "Ovos",
   "example.stepper.oil": "Azeite",
-  "example.calculator.name": "Custos da viagem",
+  "example.calculator.name": "Gastos da viagem",
   "example.calculator.note":
     "Cada linha é um valor, e a lista soma tudo. Um estorno é só um número negativo.",
   "example.calculator.flat": "Apartamento, 3 noites",
