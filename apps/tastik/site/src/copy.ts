@@ -204,7 +204,7 @@ const en = {
       "Free for {days} days, then {price} a week. Cancel in Settings before the week ends and you pay nothing.",
     sample: "Sample prices. The App Store shows the real price in your currency.",
   },
-  footer: { publisher: "Made by Fábio Fiorita" },
+  footer: { publisher: "Made by Fábio Fiorita", assistants: "For AI assistants" },
 };
 
 export type Copy = typeof en;
@@ -403,7 +403,7 @@ const ptBR: Copy = {
       "Grátis por {days} dias, depois {price} por semana. Cancele nos Ajustes antes de a semana acabar e você não paga nada.",
     sample: "Preços de exemplo. A App Store mostra o preço real na sua moeda.",
   },
-  footer: { publisher: "Feito por Fábio Fiorita" },
+  footer: { publisher: "Feito por Fábio Fiorita", assistants: "Para assistentes de IA" },
 };
 
 export const copy: Record<Locale, Copy> = { en, "pt-BR": ptBR };
