@@ -15,7 +15,11 @@ describe("PostHog error reporting", () => {
         .filter(({ event }) => event === "$exception")
         .map(({ properties }) => {
           const [exception] = properties["$exception_list"] as { value: string }[];
-          return { message: exception?.value, where: properties["where"] };
+          return {
+            message: exception?.value,
+            where: properties["where"],
+            page: properties["page"],
+          };
         });
     return { reporting, read };
   });

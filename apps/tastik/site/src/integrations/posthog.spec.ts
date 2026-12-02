@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test } from "vitest";
 import { commands } from "vitest/browser";
 import { createPostHogAnalytics } from "./analytics/posthog.ts";
 import { createPostHogErrorReporting } from "./error-reporting/posthog.ts";
@@ -12,11 +12,18 @@ const errorProperties = [
   "$browser_version",
   "$os",
   "$os_version",
-  "$current_url",
   "where",
+  "page",
 ];
 
-test("each PostHog integration on one page sends only its own allowed properties", async () => {
+const testerUrl = window.location.href;
+afterEach(() => window.history.replaceState(null, "", testerUrl));
+
+test("each PostHog integration on one page sends only its own allowed properties and no URL", async () => {
+  const visited = new URL(testerUrl);
+  visited.searchParams.set("utm_source", "newsletter");
+  visited.searchParams.set("gclid", "planted-click-id");
+  window.history.replaceState(null, "", visited);
   await commands.recordPostHog();
   const options = {
     host: new URL("/__tastik_posthog", window.location.href).href,
@@ -26,17 +33,25 @@ test("each PostHog integration on one page sends only its own allowed properties
   const reporting = createPostHogErrorReporting("phc_contract_test", options);
 
   analytics.pageViewed({ page: "home", locale: "en" });
-  reporting.report(new Error("The list didn't open"), "page");
+  reporting.report(new Error(`The list didn't open at ${window.location.href}`), {
+    where: "page",
+    page: "home",
+  });
   analytics.kindChosen("multi");
 
   await expect
     .poll(async () => (await commands.readPostHog()).map(({ event }) => event))
     .toEqual(["page_viewed", "$exception", "list_kind_chosen"]);
   const captures = await commands.readPostHog();
-  for (const { event, properties } of captures) {
+  for (const capture of captures) {
+    const { event, properties } = capture;
     expect(properties["$geoip_disable"]).toBe(true);
     const allowed =
       event === "$exception" ? errorProperties : [...sdkProperties, "page", "locale", "kind"];
     expect(Object.keys(properties).filter((name) => !allowed.includes(name))).toEqual([]);
+    const payload = JSON.stringify(capture);
+    expect(payload).not.toContain(visited.search);
+    expect(payload).not.toContain("planted-click-id");
+    expect(payload).not.toContain("utm_source");
   }
 });

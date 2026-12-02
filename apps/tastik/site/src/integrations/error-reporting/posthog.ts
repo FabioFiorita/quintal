@@ -12,9 +12,22 @@ const keptProperties = new Set([
   "$os",
   "$os_version",
   "$geoip_disable",
-  "$current_url",
   "where",
+  "page",
 ]);
+
+function withoutAddressQueries(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutAddressQueries);
+  if (typeof value === "string") return withoutQuery(value);
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([name, entry]) => [name, withoutAddressQueries(entry)]),
+  );
+}
+
+function withoutQuery(text: string): string {
+  return text.replace(/(https?:\/\/[^\s?#"']*)[?#][^\s"']*/g, "$1");
+}
 
 export function createPostHogErrorReporting(
   key: string,
@@ -44,12 +57,17 @@ export function createPostHogErrorReporting(
       return {
         ...event,
         properties: Object.fromEntries(
-          Object.entries(event.properties ?? {}).filter(([name]) => keptProperties.has(name)),
+          Object.entries(event.properties ?? {})
+            .filter(([name]) => keptProperties.has(name))
+            .map(([name, value]) => [
+              name,
+              name === "$exception_list" ? withoutAddressQueries(value) : value,
+            ]),
         ),
       };
     },
   });
-  return createErrorReporting(({ error, where }) =>
-    sdk.captureException(error, { where, $geoip_disable: true }),
+  return createErrorReporting(({ error, where, page }) =>
+    sdk.captureException(error, { where, page, $geoip_disable: true }),
   );
 }

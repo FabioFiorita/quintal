@@ -1,15 +1,18 @@
 import { z } from "zod";
+import { pages } from "../../site.ts";
 
-const placeSchema = z.enum(["page", "promise"]);
-export type ErrorPlace = z.infer<typeof placeSchema>;
+const contextSchema = z.object({
+  where: z.enum(["page", "promise"]),
+  page: z.enum(pages),
+});
+export type ErrorContext = z.infer<typeof contextSchema>;
 
-export interface ErrorReport {
+export interface ErrorReport extends ErrorContext {
   readonly error: Error;
-  readonly where: ErrorPlace;
 }
 
 export interface ErrorReporting {
-  report(error: unknown, where: ErrorPlace): void;
+  report(error: unknown, context: ErrorContext): void;
 }
 
 export function asError(error: unknown): Error {
@@ -19,6 +22,6 @@ export function asError(error: unknown): Error {
 
 export function createErrorReporting(record: (report: ErrorReport) => void): ErrorReporting {
   return {
-    report: (error, where) => record({ error: asError(error), where: placeSchema.parse(where) }),
+    report: (error, context) => record({ error: asError(error), ...contextSchema.parse(context) }),
   };
 }
