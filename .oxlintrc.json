@@ -92,7 +92,7 @@
       }
     },
     {
-      "files": ["apps/*/{mobile,web,site}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+      "files": ["apps/*/{web,site,mobile}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
       "rules": {
         "no-restricted-globals": [
           "error",
@@ -110,7 +110,7 @@
       }
     },
     {
-      "files": ["apps/*/{mobile,web,site}/**/*.spec.{ts,tsx}"],
+      "files": ["apps/*/{web,site,mobile}/**/*.spec.{ts,tsx}"],
       "rules": {
         "no-restricted-globals": [
           "error",
