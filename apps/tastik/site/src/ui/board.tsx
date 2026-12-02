@@ -157,7 +157,7 @@ export function BoardCard({
       value={value}
       aria-describedby={hint}
       className={cn(
-        "flex min-h-12 cursor-grab touch-pan-x touch-pan-y items-center rounded-[10px] bg-card px-3 py-2 ring-1 ring-hairline select-none [-webkit-touch-callout:none] data-dragging:opacity-35 data-moving:ring-2 data-moving:ring-focus data-drag-preview:-rotate-[1.5deg] data-drag-preview:cursor-grabbing data-drag-preview:shadow-[0_12px_28px_rgb(4_30_18/0.22)]",
+        "flex min-h-12 cursor-grab touch-pan-x touch-pan-y items-center rounded-[10px] bg-card px-3 py-2 ring-1 ring-hairline select-none [-webkit-touch-callout:none] data-dragging:opacity-35 data-moving:ring-2 data-moving:ring-focus data-drag-preview:-rotate-[1.5deg] data-drag-preview:cursor-grabbing data-drag-preview:shadow-lifted",
         arriving && "animate-arrive",
       )}
     >

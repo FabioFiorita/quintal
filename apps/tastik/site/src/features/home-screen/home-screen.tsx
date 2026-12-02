@@ -66,7 +66,7 @@ export function HomeScreen({
       </div>
 
       <div
-        className="relative aspect-[360/740] w-full max-w-[360px] justify-self-center rounded-[52px] bg-phone p-3.5 shadow-[0_30px_60px_rgb(2_30_18/0.45)] max-xl:order-1 xl:col-start-2 xl:row-span-2 xl:row-start-1"
+        className="relative aspect-[360/740] w-full max-w-[360px] justify-self-center rounded-[52px] bg-phone p-3.5 shadow-phone max-xl:order-1 xl:col-start-2 xl:row-span-2 xl:row-start-1"
         role="group"
         aria-label={phone.label}
       >

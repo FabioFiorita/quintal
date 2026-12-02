@@ -83,6 +83,9 @@
   --font-sans: "Instrument Sans", system-ui, sans-serif;
   --container-page: 1180px;
   --container-lead: 34rem;
+  --shadow-indicator: 0 1px 3px rgb(4 30 18 / 0.12);
+  --shadow-lifted: 0 12px 28px rgb(4 30 18 / 0.22);
+  --shadow-phone: 0 30px 60px rgb(2 30 18 / 0.45);
   --radius-card: 18px;
   --radius-control: 12px;
   --ease-settle: cubic-bezier(0.2, 1, 0.3, 1);

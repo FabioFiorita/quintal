@@ -25,7 +25,7 @@ export function SegmentedControl<Value extends string>({
           if (next !== null) onValueChange(next as Value);
         }}
       >
-        <SegmentedControlIndicator className="absolute top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) -z-1 h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) rounded-lg bg-card shadow-[0_1px_3px_rgb(4_30_18/0.12)] transition-[left,width] duration-250 ease-settle not-data-visible:invisible data-[activation-direction=none]:transition-none" />
+        <SegmentedControlIndicator className="absolute top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) -z-1 h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) rounded-lg bg-card shadow-indicator transition-[left,width] duration-250 ease-settle not-data-visible:invisible data-[activation-direction=none]:transition-none" />
         {options.map((option) => (
           <SegmentedControlItem
             key={option.value}

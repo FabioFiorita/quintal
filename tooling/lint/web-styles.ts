@@ -25,13 +25,12 @@ type Node = Statement | Block;
 export const webStyleMessage =
   "Style web UI with Tailwind classes and theme tokens in the markup. The only stylesheet is the app's Tailwind entry: the tailwindcss import, @theme tokens, light and dark token values, @font-face, and base rules that only @apply classes.";
 
-export const webStylePaths = [
-  "apps/*/web/src/**/*.css",
-  "apps/*/site/src/**/*.css",
-  "apps/*/desktop/src/**/*.css",
-  "apps/*/web/src/**/*.astro",
-  "apps/*/site/src/**/*.astro",
-];
+const webStylePath =
+  /^apps\/[^/]+\/(?:(?:web|site|desktop)\/src\/.*\.css|(?:web|site)\/src\/.*\.astro)$/;
+
+export function isWebStylePath(path: string): boolean {
+  return webStylePath.test(path);
+}
 
 function parse(source: string): Node[] {
   const root: Node[] = [];
@@ -172,11 +171,11 @@ export function webStyleProblems(files: readonly { path: string; source: string 
 if (import.meta.main) {
   const paths = execFileSync(
     "git",
-    ["ls-files", "--cached", "--others", "--exclude-standard", "--", ...webStylePaths],
+    ["ls-files", "--cached", "--others", "--exclude-standard", "--", "apps"],
     { encoding: "utf8" },
   )
     .split("\n")
-    .filter((path) => path !== "" && existsSync(path))
+    .filter((path) => isWebStylePath(path) && existsSync(path))
     .sort();
   const problems = webStyleProblems(
     paths.map((path) => ({ path, source: readFileSync(path, "utf8") })),

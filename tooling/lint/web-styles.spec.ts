@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  isWebStylePath,
   stylesheetProblems,
   templateProblems,
   webStyleMessage,
@@ -126,5 +127,26 @@ const color = "#0f5f43";
         `---\nconst theme = "#0f5f43";\n---\n<meta name="theme-color" content={theme} />\n<a href="#content" class="bg-accent text-on-accent">Skip</a>\n`,
       ),
     ).toEqual([]);
+  });
+
+  test("check every stylesheet and Astro template in a web app's src, at any depth", () => {
+    expect(
+      [
+        "apps/tastik/site/src/extra.css",
+        "apps/tastik/site/src/styles/site.css",
+        "apps/hello/web/src/styles.css",
+        "apps/hello/desktop/src/renderer/app.css",
+        "apps/tastik/site/src/components/home.astro",
+        "apps/tastik/site/src/pages/[...locale]/index.astro",
+      ].every(isWebStylePath),
+    ).toBe(true);
+    expect(
+      [
+        "apps/tastik/site/dist/_astro/index.css",
+        "apps/tastik/server/src/report.css",
+        "apps/tastik/site/src/features/list.ts",
+        "packages/theme/tokens.css",
+      ].some(isWebStylePath),
+    ).toBe(false);
   });
 });
