@@ -57,7 +57,8 @@ export function Kanban({
                     className={id === fresh ? "card arrive" : "card"}
                     aria-describedby={hint}
                   >
-                    {names.get(id)}
+                    <span className="card-name">{names.get(id)}</span>
+                    <span className="grip" aria-hidden="true" />
                   </Card>
                 ))}
               </Column>

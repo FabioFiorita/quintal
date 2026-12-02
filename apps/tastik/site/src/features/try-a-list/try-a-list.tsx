@@ -129,23 +129,25 @@ export function TryAList({ locale, text }: { locale: Locale; text: Copy["tryList
 
   return (
     <div className="try">
-      <SegmentedControl
-        className="kinds"
-        aria-label={text.kinds}
-        value={type}
-        onValueChange={(value) => {
-          if (value === null) return;
-          setType(value as ListType);
-          setFresh(undefined);
-        }}
-      >
-        <SegmentedControlIndicator className="kinds-indicator" />
-        {listTypes.map((kind) => (
-          <SegmentedControlItem key={kind} value={kind} className="kind">
-            {text.labels[kind]}
-          </SegmentedControlItem>
-        ))}
-      </SegmentedControl>
+      <div className="kinds-scroll">
+        <SegmentedControl
+          className="kinds"
+          aria-label={text.kinds}
+          value={type}
+          onValueChange={(value) => {
+            if (value === null) return;
+            setType(value as ListType);
+            setFresh(undefined);
+          }}
+        >
+          <SegmentedControlIndicator className="kinds-indicator" />
+          {listTypes.map((kind) => (
+            <SegmentedControlItem key={kind} value={kind} className="kind">
+              {text.labels[kind]}
+            </SegmentedControlItem>
+          ))}
+        </SegmentedControl>
+      </div>
 
       <div className="sheet">
         <header className="sheet-head">

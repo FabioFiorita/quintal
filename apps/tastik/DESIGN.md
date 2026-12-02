@@ -32,10 +32,11 @@ The voice is a calm companion. Tastik helps; it never nags, and nothing in it tu
 
 ## Decisions
 
-| Date       | Decision                                                                                                                       | Why                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| 2026-12-01 | A new identity, not a re-skin of the old site or `@tastik/ui`.                                                                 | The old look didn't say where Tastik fits among the apps people already have.     |
-| 2026-12-01 | The home-screen direction won over “move your scraps to Tastik” and “sort things into the right app”.                          | It shows Tastik's place at a glance and keeps a live list in the first view.      |
-| 2026-12-02 | Green field with a marigold action, instead of cobalt.                                                                         | Calm, means done, and keeps the current icon. Marigold stays for the one action.  |
-| 2026-12-01 | Every kind of list gets its own example, Multi included; kanban drags between the app's three fixed columns.                   | People should try the real behaviour, not a simplified one.                       |
-| 2026-12-02 | Kanban drag uses UI SDK's move-between-lists behaviour, with keyboard moves and screen-reader announcements in both languages. | One tested behaviour for mouse, touch and keyboard instead of a hand-rolled drag. |
+| Date       | Decision                                                                                                                       | Why                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| 2026-12-01 | A new identity, not a re-skin of the old site or `@tastik/ui`.                                                                 | The old look didn't say where Tastik fits among the apps people already have.             |
+| 2026-12-01 | The home-screen direction won over “move your scraps to Tastik” and “sort things into the right app”.                          | It shows Tastik's place at a glance and keeps a live list in the first view.              |
+| 2026-12-02 | Green field with a marigold action, instead of cobalt.                                                                         | Calm, means done, and keeps the current icon. Marigold stays for the one action.          |
+| 2026-12-01 | Every kind of list gets its own example, Multi included; kanban drags between the app's three fixed columns.                   | People should try the real behaviour, not a simplified one.                               |
+| 2026-12-02 | Kanban drag uses UI SDK's move-between-lists behaviour, with keyboard moves and screen-reader announcements in both languages. | One tested behaviour for mouse, touch and keyboard instead of a hand-rolled drag.         |
+| 2026-12-02 | On touch screens, kanban cards drag by a grip of dots; the rest of the card scrolls.                                           | UI SDK has no press-and-hold, and a whole-card drag would take over scrolling on a phone. |

@@ -868,6 +868,30 @@ a {
   -webkit-touch-callout: none;
 }
 
+.card-name {
+  flex: 1;
+}
+
+.grip {
+  display: none;
+  flex: none;
+  align-self: stretch;
+  width: 36px;
+  margin: -8px -12px -8px 0;
+  padding: 14px 11px;
+  background-image: radial-gradient(circle, var(--text-quiet) 1.5px, transparent 2px);
+  background-size: 7px 7px;
+  background-clip: content-box;
+  background-origin: content-box;
+  touch-action: none;
+}
+
+@media (pointer: coarse) {
+  .grip {
+    display: block;
+  }
+}
+
 .card[data-moving] {
   box-shadow: 0 0 0 2px var(--focus);
 }
@@ -900,13 +924,18 @@ a {
     scroll-snap-align: start;
   }
 
-  .kinds {
+  .kinds-scroll {
     overflow-x: auto;
     scrollbar-width: none;
   }
 
-  .kinds::-webkit-scrollbar {
+  .kinds-scroll::-webkit-scrollbar {
     display: none;
+  }
+
+  .kinds {
+    width: max-content;
+    min-width: 100%;
   }
 
   .kind {

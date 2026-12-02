@@ -108,7 +108,7 @@ const en = {
     examples: examples({
       simple: {
         name: "Lisbon trip",
-        note: "Done or not done. Packing lists, errands, the checklist before a trip.",
+        note: "Tick it and it's done. For packing, errands and anything you check off.",
         items: [
           { type: "simple", name: "Passport", done: true },
           { type: "simple", name: "Light jacket" },
@@ -118,7 +118,7 @@ const en = {
       },
       stepper: {
         name: "Groceries",
-        note: "A number you tap up and down. Six lemons, two spare cables.",
+        note: "Each row keeps a count you nudge with + and −. Eggs can go up by six.",
         items: [
           { type: "stepper", name: "Lemons", value: 6 },
           { type: "stepper", name: "Oat milk", value: 2, done: true },
@@ -128,7 +128,7 @@ const en = {
       },
       calculator: {
         name: "Trip costs",
-        note: "Amounts that total. They can go negative, which is how a refund lands.",
+        note: "Each row is an amount, and the list adds them up. A refund is just a minus.",
         total: true,
         items: [
           { type: "calculator", name: "Flat, 3 nights", value: 420, done: true },
@@ -139,7 +139,7 @@ const en = {
       },
       kanban: {
         name: "Kitchen",
-        note: "Stages instead of dates. Drag a card to another column.",
+        note: "Work moves through To Do, Doing and Done. Drag a card along as it moves. On a phone, drag it by the dots.",
         items: [
           { type: "kanban", name: "Order the sink", stage: "todo" },
           { type: "kanban", name: "Paint the ceiling", stage: "todo" },
@@ -149,7 +149,7 @@ const en = {
       },
       multi: {
         name: "Moving house",
-        note: "For the list that refuses to be one thing. Each row takes its own kind.",
+        note: "Mix kinds in one list: something to tick, a count, an amount and a stage, side by side.",
         items: [
           { type: "simple", name: "Book the van", done: true },
           { type: "stepper", name: "Boxes", value: 20, step: 5 },
@@ -307,7 +307,7 @@ const ptBR: Copy = {
     examples: examples({
       simple: {
         name: "Viagem a Lisboa",
-        note: "Feito ou não feito. Mala, tarefas do dia, o que você confere antes de viajar.",
+        note: "Marcou, está feito. Para a mala, as tarefas da rua e tudo que você confere.",
         items: [
           { type: "simple", name: "Passaporte", done: true },
           { type: "simple", name: "Casaco leve" },
@@ -317,7 +317,7 @@ const ptBR: Copy = {
       },
       stepper: {
         name: "Mercado",
-        note: "Um número que você ajusta para cima e para baixo. Seis limões, dois cabos reserva.",
+        note: "Cada linha guarda uma quantidade que você ajusta no + e no −. Ovos sobem de seis em seis.",
         items: [
           { type: "stepper", name: "Limões", value: 6 },
           { type: "stepper", name: "Leite de aveia", value: 2, done: true },
@@ -327,7 +327,7 @@ const ptBR: Copy = {
       },
       calculator: {
         name: "Gastos da viagem",
-        note: "Valores que somam. Podem ficar negativos, que é como um estorno entra.",
+        note: "Cada linha é um valor, e a lista soma tudo. Um estorno é só um número negativo.",
         total: true,
         items: [
           { type: "calculator", name: "Apartamento, 3 noites", value: 420, done: true },
@@ -338,7 +338,7 @@ const ptBR: Copy = {
       },
       kanban: {
         name: "Cozinha",
-        note: "Etapas no lugar de datas. Arraste um cartão para outra coluna.",
+        note: "As tarefas passam por A fazer, Fazendo e Feito. Arraste o cartão conforme ele avança. No celular, arraste pelos pontinhos.",
         items: [
           { type: "kanban", name: "Comprar a pia", stage: "todo" },
           { type: "kanban", name: "Pintar o teto", stage: "todo" },
@@ -348,7 +348,7 @@ const ptBR: Copy = {
       },
       multi: {
         name: "Mudança",
-        note: "Para a lista que se recusa a ser uma coisa só. Cada linha tem o seu tipo.",
+        note: "Tipos diferentes na mesma lista: algo para marcar, uma quantidade, um valor e uma etapa, lado a lado.",
         items: [
           { type: "simple", name: "Reservar a van", done: true },
           { type: "stepper", name: "Caixas", value: 20, step: 5 },
