@@ -94,16 +94,35 @@ test.each(["^4.13.23", "~4.13.23", "4.x", "latest", ">=4"])(
   },
 );
 
-test("an export that points at built JavaScript fails", () => {
+test("an export that points at built JavaScript or declarations fails", () => {
   expect(
     dependencyProblems(
-      [manifest({ exports: { ".": { import: "./dist/index.js" } }, main: "./dist/index.cjs" })],
+      [
+        manifest({
+          exports: { ".": { import: "./dist/index.js", types: "./dist/index.d.ts" } },
+        }),
+      ],
       catalog,
     ),
   ).toEqual([
     expect.stringContaining("exports ./dist/index.js. Packages export their TypeScript source"),
-    expect.stringContaining("exports ./dist/index.cjs."),
+    expect.stringContaining("exports ./dist/index.d.ts."),
   ]);
+});
+
+test("an app's runtime entry and stylesheet exports pass", () => {
+  expect(
+    dependencyProblems(
+      [
+        {
+          path: "apps/demo/mobile/package.json",
+          main: "expo-router/entry",
+          exports: { "./tokens.css": "./tokens.css", "./app.json": "./app.json" },
+        } as Manifest,
+      ],
+      catalog,
+    ),
+  ).toEqual([]);
 });
 
 test("the install hook reads the workspace from disk and refuses a ruled-out tool", () => {

@@ -62,6 +62,8 @@ catalog:
 
 minimumReleaseAge: 1440
 
+engineStrict: true
+
 allowBuilds:
   core-js: false # The postinstall only prints a funding banner.
   agent-browser: false

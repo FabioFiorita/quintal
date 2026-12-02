@@ -9,7 +9,6 @@ export interface Manifest {
   readonly peerDependencies?: Readonly<Record<string, string>>;
   readonly scripts?: Readonly<Record<string, string>>;
   readonly exports?: unknown;
-  readonly main?: string;
 }
 
 interface Choice {
@@ -167,7 +166,7 @@ export const settledChoices: readonly Choice[] = [
 ];
 
 const exactVersion = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
-const typeScriptSource = /\.tsx?$/;
+const builtCode = /\.(?:[cm]?jsx?|d\.[cm]?ts)$/;
 
 function rejectedBy(name: string): Choice | undefined {
   return settledChoices.find(({ instead }) =>
@@ -228,8 +227,7 @@ export function dependencyProblems(
       }
     }
 
-    const targets = [...exportTargets(manifest.exports), ...(manifest.main ? [manifest.main] : [])];
-    for (const target of targets.filter((path) => !typeScriptSource.test(path))) {
+    for (const target of exportTargets(manifest.exports).filter((path) => builtCode.test(path))) {
       problems.push(
         `${manifest.path} exports ${target}. Packages export their TypeScript source, with no build step between packages. Point the export at the .ts or .tsx file.`,
       );
