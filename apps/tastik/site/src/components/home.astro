@@ -2,7 +2,6 @@
 import { translator, type Locale } from "@tastik/i18n";
 import { TryAList } from "../features/try-a-list/try-a-list.tsx";
 import { pricing } from "../prices.ts";
-import { homePath, otherLocale } from "../site.ts";
 import Layout from "./layout.astro";
 
 interface Props {
@@ -12,7 +11,6 @@ interface Props {
 const { locale } = Astro.props;
 const t = translator(locale);
 const price = pricing(locale);
-const other = otherLocale(locale);
 
 const can = [
   t("assistant.can.make"),
@@ -44,28 +42,7 @@ const heading = "text-[clamp(32px,4.6vw,48px)] leading-[1.05] font-bold tracking
 const lead = "mt-4 max-w-lead text-[18px] text-text-quiet";
 ---
 
-<Layout locale={locale} title={t("meta.title")} description={t("meta.description")}>
-  <div class={wrap}>
-    <header class="flex min-h-18 items-center justify-between gap-2">
-      <a
-        class="inline-flex items-center gap-2.5 text-[20px] font-bold tracking-[-0.01em]"
-        href={homePath(locale)}
-        aria-label={t("nav.home")}
-      >
-        <img class="size-8 rounded-lg ring-1 ring-hairline" src="/favicon.svg" alt="" width="32" height="32" />Tastik
-      </a>
-      <a
-        class="inline-flex min-h-11 items-center rounded-[10px] px-3 font-medium text-text-quiet hover:bg-control-hover hover:text-text"
-        href={homePath(other)}
-        hreflang={other}
-        lang={other}
-      >
-        {t("nav.language")}
-      </a>
-    </header>
-  </div>
-
-  <main id="content">
+<Layout locale={locale} page="home" title={t("meta.title")} description={t("meta.description")}>
     <section
       class={`${wrap} ${pair} pt-10 pb-20 xl:pt-16`}
       aria-labelledby="hero-title"
@@ -156,13 +133,4 @@ const lead = "mt-4 max-w-lead text-[18px] text-text-quiet";
         }
       </ul>
     </section>
-  </main>
-
-  <footer
-    class={`${wrap} flex flex-wrap justify-between gap-4 border-t border-hairline pt-7 pb-10 text-[15px] text-text-quiet`}
-  >
-    <span>Tastik</span>
-    <span>{t("footer.publisher")}</span>
-    <a class="hover:text-text" href="/llms.txt">{t("footer.assistants")}</a>
-  </footer>
 </Layout>

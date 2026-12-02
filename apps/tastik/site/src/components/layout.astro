@@ -3,17 +3,20 @@ import "../styles/site.css";
 import { locales, translator, type Locale } from "@tastik/i18n";
 import { markdownPath } from "../features/for-assistants/pages.ts";
 import { structuredData } from "../features/for-assistants/structured-data.ts";
-import { homePath, siteUrl } from "../site.ts";
+import { pagePath, siteUrl, type Page } from "../site.ts";
+import Footer from "./footer.astro";
+import Header from "./header.astro";
 
 interface Props {
   locale: Locale;
+  page: Page;
   title: string;
   description: string;
 }
 
-const { locale, title, description } = Astro.props;
+const { locale, page, title, description } = Astro.props;
 const site = siteUrl(Astro.site);
-const canonical = new URL(homePath(locale), site).href;
+const canonical = new URL(pagePath(locale, page), site).href;
 const t = translator(locale);
 ---
 
@@ -27,11 +30,11 @@ const t = translator(locale);
     <link rel="canonical" href={canonical} />
     {
       locales.map((other) => (
-        <link rel="alternate" hreflang={other} href={new URL(homePath(other), site).href} />
+        <link rel="alternate" hreflang={other} href={new URL(pagePath(other, page), site).href} />
       ))
     }
-    <link rel="alternate" hreflang="x-default" href={new URL(homePath("en"), site).href} />
-    <link rel="alternate" type="text/markdown" href={markdownPath(locale)} />
+    <link rel="alternate" hreflang="x-default" href={new URL(pagePath("en", page), site).href} />
+    {page === "home" ? <link rel="alternate" type="text/markdown" href={markdownPath(locale)} /> : null}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -49,13 +52,21 @@ const t = translator(locale);
       type="font/woff2"
       crossorigin
     />
-    <script type="application/ld+json" is:inline set:html={structuredData(locale, site)} />
+    {
+      page === "home" ? (
+        <script type="application/ld+json" is:inline set:html={structuredData(locale, site)} />
+      ) : null
+    }
   </head>
   <body>
     <a
       class="absolute -top-25 left-4 z-20 rounded-[10px] bg-action px-3.5 py-2.5 text-on-action underline focus:top-3"
       href="#content">{t("nav.skip")}</a
     >
-    <slot />
+    <Header locale={locale} page={page} />
+    <main id="content">
+      <slot />
+    </main>
+    <Footer locale={locale} />
   </body>
 </html>

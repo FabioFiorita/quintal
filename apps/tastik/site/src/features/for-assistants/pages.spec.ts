@@ -52,6 +52,8 @@ describe("the pages for AI assistants", () => {
     expect(text).toContain("https://tastik.fabiofiorita.com/pt-BR.md");
     expect(text).toContain("$19.99 a year (R$\u00a0129,90 in Brazil)");
     expect(text).not.toContain("apps.apple.com");
+    expect(text).toContain("https://tastik.fabiofiorita.com/privacy");
+    expect(text).toContain("support@tastik.fabiofiorita.com");
   });
 
   it("points crawlers at both languages", () => {
@@ -60,6 +62,10 @@ describe("the pages for AI assistants", () => {
     expect(sitemap).toContain("<loc>https://tastik.fabiofiorita.com/</loc>");
     expect(sitemap).toContain("<loc>https://tastik.fabiofiorita.com/pt-BR</loc>");
     expect(sitemap).toContain('hreflang="pt-BR"');
+    for (const page of ["privacy", "terms", "support"]) {
+      expect(sitemap).toContain(`<loc>https://tastik.fabiofiorita.com/${page}</loc>`);
+      expect(sitemap).toContain(`<loc>https://tastik.fabiofiorita.com/pt-BR/${page}</loc>`);
+    }
   });
 
   it("describes the app for search engines without a price or an install link", () => {

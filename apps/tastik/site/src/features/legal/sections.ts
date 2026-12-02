@@ -1,0 +1,80 @@
+import type { Translate, TranslationKey } from "@tastik/i18n";
+import { supportEmail } from "../../site.ts";
+
+export type LegalPage = "privacy" | "terms" | "support";
+
+export interface LegalSection {
+  readonly title: TranslationKey;
+  readonly paragraphs: readonly TranslationKey[];
+}
+
+export interface LegalContent {
+  readonly title: TranslationKey;
+  readonly description: TranslationKey;
+  readonly intro: TranslationKey;
+  readonly updated?: string;
+  readonly sections: readonly LegalSection[];
+}
+
+export const legalPages: Record<LegalPage, LegalContent> = {
+  privacy: {
+    title: "privacy.title",
+    description: "privacy.description",
+    intro: "privacy.intro",
+    updated: "2026-12-02",
+    sections: [
+      { title: "privacy.who.title", paragraphs: ["privacy.who.1"] },
+      {
+        title: "privacy.collect.title",
+        paragraphs: [
+          "privacy.collect.1",
+          "privacy.collect.2",
+          "privacy.collect.3",
+          "privacy.collect.4",
+        ],
+      },
+      { title: "privacy.email.title", paragraphs: ["privacy.email.1"] },
+      { title: "privacy.services.title", paragraphs: ["privacy.services.1"] },
+      { title: "privacy.keep.title", paragraphs: ["privacy.keep.1"] },
+      { title: "privacy.rights.title", paragraphs: ["privacy.rights.1", "privacy.rights.2"] },
+      { title: "privacy.changes.title", paragraphs: ["privacy.changes.1"] },
+    ],
+  },
+  terms: {
+    title: "terms.title",
+    description: "terms.description",
+    intro: "terms.intro",
+    updated: "2026-12-02",
+    sections: [
+      { title: "terms.site.title", paragraphs: ["terms.site.1", "terms.site.2"] },
+      { title: "terms.prices.title", paragraphs: ["terms.prices.1"] },
+      { title: "terms.pro.title", paragraphs: ["terms.pro.1"] },
+      { title: "terms.use.title", paragraphs: ["terms.use.1"] },
+      { title: "terms.warranty.title", paragraphs: ["terms.warranty.1"] },
+      { title: "terms.law.title", paragraphs: ["terms.law.1"] },
+      { title: "terms.contact.title", paragraphs: ["terms.contact.1"] },
+    ],
+  },
+  support: {
+    title: "support.title",
+    description: "support.description",
+    intro: "support.intro",
+    sections: [
+      { title: "support.new.title", paragraphs: ["support.new.1"] },
+      { title: "support.current.title", paragraphs: ["support.current.1"] },
+      { title: "support.pro.title", paragraphs: ["support.pro.1"] },
+      { title: "support.site.title", paragraphs: ["support.site.1"] },
+    ],
+  },
+};
+
+export function aroundEmail(text: string, email: string): readonly [string, string] | undefined {
+  const at = text.indexOf(email);
+  return at === -1 ? undefined : [text.slice(0, at), text.slice(at + email.length)];
+}
+
+type LegalLookup = (key: TranslationKey, options: { email: string }) => string;
+
+export function legalText(t: Translate, key: TranslationKey): string {
+  return (t as unknown as LegalLookup)(key, { email: supportEmail });
+}

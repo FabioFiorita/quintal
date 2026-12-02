@@ -106,4 +106,79 @@ export default {
   "footer.assistants": "Para assistentes de IA",
   "md.kinds": "Tipos de lista",
   "md.links": "Links",
+  "nav.privacy": "Privacidade",
+  "nav.terms": "Termos",
+  "nav.support": "Suporte",
+  "legal.updated": "Atualizado em {{date}}",
+  "privacy.title": "Privacidade",
+  "privacy.description": "O que o site do Tastik coleta, por quê, e como perguntar sobre isso.",
+  "privacy.intro":
+    "Esta página explica o que este site coleta e por quê. O app Tastik terá a própria política de privacidade quando for lançado.",
+  "privacy.who.title": "Quem é o responsável",
+  "privacy.who.1":
+    "Fábio Fiorita publica este site. Escreva para {{email}} sobre qualquer coisa desta página.",
+  "privacy.collect.title": "O que o site coleta",
+  "privacy.collect.1":
+    "Não há conta, formulário nem cookie. O site conta as visitas e registra erros pelo PostHog.",
+  "privacy.collect.2":
+    "Numa visita: a página que você abriu, o idioma, o tipo de lista que você testou e dados gerais do navegador, como o tipo e o tamanho da tela.",
+  "privacy.collect.3":
+    "Num erro: a mensagem de erro, a página onde aconteceu e o navegador, para que ele seja corrigido.",
+  "privacy.collect.4":
+    "Seu endereço IP não é guardado, nenhum perfil seu é criado e o site não acompanha você em outros sites.",
+  "privacy.email.title": "E-mail",
+  "privacy.email.1":
+    "Se você escrever para {{email}}, o Resend recebe a mensagem e a repassa para a caixa de entrada do Fábio. Seu endereço e sua mensagem servem só para responder você e são apagados quando não forem mais necessários.",
+  "privacy.services.title": "Serviços que tratam dados",
+  "privacy.services.1":
+    "A Cloudflare serve o site e guarda registros técnicos curtos para protegê-lo. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O Resend cuida do e-mail de suporte.",
+  "privacy.keep.title": "Por quanto tempo fica guardado",
+  "privacy.keep.1":
+    "Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",
+  "privacy.rights.title": "Seus direitos",
+  "privacy.rights.1":
+    "Pela LGPD e pelo GDPR europeu, você pode perguntar quais dados seus existem, pedir uma cópia ou pedir que sejam corrigidos ou apagados. Escreva para {{email}}.",
+  "privacy.rights.2":
+    "O site não sabe quem você é, então em geral a única coisa ligada a você é um e-mail que você enviou.",
+  "privacy.changes.title": "Mudanças",
+  "privacy.changes.1": "Quando esta página mudar, a data no topo muda também.",
+  "terms.title": "Termos",
+  "terms.description": "Os termos de uso do site do Tastik.",
+  "terms.intro":
+    "Estes termos valem para este site. O app Tastik terá os próprios termos quando for lançado.",
+  "terms.site.title": "O que é este site",
+  "terms.site.1":
+    "Este site apresenta o novo Tastik antes do lançamento. Recursos e preços podem mudar até lá.",
+  "terms.site.2": "A lista que você testa aqui é uma demonstração. Nada nela fica salvo.",
+  "terms.prices.title": "Preços",
+  "terms.prices.1":
+    "Os preços mostrados são o que o Tastik pretende cobrar no lançamento. A App Store define o preço final do lugar onde você mora e cuida do pagamento, da renovação e dos reembolsos.",
+  "terms.pro.title": "Quem comprou o Tastik Pro",
+  "terms.pro.1":
+    "Se você comprou o Tastik Pro, a nova assinatura será grátis para você. Como resgatar será explicado no lançamento.",
+  "terms.use.title": "Uso do site",
+  "terms.use.1":
+    "Você pode ler, compartilhar e linkar este site. Não tente quebrá-lo nem sobrecarregá-lo, e não apresente o texto ou o design dele como seus.",
+  "terms.warranty.title": "Sem garantia",
+  "terms.warranty.1":
+    "O site é oferecido como está. Fábio Fiorita não responde por perdas decorrentes do uso, exceto quando a lei não permitir esse limite.",
+  "terms.law.title": "Lei aplicável",
+  "terms.law.1":
+    "Estes termos seguem as leis do Brasil. Se você mora em outro país, as proteções ao consumidor de lá continuam valendo.",
+  "terms.contact.title": "Contato",
+  "terms.contact.1": "Dúvidas sobre estes termos: {{email}}.",
+  "support.title": "Suporte",
+  "support.description": "Como falar com o Tastik: um endereço de e-mail, respondido pelo Fábio.",
+  "support.intro":
+    "Escreva para {{email}}. O Fábio lê todas as mensagens e costuma responder em poucos dias, em português ou inglês.",
+  "support.new.title": "O novo Tastik",
+  "support.new.1": "Ele ainda não está disponível. Este site vai avisar quando estiver.",
+  "support.current.title": "Usa o app Tastik atual?",
+  "support.current.1":
+    "Escreva para o mesmo endereço. Suas listas continuam onde estão, e o novo app vai trazê-las.",
+  "support.pro.title": "Comprou o Tastik Pro antes?",
+  "support.pro.1":
+    "A nova assinatura será grátis para você. Como resgatar será explicado no lançamento.",
+  "support.site.title": "Algo quebrado neste site?",
+  "support.site.1": "Conte qual página, qual navegador e o que aconteceu.",
 } as const satisfies Record<keyof typeof en, string>;
