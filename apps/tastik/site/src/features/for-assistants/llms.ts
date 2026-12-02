@@ -1,35 +1,34 @@
-import { appStoreUrl, copy, homePath, locales, signInUrl } from "../../copy.ts";
+import { locales, translator } from "@tastik/i18n";
 import { pricing } from "../../prices.ts";
+import { homePath } from "../../site.ts";
 import { listTypes } from "../try-a-list/list.ts";
 import { markdownPath } from "./pages.ts";
 
 const languageNames = { en: "English", "pt-BR": "Brazilian Portuguese" } as const;
 
 export function llmsText(site: URL): string {
-  const text = copy.en;
-  const price = pricing("en");
+  const t = translator("en");
+  const usd = pricing("en");
+  const brl = pricing("pt-BR");
   return [
     "# Tastik",
     "",
-    `> ${text.meta.description}`,
+    `> ${t("meta.description")}`,
     "",
-    text.hero.lead,
+    "The new Tastik isn't available yet. This site describes it before launch.",
     "",
-    `Kinds of list: ${listTypes.map((type) => text.tryList.labels[type]).join(", ")}. The home page describes each one with an example.`,
+    t("hero.lead"),
     "",
-    `Plans: ${price.yearly} a year or ${price.weekly} a week, both with the first ${price.trialDays} days free. ${text.buy.sample}`,
+    `Kinds of list: ${listTypes.map((type) => t(`try.kind.${type}`)).join(", ")}. The home page describes each one with an example.`,
+    "",
+    `Plans: ${usd.yearly} a year (${brl.yearly} in Brazil) or ${usd.weekly} a week (${brl.weekly} in Brazil), both with the first week free. ${t("price.pro")}`,
     "",
     "## Pages",
     "",
     ...locales.map(
       (locale) =>
-        `- [${copy[locale].meta.title}](${new URL(markdownPath(locale), site).href}): the home page in ${languageNames[locale]}, also at ${new URL(homePath(locale), site).href}`,
+        `- [${translator(locale)("meta.title")}](${new URL(markdownPath(locale), site).href}): the home page in ${languageNames[locale]}, also at ${new URL(homePath(locale), site).href}`,
     ),
-    "",
-    "## Get Tastik",
-    "",
-    `- [App Store](${appStoreUrl}): iPhone, iPad and Mac`,
-    `- [Sign in on the web](${signInUrl})`,
     "",
   ].join("\n");
 }

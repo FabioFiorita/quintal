@@ -6,8 +6,8 @@ const buttonStyles = cva("cursor-pointer font-sans", {
   variants: {
     tone: {
       solid:
-        "min-h-12 rounded-control bg-field px-4.5 text-[16px] leading-none font-semibold text-on-field",
-      pill: "grid h-11 min-w-11 place-items-center rounded-full bg-card px-3.5 text-[14px] leading-none font-medium whitespace-nowrap text-text hover:bg-control-hover",
+        "min-h-12 rounded-control bg-action px-4.5 text-[16px] leading-none font-semibold text-on-action",
+      pill: "relative grid h-8 min-w-8 place-items-center rounded-full bg-inset px-3 text-[14px] leading-none font-medium whitespace-nowrap text-text ring-1 ring-hairline after:absolute after:-inset-1.5 after:content-[''] hover:bg-control-hover",
     },
   },
 });

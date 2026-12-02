@@ -33,7 +33,7 @@ Paper and graphite, with ochre for the total. Paper reads as a kept list and no 
 
 Contrast: text 13.9:1 light and 14.5:1 dark, quiet text 6.1 and 6.9:1. Ochre on a card is 3.6:1 in light mode, so it is only for bold numbers at 22 px and up and for fills, never for body text.
 
-- **Type:** Schibsted Grotesk for everything, self-hosted and bundled in the app (Open Font License). 700 for headings with tight tracking, 400–600 for the rest. Tabular figures for every number so totals line up.
+- **Type:** Schibsted Grotesk for everything, self-hosted and bundled in the app (Open Font License). 700 for headings with tight tracking, 400–600 for the rest. Tabular figures for counts. Amounts and totals use the default figures, because the tabular full stop is as wide as a digit and splits decimals apart.
 - **Shape:** 18 px cards, 12 px controls and inputs, round chips. Rows sit on a card, separated by a line.
 - **Motion:** new rows arrive with a short rise; reduced motion turns it off.
 
@@ -53,15 +53,11 @@ The app ships all three, and iOS picks one from the home-screen setting. Android
 
 ## Rules
 
-- Rows mirror the app: a checkbox on simple, stepper and calculator rows; steppers with − and + on stepper rows; calculator rows show their amount with a minus sign when negative, in the same colour as other numbers. Numbers have no currency. Kanban has three fixed columns (To Do, Doing, Done). In multi, each row is simple, stepper or calculator.
+- Rows mirror the app: a checkbox on simple, stepper and calculator rows; steppers with − and + on stepper rows; calculator rows show their amount with a minus sign when negative, in the same colour as other numbers. Numbers have no currency. Kanban has three fixed columns (To Do, Doing, Done). In multi, each row is simple, stepper, calculator or kanban.
 - Plain words on every page people read. Technical detail for assistants lives in the files written for them.
-- Prices lead with the yearly plan and the free first week; the weekly plan comes second, for a single trip or project. Prices are samples until the owner sets them, and the page says so.
+- Prices lead with the yearly plan and the free first week; the weekly plan comes second, for a single trip or project. Each language shows one fixed price: $19.99 a year and $0.99 a week in English, R$ 129,90 and R$ 6,90 in Portuguese. The page says the App Store shows the price where you live.
 - People who bought Tastik Pro before see one line: the subscription is free for them.
 - Don't split features into free and paid. Everything is in the subscription.
-
-## Measuring the waitlist
-
-Sign-ups per 100 people who open the page: unique visitors with a page view against visitors who send the form, from analytics, read weekly. The baseline is the first 300 visitors, since there is no earlier Tastik waitlist to compare with. It's working if the rate holds or rises as more people come.
 
 ## Decisions
 
@@ -76,3 +72,6 @@ Sign-ups per 100 people who open the page: unique visitors with a page view agai
 | 2026-12-02 | Kanban drag uses UI SDK's move-between-lists behaviour, with keyboard moves and screen-reader announcements in both languages. | One tested behaviour for mouse, touch and keyboard instead of a hand-rolled drag.                                                                 |
 | 2026-12-02 | On touch screens, kanban cards drag by a grip of dots; the rest of the card scrolls.                                           | UI SDK has no press-and-hold, and a whole-card drag would take over scrolling on a phone.                                                         |
 | 2026-12-02 | The site is styled with Tailwind classes on `src/ui` components, and only `src/ui` imports UI SDK.                             | Quintal's web UI is Tailwind v4 checked by `@shadcn/lint`; the first version's hand-written CSS would have been copied.                           |
+| 2026-12-02 | Multi rows can be kanban too.                                                                                                  | That's how the app works; the first version of this brief said otherwise.                                                                         |
+| 2026-12-02 | A coming-soon page with no waitlist and no buy button.                                                                         | The app isn't out yet, and the owner chose not to collect emails.                                                                                 |
+| 2026-12-02 | Fixed prices per language: USD in English, BRL in Portuguese.                                                                  | Visitors see a real price in their own currency instead of a sample.                                                                              |

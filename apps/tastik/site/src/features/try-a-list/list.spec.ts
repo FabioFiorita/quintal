@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { copy } from "../../copy.ts";
+import { translator } from "@tastik/i18n";
+import { examples as seeds } from "./examples.ts";
 import {
   addItem,
   advance,
@@ -13,13 +14,13 @@ import {
   total,
 } from "./list.ts";
 
-const examples = copy.en.tryList.examples;
+const examples = seeds(translator("en"));
 
 describe("the lists people can try", () => {
   it("has an example for every kind of list, in both languages", () => {
     for (const locale of ["en", "pt-BR"] as const) {
       for (const type of listTypes) {
-        const list = openList(type, copy[locale].tryList.examples[type]);
+        const list = openList(type, seeds(translator(locale))[type]);
         expect(list.items.length).toBeGreaterThan(2);
       }
     }

@@ -12,6 +12,7 @@
   "dependencies": {
     "@astrojs/react": "catalog:",
     "@tailwindcss/vite": "catalog:",
+    "@tastik/i18n": "workspace:*",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/react": "catalog:",
     "astro": "catalog:",
