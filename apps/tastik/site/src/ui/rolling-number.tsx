@@ -20,14 +20,15 @@ export function RollingNumber({
     setShown({ value, direction: value > shown.value ? "up" : "down" });
   }
   return (
-    <span className={cn("inline-block overflow-clip", className)}>
-      <span
-        key={value}
-        data-direction={shown.direction}
-        className="inline-block data-[direction=down]:animate-roll-down data-[direction=up]:animate-roll-up"
-      >
-        {text}
-      </span>
+    <span
+      key={value}
+      data-direction={shown.direction}
+      className={cn(
+        "inline-block data-[direction=down]:animate-roll-down data-[direction=up]:animate-roll-up",
+        className,
+      )}
+    >
+      {text}
     </span>
   );
 }
