@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { localModulesIn, releaseProblem } from "./vite-check-production.ts";
@@ -32,5 +33,16 @@ describe("the release build check", () => {
       },
     };
     expect(localModulesIn(bundle)).toEqual([]);
+  });
+
+  it("deploys a build with the PostHog integrations, whatever a local .env file says", () => {
+    const manifest = JSON.parse(
+      readFileSync(new URL("./package.json", import.meta.url), "utf8"),
+    ) as {
+      scripts: Record<string, string>;
+    };
+    expect(manifest.scripts["deploy"]).toMatch(
+      /^PUBLIC_TASTIK_INTEGRATIONS=posthog .*pnpm build && wrangler deploy$/,
+    );
   });
 });

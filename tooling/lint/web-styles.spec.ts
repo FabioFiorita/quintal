@@ -111,20 +111,24 @@ const color = "#0f5f43";
   <p style="color: red">Hi</p>
   <p class="text-[#ff0000]">Hi</p>
   <a href="#content" class="bg-[rgb(0_0_0)]">Skip</a>
+  <p class="text-red-500">Hi</p>
+  <p class="hover:bg-slate-900/50 p-2">Hi</p>
+  <p class:list={["text-white", { "border-black": true }]}>Hi</p>
+  <svg><circle r="2" fill="#ff9500" /><path stroke="rgb(0 0 0)" /></svg>
 </main>
 <style>
   main { padding: 0; }
 </style>
 `,
     );
-    expect(problems.map((problem) => problem.line)).toEqual([5, 6, 7, 9]);
+    expect(problems.map((problem) => problem.line)).toEqual([5, 6, 7, 8, 9, 10, 11, 13]);
   });
 
   test("accept Astro templates styled with theme classes", () => {
     expect(
       templateProblems(
         "apps/tastik/site/src/components/home.astro",
-        `---\nconst theme = "#0f5f43";\n---\n<meta name="theme-color" content={theme} />\n<a href="#content" class="bg-accent text-on-accent">Skip</a>\n`,
+        `---\nconst theme = "#0f5f43";\n---\n<meta name="theme-color" content={theme} />\n<a href="#content" class="bg-accent text-on-accent">Skip</a>\n<svg><path fill="currentColor" stroke="none" /></svg>\n<p class="text-red-team-name gray-500">Hi</p>\n`,
       ),
     ).toEqual([]);
   });

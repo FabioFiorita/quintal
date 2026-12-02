@@ -131,6 +131,11 @@ export function stylesheetProblems(path: string, source: string): Problem[] {
 }
 
 const rawColorClass = /-\[(?:#|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\()/;
+const paletteColor = new RegExp(
+  `(?:^|[\\s"'\`:])!?-?(?:bg|text|border(?:-[xytrblse])?|outline|ring(?:-offset)?|fill|stroke|accent|caret|decoration|divide|placeholder|shadow|inset-shadow|drop-shadow|from|via|to)-(?:(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe)-(?:50|[1-9]00|950)|black|white)(?:\\/[\\w.%]+)?(?=$|[\\s"'\`!])`,
+);
+const colorAttribute =
+  /\s(?:fill|stroke|color|stop-color|flood-color|lighting-color)=["'](?:#|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\()/;
 
 export function templateProblems(path: string, source: string): Problem[] {
   const template = source.replace(/^---\n[\s\S]*?\n---\n/, (frontmatter) =>
@@ -139,7 +144,11 @@ export function templateProblems(path: string, source: string): Problem[] {
   return template
     .split("\n")
     .flatMap((text, index) =>
-      /<style[\s>]/.test(text) || /\sstyle=/.test(text) || rawColorClass.test(text)
+      /<style[\s>]/.test(text) ||
+      /\sstyle=/.test(text) ||
+      rawColorClass.test(text) ||
+      paletteColor.test(text) ||
+      colorAttribute.test(text)
         ? [{ path, line: index + 1, message: webStyleMessage }]
         : [],
     );

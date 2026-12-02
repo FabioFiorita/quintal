@@ -16,8 +16,8 @@ const server = "apps/*/server";
 const client = "apps/*/client";
 const frontend = partsGlob(frontendParts);
 const browser = partsGlob(browserParts);
-const app = `apps/*/*/**/${source}`;
-const reactHookOwner = { files: `${frontend}/src/ui/hooks/**` };
+const app = `{apps/*/*,packages/*}/**/${source}`;
+const reactHookOwner = { files: `{${frontend},packages/*}/src/ui/hooks/**` };
 const hono = /(?:^|\/)hono(?:\/|$)|^@hono\/zod-openapi(?:\/|$)/i;
 
 export const importBoundaries: readonly Boundary[] = [
@@ -179,7 +179,7 @@ export const importBoundaries: readonly Boundary[] = [
     message: "Talk to the desktop process through the platform interface and preload bridge.",
   },
   {
-    files: `apps/*/*/src/**/${source}`,
+    files: `{apps/*/*,packages/*}/src/**/${source}`,
     unless: { files: "**/*.spec.{ts,tsx}" },
     mode: "deny",
     modules: /^(?:node:)?timers(?:\/promises)?$/,

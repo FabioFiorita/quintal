@@ -10,13 +10,19 @@
   },
   "overrides": [
     {
-      "files": ["apps/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}"],
+      "files": [
+        "apps/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}",
+        "packages/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}"
+      ],
       "rules": {
         "product-rules/no-source-comments": "error"
       }
     },
     {
-      "files": ["apps/*/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}"],
+      "files": [
+        "apps/*/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}",
+        "packages/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}"
+      ],
       "excludeFiles": ["**/*.spec.{ts,tsx}"],
       "rules": {
         "product-rules/no-ad-hoc-timers": "error"
@@ -136,7 +142,7 @@
       }
     },
     {
-      "files": ["apps/*/{web,site}/**/*.{jsx,tsx}"],
+      "files": ["apps/*/{web,site}/**/*.{jsx,tsx}", "packages/*/src/**/*.{jsx,tsx}"],
       "plugins": ["oxc", "typescript", "unicorn", "vitest", "jsx-a11y"],
       "rules": {
         "jsx-a11y/alt-text": "error",
@@ -162,17 +168,28 @@
       }
     },
     {
-      "files": ["apps/*/{web,site,desktop}/src/**/*.{tsx,jsx}"],
+      "files": ["apps/*/{web,site,desktop}/src/**/*.{tsx,jsx}", "packages/*/src/**/*.{tsx,jsx}"],
       "excludeFiles": ["**/*.spec.{ts,tsx}"],
       "jsPlugins": ["@shadcn/lint"],
       "rules": {
         "shadcn/no-raw-colors": "error",
         "shadcn/no-inline-styles": "error",
         "shadcn/no-unknown-classes": "error",
-        "shadcn/require-static-classes": "error"
+        "shadcn/require-static-classes": "error",
+        "shadcn/no-arbitrary-values": [
+          "error",
+          {
+            "allow": ["layout", "typography", "spacing", "shape", "effects", "motion"]
+          }
+        ]
       }
     }
   ],
   "ignorePatterns": ["apps/*/web/src/routeTree.gen.ts"],
-  "jsPlugins": ["./tooling/lint/import-boundaries.ts", "./tooling/lint/product-rules.ts"]
+  "jsPlugins": ["./tooling/lint/import-boundaries.ts", "./tooling/lint/product-rules.ts"],
+  "settings": {
+    "shadcn": {
+      "componentImports": ["(?:^|/)ui(?:/|$)"]
+    }
+  }
 }
