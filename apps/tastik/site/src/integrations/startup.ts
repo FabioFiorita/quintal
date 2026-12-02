@@ -47,18 +47,19 @@ export const analytics: Analytics = {
 };
 
 export const errorReporting: ErrorReporting = {
-  report: (error, where) =>
-    withIntegrations((integrations) => integrations.reporting.report(error, where)),
+  report: (error, context) =>
+    withIntegrations((integrations) => integrations.reporting.report(error, context)),
 };
 
 export function watchPage() {
-  window.addEventListener("error", (event) =>
-    errorReporting.report(event.error ?? event.message, "page"),
-  );
-  window.addEventListener("unhandledrejection", (event) =>
-    errorReporting.report(event.reason, "promise"),
-  );
   const page = pages.find((name) => name === document.body.dataset["page"]);
   const locale = locales.find((name) => name === document.documentElement.lang);
-  if (page && locale) analytics.pageViewed({ page, locale });
+  if (!page) return;
+  window.addEventListener("error", (event) =>
+    errorReporting.report(event.error ?? event.message, { where: "page", page }),
+  );
+  window.addEventListener("unhandledrejection", (event) =>
+    errorReporting.report(event.reason, { where: "promise", page }),
+  );
+  if (locale) analytics.pageViewed({ page, locale });
 }

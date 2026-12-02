@@ -19,7 +19,7 @@ export function llmsText(site: URL): string {
     "",
     `Kinds of list: ${listTypes.map((type) => t(`try.kind.${type}`)).join(", ")}. The home page describes each one with an example.`,
     "",
-    `Plans: ${usd.yearly} a year (${brl.yearly} in Brazil) or ${usd.weekly} a week (${brl.weekly} in Brazil), both with the first week free.`,
+    `Plans: ${usd.yearly} a year (${brl.yearly} in Brazil), with the first week free, or ${usd.weekly} a week (${brl.weekly} in Brazil).`,
     "",
     "## Pages",
     "",
