@@ -1,0 +1,5 @@
+{
+  "name": "tastik-site",
+  "compatibility_date": "2026-11-29",
+  "assets": { "directory": "./dist", "html_handling": "drop-trailing-slash" },
+}

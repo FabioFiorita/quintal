@@ -1,0 +1,129 @@
+---
+import { appStoreUrl, copy, homePath, signInUrl, type Locale } from "../copy.ts";
+import { HomeScreen } from "../features/home-screen/home-screen.tsx";
+import { Plans, type PlanText } from "../features/plans/plans.tsx";
+import { TryAList } from "../features/try-a-list/try-a-list.tsx";
+import { fill, pricing } from "../prices.ts";
+import Layout from "./layout.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = copy[locale];
+const price = pricing(locale);
+const days = price.trialDays;
+
+const plans: PlanText = {
+  label: text.buy.plans,
+  cta: text.buy.cta,
+  href: appStoreUrl,
+  options: {
+    yearly: {
+      name: text.buy.yearly,
+      note: fill(text.buy.yearlyNote, { saving: price.saving }),
+      price: price.yearly,
+      per: fill(text.buy.byMonth, { price: price.yearlyByMonth }),
+      fine: fill(text.buy.fineYearly, { days, price: price.yearly }),
+    },
+    weekly: {
+      name: text.buy.weekly,
+      note: text.buy.weeklyNote,
+      price: price.weekly,
+      per: text.buy.byWeek,
+      fine: fill(text.buy.fineWeekly, { days, price: price.weekly }),
+    },
+  },
+};
+---
+
+<Layout locale={locale} title={text.meta.title} description={text.meta.description}>
+  <div class="field">
+    <div class="wrap">
+      <header class="top">
+        <a class="brand" href={homePath(locale)} aria-label={text.nav.home}>
+          <img src="/tastik-icon.png" alt="" width="30" height="30" />Tastik
+        </a>
+        <nav>
+          <a href={text.alternate.path} hreflang={text.alternate.locale} lang={text.alternate.locale}>
+            {text.alternate.label}
+          </a>
+          <a href={signInUrl}>{text.nav.signIn}</a>
+        </nav>
+      </header>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="text">
+          <h1 id="hero-title">{text.hero.title}</h1>
+          <p class="lead">{text.hero.lead}</p>
+        </div>
+        <HomeScreen
+          client:load
+          locale={locale}
+          apps={text.apps}
+          phone={text.phone}
+          mapLabel={text.hero.mapLabel}
+        >
+          <div class="actions">
+            <a class="cta" href={appStoreUrl}>{text.hero.cta}</a>
+            <span>{fill(text.hero.afterTrial, { price: price.yearly })}</span>
+          </div>
+        </HomeScreen>
+      </section>
+    </div>
+  </div>
+
+  <main id="content">
+    <section class="section wrap pair" aria-labelledby="try-title">
+      <div>
+        <h2 id="try-title">{text.tryList.title}</h2>
+        <p class="lead">{text.tryList.lead}</p>
+      </div>
+      <TryAList client:visible locale={locale} text={text.tryList} />
+    </section>
+
+    <section class="section wrap pair assistant" aria-labelledby="assistant-title">
+      <div>
+        <h2 id="assistant-title">{text.assistant.title}</h2>
+        <p class="lead">{text.assistant.lead}</p>
+        <ul class="can">{text.assistant.can.map((line) => <li>{line}</li>)}</ul>
+        <p class="promise">{text.assistant.promise}</p>
+      </div>
+      <figure class="chat">
+        <p class="ask">{text.assistant.ask}</p>
+        <div class="result">
+          <ul class="did">{text.assistant.steps.map((step) => <li>{step}</li>)}</ul>
+          <h3>{text.assistant.list}</h3>
+          <ul class="rows">
+            {
+              text.assistant.items.map((item, index) => (
+                <li class="row">
+                  <span class="box" aria-hidden="true" />
+                  <span class="name">{item}</span>
+                  {index === 0 ? <span class="clip">{text.assistant.attached}</span> : null}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </figure>
+    </section>
+
+    <section class="section wrap" aria-labelledby="buy-title">
+      <div class="pair">
+        <div>
+          <h2 id="buy-title">{text.buy.title}</h2>
+          <p class="lead">{fill(text.buy.lead, { days, price: price.yearly })}</p>
+          <ul class="has">{text.buy.features.map((feature) => <li>{feature}</li>)}</ul>
+        </div>
+        <Plans client:visible text={plans} />
+      </div>
+      <p class="sample">{text.buy.sample}</p>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <span>Tastik</span>
+    <span>{text.footer.publisher}</span>
+  </footer>
+</Layout>
