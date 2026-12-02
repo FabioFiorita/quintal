@@ -12,7 +12,7 @@ The monorepo where the owner builds their apps. Products ship to the web, phones
 
 1. **Going live without the owner.** A deploy, a domain change, a release, a migration, a destructive action or a rule change needs the owner's approval unless they already gave it.
 2. **Using another run's resources.** Concurrent runs get their own ports and data; leave what other runs own alone. Steps that need the same simulator or emulator run one at a time.
-3. **Picking an open question yourself.** When a question that sets a pattern for other apps (a tool, styling, structure, a vendor) is unanswered, ask the owner again with a recommendation. Keep working only on parts that don't depend on it.
+3. **Picking an open question yourself.** When a question that sets a pattern for other apps (a tool, styling, structure, a vendor) is unanswered, ask the owner again with a recommendation and list it under the PR's "Open questions", which blocks merging until it's answered. Keep working only on parts that don't depend on it.
 
 ## Hit every surface
 

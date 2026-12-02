@@ -2,6 +2,10 @@
 
 Describe the change and the problem it solves in the user's terms.
 
+## Open questions
+
+<!-- List each question only the owner can answer as a bullet, with your recommendation. The PR can't merge while this section lists one. When the owner answers, quote their words above and delete the question. -->
+
 ## Testing
 
 List what you ran and what you observed.
