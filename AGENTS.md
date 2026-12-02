@@ -40,7 +40,7 @@ The common defect is a change that works where it was tested and is missing ever
 - **Screen.** The UI for one route or destination.
 - **Web and mobile.** Keep `src/app` or route files thin and put the screen in `src/features/<name>/screen.tsx`, components in `src/ui`, and vendor adapters in `src/integrations`.
 - **Job.** A background or scheduled task with its own entry point.
-- **Server.** `domain.ts` owns plain TypeScript business rules and storage interfaces and may import plain TypeScript `.pure.ts` helpers, `tables.ts` defines tables, `store.ts` implements storage, one route file per endpoint validates and handles its HTTP request, `app.ts` composes the features, and `worker.ts` supplies runtime dependencies.
+- **Server.** `domain.ts` owns plain TypeScript business rules and storage interfaces and may import plain TypeScript `.pure.ts` helpers, `tables.ts` defines tables, `store.ts` implements storage, one route file per endpoint at `src/features/<feature>/routes/<endpoint>.ts`, named for what it does, validates and handles its HTTP request, `app.ts` composes the features, and `worker.ts` supplies runtime dependencies.
 
 ### Patterns to follow
 

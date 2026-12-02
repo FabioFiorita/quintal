@@ -55,7 +55,7 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "allow-only",
     modules: /^\.\.?\/(?:.*\/)?(?:domain|[^/]*\.pure)\.ts$/,
     message:
-      "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers. Use routes.ts for contracts, store.ts for storage and worker.ts for Worker bindings.",
+      "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers. Use a route file in routes/ for contracts, store.ts for storage and worker.ts for Worker bindings.",
   },
   {
     files: `${server}/**/${source}`,
@@ -66,10 +66,11 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: `${server}/**/${source}`,
-    unless: { files: `${server}/**/{routes,app,worker}.ts` },
+    unless: { files: `${server}/{src/features/*/routes/*,src/app,src/worker}.ts` },
     mode: "deny",
     modules: hono,
-    message: "Only routes.ts, app.ts and worker.ts import Hono.",
+    message:
+      "Only route files, app.ts and worker.ts import Hono. Put each endpoint in its own file at src/features/<feature>/routes/<endpoint>.ts, named for what it does, like routes/join.ts.",
   },
   {
     files: `${client}/**/${source}`,
