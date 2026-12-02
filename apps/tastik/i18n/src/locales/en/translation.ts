@@ -122,7 +122,7 @@ export default {
     "Your IP address isn't stored, no profile of you is built, and the site doesn't follow you to other sites.",
   "privacy.email.title": "Email",
   "privacy.email.1":
-    "If you write to {{email}}, Resend receives the message and passes it to Fábio's inbox. Your address and message are used only to answer you, and are deleted once they're no longer needed.",
+    "If you write to {{email}}, Resend receives and keeps the message, and Fábio answers it from there. Your address and message are used only to answer you, and are deleted once they're no longer needed.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
     "Cloudflare serves the site and keeps short technical logs to protect it. PostHog stores visit and error records, in the United States. Resend handles support email.",

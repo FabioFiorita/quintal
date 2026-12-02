@@ -128,7 +128,7 @@ export default {
     "Seu endereço IP não é guardado, nenhum perfil seu é criado e o site não acompanha você em outros sites.",
   "privacy.email.title": "E-mail",
   "privacy.email.1":
-    "Se você escrever para {{email}}, o Resend recebe a mensagem e a repassa para a caixa de entrada do Fábio. Seu endereço e sua mensagem servem só para responder você e são apagados quando não forem mais necessários.",
+    "Se você escrever para {{email}}, o Resend recebe e guarda a mensagem, e o Fábio responde por lá. Seu endereço e sua mensagem servem só para responder você e são apagados quando não forem mais necessários.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
     "A Cloudflare serve o site e guarda registros técnicos curtos para protegê-lo. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O Resend cuida do e-mail de suporte.",
