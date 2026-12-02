@@ -6,10 +6,10 @@
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
-    "deploy": "PUBLIC_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS pnpm build && wrangler deploy",
+    "deploy": "PUBLIC_TASTIK_INTEGRATIONS=posthog PUBLIC_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS pnpm build && wrangler deploy",
     "typecheck": "tsc",
     "test": "vitest run && vitest run -c vitest.browser.config.ts && PUBLIC_POSTHOG_KEY=phc_build_contract_test pnpm build",
-    "browser:install": "playwright install --only-shell chromium"
+    "browser:install": "playwright install --only-shell chromium webkit"
   },
   "dependencies": {
     "@astrojs/react": "catalog:",

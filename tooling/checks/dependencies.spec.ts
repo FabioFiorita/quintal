@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -128,7 +129,21 @@ test("an app's runtime entry and stylesheet exports pass", () => {
   ).toEqual([]);
 });
 
-test("the install hook reads the workspace from disk and refuses a ruled-out tool", () => {
+function runInstallHook(config: object) {
+  return spawnSync(
+    process.execPath,
+    [
+      "--input-type=commonjs",
+      "--eval",
+      "require(process.argv[1]).hooks.updateConfig(JSON.parse(process.argv[2]));",
+      join(root, ".pnpmfile.cjs"),
+      JSON.stringify(config),
+    ],
+    { encoding: "utf8" },
+  );
+}
+
+test("pnpm's install hook reads the workspace from disk and refuses a ruled-out tool", () => {
   const directory = mkdtempSync(join(tmpdir(), "quintal-dependencies-"));
   try {
     mkdirSync(join(directory, "apps/demo/web"), { recursive: true });
@@ -145,6 +160,16 @@ test("the install hook reads the workspace from disk and refuses a ruled-out too
     expect(() => checkInstall(config)).toThrow(
       /apps\/demo\/web\/package\.json lists react-router\. Web apps route with TanStack Router/,
     );
+    const refused = runInstallHook(config);
+    expect(refused.status).not.toBe(0);
+    expect(refused.stderr).toMatch(/apps\/demo\/web\/package\.json lists react-router/);
+    writeFileSync(
+      join(directory, "apps/demo/web/package.json"),
+      JSON.stringify({ name: "@demo/web", dependencies: { zod: "catalog:" } }),
+    );
+    const accepted = runInstallHook({ ...config, catalogs: { default: { zod: "4.0.0" } } });
+    expect(accepted.stderr).toBe("");
+    expect(accepted.status).toBe(0);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

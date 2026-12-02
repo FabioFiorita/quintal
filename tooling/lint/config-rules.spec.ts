@@ -1,0 +1,261 @@
+import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, matchesGlob } from "node:path";
+import { fileURLToPath } from "node:url";
+import { expect, test } from "vitest";
+
+const root = fileURLToPath(new URL("../..", import.meta.url));
+const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+
+interface Scope {
+  files: string[];
+  rules: Record<string, unknown>;
+}
+
+interface Config {
+  rules: Record<string, unknown>;
+  overrides: Scope[];
+}
+
+interface Planted {
+  source: string;
+  jsx?: boolean;
+}
+
+const jsx = (element: string): Planted => ({
+  source: `export const Sample = () => ${element};`,
+  jsx: true,
+});
+
+const planted: Record<string, Planted> = {
+  "typescript/await-thenable": { source: "export async function sample() {\n  await 1;\n}" },
+  "eslint/no-empty": { source: "if (globalThis.name) {\n}" },
+  "import-boundaries/imports": { source: 'import { posthog } from "posthog-js";\nposthog;' },
+  "product-rules/no-source-comments": {
+    source: "// Explain the setup.\nexport const ready = true;",
+  },
+  "product-rules/no-ad-hoc-timers": { source: "export const later = setTimeout;" },
+  "vitest/no-focused-tests": { source: 'import { it } from "vitest";\nit.only("runs", () => {});' },
+  "vitest/no-disabled-tests": {
+    source: 'import { it } from "vitest";\nit.skip("runs", () => {});',
+  },
+  "vitest/warn-todo": { source: 'import { it } from "vitest";\nit.todo("runs");' },
+  "vitest/no-conditional-tests": {
+    source: 'import { it } from "vitest";\nif (globalThis.name) {\n  it("runs", () => {});\n}',
+  },
+  "no-restricted-globals:setTimeout": { source: "setTimeout(() => undefined, 1);" },
+  "no-restricted-globals:setInterval": { source: "setInterval(() => undefined, 1);" },
+  "no-restricted-globals:fetch": { source: 'export const load = () => fetch("/lists");' },
+  "no-restricted-imports:node:timers": {
+    source: 'import { setTimeout } from "node:timers";\nsetTimeout;',
+  },
+  "no-restricted-imports:timers": { source: 'import { setTimeout } from "timers";\nsetTimeout;' },
+  "no-restricted-imports:node:timers/promises": {
+    source: 'import { setImmediate } from "node:timers/promises";\nsetImmediate;',
+  },
+  "no-restricted-imports:timers/promises": {
+    source: 'import { setImmediate } from "timers/promises";\nsetImmediate;',
+  },
+  "no-restricted-properties:Date.now": { source: "export const at = Date.now();" },
+  "no-restricted-properties:performance.now": { source: "export const at = performance.now();" },
+  "test-rules/no-test-overrides": {
+    source: 'import { test } from "vitest";\ntest("runs", () => {}, 500);',
+  },
+  "test-rules/no-sleep-helpers": { source: "await sleep(100);" },
+  "test-rules/no-wall-clock": { source: "export const at = new Date();" },
+  "jsx-a11y/alt-text": jsx('<img src="/tally.png" />'),
+  "jsx-a11y/anchor-has-content": jsx('<a href="/lists" />'),
+  "jsx-a11y/anchor-is-valid": jsx('<a href="javascript:void(0)">Lists</a>'),
+  "jsx-a11y/aria-props": jsx('<div aria-labeledby="title">Lists</div>'),
+  "jsx-a11y/aria-proptypes": jsx('<div aria-hidden="yes">Lists</div>'),
+  "jsx-a11y/aria-role": jsx('<div role="datepicker">Lists</div>'),
+  "jsx-a11y/aria-unsupported-elements": jsx('<meta aria-hidden="true" />'),
+  "jsx-a11y/click-events-have-key-events": jsx("<div onClick={() => undefined}>Lists</div>"),
+  "jsx-a11y/control-has-associated-label": jsx('<button type="button" />'),
+  "jsx-a11y/heading-has-content": jsx("<h1 />"),
+  "jsx-a11y/label-has-associated-control": jsx("<label>Name</label>"),
+  "jsx-a11y/no-aria-hidden-on-focusable": jsx(
+    '<button type="button" aria-hidden="true">Add</button>',
+  ),
+  "jsx-a11y/no-autofocus": jsx('<input aria-label="Name" autoFocus />'),
+  "jsx-a11y/no-noninteractive-element-interactions": jsx(
+    "<li onClick={() => undefined}>Lists</li>",
+  ),
+  "jsx-a11y/no-noninteractive-tabindex": jsx("<p tabIndex={0}>Lists</p>"),
+  "jsx-a11y/no-redundant-roles": jsx('<button type="button" role="button">Add</button>'),
+  "jsx-a11y/no-static-element-interactions": jsx("<div onClick={() => undefined}>Lists</div>"),
+  "jsx-a11y/role-has-required-aria-props": jsx('<span role="checkbox">Done</span>'),
+  "jsx-a11y/role-supports-aria-props": jsx('<a href="/lists" aria-checked="true">Lists</a>'),
+  "jsx-a11y/tabindex-no-positive": jsx("<span tabIndex={1}>Lists</span>"),
+  "shadcn/no-raw-colors": jsx('<p className="text-red-500">Lists</p>'),
+  "shadcn/no-inline-styles": jsx("<p style={{ padding: 4 }}>Lists</p>"),
+  "shadcn/no-unknown-classes": jsx('<p className="rounded-huge">Lists</p>'),
+  "shadcn/require-static-classes": {
+    source:
+      'import { Card } from "./ui/card.tsx";\nexport const Sample = () => <Card className={`p-2 ${globalThis.name}`} />;',
+    jsx: true,
+  },
+  "shadcn/no-arbitrary-values": jsx('<p className="text-[#ff0000]">Lists</p>'),
+};
+
+const entryLists: Record<string, (options: Record<string, unknown>) => string[]> = {
+  "no-restricted-globals": (options) =>
+    (options["globals"] as { name: string }[]).map(({ name }) => name),
+  "no-restricted-imports": (options) =>
+    (options["paths"] as { name: string }[]).map(({ name }) => name),
+};
+
+function entries(rule: string, setting: unknown): string[] {
+  const [, ...options] = Array.isArray(setting) ? setting : [setting];
+  if (rule === "no-restricted-properties")
+    return (options as { object: string; property: string }[]).map(
+      ({ object, property }) => `${rule}:${object}.${property}`,
+    );
+  const list = entryLists[rule];
+  if (!list) return [rule];
+  return list(options[0] as Record<string, unknown>).map((name) => `${rule}:${name}`);
+}
+
+function samplePath(glob: string, directory: string, needsJsx: boolean): string {
+  const spec = glob.includes(".spec.") ? ".spec" : "";
+  const extension = needsJsx || glob.endsWith(".tsx") ? "tsx" : "ts";
+  const base = glob.startsWith("packages/")
+    ? `packages/${directory}/src`
+    : glob.startsWith("apps/")
+      ? `apps/${directory}/site/src`
+      : `tooling/lint/${directory}`;
+  return `${base}/sample${spec}.${extension}`;
+}
+
+function cases() {
+  const config = JSON.parse(readFileSync(join(root, ".oxlintrc.json"), "utf8")) as Config;
+  const scopes: Scope[] = [{ files: ["**/*"], rules: config.rules }, ...config.overrides];
+  const directory = `config-rule-${randomUUID()}`;
+  return {
+    directory,
+    cases: scopes.flatMap(({ files, rules }) =>
+      Object.entries(rules)
+        .filter(([, setting]) => (Array.isArray(setting) ? setting[0] : setting) !== "off")
+        .flatMap(([rule, setting]) => entries(rule, setting))
+        .flatMap((entry) =>
+          files.map((glob) => ({
+            entry,
+            glob,
+            rule: entry.split(":")[0]?.split("/").at(-1) ?? entry,
+            path: samplePath(glob, directory, planted[entry]?.jsx === true),
+          })),
+        ),
+    ),
+  };
+}
+
+test("every rule in .oxlintrc.json has a planted violation", () => {
+  const configured = new Set(cases().cases.map(({ entry }) => entry));
+  expect([...configured].filter((entry) => !planted[entry])).toEqual([]);
+  expect(Object.keys(planted).filter((entry) => !configured.has(entry))).toEqual([]);
+});
+
+function lintFiles(directory: string, files: { path: string; source: string }[], args: string[]) {
+  const created = ["apps", "packages", "tooling/lint"].map((parent) =>
+    join(root, parent, directory),
+  );
+  const packagesExisted = existsSync(join(root, "packages"));
+  try {
+    for (const { path, source } of files) {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), source);
+    }
+    const result = spawnSync(
+      process.execPath,
+      [
+        oxlint,
+        ...args,
+        "--format",
+        "unix",
+        ...files.map(({ path }) => path).filter((path) => !path.endsWith(".json")),
+      ],
+      { cwd: root, encoding: "utf8" },
+    );
+    expect(result.stderr).toBe("");
+    return result.stdout.split("\n");
+  } finally {
+    for (const path of created) rmSync(path, { recursive: true, force: true });
+    if (!packagesExisted) rmSync(join(root, "packages"), { recursive: true, force: true });
+  }
+}
+
+const reports = (lines: string[], path: string, rule: string) =>
+  lines.some((line) => line.startsWith(`${path}:`) && line.includes(`(${rule})]`));
+
+test("each configured rule reports its planted violation in every scope it covers", () => {
+  const { directory, cases: all } = cases();
+  const written = all.map((sample, index) => ({
+    ...sample,
+    path: sample.path.replace(/sample(\.spec)?\./, `sample-${index}$1.`),
+    source: planted[sample.entry]?.source ?? "",
+  }));
+  for (const { glob, path } of written)
+    expect(matchesGlob(path, glob), `${path} should match ${glob}`).toBe(true);
+  const lines = lintFiles(directory, written, ["--disable-nested-config"]);
+  const missing = written
+    .filter(({ path, rule }) => !reports(lines, path, rule))
+    .map(({ entry, glob }) => `${entry} in ${glob}`);
+  expect(missing, lines.join("\n")).toEqual([]);
+});
+
+test("product rules that cover apps also cover shared code in packages/", () => {
+  const config = JSON.parse(readFileSync(join(root, ".oxlintrc.json"), "utf8")) as Config;
+  const uncovered = config.overrides
+    .filter(({ rules }) =>
+      Object.keys(rules).some((rule) => /^(?:product-rules|jsx-a11y|shadcn)\//.test(rule)),
+    )
+    .filter(({ files }) => !files.some((glob) => glob.startsWith("packages/")))
+    .map(({ files }) => files.join(", "));
+  expect(uncovered).toEqual([]);
+});
+
+test("import boundaries apply to shared code in packages/", () => {
+  const directory = `config-rule-${randomUUID()}`;
+  const base = `packages/${directory}/src`;
+  const lines = lintFiles(
+    directory,
+    [
+      { path: `${base}/effect.ts`, source: 'import { useEffect } from "react";\nuseEffect;' },
+      { path: `${base}/whole.ts`, source: 'import * as React from "react";\nReact;' },
+      { path: `${base}/wait.ts`, source: 'import { setTimeout } from "node:timers";\nsetTimeout;' },
+      {
+        path: `${base}/ui/hooks/use-size.ts`,
+        source: 'import { useEffect } from "react";\nuseEffect;',
+      },
+    ],
+    ["--disable-nested-config"],
+  );
+  expect(reports(lines, `${base}/effect.ts`, "imports")).toBe(true);
+  expect(reports(lines, `${base}/whole.ts`, "imports")).toBe(true);
+  expect(reports(lines, `${base}/wait.ts`, "imports")).toBe(true);
+  expect(reports(lines, `${base}/ui/hooks/use-size.ts`, "imports")).toBe(false);
+});
+
+test("the repository lint ignores an app folder's own config that turns rules off", () => {
+  const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
+    scripts: Record<string, string>;
+  };
+  const passes = (manifest.scripts["lint"] ?? "").split("&&").map((pass) => pass.trim());
+  const main = passes.find((pass) => /^oxlint(?:\s|$)/.test(pass) && !pass.includes(" -c "));
+  expect(main, "package.json lint runs oxlint with the root config").toBeDefined();
+  const directory = `config-rule-${randomUUID()}`;
+  const source = `apps/${directory}/site/src/ready.ts`;
+  const lines = lintFiles(
+    directory,
+    [
+      {
+        path: `apps/${directory}/site/.oxlintrc.json`,
+        source: JSON.stringify({ rules: { "product-rules/no-source-comments": "off" } }),
+      },
+      { path: source, source: "// Explain the setup.\nexport const ready = true;" },
+    ],
+    (main ?? "").split(/\s+/).slice(1),
+  );
+  expect(reports(lines, source, "no-source-comments"), lines.join("\n")).toBe(true);
+});
