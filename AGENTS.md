@@ -50,8 +50,8 @@ Hello, the first reference product, was removed. Its code stays at the `hello-re
 - An in-memory local client passes the same suite as the HTTP client, instead of mocking requests with MSW: `apps/hello/client/src/client.spec.ts`, with the suite in `apps/hello/client/src/features/greetings/testing.ts`.
 - The server returns data and stable codes, and the UI writes the sentences: `invalidGreetingNameCode` in `apps/hello/contracts/src/greetings/schemas.ts`, worded in `apps/hello/web/src/features/greetings/screen.tsx`.
 - English and Brazilian Portuguese with typed translation keys: `apps/tastik/i18n/src/index.ts`.
-- One integration module per vendor SDK, with a real and a local version and one shared suite: `apps/hello/web/src/integrations/analytics/posthog.ts`, `apps/hello/analytics/src/local.ts` and `apps/hello/analytics/src/testing.ts`.
-- Release builds refuse local adapters: `apps/hello/web/vite-check-production.ts` and `apps/hello/mobile/scripts/check-release.ts`.
+- One integration module per vendor SDK, with a real and a local version and one shared suite: `apps/tastik/site/src/integrations/analytics/posthog.ts`, `local.ts` and `testing.ts` beside it. Error reporting is its own integration in `apps/tastik/site/src/integrations/error-reporting/`.
+- Release builds refuse local adapters: `apps/tastik/site/vite-check-production.ts`, and for mobile `apps/hello/mobile/scripts/check-release.ts`.
 - Thin routes with one screen per feature: `apps/hello/web/src/routes/index.tsx` and `apps/hello/web/src/features/greetings/screen.tsx`.
 
 ## Working here

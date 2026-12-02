@@ -30,10 +30,11 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/web/src/integrations/analytics/posthog.ts" },
+    unless: { files: "apps/*/{web,site}/src/integrations/{analytics,error-reporting}/posthog.ts" },
     mode: "deny",
     modules: /^posthog-js(?:\/|$)/,
-    message: "Only src/integrations/analytics/posthog.ts may import the PostHog SDK.",
+    message:
+      "Only src/integrations/analytics/posthog.ts and src/integrations/error-reporting/posthog.ts may import the PostHog SDK.",
   },
   {
     files: "**/*",

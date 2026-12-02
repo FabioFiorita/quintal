@@ -1,6 +1,9 @@
 import { createInstance, type TFunction } from "i18next";
 import en from "./locales/en/translation.ts";
+import type { Locale } from "./locales.ts";
 import ptBR from "./locales/pt-BR/translation.ts";
+
+export { locales, type Locale } from "./locales.ts";
 
 declare module "i18next" {
   interface CustomTypeOptions {
@@ -13,8 +16,6 @@ declare module "i18next" {
   }
 }
 
-export const locales = ["en", "pt-BR"] as const;
-export type Locale = (typeof locales)[number];
 export type TranslationKey = keyof typeof en;
 export type Translate = TFunction<"translation">;
 

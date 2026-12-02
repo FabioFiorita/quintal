@@ -19,6 +19,7 @@ v open /
 v viewport 1280 900
 v inspect
 v screenshot "$e/en-1280.png"
+v integrations
 v click radio Kanban
 v board
 v drag "Order the sink" done
@@ -27,6 +28,8 @@ v press Space
 v press ArrowRight
 v press Space
 v board
+v throw probe
+v integrations
 v click link Português
 v viewport 390 900
 v inspect
@@ -42,7 +45,9 @@ v stop
 
 `drag` presses the mouse on a card and moves it in steps into a column (`todo`,
 `doing` or `done`), the way a person drags. `card` focuses a card for the keyboard
-path. `board` prints each column's cards. `scheme` switches between light and dark.
+path. `board` prints each column's cards. The run builds with the local integrations:
+`integrations` prints what analytics and error reporting recorded, and `throw`
+raises an uncaught error on the page. `scheme` switches between light and dark.
 A viewport taller than the screen, such as `v viewport 1280 3400`, captures the
 whole page in one screenshot.
 

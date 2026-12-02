@@ -121,9 +121,9 @@ export default {
   "privacy.collect.1":
     "Não há conta, formulário nem cookie. O site conta as visitas e registra erros pelo PostHog.",
   "privacy.collect.2":
-    "Numa visita: a página que você abriu, o idioma, o tipo de lista que você testou e dados gerais do navegador, como o tipo e o tamanho da tela.",
+    "Numa visita: a página que você abriu, o idioma e cada tipo de lista que você testou.",
   "privacy.collect.3":
-    "Num erro: a mensagem de erro, a página onde aconteceu e o navegador, para que ele seja corrigido.",
+    "Num erro: a mensagem de erro, a página onde aconteceu e o seu navegador e sistema, com as versões, para que ele seja corrigido.",
   "privacy.collect.4":
     "Seu endereço IP não é guardado, nenhum perfil seu é criado e o site não acompanha você em outros sites.",
   "privacy.email.title": "E-mail",

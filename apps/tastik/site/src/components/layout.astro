@@ -58,7 +58,7 @@ const t = translator(locale);
       ) : null
     }
   </head>
-  <body>
+  <body data-page={page}>
     <a
       class="absolute -top-25 left-4 z-20 rounded-[10px] bg-action px-3.5 py-2.5 text-on-action underline focus:top-3"
       href="#content">{t("nav.skip")}</a
@@ -68,5 +68,10 @@ const t = translator(locale);
       <slot />
     </main>
     <Footer locale={locale} />
+    <script>
+      import { watchPage } from "../integrations/startup.ts";
+
+      watchPage();
+    </script>
   </body>
 </html>

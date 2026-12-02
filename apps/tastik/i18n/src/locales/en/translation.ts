@@ -115,9 +115,9 @@ export default {
   "privacy.collect.1":
     "There's no account, no form and no cookie. The site counts visits and records errors through PostHog.",
   "privacy.collect.2":
-    "For a visit: the page you opened, its language, the kind of list you tried, and general details of your browser, such as its type and screen size.",
+    "For a visit: the page you opened, its language, and each kind of list you tried.",
   "privacy.collect.3":
-    "For an error: the error message, the page it happened on and the browser, so it can be fixed.",
+    "For an error: the error message, the page it happened on, and your browser and operating system with their versions, so it can be fixed.",
   "privacy.collect.4":
     "Your IP address isn't stored, no profile of you is built, and the site doesn't follow you to other sites.",
   "privacy.email.title": "Email",

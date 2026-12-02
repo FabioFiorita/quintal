@@ -7,6 +7,7 @@ import { Checkbox } from "../../ui/checkbox.tsx";
 import { SegmentedControl } from "../../ui/segmented-control.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
 import { TextInput } from "../../ui/text-input.tsx";
+import { analytics } from "../../integrations/startup.ts";
 import { examples } from "./examples.ts";
 import { Kanban } from "./kanban.tsx";
 import {
@@ -116,6 +117,7 @@ export function TryAList({ locale }: { locale: Locale }) {
         value={type}
         options={listTypes.map((kind) => ({ value: kind, label: t(`try.kind.${kind}`) }))}
         onValueChange={(value) => {
+          analytics.kindChosen(value);
           setType(value);
           setFresh(undefined);
         }}
