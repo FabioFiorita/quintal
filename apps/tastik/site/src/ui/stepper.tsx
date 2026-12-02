@@ -8,9 +8,9 @@ import {
 
 const styles = {
   button:
-    "grid h-11 min-w-11 cursor-pointer place-items-center rounded-control bg-inset font-sans text-[20px] leading-none font-medium text-text ring-1 ring-hairline hover:bg-control-hover",
+    "relative grid size-8 cursor-pointer place-items-center rounded-lg bg-inset font-sans text-[17px] leading-none font-medium text-text ring-1 ring-hairline after:absolute after:-inset-1.5 after:content-[''] hover:bg-control-hover",
   count:
-    "w-[3.5ch] bg-transparent p-0 text-center text-[17px] leading-none font-semibold text-inherit tabular-nums",
+    "w-[3.5ch] bg-transparent p-0 text-center text-[16px] leading-none font-semibold text-inherit tabular-nums",
 };
 
 export function Stepper({
@@ -38,7 +38,7 @@ export function Stepper({
       locale={locale}
       onValueChange={(next) => onValueChange(next ?? 0)}
     >
-      <NumberInputGroup className="flex items-center gap-1">
+      <NumberInputGroup className="flex items-center gap-1.5">
         <NumberInputDecrement aria-label={fewer} className={styles.button}>
           −
         </NumberInputDecrement>
