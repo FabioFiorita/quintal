@@ -14,7 +14,7 @@ const en = {
   meta: {
     title: "Tastik: lists without deadlines",
     description:
-      "Tastik keeps the lists you keep: what to buy, what to pack, what a trip cost, what's left to do. Five kinds of list, on iPhone, iPad and Mac. Your first week is free.",
+      "Tastik keeps the lists you keep: what to buy, what to pack, what a trip cost, what's left to do. Five kinds of list, on iPhone, iPad, Mac and the web. Your first week is free.",
   },
   alternate: { locale: "pt-BR", path: "/pt-BR", label: "Português" },
   nav: { signIn: "Sign in", home: "Tastik home" },
@@ -186,7 +186,7 @@ const en = {
       "Five kinds of list, from checklists to kanban",
       "Widgets on your home screen",
       "Siri and Shortcuts",
-      "Your lists on iPhone, iPad and Mac",
+      "Your lists on iPhone, iPad, Mac and the web",
       "Share a list with family or friends",
       "Your AI assistant can keep them too",
     ],
@@ -213,7 +213,7 @@ const ptBR: Copy = {
   meta: {
     title: "Tastik: listas sem prazo",
     description:
-      "O Tastik guarda as listas que você mantém: o que comprar, o que levar na mala, quanto custou a viagem, o que falta fazer. Cinco tipos de lista, no iPhone, iPad e Mac. A primeira semana é grátis.",
+      "O Tastik guarda as listas que você mantém: o que comprar, o que levar na mala, quanto custou a viagem, o que falta fazer. Cinco tipos de lista, no iPhone, iPad, Mac e na web. A primeira semana é grátis.",
   },
   alternate: { locale: "en", path: "/", label: "English" },
   nav: { signIn: "Entrar", home: "Início do Tastik" },
@@ -385,7 +385,7 @@ const ptBR: Copy = {
       "Cinco tipos de lista, do checklist ao kanban",
       "Widgets na tela inicial",
       "Siri e Atalhos",
-      "Suas listas no iPhone, iPad e Mac",
+      "Suas listas no iPhone, iPad, Mac e na web",
       "Compartilhe uma lista com a família ou os amigos",
       "Seu assistente de IA também pode cuidar delas",
     ],
