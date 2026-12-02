@@ -1,0 +1,268 @@
+import { globSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+export interface Manifest {
+  readonly path: string;
+  readonly dependencies?: Readonly<Record<string, string>>;
+  readonly devDependencies?: Readonly<Record<string, string>>;
+  readonly optionalDependencies?: Readonly<Record<string, string>>;
+  readonly peerDependencies?: Readonly<Record<string, string>>;
+  readonly scripts?: Readonly<Record<string, string>>;
+  readonly exports?: unknown;
+}
+
+interface Choice {
+  readonly settled: string;
+  readonly why: string;
+  readonly instead: readonly (string | RegExp)[];
+}
+
+const catalogFile = "pnpm-workspace.yaml";
+
+export const settledChoices: readonly Choice[] = [
+  {
+    settled: "Quintal is plain TypeScript, with Zod for data and Hono for HTTP, not Effect",
+    why: "every product is written one way and agents copy what they find.",
+    instead: ["effect", /^@effect\//],
+  },
+  {
+    settled: "Data crossing an app boundary is validated with Zod",
+    why: "the server and every client share one set of Zod contracts.",
+    instead: [
+      "yup",
+      "joi",
+      "valibot",
+      "superstruct",
+      "io-ts",
+      "arktype",
+      "runtypes",
+      "ajv",
+      "@sinclair/typebox",
+    ],
+  },
+  {
+    settled: "HTTP servers use Hono, with @hono/zod-openapi for the API",
+    why: "Hono runs on Cloudflare Workers and publishes OpenAPI from the Zod contracts.",
+    instead: [
+      "express",
+      "fastify",
+      "koa",
+      "@koa/router",
+      "elysia",
+      "itty-router",
+      "h3",
+      /^@nestjs\//,
+    ],
+  },
+  {
+    settled: "Servers run on Cloudflare Workers, deployed with wrangler",
+    why: "every server deploys and runs locally the same way.",
+    instead: ["@vercel/node", "@netlify/functions", "serverless"],
+  },
+  {
+    settled: "Tables and queries use Drizzle ORM",
+    why: "Drizzle maps D1 tables in TypeScript and generates plain SQL migrations.",
+    instead: [
+      "prisma",
+      "@prisma/client",
+      "kysely",
+      "typeorm",
+      "sequelize",
+      "knex",
+      "objection",
+      /^@mikro-orm\//,
+    ],
+  },
+  {
+    settled: "Data lives in Cloudflare D1, reached through Drizzle",
+    why: "the database sits next to the Worker, with nothing else to run.",
+    instead: [
+      "pg",
+      "postgres",
+      "mysql2",
+      "better-sqlite3",
+      "mongodb",
+      "mongoose",
+      "firebase",
+      "firebase-admin",
+      "@libsql/client",
+      "@neondatabase/serverless",
+      "@planetscale/database",
+      "@supabase/supabase-js",
+    ],
+  },
+  {
+    settled: "Web apps route with TanStack Router, and mobile apps with Expo Router",
+    why: "routes are typed and every web app is laid out the same way.",
+    instead: [
+      "react-router",
+      "react-router-dom",
+      "wouter",
+      "@reach/router",
+      "next",
+      /^@remix-run\//,
+    ],
+  },
+  {
+    settled: "Server data in screens comes from TanStack Query in the product's client package",
+    why: "one cache and one loading and error pattern for every screen.",
+    instead: ["swr", "urql", "react-query", "@apollo/client", "@reduxjs/toolkit"],
+  },
+  {
+    settled: "Desktop apps use Electron",
+    why: "the desktop app wraps the same web renderer on every platform.",
+    instead: ["nw", "@neutralinojs/lib", /^@tauri-apps\//, /^@wailsio\//],
+  },
+  {
+    settled: "Mobile apps use Expo",
+    why: "Expo builds, updates and tests every mobile app the same way.",
+    instead: ["cordova", "@react-native-community/cli", /^@capacitor\//, /^@ionic\//],
+  },
+  {
+    settled: "Web UI is styled with Tailwind v4 classes on the app's src/ui components",
+    why: "one styling system that @shadcn/lint and tooling/lint/web-styles.ts can check.",
+    instead: [
+      "styled-components",
+      "sass",
+      "sass-embedded",
+      "less",
+      "stylus",
+      "unocss",
+      "bootstrap",
+      "antd",
+      "@stitches/react",
+      "@pandacss/dev",
+      "@mui/material",
+      "@chakra-ui/react",
+      "@mantine/core",
+      /^@emotion\//,
+      /^@vanilla-extract\//,
+    ],
+  },
+  {
+    settled: "Translations use i18next, only inside the product's i18n package",
+    why: "translation keys are typed in one place for every surface.",
+    instead: ["react-intl", "next-intl", "typesafe-i18n", /^@formatjs\//, /^@lingui\//],
+  },
+  {
+    settled: "Tests run on Vitest, in browser mode for UI",
+    why: "one runner for unit, server and browser tests.",
+    instead: [
+      "jest",
+      "ts-jest",
+      "mocha",
+      "ava",
+      "jasmine",
+      "cypress",
+      "@playwright/test",
+      /^@jest\//,
+    ],
+  },
+  {
+    settled: "Linting and formatting use oxlint and oxfmt",
+    why: "one fast toolchain, with the repository's own rules as oxlint plugins.",
+    instead: ["eslint", "prettier", "dprint", "xo", "standard", /^@biomejs\//],
+  },
+];
+
+const exactVersion = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+const builtCode = /\.(?:[cm]?jsx?|d\.[cm]?ts)$/;
+
+function rejectedBy(name: string): Choice | undefined {
+  return settledChoices.find(({ instead }) =>
+    instead.some((pattern) =>
+      typeof pattern === "string" ? pattern === name : pattern.test(name),
+    ),
+  );
+}
+
+function rejection(name: string, choice: Choice, where: string): string {
+  return `${where} lists ${name}. ${choice.settled}, because ${choice.why} Use that instead of ${name}. Changing a settled choice needs the owner's approval.`;
+}
+
+function exportTargets(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (value === null || typeof value !== "object") return [];
+  return Object.values(value).flatMap(exportTargets);
+}
+
+export function dependencyProblems(
+  manifests: readonly Manifest[],
+  catalog: Readonly<Record<string, string>>,
+): string[] {
+  const problems: string[] = [];
+
+  for (const [name, version] of Object.entries(catalog)) {
+    const choice = rejectedBy(name);
+    if (choice) problems.push(rejection(name, choice, `The catalog in ${catalogFile}`));
+    if (!exactVersion.test(version)) {
+      problems.push(
+        `The catalog in ${catalogFile} pins ${name} to "${version}". Pin one exact version, like "1.2.3", so every install and every product runs the same release.`,
+      );
+    }
+  }
+
+  for (const manifest of manifests) {
+    const groups = [
+      manifest.dependencies,
+      manifest.devDependencies,
+      manifest.optionalDependencies,
+      manifest.peerDependencies,
+    ];
+    for (const [name, specifier] of groups.flatMap((group) => Object.entries(group ?? {}))) {
+      const choice = rejectedBy(name);
+      if (choice) {
+        problems.push(rejection(name, choice, manifest.path));
+        continue;
+      }
+      if (specifier.startsWith("workspace:")) continue;
+      if (specifier !== "catalog:") {
+        problems.push(
+          `${manifest.path} asks for ${name}@${specifier}. Dependencies come from the catalog in ${catalogFile}, the list of tools the owner approved. Write "catalog:" if ${name} is there. If it isn't, ask the owner before adding a tool, then pin its exact version in the catalog.`,
+        );
+      } else if (!(name in catalog)) {
+        problems.push(
+          `${manifest.path} asks for ${name} from the catalog, but ${catalogFile} doesn't list it. Ask the owner before adding a tool, then pin its exact version in the catalog.`,
+        );
+      }
+    }
+
+    for (const target of exportTargets(manifest.exports).filter((path) => builtCode.test(path))) {
+      problems.push(
+        `${manifest.path} exports ${target}. Packages export their TypeScript source, with no build step between packages. Point the export at the .ts or .tsx file.`,
+      );
+    }
+  }
+
+  return problems;
+}
+
+export function readWorkspace(directory: string, patterns: readonly string[]): Manifest[] {
+  return globSync(
+    patterns.map((pattern) => `${pattern}/package.json`),
+    { cwd: directory },
+  )
+    .sort()
+    .map((path) => ({
+      ...(JSON.parse(readFileSync(join(directory, path), "utf8")) as Omit<Manifest, "path">),
+      path,
+    }));
+}
+
+export interface InstallConfig {
+  readonly workspaceDir?: string;
+  readonly workspacePackagePatterns?: readonly string[];
+  readonly catalogs?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+}
+
+export function checkInstall(config: InstallConfig): void {
+  if (!config.workspaceDir) return;
+  const manifests = [
+    ...readWorkspace(config.workspaceDir, ["."]),
+    ...readWorkspace(config.workspaceDir, config.workspacePackagePatterns ?? []),
+  ];
+  const problems = dependencyProblems(manifests, config.catalogs?.default ?? {});
+  if (problems.length > 0) {
+    throw new Error(`Quintal's dependency check failed:\n- ${problems.join("\n- ")}`);
+  }
+}
