@@ -1,6 +1,7 @@
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
+import { checkProductionBuild } from "./vite-check-production.ts";
 
 export default defineConfig({
   site: "https://tastik.fabiofiorita.com",
@@ -9,5 +10,5 @@ export default defineConfig({
   build: { format: "file" },
   devToolbar: { enabled: false },
   integrations: [react()],
-  vite: { plugins: [tailwindcss()] },
+  vite: { plugins: [tailwindcss(), checkProductionBuild()] },
 });

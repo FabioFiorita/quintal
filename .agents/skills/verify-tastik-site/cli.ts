@@ -21,9 +21,12 @@ const packages = [
   "@ui-sdk/react",
   "class-variance-authority",
   "cn",
+  "posthog-js",
   "react",
   "react-dom",
   "tailwindcss",
+  "vite",
+  "zod",
 ];
 const browser = new BrowserDriver();
 
@@ -47,6 +50,10 @@ class VerifyTastikSite extends VerifyCli {
     await Promise.all([
       copyFile(join(site, "wrangler.jsonc"), join(run.directory, "wrangler.jsonc")),
       copyFile(join(site, "astro.config.ts"), join(run.directory, "astro.config.ts")),
+      copyFile(
+        join(site, "vite-check-production.ts"),
+        join(run.directory, "vite-check-production.ts"),
+      ),
       copyFile(join(site, "tsconfig.json"), join(run.directory, "tsconfig.json")),
       cp(join(site, "src"), join(run.directory, "src"), { recursive: true }),
       ...packages.map((name) =>
@@ -58,7 +65,7 @@ class VerifyTastikSite extends VerifyCli {
     }
     await exec(astro, ["build"], {
       cwd: run.directory,
-      env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" },
+      env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1", PUBLIC_TASTIK_INTEGRATIONS: "local" },
     });
     return {
       file: wrangler,
@@ -177,6 +184,14 @@ class VerifyTastikSite extends VerifyCli {
         await mkdir(dirname(output), { recursive: true });
         return ["record", "start", output];
       }),
+      integrations: browser.command(readRun, "integrations", 0, () => [
+        "eval",
+        `({ analytics: window.__tastik?.analytics() ?? null, errors: window.__tastik?.errors() ?? null })`,
+      ]),
+      throw: browser.command(readRun, "throw <message>", 1, ([message]) => [
+        "eval",
+        `(setTimeout(() => { throw new Error(${JSON.stringify(message)}); }), "thrown")`,
+      ]),
       board: browser.command(readRun, "board", 0, () => [
         "eval",
         `Object.fromEntries(Array.from(document.querySelectorAll('[data-slot="board-column"]'),
