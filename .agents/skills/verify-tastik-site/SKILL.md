@@ -1,6 +1,6 @@
 ---
 name: verify-tastik-site
-description: Verify the Tastik marketing site on a disposable local Worker with agent-browser, in both languages, light and dark, at desktop and phone widths, including the playable list and the kanban drag.
+description: Verify the Tastik coming-soon site on a disposable local Worker with agent-browser, in both languages, light and dark, at desktop and phone widths, including the playable list and the kanban drag.
 ---
 
 # Verify Tastik site
@@ -19,8 +19,6 @@ v open /
 v viewport 1280 900
 v inspect
 v screenshot "$e/en-1280.png"
-v click radio "Reminders What's due, and by when"
-v screenshot "$e/en-1280-reminders.png"
 v click radio Kanban
 v board
 v drag "Order the sink" done

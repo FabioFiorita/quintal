@@ -16,6 +16,7 @@ const packages = [
   "astro",
   "@astrojs/react",
   "@tailwindcss/vite",
+  "@tastik/i18n",
   "@ui-sdk/core",
   "@ui-sdk/react",
   "class-variance-authority",
@@ -42,6 +43,7 @@ class VerifyTastikSite extends VerifyCli {
     await mkdir(join(modules, "@astrojs"), { recursive: true });
     await mkdir(join(modules, "@ui-sdk"), { recursive: true });
     await mkdir(join(modules, "@tailwindcss"), { recursive: true });
+    await mkdir(join(modules, "@tastik"), { recursive: true });
     await Promise.all([
       copyFile(join(site, "wrangler.jsonc"), join(run.directory, "wrangler.jsonc")),
       copyFile(join(site, "astro.config.ts"), join(run.directory, "astro.config.ts")),

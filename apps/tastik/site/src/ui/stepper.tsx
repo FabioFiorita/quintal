@@ -5,24 +5,12 @@ import {
   NumberInputGroup,
   NumberInputIncrement,
 } from "@ui-sdk/react/number-input";
-import { cva } from "class-variance-authority";
 
 const styles = {
-  button: cva("grid cursor-pointer place-items-center font-sans leading-none", {
-    variants: {
-      size: {
-        list: "h-11 min-w-11 rounded-control bg-card text-[20px] font-medium text-text hover:bg-control-hover",
-        widget:
-          "size-7.5 rounded-lg bg-phone-button text-[16px] font-semibold text-phone-ink focus-visible:outline-phone-focus",
-      },
-    },
-  }),
-  count: cva(
-    "bg-transparent p-0 text-center leading-none font-semibold text-inherit tabular-nums",
-    {
-      variants: { size: { list: "w-[3.5ch] text-[16px]", widget: "w-[3ch] text-[14px]" } },
-    },
-  ),
+  button:
+    "grid h-11 min-w-11 cursor-pointer place-items-center rounded-control bg-inset font-sans text-[20px] leading-none font-medium text-text ring-1 ring-hairline hover:bg-control-hover",
+  count:
+    "w-[3.5ch] bg-transparent p-0 text-center text-[17px] leading-none font-semibold text-inherit tabular-nums",
 };
 
 export function Stepper({
@@ -32,7 +20,6 @@ export function Stepper({
   label,
   fewer,
   more,
-  size,
   onValueChange,
 }: {
   value: number;
@@ -41,7 +28,6 @@ export function Stepper({
   label: string;
   fewer: string;
   more: string;
-  size: "list" | "widget";
   onValueChange: (value: number) => void;
 }) {
   return (
@@ -53,11 +39,11 @@ export function Stepper({
       onValueChange={(next) => onValueChange(next ?? 0)}
     >
       <NumberInputGroup className="flex items-center gap-1">
-        <NumberInputDecrement aria-label={fewer} className={styles.button({ size })}>
+        <NumberInputDecrement aria-label={fewer} className={styles.button}>
           −
         </NumberInputDecrement>
-        <NumberInputControl aria-label={label} className={styles.count({ size })} />
-        <NumberInputIncrement aria-label={more} className={styles.button({ size })}>
+        <NumberInputControl aria-label={label} className={styles.count} />
+        <NumberInputIncrement aria-label={more} className={styles.button}>
           +
         </NumberInputIncrement>
       </NumberInputGroup>

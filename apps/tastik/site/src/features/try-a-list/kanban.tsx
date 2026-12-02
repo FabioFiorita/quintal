@@ -1,27 +1,28 @@
 "use client";
 
+import { translator, type Locale } from "@tastik/i18n";
 import { useId } from "react";
-import type { Copy } from "../../copy.ts";
-import { fill } from "../../prices.ts";
 import { Board, BoardCard, BoardColumn, type BoardMessage } from "../../ui/board.tsx";
-import { columns, stages, type Board as Stages, type List } from "./list.ts";
+import { columns, stages, type Board as Stages, type List, type Stage } from "./list.ts";
 
 export function Kanban({
   list,
-  text,
+  locale,
   fresh,
   onArrange,
 }: {
   list: List;
-  text: Copy["tryList"];
+  locale: Locale;
   fresh: string | undefined;
   onArrange: (board: Stages) => void;
 }) {
+  const t = translator(locale);
   const hint = useId();
   const names = new Map(list.items.map((entry) => [entry.id, entry.name]));
-  const label = (stage: string) => text.stages[stage as keyof typeof text.stages] ?? stage;
+  const label = (stage: string) =>
+    stages.includes(stage as Stage) ? t(`try.stage.${stage as Stage}`) : stage;
   const message = (moved: BoardMessage) =>
-    fill(text.announce[moved.type], {
+    t(`try.announce.${moved.type}`, {
       name: moved.label,
       column: moved.list,
       position: moved.position,
@@ -31,7 +32,7 @@ export function Kanban({
   return (
     <>
       <p id={hint} hidden>
-        {text.cardHint}
+        {t("try.cardHint")}
       </p>
       <Board
         lists={columns(list)}

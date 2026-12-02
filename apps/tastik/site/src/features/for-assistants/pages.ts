@@ -1,20 +1,15 @@
-import {
-  appIds,
-  appStoreUrl,
-  copy,
-  homePath,
-  locales,
-  signInUrl,
-  type Locale,
-} from "../../copy.ts";
-import { fill, pricing } from "../../prices.ts";
+import { translator, type Locale } from "@tastik/i18n";
+import { pricing } from "../../prices.ts";
+import { homePath, otherLocale } from "../../site.ts";
+import { examples } from "../try-a-list/examples.ts";
 import { listTypes, openList, total, type Item, type List } from "../try-a-list/list.ts";
 
 export function markdownPath(locale: Locale): string {
   return locale === "en" ? "/index.md" : `/${locale}.md`;
 }
 
-function row(entry: Item, locale: Locale, stageNames: Record<string, string>): string {
+function row(entry: Item, locale: Locale): string {
+  const t = translator(locale);
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   switch (entry.type) {
     case "simple":
@@ -23,73 +18,76 @@ function row(entry: Item, locale: Locale, stageNames: Record<string, string>): s
     case "calculator":
       return `- [${entry.done ? "x" : " "}] ${entry.name}: ${number.format(entry.value)}`;
     case "kanban":
-      return `- ${entry.name} (${stageNames[entry.stage]})`;
+      return `- ${entry.name} (${t(`try.stage.${entry.stage}`)})`;
   }
 }
 
 function example(list: List, locale: Locale): string[] {
-  const text = copy[locale].tryList;
+  const t = translator(locale);
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   return [
-    `### ${text.labels[list.type]}`,
+    `### ${t(`try.kind.${list.type}`)}`,
     "",
     list.note,
     "",
     `${list.name}:`,
     "",
-    ...list.items.map((entry) => row(entry, locale, text.stages)),
-    ...(list.total ? [`- ${text.total}: ${number.format(total(list))}`] : []),
+    ...list.items.map((entry) => row(entry, locale)),
+    ...(list.total ? [`- ${t("try.total")}: ${number.format(total(list))}`] : []),
     "",
   ];
 }
 
 export function homeMarkdown(locale: Locale, site: URL): string {
-  const text = copy[locale];
+  const t = translator(locale);
   const price = pricing(locale);
-  const days = price.trialDays;
-  const other = locales.find((each) => each !== locale) ?? "en";
+  const seeds = examples(t);
+  const other = otherLocale(locale);
   return [
-    `# ${text.meta.title}`,
+    `# ${t("meta.title")}`,
     "",
-    `> ${text.meta.description}`,
+    `> ${t("hero.soon")}.`,
     "",
-    text.hero.lead,
+    `## ${t("hero.title")}`,
     "",
-    `## ${text.hero.mapLabel}`,
+    t("hero.lead"),
     "",
-    ...appIds.map((id) => {
-      const app = text.apps[id];
-      return `- **${app.name}**: ${app.job}.${app.say === "" ? "" : ` ${app.say}`}`;
-    }),
+    `## ${t("md.kinds")}`,
     "",
-    `## ${text.tryList.title}`,
+    ...listTypes.flatMap((type) => example(openList(type, seeds[type]), locale)),
+    `## ${t("assistant.title")}`,
     "",
-    ...listTypes.flatMap((type) => example(openList(type, text.tryList.examples[type]), locale)),
-    `## ${text.assistant.title}`,
+    t("assistant.lead"),
     "",
-    text.assistant.lead,
+    `- ${t("assistant.can.make")}`,
+    `- ${t("assistant.can.change")}`,
+    `- ${t("assistant.can.attach")}`,
+    `- ${t("assistant.can.find")}`,
     "",
-    ...text.assistant.can.map((line) => `- ${line}`),
+    t("assistant.promise"),
     "",
-    text.assistant.promise,
+    `## ${t("price.title")}`,
     "",
-    `## ${text.buy.title}`,
+    t("price.yearly", { price: price.yearly }),
+    t("price.weekly", { price: price.weekly }),
     "",
-    fill(text.buy.lead, { days, price: price.yearly }),
+    `- ${t("price.feature.kinds")}`,
+    `- ${t("price.feature.widgets")}`,
+    `- ${t("price.feature.siri")}`,
+    `- ${t("price.feature.devices")}`,
+    `- ${t("price.feature.share")}`,
+    `- ${t("price.feature.assistant")}`,
     "",
-    ...text.buy.features.map((line) => `- ${line}`),
+    t("price.pro"),
     "",
-    `- **${text.buy.yearly}**: ${fill(text.buy.fineYearly, { days, price: price.yearly })} ${fill(text.buy.yearlyNote, { saving: price.saving })}.`,
-    `- **${text.buy.weekly}**: ${fill(text.buy.fineWeekly, { days, price: price.weekly })}`,
+    t("price.where"),
     "",
-    text.buy.sample,
+    `## ${t("md.links")}`,
     "",
-    `- [${text.buy.cta}](${appStoreUrl})`,
-    `- [${text.nav.signIn}](${signInUrl})`,
-    `- [${text.alternate.label}](${new URL(markdownPath(other), site).href})`,
-    `- [${text.nav.home}](${new URL(homePath(locale), site).href})`,
+    `- [${t("nav.language")}](${new URL(markdownPath(other), site).href})`,
+    `- [${t("nav.home")}](${new URL(homePath(locale), site).href})`,
     "",
-    text.footer.publisher,
+    t("footer.publisher"),
     "",
   ].join("\n");
 }

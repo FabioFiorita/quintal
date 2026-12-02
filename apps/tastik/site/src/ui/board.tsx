@@ -127,9 +127,9 @@ export function BoardColumn({
 }) {
   return (
     <section className="flex snap-start flex-col">
-      <h4 id={titleId} className="mb-1.5 pl-1 text-[14px] font-medium text-text-quiet">
+      <h3 id={titleId} className="mb-1.5 pl-1 text-[14px] font-medium text-text-quiet">
         {title}
-      </h4>
+      </h3>
       <Parts.Column
         value={value}
         aria-labelledby={titleId}

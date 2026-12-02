@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { locales, type Locale } from "../copy.ts";
+import { locales, type Locale } from "@tastik/i18n";
 import { homeMarkdown } from "../features/for-assistants/pages.ts";
 import { siteUrl } from "../site.ts";
 

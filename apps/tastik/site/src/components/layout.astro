@@ -1,9 +1,9 @@
 ---
 import "../styles/site.css";
-import { homePath, locales, type Locale } from "../copy.ts";
+import { locales, translator, type Locale } from "@tastik/i18n";
 import { markdownPath } from "../features/for-assistants/pages.ts";
 import { structuredData } from "../features/for-assistants/structured-data.ts";
-import { siteUrl } from "../site.ts";
+import { homePath, siteUrl } from "../site.ts";
 
 interface Props {
   locale: Locale;
@@ -14,7 +14,7 @@ interface Props {
 const { locale, title, description } = Astro.props;
 const site = siteUrl(Astro.site);
 const canonical = new URL(homePath(locale), site).href;
-const skip = locale === "en" ? "Skip to content" : "Pular para o conteúdo";
+const t = translator(locale);
 ---
 
 <!doctype html>
@@ -38,13 +38,13 @@ const skip = locale === "en" ? "Skip to content" : "Pular para o conteúdo";
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL("/tastik-icon.png", site).href} />
     <meta property="og:locale" content={locale === "en" ? "en_US" : "pt_BR"} />
-    <meta name="theme-color" content="#0f5f43" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c3f2c" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1a17" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/tastik-icon.png" />
     <link
       rel="preload"
-      href="/fonts/instrument-sans-latin.woff2"
+      href="/fonts/schibsted-grotesk-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -53,8 +53,8 @@ const skip = locale === "en" ? "Skip to content" : "Pular para o conteúdo";
   </head>
   <body>
     <a
-      class="absolute -top-25 left-4 z-20 rounded-[10px] bg-accent px-3.5 py-2.5 text-on-accent underline focus:top-3"
-      href="#content">{skip}</a
+      class="absolute -top-25 left-4 z-20 rounded-[10px] bg-action px-3.5 py-2.5 text-on-action underline focus:top-3"
+      href="#content">{t("nav.skip")}</a
     >
     <slot />
   </body>
