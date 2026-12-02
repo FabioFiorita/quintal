@@ -35,7 +35,7 @@ Contrast: text 13.9:1 light and 14.5:1 dark, quiet text 6.1 and 6.9:1. Ochre on 
 
 - **Type:** Schibsted Grotesk for everything, self-hosted and bundled in the app (Open Font License). 700 for headings with tight tracking, 400–600 for the rest. Tabular figures for counts. Amounts and totals use the default figures, because the tabular full stop is as wide as a digit and splits decimals apart.
 - **Shape:** 18 px cards, 12 px controls and inputs, round chips. Rows sit on a card, separated by a line.
-- **Motion:** new rows arrive with a short rise; reduced motion turns it off.
+- **Motion:** settled, never bouncy. The hero rises in line by line on load. Switching kinds brings the rows in one after another, a tick pops and its strike-through draws across, and totals and counts settle when they change. Controls press in slightly. Lower sections rise in as they scroll into view where the browser supports scroll-driven animation, and simply appear elsewhere. Reduced motion turns all of it off.
 
 ### Icon
 
