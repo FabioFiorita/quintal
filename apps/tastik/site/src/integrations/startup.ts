@@ -38,7 +38,7 @@ async function start(): Promise<Integrations> {
 
 function withIntegrations(use: (integrations: Integrations) => void) {
   started ??= start();
-  started.then(use, (error: unknown) => console.error(error));
+  started.then(use).catch((error: unknown) => console.error(error));
 }
 
 export const analytics: Analytics = {

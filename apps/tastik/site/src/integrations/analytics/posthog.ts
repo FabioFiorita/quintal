@@ -1,7 +1,12 @@
 import { PostHog } from "posthog-js/no-external";
 import { createAnalytics, declaredProperties } from "./events.ts";
 
-const sdkProperties = new Set(["distinct_id", "token", "$process_person_profile"]);
+const sdkProperties = new Set([
+  "distinct_id",
+  "token",
+  "$process_person_profile",
+  "$geoip_disable",
+]);
 
 export function createPostHogAnalytics(
   key: string,
@@ -22,7 +27,6 @@ export function createPostHogAnalytics(
     disable_session_recording: true,
     disable_surveys: true,
     disable_web_experiments: true,
-    ip: false,
     opt_out_useragent_filter: allowHeadless,
     person_profiles: "never",
     rageclick: false,
@@ -42,5 +46,7 @@ export function createPostHogAnalytics(
       };
     },
   });
-  return createAnalytics(({ event, properties }) => sdk.capture(event, properties));
+  return createAnalytics(({ event, properties }) =>
+    sdk.capture(event, { ...properties, $geoip_disable: true }),
+  );
 }

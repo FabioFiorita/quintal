@@ -3,7 +3,12 @@ import { commands } from "vitest/browser";
 import { createPostHogAnalytics } from "./posthog.ts";
 import { testAnalytics } from "./testing.ts";
 
-const sdkProperties = new Set(["distinct_id", "token", "$process_person_profile"]);
+const sdkProperties = new Set([
+  "distinct_id",
+  "token",
+  "$process_person_profile",
+  "$geoip_disable",
+]);
 
 describe("PostHog analytics", () => {
   testAnalytics(async () => {

@@ -10,6 +10,8 @@ const keptProperties = new Set([
   "$browser",
   "$browser_version",
   "$os",
+  "$os_version",
+  "$geoip_disable",
   "$current_url",
   "where",
 ]);
@@ -33,7 +35,6 @@ export function createPostHogErrorReporting(
     disable_session_recording: true,
     disable_surveys: true,
     disable_web_experiments: true,
-    ip: false,
     opt_out_useragent_filter: allowHeadless,
     person_profiles: "never",
     rageclick: false,
@@ -48,5 +49,7 @@ export function createPostHogErrorReporting(
       };
     },
   });
-  return createErrorReporting(({ error, where }) => sdk.captureException(error, { where }));
+  return createErrorReporting(({ error, where }) =>
+    sdk.captureException(error, { where, $geoip_disable: true }),
+  );
 }
