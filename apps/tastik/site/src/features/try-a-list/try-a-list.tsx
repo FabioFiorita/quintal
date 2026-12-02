@@ -11,6 +11,7 @@ import { TextInput } from "../../ui/text-input.tsx";
 import { around } from "../../text.ts";
 import { analytics } from "../../integrations/startup.ts";
 import { examples } from "./examples.ts";
+import { numbers } from "./numbers.ts";
 import { Kanban } from "./kanban.tsx";
 import {
   addItem,
@@ -55,7 +56,7 @@ export function TryAList({ locale }: { locale: Locale }) {
   const [fresh, setFresh] = useState<string>();
   const list = lists[type];
   const done = progress(list);
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const number = numbers(locale);
   const progressParts = around(
     t("try.progress", { done: doneMarker, total: done.total }),
     doneMarker,
@@ -109,7 +110,7 @@ export function TryAList({ locale }: { locale: Locale }) {
           />
         ) : null}
         {entry.type === "calculator" ? (
-          <span className="font-semibold">{number.format(entry.value)}</span>
+          <span className="font-semibold">{number(entry.value)}</span>
         ) : null}
         {entry.type === "kanban" && nextStage !== undefined ? (
           <Button
@@ -150,7 +151,7 @@ export function TryAList({ locale }: { locale: Locale }) {
             {progressParts ? (
               <>
                 {progressParts[0]}
-                <RollingNumber value={done.done} text={number.format(done.done)} />
+                <RollingNumber value={done.done} text={number(done.done)} />
                 {progressParts[1]}
               </>
             ) : (
@@ -177,11 +178,7 @@ export function TryAList({ locale }: { locale: Locale }) {
         {list.total ? (
           <p className="flex items-baseline justify-between pt-1 text-[22px] font-bold">
             <span>{t("try.total")}</span>
-            <RollingNumber
-              value={total(list)}
-              text={number.format(total(list))}
-              className="text-accent"
-            />
+            <RollingNumber value={total(list)} text={number(total(list))} className="text-accent" />
           </p>
         ) : null}
 
