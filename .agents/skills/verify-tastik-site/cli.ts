@@ -12,7 +12,18 @@ const site = join(root, "apps/tastik/site");
 const astro = join(site, "node_modules/.bin/astro");
 const wrangler = join(site, "node_modules/.bin/wrangler");
 const exec = promisify(execFile);
-const packages = ["astro", "@astrojs/react", "@ui-sdk/core", "@ui-sdk/react", "react", "react-dom"];
+const packages = [
+  "astro",
+  "@astrojs/react",
+  "@tailwindcss/vite",
+  "@ui-sdk/core",
+  "@ui-sdk/react",
+  "class-variance-authority",
+  "cn",
+  "react",
+  "react-dom",
+  "tailwindcss",
+];
 const browser = new BrowserDriver();
 
 class VerifyTastikSite extends VerifyCli {
@@ -30,6 +41,7 @@ class VerifyTastikSite extends VerifyCli {
     const modules = join(run.directory, "node_modules");
     await mkdir(join(modules, "@astrojs"), { recursive: true });
     await mkdir(join(modules, "@ui-sdk"), { recursive: true });
+    await mkdir(join(modules, "@tailwindcss"), { recursive: true });
     await Promise.all([
       copyFile(join(site, "wrangler.jsonc"), join(run.directory, "wrangler.jsonc")),
       copyFile(join(site, "astro.config.ts"), join(run.directory, "astro.config.ts")),

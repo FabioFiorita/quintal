@@ -1,23 +1,13 @@
 "use client";
 
-import { Button } from "@ui-sdk/react/button";
-import { Checkbox, CheckboxIndicator } from "@ui-sdk/react/checkbox";
-import { Input } from "@ui-sdk/react/input";
-import {
-  NumberInput,
-  NumberInputControl,
-  NumberInputDecrement,
-  NumberInputGroup,
-  NumberInputIncrement,
-} from "@ui-sdk/react/number-input";
-import {
-  SegmentedControl,
-  SegmentedControlIndicator,
-  SegmentedControlItem,
-} from "@ui-sdk/react/segmented-control";
 import { useState, type FormEvent } from "react";
 import type { Copy, Locale } from "../../copy.ts";
 import { fill } from "../../prices.ts";
+import { Button } from "../../ui/button.tsx";
+import { Checkbox } from "../../ui/checkbox.tsx";
+import { SegmentedControl } from "../../ui/segmented-control.tsx";
+import { Stepper } from "../../ui/stepper.tsx";
+import { TextInput } from "../../ui/text-input.tsx";
 import { Kanban } from "./kanban.tsx";
 import {
   addItem,
@@ -71,48 +61,43 @@ export function TryAList({ locale, text }: { locale: Locale; text: Copy["tryList
     return (
       <li
         key={entry.id}
-        className={entry.id === fresh ? "row arrive" : "row"}
+        className="group flex min-h-14 items-center gap-3 rounded-[14px] bg-inset py-1.5 pr-1.5 pl-3.5 transition-colors duration-250 data-arrive:animate-arrive data-done:bg-done"
         data-done={entry.type !== "kanban" && entry.done ? "" : undefined}
+        data-arrive={entry.id === fresh ? "" : undefined}
       >
         {entry.type === "kanban" ? null : (
           <Checkbox
-            className="check"
             checked={entry.done}
-            onCheckedChange={(checked) => change(check(list, entry.id, checked === true))}
-            aria-label={entry.name}
-          >
-            <CheckboxIndicator className="tick" aria-hidden="true" />
-          </Checkbox>
+            onCheckedChange={(checked) => change(check(list, entry.id, checked))}
+            label={entry.name}
+          />
         )}
-        <span className="name">{entry.name}</span>
+        <span className="flex-1 truncate group-data-done:text-text-quiet group-data-done:line-through group-data-done:decoration-hairline">
+          {entry.name}
+        </span>
         {entry.type === "stepper" ? (
-          <NumberInput
-            className="step"
+          <Stepper
+            size="list"
             value={entry.value}
-            min={0}
             step={entry.step}
             locale={locale}
-            onValueChange={(value) => change(count(list, entry.id, value ?? 0))}
-          >
-            <NumberInputGroup className="step-group">
-              <NumberInputDecrement aria-label={fill(text.fewer, { name: entry.name })}>
-                −
-              </NumberInputDecrement>
-              <NumberInputControl className="count" aria-label={entry.name} />
-              <NumberInputIncrement aria-label={fill(text.more, { name: entry.name })}>
-                +
-              </NumberInputIncrement>
-            </NumberInputGroup>
-          </NumberInput>
+            label={entry.name}
+            fewer={fill(text.fewer, { name: entry.name })}
+            more={fill(text.more, { name: entry.name })}
+            onValueChange={(value) => change(count(list, entry.id, value))}
+          />
         ) : null}
         {entry.type === "calculator" ? (
-          <span className="amount" data-negative={entry.value < 0 ? "" : undefined}>
+          <span
+            className="pr-3 font-medium tabular-nums data-negative:text-refund"
+            data-negative={entry.value < 0 ? "" : undefined}
+          >
             {number.format(entry.value)}
           </span>
         ) : null}
         {entry.type === "kanban" && nextStage !== undefined ? (
           <Button
-            className="stage"
+            tone="pill"
             onClick={() => change(advance(list, entry.id))}
             aria-label={fill(text.moveTo, {
               name: entry.name,
@@ -128,31 +113,23 @@ export function TryAList({ locale, text }: { locale: Locale; text: Copy["tryList
   }
 
   return (
-    <div className="try">
-      <div className="kinds-scroll">
-        <SegmentedControl
-          className="kinds"
-          aria-label={text.kinds}
-          value={type}
-          onValueChange={(value) => {
-            if (value === null) return;
-            setType(value as ListType);
-            setFresh(undefined);
-          }}
-        >
-          <SegmentedControlIndicator className="kinds-indicator" />
-          {listTypes.map((kind) => (
-            <SegmentedControlItem key={kind} value={kind} className="kind">
-              {text.labels[kind]}
-            </SegmentedControlItem>
-          ))}
-        </SegmentedControl>
-      </div>
+    <div className="grid gap-4">
+      <SegmentedControl
+        label={text.kinds}
+        value={type}
+        options={listTypes.map((kind) => ({ value: kind, label: text.labels[kind] }))}
+        onValueChange={(value) => {
+          setType(value);
+          setFresh(undefined);
+        }}
+      />
 
-      <div className="sheet">
-        <header className="sheet-head">
-          <h3>{list.name}</h3>
-          <p aria-live="polite">{fill(text.progress, done)}</p>
+      <div className="flex min-h-100 flex-col gap-3 rounded-card bg-card p-5 ring-1 ring-hairline">
+        <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h3 className="text-[24px] font-bold tracking-[-0.02em]">{list.name}</h3>
+          <p className="text-[15px] text-text-quiet" aria-live="polite">
+            {fill(text.progress, done)}
+          </p>
         </header>
 
         {list.type === "kanban" ? (
@@ -163,32 +140,30 @@ export function TryAList({ locale, text }: { locale: Locale; text: Copy["tryList
             onArrange={(next) => change(arrange(list, next))}
           />
         ) : (
-          <ul className="rows">{list.items.map(row)}</ul>
+          <ul className="grid content-start gap-1.5">{list.items.map(row)}</ul>
         )}
 
         {list.total ? (
-          <p className="total">
+          <p className="flex justify-between pt-1 pr-4.5 pl-3.5 font-semibold">
             <span>{text.total}</span>
-            <span className="num">{number.format(total(list))}</span>
+            <span className="tabular-nums">{number.format(total(list))}</span>
           </p>
         ) : null}
 
-        <form className="add" onSubmit={submit}>
-          <Input
-            className="add-input"
+        <form className="mt-auto flex gap-2 pt-1" onSubmit={submit}>
+          <TextInput
             value={draft}
-            onChange={(event) => setDraft(event.currentTarget.value)}
+            onChange={setDraft}
             placeholder={text.addPlaceholder}
-            aria-label={text.newItem}
-            autoComplete="off"
+            label={text.newItem}
           />
-          <Button type="submit" className="add-button">
+          <Button tone="solid" type="submit">
             {text.add}
           </Button>
         </form>
       </div>
 
-      <p className="kind-note">{list.note}</p>
+      <p className="min-h-[3em] text-[15px] text-text-quiet">{list.note}</p>
     </div>
   );
 }

@@ -1,0 +1,152 @@
+import { describe, expect, test } from "vitest";
+import {
+  isWebStylePath,
+  stylesheetProblems,
+  templateProblems,
+  webStyleMessage,
+  webStyleProblems,
+} from "./web-styles.ts";
+
+const entry = `@import "tailwindcss";
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#f3f8f4, #07140e);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #07140e;
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --animate-arrive: arrive 300ms ease both;
+
+  @keyframes arrive {
+    from { opacity: 0; }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-ground font-sans;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      @apply animate-none!;
+    }
+  }
+}
+`;
+
+describe("web styles", () => {
+  test("accept the Tailwind entry with tokens, fonts and @apply base rules", () => {
+    expect(stylesheetProblems("apps/tastik/site/src/styles/site.css", entry)).toEqual([]);
+  });
+
+  test("reject hand-written rules in the entry, with the line and the fix", () => {
+    const problems = stylesheetProblems(
+      "apps/tastik/site/src/styles/site.css",
+      `${entry}
+.card {
+  display: flex;
+  border-radius: 10px;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus);
+  }
+}
+
+:root {
+  font-size: 16px;
+}
+`,
+    );
+    expect(problems.map((problem) => problem.line)).toEqual([41, 46, 52]);
+    expect(problems[0]?.message).toBe(webStyleMessage);
+    expect(webStyleMessage).toMatch(/Tailwind classes and theme tokens/);
+  });
+
+  test("reject a stylesheet that does not import Tailwind, such as plain CSS for a page", () => {
+    expect(
+      stylesheetProblems(
+        "apps/tastik/site/src/styles/site.css",
+        ":root { --a: 1px; }\n.wrap { margin: 0 auto; }",
+      ),
+    ).toHaveLength(1);
+  });
+
+  test("allow one Tailwind entry per app", () => {
+    const problems = webStyleProblems([
+      { path: "apps/tastik/site/src/styles/site.css", source: entry },
+      { path: "apps/tastik/site/src/styles/extra.css", source: entry },
+      { path: "apps/hello/web/src/styles.css", source: entry },
+    ]);
+    expect(problems.map((problem) => problem.path)).toEqual([
+      "apps/tastik/site/src/styles/extra.css",
+    ]);
+    expect(problems[0]?.message).toContain(
+      "apps/tastik/site/src/styles/site.css is already this app's entry",
+    );
+  });
+
+  test("reject style tags, inline styles and raw colors in Astro templates", () => {
+    const problems = templateProblems(
+      "apps/tastik/site/src/components/home.astro",
+      `---
+const color = "#0f5f43";
+---
+<main class="bg-ground">
+  <p style="color: red">Hi</p>
+  <p class="text-[#ff0000]">Hi</p>
+  <a href="#content" class="bg-[rgb(0_0_0)]">Skip</a>
+</main>
+<style>
+  main { padding: 0; }
+</style>
+`,
+    );
+    expect(problems.map((problem) => problem.line)).toEqual([5, 6, 7, 9]);
+  });
+
+  test("accept Astro templates styled with theme classes", () => {
+    expect(
+      templateProblems(
+        "apps/tastik/site/src/components/home.astro",
+        `---\nconst theme = "#0f5f43";\n---\n<meta name="theme-color" content={theme} />\n<a href="#content" class="bg-accent text-on-accent">Skip</a>\n`,
+      ),
+    ).toEqual([]);
+  });
+
+  test("check every stylesheet and Astro template in a web app's src, at any depth", () => {
+    expect(
+      [
+        "apps/tastik/site/src/extra.css",
+        "apps/tastik/site/src/styles/site.css",
+        "apps/hello/web/src/styles.css",
+        "apps/hello/desktop/src/renderer/app.css",
+        "apps/tastik/site/src/components/home.astro",
+        "apps/tastik/site/src/pages/[...locale]/index.astro",
+      ].every(isWebStylePath),
+    ).toBe(true);
+    expect(
+      [
+        "apps/tastik/site/dist/_astro/index.css",
+        "apps/tastik/server/src/report.css",
+        "apps/tastik/site/src/features/list.ts",
+        "packages/theme/tokens.css",
+      ].some(isWebStylePath),
+    ).toBe(false);
+  });
+});

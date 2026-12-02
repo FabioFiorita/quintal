@@ -11,12 +11,16 @@
   "overrides": [
     {
       "files": ["apps/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}"],
-      "rules": { "product-rules/no-source-comments": "error" }
+      "rules": {
+        "product-rules/no-source-comments": "error"
+      }
     },
     {
       "files": ["apps/*/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}"],
       "excludeFiles": ["**/*.spec.{ts,tsx}"],
-      "rules": { "product-rules/no-ad-hoc-timers": "error" }
+      "rules": {
+        "product-rules/no-ad-hoc-timers": "error"
+      }
     },
     {
       "files": ["**/*.spec.ts", "**/*.spec.tsx"],
@@ -88,7 +92,7 @@
       }
     },
     {
-      "files": ["apps/*/{mobile,web}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+      "files": ["apps/*/{mobile,web,site}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
       "rules": {
         "no-restricted-globals": [
           "error",
@@ -106,7 +110,7 @@
       }
     },
     {
-      "files": ["apps/*/{mobile,web}/**/*.spec.{ts,tsx}"],
+      "files": ["apps/*/{mobile,web,site}/**/*.spec.{ts,tsx}"],
       "rules": {
         "no-restricted-globals": [
           "error",
@@ -132,7 +136,7 @@
       }
     },
     {
-      "files": ["apps/*/web/**/*.{jsx,tsx}"],
+      "files": ["apps/*/{web,site}/**/*.{jsx,tsx}"],
       "plugins": ["oxc", "typescript", "unicorn", "vitest", "jsx-a11y"],
       "rules": {
         "jsx-a11y/alt-text": "error",
@@ -155,6 +159,17 @@
         "jsx-a11y/role-has-required-aria-props": "error",
         "jsx-a11y/role-supports-aria-props": "error",
         "jsx-a11y/tabindex-no-positive": "error"
+      }
+    },
+    {
+      "files": ["apps/*/{web,site,desktop}/src/**/*.{tsx,jsx}"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}"],
+      "jsPlugins": ["@shadcn/lint"],
+      "rules": {
+        "shadcn/no-raw-colors": "error",
+        "shadcn/no-inline-styles": "error",
+        "shadcn/no-unknown-classes": "error",
+        "shadcn/require-static-classes": "error"
       }
     }
   ],
