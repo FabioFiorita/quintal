@@ -14,6 +14,7 @@ run=site-review
 e=".verify/evidence/$run"
 v() { node "$cli" "$@" --run "$run"; }
 v doctor
+v features
 v start
 v open /
 v viewport 1280 900
@@ -53,5 +54,12 @@ whole page in one screenshot.
 
 Use a distinct run ID for concurrent reviews. The run directory holds a copy of
 the source, Astro's build, Wrangler state and the browser profile, and `stop`
-removes it. Follow the [feature map](features/README.md) and use `status` and
-`logs` to diagnose startup failures.
+removes it. Use `status` and `logs` to diagnose startup failures.
+
+`features` prints what the site's code defines: each language's pages and
+Markdown page, the headline, every kind of list with its example rows, the
+prices, the analytics events and the error report fields. Check each one at
+1280 px and at 390 or 320 px, in light and dark. `v inspect` should show the
+page width equal to the viewport width. Islands hydrate when they scroll into
+view, so `hydrated` grows as you scroll. Check `v console` and `v errors` before
+stopping the run.

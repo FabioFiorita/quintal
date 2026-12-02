@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { BrowserDriver } from "../../../tooling/verify/browser.ts";
 import { VerifyCli, type VerifyRun } from "../../../tooling/verify/verify-cli.ts";
+import { features } from "../../../apps/tastik/site/features.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const site = join(root, "apps/tastik/site");
@@ -106,6 +107,7 @@ class VerifyTastikSite extends VerifyCli {
   protected override targetCommands() {
     const readRun = (id: string) => this.readRun(id);
     return {
+      features: { usage: "features", run: async () => features() },
       ...browser.commands(readRun),
       inspect: browser.command(readRun, "inspect", 0, () => [
         "eval",
