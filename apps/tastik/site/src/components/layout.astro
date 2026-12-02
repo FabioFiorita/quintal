@@ -1,6 +1,9 @@
 ---
 import "../styles/site.css";
 import { homePath, locales, type Locale } from "../copy.ts";
+import { markdownPath } from "../features/for-assistants/pages.ts";
+import { structuredData } from "../features/for-assistants/structured-data.ts";
+import { siteUrl } from "../site.ts";
 
 interface Props {
   locale: Locale;
@@ -9,7 +12,7 @@ interface Props {
 }
 
 const { locale, title, description } = Astro.props;
-const site = Astro.site ?? new URL("https://tastik.fabiofiorita.com");
+const site = siteUrl(Astro.site);
 const canonical = new URL(homePath(locale), site).href;
 const skip = locale === "en" ? "Skip to content" : "Pular para o conteúdo";
 ---
@@ -28,6 +31,7 @@ const skip = locale === "en" ? "Skip to content" : "Pular para o conteúdo";
       ))
     }
     <link rel="alternate" hreflang="x-default" href={new URL(homePath("en"), site).href} />
+    <link rel="alternate" type="text/markdown" href={markdownPath(locale)} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -45,6 +49,7 @@ const skip = locale === "en" ? "Skip to content" : "Pular para o conteúdo";
       type="font/woff2"
       crossorigin
     />
+    <script type="application/ld+json" is:inline set:html={structuredData(locale, site)} />
   </head>
   <body>
     <a class="skip" href="#content">{skip}</a>
