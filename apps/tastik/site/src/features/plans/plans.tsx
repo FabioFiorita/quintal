@@ -1,7 +1,8 @@
 "use client";
 
-import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
 import { useState } from "react";
+import { LinkButton } from "../../ui/link-button.tsx";
+import { RadioCard, RadioGroup } from "../../ui/radio.tsx";
 
 const plans = ["yearly", "weekly"] as const;
 type Plan = (typeof plans)[number];
@@ -16,38 +17,28 @@ export interface PlanText {
 export function Plans({ text }: { text: PlanText }) {
   const [plan, setPlan] = useState<Plan>("yearly");
   return (
-    <div className="plans">
-      <RadioGroup
-        className="plan-list"
-        aria-label={text.label}
-        value={plan}
-        onValueChange={(value) => {
-          if (value !== null) setPlan(value as Plan);
-        }}
-      >
+    <div className="grid gap-3">
+      <RadioGroup label={text.label} value={plan} layout="cards" onValueChange={setPlan}>
         {plans.map((id) => {
           const option = text.options[id];
           return (
-            <label className="plan" key={id}>
-              <Radio value={id} className="plan-radio">
-                <RadioIndicator className="plan-dot" />
-              </Radio>
-              <span className="plan-name">
-                <b>{option.name}</b>
-                <span>{option.note}</span>
+            <RadioCard key={id} value={id}>
+              <span className="grid">
+                <b className="text-[18px]">{option.name}</b>
+                <span className="text-[14px] text-text-quiet">{option.note}</span>
               </span>
-              <span className="plan-price">
+              <span className="grid text-right text-[20px] font-bold tabular-nums">
                 {option.price}
-                <small>{option.per}</small>
+                <small className="text-[13px] font-medium text-text-quiet">{option.per}</small>
               </span>
-            </label>
+            </RadioCard>
           );
         })}
       </RadioGroup>
-      <a className="cta" href={text.href}>
+      <LinkButton href={text.href} wide>
         {text.cta}
-      </a>
-      <p className="fine" aria-live="polite">
+      </LinkButton>
+      <p className="text-center text-[14px] text-text-quiet" aria-live="polite">
         {text.options[plan].fine}
       </p>
     </div>

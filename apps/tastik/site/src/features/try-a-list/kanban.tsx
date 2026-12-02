@@ -1,14 +1,10 @@
 "use client";
 
-import type { TransferMessage } from "@ui-sdk/core";
-import { createParts } from "@ui-sdk/react/primitive";
 import { useId } from "react";
 import type { Copy } from "../../copy.ts";
 import { fill } from "../../prices.ts";
-import { board } from "./board.ts";
-import { columns, stages, type Board, type List } from "./list.ts";
-
-const { Root, Column, Card } = createParts(board, { root: "div", column: "ul", card: "li" });
+import { Board, BoardCard, BoardColumn, type BoardMessage } from "../../ui/board.tsx";
+import { columns, stages, type Board as Stages, type List } from "./list.ts";
 
 export function Kanban({
   list,
@@ -19,12 +15,12 @@ export function Kanban({
   list: List;
   text: Copy["tryList"];
   fresh: string | undefined;
-  onArrange: (board: Board) => void;
+  onArrange: (board: Stages) => void;
 }) {
   const hint = useId();
   const names = new Map(list.items.map((entry) => [entry.id, entry.name]));
   const label = (stage: string) => text.stages[stage as keyof typeof text.stages] ?? stage;
-  const message = (moved: TransferMessage) =>
+  const message = (moved: BoardMessage) =>
     fill(text.announce[moved.type], {
       name: moved.label,
       column: moved.list,
@@ -37,35 +33,34 @@ export function Kanban({
       <p id={hint} hidden>
         {text.cardHint}
       </p>
-      <Root
-        className="board"
+      <Board
         lists={columns(list)}
-        onListsChange={(next) => onArrange(next as Board)}
+        onListsChange={(next) => onArrange(next as Stages)}
         order={stages}
         listLabel={label}
         message={message}
       >
         {({ lists }) =>
           stages.map((stage) => (
-            <section className="column" key={stage}>
-              <h4 id={`${hint}-${stage}`}>{label(stage)}</h4>
-              <Column value={stage} className="drop" aria-labelledby={`${hint}-${stage}`}>
-                {(lists[stage] ?? []).map((id) => (
-                  <Card
-                    key={id}
-                    value={id}
-                    className={id === fresh ? "card arrive" : "card"}
-                    aria-describedby={hint}
-                  >
-                    <span className="card-name">{names.get(id)}</span>
-                    <span className="grip" aria-hidden="true" />
-                  </Card>
-                ))}
-              </Column>
-            </section>
+            <BoardColumn
+              key={stage}
+              value={stage}
+              title={label(stage)}
+              titleId={`${hint}-${stage}`}
+            >
+              {(lists[stage] ?? []).map((id) => (
+                <BoardCard
+                  key={id}
+                  value={id}
+                  label={names.get(id) ?? ""}
+                  hint={hint}
+                  arriving={id === fresh}
+                />
+              ))}
+            </BoardColumn>
           ))
         }
-      </Root>
+      </Board>
     </>
   );
 }

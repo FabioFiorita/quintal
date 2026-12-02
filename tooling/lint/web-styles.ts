@@ -1,0 +1,187 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+
+export interface Problem {
+  readonly path: string;
+  readonly line: number;
+  readonly message: string;
+}
+
+interface Statement {
+  readonly kind: "statement";
+  readonly text: string;
+  readonly line: number;
+}
+
+interface Block {
+  readonly kind: "block";
+  readonly prelude: string;
+  readonly line: number;
+  readonly children: Node[];
+}
+
+type Node = Statement | Block;
+
+export const webStyleMessage =
+  "Style web UI with Tailwind classes and theme tokens in the markup. The only stylesheet is the app's Tailwind entry: the tailwindcss import, @theme tokens, light and dark token values, @font-face, and base rules that only @apply classes.";
+
+export const webStylePaths = [
+  "apps/*/web/src/**/*.css",
+  "apps/*/site/src/**/*.css",
+  "apps/*/desktop/src/**/*.css",
+  "apps/*/web/src/**/*.astro",
+  "apps/*/site/src/**/*.astro",
+];
+
+function parse(source: string): Node[] {
+  const root: Node[] = [];
+  const stack: { children: Node[] }[] = [{ children: root }];
+  let buffer = "";
+  let line = 1;
+  let start = 1;
+  const top = () => stack[stack.length - 1]?.children ?? root;
+  const flush = () => {
+    const text = buffer.trim();
+    if (text !== "") top().push({ kind: "statement", text, line: start });
+    buffer = "";
+  };
+  for (let index = 0; index < source.length; index += 1) {
+    const character = source[index] ?? "";
+    if (character === "/" && source[index + 1] === "*") {
+      const end = source.indexOf("*/", index + 2);
+      const comment = source.slice(index, end === -1 ? source.length : end + 2);
+      line += comment.split("\n").length - 1;
+      index += comment.length - 1;
+      continue;
+    }
+    if (buffer.trim() === "") start = line;
+    if (character === '"' || character === "'") {
+      let end = index + 1;
+      while (end < source.length && source[end] !== character) end += source[end] === "\\" ? 2 : 1;
+      buffer += source.slice(index, end + 1);
+      index = end;
+      continue;
+    }
+    if (character === "\n") line += 1;
+    if (character === "{") {
+      const block: Block = { kind: "block", prelude: buffer.trim(), line: start, children: [] };
+      top().push(block);
+      stack.push(block);
+      buffer = "";
+    } else if (character === "}") {
+      flush();
+      if (stack.length > 1) stack.pop();
+    } else if (character === ";") {
+      flush();
+    } else {
+      buffer += character;
+    }
+  }
+  flush();
+  return root;
+}
+
+const tokenSelector = /^(?::root|html|\.dark|\.light|\[data-theme(?:=[^\]]+)?\])(?:\S*)$/;
+const colorSchemeMedia = /^@media\s*\(\s*prefers-color-scheme\s*:\s*(?:light|dark)\s*\)$/;
+
+function isTokenDeclaration(node: Node) {
+  return node.kind === "statement" && /^(?:--[\w-]+|color-scheme)\s*:/.test(node.text);
+}
+
+function isTokenBlock(node: Block) {
+  const selectors = node.prelude.split(",").map((selector) => selector.trim());
+  return (
+    selectors.every((selector) => tokenSelector.test(selector)) &&
+    node.children.every(isTokenDeclaration)
+  );
+}
+
+function isApplyRule(node: Node): boolean {
+  if (node.kind === "statement") return false;
+  if (node.prelude.startsWith("@media")) return node.children.every(isApplyRule);
+  if (node.prelude.startsWith("@")) return false;
+  return node.children.every(
+    (child) => child.kind === "statement" && child.text.startsWith("@apply "),
+  );
+}
+
+function allowedEntryNode(node: Node): boolean {
+  if (node.kind === "statement") return /^@(?:import|source|custom-variant)\s/.test(node.text);
+  if (/^@theme(?:\s+(?:inline|static|reference|default))*$/.test(node.prelude)) return true;
+  if (node.prelude === "@font-face") return true;
+  if (node.prelude === "@layer base") return node.children.every(isApplyRule);
+  if (colorSchemeMedia.test(node.prelude))
+    return node.children.every((child) => child.kind === "block" && isTokenBlock(child));
+  return isTokenBlock(node);
+}
+
+function importsTailwind(nodes: Node[]) {
+  return nodes.some(
+    (node) => node.kind === "statement" && /^@import\s+["']tailwindcss["']/.test(node.text),
+  );
+}
+
+export function stylesheetProblems(path: string, source: string): Problem[] {
+  const nodes = parse(source);
+  if (!importsTailwind(nodes)) return [{ path, line: 1, message: webStyleMessage }];
+  return nodes
+    .filter((node) => !allowedEntryNode(node))
+    .map((node) => ({ path, line: node.line, message: webStyleMessage }));
+}
+
+const rawColorClass = /-\[(?:#|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\()/;
+
+export function templateProblems(path: string, source: string): Problem[] {
+  const template = source.replace(/^---\n[\s\S]*?\n---\n/, (frontmatter) =>
+    "\n".repeat(frontmatter.split("\n").length - 1),
+  );
+  return template
+    .split("\n")
+    .flatMap((text, index) =>
+      /<style[\s>]/.test(text) || /\sstyle=/.test(text) || rawColorClass.test(text)
+        ? [{ path, line: index + 1, message: webStyleMessage }]
+        : [],
+    );
+}
+
+export function webStyleProblems(files: readonly { path: string; source: string }[]): Problem[] {
+  const problems: Problem[] = [];
+  const entries = new Map<string, string>();
+  for (const { path, source } of files) {
+    if (path.endsWith(".astro")) {
+      problems.push(...templateProblems(path, source));
+      continue;
+    }
+    const app = path.split("/").slice(0, 3).join("/");
+    const found = stylesheetProblems(path, source);
+    const entry = entries.get(app);
+    if (found.length === 0 && entry !== undefined && entry !== path) {
+      problems.push({
+        path,
+        line: 1,
+        message: `${webStyleMessage} ${entry} is already this app's entry.`,
+      });
+      continue;
+    }
+    if (found.length === 0) entries.set(app, path);
+    problems.push(...found);
+  }
+  return problems;
+}
+
+if (import.meta.main) {
+  const paths = execFileSync(
+    "git",
+    ["ls-files", "--cached", "--others", "--exclude-standard", "--", ...webStylePaths],
+    { encoding: "utf8" },
+  )
+    .split("\n")
+    .filter((path) => path !== "" && existsSync(path))
+    .sort();
+  const problems = webStyleProblems(
+    paths.map((path) => ({ path, source: readFileSync(path, "utf8") })),
+  );
+  for (const problem of problems)
+    console.error(`${problem.path}:${problem.line}: ${problem.message}`);
+  if (problems.length > 0) process.exitCode = 1;
+}

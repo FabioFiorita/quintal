@@ -4,6 +4,7 @@ import { HomeScreen } from "../features/home-screen/home-screen.tsx";
 import { Plans, type PlanText } from "../features/plans/plans.tsx";
 import { TryAList } from "../features/try-a-list/try-a-list.tsx";
 import { fill, pricing } from "../prices.ts";
+import { LinkButton } from "../ui/link-button.tsx";
 import Layout from "./layout.astro";
 
 interface Props {
@@ -36,26 +37,49 @@ const plans: PlanText = {
     },
   },
 };
+
+const wrap = "mx-auto max-w-page px-[max(5vw,16px)]";
+const section = `${wrap} py-22`;
+const pair = "grid gap-10 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] xl:items-start xl:gap-16";
+const heading = "text-[clamp(34px,5vw,52px)] leading-[1.04] font-bold tracking-[-0.03em]";
+const lead = "mt-4 max-w-lead text-[18px] text-text-quiet";
 ---
 
 <Layout locale={locale} title={text.meta.title} description={text.meta.description}>
-  <div class="field">
-    <div class="wrap">
-      <header class="top">
-        <a class="brand" href={homePath(locale)} aria-label={text.nav.home}>
-          <img src="/tastik-icon.png" alt="" width="30" height="30" />Tastik
+  <div class="bg-field text-on-field [&_:focus-visible]:outline-accent">
+    <div class={wrap}>
+      <header class="flex min-h-18 items-center justify-between gap-2">
+        <a
+          class="inline-flex items-center gap-2.5 text-[20px] font-bold tracking-[-0.01em]"
+          href={homePath(locale)}
+          aria-label={text.nav.home}
+        >
+          <img class="size-7.5 rounded-lg" src="/tastik-icon.png" alt="" width="30" height="30" />Tastik
         </a>
-        <nav>
-          <a href={text.alternate.path} hreflang={text.alternate.locale} lang={text.alternate.locale}>
+        <nav class="flex gap-0.5">
+          <a
+            class="inline-flex min-h-11 items-center rounded-[10px] px-3 font-medium text-on-field-quiet hover:bg-on-field/8 hover:text-on-field max-xs:px-2"
+            href={text.alternate.path}
+            hreflang={text.alternate.locale}
+            lang={text.alternate.locale}
+          >
             {text.alternate.label}
           </a>
-          <a href={signInUrl}>{text.nav.signIn}</a>
+          <a
+            class="inline-flex min-h-11 items-center rounded-[10px] px-3 font-medium text-on-field-quiet hover:bg-on-field/8 hover:text-on-field max-xs:px-2"
+            href={signInUrl}>{text.nav.signIn}</a
+          >
         </nav>
       </header>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="text">
-          <h1 id="hero-title">{text.hero.title}</h1>
-          <p class="lead">{text.hero.lead}</p>
+      <section
+        class="grid items-center gap-10 pt-10 pb-18 xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-x-16 xl:gap-y-0 xl:pt-14"
+        aria-labelledby="hero-title"
+      >
+        <div class="xl:col-start-1 xl:row-start-1 xl:self-end">
+          <h1 id="hero-title" class="text-[clamp(44px,7vw,80px)] leading-none font-bold tracking-[-0.035em]">
+            {text.hero.title}
+          </h1>
+          <p class="mt-5 max-w-lead text-[19px] text-on-field-quiet">{text.hero.lead}</p>
         </div>
         <HomeScreen
           client:load
@@ -64,9 +88,11 @@ const plans: PlanText = {
           phone={text.phone}
           mapLabel={text.hero.mapLabel}
         >
-          <div class="actions">
-            <a class="cta" href={appStoreUrl}>{text.hero.cta}</a>
-            <span>{fill(text.hero.afterTrial, { price: price.yearly })}</span>
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <LinkButton href={appStoreUrl}>{text.hero.cta}</LinkButton>
+            <span class="text-[15px] text-on-field-quiet">
+              {fill(text.hero.afterTrial, { price: price.yearly })}
+            </span>
           </div>
         </HomeScreen>
       </section>
@@ -74,33 +100,55 @@ const plans: PlanText = {
   </div>
 
   <main id="content">
-    <section class="section wrap pair" aria-labelledby="try-title">
+    <section class={`${section} ${pair}`} aria-labelledby="try-title">
       <div>
-        <h2 id="try-title">{text.tryList.title}</h2>
-        <p class="lead">{text.tryList.lead}</p>
+        <h2 id="try-title" class={heading}>{text.tryList.title}</h2>
+        <p class={lead}>{text.tryList.lead}</p>
       </div>
       <TryAList client:visible locale={locale} text={text.tryList} />
     </section>
 
-    <section class="section wrap pair assistant" aria-labelledby="assistant-title">
+    <section class={`${section} ${pair} border-t border-hairline`} aria-labelledby="assistant-title">
       <div>
-        <h2 id="assistant-title">{text.assistant.title}</h2>
-        <p class="lead">{text.assistant.lead}</p>
-        <ul class="can">{text.assistant.can.map((line) => <li>{line}</li>)}</ul>
-        <p class="promise">{text.assistant.promise}</p>
+        <h2 id="assistant-title" class={heading}>{text.assistant.title}</h2>
+        <p class={lead}>{text.assistant.lead}</p>
+        <ul class="mt-7 grid gap-2.5">
+          {
+            text.assistant.can.map((line) => (
+              <li class="relative pl-6.5 before:absolute before:top-[0.45em] before:left-0 before:size-3 before:rounded before:bg-field before:content-['']">
+                {line}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-6 text-[15px] text-text-quiet">{text.assistant.promise}</p>
       </div>
-      <figure class="chat">
-        <p class="ask">{text.assistant.ask}</p>
-        <div class="result">
-          <ul class="did">{text.assistant.steps.map((step) => <li>{step}</li>)}</ul>
-          <h3>{text.assistant.list}</h3>
-          <ul class="rows">
+      <figure class="grid gap-3">
+        <p class="max-w-[30rem] justify-self-end rounded-[18px_18px_6px_18px] bg-field px-4 py-3 text-on-field">
+          {text.assistant.ask}
+        </p>
+        <div class="rounded-card bg-card px-5 pt-4.5 pb-5 ring-1 ring-hairline">
+          <ul class="mb-4 grid gap-1 text-[14px] text-text-quiet">
+            {
+              text.assistant.steps.map((step) => (
+                <li class="flex items-baseline gap-2 before:font-bold before:text-tick before:content-['✓']">
+                  {step}
+                </li>
+              ))
+            }
+          </ul>
+          <h3 class="mb-2 text-[20px] font-bold">{text.assistant.list}</h3>
+          <ul class="grid content-start gap-1.5">
             {
               text.assistant.items.map((item, index) => (
-                <li class="row">
-                  <span class="box" aria-hidden="true" />
-                  <span class="name">{item}</span>
-                  {index === 0 ? <span class="clip">{text.assistant.attached}</span> : null}
+                <li class="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] bg-inset py-1.5 pr-1.5 pl-3.5">
+                  <span class="size-5.5 flex-none rounded-[7px] border-2 border-text-quiet" aria-hidden="true" />
+                  <span class="shrink-0 grow basis-auto overflow-hidden text-ellipsis">{item}</span>
+                  {index === 0 ? (
+                    <span class="flex-none rounded-full bg-control px-2.5 py-1 text-[13px] font-medium text-text">
+                      {text.assistant.attached}
+                    </span>
+                  ) : null}
                 </li>
               ))
             }
@@ -109,22 +157,30 @@ const plans: PlanText = {
       </figure>
     </section>
 
-    <section class="section wrap" aria-labelledby="buy-title">
-      <div class="pair">
+    <section class={`${section} border-t border-hairline`} aria-labelledby="buy-title">
+      <div class={pair}>
         <div>
-          <h2 id="buy-title">{text.buy.title}</h2>
-          <p class="lead">{fill(text.buy.lead, { days, price: price.yearly })}</p>
-          <ul class="has">{text.buy.features.map((feature) => <li>{feature}</li>)}</ul>
+          <h2 id="buy-title" class={heading}>{text.buy.title}</h2>
+          <p class={lead}>{fill(text.buy.lead, { days, price: price.yearly })}</p>
+          <ul class="mt-8 grid gap-3 md:grid-cols-2">
+            {
+              text.buy.features.map((feature) => (
+                <li class="relative pl-7 before:absolute before:top-1 before:left-0 before:size-4 before:rounded-full before:bg-accent before:shadow-[inset_0_0_0_4px_var(--color-ground)] before:outline-[1.5px] before:outline-accent before:outline-solid before:content-['']">
+                  {feature}
+                </li>
+              ))
+            }
+          </ul>
         </div>
         <Plans client:visible text={plans} />
       </div>
-      <p class="sample">{text.buy.sample}</p>
+      <p class="mt-7 text-[13px] text-text-quiet">{text.buy.sample}</p>
     </section>
   </main>
 
-  <footer class="wrap foot">
+  <footer class={`${wrap} flex flex-wrap justify-between gap-4 border-t border-hairline pt-7 pb-10 text-[15px] text-text-quiet`}>
     <span>Tastik</span>
     <span>{text.footer.publisher}</span>
-    <a href="/llms.txt">{text.footer.assistants}</a>
+    <a class="hover:text-text" href="/llms.txt">{text.footer.assistants}</a>
   </footer>
 </Layout>
