@@ -14,13 +14,12 @@ describe("the pages for AI assistants", () => {
       const t = translator(locale);
       const page = homeMarkdown(locale, site);
       expect(page).toContain(`# ${t("meta.title")}`);
-      expect(page).toContain(t("hero.soon"));
+      expect(page).toContain(t("meta.description"));
       expect(page).toContain(t("hero.lead"));
       for (const type of listTypes) {
         expect(page).toContain(`### ${t(`try.kind.${type}`)}`);
         expect(page).toContain(examples(t)[type].note);
       }
-      expect(page).toContain(t("price.pro"));
       expect(page).not.toMatch(/\{\{?\w+\}?\}/);
     }
   });
@@ -45,9 +44,9 @@ describe("the pages for AI assistants", () => {
     expect(page).toContain("- Quote from the plumber (Doing)");
   });
 
-  it("says in llms.txt that Tastik isn't out yet, and links each language", () => {
+  it("describes Tastik in llms.txt as available, and links each language", () => {
     const text = llmsText(site);
-    expect(text).toContain("isn't available yet");
+    expect(text).not.toMatch(/available yet|coming soon|before launch/i);
     expect(text).toContain("https://tastik.fabiofiorita.com/index.md");
     expect(text).toContain("https://tastik.fabiofiorita.com/pt-BR.md");
     expect(text).toContain("$19.99 a year (R$\u00a0129,90 in Brazil)");

@@ -42,8 +42,16 @@ const heading = "text-[clamp(32px,4.6vw,48px)] leading-[1.05] font-bold tracking
 const lead = "mt-4 max-w-lead text-[18px] text-text-quiet";
 const reveal =
   "supports-[animation-timeline:view()]:animate-reveal supports-[animation-timeline:view()]:[animation-timeline:view()] supports-[animation-timeline:view()]:[animation-range:entry_5%_cover_30%]";
-const revealLater =
-  "supports-[animation-timeline:view()]:animate-reveal supports-[animation-timeline:view()]:[animation-timeline:view()] supports-[animation-timeline:view()]:[animation-range:entry_20%_cover_40%]";
+const played =
+  "[@media(scripting:enabled)]:[animation-play-state:paused] group-data-shown/play:[animation-play-state:running]";
+const stepDelays = ["[animation-delay:900ms]", "[animation-delay:1350ms]", "[animation-delay:1800ms]"];
+const itemDelays = [
+  "[animation-delay:2350ms]",
+  "[animation-delay:2460ms]",
+  "[animation-delay:2570ms]",
+  "[animation-delay:2680ms]",
+  "[animation-delay:2790ms]",
+];
 ---
 
 <Layout locale={locale} page="home" title={t("meta.title")} description={t("meta.description")}>
@@ -52,12 +60,9 @@ const revealLater =
       aria-labelledby="hero-title"
     >
       <div>
-        <p class="inline-flex animate-enter rounded-full px-3 py-1 text-[14px] font-medium text-text-quiet ring-1 ring-hairline">
-          {t("hero.soon")}
-        </p>
         <h1
           id="hero-title"
-          class="mt-5 animate-enter text-[clamp(44px,7vw,76px)] leading-[1.02] font-bold tracking-[-0.035em] [animation-delay:80ms]"
+          class="animate-enter text-[clamp(44px,7vw,76px)] leading-[1.02] font-bold tracking-[-0.035em] [animation-delay:80ms]"
         >
           {t("hero.title")}
         </h1>
@@ -83,31 +88,41 @@ const revealLater =
         </ul>
         <p class="mt-6 text-[15px] text-text-quiet">{t("assistant.promise")}</p>
       </div>
-      <figure class="grid gap-3">
+      <figure class="group/play grid gap-3" data-play>
         <p
-          class={`max-w-[30rem] justify-self-end rounded-[18px_18px_6px_18px] bg-action px-4 py-3 text-on-action ${reveal}`}
+          class={`max-w-[30rem] animate-enter justify-self-end rounded-[18px_18px_6px_18px] bg-action px-4 py-3 text-on-action ${played}`}
         >
           {t("assistant.ask")}
         </p>
-        <div class={`rounded-card bg-card px-5 pt-4.5 pb-3 ring-1 ring-hairline ${revealLater}`}>
+        <div
+          class={`animate-enter rounded-card bg-card px-5 pt-4.5 pb-3 ring-1 ring-hairline [animation-delay:350ms] ${played}`}
+        >
           <ul class="mb-4 grid gap-1 text-[14px] text-text-quiet">
             {
-              steps.map((step) => (
-                <li class="flex items-baseline gap-2 before:font-bold before:text-accent before:content-['✓']">
+              steps.map((step, index) => (
+                <li
+                  class={`flex animate-arrive items-baseline gap-2 before:font-bold before:text-accent before:content-['✓'] ${stepDelays[index]} ${played}`}
+                >
                   {step}
                 </li>
               ))
             }
           </ul>
-          <h3 class="mb-1 text-[20px] font-bold">{t("assistant.list")}</h3>
+          <h3 class={`mb-1 animate-arrive text-[20px] font-bold [animation-delay:2200ms] ${played}`}>
+            {t("assistant.list")}
+          </h3>
           <ul class="grid content-start">
             {
               items.map((item, index) => (
-                <li class="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 border-b border-hairline py-1.5 last:border-b-0">
+                <li
+                  class={`flex min-h-12 animate-arrive flex-wrap items-center gap-x-3 gap-y-1 border-b border-hairline py-1.5 last:border-b-0 ${itemDelays[index]} ${played}`}
+                >
                   <span class="size-5.5 flex-none rounded-[7px] border-2 border-text-quiet" aria-hidden="true" />
                   <span class="shrink-0 grow basis-auto overflow-hidden text-ellipsis">{item}</span>
                   {index === 0 ? (
-                    <span class="flex-none rounded-full px-2.5 py-1 text-[13px] font-medium text-text ring-1 ring-hairline">
+                    <span
+                      class={`flex-none animate-pop rounded-full px-2.5 py-1 text-[13px] font-medium text-text ring-1 ring-hairline [animation-delay:3000ms] ${played}`}
+                    >
                       {t("assistant.attached")}
                     </span>
                   ) : null}
@@ -126,12 +141,9 @@ const revealLater =
         <p class="mt-2 max-w-lead text-[18px] text-text-quiet">
           {t("price.weekly", { price: price.weekly })}
         </p>
-        <p class="mt-6 max-w-lead rounded-control bg-card px-4 py-3 ring-1 ring-hairline">
-          {t("price.pro")}
-        </p>
         <p class="mt-4 text-[14px] text-text-quiet">{t("price.where")}</p>
       </div>
-      <ul class={`grid gap-3 md:grid-cols-2 xl:pt-3 ${revealLater}`}>
+      <ul class={`grid gap-3 md:grid-cols-2 xl:pt-3 ${reveal}`}>
         {
           features.map((feature) => (
             <li class="relative pl-7 before:absolute before:top-[0.45em] before:left-0 before:size-3.5 before:rounded-full before:border-2 before:border-accent before:content-['']">

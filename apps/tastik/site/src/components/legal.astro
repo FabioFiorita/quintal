@@ -1,6 +1,7 @@
 ---
 import { translator, type Locale, type TranslationKey } from "@tastik/i18n";
-import { aroundEmail, legalPages, legalText, type LegalPage } from "../features/legal/sections.ts";
+import { legalPages, legalText, type LegalPage } from "../features/legal/sections.ts";
+import { around } from "../text.ts";
 import { supportEmail } from "../site.ts";
 import Layout from "./layout.astro";
 
@@ -14,7 +15,7 @@ const t = translator(locale);
 const content = legalPages[page];
 const say = (key: TranslationKey) => {
   const text = legalText(t, key);
-  return { text, parts: aroundEmail(text, supportEmail) };
+  return { text, parts: around(text, supportEmail) };
 };
 const date = content.updated
   ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(
