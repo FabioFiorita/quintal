@@ -36,7 +36,7 @@ Hello, the first reference product, was removed. Its code stays at the `hello-re
 Decisions:
 
 - One file per operation. In the client, each operation lives in `src/features/<feature>/<operation>.ts`, and `src/features/<feature>/adapters/` holds `http`, `local` and the shared suite. On the server, each endpoint has its own route file.
-- Agents verify web changes with agent-browser and record a video of the run.
+- Agents verify web changes with agent-browser. Record a video for a flow across screens or an animation, use screenshots for a change on one screen, and list the checks that ran for server work.
 
 ## Rules
 
