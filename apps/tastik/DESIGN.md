@@ -54,7 +54,7 @@ The app ships all three, and iOS picks one from the home-screen setting. Android
 
 ## Rules
 
-- Rows mirror the app: a checkbox on simple, stepper and calculator rows; steppers with − and + on stepper rows; calculator rows show their amount with a minus sign when negative, in the same colour as other numbers. Numbers have no currency. Kanban has three fixed columns (To Do, Doing, Done). In multi, each row is simple, stepper, calculator or kanban.
+- Rows mirror the app: a checkbox on simple, stepper and calculator rows; steppers with − and + on stepper rows; calculator rows show their amount with a true minus sign (−, not a hyphen) when negative, in the same colour as other numbers. Numbers have no currency. Kanban has three fixed columns (To Do, Doing, Done). In multi, each row is simple, stepper, calculator or kanban.
 - Plain words on every page people read. Technical detail for assistants lives in the files written for them.
 - Prices lead with the yearly plan and the free first week; the weekly plan comes second, for a single trip or project. Each language shows one fixed price: $19.99 a year and $0.99 a week in English, R$ 129,90 and R$ 6,90 in Portuguese. The page says the App Store shows the price where you live.
 - People who bought Tastik Pro before find that the subscription is free for them in the terms and on the support page, not on the home page.

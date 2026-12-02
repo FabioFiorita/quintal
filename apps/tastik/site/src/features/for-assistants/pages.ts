@@ -2,6 +2,7 @@ import { translator, type Locale } from "@tastik/i18n";
 import { pricing } from "../../prices.ts";
 import { pagePath, otherLocale } from "../../site.ts";
 import { examples } from "../try-a-list/examples.ts";
+import { numbers } from "../try-a-list/numbers.ts";
 import { listTypes, openList, total, type Item, type List } from "../try-a-list/list.ts";
 
 export function markdownPath(locale: Locale): string {
@@ -10,13 +11,13 @@ export function markdownPath(locale: Locale): string {
 
 function row(entry: Item, locale: Locale): string {
   const t = translator(locale);
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const number = numbers(locale);
   switch (entry.type) {
     case "simple":
       return `- [${entry.done ? "x" : " "}] ${entry.name}`;
     case "stepper":
     case "calculator":
-      return `- [${entry.done ? "x" : " "}] ${entry.name}: ${number.format(entry.value)}`;
+      return `- [${entry.done ? "x" : " "}] ${entry.name}: ${number(entry.value)}`;
     case "kanban":
       return `- ${entry.name} (${t(`try.stage.${entry.stage}`)})`;
   }
@@ -24,7 +25,7 @@ function row(entry: Item, locale: Locale): string {
 
 function example(list: List, locale: Locale): string[] {
   const t = translator(locale);
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const number = numbers(locale);
   return [
     `### ${t(`try.kind.${list.type}`)}`,
     "",
@@ -33,7 +34,7 @@ function example(list: List, locale: Locale): string[] {
     `${list.name}:`,
     "",
     ...list.items.map((entry) => row(entry, locale)),
-    ...(list.total ? [`- ${t("try.total")}: ${number.format(total(list))}`] : []),
+    ...(list.total ? [`- ${t("try.total")}: ${number(total(list))}`] : []),
     "",
   ];
 }
