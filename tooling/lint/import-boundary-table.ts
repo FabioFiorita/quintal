@@ -1,3 +1,5 @@
+import { browserParts, frontendParts, partsGlob } from "./app-parts.ts";
+
 interface Boundary {
   files: string;
   unless?: { files: string; modules?: RegExp };
@@ -12,7 +14,8 @@ interface Boundary {
 const source = "*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}";
 const server = "apps/*/server";
 const client = "apps/*/client";
-const frontend = "apps/*/{web,site,mobile}";
+const frontend = partsGlob(frontendParts);
+const browser = partsGlob(browserParts);
 const app = `apps/*/*/**/${source}`;
 const reactHookOwner = { files: `${frontend}/src/ui/hooks/**` };
 const hono = /(?:^|\/)hono(?:\/|$)|^@hono\/zod-openapi(?:\/|$)/i;
@@ -98,8 +101,8 @@ export const importBoundaries: readonly Boundary[] = [
     message: "Keep src/ui generic. Compose with contracts and clients in src/features.",
   },
   {
-    files: `apps/*/{web,site}/**/${source}`,
-    unless: { files: "apps/*/{web,site}/src/ui/**" },
+    files: `${browser}/**/${source}`,
+    unless: { files: `${browser}/src/ui/**` },
     mode: "deny",
     modules:
       /^(?:@ui-sdk\/(?:react|core)|cn|class-variance-authority|tailwind-merge|clsx|lucide-react)(?:\/|$)/,

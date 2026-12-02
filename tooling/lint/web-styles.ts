@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { browserParts, webUiParts } from "./app-parts.ts";
 
 export interface Problem {
   readonly path: string;
@@ -25,8 +26,9 @@ type Node = Statement | Block;
 export const webStyleMessage =
   "Style web UI with Tailwind classes and theme tokens in the markup. The only stylesheet is the app's Tailwind entry: the tailwindcss import, @theme tokens, light and dark token values, @font-face, and base rules that only @apply classes.";
 
-const webStylePath =
-  /^apps\/[^/]+\/(?:(?:web|site|desktop)\/src\/.*\.css|(?:web|site)\/src\/.*\.astro)$/;
+const webStylePath = new RegExp(
+  `^apps/[^/]+/(?:(?:${webUiParts.join("|")})/src/.*\\.css|(?:${browserParts.join("|")})/src/.*\\.astro)$`,
+);
 
 export function isWebStylePath(path: string): boolean {
   return webStylePath.test(path);

@@ -65,7 +65,8 @@ Decisions:
   - incorrect or misleading output or wording;
   - lost or corrupted data;
   - a security, permission or privacy mistake;
-  - a change that builds more than the task needs.
+  - a change that builds more than the task needs;
+  - a second way of doing something the repo already does.
 
   Hypothetical rare failures get at most one line, marked "not blocking", and the reviewer doesn't ask for more tests of rare paths.
 
