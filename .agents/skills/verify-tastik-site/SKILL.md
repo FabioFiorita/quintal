@@ -1,6 +1,6 @@
 ---
 name: verify-tastik-site
-description: Verify the Tastik coming-soon site on a disposable local Worker with agent-browser, in both languages, light and dark, at desktop and phone widths, including the playable list and the kanban drag.
+description: Verify the Tastik site on a disposable local Worker with agent-browser, in both languages, light and dark, at desktop and phone widths, including the playable list and the kanban drag.
 ---
 
 # Verify Tastik site

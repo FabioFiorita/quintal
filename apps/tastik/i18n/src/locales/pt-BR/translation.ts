@@ -1,16 +1,15 @@
 import type en from "../en/translation.ts";
 
 export default {
-  "meta.title": "Tastik: listas que contam e somam",
+  "meta.title": "Tastik: listas que marcam, contam, somam e avançam",
   "meta.description":
-    "O novo Tastik chega em breve. Marque o que já foi, conte, some ou passe as coisas de uma etapa para outra, em listas sem data.",
+    "Marque o que já foi, conte, some ou passe as coisas de uma etapa para outra, em listas sem data.",
   "nav.home": "Início do Tastik",
   "nav.language": "English",
   "nav.skip": "Pular para o conteúdo",
-  "hero.soon": "O novo Tastik chega em breve",
-  "hero.title": "Listas que contam e somam.",
+  "hero.title": "Listas que marcam, contam, somam e avançam.",
   "hero.lead":
-    "Marque o que já foi, conte, some ou passe as coisas de uma etapa para outra. Misture tipos na mesma lista. O Tastik guarda as listas que você usa sempre, sem data nenhuma.",
+    "Um checklist, uma contagem, uma soma ou um quadro, ou tudo isso numa lista só. O Tastik guarda as listas que você usa sempre, sem data nenhuma.",
   "try.kinds": "Tipo de lista",
   "try.kind.simple": "Simples",
   "try.kind.stepper": "Contador",
@@ -94,7 +93,6 @@ export default {
   "price.yearly": "{{price}} por ano, com a primeira semana grátis.",
   "price.weekly":
     "Ou {{price}} por semana, para uma viagem ou um projeto. Tudo está nos dois planos.",
-  "price.pro": "Comprou o Tastik Pro antes? A assinatura é grátis para você.",
   "price.where": "Preço em reais. A App Store mostra o preço do lugar onde você mora.",
   "price.feature.kinds": "Cinco tipos de lista, do checklist ao kanban",
   "price.feature.widgets": "Widgets na tela inicial",
@@ -112,8 +110,7 @@ export default {
   "legal.updated": "Atualizado em {{date}}",
   "privacy.title": "Privacidade",
   "privacy.description": "O que o site do Tastik coleta, por quê, e como perguntar sobre isso.",
-  "privacy.intro":
-    "Esta página explica o que este site coleta e por quê. O app Tastik terá a própria política de privacidade quando for lançado.",
+  "privacy.intro": "Esta página explica o que este site coleta e por quê.",
   "privacy.who.title": "Quem é o responsável",
   "privacy.who.1":
     "Fábio Fiorita publica este site. Escreva para {{email}} sobre qualquer coisa desta página.",
@@ -144,18 +141,15 @@ export default {
   "privacy.changes.1": "Quando esta página mudar, a data no topo muda também.",
   "terms.title": "Termos",
   "terms.description": "Os termos de uso do site do Tastik.",
-  "terms.intro":
-    "Estes termos valem para este site. O app Tastik terá os próprios termos quando for lançado.",
+  "terms.intro": "Estes termos valem para este site.",
   "terms.site.title": "O que é este site",
-  "terms.site.1":
-    "Este site apresenta o novo Tastik antes do lançamento. Recursos e preços podem mudar até lá.",
+  "terms.site.1": "Este site apresenta o Tastik. Recursos e preços podem mudar.",
   "terms.site.2": "A lista que você testa aqui é uma demonstração. Nada nela fica salvo.",
   "terms.prices.title": "Preços",
   "terms.prices.1":
-    "Os preços mostrados são o que o Tastik pretende cobrar no lançamento. A App Store define o preço final do lugar onde você mora e cuida do pagamento, da renovação e dos reembolsos.",
+    "Os preços mostrados são o que o Tastik cobra. A App Store define o preço final do lugar onde você mora e cuida do pagamento, da renovação e dos reembolsos.",
   "terms.pro.title": "Quem comprou o Tastik Pro",
-  "terms.pro.1":
-    "Se você comprou o Tastik Pro, a nova assinatura será grátis para você. Como resgatar será explicado no lançamento.",
+  "terms.pro.1": "Se você comprou o Tastik Pro antes, a assinatura é grátis para você.",
   "terms.use.title": "Uso do site",
   "terms.use.1":
     "Você pode ler, compartilhar e linkar este site. Não tente quebrá-lo nem sobrecarregá-lo, e não apresente o texto ou o design dele como seus.",
@@ -171,14 +165,8 @@ export default {
   "support.description": "Como falar com o Tastik: um endereço de e-mail, respondido pelo Fábio.",
   "support.intro":
     "Escreva para {{email}}. O Fábio lê todas as mensagens e costuma responder em poucos dias, em português ou inglês.",
-  "support.new.title": "O novo Tastik",
-  "support.new.1": "Ele ainda não está disponível. Este site vai avisar quando estiver.",
-  "support.current.title": "Usa o app Tastik atual?",
-  "support.current.1":
-    "Escreva para o mesmo endereço. Suas listas continuam onde estão, e o novo app vai trazê-las.",
   "support.pro.title": "Comprou o Tastik Pro antes?",
-  "support.pro.1":
-    "A nova assinatura será grátis para você. Como resgatar será explicado no lançamento.",
+  "support.pro.1": "A assinatura é grátis para você.",
   "support.site.title": "Algo quebrado neste site?",
   "support.site.1": "Conte qual página, qual navegador e o que aconteceu.",
 } as const satisfies Record<keyof typeof en, string>;

@@ -1,14 +1,13 @@
 export default {
-  "meta.title": "Tastik: lists that count and add up",
+  "meta.title": "Tastik: lists that tick, count, add up and move along",
   "meta.description":
-    "The new Tastik is coming soon. Tick things off, count them, add them up, or move them across a board, in lists with no dates attached.",
+    "Tick things off, count them, add them up, or move them across a board, in lists with no dates attached.",
   "nav.home": "Tastik home",
   "nav.language": "Português",
   "nav.skip": "Skip to content",
-  "hero.soon": "The new Tastik is coming soon",
-  "hero.title": "Lists that count and add up.",
+  "hero.title": "Lists that tick, count, add up and move along.",
   "hero.lead":
-    "Tick things off, count them, add them up, or move them across a board. Mix kinds in one list. Tastik keeps the lists you come back to, with no dates attached.",
+    "A checklist, a count, a running total or a board, or all of them in one list. Tastik keeps the lists you come back to, with no dates attached.",
   "try.kinds": "Kind of list",
   "try.kind.simple": "Simple",
   "try.kind.stepper": "Stepper",
@@ -88,7 +87,6 @@ export default {
   "price.title": "One subscription, with everything in it.",
   "price.yearly": "{{price}} a year, first week free.",
   "price.weekly": "Or {{price}} a week, for a single trip or project. Everything is in both.",
-  "price.pro": "Bought Tastik Pro before? The subscription is free for you.",
   "price.where": "Price in US dollars. The App Store shows the price where you live.",
   "price.feature.kinds": "Five kinds of list, from checklists to kanban",
   "price.feature.widgets": "Widgets on your home screen",
@@ -106,8 +104,7 @@ export default {
   "legal.updated": "Last updated {{date}}",
   "privacy.title": "Privacy",
   "privacy.description": "What the Tastik website collects, why, and how to ask about it.",
-  "privacy.intro":
-    "This page explains what this website collects and why. The Tastik app will come with its own privacy policy when it launches.",
+  "privacy.intro": "This page explains what this website collects and why.",
   "privacy.who.title": "Who is responsible",
   "privacy.who.1":
     "Fábio Fiorita publishes this site. Write to {{email}} about anything on this page.",
@@ -137,18 +134,15 @@ export default {
   "privacy.changes.1": "When this page changes, the date at the top changes too.",
   "terms.title": "Terms",
   "terms.description": "The terms for using the Tastik website.",
-  "terms.intro":
-    "These terms cover this website. The Tastik app will come with its own terms when it launches.",
+  "terms.intro": "These terms cover this website.",
   "terms.site.title": "What this site is",
-  "terms.site.1":
-    "This site describes the new Tastik before it's available. Features and prices can change before launch.",
+  "terms.site.1": "This site describes Tastik. Features and prices can change.",
   "terms.site.2": "The list you can try here is a demonstration. Nothing in it is saved.",
   "terms.prices.title": "Prices",
   "terms.prices.1":
-    "The prices shown are what Tastik plans to charge at launch. The App Store sets the final price where you live and handles payment, renewal and refunds.",
+    "The prices shown are what Tastik charges. The App Store sets the final price where you live and handles payment, renewal and refunds.",
   "terms.pro.title": "Earlier Tastik Pro buyers",
-  "terms.pro.1":
-    "If you bought Tastik Pro, the new subscription will be free for you. How to claim it will be explained at launch.",
+  "terms.pro.1": "If you bought Tastik Pro before, the subscription is free for you.",
   "terms.use.title": "Using the site",
   "terms.use.1":
     "You can read, share and link to this site. Don't try to break it or overload it, and don't present its text or design as your own.",
@@ -164,14 +158,8 @@ export default {
   "support.description": "How to reach Tastik: one email address, answered by Fábio.",
   "support.intro":
     "Write to {{email}}. Fábio reads every message and usually answers within a few days, in English or Portuguese.",
-  "support.new.title": "The new Tastik",
-  "support.new.1": "It isn't available yet. This site will say when it is.",
-  "support.current.title": "Using the current Tastik app?",
-  "support.current.1":
-    "Write to the same address. Your lists stay where they are, and the new app will bring them over.",
   "support.pro.title": "Bought Tastik Pro before?",
-  "support.pro.1":
-    "The new subscription will be free for you. How to claim it will be explained at launch.",
+  "support.pro.1": "The subscription is free for you.",
   "support.site.title": "Something on this site broken?",
   "support.site.1": "Tell us which page, which browser and what happened.",
 } as const;

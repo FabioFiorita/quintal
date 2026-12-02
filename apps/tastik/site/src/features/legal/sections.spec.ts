@@ -1,7 +1,8 @@
 import { locales, translator } from "@tastik/i18n";
 import { describe, expect, it } from "vitest";
 import { pagePath, supportEmail } from "../../site.ts";
-import { aroundEmail, legalPages, legalText } from "./sections.ts";
+import { around } from "../../text.ts";
+import { legalPages, legalText } from "./sections.ts";
 
 describe("the privacy, terms and support pages", () => {
   it("live at the same path in each language", () => {
@@ -31,11 +32,11 @@ describe("the privacy, terms and support pages", () => {
 
   it("gives everyone a way to reach the owner from each page", () => {
     const t = translator("pt-BR");
-    expect(aroundEmail(t("support.intro", { email: supportEmail }), supportEmail)).toEqual([
+    expect(around(t("support.intro", { email: supportEmail }), supportEmail)).toEqual([
       "Escreva para ",
       ". O Fábio lê todas as mensagens e costuma responder em poucos dias, em português ou inglês.",
     ]);
-    expect(aroundEmail("No address here.", supportEmail)).toBeUndefined();
+    expect(around("No address here.", supportEmail)).toBeUndefined();
   });
 
   it("names every service the privacy page promises to, and only those", () => {

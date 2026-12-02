@@ -46,7 +46,7 @@ export function homeMarkdown(locale: Locale, site: URL): string {
   return [
     `# ${t("meta.title")}`,
     "",
-    `> ${t("hero.soon")}.`,
+    `> ${t("meta.description")}`,
     "",
     `## ${t("hero.title")}`,
     "",
@@ -77,8 +77,6 @@ export function homeMarkdown(locale: Locale, site: URL): string {
     `- ${t("price.feature.devices")}`,
     `- ${t("price.feature.share")}`,
     `- ${t("price.feature.assistant")}`,
-    "",
-    t("price.pro"),
     "",
     t("price.where"),
     "",

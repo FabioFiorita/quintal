@@ -63,6 +63,8 @@
   --animate-reveal: enter linear both;
   --animate-pop: pop 240ms var(--ease-settle) both;
   --animate-settle: settle 320ms var(--ease-settle) both;
+  --animate-roll-up: roll-up 260ms var(--ease-settle) both;
+  --animate-roll-down: roll-down 260ms var(--ease-settle) both;
 
   @keyframes arrive {
     from {
@@ -85,6 +87,20 @@
     }
   }
 
+  @keyframes roll-up {
+    from {
+      opacity: 0;
+      transform: translateY(0.8em);
+    }
+  }
+
+  @keyframes roll-down {
+    from {
+      opacity: 0;
+      transform: translateY(-0.8em);
+    }
+  }
+
   @keyframes settle {
     from {
       opacity: 0.25;
@@ -103,7 +119,7 @@
   }
 
   body {
-    @apply overflow-x-clip bg-ground font-sans text-[17px] leading-[1.55] text-text antialiased;
+    @apply flex min-h-dvh flex-col overflow-x-clip bg-ground font-sans text-[17px] leading-[1.55] text-text antialiased;
   }
 
   h1,

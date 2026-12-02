@@ -6,7 +6,9 @@ import { Button } from "../../ui/button.tsx";
 import { Checkbox } from "../../ui/checkbox.tsx";
 import { SegmentedControl } from "../../ui/segmented-control.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
+import { RollingNumber } from "../../ui/rolling-number.tsx";
 import { TextInput } from "../../ui/text-input.tsx";
+import { around } from "../../text.ts";
 import { analytics } from "../../integrations/startup.ts";
 import { examples } from "./examples.ts";
 import { Kanban } from "./kanban.tsx";
@@ -25,6 +27,8 @@ import {
   type List,
   type ListType,
 } from "./list.ts";
+
+const doneMarker = "\u2060\u2063\u2060";
 
 const rowDelays = [
   "[animation-delay:0ms]",
@@ -52,6 +56,10 @@ export function TryAList({ locale }: { locale: Locale }) {
   const list = lists[type];
   const done = progress(list);
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const progressParts = around(
+    t("try.progress", { done: doneMarker, total: done.total }),
+    doneMarker,
+  );
 
   function change(next: List) {
     setLists((current) => ({ ...current, [type]: next }));
@@ -101,9 +109,7 @@ export function TryAList({ locale }: { locale: Locale }) {
           />
         ) : null}
         {entry.type === "calculator" ? (
-          <span key={entry.value} className="inline-block animate-settle font-semibold">
-            {number.format(entry.value)}
-          </span>
+          <span className="font-semibold">{number.format(entry.value)}</span>
         ) : null}
         {entry.type === "kanban" && nextStage !== undefined ? (
           <Button
@@ -141,9 +147,15 @@ export function TryAList({ locale }: { locale: Locale }) {
         <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 className="text-[22px] font-bold tracking-[-0.02em]">{list.name}</h2>
           <p className="text-[15px] text-text-quiet" aria-live="polite">
-            <span key={done.done} className="inline-block animate-settle">
-              {t("try.progress", done)}
-            </span>
+            {progressParts ? (
+              <>
+                {progressParts[0]}
+                <RollingNumber value={done.done} text={number.format(done.done)} />
+                {progressParts[1]}
+              </>
+            ) : (
+              t("try.progress", done)
+            )}
           </p>
         </header>
 
@@ -165,9 +177,11 @@ export function TryAList({ locale }: { locale: Locale }) {
         {list.total ? (
           <p className="flex items-baseline justify-between pt-1 text-[22px] font-bold">
             <span>{t("try.total")}</span>
-            <span key={total(list)} className="inline-block animate-settle text-accent">
-              {number.format(total(list))}
-            </span>
+            <RollingNumber
+              value={total(list)}
+              text={number.format(total(list))}
+              className="text-accent"
+            />
           </p>
         ) : null}
 

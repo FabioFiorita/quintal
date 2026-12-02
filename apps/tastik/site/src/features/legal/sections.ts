@@ -60,18 +60,11 @@ export const legalPages: Record<LegalPage, LegalContent> = {
     description: "support.description",
     intro: "support.intro",
     sections: [
-      { title: "support.new.title", paragraphs: ["support.new.1"] },
-      { title: "support.current.title", paragraphs: ["support.current.1"] },
       { title: "support.pro.title", paragraphs: ["support.pro.1"] },
       { title: "support.site.title", paragraphs: ["support.site.1"] },
     ],
   },
 };
-
-export function aroundEmail(text: string, email: string): readonly [string, string] | undefined {
-  const at = text.indexOf(email);
-  return at === -1 ? undefined : [text.slice(0, at), text.slice(at + email.length)];
-}
 
 type LegalLookup = (key: TranslationKey, options: { email: string }) => string;
 

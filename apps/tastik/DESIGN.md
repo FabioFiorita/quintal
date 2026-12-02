@@ -2,7 +2,7 @@
 
 ## Idea
 
-**Lists that count and add up.** In Portuguese: **Listas que contam e somam.**
+**Lists that tick, count, add up and move along.** In Portuguese: **Listas que marcam, contam, somam e avançam.**
 
 Tastik is for people who keep the same lists again and again: the one who does the shopping, the one who packs for the family, the one who tracks what a trip or a renovation costs. They reach for it when a list in Notes stops working, because they need to count, total, or move things between stages.
 
@@ -17,6 +17,7 @@ The first view says that promise and proves it: under the headline, a real list 
 - "AI-powered". The assistant is shown doing something, not named as a feature.
 - Streaks, overdue, countdown offers, "50% off", or anything in red.
 - Free versus Pro. Everything is in the subscription.
+- "Coming soon", "the new Tastik", "before launch". Nobody sees the site before the app is out, so it always speaks as if it is.
 
 ## Identity
 
@@ -35,7 +36,7 @@ Contrast: text 13.9:1 light and 14.5:1 dark, quiet text 6.1 and 6.9:1. Ochre on 
 
 - **Type:** Schibsted Grotesk for everything, self-hosted and bundled in the app (Open Font License). 700 for headings with tight tracking, 400–600 for the rest. Tabular figures for counts. Amounts and totals use the default figures, because the tabular full stop is as wide as a digit and splits decimals apart.
 - **Shape:** 18 px cards, 12 px controls and inputs, round chips. Rows sit on a card, separated by a line.
-- **Motion:** settled, never bouncy. The hero rises in line by line on load. Switching kinds brings the rows in one after another, a tick pops and its strike-through draws across, and totals and counts settle when they change. Controls press in slightly. Lower sections rise in as they scroll into view where the browser supports scroll-driven animation, and simply appear elsewhere. Reduced motion turns all of it off.
+- **Motion:** settled, never bouncy. The hero rises in line by line on load. Switching kinds brings the rows in one after another, a tick pops and its strike-through draws across, and totals and counts settle when they change. Controls press in slightly. Numbers roll: up when they grow, down when they shrink, and only the digits move. The assistant card plays once when it comes into view: the request, each step ticking in, then the list and its attachment. Other sections rise in as they scroll into view where the browser supports scroll-driven animation, and simply appear elsewhere. Reduced motion turns all of it off.
 
 ### Icon
 
@@ -56,7 +57,8 @@ The app ships all three, and iOS picks one from the home-screen setting. Android
 - Rows mirror the app: a checkbox on simple, stepper and calculator rows; steppers with − and + on stepper rows; calculator rows show their amount with a minus sign when negative, in the same colour as other numbers. Numbers have no currency. Kanban has three fixed columns (To Do, Doing, Done). In multi, each row is simple, stepper, calculator or kanban.
 - Plain words on every page people read. Technical detail for assistants lives in the files written for them.
 - Prices lead with the yearly plan and the free first week; the weekly plan comes second, for a single trip or project. Each language shows one fixed price: $19.99 a year and $0.99 a week in English, R$ 129,90 and R$ 6,90 in Portuguese. The page says the App Store shows the price where you live.
-- People who bought Tastik Pro before see one line: the subscription is free for them.
+- People who bought Tastik Pro before find that the subscription is free for them in the terms and on the support page, not on the home page.
+- Steppers show the count between − and +; it isn't a field to type in.
 - Don't split features into free and paid. Everything is in the subscription.
 
 ## Decisions
@@ -73,5 +75,6 @@ The app ships all three, and iOS picks one from the home-screen setting. Android
 | 2026-12-02 | On touch screens, kanban cards drag by a grip of dots; the rest of the card scrolls.                                           | UI SDK has no press-and-hold, and a whole-card drag would take over scrolling on a phone.                                                         |
 | 2026-12-02 | The site is styled with Tailwind classes on `src/ui` components, and only `src/ui` imports UI SDK.                             | Quintal's web UI is Tailwind v4 checked by `@shadcn/lint`; the first version's hand-written CSS would have been copied.                           |
 | 2026-12-02 | Multi rows can be kanban too.                                                                                                  | That's how the app works; the first version of this brief said otherwise.                                                                         |
-| 2026-12-02 | A coming-soon page with no waitlist and no buy button.                                                                         | The app isn't out yet, and the owner chose not to collect emails.                                                                                 |
+| 2026-12-02 | No waitlist and no buy button, and no coming-soon wording.                                                                     | The owner chose not to collect emails, and the site is shown only once the app is out.                                                            |
+| 2026-12-02 | The promise names four verbs: tick, count, add up, move along.                                                                 | "Count and add up" read as only the calculator and stepper kinds.                                                                                 |
 | 2026-12-02 | Fixed prices per language: USD in English, BRL in Portuguese.                                                                  | Visitors see a real price in their own currency instead of a sample.                                                                              |

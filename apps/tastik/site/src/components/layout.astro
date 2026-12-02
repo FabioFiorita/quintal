@@ -64,14 +64,16 @@ const t = translator(locale);
       href="#content">{t("nav.skip")}</a
     >
     <Header locale={locale} page={page} />
-    <main id="content">
+    <main id="content" class="flex-1">
       <slot />
     </main>
     <Footer locale={locale} />
     <script>
       import { watchPage } from "../integrations/startup.ts";
+      import { playWhenSeen } from "../ui/play-when-seen.ts";
 
       watchPage();
+      playWhenSeen();
     </script>
   </body>
 </html>
