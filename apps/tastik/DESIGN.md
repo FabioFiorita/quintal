@@ -2,44 +2,77 @@
 
 ## Idea
 
-Every app on a phone has a job. Calendar keeps when, Reminders keeps what's due, Notes keeps what you write. Tastik's job is the lists you keep: counts, totals and stages, with no dates. The site shows that by drawing a home screen where each app lights up with its job, and Tastik's widget holds a live list.
+**Lists that count and add up.** In Portuguese: **Listas que contam e somam.**
 
-The voice is a calm companion. Tastik helps; it never nags, and nothing in it turns red.
+Tastik is for people who keep the same lists again and again: the one who does the shopping, the one who packs for the family, the one who tracks what a trip or a renovation costs. They reach for it when a list in Notes stops working, because they need to count, total, or move things between stages.
+
+The first view says that promise and proves it: under the headline, a real list adds up to a total. Five chips above it turn the same card into each kind of list (simple, stepper, calculator, kanban and multi), so the promise doesn't read as "only a calculator".
+
+**Personality:** exact, warm, unhurried. Tastik keeps lists; it doesn't remind, nag or warn.
+
+## Never says
+
+- "Organize your life", "never forget", "get more done", "productivity", "powerful", "all-in-one".
+- "Budget", "finance" or "expenses". Tastik adds up a list; it isn't a money app.
+- "AI-powered". The assistant is shown doing something, not named as a feature.
+- Streaks, overdue, countdown offers, "50% off", or anything in red.
+- Free versus Pro. Everything is in the subscription.
 
 ## Identity
 
-| Token      | Light                 | Dark      | Use                                               |
-| ---------- | --------------------- | --------- | ------------------------------------------------- |
-| Field      | `#0f5f43`             | `#0c3f2c` | The garden green behind the hero, primary buttons |
-| Ground     | `#f3f8f4`             | `#07140e` | The page                                          |
-| Card       | `#ffffff`             | `#0f2a1f` | Lists, plans                                      |
-| Text       | `#08261a`             | `#ecf7f0` | Body text                                         |
-| Quiet text | `#46604f`             | `#a3bdb0` | Secondary text                                    |
-| Accent     | `#ffc53d`             | `#ffc53d` | The action: start the free week. One per view.    |
-| Wallpaper  | `#3fae7f` → `#145f44` |           | The drawn phone's wallpaper                       |
+Paper and graphite, with ochre for the total. Paper reads as a kept list and no list app uses a warm neutral; ochre isn't red, so nothing looks like a warning.
 
-The tokens live in the Tailwind theme in `site/src/styles/site.css`: `bg-field`, `text-text-quiet`, `bg-accent` and so on, with light and dark values. The drawn phone and its tiles use the `phone-*` and `draw-*` colours there.
+| Token      | Light     | Dark      | Use                                                                   |
+| ---------- | --------- | --------- | --------------------------------------------------------------------- |
+| Paper      | `#f4efe6` | `#1b1a17` | The page                                                              |
+| Card       | `#fffdf8` | `#262420` | Lists, plans, inputs                                                  |
+| Graphite   | `#24221e` | `#efeae0` | Text, and the button and ticked boxes in light mode                   |
+| Quiet text | `#5f594e` | `#a9a295` | Secondary text                                                        |
+| Line       | `#e2dacb` | `#3a372f` | Row dividers, chip and input borders                                  |
+| Ochre      | `#b7791f` | `#e3a948` | The total. In dark mode also the button, the selected chip and ticks. |
 
-- **Type:** Instrument Sans for everything, self-hosted. Weight carries the hierarchy: 700 for headings with tight tracking, 400–600 for the rest.
-- **Shape:** 18 px cards, 12 px controls, 14 px rows. Rows sit on an inset tint, not on borders.
-- **Motion:** new rows arrive with a 300 ms rise; the drawn phone eases tiles in and out. Reduced motion turns both off.
+Contrast: text 13.9:1 light and 14.5:1 dark, quiet text 6.1 and 6.9:1. Ochre on a card is 3.6:1 in light mode, so it is only for bold numbers at 22 px and up and for fills, never for body text.
+
+- **Type:** Schibsted Grotesk for everything, self-hosted and bundled in the app (Open Font License). 700 for headings with tight tracking, 400–600 for the rest. Tabular figures for every number so totals line up.
+- **Shape:** 18 px cards, 12 px controls and inputs, round chips. Rows sit on a card, separated by a line.
+- **Motion:** new rows arrive with a short rise; reduced motion turns it off.
+
+### Icon
+
+A tally of five: four upright strokes crossed by one diagonal stroke. Counting is the thing no other list app's icon shows, five matches the five kinds of list, and it avoids the tick that 7 of 8 to-do apps use. The crossing stroke is ochre, the same colour as the total.
+
+On a 1024 grid: strokes 60 wide with round caps at x = 347, 457, 567 and 677, from y = 300 to 724. The crossing stroke is 68 wide, from (252, 672) to (772, 352).
+
+| Version | Background | Strokes   | Crossing stroke |
+| ------- | ---------- | --------- | --------------- |
+| Light   | `#f4efe6`  | `#24221e` | `#b7791f`       |
+| Dark    | `#1b1a17`  | `#efeae0` | `#e3a948`       |
+| Tinted  | `#000000`  | `#8a8a8a` | `#ffffff`       |
+
+The app ships all three, and iOS picks one from the home-screen setting. Android's themed icon uses the tinted shape.
 
 ## Rules
 
-- Draw other apps as generic tiles, never their vendor icons.
+- Rows mirror the app: a checkbox on simple, stepper and calculator rows; steppers with − and + on stepper rows; calculator rows show their amount with a minus sign when negative, in the same colour as other numbers. Numbers have no currency. Kanban has three fixed columns (To Do, Doing, Done). In multi, each row is simple, stepper or calculator.
 - Plain words on every page people read. Technical detail for assistants lives in the files written for them.
-- Rows mirror the app: a checkbox on simple, stepper and calculator rows, numbers without currency, kanban in three fixed columns (To Do, Doing, Done).
-- Prices on the page are samples until they come from the App Store, and the page says so.
+- Prices lead with the yearly plan and the free first week; the weekly plan comes second, for a single trip or project. Prices are samples until the owner sets them, and the page says so.
+- People who bought Tastik Pro before see one line: the subscription is free for them.
 - Don't split features into free and paid. Everything is in the subscription.
+
+## Measuring the waitlist
+
+Sign-ups per 100 people who open the page: unique visitors with a page view against visitors who send the form, from analytics, read weekly. The baseline is the first 300 visitors, since there is no earlier Tastik waitlist to compare with. It's working if the rate holds or rises as more people come.
 
 ## Decisions
 
-| Date       | Decision                                                                                                                       | Why                                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-01 | A new identity, not a re-skin of the old site or `@tastik/ui`.                                                                 | The old look didn't say where Tastik fits among the apps people already have.                                           |
-| 2026-12-01 | The home-screen direction won over “move your scraps to Tastik” and “sort things into the right app”.                          | It shows Tastik's place at a glance and keeps a live list in the first view.                                            |
-| 2026-12-02 | Green field with a marigold action, instead of cobalt.                                                                         | Calm, means done, and keeps the current icon. Marigold stays for the one action.                                        |
-| 2026-12-01 | Every kind of list gets its own example, Multi included; kanban drags between the app's three fixed columns.                   | People should try the real behaviour, not a simplified one.                                                             |
-| 2026-12-02 | Kanban drag uses UI SDK's move-between-lists behaviour, with keyboard moves and screen-reader announcements in both languages. | One tested behaviour for mouse, touch and keyboard instead of a hand-rolled drag.                                       |
-| 2026-12-02 | On touch screens, kanban cards drag by a grip of dots; the rest of the card scrolls.                                           | UI SDK has no press-and-hold, and a whole-card drag would take over scrolling on a phone.                               |
-| 2026-12-02 | The site is styled with Tailwind classes on `src/ui` components, and only `src/ui` imports UI SDK.                             | Quintal's web UI is Tailwind v4 checked by `@shadcn/lint`; the first version's hand-written CSS would have been copied. |
+| Date       | Decision                                                                                                                       | Why                                                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-01 | A new identity, not a re-skin of the old site or `@tastik/ui`.                                                                 | The old look didn't say what makes Tastik different.                                                                                              |
+| 2026-12-02 | "Tally": lists that count and add up, in paper, graphite and ochre, with a tally-of-five icon.                                 | Of 20 list, to-do and companion apps checked, none promises counting and totals, uses a warm neutral, or has an icon that isn't a tick.           |
+| 2026-12-02 | The promise leads; five chips under it show every kind of list.                                                                | "Count and add up" alone read as a single kind of list.                                                                                           |
+| 2026-12-02 | Calculator rows show a signed amount, with no stepper.                                                                         | That's how the app treats them: amounts can be negative, and they're typed, not stepped.                                                          |
+| 2026-12-02 | Lead with the yearly price; the weekly price comes second.                                                                     | None of the 20 apps leads with a weekly price, and $1 a week is 2.7 times the yearly plan, so leading with it reads as the expensive kind of app. |
+| 2026-12-01 | Every kind of list gets its own example, Multi included; kanban drags between the app's three fixed columns.                   | People should try the real behaviour, not a simplified one.                                                                                       |
+| 2026-12-02 | Kanban drag uses UI SDK's move-between-lists behaviour, with keyboard moves and screen-reader announcements in both languages. | One tested behaviour for mouse, touch and keyboard instead of a hand-rolled drag.                                                                 |
+| 2026-12-02 | On touch screens, kanban cards drag by a grip of dots; the rest of the card scrolls.                                           | UI SDK has no press-and-hold, and a whole-card drag would take over scrolling on a phone.                                                         |
+| 2026-12-02 | The site is styled with Tailwind classes on `src/ui` components, and only `src/ui` imports UI SDK.                             | Quintal's web UI is Tailwind v4 checked by `@shadcn/lint`; the first version's hand-written CSS would have been copied.                           |
