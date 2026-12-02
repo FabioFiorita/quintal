@@ -1,0 +1,139 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { expect, test } from "vitest";
+import { checkInstall, dependencyProblems, readWorkspace, type Manifest } from "./dependencies.ts";
+
+const root = fileURLToPath(new URL("../..", import.meta.url));
+const catalog = { hono: "4.13.23", zod: "4.6.7", "@ui-sdk/react": "0.1.0-beta.19" };
+
+function manifest(fields: Omit<Manifest, "path">): Manifest {
+  return { path: "apps/demo/server/package.json", ...fields };
+}
+
+function repositoryCatalog(): Record<string, string> {
+  const yaml = readFileSync(join(root, "pnpm-workspace.yaml"), "utf8");
+  const block = /^catalog:\n((?: {2}.+\n)+)/m.exec(yaml)?.[1] ?? "";
+  return Object.fromEntries(
+    block
+      .trimEnd()
+      .split("\n")
+      .map((line) => /^ {2}"?([^":]+)"?: (\S+)$/.exec(line)?.slice(1, 3) ?? [line, ""]),
+  );
+}
+
+test("dependencies from the catalog and the workspace pass", () => {
+  expect(
+    dependencyProblems(
+      [
+        manifest({
+          dependencies: { hono: "catalog:", "@demo/contracts": "workspace:*" },
+          devDependencies: { "@ui-sdk/react": "catalog:" },
+          exports: { ".": "./src/index.ts", "./ui": { types: "./src/ui.tsx" } },
+        }),
+      ],
+      catalog,
+    ),
+  ).toEqual([]);
+});
+
+test.each([
+  ["effect", "not Effect"],
+  ["@effect/platform", "not Effect"],
+  ["valibot", "validated with Zod"],
+  ["express", "Hono"],
+  ["@vercel/node", "Cloudflare Workers"],
+  ["@prisma/client", "Drizzle ORM"],
+  ["pg", "Cloudflare D1"],
+  ["react-router-dom", "TanStack Router"],
+  ["swr", "TanStack Query"],
+  ["@tauri-apps/api", "Electron"],
+  ["@capacitor/core", "Expo"],
+  ["@emotion/react", "Tailwind v4"],
+  ["react-intl", "i18next"],
+  ["jest", "Vitest"],
+  ["prettier", "oxlint and oxfmt"],
+])("%s in a package fails and names the settled choice", (name, settled) => {
+  const problems = dependencyProblems([manifest({ dependencies: { [name]: "catalog:" } })], {
+    ...catalog,
+    [name]: "1.0.0",
+  });
+  expect(problems).toHaveLength(2);
+  expect(problems[1]).toContain(`apps/demo/server/package.json lists ${name}.`);
+  expect(problems[1]).toContain(settled);
+  expect(problems[1]).toContain("needs the owner's approval");
+});
+
+test("a ruled-out tool in the catalog fails even when no package uses it", () => {
+  expect(dependencyProblems([], { ...catalog, effect: "3.19.0" })).toEqual([
+    expect.stringMatching(/^The catalog in pnpm-workspace\.yaml lists effect\. .*not Effect/),
+  ]);
+});
+
+test("a version written in a package instead of the catalog fails", () => {
+  expect(
+    dependencyProblems([manifest({ devDependencies: { "left-pad": "^1.3.0" } })], catalog),
+  ).toEqual([
+    expect.stringContaining("asks for left-pad@^1.3.0. Dependencies come from the catalog"),
+  ]);
+});
+
+test("a catalog reference to a tool the catalog doesn't list fails", () => {
+  expect(
+    dependencyProblems([manifest({ dependencies: { "left-pad": "catalog:" } })], catalog),
+  ).toEqual([expect.stringContaining("doesn't list it. Ask the owner before adding a tool")]);
+});
+
+test.each(["^4.13.23", "~4.13.23", "4.x", "latest", ">=4"])(
+  "a catalog range like %s fails",
+  (range) => {
+    expect(dependencyProblems([], { ...catalog, hono: range })).toEqual([
+      expect.stringContaining(`pins hono to "${range}". Pin one exact version`),
+    ]);
+  },
+);
+
+test("an export that points at built JavaScript fails", () => {
+  expect(
+    dependencyProblems(
+      [manifest({ exports: { ".": { import: "./dist/index.js" } }, main: "./dist/index.cjs" })],
+      catalog,
+    ),
+  ).toEqual([
+    expect.stringContaining("exports ./dist/index.js. Packages export their TypeScript source"),
+    expect.stringContaining("exports ./dist/index.cjs."),
+  ]);
+});
+
+test("the install hook reads the workspace from disk and refuses a ruled-out tool", () => {
+  const directory = mkdtempSync(join(tmpdir(), "quintal-dependencies-"));
+  try {
+    mkdirSync(join(directory, "apps/demo/web"), { recursive: true });
+    writeFileSync(join(directory, "package.json"), JSON.stringify({ name: "root" }));
+    writeFileSync(
+      join(directory, "apps/demo/web/package.json"),
+      JSON.stringify({ name: "@demo/web", dependencies: { "react-router": "catalog:" } }),
+    );
+    const config = {
+      workspaceDir: directory,
+      workspacePackagePatterns: ["apps/*/*"],
+      catalogs: { default: { "react-router": "7.0.0" } },
+    };
+    expect(() => checkInstall(config)).toThrow(
+      /apps\/demo\/web\/package\.json lists react-router\. Web apps route with TanStack Router/,
+    );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("Quintal's own packages and catalog pass", () => {
+  const manifests = [
+    ...readWorkspace(root, ["."]),
+    ...readWorkspace(root, ["apps/*/*", "packages/*", "tooling"]),
+  ];
+  expect(manifests.map(({ path }) => path)).toContain("tooling/package.json");
+  expect(Object.keys(repositoryCatalog())).toContain("zod");
+  expect(dependencyProblems(manifests, repositoryCatalog())).toEqual([]);
+});

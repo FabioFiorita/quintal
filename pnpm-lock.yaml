@@ -250,6 +250,8 @@ catalogs:
       specifier: 4.169.0
       version: 4.169.0
 
+pnpmfileChecksum: sha256-rY8omuJShkt5NiZlMxqwLop+i0lMIcE/oNRD+xK7b88=
+
 importers:
 
   .:
