@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,6 +17,10 @@ function browserDirectory(directory: string) {
   return join(directory, "browser");
 }
 
+function namespace(directory: string) {
+  return `quintal-${createHash("sha256").update(resolve(directory)).digest("hex").slice(0, 16)}`;
+}
+
 export class BrowserDriver {
   private readonly options: { initScript?: string; connectOverCdp?: boolean };
 
@@ -29,9 +33,7 @@ export class BrowserDriver {
   }
 
   async close(directory: string) {
-    if (existsSync(join(browserDirectory(directory), `${session}.pid`))) {
-      await this.drive(directory, ["close"]);
-    }
+    await this.drive(directory, ["close"]);
   }
 
   async drive(directory: string, args: string[], port?: number) {
@@ -45,7 +47,7 @@ export class BrowserDriver {
       env: {
         ...env,
         AGENT_BROWSER_SESSION: session,
-        AGENT_BROWSER_SOCKET_DIR: state,
+        AGENT_BROWSER_NAMESPACE: namespace(directory),
         AGENT_BROWSER_PROFILE: port ? undefined : join(state, "profile"),
         AGENT_BROWSER_CDP: port ? String(port) : undefined,
         AGENT_BROWSER_INIT_SCRIPTS: this.options.initScript,
