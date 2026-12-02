@@ -1,4 +1,4 @@
-name: PR Title
+name: Pull request
 
 on:
   pull_request:
@@ -25,3 +25,17 @@ jobs:
       - run: node tooling/checks/commit-message.ts
         env:
           COMMIT_MESSAGE: ${{ github.event.pull_request.title }}
+
+  questions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - run: node tooling/checks/open-questions.ts
+        env:
+          PR_DESCRIPTION: ${{ github.event.pull_request.body }}
