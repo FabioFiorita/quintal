@@ -100,4 +100,78 @@ export default {
   "footer.assistants": "For AI assistants",
   "md.kinds": "Kinds of list",
   "md.links": "Links",
+  "nav.privacy": "Privacy",
+  "nav.terms": "Terms",
+  "nav.support": "Support",
+  "legal.updated": "Last updated {{date}}",
+  "privacy.title": "Privacy",
+  "privacy.description": "What the Tastik website collects, why, and how to ask about it.",
+  "privacy.intro":
+    "This page explains what this website collects and why. The Tastik app will come with its own privacy policy when it launches.",
+  "privacy.who.title": "Who is responsible",
+  "privacy.who.1":
+    "Fábio Fiorita publishes this site. Write to {{email}} about anything on this page.",
+  "privacy.collect.title": "What the site collects",
+  "privacy.collect.1":
+    "There's no account, no form and no cookie. The site counts visits and records errors through PostHog.",
+  "privacy.collect.2":
+    "For a visit: the page you opened, its language, the kind of list you tried, and general details of your browser, such as its type and screen size.",
+  "privacy.collect.3":
+    "For an error: the error message, the page it happened on and the browser, so it can be fixed.",
+  "privacy.collect.4":
+    "Your IP address isn't stored, no profile of you is built, and the site doesn't follow you to other sites.",
+  "privacy.email.title": "Email",
+  "privacy.email.1":
+    "If you write to {{email}}, Resend receives the message and passes it to Fábio's inbox. Your address and message are used only to answer you, and are deleted once they're no longer needed.",
+  "privacy.services.title": "Services that handle data",
+  "privacy.services.1":
+    "Cloudflare serves the site and keeps short technical logs to protect it. PostHog stores visit and error records, in the United States. Resend handles support email.",
+  "privacy.keep.title": "How long it's kept",
+  "privacy.keep.1": "Visit and error records are kept for up to one year, then deleted.",
+  "privacy.rights.title": "Your rights",
+  "privacy.rights.1":
+    "Under Brazil's LGPD and Europe's GDPR, you can ask what data about you exists, get a copy, or have it corrected or deleted. Write to {{email}}.",
+  "privacy.rights.2":
+    "The site doesn't know who you are, so usually the only thing tied to you is an email you sent.",
+  "privacy.changes.title": "Changes",
+  "privacy.changes.1": "When this page changes, the date at the top changes too.",
+  "terms.title": "Terms",
+  "terms.description": "The terms for using the Tastik website.",
+  "terms.intro":
+    "These terms cover this website. The Tastik app will come with its own terms when it launches.",
+  "terms.site.title": "What this site is",
+  "terms.site.1":
+    "This site describes the new Tastik before it's available. Features and prices can change before launch.",
+  "terms.site.2": "The list you can try here is a demonstration. Nothing in it is saved.",
+  "terms.prices.title": "Prices",
+  "terms.prices.1":
+    "The prices shown are what Tastik plans to charge at launch. The App Store sets the final price where you live and handles payment, renewal and refunds.",
+  "terms.pro.title": "Earlier Tastik Pro buyers",
+  "terms.pro.1":
+    "If you bought Tastik Pro, the new subscription will be free for you. How to claim it will be explained at launch.",
+  "terms.use.title": "Using the site",
+  "terms.use.1":
+    "You can read, share and link to this site. Don't try to break it or overload it, and don't present its text or design as your own.",
+  "terms.warranty.title": "No warranty",
+  "terms.warranty.1":
+    "The site is provided as it is. Fábio Fiorita isn't liable for losses from using it, except where the law doesn't allow that limit.",
+  "terms.law.title": "Law",
+  "terms.law.1":
+    "These terms follow the laws of Brazil. If you live elsewhere, the consumer protections where you live still apply.",
+  "terms.contact.title": "Contact",
+  "terms.contact.1": "Questions about these terms: {{email}}.",
+  "support.title": "Support",
+  "support.description": "How to reach Tastik: one email address, answered by Fábio.",
+  "support.intro":
+    "Write to {{email}}. Fábio reads every message and usually answers within a few days, in English or Portuguese.",
+  "support.new.title": "The new Tastik",
+  "support.new.1": "It isn't available yet. This site will say when it is.",
+  "support.current.title": "Using the current Tastik app?",
+  "support.current.1":
+    "Write to the same address. Your lists stay where they are, and the new app will bring them over.",
+  "support.pro.title": "Bought Tastik Pro before?",
+  "support.pro.1":
+    "The new subscription will be free for you. How to claim it will be explained at launch.",
+  "support.site.title": "Something on this site broken?",
+  "support.site.1": "Tell us which page, which browser and what happened.",
 } as const;

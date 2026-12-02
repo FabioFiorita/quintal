@@ -1,6 +1,6 @@
 import { locales, translator } from "@tastik/i18n";
 import { pricing } from "../../prices.ts";
-import { homePath } from "../../site.ts";
+import { pagePath, pages, supportEmail } from "../../site.ts";
 import { listTypes } from "../try-a-list/list.ts";
 import { markdownPath } from "./pages.ts";
 
@@ -27,8 +27,11 @@ export function llmsText(site: URL): string {
     "",
     ...locales.map(
       (locale) =>
-        `- [${translator(locale)("meta.title")}](${new URL(markdownPath(locale), site).href}): the home page in ${languageNames[locale]}, also at ${new URL(homePath(locale), site).href}`,
+        `- [${translator(locale)("meta.title")}](${new URL(markdownPath(locale), site).href}): the home page in ${languageNames[locale]}, also at ${new URL(pagePath(locale, "home"), site).href}`,
     ),
+    `- [Privacy](${new URL(pagePath("en", "privacy"), site).href}): what the site collects; in Portuguese at ${new URL(pagePath("pt-BR", "privacy"), site).href}`,
+    `- [Terms](${new URL(pagePath("en", "terms"), site).href}): the terms for this site; in Portuguese at ${new URL(pagePath("pt-BR", "terms"), site).href}`,
+    `- [Support](${new URL(pagePath("en", "support"), site).href}): write to ${supportEmail}; in Portuguese at ${new URL(pagePath("pt-BR", "support"), site).href}`,
     "",
   ].join("\n");
 }
@@ -44,26 +47,24 @@ export function robotsText(site: URL): string {
 }
 
 export function sitemapXml(site: URL): string {
-  const alternates = locales
-    .map(
+  const urls = pages.flatMap((page) => {
+    const alternates = locales.map(
       (locale) =>
-        `    <xhtml:link rel="alternate" hreflang="${locale}" href="${new URL(homePath(locale), site).href}"/>`,
-    )
-    .join("\n");
-  const urls = locales
-    .map((locale) =>
+        `    <xhtml:link rel="alternate" hreflang="${locale}" href="${new URL(pagePath(locale, page), site).href}"/>`,
+    );
+    return locales.map((locale) =>
       [
         "  <url>",
-        `    <loc>${new URL(homePath(locale), site).href}</loc>`,
-        alternates,
+        `    <loc>${new URL(pagePath(locale, page), site).href}</loc>`,
+        ...alternates,
         "  </url>",
       ].join("\n"),
-    )
-    .join("\n");
+    );
+  });
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-    urls,
+    ...urls,
     "</urlset>",
     "",
   ].join("\n");

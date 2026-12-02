@@ -1,6 +1,6 @@
 import { translator, type Locale } from "@tastik/i18n";
 import { pricing } from "../../prices.ts";
-import { homePath, otherLocale } from "../../site.ts";
+import { pagePath, otherLocale } from "../../site.ts";
 import { examples } from "../try-a-list/examples.ts";
 import { listTypes, openList, total, type Item, type List } from "../try-a-list/list.ts";
 
@@ -85,7 +85,7 @@ export function homeMarkdown(locale: Locale, site: URL): string {
     `## ${t("md.links")}`,
     "",
     `- [${t("nav.language")}](${new URL(markdownPath(other), site).href})`,
-    `- [${t("nav.home")}](${new URL(homePath(locale), site).href})`,
+    `- [${t("nav.home")}](${new URL(pagePath(locale, "home"), site).href})`,
     "",
     t("footer.publisher"),
     "",

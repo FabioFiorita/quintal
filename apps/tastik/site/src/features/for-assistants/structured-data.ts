@@ -1,5 +1,5 @@
 import { translator, type Locale } from "@tastik/i18n";
-import { homePath } from "../../site.ts";
+import { pagePath } from "../../site.ts";
 
 export function structuredData(locale: Locale, site: URL): string {
   return JSON.stringify({
@@ -7,7 +7,7 @@ export function structuredData(locale: Locale, site: URL): string {
     "@type": "SoftwareApplication",
     name: "Tastik",
     description: translator(locale)("meta.description"),
-    url: new URL(homePath(locale), site).href,
+    url: new URL(pagePath(locale, "home"), site).href,
     inLanguage: locale,
     applicationCategory: "ProductivityApplication",
     operatingSystem: "iOS, iPadOS, macOS, Web",
