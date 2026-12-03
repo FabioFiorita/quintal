@@ -54,6 +54,14 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
+    unless: { files: "apps/*/mobile/src/integrations/haptics/expo.ts" },
+    mode: "deny",
+    modules: /^expo-haptics(?:\/|$)/,
+    message:
+      "Only mobile src/integrations/haptics/expo.ts imports expo-haptics. Screens call haptics.tap from the integrations, so the local adapter can record each tap in development and tests.",
+  },
+  {
+    files: "**/*",
     unless: { files: "apps/*/i18n/**" },
     mode: "deny",
     modules: /^(?:i18next|react-i18next)(?:\/|$)/,

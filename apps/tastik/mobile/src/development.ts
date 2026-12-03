@@ -4,6 +4,7 @@ import { createLocalTastikClient } from "@tastik/client/local";
 import { randomUUID } from "expo-crypto";
 import { createLocalAnalytics } from "./integrations/analytics/local.ts";
 import { createLocalErrorReporting } from "./integrations/error-reporting/local.ts";
+import { createLocalHaptics } from "./integrations/haptics/local.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.ts";
 import type { Integrations } from "./integrations/startup.ts";
 
@@ -20,7 +21,10 @@ export function developmentIntegrations(): Omit<Integrations, "purchases"> {
   const { reporting } = createLocalErrorReporting(({ error, where, fatal }) =>
     console.info(`TASTIK_ERROR ${JSON.stringify({ message: error.message, where, fatal })}`),
   );
-  return { analytics, reporting };
+  const { haptics } = createLocalHaptics((event) =>
+    console.info(`TASTIK_HAPTICS ${JSON.stringify({ event, style: "light" })}`),
+  );
+  return { analytics, reporting, haptics };
 }
 
 export function developmentClient(): TastikClient {

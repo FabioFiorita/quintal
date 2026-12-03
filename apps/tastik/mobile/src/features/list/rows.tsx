@@ -4,6 +4,7 @@ import { limits, stages, type Item, type Stage } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
+import { useIntegrations } from "../../integrations/provider.tsx";
 import { Checkbox, Pill, Row, Stepper, Text, TextLink, useLanguage } from "../../ui/index.ts";
 import { linkHost } from "../edit-item/draft.ts";
 import { ItemMenu } from "./item-menu.tsx";
@@ -23,6 +24,7 @@ export function ItemRow({
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
+  const { haptics } = useIntegrations();
   const updateItem = useUpdateItem();
   const moveItem = useMoveItem();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -44,7 +46,14 @@ export function ItemRow({
           <View className="size-11" />
         )
       ) : hideCheckbox ? null : (
-        <Checkbox checked={item.done} label={item.name} onChange={(done) => change({ done })} />
+        <Checkbox
+          checked={item.done}
+          label={item.name}
+          onChange={(done) => {
+            haptics.tap("tick");
+            change({ done });
+          }}
+        />
       )}
       <View className={`flex-1 py-2 ${hideCheckbox ? "pl-1" : ""}`}>
         <Text struck={item.kind !== "kanban" && isDone(item)} lines={3}>
@@ -73,7 +82,10 @@ export function ItemRow({
           max={limits.count}
           fewerLabel={t("try.fewer", { name: item.name })}
           moreLabel={t("try.more", { name: item.name })}
-          onChange={(count) => change({ count })}
+          onChange={(count) => {
+            haptics.tap("step");
+            change({ count });
+          }}
         />
       ) : null}
       {item.kind === "calculator" ? (

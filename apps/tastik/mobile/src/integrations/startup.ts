@@ -3,12 +3,15 @@ import type { Analytics } from "./analytics/events.ts";
 import { createPostHogAnalytics } from "./analytics/posthog.ts";
 import { createPostHogErrorReporting } from "./error-reporting/posthog.ts";
 import type { ErrorReporting } from "./error-reporting/reports.ts";
+import { createExpoHaptics } from "./haptics/expo.ts";
+import type { Haptics } from "./haptics/haptics.ts";
 import type { Purchases } from "./purchases/plans.ts";
 import { createRevenueCatPurchases } from "./purchases/revenuecat.ts";
 
 export interface Integrations {
   analytics: Analytics;
   reporting: ErrorReporting;
+  haptics: Haptics;
   purchases: Purchases;
 }
 
@@ -38,6 +41,7 @@ export function startIntegrations(locale: Locale): Integrations {
   return {
     analytics: createPostHogAnalytics(key),
     reporting: createPostHogErrorReporting(key),
+    haptics: createExpoHaptics(),
     purchases: startPurchases(locale),
   };
 }

@@ -173,6 +173,7 @@ class VerifyTastikMobile extends VerifyCli {
         return {
           analytics: await appLogs(serial, "TASTIK_ANALYTICS "),
           errors: await appLogs(serial, "TASTIK_ERROR "),
+          haptics: await appLogs(serial, "TASTIK_HAPTICS "),
         };
       }),
       snapshot: command("snapshot", (_args, run) => driver(run.directory, ["snapshot", "-i"])),

@@ -32,6 +32,8 @@ const rejected = {
     'import "react-native-purchases-ui";',
     "purchases/revenuecat.ts",
   ],
+  "mobile/src/features/list/rows.tsx": ['import "expo-haptics";', "haptics/expo.ts"],
+  "mobile/src/integrations/haptics/local.ts": ['import "expo-haptics";', "haptics/expo.ts"],
   "mobile/src/integrations/purchases/local.ts": [
     'import "react-native-purchases";',
     "purchases/revenuecat.ts",
@@ -137,6 +139,7 @@ const accepted = {
   "mobile/src/integrations/error-reporting/posthog.ts": 'import "posthog-react-native";',
   "web/src/integrations/purchases/revenuecat.ts": 'import "@revenuecat/purchases-js";',
   "mobile/src/integrations/purchases/revenuecat.ts": 'import "react-native-purchases";',
+  "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
   "i18n/src/index.ts": 'import "i18next";',
   "server/db/tables.ts": 'import "drizzle-orm/sqlite-core";',
   "server/db/store.ts": 'import "drizzle-orm/d1";',
