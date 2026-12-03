@@ -17,6 +17,11 @@ import type {
   MoveItem,
   UpdateItem,
   UpdateList,
+  AccountPreferences,
+  DuplicateList,
+  ListPreferences,
+  UpdateAccountPreferences,
+  UpdateListPreferences,
 } from "@tastik/contracts";
 
 export interface TastikClient {
@@ -26,6 +31,10 @@ export interface TastikClient {
   createList(input: CreateList): Promise<List>;
   updateList(listId: string, input: UpdateList): Promise<List>;
   deleteList(listId: string): Promise<void>;
+  duplicateList(listId: string, input: DuplicateList): Promise<List>;
+  updateListPreferences(listId: string, input: UpdateListPreferences): Promise<ListPreferences>;
+  preferences(signal?: AbortSignal): Promise<AccountPreferences>;
+  updatePreferences(input: UpdateAccountPreferences): Promise<AccountPreferences>;
   createItem(listId: string, input: CreateItem): Promise<Item>;
   updateItem(listId: string, itemId: string, input: UpdateItem): Promise<Item>;
   moveItem(listId: string, itemId: string, input: MoveItem): Promise<ListDetail>;

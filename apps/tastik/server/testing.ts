@@ -79,7 +79,16 @@ export async function createTestApp(
       lastEmail(email: string, kind: AccountEmail["kind"]) {
         return sent.findLast((message) => message.email === email && message.kind === kind);
       },
-      async rowsIn(table: "lists" | "items" | "session" | "user" | "subscriptions") {
+      async rowsIn(
+        table:
+          | "lists"
+          | "items"
+          | "list_preferences"
+          | "account_preferences"
+          | "session"
+          | "user"
+          | "subscriptions",
+      ) {
         const row = await db
           .prepare(`SELECT count(*) AS rows FROM "${table}"`)
           .first<{ rows: number }>();

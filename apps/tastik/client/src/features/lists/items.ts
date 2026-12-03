@@ -1,8 +1,14 @@
 import {
   itemFields,
+  newItemDefaults,
+  type AccountPreferences,
   type Item,
+  type ItemKind,
+  type List,
   type ListDetail,
+  type ListPreferences,
   type MoveItem,
+  type Stage,
   type UpdateItem,
 } from "@tastik/contracts";
 
@@ -11,7 +17,113 @@ export function isDone(item: Item): boolean {
 }
 
 export function listTotal(items: readonly Item[]): number {
-  return items.reduce((sum, item) => (item.kind === "calculator" ? sum + item.amount : sum), 0);
+  return items.reduce(
+    (sum, item) => (item.kind === "calculator" && !item.done ? sum + item.amount : sum),
+    0,
+  );
+}
+
+const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+
+function ordered<Entry>(
+  entries: readonly Entry[],
+  ascending: boolean,
+  compare: ((a: Entry, b: Entry) => number) | undefined,
+) {
+  const sorted = compare ? [...entries].sort(compare) : [...entries];
+  return ascending ? sorted : sorted.reverse();
+}
+
+function byField(by: "created" | "updated" | "name") {
+  return (a: { name: string; createdAt: string; updatedAt: string }, b: typeof a) => {
+    if (by === "name") return collator.compare(a.name, b.name);
+    return by === "created"
+      ? a.createdAt.localeCompare(b.createdAt)
+      : a.updatedAt.localeCompare(b.updatedAt);
+  };
+}
+
+export function sortedLists(lists: readonly List[], sort: AccountPreferences["listSort"]) {
+  return ordered(lists, sort.ascending, byField(sort.by));
+}
+
+export function visibleItems(items: readonly Item[], preferences: ListPreferences): Item[] {
+  const { by, ascending } = preferences.itemSort;
+  const shown = preferences.showCompleted ? items : items.filter((item) => !isDone(item));
+  return ordered(shown, ascending, by === "manual" ? undefined : byField(by));
+}
+
+export interface ItemRecord {
+  readonly id: string;
+  readonly listId: string;
+  readonly kind: ItemKind;
+  readonly name: string;
+  readonly done: boolean | null;
+  readonly count: number | null;
+  readonly step: number | null;
+  readonly amount: number | null;
+  readonly stage: Stage | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export function itemOf(record: ItemRecord): Item {
+  const { id, listId, name, createdAt, updatedAt } = record;
+  const base = { id, listId, name, createdAt, updatedAt };
+  const done = record.done ?? false;
+  switch (record.kind) {
+    case "simple":
+      return { ...base, kind: "simple", done };
+    case "stepper":
+      return {
+        ...base,
+        kind: "stepper",
+        done,
+        count: record.count ?? newItemDefaults.stepper.count,
+        step: record.step ?? newItemDefaults.stepper.step,
+      };
+    case "calculator":
+      return {
+        ...base,
+        kind: "calculator",
+        done,
+        amount: record.amount ?? newItemDefaults.calculator.amount,
+      };
+    case "kanban":
+      return { ...base, kind: "kanban", stage: record.stage ?? newItemDefaults.kanban.stage };
+  }
+}
+
+export function recordOf(item: Item, previous?: ItemRecord): ItemRecord {
+  const kept = previous ?? { done: null, count: null, step: null, amount: null, stage: null };
+  const { id, listId, kind, name, createdAt, updatedAt } = item;
+  const base = { ...kept, id, listId, kind, name, createdAt, updatedAt };
+  switch (item.kind) {
+    case "simple":
+      return { ...base, done: item.done };
+    case "stepper":
+      return { ...base, done: item.done, count: item.count, step: item.step };
+    case "calculator":
+      return { ...base, done: item.done, amount: item.amount };
+    case "kanban":
+      return { ...base, stage: item.stage };
+  }
+}
+
+export function convertedRecord(record: ItemRecord, kind: ItemKind): ItemRecord {
+  if (record.kind === kind) return record;
+  const filled = {
+    ...record,
+    count: record.count ?? newItemDefaults.stepper.count,
+    step: record.step ?? newItemDefaults.stepper.step,
+    amount: record.amount ?? newItemDefaults.calculator.amount,
+  };
+  if (kind === "kanban") {
+    const kept = record.stage !== null && record.stage !== "done" ? record.stage : "todo";
+    return { ...filled, kind, stage: record.done ? "done" : kept };
+  }
+  const done = record.kind === "kanban" ? record.stage === "done" : (record.done ?? false);
+  return { ...filled, kind, done };
 }
 
 export function fieldsOutsideKind(kind: Item["kind"], input: UpdateItem): string[] {

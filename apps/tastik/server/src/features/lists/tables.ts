@@ -1,5 +1,15 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+} from "drizzle-orm/sqlite-core";
+import { listColors, listIcons } from "@tastik/contracts";
+import { user } from "../accounts/tables.ts";
 
 export const lists = sqliteTable(
   "lists",
@@ -12,6 +22,9 @@ export const lists = sqliteTable(
     showTotal: integer("show_total", { mode: "boolean" }).notNull(),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
+    icon: text({ enum: listIcons }).notNull().default("list"),
+    color: text({ enum: listColors }).notNull().default("stone"),
+    hideCheckboxes: integer("hide_checkboxes", { mode: "boolean" }).notNull().default(false),
   },
   (table) => [
     index("lists_owner_created").on(table.ownerId, table.createdAt, table.sequence),
@@ -50,3 +63,31 @@ export const items = sqliteTable(
     ),
   ],
 );
+
+export const listPreferences = sqliteTable(
+  "list_preferences",
+  {
+    accountId: text("account_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    listId: text("list_id")
+      .notNull()
+      .references(() => lists.id, { onDelete: "cascade" }),
+    showCompleted: integer("show_completed", { mode: "boolean" }).notNull(),
+    itemSort: text("item_sort", { enum: ["manual", "created", "updated", "name"] }).notNull(),
+    itemSortAscending: integer("item_sort_ascending", { mode: "boolean" }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.accountId, table.listId] }),
+    index("list_preferences_list").on(table.listId),
+  ],
+);
+
+export const accountPreferences = sqliteTable("account_preferences", {
+  accountId: text("account_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  listSort: text("list_sort", { enum: ["created", "updated", "name"] }).notNull(),
+  listSortAscending: integer("list_sort_ascending", { mode: "boolean" }).notNull(),
+  lastListId: text("last_list_id"),
+});

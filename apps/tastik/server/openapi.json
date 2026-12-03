@@ -159,6 +159,46 @@
                         "type": "string",
                         "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
                       },
+                      "icon": {
+                        "type": "string",
+                        "enum": [
+                          "list",
+                          "cart",
+                          "luggage",
+                          "house",
+                          "gift",
+                          "utensils",
+                          "book",
+                          "briefcase",
+                          "heart",
+                          "star",
+                          "plane",
+                          "wrench",
+                          "dumbbell",
+                          "paw",
+                          "car",
+                          "sprout"
+                        ]
+                      },
+                      "color": {
+                        "type": "string",
+                        "enum": [
+                          "stone",
+                          "red",
+                          "orange",
+                          "amber",
+                          "green",
+                          "teal",
+                          "sky",
+                          "blue",
+                          "violet",
+                          "pink"
+                        ]
+                      },
+                      "hideCheckboxes": {
+                        "type": "boolean",
+                        "description": "Rows show no tick circle; kanban lists ignore it."
+                      },
                       "showTotal": {
                         "type": "boolean"
                       },
@@ -183,6 +223,9 @@
                       "id",
                       "name",
                       "kind",
+                      "icon",
+                      "color",
+                      "hideCheckboxes",
                       "showTotal",
                       "itemCount",
                       "doneCount",
@@ -332,6 +375,45 @@
                     "type": "string",
                     "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
                   },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "list",
+                      "cart",
+                      "luggage",
+                      "house",
+                      "gift",
+                      "utensils",
+                      "book",
+                      "briefcase",
+                      "heart",
+                      "star",
+                      "plane",
+                      "wrench",
+                      "dumbbell",
+                      "paw",
+                      "car",
+                      "sprout"
+                    ]
+                  },
+                  "color": {
+                    "type": "string",
+                    "enum": [
+                      "stone",
+                      "red",
+                      "orange",
+                      "amber",
+                      "green",
+                      "teal",
+                      "sky",
+                      "blue",
+                      "violet",
+                      "pink"
+                    ]
+                  },
+                  "hideCheckboxes": {
+                    "type": "boolean"
+                  },
                   "showTotal": {
                     "type": "boolean",
                     "description": "Defaults to true for calculator lists."
@@ -361,6 +443,46 @@
                       "type": "string",
                       "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
                     },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "list",
+                        "cart",
+                        "luggage",
+                        "house",
+                        "gift",
+                        "utensils",
+                        "book",
+                        "briefcase",
+                        "heart",
+                        "star",
+                        "plane",
+                        "wrench",
+                        "dumbbell",
+                        "paw",
+                        "car",
+                        "sprout"
+                      ]
+                    },
+                    "color": {
+                      "type": "string",
+                      "enum": [
+                        "stone",
+                        "red",
+                        "orange",
+                        "amber",
+                        "green",
+                        "teal",
+                        "sky",
+                        "blue",
+                        "violet",
+                        "pink"
+                      ]
+                    },
+                    "hideCheckboxes": {
+                      "type": "boolean",
+                      "description": "Rows show no tick circle; kanban lists ignore it."
+                    },
                     "showTotal": {
                       "type": "boolean"
                     },
@@ -385,6 +507,9 @@
                     "id",
                     "name",
                     "kind",
+                    "icon",
+                    "color",
+                    "hideCheckboxes",
                     "showTotal",
                     "itemCount",
                     "doneCount",
@@ -657,6 +782,46 @@
                       "type": "string",
                       "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
                     },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "list",
+                        "cart",
+                        "luggage",
+                        "house",
+                        "gift",
+                        "utensils",
+                        "book",
+                        "briefcase",
+                        "heart",
+                        "star",
+                        "plane",
+                        "wrench",
+                        "dumbbell",
+                        "paw",
+                        "car",
+                        "sprout"
+                      ]
+                    },
+                    "color": {
+                      "type": "string",
+                      "enum": [
+                        "stone",
+                        "red",
+                        "orange",
+                        "amber",
+                        "green",
+                        "teal",
+                        "sky",
+                        "blue",
+                        "violet",
+                        "pink"
+                      ]
+                    },
+                    "hideCheckboxes": {
+                      "type": "boolean",
+                      "description": "Rows show no tick circle; kanban lists ignore it."
+                    },
                     "showTotal": {
                       "type": "boolean"
                     },
@@ -862,18 +1027,45 @@
                         ]
                       },
                       "maxItems": 5000
+                    },
+                    "preferences": {
+                      "type": "object",
+                      "properties": {
+                        "showCompleted": {
+                          "type": "boolean"
+                        },
+                        "itemSort": {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "type": "string",
+                              "enum": ["manual", "created", "updated", "name"]
+                            },
+                            "ascending": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["by", "ascending"]
+                        }
+                      },
+                      "required": ["showCompleted", "itemSort"],
+                      "description": "How this account sorts and filters the list."
                     }
                   },
                   "required": [
                     "id",
                     "name",
                     "kind",
+                    "icon",
+                    "color",
+                    "hideCheckboxes",
                     "showTotal",
                     "itemCount",
                     "doneCount",
                     "createdAt",
                     "updatedAt",
-                    "items"
+                    "items",
+                    "preferences"
                   ]
                 }
               }
@@ -1055,6 +1247,50 @@
                     "type": "string",
                     "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
                   },
+                  "kind": {
+                    "type": "string",
+                    "enum": ["simple", "stepper", "calculator", "kanban", "multi"],
+                    "description": "Converts every item. Done kanban cards become ticked and back, and a multi list keeps each item's kind."
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "list",
+                      "cart",
+                      "luggage",
+                      "house",
+                      "gift",
+                      "utensils",
+                      "book",
+                      "briefcase",
+                      "heart",
+                      "star",
+                      "plane",
+                      "wrench",
+                      "dumbbell",
+                      "paw",
+                      "car",
+                      "sprout"
+                    ]
+                  },
+                  "color": {
+                    "type": "string",
+                    "enum": [
+                      "stone",
+                      "red",
+                      "orange",
+                      "amber",
+                      "green",
+                      "teal",
+                      "sky",
+                      "blue",
+                      "violet",
+                      "pink"
+                    ]
+                  },
+                  "hideCheckboxes": {
+                    "type": "boolean"
+                  },
                   "showTotal": {
                     "type": "boolean"
                   }
@@ -1082,6 +1318,46 @@
                       "type": "string",
                       "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
                     },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "list",
+                        "cart",
+                        "luggage",
+                        "house",
+                        "gift",
+                        "utensils",
+                        "book",
+                        "briefcase",
+                        "heart",
+                        "star",
+                        "plane",
+                        "wrench",
+                        "dumbbell",
+                        "paw",
+                        "car",
+                        "sprout"
+                      ]
+                    },
+                    "color": {
+                      "type": "string",
+                      "enum": [
+                        "stone",
+                        "red",
+                        "orange",
+                        "amber",
+                        "green",
+                        "teal",
+                        "sky",
+                        "blue",
+                        "violet",
+                        "pink"
+                      ]
+                    },
+                    "hideCheckboxes": {
+                      "type": "boolean",
+                      "description": "Rows show no tick circle; kanban lists ignore it."
+                    },
                     "showTotal": {
                       "type": "boolean"
                     },
@@ -1106,6 +1382,9 @@
                     "id",
                     "name",
                     "kind",
+                    "icon",
+                    "color",
+                    "hideCheckboxes",
                     "showTotal",
                     "itemCount",
                     "doneCount",
@@ -1439,6 +1718,1112 @@
           },
           "404": {
             "description": "The list or item doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lists/{listId}/duplicate": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "listId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Made by the device, so a list or item exists before the server has seen it."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The copy's name, worded by the app, such as \"Groceries Copy\"."
+                  }
+                },
+                "required": ["id", "name"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "A copy of the list with its settings and items, keeping their state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "list",
+                        "cart",
+                        "luggage",
+                        "house",
+                        "gift",
+                        "utensils",
+                        "book",
+                        "briefcase",
+                        "heart",
+                        "star",
+                        "plane",
+                        "wrench",
+                        "dumbbell",
+                        "paw",
+                        "car",
+                        "sprout"
+                      ]
+                    },
+                    "color": {
+                      "type": "string",
+                      "enum": [
+                        "stone",
+                        "red",
+                        "orange",
+                        "amber",
+                        "green",
+                        "teal",
+                        "sky",
+                        "blue",
+                        "violet",
+                        "pink"
+                      ]
+                    },
+                    "hideCheckboxes": {
+                      "type": "boolean",
+                      "description": "Rows show no tick circle; kanban lists ignore it."
+                    },
+                    "showTotal": {
+                      "type": "boolean"
+                    },
+                    "itemCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "doneCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "kind",
+                    "icon",
+                    "color",
+                    "hideCheckboxes",
+                    "showTotal",
+                    "itemCount",
+                    "doneCount",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the item's kind doesn't belong in the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The list or item doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A fair-use limit was reached, or the id is already used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lists/{listId}/preferences": {
+      "patch": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "listId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "showCompleted": {
+                    "type": "boolean"
+                  },
+                  "itemSort": {
+                    "type": "object",
+                    "properties": {
+                      "by": {
+                        "type": "string",
+                        "enum": ["manual", "created", "updated", "name"]
+                      },
+                      "ascending": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["by", "ascending"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "How this account now sorts and filters the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "showCompleted": {
+                      "type": "boolean"
+                    },
+                    "itemSort": {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "type": "string",
+                          "enum": ["manual", "created", "updated", "name"]
+                        },
+                        "ascending": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["by", "ascending"]
+                    }
+                  },
+                  "required": ["showCompleted", "itemSort"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the item's kind doesn't belong in the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The list or item doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/preferences": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "How the account sorts its lists, and the list it had open last",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "listSort": {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "type": "string",
+                          "enum": ["created", "updated", "name"]
+                        },
+                        "ascending": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["by", "ascending"]
+                    },
+                    "lastListId": {
+                      "type": ["string", "null"],
+                      "format": "uuid",
+                      "description": "The list the account had open last, if any."
+                    }
+                  },
+                  "required": ["listSort", "lastListId"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "listSort": {
+                    "type": "object",
+                    "properties": {
+                      "by": {
+                        "type": "string",
+                        "enum": ["created", "updated", "name"]
+                      },
+                      "ascending": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["by", "ascending"]
+                  },
+                  "lastListId": {
+                    "type": ["string", "null"],
+                    "format": "uuid",
+                    "description": "The list the account had open last, if any."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The account's preferences after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "listSort": {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "type": "string",
+                          "enum": ["created", "updated", "name"]
+                        },
+                        "ascending": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["by", "ascending"]
+                    },
+                    "lastListId": {
+                      "type": ["string", "null"],
+                      "format": "uuid",
+                      "description": "The list the account had open last, if any."
+                    }
+                  },
+                  "required": ["listSort", "lastListId"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the item's kind doesn't belong in the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
             "content": {
               "application/json": {
                 "schema": {
@@ -2816,6 +4201,46 @@
                       "type": "string",
                       "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
                     },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "list",
+                        "cart",
+                        "luggage",
+                        "house",
+                        "gift",
+                        "utensils",
+                        "book",
+                        "briefcase",
+                        "heart",
+                        "star",
+                        "plane",
+                        "wrench",
+                        "dumbbell",
+                        "paw",
+                        "car",
+                        "sprout"
+                      ]
+                    },
+                    "color": {
+                      "type": "string",
+                      "enum": [
+                        "stone",
+                        "red",
+                        "orange",
+                        "amber",
+                        "green",
+                        "teal",
+                        "sky",
+                        "blue",
+                        "violet",
+                        "pink"
+                      ]
+                    },
+                    "hideCheckboxes": {
+                      "type": "boolean",
+                      "description": "Rows show no tick circle; kanban lists ignore it."
+                    },
                     "showTotal": {
                       "type": "boolean"
                     },
@@ -3021,18 +4446,45 @@
                         ]
                       },
                       "maxItems": 5000
+                    },
+                    "preferences": {
+                      "type": "object",
+                      "properties": {
+                        "showCompleted": {
+                          "type": "boolean"
+                        },
+                        "itemSort": {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "type": "string",
+                              "enum": ["manual", "created", "updated", "name"]
+                            },
+                            "ascending": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["by", "ascending"]
+                        }
+                      },
+                      "required": ["showCompleted", "itemSort"],
+                      "description": "How this account sorts and filters the list."
                     }
                   },
                   "required": [
                     "id",
                     "name",
                     "kind",
+                    "icon",
+                    "color",
+                    "hideCheckboxes",
                     "showTotal",
                     "itemCount",
                     "doneCount",
                     "createdAt",
                     "updatedAt",
-                    "items"
+                    "items",
+                    "preferences"
                   ]
                 }
               }

@@ -1,14 +1,63 @@
 export type ItemKind = "simple" | "stepper" | "calculator" | "kanban";
 export type ListKind = ItemKind | "multi";
 export type Stage = "todo" | "doing" | "done";
+export type ListSort = "created" | "updated" | "name";
+export type ListIcon =
+  | "list"
+  | "cart"
+  | "luggage"
+  | "house"
+  | "gift"
+  | "utensils"
+  | "book"
+  | "briefcase"
+  | "heart"
+  | "star"
+  | "plane"
+  | "wrench"
+  | "dumbbell"
+  | "paw"
+  | "car"
+  | "sprout";
+export type ListColor =
+  | "stone"
+  | "red"
+  | "orange"
+  | "amber"
+  | "green"
+  | "teal"
+  | "sky"
+  | "blue"
+  | "violet"
+  | "pink";
+export type ItemSort = "manual" | ListSort;
 
 export interface List {
   id: string;
   name: string;
   kind: ListKind;
+  icon: ListIcon;
+  color: ListColor;
+  hideCheckboxes: boolean;
   showTotal: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ListSettings {
+  icon: ListIcon;
+  color: ListColor;
+  hideCheckboxes: boolean;
+}
+
+export interface ListPreferences {
+  showCompleted: boolean;
+  itemSort: { by: ItemSort; ascending: boolean };
+}
+
+export interface AccountPreferences {
+  listSort: { by: ListSort; ascending: boolean };
+  lastListId: string | null;
 }
 
 export interface ListSummary extends List {
@@ -32,6 +81,21 @@ export type Item =
 
 export interface ListDetail extends ListSummary {
   items: Item[];
+  preferences: ListPreferences;
+}
+
+export interface ItemRecord {
+  id: string;
+  listId: string;
+  kind: ItemKind;
+  name: string;
+  done: boolean | null;
+  count: number | null;
+  step: number | null;
+  amount: number | null;
+  stage: Stage | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ItemChanges {
@@ -66,6 +130,9 @@ export class ListsError extends Error {
 
 export interface ListRules {
   limits: { listsPerAccount: number; itemsPerList: number };
+  newListDefaults: ListSettings;
+  newListPreferences: ListPreferences;
+  newAccountPreferences: AccountPreferences;
   itemFields: Record<ItemKind, readonly string[]>;
   newItemDefaults: {
     simple: { done: boolean };
@@ -86,6 +153,22 @@ export interface ListStore {
   deleteList(listId: string): Promise<void>;
   deleteOwnedBy(ownerId: string): Promise<void>;
   insertItem(item: Item): Promise<void>;
+  itemRecords(listId: string): Promise<ItemRecord[]>;
+  changeListKind(list: List, records: ItemRecord[]): Promise<void>;
+  insertListCopy(
+    ownerId: string,
+    list: List,
+    records: ItemRecord[],
+    preferences: ListPreferences | undefined,
+  ): Promise<void>;
+  listPreferences(accountId: string, listId: string): Promise<ListPreferences | undefined>;
+  saveListPreferences(
+    accountId: string,
+    listId: string,
+    preferences: ListPreferences,
+  ): Promise<void>;
+  accountPreferences(accountId: string): Promise<AccountPreferences | undefined>;
+  saveAccountPreferences(accountId: string, preferences: AccountPreferences): Promise<void>;
   listIdTaken(listId: string): Promise<boolean>;
   itemIdTaken(itemId: string): Promise<boolean>;
   updateItem(item: Item): Promise<void>;
@@ -98,6 +181,7 @@ export interface ListsContext {
   rules: ListRules;
   ownerId: string;
   now(): string;
+  newId(): string;
 }
 
 function isDone(item: Item) {
@@ -157,12 +241,25 @@ export function listLists({ store, ownerId }: ListsContext) {
 export async function getList(context: ListsContext, listId: string): Promise<ListDetail> {
   const list = await ownedList(context, listId);
   const items = await context.store.items(listId);
-  return { ...list, itemCount: items.length, doneCount: items.filter(isDone).length, items };
+  const preferences =
+    (await context.store.listPreferences(context.ownerId, listId)) ??
+    context.rules.newListPreferences;
+  return {
+    ...list,
+    itemCount: items.length,
+    doneCount: items.filter(isDone).length,
+    items,
+    preferences,
+  };
+}
+
+function summaryOf({ items: _items, preferences: _preferences, ...summary }: ListDetail) {
+  return summary;
 }
 
 export async function createList(
   context: ListsContext,
-  input: { id: string; name: string; kind: ListKind; showTotal?: boolean },
+  input: { id: string; name: string; kind: ListKind; showTotal?: boolean } & Partial<ListSettings>,
 ): Promise<ListSummary> {
   const { store, rules, ownerId } = context;
   if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
@@ -174,6 +271,9 @@ export async function createList(
     id: input.id,
     name: input.name,
     kind: input.kind,
+    icon: input.icon ?? rules.newListDefaults.icon,
+    color: input.color ?? rules.newListDefaults.color,
+    hideCheckboxes: input.hideCheckboxes ?? rules.newListDefaults.hideCheckboxes,
     showTotal: input.showTotal ?? input.kind === "calculator",
     createdAt,
     updatedAt: createdAt,
@@ -185,18 +285,98 @@ export async function createList(
 export async function updateList(
   context: ListsContext,
   listId: string,
-  changes: { name?: string; showTotal?: boolean },
+  changes: { name?: string; kind?: ListKind; showTotal?: boolean } & Partial<ListSettings>,
 ): Promise<ListSummary> {
   const list = await ownedList(context, listId);
-  const next = {
+  const updatedAt = context.now();
+  const next: List = {
     ...list,
     name: changes.name ?? list.name,
+    kind: changes.kind ?? list.kind,
+    icon: changes.icon ?? list.icon,
+    color: changes.color ?? list.color,
+    hideCheckboxes: changes.hideCheckboxes ?? list.hideCheckboxes,
     showTotal: changes.showTotal ?? list.showTotal,
-    updatedAt: context.now(),
+    updatedAt,
   };
-  await context.store.updateList(next);
-  const { items: _items, ...summary } = await getList(context, listId);
-  return summary;
+  if (next.kind === list.kind) {
+    await context.store.updateList(next);
+  } else {
+    const records = await context.store.itemRecords(listId);
+    const kind = next.kind;
+    const converted =
+      kind === "multi"
+        ? []
+        : records
+            .filter((record) => record.kind !== kind)
+            .map((record) => ({ ...convertedRecord(context.rules, record, kind), updatedAt }));
+    await context.store.changeListKind(next, converted);
+  }
+  return summaryOf(await getList(context, listId));
+}
+
+export function convertedRecord(rules: ListRules, record: ItemRecord, kind: ItemKind): ItemRecord {
+  if (record.kind === kind) return record;
+  const filled = {
+    ...record,
+    count: record.count ?? rules.newItemDefaults.stepper.count,
+    step: record.step ?? rules.newItemDefaults.stepper.step,
+    amount: record.amount ?? rules.newItemDefaults.calculator.amount,
+  };
+  if (kind === "kanban") {
+    const kept = record.stage !== null && record.stage !== "done" ? record.stage : "todo";
+    return { ...filled, kind, stage: record.done ? "done" : kept };
+  }
+  const done = record.kind === "kanban" ? record.stage === "done" : (record.done ?? false);
+  return { ...filled, kind, done };
+}
+
+export async function duplicateList(
+  context: ListsContext,
+  listId: string,
+  input: { id: string; name: string },
+): Promise<ListSummary> {
+  const { store, rules, ownerId } = context;
+  const source = await ownedList(context, listId);
+  if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
+  if ((await store.countLists(ownerId)) >= rules.limits.listsPerAccount) {
+    throw new ListsError("list_limit_reached");
+  }
+  const createdAt = context.now();
+  const copy: List = { ...source, id: input.id, name: input.name, createdAt, updatedAt: createdAt };
+  const records = (await store.itemRecords(listId)).map((record) => ({
+    ...record,
+    id: context.newId(),
+    listId: copy.id,
+  }));
+  await store.insertListCopy(ownerId, copy, records, await store.listPreferences(ownerId, listId));
+  return summaryOf(await getList(context, copy.id));
+}
+
+export async function updateListPreferences(
+  context: ListsContext,
+  listId: string,
+  changes: Partial<ListPreferences>,
+): Promise<ListPreferences> {
+  const { preferences } = await getList(context, listId);
+  const next = { ...preferences, ...changes };
+  await context.store.saveListPreferences(context.ownerId, listId, next);
+  return next;
+}
+
+export async function accountPreferences(context: ListsContext): Promise<AccountPreferences> {
+  return (
+    (await context.store.accountPreferences(context.ownerId)) ?? context.rules.newAccountPreferences
+  );
+}
+
+export async function updateAccountPreferences(
+  context: ListsContext,
+  changes: Partial<AccountPreferences>,
+): Promise<AccountPreferences> {
+  const next = { ...(await accountPreferences(context)), ...changes };
+  await context.store.saveAccountPreferences(context.ownerId, next);
+  return next;
 }
 
 export async function deleteList(context: ListsContext, listId: string) {

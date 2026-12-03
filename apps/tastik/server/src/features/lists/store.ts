@@ -1,7 +1,7 @@
 import { and, asc, count, desc, eq, inArray, max, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import type { Item, List, ListStore } from "./domain.ts";
-import { items, lists } from "./tables.ts";
+import type { Item, ItemRecord, List, ListPreferences, ListStore } from "./domain.ts";
+import { accountPreferences, items, listPreferences, lists } from "./tables.ts";
 
 type ItemRow = typeof items.$inferSelect;
 
@@ -31,29 +31,54 @@ function toItem(row: ItemRow): Item {
   }
 }
 
-function itemValues(item: Item) {
-  return {
-    name: item.name,
-    done: item.kind === "kanban" ? null : item.done,
-    count: item.kind === "stepper" ? item.count : null,
-    step: item.kind === "stepper" ? item.step : null,
-    amount: item.kind === "calculator" ? item.amount : null,
-    stage: item.kind === "kanban" ? item.stage : null,
-    updatedAt: item.updatedAt,
-  };
+function toRecord(row: ItemRow): ItemRecord {
+  const { sequence: _sequence, position: _position, ...record } = row;
+  return record;
+}
+
+function ownKindValues(item: Item) {
+  const base = { name: item.name, updatedAt: item.updatedAt };
+  switch (item.kind) {
+    case "simple":
+      return { ...base, done: item.done };
+    case "stepper":
+      return { ...base, done: item.done, count: item.count, step: item.step };
+    case "calculator":
+      return { ...base, done: item.done, amount: item.amount };
+    case "kanban":
+      return { ...base, stage: item.stage };
+  }
 }
 
 const listColumns = {
   id: lists.id,
   name: lists.name,
   kind: lists.kind,
+  icon: lists.icon,
+  color: lists.color,
+  hideCheckboxes: lists.hideCheckboxes,
   showTotal: lists.showTotal,
   createdAt: lists.createdAt,
   updatedAt: lists.updatedAt,
 };
 
+function listPreferenceValues(accountId: string, listId: string, preferences: ListPreferences) {
+  return {
+    accountId,
+    listId,
+    showCompleted: preferences.showCompleted,
+    itemSort: preferences.itemSort.by,
+    itemSortAscending: preferences.itemSort.ascending,
+  };
+}
+
 export function listStore(binding: D1Database): ListStore {
   const db = drizzle(binding);
+
+  function updateListRow(list: List) {
+    const { id, createdAt: _createdAt, ...values } = list;
+    return db.update(lists).set(values).where(eq(lists.id, id));
+  }
 
   function touchList(listId: string, updatedAt: string) {
     return db.update(lists).set({ updatedAt }).where(eq(lists.id, listId));
@@ -128,13 +153,82 @@ export function listStore(binding: D1Database): ListStore {
       await db.insert(lists).values({ ...list, ownerId });
     },
     async updateList(list) {
+      await updateListRow(list);
+    },
+    async itemRecords(listId) {
+      const rows = await db
+        .select()
+        .from(items)
+        .where(eq(items.listId, listId))
+        .orderBy(asc(items.position), asc(items.sequence));
+      return rows.map(toRecord);
+    },
+    async changeListKind(list, records) {
+      await db.batch([
+        updateListRow(list),
+        ...records.map(({ id, ...record }) => db.update(items).set(record).where(eq(items.id, id))),
+      ]);
+    },
+    async insertListCopy(ownerId, list, records, preferences) {
+      await db.batch([
+        db.insert(lists).values({ ...list, ownerId }),
+        ...records.map((record, index) =>
+          db.insert(items).values({ ...record, position: index + 1 }),
+        ),
+        ...(preferences
+          ? [db.insert(listPreferences).values(listPreferenceValues(ownerId, list.id, preferences))]
+          : []),
+      ]);
+    },
+    async listPreferences(accountId, listId) {
+      const [row] = await db
+        .select()
+        .from(listPreferences)
+        .where(and(eq(listPreferences.accountId, accountId), eq(listPreferences.listId, listId)));
+      return (
+        row && {
+          showCompleted: row.showCompleted,
+          itemSort: { by: row.itemSort, ascending: row.itemSortAscending },
+        }
+      );
+    },
+    async saveListPreferences(accountId, listId, preferences) {
+      const values = listPreferenceValues(accountId, listId, preferences);
       await db
-        .update(lists)
-        .set({ name: list.name, showTotal: list.showTotal, updatedAt: list.updatedAt })
-        .where(eq(lists.id, list.id));
+        .insert(listPreferences)
+        .values(values)
+        .onConflictDoUpdate({
+          target: [listPreferences.accountId, listPreferences.listId],
+          set: values,
+        });
+    },
+    async accountPreferences(accountId) {
+      const [row] = await db
+        .select()
+        .from(accountPreferences)
+        .where(eq(accountPreferences.accountId, accountId));
+      return (
+        row && {
+          listSort: { by: row.listSort, ascending: row.listSortAscending },
+          lastListId: row.lastListId,
+        }
+      );
+    },
+    async saveAccountPreferences(accountId, preferences) {
+      const values = {
+        accountId,
+        listSort: preferences.listSort.by,
+        listSortAscending: preferences.listSort.ascending,
+        lastListId: preferences.lastListId,
+      };
+      await db
+        .insert(accountPreferences)
+        .values(values)
+        .onConflictDoUpdate({ target: accountPreferences.accountId, set: values });
     },
     async deleteList(listId) {
       await db.batch([
+        db.delete(listPreferences).where(eq(listPreferences.listId, listId)),
         db.delete(items).where(eq(items.listId, listId)),
         db.delete(lists).where(eq(lists.id, listId)),
       ]);
@@ -142,6 +236,9 @@ export function listStore(binding: D1Database): ListStore {
     async deleteOwnedBy(ownerId) {
       const owned = db.select({ id: lists.id }).from(lists).where(eq(lists.ownerId, ownerId));
       await db.batch([
+        db.delete(listPreferences).where(inArray(listPreferences.listId, owned)),
+        db.delete(listPreferences).where(eq(listPreferences.accountId, ownerId)),
+        db.delete(accountPreferences).where(eq(accountPreferences.accountId, ownerId)),
         db.delete(items).where(inArray(items.listId, owned)),
         db.delete(lists).where(eq(lists.ownerId, ownerId)),
       ]);
@@ -150,7 +247,7 @@ export function listStore(binding: D1Database): ListStore {
       const at = await position(item.listId, null);
       await db.batch([
         db.insert(items).values({
-          ...itemValues(item),
+          ...ownKindValues(item),
           id: item.id,
           listId: item.listId,
           kind: item.kind,
@@ -162,7 +259,7 @@ export function listStore(binding: D1Database): ListStore {
     },
     async updateItem(item) {
       await db.batch([
-        db.update(items).set(itemValues(item)).where(eq(items.id, item.id)),
+        db.update(items).set(ownKindValues(item)).where(eq(items.id, item.id)),
         touchList(item.listId, item.updatedAt),
       ]);
     },
@@ -171,7 +268,7 @@ export function listStore(binding: D1Database): ListStore {
       await db.batch([
         db
           .update(items)
-          .set({ ...itemValues(item), position: at })
+          .set({ ...ownKindValues(item), position: at })
           .where(eq(items.id, item.id)),
         touchList(item.listId, item.updatedAt),
       ]);

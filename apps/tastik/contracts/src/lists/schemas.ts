@@ -6,7 +6,44 @@ export const listKinds = ["simple", "stepper", "calculator", "kanban", "multi"] 
 export const itemKinds = ["simple", "stepper", "calculator", "kanban"] as const;
 export const stages = ["todo", "doing", "done"] as const;
 
+export const listIcons = [
+  "list",
+  "cart",
+  "luggage",
+  "house",
+  "gift",
+  "utensils",
+  "book",
+  "briefcase",
+  "heart",
+  "star",
+  "plane",
+  "wrench",
+  "dumbbell",
+  "paw",
+  "car",
+  "sprout",
+] as const;
+export const listColors = [
+  "stone",
+  "red",
+  "orange",
+  "amber",
+  "green",
+  "teal",
+  "sky",
+  "blue",
+  "violet",
+  "pink",
+] as const;
+export const listSorts = ["created", "updated", "name"] as const;
+export const itemSorts = ["manual", "created", "updated", "name"] as const;
+
 export type ListKind = (typeof listKinds)[number];
+export type ListIcon = (typeof listIcons)[number];
+export type ListColor = (typeof listColors)[number];
+export type ListSort = (typeof listSorts)[number];
+export type ItemSort = (typeof itemSorts)[number];
 export type ItemKind = (typeof itemKinds)[number];
 export type Stage = (typeof stages)[number];
 
@@ -81,10 +118,43 @@ export const itemSchema = z.discriminatedUnion("kind", [
   z.object({ ...itemBase, kind: z.literal("kanban"), stage }),
 ]);
 
+export const newListDefaults = {
+  icon: "list",
+  color: "stone",
+  hideCheckboxes: false,
+} as const satisfies { icon: ListIcon; color: ListColor; hideCheckboxes: boolean };
+
+export const listPreferencesSchema = z.object({
+  showCompleted: z.boolean(),
+  itemSort: z.object({ by: z.enum(itemSorts), ascending: z.boolean() }),
+});
+
+export const newListPreferences = {
+  showCompleted: true,
+  itemSort: { by: "manual", ascending: true },
+} as const satisfies z.infer<typeof listPreferencesSchema>;
+
+export const updateListPreferencesSchema = listPreferencesSchema.partial();
+
+export const accountPreferencesSchema = z.object({
+  listSort: z.object({ by: z.enum(listSorts), ascending: z.boolean() }),
+  lastListId: z.uuid().nullable().describe("The list the account had open last, if any."),
+});
+
+export const newAccountPreferences = {
+  listSort: { by: "created", ascending: false },
+  lastListId: null,
+} as const satisfies z.infer<typeof accountPreferencesSchema>;
+
+export const updateAccountPreferencesSchema = accountPreferencesSchema.partial();
+
 export const listSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   kind: z.enum(listKinds),
+  icon: z.enum(listIcons),
+  color: z.enum(listColors),
+  hideCheckboxes: z.boolean().describe("Rows show no tick circle; kanban lists ignore it."),
   showTotal: z.boolean(),
   itemCount: z.int().min(0),
   doneCount: z.int().min(0),
@@ -95,6 +165,7 @@ export const listSchema = z.object({
 export const listsSchema = z.array(listSchema).max(limits.listsPerAccount);
 export const listDetailSchema = listSchema.extend({
   items: z.array(itemSchema).max(limits.itemsPerList),
+  preferences: listPreferencesSchema.describe("How this account sorts and filters the list."),
 });
 
 const newId = z
@@ -105,12 +176,29 @@ export const createListSchema = z.object({
   id: newId,
   name,
   kind: z.enum(listKinds),
+  icon: z.enum(listIcons).optional(),
+  color: z.enum(listColors).optional(),
+  hideCheckboxes: z.boolean().optional(),
   showTotal: z.boolean().optional().describe("Defaults to true for calculator lists."),
 });
 
 export const updateListSchema = z.object({
   name: name.optional(),
+  kind: z
+    .enum(listKinds)
+    .optional()
+    .describe(
+      "Converts every item. Done kanban cards become ticked and back, and a multi list keeps each item's kind.",
+    ),
+  icon: z.enum(listIcons).optional(),
+  color: z.enum(listColors).optional(),
+  hideCheckboxes: z.boolean().optional(),
   showTotal: z.boolean().optional(),
+});
+
+export const duplicateListSchema = z.object({
+  id: newId,
+  name: name.describe('The copy\'s name, worded by the app, such as "Groceries Copy".'),
 });
 
 const itemChanges = {
@@ -155,3 +243,8 @@ export type CreateItem = z.input<typeof createItemSchema>;
 export type UpdateItem = z.input<typeof updateItemSchema>;
 export type MoveItem = z.input<typeof moveItemSchema>;
 export type ApiError = z.infer<typeof apiErrorSchema>;
+export type ListPreferences = z.infer<typeof listPreferencesSchema>;
+export type UpdateListPreferences = z.input<typeof updateListPreferencesSchema>;
+export type AccountPreferences = z.infer<typeof accountPreferencesSchema>;
+export type UpdateAccountPreferences = z.input<typeof updateAccountPreferencesSchema>;
+export type DuplicateList = z.input<typeof duplicateListSchema>;

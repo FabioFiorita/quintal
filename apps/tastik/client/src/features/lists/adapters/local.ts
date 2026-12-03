@@ -1,6 +1,14 @@
 import {
+  accountPreferencesSchema,
   createItemSchema,
   createListSchema,
+  duplicateListSchema,
+  listPreferencesSchema,
+  newAccountPreferences,
+  newListDefaults,
+  newListPreferences,
+  updateAccountPreferencesSchema,
+  updateListPreferencesSchema,
   itemSchema,
   limits,
   listDetailSchema,
@@ -11,8 +19,13 @@ import {
   updateItemSchema,
   updateListSchema,
   type ApiErrorCode,
+  type AccountPreferences,
   type CreateItem,
   type CreateList,
+  type DuplicateList,
+  type ListPreferences,
+  type UpdateAccountPreferences,
+  type UpdateListPreferences,
   type Item,
   type List,
   type ListDetail,
@@ -34,7 +47,16 @@ import {
   localSubscription,
   type LocalSubscriptionOptions,
 } from "../../subscription/adapters/local.ts";
-import { counted, fieldsOutsideKind, moved, withChanges } from "../items.ts";
+import {
+  convertedRecord,
+  counted,
+  fieldsOutsideKind,
+  itemOf,
+  moved,
+  recordOf,
+  withChanges,
+  type ItemRecord,
+} from "../items.ts";
 
 export interface TastikClientSources {
   now(): string;
@@ -52,7 +74,10 @@ export interface LocalTastikClientOptions
 }
 
 type Operation = keyof TastikClient;
-type StoredList = Omit<ListDetail, "itemCount" | "doneCount">;
+type StoredList = Omit<ListDetail, "itemCount" | "doneCount" | "items" | "preferences"> & {
+  readonly records: readonly ItemRecord[];
+  readonly preferences?: ListPreferences;
+};
 
 function fail(status: number, error: ApiErrorCode): never {
   throw new TastikApiError(status, { error });
@@ -85,6 +110,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   const newId = () => options.newId?.() ?? localId();
   const { listsPerAccount, itemsPerList } = options.limits ?? limits;
   let lists: StoredList[] = [];
+  let preferences: AccountPreferences = newAccountPreferences;
   const nextCall = new Map<Operation, () => Promise<void>>();
 
   function setNext(operation: Operation, action: () => Promise<void>) {
@@ -112,16 +138,32 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   }
 
   function findItem(list: StoredList, itemId: string) {
-    return list.items.find((item) => item.id === itemId) ?? fail(404, "item_not_found");
+    const record = list.records.find((entry) => entry.id === itemId);
+    return record ? itemOf(record) : fail(404, "item_not_found");
   }
 
-  function summary({ items, ...list }: StoredList): List {
-    const { itemCount, doneCount } = counted({ ...list, items, itemCount: 0, doneCount: 0 });
-    return { ...list, itemCount, doneCount };
+  function detail({ records, preferences: chosen, ...list }: StoredList): ListDetail {
+    return counted({
+      ...list,
+      items: records.map(itemOf),
+      preferences: chosen ?? newListPreferences,
+      itemCount: 0,
+      doneCount: 0,
+    });
   }
 
-  function detail(list: StoredList): ListDetail {
-    return counted({ ...list, itemCount: 0, doneCount: 0 });
+  function summary(list: StoredList): List {
+    const { items: _items, preferences: _preferences, ...rest } = detail(list);
+    return rest;
+  }
+
+  function withItems(list: StoredList, items: readonly Item[], updatedAt: string): StoredList {
+    const previous = new Map(list.records.map((record) => [record.id, record]));
+    return {
+      ...list,
+      updatedAt,
+      records: items.map((item) => recordOf(item, previous.get(item.id))),
+    };
   }
 
   function replaceList(next: StoredList) {
@@ -129,7 +171,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   }
 
   function createList(input: CreateList): List {
-    const { id, name, kind, showTotal } = parse(createListSchema, input);
+    const { id, name, kind, showTotal, ...settings } = parse(createListSchema, input);
     if (lists.length >= listsPerAccount) fail(409, "list_limit_reached");
     if (lists.some((list) => list.id === id)) fail(409, "id_taken");
     const createdAt = now();
@@ -137,10 +179,12 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       id,
       name,
       kind,
+      ...newListDefaults,
+      ...settings,
       showTotal: showTotal ?? kind === "calculator",
       createdAt,
       updatedAt: createdAt,
-      items: [],
+      records: [],
     };
     lists = [list, ...lists];
     return checked(listSchema, summary(list));
@@ -152,12 +196,12 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
     if (list.kind !== "multi" && kind !== list.kind) fail(400, "item_kind_not_allowed");
     if (fieldsOutsideKind(kind, fields).length > 0) fail(400, "invalid_input");
-    if (list.items.length >= itemsPerList) fail(409, "item_limit_reached");
-    if (lists.some((entry) => entry.items.some((item) => item.id === id))) fail(409, "id_taken");
+    if (list.records.length >= itemsPerList) fail(409, "item_limit_reached");
+    if (lists.some((entry) => entry.records.some((item) => item.id === id))) fail(409, "id_taken");
     const createdAt = now();
     const base = { id, listId, name, createdAt, updatedAt: createdAt };
     const item = withChanges({ ...base, kind, ...newItemDefaults[kind] } as Item, fields);
-    replaceList({ ...list, updatedAt: createdAt, items: [...list.items, item] });
+    replaceList({ ...list, updatedAt: createdAt, records: [...list.records, recordOf(item)] });
     return checked(itemSchema, item);
   }
 
@@ -174,6 +218,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     async deleteAccount() {
       await account.methods.deleteAccount();
       lists = [];
+      preferences = newAccountPreferences;
     },
     lastEmail: account.lastEmail,
     openLink: account.openLink,
@@ -210,14 +255,56 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       await begin("updateList");
       const list = findList(listId);
       const changes = parse(updateListSchema, input);
-      const next = {
-        ...list,
-        name: changes.name ?? list.name,
-        showTotal: changes.showTotal ?? list.showTotal,
-        updatedAt: now(),
-      };
+      const updatedAt = now();
+      const kind = changes.kind ?? list.kind;
+      const records =
+        kind === list.kind || kind === "multi"
+          ? list.records
+          : list.records.map((record) =>
+              record.kind === kind ? record : { ...convertedRecord(record, kind), updatedAt },
+            );
+      const defined = Object.fromEntries(
+        Object.entries(changes).filter(([, value]) => value !== undefined),
+      );
+      const next = { ...list, ...defined, kind, records, updatedAt };
       replaceList(next);
       return checked(listSchema, summary(next));
+    },
+    async duplicateList(listId: string, input: DuplicateList) {
+      await begin("duplicateList");
+      const source = findList(listId);
+      const { id, name } = parse(duplicateListSchema, input);
+      if (lists.length >= listsPerAccount) fail(409, "list_limit_reached");
+      if (lists.some((list) => list.id === id)) fail(409, "id_taken");
+      const createdAt = now();
+      const copy: StoredList = {
+        ...source,
+        id,
+        name,
+        createdAt,
+        updatedAt: createdAt,
+        records: source.records.map((record) => ({ ...record, id: newId(), listId: id })),
+      };
+      lists = [copy, ...lists];
+      return checked(listSchema, summary(copy));
+    },
+    async updateListPreferences(listId: string, input: UpdateListPreferences) {
+      await begin("updateListPreferences");
+      const list = findList(listId);
+      const changes = parse(updateListPreferencesSchema, input);
+      const next = { ...(list.preferences ?? newListPreferences), ...changes };
+      replaceList({ ...list, preferences: next });
+      return checked(listPreferencesSchema, next);
+    },
+    async preferences(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("preferences");
+      return checked(accountPreferencesSchema, preferences);
+    },
+    async updatePreferences(input: UpdateAccountPreferences) {
+      await begin("updatePreferences");
+      preferences = { ...preferences, ...parse(updateAccountPreferencesSchema, input) };
+      return checked(accountPreferencesSchema, preferences);
     },
     async deleteList(listId: string) {
       await begin("deleteList");
@@ -236,11 +323,8 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       if (fieldsOutsideKind(item.kind, changes).length > 0) fail(400, "invalid_input");
       const updatedAt = now();
       const next = { ...withChanges(item, changes), updatedAt };
-      replaceList({
-        ...list,
-        updatedAt,
-        items: list.items.map((entry) => (entry.id === itemId ? next : entry)),
-      });
+      const items = detail(list).items.map((entry) => (entry.id === itemId ? next : entry));
+      replaceList(withItems(list, items, updatedAt));
       return checked(itemSchema, next);
     },
     async moveItem(listId: string, itemId: string, input: MoveItem) {
@@ -252,10 +336,10 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       if (move.before === itemId) fail(400, "invalid_input");
       if (move.before !== null) findItem(list, move.before);
       const updatedAt = now();
-      const items = moved(list.items, itemId, move).map((entry) =>
+      const items = moved(detail(list).items, itemId, move).map((entry) =>
         entry.id === itemId ? { ...entry, updatedAt } : entry,
       );
-      const next = { ...list, updatedAt, items };
+      const next = withItems(list, items, updatedAt);
       replaceList(next);
       return checked(listDetailSchema, detail(next));
     },
@@ -266,7 +350,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       replaceList({
         ...list,
         updatedAt: now(),
-        items: list.items.filter((item) => item.id !== itemId),
+        records: list.records.filter((record) => record.id !== itemId),
       });
     },
   } satisfies TastikClient & {
