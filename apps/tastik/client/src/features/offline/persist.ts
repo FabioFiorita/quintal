@@ -69,10 +69,13 @@ export function restoredCache(text: string): PersistedClient {
       queries: queries.filter(
         (query) => keptQuerySchema(query.queryKey)?.safeParse(query.state.data).success === true,
       ),
-      mutations: mutations.filter(
-        (mutation) =>
-          mutation.state.isPaused && isQueuedChange(mutation.mutationKey, mutation.state.variables),
-      ),
+      mutations: mutations
+        .filter(
+          (mutation) =>
+            mutation.state.status === "pending" &&
+            isQueuedChange(mutation.mutationKey, mutation.state.variables),
+        )
+        .map((mutation) => ({ ...mutation, state: { ...mutation.state, isPaused: true } })),
     },
   };
 }
@@ -97,7 +100,7 @@ export async function keepOffline(
       shouldDehydrateQuery: (query) =>
         query.state.status === "success" && keptQuerySchema(query.queryKey) !== undefined,
       shouldDehydrateMutation: (mutation) =>
-        mutation.state.isPaused &&
+        mutation.state.status === "pending" &&
         isQueuedChange(mutation.options.mutationKey, mutation.state.variables),
     },
   });
