@@ -4,6 +4,7 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { checkProductionBuild } from "./vite-check-production.ts";
+import { installableApp } from "./vite-service-worker.ts";
 
 export default defineConfig({
   base: process.env.TASTIK_WEB_BASE ?? "/app/",
@@ -18,6 +19,7 @@ export default defineConfig({
     }),
     tailwindcss(),
     checkProductionBuild(),
+    installableApp(),
   ],
   resolve: { tsconfigPaths: true },
   server: { host: "127.0.0.1", port: 5220 },
