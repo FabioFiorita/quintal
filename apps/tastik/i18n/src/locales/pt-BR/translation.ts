@@ -122,7 +122,7 @@ export default {
   "privacy.account.3":
     "Para cada aparelho em que você entra, o Tastik guarda um registro de acesso com o seu endereço IP e navegador, para proteger a sua conta. Sair da conta apaga esse registro; se não, ele para de valer depois de 7 dias sem uso.",
   "privacy.account.4":
-    "Na web, um cookie mantém você conectado. É o único cookie que o Tastik usa, e o site em si não usa nenhum.",
+    "Na web, um cookie mantém você conectado. É o único cookie que o próprio Tastik usa, e o site não usa nenhum. Se você assinar pela web, o formulário de pagamento do Stripe pode usar cookies próprios.",
   "privacy.collect.title": "Visitas e erros",
   "privacy.collect.1":
     "O site e o app contam as telas abertas e registram erros pelo PostHog. Nada disso fica ligado à sua conta nem ao seu e-mail.",
@@ -288,5 +288,5 @@ export default {
   "deleteAccount.action": "Apagar conta",
   "deleteAccount.confirm": "Apagar sua conta?",
   "deleteAccount.detail":
-    "O Tastik apaga {{email}} e todas as listas dela. Não dá para desfazer. Apagar a conta não cancela uma assinatura; cancele onde você assinou.",
+    "O Tastik apaga a conta {{email}} e todas as listas dela. Não dá para desfazer. Apagar a conta não cancela uma assinatura; cancele onde você assinou.",
 } as const satisfies Record<keyof typeof en, string>;
