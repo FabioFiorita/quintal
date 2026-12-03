@@ -130,7 +130,7 @@ export default {
     "If you write to {{email}}, Resend receives and keeps the message, and Fábio answers it from there. Your address and message are used only to answer you, and are deleted once they're no longer needed.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
-    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the sign-in codes and handles support email. PostHog stores visit and error records, in the United States.",
+    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the sign-in codes and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions: it gets your account's ID and what you bought, never your lists. Payments go through the App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
   "privacy.keep.title": "How long it's kept",
   "privacy.keep.1":
     "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",

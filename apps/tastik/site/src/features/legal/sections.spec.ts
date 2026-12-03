@@ -45,7 +45,8 @@ describe("the privacy, terms and support pages", () => {
       .flatMap((section) => section.paragraphs)
       .map((key) => legalText(t, "en", key))
       .join(" ");
-    for (const service of ["PostHog", "Resend", "Cloudflare"]) expect(text).toContain(service);
+    for (const service of ["PostHog", "Resend", "Cloudflare", "RevenueCat", "Stripe"])
+      expect(text).toContain(service);
   });
 
   it("states the fair-use limits the server enforces, written for each language", () => {
