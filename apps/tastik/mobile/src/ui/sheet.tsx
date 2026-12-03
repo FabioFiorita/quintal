@@ -25,7 +25,7 @@ export function Sheet({
           accessibilityRole="button"
           accessibilityLabel={closeLabel}
           onPress={onClose}
-          className="absolute inset-0 bg-black/40"
+          className="absolute inset-0 bg-foreground/30 dark:bg-background/70"
         />
         <View
           accessibilityViewIsModal
