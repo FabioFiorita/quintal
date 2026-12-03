@@ -263,6 +263,13 @@ export function listStore(binding: D1Database): ListStore {
         touchList(item.listId, item.updatedAt),
       ]);
     },
+    async applyItemChanges(listId, { updated, deleted, updatedAt }) {
+      await db.batch([
+        touchList(listId, updatedAt),
+        db.delete(items).where(and(eq(items.listId, listId), inArray(items.id, deleted))),
+        ...updated.map(({ id, ...record }) => db.update(items).set(record).where(eq(items.id, id))),
+      ]);
+    },
     async deleteItem(listId, itemId, updatedAt) {
       await db.batch([
         db.delete(items).where(and(eq(items.listId, listId), eq(items.id, itemId))),

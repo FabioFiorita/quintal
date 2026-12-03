@@ -182,6 +182,10 @@ export interface ListStore {
   saveAccountPreferences(accountId: string, preferences: AccountPreferences): Promise<void>;
   listIdTaken(listId: string): Promise<boolean>;
   updateItem(record: ItemRecord): Promise<void>;
+  applyItemChanges(
+    listId: string,
+    changes: { updated: ItemRecord[]; deleted: string[]; updatedAt: string },
+  ): Promise<void>;
   moveItem(item: Item, before: string | null): Promise<void>;
   deleteItem(listId: string, itemId: string, updatedAt: string): Promise<void>;
 }
@@ -551,4 +555,65 @@ export async function moveItem(
 export async function deleteItem(context: ListsContext, listId: string, itemId: string) {
   await ownedItem(context, listId, itemId);
   await context.store.deleteItem(listId, itemId, context.now());
+}
+
+export type BulkItems =
+  | { action: "complete" | "reopen"; itemIds?: string[] }
+  | { action: "delete"; itemIds: string[] }
+  | { action: "deleteCompleted" | "reverseSigns" };
+
+function recordIsDone(record: ItemRecord) {
+  return record.kind === "kanban" ? record.stage === "done" : record.done === true;
+}
+
+function ticked(record: ItemRecord, done: boolean): ItemRecord {
+  if (record.kind !== "kanban") return record.done === done ? record : { ...record, done };
+  if (done) return record.stage === "done" ? record : { ...record, stage: "done" };
+  return record.stage === "done" ? { ...record, stage: "todo" } : record;
+}
+
+export async function bulkChangeItems(
+  context: ListsContext,
+  listId: string,
+  change: BulkItems,
+): Promise<ListDetail> {
+  await ownedList(context, listId);
+  const records = await context.store.itemRecords(listId);
+  const updatedAt = context.now();
+  const chosen = (record: ItemRecord) =>
+    !("itemIds" in change) || change.itemIds === undefined || change.itemIds.includes(record.id);
+  let updated: ItemRecord[] = [];
+  let deleted: string[] = [];
+  switch (change.action) {
+    case "complete":
+    case "reopen": {
+      const done = change.action === "complete";
+      updated = records.filter(chosen).flatMap((record) => {
+        const next = ticked(record, done);
+        return next === record ? [] : [next];
+      });
+      break;
+    }
+    case "delete":
+      deleted = records.filter(chosen).map((record) => record.id);
+      break;
+    case "deleteCompleted":
+      deleted = records.filter(recordIsDone).map((record) => record.id);
+      break;
+    case "reverseSigns":
+      updated = records
+        .filter((record) => record.kind === "calculator" && (record.amount ?? 0) !== 0)
+        .map((record) => ({
+          ...record,
+          amount: -(record.amount ?? 0),
+          version: record.version + 1,
+        }));
+      break;
+  }
+  await context.store.applyItemChanges(listId, {
+    updated: updated.map((record) => ({ ...record, updatedAt })),
+    deleted,
+    updatedAt,
+  });
+  return getList(context, listId);
 }

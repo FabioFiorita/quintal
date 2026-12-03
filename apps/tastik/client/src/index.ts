@@ -46,6 +46,11 @@ export {
   useDeleteItem,
   type DeleteItemVariables,
 } from "./features/lists/delete-item.ts";
+export {
+  bulkItemsMutationOptions,
+  useBulkItems,
+  type BulkItemsVariables,
+} from "./features/lists/bulk-items.ts";
 export { deleteListMutationOptions, useDeleteList } from "./features/lists/delete-list.ts";
 export {
   duplicateItemMutationOptions,

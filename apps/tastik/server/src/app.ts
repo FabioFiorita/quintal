@@ -10,6 +10,7 @@ import { authRoute, type AccountsDependencies } from "./features/accounts/routes
 import { ListsError } from "./features/lists/domain.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
+import { bulkItemsRoute } from "./features/lists/routes/bulk-items.ts";
 import { deleteItemRoute } from "./features/lists/routes/delete-item.ts";
 import { duplicateItemRoute } from "./features/lists/routes/duplicate-item.ts";
 import { deleteListRoute } from "./features/lists/routes/delete-list.ts";
@@ -82,6 +83,7 @@ export function createApp() {
     .route("/", updateItemRoute)
     .route("/", moveItemRoute)
     .route("/", duplicateItemRoute)
+    .route("/", bulkItemsRoute)
     .route("/", deleteItemRoute);
 }
 
