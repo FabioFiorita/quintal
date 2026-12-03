@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, matchesGlob } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
@@ -59,6 +59,13 @@ const planted: Record<string, Planted> = {
   },
   "no-restricted-properties:Date.now": { source: "export const at = Date.now();" },
   "no-restricted-properties:performance.now": { source: "export const at = performance.now();" },
+  "no-restricted-properties:toSorted": { source: "export const sorted = [2, 1].toSorted();" },
+  "no-restricted-properties:Array.fromAsync": { source: "export const all = Array.fromAsync([]);" },
+  "no-restricted-properties:crypto": { source: "export const id = crypto.randomUUID();" },
+  "no-restricted-properties:Intl.Segmenter": {
+    source: "export const words = new Intl.Segmenter();",
+  },
+  "no-restricted-properties:RegExp.escape": { source: 'export const dot = RegExp.escape(".");' },
   "test-rules/no-test-overrides": {
     source: 'import { test } from "vitest";\ntest("runs", () => {}, 500);',
   },
@@ -109,12 +116,17 @@ const entryLists: Record<string, (options: Record<string, unknown>) => string[]>
 function entries(rule: string, setting: unknown): string[] {
   const [, ...options] = Array.isArray(setting) ? setting : [setting];
   if (rule === "no-restricted-properties")
-    return (options as { object: string; property: string }[]).map(
-      ({ object, property }) => `${rule}:${object}.${property}`,
+    return (options as { object?: string; property?: string }[]).map(
+      ({ object, property }) => `${rule}:${[object, property].filter(Boolean).join(".")}`,
     );
   const list = entryLists[rule];
   if (!list) return [rule];
   return list(options[0] as Record<string, unknown>).map((name) => `${rule}:${name}`);
+}
+
+function appPart(glob: string): string {
+  const part = /^apps\/\*\/(?:\{([^,}]+)|([^/{*]+)\/)/.exec(glob);
+  return part?.[1] ?? part?.[2] ?? "site";
 }
 
 function samplePath(glob: string, directory: string, needsJsx: boolean): string {
@@ -123,7 +135,7 @@ function samplePath(glob: string, directory: string, needsJsx: boolean): string 
   const base = glob.startsWith("packages/")
     ? `packages/${directory}/src`
     : glob.startsWith("apps/")
-      ? `apps/${directory}/site/src`
+      ? `apps/${directory}/${appPart(glob)}/src`
       : `tooling/lint/${directory}`;
   return `${base}/sample${spec}.${extension}`;
 }
@@ -258,4 +270,28 @@ test("the repository lint ignores an app folder's own config that turns rules of
     (main ?? "").split(/\s+/).slice(1),
   );
   expect(reports(lines, source, "no-source-comments"), lines.join("\n")).toBe(true);
+});
+
+test("the Hermes rule covers every workspace package the mobile apps bundle", () => {
+  const config = JSON.parse(readFileSync(join(root, ".oxlintrc.json"), "utf8")) as Config;
+  const hermes = config.overrides.find(({ rules }) =>
+    JSON.stringify(rules["no-restricted-properties"] ?? []).includes("toSorted"),
+  );
+  expect(hermes, ".oxlintrc.json restricts what Hermes lacks").toBeDefined();
+  const mobileApps = readdirSync(join(root, "apps")).filter((product) =>
+    existsSync(join(root, "apps", product, "mobile/package.json")),
+  );
+  const bundled = mobileApps.flatMap((product) => {
+    const manifest = JSON.parse(
+      readFileSync(join(root, "apps", product, "mobile/package.json"), "utf8"),
+    ) as { dependencies?: Record<string, string> };
+    const parts = Object.entries(manifest.dependencies ?? {})
+      .filter(([, version]) => version.startsWith("workspace:"))
+      .map(([name]) => name.replace(`@${product}/`, ""));
+    return ["mobile", ...parts].map((part) => `apps/${product}/${part}/src/sample.ts`);
+  });
+  expect(mobileApps.length).toBeGreaterThan(0);
+  expect(bundled.filter((path) => !hermes!.files.some((glob) => matchesGlob(path, glob)))).toEqual(
+    [],
+  );
 });

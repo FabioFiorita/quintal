@@ -69,9 +69,15 @@ function checked<Schema extends z.ZodType>(schema: Schema, value: unknown): z.ou
   return result.data;
 }
 
+function localId() {
+  return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (digit) =>
+    (Number(digit) ^ (Math.floor(Math.random() * 16) >> (Number(digit) / 4))).toString(16),
+  );
+}
+
 export function createLocalTastikClient(options: LocalTastikClientOptions = {}) {
   const now = () => options.now?.() ?? new Date().toISOString();
-  const newId = () => options.newId?.() ?? crypto.randomUUID();
+  const newId = () => options.newId?.() ?? localId();
   const { listsPerAccount, itemsPerList } = options.limits ?? limits;
   let lists: StoredList[] = [];
   const nextCall = new Map<Operation, () => Promise<void>>();
