@@ -32,6 +32,7 @@ export function Text({
 }) {
   return (
     <NativeText
+      key={struck ? "struck" : "plain"}
       numberOfLines={lines}
       className={`font-sans ${variants[variant]} ${center ? "text-center" : ""} ${struck ? "text-text-quiet line-through" : ""}`}
       accessibilityRole={roles[variant]}
