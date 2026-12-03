@@ -1,5 +1,6 @@
 import {
   type BulkItems,
+  type CreateItem,
   itemFields,
   newItemDefaults,
   versionedItemFields,
@@ -192,6 +193,28 @@ export function withChanges(source: Item, changes: UpdateItem): Item {
     case "kanban":
       return { ...item, name, stage: changes.stage ?? item.stage };
   }
+}
+
+export function newItem(
+  list: Pick<List, "id" | "kind">,
+  input: CreateItem,
+  createdAt: string,
+): Item {
+  const { id, kind: requested, name, ...fields } = input;
+  const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
+  const base = {
+    id,
+    listId: list.id,
+    name,
+    notes: "",
+    url: null,
+    tagId: null,
+    version: 1,
+    createdAt,
+    updatedAt: createdAt,
+  };
+  const item = withChanges({ ...base, kind, ...newItemDefaults[kind] } as Item, fields);
+  return { ...item, version: 1 };
 }
 
 export function moved(items: readonly Item[], itemId: string, move: MoveItem): Item[] {

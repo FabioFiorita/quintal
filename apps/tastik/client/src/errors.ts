@@ -21,3 +21,15 @@ export class TastikContractError extends Error {
     this.status = status;
   }
 }
+
+export class TastikOfflineError extends Error {
+  constructor() {
+    super("This change needs a connection to Tastik.");
+    this.name = "TastikOfflineError";
+  }
+}
+
+export function isTransient(error: unknown) {
+  if (error instanceof TastikApiError) return error.status === 429 || error.status >= 500;
+  return !(error instanceof TastikContractError || error instanceof TastikOfflineError);
+}

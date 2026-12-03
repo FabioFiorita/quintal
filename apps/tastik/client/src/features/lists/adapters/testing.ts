@@ -1,11 +1,15 @@
 import { limits, type ApiErrorCode, type ListKind } from "@tastik/contracts";
-import { QueryClient } from "@tanstack/react-query";
-import { beforeEach, describe, expect, test } from "vitest";
+import { onlineManager, QueryClient } from "@tanstack/react-query";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import { TastikApiError } from "../../../errors.ts";
+import { keepOffline } from "../../offline/persist.ts";
+import { createTastikQueryClient } from "../../offline/query-client.ts";
+import { memoryOfflineStorage } from "../../offline/testing.ts";
 import { createItemMutationOptions } from "../create-item.ts";
 import { listQueryOptions } from "../list.ts";
 import { listsQueryOptions } from "../lists.ts";
+import { updateItemMutationOptions } from "../update-item.ts";
 import type { TastikClientSources } from "./local.ts";
 
 const testLimits = { listsPerAccount: 5, itemsPerList: 5, tagsPerList: 3, searchResults: 50 };
@@ -909,6 +913,57 @@ export function testTastikClient(
         409,
         "list_limit_reached",
       );
+    });
+
+    test("keeps an add and a tick made offline across a restart and sends them in order", async () => {
+      const storage = memoryOfflineStorage();
+      const list = await listOf("simple");
+      const detail = listQueryOptions(client, list.id);
+      const before = createTastikQueryClient(client);
+      await before.fetchQuery(detail);
+      const stopBefore = await keepOffline(before, storage, { throttleTime: 0 });
+      onlineManager.setOnline(false);
+      try {
+        const itemId = client.newId();
+        const mutations = before.getMutationCache();
+        void mutations
+          .build(before, createItemMutationOptions(client))
+          .execute({ listId: list.id, item: { id: itemId, name: "Passport" } })
+          .catch(() => undefined);
+        void mutations
+          .build(before, updateItemMutationOptions(client))
+          .execute({ listId: list.id, itemId, changes: { done: true } })
+          .catch(() => undefined);
+        await vi.waitFor(() =>
+          expect(before.getQueryData(detail.queryKey)?.items).toMatchObject([
+            { id: itemId, name: "Passport", done: true },
+          ]),
+        );
+        await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(2));
+        stopBefore();
+        before.clear();
+
+        const after = createTastikQueryClient(client);
+        const stopAfter = await keepOffline(after, storage, { throttleTime: 0 });
+        after.mount();
+        try {
+          expect(after.getQueryData(detail.queryKey)?.items).toMatchObject([
+            { id: itemId, done: true },
+          ]);
+          expect(after.isMutating()).toBe(2);
+          onlineManager.setOnline(true);
+          await vi.waitFor(() => expect(after.isMutating()).toBe(0));
+          expect((await client.getList(list.id)).items).toMatchObject([
+            { id: itemId, name: "Passport", done: true },
+          ]);
+        } finally {
+          stopAfter();
+          after.unmount();
+          after.clear();
+        }
+      } finally {
+        onlineManager.setOnline(true);
+      }
     });
 
     test("refreshes the cached lists and list after adding an item", async () => {

@@ -1,5 +1,6 @@
 import type { ListDetail } from "@tastik/contracts";
 import type { QueryClient } from "@tanstack/react-query";
+import { isTransient } from "../../errors.ts";
 
 export const listsKey = ["tastik", "lists"] as const;
 
@@ -36,6 +37,24 @@ export function refreshLists(queryClient: QueryClient) {
 export const itemChange = {
   mutationKey: ["tastik", "item-change"],
   scope: { id: "tastik-item-change" },
+} as const;
+
+export const queuedRetries = 3;
+
+function retryTransient(failureCount: number, error: unknown) {
+  return failureCount < queuedRetries && isTransient(error);
+}
+
+export const addItemChange = {
+  mutationKey: [...itemChange.mutationKey, "add"],
+  scope: itemChange.scope,
+  retry: retryTransient,
+} as const;
+
+export const updateItemChange = {
+  mutationKey: [...itemChange.mutationKey, "update"],
+  scope: itemChange.scope,
+  retry: retryTransient,
 } as const;
 
 export const listChange = {

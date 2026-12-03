@@ -130,15 +130,17 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     expect(await client.listLists()).toEqual([]);
   });
 
-  test("says when a tick didn't save, puts it back, and clears the message once a change saves", async () => {
+  test("tries a tick again, then says it didn't save, puts it back, and clears the message once a change saves", async () => {
     const { client, listId } = await openList([
       { name: "Groceries", kind: "simple", items: [{ name: "Eggs" }, { name: "Milk" }] },
     ]);
     const eggs = page.getByRole("checkbox", { name: "Eggs" });
-    client.failNext("updateItem", new Error("The connection dropped."));
+    const connection = dropConnection(client, ["updateItem"]);
     await eggs.click();
     await expect.element(saveMessage(didntSave)).toBeVisible();
     await expect.element(eggs).not.toBeChecked();
+    expect(connection.failures("updateItem")).toBe(4);
+    connection.restore();
     await page.getByRole("checkbox", { name: "Milk" }).click();
     await expect.element(saveMessage(didntSave)).not.toBeInTheDocument();
     expect((await client.getList(listId)).doneCount).toBe(1);
