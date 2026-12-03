@@ -65,20 +65,13 @@ function electronEnvironment() {
   ) as Record<string, string>;
 }
 
-export async function openLink(
+export async function handOverLink(
   app: string,
-  sandbox: SandboxMode,
   { profile, link }: { profile: string; link: string },
 ) {
   await exec(
     electron,
-    [
-      "--ozone-platform=headless",
-      ...(sandbox === "unsandboxed" ? ["--no-sandbox"] : []),
-      `--user-data-dir=${profile}`,
-      app,
-      link,
-    ],
+    ["--ozone-platform=headless", "--no-sandbox", `--user-data-dir=${profile}`, app, link],
     { env: electronEnvironment(), timeout: 30_000 },
   );
 }

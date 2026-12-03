@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, inject, test } from "vitest";
 import type { ElectronApplication, Page } from "playwright";
 import { refuseInMemoryClient } from "../scripts/build.ts";
-import { launchDesktop, newProfile, openLink } from "./launch.ts";
+import { launchDesktop, handOverLink, newProfile } from "./launch.ts";
 
 let desktop: ElectronApplication;
 let page: Page;
@@ -52,7 +52,7 @@ test("opens a list from a tastik link while the app is running", async () => {
   const id = page.url().split("/").at(-1);
   await page.getByRole("link", { name: "Tastik, your lists" }).click();
   await expect.poll(() => heading().textContent()).toBe("Your lists");
-  await openLink(inject("desktopApp"), inject("electronSandboxMode"), {
+  await handOverLink(inject("desktopApp"), {
     profile,
     link: `tastik://lists/${id}`,
   });

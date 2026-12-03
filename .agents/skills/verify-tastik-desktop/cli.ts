@@ -4,9 +4,8 @@ import { fileURLToPath } from "node:url";
 import { buildDesktop, desktopDirectory } from "../../../apps/tastik/desktop/scripts/build.ts";
 import {
   ensureElectron,
-  openLink,
+  handOverLink,
   sandboxMode,
-  type SandboxMode,
 } from "../../../apps/tastik/desktop/testing/launch.ts";
 import { features } from "../../../apps/tastik/web/features.ts";
 import { BrowserDriver } from "../../../tooling/verify/browser.ts";
@@ -110,14 +109,11 @@ class VerifyTastikDesktop extends VerifyCli {
         run: async ([link]: string[], id: string) => {
           const run = await readRun(id);
           if (!run || !link) throw new Error("Start a run, then pass a tastik:// link.");
-          const details = (await this.runDetails(run.directory)) as {
-            build: string;
-            sandbox?: SandboxMode;
-          };
+          const details = await this.runDetails(run.directory);
           if (details.build !== "development") {
             throw new Error("deep-link delivers links to development runs only.");
           }
-          await openLink(join(run.directory, "app"), details.sandbox ?? "sandboxed", {
+          await handOverLink(join(run.directory, "app"), {
             profile: profileOf(run.directory),
             link,
           });
