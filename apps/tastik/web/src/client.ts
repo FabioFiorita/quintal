@@ -18,8 +18,13 @@ export async function startClient(): Promise<{ client: TastikClient; subscribe?:
   const desktop = window.tastikDesktop;
   if (desktop) {
     return {
-      client: createTastikClient(api ?? window.location.origin, { session: desktop.session }),
+      client: createTastikClient(api ?? window.location.origin, {
+        session: desktop.session,
+        newId: () => crypto.randomUUID(),
+      }),
     };
   }
-  return { client: createTastikClient(window.location.origin) };
+  return {
+    client: createTastikClient(window.location.origin, { newId: () => crypto.randomUUID() }),
+  };
 }

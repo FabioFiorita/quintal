@@ -33,7 +33,7 @@ test("starts from seeded lists in the order given", async () => {
 test("a held call has no effect until released", async () => {
   const client = createLocalTastikClient();
   const release = client.holdNext("createList");
-  const creation = client.createList({ name: "Packing", kind: "simple" });
+  const creation = client.createList({ id: client.newId(), name: "Packing", kind: "simple" });
   expect(await client.listLists()).toEqual([]);
   release();
   expect(await client.listLists()).toEqual([await creation]);

@@ -37,12 +37,16 @@ export function testTastikClient(
     });
 
     async function listOf(kind: ListKind) {
-      return client.createList({ name: `A ${kind} list`, kind });
+      return client.createList({ id: client.newId(), name: `A ${kind} list`, kind });
     }
 
     test("starts empty, then returns the normalized list", async () => {
       expect(await client.listLists()).toEqual([]);
-      const list = await client.createList({ name: "  Weekend \t trip  ", kind: "simple" });
+      const list = await client.createList({
+        id: client.newId(),
+        name: "  Weekend \t trip  ",
+        kind: "simple",
+      });
       expect(list).toEqual({
         id: "00000000-0000-4000-8000-000000000001",
         name: "Weekend trip",
@@ -57,14 +61,41 @@ export function testTastikClient(
       expect(await client.getList(list.id)).toEqual({ ...list, items: [] });
     });
 
+    test("keeps the id the device made and refuses one already used", async () => {
+      const id = "0190a5e2-7c3b-7d1e-9f00-0000000000aa";
+      const list = await client.createList({ id, name: "Packing", kind: "simple" });
+      expect(list.id).toBe(id);
+      await rejectsWith(client.createList({ id, name: "Again", kind: "simple" }), 409, "id_taken");
+      const item = await client.createItem(list.id, { id: client.newId(), name: "Passport" });
+      await rejectsWith(
+        client.createItem(list.id, { id: item.id, name: "Passport again" }),
+        409,
+        "id_taken",
+      );
+      expect((await client.getList(list.id)).items).toEqual([item]);
+    });
+
     test("shows the total on calculator lists unless asked otherwise", async () => {
       expect((await listOf("calculator")).showTotal).toBe(true);
       expect(
-        (await client.createList({ name: "Split", kind: "calculator", showTotal: false }))
-          .showTotal,
+        (
+          await client.createList({
+            id: client.newId(),
+            name: "Split",
+            kind: "calculator",
+            showTotal: false,
+          })
+        ).showTotal,
       ).toBe(false);
       expect(
-        (await client.createList({ name: "Move", kind: "multi", showTotal: true })).showTotal,
+        (
+          await client.createList({
+            id: client.newId(),
+            name: "Move",
+            kind: "multi",
+            showTotal: true,
+          })
+        ).showTotal,
       ).toBe(true);
     });
 
@@ -84,7 +115,11 @@ export function testTastikClient(
     test.each([" \t ", "a".repeat(limits.nameLength + 1)])(
       "rejects a list name outside the valid length",
       async (name) => {
-        await rejectsWith(client.createList({ name, kind: "simple" }), 400, "invalid_input");
+        await rejectsWith(
+          client.createList({ id: client.newId(), name, kind: "simple" }),
+          400,
+          "invalid_input",
+        );
         expect(await client.listLists()).toEqual([]);
       },
     );
@@ -99,7 +134,7 @@ export function testTastikClient(
 
     test("deletes a list with its items", async () => {
       const list = await listOf("simple");
-      await client.createItem(list.id, { name: "Passport" });
+      await client.createItem(list.id, { id: client.newId(), name: "Passport" });
       await client.deleteList(list.id);
       expect(await client.listLists()).toEqual([]);
       await rejectsWith(client.getList(list.id), 404, "list_not_found");
@@ -115,8 +150,8 @@ export function testTastikClient(
       } as const;
       for (const kind of ["simple", "stepper", "calculator", "kanban"] as const) {
         const list = await listOf(kind);
-        const first = await client.createItem(list.id, { name: " Lemons " });
-        const second = await client.createItem(list.id, { name: "Eggs" });
+        const first = await client.createItem(list.id, { id: client.newId(), name: " Lemons " });
+        const second = await client.createItem(list.id, { id: client.newId(), name: "Eggs" });
         expect(first).toEqual({
           id: expect.any(String),
           listId: list.id,
@@ -134,23 +169,37 @@ export function testTastikClient(
     test("adds items with their starting values", async () => {
       const stepper = await listOf("stepper");
       expect(
-        await client.createItem(stepper.id, { name: "Eggs", count: 12, step: 6, done: true }),
+        await client.createItem(stepper.id, {
+          id: client.newId(),
+          name: "Eggs",
+          count: 12,
+          step: 6,
+          done: true,
+        }),
       ).toMatchObject({ count: 12, step: 6, done: true });
       const calculator = await listOf("calculator");
       expect(
-        await client.createItem(calculator.id, { name: "Refund", amount: -24.5 }),
+        await client.createItem(calculator.id, {
+          id: client.newId(),
+          name: "Refund",
+          amount: -24.5,
+        }),
       ).toMatchObject({ amount: -24.5 });
       const kanban = await listOf("kanban");
-      expect(await client.createItem(kanban.id, { name: "Plumber", stage: "doing" })).toMatchObject(
-        { stage: "doing" },
-      );
+      expect(
+        await client.createItem(kanban.id, { id: client.newId(), name: "Plumber", stage: "doing" }),
+      ).toMatchObject({ stage: "doing" });
     });
 
     test("a multi list holds every item kind and starts new items as simple", async () => {
       const list = await listOf("multi");
-      expect(await client.createItem(list.id, { name: "Van" })).toMatchObject({ kind: "simple" });
+      expect(await client.createItem(list.id, { id: client.newId(), name: "Van" })).toMatchObject({
+        kind: "simple",
+      });
       for (const kind of ["stepper", "calculator", "kanban"] as const) {
-        expect(await client.createItem(list.id, { name: kind, kind })).toMatchObject({ kind });
+        expect(
+          await client.createItem(list.id, { id: client.newId(), name: kind, kind }),
+        ).toMatchObject({ kind });
       }
       expect((await client.getList(list.id)).items.map((item) => item.kind)).toEqual([
         "simple",
@@ -163,7 +212,7 @@ export function testTastikClient(
     test("other lists refuse items of another kind", async () => {
       const list = await listOf("simple");
       await rejectsWith(
-        client.createItem(list.id, { name: "Boxes", kind: "stepper" }),
+        client.createItem(list.id, { id: client.newId(), name: "Boxes", kind: "stepper" }),
         400,
         "item_kind_not_allowed",
       );
@@ -181,7 +230,7 @@ export function testTastikClient(
     ] as const)("refuses a %s item with %o", async (kind, fields) => {
       const list = await listOf(kind);
       await rejectsWith(
-        client.createItem(list.id, { name: "Thing", ...fields }),
+        client.createItem(list.id, { id: client.newId(), name: "Thing", ...fields }),
         400,
         "invalid_input",
       );
@@ -189,7 +238,7 @@ export function testTastikClient(
 
     test("updates an item, its list's counts and the list's time", async () => {
       const list = await listOf("stepper");
-      const item = await client.createItem(list.id, { name: "Lemons" });
+      const item = await client.createItem(list.id, { id: client.newId(), name: "Lemons" });
       now = later;
       const updated = await client.updateItem(list.id, item.id, {
         name: "Limes",
@@ -209,14 +258,18 @@ export function testTastikClient(
 
     test("counts a kanban item as done when it reaches Done", async () => {
       const list = await listOf("kanban");
-      const item = await client.createItem(list.id, { name: "Tiles" });
+      const item = await client.createItem(list.id, { id: client.newId(), name: "Tiles" });
       await client.updateItem(list.id, item.id, { stage: "done" });
       expect(await client.getList(list.id)).toMatchObject({ doneCount: 1 });
     });
 
     test("refuses changes that don't belong to the item's kind", async () => {
       const list = await listOf("multi");
-      const item = await client.createItem(list.id, { name: "Books", kind: "kanban" });
+      const item = await client.createItem(list.id, {
+        id: client.newId(),
+        name: "Books",
+        kind: "kanban",
+      });
       await rejectsWith(client.updateItem(list.id, item.id, { done: true }), 400, "invalid_input");
       await rejectsWith(client.updateItem(list.id, item.id, { name: " " }), 400, "invalid_input");
       expect((await client.getList(list.id)).items).toEqual([item]);
@@ -225,9 +278,9 @@ export function testTastikClient(
     test("moves an item in front of another, to the end, and across kanban stages", async () => {
       const list = await listOf("kanban");
       const [a, b, c] = [
-        await client.createItem(list.id, { name: "A" }),
-        await client.createItem(list.id, { name: "B" }),
-        await client.createItem(list.id, { name: "C" }),
+        await client.createItem(list.id, { id: client.newId(), name: "A" }),
+        await client.createItem(list.id, { id: client.newId(), name: "B" }),
+        await client.createItem(list.id, { id: client.newId(), name: "C" }),
       ];
       const ids = async () => (await client.getList(list.id)).items.map((item) => item.name);
       now = later;
@@ -252,7 +305,7 @@ export function testTastikClient(
 
     test("refuses a move to a stage outside kanban, or in front of a missing item", async () => {
       const list = await listOf("multi");
-      const item = await client.createItem(list.id, { name: "Van" });
+      const item = await client.createItem(list.id, { id: client.newId(), name: "Van" });
       await rejectsWith(
         client.moveItem(list.id, item.id, { before: null, stage: "done" }),
         400,
@@ -272,8 +325,8 @@ export function testTastikClient(
 
     test("deletes an item", async () => {
       const list = await listOf("simple");
-      const keep = await client.createItem(list.id, { name: "Keep" });
-      const drop = await client.createItem(list.id, { name: "Drop" });
+      const keep = await client.createItem(list.id, { id: client.newId(), name: "Keep" });
+      const drop = await client.createItem(list.id, { id: client.newId(), name: "Drop" });
       await client.deleteItem(list.id, drop.id);
       expect(await client.getList(list.id)).toMatchObject({ itemCount: 1, items: [keep] });
       await rejectsWith(client.deleteItem(list.id, drop.id), 404, "item_not_found");
@@ -283,7 +336,11 @@ export function testTastikClient(
       const list = await listOf("simple");
       await rejectsWith(client.getList(missing), 404, "list_not_found");
       await rejectsWith(client.updateList(missing, { name: "X" }), 404, "list_not_found");
-      await rejectsWith(client.createItem(missing, { name: "X" }), 404, "list_not_found");
+      await rejectsWith(
+        client.createItem(missing, { id: client.newId(), name: "X" }),
+        404,
+        "list_not_found",
+      );
       await rejectsWith(client.updateItem(list.id, missing, { name: "X" }), 404, "item_not_found");
       await rejectsWith(client.deleteItem(list.id, missing), 404, "item_not_found");
     });
@@ -291,10 +348,10 @@ export function testTastikClient(
     test("stops at the item limit for a list", async () => {
       const list = await listOf("simple");
       for (let index = 0; index < testLimits.itemsPerList; index++) {
-        await client.createItem(list.id, { name: `Item ${index}` });
+        await client.createItem(list.id, { id: client.newId(), name: `Item ${index}` });
       }
       await rejectsWith(
-        client.createItem(list.id, { name: "One more" }),
+        client.createItem(list.id, { id: client.newId(), name: "One more" }),
         409,
         "item_limit_reached",
       );
@@ -302,10 +359,10 @@ export function testTastikClient(
 
     test("stops at the list limit for an account", async () => {
       for (let index = 0; index < testLimits.listsPerAccount; index++) {
-        await client.createList({ name: `List ${index}`, kind: "simple" });
+        await client.createList({ id: client.newId(), name: `List ${index}`, kind: "simple" });
       }
       await rejectsWith(
-        client.createList({ name: "One more", kind: "simple" }),
+        client.createList({ id: client.newId(), name: "One more", kind: "simple" }),
         409,
         "list_limit_reached",
       );
@@ -322,7 +379,10 @@ export function testTastikClient(
         const mutation = queryClient
           .getMutationCache()
           .build(queryClient, createItemMutationOptions(client));
-        const item = await mutation.execute({ listId: list.id, item: { name: "Passport" } });
+        const item = await mutation.execute({
+          listId: list.id,
+          item: { id: client.newId(), name: "Passport" },
+        });
         expect(queryClient.getQueryState(lists.queryKey)?.isInvalidated).toBe(true);
         expect(queryClient.getQueryState(detail.queryKey)?.isInvalidated).toBe(true);
         expect((await queryClient.fetchQuery(detail)).items).toEqual([item]);

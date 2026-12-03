@@ -16,7 +16,6 @@ import {
 
 export interface ListsDependencies extends SubscriptionsDependencies {
   lists: ListStore;
-  newId: () => string;
   now: () => string;
   accountId: (request: Request) => Promise<string | null>;
   limits: ListRules["limits"];
@@ -38,7 +37,7 @@ export const errorResponses = {
   401: error("Not signed in"),
   402: error("The account has no active subscription"),
   404: error("The list or item doesn't exist for this account"),
-  409: error("A fair-use limit was reached"),
+  409: error("A fair-use limit was reached, or the id is already used"),
   429: error("Too many changes in the last minute"),
   503: error("The subscription couldn't be checked; try again"),
 };
@@ -57,6 +56,7 @@ export const statusFor: Record<ListsErrorCode, 400 | 401 | 404 | 409 | 429> = {
   list_limit_reached: 409,
   item_limit_reached: 409,
   too_many_changes: 429,
+  id_taken: 409,
 };
 
 const invalidInput: Hook<unknown, ListsEnv, string, unknown> = (result, context) => {
@@ -68,12 +68,12 @@ export function listRoutes() {
 }
 
 export async function listsContext(context: Context<ListsEnv>): Promise<ListsContext> {
-  const { lists, newId, now, accountId, limits, allowChange } = context.env;
+  const { lists, now, accountId, limits, allowChange } = context.env;
   const ownerId = await accountId(context.req.raw);
   if (!ownerId) throw new ListsError("not_signed_in");
   if (context.req.method !== "GET" && !(await allowChange(ownerId))) {
     throw new ListsError("too_many_changes");
   }
   await requireSubscription(subscriptionsContext(context.env), ownerId);
-  return { store: lists, rules: { limits, itemFields, newItemDefaults }, ownerId, newId, now };
+  return { store: lists, rules: { limits, itemFields, newItemDefaults }, ownerId, now };
 }

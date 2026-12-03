@@ -1,4 +1,5 @@
 import { createTastikClient, type SessionStore, type TastikClient } from "@tastik/client";
+import { randomUUID } from "expo-crypto";
 import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";
 
 const sessionKey = "tastik.session";
@@ -17,5 +18,5 @@ export function startClient(): TastikClient {
   if (!server) {
     throw new Error("Set EXPO_PUBLIC_TASTIK_SERVER when building the Tastik app for release.");
   }
-  return createTastikClient(server, { session: secureSessionStore });
+  return createTastikClient(server, { session: secureSessionStore, newId: randomUUID });
 }

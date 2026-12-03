@@ -14,7 +14,7 @@ import { subscriptionStore } from "./src/features/subscriptions/store.ts";
 export const testOrigin = "http://tastik.test";
 
 export async function createTestApp(
-  overrides: Partial<Pick<ListsDependencies, "newId" | "now">> & {
+  overrides: Partial<Pick<ListsDependencies, "now">> & {
     limits?: () => ListsDependencies["limits"] | undefined;
     onSignInCode?: (message: SignInCodeMessage) => void;
   } = {},
@@ -56,7 +56,6 @@ export async function createTestApp(
       auth,
       allowSignInCode: async () => !blocked.signInCodes,
       lists,
-      newId: overrides.newId ?? (() => crypto.randomUUID()),
       now: overrides.now ?? (() => new Date().toISOString()),
       accountId: auth.accountId,
       allowChange: async () => !blocked.changes,

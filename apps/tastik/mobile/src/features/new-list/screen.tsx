@@ -1,4 +1,4 @@
-import { useCreateList } from "@tastik/client";
+import { useCreateList, useNewId } from "@tastik/client";
 import { listKinds, type ListKind } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -11,6 +11,7 @@ export function NewListScreen() {
   const router = useRouter();
   const { analytics } = useIntegrations();
   const createList = useCreateList();
+  const newId = useNewId();
   const [name, setName] = useState("");
   const [kind, setKind] = useState<ListKind>("simple");
   const [problem, setProblem] = useState<string>();
@@ -23,7 +24,7 @@ export function NewListScreen() {
     }
     setProblem(undefined);
     createList.mutate(
-      { name: valid, kind },
+      { id: newId(), name: valid, kind },
       {
         onSuccess: (list) => {
           analytics.listCreated(list.kind);

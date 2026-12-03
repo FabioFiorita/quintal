@@ -15,6 +15,7 @@ import type {
 } from "@tastik/contracts";
 
 export interface TastikClient {
+  readonly newId: () => string;
   listLists(signal?: AbortSignal): Promise<Lists>;
   getList(listId: string, signal?: AbortSignal): Promise<ListDetail>;
   createList(input: CreateList): Promise<List>;

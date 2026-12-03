@@ -116,6 +116,14 @@ export function listStore(binding: D1Database): ListStore {
       const [row] = await db.select({ total: count() }).from(items).where(eq(items.listId, listId));
       return row?.total ?? 0;
     },
+    async listIdTaken(listId) {
+      const [row] = await db.select({ id: lists.id }).from(lists).where(eq(lists.id, listId));
+      return row !== undefined;
+    },
+    async itemIdTaken(itemId) {
+      const [row] = await db.select({ id: items.id }).from(items).where(eq(items.id, itemId));
+      return row !== undefined;
+    },
     async insertList(ownerId, list: List) {
       await db.insert(lists).values({ ...list, ownerId });
     },

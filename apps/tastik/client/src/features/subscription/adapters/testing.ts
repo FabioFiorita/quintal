@@ -17,7 +17,7 @@ export function testTastikSubscription(
       expect(await client.subscription()).toEqual({ active: false, expiresAt: null });
       await rejectsWith(client.listLists(), 402, "subscription_required");
       await rejectsWith(
-        client.createList({ name: "Packing", kind: "simple" }),
+        client.createList({ id: client.newId(), name: "Packing", kind: "simple" }),
         402,
         "subscription_required",
       );
