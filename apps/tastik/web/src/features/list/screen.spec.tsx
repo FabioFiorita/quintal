@@ -2,7 +2,7 @@ import { TastikApiError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { useTestApp } from "../../testing.tsx";
+import { dropConnection, useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("a list at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
@@ -142,6 +142,31 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await page.getByRole("checkbox", { name: "Milk" }).click();
     await expect.element(saveMessage(didntSave)).not.toBeInTheDocument();
     expect((await client.getList(listId)).doneCount).toBe(1);
+  });
+
+  test("keeps the list on screen when the connection drops during a change", async () => {
+    const { client } = await openList([
+      { name: "Groceries", kind: "simple", items: [{ name: "Eggs" }, { name: "Milk" }] },
+    ]);
+    await expect.element(page.getByRole("checkbox", { name: "Eggs" })).toBeVisible();
+    const connection = dropConnection(client, ["updateItem", "getList", "listLists"]);
+    await page.getByRole("checkbox", { name: "Eggs" }).click();
+    await expect.poll(() => connection.failures("getList")).toBeGreaterThan(0);
+    await expect.element(saveMessage(didntSave)).toBeVisible();
+    await expect.element(heading()).toHaveTextContent("Groceries");
+    await expect.element(page.getByRole("checkbox", { name: "Eggs" })).not.toBeChecked();
+    await expect.element(page.getByRole("checkbox", { name: "Milk" })).toBeVisible();
+    await expect.element(page.getByText("This list didn't open.")).not.toBeInTheDocument();
+  });
+
+  test("says the list didn't open once it's gone, even with a copy on screen", async () => {
+    const { client, listId } = await openList([
+      { name: "Groceries", kind: "simple", items: [{ name: "Eggs" }] },
+    ]);
+    await expect.element(heading()).toHaveTextContent("Groceries");
+    await client.deleteList(listId);
+    await page.getByRole("checkbox", { name: "Eggs" }).click();
+    await expect.element(page.getByText("This list didn't open.")).toBeVisible();
   });
 
   test("says when changes come too fast, for a kanban move and a deleted item", async () => {

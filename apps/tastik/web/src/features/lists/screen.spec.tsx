@@ -1,7 +1,7 @@
 import { TastikApiError } from "@tastik/client";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { useTestApp } from "../../testing.tsx";
+import { dropConnection, useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
@@ -42,6 +42,18 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     await expect.element(page.getByText("Your lists didn't load.")).toBeVisible();
     await page.getByRole("button", { name: "Try again" }).click();
     await expect.element(page.getByText("No lists yet. Make your first one below.")).toBeVisible();
+  });
+
+  test("keeps the lists on screen when the connection drops while they refresh", async () => {
+    const client = open("/", { lists: [{ name: "Packing", kind: "simple" }] });
+    await page.getByRole("link", { name: /Packing/ }).click();
+    await expect.element(heading()).toHaveTextContent("Packing");
+    const connection = dropConnection(client, ["listLists"]);
+    await page.getByRole("link", { name: /Your lists/ }).click();
+    await expect.poll(() => connection.failures("listLists")).toBeGreaterThan(0);
+    await expect.element(heading()).toHaveTextContent("Your lists");
+    await expect.element(page.getByRole("link", { name: /Packing/ })).toBeVisible();
+    await expect.element(page.getByText("Your lists didn't load.")).not.toBeInTheDocument();
   });
 
   test("creates a list of the chosen kind and opens it", async () => {

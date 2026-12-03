@@ -23,7 +23,7 @@ export function ListsScreen() {
           <Notice tone="status">
             <p>{t("lists.loading")}</p>
           </Notice>
-        ) : lists.isError ? (
+        ) : lists.data === undefined ? (
           <Notice tone="alert">
             <p>{t(loadFailure(lists.error, "lists.loadFailure"))}</p>
             <Button tone="solid" type="button" onClick={() => void lists.refetch()}>

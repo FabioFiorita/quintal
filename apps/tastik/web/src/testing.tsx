@@ -83,3 +83,26 @@ export function useTestApp(width: number) {
 
   return { state, open };
 }
+
+export function dropConnection<Client extends object>(
+  client: Client,
+  operations: (keyof Client)[],
+) {
+  const failed = new Map<keyof Client, number>();
+  const originals = operations.map((operation) => [operation, client[operation]] as const);
+  for (const operation of operations) {
+    Object.assign(client, {
+      [operation]: async () => {
+        failed.set(operation, (failed.get(operation) ?? 0) + 1);
+        throw new TypeError("Failed to fetch");
+      },
+    });
+  }
+  return {
+    failures: (operation: keyof Client) => failed.get(operation) ?? 0,
+    restore: () => {
+      for (const [operation, original] of originals)
+        Object.assign(client, { [operation]: original });
+    },
+  };
+}
