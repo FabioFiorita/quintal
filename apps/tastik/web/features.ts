@@ -4,6 +4,7 @@ import { errorContextSchema } from "./src/integrations/error-reporting/reports.t
 import { screens } from "./src/screens.ts";
 
 const paths: Record<(typeof screens)[number], string> = {
+  sign_in: "/app/sign-in",
   lists: "/app/",
   list: "/app/lists/<id>",
   not_found: "/app/nowhere",
@@ -21,11 +22,13 @@ export function features() {
               const t = translator(locale);
               return [
                 locale,
-                screen === "lists"
-                  ? t("lists.title")
-                  : screen === "list"
-                    ? t("list.back")
-                    : t("app.notFound"),
+                screen === "sign_in"
+                  ? t("signIn.title")
+                  : screen === "lists"
+                    ? t("lists.title")
+                    : screen === "list"
+                      ? t("list.back")
+                      : t("app.notFound"),
               ];
             }),
           ),

@@ -11,7 +11,7 @@ import { ItemRow } from "./item-row.tsx";
 import { KanbanBoard } from "./kanban-board.tsx";
 import { ListTitle } from "./list-title.tsx";
 
-const route = getRouteApi("/lists/$listId");
+const route = getRouteApi("/_signedIn/lists/$listId");
 
 export function ListScreen() {
   const { t, locale } = useLanguage();

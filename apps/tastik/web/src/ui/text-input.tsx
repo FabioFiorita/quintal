@@ -8,6 +8,9 @@ export function TextInput({
   invalid,
   description,
   focusOnMount,
+  type,
+  autoComplete,
+  inputMode,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -16,6 +19,9 @@ export function TextInput({
   invalid?: boolean;
   description?: string;
   focusOnMount?: boolean;
+  type?: "text" | "email";
+  autoComplete?: "off" | "email" | "one-time-code";
+  inputMode?: "text" | "email" | "numeric";
 }) {
   return (
     <Input
@@ -27,7 +33,9 @@ export function TextInput({
       aria-label={label}
       aria-invalid={invalid || undefined}
       aria-description={description}
-      autoComplete="off"
+      type={type ?? "text"}
+      autoComplete={autoComplete ?? "off"}
+      inputMode={inputMode}
     />
   );
 }

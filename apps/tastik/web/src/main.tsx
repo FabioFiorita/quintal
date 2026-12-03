@@ -1,13 +1,14 @@
-import { createLocalTastikClient } from "@tastik/client/local";
 import { translator } from "@tastik/i18n";
 import { createRoot } from "react-dom/client";
 import { createTastikQueryClient, createTastikRouter, TastikWeb } from "./app.tsx";
+import { startClient } from "./client.ts";
 import { startIntegrations } from "./integrations/startup.ts";
 import { preferredLocale } from "./language.tsx";
 
-const integrations = await startIntegrations();
+const [integrations, client] = await Promise.all([startIntegrations(), startClient()]);
 const locale = preferredLocale(navigator.languages);
-const router = createTastikRouter(integrations, locale);
+const queryClient = createTastikQueryClient();
+const router = createTastikRouter(integrations, locale, { client, queryClient });
 
 window.addEventListener("error", (event) =>
   integrations.reporting.report(event.error ?? event.message, {
@@ -25,10 +26,10 @@ document.documentElement.lang = locale;
 document.title = translator(locale)("app.title");
 createRoot(root).render(
   <TastikWeb
-    client={createLocalTastikClient()}
+    client={client}
     integrations={integrations}
     locale={locale}
-    queryClient={createTastikQueryClient()}
+    queryClient={queryClient}
     router={router}
   />,
 );

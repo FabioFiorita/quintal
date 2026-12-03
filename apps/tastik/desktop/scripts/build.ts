@@ -20,6 +20,7 @@ export async function buildDesktop(directory: string, { development = false } = 
         NODE_ENV: "production",
         TASTIK_WEB_BASE: "/",
         VITE_TASTIK_INTEGRATIONS: development ? "local" : "posthog",
+        VITE_TASTIK_API: "local",
       },
     },
   );
