@@ -30,17 +30,20 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
 
   function open(path: string, locale: Locale = "en") {
     const integrations = { analytics: analytics.analytics, reporting: errors.reporting };
+    const client = createLocalTastikClient();
+    const queryClient = createTastikQueryClient();
     const router = createTastikRouter(
       integrations,
       locale,
+      { client, queryClient },
       createMemoryHistory({ initialEntries: [path] }),
     );
     root.render(
       <TastikWeb
-        client={createLocalTastikClient()}
+        client={client}
         integrations={integrations}
         locale={locale}
-        queryClient={createTastikQueryClient()}
+        queryClient={queryClient}
         router={router}
       />,
     );

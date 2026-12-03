@@ -9,68 +9,116 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
+import { Route as SignedInRouteImport } from './routes/_signedIn'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SignedInIndexRouteImport } from './routes/_signedIn/index'
+import { Route as SignedInListsListIdRouteImport } from './routes/_signedIn/lists.$listId'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const SignedInRoute = SignedInRouteImport.update({
+  id: '/_signedIn',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ListsListIdRoute = ListsListIdRouteImport.update({
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignedInIndexRoute = SignedInIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInListsListIdRoute = SignedInListsListIdRouteImport.update({
   id: '/lists/$listId',
   path: '/lists/$listId',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SignedInRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/lists/$listId': typeof ListsListIdRoute
+  '/': typeof SignedInIndexRoute
+  '/sign-in': typeof SignInRoute
+  '/lists/$listId': typeof SignedInListsListIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/lists/$listId': typeof ListsListIdRoute
+  '/sign-in': typeof SignInRoute
+  '/': typeof SignedInIndexRoute
+  '/lists/$listId': typeof SignedInListsListIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/lists/$listId': typeof ListsListIdRoute
+  '/_signedIn': typeof SignedInRouteWithChildren
+  '/sign-in': typeof SignInRoute
+  '/_signedIn/': typeof SignedInIndexRoute
+  '/_signedIn/lists/$listId': typeof SignedInListsListIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/lists/$listId'
+  fullPaths: '/' | '/sign-in' | '/lists/$listId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/lists/$listId'
-  id: '__root__' | '/' | '/lists/$listId'
+  to: '/sign-in' | '/' | '/lists/$listId'
+  id:
+    | '__root__'
+    | '/_signedIn'
+    | '/sign-in'
+    | '/_signedIn/'
+    | '/_signedIn/lists/$listId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  ListsListIdRoute: typeof ListsListIdRoute
+  SignedInRoute: typeof SignedInRouteWithChildren
+  SignInRoute: typeof SignInRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_signedIn': {
+      id: '/_signedIn'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof SignedInRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lists/$listId': {
-      id: '/lists/$listId'
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_signedIn/': {
+      id: '/_signedIn/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof SignedInIndexRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/lists/$listId': {
+      id: '/_signedIn/lists/$listId'
       path: '/lists/$listId'
       fullPath: '/lists/$listId'
-      preLoaderRoute: typeof ListsListIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SignedInListsListIdRouteImport
+      parentRoute: typeof SignedInRoute
     }
   }
 }
 
+interface SignedInRouteChildren {
+  SignedInIndexRoute: typeof SignedInIndexRoute
+  SignedInListsListIdRoute: typeof SignedInListsListIdRoute
+}
+
+const SignedInRouteChildren: SignedInRouteChildren = {
+  SignedInIndexRoute: SignedInIndexRoute,
+  SignedInListsListIdRoute: SignedInListsListIdRoute,
+}
+
+const SignedInRouteWithChildren = SignedInRoute._addFileChildren(
+  SignedInRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  ListsListIdRoute: ListsListIdRoute,
+  SignedInRoute: SignedInRouteWithChildren,
+  SignInRoute: SignInRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

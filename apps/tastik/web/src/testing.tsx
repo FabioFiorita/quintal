@@ -37,22 +37,26 @@ export function useTestApp(width: number) {
     {
       locale = "en",
       lists,
+      signedOut = false,
       before,
     }: {
       locale?: Locale;
       lists?: LocalTastikClientOptions["lists"];
+      signedOut?: boolean;
       before?: (client: ReturnType<typeof createLocalTastikClient>) => void;
     } = {},
   ) {
-    state.client = createLocalTastikClient({ lists });
+    state.client = createLocalTastikClient({ lists, account: signedOut ? null : undefined });
     before?.(state.client);
     const integrations = {
       analytics: state.analytics.analytics,
       reporting: state.errors.reporting,
     };
+    const queryClient = createTastikQueryClient();
     state.router = createTastikRouter(
       integrations,
       locale,
+      { client: state.client, queryClient },
       createMemoryHistory({ initialEntries: [path] }),
     );
     state.root.render(
@@ -60,7 +64,7 @@ export function useTestApp(width: number) {
         client={state.client}
         integrations={integrations}
         locale={locale}
-        queryClient={createTastikQueryClient()}
+        queryClient={queryClient}
         router={state.router}
       />,
     );

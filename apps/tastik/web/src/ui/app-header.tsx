@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 
-export function AppHeader({ homeLabel }: { homeLabel: string }) {
+export function AppHeader({ homeLabel, account }: { homeLabel: string; account?: ReactNode }) {
   return (
     <header className="flex min-h-18 items-center justify-between gap-2">
       <Link
@@ -17,6 +18,7 @@ export function AppHeader({ homeLabel }: { homeLabel: string }) {
         />
         Tastik
       </Link>
+      {account}
     </header>
   );
 }

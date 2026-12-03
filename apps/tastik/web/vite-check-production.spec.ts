@@ -4,6 +4,7 @@ import { localModulesIn, releaseProblem } from "./vite-check-production.ts";
 
 const local = fileURLToPath(new URL("./src/integrations/analytics/local.ts", import.meta.url));
 const posthog = fileURLToPath(new URL("./src/integrations/analytics/posthog.ts", import.meta.url));
+const localClient = fileURLToPath(import.meta.resolve("@tastik/client/local"));
 
 describe("the release build check", () => {
   it("refuses a release build without a PostHog key", () => {
@@ -21,7 +22,8 @@ describe("the release build check", () => {
       },
       "index.css": { type: "asset" as const },
     };
-    expect(localModulesIn(bundle)).toEqual([local]);
+    expect(localModulesIn(bundle, {})).toEqual([local]);
+    expect(localModulesIn(bundle, { VITE_TASTIK_INTEGRATIONS: "local" })).toEqual([]);
   });
 
   it("passes a bundle where the local integration was left out", () => {
@@ -31,6 +33,14 @@ describe("the release build check", () => {
         modules: { [local]: { renderedLength: 0 }, [posthog]: { renderedLength: 900 } },
       },
     };
-    expect(localModulesIn(bundle)).toEqual([]);
+    expect(localModulesIn(bundle, {})).toEqual([]);
+  });
+
+  it("finds the in-memory client in a release bundle unless it was asked for", () => {
+    const bundle = {
+      "client.js": { type: "chunk" as const, modules: { [localClient]: { renderedLength: 4000 } } },
+    };
+    expect(localModulesIn(bundle, {})).toEqual([localClient]);
+    expect(localModulesIn(bundle, { VITE_TASTIK_API: "local" })).toEqual([]);
   });
 });

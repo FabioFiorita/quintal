@@ -1,4 +1,9 @@
-import { TastikClientProvider, type TastikClient } from "@tastik/client";
+import {
+  sessionQueryOptions,
+  TastikApiError,
+  TastikClientProvider,
+  type TastikClient,
+} from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider, type RouterHistory } from "@tanstack/react-router";
@@ -20,14 +25,25 @@ declare module "@tanstack/react-router" {
 
 export type TastikRouter = ReturnType<typeof createTastikRouter>;
 
+export interface TastikRouterContext {
+  client: TastikClient;
+  queryClient: QueryClient;
+}
+
+function signedOut(error: unknown) {
+  return error instanceof TastikApiError && error.body.error === "not_signed_in";
+}
+
 export function createTastikRouter(
   { analytics, reporting }: Integrations,
   locale: Locale,
+  context: TastikRouterContext,
   history?: RouterHistory,
 ) {
   const router = createRouter({
     routeTree,
     history,
+    context,
     basepath: import.meta.env.BASE_URL,
     defaultOnCatch: (error) => reporting.report(error, { where: "screen", screen: screen() }),
   });
@@ -42,6 +58,21 @@ export function createTastikRouter(
     if (current !== "unknown" && (!fromLocation || pathChanged)) {
       analytics.screenViewed({ screen: current, locale });
     }
+  });
+  function endSession(error: unknown) {
+    if (!signedOut(error)) return;
+    context.queryClient.setQueryData(sessionQueryOptions(context.client).queryKey, null);
+    if (screen() === "sign_in") return;
+    void router.navigate({
+      to: "/sign-in",
+      search: { next: router.state.location.href, ended: true },
+    });
+  }
+  context.queryClient.getQueryCache().subscribe((event) => {
+    if (event.type === "updated" && event.action.type === "error") endSession(event.action.error);
+  });
+  context.queryClient.getMutationCache().subscribe((event) => {
+    if (event.type === "updated" && event.action.type === "error") endSession(event.action.error);
   });
   return { router, screen };
 }

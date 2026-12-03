@@ -85,6 +85,10 @@ class VerifyTastikWeb extends VerifyCli {
         "eval",
         `({ analytics: window.__tastik?.analytics() ?? null, errors: window.__tastik?.errors() ?? null })`,
       ]),
+      "sign-in-code": command("sign-in-code <email>", 1, ([email]) => [
+        "eval",
+        `window.__tastikSignInCode?.(${JSON.stringify(email)}) ?? null`,
+      ]),
       drag: {
         usage: "drag <card> <column>",
         run: async (args: string[], id: string) => {
