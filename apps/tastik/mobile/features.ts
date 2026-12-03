@@ -1,6 +1,7 @@
 import { locales, translator } from "@tastik/i18n";
 import { eventSchemas, screens } from "./src/integrations/analytics/events.ts";
 import { errorContextSchema } from "./src/integrations/error-reporting/reports.ts";
+import { hapticEvents } from "./src/integrations/haptics/haptics.ts";
 
 export function features() {
   return {
@@ -33,5 +34,6 @@ export function features() {
       Object.entries(eventSchemas).map(([event, schema]) => [event, Object.keys(schema.shape)]),
     ),
     errorReports: Object.keys(errorContextSchema.shape),
+    haptics: hapticEvents,
   };
 }

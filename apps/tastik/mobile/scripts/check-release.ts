@@ -50,6 +50,7 @@ try {
     "mobile/src/integrations/error-reporting/posthog.ts",
     "node_modules/posthog-react-native/dist/posthog-rn.js",
     "mobile/src/integrations/purchases/revenuecat.ts",
+    "mobile/src/integrations/haptics/expo.ts",
     "client/src/features/lists/adapters/http.ts",
     "client/src/features/account/adapters/http.ts",
   ]) {
@@ -62,6 +63,7 @@ try {
     "mobile/src/integrations/analytics/local.ts",
     "mobile/src/integrations/error-reporting/local.ts",
     "mobile/src/integrations/purchases/local.ts",
+    "mobile/src/integrations/haptics/local.ts",
     "client/src/features/lists/adapters/local.ts",
     "client/src/features/account/adapters/local.ts",
   ]) {
