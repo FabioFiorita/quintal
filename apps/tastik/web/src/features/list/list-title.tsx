@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import { ListSettings } from "./list-settings.tsx";
+import { ManageTags } from "./manage-tags.tsx";
 import { Button } from "../../ui/shadcn/button.tsx";
 import { Input } from "../../ui/shadcn/input.tsx";
 
@@ -56,6 +57,7 @@ export function ListTitle({ list }: { list: ListDetail }) {
           {t("list.rename")}
         </Button>
         <ListSettings list={list} />
+        <ManageTags list={list} />
         <Confirm
           trigger={t("list.delete")}
           title={t("list.deleteTitle", { name: list.name })}

@@ -1,6 +1,8 @@
 import {
   TastikApiError,
   listTotal,
+  taggedWith,
+  tagSections,
   visibleItems,
   useItemChangeFailure,
   useList,
@@ -15,6 +17,7 @@ import { Alert, AlertAction, AlertDescription } from "../../ui/shadcn/alert.tsx"
 import { Button, buttonVariants } from "../../ui/shadcn/button.tsx";
 import { Card, CardContent } from "../../ui/shadcn/card.tsx";
 import { AppPage } from "../../app-page.tsx";
+import { MenuSelect } from "../../ui/menu-select.tsx";
 import { RollingNumber } from "../../ui/rolling-number.tsx";
 import { AddItemForm } from "./add-item-form.tsx";
 import { ItemEditor, type Editing } from "./item-editor.tsx";
@@ -26,6 +29,7 @@ import { ListView } from "./list-view.tsx";
 import { SelectableRow, SelectionBar } from "./selection.tsx";
 
 const route = getRouteApi("/_signedIn/lists/$listId");
+const allItems = "all";
 
 export function ListScreen() {
   const { t, locale } = useLanguage();
@@ -36,6 +40,7 @@ export function ListScreen() {
   const number = numbers(locale);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [selection, setSelection] = useState<string[] | null>(null);
+  const [filterId, setFilterId] = useState<string>();
   const back = (
     <Link to="/" className={buttonVariants({ variant: "ghost", className: "-ml-3 w-fit" })}>
       ← {t("list.back")}
@@ -77,9 +82,14 @@ export function ListScreen() {
   }
 
   const total = listTotal(detail.items);
-  const shown = visibleItems(detail.items, detail.preferences);
   const showTotal = detail.showTotal && detail.items.some((item) => item.kind === "calculator");
-  const pool = detail.kind === "kanban" ? detail.items : shown;
+  const filter = detail.tags.some((tag) => tag.id === filterId) ? filterId : undefined;
+  const pool = taggedWith(
+    detail.kind === "kanban" ? detail.items : visibleItems(detail.items, detail.preferences),
+    filter,
+  );
+  const sections = tagSections(pool, detail.tags);
+  const grouped = sections.some((section) => section.tag !== null);
   const selected =
     selection === null ? null : selection.filter((id) => pool.some((item) => item.id === id));
 
@@ -101,19 +111,19 @@ export function ListScreen() {
       <Card>
         <CardContent>
           <section aria-label={detail.name} className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              {t(`try.kind.${detail.kind}`)} ·{" "}
-              {t("try.progress", {
-                done: number(detail.doneCount),
-                total: number(detail.itemCount),
-              })}
-            </p>
-            {detail.items.length === 0 ? null : selected === null ? (
-              <div className="flex items-center gap-2">
-                {detail.kind === "kanban" ? null : <ListView list={detail} />}
+            <div className="flex min-h-8 items-center justify-between gap-2">
+              <p className="text-sm text-muted-foreground" aria-live="polite">
+                {t(`try.kind.${detail.kind}`)} ·{" "}
+                {t("try.progress", {
+                  done: number(detail.doneCount),
+                  total: number(detail.itemCount),
+                })}
+              </p>
+              {detail.items.length === 0 || selected !== null ? null : (
                 <ListActions list={detail} onSelect={() => setSelection([])} />
-              </div>
-            ) : (
+              )}
+            </div>
+            {selected !== null ? (
               <SelectionBar
                 list={detail}
                 pool={pool}
@@ -121,10 +131,34 @@ export function ListScreen() {
                 onSelectedChange={setSelection}
                 onFinish={() => setSelection(null)}
               />
+            ) : detail.items.length === 0 ||
+              (detail.kind === "kanban" && detail.tags.length === 0) ? null : (
+              <div className="flex flex-wrap items-center gap-2">
+                {detail.kind === "kanban" ? null : <ListView list={detail} />}
+                {detail.tags.length === 0 ? null : (
+                  <MenuSelect
+                    label={t("tags.filter")}
+                    value={filter ?? allItems}
+                    options={[
+                      { value: allItems, label: t("tags.all") },
+                      ...detail.tags.map((tag) => ({ value: tag.id, label: tag.name })),
+                    ]}
+                    onValueChange={(value) => setFilterId(value === allItems ? undefined : value)}
+                  />
+                )}
+              </div>
             )}
-            {detail.items.length === 0 ? (
-              <p className="py-4 text-muted-foreground">{t("list.empty")}</p>
-            ) : selected !== null && pool.length > 0 ? (
+            {pool.length === 0 ? (
+              <p className="py-4 text-muted-foreground">
+                {t(
+                  detail.items.length === 0
+                    ? "list.empty"
+                    : filter === undefined
+                      ? "list.allHidden"
+                      : "tags.noMatches",
+                )}
+              </p>
+            ) : selected !== null ? (
               <ul className="grid content-start">
                 {pool.map((item) => (
                   <SelectableRow
@@ -144,22 +178,35 @@ export function ListScreen() {
             ) : detail.kind === "kanban" ? (
               <KanbanBoard
                 listId={detail.id}
-                items={detail.items}
+                items={pool}
                 onEdit={(itemId) => setEditing({ itemId })}
               />
-            ) : shown.length === 0 ? (
-              <p className="py-4 text-muted-foreground">{t("list.allHidden")}</p>
             ) : (
-              <ul className="grid content-start">
-                {shown.map((item) => (
-                  <ItemRow
-                    key={item.id}
-                    item={item}
-                    hideCheckbox={detail.hideCheckboxes}
-                    onEdit={() => setEditing({ itemId: item.id })}
-                  />
+              <div className="grid gap-4">
+                {sections.map((section) => (
+                  <section
+                    key={section.tag?.id ?? "untagged"}
+                    aria-label={grouped ? (section.tag?.name ?? t("tags.none")) : undefined}
+                    className="grid gap-1"
+                  >
+                    {grouped ? (
+                      <h2 className="text-sm font-medium text-muted-foreground">
+                        {section.tag?.name ?? t("tags.none")}
+                      </h2>
+                    ) : null}
+                    <ul className="grid content-start">
+                      {section.items.map((item) => (
+                        <ItemRow
+                          key={item.id}
+                          item={item}
+                          hideCheckbox={detail.hideCheckboxes}
+                          onEdit={() => setEditing({ itemId: item.id })}
+                        />
+                      ))}
+                    </ul>
+                  </section>
                 ))}
-              </ul>
+              </div>
             )}
             {showTotal ? (
               <p className="flex items-baseline justify-between border-t pt-3 font-heading text-xl font-semibold">
@@ -170,7 +217,8 @@ export function ListScreen() {
             <AddItemForm
               listId={detail.id}
               listKind={detail.kind}
-              onDetails={() => setEditing({})}
+              tagId={filter}
+              onDetails={() => setEditing({ tagId: filter })}
             />
             <ItemEditor list={detail} editing={editing} onClose={() => setEditing(null)} />
             {itemFailure ? (

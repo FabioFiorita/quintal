@@ -12,14 +12,16 @@ export function ListView({ list }: { list: ListDetail }) {
   const wording = sortWording(t, itemSort);
 
   return (
-    <div className="flex flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <SwitchField
-        label={t("list.showCompleted")}
-        checked={showCompleted}
-        onCheckedChange={(next) =>
-          update.mutate({ listId: list.id, changes: { showCompleted: next } })
-        }
-      />
+    <>
+      <div className="mr-auto">
+        <SwitchField
+          label={t("list.showCompleted")}
+          checked={showCompleted}
+          onCheckedChange={(next) =>
+            update.mutate({ listId: list.id, changes: { showCompleted: next } })
+          }
+        />
+      </div>
       <SortMenu
         label={t("list.sortItems")}
         summary={wording.summary}
@@ -30,6 +32,6 @@ export function ListView({ list }: { list: ListDetail }) {
         orders={wording.orders}
         onSortChange={(next) => update.mutate({ listId: list.id, changes: { itemSort: next } })}
       />
-    </div>
+    </>
   );
 }
