@@ -1,6 +1,7 @@
 import { translator } from "@tastik/i18n";
 import { createRoot } from "react-dom/client";
-import { createTastikQueryClient, createTastikRouter, TastikWeb } from "./app.tsx";
+import { createTastikQueryClient, keepOffline } from "@tastik/client";
+import { createTastikRouter, TastikWeb } from "./app.tsx";
 import { startClient } from "./client.ts";
 import { followColorScheme } from "./color-scheme.ts";
 import { startIntegrations } from "./integrations/startup.ts";
@@ -9,9 +10,10 @@ import { preferredLocale } from "./language.tsx";
 followColorScheme(document.documentElement, matchMedia("(prefers-color-scheme: dark)"));
 
 const locale = preferredLocale(navigator.languages);
-const { client, subscribe } = await startClient();
+const { client, subscribe, keepsData } = await startClient();
 const integrations = await startIntegrations({ locale, onLocalPurchase: subscribe });
-const queryClient = createTastikQueryClient();
+const queryClient = createTastikQueryClient(client);
+if (keepsData) await keepOffline(queryClient, localStorage);
 const router = createTastikRouter(integrations, locale, { client, queryClient });
 
 window.tastikDesktop?.onOpen((path) => void router.router.navigate({ href: path }));

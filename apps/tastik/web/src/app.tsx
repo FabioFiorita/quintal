@@ -5,7 +5,7 @@ import {
   type TastikClient,
 } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createRouter, RouterProvider, type RouterHistory } from "@tanstack/react-router";
 import { IntegrationsProvider } from "./integrations/index.tsx";
 import type { Integrations } from "./integrations/startup.ts";
@@ -90,10 +90,6 @@ export function createTastikRouter(
     if (event.type === "updated" && event.action.type === "error") redirectFor(event.action.error);
   });
   return { router, screen };
-}
-
-export function createTastikQueryClient() {
-  return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 }
 
 export function TastikWeb({

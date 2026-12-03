@@ -1,10 +1,11 @@
+import { createTastikQueryClient } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
 import type { Locale } from "@tastik/i18n";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach } from "vitest";
 import { page } from "vitest/browser";
-import { createTastikQueryClient, createTastikRouter, TastikWeb } from "./app.tsx";
+import { createTastikRouter, TastikWeb } from "./app.tsx";
 import { createLocalAnalytics } from "./integrations/analytics/local.ts";
 import { createLocalErrorReporting } from "./integrations/error-reporting/local.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.ts";
@@ -62,7 +63,7 @@ export function useTestApp(width: number) {
       reporting: state.errors.reporting,
       purchases: state.purchases.purchases,
     };
-    const queryClient = createTastikQueryClient();
+    const queryClient = createTastikQueryClient(state.client);
     queryClient.setDefaultOptions({
       ...queryClient.getDefaultOptions(),
       mutations: { retryDelay: 0 },

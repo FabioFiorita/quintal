@@ -1,10 +1,11 @@
+import { createTastikQueryClient } from "@tastik/client";
 import { createLocalTastikClient } from "@tastik/client/local";
 import type { Locale } from "@tastik/i18n";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { createTastikQueryClient, createTastikRouter, TastikWeb } from "./app.tsx";
+import { createTastikRouter, TastikWeb } from "./app.tsx";
 import { createLocalAnalytics } from "./integrations/analytics/local.ts";
 import { createLocalErrorReporting } from "./integrations/error-reporting/local.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.ts";
@@ -36,7 +37,7 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
       purchases: createLocalPurchases({ locale }).purchases,
     };
     const client = createLocalTastikClient();
-    const queryClient = createTastikQueryClient();
+    const queryClient = createTastikQueryClient(client);
     const router = createTastikRouter(
       integrations,
       locale,
