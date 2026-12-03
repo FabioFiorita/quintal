@@ -10,10 +10,10 @@ const api = "https://tastik.fabiofiorita.com";
 const csp = [
   "default-src 'none'",
   "script-src 'self'",
-  "style-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   "img-src 'self'",
-  `connect-src 'self' ${api} https://us.i.posthog.com`,
+  `connect-src 'self' ${api} https://api.revenuecat.com https://us.i.posthog.com`,
   "base-uri 'none'",
   "form-action 'none'",
   "frame-ancestors 'none'",
