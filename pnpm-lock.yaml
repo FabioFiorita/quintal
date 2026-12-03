@@ -198,6 +198,9 @@ catalogs:
     '@hono/zod-openapi':
       specifier: 1.6.3
       version: 1.6.3
+    '@revenuecat/purchases-js':
+      specifier: 1.79.0
+      version: 1.79.0
     '@rolldown/plugin-babel':
       specifier: 0.3.2
       version: 0.3.2
@@ -770,6 +773,9 @@ importers:
 
   apps/tastik/web:
     dependencies:
+      '@revenuecat/purchases-js':
+        specifier: 'catalog:'
+        version: 1.79.0
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -3681,6 +3687,9 @@ packages:
 
   '@revenuecat/purchases-js@1.78.1':
     resolution: {integrity: sha512-ezNgnA3Y2lng21o3eDl3bpEdxQePC7ecvxXXoztMqBDj47UPaU0CoB8u2wBo8Vt2iJMGW6aFkXBjjkCG0jI4Ow==}
+
+  '@revenuecat/purchases-js@1.79.0':
+    resolution: {integrity: sha512-An89OVsLbWdfq6V5ta51LFhuUainLJf2m3JXyjJNfzo1/B1HBpiLaectV4tGrA/qqu2BsBxmQn7rLTV8vHlhjA==}
 
   '@revenuecat/purchases-typescript-internal@20.16.0':
     resolution: {integrity: sha512-9j5Hkz5dUQOmngs1ADO67alR2j9pO3DwEgtcAwtuo6tSMCOquQaXve3IiM4eQgT2vAjOHzh9NdhLDfAuaL0/Pw==}
@@ -11127,6 +11136,8 @@ snapshots:
       '@revenuecat/purchases-js': 1.78.1
 
   '@revenuecat/purchases-js@1.78.1': {}
+
+  '@revenuecat/purchases-js@1.79.0': {}
 
   '@revenuecat/purchases-typescript-internal@20.16.0': {}
 

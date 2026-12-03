@@ -30,8 +30,8 @@ export interface TastikRouterContext {
   queryClient: QueryClient;
 }
 
-function signedOut(error: unknown) {
-  return error instanceof TastikApiError && error.body.error === "not_signed_in";
+function errorCode(error: unknown) {
+  return error instanceof TastikApiError ? error.body.error : undefined;
 }
 
 export function createTastikRouter(
@@ -59,20 +59,25 @@ export function createTastikRouter(
       analytics.screenViewed({ screen: current, locale });
     }
   });
-  function endSession(error: unknown) {
-    if (!signedOut(error)) return;
-    context.queryClient.setQueryData(sessionQueryOptions(context.client).queryKey, null);
-    if (screen() === "sign_in") return;
-    void router.navigate({
-      to: "/sign-in",
-      search: { next: router.state.location.href, ended: true },
-    });
+  function redirectFor(error: unknown) {
+    const code = errorCode(error);
+    if (code === "not_signed_in") {
+      context.queryClient.setQueryData(sessionQueryOptions(context.client).queryKey, null);
+      if (screen() === "sign_in") return;
+      void router.navigate({
+        to: "/sign-in",
+        search: { next: router.state.location.href, ended: true },
+      });
+    }
+    if (code === "subscription_required" && screen() !== "paywall" && screen() !== "sign_in") {
+      void router.navigate({ to: "/subscribe", search: { next: router.state.location.href } });
+    }
   }
   context.queryClient.getQueryCache().subscribe((event) => {
-    if (event.type === "updated" && event.action.type === "error") endSession(event.action.error);
+    if (event.type === "updated" && event.action.type === "error") redirectFor(event.action.error);
   });
   context.queryClient.getMutationCache().subscribe((event) => {
-    if (event.type === "updated" && event.action.type === "error") endSession(event.action.error);
+    if (event.type === "updated" && event.action.type === "error") redirectFor(event.action.error);
   });
   return { router, screen };
 }

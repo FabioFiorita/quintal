@@ -1,0 +1,104 @@
+import { TastikApiError } from "@tastik/client";
+import { describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { useTestApp } from "../../testing.tsx";
+
+const checkFailed = () => new TastikApiError(503, { error: "subscription_check_failed" });
+
+describe.each([1280, 320])("the paywall at %i pixels", (width) => {
+  const { state, open } = useTestApp(width);
+  const heading = () => page.getByRole("heading", { level: 1 });
+  const yearly = () => page.getByRole("button", { name: "Subscribe yearly" });
+
+  test("shows both plans priced as the site prices them, and opens the lists after buying", async () => {
+    open("/", { subscribed: false, lists: [{ name: "Packing", kind: "simple" }] });
+    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+    await expect.element(page.getByText("$19.99 a year, first week free")).toBeVisible();
+    await expect.element(page.getByText("$0.99 a week")).toBeVisible();
+    expect(document.documentElement.scrollWidth).toBe(width);
+    await yearly().click();
+    await expect.element(heading()).toHaveTextContent("Your lists");
+    await expect.element(page.getByRole("link", { name: /Packing/ })).toBeVisible();
+    expect(state.purchases.read()).toEqual([
+      { user: "local-you@example.com", planId: "$rc_annual" },
+    ]);
+    expect(state.analytics.read()).toEqual([
+      { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
+      { event: "screen_viewed", properties: { screen: "paywall", locale: "en" } },
+      { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
+    ]);
+  });
+
+  test("returns to the address that asked for a subscription", async () => {
+    const client = open("/", { lists: [{ name: "Packing", kind: "simple" }] });
+    client.failNext("getList", new TastikApiError(402, { error: "subscription_required" }));
+    await page.getByRole("link", { name: /Packing/ }).click();
+    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+    const listPath = state.router.router.state.location.search.next;
+    expect(listPath).toMatch(/^\/lists\//);
+    await page.getByRole("button", { name: "Subscribe weekly" }).click();
+    await expect.element(heading()).toHaveTextContent("Packing");
+    expect(state.router.router.state.location.pathname).toBe(listPath);
+  });
+
+  test("opens when a change answers that a subscription is needed", async () => {
+    const client = open("/");
+    await expect.element(heading()).toHaveTextContent("Your lists");
+    client.failNext("createList", new TastikApiError(402, { error: "subscription_required" }));
+    await page.getByRole("textbox", { name: "List name" }).fill("Kitchen");
+    await page.getByRole("button", { name: "Create list" }).click();
+    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+  });
+
+  test("stays put after a cancel, and says when a purchase fails", async () => {
+    open("/", { subscribed: false });
+    await expect.element(yearly()).toBeVisible();
+    state.purchases.nextPurchase("cancelled");
+    await yearly().click();
+    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    state.purchases.nextPurchase("failed");
+    await yearly().click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("The purchase didn't go through. Try again.");
+  });
+
+  test("checks again for a subscription bought elsewhere", async () => {
+    const client = open("/", { subscribed: false });
+    const checkAgain = page.getByRole("button", { name: "Already subscribed? Check again" });
+    await checkAgain.click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(
+        "Tastik doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
+      );
+    client.failNext("subscription", checkFailed());
+    await checkAgain.click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Tastik couldn't check your subscription just now. Try again.");
+    client.subscribe();
+    await checkAgain.click();
+    await expect.element(heading()).toHaveTextContent("Your lists");
+  });
+
+  test("says when the subscription can't be checked, without asking to pay", async () => {
+    open("/", { before: (client) => client.failNext("listLists", checkFailed()) });
+    await expect
+      .element(page.getByText("Tastik couldn't check your subscription just now. Try again."))
+      .toBeVisible();
+    await expect.element(heading()).toHaveTextContent("Your lists");
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect.element(page.getByText("No lists yet. Make your first one below.")).toBeVisible();
+  });
+
+  test("speaks Portuguese, in reais", async () => {
+    open("/", { subscribed: false, locale: "pt-BR" });
+    await expect.element(heading()).toHaveTextContent("Assine para guardar suas listas");
+    await expect.element(page.getByText("R$ 129,90 por ano, primeira semana grátis")).toBeVisible();
+    await expect.element(page.getByText("R$ 6,90 por semana")).toBeVisible();
+    await page.getByRole("button", { name: "Assinar por ano" }).click();
+    await expect.element(heading()).toHaveTextContent("Suas listas");
+  });
+});

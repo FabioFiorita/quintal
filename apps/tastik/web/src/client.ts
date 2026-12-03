@@ -6,12 +6,13 @@ declare global {
   }
 }
 
-export async function startClient(): Promise<TastikClient> {
-  if (import.meta.env.VITE_TASTIK_API === "local" || import.meta.env.DEV) {
+export async function startClient(): Promise<{ client: TastikClient; subscribe?: () => void }> {
+  const api = import.meta.env.VITE_TASTIK_API;
+  if (api === "local" || (import.meta.env.DEV && api !== "http")) {
     const { createLocalTastikClient } = await import("@tastik/client/local");
     const client = createLocalTastikClient();
     window.__tastikSignInCode = client.lastCode;
-    return client;
+    return { client, subscribe: client.subscribe };
   }
-  return createTastikClient(window.location.origin);
+  return { client: createTastikClient(window.location.origin) };
 }

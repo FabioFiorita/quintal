@@ -10,7 +10,10 @@ describe("the release build check", () => {
   it("refuses a release build without a PostHog key", () => {
     expect(releaseProblem({})).toContain("Set VITE_POSTHOG_KEY");
     expect(releaseProblem({ VITE_POSTHOG_KEY: "  " })).toContain("Set VITE_POSTHOG_KEY");
-    expect(releaseProblem({ VITE_POSTHOG_KEY: "phc_real" })).toBeUndefined();
+    expect(releaseProblem({ VITE_POSTHOG_KEY: "phc_real" })).toContain("Set VITE_REVENUECAT_KEY");
+    expect(
+      releaseProblem({ VITE_POSTHOG_KEY: "phc_real", VITE_REVENUECAT_KEY: "test_key" }),
+    ).toBeUndefined();
     expect(releaseProblem({ VITE_TASTIK_INTEGRATIONS: "local" })).toBeUndefined();
   });
 

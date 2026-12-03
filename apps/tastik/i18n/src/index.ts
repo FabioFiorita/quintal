@@ -5,6 +5,7 @@ import ptBR from "./locales/pt-BR/translation.ts";
 
 export { locales, type Locale } from "./locales.ts";
 export { numbers } from "./numbers.ts";
+export { prices, pricing } from "./prices.ts";
 
 declare module "i18next" {
   interface CustomTypeOptions {

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.ts",
-    "package": "VITE_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS node scripts/package.ts",
+    "package": "VITE_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS VITE_REVENUECAT_KEY=test_XBakuIvlETSdgBuLJmKPMcWLUkQ node scripts/package.ts",
     "typecheck": "tsc",
     "test": "vitest run"
   },

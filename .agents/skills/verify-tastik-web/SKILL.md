@@ -75,6 +75,33 @@ the small buttons whose touch area is widened with `::after` (the stepper's −
 and +, a kanban item's stage pill); press them through the browser tests, or
 focus them and press Enter.
 
+## With main's server and the Test Store
+
+`start --server` serves the app with the server's test app (`@tastik/server/testing`)
+behind `/api` on the same origin: real sign-in, lists in a local D1, and a
+subscription the run switches instead of RevenueCat's answer. Purchases go
+through the RevenueCat Test Store with its public key, so the paywall shows the
+real offering and the Test Store's dialog.
+
+```sh
+v start --server
+v open /app/
+v fill textbox Email ana@tastik.test
+v click button 'Email me a code'
+v sign-in-code ana@tastik.test
+v fill textbox Code <the code it printed>
+v click button 'Sign in'          # lists answer 402, so the paywall opens
+v click button 'Subscribe yearly'
+v click button 'Test valid purchase'
+v subscription on                 # what RevenueCat would now tell the server
+v click button 'Already subscribed? Check again'
+```
+
+`subscription <on|off|unreachable>` sets what the server hears about every
+account; `unreachable` makes it answer `503 subscription_check_failed`. The
+server remembers an active answer, so use a new address to see the paywall
+again. The step from the server to RevenueCat is checked only on production.
+
 `features` prints what the app's code defines: each screen with its address and
 heading in each language, the analytics events and the error report fields.
 Open each screen at 1280 px and at 390 or 320 px, in light and dark, and check

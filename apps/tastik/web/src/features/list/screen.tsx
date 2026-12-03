@@ -2,6 +2,7 @@ import { listTotal, useList } from "@tastik/client";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { numbers } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
+import { loadFailure } from "../saving.ts";
 import { Button } from "../../ui/button.tsx";
 import { Notice } from "../../ui/notice.tsx";
 import { AppPage } from "../../app-page.tsx";
@@ -36,7 +37,7 @@ export function ListScreen() {
           </Notice>
         ) : (
           <Notice tone="alert">
-            <p>{t("list.loadFailure")}</p>
+            <p>{t(loadFailure(list.error, "list.loadFailure"))}</p>
             <Button tone="solid" type="button" onClick={() => void list.refetch()}>
               {t("app.retry")}
             </Button>

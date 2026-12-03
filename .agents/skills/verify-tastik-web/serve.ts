@@ -1,0 +1,93 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import { createTestApp, testOrigin } from "../../../apps/tastik/server/testing.ts";
+
+const root = fileURLToPath(new URL("../../../", import.meta.url));
+const web = join(root, "apps/tastik/web");
+const { values } = parseArgs({ options: { port: { type: "string" } } });
+const port = Number(values.port);
+
+const vitePath = createRequire(join(web, "package.json")).resolve("vite");
+const { createServer } = (await import(pathToFileURL(vitePath).href)) as typeof import("vite");
+const server = await createTestApp();
+server.store.subscribeEveryone = false;
+
+async function body(request: IncomingMessage) {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks);
+}
+
+async function forward(request: IncomingMessage, response: ServerResponse) {
+  const headers = new Headers();
+  for (const [name, value] of Object.entries(request.headers)) {
+    if (typeof value === "string") headers.set(name, value);
+    else if (Array.isArray(value)) for (const one of value) headers.append(name, one);
+  }
+  headers.set("host", new URL(testOrigin).host);
+  if (headers.has("origin")) headers.set("origin", testOrigin);
+  const method = request.method ?? "GET";
+  const answer = await server.fetch(
+    new Request(new URL(request.url ?? "/", testOrigin), {
+      method,
+      headers,
+      body: method === "GET" || method === "HEAD" ? undefined : await body(request),
+    }),
+  );
+  response.statusCode = answer.status;
+  answer.headers.forEach((value, name) => {
+    if (name !== "set-cookie") response.setHeader(name, value);
+  });
+  const cookies = answer.headers.getSetCookie();
+  if (cookies.length > 0) response.setHeader("set-cookie", cookies);
+  response.end(Buffer.from(await answer.arrayBuffer()));
+}
+
+async function control(request: IncomingMessage, response: ServerResponse) {
+  const url = new URL(request.url ?? "/", "http://verify");
+  response.setHeader("content-type", "application/json");
+  if (url.pathname === "/__verify/code") {
+    const email = url.searchParams.get("email") ?? "";
+    response.end(JSON.stringify(server.lastCode(email)?.code ?? null));
+    return;
+  }
+  if (url.pathname === "/__verify/subscription" && request.method === "POST") {
+    const { mode } = JSON.parse((await body(request)).toString()) as { mode: string };
+    server.store.subscribeEveryone = mode === "on";
+    server.store.unreachable = mode === "unreachable";
+    response.end(JSON.stringify({ mode }));
+    return;
+  }
+  response.statusCode = 404;
+  response.end(JSON.stringify({ error: "unknown verify control" }));
+}
+
+const vite = await createServer({
+  root: web,
+  configFile: join(web, "vite.config.ts"),
+  server: { host: "127.0.0.1", port, strictPort: true },
+  plugins: [
+    {
+      name: "tastik-verify-server",
+      configureServer(dev) {
+        dev.middlewares.use((request, response, next) => {
+          const path = request.url ?? "";
+          if (path.startsWith("/api/")) return void forward(request, response).catch(next);
+          if (path.startsWith("/__verify/")) return void control(request, response).catch(next);
+          next();
+        });
+      },
+    },
+  ],
+});
+await vite.listen();
+console.log(`Tastik web with main's server on http://127.0.0.1:${port}/app/`);
+
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  process.on(signal, () => {
+    void Promise.all([vite.close(), server.dispose()]).finally(() => process.exit(0));
+  });
+}
