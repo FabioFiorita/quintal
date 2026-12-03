@@ -7,7 +7,15 @@ const exec = promisify(execFile);
 export const desktopDirectory = resolve(import.meta.dirname, "..");
 const root = resolve(desktopDirectory, "../../..");
 
-export async function buildDesktop(directory: string, { development = false } = {}) {
+export const servers = {
+  development: "https://dev.tastik.fabiofiorita.com",
+  production: "https://tastik.fabiofiorita.com",
+} as const;
+
+export type DesktopServer = keyof typeof servers | "local";
+
+export async function buildDesktop(directory: string, server: DesktopServer) {
+  const origin = server === "local" ? null : servers[server];
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
   await exec(
@@ -19,14 +27,18 @@ export async function buildDesktop(directory: string, { development = false } = 
         ...process.env,
         NODE_ENV: "production",
         TASTIK_WEB_BASE: "/",
-        VITE_TASTIK_INTEGRATIONS: development ? "local" : "posthog",
-        VITE_TASTIK_API: development ? "local" : "https://tastik.fabiofiorita.com",
+        VITE_TASTIK_INTEGRATIONS: origin ? "posthog" : "local",
+        VITE_TASTIK_API: origin ?? "local",
       },
     },
   );
   for (const file of ["main.mjs", "files.mjs", "session.mjs", "preload.cjs"]) {
     await copyFile(join(desktopDirectory, "src", file), join(directory, file));
   }
+  await writeFile(
+    join(directory, "server.mjs"),
+    `export const server = ${JSON.stringify(origin)};\n`,
+  );
   await writeFile(
     join(directory, "package.json"),
     JSON.stringify({
@@ -58,6 +70,9 @@ export async function refuseInMemoryClient(directory: string) {
 
 if (import.meta.main) {
   const { values } = parseArgs({ options: { development: { type: "boolean" } } });
-  await buildDesktop(join(desktopDirectory, "dist/app"), values);
+  await buildDesktop(
+    join(desktopDirectory, "dist/app"),
+    values.development ? "local" : "development",
+  );
   console.log("Built Tastik desktop in dist/app.");
 }

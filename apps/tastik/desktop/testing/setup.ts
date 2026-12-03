@@ -16,7 +16,7 @@ export default async function setup(project: TestProject) {
   await mkdir(stateRoot, { recursive: true });
   const directory = await mkdtemp(join(stateRoot, "desktop-test-"));
   const app = join(directory, "app");
-  await buildDesktop(app, { development: true });
+  await buildDesktop(app, "local");
   const sandbox = await sandboxMode(app);
   console.info(`Tastik desktop Electron tests: ${sandbox.mode}`);
   if (sandbox.reason) console.info(sandbox.reason);

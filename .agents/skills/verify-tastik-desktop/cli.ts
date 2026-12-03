@@ -54,7 +54,7 @@ class VerifyTastikDesktop extends VerifyCli {
       };
     }
     const app = join(run.directory, "app");
-    await buildDesktop(app, { development: true });
+    await buildDesktop(app, "local");
     const { mode } = await sandboxMode(app);
     await writeFile(
       join(run.directory, "desktop.json"),

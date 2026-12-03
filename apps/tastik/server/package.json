@@ -9,11 +9,12 @@
   },
   "scripts": {
     "dev": "wrangler dev --port 8810",
-    "deploy": "wrangler d1 migrations apply tastik --remote && wrangler deploy",
+    "deploy:development": "pnpm --filter @tastik/web build:release && wrangler d1 migrations apply DB --env development --remote && wrangler deploy --env development",
+    "deploy:production": "pnpm --filter @tastik/web build:release && wrangler d1 migrations apply DB --env production --remote && wrangler deploy --env production",
     "typecheck": "pnpm types:generate && tsc && tsc -p tsconfig.node.json",
     "types:generate": "mkdir -p .wrangler && wrangler types .wrangler/worker.d.ts",
     "prepare:types": "test -f .wrangler/worker.d.ts || pnpm types:generate",
-    "test": "wrangler deploy --dry-run && pnpm db:check && vitest run",
+    "test": "mkdir -p ../web/dist && wrangler deploy --dry-run --env development && wrangler deploy --dry-run --env production && pnpm db:check && vitest run",
     "db:generate": "drizzle-kit generate",
     "db:check": "node scripts/check-migrations.ts",
     "openapi:generate": "node scripts/generate-openapi.ts"

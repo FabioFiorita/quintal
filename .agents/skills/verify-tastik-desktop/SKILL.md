@@ -49,7 +49,7 @@ v posthog
 v stop
 ```
 
-The packaged build talks to the real server at `tastik.fabiofiorita.com`, so
+The packaged build talks to the development server at `dev.tastik.fabiofiorita.com`, so
 signing in sends a real code by email. Use an address on `tastik.fabiofiorita.com`
 and read the code through Resend's receiving API. Each run keeps its Electron profile in
 `.verify/tastik-desktop/profiles/<run>`, which outlives `stop`. Running `start` again with the same `--run`

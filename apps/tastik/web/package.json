@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "deploy": "VITE_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS VITE_REVENUECAT_KEY=test_XBakuIvlETSdgBuLJmKPMcWLUkQ pnpm build --outDir dist/app --emptyOutDir && cp dist/app/index.html dist/index.html && wrangler deploy",
+    "build:release": "VITE_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS VITE_REVENUECAT_KEY=test_XBakuIvlETSdgBuLJmKPMcWLUkQ pnpm build --outDir dist/app --emptyOutDir && cp dist/app/index.html dist/index.html",
     "typecheck": "tsc",
     "test": "vitest run && vitest run -c vitest.browser.config.ts && VITE_POSTHOG_KEY=phc_build_contract_test VITE_REVENUECAT_KEY=test_build_contract_test pnpm build --outDir .verify/release",
     "browser:install": "playwright install --only-shell chromium webkit"
@@ -42,7 +42,6 @@
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:",
-    "wrangler": "catalog:"
+    "vitest": "catalog:"
   }
 }

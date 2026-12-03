@@ -8,10 +8,13 @@ import { revenueCatEntitlement } from "./features/subscriptions/revenuecat.ts";
 import { subscriptionStore } from "./features/subscriptions/store.ts";
 
 const app = createApp();
-const origin = "https://tastik.fabiofiorita.com";
 
 export default {
   fetch(request, env) {
+    if (new URL(request.url).pathname === "/") {
+      return Response.redirect(`${env.ORIGIN}/app/`, 302);
+    }
+    const origin = env.ORIGIN;
     const lists = listStore(env.DB);
     const auth = createAuth({
       database: accountStore(env.DB),
