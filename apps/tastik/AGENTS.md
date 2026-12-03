@@ -14,6 +14,8 @@ Verify marketing-site changes with the [verify-tastik-site skill](../../.agents/
   - The server under `/api`.
   - Android doesn't ship, but the Android emulator is the everyday check for the phone app during work.
 - **UI style.** shadcn/ui on the ui-sdk base, from preset `b1G4EpcTQ` taken as it comes, with Lucide icons. Calm and unhurried, never productivity-styled.
+  - On the web, `pnpm exec shadcn add <component>` writes into `web/src/ui/shadcn/`, and that folder holds only what the CLI wrote, changed by nothing but `pnpm format`. Lint rules that disagree with shadcn's output and the React Compiler skip it. Components shadcn doesn't have (the board, the stepper) live beside it in `web/src/ui/` and use the preset's tokens.
+  - The `dark` class follows the system's light or dark setting.
 - **Done.** [checklist.md](checklist.md) lists every first-release feature with the scripted check that proves it. The release is done when every check passes on every surface its entry lists. Then the checklist is deleted.
 
 ## Hosting

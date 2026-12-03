@@ -13,11 +13,13 @@ export default defineConfig({
     react(),
     babel({
       include: /\/src\/.*\.[jt]sx?$/,
+      exclude: /\/src\/ui\/shadcn\//,
       presets: [reactCompilerPreset({ panicThreshold: "all_errors" })],
     }),
     tailwindcss(),
     checkProductionBuild(),
   ],
+  resolve: { tsconfigPaths: true },
   server: { host: "127.0.0.1", port: 5220 },
   preview: { host: "127.0.0.1", port: 5221 },
 });

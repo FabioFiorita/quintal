@@ -1,10 +1,11 @@
 import { useDeleteItem, useUpdateItem } from "@tastik/client";
 import { limits, stages, type Item } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
+import { XIcon } from "../../ui/icons.ts";
 import { useLanguage } from "../../language.tsx";
 import { AmountInput } from "../../ui/amount-input.tsx";
-import { Button } from "../../ui/button.tsx";
-import { Checkbox } from "../../ui/checkbox.tsx";
+import { Button } from "../../ui/shadcn/button.tsx";
+import { Checkbox } from "../../ui/shadcn/checkbox.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
 
 export function ItemRow({ item }: { item: Item }) {
@@ -20,18 +21,19 @@ export function ItemRow({ item }: { item: Item }) {
 
   return (
     <li
-      className="group flex min-h-14 animate-arrive items-center gap-3 border-b border-hairline py-1.5"
+      className="group flex min-h-14 animate-arrive items-center gap-3 border-b py-1.5 last:border-b-0"
       data-done={done ? "" : undefined}
     >
       {item.kind === "kanban" ? null : (
         <Checkbox
+          className="size-5"
           checked={item.done}
-          onCheckedChange={(checked) => change({ done: checked })}
-          label={item.name}
+          onCheckedChange={(checked) => change({ done: checked === true })}
+          aria-label={item.name}
         />
       )}
       <span className="flex-1 truncate">
-        <span className="bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle) group-data-done:bg-size-[100%_1.5px] group-data-done:text-text-quiet">
+        <span className="bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle) group-data-done:bg-size-[100%_1.5px] group-data-done:text-muted-foreground">
           {item.name}
         </span>
       </span>
@@ -59,7 +61,8 @@ export function ItemRow({ item }: { item: Item }) {
       ) : null}
       {item.kind === "kanban" && nextStage !== undefined ? (
         <Button
-          tone="pill"
+          variant="outline"
+          size="sm"
           type="button"
           onClick={() => change({ stage: nextStage })}
           aria-label={t("try.moveTo", {
@@ -74,12 +77,13 @@ export function ItemRow({ item }: { item: Item }) {
         </Button>
       ) : null}
       <Button
-        tone="icon"
+        variant="ghost"
+        size="icon-sm"
         type="button"
         aria-label={t("list.deleteItem", { name: item.name })}
         onClick={() => removal.mutate({ listId: item.listId, itemId: item.id })}
       >
-        ×
+        <XIcon />
       </Button>
     </li>
   );

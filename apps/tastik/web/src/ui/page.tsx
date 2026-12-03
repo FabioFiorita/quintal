@@ -13,11 +13,11 @@ export function Page({
   children?: ReactNode;
 }) {
   return (
-    <div className={cn("mx-auto w-full px-[max(5vw,16px)]", wide ? "max-w-page" : "max-w-lead")}>
+    <div className={cn("mx-auto w-full px-4 sm:px-6", wide ? "max-w-page" : "max-w-lead")}>
       {header}
-      <main className="grid animate-arrive content-start gap-4 pt-4 pb-12">
+      <main className="grid animate-arrive content-start gap-6 pt-4 pb-12">
         {typeof title === "string" ? (
-          <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
+          <h1 className="font-heading text-3xl font-semibold tracking-tight">{title}</h1>
         ) : (
           title
         )}

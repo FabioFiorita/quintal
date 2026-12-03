@@ -24,7 +24,7 @@ interface Block {
 type Node = Statement | Block;
 
 export const webStyleMessage =
-  "Style web UI with Tailwind classes and theme tokens in the markup. The only stylesheet is the app's Tailwind entry: the tailwindcss import, @theme tokens, light and dark token values, @font-face, and base rules that only @apply classes.";
+  "Style web UI with Tailwind classes and theme tokens in the markup. The only stylesheet is the app's Tailwind entry, as shadcn writes it: imports, the layer order, @theme tokens, light and dark token values, @font-face, and base rules that only @apply classes.";
 
 const webStylePath = new RegExp(
   `^apps/[^/]+/(?:(?:${webUiParts.join("|")})/src/.*\\.css|(?:${browserParts.join("|")})/src/.*\\.astro)$`,
@@ -107,7 +107,8 @@ function isApplyRule(node: Node): boolean {
 }
 
 function allowedEntryNode(node: Node): boolean {
-  if (node.kind === "statement") return /^@(?:import|source|custom-variant)\s/.test(node.text);
+  if (node.kind === "statement")
+    return /^@(?:import|source|custom-variant|layer)\s/.test(node.text);
   if (/^@theme(?:\s+(?:inline|static|reference|default))*$/.test(node.prelude)) return true;
   if (node.prelude === "@font-face") return true;
   if (node.prelude === "@layer base") return node.children.every(isApplyRule);

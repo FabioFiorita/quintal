@@ -9,7 +9,8 @@ import {
   type BoardLists,
   type BoardMessage,
 } from "../../ui/board.tsx";
-import { Button } from "../../ui/button.tsx";
+import { XIcon } from "../../ui/icons.ts";
+import { Button } from "../../ui/shadcn/button.tsx";
 import { boardColumns, movedCard } from "./kanban.ts";
 
 export function KanbanBoard({ listId, items }: { listId: string; items: readonly Item[] }) {
@@ -57,12 +58,13 @@ export function KanbanBoard({ listId, items }: { listId: string; items: readonly
               {(lists[stage] ?? []).map((id) => (
                 <BoardCard key={id} value={id} label={names.get(id) ?? ""} hint={hint}>
                   <Button
-                    tone="icon"
+                    variant="ghost"
+                    size="icon-sm"
                     type="button"
                     aria-label={t("list.deleteItem", { name: names.get(id) ?? "" })}
                     onClick={() => removal.mutate({ listId, itemId: id })}
                   >
-                    ×
+                    <XIcon />
                   </Button>
                 </BoardCard>
               ))}

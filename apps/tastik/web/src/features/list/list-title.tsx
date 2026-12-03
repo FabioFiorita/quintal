@@ -3,9 +3,9 @@ import { updateListSchema, type ListDetail } from "@tastik/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
-import { Button } from "../../ui/button.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { TextInput } from "../../ui/text-input.tsx";
+import { Button } from "../../ui/shadcn/button.tsx";
+import { Input } from "../../ui/shadcn/input.tsx";
 
 export function ListTitle({ list }: { list: ListDetail }) {
   const { t } = useLanguage();
@@ -27,11 +27,18 @@ export function ListTitle({ list }: { list: ListDetail }) {
   if (draft !== undefined) {
     return (
       <form noValidate onSubmit={submit} className="flex flex-wrap gap-2">
-        <TextInput value={draft} onChange={setDraft} label={t("lists.name")} focusOnMount />
-        <Button tone="solid" type="submit" disabled={rename.isPending}>
+        <Input
+          ref={(element: HTMLInputElement | null) => element?.focus()}
+          value={draft}
+          onChange={(event) => setDraft(event.currentTarget.value)}
+          aria-label={t("lists.name")}
+          autoComplete="off"
+          className="flex-1"
+        />
+        <Button type="submit" disabled={rename.isPending}>
           {t("list.save")}
         </Button>
-        <Button tone="quiet" type="button" onClick={() => setDraft(undefined)}>
+        <Button variant="ghost" type="button" onClick={() => setDraft(undefined)}>
           {t("list.cancel")}
         </Button>
       </form>
@@ -40,11 +47,11 @@ export function ListTitle({ list }: { list: ListDetail }) {
 
   return (
     <div className="grid gap-1">
-      <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] break-words">
+      <h1 className="font-heading text-3xl font-semibold tracking-tight break-words">
         {list.name}
       </h1>
       <div className="-ml-3 flex flex-wrap items-center">
-        <Button tone="quiet" type="button" onClick={() => setDraft(list.name)}>
+        <Button variant="ghost" type="button" onClick={() => setDraft(list.name)}>
           {t("list.rename")}
         </Button>
         <Confirm

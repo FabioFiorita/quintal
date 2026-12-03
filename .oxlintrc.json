@@ -222,6 +222,16 @@
           }
         ]
       }
+    },
+    {
+      "files": ["apps/*/{web,site}/src/ui/shadcn/**/*.tsx", "packages/*/src/ui/shadcn/**/*.tsx"],
+      "plugins": ["oxc", "typescript", "unicorn", "vitest", "jsx-a11y"],
+      "rules": {
+        "import-boundaries/imports": "off",
+        "jsx-a11y/label-has-associated-control": "off",
+        "shadcn/no-arbitrary-values": "off",
+        "shadcn/no-inline-styles": "off"
+      }
     }
   ],
   "ignorePatterns": ["apps/*/web/src/routeTree.gen.ts"],

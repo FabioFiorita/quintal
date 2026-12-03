@@ -9,8 +9,9 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { numbers } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
 import { loadFailure, saveFailure } from "../saving.ts";
-import { Button } from "../../ui/button.tsx";
-import { Notice } from "../../ui/notice.tsx";
+import { Alert, AlertAction, AlertDescription } from "../../ui/shadcn/alert.tsx";
+import { Button, buttonVariants } from "../../ui/shadcn/button.tsx";
+import { Card, CardContent } from "../../ui/shadcn/card.tsx";
 import { AppPage } from "../../app-page.tsx";
 import { RollingNumber } from "../../ui/rolling-number.tsx";
 import { AddItemForm } from "./add-item-form.tsx";
@@ -28,10 +29,7 @@ export function ListScreen() {
   const listFailure = useListChangeFailure(listId);
   const number = numbers(locale);
   const back = (
-    <Link
-      to="/"
-      className="-ml-3 inline-flex min-h-11 w-fit items-center rounded-[10px] px-3 font-medium text-text-quiet hover:bg-control-hover hover:text-text"
-    >
+    <Link to="/" className={buttonVariants({ variant: "ghost", className: "-ml-3 w-fit" })}>
       ← {t("list.back")}
     </Link>
   );
@@ -43,16 +41,18 @@ export function ListScreen() {
     return (
       <AppPage title={back}>
         {list.isPending ? (
-          <Notice tone="status">
-            <p>{t("list.loading")}</p>
-          </Notice>
+          <Alert role="status">
+            <AlertDescription>{t("list.loading")}</AlertDescription>
+          </Alert>
         ) : (
-          <Notice tone="alert">
-            <p>{t(loadFailure(list.error, "list.loadFailure"))}</p>
-            <Button tone="solid" type="button" onClick={() => void list.refetch()}>
-              {t("app.retry")}
-            </Button>
-          </Notice>
+          <Alert variant="destructive">
+            <AlertDescription>{t(loadFailure(list.error, "list.loadFailure"))}</AlertDescription>
+            <AlertAction>
+              <Button size="sm" type="button" onClick={() => void list.refetch()}>
+                {t("app.retry")}
+              </Button>
+            </AlertAction>
+          </Alert>
         )}
       </AppPage>
     );
@@ -69,45 +69,49 @@ export function ListScreen() {
           {back}
           <ListTitle list={detail} />
           {listFailure ? (
-            <p role="alert" className="text-[15px] text-accent">
+            <p role="alert" className="text-sm text-destructive">
               {t(saveFailure(listFailure))}
             </p>
           ) : null}
         </div>
       }
     >
-      <section
-        aria-label={detail.name}
-        className="flex flex-col gap-2 rounded-card bg-card p-5 ring-1 ring-hairline"
-      >
-        <p className="text-[15px] text-text-quiet" aria-live="polite">
-          {t(`try.kind.${detail.kind}`)} ·{" "}
-          {t("try.progress", { done: number(detail.doneCount), total: number(detail.itemCount) })}
-        </p>
-        {detail.items.length === 0 ? (
-          <p className="py-4 text-text-quiet">{t("list.empty")}</p>
-        ) : detail.kind === "kanban" ? (
-          <KanbanBoard listId={detail.id} items={detail.items} />
-        ) : (
-          <ul className="grid content-start">
-            {detail.items.map((item) => (
-              <ItemRow key={item.id} item={item} />
-            ))}
-          </ul>
-        )}
-        {showTotal ? (
-          <p className="flex items-baseline justify-between pt-1 text-[22px] font-bold">
-            <span>{t("try.total")}</span>
-            <RollingNumber value={total} text={number(total)} className="text-accent" />
-          </p>
-        ) : null}
-        <AddItemForm listId={detail.id} listKind={detail.kind} />
-        {itemFailure ? (
-          <p role="alert" className="text-[15px] text-accent">
-            {t(saveFailure(itemFailure))}
-          </p>
-        ) : null}
-      </section>
+      <Card>
+        <CardContent>
+          <section aria-label={detail.name} className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {t(`try.kind.${detail.kind}`)} ·{" "}
+              {t("try.progress", {
+                done: number(detail.doneCount),
+                total: number(detail.itemCount),
+              })}
+            </p>
+            {detail.items.length === 0 ? (
+              <p className="py-4 text-muted-foreground">{t("list.empty")}</p>
+            ) : detail.kind === "kanban" ? (
+              <KanbanBoard listId={detail.id} items={detail.items} />
+            ) : (
+              <ul className="grid content-start">
+                {detail.items.map((item) => (
+                  <ItemRow key={item.id} item={item} />
+                ))}
+              </ul>
+            )}
+            {showTotal ? (
+              <p className="flex items-baseline justify-between border-t pt-3 font-heading text-xl font-semibold">
+                <span>{t("try.total")}</span>
+                <RollingNumber value={total} text={number(total)} className="text-primary" />
+              </p>
+            ) : null}
+            <AddItemForm listId={detail.id} listKind={detail.kind} />
+            {itemFailure ? (
+              <p role="alert" className="text-sm text-destructive">
+                {t(saveFailure(itemFailure))}
+              </p>
+            ) : null}
+          </section>
+        </CardContent>
+      </Card>
     </AppPage>
   );
 }

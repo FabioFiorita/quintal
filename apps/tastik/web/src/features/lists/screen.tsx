@@ -1,10 +1,19 @@
 import { useLists } from "@tastik/client";
 import { numbers } from "@tastik/i18n";
+import { Link } from "@tanstack/react-router";
+import { ChevronRightIcon } from "../../ui/icons.ts";
 import { useLanguage } from "../../language.tsx";
 import { loadFailure } from "../saving.ts";
-import { Button } from "../../ui/button.tsx";
-import { ListLink } from "../../ui/link-row.tsx";
-import { Notice } from "../../ui/notice.tsx";
+import { Alert, AlertAction, AlertDescription } from "../../ui/shadcn/alert.tsx";
+import { Button } from "../../ui/shadcn/button.tsx";
+import { Empty, EmptyDescription } from "../../ui/shadcn/empty.tsx";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "../../ui/shadcn/item.tsx";
 import { AppPage } from "../../app-page.tsx";
 import { CreateListForm } from "./create-list-form.tsx";
 
@@ -20,32 +29,44 @@ export function ListsScreen() {
           {t("lists.title")}
         </h2>
         {lists.isPending ? (
-          <Notice tone="status">
-            <p>{t("lists.loading")}</p>
-          </Notice>
+          <Alert role="status">
+            <AlertDescription>{t("lists.loading")}</AlertDescription>
+          </Alert>
         ) : lists.data === undefined ? (
-          <Notice tone="alert">
-            <p>{t(loadFailure(lists.error, "lists.loadFailure"))}</p>
-            <Button tone="solid" type="button" onClick={() => void lists.refetch()}>
-              {t("app.retry")}
-            </Button>
-          </Notice>
+          <Alert variant="destructive">
+            <AlertDescription>{t(loadFailure(lists.error, "lists.loadFailure"))}</AlertDescription>
+            <AlertAction>
+              <Button size="sm" type="button" onClick={() => void lists.refetch()}>
+                {t("app.retry")}
+              </Button>
+            </AlertAction>
+          </Alert>
         ) : lists.data.length === 0 ? (
-          <Notice tone="status">
-            <p>{t("lists.empty")}</p>
-          </Notice>
+          <Empty role="status" className="border">
+            <EmptyDescription>{t("lists.empty")}</EmptyDescription>
+          </Empty>
         ) : (
           <ul className="grid gap-2">
             {lists.data.map((list) => (
               <li key={list.id} className="animate-arrive">
-                <ListLink
-                  listId={list.id}
-                  name={list.name}
-                  detail={`${t(`try.kind.${list.kind}`)} · ${t("try.progress", {
-                    done: number(list.doneCount),
-                    total: number(list.itemCount),
-                  })}`}
-                />
+                <Item
+                  variant="outline"
+                  render={<Link to="/lists/$listId" params={{ listId: list.id }} />}
+                >
+                  <ItemContent>
+                    <ItemTitle className="text-base">{list.name}</ItemTitle>
+                    <ItemDescription>
+                      {t(`try.kind.${list.kind}`)} ·{" "}
+                      {t("try.progress", {
+                        done: number(list.doneCount),
+                        total: number(list.itemCount),
+                      })}
+                    </ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    <ChevronRightIcon aria-hidden="true" className="size-4" />
+                  </ItemActions>
+                </Item>
               </li>
             ))}
           </ul>
