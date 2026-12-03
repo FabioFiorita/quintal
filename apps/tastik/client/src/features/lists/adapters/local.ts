@@ -1,0 +1,230 @@
+import {
+  createItemSchema,
+  createListSchema,
+  itemSchema,
+  limits,
+  listDetailSchema,
+  listSchema,
+  listsSchema,
+  moveItemSchema,
+  newItemDefaults,
+  updateItemSchema,
+  updateListSchema,
+  type ApiErrorCode,
+  type CreateItem,
+  type CreateList,
+  type Item,
+  type List,
+  type ListDetail,
+  type MoveItem,
+  type UpdateItem,
+  type UpdateList,
+} from "@tastik/contracts";
+import type { z } from "zod";
+import type { TastikClient } from "../../../client.ts";
+import { TastikApiError, TastikContractError } from "../../../errors.ts";
+import { counted, fieldsOutsideKind, moved, withChanges } from "../items.ts";
+
+export interface TastikClientSources {
+  now(): string;
+  newId(): string;
+}
+
+export interface ListSeed extends CreateList {
+  readonly items?: readonly CreateItem[];
+}
+
+export interface LocalTastikClientOptions extends Partial<TastikClientSources> {
+  readonly lists?: readonly ListSeed[];
+}
+
+type Operation = keyof TastikClient;
+type StoredList = Omit<ListDetail, "itemCount" | "doneCount">;
+
+function fail(status: number, error: ApiErrorCode): never {
+  throw new TastikApiError(status, { error });
+}
+
+function parse<Schema extends z.ZodType>(schema: Schema, input: unknown): z.output<Schema> {
+  const result = schema.safeParse(input);
+  if (!result.success) fail(400, "invalid_input");
+  return result.data;
+}
+
+function checked<Schema extends z.ZodType>(schema: Schema, value: unknown): z.output<Schema> {
+  const result = schema.safeParse(value);
+  if (!result.success) throw new TastikContractError(200, result.error);
+  return result.data;
+}
+
+export function createLocalTastikClient(options: LocalTastikClientOptions = {}) {
+  const now = () => options.now?.() ?? new Date().toISOString();
+  const newId = () => options.newId?.() ?? crypto.randomUUID();
+  let lists: StoredList[] = [];
+  const nextCall = new Map<Operation, () => Promise<void>>();
+
+  function setNext(operation: Operation, action: () => Promise<void>) {
+    if (nextCall.has(operation)) throw new Error(`A ${operation} control is already queued.`);
+    nextCall.set(operation, action);
+  }
+
+  async function runNext(operation: Operation) {
+    const action = nextCall.get(operation);
+    nextCall.delete(operation);
+    await action?.();
+  }
+
+  function findList(listId: string) {
+    return lists.find((list) => list.id === listId) ?? fail(404, "list_not_found");
+  }
+
+  function findItem(list: StoredList, itemId: string) {
+    return list.items.find((item) => item.id === itemId) ?? fail(404, "item_not_found");
+  }
+
+  function summary({ items, ...list }: StoredList): List {
+    const { itemCount, doneCount } = counted({ ...list, items, itemCount: 0, doneCount: 0 });
+    return { ...list, itemCount, doneCount };
+  }
+
+  function detail(list: StoredList): ListDetail {
+    return counted({ ...list, itemCount: 0, doneCount: 0 });
+  }
+
+  function replaceList(next: StoredList) {
+    lists = lists.map((list) => (list.id === next.id ? next : list));
+  }
+
+  function createList(input: CreateList): List {
+    const { name, kind, showTotal } = parse(createListSchema, input);
+    if (lists.length >= limits.listsPerAccount) fail(409, "list_limit_reached");
+    const createdAt = now();
+    const list: StoredList = {
+      id: newId(),
+      name,
+      kind,
+      showTotal: showTotal ?? kind === "calculator",
+      createdAt,
+      updatedAt: createdAt,
+      items: [],
+    };
+    lists = [list, ...lists];
+    return checked(listSchema, summary(list));
+  }
+
+  function createItem(listId: string, input: CreateItem): Item {
+    const list = findList(listId);
+    const { kind: requested, name, ...fields } = parse(createItemSchema, input);
+    const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
+    if (list.kind !== "multi" && kind !== list.kind) fail(400, "item_kind_not_allowed");
+    if (fieldsOutsideKind(kind, fields).length > 0) fail(400, "invalid_input");
+    if (list.items.length >= limits.itemsPerList) fail(409, "item_limit_reached");
+    const createdAt = now();
+    const base = { id: newId(), listId, name, createdAt, updatedAt: createdAt };
+    const item = withChanges({ ...base, kind, ...newItemDefaults[kind] } as Item, fields);
+    replaceList({ ...list, updatedAt: createdAt, items: [...list.items, item] });
+    return checked(itemSchema, item);
+  }
+
+  for (const seed of [...(options.lists ?? [])].reverse()) {
+    const { items = [], ...input } = seed;
+    const list = createList(input);
+    for (const item of items) createItem(list.id, item);
+  }
+
+  return {
+    holdNext(operation: Operation) {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      setNext(operation, () => promise);
+      return resolve;
+    },
+    failNext(operation: Operation, error: Error) {
+      setNext(operation, () => Promise.reject(error));
+    },
+    async listLists(signal?: AbortSignal) {
+      signal?.throwIfAborted();
+      await runNext("listLists");
+      signal?.throwIfAborted();
+      const newest = lists.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
+      return checked(listsSchema, newest.map(summary));
+    },
+    async getList(listId: string, signal?: AbortSignal) {
+      signal?.throwIfAborted();
+      await runNext("getList");
+      signal?.throwIfAborted();
+      return checked(listDetailSchema, detail(findList(listId)));
+    },
+    async createList(input: CreateList) {
+      await runNext("createList");
+      return createList(input);
+    },
+    async updateList(listId: string, input: UpdateList) {
+      await runNext("updateList");
+      const list = findList(listId);
+      const changes = parse(updateListSchema, input);
+      const next = {
+        ...list,
+        name: changes.name ?? list.name,
+        showTotal: changes.showTotal ?? list.showTotal,
+        updatedAt: now(),
+      };
+      replaceList(next);
+      return checked(listSchema, summary(next));
+    },
+    async deleteList(listId: string) {
+      await runNext("deleteList");
+      findList(listId);
+      lists = lists.filter((list) => list.id !== listId);
+    },
+    async createItem(listId: string, input: CreateItem) {
+      await runNext("createItem");
+      return createItem(listId, input);
+    },
+    async updateItem(listId: string, itemId: string, input: UpdateItem) {
+      await runNext("updateItem");
+      const list = findList(listId);
+      const item = findItem(list, itemId);
+      const changes = parse(updateItemSchema, input);
+      if (fieldsOutsideKind(item.kind, changes).length > 0) fail(400, "invalid_input");
+      const updatedAt = now();
+      const next = { ...withChanges(item, changes), updatedAt };
+      replaceList({
+        ...list,
+        updatedAt,
+        items: list.items.map((entry) => (entry.id === itemId ? next : entry)),
+      });
+      return checked(itemSchema, next);
+    },
+    async moveItem(listId: string, itemId: string, input: MoveItem) {
+      await runNext("moveItem");
+      const list = findList(listId);
+      const item = findItem(list, itemId);
+      const move = parse(moveItemSchema, input);
+      if (move.stage !== undefined && item.kind !== "kanban") fail(400, "invalid_input");
+      if (move.before === itemId) fail(400, "invalid_input");
+      if (move.before !== null) findItem(list, move.before);
+      const updatedAt = now();
+      const items = moved(list.items, itemId, move).map((entry) =>
+        entry.id === itemId ? { ...entry, updatedAt } : entry,
+      );
+      const next = { ...list, updatedAt, items };
+      replaceList(next);
+      return checked(listDetailSchema, detail(next));
+    },
+    async deleteItem(listId: string, itemId: string) {
+      await runNext("deleteItem");
+      const list = findList(listId);
+      findItem(list, itemId);
+      replaceList({
+        ...list,
+        updatedAt: now(),
+        items: list.items.filter((item) => item.id !== itemId),
+      });
+    },
+  } satisfies TastikClient & {
+    holdNext(operation: Operation): () => void;
+    failNext(operation: Operation, error: Error): void;
+  };
+}
+
+export type LocalTastikClient = ReturnType<typeof createLocalTastikClient>;

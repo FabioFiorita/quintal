@@ -1,0 +1,331 @@
+import { limits, type ApiErrorCode, type ListKind } from "@tastik/contracts";
+import { QueryClient } from "@tanstack/react-query";
+import { beforeEach, describe, expect, test } from "vitest";
+import type { TastikClient } from "../../../client.ts";
+import { TastikApiError } from "../../../errors.ts";
+import { createItemMutationOptions } from "../create-item.ts";
+import { listQueryOptions } from "../list.ts";
+import { listsQueryOptions } from "../lists.ts";
+import type { TastikClientSources } from "./local.ts";
+
+export async function rejectsWith(promise: Promise<unknown>, status: number, error: ApiErrorCode) {
+  await expect(promise).rejects.toBeInstanceOf(TastikApiError);
+  await expect(promise).rejects.toMatchObject({ status, body: { error } });
+}
+
+export function testTastikClient(
+  name: string,
+  freshClient: (sources: TastikClientSources) => TastikClient | Promise<TastikClient>,
+) {
+  describe(name, () => {
+    const start = "2026-01-01T00:00:00.000Z";
+    const later = "2026-01-01T00:00:05.000Z";
+    const missing = "00000000-0000-4000-8000-999999999999";
+    let now: string;
+    let client: TastikClient;
+
+    beforeEach(async () => {
+      let sequence = 0;
+      now = start;
+      client = await freshClient({
+        now: () => now,
+        newId: () => `00000000-0000-4000-8000-${String(++sequence).padStart(12, "0")}`,
+      });
+    });
+
+    async function listOf(kind: ListKind) {
+      return client.createList({ name: `A ${kind} list`, kind });
+    }
+
+    test("starts empty, then returns the normalized list", async () => {
+      expect(await client.listLists()).toEqual([]);
+      const list = await client.createList({ name: "  Weekend \t trip  ", kind: "simple" });
+      expect(list).toEqual({
+        id: "00000000-0000-4000-8000-000000000001",
+        name: "Weekend trip",
+        kind: "simple",
+        showTotal: false,
+        itemCount: 0,
+        doneCount: 0,
+        createdAt: start,
+        updatedAt: start,
+      });
+      expect(await client.listLists()).toEqual([list]);
+      expect(await client.getList(list.id)).toEqual({ ...list, items: [] });
+    });
+
+    test("shows the total on calculator lists unless asked otherwise", async () => {
+      expect((await listOf("calculator")).showTotal).toBe(true);
+      expect(
+        (await client.createList({ name: "Split", kind: "calculator", showTotal: false }))
+          .showTotal,
+      ).toBe(false);
+      expect(
+        (await client.createList({ name: "Move", kind: "multi", showTotal: true })).showTotal,
+      ).toBe(true);
+    });
+
+    test("lists the newest first, putting later inserts first for equal timestamps", async () => {
+      now = later;
+      const newest = await listOf("kanban");
+      now = start;
+      const first = await listOf("simple");
+      const second = await listOf("stepper");
+      expect((await client.listLists()).map((list) => list.id)).toEqual([
+        newest.id,
+        second.id,
+        first.id,
+      ]);
+    });
+
+    test.each([" \t ", "a".repeat(limits.nameLength + 1)])(
+      "rejects a list name outside the valid length",
+      async (name) => {
+        await rejectsWith(client.createList({ name, kind: "simple" }), 400, "invalid_input");
+        expect(await client.listLists()).toEqual([]);
+      },
+    );
+
+    test("renames a list and changes whether it shows the total", async () => {
+      const list = await listOf("calculator");
+      now = later;
+      const renamed = await client.updateList(list.id, { name: " Trip  costs ", showTotal: false });
+      expect(renamed).toEqual({ ...list, name: "Trip costs", showTotal: false, updatedAt: later });
+      expect(await client.listLists()).toEqual([renamed]);
+    });
+
+    test("deletes a list with its items", async () => {
+      const list = await listOf("simple");
+      await client.createItem(list.id, { name: "Passport" });
+      await client.deleteList(list.id);
+      expect(await client.listLists()).toEqual([]);
+      await rejectsWith(client.getList(list.id), 404, "list_not_found");
+      await rejectsWith(client.deleteList(list.id), 404, "list_not_found");
+    });
+
+    test("adds items with each kind's defaults, at the end of the list", async () => {
+      const expected = {
+        simple: { kind: "simple", done: false },
+        stepper: { kind: "stepper", done: false, count: 1, step: 1 },
+        calculator: { kind: "calculator", done: false, amount: 0 },
+        kanban: { kind: "kanban", stage: "todo" },
+      } as const;
+      for (const kind of ["simple", "stepper", "calculator", "kanban"] as const) {
+        const list = await listOf(kind);
+        const first = await client.createItem(list.id, { name: " Lemons " });
+        const second = await client.createItem(list.id, { name: "Eggs" });
+        expect(first).toEqual({
+          id: expect.any(String),
+          listId: list.id,
+          name: "Lemons",
+          createdAt: start,
+          updatedAt: start,
+          ...expected[kind],
+        });
+        const detail = await client.getList(list.id);
+        expect(detail.items).toEqual([first, second]);
+        expect(detail.itemCount).toBe(2);
+      }
+    });
+
+    test("adds items with their starting values", async () => {
+      const stepper = await listOf("stepper");
+      expect(
+        await client.createItem(stepper.id, { name: "Eggs", count: 12, step: 6, done: true }),
+      ).toMatchObject({ count: 12, step: 6, done: true });
+      const calculator = await listOf("calculator");
+      expect(
+        await client.createItem(calculator.id, { name: "Refund", amount: -24.5 }),
+      ).toMatchObject({ amount: -24.5 });
+      const kanban = await listOf("kanban");
+      expect(await client.createItem(kanban.id, { name: "Plumber", stage: "doing" })).toMatchObject(
+        { stage: "doing" },
+      );
+    });
+
+    test("a multi list holds every item kind and starts new items as simple", async () => {
+      const list = await listOf("multi");
+      expect(await client.createItem(list.id, { name: "Van" })).toMatchObject({ kind: "simple" });
+      for (const kind of ["stepper", "calculator", "kanban"] as const) {
+        expect(await client.createItem(list.id, { name: kind, kind })).toMatchObject({ kind });
+      }
+      expect((await client.getList(list.id)).items.map((item) => item.kind)).toEqual([
+        "simple",
+        "stepper",
+        "calculator",
+        "kanban",
+      ]);
+    });
+
+    test("other lists refuse items of another kind", async () => {
+      const list = await listOf("simple");
+      await rejectsWith(
+        client.createItem(list.id, { name: "Boxes", kind: "stepper" }),
+        400,
+        "item_kind_not_allowed",
+      );
+      expect((await client.getList(list.id)).items).toEqual([]);
+    });
+
+    test.each([
+      ["simple", { count: 2 }],
+      ["kanban", { done: true }],
+      ["calculator", { stage: "done" }],
+      ["stepper", { count: -1 }],
+      ["stepper", { step: 0 }],
+      ["stepper", { count: 1.5 }],
+      ["calculator", { amount: limits.amount + 1 }],
+    ] as const)("refuses a %s item with %o", async (kind, fields) => {
+      const list = await listOf(kind);
+      await rejectsWith(
+        client.createItem(list.id, { name: "Thing", ...fields }),
+        400,
+        "invalid_input",
+      );
+    });
+
+    test("updates an item, its list's counts and the list's time", async () => {
+      const list = await listOf("stepper");
+      const item = await client.createItem(list.id, { name: "Lemons" });
+      now = later;
+      const updated = await client.updateItem(list.id, item.id, {
+        name: "Limes",
+        count: 6,
+        done: true,
+      });
+      expect(updated).toEqual({ ...item, name: "Limes", count: 6, done: true, updatedAt: later });
+      const detail = await client.getList(list.id);
+      expect(detail).toMatchObject({
+        itemCount: 1,
+        doneCount: 1,
+        updatedAt: later,
+        items: [updated],
+      });
+      expect((await client.listLists())[0]).toMatchObject({ itemCount: 1, doneCount: 1 });
+    });
+
+    test("counts a kanban item as done when it reaches Done", async () => {
+      const list = await listOf("kanban");
+      const item = await client.createItem(list.id, { name: "Tiles" });
+      await client.updateItem(list.id, item.id, { stage: "done" });
+      expect(await client.getList(list.id)).toMatchObject({ doneCount: 1 });
+    });
+
+    test("refuses changes that don't belong to the item's kind", async () => {
+      const list = await listOf("multi");
+      const item = await client.createItem(list.id, { name: "Books", kind: "kanban" });
+      await rejectsWith(client.updateItem(list.id, item.id, { done: true }), 400, "invalid_input");
+      await rejectsWith(client.updateItem(list.id, item.id, { name: " " }), 400, "invalid_input");
+      expect((await client.getList(list.id)).items).toEqual([item]);
+    });
+
+    test("moves an item in front of another, to the end, and across kanban stages", async () => {
+      const list = await listOf("kanban");
+      const [a, b, c] = [
+        await client.createItem(list.id, { name: "A" }),
+        await client.createItem(list.id, { name: "B" }),
+        await client.createItem(list.id, { name: "C" }),
+      ];
+      const ids = async () => (await client.getList(list.id)).items.map((item) => item.name);
+      now = later;
+      const detail = await client.moveItem(list.id, c.id, { before: a.id, stage: "doing" });
+      expect(detail.items.map((item) => [item.name, item.kind === "kanban" && item.stage])).toEqual(
+        [
+          ["C", "doing"],
+          ["A", "todo"],
+          ["B", "todo"],
+        ],
+      );
+      expect(detail.items[0]?.updatedAt).toBe(later);
+      expect(await client.getList(list.id)).toEqual(detail);
+      await client.moveItem(list.id, c.id, { before: null });
+      expect(await ids()).toEqual(["A", "B", "C"]);
+      await client.moveItem(list.id, a.id, { before: c.id });
+      expect(await ids()).toEqual(["B", "A", "C"]);
+      await client.moveItem(list.id, c.id, { before: b.id });
+      await client.moveItem(list.id, b.id, { before: a.id });
+      expect(await ids()).toEqual(["C", "B", "A"]);
+    });
+
+    test("refuses a move to a stage outside kanban, or in front of a missing item", async () => {
+      const list = await listOf("multi");
+      const item = await client.createItem(list.id, { name: "Van" });
+      await rejectsWith(
+        client.moveItem(list.id, item.id, { before: null, stage: "done" }),
+        400,
+        "invalid_input",
+      );
+      await rejectsWith(
+        client.moveItem(list.id, item.id, { before: missing }),
+        404,
+        "item_not_found",
+      );
+      await rejectsWith(
+        client.moveItem(list.id, item.id, { before: item.id }),
+        400,
+        "invalid_input",
+      );
+    });
+
+    test("deletes an item", async () => {
+      const list = await listOf("simple");
+      const keep = await client.createItem(list.id, { name: "Keep" });
+      const drop = await client.createItem(list.id, { name: "Drop" });
+      await client.deleteItem(list.id, drop.id);
+      expect(await client.getList(list.id)).toMatchObject({ itemCount: 1, items: [keep] });
+      await rejectsWith(client.deleteItem(list.id, drop.id), 404, "item_not_found");
+    });
+
+    test("answers not found for a missing list or item", async () => {
+      const list = await listOf("simple");
+      await rejectsWith(client.getList(missing), 404, "list_not_found");
+      await rejectsWith(client.updateList(missing, { name: "X" }), 404, "list_not_found");
+      await rejectsWith(client.createItem(missing, { name: "X" }), 404, "list_not_found");
+      await rejectsWith(client.updateItem(list.id, missing, { name: "X" }), 404, "item_not_found");
+      await rejectsWith(client.deleteItem(list.id, missing), 404, "item_not_found");
+    });
+
+    test("stops at the item limit for a list", async () => {
+      const list = await listOf("simple");
+      for (let index = 0; index < limits.itemsPerList; index++) {
+        await client.createItem(list.id, { name: `Item ${index}` });
+      }
+      await rejectsWith(
+        client.createItem(list.id, { name: "One more" }),
+        409,
+        "item_limit_reached",
+      );
+    });
+
+    test("stops at the list limit for an account", async () => {
+      for (let index = 0; index < limits.listsPerAccount; index++) {
+        await client.createList({ name: `List ${index}`, kind: "simple" });
+      }
+      await rejectsWith(
+        client.createList({ name: "One more", kind: "simple" }),
+        409,
+        "list_limit_reached",
+      );
+    });
+
+    test("refreshes the cached lists and list after adding an item", async () => {
+      const queryClient = new QueryClient();
+      try {
+        const list = await listOf("simple");
+        const lists = listsQueryOptions(client);
+        const detail = listQueryOptions(client, list.id);
+        await queryClient.fetchQuery(lists);
+        await queryClient.fetchQuery(detail);
+        const mutation = queryClient
+          .getMutationCache()
+          .build(queryClient, createItemMutationOptions(client));
+        const item = await mutation.execute({ listId: list.id, item: { name: "Passport" } });
+        expect(queryClient.getQueryState(lists.queryKey)?.isInvalidated).toBe(true);
+        expect(queryClient.getQueryState(detail.queryKey)?.isInvalidated).toBe(true);
+        expect((await queryClient.fetchQuery(detail)).items).toEqual([item]);
+      } finally {
+        queryClient.clear();
+      }
+    });
+  });
+}
