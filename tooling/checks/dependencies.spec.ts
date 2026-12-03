@@ -207,7 +207,8 @@ test("pnpm's install hook reads the workspace from disk and refuses a ruled-out 
 });
 
 test("the check job's Playwright image must match the catalog's Playwright", () => {
-  const job = (image: string) => `jobs:\n  check:\n    container:\n      image: ${image}\n`;
+  const job = (image: string, options = "--user 1001 --init") =>
+    `jobs:\n  check:\n    container:\n      image: ${image}\n      options: ${options}\n`;
   expect(
     browserImageProblems(job("mcr.microsoft.com/playwright:v1.65.1-noble"), {
       playwright: "1.65.1",
@@ -222,6 +223,11 @@ test("the check job's Playwright image must match the catalog's Playwright", () 
       "runs the check job in mcr.microsoft.com/playwright:v1.65.0-noble, but the catalog in pnpm-workspace.yaml pins playwright to 1.65.1",
     ),
   ]);
+  expect(
+    browserImageProblems(job("mcr.microsoft.com/playwright:v1.65.1-noble", "--user 1001"), {
+      playwright: "1.65.1",
+    }),
+  ).toEqual([expect.stringContaining("without --init. GitHub starts the container")]);
   expect(browserImageProblems("jobs: {}", { playwright: "1.65.1" })).toEqual([
     expect.stringContaining(
       "Set the job's container to mcr.microsoft.com/playwright:v1.65.1-noble",
