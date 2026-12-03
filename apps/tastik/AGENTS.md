@@ -4,6 +4,18 @@ Tastik keeps the lists people keep: what to buy, what to pack, what a trip cost,
 
 Verify marketing-site changes with the [verify-tastik-site skill](../../.agents/skills/verify-tastik-site/SKILL.md), web app changes with the [verify-tastik-web skill](../../.agents/skills/verify-tastik-web/SKILL.md), desktop changes with the [verify-tastik-desktop skill](../../.agents/skills/verify-tastik-desktop/SKILL.md), and mobile app changes on the Android emulator with the [verify-tastik-mobile skill](../../.agents/skills/verify-tastik-mobile/SKILL.md).
 
+## What Tastik is
+
+- **Purpose.** A calm companion for lists without deadlines: groceries, a trip, splitting a barbecue bill, a side project. It sits next to Reminders, Todoist or TickTick rather than competing with them. Lists have no date property, on purpose. Attachments matter, such as screenshots on a side-project item.
+- **First release.**
+  - The web app at `/app`, which browsers can install. Windows and Linux users get Tastik this way.
+  - The iPhone and iPad app.
+  - The Mac app (Electron).
+  - The server under `/api`.
+  - Android doesn't ship, but the Android emulator is the everyday check for the phone app during work.
+- **UI style.** shadcn/ui on the ui-sdk base, from preset `b1G4EpcTQ` taken as it comes, with Lucide icons. Calm and unhurried, never productivity-styled.
+- **Done.** [checklist.md](checklist.md) lists every first-release feature with the scripted check that proves it. The release is done when every check passes on every surface its entry lists. Then the checklist is deleted.
+
 ## Hosting
 
 Every part is served from `tastik.fabiofiorita.com` on Cloudflare Workers. The site Worker owns the custom domain. Other Workers claim paths with zone routes, which take precedence over the custom domain:
