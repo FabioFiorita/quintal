@@ -115,7 +115,7 @@ export default {
   "privacy.account.3":
     "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it; otherwise it stops working after 7 days without use.",
   "privacy.account.4":
-    "On the web, a cookie keeps you signed in. It's the only cookie Tastik sets, and the website itself sets none.",
+    "On the web, a cookie keeps you signed in. It's the only cookie Tastik itself sets, and the website sets none. If you subscribe on the web, the payment form from Stripe may set its own cookies.",
   "privacy.collect.title": "Visits and errors",
   "privacy.collect.1":
     "The website and the app count screens opened and record errors through PostHog. None of it is tied to your account or email.",
