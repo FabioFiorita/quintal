@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, inject, test } from "vitest";
 import type { ElectronApplication, Page } from "playwright";
+import { refuseInMemoryClient } from "../scripts/build.ts";
 import { launchDesktop } from "./launch.ts";
 
 let desktop: ElectronApplication;
@@ -56,4 +57,8 @@ test("lets the app keep a sign-in token through the desktop bridge only", async 
     return { token, process: "process" in globalThis, after: await bridge?.session.get() };
   });
   expect(kept).toEqual({ token: "token-1", process: false, after: null });
+});
+
+test("packaging refuses a renderer that keeps lists in memory", async () => {
+  await expect(refuseInMemoryClient(inject("desktopApp"))).rejects.toThrow("keeps lists in memory");
 });

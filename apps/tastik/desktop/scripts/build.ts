@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { copyFile, mkdir, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs, promisify } from "node:util";
 
@@ -40,6 +40,20 @@ export async function buildDesktop(directory: string, { development = false } = 
       main: "main.mjs",
     }),
   );
+}
+
+const inMemoryClientHook = "__tastikSignInCode";
+
+export async function refuseInMemoryClient(directory: string) {
+  const assets = join(directory, "renderer", "assets");
+  for (const file of await readdir(assets)) {
+    if (!file.endsWith(".js")) continue;
+    if ((await readFile(join(assets, file), "utf8")).includes(inMemoryClientHook)) {
+      throw new Error(
+        `The desktop renderer in ${directory} keeps lists in memory. Release builds sign in and keep lists on the server; package only a build made without --development.`,
+      );
+    }
+  }
 }
 
 if (import.meta.main) {
