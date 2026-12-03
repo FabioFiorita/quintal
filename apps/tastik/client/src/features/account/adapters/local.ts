@@ -1,10 +1,16 @@
 import {
   credentialsSchema,
   emailSchema,
+  passwordCheckSchema,
+  twoFactorCodeSchema,
   requestPasswordResetSchema,
   resetPasswordSchema,
   type ApiErrorCode,
   type Credentials,
+  type PasswordCheck,
+  type SignInResult,
+  type TwoFactorCode,
+  type TwoFactorSetup,
   type RequestPasswordReset,
   type ResetPassword,
   type Session,
@@ -30,13 +36,22 @@ interface LocalAccount {
   password: string;
   verified: boolean;
   sessions: number;
+  twoFactor: "off" | "pending" | "on";
+  backupCodes: string[];
 }
 
 const localOrigin = "http://tastik.local";
 export const localPassword = "a-local-password";
+export const localAuthenticatorCode = "123456";
 
 function fail(status: number, error: ApiErrorCode): never {
   throw new TastikApiError(status, { error });
+}
+
+function twoFactorCode(input: TwoFactorCode) {
+  const parsed = twoFactorCodeSchema.safeParse(input);
+  if (!parsed.success) fail(400, "wrong_code");
+  return parsed.data.code.replace(/\s/g, "");
 }
 
 function credentials(input: Credentials) {
@@ -53,6 +68,10 @@ export function localAccount(
     operation:
       | "signUp"
       | "signIn"
+      | "verifyTwoFactor"
+      | "setUpTwoFactor"
+      | "confirmTwoFactor"
+      | "turnOffTwoFactor"
       | "requestPasswordReset"
       | "resetPassword"
       | "resendVerification"
@@ -70,10 +89,18 @@ export function localAccount(
   let tokens = 0;
   const newToken = () => `local-token-${(tokens += 1)}`;
   let signedIn: { email: string; session: number } | null = null;
+  let challenged: string | null = null;
 
   const open = (email: string, verified = false) => {
     created += 1;
-    const account = { id: `local-${created}`, password: localPassword, verified, sessions: 0 };
+    const account: LocalAccount = {
+      id: `local-${created}`,
+      password: localPassword,
+      verified,
+      sessions: 0,
+      twoFactor: "off",
+      backupCodes: [],
+    };
     accounts.set(email, account);
     return account;
   };
@@ -89,7 +116,12 @@ export function localAccount(
     return { email: signedIn.email, account };
   };
   const session = ({ email, account }: { email: string; account: LocalAccount }): Session => ({
-    account: { id: account.id, email, emailVerified: account.verified },
+    account: {
+      id: account.id,
+      email,
+      emailVerified: account.verified,
+      twoFactorEnabled: account.twoFactor === "on",
+    },
   });
   const send = (kind: AccountEmailKind, email: string, link: string) => {
     const message = { kind, email, link };
@@ -132,12 +164,69 @@ export function localAccount(
         sendVerification(email);
         return session(current()!);
       },
-      async signIn(input: Credentials) {
+      async signIn(input: Credentials): Promise<SignInResult> {
         await runNext("signIn");
         const { email, password } = credentials(input);
-        if (accounts.get(email)?.password !== password) fail(401, "wrong_email_or_password");
+        const account = accounts.get(email);
+        if (account?.password !== password) fail(401, "wrong_email_or_password");
+        if (account.twoFactor === "on") {
+          signedIn = null;
+          challenged = email;
+          return { twoFactorRequired: true };
+        }
         start(email);
         return session(current()!);
+      },
+      async verifyTwoFactor(input: TwoFactorCode) {
+        await runNext("verifyTwoFactor");
+        const account = challenged === null ? undefined : accounts.get(challenged);
+        if (challenged === null || !account) fail(401, "sign_in_expired");
+        const code = twoFactorCode(input);
+        const backup = account.backupCodes.indexOf(code);
+        if (code !== localAuthenticatorCode && backup === -1) fail(401, "wrong_code");
+        if (backup !== -1) account.backupCodes.splice(backup, 1);
+        start(challenged);
+        challenged = null;
+        return session(current()!);
+      },
+      async setUpTwoFactor(input: PasswordCheck): Promise<TwoFactorSetup> {
+        await runNext("setUpTwoFactor");
+        const now = current();
+        if (!now) fail(401, "not_signed_in");
+        const parsed = passwordCheckSchema.safeParse(input);
+        if (!parsed.success || parsed.data.password !== now.account.password) {
+          fail(400, "wrong_password");
+        }
+        now.account.twoFactor = "pending";
+        now.account.backupCodes = Array.from(
+          { length: 10 },
+          (_, index) => `local-backup-${index + 1}`,
+        );
+        return {
+          authenticatorLink: `otpauth://totp/Tastik:${encodeURIComponent(now.email)}?secret=LOCALSECRET&issuer=Tastik`,
+          backupCodes: [...now.account.backupCodes],
+        };
+      },
+      async confirmTwoFactor(input: TwoFactorCode) {
+        await runNext("confirmTwoFactor");
+        const now = current();
+        if (!now) fail(401, "not_signed_in");
+        if (now.account.twoFactor === "off" || twoFactorCode(input) !== localAuthenticatorCode) {
+          fail(401, "wrong_code");
+        }
+        now.account.twoFactor = "on";
+        return session(now);
+      },
+      async turnOffTwoFactor(input: PasswordCheck) {
+        await runNext("turnOffTwoFactor");
+        const now = current();
+        if (!now) fail(401, "not_signed_in");
+        const parsed = passwordCheckSchema.safeParse(input);
+        if (!parsed.success || parsed.data.password !== now.account.password) {
+          fail(400, "wrong_password");
+        }
+        now.account.twoFactor = "off";
+        now.account.backupCodes = [];
       },
       async requestPasswordReset(input: RequestPasswordReset) {
         await runNext("requestPasswordReset");

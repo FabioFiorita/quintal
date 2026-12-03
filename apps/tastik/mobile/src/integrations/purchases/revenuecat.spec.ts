@@ -70,7 +70,7 @@ describe("RevenueCat purchases on the phone, with the Test Store's offering", ()
     await purchases.plans(accountOne);
     expect(await purchases.buy(accountOne, "$rc_annual")).toBe("bought");
     const accountTwo = purchasesUserId({
-      account: { id: "account-two", email: "b@example.com", emailVerified: true },
+      account: { id: "account-two" },
     });
     await purchases.plans(accountTwo);
     expect(store.calls).toEqual([

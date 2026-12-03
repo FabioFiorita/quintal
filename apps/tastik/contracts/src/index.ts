@@ -5,13 +5,21 @@ export {
   passwordLength,
   passwordSchema,
   requestPasswordResetSchema,
+  passwordCheckSchema,
   resetPasswordSchema,
   sessionSchema,
+  signInResultSchema,
+  twoFactorCodeSchema,
+  twoFactorSetupSchema,
   type AccountErrorCode,
   type Credentials,
+  type PasswordCheck,
   type RequestPasswordReset,
   type ResetPassword,
   type Session,
+  type SignInResult,
+  type TwoFactorCode,
+  type TwoFactorSetup,
 } from "./accounts/schemas.ts";
 export { healthSchema, type Health } from "./health.ts";
 export {

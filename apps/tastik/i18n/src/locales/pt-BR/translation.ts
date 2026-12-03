@@ -118,7 +118,7 @@ export default {
   "privacy.account.1":
     "Para guardar listas no Tastik, você entra com o seu e-mail e uma senha. O Tastik guarda esse endereço, as listas e os itens que você cria, e quando você os criou e mudou, para mostrá-los em cada aparelho.",
   "privacy.account.2":
-    "O Tastik guarda a sua senha só de um jeito embaralhado, que não dá para transformar de volta nela. O Tastik envia um link para o seu e-mail para confirmar o endereço, e outro quando você pede para redefinir a senha. O link de redefinição vale uma vez, por 1 hora.",
+    "O Tastik guarda a sua senha só de um jeito embaralhado, que não dá para transformar de volta nela. O Tastik envia um link para o seu e-mail para confirmar o endereço, e outro quando você pede para redefinir a senha. O link de redefinição vale uma vez, por 1 hora. Se você ativar a verificação em duas etapas, o Tastik também guarda a chave que o seu app autenticador usa e os seus códigos de backup, os dois criptografados.",
   "privacy.account.3":
     "Para cada aparelho em que você entra, o Tastik guarda um registro de acesso com o seu endereço IP e navegador, para proteger a sua conta. Sair da conta apaga esse registro; se não, ele para de valer depois de 7 dias sem uso.",
   "privacy.account.4":
@@ -314,4 +314,31 @@ export default {
   "signOutEverywhere.confirm": "Sair em todos os aparelhos?",
   "signOutEverywhere.detail":
     "Você sai da conta {{email}} aqui e em todos os outros aparelhos. Suas listas continuam na sua conta.",
+  "signIn.error.wrong_password": "Essa senha não está certa.",
+  "signIn.error.wrong_code": "Esse código não está certo. Confira o app e tente de novo.",
+  "signIn.error.sign_in_expired": "Demorou demais. Entre de novo.",
+  "twoStep.title": "Verificação em duas etapas",
+  "twoStep.codeLead":
+    "Digite o código de 6 dígitos do seu app autenticador ou um dos seus códigos de backup.",
+  "twoStep.code": "Código",
+  "twoStep.continue": "Continuar",
+  "twoStep.off":
+    "A verificação em duas etapas está desligada. Ative para pedir também um código de um app autenticador quando você entrar.",
+  "twoStep.on":
+    "A verificação em duas etapas está ligada. O Tastik pede um código do seu app autenticador depois da senha.",
+  "twoStep.turnOn": "Ativar a verificação em duas etapas",
+  "twoStep.turnOff": "Desativar a verificação em duas etapas",
+  "twoStep.password": "Sua senha",
+  "twoStep.passwordLead": "Digite sua senha para mudar a verificação em duas etapas.",
+  "twoStep.scan":
+    "Escaneie este código com um app autenticador, como o Google Authenticator ou o 1Password, e digite o código de 6 dígitos que ele mostrar.",
+  "twoStep.add":
+    "Adicione o Tastik ao seu app autenticador, como o Google Authenticator ou o 1Password, e digite o código de 6 dígitos que ele mostrar.",
+  "twoStep.openApp": "Abrir no app autenticador",
+  "twoStep.key": "Ou digite esta chave: {{key}}",
+  "twoStep.confirm": "Ativar",
+  "twoStep.backupTitle": "Guarde seus códigos de backup",
+  "twoStep.backupLead":
+    "Cada código entra na sua conta uma vez se você perder o app autenticador. Guarde-os em um lugar seguro: o Tastik não vai mostrá-los de novo.",
+  "twoStep.done": "Pronto",
 } as const satisfies Record<keyof typeof en, string>;

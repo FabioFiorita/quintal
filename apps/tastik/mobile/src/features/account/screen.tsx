@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Alert } from "react-native";
 import { Button, FormScreen, Text, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
+import { TwoStepSignIn } from "./two-step.tsx";
 
 export function AccountScreen() {
   const { t } = useLanguage();
@@ -74,6 +75,8 @@ export function AccountScreen() {
         />
       )}
       {resend.isSuccess ? <Text>{t("account.resent")}</Text> : null}
+      <Text variant="heading">{t("twoStep.title")}</Text>
+      <TwoStepSignIn />
       <Button kind="secondary" label={t("app.signOut")} onPress={confirmSignOut} disabled={busy} />
       <Button
         kind="secondary"

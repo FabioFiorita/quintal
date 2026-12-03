@@ -125,6 +125,14 @@ class VerifyTastikWeb extends VerifyCli {
           ];
         },
       ),
+      "authenticator-code": command("authenticator-code", 0, () => [
+        "eval",
+        `fetch("/__verify/authenticator-code").then((answer) => answer.ok ? answer.json() : "Start with --server to read a code, or use 123456 with the local client.")`,
+      ]),
+      "backup-code": command("backup-code", 0, () => [
+        "eval",
+        `fetch("/__verify/backup-code").then((answer) => answer.ok ? answer.json() : "Start with --server to read a backup code, or use local-backup-1 with the local client.")`,
+      ]),
       subscription: command("subscription <on|off|unreachable>", 1, ([mode]) => {
         if (!["on", "off", "unreachable"].includes(mode ?? "")) {
           throw new Error("Use subscription <on|off|unreachable>.");

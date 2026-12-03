@@ -1,4 +1,4 @@
-import { createTestApp } from "@tastik/server/testing";
+import { authenticatorCode, createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { memorySessionStore } from "../../../session-store.ts";
 import { createTastikClient } from "../../lists/adapters/http.ts";
@@ -31,6 +31,7 @@ testTastikAccount("HTTP account with local D1", async (next) => {
   return {
     client: device(),
     freshDevice: device,
+    authenticatorCode,
     openLink: async (link) => {
       const response = await server.fetch(link);
       expect(response.status).toBeLessThan(400);

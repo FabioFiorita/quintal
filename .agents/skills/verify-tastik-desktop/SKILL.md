@@ -50,8 +50,9 @@ v stop
 ```
 
 The packaged build talks to the development server at `dev.tastik.fabiofiorita.com`, so
-signing in sends a real code by email. Use an address on `tastik.fabiofiorita.com`
-and read the code through Resend's receiving API. Each run keeps its Electron profile in
+it signs in to real accounts there and sends real email. Use an address on
+`tastik.fabiofiorita.com` and read the confirmation or reset link through Resend's
+receiving API. Each run keeps its Electron profile in
 `.verify/tastik-desktop/profiles/<run>`, which outlives `stop`. Running `start` again with the same `--run`
 restarts the app with the same profile, and a new run ID starts clean. The app
 keeps the sign-in token on disk only when the system keyring encrypts it. On a

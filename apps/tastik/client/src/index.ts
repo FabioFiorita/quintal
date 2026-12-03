@@ -21,6 +21,16 @@ export {
 } from "./features/account/sign-out-everywhere.ts";
 export { signOutMutationOptions, useSignOut } from "./features/account/sign-out.ts";
 export { signUpMutationOptions, useSignUp } from "./features/account/sign-up.ts";
+export {
+  confirmTwoFactorMutationOptions,
+  setUpTwoFactorMutationOptions,
+  turnOffTwoFactorMutationOptions,
+  useConfirmTwoFactor,
+  useSetUpTwoFactor,
+  useTurnOffTwoFactor,
+  useVerifyTwoFactor,
+  verifyTwoFactorMutationOptions,
+} from "./features/account/two-factor.ts";
 export { memorySessionStore, type SessionStore } from "./session-store.ts";
 export { TastikApiError, TastikContractError } from "./errors.ts";
 export { createTastikClient } from "./features/lists/adapters/http.ts";

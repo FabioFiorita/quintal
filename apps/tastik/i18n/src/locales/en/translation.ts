@@ -112,7 +112,7 @@ export default {
   "privacy.account.1":
     "To keep lists in Tastik, you sign in with your email address and a password. Tastik keeps that address, the lists and items you make, and when you made and changed them, so it can show them to you on each device.",
   "privacy.account.2":
-    "Tastik stores your password only in a scrambled form that can't be turned back into it. Tastik emails you a link to confirm your address, and another when you ask to reset your password. A reset link works once, for 1 hour.",
+    "Tastik stores your password only in a scrambled form that can't be turned back into it. Tastik emails you a link to confirm your address, and another when you ask to reset your password. A reset link works once, for 1 hour. If you turn on two-step sign-in, Tastik also keeps the key your authenticator app uses and your backup codes, both encrypted.",
   "privacy.account.3":
     "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it; otherwise it stops working after 7 days without use.",
   "privacy.account.4":
@@ -304,4 +304,31 @@ export default {
   "signOutEverywhere.confirm": "Sign out on every device?",
   "signOutEverywhere.detail":
     "Tastik signs {{email}} out here and on every other device. Your lists stay in your account.",
+  "signIn.error.wrong_password": "That password isn't right.",
+  "signIn.error.wrong_code": "That code isn't right. Check the app and try again.",
+  "signIn.error.sign_in_expired": "That took too long. Sign in again.",
+  "twoStep.title": "Two-step sign-in",
+  "twoStep.codeLead":
+    "Enter the 6-digit code from your authenticator app, or one of your backup codes.",
+  "twoStep.code": "Code",
+  "twoStep.continue": "Continue",
+  "twoStep.off":
+    "Two-step sign-in is off. Turn it on to also ask for a code from an authenticator app when you sign in.",
+  "twoStep.on":
+    "Two-step sign-in is on. Tastik asks for a code from your authenticator app after your password.",
+  "twoStep.turnOn": "Turn on two-step sign-in",
+  "twoStep.turnOff": "Turn off two-step sign-in",
+  "twoStep.password": "Your password",
+  "twoStep.passwordLead": "Enter your password to change two-step sign-in.",
+  "twoStep.scan":
+    "Scan this code with an authenticator app, such as Google Authenticator or 1Password, then enter the 6-digit code it shows.",
+  "twoStep.add":
+    "Add Tastik to your authenticator app, such as Google Authenticator or 1Password, then enter the 6-digit code it shows.",
+  "twoStep.openApp": "Open in authenticator app",
+  "twoStep.key": "Or type this key: {{key}}",
+  "twoStep.confirm": "Turn on",
+  "twoStep.backupTitle": "Save your backup codes",
+  "twoStep.backupLead":
+    "Each code signs you in once if you lose your authenticator app. Keep them somewhere safe: Tastik won't show them again.",
+  "twoStep.done": "Done",
 } as const;

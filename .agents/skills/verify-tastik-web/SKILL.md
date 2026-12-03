@@ -108,6 +108,12 @@ account; `unreachable` makes it answer `503 subscription_check_failed`. The
 server remembers an active answer, so use a new address to see the paywall
 again. The step from the server to RevenueCat is checked only on production.
 
+Two-step sign-in asks for a code from an authenticator app. With the local
+client the code is `123456` and the backup codes are `local-backup-1` to
+`local-backup-10`. With `--server`, `authenticator-code` prints the current code
+for the key the server last handed out, and `backup-code` prints the first of
+its backup codes, which works once.
+
 `features` prints what the app's code defines: each screen with its address and
 heading in each language, the analytics events and the error report fields.
 Open each screen at 1280 px and at 390 or 320 px, in light and dark, and check

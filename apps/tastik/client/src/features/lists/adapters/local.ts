@@ -25,7 +25,11 @@ import type { TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { localAccount, type LocalAccountOptions } from "../../account/adapters/local.ts";
 
-export { localPassword, type AccountEmailKind } from "../../account/adapters/local.ts";
+export {
+  localAuthenticatorCode,
+  localPassword,
+  type AccountEmailKind,
+} from "../../account/adapters/local.ts";
 import {
   localSubscription,
   type LocalSubscriptionOptions,

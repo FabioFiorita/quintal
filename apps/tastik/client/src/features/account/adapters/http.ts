@@ -4,17 +4,32 @@ import {
   requestPasswordResetSchema,
   resetPasswordSchema,
   type ApiErrorCode,
+  passwordCheckSchema,
+  twoFactorCodeSchema,
   type Credentials,
+  type PasswordCheck,
   type RequestPasswordReset,
   type ResetPassword,
   type Session,
+  type SignInResult,
+  type TwoFactorCode,
+  type TwoFactorSetup,
 } from "@tastik/contracts";
 import { z } from "zod";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import type { SessionStore } from "../../../session-store.ts";
 
 const betterAuthError = z.object({ code: z.string().optional() });
-const betterAuthUser = z.object({ id: z.string(), email: z.string(), emailVerified: z.boolean() });
+const betterAuthUser = z.object({
+  id: z.string(),
+  email: z.string(),
+  emailVerified: z.boolean(),
+  twoFactorEnabled: z.boolean().nullish(),
+});
+const twoFactorChallenge = z.object({ twoFactorRedirect: z.literal(true) });
+const twoFactorEnabled = z.object({ totpURI: z.string(), backupCodes: z.array(z.string()) });
+const twoFactorCookieHeader = "two-factor-cookie";
+const backupCodePattern = /[^\d\s]/;
 const betterAuthSession = z.object({ user: betterAuthUser }).nullable();
 
 export const resetPasswordPath = "/app/reset-password";
@@ -28,6 +43,12 @@ const accountErrors: Record<string, ApiErrorCode> = {
   USER_ALREADY_EXISTS: "email_taken",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "email_taken",
   INVALID_TOKEN: "invalid_reset_link",
+  INVALID_PASSWORD: "wrong_password",
+  INVALID_CODE: "wrong_code",
+  INVALID_BACKUP_CODE: "wrong_code",
+  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: "too_many_requests",
+  ACCOUNT_TEMPORARILY_LOCKED: "too_many_requests",
+  INVALID_TWO_FACTOR_COOKIE: "sign_in_expired",
 };
 
 function fail(status: number, error: ApiErrorCode): never {
@@ -49,24 +70,43 @@ async function refuse(response: Response, fallback: ApiErrorCode): Promise<never
 }
 
 function asSession(user: z.infer<typeof betterAuthUser>): Session {
-  return { account: { id: user.id, email: user.email, emailVerified: user.emailVerified } };
+  return {
+    account: {
+      id: user.id,
+      email: user.email,
+      emailVerified: user.emailVerified,
+      twoFactorEnabled: user.twoFactorEnabled ?? false,
+    },
+  };
 }
 
 export function httpAccount(baseUrl: string, request: typeof fetch, store?: SessionStore) {
+  let pendingTwoFactor: string | null = null;
   const post = (path: string, body: unknown) =>
     request(`${baseUrl}/api/auth${path}`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        ...(pendingTwoFactor ? { [twoFactorCookieHeader]: pendingTwoFactor } : {}),
+      },
       body: JSON.stringify(body),
     });
 
-  async function signedIn(response: Response, fallback: ApiErrorCode) {
-    if (!response.ok) await refuse(response, fallback);
+  async function keepToken(response: Response) {
     const token = response.headers.get("set-auth-token");
     if (store && token) await store.set(token);
-    const body = z.object({ user: betterAuthUser }).safeParse(await response.json());
-    if (!body.success) throw new TastikContractError(response.status, body.error);
-    return asSession(body.data.user);
+  }
+
+  async function sessionFrom(response: Response, body: unknown) {
+    await keepToken(response);
+    const parsed = z.object({ user: betterAuthUser }).safeParse(body);
+    if (!parsed.success) throw new TastikContractError(response.status, parsed.error);
+    return asSession(parsed.data.user);
+  }
+
+  async function signedIn(response: Response, fallback: ApiErrorCode) {
+    if (!response.ok) await refuse(response, fallback);
+    return sessionFrom(response, await response.json());
   }
 
   async function session(signal?: AbortSignal) {
@@ -85,9 +125,56 @@ export function httpAccount(baseUrl: string, request: typeof fetch, store?: Sess
         "invalid_email",
       );
     },
-    async signIn(input: Credentials) {
+    async signIn(input: Credentials): Promise<SignInResult> {
       const { email, password } = credentials(input);
-      return signedIn(await post("/sign-in/email", { email, password }), "wrong_email_or_password");
+      pendingTwoFactor = null;
+      const response = await post("/sign-in/email", { email, password });
+      if (!response.ok) await refuse(response, "wrong_email_or_password");
+      const body: unknown = await response.json();
+      if (!twoFactorChallenge.safeParse(body).success) return sessionFrom(response, body);
+      pendingTwoFactor = response.headers.get(twoFactorCookieHeader);
+      return { twoFactorRequired: true };
+    },
+    async verifyTwoFactor(input: TwoFactorCode) {
+      const parsed = twoFactorCodeSchema.safeParse(input);
+      if (!parsed.success) fail(400, "wrong_code");
+      const code = parsed.data.code.replace(/\s/g, "");
+      const path = backupCodePattern.test(code)
+        ? "/two-factor/verify-backup-code"
+        : "/two-factor/verify-totp";
+      const session = await signedIn(await post(path, { code }), "wrong_code");
+      pendingTwoFactor = null;
+      return session;
+    },
+    async setUpTwoFactor(input: PasswordCheck): Promise<TwoFactorSetup> {
+      const parsed = passwordCheckSchema.safeParse(input);
+      if (!parsed.success) fail(400, "wrong_password");
+      const response = await post("/two-factor/enable", {
+        password: parsed.data.password,
+        issuer: "Tastik",
+      });
+      if (!response.ok) await refuse(response, "wrong_password");
+      const body = twoFactorEnabled.safeParse(await response.json());
+      if (!body.success) throw new TastikContractError(response.status, body.error);
+      return { authenticatorLink: body.data.totpURI, backupCodes: body.data.backupCodes };
+    },
+    async confirmTwoFactor(input: TwoFactorCode) {
+      const parsed = twoFactorCodeSchema.safeParse(input);
+      if (!parsed.success) fail(400, "wrong_code");
+      const response = await post("/two-factor/verify-totp", {
+        code: parsed.data.code.replace(/\s/g, ""),
+      });
+      await signedIn(response, "wrong_code");
+      const current = await session();
+      if (!current) fail(401, "not_signed_in");
+      return current;
+    },
+    async turnOffTwoFactor(input: PasswordCheck) {
+      const parsed = passwordCheckSchema.safeParse(input);
+      if (!parsed.success) fail(400, "wrong_password");
+      const response = await post("/two-factor/disable", { password: parsed.data.password });
+      if (!response.ok) await refuse(response, "wrong_password");
+      await keepToken(response);
     },
     async requestPasswordReset(input: RequestPasswordReset) {
       const parsed = requestPasswordResetSchema.safeParse(input);

@@ -20,6 +20,12 @@ const keyboards = {
     autoComplete: "current-password",
     textContentType: "password",
   },
+  oneTimeCode: {
+    autoCapitalize: "none",
+    autoCorrect: false,
+    autoComplete: "one-time-code",
+    textContentType: "oneTimeCode",
+  },
   newPassword: {
     secureTextEntry: true,
     autoCapitalize: "none",

@@ -23,6 +23,12 @@ export function problemMessage(
       return t("signIn.error.wrong_email_or_password");
     case "invalid_reset_link":
       return t("signIn.error.invalid_reset_link");
+    case "wrong_password":
+      return t("signIn.error.wrong_password");
+    case "wrong_code":
+      return t("signIn.error.wrong_code");
+    case "sign_in_expired":
+      return t("signIn.error.sign_in_expired");
     case "too_many_requests":
       return t("signIn.error.too_many_requests");
     case "too_many_changes":
