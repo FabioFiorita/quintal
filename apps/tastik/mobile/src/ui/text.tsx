@@ -23,17 +23,20 @@ export function Text({
   center = false,
   struck = false,
   lines,
+  selectable = false,
 }: {
   variant?: keyof typeof variants;
   children: ReactNode;
   center?: boolean;
   struck?: boolean;
   lines?: number;
+  selectable?: boolean;
 }) {
   return (
     <NativeText
       key={struck ? "struck" : "plain"}
       numberOfLines={lines}
+      selectable={selectable}
       className={`font-sans ${variants[variant]} ${center ? "text-center" : ""} ${struck ? "text-text-quiet line-through" : ""}`}
       accessibilityRole={roles[variant]}
       accessibilityLiveRegion={variant === "error" ? "polite" : undefined}

@@ -10,6 +10,7 @@ export const user = sqliteTable("user", {
   image: text(),
   createdAt: timestamp("created_at").notNull(),
   updatedAt: timestamp("updated_at").notNull(),
+  twoFactorEnabled: integer("two_factor_enabled", { mode: "boolean" }).notNull().default(false),
 });
 
 export const session = sqliteTable(
@@ -62,4 +63,23 @@ export const verification = sqliteTable(
     updatedAt: timestamp("updated_at").notNull(),
   },
   (table) => [index("verification_identifier").on(table.identifier)],
+);
+
+export const twoFactor = sqliteTable(
+  "two_factor",
+  {
+    id: text().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    secret: text().notNull(),
+    backupCodes: text("backup_codes").notNull(),
+    verified: integer({ mode: "boolean" }).notNull().default(true),
+    failedVerificationCount: integer("failed_verification_count").notNull().default(0),
+    lockedUntil: timestamp("locked_until"),
+  },
+  (table) => [
+    index("two_factor_user").on(table.userId),
+    index("two_factor_secret").on(table.secret),
+  ],
 );

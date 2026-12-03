@@ -12,7 +12,31 @@ const limitedPaths = new Set([
   "/api/auth/request-password-reset",
   "/api/auth/reset-password",
   "/api/auth/send-verification-email",
+  "/api/auth/two-factor/verify-totp",
+  "/api/auth/two-factor/verify-backup-code",
 ]);
+
+export const twoFactorCookieHeader = "two-factor-cookie";
+const twoFactorCookie = /^(?:__Secure-)?better-auth\.two_factor=[^;]+/;
+
+function withTwoFactorCookie(request: Request) {
+  const pending = twoFactorCookie.exec(request.headers.get(twoFactorCookieHeader) ?? "")?.[0];
+  if (!pending) return request;
+  const headers = new Headers(request.headers);
+  headers.set("cookie", [headers.get("cookie"), pending].filter(Boolean).join("; "));
+  return new Request(request, { headers });
+}
+
+function exposingTwoFactorCookie(response: Response) {
+  const pending = response.headers
+    .getSetCookie()
+    .map((cookie) => twoFactorCookie.exec(cookie)?.[0])
+    .find((cookie) => cookie !== undefined);
+  if (!pending) return response;
+  const exposed = new Response(response.body, response);
+  exposed.headers.set(twoFactorCookieHeader, pending);
+  return exposed;
+}
 
 export const authRoute = new OpenAPIHono<{ Bindings: AccountsDependencies }>().on(
   ["GET", "POST"],
@@ -25,6 +49,6 @@ export const authRoute = new OpenAPIHono<{ Bindings: AccountsDependencies }>().o
     ) {
       return context.json({ error: "too_many_requests" }, 429);
     }
-    return context.env.auth.handler(request);
+    return exposingTwoFactorCookie(await context.env.auth.handler(withTwoFactorCookie(request)));
   },
 );

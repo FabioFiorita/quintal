@@ -38,7 +38,12 @@ test("a screen watching the session sees signing out and signing back in", async
     password: localPassword,
   });
   expect(observer.getCurrentResult().data).toEqual({
-    account: { id: "local-1", email: "ana@example.com", emailVerified: true },
+    account: {
+      id: "local-1",
+      email: "ana@example.com",
+      emailVerified: true,
+      twoFactorEnabled: false,
+    },
   });
   stop();
   queryClient.clear();

@@ -3,7 +3,11 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { createTestApp, testOrigin } from "../../../apps/tastik/server/testing.ts";
+import {
+  authenticatorCode,
+  createTestApp,
+  testOrigin,
+} from "../../../apps/tastik/server/testing.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const web = join(root, "apps/tastik/web");
@@ -14,6 +18,7 @@ const vitePath = createRequire(join(web, "package.json")).resolve("vite");
 const { createServer } = (await import(pathToFileURL(vitePath).href)) as typeof import("vite");
 const server = await createTestApp();
 server.store.subscribeEveryone = false;
+let twoFactorSetup: { totpURI: string; backupCodes: string[] } | undefined;
 
 async function body(request: IncomingMessage) {
   const chunks: Buffer[] = [];
@@ -37,6 +42,12 @@ async function forward(request: IncomingMessage, response: ServerResponse) {
       body: method === "GET" || method === "HEAD" ? undefined : await body(request),
     }),
   );
+  if (
+    answer.ok &&
+    new URL(request.url ?? "/", testOrigin).pathname === "/api/auth/two-factor/enable"
+  ) {
+    twoFactorSetup = (await answer.clone().json()) as typeof twoFactorSetup;
+  }
   response.statusCode = answer.status;
   answer.headers.forEach((value, name) => {
     if (name !== "set-cookie") response.setHeader(name, value);
@@ -54,6 +65,16 @@ async function control(request: IncomingMessage, response: ServerResponse) {
     const kind =
       url.searchParams.get("kind") === "reset_password" ? "reset_password" : "verify_email";
     response.end(JSON.stringify(server.lastEmail(email, kind)?.link ?? null));
+    return;
+  }
+  if (url.pathname === "/__verify/authenticator-code") {
+    response.end(
+      JSON.stringify(twoFactorSetup ? await authenticatorCode(twoFactorSetup.totpURI) : null),
+    );
+    return;
+  }
+  if (url.pathname === "/__verify/backup-code") {
+    response.end(JSON.stringify(twoFactorSetup?.backupCodes[0] ?? null));
     return;
   }
   if (url.pathname === "/__verify/subscription" && request.method === "POST") {

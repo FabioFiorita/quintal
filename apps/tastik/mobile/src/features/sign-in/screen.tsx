@@ -1,4 +1,4 @@
-import { useRequestPasswordReset, useSignIn, useSignUp } from "@tastik/client";
+import { useRequestPasswordReset, useSignIn, useSignUp, useVerifyTwoFactor } from "@tastik/client";
 import { emailSchema, passwordLength } from "@tastik/contracts";
 import { Stack } from "expo-router";
 import { useState } from "react";
@@ -6,7 +6,7 @@ import { useIntegrations } from "../../integrations/provider.tsx";
 import { Button, FormScreen, Text, TextField, TextLink, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
 
-type Mode = "signIn" | "signUp" | "forgot";
+type Mode = "signIn" | "signUp" | "forgot" | "code";
 
 export function SignInScreen() {
   const { t } = useLanguage();
@@ -14,12 +14,15 @@ export function SignInScreen() {
   const signIn = useSignIn();
   const signUp = useSignUp();
   const requestReset = useRequestPasswordReset();
+  const verifying = useVerifyTwoFactor();
+  const [code, setCode] = useState("");
   const [mode, setMode] = useState<Mode>("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string>();
   const [resetSentTo, setResetSentTo] = useState<string>();
-  const busy = signIn.isPending || signUp.isPending || requestReset.isPending;
+  const busy =
+    signIn.isPending || signUp.isPending || requestReset.isPending || verifying.isPending;
 
   function switchTo(next: Mode) {
     setMode(next);
@@ -31,6 +34,18 @@ export function SignInScreen() {
     const valid = emailSchema.safeParse(email.trim());
     if (!valid.success) setProblem(t("signIn.error.invalid_email"));
     return valid.success ? valid.data : undefined;
+  }
+
+  function submitCode() {
+    if (busy) return;
+    setProblem(undefined);
+    verifying.mutate(
+      { code },
+      {
+        onSuccess: () => analytics.signedIn(),
+        onError: (error) => setProblem(problemMessage(t, error)),
+      },
+    );
   }
 
   function submit() {
@@ -50,9 +65,37 @@ export function SignInScreen() {
       return;
     }
     const credentials = { email: address, password };
-    const onSuccess = () => analytics.signedIn();
-    if (mode === "signUp") signUp.mutate(credentials, { onSuccess, onError });
-    else signIn.mutate(credentials, { onSuccess, onError });
+    if (mode === "signUp") {
+      signUp.mutate(credentials, { onSuccess: () => analytics.signedIn(), onError });
+      return;
+    }
+    signIn.mutate(credentials, {
+      onSuccess: (result) => {
+        if ("account" in result) analytics.signedIn();
+        else switchTo("code");
+      },
+      onError,
+    });
+  }
+
+  if (mode === "code") {
+    return (
+      <FormScreen>
+        <Stack.Screen options={{ title: t("twoStep.title") }} />
+        <Text variant="quiet">{t("twoStep.codeLead")}</Text>
+        <TextField
+          label={t("twoStep.code")}
+          value={code}
+          onChange={setCode}
+          keyboard="oneTimeCode"
+          onSubmit={submitCode}
+          error={problem}
+          autoFocus
+        />
+        <Button label={t("twoStep.continue")} onPress={submitCode} disabled={busy} />
+        <TextLink label={t("forgot.back")} onPress={() => switchTo("signIn")} />
+      </FormScreen>
+    );
   }
 
   if (mode === "forgot") {

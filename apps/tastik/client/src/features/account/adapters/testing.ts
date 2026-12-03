@@ -6,6 +6,7 @@ import type { AccountEmailKind, AccountMail } from "./local.ts";
 export interface AccountHarness {
   client: TastikClient;
   openLink: (link: string) => Promise<void>;
+  authenticatorCode: (link: string) => Promise<string>;
   freshDevice: () => TastikClient;
 }
 
@@ -127,6 +128,73 @@ export function testTastikAccount(
     test("asks for a sign-in before deleting an account", async () => {
       const { client } = await signedOut();
       await rejectsWith(client.deleteAccount(), 401, "not_signed_in");
+    });
+
+    async function withTwoFactor() {
+      const harness = await signedOut();
+      await harness.client.signUp(ada);
+      const setup = await harness.client.setUpTwoFactor({ password: ada.password });
+      await harness.client.confirmTwoFactor({
+        code: await harness.authenticatorCode(setup.authenticatorLink),
+      });
+      return { ...harness, setup };
+    }
+
+    test("turns on two-step sign-in with the password and an authenticator code", async () => {
+      const { client, authenticatorCode } = await signedOut();
+      await client.signUp(ada);
+      await rejectsWith(
+        client.setUpTwoFactor({ password: "not the password" }),
+        400,
+        "wrong_password",
+      );
+      const setup = await client.setUpTwoFactor({ password: ada.password });
+      expect(setup.authenticatorLink).toMatch(/^otpauth:\/\/totp\//);
+      expect(setup.backupCodes).toHaveLength(10);
+      expect((await client.session())?.account.twoFactorEnabled).toBe(false);
+      await rejectsWith(client.confirmTwoFactor({ code: "000000" }), 401, "wrong_code");
+      const session = await client.confirmTwoFactor({
+        code: await authenticatorCode(setup.authenticatorLink),
+      });
+      expect(session.account.twoFactorEnabled).toBe(true);
+      expect(await client.session()).toEqual(session);
+      expect(await client.listLists()).toEqual([]);
+    });
+
+    test("asks for a code after the password once two-step sign-in is on", async () => {
+      const { authenticatorCode, freshDevice, setup } = await withTwoFactor();
+      const phone = freshDevice();
+      expect(await phone.signIn(ada)).toEqual({ twoFactorRequired: true });
+      expect(await phone.session()).toBeNull();
+      await rejectsWith(phone.verifyTwoFactor({ code: "000000" }), 401, "wrong_code");
+      const session = await phone.verifyTwoFactor({
+        code: await authenticatorCode(setup.authenticatorLink),
+      });
+      expect(session.account).toMatchObject({ email: ada.email, twoFactorEnabled: true });
+      expect(await phone.listLists()).toEqual([]);
+    });
+
+    test("signs in once with each backup code", async () => {
+      const { freshDevice, setup } = await withTwoFactor();
+      const [backup = ""] = setup.backupCodes;
+      const phone = freshDevice();
+      await phone.signIn(ada);
+      expect((await phone.verifyTwoFactor({ code: backup })).account.email).toBe(ada.email);
+      await phone.signOut();
+      await phone.signIn(ada);
+      await rejectsWith(phone.verifyTwoFactor({ code: backup }), 401, "wrong_code");
+    });
+
+    test("turns two-step sign-in off with the password", async () => {
+      const { client, freshDevice } = await withTwoFactor();
+      await rejectsWith(
+        client.turnOffTwoFactor({ password: "not the password" }),
+        400,
+        "wrong_password",
+      );
+      await client.turnOffTwoFactor({ password: ada.password });
+      expect((await client.session())?.account.twoFactorEnabled).toBe(false);
+      expect(await freshDevice().signIn(ada)).toMatchObject({ account: { email: ada.email } });
     });
   });
 }

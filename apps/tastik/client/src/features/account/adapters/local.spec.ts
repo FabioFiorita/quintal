@@ -1,17 +1,27 @@
 import { expect, test } from "vitest";
 import { createLocalTastikClient } from "../../lists/adapters/local.ts";
-import { localPassword } from "./local.ts";
+import { localAuthenticatorCode, localPassword } from "./local.ts";
 import { testTastikAccount } from "./testing.ts";
 
 testTastikAccount("in-memory account", (mailbox) => {
   const client = createLocalTastikClient({ deliverEmail: mailbox.deliver });
-  return { client, freshDevice: () => client, openLink: client.openLink };
+  return {
+    client,
+    freshDevice: () => client,
+    openLink: client.openLink,
+    authenticatorCode: async () => localAuthenticatorCode,
+  };
 });
 
 test("starts signed in so screens can be built without the sign-in flow", async () => {
   const client = createLocalTastikClient();
   expect(await client.session()).toEqual({
-    account: { id: "local-1", email: "you@example.com", emailVerified: true },
+    account: {
+      id: "local-1",
+      email: "you@example.com",
+      emailVerified: true,
+      twoFactorEnabled: false,
+    },
   });
 });
 

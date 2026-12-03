@@ -1,9 +1,13 @@
 import type {
   CreateItem,
   Credentials,
+  PasswordCheck,
   RequestPasswordReset,
   ResetPassword,
   Session,
+  SignInResult,
+  TwoFactorCode,
+  TwoFactorSetup,
   Subscription,
   CreateList,
   Item,
@@ -27,7 +31,11 @@ export interface TastikClient {
   moveItem(listId: string, itemId: string, input: MoveItem): Promise<ListDetail>;
   deleteItem(listId: string, itemId: string): Promise<void>;
   signUp(input: Credentials): Promise<Session>;
-  signIn(input: Credentials): Promise<Session>;
+  signIn(input: Credentials): Promise<SignInResult>;
+  verifyTwoFactor(input: TwoFactorCode): Promise<Session>;
+  setUpTwoFactor(input: PasswordCheck): Promise<TwoFactorSetup>;
+  confirmTwoFactor(input: TwoFactorCode): Promise<Session>;
+  turnOffTwoFactor(input: PasswordCheck): Promise<void>;
   requestPasswordReset(input: RequestPasswordReset): Promise<void>;
   resetPassword(input: ResetPassword): Promise<void>;
   resendVerification(): Promise<void>;

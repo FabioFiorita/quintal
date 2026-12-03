@@ -1,6 +1,6 @@
 import { passwordLength } from "@tastik/contracts";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
-import { bearer } from "better-auth/plugins";
+import { bearer, twoFactor } from "better-auth/plugins";
 import { localeFrom, type SendAccountEmail } from "./email.ts";
 
 export interface AuthOptions {
@@ -62,7 +62,7 @@ export function createAuth({
         beforeDelete: async (user) => deleteAccountData(user.id),
       },
     },
-    plugins: [bearer()],
+    plugins: [bearer(), twoFactor({ issuer: "Tastik", backupCodeOptions: { amount: 10 } })],
   });
   return {
     handler: (request: Request) => auth.handler(request),

@@ -20,7 +20,12 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
     await expect.element(page.getByRole("link", { name: "Account", exact: true })).toBeVisible();
     expect(state.router.router.state.location.pathname).toBe("/lists/kitchen");
     expect(await client.session()).toEqual({
-      account: { id: "local-2", email: "ana@example.com", emailVerified: false },
+      account: {
+        id: "local-2",
+        email: "ana@example.com",
+        emailVerified: false,
+        twoFactorEnabled: false,
+      },
     });
     expect(client.lastEmail("ana@example.com", "verify_email")).toBeDefined();
   });

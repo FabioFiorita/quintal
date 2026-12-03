@@ -7,8 +7,8 @@ import { switchAccount } from "./session.ts";
 export function signInMutationOptions(client: TastikClient) {
   return mutationOptions({
     mutationFn: (input: Credentials) => client.signIn(input),
-    onSuccess: async (session, _input, _result, { client: queryClient }) => {
-      switchAccount(queryClient, session);
+    onSuccess: async (result, _input, _result, { client: queryClient }) => {
+      if ("account" in result) switchAccount(queryClient, result);
     },
   });
 }

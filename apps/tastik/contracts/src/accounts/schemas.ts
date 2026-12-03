@@ -8,6 +8,9 @@ export const accountErrorCodes = [
   "email_taken",
   "wrong_email_or_password",
   "invalid_reset_link",
+  "wrong_password",
+  "wrong_code",
+  "sign_in_expired",
   "too_many_requests",
 ] as const;
 
@@ -21,10 +24,34 @@ export const requestPasswordResetSchema = z.object({ email: emailSchema });
 export const resetPasswordSchema = z.object({ token: z.string().min(1), password: passwordSchema });
 
 export const sessionSchema = z.object({
-  account: z.object({ id: z.string(), email: z.string(), emailVerified: z.boolean() }),
+  account: z.object({
+    id: z.string(),
+    email: z.string(),
+    emailVerified: z.boolean(),
+    twoFactorEnabled: z.boolean(),
+  }),
+});
+
+export const signInResultSchema = z.union([
+  sessionSchema,
+  z.object({ twoFactorRequired: z.literal(true) }),
+]);
+
+export const twoFactorCodeSchema = z.object({ code: z.string().trim().min(1).max(32) });
+export const passwordCheckSchema = z.object({
+  password: z.string().min(1).max(passwordLength.max),
+});
+
+export const twoFactorSetupSchema = z.object({
+  authenticatorLink: z.string().startsWith("otpauth://"),
+  backupCodes: z.array(z.string()).min(1),
 });
 
 export type Credentials = z.input<typeof credentialsSchema>;
 export type RequestPasswordReset = z.input<typeof requestPasswordResetSchema>;
 export type ResetPassword = z.input<typeof resetPasswordSchema>;
 export type Session = z.infer<typeof sessionSchema>;
+export type SignInResult = z.infer<typeof signInResultSchema>;
+export type TwoFactorCode = z.input<typeof twoFactorCodeSchema>;
+export type PasswordCheck = z.input<typeof passwordCheckSchema>;
+export type TwoFactorSetup = z.infer<typeof twoFactorSetupSchema>;

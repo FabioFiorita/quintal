@@ -12,6 +12,7 @@ import { Confirm } from "../../ui/confirm.tsx";
 import { Button } from "../../ui/shadcn/button.tsx";
 import { Card, CardContent } from "../../ui/shadcn/card.tsx";
 import { accountFailure } from "../sign-in/failure.ts";
+import { TwoStepSignIn } from "./two-step.tsx";
 
 export function AccountScreen() {
   const { t } = useLanguage();
@@ -65,6 +66,7 @@ export function AccountScreen() {
           ) : null}
         </CardContent>
       </Card>
+      <TwoStepSignIn />
       <div className="-ml-3 flex flex-wrap gap-1">
         <Confirm
           trigger={t("signOutEverywhere.action")}
