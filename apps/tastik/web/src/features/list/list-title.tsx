@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
+import { ListSettings } from "./list-settings.tsx";
 import { Button } from "../../ui/shadcn/button.tsx";
 import { Input } from "../../ui/shadcn/input.tsx";
 
@@ -54,6 +55,7 @@ export function ListTitle({ list }: { list: ListDetail }) {
         <Button variant="ghost" type="button" onClick={() => setDraft(list.name)}>
           {t("list.rename")}
         </Button>
+        <ListSettings list={list} />
         <Confirm
           trigger={t("list.delete")}
           title={t("list.deleteTitle", { name: list.name })}

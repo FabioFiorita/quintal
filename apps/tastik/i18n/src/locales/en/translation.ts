@@ -402,4 +402,5 @@ export default {
   "sort.summary": "{{by}} · {{order}}",
   "lists.more": "More for {{name}}",
   "lists.duplicate": "Duplicate",
+  "list.sortItems": "Sort items",
 } as const;

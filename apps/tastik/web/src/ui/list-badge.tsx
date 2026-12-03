@@ -51,6 +51,19 @@ const tones = {
   pink: "bg-list-pink/15 text-list-pink",
 };
 
+const dots = {
+  stone: "bg-list-stone",
+  red: "bg-list-red",
+  orange: "bg-list-orange",
+  amber: "bg-list-amber",
+  green: "bg-list-green",
+  teal: "bg-list-teal",
+  sky: "bg-list-sky",
+  blue: "bg-list-blue",
+  violet: "bg-list-violet",
+  pink: "bg-list-pink",
+} satisfies Record<keyof typeof tones, string>;
+
 export type BadgeGlyph = keyof typeof glyphs;
 export type BadgeTone = keyof typeof tones;
 
@@ -76,4 +89,13 @@ export function ListBadge({
       <Glyph className="size-5" />
     </span>
   );
+}
+
+export function ListGlyph({ glyph }: { glyph: BadgeGlyph }) {
+  const Glyph = glyphs[glyph];
+  return <Glyph aria-hidden="true" />;
+}
+
+export function ToneDot({ tone }: { tone: BadgeTone }) {
+  return <span aria-hidden="true" className={cn("size-4 rounded-full", dots[tone])} />;
 }
