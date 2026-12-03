@@ -395,5 +395,4 @@ export default {
   "sort.summary": "{{by}} · {{order}}",
   "lists.more": "Mais opções para {{name}}",
   "lists.duplicate": "Duplicar",
-  "lists.copyName": "{{name}} (cópia)",
 } as const satisfies Record<keyof typeof en, string>;

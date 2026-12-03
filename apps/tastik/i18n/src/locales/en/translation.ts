@@ -385,5 +385,4 @@ export default {
   "sort.summary": "{{by}} · {{order}}",
   "lists.more": "More for {{name}}",
   "lists.duplicate": "Duplicate",
-  "lists.copyName": "{{name}} Copy",
 } as const;
