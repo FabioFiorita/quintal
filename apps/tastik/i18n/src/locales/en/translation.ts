@@ -428,6 +428,7 @@ export default {
   "bulk.selectAll": "Select all",
   "bulk.count": "Selected: {{selected}}",
   "bulk.finish": "Done",
+  "bulk.hint": "Tap items to select them.",
   "bulk.complete": "Complete",
   "bulk.reopen": "Reopen",
   "bulk.clearTag": "Clear tag",

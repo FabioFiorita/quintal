@@ -28,7 +28,10 @@ import {
 import { problemMessage } from "../lists/problems.ts";
 import { AddItem } from "./add-item.tsx";
 import { Board } from "./board.tsx";
-import { ItemRow } from "./rows.tsx";
+import { stillSelected, toggled } from "./list-actions.ts";
+import { ListMenu } from "./list-menu.tsx";
+import { ItemRow, SelectableRow } from "./rows.tsx";
+import { SelectBar } from "./select-bar.tsx";
 import { ListViewSheet } from "./view-sheet.tsx";
 
 const allItems = "all";
@@ -42,6 +45,8 @@ export function ListDetailScreen({ listId }: { listId: string }) {
   const updatePreferences = useUpdatePreferences();
   const [viewing, setViewing] = useState(false);
   const [filterId, setFilterId] = useState<string>();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [selection, setSelection] = useState<ReadonlySet<string>>();
   const number = numbers(locale);
 
   useWhenReady(list.data ? listId : undefined, (opened) => {
@@ -62,21 +67,26 @@ export function ListDetailScreen({ listId }: { listId: string }) {
   }
 
   const filter = detail.tags.some((tag) => tag.id === filterId) ? filterId : undefined;
+  const items = taggedWith(visibleItems(detail.items, detail.preferences), filter);
+  const selected = selection ? stillSelected(selection, items) : undefined;
   const header = (
     <>
       <Stack.Screen
         options={{
-          title: detail.name,
-          headerRight: () => (
-            <View className="flex-row items-center gap-1">
-              <IconButton icon="sort" label={t("list.view")} onPress={() => setViewing(true)} />
+          title: selected ? t("bulk.count", { selected: selected.length }) : detail.name,
+          headerRight: () =>
+            selected ? (
               <IconButton
-                icon="more"
-                label={t("list.options")}
-                onPress={() => router.push(`/lists/${listId}/edit`)}
+                icon="close"
+                label={t("list.cancel")}
+                onPress={() => setSelection(undefined)}
               />
-            </View>
-          ),
+            ) : (
+              <View className="flex-row items-center gap-1">
+                <IconButton icon="sort" label={t("list.view")} onPress={() => setViewing(true)} />
+                <IconButton icon="more" label={t("bulk.menu")} onPress={() => setMenuOpen(true)} />
+              </View>
+            ),
         }}
       />
       <Text variant="quiet">
@@ -112,6 +122,12 @@ export function ListDetailScreen({ listId }: { listId: string }) {
         open={viewing}
         onClose={() => setViewing(false)}
       />
+      <ListMenu
+        detail={detail}
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        onSelect={() => setSelection(new Set())}
+      />
     </>
   );
   const footer = (
@@ -119,10 +135,13 @@ export function ListDetailScreen({ listId }: { listId: string }) {
       {changeFailure ? (
         <Text variant="error">{problemMessage(t, changeFailure, "lists.saveFailure")}</Text>
       ) : null}
-      <AddItem listId={listId} listKind={detail.kind} tagId={filter} />
+      {selected ? (
+        <SelectBar detail={detail} itemIds={selected} onDone={() => setSelection(undefined)} />
+      ) : (
+        <AddItem listId={listId} listKind={detail.kind} tagId={filter} />
+      )}
     </View>
   );
-  const items = taggedWith(visibleItems(detail.items, detail.preferences), filter);
   const empty =
     items.length > 0 ? null : (
       <EmptyState
@@ -136,7 +155,7 @@ export function ListDetailScreen({ listId }: { listId: string }) {
       />
     );
 
-  if (detail.kind === "kanban") {
+  if (detail.kind === "kanban" && !selected) {
     return (
       <ListScreen
         entries={[items]}
@@ -157,14 +176,24 @@ export function ListDetailScreen({ listId }: { listId: string }) {
         <View className="gap-2">
           {grouped ? <Text variant="label">{section.tag?.name ?? t("tags.none")}</Text> : null}
           <Rows>
-            {section.items.map((item, index) => (
-              <ItemRow
-                key={item.id}
-                item={item}
-                last={index === section.items.length - 1}
-                hideCheckbox={detail.hideCheckboxes}
-              />
-            ))}
+            {section.items.map((item, index) =>
+              selection ? (
+                <SelectableRow
+                  key={item.id}
+                  item={item}
+                  last={index === section.items.length - 1}
+                  selected={selection.has(item.id)}
+                  onToggle={() => setSelection(toggled(selection, item.id))}
+                />
+              ) : (
+                <ItemRow
+                  key={item.id}
+                  item={item}
+                  last={index === section.items.length - 1}
+                  hideCheckbox={detail.hideCheckboxes}
+                />
+              ),
+            )}
           </Rows>
         </View>
       )}

@@ -438,6 +438,7 @@ export default {
   "bulk.selectAll": "Selecionar todos",
   "bulk.count": "Selecionados: {{selected}}",
   "bulk.finish": "Pronto",
+  "bulk.hint": "Toque nos itens para selecioná-los.",
   "bulk.complete": "Concluir",
   "bulk.reopen": "Reabrir",
   "bulk.clearTag": "Tirar etiqueta",
