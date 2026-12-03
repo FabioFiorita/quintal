@@ -407,4 +407,9 @@ export default {
   "twoStep.backupLead":
     "Cada código entra na sua conta uma vez se você perder o app autenticador. Guarde-os em um lugar seguro: o Tastik não vai mostrá-los de novo.",
   "twoStep.done": "Pronto",
+  "sort.topFirst": "De cima para baixo",
+  "sort.bottomFirst": "De baixo para cima",
+  "sort.summary": "{{by}} · {{order}}",
+  "lists.more": "Mais opções para {{name}}",
+  "lists.duplicate": "Duplicar",
 } as const satisfies Record<keyof typeof en, string>;

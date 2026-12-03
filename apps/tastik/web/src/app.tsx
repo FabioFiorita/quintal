@@ -25,9 +25,13 @@ declare module "@tanstack/react-router" {
 
 export type TastikRouter = ReturnType<typeof createTastikRouter>;
 
-export interface TastikRouterContext {
+export interface TastikServices {
   client: TastikClient;
   queryClient: QueryClient;
+}
+
+export interface TastikRouterContext extends TastikServices {
+  isLaunching: () => boolean;
 }
 
 function errorCode(error: unknown) {
@@ -37,13 +41,14 @@ function errorCode(error: unknown) {
 export function createTastikRouter(
   { analytics, reporting }: Integrations,
   locale: Locale,
-  context: TastikRouterContext,
+  context: TastikServices,
   history?: RouterHistory,
 ) {
+  let launching = true;
   const router = createRouter({
     routeTree,
     history,
-    context,
+    context: { ...context, isLaunching: () => launching } satisfies TastikRouterContext,
     basepath: import.meta.env.BASE_URL,
     defaultOnCatch: (error) => reporting.report(error, { where: "screen", screen: screen() }),
   });
@@ -54,6 +59,7 @@ export function createTastikRouter(
     return leaf.staticData.screen ?? "unknown";
   }
   router.subscribe("onResolved", ({ fromLocation, pathChanged }) => {
+    launching = false;
     const current = screen();
     if (current !== "unknown" && (!fromLocation || pathChanged)) {
       analytics.screenViewed({ screen: current, locale });

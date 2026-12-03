@@ -12,13 +12,17 @@ import { Button } from "./shadcn/button.tsx";
 
 export function Confirm({
   trigger,
+  open,
+  onOpenChange,
   title,
   description,
   confirm,
   cancel,
   onConfirm,
 }: {
-  trigger: string;
+  trigger?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   title: string;
   description: string;
   confirm: string;
@@ -26,8 +30,10 @@ export function Confirm({
   onConfirm: () => Promise<unknown>;
 }) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="ghost" />}>{trigger}</AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      {trigger === undefined ? null : (
+        <AlertDialogTrigger render={<Button variant="ghost" />}>{trigger}</AlertDialogTrigger>
+      )}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>

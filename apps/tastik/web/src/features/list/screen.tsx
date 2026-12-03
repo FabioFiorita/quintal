@@ -37,7 +37,17 @@ export function ListScreen() {
   const detail = list.data;
   const gone = list.error instanceof TastikApiError && list.error.body.error === "list_not_found";
 
-  if (detail === undefined || gone) {
+  if (gone) {
+    return (
+      <AppPage title={t("error.notFound")}>
+        <Link to="/" className={buttonVariants({ size: "lg", className: "w-fit" })}>
+          {t("app.backToLists")}
+        </Link>
+      </AppPage>
+    );
+  }
+
+  if (detail === undefined) {
     return (
       <AppPage title={back}>
         {list.isPending ? (

@@ -1,6 +1,6 @@
 import { TastikApiError } from "@tastik/client";
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { dropConnection, useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
@@ -8,6 +8,9 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
   const heading = () => page.getByRole("heading", { level: 1 });
   const name = () => page.getByRole("textbox", { name: "List name" });
   const create = () => page.getByRole("button", { name: "Create list" });
+  const row = (name: string) => page.getByRole("link", { name, exact: true });
+  const names = () =>
+    [...document.querySelectorAll("main ul > li a")].map((link) => link.getAttribute("aria-label"));
 
   test("shows each list with its kind and progress", async () => {
     open("/", {
@@ -20,13 +23,101 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
         { name: "Trip costs", kind: "calculator" },
       ],
     });
-    await expect
-      .element(page.getByRole("link", { name: "Lisbon trip Simple · 1 of 2 done" }))
-      .toBeVisible();
-    await expect
-      .element(page.getByRole("link", { name: "Trip costs Calculator · 0 of 0 done" }))
-      .toBeVisible();
+    await expect.element(row("Lisbon trip")).toHaveAccessibleDescription("Simple · 1 of 2 done");
+    await expect.element(row("Trip costs")).toHaveAccessibleDescription("Calculator · 0 of 0 done");
+    await expect.element(page.getByRole("link", { name: "Lisbon trip" })).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
+  });
+
+  test("sorts the lists and remembers the order for the account", async () => {
+    const client = open("/", {
+      lists: [
+        { name: "Bakery", kind: "simple" },
+        { name: "Camping", kind: "simple" },
+        { name: "Apples", kind: "simple" },
+      ],
+    });
+    await expect.element(page.getByRole("link", { name: "Bakery" })).toBeVisible();
+    await page.getByRole("button", { name: "Sort lists: Date created · Newest first" }).click();
+    await page.getByRole("menuitemradio", { name: "Name" }).click();
+    await expect.poll(names).toEqual(["Camping", "Bakery", "Apples"]);
+    await page.getByRole("menuitemradio", { name: "A to Z" }).click();
+    await userEvent.keyboard("{Escape}");
+    await expect
+      .element(page.getByRole("button", { name: "Sort lists: Name · A to Z" }))
+      .toBeVisible();
+    await expect.poll(names).toEqual(["Apples", "Bakery", "Camping"]);
+    await expect
+      .poll(async () => (await client.preferences()).listSort)
+      .toEqual({ by: "name", ascending: true });
+  });
+
+  test("duplicates a list with its items and their ticks", async () => {
+    const client = open("/", {
+      lists: [{ name: "Lisbon trip", kind: "simple", items: [{ name: "Passport", done: true }] }],
+    });
+    await page.getByRole("button", { name: "More for Lisbon trip" }).click();
+    await page.getByRole("menuitem", { name: "Duplicate" }).click();
+    await expect
+      .element(row("Lisbon trip Copy"))
+      .toHaveAccessibleDescription("Simple · 1 of 1 done");
+    expect((await client.listLists()).map((list) => list.name).sort()).toEqual([
+      "Lisbon trip",
+      "Lisbon trip Copy",
+    ]);
+  });
+
+  test("deletes a list from its menu after asking", async () => {
+    const client = open("/", { lists: [{ name: "Old list", kind: "simple" }] });
+    await page.getByRole("button", { name: "More for Old list" }).click();
+    await page.getByRole("menuitem", { name: "Delete list" }).click();
+    await expect.element(page.getByRole("alertdialog", { name: "Delete Old list?" })).toBeVisible();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect.element(page.getByText("No lists yet. Make your first one below.")).toBeVisible();
+    expect(await client.listLists()).toEqual([]);
+  });
+
+  test("reopens the list that was open last, and lets you go back to your lists", async () => {
+    let release = () => {};
+    const client = open("/", {
+      lists: [{ name: "Packing", kind: "simple" }],
+      before: (local) => (release = local.holdNext("preferences")),
+    });
+    const [packing] = await client.listLists();
+    await client.updatePreferences({ lastListId: packing?.id ?? null });
+    release();
+    await expect.element(heading()).toHaveTextContent("Packing");
+    await page.getByRole("link", { name: "← Your lists" }).click();
+    await expect.element(heading()).toHaveTextContent("Your lists");
+  });
+
+  test("stays on your lists when the last list is gone", async () => {
+    let release = () => {};
+    const client = open("/", {
+      lists: [{ name: "Packing", kind: "simple" }],
+      before: (local) => (release = local.holdNext("preferences")),
+    });
+    const [packing] = await client.listLists();
+    await client.updatePreferences({ lastListId: packing?.id ?? null });
+    await client.deleteList(packing?.id ?? "");
+    release();
+    await expect.element(page.getByText("No lists yet. Make your first one below.")).toBeVisible();
+    await expect.element(heading()).toHaveTextContent("Your lists");
+  });
+
+  test("remembers the list you open", async () => {
+    const client = open("/", { lists: [{ name: "Packing", kind: "simple" }] });
+    await page.getByRole("link", { name: "Packing" }).click();
+    await expect.element(heading()).toHaveTextContent("Packing");
+    const [packing] = await client.listLists();
+    await expect.poll(async () => (await client.preferences()).lastListId).toBe(packing?.id);
+  });
+
+  test("says a missing list was deleted and leads back to your lists", async () => {
+    open("/lists/0b5e4f7e-2b8f-4c38-9d1f-6f1f1d7f0c11");
+    await expect.element(heading()).toHaveTextContent("This list was deleted.");
+    await page.getByRole("link", { name: "Back to your lists" }).click();
+    await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
   test("shows loading while the lists are on their way", async () => {
@@ -93,9 +184,7 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
   test("speaks Brazilian Portuguese", async () => {
     open("/", { locale: "pt-BR", lists: [{ name: "Mercado", kind: "stepper" }] });
     await expect.element(heading()).toHaveTextContent("Suas listas");
-    await expect
-      .element(page.getByRole("link", { name: "Mercado Contador · 0 de 0 feitos" }))
-      .toBeVisible();
+    await expect.element(row("Mercado")).toHaveAccessibleDescription("Contador · 0 de 0 feitos");
     await expect.element(page.getByRole("button", { name: "Criar lista" })).toBeVisible();
   });
 });

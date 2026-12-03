@@ -397,4 +397,9 @@ export default {
   "twoStep.backupLead":
     "Each code signs you in once if you lose your authenticator app. Keep them somewhere safe: Tastik won't show them again.",
   "twoStep.done": "Done",
+  "sort.topFirst": "Top first",
+  "sort.bottomFirst": "Bottom first",
+  "sort.summary": "{{by}} · {{order}}",
+  "lists.more": "More for {{name}}",
+  "lists.duplicate": "Duplicate",
 } as const;
