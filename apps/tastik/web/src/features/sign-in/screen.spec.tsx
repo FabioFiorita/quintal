@@ -1,4 +1,5 @@
 import { TastikApiError } from "@tastik/client";
+import { localPassword } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
@@ -7,34 +8,28 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const heading = () => page.getByRole("heading", { level: 1 });
   const email = () => page.getByRole("textbox", { name: "Email" });
-  const code = () => page.getByRole("textbox", { name: "Code" });
-  const sendCode = () => page.getByRole("button", { name: "Email me a code" });
+  const password = () => page.getByLabelText("Password");
   const signIn = () => page.getByRole("button", { name: "Sign in", exact: true });
 
-  test("asks for a code by email, then opens the list that was asked for", async () => {
+  async function signInAs(address: string, secret: string) {
+    await email().fill(address);
+    await password().fill(secret);
+    await signIn().click();
+  }
+
+  test("signs in with email and password, then opens the list that was asked for", async () => {
     const client = open("/lists/kitchen", { signedOut: true });
     await expect.element(heading()).toHaveTextContent("Sign in");
-    await email().fill("ana@example.com");
-    await sendCode().click();
-    await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent(
-        "A 6-digit code is on its way to ana@example.com. It works for 5 minutes.",
-      );
-    await code().fill(client.lastCode("ana@example.com") ?? "");
-    await signIn().click();
-    await expect.element(page.getByRole("link", { name: "Account", exact: true })).toBeVisible();
-    expect((await client.session())?.account.email).toBe("ana@example.com");
-    expect(state.router.router.state.location.pathname).toBe("/lists/kitchen");
     expect(document.documentElement.scrollWidth).toBe(width);
+    await signInAs("you@example.com", localPassword);
+    await expect.element(page.getByRole("link", { name: "Account", exact: true })).toBeVisible();
+    expect((await client.session())?.account.email).toBe("you@example.com");
+    expect(state.router.router.state.location.pathname).toBe("/lists/kitchen");
   });
 
   test("lands on the lists after signing in from the start", async () => {
-    const client = open("/", { signedOut: true });
-    await email().fill("ana@example.com");
-    await sendCode().click();
-    await code().fill(client.lastCode("ana@example.com") ?? "");
-    await signIn().click();
+    open("/", { signedOut: true });
+    await signInAs("you@example.com", localPassword);
     await expect.element(heading()).toHaveTextContent("Your lists");
     expect(state.analytics.read()).toEqual([
       { event: "screen_viewed", properties: { screen: "sign_in", locale: "en" } },
@@ -42,58 +37,43 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     ]);
   });
 
-  test("says when the email or the code isn't right", async () => {
-    const client = open("/", { signedOut: true });
-    await email().fill("ana@");
-    await sendCode().click();
+  test("gives the same answer for a wrong password and an unknown email", async () => {
+    open("/", { signedOut: true });
+    await signInAs("you@example.com", "not-the-password");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("That email and password don't match.");
+    await signInAs("nobody@example.com", localPassword);
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("That email and password don't match.");
+    await signInAs("you@", localPassword);
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("That email address doesn't look right.");
-    await email().fill("ana@example.com");
-    await sendCode().click();
-    const right = client.lastCode("ana@example.com") ?? "";
-    await code().fill(right === "000000" ? "111111" : "000000");
-    await signIn().click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("That code isn't right. Check the email and try again.");
   });
 
-  test("words each refusal the server can send", async () => {
+  test("says when there were too many tries or the connection failed", async () => {
     const client = open("/", { signedOut: true });
-    client.failNext("sendSignInCode", new TastikApiError(429, { error: "too_many_requests" }));
-    await email().fill("ana@example.com");
-    await sendCode().click();
+    client.failNext("signIn", new TastikApiError(429, { error: "too_many_requests" }));
+    await signInAs("you@example.com", localPassword);
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("Too many codes asked for at once. Wait a minute and try again.");
-    await sendCode().click();
-    client.failNext("signIn", new TastikApiError(400, { error: "code_expired" }));
-    await code().fill("123456");
-    await signIn().click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("That code has expired. Send a new one.");
-    client.failNext("signIn", new TastikApiError(403, { error: "too_many_attempts" }));
-    await signIn().click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Too many wrong tries for that code. Send a new one.");
+      .toHaveTextContent("Too many tries at once. Wait a minute and try again.");
     client.failNext("signIn", new Error("Offline"));
     await signIn().click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("That didn't work. Try again.");
   });
 
-  test("sends a new code, or starts over with another email", async () => {
-    const client = open("/", { signedOut: true });
-    await email().fill("ana@example.com");
-    await sendCode().click();
-    const first = client.lastCode("ana@example.com");
-    await page.getByRole("button", { name: "Send a new code" }).click();
-    await expect.element(page.getByRole("status")).toHaveTextContent("A new code is on its way.");
-    expect(client.lastCode("ana@example.com")).not.toBe(first);
-    await page.getByRole("button", { name: "Use a different email" }).click();
-    await expect.element(email()).toBeVisible();
+  test("leads to creating an account and to resetting the password", async () => {
+    open("/sign-in?next=%2Flists%2Fkitchen", { signedOut: true });
+    await page.getByRole("link", { name: "New to Tastik? Create an account" }).click();
+    await expect.element(heading()).toHaveTextContent("Create your account");
+    expect(state.router.router.state.location.search).toEqual({ next: "/lists/kitchen" });
+    await page.getByRole("link", { name: "Already have an account? Sign in" }).click();
+    expect(state.router.router.state.location.search).toEqual({ next: "/lists/kitchen" });
+    await page.getByRole("link", { name: "Forgot password?" }).click();
+    await expect.element(heading()).toHaveTextContent("Reset your password");
   });
 
   test("goes back to sign-in, saying why, when the session ends", async () => {
@@ -118,11 +98,10 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
 
   test("keeps the header and the account page within the screen with a long email", async () => {
     const address = "someone.with.a.rather.long.address@tastik.fabiofiorita.com";
-    const client = open("/", { signedOut: true });
+    open("/sign-up", { signedOut: true });
     await email().fill(address);
-    await sendCode().click();
-    await code().fill(client.lastCode(address) ?? "");
-    await signIn().click();
+    await password().fill("correct horse battery");
+    await page.getByRole("button", { name: "Create account" }).click();
     const signOut = page.getByRole("button", { name: "Sign out" });
     await expect.element(signOut).toBeVisible();
     const home = page.getByRole("link", { name: "Tastik, your lists" }).element();
@@ -136,18 +115,15 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
   });
 
   test("speaks Portuguese", async () => {
-    const client = open("/", { signedOut: true, locale: "pt-BR" });
+    open("/", { signedOut: true, locale: "pt-BR" });
     await expect.element(heading()).toHaveTextContent("Entrar");
-    await page.getByRole("textbox", { name: "E-mail" }).fill("ana@example.com");
-    await page.getByRole("button", { name: "Enviar código" }).click();
+    await page.getByRole("textbox", { name: "E-mail" }).fill("you@example.com");
+    await page.getByLabelText("Senha").fill("errada-errada");
+    await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent(
-        "Um código de 6 dígitos está a caminho de ana@example.com. Ele vale por 5 minutos.",
-      );
-    await page
-      .getByRole("textbox", { name: "Código" })
-      .fill(client.lastCode("ana@example.com") ?? "");
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Esse e-mail e essa senha não combinam.");
+    await page.getByLabelText("Senha").fill(localPassword);
     await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect.element(heading()).toHaveTextContent("Suas listas");
   });

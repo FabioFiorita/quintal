@@ -110,8 +110,9 @@ export default {
     "Fábio Fiorita makes Tastik and publishes this site. Write to {{email}} about anything on this page.",
   "privacy.account.title": "Your account and lists",
   "privacy.account.1":
-    "To keep lists in Tastik, you sign in with your email address. Tastik keeps that address, the lists and items you make, and when you made and changed them, so it can show them to you on each device.",
-  "privacy.account.2": "To sign in, Tastik emails you a code. The code works once, for 5 minutes.",
+    "To keep lists in Tastik, you sign in with your email address and a password. Tastik keeps that address, the lists and items you make, and when you made and changed them, so it can show them to you on each device.",
+  "privacy.account.2":
+    "Tastik stores your password only in a scrambled form that can't be turned back into it. Tastik emails you a link to confirm your address, and another when you ask to reset your password. A reset link works once, for 1 hour.",
   "privacy.account.3":
     "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it; otherwise it stops working after 7 days without use.",
   "privacy.account.4":
@@ -130,7 +131,7 @@ export default {
     "If you write to {{email}}, Resend receives and keeps the message, and Fábio answers it from there. Your address and message are used only to answer you, and are deleted once they're no longer needed.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
-    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the sign-in codes and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions: it gets your account's ID and what you bought, never your lists. Payments go through the App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
+    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address or reset your password, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions: it gets your account's ID and what you bought, never your lists. Payments go through the App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
   "privacy.keep.title": "How long it's kept",
   "privacy.keep.1":
     "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",
@@ -150,7 +151,7 @@ export default {
     "The list you can try on this website is a demonstration. Nothing in it is saved.",
   "terms.account.title": "Your account",
   "terms.account.1":
-    "You sign in with an email address you can read. Anyone who can read that inbox can sign in as you, so keep it safe.",
+    "You sign in with an email address you can read and a password. Keep the password to yourself and the inbox safe: anyone with either can get into your account.",
   "terms.account.2": "Your lists are yours. Tastik stores them only to show them to you.",
   "terms.prices.title": "Prices",
   "terms.prices.1":
@@ -189,24 +190,14 @@ export default {
     "This address doesn't lead to a list. It may have been deleted, or the link has a typo.",
   "app.signOut": "Sign out",
   "signIn.title": "Sign in",
-  "signIn.lead": "Tastik emails you a code. There's no password to remember.",
+  "signIn.lead": "Sign in with your email and password.",
   "signIn.email": "Email",
   "signIn.emailPlaceholder": "you@example.com",
-  "signIn.sendCode": "Email me a code",
-  "signIn.sent": "A 6-digit code is on its way to {{email}}. It works for 5 minutes.",
-  "signIn.code": "Code",
   "signIn.submit": "Sign in",
-  "signIn.otherEmail": "Use a different email",
-  "signIn.resend": "Send a new code",
-  "signIn.resent": "A new code is on its way.",
   "signIn.ended": "You were signed out. Sign in again to see your lists.",
   "signIn.failure": "That didn't work. Try again.",
   "signIn.error.invalid_email": "That email address doesn't look right.",
-  "signIn.error.invalid_code": "That code isn't right. Check the email and try again.",
-  "signIn.error.code_expired": "That code has expired. Send a new one.",
-  "signIn.error.too_many_attempts": "Too many wrong tries for that code. Send a new one.",
-  "signIn.error.too_many_requests":
-    "Too many codes asked for at once. Wait a minute and try again.",
+  "signIn.error.too_many_requests": "Too many tries at once. Wait a minute and try again.",
   "lists.tooManyChanges": "That's a lot of changes at once. Wait a minute and try again.",
   "paywall.title": "Subscribe to keep your lists",
   "paywall.yearly": "{{price}} a year",
@@ -269,9 +260,6 @@ export default {
   "error.notFound": "This list was deleted.",
   "error.itemNotFound": "This item was deleted.",
   "error.notSignedIn": "Sign in to see your lists.",
-  "signInEmail.subject": "Your Tastik sign-in code: {{code}}",
-  "signInEmail.body":
-    "Your Tastik sign-in code is {{code}}. It works for 5 minutes. If you didn't ask for it, you can ignore this email.",
   "signOut.confirm": "Sign out of {{email}}?",
   "signOut.detail": "Your lists stay in your account.",
   "account.title": "Account",
@@ -280,4 +268,40 @@ export default {
   "deleteAccount.confirm": "Delete your account?",
   "deleteAccount.detail":
     "Tastik deletes {{email}} and every list in it. This can't be undone. Deleting doesn't cancel a subscription; cancel it where you subscribed.",
+  "signIn.password": "Password",
+  "signIn.forgot": "Forgot password?",
+  "signIn.toSignUp": "New to Tastik? Create an account",
+  "signIn.error.invalid_password": "Use at least 8 characters for the password.",
+  "signIn.error.email_taken": "There's already an account with that email. Sign in instead.",
+  "signIn.error.wrong_email_or_password": "That email and password don't match.",
+  "signIn.error.invalid_reset_link":
+    "This link has expired or was already used. Ask for a new one.",
+  "signUp.title": "Create your account",
+  "signUp.lead": "Use an email you can read. Tastik sends a link to confirm it.",
+  "signUp.passwordHint": "At least 8 characters.",
+  "signUp.submit": "Create account",
+  "signUp.toSignIn": "Already have an account? Sign in",
+  "forgot.title": "Reset your password",
+  "forgot.lead": "Tastik emails you a link to set a new password.",
+  "forgot.submit": "Email me a link",
+  "forgot.sent": "If {{email}} has a Tastik account, a link is on its way. It works for 1 hour.",
+  "forgot.back": "Back to sign in",
+  "reset.title": "Set a new password",
+  "reset.password": "New password",
+  "reset.submit": "Save password",
+  "reset.done": "Your new password is saved. Sign in with it.",
+  "verifyEmail.subject": "Confirm your email for Tastik",
+  "verifyEmail.body":
+    "Open this link to confirm your email address for Tastik:\n\n{{link}}\n\nIf you didn't make a Tastik account, you can ignore this email.",
+  "resetEmail.subject": "Reset your Tastik password",
+  "resetEmail.body":
+    "Open this link to set a new password for Tastik. It works once, for 1 hour:\n\n{{link}}\n\nIf you didn't ask for it, you can ignore this email. Your password stays the same.",
+  "account.verified": "Your email is confirmed.",
+  "account.unverified": "Confirm your email with the link Tastik sent you.",
+  "account.resend": "Send the link again",
+  "account.resent": "A new link is on its way.",
+  "signOutEverywhere.action": "Sign out everywhere",
+  "signOutEverywhere.confirm": "Sign out on every device?",
+  "signOutEverywhere.detail":
+    "Tastik signs {{email}} out here and on every other device. Your lists stay in your account.",
 } as const;

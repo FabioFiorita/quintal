@@ -11,7 +11,7 @@ import { IntegrationsProvider } from "./integrations/index.tsx";
 import type { Integrations } from "./integrations/startup.ts";
 import { LanguageProvider } from "./language.tsx";
 import { routeTree } from "./routeTree.gen.ts";
-import type { Screen } from "./screens.ts";
+import { isSignedOutScreen, type Screen } from "./screens.ts";
 import "./styles.css";
 
 declare module "@tanstack/react-router" {
@@ -63,13 +63,17 @@ export function createTastikRouter(
     const code = errorCode(error);
     if (code === "not_signed_in") {
       context.queryClient.setQueryData(sessionQueryOptions(context.client).queryKey, null);
-      if (screen() === "sign_in") return;
+      if (isSignedOutScreen(screen())) return;
       void router.navigate({
         to: "/sign-in",
         search: { next: router.state.location.href, ended: true },
       });
     }
-    if (code === "subscription_required" && screen() !== "paywall" && screen() !== "sign_in") {
+    if (
+      code === "subscription_required" &&
+      screen() !== "paywall" &&
+      !isSignedOutScreen(screen())
+    ) {
       void router.navigate({ to: "/subscribe", search: { next: router.state.location.href } });
     }
   }

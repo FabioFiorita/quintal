@@ -24,6 +24,8 @@ import type { z } from "zod";
 import type { TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { localAccount, type LocalAccountOptions } from "../../account/adapters/local.ts";
+
+export { localPassword, type AccountEmailKind } from "../../account/adapters/local.ts";
 import {
   localSubscription,
   type LocalSubscriptionOptions,
@@ -34,7 +36,6 @@ export interface TastikClientSources {
   now(): string;
   newId(): string;
   limits?: { listsPerAccount: number; itemsPerList: number };
-  deliverCode?(email: string, code: string): void;
 }
 
 export interface ListSeed extends Omit<CreateList, "id"> {
@@ -170,7 +171,8 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       await account.methods.deleteAccount();
       lists = [];
     },
-    lastCode: account.lastCode,
+    lastEmail: account.lastEmail,
+    openLink: account.openLink,
     subscribe: subscription.subscribe,
     holdNext(operation: Operation) {
       let resolve = () => {};
@@ -266,7 +268,8 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   } satisfies TastikClient & {
     holdNext(operation: Operation): () => void;
     failNext(operation: Operation, error: Error): void;
-    lastCode(email: string): string | undefined;
+    lastEmail: typeof account.lastEmail;
+    openLink: (link: string) => Promise<void>;
     subscribe(): void;
   };
 }

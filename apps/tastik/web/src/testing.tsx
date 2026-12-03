@@ -52,7 +52,7 @@ export function useTestApp(width: number) {
   ) {
     state.client = createLocalTastikClient({
       lists,
-      account: signedOut ? null : undefined,
+      signedIn: !signedOut,
       subscribed,
     });
     before?.(state.client);

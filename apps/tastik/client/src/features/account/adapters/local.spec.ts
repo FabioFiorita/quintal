@@ -1,21 +1,24 @@
 import { expect, test } from "vitest";
 import { createLocalTastikClient } from "../../lists/adapters/local.ts";
+import { localPassword } from "./local.ts";
 import { testTastikAccount } from "./testing.ts";
 
-testTastikAccount("in-memory account", (sources) => createLocalTastikClient(sources));
+testTastikAccount("in-memory account", (mailbox) => {
+  const client = createLocalTastikClient({ deliverEmail: mailbox.deliver });
+  return { client, freshDevice: () => client, openLink: client.openLink };
+});
 
 test("starts signed in so screens can be built without the sign-in flow", async () => {
   const client = createLocalTastikClient();
   expect(await client.session()).toEqual({
-    account: { id: "local-you@example.com", email: "you@example.com" },
+    account: { id: "local-1", email: "you@example.com", emailVerified: true },
   });
 });
 
-test("can start signed out and shows the last code for a local sign-in", async () => {
-  const client = createLocalTastikClient({ account: null });
+test("can start signed out, with the starting account's local password", async () => {
+  const client = createLocalTastikClient({ account: "ana@example.com" });
+  await client.signOut();
   expect(await client.session()).toBeNull();
-  await client.sendSignInCode({ email: "ada@example.com" });
-  const code = client.lastCode("ada@example.com") ?? "";
-  await client.signIn({ email: "ada@example.com", code });
-  expect(await client.session()).toMatchObject({ account: { email: "ada@example.com" } });
+  await client.signIn({ email: "ana@example.com", password: localPassword });
+  expect(await client.session()).toMatchObject({ account: { email: "ana@example.com" } });
 });

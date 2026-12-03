@@ -21,10 +21,14 @@ v viewport 1280 900
 v inspect
 v screenshot "$e/lists-en-1280.png"
 v click button 'Sign out'
+v click link 'New to Tastik? Create an account'
 v fill textbox Email ana@example.com
-v click button 'Email me a code'
-v sign-in-code ana@example.com
-v fill textbox Code <the code it printed>
+v fill-label Password 'correct horse battery'
+v click button 'Create account'
+v email-link ana@example.com verify_email
+v click button 'Sign out'
+v fill textbox Email you@example.com
+v fill-label Password a-local-password
 v click button 'Sign in'
 v fill textbox 'List name' Kitchen
 v choose Kanban
@@ -66,11 +70,13 @@ captures a video of a flow. `drag` moves a kanban card into a column (`todo`,
 `doing` or `done`) the way a mouse does, `card` focuses one for the keyboard
 path, and `board` prints each column's cards.
 
-The run starts signed in as you@example.com with no lists: the app uses the
-client's local adapter, which keeps the account and lists in memory until the
-page reloads. `sign-in-code <email>` prints the code the local adapter "sent"
-to that address, so the sign-in screen can be walked without email. The real
-adapter, with emailed codes, runs only on dev.tastik.fabiofiorita.com. agent-browser refuses to click
+The run starts signed in as you@example.com, password `a-local-password`, with
+no lists: the app uses the client's local adapter, which keeps accounts and
+lists in memory until the page reloads. `fill-label <label> <value>` fills a
+password field, which has no textbox role. `email-link <email> <verify_email|reset_password>`
+prints the link the adapter "emailed"; with `--server` it is a real link to
+`open`, which confirms the address or leads to the reset page. Real email
+through Resend runs only on dev.tastik.fabiofiorita.com. agent-browser refuses to click
 the controls whose touch area is widened with `::after` (radios, checkboxes, the
 stepper's − and +, a kanban item's stage pill): `choose <label>` picks a radio by
 clicking its label, and the others are pressed through the browser tests, or
@@ -87,11 +93,10 @@ real offering and the Test Store's dialog.
 ```sh
 v start --server
 v open /app/
+v click link 'New to Tastik? Create an account'
 v fill textbox Email ana@tastik.test
-v click button 'Email me a code'
-v sign-in-code ana@tastik.test
-v fill textbox Code <the code it printed>
-v click button 'Sign in'          # lists answer 402, so the paywall opens
+v fill-label Password 'correct horse battery'
+v click button 'Create account'   # lists answer 402, so the paywall opens
 v click button 'Subscribe yearly'
 v click button 'Test valid purchase'
 v subscription on                 # what RevenueCat would now tell the server

@@ -1,75 +1,125 @@
 import { describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import { rejectsWith } from "../../lists/adapters/testing.ts";
+import type { AccountEmailKind, AccountMail } from "./local.ts";
 
-export interface AccountSources {
-  deliverCode(email: string, code: string): void;
+export interface AccountHarness {
+  client: TastikClient;
+  openLink: (link: string) => Promise<void>;
+  freshDevice: () => TastikClient;
+}
+
+export interface AccountMailbox {
+  deliver: (mail: AccountMail) => void;
+}
+
+export function resetToken(link: string) {
+  return new URL(link).pathname.split("/").at(-1) ?? "";
 }
 
 export function testTastikAccount(
   name: string,
-  freshClient: (sources: AccountSources) => TastikClient | Promise<TastikClient>,
+  fresh: (mailbox: AccountMailbox) => AccountHarness | Promise<AccountHarness>,
 ) {
   describe(name, () => {
     async function signedOut() {
-      const inbox = new Map<string, string>();
-      const client = await freshClient({ deliverCode: (email, code) => inbox.set(email, code) });
-      await client.signOut();
-      return { client, inbox };
+      const inbox: AccountMail[] = [];
+      const harness = await fresh({ deliver: (mail) => inbox.push(mail) });
+      await harness.client.signOut();
+      const lastMail = (email: string, kind: AccountEmailKind) =>
+        inbox.findLast((mail) => mail.email === email && mail.kind === kind)?.link ?? "";
+      return { ...harness, lastMail };
     }
 
-    test("signs in with the emailed code and keeps the account until signing out", async () => {
-      const { client, inbox } = await signedOut();
+    const ada = { email: "ada@example.com", password: "correct horse battery" };
+
+    test("signs up, signs out, and signs back in with the password", async () => {
+      const { client } = await signedOut();
       expect(await client.session()).toBeNull();
       await rejectsWith(client.listLists(), 401, "not_signed_in");
-      await client.sendSignInCode({ email: "ada@example.com" });
-      const code = inbox.get("ada@example.com");
-      expect(code).toMatch(/^\d{6}$/);
-      const session = await client.signIn({ email: "ada@example.com", code: code ?? "" });
-      expect(session.account.email).toBe("ada@example.com");
+      const session = await client.signUp(ada);
+      expect(session.account).toMatchObject({ email: ada.email, emailVerified: false });
       expect(await client.session()).toEqual(session);
       expect(await client.listLists()).toEqual([]);
       await client.signOut();
       expect(await client.session()).toBeNull();
       await rejectsWith(client.listLists(), 401, "not_signed_in");
+      expect(await client.signIn(ada)).toEqual(session);
     });
 
-    test("refuses a wrong code, then stops after three wrong tries", async () => {
-      const { client, inbox } = await signedOut();
-      await client.sendSignInCode({ email: "ada@example.com" });
-      const code = inbox.get("ada@example.com") ?? "";
-      const wrong = code === "000000" ? "111111" : "000000";
-      for (let attempt = 0; attempt < 3; attempt++) {
-        await rejectsWith(
-          client.signIn({ email: "ada@example.com", code: wrong }),
-          400,
-          "invalid_code",
-        );
-      }
+    test("gives the same answer for a wrong password and an unknown email", async () => {
+      const { client } = await signedOut();
+      await client.signUp(ada);
+      await client.signOut();
       await rejectsWith(
-        client.signIn({ email: "ada@example.com", code }),
-        403,
-        "too_many_attempts",
+        client.signIn({ ...ada, password: "not the password" }),
+        401,
+        "wrong_email_or_password",
+      );
+      await rejectsWith(
+        client.signIn({ email: "nobody@example.com", password: ada.password }),
+        401,
+        "wrong_email_or_password",
       );
       expect(await client.session()).toBeNull();
     });
 
+    test("refuses a short password, a taken email and an address that isn't an email", async () => {
+      const { client } = await signedOut();
+      await rejectsWith(client.signUp({ ...ada, password: "short" }), 400, "invalid_password");
+      await rejectsWith(client.signUp({ ...ada, email: "ada" }), 400, "invalid_email");
+      await client.signUp(ada);
+      await client.signOut();
+      await rejectsWith(client.signUp(ada), 422, "email_taken");
+    });
+
+    test("verifies the email through the emailed link", async () => {
+      const { client, lastMail, openLink } = await signedOut();
+      await client.signUp(ada);
+      await client.resendVerification();
+      await openLink(lastMail(ada.email, "verify_email"));
+      expect((await client.session())?.account.emailVerified).toBe(true);
+    });
+
+    test("resets a forgotten password once, and the old password stops working", async () => {
+      const { client, lastMail } = await signedOut();
+      await client.signUp(ada);
+      await client.signOut();
+      await client.requestPasswordReset({ email: ada.email });
+      await client.requestPasswordReset({ email: "nobody@example.com" });
+      expect(lastMail("nobody@example.com", "reset_password")).toBe("");
+      const token = resetToken(lastMail(ada.email, "reset_password"));
+      await client.resetPassword({ token, password: "a brand new password" });
+      await rejectsWith(client.signIn(ada), 401, "wrong_email_or_password");
+      await client.signIn({ ...ada, password: "a brand new password" });
+      await rejectsWith(
+        client.resetPassword({ token, password: "yet another password" }),
+        400,
+        "invalid_reset_link",
+      );
+    });
+
+    test("signing out everywhere ends the other devices' sessions too", async () => {
+      const { client, freshDevice } = await signedOut();
+      await client.signUp(ada);
+      const phone = freshDevice();
+      await phone.signIn(ada);
+      await client.signOutEverywhere();
+      expect(await client.session()).toBeNull();
+      expect(await phone.session()).toBeNull();
+      await rejectsWith(phone.listLists(), 401, "not_signed_in");
+    });
+
     test("deleting the account signs out and forgets its lists for good", async () => {
-      const { client, inbox } = await signedOut();
-      const signIn = async () => {
-        await client.sendSignInCode({ email: "ada@example.com" });
-        return client.signIn({
-          email: "ada@example.com",
-          code: inbox.get("ada@example.com") ?? "",
-        });
-      };
-      const first = await signIn();
+      const { client } = await signedOut();
+      const first = await client.signUp(ada);
       const list = await client.createList({ id: client.newId(), name: "Packing", kind: "simple" });
       await client.createItem(list.id, { id: client.newId(), name: "Passport" });
       await client.deleteAccount();
       expect(await client.session()).toBeNull();
       await rejectsWith(client.listLists(), 401, "not_signed_in");
-      const again = await signIn();
+      await rejectsWith(client.signIn(ada), 401, "wrong_email_or_password");
+      const again = await client.signUp(ada);
       expect(again.account.id).not.toBe(first.account.id);
       expect(await client.listLists()).toEqual([]);
     });
@@ -77,11 +127,6 @@ export function testTastikAccount(
     test("asks for a sign-in before deleting an account", async () => {
       const { client } = await signedOut();
       await rejectsWith(client.deleteAccount(), 401, "not_signed_in");
-    });
-
-    test("refuses an address that isn't an email", async () => {
-      const { client } = await signedOut();
-      await rejectsWith(client.sendSignInCode({ email: "ada" }), 400, "invalid_email");
     });
   });
 }

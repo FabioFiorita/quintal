@@ -1,8 +1,9 @@
 import type {
   CreateItem,
-  SendSignInCode,
+  Credentials,
+  RequestPasswordReset,
+  ResetPassword,
   Session,
-  SignIn,
   Subscription,
   CreateList,
   Item,
@@ -25,9 +26,13 @@ export interface TastikClient {
   updateItem(listId: string, itemId: string, input: UpdateItem): Promise<Item>;
   moveItem(listId: string, itemId: string, input: MoveItem): Promise<ListDetail>;
   deleteItem(listId: string, itemId: string): Promise<void>;
-  sendSignInCode(input: SendSignInCode): Promise<void>;
-  signIn(input: SignIn): Promise<Session>;
+  signUp(input: Credentials): Promise<Session>;
+  signIn(input: Credentials): Promise<Session>;
+  requestPasswordReset(input: RequestPasswordReset): Promise<void>;
+  resetPassword(input: ResetPassword): Promise<void>;
+  resendVerification(): Promise<void>;
   signOut(): Promise<void>;
+  signOutEverywhere(): Promise<void>;
   deleteAccount(): Promise<void>;
   session(signal?: AbortSignal): Promise<Session | null>;
   subscription(signal?: AbortSignal): Promise<Subscription>;

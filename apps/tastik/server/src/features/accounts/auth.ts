@@ -1,25 +1,29 @@
-import { signInCodeLength } from "@tastik/contracts";
+import { passwordLength } from "@tastik/contracts";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
-import { bearer, emailOTP } from "better-auth/plugins";
-import { localeFrom, type SendSignInCode } from "./email.ts";
+import { bearer } from "better-auth/plugins";
+import { localeFrom, type SendAccountEmail } from "./email.ts";
 
 export interface AuthOptions {
   database: BetterAuthOptions["database"];
   secret: string;
   baseURL: string;
   trustedOrigins: string[];
-  sendSignInCode: SendSignInCode;
+  sendAccountEmail: SendAccountEmail;
   deleteAccountData: (accountId: string) => Promise<void>;
 }
+
+const resetLinkLifetime = 60 * 60;
 
 export function createAuth({
   database,
   secret,
   baseURL,
   trustedOrigins,
-  sendSignInCode,
+  sendAccountEmail,
   deleteAccountData,
 }: AuthOptions) {
+  const locale = (request: Request | undefined) =>
+    localeFrom(request?.headers.get("accept-language"));
   const auth = betterAuth({
     database,
     secret,
@@ -27,25 +31,38 @@ export function createAuth({
     basePath: "/api/auth",
     trustedOrigins,
     session: { freshAge: 0 },
+    emailAndPassword: {
+      enabled: true,
+      autoSignIn: true,
+      minPasswordLength: passwordLength.min,
+      maxPasswordLength: passwordLength.max,
+      resetPasswordTokenExpiresIn: resetLinkLifetime,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, url }, request) =>
+        sendAccountEmail({
+          kind: "reset_password",
+          email: user.email,
+          link: url,
+          locale: locale(request),
+        }),
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      sendVerificationEmail: async ({ user, url }, request) =>
+        sendAccountEmail({
+          kind: "verify_email",
+          email: user.email,
+          link: url,
+          locale: locale(request),
+        }),
+    },
     user: {
       deleteUser: {
         enabled: true,
         beforeDelete: async (user) => deleteAccountData(user.id),
       },
     },
-    plugins: [
-      bearer(),
-      emailOTP({
-        otpLength: signInCodeLength,
-        expiresIn: 300,
-        allowedAttempts: 3,
-        async sendVerificationOTP({ email, otp, type }, context) {
-          if (type !== "sign-in") return;
-          const locale = localeFrom(context?.request?.headers.get("accept-language"));
-          await sendSignInCode({ email, code: otp, locale });
-        },
-      }),
-    ],
+    plugins: [bearer()],
   });
   return {
     handler: (request: Request) => auth.handler(request),

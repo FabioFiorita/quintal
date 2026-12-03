@@ -49,9 +49,11 @@ async function forward(request: IncomingMessage, response: ServerResponse) {
 async function control(request: IncomingMessage, response: ServerResponse) {
   const url = new URL(request.url ?? "/", "http://verify");
   response.setHeader("content-type", "application/json");
-  if (url.pathname === "/__verify/code") {
+  if (url.pathname === "/__verify/email") {
     const email = url.searchParams.get("email") ?? "";
-    response.end(JSON.stringify(server.lastCode(email)?.code ?? null));
+    const kind =
+      url.searchParams.get("kind") === "reset_password" ? "reset_password" : "verify_email";
+    response.end(JSON.stringify(server.lastEmail(email, kind)?.link ?? null));
     return;
   }
   if (url.pathname === "/__verify/subscription" && request.method === "POST") {

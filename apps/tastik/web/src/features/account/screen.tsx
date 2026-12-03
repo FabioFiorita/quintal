@@ -1,23 +1,33 @@
-import { useDeleteAccount, useSession } from "@tastik/client";
+import {
+  useDeleteAccount,
+  useResendVerification,
+  useSession,
+  useSignOutEverywhere,
+} from "@tastik/client";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppPage } from "../../app-page.tsx";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
+import { Button } from "../../ui/shadcn/button.tsx";
 import { Card, CardContent } from "../../ui/shadcn/card.tsx";
+import { accountFailure } from "../sign-in/failure.ts";
 
 export function AccountScreen() {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const session = useSession();
   const deletion = useDeleteAccount();
+  const signOutEverywhere = useSignOutEverywhere();
+  const resending = useResendVerification();
   const [failed, setFailed] = useState(false);
   const email = session.data?.account.email ?? "";
+  const verified = session.data?.account.emailVerified ?? false;
 
-  async function deleteAccount() {
+  async function leave(action: () => Promise<unknown>) {
     setFailed(false);
     try {
-      await deletion.mutateAsync();
+      await action();
     } catch {
       setFailed(true);
       return;
@@ -30,18 +40,49 @@ export function AccountScreen() {
       <Card>
         <CardContent className="grid justify-items-start gap-2">
           <p className="max-w-full break-words">{t("account.signedInAs", { email })}</p>
-          <div className="-ml-3">
-            <Confirm
-              trigger={t("deleteAccount.action")}
-              title={t("deleteAccount.confirm")}
-              description={t("deleteAccount.detail", { email })}
-              confirm={t("deleteAccount.action")}
-              cancel={t("list.cancel")}
-              onConfirm={deleteAccount}
-            />
-          </div>
+          <p className="text-muted-foreground">
+            {verified ? t("account.verified") : t("account.unverified")}
+          </p>
+          {verified ? null : (
+            <Button
+              variant="outline"
+              type="button"
+              disabled={resending.isPending || resending.isSuccess}
+              onClick={() => resending.mutate()}
+            >
+              {t("account.resend")}
+            </Button>
+          )}
+          {resending.isSuccess ? (
+            <p role="status" className="text-muted-foreground">
+              {t("account.resent")}
+            </p>
+          ) : null}
+          {resending.isError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {t(accountFailure(resending.error))}
+            </p>
+          ) : null}
         </CardContent>
       </Card>
+      <div className="-ml-3 flex flex-wrap gap-1">
+        <Confirm
+          trigger={t("signOutEverywhere.action")}
+          title={t("signOutEverywhere.confirm")}
+          description={t("signOutEverywhere.detail", { email })}
+          confirm={t("signOutEverywhere.action")}
+          cancel={t("list.cancel")}
+          onConfirm={() => leave(() => signOutEverywhere.mutateAsync())}
+        />
+        <Confirm
+          trigger={t("deleteAccount.action")}
+          title={t("deleteAccount.confirm")}
+          description={t("deleteAccount.detail", { email })}
+          confirm={t("deleteAccount.action")}
+          cancel={t("list.cancel")}
+          onConfirm={() => leave(() => deletion.mutateAsync())}
+        />
+      </div>
       {failed ? (
         <p role="alert" className="text-sm text-destructive">
           {t("signIn.failure")}

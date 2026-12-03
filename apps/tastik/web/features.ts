@@ -1,16 +1,19 @@
-import { locales, translator } from "@tastik/i18n";
+import { locales, translator, type TranslationKey } from "@tastik/i18n";
 import { eventSchemas } from "./src/integrations/analytics/events.ts";
 import { errorContextSchema } from "./src/integrations/error-reporting/reports.ts";
 import { screens } from "./src/screens.ts";
 
-const paths: Record<(typeof screens)[number], string> = {
-  sign_in: "/app/sign-in",
-  paywall: "/app/subscribe",
-  lists: "/app/",
-  list: "/app/lists/<id>",
-  account: "/app/account",
-  not_found: "/app/nowhere",
-};
+const pages = {
+  sign_in: { path: "/app/sign-in", heading: "signIn.title" },
+  sign_up: { path: "/app/sign-up", heading: "signUp.title" },
+  forgot_password: { path: "/app/forgot-password", heading: "forgot.title" },
+  reset_password: { path: "/app/reset-password?token=<token>", heading: "reset.title" },
+  paywall: { path: "/app/subscribe", heading: "paywall.title" },
+  lists: { path: "/app/", heading: "lists.title" },
+  list: { path: "/app/lists/<id>", heading: "list.back" },
+  account: { path: "/app/account", heading: "account.title" },
+  not_found: { path: "/app/nowhere", heading: "app.notFound" },
+} as const satisfies Record<(typeof screens)[number], { path: string; heading: TranslationKey }>;
 
 export function features() {
   return {
@@ -18,25 +21,9 @@ export function features() {
       screens.map((screen) => [
         screen,
         {
-          path: paths[screen],
+          path: pages[screen].path,
           headings: Object.fromEntries(
-            locales.map((locale) => {
-              const t = translator(locale);
-              return [
-                locale,
-                screen === "sign_in"
-                  ? t("signIn.title")
-                  : screen === "paywall"
-                    ? t("paywall.title")
-                    : screen === "lists"
-                      ? t("lists.title")
-                      : screen === "list"
-                        ? t("list.back")
-                        : screen === "account"
-                          ? t("account.title")
-                          : t("app.notFound"),
-              ];
-            }),
+            locales.map((locale) => [locale, translator(locale)(pages[screen].heading)]),
           ),
         },
       ]),

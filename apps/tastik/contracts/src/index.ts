@@ -1,15 +1,17 @@
 export {
+  accountErrorCodes,
+  credentialsSchema,
   emailSchema,
-  sendSignInCodeSchema,
+  passwordLength,
+  passwordSchema,
+  requestPasswordResetSchema,
+  resetPasswordSchema,
   sessionSchema,
-  signInCodeLength,
-  signInCodeSchema,
-  signInErrorCodes,
-  signInSchema,
-  type SendSignInCode,
+  type AccountErrorCode,
+  type Credentials,
+  type RequestPasswordReset,
+  type ResetPassword,
   type Session,
-  type SignIn,
-  type SignInErrorCode,
 } from "./accounts/schemas.ts";
 export { healthSchema, type Health } from "./health.ts";
 export {

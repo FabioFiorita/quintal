@@ -11,9 +11,18 @@ export function features() {
         return [
           locale,
           {
-            signIn: { title: t("signIn.title"), sendCode: t("signIn.sendCode") },
+            signIn: {
+              title: t("signIn.title"),
+              submit: t("signIn.submit"),
+              forgot: t("signIn.forgot"),
+              signUp: t("signUp.submit"),
+            },
             lists: { title: t("lists.title"), empty: t("lists.empty") },
-            account: { title: t("account.title"), deleteAccount: t("deleteAccount.action") },
+            account: {
+              title: t("account.title"),
+              signOutEverywhere: t("signOutEverywhere.action"),
+              deleteAccount: t("deleteAccount.action"),
+            },
             paywall: { title: t("paywall.title"), restore: t("paywall.restore") },
             error: { title: t("app.unexpectedError"), retry: t("app.retry") },
           },

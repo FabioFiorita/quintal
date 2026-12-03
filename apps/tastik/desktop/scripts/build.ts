@@ -54,7 +54,7 @@ export async function buildDesktop(directory: string, server: DesktopServer) {
   );
 }
 
-const inMemoryClientHook = "__tastikSignInCode";
+const inMemoryClientHook = "__tastikLastEmail";
 
 export async function refuseInMemoryClient(directory: string) {
   const assets = join(directory, "renderer", "assets");

@@ -1,7 +1,7 @@
 import { limits } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
 import { createAuth } from "./features/accounts/auth.ts";
-import { resendSignInCodes } from "./features/accounts/email.ts";
+import { resendAccountEmails } from "./features/accounts/email.ts";
 import { accountStore } from "./features/accounts/store.ts";
 import { listStore } from "./features/lists/store.ts";
 import { revenueCatEntitlement } from "./features/subscriptions/revenuecat.ts";
@@ -21,14 +21,14 @@ export default {
       secret: env.BETTER_AUTH_SECRET,
       baseURL: origin,
       trustedOrigins: [origin, desktopOrigin],
-      sendSignInCode: resendSignInCodes(env.RESEND_API_KEY),
+      sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
       deleteAccountData: (accountId) => lists.deleteOwnedBy(accountId),
     });
     return app.fetch(request, {
       auth,
-      allowSignInCode: async (incoming) => {
+      allowAuthAttempt: async (incoming) => {
         const key = incoming.headers.get("cf-connecting-ip") ?? "unknown";
-        return (await env.SIGN_IN_CODES.limit({ key })).success;
+        return (await env.AUTH_ATTEMPTS.limit({ key })).success;
       },
       lists,
       now: () => new Date().toISOString(),

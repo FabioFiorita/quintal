@@ -116,9 +116,9 @@ export default {
     "Fábio Fiorita faz o Tastik e publica este site. Escreva para {{email}} sobre qualquer coisa desta página.",
   "privacy.account.title": "Sua conta e suas listas",
   "privacy.account.1":
-    "Para guardar listas no Tastik, você entra com o seu e-mail. O Tastik guarda esse endereço, as listas e os itens que você cria, e quando você os criou e mudou, para mostrá-los em cada aparelho.",
+    "Para guardar listas no Tastik, você entra com o seu e-mail e uma senha. O Tastik guarda esse endereço, as listas e os itens que você cria, e quando você os criou e mudou, para mostrá-los em cada aparelho.",
   "privacy.account.2":
-    "Para entrar, o Tastik envia um código para o seu e-mail. O código vale uma vez, por 5 minutos.",
+    "O Tastik guarda a sua senha só de um jeito embaralhado, que não dá para transformar de volta nela. O Tastik envia um link para o seu e-mail para confirmar o endereço, e outro quando você pede para redefinir a senha. O link de redefinição vale uma vez, por 1 hora.",
   "privacy.account.3":
     "Para cada aparelho em que você entra, o Tastik guarda um registro de acesso com o seu endereço IP e navegador, para proteger a sua conta. Sair da conta apaga esse registro; se não, ele para de valer depois de 7 dias sem uso.",
   "privacy.account.4":
@@ -137,7 +137,7 @@ export default {
     "Se você escrever para {{email}}, o Resend recebe e guarda a mensagem, e o Fábio responde por lá. Seu endereço e sua mensagem servem só para responder você e são apagados quando não forem mais necessários.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
-    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os códigos de acesso e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas: recebe o ID da sua conta e o que você comprou, nunca as suas listas. Os pagamentos passam pela App Store, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
+    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço ou redefinem a sua senha, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas: recebe o ID da sua conta e o que você comprou, nunca as suas listas. Os pagamentos passam pela App Store, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
   "privacy.keep.title": "Por quanto tempo fica guardado",
   "privacy.keep.1":
     "Suas listas ficam guardadas até você apagá-las. Uma lista apagada pode continuar nas cópias de recuperação da Cloudflare por até 30 dias. Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",
@@ -156,7 +156,7 @@ export default {
   "terms.site.2": "A lista que você testa neste site é uma demonstração. Nada nela fica salvo.",
   "terms.account.title": "Sua conta",
   "terms.account.1":
-    "Você entra com um e-mail que você consegue ler. Quem consegue ler essa caixa de entrada consegue entrar como você, então mantenha-a segura.",
+    "Você entra com um e-mail que você consegue ler e uma senha. Guarde a senha só para você e mantenha a caixa de entrada segura: quem tiver uma das duas consegue entrar na sua conta.",
   "terms.account.2": "Suas listas são suas. O Tastik as guarda só para mostrá-las a você.",
   "terms.prices.title": "Preços",
   "terms.prices.1":
@@ -196,24 +196,15 @@ export default {
     "Este endereço não leva a nenhuma lista. Ela pode ter sido apagada, ou o link tem um erro de digitação.",
   "app.signOut": "Sair",
   "signIn.title": "Entrar",
-  "signIn.lead": "O Tastik envia um código para o seu e-mail. Não há senha para lembrar.",
+  "signIn.lead": "Entre com o seu e-mail e a sua senha.",
   "signIn.email": "E-mail",
   "signIn.emailPlaceholder": "voce@exemplo.com",
-  "signIn.sendCode": "Enviar código",
-  "signIn.sent": "Um código de 6 dígitos está a caminho de {{email}}. Ele vale por 5 minutos.",
-  "signIn.code": "Código",
   "signIn.submit": "Entrar",
-  "signIn.otherEmail": "Usar outro e-mail",
-  "signIn.resend": "Enviar outro código",
-  "signIn.resent": "Outro código está a caminho.",
   "signIn.ended": "Você saiu da conta. Entre de novo para ver suas listas.",
   "signIn.failure": "Não deu certo. Tente de novo.",
   "signIn.error.invalid_email": "Esse endereço de e-mail não parece certo.",
-  "signIn.error.invalid_code": "Esse código não está certo. Confira o e-mail e tente de novo.",
-  "signIn.error.code_expired": "Esse código expirou. Peça outro.",
-  "signIn.error.too_many_attempts": "Tentativas erradas demais para esse código. Peça outro.",
   "signIn.error.too_many_requests":
-    "Muitos códigos pedidos de uma vez. Espere um minuto e tente de novo.",
+    "Muitas tentativas de uma vez. Espere um minuto e tente de novo.",
   "lists.tooManyChanges": "Muitas mudanças de uma vez. Espere um minuto e tente de novo.",
   "paywall.title": "Assine para guardar suas listas",
   "paywall.yearly": "{{price}} por ano",
@@ -279,9 +270,6 @@ export default {
   "error.notFound": "Esta lista foi apagada.",
   "error.itemNotFound": "Este item foi apagado.",
   "error.notSignedIn": "Entre para ver suas listas.",
-  "signInEmail.subject": "Seu código para entrar no Tastik: {{code}}",
-  "signInEmail.body":
-    "Seu código para entrar no Tastik é {{code}}. Ele vale por 5 minutos. Se você não pediu, pode ignorar este e-mail.",
   "signOut.confirm": "Sair de {{email}}?",
   "signOut.detail": "Suas listas continuam na sua conta.",
   "account.title": "Conta",
@@ -290,4 +278,40 @@ export default {
   "deleteAccount.confirm": "Apagar sua conta?",
   "deleteAccount.detail":
     "O Tastik apaga a conta {{email}} e todas as listas dela. Não dá para desfazer. Apagar a conta não cancela uma assinatura; cancele onde você assinou.",
+  "signIn.password": "Senha",
+  "signIn.forgot": "Esqueceu a senha?",
+  "signIn.toSignUp": "Ainda não usa o Tastik? Crie uma conta",
+  "signIn.error.invalid_password": "Use pelo menos 8 caracteres na senha.",
+  "signIn.error.email_taken": "Já existe uma conta com esse e-mail. Entre com ela.",
+  "signIn.error.wrong_email_or_password": "Esse e-mail e essa senha não combinam.",
+  "signIn.error.invalid_reset_link": "Esse link expirou ou já foi usado. Peça outro.",
+  "signUp.title": "Crie sua conta",
+  "signUp.lead": "Use um e-mail que você consegue ler. O Tastik envia um link para confirmá-lo.",
+  "signUp.passwordHint": "Pelo menos 8 caracteres.",
+  "signUp.submit": "Criar conta",
+  "signUp.toSignIn": "Já tem uma conta? Entre",
+  "forgot.title": "Redefinir a senha",
+  "forgot.lead": "O Tastik envia um link para o seu e-mail para você criar uma senha nova.",
+  "forgot.submit": "Enviar link",
+  "forgot.sent":
+    "Se {{email}} tiver uma conta no Tastik, um link está a caminho. Ele vale por 1 hora.",
+  "forgot.back": "Voltar para entrar",
+  "reset.title": "Criar uma senha nova",
+  "reset.password": "Senha nova",
+  "reset.submit": "Salvar senha",
+  "reset.done": "Sua senha nova está salva. Entre com ela.",
+  "verifyEmail.subject": "Confirme seu e-mail no Tastik",
+  "verifyEmail.body":
+    "Abra este link para confirmar o seu e-mail no Tastik:\n\n{{link}}\n\nSe você não criou uma conta no Tastik, pode ignorar este e-mail.",
+  "resetEmail.subject": "Redefina sua senha do Tastik",
+  "resetEmail.body":
+    "Abra este link para criar uma senha nova no Tastik. Ele vale uma vez, por 1 hora:\n\n{{link}}\n\nSe você não pediu, pode ignorar este e-mail. Sua senha continua a mesma.",
+  "account.verified": "Seu e-mail está confirmado.",
+  "account.unverified": "Confirme seu e-mail com o link que o Tastik enviou.",
+  "account.resend": "Enviar o link de novo",
+  "account.resent": "Outro link está a caminho.",
+  "signOutEverywhere.action": "Sair em todos os aparelhos",
+  "signOutEverywhere.confirm": "Sair em todos os aparelhos?",
+  "signOutEverywhere.detail":
+    "Você sai da conta {{email}} aqui e em todos os outros aparelhos. Suas listas continuam na sua conta.",
 } as const satisfies Record<keyof typeof en, string>;

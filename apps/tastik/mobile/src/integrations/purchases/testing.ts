@@ -3,9 +3,11 @@ import { expect, test } from "vitest";
 import type { Purchases } from "./plans.ts";
 
 export const accountOne = purchasesUserId({
-  account: { id: "account-one", email: "one@example.com" },
+  account: { id: "account-one", email: "one@example.com", emailVerified: true },
 });
-const accountTwo = purchasesUserId({ account: { id: "account-two", email: "two@example.com" } });
+const accountTwo = purchasesUserId({
+  account: { id: "account-two", email: "two@example.com", emailVerified: true },
+});
 
 export function testPurchases(create: () => Purchases | Promise<Purchases>) {
   test("offers a yearly and a weekly plan with their prices, yearly first", async () => {

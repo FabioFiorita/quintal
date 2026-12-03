@@ -28,8 +28,7 @@ async function signedIn(email = "owner@example.com") {
     fetch: server.fetch,
     session: memorySessionStore(),
   });
-  await client.sendSignInCode({ email });
-  const session = await client.signIn({ email, code: server.lastCode(email)?.code ?? "" });
+  const session = await client.signUp({ email, password: "correct horse battery" });
   return { client, accountId: session.account.id };
 }
 

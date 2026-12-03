@@ -1,0 +1,44 @@
+import { useId } from "react";
+import { Field, FieldDescription, FieldLabel } from "./shadcn/field.tsx";
+import { Input } from "./shadcn/input.tsx";
+
+export function TextField({
+  label,
+  value,
+  onChange,
+  type,
+  autoComplete,
+  description,
+  invalid,
+  focusOnMount,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  type: "email" | "password";
+  autoComplete: "email" | "current-password" | "new-password";
+  description?: string;
+  invalid?: boolean;
+  focusOnMount?: boolean;
+}) {
+  const id = useId();
+  return (
+    <Field data-invalid={invalid || undefined}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input
+        ref={focusOnMount ? (element: HTMLInputElement | null) => element?.focus() : undefined}
+        id={id}
+        type={type}
+        inputMode={type === "email" ? "email" : undefined}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(event) => onChange(event.currentTarget.value)}
+        aria-invalid={invalid || undefined}
+        aria-describedby={description ? `${id}-description` : undefined}
+      />
+      {description ? (
+        <FieldDescription id={`${id}-description`}>{description}</FieldDescription>
+      ) : null}
+    </Field>
+  );
+}
