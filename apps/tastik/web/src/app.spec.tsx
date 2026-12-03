@@ -7,6 +7,7 @@ import { page } from "vitest/browser";
 import { createTastikQueryClient, createTastikRouter, TastikWeb } from "./app.tsx";
 import { createLocalAnalytics } from "./integrations/analytics/local.ts";
 import { createLocalErrorReporting } from "./integrations/error-reporting/local.ts";
+import { createLocalPurchases } from "./integrations/purchases/local.ts";
 
 describe.each([1280, 320])("the app shell at %i pixels", (width) => {
   let analytics: ReturnType<typeof createLocalAnalytics>;
@@ -29,7 +30,11 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
   });
 
   function open(path: string, locale: Locale = "en") {
-    const integrations = { analytics: analytics.analytics, reporting: errors.reporting };
+    const integrations = {
+      analytics: analytics.analytics,
+      reporting: errors.reporting,
+      purchases: createLocalPurchases({ locale }).purchases,
+    };
     const client = createLocalTastikClient();
     const queryClient = createTastikQueryClient();
     const router = createTastikRouter(

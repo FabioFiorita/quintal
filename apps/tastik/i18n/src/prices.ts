@@ -1,4 +1,4 @@
-import type { Locale } from "@tastik/i18n";
+import type { Locale } from "./locales.ts";
 
 export const prices = {
   en: { currency: "USD", yearly: 19.99, weekly: 0.99 },

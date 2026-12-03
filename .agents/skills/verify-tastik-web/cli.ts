@@ -11,11 +11,23 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 const web = join(root, "apps/tastik/web");
 const vite = join(web, "node_modules/.bin/vite");
 const exec = promisify(execFile);
+const testStoreKey = "test_XBakuIvlETSdgBuLJmKPMcWLUkQ";
 const browser = new BrowserDriver({
   initScript: fileURLToPath(new URL("./browser-setup.js", import.meta.url)),
 });
 
 class VerifyTastikWeb extends VerifyCli {
+  private readonly withServer: boolean;
+
+  constructor(withServer: boolean) {
+    super(join(root, ".verify/tastik-web"));
+    this.withServer = withServer;
+  }
+
+  protected override get startUsage() {
+    return "start [--server]";
+  }
+
   protected async checkDependencies() {
     try {
       await exec(vite, ["--version"], { cwd: web });
@@ -28,6 +40,20 @@ class VerifyTastikWeb extends VerifyCli {
   }
 
   protected async launch(run: VerifyRun) {
+    if (this.withServer) {
+      return {
+        file: process.execPath,
+        args: [fileURLToPath(new URL("./serve.ts", import.meta.url)), "--port", String(run.port)],
+        cwd: web,
+        env: {
+          ...process.env,
+          TASTIK_WEB_CACHE_DIR: join(run.directory, "vite-cache"),
+          VITE_POSTHOG_KEY: "",
+          VITE_TASTIK_API: "http",
+          VITE_REVENUECAT_KEY: testStoreKey,
+        },
+      };
+    }
     return {
       file: vite,
       args: ["--host", "127.0.0.1", "--port", String(run.port), "--strictPort"],
@@ -87,8 +113,17 @@ class VerifyTastikWeb extends VerifyCli {
       ]),
       "sign-in-code": command("sign-in-code <email>", 1, ([email]) => [
         "eval",
-        `window.__tastikSignInCode?.(${JSON.stringify(email)}) ?? null`,
+        `window.__tastikSignInCode?.(${JSON.stringify(email)}) ?? fetch("/__verify/code?email=" + encodeURIComponent(${JSON.stringify(email)})).then((answer) => answer.json())`,
       ]),
+      subscription: command("subscription <on|off|unreachable>", 1, ([mode]) => {
+        if (!["on", "off", "unreachable"].includes(mode ?? "")) {
+          throw new Error("Use subscription <on|off|unreachable>.");
+        }
+        return [
+          "eval",
+          `fetch("/__verify/subscription", { method: "POST", body: JSON.stringify({ mode: ${JSON.stringify(mode)} }) }).then((answer) => answer.ok ? ${JSON.stringify(mode)} : "Start with --server to switch the subscription.")`,
+        ];
+      }),
       drag: {
         usage: "drag <card> <column>",
         run: async (args: string[], id: string) => {
@@ -155,6 +190,13 @@ class VerifyTastikWeb extends VerifyCli {
   }
 }
 
-process.exitCode = await new VerifyTastikWeb(join(root, ".verify/tastik-web")).run(
-  process.argv.slice(2),
-);
+const args = process.argv.slice(2);
+const withServer = args.includes("--server");
+if (withServer && args[0] !== "start") {
+  console.error("Use --server only with start.");
+  process.exitCode = 1;
+} else {
+  process.exitCode = await new VerifyTastikWeb(withServer).run(
+    args.filter((arg) => arg !== "--server"),
+  );
+}

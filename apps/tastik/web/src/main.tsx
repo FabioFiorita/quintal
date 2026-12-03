@@ -5,8 +5,9 @@ import { startClient } from "./client.ts";
 import { startIntegrations } from "./integrations/startup.ts";
 import { preferredLocale } from "./language.tsx";
 
-const [integrations, client] = await Promise.all([startIntegrations(), startClient()]);
 const locale = preferredLocale(navigator.languages);
+const { client, subscribe } = await startClient();
+const integrations = await startIntegrations({ locale, onLocalPurchase: subscribe });
 const queryClient = createTastikQueryClient();
 const router = createTastikRouter(integrations, locale, { client, queryClient });
 

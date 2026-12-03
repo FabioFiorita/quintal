@@ -1,5 +1,4 @@
-import { locales, translator } from "@tastik/i18n";
-import { pricing } from "../../prices.ts";
+import { locales, translator, pricing } from "@tastik/i18n";
 import { pagePath, pages, supportEmail } from "../../site.ts";
 import { listTypes } from "../try-a-list/list.ts";
 import { markdownPath } from "./pages.ts";

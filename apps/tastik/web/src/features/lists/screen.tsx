@@ -1,6 +1,7 @@
 import { useLists } from "@tastik/client";
 import { numbers } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
+import { loadFailure } from "../saving.ts";
 import { Button } from "../../ui/button.tsx";
 import { ListLink } from "../../ui/link-row.tsx";
 import { Notice } from "../../ui/notice.tsx";
@@ -24,7 +25,7 @@ export function ListsScreen() {
           </Notice>
         ) : lists.isError ? (
           <Notice tone="alert">
-            <p>{t("lists.loadFailure")}</p>
+            <p>{t(loadFailure(lists.error, "lists.loadFailure"))}</p>
             <Button tone="solid" type="button" onClick={() => void lists.refetch()}>
               {t("app.retry")}
             </Button>

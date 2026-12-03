@@ -7,6 +7,7 @@ import { page } from "vitest/browser";
 import { createTastikQueryClient, createTastikRouter, TastikWeb } from "./app.tsx";
 import { createLocalAnalytics } from "./integrations/analytics/local.ts";
 import { createLocalErrorReporting } from "./integrations/error-reporting/local.ts";
+import { createLocalPurchases } from "./integrations/purchases/local.ts";
 
 export function useTestApp(width: number) {
   const state = {} as {
@@ -15,6 +16,7 @@ export function useTestApp(width: number) {
     analytics: ReturnType<typeof createLocalAnalytics>;
     errors: ReturnType<typeof createLocalErrorReporting>;
     client: ReturnType<typeof createLocalTastikClient>;
+    purchases: ReturnType<typeof createLocalPurchases>;
     router: ReturnType<typeof createTastikRouter>;
   };
 
@@ -38,19 +40,27 @@ export function useTestApp(width: number) {
       locale = "en",
       lists,
       signedOut = false,
+      subscribed = true,
       before,
     }: {
       locale?: Locale;
       lists?: LocalTastikClientOptions["lists"];
       signedOut?: boolean;
+      subscribed?: boolean;
       before?: (client: ReturnType<typeof createLocalTastikClient>) => void;
     } = {},
   ) {
-    state.client = createLocalTastikClient({ lists, account: signedOut ? null : undefined });
+    state.client = createLocalTastikClient({
+      lists,
+      account: signedOut ? null : undefined,
+      subscribed,
+    });
     before?.(state.client);
+    state.purchases = createLocalPurchases({ locale, onBought: state.client.subscribe });
     const integrations = {
       analytics: state.analytics.analytics,
       reporting: state.errors.reporting,
+      purchases: state.purchases.purchases,
     };
     const queryClient = createTastikQueryClient();
     state.router = createTastikRouter(

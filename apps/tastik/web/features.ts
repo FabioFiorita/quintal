@@ -5,6 +5,7 @@ import { screens } from "./src/screens.ts";
 
 const paths: Record<(typeof screens)[number], string> = {
   sign_in: "/app/sign-in",
+  paywall: "/app/subscribe",
   lists: "/app/",
   list: "/app/lists/<id>",
   not_found: "/app/nowhere",
@@ -24,11 +25,13 @@ export function features() {
                 locale,
                 screen === "sign_in"
                   ? t("signIn.title")
-                  : screen === "lists"
-                    ? t("lists.title")
-                    : screen === "list"
-                      ? t("list.back")
-                      : t("app.notFound"),
+                  : screen === "paywall"
+                    ? t("paywall.title")
+                    : screen === "lists"
+                      ? t("lists.title")
+                      : screen === "list"
+                        ? t("list.back")
+                        : t("app.notFound"),
               ];
             }),
           ),

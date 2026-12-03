@@ -216,6 +216,20 @@ export default {
   "signIn.error.too_many_requests":
     "Muitos códigos pedidos de uma vez. Espere um minuto e tente de novo.",
   "lists.tooManyChanges": "Muitas mudanças de uma vez. Espere um minuto e tente de novo.",
+  "paywall.title": "Assine para guardar suas listas",
+  "paywall.yearly": "{{price}} por ano",
+  "paywall.yearlyTrial": "{{price}} por ano, primeira semana grátis",
+  "paywall.weekly": "{{price}} por semana",
+  "paywall.subscribeYearly": "Assinar por ano",
+  "paywall.subscribeWeekly": "Assinar por semana",
+  "paywall.loading": "Carregando os planos…",
+  "paywall.loadFailure": "Os planos não carregaram.",
+  "paywall.purchaseFailed": "A compra não foi concluída. Tente de novo.",
+  "paywall.checkAgain": "Já assinou? Verificar de novo",
+  "paywall.notYet":
+    "O Tastik ainda não vê uma assinatura nesta conta. Se você acabou de assinar, verifique de novo em instantes.",
+  "subscription.checkFailed":
+    "O Tastik não conseguiu verificar sua assinatura agora. Tente de novo.",
   "app.backToLists": "Voltar para suas listas",
   "lists.title": "Suas listas",
   "lists.empty": "Nenhuma lista ainda. Crie a primeira aqui embaixo.",

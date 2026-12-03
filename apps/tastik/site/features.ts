@@ -1,10 +1,9 @@
-import { locales, translator } from "@tastik/i18n";
+import { locales, translator, pricing } from "@tastik/i18n";
 import { markdownPath } from "./src/features/for-assistants/pages.ts";
 import { examples } from "./src/features/try-a-list/examples.ts";
 import { listTypes } from "./src/features/try-a-list/list.ts";
 import { eventSchemas } from "./src/integrations/analytics/events.ts";
 import { errorContextSchema } from "./src/integrations/error-reporting/reports.ts";
-import { pricing } from "./src/prices.ts";
 import { pagePath, pages } from "./src/site.ts";
 
 export function features() {

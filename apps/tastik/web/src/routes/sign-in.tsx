@@ -2,13 +2,10 @@ import { sessionQueryOptions } from "@tastik/client";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { SignInScreen } from "../features/sign-in/screen.tsx";
+import { returnTo } from "../return-to.ts";
 
 const search = z.object({
-  next: z
-    .string()
-    .regex(/^\/(?![/\\])/)
-    .optional()
-    .catch(undefined),
+  next: returnTo,
   ended: z.boolean().optional().catch(undefined),
 });
 
