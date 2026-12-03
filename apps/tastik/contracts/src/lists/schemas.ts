@@ -10,8 +10,8 @@ export type Stage = (typeof stages)[number];
 
 export const limits = {
   nameLength: 120,
-  listsPerAccount: 200,
-  itemsPerList: 500,
+  listsPerAccount: 1_000,
+  itemsPerList: 5_000,
   count: 1_000_000,
   step: 1_000,
   amount: 1_000_000_000,
