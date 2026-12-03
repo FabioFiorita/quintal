@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { numbers } from "./numbers.ts";
 
-describe("list numbers", () => {
+describe("numbers", () => {
   it("writes a negative amount with a minus sign, not a hyphen", () => {
     expect(numbers("en")(-24)).toBe("−24");
     expect(numbers("pt-BR")(-36.8)).toBe("−36,8");

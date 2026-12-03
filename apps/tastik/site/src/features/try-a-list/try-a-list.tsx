@@ -1,6 +1,6 @@
 "use client";
 
-import { translator, type Locale } from "@tastik/i18n";
+import { translator, type Locale, numbers } from "@tastik/i18n";
 import { useState, type FormEvent } from "react";
 import { Button } from "../../ui/button.tsx";
 import { Checkbox } from "../../ui/checkbox.tsx";
@@ -11,7 +11,6 @@ import { TextInput } from "../../ui/text-input.tsx";
 import { around } from "../../text.ts";
 import { analytics } from "../../integrations/startup.ts";
 import { examples } from "./examples.ts";
-import { numbers } from "./numbers.ts";
 import { Kanban } from "./kanban.tsx";
 import {
   addItem,
