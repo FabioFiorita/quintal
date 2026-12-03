@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@astrojs/react": "catalog:",
+    "@fontsource-variable/figtree": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tastik/contracts": "workspace:*",
     "@tastik/i18n": "workspace:*",
@@ -21,10 +22,13 @@
     "astro": "catalog:",
     "class-variance-authority": "catalog:",
     "cn": "catalog:",
+    "lucide-react": "catalog:",
     "posthog-js": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "shadcn": "catalog:",
     "tailwindcss": "catalog:",
+    "tw-animate-css": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

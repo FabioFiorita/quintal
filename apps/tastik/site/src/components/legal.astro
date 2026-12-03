@@ -30,13 +30,13 @@ const intro = say(content.intro);
     <h1 class="text-[clamp(40px,6vw,60px)] leading-[1.04] font-bold tracking-[-0.03em]">
       {t(content.title)}
     </h1>
-    {date ? <p class="mt-3 text-[15px] text-text-quiet">{t("legal.updated", { date })}</p> : null}
-    <p class="mt-6 text-[19px]">
+    {date ? <p class="mt-3 text-sm text-muted-foreground">{t("legal.updated", { date })}</p> : null}
+    <p class="mt-6 text-lg">
       {
         intro.parts ? (
           <>
             {intro.parts[0]}
-            <a class="font-semibold underline decoration-accent underline-offset-4" href={`mailto:${supportEmail}`}>
+            <a class="font-semibold underline decoration-primary underline-offset-4" href={`mailto:${supportEmail}`}>
               {supportEmail}
             </a>
             {intro.parts[1]}
@@ -49,15 +49,15 @@ const intro = say(content.intro);
     {
       content.sections.map((section) => (
         <section class="mt-10">
-          <h2 class="text-[22px] font-bold tracking-[-0.01em]">{t(section.title)}</h2>
+          <h2 class="font-heading text-xl font-semibold">{t(section.title)}</h2>
           {section.paragraphs.map((key) => {
             const line = say(key);
             return (
-              <p class="mt-3 text-text-quiet">
+              <p class="mt-3 text-muted-foreground">
                 {line.parts ? (
                   <>
                     {line.parts[0]}
-                    <a class="text-text underline decoration-accent underline-offset-4" href={`mailto:${supportEmail}`}>
+                    <a class="text-foreground underline decoration-primary underline-offset-4" href={`mailto:${supportEmail}`}>
                       {supportEmail}
                     </a>
                     {line.parts[1]}

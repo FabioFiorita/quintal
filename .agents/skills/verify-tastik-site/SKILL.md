@@ -21,7 +21,7 @@ v viewport 1280 900
 v inspect
 v screenshot "$e/en-1280.png"
 v integrations
-v click radio Kanban
+v choose Kanban
 v board
 v drag "Order the sink" done
 v card "Paint the ceiling"
