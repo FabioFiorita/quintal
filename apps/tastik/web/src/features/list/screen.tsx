@@ -4,6 +4,7 @@ import {
   taggedWith,
   tagSections,
   visibleItems,
+  useIsOffline,
   useItemChangeFailure,
   useList,
   useListChangeFailure,
@@ -33,6 +34,7 @@ const allItems = "all";
 
 export function ListScreen() {
   const { t, locale } = useLanguage();
+  const offline = useIsOffline();
   const { listId } = route.useParams();
   const list = useList(listId);
   const itemFailure = useItemChangeFailure(listId);
@@ -65,7 +67,7 @@ export function ListScreen() {
       <AppPage title={back}>
         {list.isPending ? (
           <Alert role="status">
-            <AlertDescription>{t("list.loading")}</AlertDescription>
+            <AlertDescription>{t(offline ? "offline.notSaved" : "list.loading")}</AlertDescription>
           </Alert>
         ) : (
           <Alert variant="destructive">

@@ -101,6 +101,10 @@ class VerifyTastikWeb extends VerifyCli {
           throw new Error("Use scheme light or scheme dark.");
         return ["set", "media", scheme];
       }),
+      offline: command("offline <on|off>", 1, ([state]) => {
+        if (state !== "on" && state !== "off") throw new Error("Use offline on or offline off.");
+        return ["set", "offline", state];
+      }),
       record: command("record <path|stop>", 1, async ([path]) => {
         if (path === "stop") return ["record", "stop"];
         const output = resolve(path);

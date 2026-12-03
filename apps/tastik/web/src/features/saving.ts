@@ -1,4 +1,4 @@
-import { TastikApiError } from "@tastik/client";
+import { TastikApiError, TastikOfflineError } from "@tastik/client";
 
 type SaveFailure =
   | "lists.limitReached"
@@ -8,6 +8,7 @@ type SaveFailure =
   | "tags.nameTaken"
   | "tags.limitReached"
   | "subscription.checkFailed"
+  | "offline.needsConnection"
   | "lists.saveFailure";
 
 const messages: Partial<Record<string, SaveFailure>> = {
@@ -21,6 +22,7 @@ const messages: Partial<Record<string, SaveFailure>> = {
 };
 
 export function saveFailure(error: unknown): SaveFailure {
+  if (error instanceof TastikOfflineError) return "offline.needsConnection";
   const code = error instanceof TastikApiError ? error.body.error : undefined;
   return (code && messages[code]) ?? "lists.saveFailure";
 }

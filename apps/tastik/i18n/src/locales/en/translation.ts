@@ -449,4 +449,7 @@ export default {
   "tags.name": "Tag name",
   "tags.renameTag": "Rename {{name}}",
   "tags.deleteTag": "Delete the tag {{name}}",
+  "offline.note": "You're offline. Ticks, steps and new items are kept and sent when you're back.",
+  "offline.needsConnection": "This change needs a connection.",
+  "offline.notSaved": "This isn't saved on this device yet. It opens when you're back online.",
 } as const;
