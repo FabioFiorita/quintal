@@ -12,3 +12,12 @@ Every part is served from `tastik.fabiofiorita.com` on Cloudflare Workers. The s
 - The web app is an assets Worker with two routes, `tastik.fabiofiorita.com/app` and `tastik.fabiofiorita.com/app/*`. A single `/app*` pattern would also take site paths such as `/apple-touch-icon.png`. Build it with the base `/app/` into `dist/app/`, and copy `index.html` to the root of `dist`: single-page-application fallback serves the root `index.html` for deep links like `/app/lists/<id>`. `pnpm --filter @tastik/web deploy` builds and deploys it that way.
 
 After deploying any part, check that the site's home page, `/pt-BR` and `/privacy` still load.
+
+## Subscriptions
+
+Tastik has a hard paywall: every list endpoint answers `402 subscription_required` until the account has the RevenueCat entitlement `tastik_pro`. The server is the only answer to "subscribed". It asks RevenueCat's REST API with the account id as the RevenueCat app user id, remembers an active answer until the period ends and an inactive one for a minute, and answers `503 subscription_check_failed` when RevenueCat can't be reached, so a subscriber never sees the paywall because of an outage.
+
+- Screens read `useSubscription()` from `@tastik/client` and never the SDK's customer info. After a purchase, call `useRefreshSubscription()`, which asks the server again and reopens the lists.
+- The RevenueCat SDKs only sell. Each app has one `src/integrations/purchases/revenuecat.ts`, configured with the signed-in account id as the app user id. The local client starts subscribed; `createLocalTastikClient({ subscribed: false })` shows the paywall, and its `subscribe()` stands in for a purchase.
+- RevenueCat is in test mode: the project's only app is the Test Store, and its public SDK key is `test_XBakuIvlETSdgBuLJmKPMcWLUkQ`. Like the PostHog key, it is public by design and goes into the build config (`eas.json`, the web build's environment). A Test Store purchase shows a dialog with success, failure and cancel buttons and charges nothing, and a weekly period lasts about five minutes.
+- The mobile app uses `react-native-purchases` 11, because 12 installs on iOS only through Swift Package Manager. A Test Store key in a release-mode build, such as an iPhone preview build, crashes on purpose unless `Purchases.configure` gets `dangerousSettings: { forceAllowTestStoreInReleaseBuilds: true }`. Set it only for builds that never reach the stores.

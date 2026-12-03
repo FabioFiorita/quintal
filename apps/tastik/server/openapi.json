@@ -32,6 +32,100 @@
         }
       }
     },
+    "/api/subscription": {
+      "get": {
+        "description": "Asks the store again and remembers the answer. Call it after a purchase so lists open right away.",
+        "responses": {
+          "200": {
+            "description": "Whether the account's subscription is active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "active": {
+                      "type": "boolean"
+                    },
+                    "expiresAt": {
+                      "type": ["string", "null"],
+                      "format": "date-time",
+                      "description": "When the current period ends; null when inactive or when it never ends."
+                    }
+                  },
+                  "required": ["active", "expiresAt"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/lists": {
       "get": {
         "responses": {
@@ -113,7 +207,75 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -225,7 +387,9 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -256,7 +420,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -287,7 +486,9 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -318,7 +519,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -605,7 +841,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -636,7 +907,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -752,7 +1058,9 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -783,7 +1091,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -814,7 +1157,9 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -845,7 +1190,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -893,7 +1273,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -924,7 +1339,9 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -955,7 +1372,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -1228,7 +1680,9 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -1259,7 +1713,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -1290,7 +1779,9 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -1321,7 +1812,9 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -1352,7 +1845,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -1627,7 +2155,9 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -1658,7 +2188,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -1689,7 +2254,9 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -1720,7 +2287,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -1776,7 +2378,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -1807,7 +2444,9 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -1838,7 +2477,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -2156,7 +2830,9 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -2187,7 +2863,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -2218,7 +2929,9 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },
@@ -2249,7 +2962,42 @@
                         "invalid_code",
                         "code_expired",
                         "too_many_attempts",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
                       ]
                     }
                   },

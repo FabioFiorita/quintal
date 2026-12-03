@@ -1,6 +1,11 @@
 import { apiErrorSchema, itemFields, newItemDefaults, type ApiError } from "@tastik/contracts";
 import { OpenAPIHono, z, type Hook } from "@hono/zod-openapi";
 import type { Context } from "hono";
+import { requireSubscription } from "../../subscriptions/domain.ts";
+import {
+  subscriptionsContext,
+  type SubscriptionsDependencies,
+} from "../../subscriptions/routes/shared.ts";
 import {
   ListsError,
   type ListRules,
@@ -9,7 +14,7 @@ import {
   type ListStore,
 } from "../domain.ts";
 
-export interface ListsDependencies {
+export interface ListsDependencies extends SubscriptionsDependencies {
   lists: ListStore;
   newId: () => string;
   now: () => string;
@@ -31,9 +36,11 @@ const error = (description: string) => ({
 export const errorResponses = {
   400: error("The input is invalid, or the item's kind doesn't belong in the list"),
   401: error("Not signed in"),
+  402: error("The account has no active subscription"),
   404: error("The list or item doesn't exist for this account"),
   409: error("A fair-use limit was reached"),
   429: error("Too many changes in the last minute"),
+  503: error("The subscription couldn't be checked; try again"),
 };
 
 export const json = <Schema extends z.ZodType>(schema: Schema) => ({
@@ -67,5 +74,6 @@ export async function listsContext(context: Context<ListsEnv>): Promise<ListsCon
   if (context.req.method !== "GET" && !(await allowChange(ownerId))) {
     throw new ListsError("too_many_changes");
   }
+  await requireSubscription(subscriptionsContext(context.env), ownerId);
   return { store: lists, rules: { limits, itemFields, newItemDefaults }, ownerId, newId, now };
 }

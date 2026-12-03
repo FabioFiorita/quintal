@@ -40,3 +40,8 @@ export {
   type UpdateListVariables,
 } from "./features/lists/update-list.ts";
 export { TastikClientProvider, useTastikClient } from "./provider.ts";
+export {
+  refreshSubscriptionMutationOptions,
+  useRefreshSubscription,
+} from "./features/subscription/refresh-subscription.ts";
+export { subscriptionQueryOptions, useSubscription } from "./features/subscription/subscription.ts";

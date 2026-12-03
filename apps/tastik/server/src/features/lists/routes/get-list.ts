@@ -13,6 +13,8 @@ const route = createRoute({
       content: { "application/json": { schema: listDetailSchema } },
     },
     401: errorResponses[401],
+    402: errorResponses[402],
+    503: errorResponses[503],
     404: errorResponses[404],
   },
 });

@@ -3,6 +3,7 @@ import type {
   SendSignInCode,
   Session,
   SignIn,
+  Subscription,
   CreateList,
   Item,
   List,
@@ -27,4 +28,5 @@ export interface TastikClient {
   signIn(input: SignIn): Promise<Session>;
   signOut(): Promise<void>;
   session(signal?: AbortSignal): Promise<Session | null>;
+  subscription(signal?: AbortSignal): Promise<Subscription>;
 }

@@ -24,6 +24,18 @@ const rejected = {
     'import "posthog-react-native";',
     "error-reporting/posthog.ts",
   ],
+  "web/src/features/paywall/screen.tsx": [
+    'import "@revenuecat/purchases-js";',
+    "purchases/revenuecat.ts",
+  ],
+  "mobile/src/features/paywall/screen.tsx": [
+    'import "react-native-purchases-ui";',
+    "purchases/revenuecat.ts",
+  ],
+  "mobile/src/integrations/purchases/local.ts": [
+    'import "react-native-purchases";',
+    "purchases/revenuecat.ts",
+  ],
   "web/src/i18n.ts": ['import "react-i18next";', "product's i18n package"],
   "web/src/ui/contract.ts": ['import "@example/contracts";', "Keep src/ui generic"],
   "web/src/ui/client.ts": ['import "@example/client/local";', "Keep src/ui generic"],
@@ -123,6 +135,8 @@ const accepted = {
   "site/src/integrations/error-reporting/posthog.ts": 'import "posthog-js/no-external";',
   "mobile/src/integrations/analytics/posthog.ts": 'import "posthog-react-native";',
   "mobile/src/integrations/error-reporting/posthog.ts": 'import "posthog-react-native";',
+  "web/src/integrations/purchases/revenuecat.ts": 'import "@revenuecat/purchases-js";',
+  "mobile/src/integrations/purchases/revenuecat.ts": 'import "react-native-purchases";',
   "i18n/src/index.ts": 'import "i18next";',
   "server/db/tables.ts": 'import "drizzle-orm/sqlite-core";',
   "server/db/store.ts": 'import "drizzle-orm/d1";',

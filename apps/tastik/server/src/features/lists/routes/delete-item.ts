@@ -9,6 +9,8 @@ const route = createRoute({
   responses: {
     204: { description: "Item deleted" },
     401: errorResponses[401],
+    402: errorResponses[402],
+    503: errorResponses[503],
     404: errorResponses[404],
     429: errorResponses[429],
   },
