@@ -4,9 +4,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
-import { Button } from "../../ui/button.tsx";
-import { SegmentedControl } from "../../ui/segmented-control.tsx";
-import { TextInput } from "../../ui/text-input.tsx";
+import { RadioChoice } from "../../ui/radio-choice.tsx";
+import { Button } from "../../ui/shadcn/button.tsx";
+import { Card, CardContent, CardHeader, CardTitle } from "../../ui/shadcn/card.tsx";
+import { Input } from "../../ui/shadcn/input.tsx";
 import { saveFailure } from "../saving.ts";
 
 export function CreateListForm() {
@@ -38,47 +39,49 @@ export function CreateListForm() {
   }
 
   return (
-    <form
-      noValidate
-      onSubmit={submit}
-      aria-labelledby="new-list"
-      className="grid gap-3 rounded-card bg-card p-5 ring-1 ring-hairline"
-    >
-      <h2 id="new-list" className="text-[20px] font-bold tracking-[-0.01em]">
-        {t("lists.new")}
-      </h2>
-      <TextInput
-        value={name}
-        onChange={(value) => {
-          setName(value);
-          setInvalid(false);
-        }}
-        label={t("lists.name")}
-        placeholder={t("lists.namePlaceholder")}
-        invalid={invalid}
-        description={invalid ? t("lists.invalidName") : undefined}
-      />
-      {invalid ? (
-        <p role="alert" className="text-[15px] text-accent">
-          {t("lists.invalidName")}
-        </p>
-      ) : null}
-      <SegmentedControl
-        label={t("try.kinds")}
-        value={kind}
-        options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
-        onValueChange={setKind}
-      />
-      {creation.isError ? (
-        <p role="alert" className="text-[15px] text-accent">
-          {t(saveFailure(creation.error))}
-        </p>
-      ) : null}
-      <div>
-        <Button tone="solid" type="submit" disabled={creation.isPending}>
-          {t("lists.create")}
-        </Button>
-      </div>
-    </form>
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2 id="new-list">{t("lists.new")}</h2>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form noValidate onSubmit={submit} aria-labelledby="new-list" className="grid gap-4">
+          <Input
+            value={name}
+            onChange={(event) => {
+              setName(event.currentTarget.value);
+              setInvalid(false);
+            }}
+            aria-label={t("lists.name")}
+            placeholder={t("lists.namePlaceholder")}
+            aria-invalid={invalid || undefined}
+            aria-description={invalid ? t("lists.invalidName") : undefined}
+            autoComplete="off"
+          />
+          {invalid ? (
+            <p role="alert" className="text-sm text-destructive">
+              {t("lists.invalidName")}
+            </p>
+          ) : null}
+          <RadioChoice
+            label={t("try.kinds")}
+            value={kind}
+            options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
+            onValueChange={setKind}
+          />
+          {creation.isError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {t(saveFailure(creation.error))}
+            </p>
+          ) : null}
+          <div>
+            <Button size="lg" type="submit" disabled={creation.isPending}>
+              {t("lists.create")}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

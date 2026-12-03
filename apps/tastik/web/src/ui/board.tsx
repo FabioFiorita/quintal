@@ -127,13 +127,13 @@ export function BoardColumn({
 }) {
   return (
     <section className="flex snap-start flex-col">
-      <h3 id={titleId} className="mb-1.5 pl-1 text-[14px] font-medium text-text-quiet">
+      <h3 id={titleId} className="mb-1.5 pl-1 text-sm font-medium text-muted-foreground">
         {title}
       </h3>
       <Parts.Column
         value={value}
         aria-labelledby={titleId}
-        className="grid min-h-40 flex-1 content-start gap-1.5 rounded-[14px] bg-inset p-1.5"
+        className="grid min-h-40 flex-1 content-start gap-1.5 rounded-2xl bg-muted p-1.5"
       >
         {children}
       </Parts.Column>
@@ -159,7 +159,7 @@ export function BoardCard({
       value={value}
       aria-describedby={hint}
       className={cn(
-        "flex min-h-12 cursor-grab touch-pan-x touch-pan-y items-center rounded-[10px] bg-card px-3 py-2 ring-1 ring-hairline select-none [-webkit-touch-callout:none] data-dragging:opacity-35 data-moving:ring-2 data-moving:ring-focus data-drag-preview:-rotate-[1.5deg] data-drag-preview:cursor-grabbing data-drag-preview:shadow-lifted",
+        "flex min-h-12 cursor-grab touch-pan-x touch-pan-y items-center rounded-xl bg-card px-3 py-2 text-card-foreground ring-1 ring-foreground/10 select-none [-webkit-touch-callout:none] data-dragging:opacity-35 data-moving:ring-2 data-moving:ring-ring data-drag-preview:-rotate-[1.5deg] data-drag-preview:cursor-grabbing data-drag-preview:shadow-lg",
         arriving && "animate-arrive",
       )}
     >
@@ -167,7 +167,7 @@ export function BoardCard({
       {children}
       <span
         aria-hidden="true"
-        className="-my-2 -mr-3 hidden w-9 flex-none touch-none self-stretch bg-[radial-gradient(circle,var(--color-text-quiet)_1.5px,transparent_2px)] bg-size-[7px_7px] bg-clip-content bg-origin-content px-[11px] py-3.5 pointer-coarse:block"
+        className="-my-2 -mr-3 hidden w-9 flex-none touch-none self-stretch bg-[radial-gradient(circle,var(--color-muted-foreground)_1.5px,transparent_2px)] bg-size-[7px_7px] bg-clip-content bg-origin-content px-[11px] py-3.5 pointer-coarse:block"
       />
     </Parts.Card>
   );

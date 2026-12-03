@@ -2,9 +2,9 @@ import { useCreateItem, useNewId } from "@tastik/client";
 import { createItemSchema, itemKinds, type ItemKind, type ListKind } from "@tastik/contracts";
 import { useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
-import { Button } from "../../ui/button.tsx";
-import { SegmentedControl } from "../../ui/segmented-control.tsx";
-import { TextInput } from "../../ui/text-input.tsx";
+import { RadioChoice } from "../../ui/radio-choice.tsx";
+import { Button } from "../../ui/shadcn/button.tsx";
+import { Input } from "../../ui/shadcn/input.tsx";
 import { saveFailure } from "../saving.ts";
 
 export function AddItemForm({ listId, listKind }: { listId: string; listKind: ListKind }) {
@@ -27,9 +27,9 @@ export function AddItemForm({ listId, listKind }: { listId: string; listKind: Li
   }
 
   return (
-    <form noValidate onSubmit={submit} className="grid gap-2 pt-1">
+    <form noValidate onSubmit={submit} className="grid gap-3 pt-1">
       {listKind === "multi" ? (
-        <SegmentedControl
+        <RadioChoice
           label={t("list.itemKind")}
           value={kind}
           options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
@@ -37,18 +37,17 @@ export function AddItemForm({ listId, listKind }: { listId: string; listKind: Li
         />
       ) : null}
       <div className="flex gap-2">
-        <TextInput
+        <Input
           value={name}
-          onChange={setName}
+          onChange={(event) => setName(event.currentTarget.value)}
           placeholder={t("try.addPlaceholder")}
-          label={t("try.newItem")}
+          aria-label={t("try.newItem")}
+          autoComplete="off"
         />
-        <Button tone="solid" type="submit">
-          {t("try.add")}
-        </Button>
+        <Button type="submit">{t("try.add")}</Button>
       </div>
       {creation.isError ? (
-        <p role="alert" className="text-[15px] text-accent">
+        <p role="alert" className="text-sm text-destructive">
           {t(saveFailure(creation.error))}
         </p>
       ) : null}

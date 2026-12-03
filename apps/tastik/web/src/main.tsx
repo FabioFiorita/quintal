@@ -2,8 +2,11 @@ import { translator } from "@tastik/i18n";
 import { createRoot } from "react-dom/client";
 import { createTastikQueryClient, createTastikRouter, TastikWeb } from "./app.tsx";
 import { startClient } from "./client.ts";
+import { followColorScheme } from "./color-scheme.ts";
 import { startIntegrations } from "./integrations/startup.ts";
 import { preferredLocale } from "./language.tsx";
+
+followColorScheme(document.documentElement, matchMedia("(prefers-color-scheme: dark)"));
 
 const locale = preferredLocale(navigator.languages);
 const { client, subscribe } = await startClient();

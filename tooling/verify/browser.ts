@@ -109,6 +109,13 @@ export class BrowserDriver {
         name,
         "--exact",
       ]),
+      choose: command("choose <label>", 1, ([label]) => [
+        "find",
+        "text",
+        label,
+        "click",
+        "--exact",
+      ]),
       fill: command("fill <role> <name> <value>", 3, ([role, name, value]) => [
         "find",
         "role",

@@ -1,5 +1,6 @@
 import { NumberInput, NumberInputControl } from "@ui-sdk/react/number-input";
 import { useState } from "react";
+import { buttonVariants } from "./shadcn/button.tsx";
 
 export function AmountInput({
   value,
@@ -25,7 +26,7 @@ export function AmountInput({
         type="button"
         aria-label={label}
         onClick={() => setEditing(true)}
-        className="min-h-10 cursor-text rounded-lg px-2 text-right font-semibold hover:bg-control-hover"
+        className={buttonVariants({ variant: "ghost", className: "font-semibold tabular-nums" })}
       >
         {text}
       </button>
@@ -51,7 +52,7 @@ export function AmountInput({
         }}
         aria-label={label}
         onBlur={() => setEditing(false)}
-        className="min-h-10 w-32 rounded-lg bg-inset px-2 text-right font-semibold text-text"
+        className="h-9 w-32 rounded-4xl border border-input bg-input/30 px-3 text-right font-semibold tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       />
     </NumberInput>
   );

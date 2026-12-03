@@ -7,7 +7,10 @@ import {
   webStyleProblems,
 } from "./web-styles.ts";
 
-const entry = `@import "tailwindcss";
+const entry = `@layer ui-sdk;
+
+@import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
 
 @font-face {
   font-family: "Instrument Sans";
@@ -73,7 +76,7 @@ describe("web styles", () => {
 }
 `,
     );
-    expect(problems.map((problem) => problem.line)).toEqual([41, 46, 52]);
+    expect(problems.map((problem) => problem.line)).toEqual([44, 49, 55]);
     expect(problems[0]?.message).toBe(webStyleMessage);
     expect(webStyleMessage).toMatch(/Tailwind classes and theme tokens/);
   });

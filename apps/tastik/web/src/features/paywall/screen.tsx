@@ -5,8 +5,9 @@ import { AppPage } from "../../app-page.tsx";
 import { useIntegrations } from "../../integrations/index.tsx";
 import type { Plan } from "../../integrations/purchases/plans.ts";
 import { useLanguage } from "../../language.tsx";
-import { Button } from "../../ui/button.tsx";
-import { Notice } from "../../ui/notice.tsx";
+import { Alert, AlertAction, AlertDescription } from "../../ui/shadcn/alert.tsx";
+import { Button } from "../../ui/shadcn/button.tsx";
+import { Card, CardFooter, CardHeader, CardTitle } from "../../ui/shadcn/card.tsx";
 import { checkFailure } from "../saving.ts";
 
 const route = getRouteApi("/_signedIn/subscribe");
@@ -58,49 +59,56 @@ export function PaywallScreen() {
 
   return (
     <AppPage title={t("paywall.title")}>
-      <p className="text-text-quiet">{t("price.title")}</p>
+      <p className="text-muted-foreground">{t("price.title")}</p>
       {plans.isPending ? (
-        <Notice tone="status">
-          <p>{t("paywall.loading")}</p>
-        </Notice>
+        <Alert role="status">
+          <AlertDescription>{t("paywall.loading")}</AlertDescription>
+        </Alert>
       ) : plans.isError ? (
-        <Notice tone="alert">
-          <p>{t("paywall.loadFailure")}</p>
-          <Button tone="solid" type="button" onClick={() => void plans.refetch()}>
-            {t("app.retry")}
-          </Button>
-        </Notice>
+        <Alert variant="destructive">
+          <AlertDescription>{t("paywall.loadFailure")}</AlertDescription>
+          <AlertAction>
+            <Button size="sm" type="button" onClick={() => void plans.refetch()}>
+              {t("app.retry")}
+            </Button>
+          </AlertAction>
+        </Alert>
       ) : (
-        <ul className="grid gap-2">
+        <ul className="grid gap-3">
           {plans.data.map((plan) => (
-            <li
-              key={plan.id}
-              className="grid justify-items-start gap-3 rounded-card bg-card p-5 ring-1 ring-hairline"
-            >
-              <p className="text-[20px] font-bold tracking-[-0.01em]">
-                {t(planLine(plan), { price: plan.price })}
-              </p>
-              <Button
-                tone="solid"
-                type="button"
-                disabled={busy}
-                onClick={() => buying.mutate(plan.id)}
-              >
-                {t(
-                  plan.period === "yearly" ? "paywall.subscribeYearly" : "paywall.subscribeWeekly",
-                )}
-              </Button>
+            <li key={plan.id}>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">
+                    {t(planLine(plan), { price: plan.price })}
+                  </CardTitle>
+                </CardHeader>
+                <CardFooter>
+                  <Button
+                    size="lg"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => buying.mutate(plan.id)}
+                  >
+                    {t(
+                      plan.period === "yearly"
+                        ? "paywall.subscribeYearly"
+                        : "paywall.subscribeWeekly",
+                    )}
+                  </Button>
+                </CardFooter>
+              </Card>
             </li>
           ))}
         </ul>
       )}
       {problem ? (
-        <p role="alert" className="text-[15px] text-accent">
+        <p role="alert" className="text-sm text-destructive">
           {problem}
         </p>
       ) : null}
       <div>
-        <Button tone="quiet" type="button" disabled={busy} onClick={checkAgain}>
+        <Button variant="ghost" type="button" disabled={busy} onClick={checkAgain}>
           {t("paywall.checkAgain")}
         </Button>
       </div>

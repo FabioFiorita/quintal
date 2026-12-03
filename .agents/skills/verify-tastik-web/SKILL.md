@@ -27,7 +27,7 @@ v sign-in-code ana@example.com
 v fill textbox Code <the code it printed>
 v click button 'Sign in'
 v fill textbox 'List name' Kitchen
-v click radio Kanban
+v choose Kanban
 v click button 'Create list'
 v fill textbox 'New item' 'Order the sink'
 v click button Add
@@ -71,9 +71,10 @@ client's local adapter, which keeps the account and lists in memory until the
 page reloads. `sign-in-code <email>` prints the code the local adapter "sent"
 to that address, so the sign-in screen can be walked without email. The real
 adapter, with emailed codes, runs only on dev.tastik.fabiofiorita.com. agent-browser refuses to click
-the small buttons whose touch area is widened with `::after` (the stepper's −
-and +, a kanban item's stage pill); press them through the browser tests, or
-focus them and press Enter.
+the controls whose touch area is widened with `::after` (radios, checkboxes, the
+stepper's − and +, a kanban item's stage pill): `choose <label>` picks a radio by
+clicking its label, and the others are pressed through the browser tests, or
+focused and pressed with Enter or Space.
 
 ## With main's server and the Test Store
 

@@ -1,7 +1,7 @@
 import { useSession, useSignOut } from "@tastik/client";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
-import { Button } from "../../ui/button.tsx";
+import { Button, buttonVariants } from "../../ui/shadcn/button.tsx";
 
 export function SignOut() {
   const { t } = useLanguage();
@@ -11,14 +11,11 @@ export function SignOut() {
   if (!session.data) return null;
   return (
     <div className="flex min-w-0 items-center justify-end gap-1">
-      <Link
-        to="/account"
-        className="inline-flex min-h-11 shrink-0 items-center rounded-[10px] px-3 text-[15px] font-medium whitespace-nowrap text-text-quiet hover:bg-control-hover hover:text-text"
-      >
+      <Link to="/account" className={buttonVariants({ variant: "ghost" })}>
         {t("account.title")}
       </Link>
       <Button
-        tone="quiet"
+        variant="ghost"
         type="button"
         disabled={signOut.isPending}
         onClick={() =>
