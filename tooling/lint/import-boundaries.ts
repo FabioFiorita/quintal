@@ -98,6 +98,13 @@ const imports = {
       if (!pkg || pkg.directory === importerDirectory) return false;
 
       const targetProduct = productOf(pkg.directory);
+      if (importerDirectory?.startsWith("packages/") && targetProduct) {
+        context.report({
+          node,
+          message: `${pkg.name} belongs to a product, and packages/ holds code any product can use without it. Keep the product's wording and settings in the product and pass them in.`,
+        });
+        return true;
+      }
       if (importerProduct && targetProduct && importerProduct !== targetProduct) {
         context.report({
           node,

@@ -206,7 +206,7 @@ test("the test-file timer restriction still applies under server, client and web
   }
 });
 
-test("workspace imports stay within the product and use public package exports", () => {
+test("workspace imports stay within the product, keep shared packages product-free and use public package exports", () => {
   const root = mkdtempSync(join(tmpdir(), "quintal-import-boundaries-"));
   try {
     cpSync(import.meta.dirname, join(root, "tooling/lint"), { recursive: true });
@@ -250,7 +250,11 @@ test("workspace imports stay within the product and use public package exports",
       "apps/one/web/src/shared-src.ts": 'import "../../../../packages/common/src/index.ts";',
       "apps/one/web/src/shared-subpath.ts": 'import "@quintal/common/src/index.ts";',
       "apps/one/web/src/shared-link.ts": 'import "../node_modules/common/src/public/entry.ts";',
-      "packages/common/src/foreign-src.ts": 'import "../../../apps/one/client/src/index.ts";',
+      "packages/common/src/accepted.ts": ['import "./index.ts";', 'import "node:fs";'].join("\n"),
+      "packages/common/src/uses-product.ts": 'import "@one/client";',
+      "packages/common/src/uses-product-path.ts": 'import "../../../apps/one/client/src/index.ts";',
+      "packages/common/src/uses-product-type.ts":
+        'export type Contract = import("@team/contracts").Contract;',
       ".oxlintrc.json": {
         jsPlugins: ["./tooling/lint/import-boundaries.ts"],
         rules: { "import-boundaries/imports": "error" },
@@ -283,7 +287,7 @@ test("workspace imports stay within the product and use public package exports",
     expect(result.stderr).toBe("");
     expect(result.status, result.stdout).toBe(1);
     const diagnostics = result.stdout.split("\n").filter((line) => line.includes("[Error/"));
-    expect(diagnostics, result.stdout).toHaveLength(12);
+    expect(diagnostics, result.stdout).toHaveLength(14);
     for (const path of [
       "by-name.ts",
       "relative.ts",
@@ -302,9 +306,13 @@ test("workspace imports stay within the product and use public package exports",
       "shared-src",
       "shared-subpath",
       "shared-link",
-      "foreign-src",
     ]) {
       expect(diagnostics.find((line) => line.includes(`${path}.ts:`))).toContain("public exports");
+    }
+    for (const path of ["uses-product", "uses-product-path", "uses-product-type"]) {
+      expect(diagnostics.find((line) => line.includes(`/${path}.ts:`))).toContain(
+        "packages/ holds code any product can use",
+      );
     }
   } finally {
     rmSync(root, { recursive: true, force: true });

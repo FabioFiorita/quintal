@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@hono/zod-openapi": "catalog:",
+    "@quintal/email": "workspace:*",
     "@tastik/contracts": "workspace:*",
     "@tastik/i18n": "workspace:*",
     "better-auth": "catalog:",
