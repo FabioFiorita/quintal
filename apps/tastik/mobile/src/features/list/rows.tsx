@@ -9,7 +9,15 @@ export function nextStage(stage: Stage): Stage {
   return stages[(stages.indexOf(stage) + 1) % stages.length]!;
 }
 
-export function ItemRow({ item, last }: { item: Item; last: boolean }) {
+export function ItemRow({
+  item,
+  last,
+  hideCheckbox,
+}: {
+  item: Item;
+  last: boolean;
+  hideCheckbox: boolean;
+}) {
   const { t, locale } = useLanguage();
   const router = useRouter();
   const updateItem = useUpdateItem();
@@ -22,11 +30,13 @@ export function ItemRow({ item, last }: { item: Item; last: boolean }) {
   return (
     <Row last={last} label={t("list.editItem", { name: item.name })} onPress={edit}>
       {item.kind === "kanban" ? (
-        <View className="size-11" />
-      ) : (
+        hideCheckbox ? null : (
+          <View className="size-11" />
+        )
+      ) : hideCheckbox ? null : (
         <Checkbox checked={item.done} label={item.name} onChange={(done) => change({ done })} />
       )}
-      <View className="flex-1 py-2">
+      <View className={`flex-1 py-2 ${hideCheckbox ? "pl-1" : ""}`}>
         <Text struck={item.kind !== "kanban" && isDone(item)} lines={3}>
           {item.name}
         </Text>

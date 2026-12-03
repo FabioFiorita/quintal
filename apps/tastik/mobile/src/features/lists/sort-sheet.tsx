@@ -1,4 +1,5 @@
 import { useUpdatePreferences } from "@tastik/client";
+import type { ReactNode } from "react";
 import { listSorts, type AccountPreferences, type ItemSort } from "@tastik/contracts";
 import { Sheet, SheetHeading, SheetOption, useLanguage } from "../../ui/index.ts";
 
@@ -28,9 +29,11 @@ export function SortSheet<By extends ItemSort>({
   sort,
   onChange,
   onClose,
+  children,
 }: {
   open: boolean;
   title: string;
+  children?: ReactNode;
   options: readonly By[];
   sort: Sort<By>;
   onChange: (sort: Sort<By>) => void;
@@ -40,6 +43,7 @@ export function SortSheet<By extends ItemSort>({
   const labels = directions[sort.by];
   return (
     <Sheet open={open} title={title} closeLabel={t("app.close")} onClose={onClose}>
+      {children}
       <SheetHeading>{t("sort.by")}</SheetHeading>
       {options.map((by) => (
         <SheetOption

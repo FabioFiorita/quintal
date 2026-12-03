@@ -6,8 +6,10 @@ import {
   useList,
   usePreferences,
   useUpdatePreferences,
+  visibleItems,
 } from "@tastik/client";
 import { Stack, useRouter } from "expo-router";
+import { useState } from "react";
 import { View } from "react-native";
 import {
   EmptyState,
@@ -24,6 +26,7 @@ import { problemMessage } from "../lists/problems.ts";
 import { AddItem } from "./add-item.tsx";
 import { Board } from "./board.tsx";
 import { ItemRow } from "./rows.tsx";
+import { ListViewSheet } from "./view-sheet.tsx";
 
 export function ListDetailScreen({ listId }: { listId: string }) {
   const { t, locale } = useLanguage();
@@ -32,6 +35,7 @@ export function ListDetailScreen({ listId }: { listId: string }) {
   const changeFailure = useItemChangeFailure(listId);
   const preferences = usePreferences();
   const updatePreferences = useUpdatePreferences();
+  const [viewing, setViewing] = useState(false);
   const number = numbers(locale);
 
   useWhenReady(list.data ? listId : undefined, (opened) => {
@@ -57,11 +61,14 @@ export function ListDetailScreen({ listId }: { listId: string }) {
         options={{
           title: detail.name,
           headerRight: () => (
-            <IconButton
-              icon="more"
-              label={t("list.options")}
-              onPress={() => router.push(`/lists/${listId}/edit`)}
-            />
+            <View className="flex-row items-center gap-1">
+              <IconButton icon="sort" label={t("list.view")} onPress={() => setViewing(true)} />
+              <IconButton
+                icon="more"
+                label={t("list.options")}
+                onPress={() => router.push(`/lists/${listId}/edit`)}
+              />
+            </View>
           ),
         }}
       />
@@ -75,6 +82,12 @@ export function ListDetailScreen({ listId }: { listId: string }) {
           <Text variant="title">{number(listTotal(detail.items))}</Text>
         </View>
       ) : null}
+      <ListViewSheet
+        listId={listId}
+        preferences={detail.preferences}
+        open={viewing}
+        onClose={() => setViewing(false)}
+      />
     </>
   );
   const footer = (
@@ -85,14 +98,18 @@ export function ListDetailScreen({ listId }: { listId: string }) {
       <AddItem listId={listId} listKind={detail.kind} />
     </View>
   );
-  const empty = detail.items.length === 0 ? <EmptyState title={t("list.empty")} /> : null;
+  const items = visibleItems(detail.items, detail.preferences);
+  const empty =
+    items.length > 0 ? null : (
+      <EmptyState title={detail.items.length === 0 ? t("list.empty") : t("list.allHidden")} />
+    );
 
   if (detail.kind === "kanban") {
     return (
       <ListScreen
-        entries={[detail.items]}
+        entries={[items]}
         keyOf={() => "board"}
-        render={(items) => (empty ? <>{empty}</> : <Board items={items} />)}
+        render={(shown) => (empty ? <>{empty}</> : <Board items={shown} />)}
         header={header}
         footer={footer}
       />
@@ -100,12 +117,17 @@ export function ListDetailScreen({ listId }: { listId: string }) {
   }
   return (
     <ListScreen
-      entries={detail.items.length ? [detail.items] : []}
+      entries={items.length ? [items] : []}
       keyOf={() => "rows"}
-      render={(items) => (
+      render={(shown) => (
         <Rows>
-          {items.map((item, index) => (
-            <ItemRow key={item.id} item={item} last={index === items.length - 1} />
+          {shown.map((item, index) => (
+            <ItemRow
+              key={item.id}
+              item={item}
+              last={index === shown.length - 1}
+              hideCheckbox={detail.hideCheckboxes}
+            />
           ))}
         </Rows>
       )}
