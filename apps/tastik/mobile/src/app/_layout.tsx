@@ -1,6 +1,17 @@
 import "../ui/theme.css";
-import { TastikClientProvider, useSession } from "@tastik/client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  subscriptionQueryOptions,
+  TastikApiError,
+  TastikClientProvider,
+  useSession,
+} from "@tastik/client";
+import {
+  MutationCache,
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import type { ReactNode } from "react";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
@@ -19,16 +30,30 @@ import {
   useStackOptions,
 } from "../ui/index.ts";
 
-const integrations = startIntegrations();
-reportUncaughtErrors(integrations.reporting);
 const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
+const integrations = startIntegrations(locale);
+reportUncaughtErrors(integrations.reporting);
 const client = startClient();
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
+const subscription = subscriptionQueryOptions(client);
+
+function recheckSubscription(error: unknown) {
+  if (error instanceof TastikApiError && error.body.error === "subscription_required") {
+    void queryClient.invalidateQueries({ queryKey: subscription.queryKey });
+  }
+}
+
+const queryClient: QueryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1 } },
+  queryCache: new QueryCache({ onError: recheckSubscription }),
+  mutationCache: new MutationCache({ onError: recheckSubscription }),
+});
 
 function Navigator() {
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
   const session = useSession();
+  const signedIn = session.data != null;
+  const subscribed = useQuery({ ...subscription, enabled: signedIn });
   const screenOptions = useStackOptions();
   if (session.isPending) return <Loading label={t("app.title")} />;
   if (session.isError) {
@@ -40,17 +65,24 @@ function Navigator() {
       />
     );
   }
-  const signedIn = session.data !== null;
+  const unlocked = signedIn && subscribed.data?.active === true;
   return (
     <Stack screenOptions={screenOptions}>
-      <Stack.Protected guard={!signedIn}>
+      <Stack.Protected guard={!signedIn} redirectTo={unlocked ? "/" : "/subscribe"}>
         <Stack.Screen
           name="sign-in"
           options={{ title: t("signIn.title") }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
         />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn}>
+      <Stack.Protected guard={signedIn && !unlocked} redirectTo={signedIn ? "/" : "/sign-in"}>
+        <Stack.Screen
+          name="subscribe"
+          options={{ title: "", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
+        />
+      </Stack.Protected>
+      <Stack.Protected guard={unlocked} redirectTo={signedIn ? "/subscribe" : "/sign-in"}>
         <Stack.Screen
           name="index"
           options={{ title: t("lists.title") }}
@@ -76,6 +108,8 @@ function Navigator() {
           options={{ title: t("editItem.title"), presentation: "modal", headerLargeTitle: false }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "edit-item", locale }) }}
         />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn} redirectTo="/sign-in">
         <Stack.Screen
           name="account"
           options={{ title: t("account.title"), presentation: "modal", headerLargeTitle: false }}

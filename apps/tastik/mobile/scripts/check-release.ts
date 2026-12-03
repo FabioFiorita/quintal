@@ -35,6 +35,7 @@ try {
         EXPO_OFFLINE: "1",
         EXPO_PUBLIC_POSTHOG_KEY: "phc_bundle_contract_test",
         EXPO_PUBLIC_TASTIK_SERVER: "https://tastik.invalid",
+        EXPO_PUBLIC_REVENUECAT_KEY: "test_bundle_contract",
       },
     },
   );
@@ -48,6 +49,7 @@ try {
     "mobile/src/integrations/analytics/posthog.ts",
     "mobile/src/integrations/error-reporting/posthog.ts",
     "node_modules/posthog-react-native/dist/posthog-rn.js",
+    "mobile/src/integrations/purchases/revenuecat.ts",
     "client/src/features/lists/adapters/http.ts",
     "client/src/features/account/adapters/http.ts",
   ]) {
@@ -59,6 +61,7 @@ try {
     "mobile/src/development.ts",
     "mobile/src/integrations/analytics/local.ts",
     "mobile/src/integrations/error-reporting/local.ts",
+    "mobile/src/integrations/purchases/local.ts",
     "client/src/features/lists/adapters/local.ts",
     "client/src/features/account/adapters/local.ts",
   ]) {
@@ -67,7 +70,7 @@ try {
     }
   }
   console.log(
-    "Verified the Android release bundle includes PostHog and the server client and excludes the local adapters.",
+    "Verified the Android release bundle includes PostHog, RevenueCat and the server client and excludes the local adapters.",
   );
 } finally {
   rmSync(output, { recursive: true, force: true });

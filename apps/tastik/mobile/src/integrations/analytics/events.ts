@@ -10,6 +10,7 @@ export const screens = [
   "edit-list",
   "edit-item",
   "account",
+  "paywall",
 ] as const;
 export type ScreenName = (typeof screens)[number];
 
@@ -17,6 +18,7 @@ export const eventSchemas = {
   screen_viewed: z.object({ screen: z.enum(screens), locale: z.enum(locales) }),
   list_created: z.object({ kind: z.enum(listKinds) }),
   signed_in: z.object({}),
+  subscribed: z.object({ period: z.enum(["yearly", "weekly"]) }),
 };
 
 type EventName = keyof typeof eventSchemas;
@@ -30,6 +32,7 @@ export interface Analytics {
   screenViewed(properties: Events["screen_viewed"]): void;
   listCreated(kind: Events["list_created"]["kind"]): void;
   signedIn(): void;
+  subscribed(period: Events["subscribed"]["period"]): void;
 }
 
 export function declaredProperties(event: string, properties: unknown) {
@@ -47,5 +50,6 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
     screenViewed: (properties) => emit("screen_viewed", properties),
     listCreated: (kind) => emit("list_created", { kind }),
     signedIn: () => emit("signed_in", {}),
+    subscribed: (period) => emit("subscribed", { period }),
   };
 }

@@ -14,6 +14,7 @@ export function testAnalytics(create: () => Recorder | Promise<Recorder>) {
     analytics.screenViewed({ screen: "lists", locale: "pt-BR" });
     analytics.screenViewed({ screen: "list", locale: "en" });
     analytics.listCreated("kanban");
+    analytics.subscribed("yearly");
 
     await expect.poll(read).toEqual([
       { event: "screen_viewed", properties: { screen: "sign-in", locale: "pt-BR" } },
@@ -21,6 +22,7 @@ export function testAnalytics(create: () => Recorder | Promise<Recorder>) {
       { event: "screen_viewed", properties: { screen: "lists", locale: "pt-BR" } },
       { event: "screen_viewed", properties: { screen: "list", locale: "en" } },
       { event: "list_created", properties: { kind: "kanban" } },
+      { event: "subscribed", properties: { period: "yearly" } },
     ]);
   });
 }
