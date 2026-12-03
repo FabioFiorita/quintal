@@ -2,7 +2,15 @@ import { listKinds } from "@tastik/contracts";
 import { locales } from "@tastik/i18n/locales";
 import { z } from "zod";
 
-export const screens = ["sign-in", "lists", "list", "new-list", "edit-list", "edit-item"] as const;
+export const screens = [
+  "sign-in",
+  "lists",
+  "list",
+  "new-list",
+  "edit-list",
+  "edit-item",
+  "account",
+] as const;
 export type ScreenName = (typeof screens)[number];
 
 export const eventSchemas = {

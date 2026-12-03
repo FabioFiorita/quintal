@@ -76,6 +76,11 @@ function Navigator() {
           options={{ title: t("editItem.title"), presentation: "modal", headerLargeTitle: false }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "edit-item", locale }) }}
         />
+        <Stack.Screen
+          name="account"
+          options={{ title: t("account.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "account", locale }) }}
+        />
       </Stack.Protected>
     </Stack>
   );
