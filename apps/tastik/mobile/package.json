@@ -55,7 +55,9 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "@types/semver": "catalog:",
     "babel-plugin-react-compiler": "catalog:",
+    "semver": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }
