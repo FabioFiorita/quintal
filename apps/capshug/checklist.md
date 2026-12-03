@@ -1,0 +1,1004 @@
+# Capshug first-release checklist
+
+This file is temporary. Each entry is one feature of the first release, with the check that proves it. The release is done when every check passes. Then this file is deleted.
+
+## How to read an entry
+
+- **Surfaces** say where the feature ships:
+  - **ios:** the Expo app on iPhone and iPad, iOS 27 or later.
+  - **server:** the API under `/api`, on a Cloudflare Worker.
+- **Checks** are scripted and use the local adapters unless they say otherwise:
+  - **server:** a spec against a local Worker.
+  - **phone:** an agent-device script on the Android emulator. Android doesn't ship; the emulator is the everyday check for what the phone app shares across platforms.
+  - **iOS simulator:** for what only iOS has: AlarmKit, widgets, Siri, Spotlight, Apple's native sign-in and the import of the old app's data on the phone. These run on one simulator at a time.
+  - **Device:** a real iPhone, for critical alerts and push delivery.
+  - **Integration:** the same behavior with a real vendor account (Apple, Google, RevenueCat sandbox, Resend). Run it before release.
+- An entry checks every surface it lists. A check line that names one surface applies to that surface; the rest run the same flow.
+
+## Accounts and sign-in
+
+### ACC-1 Sign in with Apple
+
+- Does: One tap creates the account or opens it. Hide-my-email addresses work.
+- Surfaces: ios, server
+- Check: server: POST a stubbed Apple ID token → session, and `GET /api/me` returns the account; a second sign-in returns the same account.
+  - Integration: a real Apple ID on the preview build → Today opens.
+
+### ACC-2 Sign in with Google
+
+- Does: One tap creates the account or opens it with a Google account.
+- Surfaces: ios, server
+- Check: server: a stubbed Google ID token → session.
+  - Integration: a test Google account → Today opens.
+
+### ACC-3 Sign up and sign in with email and password
+
+- Does: Create an account with an email and a password, then sign in with them. A wrong password says so without revealing whether the email exists.
+- Surfaces: ios, server
+- Check: phone: sign up with a fresh email → Today; sign out; a wrong password → error; the right password → Today.
+
+### ACC-4 Reset a forgotten password
+
+- Does: Someone who forgot the password gets a reset link by email and sets a new one. The email comes from `Capshug <account@capshug.fabiofiorita.com>` through Resend.
+- Surfaces: ios, server
+- Check: server: request a reset → the local mail adapter holds a link → POST a new password → the new one signs in and the old one fails.
+
+### ACC-5 Sign out
+
+- Does: Ends this device's session and stops this device's reminders.
+- Surfaces: ios, server
+- Check: phone: Sign out → the sign-in screen; server: `GET /api/devices` no longer lists the device.
+
+### ACC-6 Delete account
+
+- Does: Confirmed twice. It deletes every medicine, dose, refill and device, and ends all sessions. Apple requires it in apps that create accounts.
+- Surfaces: ios, server
+- Check: server: DELETE the account → `GET /api/me` returns 401 and the account's rows are gone from the local D1.
+  - phone: Settings → Delete account → the sign-in screen.
+
+## Subscription and paywall
+
+A hard paywall with a free week on the yearly plan, as in Tastik. There is no free plan.
+
+### SUB-1 Hard paywall
+
+- Does: Without the subscription the app shows the paywall. Reads keep working, and every change answers `402 subscription_required`. Someone who used the old app for free can import their data and read it before subscribing, and a one-time screen explains the change.
+- Surfaces: ios, server
+- Check: server: no entitlement → `GET /api/medicines` succeeds, and `POST /api/medicines` returns 402.
+  - phone: the local client with `subscribed: false` → the paywall; `subscribe()` → Today opens.
+
+### SUB-2 Yearly plan with the first week free
+
+- Does: US$39.99 a year (R$ 149,90 in Brazil) with a 7-day free trial.
+- Surfaces: ios, server
+- Check: the local purchases adapter offers the yearly plan with a trial → the paywall reads "…a year, first week free".
+  - Integration: the RevenueCat sandbox offering shows the trial.
+
+### SUB-3 Weekly plan
+
+- Does: US$1.99 a week (R$ 9,90 in Brazil), with no trial.
+- Surfaces: ios, server
+- Check: local adapter → buy weekly → Today opens.
+  - Integration: a sandbox purchase → the server shows the plan active about a week out.
+
+### SUB-4 RevenueCat paywall on the phone
+
+- Does: The phone shows RevenueCat's own paywall.
+- Surfaces: ios
+- Check: phone: an unsubscribed account → the RevenueCat paywall shows both plans.
+
+### SUB-5 Old Pro buyers get the subscription free
+
+- Does: An Apple ID that bought the old app's one-time Pro upgrade gets the subscription for good, on iPhone and iPad, once it restores in the app. RevenueCat maps the old product to the subscription, proven with a sandbox purchase first.
+- Surfaces: ios, server
+- Check: server: a RevenueCat stub returning a lifetime entitlement → active with no expiry.
+  - Integration: a sandbox Apple ID owning the old product → Restore → full access.
+
+### SUB-6 Restore purchases
+
+- Does: Brings back a purchase made on another device or before reinstalling.
+- Surfaces: ios
+- Check: phone: Restore with the local adapter holding a purchase → Today opens.
+
+### SUB-7 "Already subscribed? Check again"
+
+- Does: Asks the server again, for someone who paid on their other device.
+- Surfaces: ios
+- Check: phone: the local client turns subscribed while the paywall is open → Check again → Today opens.
+
+### SUB-8 The server owns "subscribed"
+
+- Does: The server asks RevenueCat with the account ID, remembers an active answer until the period ends and an inactive one for a minute, and answers `503 subscription_check_failed` when RevenueCat is down, never the paywall. Reminders keep going during an outage.
+- Surfaces: server
+- Check: server: a RevenueCat stub returning 500 → 503 with the check-failed code, and the reminder job still sends due reminders.
+
+### SUB-9 Manage or cancel the subscription
+
+- Does: Settings opens the store's subscription page and shows the renewal or trial end date.
+- Surfaces: ios
+- Check: phone: Settings shows the plan and date from the local adapter; Manage opens the store page.
+
+### SUB-11 Purchases follow the account
+
+- Does: The RevenueCat app user ID is the account ID, so a purchase on any surface unlocks all of them.
+- Surfaces: ios, server
+- Check: buy with the local adapter on one simulator → sign in on another → Today opens without the paywall.
+
+### SUB-12 When the subscription ends
+
+- Does: A lapsed subscriber keeps reading Today, Medicines and History. Taking, adding and editing open the paywall. Reminders stop, with one notification and a note on Today. Apple's billing grace period is on.
+- Surfaces: ios, server
+- Check: server: an expired entitlement → reads succeed, changes return 402, the reminder job sends no dose reminders, and the "reminders stopped" notification goes out once.
+
+## Adding a medicine (AI-first)
+
+### ADD-1 Add from a photo of the box or prescription
+
+- Does: Take or pick a photo, and the AI fills in the name, strength, form, amount and times for the user to confirm.
+- Surfaces: ios, server
+- Check: phone: pick a fixture box photo with the local AI adapter → the review screen shows the fixture's fields → Confirm → the medicine is on Medicines.
+  - server: POST the photo → a draft that passes the contract.
+
+### ADD-2 Add from a typed sentence
+
+- Does: Type "Losartana 50 mg, 1 comprimido às 8h e às 20h" and get a filled-in medicine to confirm.
+- Surfaces: ios, server
+- Check: phone: type the fixture sentence → the review shows Losartana, 50 mg, 1 tablet at 08:00 and 20:00 → Confirm.
+  - server: POST the sentence → the expected draft.
+
+### ADD-3 Add by speaking
+
+- Does: Speak the same kind of sentence. The phone turns it into text, and ADD-2 takes over.
+- Surfaces: ios
+- Check: phone: the local speech adapter returns the fixture transcript → the same review as ADD-2.
+  - Integration: dictate the sentence in Portuguese on a device.
+
+### ADD-4 Several medicines at once
+
+- Does: A prescription photo or a sentence that names several medicines gives one draft per medicine. The user confirms them one by one or all together.
+- Surfaces: ios, server
+- Check: phone: a three-medicine prescription fixture → three drafts → Confirm all → three medicines with their times.
+
+### ADD-5 The AI only suggests; the user saves
+
+- Does: Every field the AI filled is editable. Fields it couldn't read stay empty and are marked. Nothing is saved until Confirm. The AI gives no medical advice.
+- Surfaces: ios, server
+- Check: phone: a fixture with no times → the time field is marked "Add a time" and Confirm stays disabled until one is set; leave the screen → no medicine is created.
+
+### ADD-6 Monthly AI limit per account
+
+- Does: Each account has a monthly limit on adds that go to the server. Adds that run on Apple's model on the phone don't count. After the limit, the manual form still works, and a message says when the limit resets.
+- Surfaces: ios, server
+- Check: server: set the local limit to 2 → the third request answers 429 with `code: "ai_limit_reached"` and the reset date.
+  - phone: the message shows, and Add manually opens the form.
+
+### ADD-7 Manual form
+
+- Does: Name, form, strength, notes, color, stock, schedules, alert type and treatment end in one form. One block holds all of a day's times, and the end date sits in the form.
+- Surfaces: ios, server
+- Check: phone: fill the form with three daily times and a 7-day course → Save → Today shows three times, and the pack shows the end date.
+
+### ADD-8 Forms and units
+
+- Does: Capsule, pill, liquid (mL), injection, inhaler (puffs), patch, suppository, drops, spray, cream and powder (g). The unit follows the form.
+- Surfaces: ios, server
+- Check: server: POST each form → stored with its unit.
+  - phone: choose Liquid → the dose field says mL.
+
+### ADD-9 Color
+
+- Does: A color for each medicine. There is no custom icon; the color and the form are enough.
+- Surfaces: ios
+- Check: phone: choose a color → the pack and Today rows use it.
+
+### ADD-10 Editing keeps past records
+
+- Does: Changing a time, a frequency or an amount closes the old schedule and starts a new one, so past doses and reports stay as they were.
+- Surfaces: ios, server
+- Check: server: create a medicine, take a dose, move 08:00 to 09:00 → the past dose still says 08:00 and tomorrow's says 09:00.
+
+### ADD-11 Delete a medicine
+
+- Does: Deletes the medicine and its records for good, after a confirmation.
+- Surfaces: ios, server
+- Check: phone: Delete → confirm → it is gone from Medicines, Today and History; server: its doses are gone.
+
+### ADD-12 Active ingredient and catalog match
+
+- Does: The AI or the user links the medicine to a known product and its active ingredient, which the medicine page uses.
+- Surfaces: ios, server
+- Check: server: a draft for "Losartana Potássica 50 mg" → `active_ingredient: "losartana"` and the fixture catalog code.
+
+## Medicines and the blister pack
+
+### MED-1 Medicines tab as blister packs
+
+- Does: Each medicine is a blister pack, and each dose taken pops a bubble, so you see what's left.
+- Surfaces: ios
+- Check: phone: a medicine with 10 in stock → 10 full bubbles; Take on Today → 9 full and 1 popped.
+
+### MED-2 Running low turns amber with Refill
+
+- Does: With less than 7 days of stock left, the pack turns amber and shows a Refill button.
+- Surfaces: ios
+- Check: phone: one daily dose and 5 in stock → amber pack with Refill → Refill 30 → normal color.
+
+### MED-3 The course end on the pack
+
+- Does: A medicine with an end date shows "Ends 12 Dec" and the days left.
+- Surfaces: ios
+- Check: phone: a 7-day course started today → "Ends" shows the seventh day.
+
+### MED-4 Packs for liquids, creams and large bottles
+
+- Does: Counted forms with up to 60 doses get bubbles. Medicines measured in mL, g or puffs, and larger counts, get a level instead.
+- Surfaces: ios
+- Check: phone: a 100 mL syrup taking 5 mL → a level at 95% after one dose.
+
+### MED-5 Order of the list
+
+- Does: Sorted by next dose. As-needed, paused and finished medicines go last, alphabetically.
+- Surfaces: ios
+- Check: phone: create one 08:00, one 07:00, one as-needed and one paused → the order is 07:00, 08:00, as-needed, paused.
+
+### MED-6 Quick actions on a pack
+
+- Does: A long press offers Edit, Refill, Treatment limit, Pause or Resume, Archive and Delete; a swipe offers Pause or Resume, Archive and Delete.
+- Surfaces: ios
+- Check: phone: long-press a pack → all six actions → Archive moves it out of the list.
+
+## Schedules
+
+### SCH-1 Fixed times every day
+
+- Does: One or more times a day, every day.
+- Surfaces: ios, server
+- Check: server: 08:00 daily → doses materialized at 08:00 for the next 3 days.
+
+### SCH-2 Several times in one schedule
+
+- Does: "3 times a day at 08:00, 14:00 and 20:00" is one schedule with one start date.
+- Surfaces: ios, server
+- Check: phone: add three times in one block → Today shows three rows.
+
+### SCH-3 A different amount at each time
+
+- Does: For example, 1 pill in the morning and 2 at night.
+- Surfaces: ios, server
+- Check: server: 08:00 ×1 and 20:00 ×2 → doses with amounts 1 and 2; taking both subtracts 3 from stock.
+
+### SCH-4 Every N hours
+
+- Does: A dose every N hours, for any N, from a start time.
+- Surfaces: ios, server
+- Check: server: every 8 hours from 06:00 → 06:00, 14:00, 22:00.
+
+### SCH-5 Every N days
+
+- Does: A dose every N days, for any N, for example every 10 days.
+- Surfaces: ios, server
+- Check: server: every 10 days from 1 Dec → 11 Dec and 21 Dec.
+
+### SCH-6 Every N weeks
+
+- Does: Every N weeks on the start date's weekday, for example every other Monday.
+- Surfaces: ios, server
+- Check: server: every 2 weeks from a Monday → every other Monday.
+
+### SCH-7 Every N months and every year
+
+- Does: Every N months on the start date's day, or once a year. A day the month doesn't have becomes its last day.
+- Surfaces: ios, server
+- Check: server: monthly from 31 Jan → the last day of February, then 31 Mar.
+
+### SCH-8 Days of the week
+
+- Does: For example, Monday, Wednesday and Friday at 09:00.
+- Surfaces: ios, server
+- Check: server: Mon/Wed/Fri 09:00 → no dose on Tuesday
+  - phone: the picker saves three days.
+
+### SCH-9 Cycles
+
+- Does: For example, 21 days on and 7 off, repeating.
+- Surfaces: ios, server
+- Check: server: 21/7 from 1 Dec → doses through 21 Dec, none from 22 to 28 Dec, then they start again on 29 Dec.
+
+### SCH-10 After the last dose
+
+- Does: The next dose is counted from when the last one was taken.
+- Surfaces: ios, server
+- Check: server: every 6 hours after the last dose; take at 09:10 → the next dose is due at 15:10.
+
+### SCH-11 As needed
+
+- Does: No reminders. A Take button asks how much.
+- Surfaces: ios, server
+- Check: phone: Take on an as-needed medicine → enter 2 → History shows 2, and stock drops by 2.
+
+### SCH-12 Several schedules for one medicine
+
+- Does: For example, daily at 08:00, plus Sundays at 20:00.
+- Surfaces: ios, server
+- Check: server: two schedules → Sunday has both doses.
+
+### SCH-13 Start date and label
+
+- Does: A schedule starts on a chosen day and can carry a label such as "with breakfast".
+- Surfaces: ios, server
+- Check: phone: start tomorrow with the label "with breakfast" → nothing on Today, and tomorrow's row shows the label.
+
+### SCH-14 Times follow the clock on the wall
+
+- Does: Times are stored as local times plus the person's time zone, so 08:00 stays 08:00 through daylight-saving changes.
+- Surfaces: server
+- Check: server: 08:00 in America/New_York across the 8 Mar 2026 change → 08:00 local on both sides (13:00Z before, 12:00Z after, not the same UTC time).
+
+### SCH-15 Travel
+
+- Does: The app sends the phone's time zone, and reminders follow local time when it changes. Keeping home time comes after the first release.
+- Surfaces: ios, server
+- Check: server: change the person's zone from America/Sao_Paulo to Europe/Lisbon → the next 08:00 dose is 08:00 Lisbon.
+  - phone: change the emulator's zone → the app reports it.
+
+## Today and taking doses
+
+### TOD-1 Today grouped by time
+
+- Does: Pending doses are grouped by time, not by medicine.
+- Surfaces: ios
+- Check: phone: four medicines at 08:00 and two at 20:00 → one 08:00 group and one 20:00 group.
+
+### TOD-2 Due now, with "Took all"
+
+- Does: What is due now is one card, and one button records every dose on it.
+- Surfaces: ios, server
+- Check: phone: four doses due at 08:00 → Took all → all four taken; server: four doses `taken`, and stock drops for each.
+
+### TOD-3 Missed doses below it
+
+- Does: Missed doses stay on Today, right under the due-now card, with "Took it" (and the time) or "Skip".
+- Surfaces: ios, server
+- Check: phone: let a dose pass into missed with the local clock → it shows under due now → "Took it at 08:40" → it moves to taken with 08:40.
+
+### TOD-4 The rest of the day folded
+
+- Does: Each later time is one line ("20:00 · 2 medicines") that opens to show its doses.
+- Surfaces: ios
+- Check: phone: tap the 20:00 line → it lists the two medicines.
+
+### TOD-5 Take one dose
+
+- Does: Record a single dose from Today.
+- Surfaces: ios, server
+- Check: phone: Take on one row → the row moves to done, and the pack loses one bubble.
+
+### TOD-6 Confirm a dose taken early
+
+- Does: Taking more than 30 minutes early asks for a confirmation.
+- Surfaces: ios
+- Check: phone: Take a dose due in 2 hours → the confirmation appears; Cancel → it is still pending.
+
+### TOD-7 Very late: take or use the next dose
+
+- Does: After 90% of the gap to the next dose, Take offers "Take anyway" or "Skip and use next dose".
+- Surfaces: ios
+- Check: phone: every 8 hours, at 7 h 30 min late → both choices; "Skip and use next dose" → skipped.
+
+### TOD-8 Skip
+
+- Does: Skip always asks for a confirmation. A skipped dose doesn't touch stock.
+- Surfaces: ios, server
+- Check: phone: Skip → confirm → History shows it skipped, and stock is unchanged.
+
+### TOD-9 Snooze from Today
+
+- Does: Snooze 5 or 15 minutes from the app, as the notification already allows.
+- Surfaces: ios, server
+- Check: server: snooze 15 → `snoozed_until` and `next_notify_at` are 15 minutes later, and the local push adapter receives it then.
+
+### TOD-10 Dose states
+
+- Does: Pending for up to 30 minutes after the time, then late, then missed once the next dose arrives. A taken dose counts as on time within 30 minutes, otherwise late.
+- Surfaces: ios, server
+- Check: server: with the local clock at +10, +40 and after the next dose → pending, late, missed.
+
+### TOD-11 The server records missed doses
+
+- Does: A dose that passes its window is saved as missed, so reports and History don't have to guess.
+- Surfaces: server
+- Check: server: run the cron job past the window → the dose row is `missed`.
+
+### TOD-12 Undo
+
+- Does: After Take, Took all or Skip, an Undo button returns the doses to pending for a few seconds.
+- Surfaces: ios, server
+- Check: phone: Took all → Undo → all four pending again, and stock is restored.
+
+### TOD-13 A dose taken anywhere shows everywhere
+
+- Does: Taking a dose on the iPad updates the iPhone, the widgets and the reminders.
+- Surfaces: ios, server
+- Check: server: take with session A → `GET /api/today` with session B shows it taken; the local push adapter records a silent "dose resolved" push to B's device.
+
+### TOD-14 Taking a dose with no stock left
+
+- Does: Take always records the dose. Stock stops at 0 and the pack offers Refill.
+- Surfaces: ios, server
+- Check: server: stock 0 → take → 200, the dose is taken and stock stays 0.
+  - phone: the pack shows Refill.
+
+### TOD-15 Count for the day and the empty state
+
+- Does: A line says how many doses are left today. With no medicines, an Add button.
+- Surfaces: ios
+- Check: phone: a new account → the empty state with Add; after adding → "3 doses left today".
+
+## Reminders
+
+### REM-1 Reminders sent by the server
+
+- Does: A cron job finds due doses and sends a push to each of the account's devices. The phone schedules no dose notifications of its own.
+- Surfaces: ios, server
+- Check: server: a dose due now → run the scheduled handler → the local push adapter receives one message per device, and `deliveries` records them.
+
+### REM-2 Register the device for reminders
+
+- Does: The app sends its push token and language. Sign-out removes it, and a token that Apple or Google rejects is turned off.
+- Surfaces: ios, server
+- Check: server: POST a token → listed; send to a token the local adapter rejects → `disabled_at` is set.
+
+### REM-3 One reminder for doses at the same time
+
+- Does: "It's time to take your medicines" lists every dose due at that minute.
+- Surfaces: ios, server
+- Check: server: three doses at 08:00 → one push that lists three.
+
+### REM-4 One follow-up "Did you take them?"
+
+- Does: 30 minutes after the reminder, one follow-up covers every dose from that time still not taken, never one per medicine. It is skipped when the next dose is less than 30 minutes away.
+- Surfaces: ios, server
+- Check: server: three doses at 08:00, one taken → one follow-up at 08:30 naming the other two; all taken → no follow-up.
+
+### REM-5 Actions on the reminder
+
+- Does: "Mark as taken", "Snooze 5 min" and "Snooze 15 min", from the lock screen without opening the app. A snooze replaces the follow-up.
+- Surfaces: ios, server
+- Check: phone: a push from the local server → Mark as taken → server: the dose is taken. Snooze 5 → the push comes again 5 minutes later, with no follow-up.
+
+### REM-6 Clear the reminder on other devices
+
+- Does: Once a dose is taken anywhere, a silent push removes its reminder from the other devices.
+- Surfaces: ios, server
+- Check: phone: show a reminder, then take the dose through the server API → the notification goes away.
+  - Device: the same on a real iPhone.
+
+### REM-7 Choose the alert type per medicine
+
+- Does: Regular (Time Sensitive on iOS), Critical, or Alarm, with a short explanation of each.
+- Surfaces: ios, server
+- Check: server: the medicine's `alert` sets the push's interruption level (time-sensitive or critical).
+  - phone: the picker saves.
+
+### REM-8 Critical alerts
+
+- Does: The reminder sounds even in silent mode or Focus. Until the user allows critical alerts, it is sent as Time Sensitive. The live app ID has Apple's permission; the preview build turns critical alerts off, and the owner tests them on the live ID through TestFlight.
+- Surfaces: ios, server
+- Check: server: a Critical medicine with the device's critical permission off → a time-sensitive payload; on → a critical payload.
+  - Device: on an iPhone with the entitlement, a critical push sounds while muted.
+
+### REM-9 Alarm mode with AlarmKit
+
+- Does: The phone schedules the next ~24 hours of alarm-mode doses as AlarmKit alarms, tells the server which doses it covers, and rebuilds them each time it opens. A silent push cancels an alarm when its dose is taken elsewhere. A dose no device covers (alarm access denied, or a phone not opened in 24 hours) gets a regular push instead.
+- Surfaces: ios, server
+- Check: iOS simulator: an alarm medicine due in 2 minutes → the alarm rings with Take. Second run: take it through the server first → the silent push cancels the alarm and nothing rings.
+  - server: an alarm dose no device reported → a regular push.
+
+### REM-10 Take from the alarm
+
+- Does: The alarm's Take button records the dose without opening the app.
+- Surfaces: ios, server
+- Check: iOS simulator: let the alarm ring → Take → server: the dose is taken.
+
+### REM-12 Low-stock alert
+
+- Does: A daily 10:00 reminder, in the person's time zone, when any medicine has less than 7 days left ("Time to refill X" or "Running low on medication").
+- Surfaces: ios, server
+- Check: server: 5 days of stock → one push at 10:00 local; with two low medicines → one push that names both.
+
+### REM-13 The course is ending
+
+- Does: A reminder the day before a course ends.
+- Surfaces: ios, server
+- Check: server: a course ending tomorrow → one `course_end` push the day before.
+
+### REM-14 No reminders for paused, archived or finished medicines
+
+- Does: Even old reminders still on screen don't record a dose for them.
+- Surfaces: server
+- Check: server: pause a medicine, then POST "Mark as taken" from an old reminder → 409 with `code: "medicine_paused"`, and no dose is recorded.
+
+### REM-17 Clear what the old app left scheduled
+
+- Does: On first launch after the update, remove the local notifications and AlarmKit alarms that the old app scheduled up to 30 days ahead, so they don't ring next to the server's reminders. Whether they survive an app update is unverified.
+- Surfaces: ios
+- Check: iOS simulator: install a build of the old app with an Alarm medicine due in 10 minutes, update to Capshug → only the server's reminder or Capshug's alarm arrives, and the debug list of pending local notifications is empty.
+
+## Stock and refills
+
+### STK-1 Stock on each medicine
+
+- Does: Each dose taken subtracts its amount.
+- Surfaces: ios, server
+- Check: server: stock 30, take 2 doses of 1 → 28.
+
+### STK-2 A stock record instead of one number
+
+- Does: Refills, doses and corrections are saved as movements, and stock is their total, so a deleted or edited dose gives its amount back.
+- Surfaces: server
+- Check: server: refill 30, take 2, delete one dose → stock 29, which matches the total of the movements.
+
+### STK-3 "Runs out in N days"
+
+- Does: An estimate from the schedule: ran out, today, tomorrow, or in N days.
+- Surfaces: ios
+- Check: phone: 10 left at 2 a day → "Runs out in 5 days".
+
+### STK-4 Refill
+
+- Does: Quantity added, purchase date, and an optional price. The price is opt-in and offers the last price paid.
+- Surfaces: ios, server
+- Check: phone: Refill +30 with R$ 24,90 → stock +30; the next refill offers R$ 24,90.
+
+### STK-5 Price with its currency
+
+- Does: Prices save a currency, Brazilian real by default in Brazil.
+- Surfaces: ios, server
+- Check: server: POST a refill with `price_cents: 2490, currency: "BRL"` → stored; spending reports total per currency.
+
+### STK-6 Correct the stock count
+
+- Does: "I actually have 12" records a correction instead of rewriting the number.
+- Surfaces: ios, server
+- Check: server: stock 15, adjust to 12 → a −3 adjust movement, and stock is 12.
+
+### STK-7 How much the first stock is
+
+- Does: The form asks how many you have. Leaving it empty means "not counting", rather than 0, so Take still works.
+- Surfaces: ios
+- Check: phone: save without stock → Take works, and the pack shows "not counting".
+
+## Pause, archive and treatment end
+
+### LIF-1 Pause
+
+- Does: Pause indefinitely or until a date and hour. A paused medicine gets no reminders and no doses.
+- Surfaces: ios, server
+- Check: server: pause until tomorrow 08:00 → no doses or pushes before then.
+
+### LIF-2 Automatic and manual resume
+
+- Does: A timed pause ends on its own, and Resume ends any pause.
+- Surfaces: ios, server
+- Check: server: move the local clock past the pause's end → the cron job resumes it and doses come back.
+
+### LIF-3 Archive
+
+- Does: Archiving stops reminders, keeps the history and takes the medicine out of the list.
+- Surfaces: ios, server
+- Check: phone: Archive → gone from Medicines and Today, and its doses remain in History.
+
+### LIF-4 Restore from the archive
+
+- Does: Settings → Archived medicines → Restore.
+- Surfaces: ios, server
+- Check: phone: restore → back in Medicines with its schedules.
+
+### LIF-5 End on a date
+
+- Does: Set in the form, or later. Reminders stop after the date.
+- Surfaces: ios, server
+- Check: server: end today at 12:00 → no doses after 12:00.
+
+### LIF-6 End at a remaining amount
+
+- Does: Stop when stock reaches a number.
+- Surfaces: ios, server
+- Check: server: stop at 0 with 2 left → after two doses the medicine is finished and doses stop.
+
+### LIF-7 Finished
+
+- Does: A finished medicine shows "Completed" and moves down the list.
+- Surfaces: ios
+- Check: phone: a course that just ended → the pack says Completed and sits at the bottom.
+
+## History
+
+### HIS-1 Calendar of past days
+
+- Does: Pick a day, or jump back with Today.
+- Surfaces: ios
+- Check: phone: open yesterday → yesterday's doses; Today → today.
+
+### HIS-2 Edit or delete a dose
+
+- Does: Change the status, date, time or amount, or delete it. Stock follows.
+- Surfaces: ios, server
+- Check: phone: change 08:00 to 08:45 → reports count it late; delete → stock +1.
+
+### HIS-3 Correct a missed dose
+
+- Does: Mark a missed dose as taken (with the time) or skipped.
+- Surfaces: ios, server
+- Check: phone: a missed dose → Correct → Taken at 09:10 → it shows taken, and stock drops.
+
+### HIS-4 Refills on the day
+
+- Does: Refills appear on their day, where they can be edited or deleted.
+- Surfaces: ios, server
+- Check: phone: delete a refill of 30 → stock −30.
+
+### HIS-5 Report for the doctor (PDF)
+
+- Does: A PDF for a chosen period: each medicine with its schedule, the doses taken, late, missed and skipped, and the share taken on time. Shared through the share sheet.
+- Surfaces: ios, server
+- Check: server: a month with seeded doses → a PDF whose totals match the doses.
+  - phone: Share report → the share sheet with the PDF.
+
+## Reports and charts
+
+### REP-1 Period: week, month, 6 months, year
+
+- Does: Every chart covers the chosen period.
+- Surfaces: ios, server
+- Check: server: GET the report for each period → totals match the seeded doses.
+
+### REP-2 All medicines or one
+
+- Does: Narrow every chart to one medicine.
+- Surfaces: ios
+- Check: phone: choose Losartana → every chart shows only it.
+
+### REP-3 Outcome chart
+
+- Does: A donut of on time, late, missed and skipped.
+- Surfaces: ios
+- Check: phone: the seeded week (10 on time, 2 late, 1 missed) → those three slices and numbers.
+
+### REP-4 Doses by medicine
+
+- Does: A bar per medicine with its doses in the period.
+- Surfaces: ios
+- Check: phone: two medicines → two bars with the seeded counts.
+
+### REP-5 Doses over time
+
+- Does: Doses per day, week or month across the period.
+- Surfaces: ios
+- Check: phone: the month view → one bar per day.
+
+### REP-6 Spending by medicine and over time
+
+- Does: From refill prices, totaled per currency.
+- Surfaces: ios, server
+- Check: server: refills of R$ 20 and R$ 30 → a BRL total of 50.
+
+### REP-7 Where reports live
+
+- Does: Reports move into History as a second view. The medicine page shows that medicine's charts (MPG-3). The tabs are Today, Medicines, History and Settings.
+- Surfaces: ios
+- Check: phone: History → Reports → the charts; there is no Reports tab.
+
+## The medicine page
+
+### MPG-1 Medicine page
+
+- Does: Details, stock with Refill, schedules and alert type, treatment end, pauses, and the last 7 doses and purchases.
+- Surfaces: ios
+- Check: phone: open a medicine → all six parts with seeded values.
+
+### MPG-2 Learn about the medicine
+
+- Does: Links to the medicine's official leaflet in Anvisa's public search. It gives no personal advice. An AI summary that cites the leaflet comes after the first release.
+- Surfaces: ios, server
+- Check: server: GET the information for the fixture catalog code with the local adapter → the leaflet link.
+  - phone: the page shows the link, and it opens the leaflet.
+
+### MPG-3 Charts on the medicine page
+
+- Does: Adherence for the last 30 days, the streak and spending for this medicine.
+- Surfaces: ios, server
+- Check: phone: the seeded medicine → 30-day adherence matches the server's number.
+
+### MPG-4 Notes
+
+- Does: Free text such as "keep in the fridge", shown on the page.
+- Surfaces: ios, server
+- Check: phone: save a note → it shows on the page.
+
+## Achievements
+
+### ACH-1 On time, in total
+
+- Does: Badges for 10, 25, 50, 100, 200, 300, 400, 500 and 1000 doses on time.
+- Surfaces: ios, server
+- Check: server: seed 10 on-time doses → `onTimeTotal10` earned.
+
+### ACH-2 On-time streak
+
+- Does: Badges for 3, 7, 14, 30, 60, 90, 180 and 365 days in a row.
+- Surfaces: ios, server
+- Check: server: 7 days fully on time → `onTimeStreak7`; a missed day resets the streak.
+
+### ACH-3 Taken, in total
+
+- Does: Badges for 10 to 1000 doses taken.
+- Surfaces: ios, server
+- Check: server: seed 25 taken doses → `takenTotal25`.
+
+### ACH-4 Awarded on the server
+
+- Does: Badges are earned once, on the server, so every device shows the same ones.
+- Surfaces: server
+- Check: server: take the tenth dose from two sessions at once → one `onTimeTotal10` row.
+
+### ACH-5 Where badges show
+
+- Does: With the reports (REP-7).
+- Surfaces: ios
+- Check: phone: History → Reports → the earned badges, with the next one and its progress.
+
+## Widgets, Siri, Shortcuts and Spotlight
+
+### SYS-1 Next medicine widget
+
+- Does: Small, medium, large and extra large, plus the Lock Screen inline and rectangular sizes.
+- Surfaces: ios
+- Check: iOS simulator: add each size on the simulator → it shows the next dose from the seeded account.
+
+### SYS-2 Widget for one chosen medicine
+
+- Does: Small, medium, inline and rectangular.
+- Surfaces: ios
+- Check: iOS simulator: choose Losartana in the widget's settings → it shows Losartana's next dose and stock.
+
+### SYS-3 Take from the widget
+
+- Does: The widget's Take button records the dose.
+- Surfaces: ios, server
+- Check: iOS simulator: Take on the widget → server: the dose is taken; the widget moves on to the next dose.
+
+### SYS-4 Siri: log a dose
+
+- Does: "I took my Losartana in Capshug". It asks for the amount on as-needed medicines.
+- Surfaces: ios, server
+- Check: iOS simulator: run the shortcut from the Shortcuts app → server: the dose is taken.
+
+### SYS-5 Siri: refill
+
+- Does: Quantity, price and date.
+- Surfaces: ios, server
+- Check: iOS simulator: run Refill with 30 → stock +30.
+
+### SYS-6 Siri: what's running low
+
+- Does: Says which medicines are running low.
+- Surfaces: ios, server
+- Check: iOS simulator: with one low medicine → the reply names it.
+
+### SYS-7 Siri: pause and resume
+
+- Does: "Pause Losartana in Capshug" and "Resume Losartana in Capshug".
+- Surfaces: ios, server
+- Check: iOS simulator: Pause Losartana → server: paused; Resume → active.
+
+### SYS-8 Spotlight
+
+- Does: Medicines appear in Spotlight search and open their page.
+- Surfaces: ios
+- Check: iOS simulator: search "Losartana" in Spotlight → the result opens the medicine page.
+
+## Settings
+
+### SET-1 Subscription status
+
+- Does: The plan and its renewal or trial end date.
+- Surfaces: ios
+- Check: phone: during the trial → the yearly plan and the trial end date; subscribed → the plan and renewal date.
+
+### SET-2 Permission status
+
+- Does: Notifications, critical alerts and alarms, each with a button to ask or to open system settings.
+- Surfaces: ios
+- Check: phone: with notifications denied → "Off" and a button that opens system settings.
+
+### SET-3 Low-stock alert switch
+
+- Does: Turns REM-12 on or off.
+- Surfaces: ios, server
+- Check: server: switch off → no low-stock push at 10:00.
+
+### SET-4 Archived medicines
+
+- Does: The list of archived medicines, each with Restore.
+- Surfaces: ios
+- Check: phone: Settings → Archived → the archived list.
+
+### SET-5 Support, rating and sharing
+
+- Does: Contact support, rate the app, share it, and open System Settings.
+- Surfaces: ios
+- Check: phone: each row opens its target (mail, store page, share sheet, system settings).
+
+### SET-6 Privacy policy and terms
+
+- Does: A new policy for Brazil's data law (LGPD) that describes the server, the AI provider and analytics. A one-time notice comes before the first AI use. Photos are deleted right after reading, and analytics never carry medicine names.
+- Surfaces: ios
+- Check: phone: open both pages in English and Portuguese → they mention the server, the AI provider and analytics.
+
+### SET-7 Account
+
+- Does: Shows the email and offers Sign out and Delete account.
+- Surfaces: ios
+- Check: phone: Settings → Account → the email and both actions.
+
+### SET-8 Language
+
+- Does: English and Brazilian Portuguese, following the device. Reminder text uses the device's language.
+- Surfaces: ios, server
+- Check: phone: switch the emulator to pt-BR → the app and a test reminder are in Portuguese.
+
+## Onboarding and permissions
+
+### ONB-1 New onboarding
+
+- Does: A first-run flow designed anew to bring people to subscribe, with a PostHog funnel that shows where they drop. The flow is proposed to the owner and approved before it's built. It asks for no permissions; each is asked when it's needed (ONB-4, ONB-5, ONB-7).
+- Surfaces: ios
+- Check: written with the approved flow. Each step sends its funnel event.
+
+### ONB-3 Start with the first medicine
+
+- Does: A starting idea for ONB-1's proposal: onboarding ends at "Add your first medicine", with the camera first.
+- Surfaces: ios
+- Check: phone: finish onboarding → the add screen with Photo, Type and Speak.
+
+### ONB-4 Ask for notifications when they're needed
+
+- Does: Asked when the first scheduled medicine is saved, not during onboarding.
+- Surfaces: ios
+- Check: phone: save the first scheduled medicine → the system prompt.
+
+### ONB-5 Ask for critical alerts and alarms when they're chosen
+
+- Does: Asked when a Critical or Alarm medicine is saved, or from Settings.
+- Surfaces: ios
+- Check: iOS simulator: save an Alarm medicine → the AlarmKit prompt.
+
+### ONB-6 Explain blocked reminders
+
+- Does: If reminders are off after saving, a notice says why and opens system settings.
+- Surfaces: ios
+- Check: phone: deny notifications, save a medicine → the notice with Open Settings.
+
+### ONB-7 Camera and microphone asked on first use
+
+- Does: The app asks for the camera or microphone the first time Photo or Speak is used.
+- Surfaces: ios
+- Check: phone: tap Photo the first time → the camera prompt; deny → choose from the gallery still works.
+
+### ONB-9 Ask for a store review
+
+- Does: After 10 recorded actions, at least 7 days after the first one, and at most once every 180 days.
+- Surfaces: ios
+- Check: phone: with the local review adapter, record 10 doses over 7 days of the local clock → one request; 10 more the next day → none.
+
+## Importing old data
+
+### IMP-1 The update leaves the old data alone
+
+- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails.
+- Surfaces: ios
+- Check: iOS simulator: install a build of the old app, add a medicine, install Capshug over it → the old database file is still in the app's folder.
+
+### IMP-2 Import 5.x data from the phone
+
+- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. Data that lived only in iCloud isn't imported.
+- Surfaces: ios, server
+- Check: iOS simulator: the IMP-1 install → Import → the server has the seeded medicine and its doses.
+
+### IMP-3 Import 4.x data still on the phone
+
+- Does: Reads the SwiftData store of the old app's earlier versions, for anyone who never opened a 5.x version. It ships with IMP-2.
+- Surfaces: ios, server
+- Check: iOS simulator: a 4.x fixture container → Import → counts match.
+
+## Caregiving and people
+
+### PPL-1 Each account starts with one person
+
+- Does: The `people` table exists from day one, with one person for the account holder, so caregiving needs no data migration later.
+- Surfaces: server
+- Check: server: sign up → one person with `is_self: true` and the phone's time zone.
+
+## Platform
+
+### PLT-1 iPhone app as an update
+
+- Does: Same App Store listing and bundle ID as the old app, iOS 27 or later. People still on iOS 26 keep the old app's last version, which the App Store offers them.
+- Surfaces: ios
+- Check: the release build's bundle ID equals the live app's, and the build refuses a lower deployment target.
+
+### PLT-2 iPad layout
+
+- Does: A sidebar in place of the tab bar.
+- Surfaces: ios
+- Check: iOS simulator: iPad simulator → the sidebar with Today, Medicines, History and Settings.
+
+### PLT-6 Server and addresses
+
+- Does: A Cloudflare Worker with Hono, Zod and D1 through Drizzle, at capshug.fabiofiorita.com, with dev.capshug.fabiofiorita.com for development.
+- Surfaces: server
+- Check: server: `GET /api/health` on a local Worker → 200; migrations apply on an empty local D1.
+
+### PLT-7 Shared contracts
+
+- Does: Every request and response is a Zod contract that the app and the server both use.
+- Surfaces: ios, server
+- Check: server: a malformed request → 400 with a stable code; the client suite passes on its HTTP and local adapters.
+
+### PLT-8 Analytics
+
+- Does: PostHog through its own integration, with a local version. Events never carry medicine names.
+- Surfaces: ios, server
+- Check: phone: add a medicine → the local analytics adapter records `medicine_added` with `created_via`.
+
+### PLT-9 Error reporting
+
+- Does: Its own integration, with a local version.
+- Surfaces: ios, server
+- Check: phone: trigger the debug crash → the local adapter records it.
+
+### PLT-10 Release builds refuse local adapters
+
+- Does: A release build stops if any integration still uses its local version.
+- Surfaces: ios
+- Check: a release build with a local AI or push adapter fails with a message that names it.
+
+### PLT-11 Both languages everywhere
+
+- Does: English and Brazilian Portuguese with typed keys, in plain words.
+- Surfaces: ios, server
+- Check: a typecheck fails on a missing key.
+  - phone: pt-BR screenshots of Today, Medicines and the add review.
+
+### PLT-12 The Capshug name only
+
+- Does: No copy uses the old app's names.
+- Surfaces: ios, server
+- Check: a repository check fails on an old name in the product's copy and passes without it.
+
+### PLT-13 Accessibility
+
+- Does: Every control has a spoken label, including the pack bubbles and the icons.
+- Surfaces: ios
+- Check: phone: TalkBack reads a pack as "Losartana, 9 of 30 left".
+
+### PLT-14 Working with no connection
+
+- Does: Today shows the last loaded day, and Take, Skip and Snooze are queued until the phone is back online.
+- Surfaces: ios
+- Check: phone: airplane mode → Take → "Will sync" → back online → server: the dose is taken at the original time.
+
+### PLT-15 Apple's own model as a free AI option
+
+- Does: Apple's model is one provider behind the same AI integration as the vendor model. On an iPhone that supports Apple Intelligence, typed and spoken adds run on Apple's model on the phone, and photos go through the phone's text recognition and then Apple's model. When Apple's model is unavailable, fails, or leaves the name or the times empty, the add goes to the vendor model on the server. The private-cloud-compute entitlement stays.
+- Surfaces: ios, server
+- Check: phone: the local AI adapter set to "Apple unavailable" → the add goes to the server; set to "available" → it doesn't; "available" but returning no times → the add goes to the server.
+
+## After the first release
+
+- **MED-7 Search medicines:** Find a medicine by name in a long list.
+- **IMP-4 Choose whether imported data counts in reports:** A switch that includes or leaves out imported doses in reports.
+- **PPL-2 Manage several people's medicines:** For example, a parent or a child, each with their own Today and reminders.
+- **PPL-3 Share a person with another account:** A caregiver also gets the reminders and sees what was taken.
+- **PLT-3 Android app:** Not published. The Android emulator runs the phone checks during work.
