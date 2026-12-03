@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { copyFile, cp, mkdir, symlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,22 +13,11 @@ const site = join(root, "apps/tastik/site");
 const astro = join(site, "node_modules/.bin/astro");
 const wrangler = join(site, "node_modules/.bin/wrangler");
 const exec = promisify(execFile);
-const packages = [
-  "astro",
-  "@astrojs/react",
-  "@tailwindcss/vite",
-  "@tastik/i18n",
-  "@ui-sdk/core",
-  "@ui-sdk/react",
-  "class-variance-authority",
-  "cn",
-  "posthog-js",
-  "react",
-  "react-dom",
-  "tailwindcss",
-  "vite",
-  "zod",
-];
+const manifest = JSON.parse(readFileSync(join(site, "package.json"), "utf8")) as {
+  dependencies: Record<string, string>;
+  devDependencies: Record<string, string>;
+};
+const packages = Object.keys({ ...manifest.dependencies, ...manifest.devDependencies });
 const browser = new BrowserDriver();
 
 class VerifyTastikSite extends VerifyCli {
@@ -44,10 +33,8 @@ class VerifyTastikSite extends VerifyCli {
 
   protected async launch(run: VerifyRun) {
     const modules = join(run.directory, "node_modules");
-    await mkdir(join(modules, "@astrojs"), { recursive: true });
-    await mkdir(join(modules, "@ui-sdk"), { recursive: true });
-    await mkdir(join(modules, "@tailwindcss"), { recursive: true });
-    await mkdir(join(modules, "@tastik"), { recursive: true });
+    const scopes = new Set(packages.map((name) => dirname(name)).filter((scope) => scope !== "."));
+    await Promise.all([...scopes].map((scope) => mkdir(join(modules, scope), { recursive: true })));
     await Promise.all([
       copyFile(join(site, "wrangler.jsonc"), join(run.directory, "wrangler.jsonc")),
       copyFile(join(site, "astro.config.ts"), join(run.directory, "astro.config.ts")),

@@ -22,7 +22,7 @@ describe("the privacy, terms and support pages", () => {
           ...content.sections.flatMap((section) => [section.title, ...section.paragraphs]),
         ];
         for (const key of keys) {
-          const text = legalText(t, key);
+          const text = legalText(t, locale, key);
           expect(text, key).not.toBe(key);
           expect(text, key).not.toMatch(/\{\{\w+\}\}/);
         }
@@ -43,8 +43,17 @@ describe("the privacy, terms and support pages", () => {
     const t = translator("en");
     const text = legalPages.privacy.sections
       .flatMap((section) => section.paragraphs)
-      .map((key) => legalText(t, key))
+      .map((key) => legalText(t, "en", key))
       .join(" ");
     for (const service of ["PostHog", "Resend", "Cloudflare"]) expect(text).toContain(service);
+  });
+
+  it("states the fair-use limits the server enforces, written for each language", () => {
+    expect(legalText(translator("en"), "en", "terms.fair.1")).toContain(
+      "up to 1,000 lists, each with up to 5,000 items",
+    );
+    expect(legalText(translator("pt-BR"), "pt-BR", "terms.fair.1")).toContain(
+      "até 1.000 listas, cada uma com até 5.000 itens",
+    );
   });
 });

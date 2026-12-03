@@ -1,4 +1,5 @@
-import type { Translate, TranslationKey } from "@tastik/i18n";
+import { limits } from "@tastik/contracts";
+import { numbers, type Locale, type Translate, type TranslationKey } from "@tastik/i18n";
 import { supportEmail } from "../../site.ts";
 
 export type LegalPage = "privacy" | "terms" | "support";
@@ -21,9 +22,18 @@ export const legalPages: Record<LegalPage, LegalContent> = {
     title: "privacy.title",
     description: "privacy.description",
     intro: "privacy.intro",
-    updated: "2026-12-02",
+    updated: "2026-12-03",
     sections: [
       { title: "privacy.who.title", paragraphs: ["privacy.who.1"] },
+      {
+        title: "privacy.account.title",
+        paragraphs: [
+          "privacy.account.1",
+          "privacy.account.2",
+          "privacy.account.3",
+          "privacy.account.4",
+        ],
+      },
       {
         title: "privacy.collect.title",
         paragraphs: [
@@ -44,11 +54,13 @@ export const legalPages: Record<LegalPage, LegalContent> = {
     title: "terms.title",
     description: "terms.description",
     intro: "terms.intro",
-    updated: "2026-12-02",
+    updated: "2026-12-03",
     sections: [
       { title: "terms.site.title", paragraphs: ["terms.site.1", "terms.site.2"] },
+      { title: "terms.account.title", paragraphs: ["terms.account.1", "terms.account.2"] },
       { title: "terms.prices.title", paragraphs: ["terms.prices.1"] },
       { title: "terms.pro.title", paragraphs: ["terms.pro.1"] },
+      { title: "terms.fair.title", paragraphs: ["terms.fair.1"] },
       { title: "terms.use.title", paragraphs: ["terms.use.1"] },
       { title: "terms.warranty.title", paragraphs: ["terms.warranty.1"] },
       { title: "terms.law.title", paragraphs: ["terms.law.1"] },
@@ -66,8 +78,16 @@ export const legalPages: Record<LegalPage, LegalContent> = {
   },
 };
 
-type LegalLookup = (key: TranslationKey, options: { email: string }) => string;
+type LegalLookup = (
+  key: TranslationKey,
+  options: { email: string; lists: string; items: string },
+) => string;
 
-export function legalText(t: Translate, key: TranslationKey): string {
-  return (t as unknown as LegalLookup)(key, { email: supportEmail });
+export function legalText(t: Translate, locale: Locale, key: TranslationKey): string {
+  const number = numbers(locale);
+  return (t as unknown as LegalLookup)(key, {
+    email: supportEmail,
+    lists: number(limits.listsPerAccount),
+    items: number(limits.itemsPerList),
+  });
 }
