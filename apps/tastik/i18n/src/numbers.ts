@@ -1,4 +1,4 @@
-import type { Locale } from "@tastik/i18n";
+import type { Locale } from "./locales.ts";
 
 export function numbers(locale: Locale): (value: number) => string {
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });

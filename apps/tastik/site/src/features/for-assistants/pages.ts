@@ -1,8 +1,7 @@
-import { translator, type Locale } from "@tastik/i18n";
+import { translator, type Locale, numbers } from "@tastik/i18n";
 import { pricing } from "../../prices.ts";
 import { pagePath, otherLocale } from "../../site.ts";
 import { examples } from "../try-a-list/examples.ts";
-import { numbers } from "../try-a-list/numbers.ts";
 import { listTypes, openList, total, type Item, type List } from "../try-a-list/list.ts";
 
 export function markdownPath(locale: Locale): string {
