@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@import "uniwind";
+
+@layer theme {
+  :root {
+    @variant light {
+      --ground: #f4efe6;
+      --card: #fffdf8;
+      --inset: #f4efe6;
+      --text: #24221e;
+      --text-quiet: #5f594e;
+      --hairline: #e2dacb;
+      --control: #fffdf8;
+      --control-pressed: #ece5d8;
+      --action: #24221e;
+      --on-action: #fffdf8;
+      --tick: #24221e;
+      --on-tick: #fffdf8;
+      --accent: #b7791f;
+      --danger: #b4321f;
+    }
+
+    @variant dark {
+      --ground: #1b1a17;
+      --card: #262420;
+      --inset: #1b1a17;
+      --text: #efeae0;
+      --text-quiet: #a9a295;
+      --hairline: #3a372f;
+      --control: #262420;
+      --control-pressed: #312e28;
+      --action: #e3a948;
+      --on-action: #1b1a17;
+      --tick: #e3a948;
+      --on-tick: #1b1a17;
+      --accent: #e3a948;
+      --danger: #f08a73;
+    }
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-card: var(--card);
+  --color-inset: var(--inset);
+  --color-text: var(--text);
+  --color-text-quiet: var(--text-quiet);
+  --color-hairline: var(--hairline);
+  --color-control: var(--control);
+  --color-control-pressed: var(--control-pressed);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-tick: var(--tick);
+  --color-on-tick: var(--on-tick);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+}
+
+@theme {
+  --font-sans: "Schibsted Grotesk";
+  --radius-card: 18px;
+  --radius-control: 12px;
+}

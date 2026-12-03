@@ -1,0 +1,204 @@
+import { execFile } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { features } from "../../../apps/tastik/mobile/features.ts";
+import {
+  androidDependencies,
+  androidTool,
+  buildAndroid,
+  mobileDirectory,
+} from "../../../apps/tastik/mobile/scripts/android.ts";
+import { VerifyCli, type VerifyRun } from "../../../tooling/verify/verify-cli.ts";
+
+const root = fileURLToPath(new URL("../../../", import.meta.url));
+const runs = join(root, ".verify/tastik-mobile");
+const packageName = "com.fabiofiorita.tastik.dev";
+const scheme = "tastik-dev";
+const exec = promisify(execFile);
+
+async function adb(serial: string, ...args: string[]) {
+  return (
+    await exec(androidTool("adb"), ["-s", serial, ...args], { timeout: 60_000 })
+  ).stdout.trim();
+}
+
+async function bootedEmulator() {
+  const wanted = process.env.TASTIK_MOBILE_SERIAL;
+  const { stdout } = await exec(androidTool("adb"), ["devices"], { timeout: 20_000 });
+  const devices = Array.from(stdout.matchAll(/^(emulator-\d+)\s+device$/gm), ([, id]) => id!);
+  if (wanted) {
+    if (!devices.includes(wanted)) throw new Error(`Android device ${wanted} isn't booted.`);
+    return wanted;
+  }
+  if (devices.length !== 1) {
+    throw new Error(
+      `Found ${devices.length} booted emulators. Open one in the Device panel, or set TASTIK_MOBILE_SERIAL.`,
+    );
+  }
+  return devices[0]!;
+}
+
+async function serialOf(directory: string) {
+  return readFile(join(directory, "emulator.serial"), "utf8");
+}
+
+async function driver(directory: string, args: string[]) {
+  const json = await readFile(join(directory, "driver.json"), "utf8").catch(() => "");
+  if (!json)
+    throw new Error("Open the emulator in the Device panel and bind its agent-device command.");
+  const [file, ...prefix] = JSON.parse(json) as [string, ...string[]];
+  return (
+    await exec(file, [...prefix, ...args], { cwd: root, timeout: 90_000, maxBuffer: 2_000_000 })
+  ).stdout.trim();
+}
+
+async function appLogs(serial: string, prefix: string) {
+  const pid = await adb(serial, "shell", "pidof", packageName).catch(() => "");
+  if (!/^\d+$/.test(pid)) throw new Error("Open Tastik with v open to start recording.");
+  const logs = await adb(
+    serial,
+    "logcat",
+    "-d",
+    "--pid",
+    pid,
+    "-v",
+    "raw",
+    "-s",
+    "ReactNativeJS:I",
+  );
+  return logs
+    .split("\n")
+    .filter((line) => line.startsWith(prefix))
+    .map((line) => JSON.parse(line.slice(prefix.length)) as unknown);
+}
+
+class VerifyTastikMobile extends VerifyCli {
+  constructor() {
+    super(runs);
+  }
+
+  protected async checkDependencies() {
+    await androidDependencies();
+  }
+
+  protected async launch(run: VerifyRun) {
+    const apk = await buildAndroid();
+    const serial = await bootedEmulator();
+    await writeFile(join(run.directory, "emulator.serial"), serial);
+    await adb(serial, "install", "-r", apk);
+    await adb(serial, "reverse", `tcp:${run.port}`, `tcp:${run.port}`);
+    return {
+      file: join(mobileDirectory, "node_modules/.bin/expo"),
+      args: [
+        "start",
+        "--dev-client",
+        "--localhost",
+        "--port",
+        String(run.port),
+        "--max-workers",
+        "2",
+      ],
+      cwd: mobileDirectory,
+      env: { ...process.env, CI: "1", EXPO_NO_TELEMETRY: "1", EXPO_OFFLINE: "1" },
+    };
+  }
+
+  protected async healthy(run: VerifyRun) {
+    try {
+      const response = await fetch(`${run.url}/status`, { signal: AbortSignal.timeout(500) });
+      return response.ok && (await response.text()).includes("packager-status:running");
+    } catch {
+      return false;
+    }
+  }
+
+  protected override async runDetails(directory: string) {
+    return { emulator: await serialOf(directory) };
+  }
+
+  protected override targetCommands() {
+    const command = (
+      usage: string,
+      execute: (args: string[], run: VerifyRun) => Promise<unknown>,
+    ) => ({
+      usage,
+      run: async (args: string[], id: string) => {
+        const run = await this.readRun(id);
+        if (!run) throw new Error(`Run start --run ${id} first.`);
+        return execute(args, run);
+      },
+    });
+    return {
+      features: { usage: "features", run: async () => features() },
+      bind: command("bind <argv.json>", async ([path], run) => {
+        const args = JSON.parse(await readFile(resolve(path!), "utf8")) as unknown;
+        if (!Array.isArray(args) || !args.length || !args.every((arg) => typeof arg === "string")) {
+          throw new Error("Provide the bound agent-device executable and argument array as JSON.");
+        }
+        await writeFile(join(run.directory, "driver.json"), JSON.stringify(args), { mode: 0o600 });
+        return "Bound the agent-device invocation.";
+      }),
+      open: command("open [path]", async ([path], run) => {
+        if (path) return driver(run.directory, ["open", `${scheme}://${path.replace(/^\//, "")}`]);
+        const metro = `http://localhost:${run.port}`;
+        const launch = `${scheme}://expo-development-client/?url=${encodeURIComponent(metro)}&disableOnboarding=1`;
+        return driver(run.directory, ["open", packageName, "--foreground", "--launch-url", launch]);
+      }),
+      language: command("language <en|pt-BR>", async ([locale], run) => {
+        if (locale !== "en" && locale !== "pt-BR")
+          throw new Error("Use language en or language pt-BR.");
+        const serial = await serialOf(run.directory);
+        await adb(
+          serial,
+          "shell",
+          "cmd",
+          "locale",
+          "set-app-locales",
+          packageName,
+          "--locales",
+          locale,
+        );
+        return `Tastik now runs in ${locale}. Reopen it with v open.`;
+      }),
+      scheme: command("scheme <light|dark>", async ([mode], run) => {
+        if (mode !== "light" && mode !== "dark")
+          throw new Error("Use scheme light or scheme dark.");
+        return driver(run.directory, ["settings", "appearance", mode]);
+      }),
+      integrations: command("integrations", async (_args, run) => {
+        const serial = await serialOf(run.directory);
+        return {
+          analytics: await appLogs(serial, "TASTIK_ANALYTICS "),
+          errors: await appLogs(serial, "TASTIK_ERROR "),
+        };
+      }),
+      snapshot: command("snapshot", (_args, run) => driver(run.directory, ["snapshot", "-i"])),
+      tap: command("tap <label>", ([label], run) =>
+        driver(run.directory, ["press", `label=${JSON.stringify(label)}`, "--settle"]),
+      ),
+      type: command("type <label> <text>", ([label, value], run) =>
+        driver(run.directory, [
+          "fill",
+          `label=${JSON.stringify(label)} editable=true`,
+          value!,
+          "--settle",
+        ]),
+      ),
+      wait: command("wait <text>", ([value], run) =>
+        driver(run.directory, ["wait", "text", value!]),
+      ),
+      screenshot: command("screenshot <path>", async ([path], run) => {
+        const output = resolve(path!);
+        await mkdir(dirname(output), { recursive: true });
+        return driver(run.directory, ["screenshot", output]);
+      }),
+      close: command("close", (_args, run) => driver(run.directory, ["close"])),
+    };
+  }
+}
+
+if (import.meta.main) {
+  process.exitCode = await new VerifyTastikMobile().run(process.argv.slice(2));
+}
