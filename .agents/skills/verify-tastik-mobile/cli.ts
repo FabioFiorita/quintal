@@ -182,8 +182,9 @@ class VerifyTastikMobile extends VerifyCli {
         driver(run.directory, [
           "fill",
           `label=${JSON.stringify(label)} editable=true`,
-          value!,
           "--settle",
+          "--",
+          value!,
         ]),
       ),
       wait: command("wait <text>", ([value], run) =>

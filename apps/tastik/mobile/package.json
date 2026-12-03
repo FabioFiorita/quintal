@@ -16,6 +16,8 @@
     "@better-auth/expo": "catalog:",
     "@expo-google-fonts/schibsted-grotesk": "catalog:",
     "@tanstack/react-query": "catalog:",
+    "@tastik/client": "workspace:*",
+    "@tastik/contracts": "workspace:*",
     "@tastik/i18n": "workspace:*",
     "better-auth": "catalog:",
     "expo": "catalog:",

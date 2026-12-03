@@ -46,6 +46,10 @@ function fail(status: number, error: ApiErrorCode): never {
   throw new TastikApiError(status, { error });
 }
 
+function stopIfAborted(signal: AbortSignal | undefined) {
+  if (signal?.aborted) throw signal.reason ?? new Error("The request was aborted.");
+}
+
 function parse<Schema extends z.ZodType>(schema: Schema, input: unknown): z.output<Schema> {
   const result = schema.safeParse(input);
   if (!result.success) fail(400, "invalid_input");
@@ -136,7 +140,10 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
 
   return {
     holdNext(operation: Operation) {
-      const { promise, resolve } = Promise.withResolvers<void>();
+      let resolve = () => {};
+      const promise = new Promise<void>((done) => {
+        resolve = done;
+      });
       setNext(operation, () => promise);
       return resolve;
     },
@@ -144,16 +151,16 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       setNext(operation, () => Promise.reject(error));
     },
     async listLists(signal?: AbortSignal) {
-      signal?.throwIfAborted();
+      stopIfAborted(signal);
       await runNext("listLists");
-      signal?.throwIfAborted();
-      const newest = lists.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
+      stopIfAborted(signal);
+      const newest = [...lists].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       return checked(listsSchema, newest.map(summary));
     },
     async getList(listId: string, signal?: AbortSignal) {
-      signal?.throwIfAborted();
+      stopIfAborted(signal);
       await runNext("getList");
-      signal?.throwIfAborted();
+      stopIfAborted(signal);
       return checked(listDetailSchema, detail(findList(listId)));
     },
     async createList(input: CreateList) {

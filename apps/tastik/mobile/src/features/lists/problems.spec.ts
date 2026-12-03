@@ -1,0 +1,34 @@
+import { TastikApiError } from "@tastik/client";
+import type { Translate } from "@tastik/i18n";
+import { expect, test } from "vitest";
+import { parseAmount, parseWhole, problemMessage, validName } from "./problems.ts";
+
+test("reads amounts typed with a comma, a dot, a minus or a minus sign", () => {
+  expect(parseAmount("12,50")).toBe(12.5);
+  expect(parseAmount("-3.5")).toBe(-3.5);
+  expect(parseAmount("−40")).toBe(-40);
+  expect(parseAmount("1 200")).toBe(1200);
+  expect(parseAmount("abc")).toBeUndefined();
+  expect(parseAmount("")).toBeUndefined();
+});
+
+test("accepts whole numbers inside the allowed range only", () => {
+  expect(parseWhole("6", 1, 1000)).toBe(6);
+  expect(parseWhole("0", 1, 1000)).toBeUndefined();
+  expect(parseWhole("2.5", 0, 10)).toBeUndefined();
+});
+
+test("trims names and refuses empty ones", () => {
+  expect(validName("  Oat   milk ")).toBe("Oat milk");
+  expect(validName("   ")).toBeUndefined();
+  expect(validName("x".repeat(121))).toBeUndefined();
+});
+
+test("words the codes the server sends, and falls back for ones it doesn't know", () => {
+  const t = ((key: string) => key) as unknown as Translate;
+  const problem = (error: string) => problemMessage(t, new TastikApiError(401, { error } as never));
+  expect(problem("not_signed_in")).toBe("error.notSignedIn");
+  expect(problem("item_not_found")).toBe("error.itemNotFound");
+  expect(problem("some_future_code")).toBe("app.unexpectedError");
+  expect(problemMessage(t, new Error("offline"))).toBe("app.unexpectedError");
+});

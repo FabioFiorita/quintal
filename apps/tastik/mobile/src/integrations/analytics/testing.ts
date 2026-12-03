@@ -7,14 +7,16 @@ interface Recorder {
 }
 
 export function testAnalytics(create: () => Recorder | Promise<Recorder>) {
-  test("records the screens people open, with their language", async () => {
+  test("records the screens people open and the kinds of list they create", async () => {
     const { analytics, read } = await create();
     analytics.screenViewed({ screen: "lists", locale: "pt-BR" });
-    analytics.screenViewed({ screen: "lists", locale: "en" });
+    analytics.screenViewed({ screen: "list", locale: "en" });
+    analytics.listCreated("kanban");
 
     await expect.poll(read).toEqual([
       { event: "screen_viewed", properties: { screen: "lists", locale: "pt-BR" } },
-      { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
+      { event: "screen_viewed", properties: { screen: "list", locale: "en" } },
+      { event: "list_created", properties: { kind: "kanban" } },
     ]);
   });
 }

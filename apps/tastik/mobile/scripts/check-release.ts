@@ -56,7 +56,7 @@ try {
     "mobile/src/development.ts",
     "mobile/src/integrations/analytics/local.ts",
     "mobile/src/integrations/error-reporting/local.ts",
-    "client/src/local.ts",
+    "client/src/features/lists/adapters/local.ts",
   ]) {
     if (sources.some((source) => source.endsWith(name))) {
       throw new Error(`The Android release bundle includes development code from ${name}.`);

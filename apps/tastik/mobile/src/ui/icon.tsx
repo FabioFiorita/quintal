@@ -1,0 +1,34 @@
+import { Check, ChevronRight, Ellipsis, Minus, Plus } from "lucide-react-native";
+import { withUniwind } from "uniwind";
+
+const icons = {
+  check: withUniwind(Check),
+  next: withUniwind(ChevronRight),
+  more: withUniwind(Ellipsis),
+  minus: withUniwind(Minus),
+  plus: withUniwind(Plus),
+} as const;
+
+export type IconName = keyof typeof icons;
+
+const tones = {
+  text: "accent-text",
+  quiet: "accent-text-quiet",
+  onTick: "accent-on-tick",
+  onAction: "accent-on-action",
+} as const;
+
+export function Icon({
+  name,
+  size = 20,
+  tone = "text",
+  bold = false,
+}: {
+  name: IconName;
+  size?: number;
+  tone?: keyof typeof tones;
+  bold?: boolean;
+}) {
+  const Glyph = icons[name];
+  return <Glyph size={size} strokeWidth={bold ? 3 : 2} colorClassName={tones[tone]} />;
+}

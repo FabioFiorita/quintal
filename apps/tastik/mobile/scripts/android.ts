@@ -1,12 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout } from "node:timers/promises";
 
 export const mobileDirectory = resolve(import.meta.dirname, "..");
-const root = resolve(mobileDirectory, "../../..");
 const androidDirectory = join(mobileDirectory, "android");
 const apk = join(androidDirectory, "app/build/outputs/apk/debug/app-debug.apk");
 const fingerprint = join(mobileDirectory, ".verify/android-fingerprint");
@@ -100,17 +98,20 @@ function run(file: string, args: string[], cwd: string) {
     throw new Error(`${file} failed with ${result.signal ?? result.status}.`);
 }
 
+function nativeFingerprint() {
+  const result = spawnSync(
+    join(mobileDirectory, "node_modules/.bin/expo-updates"),
+    ["fingerprint:generate", "--platform", "android"],
+    { cwd: mobileDirectory, encoding: "utf8", env: { ...process.env, APP_VARIANT: "development" } },
+  );
+  if (result.status !== 0)
+    throw new Error(`Expo couldn't fingerprint the native app: ${result.stderr}`);
+  return (JSON.parse(result.stdout) as { hash: string }).hash;
+}
+
 export async function buildAndroid() {
   const abi = process.arch === "arm64" ? "arm64-v8a" : "x86_64";
-  const hash = createHash("sha256").update(abi);
-  for (const file of [join(root, "pnpm-lock.yaml"), join(mobileDirectory, "app.config.ts")]) {
-    hash.update(await readFile(file));
-  }
-  const manifest = JSON.parse(await readFile(join(mobileDirectory, "package.json"), "utf8")) as {
-    dependencies: Record<string, string>;
-  };
-  hash.update(JSON.stringify(manifest.dependencies));
-  const digest = hash.digest("hex");
+  const digest = `${abi}:${nativeFingerprint()}`;
   if ((await readFile(fingerprint, "utf8").catch(() => "")) === digest) {
     const found = await access(apk).then(
       () => true,
