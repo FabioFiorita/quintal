@@ -1,1 +1,7 @@
-export { ArrowUpDownIcon, ChevronRightIcon, EllipsisIcon, XIcon } from "lucide-react";
+export {
+  ArrowUpDownIcon,
+  ChevronRightIcon,
+  EllipsisIcon,
+  GripVerticalIcon,
+  XIcon,
+} from "lucide-react";

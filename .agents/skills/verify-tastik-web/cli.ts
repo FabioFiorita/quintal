@@ -189,6 +189,50 @@ class VerifyTastikWeb extends VerifyCli {
           return `Dragged ${card} to ${column}.`;
         },
       },
+      "drag-row": {
+        usage: "drag-row <item> <onto>",
+        run: async (args: string[], id: string) => {
+          const [item, onto] = args;
+          if (args.length !== 2 || item === undefined || onto === undefined)
+            throw new Error("Use drag-row <item> <onto>.");
+          const run = await readRun(id);
+          if (!run) throw new Error(`Run start --run ${id} before driving the browser.`);
+          const drive = (command: string[]) => browser.drive(run.directory, command);
+          const points = JSON.parse(
+            await drive([
+              "eval",
+              `(() => {
+                const row = (name) => Array.from(document.querySelectorAll('[data-slot="reorder-list-item"]'))
+                  .find((element) => element.querySelector("button > span")?.textContent === name);
+                const from = row(${JSON.stringify(item)})?.querySelector('[data-slot="reorder-list-handle"]');
+                const to = row(${JSON.stringify(onto)});
+                if (!from || !to) return JSON.stringify(null);
+                from.scrollIntoView({ block: "center" });
+                const start = from.getBoundingClientRect();
+                const end = to.getBoundingClientRect();
+                return JSON.stringify({ x: start.x + start.width / 2, y: start.y + start.height / 2,
+                  tx: end.x + end.width / 2, ty: end.y + end.height / 4 });
+              })()`,
+            ]),
+          ) as string;
+          const at = JSON.parse(points) as { x: number; y: number; tx: number; ty: number } | null;
+          if (at === null) throw new Error(`No reorderable row ${item} or ${onto} on the page.`);
+          await drive(["mouse", "move", String(at.x), String(at.y)]);
+          await drive(["mouse", "down"]);
+          await drive([
+            "mouse",
+            "move",
+            String(at.tx),
+            String(at.ty),
+            "--steps",
+            "24",
+            "--duration",
+            "900",
+          ]);
+          await drive(["mouse", "up"]);
+          return `Dragged ${item} onto ${onto}.`;
+        },
+      },
       card: browser.command(readRun, "card <name>", 1, ([name]) => [
         "eval",
         `(() => {
