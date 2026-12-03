@@ -32,7 +32,13 @@ export {
   verifyTwoFactorMutationOptions,
 } from "./features/account/two-factor.ts";
 export { memorySessionStore, type SessionStore } from "./session-store.ts";
-export { TastikApiError, TastikContractError } from "./errors.ts";
+export { TastikApiError, TastikContractError, TastikOfflineError } from "./errors.ts";
+export {
+  createTastikQueryClient,
+  type TastikQueryClientOptions,
+} from "./features/offline/query-client.ts";
+export { keepOffline, type OfflineStorage } from "./features/offline/persist.ts";
+export { useIsOffline } from "./features/offline/online.ts";
 export { createTastikClient } from "./features/lists/adapters/http.ts";
 export { useItemChangeFailure, useListChangeFailure } from "./features/lists/change-failure.ts";
 export {

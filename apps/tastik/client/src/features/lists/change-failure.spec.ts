@@ -47,14 +47,14 @@ test("an item change that failed is the list's failure until the next change sav
   const { client, lists, run, failure } = await setUp();
   const { id: listId, items } = lists.groceries;
   const [eggs, milk] = items;
-  const tooMany = new TastikApiError(429, { error: "too_many_changes" });
-  client.failNext("updateItem", tooMany);
+  const missing = new TastikApiError(404, { error: "item_not_found" });
+  client.failNext("updateItem", missing);
   await run(updateItemMutationOptions(client), {
     listId,
     itemId: eggs!.id,
     changes: { done: true },
   });
-  expect(failure(itemChange.mutationKey, listId)).toBe(tooMany);
+  expect(failure(itemChange.mutationKey, listId)).toBe(missing);
   expect(failure(itemChange.mutationKey, lists.kitchen.id)).toBeUndefined();
 
   await run(updateItemMutationOptions(client), {

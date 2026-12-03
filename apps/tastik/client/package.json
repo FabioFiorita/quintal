@@ -13,6 +13,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@tanstack/query-async-storage-persister": "catalog:",
+    "@tanstack/query-persist-client-core": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tastik/contracts": "workspace:*",
     "hono": "catalog:",

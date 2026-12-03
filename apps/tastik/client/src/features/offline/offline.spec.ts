@@ -1,0 +1,132 @@
+import { onlineManager, type QueryClient } from "@tanstack/react-query";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { TastikOfflineError } from "../../errors.ts";
+import { sessionKey, sessionQueryOptions } from "../account/session.ts";
+import { signOutMutationOptions } from "../account/sign-out.ts";
+import { createLocalTastikClient } from "../lists/adapters/local.ts";
+import { deleteItemMutationOptions } from "../lists/delete-item.ts";
+import { listQueryOptions } from "../lists/list.ts";
+import { listsQueryOptions } from "../lists/lists.ts";
+import { updateItemMutationOptions } from "../lists/update-item.ts";
+import { keepOffline } from "./persist.ts";
+import { createTastikQueryClient } from "./query-client.ts";
+import { memoryOfflineStorage } from "./testing.ts";
+
+let client: ReturnType<typeof createLocalTastikClient>;
+let queryClient: QueryClient;
+let listId: string;
+let itemId: string;
+
+beforeEach(async () => {
+  client = createLocalTastikClient({
+    lists: [{ name: "Packing", kind: "simple", items: [{ name: "Passport" }] }],
+  });
+  queryClient = createTastikQueryClient(client);
+  const [list] = await client.listLists();
+  listId = list!.id;
+  const detail = await queryClient.fetchQuery(listQueryOptions(client, listId));
+  itemId = detail.items[0]!.id;
+});
+
+afterEach(() => {
+  onlineManager.setOnline(true);
+  queryClient.clear();
+});
+
+function run<Variables>(options: object, variables: Variables) {
+  return queryClient.getMutationCache().build(queryClient, options).execute(variables);
+}
+
+test("refuses an edit or a delete made offline and leaves the list as it was", async () => {
+  const before = queryClient.getQueryData(listQueryOptions(client, listId).queryKey);
+  onlineManager.setOnline(false);
+  await expect(
+    run(updateItemMutationOptions(client), {
+      listId,
+      itemId,
+      changes: { name: "Visa", version: 1 },
+    }),
+  ).rejects.toBeInstanceOf(TastikOfflineError);
+  await expect(run(deleteItemMutationOptions(client), { listId, itemId })).rejects.toBeInstanceOf(
+    TastikOfflineError,
+  );
+  expect(queryClient.getQueryData(listQueryOptions(client, listId).queryKey)).toEqual(before);
+  onlineManager.setOnline(true);
+  expect((await client.getList(listId)).items).toMatchObject([{ name: "Passport" }]);
+});
+
+test("restores only what still matches the contracts", async () => {
+  const storage = memoryOfflineStorage();
+  const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+  await queryClient.refetchQueries();
+  await vi.waitFor(() => expect(storage.saved()?.clientState.queries).toHaveLength(1));
+  stop();
+  const saved = storage.saved()!;
+  const [query] = saved.clientState.queries;
+  const { tags: _tags, ...withoutTags } = query!.state.data as Record<string, unknown>;
+  storage.save({
+    ...saved,
+    clientState: {
+      queries: [
+        { ...query, state: { ...query!.state, data: withoutTags } },
+        {
+          ...query,
+          queryKey: ["tastik", "search", "milk"],
+          queryHash: '["tastik","search","milk"]',
+        },
+      ],
+      mutations: [
+        {
+          mutationKey: ["tastik", "item-change", "update"],
+          scope: { id: "tastik-item-change" },
+          state: {
+            status: "pending",
+            isPaused: true,
+            variables: { listId, itemId, changes: { name: "Visa", version: 1 } },
+          },
+        },
+      ],
+    },
+  });
+  const restored = createTastikQueryClient(client);
+  const stopRestored = await keepOffline(restored, storage, { throttleTime: 0 });
+  stopRestored();
+  expect(restored.getQueryCache().getAll()).toEqual([]);
+  expect(restored.getMutationCache().getAll()).toEqual([]);
+});
+
+test("signing out forgets the lists and the queued changes on the device", async () => {
+  const storage = memoryOfflineStorage();
+  await queryClient.fetchQuery(listsQueryOptions(client));
+  const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+  onlineManager.setOnline(false);
+  void run(updateItemMutationOptions(client), { listId, itemId, changes: { done: true } }).catch(
+    () => undefined,
+  );
+  await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(1));
+  await expect(run(signOutMutationOptions(client), undefined)).rejects.toBeInstanceOf(
+    TastikOfflineError,
+  );
+  await vi.waitFor(() => {
+    expect(storage.saved()?.clientState.mutations).toEqual([]);
+    expect(storage.saved()?.clientState.queries.map((query) => query.queryKey)).toEqual([
+      sessionKey,
+    ]);
+  });
+  stop();
+});
+
+test("a session for another account clears the previous account's lists", async () => {
+  await queryClient.fetchQuery(listsQueryOptions(client));
+  queryClient.setQueryData(sessionKey, {
+    account: {
+      id: "someone-else",
+      email: "someone@example.com",
+      emailVerified: true,
+      twoFactorEnabled: false,
+    },
+  });
+  await queryClient.fetchQuery(sessionQueryOptions(client));
+  expect(queryClient.getQueryData(listsQueryOptions(client).queryKey)).toBeUndefined();
+  expect(queryClient.getQueryData(listQueryOptions(client, listId).queryKey)).toBeUndefined();
+});

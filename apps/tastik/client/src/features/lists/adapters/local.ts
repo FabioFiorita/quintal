@@ -23,7 +23,6 @@ import {
   listSchema,
   listsSchema,
   moveItemSchema,
-  newItemDefaults,
   updateItemSchema,
   updateListSchema,
   type ApiErrorCode,
@@ -68,6 +67,7 @@ import {
   isEdit,
   itemOf,
   moved,
+  newItem,
   recordOf,
   withChanges,
   type ItemRecord,
@@ -244,19 +244,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     if (replayed) return checked(itemSchema, replayed);
     if (list.records.length >= itemsPerList) fail(409, "item_limit_reached");
     const createdAt = now();
-    const base = {
-      id,
-      listId,
-      name,
-      notes: "",
-      url: null,
-      tagId: null,
-      version: 1,
-      createdAt,
-      updatedAt: createdAt,
-    };
-    const item = withChanges({ ...base, kind, ...newItemDefaults[kind] } as Item, fields);
-    const created = { ...item, version: 1 };
+    const created = newItem(list, { id, kind, name, ...fields }, createdAt);
     replaceList({ ...list, updatedAt: createdAt, records: [...list.records, recordOf(created)] });
     return checked(itemSchema, created);
   }

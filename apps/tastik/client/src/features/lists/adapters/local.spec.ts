@@ -5,6 +5,7 @@ import { searchable, searchQueryOptions } from "../search.ts";
 import { listQueryOptions } from "../list.ts";
 import { moveItemMutationOptions } from "../move-item.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
+import { TastikApiError } from "../../../errors.ts";
 import { createLocalTastikClient } from "./local.ts";
 import { testTastikClient } from "./testing.ts";
 
@@ -83,14 +84,27 @@ test("shows an item change in the cached list before the server answers", async 
 test("puts the cached list back when an item change fails", async () => {
   const { client, list, detail, items } = await cachedList();
   const before = queryClient.getQueryData(detail.queryKey);
-  client.failNext("updateItem", new Error("Offline"));
+  const missing = new TastikApiError(404, { error: "item_not_found" });
+  client.failNext("updateItem", missing);
   const mutation = queryClient
     .getMutationCache()
     .build(queryClient, updateItemMutationOptions(client));
   await expect(
     mutation.execute({ listId: list.id, itemId: items[0]!.id, changes: { done: true } }),
-  ).rejects.toThrow("Offline");
+  ).rejects.toBe(missing);
   expect(queryClient.getQueryData(detail.queryKey)).toEqual(before);
+});
+
+test("sends a tick again after a dropped connection or a busy server", async () => {
+  const { client, list, items } = await cachedList();
+  client.failNext("updateItem", new TypeError("Failed to fetch"));
+  const mutation = queryClient
+    .getMutationCache()
+    .build(queryClient, { ...updateItemMutationOptions(client), retryDelay: 0 });
+  await expect(
+    mutation.execute({ listId: list.id, itemId: items[0]!.id, changes: { done: true } }),
+  ).resolves.toMatchObject({ done: true });
+  expect((await client.getList(list.id)).items[0]).toMatchObject({ done: true });
 });
 
 test("shows a move in the cached list before the server answers", async () => {

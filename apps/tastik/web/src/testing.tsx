@@ -63,6 +63,10 @@ export function useTestApp(width: number) {
       purchases: state.purchases.purchases,
     };
     const queryClient = createTastikQueryClient();
+    queryClient.setDefaultOptions({
+      ...queryClient.getDefaultOptions(),
+      mutations: { retryDelay: 0 },
+    });
     state.router = createTastikRouter(
       integrations,
       locale,
