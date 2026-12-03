@@ -14,7 +14,7 @@ export function features() {
             signIn: { title: t("signIn.title"), sendCode: t("signIn.sendCode") },
             lists: { title: t("lists.title"), empty: t("lists.empty") },
             account: { title: t("account.title"), deleteAccount: t("deleteAccount.action") },
-            paywall: { title: t("paywall.title"), checkAgain: t("paywall.checkAgain") },
+            paywall: { title: t("paywall.title"), restore: t("paywall.restore") },
             error: { title: t("app.unexpectedError"), retry: t("app.retry") },
           },
         ];

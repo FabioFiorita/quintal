@@ -76,5 +76,9 @@ export function createRevenueCatPurchases(
         throw new PurchaseFailedError(error);
       }
     },
+    async restore(user) {
+      await signInAs(user);
+      await Purchases.restorePurchases();
+    },
   };
 }

@@ -32,6 +32,7 @@ export function createLocalPurchases({
       onBought?.();
       return "bought";
     },
+    async restore() {},
   };
   return {
     purchases,

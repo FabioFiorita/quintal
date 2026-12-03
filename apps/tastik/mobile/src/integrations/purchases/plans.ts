@@ -14,6 +14,7 @@ export type PurchaseOutcome = "bought" | "cancelled";
 export interface Purchases {
   plans(user: PurchasesUserId): Promise<Plan[]>;
   buy(user: PurchasesUserId, planId: string): Promise<PurchaseOutcome>;
+  restore(user: PurchasesUserId): Promise<void>;
 }
 
 export class PurchaseFailedError extends Error {

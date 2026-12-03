@@ -19,6 +19,11 @@ export function testPurchases(create: () => Purchases | Promise<Purchases>) {
     }
   });
 
+  test("restores the store's purchases for the signed-in account", async () => {
+    const purchases = await create();
+    await expect(purchases.restore(accountOne)).resolves.toBeUndefined();
+  });
+
   test("offers the same plans after the account changes", async () => {
     const purchases = await create();
     const first = await purchases.plans(accountOne);
