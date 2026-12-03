@@ -6,7 +6,11 @@ import { buildDesktop, desktopDirectory, refuseInMemoryClient } from "./build.ts
 
 const exec = promisify(execFile);
 const { values } = parseArgs({
-  options: { mac: { type: "boolean" }, linux: { type: "boolean" } },
+  options: {
+    mac: { type: "boolean" },
+    linux: { type: "boolean" },
+    server: { type: "string", default: "development" },
+  },
 });
 const targets = [
   ...(values.linux || !values.mac ? ["--linux"] : []),
@@ -17,7 +21,11 @@ const electron = JSON.parse(
   await readFile(join(desktopDirectory, "node_modules/electron/package.json"), "utf8"),
 ) as { version: string };
 
-await buildDesktop(join(desktopDirectory, "dist/app"));
+const server = values.server;
+if (server !== "development" && server !== "production") {
+  throw new Error(`--server takes development or production, not ${server}.`);
+}
+await buildDesktop(join(desktopDirectory, "dist/app"), server);
 await refuseInMemoryClient(join(desktopDirectory, "dist/app"));
 const { stdout, stderr } = await exec(
   join(desktopDirectory, "node_modules/.bin/electron-builder"),

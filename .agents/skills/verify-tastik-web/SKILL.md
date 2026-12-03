@@ -70,7 +70,7 @@ The run starts signed in as you@example.com with no lists: the app uses the
 client's local adapter, which keeps the account and lists in memory until the
 page reloads. `sign-in-code <email>` prints the code the local adapter "sent"
 to that address, so the sign-in screen can be walked without email. The real
-adapter, with emailed codes, runs only on tastik.fabiofiorita.com. agent-browser refuses to click
+adapter, with emailed codes, runs only on dev.tastik.fabiofiorita.com. agent-browser refuses to click
 the small buttons whose touch area is widened with `::after` (the stepper's −
 and +, a kanban item's stage pill); press them through the browser tests, or
 focus them and press Enter.

@@ -6,12 +6,17 @@ Verify marketing-site changes with the [verify-tastik-site skill](../../.agents/
 
 ## Hosting
 
-Every part is served from `tastik.fabiofiorita.com` on Cloudflare Workers. The site Worker owns the custom domain. Other Workers claim paths with zone routes, which take precedence over the custom domain:
+Each environment is one Worker, built from `server/wrangler.jsonc`, that answers `/api` with the Hono app and serves the web app at `/app` from Workers Static Assets. The marketing site is its own Worker and owns `tastik.fabiofiorita.com`.
 
-- The server (`tastik-server`) has the route `tastik.fabiofiorita.com/api/*`, and every endpoint lives under `/api`.
-- The web app is an assets Worker with two routes, `tastik.fabiofiorita.com/app` and `tastik.fabiofiorita.com/app/*`. A single `/app*` pattern would also take site paths such as `/apple-touch-icon.png`. Build it with the base `/app/` into `dist/app/`, and copy `index.html` to the root of `dist`: single-page-application fallback serves the root `index.html` for deep links like `/app/lists/<id>`. `pnpm --filter @tastik/web deploy` builds and deploys it that way.
+- **local:** `wrangler dev` and the test app, with a local D1 per run.
+- **development:** the Worker `tastik-development` owns `dev.tastik.fabiofiorita.com`, with the D1 `tastik-development`. Its data can be wiped. Deploy with `pnpm --filter @tastik/server run deploy:development`, which builds the web app, applies the migrations and deploys. Preview phone builds and packaged desktop apps talk to it.
+- **production:** the Worker `tastik-production` claims `tastik.fabiofiorita.com/api/*`, `/app` and `/app/*` with zone routes, which take precedence over the site's custom domain, and uses the D1 `tastik`. A single `/app*` pattern would also take site paths such as `/apple-touch-icon.png`. It stays offline until the owner approves the first release.
 
-After deploying any part, check that the site's home page, `/pt-BR` and `/privacy` still load.
+The web app is built with the base `/app/` into `web/dist/app/`, and its `index.html` is copied to the root of `web/dist`: single-page-application fallback serves the root `index.html` for deep links like `/app/lists/<id>`. The Worker runs first for `/api/*` and for `/`, which it redirects to `/app/`.
+
+Each environment has its own secrets, set from the owner's 1Password Environment with `secret pipe Personal TASTIK_… -- pnpm wrangler secret put … --env <environment>`. Creating a Cloudflare resource means deleting the earlier one it replaces.
+
+After deploying production, check that the site's home page, `/pt-BR` and `/privacy` still load.
 
 ## Subscriptions
 

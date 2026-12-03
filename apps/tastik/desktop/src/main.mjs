@@ -2,18 +2,18 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { app, BrowserWindow, ipcMain, protocol, safeStorage, session, shell } from "electron";
 import { rendererFile } from "./files.mjs";
+import { server } from "./server.mjs";
 import { desktopSession, isToken } from "./session.mjs";
 
 const scheme = "tastik";
 const appUrl = `${scheme}://app/`;
-const api = "https://tastik.fabiofiorita.com";
 const csp = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   "img-src 'self'",
-  `connect-src 'self' ${api} https://api.revenuecat.com https://us.i.posthog.com`,
+  `connect-src 'self'${server ? ` ${server}` : ""} https://api.revenuecat.com https://us.i.posthog.com`,
   "base-uri 'none'",
   "form-action 'none'",
   "frame-ancestors 'none'",
