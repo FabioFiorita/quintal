@@ -1,4 +1,5 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
+import { cors } from "hono/cors";
 import { healthSchema, type ApiError } from "@tastik/contracts";
 import { authRoute, type AccountsDependencies } from "./features/accounts/routes/auth.ts";
 import { ListsError } from "./features/lists/domain.ts";
@@ -24,9 +25,22 @@ const health = createRoute({
   },
 });
 
+export const desktopOrigin = "tastik://app";
+
 export function createApp() {
-  return new OpenAPIHono<{ Bindings: ListsDependencies & AccountsDependencies }>()
-    .basePath("/api")
+  const app = new OpenAPIHono<{ Bindings: ListsDependencies & AccountsDependencies }>().basePath(
+    "/api",
+  );
+  app.use(
+    cors({
+      origin: [desktopOrigin],
+      allowMethods: ["GET", "POST", "PATCH", "DELETE"],
+      allowHeaders: ["authorization", "content-type"],
+      exposeHeaders: ["set-auth-token"],
+      maxAge: 600,
+    }),
+  );
+  return app
     .onError((error, context) => {
       if (error instanceof ListsError) {
         return context.json({ error: error.code } satisfies ApiError, statusFor[error.code]);

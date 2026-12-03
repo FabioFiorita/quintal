@@ -2,7 +2,7 @@ import { fileURLToPath, URL as NodeURL } from "node:url";
 import { limits } from "@tastik/contracts";
 import { getPlatformProxy } from "wrangler";
 import { readMigrations } from "./scripts/migrations.ts";
-import { createApp } from "./src/app.ts";
+import { createApp, desktopOrigin } from "./src/app.ts";
 import { createAuth } from "./src/features/accounts/auth.ts";
 import type { SignInCodeMessage } from "./src/features/accounts/email.ts";
 import { accountStore } from "./src/features/accounts/store.ts";
@@ -35,7 +35,7 @@ export async function createTestApp(
       database: accountStore(db),
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
       baseURL: testOrigin,
-      trustedOrigins: [testOrigin],
+      trustedOrigins: [testOrigin, desktopOrigin],
       sendSignInCode: async (message) => {
         sent.push(message);
         overrides.onSignInCode?.(message);

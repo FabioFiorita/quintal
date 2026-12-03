@@ -1,5 +1,5 @@
 import { limits } from "@tastik/contracts";
-import { createApp } from "./app.ts";
+import { createApp, desktopOrigin } from "./app.ts";
 import { createAuth } from "./features/accounts/auth.ts";
 import { resendSignInCodes } from "./features/accounts/email.ts";
 import { accountStore } from "./features/accounts/store.ts";
@@ -14,7 +14,7 @@ export default {
       database: accountStore(env.DB),
       secret: env.BETTER_AUTH_SECRET,
       baseURL: origin,
-      trustedOrigins: [origin],
+      trustedOrigins: [origin, desktopOrigin],
       sendSignInCode: resendSignInCodes(env.RESEND_API_KEY),
     });
     return app.fetch(request, {
