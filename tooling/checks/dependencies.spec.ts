@@ -82,6 +82,19 @@ test("a ruled-out tool in the catalog fails even when no package uses it", () =>
   ]);
 });
 
+test("RevenueCat's React Native SDK stays on a version CocoaPods can install", () => {
+  const problems = (version: string) =>
+    dependencyProblems([], {
+      "react-native-purchases": version,
+      "react-native-purchases-ui": version,
+    });
+  expect(problems("12.1.0")).toEqual([
+    expect.stringContaining("pins react-native-purchases to 12.1.0. Keep it below 12.0.0"),
+    expect.stringContaining("pins react-native-purchases-ui to 12.1.0. Keep it below 12.0.0"),
+  ]);
+  expect(problems("11.1.1")).toEqual([]);
+});
+
 test("a version written in a package instead of the catalog fails", () => {
   expect(
     dependencyProblems([manifest({ devDependencies: { "left-pad": "^1.3.0" } })], catalog),

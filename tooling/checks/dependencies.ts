@@ -249,6 +249,20 @@ export const settledChoices: readonly Choice[] = [
   },
 ];
 
+interface VersionLimit {
+  readonly names: readonly string[];
+  readonly belowMajor: number;
+  readonly why: string;
+}
+
+export const versionLimits: readonly VersionLimit[] = [
+  {
+    names: ["react-native-purchases", "react-native-purchases-ui"],
+    belowMajor: 12,
+    why: "version 12 installs on iOS only through Swift Package Manager, while the mobile apps install their native modules with CocoaPods (Expo SDK 58 supports SPM only as a preview), so pod install fails on EAS. Move the app to Swift Package Manager before raising it.",
+  },
+];
+
 const exactVersion = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const builtCode = /\.(?:[cm]?jsx?|d\.[cm]?ts)$/;
 
@@ -279,6 +293,12 @@ export function dependencyProblems(
   for (const [name, version] of Object.entries(catalog)) {
     const choice = rejectedBy(name);
     if (choice) problems.push(rejection(name, choice, `The catalog in ${catalogFile}`));
+    const limit = versionLimits.find(({ names }) => names.includes(name));
+    if (limit && Number.parseInt(version, 10) >= limit.belowMajor) {
+      problems.push(
+        `The catalog in ${catalogFile} pins ${name} to ${version}. Keep it below ${limit.belowMajor}.0.0: ${limit.why}`,
+      );
+    }
     if (!exactVersion.test(version)) {
       problems.push(
         `The catalog in ${catalogFile} pins ${name} to "${version}". Pin one exact version, like "1.2.3", so every install and every product runs the same release.`,
