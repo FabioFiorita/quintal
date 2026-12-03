@@ -11,7 +11,9 @@ export function boardColumns(items: readonly Item[]): Columns {
 function places(columns: Readonly<Record<string, readonly string[]>>) {
   const found = new Map<string, { stage: string; previous?: string; next?: string }>();
   for (const [stage, ids] of Object.entries(columns)) {
-    ids.forEach((id, index) => found.set(id, { stage, previous: ids[index - 1], next: ids[index + 1] }));
+    ids.forEach((id, index) =>
+      found.set(id, { stage, previous: ids[index - 1], next: ids[index + 1] }),
+    );
   }
   return found;
 }

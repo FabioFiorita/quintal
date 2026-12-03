@@ -2,7 +2,13 @@ import { useDeleteItem, useMoveItem } from "@tastik/client";
 import { stages, type Item, type Stage } from "@tastik/contracts";
 import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
-import { Board, BoardCard, BoardColumn, type BoardLists, type BoardMessage } from "../../ui/board.tsx";
+import {
+  Board,
+  BoardCard,
+  BoardColumn,
+  type BoardLists,
+  type BoardMessage,
+} from "../../ui/board.tsx";
 import { Button } from "../../ui/button.tsx";
 import { boardColumns, movedCard } from "./kanban.ts";
 
@@ -33,10 +39,21 @@ export function KanbanBoard({ listId, items }: { listId: string; items: readonly
       <p id={hint} hidden>
         {t("try.cardHint")}
       </p>
-      <Board lists={columns} onListsChange={arrange} order={stages} listLabel={label} message={message}>
+      <Board
+        lists={columns}
+        onListsChange={arrange}
+        order={stages}
+        listLabel={label}
+        message={message}
+      >
         {({ lists }) =>
           stages.map((stage) => (
-            <BoardColumn key={stage} value={stage} title={label(stage)} titleId={`${hint}-${stage}`}>
+            <BoardColumn
+              key={stage}
+              value={stage}
+              title={label(stage)}
+              titleId={`${hint}-${stage}`}
+            >
               {(lists[stage] ?? []).map((id) => (
                 <BoardCard key={id} value={id} label={names.get(id) ?? ""} hint={hint}>
                   <Button

@@ -12,7 +12,11 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
   test("shows each list with its kind and progress", async () => {
     open("/", {
       lists: [
-        { name: "Lisbon trip", kind: "simple", items: [{ name: "Passport", done: true }, { name: "Charger" }] },
+        {
+          name: "Lisbon trip",
+          kind: "simple",
+          items: [{ name: "Passport", done: true }, { name: "Charger" }],
+        },
         { name: "Trip costs", kind: "calculator" },
       ],
     });
@@ -58,7 +62,9 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     open("/");
     await name().fill("   ");
     await create().click();
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Give it a name, up to 120 characters.");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Give it a name, up to 120 characters.");
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
 

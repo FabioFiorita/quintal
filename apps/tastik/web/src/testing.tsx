@@ -46,7 +46,10 @@ export function useTestApp(width: number) {
   ) {
     state.client = createLocalTastikClient({ lists });
     before?.(state.client);
-    const integrations = { analytics: state.analytics.analytics, reporting: state.errors.reporting };
+    const integrations = {
+      analytics: state.analytics.analytics,
+      reporting: state.errors.reporting,
+    };
     state.router = createTastikRouter(
       integrations,
       locale,

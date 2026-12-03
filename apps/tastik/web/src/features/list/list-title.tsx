@@ -18,7 +18,10 @@ export function ListTitle({ list }: { list: ListDetail }) {
     event.preventDefault();
     const parsed = updateListSchema.safeParse({ name: draft });
     if (!parsed.success) return;
-    rename.mutate({ listId: list.id, changes: parsed.data }, { onSuccess: () => setDraft(undefined) });
+    rename.mutate(
+      { listId: list.id, changes: parsed.data },
+      { onSuccess: () => setDraft(undefined) },
+    );
   }
 
   if (draft !== undefined) {

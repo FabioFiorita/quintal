@@ -4,6 +4,9 @@ import shared from "../../../tooling/vitest.shared.ts";
 export default mergeConfig(
   shared,
   defineConfig({
-    test: { include: ["*.spec.ts", "src/**/*.spec.ts"], exclude: ["src/integrations/**/posthog.spec.ts"] },
+    test: {
+      include: ["*.spec.ts", "src/**/*.spec.ts"],
+      exclude: ["src/integrations/**/posthog.spec.ts"],
+    },
   }),
 );

@@ -10,7 +10,10 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
   async function openList(lists: ListSeed[], locale?: "en" | "pt-BR") {
     const client = open("/", { lists, locale });
     const [summary] = await client.listLists();
-    await state.router.router.navigate({ to: "/lists/$listId", params: { listId: summary?.id ?? "" } });
+    await state.router.router.navigate({
+      to: "/lists/$listId",
+      params: { listId: summary?.id ?? "" },
+    });
     return { client, listId: summary?.id ?? "" };
   }
 
@@ -37,7 +40,9 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     ]);
     await page.getByRole("button", { name: "Eggs, more" }).click();
     await expect.element(page.getByText("12", { exact: true })).toBeVisible();
-    await expect.poll(async () => (await client.getList(listId)).items[0]).toMatchObject({ count: 12 });
+    await expect
+      .poll(async () => (await client.getList(listId)).items[0])
+      .toMatchObject({ count: 12 });
   });
 
   test("adds up amounts and writes a refund with a minus sign", async () => {
@@ -51,7 +56,9 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       .element(page.getByRole("button", { name: "Museum refund, amount" }))
       .toHaveTextContent("−18");
     await expect.element(page.getByText("402", { exact: true })).toBeVisible();
-    await expect.poll(async () => (await client.getList(listId)).items[1]).toMatchObject({ amount: -18 });
+    await expect
+      .poll(async () => (await client.getList(listId)).items[1])
+      .toMatchObject({ amount: -18 });
   });
 
   test("moves kanban cards with the keyboard and keeps the order", async () => {
@@ -70,7 +77,9 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await userEvent.keyboard(" ");
     await expect.element(page.getByText("Kanban · 0 of 2 done")).toBeVisible();
     await expect
-      .poll(async () => (await client.getList(listId)).items.map((item) => item.kind === "kanban" && item.stage))
+      .poll(async () =>
+        (await client.getList(listId)).items.map((item) => item.kind === "kanban" && item.stage),
+      )
       .toEqual(["todo", "doing"]);
   });
 

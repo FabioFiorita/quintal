@@ -188,7 +188,8 @@ export default {
   "lists.namePlaceholder": "Mercado, uma viagem, um projeto…",
   "lists.create": "Criar lista",
   "lists.invalidName": "Dê um nome, com até 120 caracteres.",
-  "lists.limitReached": "Você já tem todas as listas que o Tastik guarda. Apague uma para criar outra.",
+  "lists.limitReached":
+    "Você já tem todas as listas que o Tastik guarda. Apague uma para criar outra.",
   "lists.saveFailure": "Não foi salvo. Tente de novo.",
   "list.back": "Suas listas",
   "list.loading": "Abrindo a lista…",
@@ -204,5 +205,6 @@ export default {
   "list.itemKind": "Tipo de item",
   "list.deleteItem": "Apagar {{name}}",
   "list.amount": "{{name}}, valor",
-  "list.itemLimitReached": "Esta lista já tem todos os itens que cabem. Apague alguns para adicionar mais.",
+  "list.itemLimitReached":
+    "Esta lista já tem todos os itens que cabem. Apague alguns para adicionar mais.",
 } as const satisfies Record<keyof typeof en, string>;

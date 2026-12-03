@@ -1,10 +1,10 @@
 import { useLists } from "@tastik/client";
+import { numbers } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
 import { Button } from "../../ui/button.tsx";
 import { ListLink } from "../../ui/link-row.tsx";
 import { Notice } from "../../ui/notice.tsx";
 import { AppPage } from "../../app-page.tsx";
-import { numbers } from "../list/numbers.ts";
 import { CreateListForm } from "./create-list-form.tsx";
 
 export function ListsScreen() {

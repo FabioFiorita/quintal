@@ -1,11 +1,11 @@
 import { useDeleteItem, useUpdateItem } from "@tastik/client";
 import { limits, stages, type Item } from "@tastik/contracts";
+import { numbers } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
 import { AmountInput } from "../../ui/amount-input.tsx";
 import { Button } from "../../ui/button.tsx";
 import { Checkbox } from "../../ui/checkbox.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
-import { numbers } from "./numbers.ts";
 
 export function ItemRow({ item }: { item: Item }) {
   const { t, locale } = useLanguage();

@@ -1,5 +1,6 @@
 import { listTotal, useList } from "@tastik/client";
 import { getRouteApi, Link } from "@tanstack/react-router";
+import { numbers } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
 import { Button } from "../../ui/button.tsx";
 import { Notice } from "../../ui/notice.tsx";
@@ -9,7 +10,6 @@ import { AddItemForm } from "./add-item-form.tsx";
 import { ItemRow } from "./item-row.tsx";
 import { KanbanBoard } from "./kanban-board.tsx";
 import { ListTitle } from "./list-title.tsx";
-import { numbers } from "./numbers.ts";
 
 const route = getRouteApi("/lists/$listId");
 
