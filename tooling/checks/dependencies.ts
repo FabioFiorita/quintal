@@ -1,4 +1,4 @@
-import { globSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export interface Manifest {
@@ -353,6 +353,22 @@ export function readWorkspace(directory: string, patterns: readonly string[]): M
     }));
 }
 
+export const checkWorkflowFile = ".github/workflows/check.yml";
+
+export function browserImageProblems(
+  workflow: string,
+  catalog: Readonly<Record<string, string>>,
+): string[] {
+  const playwright = catalog["playwright"];
+  if (!playwright) return [];
+  const expected = `mcr.microsoft.com/playwright:v${playwright}-noble`;
+  const image = /mcr\.microsoft\.com\/playwright:\S+/.exec(workflow)?.[0];
+  if (image === expected) return [];
+  return [
+    `${checkWorkflowFile} runs the check job in ${image ?? "no Playwright image"}, but the catalog in ${catalogFile} pins playwright to ${playwright}. The job runs in Playwright's own image so WebKit's system libraries and the browsers come preinstalled, and each image carries only the browsers its Playwright version expects. Set the job's container to ${expected}.`,
+  ];
+}
+
 export interface InstallConfig {
   readonly workspaceDir?: string;
   readonly workspacePackagePatterns?: readonly string[];
@@ -365,7 +381,12 @@ export function checkInstall(config: InstallConfig): void {
     ...readWorkspace(config.workspaceDir, ["."]),
     ...readWorkspace(config.workspaceDir, config.workspacePackagePatterns ?? []),
   ];
-  const problems = dependencyProblems(manifests, config.catalogs?.default ?? {});
+  const catalog = config.catalogs?.default ?? {};
+  const workflow = join(config.workspaceDir, checkWorkflowFile);
+  const problems = [
+    ...dependencyProblems(manifests, catalog),
+    ...(existsSync(workflow) ? browserImageProblems(readFileSync(workflow, "utf8"), catalog) : []),
+  ];
   if (problems.length > 0) {
     throw new Error(`Quintal's dependency check failed:\n- ${problems.join("\n- ")}`);
   }
