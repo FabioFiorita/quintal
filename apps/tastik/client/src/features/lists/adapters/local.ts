@@ -157,6 +157,10 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   return {
     ...account.methods,
     ...subscription.methods,
+    async deleteAccount() {
+      await account.methods.deleteAccount();
+      lists = [];
+    },
     lastCode: account.lastCode,
     subscribe: subscription.subscribe,
     holdNext(operation: Operation) {

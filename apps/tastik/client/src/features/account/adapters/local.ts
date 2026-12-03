@@ -34,13 +34,20 @@ function randomCode() {
 
 export function localAccount(
   options: LocalAccountOptions,
-  runNext: (operation: "sendSignInCode" | "signIn" | "signOut" | "session") => Promise<void>,
+  runNext: (
+    operation: "sendSignInCode" | "signIn" | "signOut" | "deleteAccount" | "session",
+  ) => Promise<void>,
 ) {
   let email = options.account === undefined ? "you@example.com" : options.account;
   const codes = new Map<string, PendingCode>();
   const now = () => Date.parse(options.now?.() ?? new Date().toISOString());
+  const deletions = new Map<string, number>();
+  const idFor = (address: string) => {
+    const deleted = deletions.get(address) ?? 0;
+    return deleted === 0 ? `local-${address}` : `local-${address}-${deleted + 1}`;
+  };
   const session = (address: string): Session => ({
-    account: { id: `local-${address}`, email: address },
+    account: { id: idFor(address), email: address },
   });
 
   return {
@@ -81,6 +88,12 @@ export function localAccount(
       },
       async signOut() {
         await runNext("signOut");
+        email = null;
+      },
+      async deleteAccount() {
+        await runNext("deleteAccount");
+        if (email === null) fail(401, "not_signed_in");
+        deletions.set(email, (deletions.get(email) ?? 0) + 1);
         email = null;
       },
       async session(signal?: AbortSignal) {

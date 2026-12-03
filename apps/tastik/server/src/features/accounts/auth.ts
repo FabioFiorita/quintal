@@ -9,6 +9,7 @@ export interface AuthOptions {
   baseURL: string;
   trustedOrigins: string[];
   sendSignInCode: SendSignInCode;
+  deleteAccountData: (accountId: string) => Promise<void>;
 }
 
 export function createAuth({
@@ -17,6 +18,7 @@ export function createAuth({
   baseURL,
   trustedOrigins,
   sendSignInCode,
+  deleteAccountData,
 }: AuthOptions) {
   const auth = betterAuth({
     database,
@@ -24,6 +26,13 @@ export function createAuth({
     baseURL,
     basePath: "/api/auth",
     trustedOrigins,
+    session: { freshAge: 0 },
+    user: {
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async (user) => deleteAccountData(user.id),
+      },
+    },
     plugins: [
       bearer(),
       emailOTP({
