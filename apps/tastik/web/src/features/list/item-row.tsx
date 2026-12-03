@@ -8,7 +8,7 @@ import { Button } from "../../ui/shadcn/button.tsx";
 import { Checkbox } from "../../ui/shadcn/checkbox.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
 
-export function ItemRow({ item }: { item: Item }) {
+export function ItemRow({ item, hideCheckbox }: { item: Item; hideCheckbox: boolean }) {
   const { t, locale } = useLanguage();
   const update = useUpdateItem();
   const removal = useDeleteItem();
@@ -24,7 +24,7 @@ export function ItemRow({ item }: { item: Item }) {
       className="group flex min-h-14 animate-arrive items-center gap-3 border-b py-1.5 last:border-b-0"
       data-done={done ? "" : undefined}
     >
-      {item.kind === "kanban" ? null : (
+      {item.kind === "kanban" || hideCheckbox ? null : (
         <Checkbox
           className="size-5"
           checked={item.done}

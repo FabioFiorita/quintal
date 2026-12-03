@@ -112,6 +112,94 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     expect((await client.getList(listId)).items.map((item) => item.name)).toEqual(["Passport"]);
   });
 
+  const rowNames = () =>
+    [...document.querySelectorAll("main section ul > li")].map(
+      (row) => row.querySelector("span.flex-1")?.textContent,
+    );
+
+  test("picks the list's icon and colour", async () => {
+    const { client, listId } = await openList([{ name: "Groceries", kind: "simple" }]);
+    await page.getByRole("button", { name: "List options" }).click();
+    await page.getByRole("button", { name: "Cart" }).click();
+    await page.getByRole("button", { name: "Green" }).click();
+    await expect
+      .element(page.getByRole("button", { name: "Cart" }))
+      .toHaveAttribute("aria-pressed", "true");
+    await expect
+      .poll(async () => {
+        const { icon, color } = await client.getList(listId);
+        return { icon, color };
+      })
+      .toEqual({ icon: "cart", color: "green" });
+  });
+
+  test("changes the kind and back, keeping kanban stages", async () => {
+    const { client, listId } = await openList([
+      {
+        name: "Kitchen",
+        kind: "kanban",
+        items: [{ name: "Order the sink", stage: "done" }, { name: "Paint the ceiling" }],
+      },
+    ]);
+    await page.getByRole("button", { name: "List options" }).click();
+    await page.getByRole("radio", { name: "Simple" }).click();
+    await expect.element(page.getByText("Simple · 1 of 2 done")).toBeVisible();
+    await page.getByRole("radio", { name: "Kanban" }).click();
+    await expect
+      .poll(async () =>
+        (await client.getList(listId)).items.map((item) => item.kind === "kanban" && item.stage),
+      )
+      .toEqual(["done", "todo"]);
+  });
+
+  test("hides the checkboxes and the total when asked", async () => {
+    const { client, listId } = await openList([
+      { name: "Trip costs", kind: "calculator", items: [{ name: "Flat", amount: 420 }] },
+    ]);
+    await expect.element(page.getByRole("checkbox", { name: "Flat" })).toBeVisible();
+    await expect.element(page.getByText("Total")).toBeVisible();
+    await page.getByRole("button", { name: "List options" }).click();
+    await page.getByRole("switch", { name: "Hide checkboxes" }).click();
+    await page.getByRole("switch", { name: "Show the total" }).click();
+    await page.getByRole("button", { name: "Close", exact: true }).first().click();
+    await expect.element(page.getByRole("checkbox", { name: "Flat" })).not.toBeInTheDocument();
+    await expect.element(page.getByText("Total")).not.toBeInTheDocument();
+    await expect
+      .poll(async () => {
+        const { hideCheckboxes, showTotal } = await client.getList(listId);
+        return { hideCheckboxes, showTotal };
+      })
+      .toEqual({ hideCheckboxes: true, showTotal: false });
+  });
+
+  test("hides completed items and sorts the rest, for this person", async () => {
+    const { client, listId } = await openList([
+      {
+        name: "Groceries",
+        kind: "simple",
+        items: [{ name: "Apples" }, { name: "Milk", done: true }, { name: "Bread" }],
+      },
+    ]);
+    await page.getByRole("switch", { name: "Show completed items" }).click();
+    await expect.poll(rowNames).toEqual(["Apples", "Bread"]);
+    await page.getByRole("button", { name: "Sort items: My order · Top first" }).click();
+    await page.getByRole("menuitemradio", { name: "Name" }).click();
+    await page.getByRole("menuitemradio", { name: "Z to A" }).click();
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(rowNames).toEqual(["Bread", "Apples"]);
+    await expect
+      .poll(async () => (await client.getList(listId)).preferences)
+      .toEqual({ showCompleted: false, itemSort: { by: "name", ascending: false } });
+  });
+
+  test("says so when every item is done and completed items are hidden", async () => {
+    await openList([{ name: "Errands", kind: "simple", items: [{ name: "Post", done: true }] }]);
+    await page.getByRole("switch", { name: "Show completed items" }).click();
+    await expect
+      .element(page.getByText("Everything here is done. Completed items are hidden."))
+      .toBeVisible();
+  });
+
   test("renames the list", async () => {
     const { client, listId } = await openList([{ name: "Lisbon", kind: "simple" }]);
     await page.getByRole("button", { name: "Rename" }).click();

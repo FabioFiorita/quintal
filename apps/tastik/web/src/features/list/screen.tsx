@@ -1,6 +1,7 @@
 import {
   TastikApiError,
   listTotal,
+  visibleItems,
   useItemChangeFailure,
   useList,
   useListChangeFailure,
@@ -18,6 +19,7 @@ import { AddItemForm } from "./add-item-form.tsx";
 import { ItemRow } from "./item-row.tsx";
 import { KanbanBoard } from "./kanban-board.tsx";
 import { ListTitle } from "./list-title.tsx";
+import { ListView } from "./list-view.tsx";
 
 const route = getRouteApi("/_signedIn/lists/$listId");
 
@@ -69,6 +71,7 @@ export function ListScreen() {
   }
 
   const total = listTotal(detail.items);
+  const shown = visibleItems(detail.items, detail.preferences);
   const showTotal = detail.showTotal && detail.items.some((item) => item.kind === "calculator");
 
   return (
@@ -96,14 +99,19 @@ export function ListScreen() {
                 total: number(detail.itemCount),
               })}
             </p>
+            {detail.kind === "kanban" || detail.items.length === 0 ? null : (
+              <ListView list={detail} />
+            )}
             {detail.items.length === 0 ? (
               <p className="py-4 text-muted-foreground">{t("list.empty")}</p>
             ) : detail.kind === "kanban" ? (
               <KanbanBoard listId={detail.id} items={detail.items} />
+            ) : shown.length === 0 ? (
+              <p className="py-4 text-muted-foreground">{t("list.allHidden")}</p>
             ) : (
               <ul className="grid content-start">
-                {detail.items.map((item) => (
-                  <ItemRow key={item.id} item={item} />
+                {shown.map((item) => (
+                  <ItemRow key={item.id} item={item} hideCheckbox={detail.hideCheckboxes} />
                 ))}
               </ul>
             )}
