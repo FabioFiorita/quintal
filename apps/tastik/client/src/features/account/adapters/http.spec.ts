@@ -68,3 +68,20 @@ test("slows down repeated code requests", async () => {
   const client = createTastikClient(url, { fetch: server.fetch });
   await rejectsWith(client.sendSignInCode({ email: "ada@example.com" }), 429, "too_many_requests");
 });
+
+test("deleting an account removes its lists, items, sessions and subscription from the server", async () => {
+  await server.reset();
+  const client = createTastikClient(url, { fetch: server.fetch, session: memorySessionStore() });
+  await client.sendSignInCode({ email: "gone@example.com" });
+  await client.signIn({
+    email: "gone@example.com",
+    code: server.lastCode("gone@example.com")?.code ?? "",
+  });
+  const list = await client.createList({ name: "Packing", kind: "simple" });
+  await client.createItem(list.id, { name: "Passport" });
+  await client.subscription();
+  await client.deleteAccount();
+  for (const table of ["lists", "items", "session", "user", "subscriptions"] as const) {
+    expect(await server.rowsIn(table), table).toBe(0);
+  }
+});

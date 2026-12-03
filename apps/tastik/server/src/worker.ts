@@ -12,12 +12,14 @@ const origin = "https://tastik.fabiofiorita.com";
 
 export default {
   fetch(request, env) {
+    const lists = listStore(env.DB);
     const auth = createAuth({
       database: accountStore(env.DB),
       secret: env.BETTER_AUTH_SECRET,
       baseURL: origin,
       trustedOrigins: [origin, desktopOrigin],
       sendSignInCode: resendSignInCodes(env.RESEND_API_KEY),
+      deleteAccountData: (accountId) => lists.deleteOwnedBy(accountId),
     });
     return app.fetch(request, {
       auth,
@@ -25,7 +27,7 @@ export default {
         const key = incoming.headers.get("cf-connecting-ip") ?? "unknown";
         return (await env.SIGN_IN_CODES.limit({ key })).success;
       },
-      lists: listStore(env.DB),
+      lists,
       newId: () => crypto.randomUUID(),
       now: () => new Date().toISOString(),
       accountId: auth.accountId,

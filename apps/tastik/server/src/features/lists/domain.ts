@@ -83,6 +83,7 @@ export interface ListStore {
   insertList(ownerId: string, list: List): Promise<void>;
   updateList(list: List): Promise<void>;
   deleteList(listId: string): Promise<void>;
+  deleteOwnedBy(ownerId: string): Promise<void>;
   insertItem(item: Item): Promise<void>;
   updateItem(item: Item): Promise<void>;
   moveItem(item: Item, before: string | null): Promise<void>;

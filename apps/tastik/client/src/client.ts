@@ -27,6 +27,7 @@ export interface TastikClient {
   sendSignInCode(input: SendSignInCode): Promise<void>;
   signIn(input: SignIn): Promise<Session>;
   signOut(): Promise<void>;
+  deleteAccount(): Promise<void>;
   session(signal?: AbortSignal): Promise<Session | null>;
   subscription(signal?: AbortSignal): Promise<Subscription>;
 }

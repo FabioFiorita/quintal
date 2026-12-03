@@ -1,5 +1,9 @@
 export type { TastikClient } from "./client.ts";
 export {
+  deleteAccountMutationOptions,
+  useDeleteAccount,
+} from "./features/account/delete-account.ts";
+export {
   sendSignInCodeMutationOptions,
   useSendSignInCode,
 } from "./features/account/send-sign-in-code.ts";

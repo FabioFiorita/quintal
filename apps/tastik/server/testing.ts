@@ -39,6 +39,7 @@ export async function createTestApp(
       unreachable: false,
       checks: 0,
     };
+    const lists = listStore(db);
     const auth = createAuth({
       database: accountStore(db),
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
@@ -48,12 +49,13 @@ export async function createTestApp(
         sent.push(message);
         overrides.onSignInCode?.(message);
       },
+      deleteAccountData: (accountId) => lists.deleteOwnedBy(accountId),
     });
     const app = createApp();
     const dependencies = {
       auth,
       allowSignInCode: async () => !blocked.signInCodes,
-      lists: listStore(db),
+      lists,
       newId: overrides.newId ?? (() => crypto.randomUUID()),
       now: overrides.now ?? (() => new Date().toISOString()),
       accountId: auth.accountId,
@@ -77,6 +79,12 @@ export async function createTestApp(
       store,
       lastCode(email: string) {
         return sent.findLast((message) => message.email === email);
+      },
+      async rowsIn(table: "lists" | "items" | "session" | "user" | "subscriptions") {
+        const row = await db
+          .prepare(`SELECT count(*) AS rows FROM "${table}"`)
+          .first<{ rows: number }>();
+        return row?.rows ?? 0;
       },
       async reset() {
         sent.length = 0;

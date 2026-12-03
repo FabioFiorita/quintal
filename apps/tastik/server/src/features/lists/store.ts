@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, max, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, max, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import type { Item, List, ListStore } from "./domain.ts";
 import { items, lists } from "./tables.ts";
@@ -129,6 +129,13 @@ export function listStore(binding: D1Database): ListStore {
       await db.batch([
         db.delete(items).where(eq(items.listId, listId)),
         db.delete(lists).where(eq(lists.id, listId)),
+      ]);
+    },
+    async deleteOwnedBy(ownerId) {
+      const owned = db.select({ id: lists.id }).from(lists).where(eq(lists.ownerId, ownerId));
+      await db.batch([
+        db.delete(items).where(inArray(items.listId, owned)),
+        db.delete(lists).where(eq(lists.ownerId, ownerId)),
       ]);
     },
     async insertItem(item) {

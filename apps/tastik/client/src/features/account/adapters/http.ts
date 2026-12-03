@@ -76,6 +76,11 @@ export function httpAccount(baseUrl: string, request: typeof fetch, store?: Sess
         await store?.set(null);
       }
     },
+    async deleteAccount() {
+      const response = await post("/delete-user", {});
+      if (!response.ok) await refuse(response, "not_signed_in");
+      await store?.set(null);
+    },
     async session(signal?: AbortSignal) {
       const response = await request(`${baseUrl}/api/auth/get-session`, { signal });
       if (!response.ok) await refuse(response, "not_signed_in");
