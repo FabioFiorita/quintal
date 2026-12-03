@@ -10,8 +10,8 @@ export function SignOut() {
   const navigate = useNavigate();
   if (!session.data) return null;
   return (
-    <div className="flex min-w-0 items-center gap-1">
-      <p className="hidden truncate text-[14px] text-text-quiet sm:block">
+    <div className="flex min-w-0 items-center justify-end gap-1">
+      <p className="hidden min-w-0 truncate text-[14px] text-text-quiet sm:block">
         {t("app.signedInAs", { email: session.data.account.email })}
       </p>
       <Button

@@ -115,6 +115,22 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     await expect.element(page.getByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
   });
 
+  test("keeps the header on one line with a long email", async () => {
+    const address = "someone.with.a.rather.long.address@tastik.fabiofiorita.com";
+    const client = open("/", { signedOut: true });
+    await email().fill(address);
+    await sendCode().click();
+    await code().fill(client.lastCode(address) ?? "");
+    await signIn().click();
+    const signOut = page.getByRole("button", { name: "Sign out" });
+    await expect.element(signOut).toBeVisible();
+    const home = page.getByRole("link", { name: "Tastik, your lists" }).element();
+    expect(Math.ceil(home.getBoundingClientRect().width)).toBeGreaterThanOrEqual(home.scrollWidth);
+    expect(home.querySelector("img")?.getBoundingClientRect().width).toBe(32);
+    expect(signOut.element().getBoundingClientRect().height).toBeLessThanOrEqual(48);
+    expect(document.documentElement.scrollWidth).toBe(width);
+  });
+
   test("speaks Portuguese", async () => {
     const client = open("/", { signedOut: true, locale: "pt-BR" });
     await expect.element(heading()).toHaveTextContent("Entrar");

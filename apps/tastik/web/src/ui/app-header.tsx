@@ -6,7 +6,7 @@ export function AppHeader({ homeLabel, account }: { homeLabel: string; account?:
     <header className="flex min-h-18 items-center justify-between gap-2">
       <Link
         to="/"
-        className="inline-flex items-center gap-2.5 text-[20px] font-bold tracking-[-0.01em]"
+        className="inline-flex shrink-0 items-center gap-2.5 text-[20px] font-bold tracking-[-0.01em]"
         aria-label={homeLabel}
       >
         <img
