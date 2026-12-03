@@ -11,9 +11,11 @@ import {
 
 type Listener = (event: unknown) => void;
 
-function startWorker(scope: string, { online = true } = {}) {
+function startWorker(scope: string, { online = true, cacheNames = ["tastik-shell-v1"] } = {}) {
   const listeners = new Map<string, Listener>();
   const cached = new Map<string, string>();
+  const names = new Set(cacheNames);
+  let claimed = false;
   const self = {
     registration: { scope },
     caches: {
@@ -28,8 +30,15 @@ function startWorker(scope: string, { online = true } = {}) {
         const body = cached.get(typeof request === "string" ? request : request.url);
         return Promise.resolve(body === undefined ? undefined : new Response(body));
       },
+      keys: () => Promise.resolve([...names]),
+      delete: (name: string) => Promise.resolve(names.delete(name)),
     },
-    clients: {},
+    clients: {
+      claim: () => {
+        claimed = true;
+        return Promise.resolve();
+      },
+    },
     skipWaiting: () => Promise.resolve(),
     fetch: () =>
       online ? Promise.resolve(new Response("network")) : Promise.reject(new TypeError("offline")),
@@ -45,6 +54,12 @@ function startWorker(scope: string, { online = true } = {}) {
     listeners.get("install")?.({ waitUntil: (work: Promise<unknown>) => resolve(work) }),
   );
   return {
+    activate: async () => {
+      await new Promise((resolve) =>
+        listeners.get("activate")?.({ waitUntil: (work: Promise<unknown>) => resolve(work) }),
+      );
+      return { cacheNames: [...names], claimed };
+    },
     cached: async () => {
       await install;
       return [...cached.keys()];
@@ -108,6 +123,16 @@ describe("the service worker", () => {
     expect(await answer("https://tastik.test/app/assets/index-abc.js")).toBe(
       "cached /app/assets/index-abc.js",
     );
+  });
+
+  it("takes over after a deploy and drops only the shells of earlier deploys", async () => {
+    const { activate } = startWorker("https://tastik.test/app/", {
+      cacheNames: ["tastik-shell-old", "tastik-shell-v1", "someone-else"],
+    });
+    expect(await activate()).toEqual({
+      cacheNames: ["tastik-shell-v1", "someone-else"],
+      claimed: true,
+    });
   });
 
   it("precaches the built files and the public folder, and versions them by content", () => {
