@@ -11,6 +11,9 @@ import { getListRoute } from "./features/lists/routes/get-list.ts";
 import { listListsRoute } from "./features/lists/routes/list-lists.ts";
 import { moveItemRoute } from "./features/lists/routes/move-item.ts";
 import { statusFor, type ListsDependencies } from "./features/lists/routes/shared.ts";
+import { SubscriptionsError } from "./features/subscriptions/domain.ts";
+import { getSubscriptionRoute } from "./features/subscriptions/routes/get-subscription.ts";
+import { subscriptionStatus } from "./features/subscriptions/routes/shared.ts";
 import { updateItemRoute } from "./features/lists/routes/update-item.ts";
 import { updateListRoute } from "./features/lists/routes/update-list.ts";
 
@@ -45,10 +48,17 @@ export function createApp() {
       if (error instanceof ListsError) {
         return context.json({ error: error.code } satisfies ApiError, statusFor[error.code]);
       }
+      if (error instanceof SubscriptionsError) {
+        return context.json(
+          { error: error.code } satisfies ApiError,
+          subscriptionStatus[error.code],
+        );
+      }
       throw error;
     })
     .openapi(health, (context) => context.json({ status: "ok" as const }, 200))
     .route("/", authRoute)
+    .route("/", getSubscriptionRoute)
     .route("/", listListsRoute)
     .route("/", createListRoute)
     .route("/", getListRoute)

@@ -24,6 +24,10 @@ import type { z } from "zod";
 import type { TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { localAccount, type LocalAccountOptions } from "../../account/adapters/local.ts";
+import {
+  localSubscription,
+  type LocalSubscriptionOptions,
+} from "../../subscription/adapters/local.ts";
 import { counted, fieldsOutsideKind, moved, withChanges } from "../items.ts";
 
 export interface TastikClientSources {
@@ -38,7 +42,7 @@ export interface ListSeed extends CreateList {
 }
 
 export interface LocalTastikClientOptions
-  extends Partial<TastikClientSources>, LocalAccountOptions {
+  extends Partial<TastikClientSources>, LocalAccountOptions, LocalSubscriptionOptions {
   readonly lists?: readonly ListSeed[];
 }
 
@@ -84,10 +88,12 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   }
 
   const account = localAccount(options, runNext);
+  const subscription = localSubscription(options, runNext, () => account.requireAccount());
 
   async function begin(operation: Operation) {
     await runNext(operation);
     account.requireAccount();
+    subscription.requireSubscription();
   }
 
   function findList(listId: string) {
@@ -150,7 +156,9 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
 
   return {
     ...account.methods,
+    ...subscription.methods,
     lastCode: account.lastCode,
+    subscribe: subscription.subscribe,
     holdNext(operation: Operation) {
       let resolve = () => {};
       const promise = new Promise<void>((done) => {
@@ -246,6 +254,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     holdNext(operation: Operation): () => void;
     failNext(operation: Operation, error: Error): void;
     lastCode(email: string): string | undefined;
+    subscribe(): void;
   };
 }
 

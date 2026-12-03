@@ -4,6 +4,7 @@ import {
   listDetailSchema,
   listSchema,
   listsSchema,
+  subscriptionSchema,
   type CreateItem,
   type CreateList,
   type MoveItem,
@@ -58,11 +59,17 @@ export function createTastikClient(
         return send(input, { ...init, headers });
       }
     : (input, init) => send(input, init);
-  const { lists } = hc<TastikApp>(baseUrl, { fetch: request }).api;
+  const { lists, subscription } = hc<TastikApp>(baseUrl, { fetch: request }).api;
   const list = lists[":listId"];
   const item = list.items[":itemId"];
   return {
     ...httpAccount(baseUrl, request, store),
+    async subscription(signal?: AbortSignal) {
+      return readResponse(
+        await subscription.$get(undefined, { init: { signal } }),
+        subscriptionSchema,
+      );
+    },
     async listLists(signal?: AbortSignal) {
       return readResponse(await lists.$get(undefined, { init: { signal } }), listsSchema);
     },

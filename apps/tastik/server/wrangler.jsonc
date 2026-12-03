@@ -6,7 +6,11 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "tastik.fabiofiorita.com/api/*", "zone_name": "fabiofiorita.com" }],
-  "secrets": { "required": ["BETTER_AUTH_SECRET", "RESEND_API_KEY"] },
+  "vars": {
+    "REVENUECAT_PROJECT_ID": "projad44a2b4",
+    "REVENUECAT_ENTITLEMENT_ID": "entld8389c59bb",
+  },
+  "secrets": { "required": ["BETTER_AUTH_SECRET", "RESEND_API_KEY", "REVENUECAT_API_KEY"] },
   "ratelimits": [
     { "name": "CHANGES", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
     { "name": "SIGN_IN_CODES", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } },

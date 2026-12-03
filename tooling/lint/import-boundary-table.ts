@@ -46,6 +46,14 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
+    unless: { files: "apps/*/{web,mobile}/src/integrations/purchases/revenuecat.ts" },
+    mode: "deny",
+    modules: /^(?:@revenuecat\/purchases-js|react-native-purchases(?:-ui)?)(?:\/|$)/,
+    message:
+      "Only src/integrations/purchases/revenuecat.ts imports a RevenueCat SDK, and it only sells. Screens read whether the account is subscribed from the product client (useSubscription), so the server stays the one answer.",
+  },
+  {
+    files: "**/*",
     unless: { files: "apps/*/i18n/**" },
     mode: "deny",
     modules: /^(?:i18next|react-i18next)(?:\/|$)/,

@@ -8,6 +8,8 @@ import type { SignInCodeMessage } from "./src/features/accounts/email.ts";
 import { accountStore } from "./src/features/accounts/store.ts";
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
 import { listStore } from "./src/features/lists/store.ts";
+import { SubscriptionsError } from "./src/features/subscriptions/domain.ts";
+import { subscriptionStore } from "./src/features/subscriptions/store.ts";
 
 export const testOrigin = "http://tastik.test";
 
@@ -31,6 +33,12 @@ export async function createTestApp(
 
     const sent: SignInCodeMessage[] = [];
     const blocked = { changes: false, signInCodes: false };
+    const store = {
+      subscribeEveryone: true,
+      subscribers: new Map<string, string | null>(),
+      unreachable: false,
+      checks: 0,
+    };
     const auth = createAuth({
       database: accountStore(db),
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
@@ -53,10 +61,20 @@ export async function createTestApp(
       get limits() {
         return overrides.limits?.() ?? limits;
       },
+      subscriptions: subscriptionStore(db),
+      entitlement: async (accountId: string) => {
+        store.checks += 1;
+        if (store.unreachable) throw new SubscriptionsError("subscription_check_failed");
+        if (store.subscribers.has(accountId)) {
+          return { active: true, expiresAt: store.subscribers.get(accountId) ?? null };
+        }
+        return { active: store.subscribeEveryone, expiresAt: null };
+      },
     };
     return {
       app,
       blocked,
+      store,
       lastCode(email: string) {
         return sent.findLast((message) => message.email === email);
       },
@@ -64,6 +82,10 @@ export async function createTestApp(
         sent.length = 0;
         blocked.changes = false;
         blocked.signInCodes = false;
+        store.subscribeEveryone = true;
+        store.subscribers.clear();
+        store.unreachable = false;
+        store.checks = 0;
         const { results } = await db
           .prepare("PRAGMA table_list")
           .all<{ schema: string; name: string; type: string }>();

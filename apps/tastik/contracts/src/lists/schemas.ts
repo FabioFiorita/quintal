@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { signInErrorCodes } from "../accounts/schemas.ts";
+import { subscriptionErrorCodes } from "../subscriptions/schemas.ts";
 
 export const listKinds = ["simple", "stepper", "calculator", "kanban", "multi"] as const;
 export const itemKinds = ["simple", "stepper", "calculator", "kanban"] as const;
@@ -43,7 +44,10 @@ export const apiErrorCodes = [
   "too_many_changes",
 ] as const;
 
-export type ApiErrorCode = (typeof apiErrorCodes)[number] | (typeof signInErrorCodes)[number];
+export type ApiErrorCode =
+  | (typeof apiErrorCodes)[number]
+  | (typeof signInErrorCodes)[number]
+  | (typeof subscriptionErrorCodes)[number];
 
 export const invalidNameCode = "invalid_name";
 
@@ -130,7 +134,9 @@ export const moveItemSchema = z.object({
   stage: stage.optional().describe("The kanban column the item moves to."),
 });
 
-export const apiErrorSchema = z.object({ error: z.enum([...apiErrorCodes, ...signInErrorCodes]) });
+export const apiErrorSchema = z.object({
+  error: z.enum([...apiErrorCodes, ...signInErrorCodes, ...subscriptionErrorCodes]),
+});
 
 export type Item = z.infer<typeof itemSchema>;
 export type List = z.infer<typeof listSchema>;
