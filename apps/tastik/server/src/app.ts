@@ -1,11 +1,12 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
-import { healthSchema, type ApiError } from "@tastik/contracts";
 import {
-  authRoute,
+  healthSchema,
+  tokenSessionHeader,
   twoFactorCookieHeader,
-  type AccountsDependencies,
-} from "./features/accounts/routes/auth.ts";
+  type ApiError,
+} from "@tastik/contracts";
+import { authRoute, type AccountsDependencies } from "./features/accounts/routes/auth.ts";
 import { ListsError } from "./features/lists/domain.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
@@ -46,7 +47,7 @@ export function createApp() {
     cors({
       origin: [desktopOrigin],
       allowMethods: ["GET", "POST", "PATCH", "DELETE"],
-      allowHeaders: ["authorization", "content-type", twoFactorCookieHeader],
+      allowHeaders: ["authorization", "content-type", tokenSessionHeader, twoFactorCookieHeader],
       exposeHeaders: ["set-auth-token", twoFactorCookieHeader],
       maxAge: 600,
     }),

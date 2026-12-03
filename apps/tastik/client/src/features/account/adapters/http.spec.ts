@@ -1,3 +1,4 @@
+import { twoFactorCookieHeader } from "@tastik/contracts";
 import { authenticatorCode, createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { memorySessionStore } from "../../../session-store.ts";
@@ -39,11 +40,11 @@ testTastikAccount("HTTP account with local D1", async (next) => {
   };
 });
 
-test("the web signs in with a same-origin cookie instead of a stored token", async () => {
-  await server.reset();
+function browserFetch(): typeof fetch {
   const jar = new Map<string, string>();
-  const browser: typeof fetch = async (input, init) => {
+  return async (input, init) => {
     const headers = new Headers(init?.headers);
+    headers.set("origin", url);
     if (jar.size > 0)
       headers.set("cookie", [...jar].map(([name, value]) => `${name}=${value}`).join("; "));
     const response = await server.fetch(input, { ...init, headers });
@@ -54,10 +55,54 @@ test("the web signs in with a same-origin cookie instead of a stored token", asy
     }
     return response;
   };
-  const client = createTastikClient(url, { newId: () => crypto.randomUUID(), fetch: browser });
+}
+
+test("the web signs in with a same-origin cookie instead of a stored token", async () => {
+  await server.reset();
+  const client = createTastikClient(url, {
+    newId: () => crypto.randomUUID(),
+    fetch: browserFetch(),
+  });
   await client.signUp(ada);
   expect(await client.session()).toMatchObject({ account: { email: ada.email } });
   expect(await client.listLists()).toEqual([]);
+});
+
+test("only mobile and desktop get the pending two-step cookie in a header scripts can read", async () => {
+  await server.reset();
+  const owner = device();
+  await owner.signUp(ada);
+  const setup = await owner.setUpTwoFactor({ password: ada.password });
+  await owner.confirmTwoFactor({ code: await authenticatorCode(setup.authenticatorLink) });
+  const signInHeaders: (string | null)[] = [];
+  const watching =
+    (send: typeof fetch): typeof fetch =>
+    async (input, init) => {
+      const response = await send(input, init);
+      const address = input instanceof Request ? input.url : input.toString();
+      if (address.endsWith("/api/auth/sign-in/email")) {
+        signInHeaders.push(response.headers.get(twoFactorCookieHeader));
+      }
+      return response;
+    };
+
+  const web = createTastikClient(url, {
+    newId: () => crypto.randomUUID(),
+    fetch: watching(browserFetch()),
+  });
+  expect(await web.signIn(ada)).toEqual({ twoFactorRequired: true });
+  const code = await authenticatorCode(setup.authenticatorLink);
+  expect((await web.verifyTwoFactor({ code })).account.email).toBe(ada.email);
+
+  const app = createTastikClient(url, {
+    newId: () => crypto.randomUUID(),
+    fetch: watching(server.fetch),
+    session: memorySessionStore(),
+  });
+  expect(await app.signIn(ada)).toEqual({ twoFactorRequired: true });
+  expect((await app.verifyTwoFactor({ code })).account.email).toBe(ada.email);
+
+  expect(signInHeaders).toEqual([null, expect.stringMatching(/better-auth\.two_factor=/)]);
 });
 
 test("stores the token for mobile and desktop and forgets it on sign-out", async () => {

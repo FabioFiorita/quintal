@@ -14,6 +14,8 @@ import {
   type SignInResult,
   type TwoFactorCode,
   type TwoFactorSetup,
+  tokenSessionHeader,
+  twoFactorCookieHeader,
 } from "@tastik/contracts";
 import { z } from "zod";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
@@ -28,7 +30,6 @@ const betterAuthUser = z.object({
 });
 const twoFactorChallenge = z.object({ twoFactorRedirect: z.literal(true) });
 const twoFactorEnabled = z.object({ totpURI: z.string(), backupCodes: z.array(z.string()) });
-const twoFactorCookieHeader = "two-factor-cookie";
 const backupCodePattern = /[^\d\s]/;
 const betterAuthSession = z.object({ user: betterAuthUser }).nullable();
 
@@ -87,6 +88,7 @@ export function httpAccount(baseUrl: string, request: typeof fetch, store?: Sess
       method: "POST",
       headers: {
         "content-type": "application/json",
+        ...(store ? { [tokenSessionHeader]: "true" } : {}),
         ...(pendingTwoFactor ? { [twoFactorCookieHeader]: pendingTwoFactor } : {}),
       },
       body: JSON.stringify(body),
