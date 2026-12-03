@@ -36,6 +36,7 @@ const planted: Record<string, Planted> = {
     source: "// Explain the setup.\nexport const ready = true;",
   },
   "product-rules/no-ad-hoc-timers": { source: "export const later = setTimeout;" },
+  "product-rules/scroll-insets": jsx("<ScrollView />"),
   "vitest/no-focused-tests": { source: 'import { it } from "vitest";\nit.only("runs", () => {});' },
   "vitest/no-disabled-tests": {
     source: 'import { it } from "vitest";\nit.skip("runs", () => {});',

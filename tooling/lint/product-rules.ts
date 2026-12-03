@@ -87,7 +87,42 @@ const noAdHocTimers = {
   },
 } satisfies Rule;
 
+const scrollViews = new Set<string | undefined>(["ScrollView", "FlatList", "SectionList"]);
+
+function jsxName(node: Node) {
+  return node.type === "JSXIdentifier" ? node.name : undefined;
+}
+
+const scrollInsets = {
+  create(context) {
+    return {
+      JSXOpeningElement(node) {
+        if (!scrollViews.has(jsxName(node.name))) return;
+        const inset = node.attributes.find(
+          (attribute) =>
+            attribute.type === "JSXAttribute" &&
+            jsxName(attribute.name) === "contentInsetAdjustmentBehavior",
+        );
+        const automatic =
+          inset?.type === "JSXAttribute" &&
+          inset.value?.type === "Literal" &&
+          inset.value.value === "automatic";
+        if (automatic) return;
+        context.report({
+          node,
+          message:
+            'Set contentInsetAdjustmentBehavior="automatic". On iOS the large-title header covers the top of a scroll view without it, which hid the sign-in form on iPhone.',
+        });
+      },
+    };
+  },
+} satisfies Rule;
+
 export default {
   meta: { name: "product-rules" },
-  rules: { "no-source-comments": noSourceComments, "no-ad-hoc-timers": noAdHocTimers },
+  rules: {
+    "no-source-comments": noSourceComments,
+    "no-ad-hoc-timers": noAdHocTimers,
+    "scroll-insets": scrollInsets,
+  },
 };

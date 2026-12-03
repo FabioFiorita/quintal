@@ -7,6 +7,7 @@ export function FormScreen({ children }: { children: ReactNode }) {
       <ScrollView
         className="flex-1"
         contentContainerClassName="gap-5 px-5 pt-5 pb-10"
+        contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
         {children}
