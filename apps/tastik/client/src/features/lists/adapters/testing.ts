@@ -51,6 +51,9 @@ export function testTastikClient(
         id: "00000000-0000-4000-8000-000000000001",
         name: "Weekend trip",
         kind: "simple",
+        icon: "list",
+        color: "stone",
+        hideCheckboxes: false,
         showTotal: false,
         itemCount: 0,
         doneCount: 0,
@@ -58,7 +61,209 @@ export function testTastikClient(
         updatedAt: start,
       });
       expect(await client.listLists()).toEqual([list]);
-      expect(await client.getList(list.id)).toEqual({ ...list, items: [] });
+      expect(await client.getList(list.id)).toEqual({
+        ...list,
+        items: [],
+        preferences: { showCompleted: true, itemSort: { by: "manual", ascending: true } },
+      });
+    });
+
+    test("keeps a list's icon, colour and hidden checkboxes, and changes them", async () => {
+      const list = await client.createList({
+        id: client.newId(),
+        name: "Trip",
+        kind: "simple",
+        icon: "plane",
+        color: "teal",
+      });
+      expect(list).toMatchObject({ icon: "plane", color: "teal", hideCheckboxes: false });
+      now = later;
+      const changed = await client.updateList(list.id, {
+        icon: "luggage",
+        color: "violet",
+        hideCheckboxes: true,
+      });
+      expect(changed).toEqual({
+        ...list,
+        icon: "luggage",
+        color: "violet",
+        hideCheckboxes: true,
+        updatedAt: later,
+      });
+      expect(await client.listLists()).toEqual([changed]);
+    });
+
+    test("refuses an icon or colour outside the set", async () => {
+      const list = await listOf("simple");
+      await rejectsWith(
+        client.updateList(list.id, { color: "neon" as never }),
+        400,
+        "invalid_input",
+      );
+      await rejectsWith(
+        client.createList({
+          id: client.newId(),
+          name: "X",
+          kind: "simple",
+          icon: "rocket" as never,
+        }),
+        400,
+        "invalid_input",
+      );
+    });
+
+    test("turns a kanban list into a simple one and back, keeping each card's stage", async () => {
+      const list = await listOf("kanban");
+      const add = (name: string, stage: "todo" | "doing" | "done") =>
+        client.createItem(list.id, { id: client.newId(), name, stage });
+      await add("Tiles", "done");
+      await add("Sink", "todo");
+      await add("Plumber", "doing");
+      const simple = await client.updateList(list.id, { kind: "simple" });
+      expect(simple).toMatchObject({ kind: "simple", itemCount: 3, doneCount: 1 });
+      const ticks = (await client.getList(list.id)).items.map((item) => [
+        item.name,
+        item.kind,
+        item.kind !== "kanban" && item.done,
+      ]);
+      expect(ticks).toEqual([
+        ["Tiles", "simple", true],
+        ["Sink", "simple", false],
+        ["Plumber", "simple", false],
+      ]);
+      await client.updateList(list.id, { kind: "kanban" });
+      const stages = (await client.getList(list.id)).items.map(
+        (item) => item.kind === "kanban" && item.stage,
+      );
+      expect(stages).toEqual(["done", "todo", "doing"]);
+    });
+
+    test("a ticked item becomes a Done card, and an unticked Done card goes back to To Do", async () => {
+      const list = await listOf("kanban");
+      const card = await client.createItem(list.id, {
+        id: client.newId(),
+        name: "Tiles",
+        stage: "done",
+      });
+      const fresh = await client.createItem(list.id, { id: client.newId(), name: "Grout" });
+      await client.updateList(list.id, { kind: "simple" });
+      await client.updateItem(list.id, card.id, { done: false });
+      await client.updateItem(list.id, fresh.id, { done: true });
+      await client.updateList(list.id, { kind: "kanban" });
+      const stages = (await client.getList(list.id)).items.map(
+        (item) => item.kind === "kanban" && item.stage,
+      );
+      expect(stages).toEqual(["todo", "done"]);
+    });
+
+    test("a multi list keeps each item's kind, and other kinds take on the list's", async () => {
+      const list = await listOf("simple");
+      await client.createItem(list.id, { id: client.newId(), name: "Van", done: true });
+      await client.updateList(list.id, { kind: "multi" });
+      await client.createItem(list.id, {
+        id: client.newId(),
+        name: "Boxes",
+        kind: "stepper",
+        count: 20,
+      });
+      expect((await client.getList(list.id)).items.map((item) => item.kind)).toEqual([
+        "simple",
+        "stepper",
+      ]);
+      await client.updateList(list.id, { kind: "calculator" });
+      const items = (await client.getList(list.id)).items;
+      expect(items).toMatchObject([
+        { kind: "calculator", amount: 0, done: true },
+        { kind: "calculator", amount: 0, done: false },
+      ]);
+      await client.updateList(list.id, { kind: "stepper" });
+      expect((await client.getList(list.id)).items).toMatchObject([
+        { kind: "stepper", count: 1, step: 1 },
+        { kind: "stepper", count: 20, step: 1 },
+      ]);
+    });
+
+    test("duplicates a list with its settings and items, keeping their state", async () => {
+      const list = await client.createList({
+        id: client.newId(),
+        name: "Groceries",
+        kind: "stepper",
+        icon: "cart",
+        color: "green",
+      });
+      await client.createItem(list.id, { id: client.newId(), name: "Eggs", count: 12, done: true });
+      await client.createItem(list.id, { id: client.newId(), name: "Milk" });
+      await client.updateListPreferences(list.id, { showCompleted: false });
+      now = later;
+      const copyId = client.newId();
+      const copy = await client.duplicateList(list.id, { id: copyId, name: "Groceries Copy" });
+      expect(copy).toEqual({
+        ...list,
+        id: copyId,
+        name: "Groceries Copy",
+        itemCount: 2,
+        doneCount: 1,
+        createdAt: later,
+        updatedAt: later,
+      });
+      const original = await client.getList(list.id);
+      const copied = await client.getList(copyId);
+      expect(copied.preferences.showCompleted).toBe(false);
+      expect(copied.items.map(({ id: _id, listId: _listId, ...item }) => item)).toEqual(
+        original.items.map(({ id: _id, listId: _listId, ...item }) => item),
+      );
+      expect(copied.items.every((item) => item.listId === copyId)).toBe(true);
+      expect(new Set([...original.items, ...copied.items].map((item) => item.id)).size).toBe(4);
+      await rejectsWith(
+        client.duplicateList(list.id, { id: copyId, name: "Again" }),
+        409,
+        "id_taken",
+      );
+      await rejectsWith(
+        client.duplicateList(missing, { id: client.newId(), name: "X" }),
+        404,
+        "list_not_found",
+      );
+    });
+
+    test("keeps how this account sorts and filters a list", async () => {
+      const list = await listOf("simple");
+      const preferences = await client.updateListPreferences(list.id, {
+        showCompleted: false,
+        itemSort: { by: "name", ascending: false },
+      });
+      expect(preferences).toEqual({
+        showCompleted: false,
+        itemSort: { by: "name", ascending: false },
+      });
+      expect((await client.getList(list.id)).preferences).toEqual(preferences);
+      expect(await client.updateListPreferences(list.id, { showCompleted: true })).toEqual({
+        ...preferences,
+        showCompleted: true,
+      });
+      await rejectsWith(
+        client.updateListPreferences(missing, { showCompleted: true }),
+        404,
+        "list_not_found",
+      );
+    });
+
+    test("keeps how the account sorts its lists and the list it had open", async () => {
+      expect(await client.preferences()).toEqual({
+        listSort: { by: "created", ascending: false },
+        lastListId: null,
+      });
+      const list = await listOf("simple");
+      const changed = await client.updatePreferences({
+        listSort: { by: "name", ascending: true },
+        lastListId: list.id,
+      });
+      expect(changed).toEqual({ listSort: { by: "name", ascending: true }, lastListId: list.id });
+      expect(await client.preferences()).toEqual(changed);
+      expect(await client.updatePreferences({ lastListId: null })).toEqual({
+        ...changed,
+        lastListId: null,
+      });
     });
 
     test("keeps the id the device made and refuses one already used", async () => {

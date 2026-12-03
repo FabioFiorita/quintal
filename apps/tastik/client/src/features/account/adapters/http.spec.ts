@@ -93,15 +93,25 @@ test("the reset link opens the web app's reset screen with its token", async () 
   expect(target.searchParams.get("token")).toBe(new URL(link).pathname.split("/").at(-1));
 });
 
-test("deleting an account removes its lists, items, sessions and subscription from the server", async () => {
+test("deleting an account removes its lists, items, preferences, sessions and subscription from the server", async () => {
   await server.reset();
   const client = device();
   await client.signUp(ada);
   const list = await client.createList({ id: client.newId(), name: "Packing", kind: "simple" });
   await client.createItem(list.id, { id: client.newId(), name: "Passport" });
+  await client.updateListPreferences(list.id, { showCompleted: false });
+  await client.updatePreferences({ lastListId: list.id });
   await client.subscription();
   await client.deleteAccount();
-  for (const table of ["lists", "items", "session", "user", "subscriptions"] as const) {
+  for (const table of [
+    "lists",
+    "items",
+    "list_preferences",
+    "account_preferences",
+    "session",
+    "user",
+    "subscriptions",
+  ] as const) {
     expect(await server.rowsIn(table), table).toBe(0);
   }
 });

@@ -3,6 +3,8 @@ import type { QueryClient } from "@tanstack/react-query";
 
 export const listsKey = ["tastik", "lists"] as const;
 
+export const preferencesKey = ["tastik", "preferences"] as const;
+
 export function listKey(listId: string) {
   return [...listsKey, listId] as const;
 }

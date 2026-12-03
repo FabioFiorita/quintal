@@ -1,5 +1,7 @@
 import {
+  accountPreferencesSchema,
   apiErrorSchema,
+  listPreferencesSchema,
   itemSchema,
   listDetailSchema,
   listSchema,
@@ -7,6 +9,9 @@ import {
   subscriptionSchema,
   type CreateItem,
   type CreateList,
+  type DuplicateList,
+  type UpdateAccountPreferences,
+  type UpdateListPreferences,
   type MoveItem,
   type UpdateItem,
   type UpdateList,
@@ -59,7 +64,7 @@ export function createTastikClient(
         return send(input, { ...init, headers, credentials: "omit" });
       }
     : (input, init) => send(input, init);
-  const { lists, subscription } = hc<TastikApp>(baseUrl, { fetch: request }).api;
+  const { lists, subscription, preferences } = hc<TastikApp>(baseUrl, { fetch: request }).api;
   const list = lists[":listId"];
   const item = list.items[":itemId"];
   return {
@@ -88,6 +93,27 @@ export function createTastikClient(
     },
     async deleteList(listId: string) {
       await readEmpty(await list.$delete({ param: { listId } }));
+    },
+    async duplicateList(listId: string, input: DuplicateList) {
+      return readResponse(
+        await list.duplicate.$post({ param: { listId }, json: input }),
+        listSchema,
+      );
+    },
+    async updateListPreferences(listId: string, input: UpdateListPreferences) {
+      return readResponse(
+        await list.preferences.$patch({ param: { listId }, json: input }),
+        listPreferencesSchema,
+      );
+    },
+    async preferences(signal?: AbortSignal) {
+      return readResponse(
+        await preferences.$get(undefined, { init: { signal } }),
+        accountPreferencesSchema,
+      );
+    },
+    async updatePreferences(input: UpdateAccountPreferences) {
+      return readResponse(await preferences.$patch({ json: input }), accountPreferencesSchema);
     },
     async createItem(listId: string, input: CreateItem) {
       return readResponse(await list.items.$post({ param: { listId }, json: input }), itemSchema);

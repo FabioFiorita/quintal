@@ -1,4 +1,12 @@
-import { apiErrorSchema, itemFields, newItemDefaults, type ApiError } from "@tastik/contracts";
+import {
+  apiErrorSchema,
+  itemFields,
+  newAccountPreferences,
+  newItemDefaults,
+  newListDefaults,
+  newListPreferences,
+  type ApiError,
+} from "@tastik/contracts";
 import { OpenAPIHono, z, type Hook } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { requireSubscription } from "../../subscriptions/domain.ts";
@@ -75,5 +83,18 @@ export async function listsContext(context: Context<ListsEnv>): Promise<ListsCon
     throw new ListsError("too_many_changes");
   }
   await requireSubscription(subscriptionsContext(context.env), ownerId);
-  return { store: lists, rules: { limits, itemFields, newItemDefaults }, ownerId, now };
+  return {
+    store: lists,
+    rules: {
+      limits,
+      itemFields,
+      newItemDefaults,
+      newListDefaults,
+      newListPreferences,
+      newAccountPreferences,
+    },
+    ownerId,
+    now,
+    newId: () => crypto.randomUUID(),
+  };
 }

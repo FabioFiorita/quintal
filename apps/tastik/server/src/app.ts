@@ -11,6 +11,10 @@ import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
 import { deleteItemRoute } from "./features/lists/routes/delete-item.ts";
 import { deleteListRoute } from "./features/lists/routes/delete-list.ts";
+import { duplicateListRoute } from "./features/lists/routes/duplicate-list.ts";
+import { getPreferencesRoute } from "./features/lists/routes/get-preferences.ts";
+import { updateListPreferencesRoute } from "./features/lists/routes/update-list-preferences.ts";
+import { updatePreferencesRoute } from "./features/lists/routes/update-preferences.ts";
 import { getListRoute } from "./features/lists/routes/get-list.ts";
 import { listListsRoute } from "./features/lists/routes/list-lists.ts";
 import { moveItemRoute } from "./features/lists/routes/move-item.ts";
@@ -68,6 +72,10 @@ export function createApp() {
     .route("/", getListRoute)
     .route("/", updateListRoute)
     .route("/", deleteListRoute)
+    .route("/", duplicateListRoute)
+    .route("/", updateListPreferencesRoute)
+    .route("/", getPreferencesRoute)
+    .route("/", updatePreferencesRoute)
     .route("/", createItemRoute)
     .route("/", updateItemRoute)
     .route("/", moveItemRoute)

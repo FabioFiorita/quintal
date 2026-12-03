@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, test } from "vitest";
-import { listTotal } from "../items.ts";
+import { listTotal, sortedLists, visibleItems } from "../items.ts";
 import { listQueryOptions } from "../list.ts";
 import { moveItemMutationOptions } from "../move-item.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
@@ -109,6 +109,86 @@ test("shows a move in the cached list before the server answers", async () => {
     "Eggs",
     "Lemons",
   ]);
+});
+
+test("totals what's left: unticked amounts only, never stepper counts", async () => {
+  const client = createLocalTastikClient({
+    lists: [
+      {
+        name: "Trip costs",
+        kind: "calculator",
+        items: [
+          { name: "Hotel", amount: 420 },
+          { name: "Train", amount: 35, done: true },
+          { name: "Refund", amount: -12 },
+        ],
+      },
+      {
+        name: "Barbecue",
+        kind: "multi",
+        items: [
+          { name: "Sausages", kind: "stepper", count: 6 },
+          { name: "Charcoal", kind: "calculator", amount: 10 },
+        ],
+      },
+    ],
+  });
+  const [trip, barbecue] = await client.listLists();
+  expect(listTotal((await client.getList(trip!.id)).items)).toBe(408);
+  expect(listTotal((await client.getList(barbecue!.id)).items)).toBe(10);
+});
+
+test("shows rows in the chosen order, hiding completed ones when asked", async () => {
+  const client = createLocalTastikClient({
+    lists: [
+      {
+        name: "Groceries",
+        kind: "simple",
+        items: [{ name: "eggs" }, { name: "Bread", done: true }, { name: "apples" }],
+      },
+    ],
+  });
+  const [list] = await client.listLists();
+  const { items } = await client.getList(list!.id);
+  const names = (preferences: Parameters<typeof visibleItems>[1]) =>
+    visibleItems(items, preferences).map((item) => item.name);
+  expect(names({ showCompleted: true, itemSort: { by: "manual", ascending: true } })).toEqual([
+    "eggs",
+    "Bread",
+    "apples",
+  ]);
+  expect(names({ showCompleted: true, itemSort: { by: "name", ascending: false } })).toEqual([
+    "eggs",
+    "Bread",
+    "apples",
+  ]);
+  expect(names({ showCompleted: false, itemSort: { by: "name", ascending: true } })).toEqual([
+    "apples",
+    "eggs",
+  ]);
+  expect(names({ showCompleted: true, itemSort: { by: "manual", ascending: false } })).toEqual([
+    "apples",
+    "Bread",
+    "eggs",
+  ]);
+});
+
+test("sorts your lists by name, ignoring case, or by date in either direction", async () => {
+  let second = 0;
+  const client = createLocalTastikClient({
+    now: () => new Date(Date.UTC(2026, 0, 1, 0, 0, second++)).toISOString(),
+    lists: [
+      { name: "packing", kind: "simple" },
+      { name: "Groceries", kind: "simple" },
+      { name: "Trip", kind: "simple" },
+    ],
+  });
+  const lists = await client.listLists();
+  const names = (sort: Parameters<typeof sortedLists>[1]) =>
+    sortedLists(lists, sort).map((list) => list.name);
+  expect(names({ by: "name", ascending: true })).toEqual(["Groceries", "packing", "Trip"]);
+  expect(names({ by: "created", ascending: true })).toEqual(["Trip", "Groceries", "packing"]);
+  expect(names({ by: "created", ascending: false })).toEqual(["packing", "Groceries", "Trip"]);
 });
 
 test("totals only the calculator amounts, counting refunds as negative", async () => {

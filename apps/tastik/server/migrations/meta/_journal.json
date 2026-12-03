@@ -15,6 +15,13 @@
       "when": 1796327502843,
       "tag": "0001_two_factor",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796331194484,
+      "tag": "0002_list_settings",
+      "breakpoints": true
     }
   ]
 }

@@ -47,7 +47,23 @@ export {
   type DeleteItemVariables,
 } from "./features/lists/delete-item.ts";
 export { deleteListMutationOptions, useDeleteList } from "./features/lists/delete-list.ts";
-export { isDone, listTotal } from "./features/lists/items.ts";
+export {
+  duplicateListMutationOptions,
+  useDuplicateList,
+  type DuplicateListVariables,
+} from "./features/lists/duplicate-list.ts";
+export { isDone, listTotal, sortedLists, visibleItems } from "./features/lists/items.ts";
+export {
+  updateListPreferencesMutationOptions,
+  useUpdateListPreferences,
+  type UpdateListPreferencesVariables,
+} from "./features/lists/list-preferences.ts";
+export {
+  preferencesQueryOptions,
+  updatePreferencesMutationOptions,
+  usePreferences,
+  useUpdatePreferences,
+} from "./features/lists/preferences.ts";
 export { listQueryOptions, useList } from "./features/lists/list.ts";
 export { listsQueryOptions, useLists } from "./features/lists/lists.ts";
 export {
