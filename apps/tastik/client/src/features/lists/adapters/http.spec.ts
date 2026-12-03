@@ -13,7 +13,6 @@ let sources: TastikClientSources;
 beforeAll(async () => {
   server = await createTestApp({
     now: () => sources.now(),
-    newId: () => sources.newId(),
     limits: () => sources.limits,
   });
   server.app.get("/broken/api/lists", (context) => context.json([{ name: "Packing" }]));
@@ -22,7 +21,11 @@ beforeAll(async () => {
 afterAll(async () => server?.dispose());
 
 async function signedIn(email: string) {
-  const client = createTastikClient(url, { fetch: server.fetch, session: memorySessionStore() });
+  const client = createTastikClient(url, {
+    fetch: server.fetch,
+    session: memorySessionStore(),
+    newId: () => sources.newId(),
+  });
   await client.sendSignInCode({ email });
   const code = server.lastCode(email)?.code ?? "";
   await client.signIn({ email, code });
@@ -40,10 +43,12 @@ test("each account sees only its own lists", async () => {
   await server.reset();
   const ada = await signedIn("ada@example.com");
   const grace = await signedIn("grace@example.com");
-  const list = await ada.createList({ name: "Packing", kind: "simple" });
+  const list = await ada.createList({ id: ada.newId(), name: "Packing", kind: "simple" });
   expect(await grace.listLists()).toEqual([]);
   await expect(grace.getList(list.id)).rejects.toMatchObject({ status: 404 });
-  await expect(grace.createItem(list.id, { name: "Passport" })).rejects.toMatchObject({
+  await expect(
+    grace.createItem(list.id, { id: grace.newId(), name: "Passport" }),
+  ).rejects.toMatchObject({
     status: 404,
   });
   await expect(grace.deleteList(list.id)).rejects.toMatchObject({ status: 404 });
@@ -51,7 +56,10 @@ test("each account sees only its own lists", async () => {
 });
 
 test("refuses every list call without an account", async () => {
-  const signedOut = createTastikClient(url, { fetch: server.fetch });
+  const signedOut = createTastikClient(url, {
+    newId: () => crypto.randomUUID(),
+    fetch: server.fetch,
+  });
   const result = signedOut.listLists();
   await expect(result).rejects.toBeInstanceOf(TastikApiError);
   await expect(result).rejects.toMatchObject({ status: 401, body: { error: "not_signed_in" } });
@@ -62,7 +70,9 @@ test("refuses changes past the per-minute limit but still reads", async () => {
   await server.reset();
   const client = await signedIn("busy@example.com");
   server.blocked.changes = true;
-  await expect(client.createList({ name: "Packing", kind: "simple" })).rejects.toMatchObject({
+  await expect(
+    client.createList({ id: client.newId(), name: "Packing", kind: "simple" }),
+  ).rejects.toMatchObject({
     status: 429,
     body: { error: "too_many_changes" },
   });
@@ -70,7 +80,10 @@ test("refuses changes past the per-minute limit but still reads", async () => {
 });
 
 test("detects invalid response bodies at the HTTP boundary", async () => {
-  const brokenClient = createTastikClient(`${url}/api/broken`, { fetch: server.fetch });
+  const brokenClient = createTastikClient(`${url}/api/broken`, {
+    newId: () => crypto.randomUUID(),
+    fetch: server.fetch,
+  });
   const result = brokenClient.listLists();
   await expect(result).rejects.toBeInstanceOf(TastikContractError);
   await expect(result).rejects.toMatchObject({ status: 200 });
@@ -81,6 +94,7 @@ test("a client holding its own session never sends the server's cookie", async (
   await server.reset();
   const sent: (RequestCredentials | undefined)[] = [];
   const client = createTastikClient(url, {
+    newId: () => crypto.randomUUID(),
     session: memorySessionStore(),
     fetch: (input, init) => {
       sent.push(init?.credentials);

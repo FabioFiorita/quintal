@@ -1,4 +1,4 @@
-import { useCreateList } from "@tastik/client";
+import { useCreateList, useNewId } from "@tastik/client";
 import { createListSchema, invalidNameCode, listKinds, type ListKind } from "@tastik/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
@@ -14,6 +14,7 @@ export function CreateListForm() {
   const { analytics } = useIntegrations();
   const navigate = useNavigate();
   const creation = useCreateList();
+  const newId = useNewId();
   const [name, setName] = useState("");
   const [kind, setKind] = useState<ListKind>("simple");
   const [invalid, setInvalid] = useState(false);
@@ -21,7 +22,7 @@ export function CreateListForm() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (creation.isPending) return;
-    const parsed = createListSchema.safeParse({ name, kind });
+    const parsed = createListSchema.safeParse({ id: newId(), name, kind });
     if (!parsed.success) {
       setInvalid(parsed.error.issues.some((issue) => issue.message === invalidNameCode));
       return;

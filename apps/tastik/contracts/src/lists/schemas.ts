@@ -42,6 +42,7 @@ export const apiErrorCodes = [
   "list_limit_reached",
   "item_limit_reached",
   "too_many_changes",
+  "id_taken",
 ] as const;
 
 export type ApiErrorCode =
@@ -96,7 +97,12 @@ export const listDetailSchema = listSchema.extend({
   items: z.array(itemSchema).max(limits.itemsPerList),
 });
 
+const newId = z
+  .uuid()
+  .describe("Made by the device, so a list or item exists before the server has seen it.");
+
 export const createListSchema = z.object({
+  id: newId,
   name,
   kind: z.enum(listKinds),
   showTotal: z.boolean().optional().describe("Defaults to true for calculator lists."),
@@ -116,6 +122,7 @@ const itemChanges = {
 };
 
 export const createItemSchema = z.object({
+  id: newId,
   name,
   kind: z
     .enum(itemKinds)

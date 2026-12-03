@@ -64,8 +64,8 @@ export function testTastikAccount(
         });
       };
       const first = await signIn();
-      const list = await client.createList({ name: "Packing", kind: "simple" });
-      await client.createItem(list.id, { name: "Passport" });
+      const list = await client.createList({ id: client.newId(), name: "Packing", kind: "simple" });
+      await client.createItem(list.id, { id: client.newId(), name: "Passport" });
       await client.deleteAccount();
       expect(await client.session()).toBeNull();
       await rejectsWith(client.listLists(), 401, "not_signed_in");

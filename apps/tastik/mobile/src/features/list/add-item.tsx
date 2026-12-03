@@ -1,4 +1,4 @@
-import { useCreateItem } from "@tastik/client";
+import { useCreateItem, useNewId } from "@tastik/client";
 import { itemKinds, type ItemKind, type ListKind } from "@tastik/contracts";
 import { useState } from "react";
 import { View } from "react-native";
@@ -8,6 +8,7 @@ import { parseAmount, problemMessage, validName } from "../lists/problems.ts";
 export function AddItem({ listId, listKind }: { listId: string; listKind: ListKind }) {
   const { t } = useLanguage();
   const createItem = useCreateItem();
+  const newId = useNewId();
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [kind, setKind] = useState<ItemKind>("simple");
@@ -29,7 +30,12 @@ export function AddItem({ listId, listKind }: { listId: string; listKind: ListKi
     createItem.mutate(
       {
         listId,
-        item: { name: valid, kind: itemKind, ...(value === undefined ? {} : { amount: value }) },
+        item: {
+          id: newId(),
+          name: valid,
+          kind: itemKind,
+          ...(value === undefined ? {} : { amount: value }),
+        },
       },
       {
         onSuccess: () => {

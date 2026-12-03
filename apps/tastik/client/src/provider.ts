@@ -18,3 +18,7 @@ export function useTastikClient() {
   if (!client) throw new Error("Wrap Tastik hooks in a TastikClientProvider.");
   return client;
 }
+
+export function useNewId() {
+  return useTastikClient().newId;
+}

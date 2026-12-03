@@ -23,7 +23,11 @@ beforeEach(async () => {
 afterAll(async () => server?.dispose());
 
 async function signedIn(email = "owner@example.com") {
-  const client = createTastikClient(url, { fetch: server.fetch, session: memorySessionStore() });
+  const client = createTastikClient(url, {
+    newId: () => crypto.randomUUID(),
+    fetch: server.fetch,
+    session: memorySessionStore(),
+  });
   await client.sendSignInCode({ email });
   const session = await client.signIn({ email, code: server.lastCode(email)?.code ?? "" });
   return { client, accountId: session.account.id };
@@ -41,7 +45,7 @@ test("asks the store once while a subscription is active, and at most once a min
   server.store.subscribers.set(accountId, new Date(start + minutes(60)).toISOString());
   await client.listLists();
   await client.listLists();
-  await client.createList({ name: "Packing", kind: "simple" });
+  await client.createList({ id: client.newId(), name: "Packing", kind: "simple" });
   expect(server.store.checks).toBe(1);
 
   const other = await signedIn("other@example.com");

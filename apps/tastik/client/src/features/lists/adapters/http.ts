@@ -47,7 +47,7 @@ async function readEmpty(response: ApiResponse) {
 
 export function createTastikClient(
   baseUrl: string,
-  options: { fetch?: typeof fetch; session?: SessionStore } = {},
+  options: { fetch?: typeof fetch; session?: SessionStore; newId: () => string },
 ): TastikClient {
   const send = options.fetch ?? fetch;
   const store = options.session;
@@ -64,6 +64,7 @@ export function createTastikClient(
   const item = list.items[":itemId"];
   return {
     ...httpAccount(baseUrl, request, store),
+    newId: options.newId,
     async subscription(signal?: AbortSignal) {
       return readResponse(
         await subscription.$get(undefined, { init: { signal } }),

@@ -1,4 +1,4 @@
-import { useCreateItem } from "@tastik/client";
+import { useCreateItem, useNewId } from "@tastik/client";
 import { createItemSchema, itemKinds, type ItemKind, type ListKind } from "@tastik/contracts";
 import { useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -10,12 +10,14 @@ import { saveFailure } from "../saving.ts";
 export function AddItemForm({ listId, listKind }: { listId: string; listKind: ListKind }) {
   const { t } = useLanguage();
   const creation = useCreateItem();
+  const newId = useNewId();
   const [name, setName] = useState("");
   const [kind, setKind] = useState<ItemKind>("simple");
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = createItemSchema.safeParse({
+      id: newId(),
       name,
       ...(listKind === "multi" ? { kind } : {}),
     });

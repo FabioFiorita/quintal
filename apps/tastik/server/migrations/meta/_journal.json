@@ -5,22 +5,8 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1796271412359,
-      "tag": "0000_lists",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1796272130918,
-      "tag": "0001_accounts",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1796275268424,
-      "tag": "0002_subscriptions",
+      "when": 1796322486853,
+      "tag": "0000_baseline",
       "breakpoints": true
     }
   ]

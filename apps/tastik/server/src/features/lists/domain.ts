@@ -51,7 +51,8 @@ export type ListsErrorCode =
   | "item_kind_not_allowed"
   | "list_limit_reached"
   | "item_limit_reached"
-  | "too_many_changes";
+  | "too_many_changes"
+  | "id_taken";
 
 export class ListsError extends Error {
   readonly code: ListsErrorCode;
@@ -85,6 +86,8 @@ export interface ListStore {
   deleteList(listId: string): Promise<void>;
   deleteOwnedBy(ownerId: string): Promise<void>;
   insertItem(item: Item): Promise<void>;
+  listIdTaken(listId: string): Promise<boolean>;
+  itemIdTaken(itemId: string): Promise<boolean>;
   updateItem(item: Item): Promise<void>;
   moveItem(item: Item, before: string | null): Promise<void>;
   deleteItem(listId: string, itemId: string, updatedAt: string): Promise<void>;
@@ -94,7 +97,6 @@ export interface ListsContext {
   store: ListStore;
   rules: ListRules;
   ownerId: string;
-  newId(): string;
   now(): string;
 }
 
@@ -160,15 +162,16 @@ export async function getList(context: ListsContext, listId: string): Promise<Li
 
 export async function createList(
   context: ListsContext,
-  input: { name: string; kind: ListKind; showTotal?: boolean },
+  input: { id: string; name: string; kind: ListKind; showTotal?: boolean },
 ): Promise<ListSummary> {
   const { store, rules, ownerId } = context;
+  if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
   if ((await store.countLists(ownerId)) >= rules.limits.listsPerAccount) {
     throw new ListsError("list_limit_reached");
   }
   const createdAt = context.now();
   const list: List = {
-    id: context.newId(),
+    id: input.id,
     name: input.name,
     kind: input.kind,
     showTotal: input.showTotal ?? input.kind === "calculator",
@@ -204,19 +207,20 @@ export async function deleteList(context: ListsContext, listId: string) {
 export async function createItem(
   context: ListsContext,
   listId: string,
-  input: ItemChanges & { name: string; kind?: ItemKind },
+  input: ItemChanges & { id: string; name: string; kind?: ItemKind },
 ): Promise<Item> {
   const { store, rules } = context;
   const list = await ownedList(context, listId);
-  const { kind: requested, name, ...fields } = input;
+  const { id, kind: requested, name, ...fields } = input;
   const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
   if (list.kind !== "multi" && kind !== list.kind) throw new ListsError("item_kind_not_allowed");
   refuseFieldsOutside(rules, kind, fields);
   if ((await store.countItems(listId)) >= rules.limits.itemsPerList) {
     throw new ListsError("item_limit_reached");
   }
+  if (await store.itemIdTaken(id)) throw new ListsError("id_taken");
   const createdAt = context.now();
-  const base = { id: context.newId(), listId, name, createdAt, updatedAt: createdAt };
+  const base = { id, listId, name, createdAt, updatedAt: createdAt };
   const item = withChanges({ ...base, kind, ...rules.newItemDefaults[kind] } as Item, fields);
   await store.insertItem(item);
   return item;

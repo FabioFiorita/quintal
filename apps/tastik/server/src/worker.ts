@@ -31,7 +31,6 @@ export default {
         return (await env.SIGN_IN_CODES.limit({ key })).success;
       },
       lists,
-      newId: () => crypto.randomUUID(),
       now: () => new Date().toISOString(),
       accountId: auth.accountId,
       allowChange: async (key) => (await env.CHANGES.limit({ key })).success,

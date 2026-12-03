@@ -37,8 +37,8 @@ export interface TastikClientSources {
   deliverCode?(email: string, code: string): void;
 }
 
-export interface ListSeed extends CreateList {
-  readonly items?: readonly CreateItem[];
+export interface ListSeed extends Omit<CreateList, "id"> {
+  readonly items?: readonly Omit<CreateItem, "id">[];
 }
 
 export interface LocalTastikClientOptions
@@ -124,11 +124,12 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   }
 
   function createList(input: CreateList): List {
-    const { name, kind, showTotal } = parse(createListSchema, input);
+    const { id, name, kind, showTotal } = parse(createListSchema, input);
     if (lists.length >= listsPerAccount) fail(409, "list_limit_reached");
+    if (lists.some((list) => list.id === id)) fail(409, "id_taken");
     const createdAt = now();
     const list: StoredList = {
-      id: newId(),
+      id,
       name,
       kind,
       showTotal: showTotal ?? kind === "calculator",
@@ -142,13 +143,14 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
 
   function createItem(listId: string, input: CreateItem): Item {
     const list = findList(listId);
-    const { kind: requested, name, ...fields } = parse(createItemSchema, input);
+    const { id, kind: requested, name, ...fields } = parse(createItemSchema, input);
     const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
     if (list.kind !== "multi" && kind !== list.kind) fail(400, "item_kind_not_allowed");
     if (fieldsOutsideKind(kind, fields).length > 0) fail(400, "invalid_input");
     if (list.items.length >= itemsPerList) fail(409, "item_limit_reached");
+    if (lists.some((entry) => entry.items.some((item) => item.id === id))) fail(409, "id_taken");
     const createdAt = now();
-    const base = { id: newId(), listId, name, createdAt, updatedAt: createdAt };
+    const base = { id, listId, name, createdAt, updatedAt: createdAt };
     const item = withChanges({ ...base, kind, ...newItemDefaults[kind] } as Item, fields);
     replaceList({ ...list, updatedAt: createdAt, items: [...list.items, item] });
     return checked(itemSchema, item);
@@ -156,11 +158,12 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
 
   for (const seed of [...(options.lists ?? [])].reverse()) {
     const { items = [], ...input } = seed;
-    const list = createList(input);
-    for (const item of items) createItem(list.id, item);
+    const list = createList({ id: newId(), ...input });
+    for (const item of items) createItem(list.id, { id: newId(), ...item });
   }
 
   return {
+    newId,
     ...account.methods,
     ...subscription.methods,
     async deleteAccount() {
