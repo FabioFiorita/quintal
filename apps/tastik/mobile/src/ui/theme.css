@@ -16,6 +16,16 @@
       --destructive: oklch(0.577 0.245 27.325);
       --border: oklch(0.922 0.005 34.3);
       --input: oklch(0.922 0.005 34.3);
+      --list-stone: oklch(0.553 0.013 58.1);
+      --list-red: oklch(0.577 0.17 25);
+      --list-orange: oklch(0.62 0.16 48);
+      --list-amber: oklch(0.666 0.15 75);
+      --list-green: oklch(0.59 0.13 150);
+      --list-teal: oklch(0.586 0.1 185);
+      --list-sky: oklch(0.6 0.12 232);
+      --list-blue: oklch(0.546 0.16 262);
+      --list-violet: oklch(0.55 0.17 295);
+      --list-pink: oklch(0.6 0.17 350);
     }
 
     @variant dark {
@@ -29,6 +39,16 @@
       --destructive: oklch(0.704 0.191 22.216);
       --border: oklch(1 0 0 / 10%);
       --input: oklch(1 0 0 / 15%);
+      --list-stone: oklch(0.75 0.012 58.1);
+      --list-red: oklch(0.74 0.13 22);
+      --list-orange: oklch(0.77 0.13 52);
+      --list-amber: oklch(0.82 0.13 80);
+      --list-green: oklch(0.78 0.12 150);
+      --list-teal: oklch(0.78 0.09 185);
+      --list-sky: oklch(0.78 0.1 232);
+      --list-blue: oklch(0.74 0.12 262);
+      --list-violet: oklch(0.74 0.13 295);
+      --list-pink: oklch(0.76 0.13 350);
     }
   }
 }
@@ -45,6 +65,16 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-list-stone: var(--list-stone);
+  --color-list-red: var(--list-red);
+  --color-list-orange: var(--list-orange);
+  --color-list-amber: var(--list-amber);
+  --color-list-green: var(--list-green);
+  --color-list-teal: var(--list-teal);
+  --color-list-sky: var(--list-sky);
+  --color-list-blue: var(--list-blue);
+  --color-list-violet: var(--list-violet);
+  --color-list-pink: var(--list-pink);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-4xl: calc(var(--radius) * 2.6);
 }

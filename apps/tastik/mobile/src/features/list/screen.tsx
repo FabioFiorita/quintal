@@ -1,5 +1,12 @@
 import { numbers } from "@tastik/i18n";
-import { TastikApiError, listTotal, useItemChangeFailure, useList } from "@tastik/client";
+import {
+  TastikApiError,
+  listTotal,
+  useItemChangeFailure,
+  useList,
+  usePreferences,
+  useUpdatePreferences,
+} from "@tastik/client";
 import { Stack, useRouter } from "expo-router";
 import { View } from "react-native";
 import {
@@ -11,6 +18,7 @@ import {
   Rows,
   Text,
   useLanguage,
+  useWhenReady,
 } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
 import { AddItem } from "./add-item.tsx";
@@ -22,7 +30,13 @@ export function ListDetailScreen({ listId }: { listId: string }) {
   const router = useRouter();
   const list = useList(listId);
   const changeFailure = useItemChangeFailure(listId);
+  const preferences = usePreferences();
+  const updatePreferences = useUpdatePreferences();
   const number = numbers(locale);
+
+  useWhenReady(list.data ? listId : undefined, (opened) => {
+    if (preferences.data?.lastListId !== opened) updatePreferences.mutate({ lastListId: opened });
+  });
 
   if (list.isPending) return <Loading label={t("lists.title")} />;
   const detail = list.data;
@@ -32,7 +46,7 @@ export function ListDetailScreen({ listId }: { listId: string }) {
       <ErrorState
         title={problemMessage(t, list.error)}
         retryLabel={gone ? t("app.backToLists") : t("app.retry")}
-        onRetry={() => (gone ? router.back() : void list.refetch())}
+        onRetry={() => (gone ? router.dismissTo("/") : void list.refetch())}
       />
     );
   }

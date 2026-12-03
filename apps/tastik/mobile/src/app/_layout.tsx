@@ -31,6 +31,8 @@ import {
   useStackOptions,
 } from "../ui/index.ts";
 
+export const unstable_settings = { initialRouteName: "index" };
+
 const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
 const integrations = startIntegrations(locale);
 reportUncaughtErrors(integrations.reporting);

@@ -1,6 +1,7 @@
-import { useLists } from "@tastik/client";
-import type { List } from "@tastik/contracts";
+import { sortedLists, useLists, usePreferences } from "@tastik/client";
+import { newAccountPreferences, type List } from "@tastik/contracts";
 import { Stack, useRouter } from "expo-router";
+import { useState } from "react";
 import { View } from "react-native";
 import {
   Button,
@@ -9,12 +10,16 @@ import {
   ErrorState,
   Icon,
   IconButton,
+  ListMark,
   ListScreen,
   Loading,
   Text,
   useLanguage,
+  useWhenReady,
 } from "../../ui/index.ts";
 import { problemMessage } from "./problems.ts";
+import { reopenOnLaunch } from "./reopen.ts";
+import { ListSortSheet } from "./sort-sheet.tsx";
 
 function ListCard({ list }: { list: List }) {
   const { t } = useLanguage();
@@ -24,7 +29,8 @@ function ListCard({ list }: { list: List }) {
       label={t("lists.open", { name: list.name })}
       onPress={() => router.push(`/lists/${list.id}`)}
     >
-      <View className="flex-row items-center gap-2">
+      <View className="flex-row items-center gap-3">
+        <ListMark icon={list.icon} color={list.color} />
         <View className="flex-1 gap-0.5">
           <Text variant="heading" lines={2}>
             {list.name}
@@ -44,6 +50,15 @@ export function ListsScreen() {
   const { t } = useLanguage();
   const router = useRouter();
   const lists = useLists();
+  const preferences = usePreferences();
+  const [sorting, setSorting] = useState(false);
+  const sort = preferences.data?.listSort ?? newAccountPreferences.listSort;
+
+  useWhenReady(lists.data && preferences.data ? "ready" : undefined, () => {
+    if (!lists.data || !preferences.data) return;
+    const reopen = reopenOnLaunch(lists.data, preferences.data);
+    if (reopen) router.push(`/lists/${reopen}`);
+  });
 
   return (
     <>
@@ -57,11 +72,14 @@ export function ListsScreen() {
             />
           ),
           headerRight: () => (
-            <IconButton
-              icon="plus"
-              label={t("lists.new")}
-              onPress={() => router.push("/new-list")}
-            />
+            <View className="flex-row items-center gap-1">
+              <IconButton icon="sort" label={t("lists.sort")} onPress={() => setSorting(true)} />
+              <IconButton
+                icon="plus"
+                label={t("lists.new")}
+                onPress={() => router.push("/new-list")}
+              />
+            </View>
           ),
         }}
       />
@@ -75,7 +93,7 @@ export function ListsScreen() {
         />
       ) : (
         <ListScreen
-          entries={lists.data}
+          entries={sortedLists(lists.data, sort)}
           keyOf={(list) => list.id}
           render={(list) => <ListCard list={list} />}
           empty={
@@ -85,6 +103,7 @@ export function ListsScreen() {
           }
         />
       )}
+      <ListSortSheet open={sorting} sort={sort} onClose={() => setSorting(false)} />
     </>
   );
 }
