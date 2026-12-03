@@ -1,0 +1,26 @@
+import { createItemSchema, itemSchema } from "@tastik/contracts";
+import { createRoute } from "@hono/zod-openapi";
+import { createItem } from "../domain.ts";
+import { errorResponses, json, listParams, listRoutes, listsContext } from "./shared.ts";
+
+const route = createRoute({
+  method: "post",
+  path: "/lists/{listId}/items",
+  request: { params: listParams, body: json(createItemSchema) },
+  responses: {
+    201: {
+      description: "Item added at the end of the list",
+      content: { "application/json": { schema: itemSchema } },
+    },
+    400: errorResponses[400],
+    401: errorResponses[401],
+    404: errorResponses[404],
+    409: errorResponses[409],
+  },
+});
+
+export const createItemRoute = listRoutes().openapi(route, async (context) => {
+  const { listId } = context.req.valid("param");
+  const input = context.req.valid("json");
+  return context.json(await createItem(await listsContext(context), listId, input), 201);
+});

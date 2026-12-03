@@ -1,0 +1,20 @@
+import { createRoute } from "@hono/zod-openapi";
+import { deleteList } from "../domain.ts";
+import { errorResponses, listParams, listRoutes, listsContext } from "./shared.ts";
+
+const route = createRoute({
+  method: "delete",
+  path: "/lists/{listId}",
+  request: { params: listParams },
+  responses: {
+    204: { description: "List and its items deleted" },
+    401: errorResponses[401],
+    404: errorResponses[404],
+  },
+});
+
+export const deleteListRoute = listRoutes().openapi(route, async (context) => {
+  const { listId } = context.req.valid("param");
+  await deleteList(await listsContext(context), listId);
+  return context.body(null, 204);
+});

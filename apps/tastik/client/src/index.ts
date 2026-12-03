@@ -1,5 +1,6 @@
 export type { TastikClient } from "./client.ts";
 export { TastikApiError, TastikContractError } from "./errors.ts";
+export { createTastikClient } from "./features/lists/adapters/http.ts";
 export {
   createItemMutationOptions,
   useCreateItem,

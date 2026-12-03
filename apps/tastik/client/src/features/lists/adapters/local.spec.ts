@@ -128,3 +128,22 @@ test("totals only the calculator amounts, counting refunds as negative", async (
   const [list] = await client.listLists();
   expect(listTotal((await client.getList(list!.id)).items)).toBe(1475.5);
 });
+
+test("applies quick changes to an item in the order they were made", async () => {
+  const { client, list, detail, items } = await cachedList();
+  const lemons = items[0]!;
+  const release = client.holdNext("updateItem");
+  const update = () =>
+    queryClient.getMutationCache().build(queryClient, updateItemMutationOptions(client));
+  const first = update().execute({ listId: list.id, itemId: lemons.id, changes: { count: 2 } });
+  const second = update().execute({ listId: list.id, itemId: lemons.id, changes: { count: 3 } });
+  await expect
+    .poll(() => queryClient.getQueryData(detail.queryKey)?.items[0])
+    .toMatchObject({ count: 3 });
+  release();
+  await Promise.all([first, second]);
+  expect((await client.getList(list.id)).items[0]).toMatchObject({ count: 3 });
+  await expect
+    .poll(() => queryClient.getQueryData(detail.queryKey)?.items[0])
+    .toMatchObject({ count: 3 });
+});

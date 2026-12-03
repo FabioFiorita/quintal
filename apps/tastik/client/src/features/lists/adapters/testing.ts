@@ -8,6 +8,8 @@ import { listQueryOptions } from "../list.ts";
 import { listsQueryOptions } from "../lists.ts";
 import type { TastikClientSources } from "./local.ts";
 
+const testLimits = { listsPerAccount: 5, itemsPerList: 5 };
+
 export async function rejectsWith(promise: Promise<unknown>, status: number, error: ApiErrorCode) {
   await expect(promise).rejects.toBeInstanceOf(TastikApiError);
   await expect(promise).rejects.toMatchObject({ status, body: { error } });
@@ -28,6 +30,7 @@ export function testTastikClient(
       let sequence = 0;
       now = start;
       client = await freshClient({
+        limits: testLimits,
         now: () => now,
         newId: () => `00000000-0000-4000-8000-${String(++sequence).padStart(12, "0")}`,
       });
@@ -287,7 +290,7 @@ export function testTastikClient(
 
     test("stops at the item limit for a list", async () => {
       const list = await listOf("simple");
-      for (let index = 0; index < limits.itemsPerList; index++) {
+      for (let index = 0; index < testLimits.itemsPerList; index++) {
         await client.createItem(list.id, { name: `Item ${index}` });
       }
       await rejectsWith(
@@ -298,7 +301,7 @@ export function testTastikClient(
     });
 
     test("stops at the list limit for an account", async () => {
-      for (let index = 0; index < limits.listsPerAccount; index++) {
+      for (let index = 0; index < testLimits.listsPerAccount; index++) {
         await client.createList({ name: `List ${index}`, kind: "simple" });
       }
       await rejectsWith(

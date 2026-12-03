@@ -4,5 +4,6 @@
     "types": ["node"]
   },
   "include": ["*.ts", "src/**/*.spec.ts", "src/features/lists/adapters/testing.ts"],
-  "exclude": []
+  "exclude": [],
+  "files": ["../server/.wrangler/worker.d.ts"]
 }
