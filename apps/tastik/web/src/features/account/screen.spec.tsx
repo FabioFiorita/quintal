@@ -1,0 +1,66 @@
+import { describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { useTestApp } from "../../testing.tsx";
+
+describe.each([1280, 320])("the account page at %i pixels", (width) => {
+  const { state, open } = useTestApp(width);
+  const heading = () => page.getByRole("heading", { level: 1 });
+  const deleteAccount = () => page.getByRole("button", { name: "Delete account" });
+
+  test("opens from the header and deletes the account and its lists after confirming", async () => {
+    const client = open("/", { lists: [{ name: "Packing", kind: "simple" }] });
+    await expect.element(heading()).toHaveTextContent("Your lists");
+    expect(document.documentElement.scrollWidth).toBe(width);
+    await page.getByRole("link", { name: "Account", exact: true }).click();
+    await expect.element(heading()).toHaveTextContent("Account");
+    await expect
+      .element(page.getByRole("main").getByText("Signed in as you@example.com"))
+      .toBeVisible();
+    expect(document.documentElement.scrollWidth).toBe(width);
+    await deleteAccount().click();
+    const dialog = page.getByRole("alertdialog");
+    await expect.element(dialog.getByText("Delete your account?")).toBeVisible();
+    await expect
+      .element(dialog.getByText(/Tastik deletes you@example.com and every list in it\./))
+      .toBeVisible();
+    await dialog.getByRole("button", { name: "Delete account" }).click();
+    await expect.element(heading()).toHaveTextContent("Sign in");
+    expect(await client.session()).toBeNull();
+    expect(state.analytics.read().map((entry) => entry.properties)).toEqual([
+      { screen: "lists", locale: "en" },
+      { screen: "account", locale: "en" },
+      { screen: "sign_in", locale: "en" },
+    ]);
+  });
+
+  test("keeps the account when the confirmation is cancelled", async () => {
+    const client = open("/account");
+    await deleteAccount().click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+    await expect.element(heading()).toHaveTextContent("Account");
+    expect(await client.session()).not.toBeNull();
+  });
+
+  test("says when deleting didn't work, and stays signed in", async () => {
+    const client = open("/account");
+    client.failNext("deleteAccount", new Error("The network dropped."));
+    await deleteAccount().click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete account" }).click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("That didn't work. Try again.");
+    await expect.element(heading()).toHaveTextContent("Account");
+    expect(await client.session()).not.toBeNull();
+  });
+
+  test("speaks Portuguese", async () => {
+    open("/account", { locale: "pt-BR" });
+    await expect.element(heading()).toHaveTextContent("Conta");
+    await expect
+      .element(page.getByRole("main").getByText("Você entrou como you@example.com"))
+      .toBeVisible();
+    await page.getByRole("button", { name: "Apagar conta" }).click();
+    await expect
+      .element(page.getByRole("alertdialog").getByText("Apagar sua conta?"))
+      .toBeVisible();
+  });
+});

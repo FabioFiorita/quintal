@@ -23,7 +23,8 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
       );
     await code().fill(client.lastCode("ana@example.com") ?? "");
     await signIn().click();
-    await expect.element(page.getByText("Signed in as ana@example.com")).toBeInTheDocument();
+    await expect.element(page.getByRole("link", { name: "Account", exact: true })).toBeVisible();
+    expect((await client.session())?.account.email).toBe("ana@example.com");
     expect(state.router.router.state.location.pathname).toBe("/lists/kitchen");
     expect(document.documentElement.scrollWidth).toBe(width);
   });
@@ -115,7 +116,7 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     await expect.element(page.getByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
   });
 
-  test("keeps the header on one line with a long email", async () => {
+  test("keeps the header and the account page within the screen with a long email", async () => {
     const address = "someone.with.a.rather.long.address@tastik.fabiofiorita.com";
     const client = open("/", { signedOut: true });
     await email().fill(address);
@@ -128,6 +129,9 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     expect(Math.ceil(home.getBoundingClientRect().width)).toBeGreaterThanOrEqual(home.scrollWidth);
     expect(home.querySelector("img")?.getBoundingClientRect().width).toBe(32);
     expect(signOut.element().getBoundingClientRect().height).toBeLessThanOrEqual(48);
+    expect(document.documentElement.scrollWidth).toBe(width);
+    await page.getByRole("link", { name: "Account", exact: true }).click();
+    await expect.element(page.getByRole("main").getByText(`Signed in as ${address}`)).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
   });
 

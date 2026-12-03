@@ -138,7 +138,7 @@ export default {
   "privacy.rights.1":
     "Under Brazil's LGPD and Europe's GDPR, you can ask what data about you exists, get a copy, or have it corrected or deleted. Write to {{email}}.",
   "privacy.rights.2":
-    "To delete your account, write from the address you sign in with. Your account and every list in it are deleted.",
+    "To delete your account, choose Delete account on the Account page in the app, or write from the address you sign in with. Your account and every list in it are deleted.",
   "privacy.changes.title": "Changes",
   "privacy.changes.1": "When this page changes, the date at the top changes too.",
   "terms.title": "Terms",
@@ -188,7 +188,6 @@ export default {
   "app.notFoundDetail":
     "This address doesn't lead to a list. It may have been deleted, or the link has a typo.",
   "app.signOut": "Sign out",
-  "app.signedInAs": "Signed in as {{email}}",
   "signIn.title": "Sign in",
   "signIn.lead": "Tastik emails you a code. There's no password to remember.",
   "signIn.email": "Email",
