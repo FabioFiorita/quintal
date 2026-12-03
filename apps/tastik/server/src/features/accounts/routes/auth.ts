@@ -3,10 +3,16 @@ import type { Auth } from "../auth.ts";
 
 export interface AccountsDependencies {
   auth: Auth;
-  allowSignInCode: (request: Request) => Promise<boolean>;
+  allowAuthAttempt: (request: Request) => Promise<boolean>;
 }
 
-const sendCodePath = "/api/auth/email-otp/send-verification-otp";
+const limitedPaths = new Set([
+  "/api/auth/sign-in/email",
+  "/api/auth/sign-up/email",
+  "/api/auth/request-password-reset",
+  "/api/auth/reset-password",
+  "/api/auth/send-verification-email",
+]);
 
 export const authRoute = new OpenAPIHono<{ Bindings: AccountsDependencies }>().on(
   ["GET", "POST"],
@@ -14,8 +20,8 @@ export const authRoute = new OpenAPIHono<{ Bindings: AccountsDependencies }>().o
   async (context) => {
     const request = context.req.raw;
     if (
-      new URL(request.url).pathname === sendCodePath &&
-      !(await context.env.allowSignInCode(request))
+      limitedPaths.has(new URL(request.url).pathname) &&
+      !(await context.env.allowAuthAttempt(request))
     ) {
       return context.json({ error: "too_many_requests" }, 429);
     }

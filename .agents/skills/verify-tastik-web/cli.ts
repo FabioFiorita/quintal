@@ -111,10 +111,20 @@ class VerifyTastikWeb extends VerifyCli {
         "eval",
         `({ analytics: window.__tastik?.analytics() ?? null, errors: window.__tastik?.errors() ?? null })`,
       ]),
-      "sign-in-code": command("sign-in-code <email>", 1, ([email]) => [
-        "eval",
-        `window.__tastikSignInCode?.(${JSON.stringify(email)}) ?? fetch("/__verify/code?email=" + encodeURIComponent(${JSON.stringify(email)})).then((answer) => answer.json())`,
-      ]),
+      "email-link": command(
+        "email-link <email> <verify_email|reset_password>",
+        2,
+        ([email, kind]) => {
+          if (kind !== "verify_email" && kind !== "reset_password") {
+            throw new Error("Use email-link <email> <verify_email|reset_password>.");
+          }
+          const query = `"?email=" + encodeURIComponent(${JSON.stringify(email)}) + "&kind=${kind}"`;
+          return [
+            "eval",
+            `window.__tastikLastEmail?.(${JSON.stringify(email)}, "${kind}") ?? fetch("/__verify/email" + ${query}).then((answer) => answer.json())`,
+          ];
+        },
+      ),
       subscription: command("subscription <on|off|unreachable>", 1, ([mode]) => {
         if (!["on", "off", "unreachable"].includes(mode ?? "")) {
           throw new Error("Use subscription <on|off|unreachable>.");

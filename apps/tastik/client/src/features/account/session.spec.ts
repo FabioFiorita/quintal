@@ -1,6 +1,7 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { createLocalTastikClient } from "../lists/adapters/local.ts";
+import { localPassword } from "./adapters/local.ts";
 import { listsQueryOptions } from "../lists/lists.ts";
 import { deleteAccountMutationOptions } from "./delete-account.ts";
 import { sessionQueryOptions } from "./session.ts";
@@ -23,10 +24,7 @@ test("signing out forgets the previous account's lists and session", async () =>
 
 test("a screen watching the session sees signing out and signing back in", async () => {
   const queryClient = new QueryClient();
-  const codes = new Map<string, string>();
-  const client = createLocalTastikClient({
-    deliverCode: (email, code) => codes.set(email, code),
-  });
+  const client = createLocalTastikClient({ account: "ana@example.com" });
   const observer = new QueryObserver(queryClient, sessionQueryOptions(client));
   const stop = observer.subscribe(() => {});
   await vi.waitFor(() => expect(observer.getCurrentResult().data).not.toBeUndefined());
@@ -35,13 +33,12 @@ test("a screen watching the session sees signing out and signing back in", async
   await mutations.build(queryClient, signOutMutationOptions(client)).execute(undefined);
   expect(observer.getCurrentResult().data).toBeNull();
 
-  await client.sendSignInCode({ email: "ana@example.com" });
   await mutations.build(queryClient, signInMutationOptions(client)).execute({
     email: "ana@example.com",
-    code: codes.get("ana@example.com")!,
+    password: localPassword,
   });
   expect(observer.getCurrentResult().data).toEqual({
-    account: { id: "local-ana@example.com", email: "ana@example.com" },
+    account: { id: "local-1", email: "ana@example.com", emailVerified: true },
   });
   stop();
   queryClient.clear();

@@ -13,10 +13,19 @@ const keyboards = {
     autoComplete: "email",
     textContentType: "emailAddress",
   },
-  code: {
-    keyboardType: "number-pad",
-    autoComplete: "one-time-code",
-    textContentType: "oneTimeCode",
+  password: {
+    secureTextEntry: true,
+    autoCapitalize: "none",
+    autoCorrect: false,
+    autoComplete: "current-password",
+    textContentType: "password",
+  },
+  newPassword: {
+    secureTextEntry: true,
+    autoCapitalize: "none",
+    autoCorrect: false,
+    autoComplete: "new-password",
+    textContentType: "newPassword",
   },
 } as const satisfies Record<string, TextInputProps>;
 

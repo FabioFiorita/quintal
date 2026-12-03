@@ -1,30 +1,30 @@
 import { z } from "zod";
 
-export const signInCodeLength = 6;
+export const passwordLength = { min: 8, max: 128 } as const;
 
-export const signInErrorCodes = [
+export const accountErrorCodes = [
   "invalid_email",
-  "invalid_code",
-  "code_expired",
-  "too_many_attempts",
+  "invalid_password",
+  "email_taken",
+  "wrong_email_or_password",
+  "invalid_reset_link",
   "too_many_requests",
 ] as const;
 
-export type SignInErrorCode = (typeof signInErrorCodes)[number];
+export type AccountErrorCode = (typeof accountErrorCodes)[number];
 
 export const emailSchema = z.email().max(254);
-export const signInCodeSchema = z
-  .string()
-  .trim()
-  .regex(new RegExp(`^\\d{${signInCodeLength}}$`));
+export const passwordSchema = z.string().min(passwordLength.min).max(passwordLength.max);
 
-export const sendSignInCodeSchema = z.object({ email: emailSchema });
-export const signInSchema = z.object({ email: emailSchema, code: signInCodeSchema });
+export const credentialsSchema = z.object({ email: emailSchema, password: passwordSchema });
+export const requestPasswordResetSchema = z.object({ email: emailSchema });
+export const resetPasswordSchema = z.object({ token: z.string().min(1), password: passwordSchema });
 
 export const sessionSchema = z.object({
-  account: z.object({ id: z.string(), email: z.string() }),
+  account: z.object({ id: z.string(), email: z.string(), emailVerified: z.boolean() }),
 });
 
-export type SendSignInCode = z.input<typeof sendSignInCodeSchema>;
-export type SignIn = z.input<typeof signInSchema>;
+export type Credentials = z.input<typeof credentialsSchema>;
+export type RequestPasswordReset = z.input<typeof requestPasswordResetSchema>;
+export type ResetPassword = z.input<typeof resetPasswordSchema>;
 export type Session = z.infer<typeof sessionSchema>;

@@ -1,8 +1,9 @@
 import { createTastikClient, type SessionStore, type TastikClient } from "@tastik/client";
+import type { AccountEmailKind } from "@tastik/client/local";
 
 declare global {
   interface Window {
-    __tastikSignInCode?: (email: string) => string | undefined;
+    __tastikLastEmail?: (email: string, kind: AccountEmailKind) => string | undefined;
     tastikDesktop?: { session: SessionStore };
   }
 }
@@ -12,7 +13,7 @@ export async function startClient(): Promise<{ client: TastikClient; subscribe?:
   if (api === "local" || (import.meta.env.DEV && api !== "http")) {
     const { createLocalTastikClient } = await import("@tastik/client/local");
     const client = createLocalTastikClient();
-    window.__tastikSignInCode = client.lastCode;
+    window.__tastikLastEmail = (email, kind) => client.lastEmail(email, kind)?.link;
     return { client, subscribe: client.subscribe };
   }
   const desktop = window.tastikDesktop;

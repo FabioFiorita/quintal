@@ -3,28 +3,39 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { memorySessionStore } from "../../../session-store.ts";
 import { createTastikClient } from "../../lists/adapters/http.ts";
 import { rejectsWith } from "../../lists/adapters/testing.ts";
-import { testTastikAccount, type AccountSources } from "./testing.ts";
+import { testTastikAccount, type AccountMailbox } from "./testing.ts";
 
 const url = "http://tastik.test";
+const ada = { email: "ada@example.com", password: "correct horse battery" };
 let server: Awaited<ReturnType<typeof createTestApp>>;
-let sources: AccountSources | undefined;
+let mailbox: AccountMailbox | undefined;
 
 beforeAll(async () => {
   server = await createTestApp({
-    onSignInCode: ({ email, code }) => sources?.deliverCode(email, code),
+    onAccountEmail: ({ kind, email, link }) => mailbox?.deliver({ kind, email, link }),
   });
 });
 
 afterAll(async () => server?.dispose());
 
-testTastikAccount("HTTP account with local D1", async (nextSources) => {
-  sources = nextSources;
-  await server.reset();
-  return createTastikClient(url, {
+const device = () =>
+  createTastikClient(url, {
     newId: () => crypto.randomUUID(),
     fetch: server.fetch,
     session: memorySessionStore(),
   });
+
+testTastikAccount("HTTP account with local D1", async (next) => {
+  mailbox = next;
+  await server.reset();
+  return {
+    client: device(),
+    freshDevice: device,
+    openLink: async (link) => {
+      const response = await server.fetch(link);
+      expect(response.status).toBeLessThan(400);
+    },
+  };
 });
 
 test("the web signs in with a same-origin cookie instead of a stored token", async () => {
@@ -43,12 +54,8 @@ test("the web signs in with a same-origin cookie instead of a stored token", asy
     return response;
   };
   const client = createTastikClient(url, { newId: () => crypto.randomUUID(), fetch: browser });
-  await client.sendSignInCode({ email: "web@example.com" });
-  await client.signIn({
-    email: "web@example.com",
-    code: server.lastCode("web@example.com")?.code ?? "",
-  });
-  expect(await client.session()).toMatchObject({ account: { email: "web@example.com" } });
+  await client.signUp(ada);
+  expect(await client.session()).toMatchObject({ account: { email: ada.email } });
   expect(await client.listLists()).toEqual([]);
 });
 
@@ -60,35 +67,35 @@ test("stores the token for mobile and desktop and forgets it on sign-out", async
     fetch: server.fetch,
     session,
   });
-  await client.sendSignInCode({ email: "phone@example.com" });
-  await client.signIn({
-    email: "phone@example.com",
-    code: server.lastCode("phone@example.com")?.code ?? "",
-  });
+  await client.signUp(ada);
   expect(await session.get()).toEqual(expect.any(String));
   await client.signOut();
   expect(await session.get()).toBeNull();
 });
 
-test("slows down repeated code requests", async () => {
+test("slows down repeated sign-in attempts", async () => {
   await server.reset();
-  server.blocked.signInCodes = true;
-  const client = createTastikClient(url, { newId: () => crypto.randomUUID(), fetch: server.fetch });
-  await rejectsWith(client.sendSignInCode({ email: "ada@example.com" }), 429, "too_many_requests");
+  server.blocked.authAttempts = true;
+  await rejectsWith(device().signIn(ada), 429, "too_many_requests");
+  await rejectsWith(device().requestPasswordReset({ email: ada.email }), 429, "too_many_requests");
+});
+
+test("the reset link opens the web app's reset screen with its token", async () => {
+  await server.reset();
+  const client = device();
+  await client.signUp(ada);
+  await client.requestPasswordReset({ email: ada.email });
+  const link = server.lastEmail(ada.email, "reset_password")?.link ?? "";
+  const response = await server.fetch(link, { redirect: "manual" });
+  const target = new URL(response.headers.get("location") ?? "", url);
+  expect(target.pathname).toBe("/app/reset-password");
+  expect(target.searchParams.get("token")).toBe(new URL(link).pathname.split("/").at(-1));
 });
 
 test("deleting an account removes its lists, items, sessions and subscription from the server", async () => {
   await server.reset();
-  const client = createTastikClient(url, {
-    newId: () => crypto.randomUUID(),
-    fetch: server.fetch,
-    session: memorySessionStore(),
-  });
-  await client.sendSignInCode({ email: "gone@example.com" });
-  await client.signIn({
-    email: "gone@example.com",
-    code: server.lastCode("gone@example.com")?.code ?? "",
-  });
+  const client = device();
+  await client.signUp(ada);
   const list = await client.createList({ id: client.newId(), name: "Packing", kind: "simple" });
   await client.createItem(list.id, { id: client.newId(), name: "Passport" });
   await client.subscription();

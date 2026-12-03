@@ -15,12 +15,14 @@ export function problemMessage(
       return t("list.itemLimitReached");
     case "invalid_email":
       return t("signIn.error.invalid_email");
-    case "invalid_code":
-      return t("signIn.error.invalid_code");
-    case "code_expired":
-      return t("signIn.error.code_expired");
-    case "too_many_attempts":
-      return t("signIn.error.too_many_attempts");
+    case "invalid_password":
+      return t("signIn.error.invalid_password");
+    case "email_taken":
+      return t("signIn.error.email_taken");
+    case "wrong_email_or_password":
+      return t("signIn.error.wrong_email_or_password");
+    case "invalid_reset_link":
+      return t("signIn.error.invalid_reset_link");
     case "too_many_requests":
       return t("signIn.error.too_many_requests");
     case "too_many_changes":

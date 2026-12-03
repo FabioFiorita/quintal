@@ -26,9 +26,7 @@ async function signedIn(email: string) {
     session: memorySessionStore(),
     newId: () => sources.newId(),
   });
-  await client.sendSignInCode({ email });
-  const code = server.lastCode(email)?.code ?? "";
-  await client.signIn({ email, code });
+  await client.signUp({ email, password: "correct horse battery" });
   return client;
 }
 
@@ -101,11 +99,9 @@ test("a client holding its own session never sends the server's cookie", async (
       return server.fetch(input, init);
     },
   });
-  await client.sendSignInCode({ email: "ada@example.com" });
-  await client.signIn({
-    email: "ada@example.com",
-    code: server.lastCode("ada@example.com")?.code ?? "",
-  });
+  await client.signUp({ email: "ada@example.com", password: "correct horse battery" });
+  await client.signOut();
+  await client.signIn({ email: "ada@example.com", password: "correct horse battery" });
   await client.listLists();
   await client.signOut();
   expect(sent.length).toBeGreaterThanOrEqual(4);

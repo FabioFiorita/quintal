@@ -26,8 +26,7 @@ export function developmentIntegrations(): Omit<Integrations, "purchases"> {
 export function developmentClient(): TastikClient {
   localClient = createLocalTastikClient({
     newId: randomUUID,
-    deliverCode: (email, code) =>
-      console.info(`TASTIK_SIGN_IN_CODE ${JSON.stringify({ email, code })}`),
+    deliverEmail: (mail) => console.info(`TASTIK_ACCOUNT_EMAIL ${JSON.stringify(mail)}`),
     lists: [
       {
         name: "Lisbon trip",

@@ -4,7 +4,7 @@ import { getPlatformProxy } from "wrangler";
 import { readMigrations } from "./scripts/migrations.ts";
 import { createApp, desktopOrigin } from "./src/app.ts";
 import { createAuth } from "./src/features/accounts/auth.ts";
-import type { SignInCodeMessage } from "./src/features/accounts/email.ts";
+import type { AccountEmail } from "./src/features/accounts/email.ts";
 import { accountStore } from "./src/features/accounts/store.ts";
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
 import { listStore } from "./src/features/lists/store.ts";
@@ -16,7 +16,7 @@ export const testOrigin = "http://tastik.test";
 export async function createTestApp(
   overrides: Partial<Pick<ListsDependencies, "now">> & {
     limits?: () => ListsDependencies["limits"] | undefined;
-    onSignInCode?: (message: SignInCodeMessage) => void;
+    onAccountEmail?: (message: AccountEmail) => void;
   } = {},
 ) {
   const platform = await getPlatformProxy<Env>({
@@ -31,8 +31,8 @@ export async function createTestApp(
       await db.batch(statements.map((sql) => db.prepare(sql)));
     }
 
-    const sent: SignInCodeMessage[] = [];
-    const blocked = { changes: false, signInCodes: false };
+    const sent: AccountEmail[] = [];
+    const blocked = { changes: false, authAttempts: false };
     const store = {
       subscribeEveryone: true,
       subscribers: new Map<string, string | null>(),
@@ -45,16 +45,16 @@ export async function createTestApp(
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
       baseURL: testOrigin,
       trustedOrigins: [testOrigin, desktopOrigin],
-      sendSignInCode: async (message) => {
+      sendAccountEmail: async (message) => {
         sent.push(message);
-        overrides.onSignInCode?.(message);
+        overrides.onAccountEmail?.(message);
       },
       deleteAccountData: (accountId) => lists.deleteOwnedBy(accountId),
     });
     const app = createApp();
     const dependencies = {
       auth,
-      allowSignInCode: async () => !blocked.signInCodes,
+      allowAuthAttempt: async () => !blocked.authAttempts,
       lists,
       now: overrides.now ?? (() => new Date().toISOString()),
       accountId: auth.accountId,
@@ -76,8 +76,8 @@ export async function createTestApp(
       app,
       blocked,
       store,
-      lastCode(email: string) {
-        return sent.findLast((message) => message.email === email);
+      lastEmail(email: string, kind: AccountEmail["kind"]) {
+        return sent.findLast((message) => message.email === email && message.kind === kind);
       },
       async rowsIn(table: "lists" | "items" | "session" | "user" | "subscriptions") {
         const row = await db
@@ -88,7 +88,7 @@ export async function createTestApp(
       async reset() {
         sent.length = 0;
         blocked.changes = false;
-        blocked.signInCodes = false;
+        blocked.authAttempts = false;
         store.subscribeEveryone = true;
         store.subscribers.clear();
         store.unreachable = false;

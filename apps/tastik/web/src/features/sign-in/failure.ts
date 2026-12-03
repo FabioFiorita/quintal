@@ -1,10 +1,10 @@
 import { TastikApiError } from "@tastik/client";
-import { signInErrorCodes, type SignInErrorCode } from "@tastik/contracts";
+import { accountErrorCodes, type AccountErrorCode } from "@tastik/contracts";
 
-export function signInFailure(
+export function accountFailure(
   error: unknown,
-): `signIn.error.${SignInErrorCode}` | "signIn.failure" {
+): `signIn.error.${AccountErrorCode}` | "signIn.failure" {
   const code = error instanceof TastikApiError ? error.body.error : undefined;
-  const known = signInErrorCodes.find((candidate) => candidate === code);
+  const known = accountErrorCodes.find((candidate) => candidate === code);
   return known ? `signIn.error.${known}` : "signIn.failure";
 }

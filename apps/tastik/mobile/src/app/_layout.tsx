@@ -19,6 +19,7 @@ import { IntegrationsProvider, useIntegrations } from "../integrations/provider.
 import { reportUncaughtErrors, startIntegrations } from "../integrations/startup.ts";
 import { problemMessage } from "../features/lists/problems.ts";
 import { startClient } from "../server.ts";
+import { refetchWhenAppReturns } from "../ui/app-focus.ts";
 import {
   AppRoot,
   ErrorState,
@@ -33,6 +34,7 @@ import {
 const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
 const integrations = startIntegrations(locale);
 reportUncaughtErrors(integrations.reporting);
+refetchWhenAppReturns();
 const client = startClient();
 const subscription = subscriptionQueryOptions(client);
 

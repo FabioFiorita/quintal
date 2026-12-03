@@ -33,6 +33,26 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     ]);
   });
 
+  test("shows the email is confirmed and signs out on every device after confirming", async () => {
+    const client = open("/account");
+    await expect.element(page.getByText("Your email is confirmed.")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Send the link again" }))
+      .not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Sign out everywhere" }).click();
+    const dialog = page.getByRole("alertdialog");
+    await expect
+      .element(
+        dialog.getByText(
+          "Tastik signs you@example.com out here and on every other device. Your lists stay in your account.",
+        ),
+      )
+      .toBeVisible();
+    await dialog.getByRole("button", { name: "Sign out everywhere" }).click();
+    await expect.element(heading()).toHaveTextContent("Sign in");
+    expect(await client.session()).toBeNull();
+  });
+
   test("keeps the account when the confirmation is cancelled", async () => {
     const client = open("/account");
     await deleteAccount().click();
