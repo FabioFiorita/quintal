@@ -114,7 +114,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
 
   const rowNames = () =>
     [...document.querySelectorAll("main section ul > li")].map(
-      (row) => row.querySelector("span.flex-1")?.textContent,
+      (row) => row.querySelector("button > span")?.textContent,
     );
 
   test("picks the list's icon and colour", async () => {

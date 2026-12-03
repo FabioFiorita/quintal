@@ -403,4 +403,13 @@ export default {
   "lists.more": "More for {{name}}",
   "lists.duplicate": "Duplicate",
   "list.sortItems": "Sort items",
+  "editItem.tag": "Tag",
+  "tags.new": "New tag",
+  "tags.add": "Add tag",
+  "tags.none": "No tag",
+  "item.menuFor": "Options for {{name}}",
+  "item.edit": "Edit",
+  "list.addDetails": "More details",
+  "tags.nameTaken": "A tag already uses this name.",
+  "tags.limitReached": "This list has as many tags as it can hold. Delete one to add another.",
 } as const;

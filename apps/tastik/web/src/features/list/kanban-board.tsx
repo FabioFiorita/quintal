@@ -11,14 +11,24 @@ import {
 } from "../../ui/board.tsx";
 import { XIcon } from "../../ui/icons.ts";
 import { Button } from "../../ui/shadcn/button.tsx";
+import { ItemMenu } from "./item-menu.tsx";
 import { boardColumns, movedCard } from "./kanban.ts";
 
-export function KanbanBoard({ listId, items }: { listId: string; items: readonly Item[] }) {
+export function KanbanBoard({
+  listId,
+  items,
+  onEdit,
+}: {
+  listId: string;
+  items: readonly Item[];
+  onEdit: (itemId: string) => void;
+}) {
   const { t } = useLanguage();
   const hint = useId();
   const move = useMoveItem();
   const removal = useDeleteItem();
   const names = new Map(items.map((item) => [item.id, item.name]));
+  const cards = new Map(items.map((item) => [item.id, item]));
   const columns = boardColumns(items);
   const label = (stage: string) =>
     stages.includes(stage as Stage) ? t(`try.stage.${stage as Stage}`) : stage;
@@ -57,6 +67,9 @@ export function KanbanBoard({ listId, items }: { listId: string; items: readonly
             >
               {(lists[stage] ?? []).map((id) => (
                 <BoardCard key={id} value={id} label={names.get(id) ?? ""} hint={hint}>
+                  {cards.get(id) === undefined ? null : (
+                    <ItemMenu item={cards.get(id) as Item} onEdit={() => onEdit(id)} />
+                  )}
                   <Button
                     variant="ghost"
                     size="icon-sm"

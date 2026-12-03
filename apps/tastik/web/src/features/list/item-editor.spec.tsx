@@ -1,0 +1,167 @@
+import type { ListSeed } from "@tastik/client/local";
+import { describe, expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { useTestApp } from "../../testing.tsx";
+
+describe.each([1280, 320])("the item editor at %i pixels", (width) => {
+  const { state, open } = useTestApp(width);
+  const dialog = () => page.getByRole("dialog");
+  const field = (name: string) => dialog().getByRole("textbox", { name, exact: true });
+  const save = () => dialog().getByRole("button", { name: "Save" }).click();
+
+  async function openList(lists: ListSeed[]) {
+    const client = open("/", { lists });
+    const [summary] = await client.listLists();
+    const listId = summary?.id ?? "";
+    await state.router.router.navigate({ to: "/lists/$listId", params: { listId } });
+    const items = async () => (await client.getList(listId)).items;
+    return { client, listId, items };
+  }
+
+  test("edits the name, notes, link and step, and shows them on the row", async () => {
+    const { items } = await openList([
+      { name: "Groceries", kind: "stepper", items: [{ name: "Egs" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Egs" }).click();
+    await field("Item name").fill("Eggs");
+    await field("Notes").fill("Free range\nThe big box");
+    await field("Link").fill("https://example.com/x");
+    await dialog().getByRole("textbox", { name: "Step" }).fill("6");
+    await save();
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await expect.element(page.getByText("Free range", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("The big box")).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("link", { name: "Open link to example.com" }))
+      .toHaveAttribute("href", "https://example.com/x");
+    await expect.poll(items).toMatchObject([
+      {
+        name: "Eggs",
+        notes: "Free range\nThe big box",
+        url: "https://example.com/x",
+        step: 6,
+      },
+    ]);
+    await page.getByRole("button", { name: "Edit Eggs" }).click();
+    await expect.element(field("Notes")).toHaveValue("Free range\nThe big box");
+  });
+
+  test("refuses a link that isn't http or https", async () => {
+    const { items } = await openList([
+      { name: "Reading", kind: "simple", items: [{ name: "Paper" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Paper" }).click();
+    await field("Link").fill("ftp://x");
+    await save();
+    await expect
+      .element(dialog().getByText("URL must start with http:// or https://"))
+      .toBeVisible();
+    expect((await items())[0]?.url).toBeNull();
+  });
+
+  test("says the item changed elsewhere and shows the newer version", async () => {
+    const { client, listId, items } = await openList([
+      { name: "Groceries", kind: "simple", items: [{ name: "Milk" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Milk" }).click();
+    await field("Item name").fill("Oat milk");
+    const [milk] = await items();
+    await client.updateItem(listId, milk?.id ?? "", { name: "Whole milk", version: milk?.version });
+    await save();
+    await expect
+      .element(dialog().getByText("This item changed elsewhere. Review it and save again."))
+      .toBeVisible();
+    await expect.element(field("Item name")).toHaveValue("Whole milk");
+    expect((await items())[0]?.name).toBe("Whole milk");
+    await field("Item name").fill("Oat milk");
+    await save();
+    await expect.poll(async () => (await items())[0]?.name).toBe("Oat milk");
+  });
+
+  test("keeps the editor open and empty with Create another", async () => {
+    const { items } = await openList([{ name: "Packing", kind: "simple" }]);
+    await page.getByRole("button", { name: "More details" }).click();
+    await dialog().getByText("Create another").click();
+    await field("Item name").fill("Passport");
+    await dialog().getByRole("button", { name: "Add item" }).click();
+    await expect.element(field("Item name")).toHaveValue("");
+    await field("Item name").fill("Charger");
+    await dialog().getByRole("button", { name: "Add item" }).click();
+    await expect.element(field("Item name")).toHaveValue("");
+    await expect.element(dialog()).toBeVisible();
+    await expect
+      .poll(async () => (await items()).map((item) => item.name))
+      .toEqual(["Passport", "Charger"]);
+  });
+
+  test("makes a tag on the spot and sets it", async () => {
+    const { client, listId, items } = await openList([
+      { name: "Chores", kind: "simple", items: [{ name: "Dishes" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Dishes" }).click();
+    await field("New tag").fill("Home");
+    await dialog().getByRole("button", { name: "Add tag" }).click();
+    await expect.element(dialog().getByRole("button", { name: "Tag: Home" })).toBeVisible();
+    await save();
+    await expect
+      .poll(async () => (await client.getList(listId)).tags.map((tag) => tag.name))
+      .toEqual(["Home"]);
+    const [home] = (await client.getList(listId)).tags;
+    expect((await items())[0]?.tagId).toBe(home?.id);
+  });
+
+  test("changes an item's kind in a multi list", async () => {
+    const { items } = await openList([
+      { name: "Moving", kind: "multi", items: [{ name: "Deposit" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Deposit" }).click();
+    await dialog().getByRole("radio", { name: "Calculator" }).click();
+    await save();
+    await expect
+      .element(page.getByRole("button", { name: "Deposit, amount" }))
+      .toHaveTextContent("0");
+    await expect.poll(items).toMatchObject([{ kind: "calculator", amount: 0 }]);
+  });
+
+  test("duplicates a ticked item as an unticked copy and copies its title", async () => {
+    const { items } = await openList([
+      { name: "Errands", kind: "simple", items: [{ name: "Post", done: true, notes: "Stamps" }] },
+    ]);
+    await page.getByRole("button", { name: "Options for Post" }).click();
+    await page.getByRole("menuitem", { name: "Duplicate" }).click();
+    await expect.poll(items).toMatchObject([
+      { name: "Post", done: true, notes: "Stamps" },
+      { name: "Post", done: false, notes: "Stamps" },
+    ]);
+    const copied = vi.spyOn(navigator.clipboard, "writeText");
+    await page.getByRole("button", { name: "Options for Post" }).first().click();
+    await page.getByRole("menuitem", { name: "Copy title" }).click();
+    await expect.poll(() => copied.mock.calls).toEqual([["Post"]]);
+    copied.mockRestore();
+  });
+
+  test("deletes an item from the editor", async () => {
+    const { items } = await openList([
+      { name: "Errands", kind: "simple", items: [{ name: "Post" }, { name: "Bank" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Bank" }).click();
+    await dialog().getByRole("button", { name: "Delete" }).click();
+    await expect.poll(async () => (await items()).map((item) => item.name)).toEqual(["Post"]);
+  });
+
+  test("speaks Brazilian Portuguese", async () => {
+    open("/", {
+      locale: "pt-BR",
+      lists: [{ name: "Mercado", kind: "simple", items: [{ name: "Leite" }] }],
+    });
+    await page.getByRole("link", { name: "Mercado" }).click();
+    await page.getByRole("button", { name: "Editar Leite" }).click();
+    await expect.element(dialog().getByRole("heading", { name: "Editar item" })).toBeVisible();
+    await dialog().getByRole("textbox", { name: "Link" }).fill("x");
+    await dialog().getByRole("button", { name: "Salvar" }).click();
+    await expect
+      .element(dialog().getByText("O link precisa começar com http:// ou https://"))
+      .toBeVisible();
+    await userEvent.keyboard("{Escape}");
+  });
+});
