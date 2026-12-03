@@ -1,41 +1,51 @@
-import { useDeleteList, useList, useUpdateList } from "@tastik/client";
+import { useDeleteList, useDuplicateList, useList, useNewId, useUpdateList } from "@tastik/client";
+import {
+  listColors,
+  listIcons,
+  listKinds,
+  type ListDetail,
+  type ListKind,
+} from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
-import { Button, FormScreen, Loading, SwitchRow, TextField, useLanguage } from "../../ui/index.ts";
+import {
+  Button,
+  Choice,
+  ColorPicker,
+  FormScreen,
+  IconPicker,
+  Loading,
+  SwitchRow,
+  Text,
+  TextField,
+  useLanguage,
+} from "../../ui/index.ts";
+import { copyName } from "../lists/copy-name.ts";
 import { problemMessage, validName } from "../lists/problems.ts";
 
 export function EditListScreen({ listId }: { listId: string }) {
   const { t } = useLanguage();
   const list = useList(listId);
   if (!list.data) return <Loading label={t("editList.title")} />;
-  return (
-    <EditListForm
-      listId={listId}
-      name={list.data.name}
-      showTotal={list.data.showTotal}
-      totals={list.data.kind === "calculator" || list.data.kind === "multi"}
-    />
-  );
+  return <EditListForm list={list.data} />;
 }
 
-function EditListForm({
-  listId,
-  totals,
-  ...saved
-}: {
-  listId: string;
-  name: string;
-  showTotal: boolean;
-  totals: boolean;
-}) {
+function EditListForm({ list }: { list: ListDetail }) {
   const { t } = useLanguage();
   const router = useRouter();
+  const newId = useNewId();
   const updateList = useUpdateList();
+  const duplicateList = useDuplicateList();
   const deleteList = useDeleteList();
-  const [name, setName] = useState(saved.name);
-  const [showTotal, setShowTotal] = useState(saved.showTotal);
+  const [name, setName] = useState(list.name);
+  const [kind, setKind] = useState<ListKind>(list.kind);
+  const [icon, setIcon] = useState(list.icon);
+  const [color, setColor] = useState(list.color);
+  const [hideCheckboxes, setHideCheckboxes] = useState(list.hideCheckboxes);
+  const [showTotal, setShowTotal] = useState(list.showTotal);
   const [problem, setProblem] = useState<string>();
+  const busy = updateList.isPending || duplicateList.isPending || deleteList.isPending;
 
   function save() {
     const valid = validName(name);
@@ -44,7 +54,10 @@ function EditListForm({
       return;
     }
     updateList.mutate(
-      { listId, changes: { name: valid, showTotal } },
+      {
+        listId: list.id,
+        changes: { name: valid, kind, icon, color, hideCheckboxes, showTotal },
+      },
       {
         onSuccess: () => router.back(),
         onError: (error) => setProblem(problemMessage(t, error)),
@@ -52,14 +65,24 @@ function EditListForm({
     );
   }
 
+  function duplicate() {
+    duplicateList.mutate(
+      { listId: list.id, copy: { id: newId(), name: copyName(t, list.name) } },
+      {
+        onSuccess: (copy) => router.dismissTo(`/lists/${copy.id}`),
+        onError: (error) => setProblem(problemMessage(t, error)),
+      },
+    );
+  }
+
   function remove() {
-    Alert.alert(t("list.deleteTitle", { name: saved.name }), t("list.deleteDetail"), [
+    Alert.alert(t("list.deleteTitle", { name: list.name }), t("list.deleteDetail"), [
       { text: t("list.cancel"), style: "cancel" },
       {
         text: t("list.deleteConfirm"),
         style: "destructive",
         onPress: () =>
-          deleteList.mutate(listId, {
+          deleteList.mutate(list.id, {
             onSuccess: () => router.dismissTo("/"),
             onError: (error) => setProblem(problemMessage(t, error)),
           }),
@@ -76,16 +99,47 @@ function EditListForm({
         onSubmit={save}
         error={problem}
       />
-      {totals ? (
-        <SwitchRow label={t("editList.showTotal")} value={showTotal} onChange={setShowTotal} />
-      ) : null}
-      <Button label={t("list.save")} onPress={save} disabled={updateList.isPending} />
-      <Button
-        label={t("list.delete")}
-        kind="danger"
-        onPress={remove}
-        disabled={deleteList.isPending}
+      <Text variant="label">{t("try.kinds")}</Text>
+      <Choice
+        label={t("try.kinds")}
+        value={kind}
+        onChange={setKind}
+        options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
       />
+      <Text variant="quiet">
+        {kind === list.kind ? t(`lists.kindHint.${kind}`) : t("editList.kindChange")}
+      </Text>
+      <IconPicker
+        label={t("editList.icon")}
+        options={listIcons}
+        value={icon}
+        color={color}
+        optionLabel={(value) => t(`listIcon.${value}`)}
+        onChange={setIcon}
+      />
+      <ColorPicker
+        label={t("editList.color")}
+        options={listColors}
+        value={color}
+        optionLabel={(value) => t(`listColor.${value}`)}
+        onChange={setColor}
+      />
+      {kind === "kanban" ? null : (
+        <SwitchRow
+          label={t("editList.hideCheckboxes")}
+          value={hideCheckboxes}
+          onChange={setHideCheckboxes}
+        />
+      )}
+      <SwitchRow label={t("editList.showTotal")} value={showTotal} onChange={setShowTotal} />
+      <Button label={t("list.save")} onPress={save} disabled={busy} />
+      <Button
+        label={t("editList.duplicate")}
+        kind="secondary"
+        onPress={duplicate}
+        disabled={busy}
+      />
+      <Button label={t("list.delete")} kind="danger" onPress={remove} disabled={busy} />
     </FormScreen>
   );
 }

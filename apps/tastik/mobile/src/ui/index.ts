@@ -13,6 +13,7 @@ export { IconButton } from "./icon-button.tsx";
 export { LanguageProvider, pickLocale, useLanguage } from "./language.tsx";
 export { ColorDot, ListMark, type ListMarkColor, type ListMarkIcon } from "./list-mark.tsx";
 export { ListScreen } from "./list-screen.tsx";
+export { ColorPicker, IconPicker } from "./mark-picker.tsx";
 export { Loading } from "./loading.tsx";
 export { Pill } from "./pill.tsx";
 export { Screen } from "./screen.tsx";
