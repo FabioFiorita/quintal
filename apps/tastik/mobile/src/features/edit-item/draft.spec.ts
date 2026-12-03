@@ -37,6 +37,7 @@ test("keeps every field of the item being edited", () => {
     notes: "Free range\nThe big box",
     url: "https://www.example.com/eggs",
     kind: "stepper",
+    tagId: null,
     count: 12,
     step: 6,
   });
@@ -49,6 +50,7 @@ test("sends only the fields of the kind the item changes to", () => {
     notes: "Free range\nThe big box",
     url: "https://www.example.com/eggs",
     kind: "calculator",
+    tagId: null,
     amount: 0,
   });
 });
@@ -59,8 +61,17 @@ test("names the problem instead of saving", () => {
   expect(draftFields({ ...draftOf(eggs, "simple"), step: "0" })).toBe("number");
 });
 
-test("starts the next item empty, keeping its kind and stage", () => {
-  const draft = { ...draftOf(undefined, "kanban", "Paint"), stage: "doing" as const };
-  expect(nextDraft(draft)).toEqual({ ...draftOf(undefined, "kanban"), stage: "doing" });
+test("starts the next item empty, keeping its kind, stage and tag", () => {
+  const tagId = "4b8f7d3e-0d6a-4c51-9f61-6f0f2a1d9e03";
+  const draft = { ...draftOf(undefined, "kanban", "Paint", tagId), stage: "doing" as const };
+  expect(nextDraft(draft)).toEqual({ ...draftOf(undefined, "kanban", "", tagId), stage: "doing" });
   expect(nextDraft(draft).name).toBe("");
+});
+
+test("keeps an item's tag, and sends a cleared tag as null", () => {
+  const tagId = "4b8f7d3e-0d6a-4c51-9f61-6f0f2a1d9e03";
+  expect(draftOf({ ...eggs, tagId }, "simple").tagId).toBe(tagId);
+  expect(draftFields({ ...draftOf({ ...eggs, tagId }, "simple"), tagId: null })).toMatchObject({
+    tagId: null,
+  });
 });

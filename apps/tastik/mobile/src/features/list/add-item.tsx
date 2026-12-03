@@ -6,7 +6,15 @@ import { useRouter } from "expo-router";
 import { Button, Choice, IconButton, TextField, useLanguage } from "../../ui/index.ts";
 import { parseAmount, problemMessage, validName } from "../lists/problems.ts";
 
-export function AddItem({ listId, listKind }: { listId: string; listKind: ListKind }) {
+export function AddItem({
+  listId,
+  listKind,
+  tagId,
+}: {
+  listId: string;
+  listKind: ListKind;
+  tagId?: string;
+}) {
   const { t } = useLanguage();
   const router = useRouter();
   const createItem = useCreateItem();
@@ -36,6 +44,7 @@ export function AddItem({ listId, listKind }: { listId: string; listKind: ListKi
           id: newId(),
           name: valid,
           kind: itemKind,
+          ...(tagId === undefined ? {} : { tagId }),
           ...(value === undefined ? {} : { amount: value }),
         },
       },
@@ -89,7 +98,10 @@ export function AddItem({ listId, listKind }: { listId: string; listKind: ListKi
           icon="details"
           label={t("editItem.newTitle")}
           onPress={() => {
-            router.push({ pathname: "/lists/[listId]/new-item", params: { listId, name } });
+            router.push({
+              pathname: "/lists/[listId]/new-item",
+              params: { listId, name, ...(tagId === undefined ? {} : { tagId }) },
+            });
             setName("");
           }}
         />

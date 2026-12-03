@@ -2,6 +2,8 @@ import { numbers } from "@tastik/i18n";
 import {
   TastikApiError,
   listTotal,
+  taggedWith,
+  tagSections,
   useItemChangeFailure,
   useList,
   usePreferences,
@@ -10,8 +12,9 @@ import {
 } from "@tastik/client";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import {
+  Choice,
   EmptyState,
   ErrorState,
   IconButton,
@@ -28,6 +31,8 @@ import { Board } from "./board.tsx";
 import { ItemRow } from "./rows.tsx";
 import { ListViewSheet } from "./view-sheet.tsx";
 
+const allItems = "all";
+
 export function ListDetailScreen({ listId }: { listId: string }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
@@ -36,6 +41,7 @@ export function ListDetailScreen({ listId }: { listId: string }) {
   const preferences = usePreferences();
   const updatePreferences = useUpdatePreferences();
   const [viewing, setViewing] = useState(false);
+  const [filterId, setFilterId] = useState<string>();
   const number = numbers(locale);
 
   useWhenReady(list.data ? listId : undefined, (opened) => {
@@ -55,6 +61,7 @@ export function ListDetailScreen({ listId }: { listId: string }) {
     );
   }
 
+  const filter = detail.tags.some((tag) => tag.id === filterId) ? filterId : undefined;
   const header = (
     <>
       <Stack.Screen
@@ -82,6 +89,23 @@ export function ListDetailScreen({ listId }: { listId: string }) {
           <Text variant="title">{number(listTotal(detail.items))}</Text>
         </View>
       ) : null}
+      {detail.tags.length > 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentInsetAdjustmentBehavior="automatic"
+        >
+          <Choice
+            label={t("tags.filter")}
+            value={filter ?? allItems}
+            onChange={(value) => setFilterId(value === allItems ? undefined : value)}
+            options={[
+              { value: allItems, label: t("tags.all") },
+              ...detail.tags.map((tag) => ({ value: tag.id, label: tag.name })),
+            ]}
+          />
+        </ScrollView>
+      ) : null}
       <ListViewSheet
         listId={listId}
         preferences={detail.preferences}
@@ -95,13 +119,21 @@ export function ListDetailScreen({ listId }: { listId: string }) {
       {changeFailure ? (
         <Text variant="error">{problemMessage(t, changeFailure, "lists.saveFailure")}</Text>
       ) : null}
-      <AddItem listId={listId} listKind={detail.kind} />
+      <AddItem listId={listId} listKind={detail.kind} tagId={filter} />
     </View>
   );
-  const items = visibleItems(detail.items, detail.preferences);
+  const items = taggedWith(visibleItems(detail.items, detail.preferences), filter);
   const empty =
     items.length > 0 ? null : (
-      <EmptyState title={detail.items.length === 0 ? t("list.empty") : t("list.allHidden")} />
+      <EmptyState
+        title={
+          detail.items.length === 0
+            ? t("list.empty")
+            : filter
+              ? t("tags.noMatches")
+              : t("list.allHidden")
+        }
+      />
     );
 
   if (detail.kind === "kanban") {
@@ -115,21 +147,26 @@ export function ListDetailScreen({ listId }: { listId: string }) {
       />
     );
   }
+  const sections = tagSections(items, detail.tags);
+  const grouped = sections.some((section) => section.tag !== null);
   return (
     <ListScreen
-      entries={items.length ? [items] : []}
-      keyOf={() => "rows"}
-      render={(shown) => (
-        <Rows>
-          {shown.map((item, index) => (
-            <ItemRow
-              key={item.id}
-              item={item}
-              last={index === shown.length - 1}
-              hideCheckbox={detail.hideCheckboxes}
-            />
-          ))}
-        </Rows>
+      entries={sections}
+      keyOf={(section) => section.tag?.id ?? "untagged"}
+      render={(section) => (
+        <View className="gap-2">
+          {grouped ? <Text variant="label">{section.tag?.name ?? t("tags.none")}</Text> : null}
+          <Rows>
+            {section.items.map((item, index) => (
+              <ItemRow
+                key={item.id}
+                item={item}
+                last={index === section.items.length - 1}
+                hideCheckbox={detail.hideCheckboxes}
+              />
+            ))}
+          </Rows>
+        </View>
       )}
       header={header}
       footer={footer}

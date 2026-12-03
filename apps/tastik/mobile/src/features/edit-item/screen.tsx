@@ -1,5 +1,5 @@
 import { useCreateItem, useDeleteItem, useList, useNewId, useUpdateItem } from "@tastik/client";
-import { itemKinds, stages, type Item, type ListKind } from "@tastik/contracts";
+import { itemKinds, stages, type Item, type ListKind, type Tag } from "@tastik/contracts";
 import type { Translate } from "@tastik/i18n";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
@@ -16,6 +16,7 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { ItemMenu } from "../list/item-menu.tsx";
+import { TagField } from "../tags/tag-field.tsx";
 import { problemMessage } from "../lists/problems.ts";
 import { draftFields, draftOf, nextDraft, type DraftProblem, type ItemDraft } from "./draft.ts";
 
@@ -44,23 +45,44 @@ export function EditItemScreen({ listId, itemId }: { listId: string; itemId: str
   const list = useList(listId);
   const item = list.data?.items.find((entry) => entry.id === itemId);
   if (!list.data || !item) return <Loading label={t("editItem.title")} />;
-  return <EditItemForm item={item} listKind={list.data.kind} />;
+  return <EditItemForm item={item} listKind={list.data.kind} tags={list.data.tags} />;
 }
 
-export function NewItemScreen({ listId, name }: { listId: string; name?: string }) {
+export function NewItemScreen({
+  listId,
+  name,
+  tagId,
+}: {
+  listId: string;
+  name?: string;
+  tagId?: string;
+}) {
   const { t } = useLanguage();
   const list = useList(listId);
   if (!list.data) return <Loading label={t("editItem.newTitle")} />;
-  return <NewItemForm listId={listId} listKind={list.data.kind} name={name} />;
+  const tag = list.data.tags.find((entry) => entry.id === tagId);
+  return (
+    <NewItemForm
+      listId={listId}
+      listKind={list.data.kind}
+      tags={list.data.tags}
+      name={name}
+      tagId={tag?.id ?? null}
+    />
+  );
 }
 
 function ItemFields({
+  listId,
+  tags,
   draft,
   listKind,
   problem,
   onChange,
   onSubmit,
 }: {
+  listId: string;
+  tags: readonly Tag[];
   draft: ItemDraft;
   listKind: ListKind;
   problem?: Problem;
@@ -128,6 +150,12 @@ function ItemFields({
           />
         </>
       ) : null}
+      <TagField
+        listId={listId}
+        tags={tags}
+        value={draft.tagId}
+        onChange={(tagId) => set({ tagId })}
+      />
       <TextField
         label={t("editItem.notes")}
         value={draft.notes}
@@ -146,7 +174,15 @@ function ItemFields({
   );
 }
 
-function EditItemForm({ item, listKind }: { item: Item; listKind: ListKind }) {
+function EditItemForm({
+  item,
+  listKind,
+  tags,
+}: {
+  item: Item;
+  listKind: ListKind;
+  tags: readonly Tag[];
+}) {
   const { t } = useLanguage();
   const router = useRouter();
   const updateItem = useUpdateItem();
@@ -206,6 +242,8 @@ function EditItemForm({ item, listKind }: { item: Item; listKind: ListKind }) {
       />
       <FormScreen>
         <ItemFields
+          listId={item.listId}
+          tags={tags}
           draft={draft}
           listKind={listKind}
           problem={problem}
@@ -233,18 +271,22 @@ function EditItemForm({ item, listKind }: { item: Item; listKind: ListKind }) {
 function NewItemForm({
   listId,
   listKind,
+  tags,
   name,
+  tagId,
 }: {
   listId: string;
   listKind: ListKind;
+  tags: readonly Tag[];
   name?: string;
+  tagId: string | null;
 }) {
   const { t } = useLanguage();
   const router = useRouter();
   const createItem = useCreateItem();
   const newId = useNewId();
   const [draft, setDraft] = useState(() =>
-    draftOf(undefined, listKind === "multi" ? "simple" : listKind, name),
+    draftOf(undefined, listKind === "multi" ? "simple" : listKind, name, tagId),
   );
   const [another, setAnother] = useState(false);
   const [problem, setProblem] = useState<Problem>();
@@ -277,6 +319,8 @@ function NewItemForm({
   return (
     <FormScreen>
       <ItemFields
+        listId={listId}
+        tags={tags}
         draft={draft}
         listKind={listKind}
         problem={problem}

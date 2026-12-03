@@ -108,6 +108,11 @@ function Navigator() {
           listeners={{ focus: () => analytics.screenViewed({ screen: "edit-list", locale }) }}
         />
         <Stack.Screen
+          name="lists/[listId]/tags"
+          options={{ title: t("tags.title"), headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "tags", locale }) }}
+        />
+        <Stack.Screen
           name="lists/[listId]/new-item"
           options={{
             title: t("editItem.newTitle"),
