@@ -77,6 +77,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -116,6 +119,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -260,6 +266,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -299,6 +308,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -338,6 +350,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -545,6 +560,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -584,6 +602,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -623,6 +644,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -662,6 +686,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -701,6 +728,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -740,6 +770,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -876,6 +909,11 @@
                               "url": {
                                 "type": ["string", "null"]
                               },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
+                              },
                               "version": {
                                 "type": "integer",
                                 "minimum": 1,
@@ -903,6 +941,7 @@
                               "name",
                               "notes",
                               "url",
+                              "tagId",
                               "version",
                               "createdAt",
                               "updatedAt",
@@ -929,6 +968,11 @@
                               },
                               "url": {
                                 "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
                               },
                               "version": {
                                 "type": "integer",
@@ -967,6 +1011,7 @@
                               "name",
                               "notes",
                               "url",
+                              "tagId",
                               "version",
                               "createdAt",
                               "updatedAt",
@@ -995,6 +1040,11 @@
                               },
                               "url": {
                                 "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
                               },
                               "version": {
                                 "type": "integer",
@@ -1028,6 +1078,7 @@
                               "name",
                               "notes",
                               "url",
+                              "tagId",
                               "version",
                               "createdAt",
                               "updatedAt",
@@ -1055,6 +1106,11 @@
                               },
                               "url": {
                                 "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
                               },
                               "version": {
                                 "type": "integer",
@@ -1084,6 +1140,7 @@
                               "name",
                               "notes",
                               "url",
+                              "tagId",
                               "version",
                               "createdAt",
                               "updatedAt",
@@ -1094,6 +1151,24 @@
                         ]
                       },
                       "maxItems": 5000
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "name"]
+                      },
+                      "maxItems": 100,
+                      "description": "The list's tags, by name."
                     },
                     "preferences": {
                       "type": "object",
@@ -1132,6 +1207,7 @@
                     "createdAt",
                     "updatedAt",
                     "items",
+                    "tags",
                     "preferences"
                   ]
                 }
@@ -1158,6 +1234,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1197,6 +1276,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1217,7 +1299,7 @@
             }
           },
           "404": {
-            "description": "The list or item doesn't exist for this account",
+            "description": "The list, item or tag doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -1236,6 +1318,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1275,6 +1360,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1486,6 +1574,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1525,6 +1616,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1564,6 +1658,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1584,7 +1681,7 @@
             }
           },
           "404": {
-            "description": "The list or item doesn't exist for this account",
+            "description": "The list, item or tag doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -1603,6 +1700,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1642,6 +1742,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1681,6 +1784,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1737,6 +1843,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1776,6 +1885,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1796,7 +1908,7 @@
             }
           },
           "404": {
-            "description": "The list or item doesn't exist for this account",
+            "description": "The list, item or tag doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -1815,6 +1927,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1854,6 +1969,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1893,6 +2011,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2065,6 +2186,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2104,6 +2228,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2143,6 +2270,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2163,7 +2293,7 @@
             }
           },
           "404": {
-            "description": "The list or item doesn't exist for this account",
+            "description": "The list, item or tag doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -2182,6 +2312,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2221,6 +2354,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2260,6 +2396,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2299,6 +2438,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2411,6 +2553,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2450,6 +2595,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2489,6 +2637,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2509,7 +2660,7 @@
             }
           },
           "404": {
-            "description": "The list or item doesn't exist for this account",
+            "description": "The list, item or tag doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -2528,6 +2679,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2567,6 +2721,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2606,6 +2763,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2682,6 +2842,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2721,6 +2884,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2760,6 +2926,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2864,6 +3033,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2903,6 +3075,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2942,6 +3117,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2981,6 +3159,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3020,6 +3201,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3084,6 +3268,10 @@
                     "maxLength": 2048,
                     "description": "An http or https link; null for none."
                   },
+                  "tagId": {
+                    "type": ["string", "null"],
+                    "format": "uuid"
+                  },
                   "done": {
                     "type": "boolean"
                   },
@@ -3139,6 +3327,11 @@
                         "url": {
                           "type": ["string", "null"]
                         },
+                        "tagId": {
+                          "type": ["string", "null"],
+                          "format": "uuid",
+                          "description": "The list's tag this item has, if any."
+                        },
                         "version": {
                           "type": "integer",
                           "minimum": 1,
@@ -3166,6 +3359,7 @@
                         "name",
                         "notes",
                         "url",
+                        "tagId",
                         "version",
                         "createdAt",
                         "updatedAt",
@@ -3192,6 +3386,11 @@
                         },
                         "url": {
                           "type": ["string", "null"]
+                        },
+                        "tagId": {
+                          "type": ["string", "null"],
+                          "format": "uuid",
+                          "description": "The list's tag this item has, if any."
                         },
                         "version": {
                           "type": "integer",
@@ -3230,6 +3429,7 @@
                         "name",
                         "notes",
                         "url",
+                        "tagId",
                         "version",
                         "createdAt",
                         "updatedAt",
@@ -3258,6 +3458,11 @@
                         },
                         "url": {
                           "type": ["string", "null"]
+                        },
+                        "tagId": {
+                          "type": ["string", "null"],
+                          "format": "uuid",
+                          "description": "The list's tag this item has, if any."
                         },
                         "version": {
                           "type": "integer",
@@ -3291,6 +3496,7 @@
                         "name",
                         "notes",
                         "url",
+                        "tagId",
                         "version",
                         "createdAt",
                         "updatedAt",
@@ -3318,6 +3524,11 @@
                         },
                         "url": {
                           "type": ["string", "null"]
+                        },
+                        "tagId": {
+                          "type": ["string", "null"],
+                          "format": "uuid",
+                          "description": "The list's tag this item has, if any."
                         },
                         "version": {
                           "type": "integer",
@@ -3347,6 +3558,7 @@
                         "name",
                         "notes",
                         "url",
+                        "tagId",
                         "version",
                         "createdAt",
                         "updatedAt",
@@ -3379,6 +3591,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3418,6 +3633,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3457,6 +3675,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3477,7 +3698,7 @@
             }
           },
           "404": {
-            "description": "The list or item doesn't exist for this account",
+            "description": "The list, item or tag doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -3496,6 +3717,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3535,6 +3759,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3574,6 +3801,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3613,6 +3843,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3662,6 +3895,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "tagId": {
+                    "type": ["string", "null"],
+                    "format": "uuid"
+                  },
                   "name": {
                     "type": "string",
                     "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
@@ -3739,6 +3976,11 @@
                         "url": {
                           "type": ["string", "null"]
                         },
+                        "tagId": {
+                          "type": ["string", "null"],
+                          "format": "uuid",
+                          "description": "The list's tag this item has, if any."
+                        },
                         "version": {
                           "type": "integer",
                           "minimum": 1,
@@ -3766,6 +4008,7 @@
                         "name",
                         "notes",
                         "url",
+                        "tagId",
                         "version",
                         "createdAt",
                         "updatedAt",
@@ -3792,6 +4035,11 @@
                         },
                         "url": {
                           "type": ["string", "null"]
+                        },
+                        "tagId": {
+                          "type": ["string", "null"],
+                          "format": "uuid",
+                          "description": "The list's tag this item has, if any."
                         },
                         "version": {
                           "type": "integer",
@@ -3830,6 +4078,7 @@
                         "name",
                         "notes",
                         "url",
+                        "tagId",
                         "version",
                         "createdAt",
                         "updatedAt",
@@ -3858,6 +4107,11 @@
                         },
                         "url": {
                           "type": ["string", "null"]
+                        },
+                        "tagId": {
+                          "type": ["string", "null"],
+                          "format": "uuid",
+                          "description": "The list's tag this item has, if any."
                         },
                         "version": {
                           "type": "integer",
@@ -3891,6 +4145,7 @@
                         "name",
                         "notes",
                         "url",
+                        "tagId",
                         "version",
                         "createdAt",
                         "updatedAt",
@@ -3918,6 +4173,11 @@
                         },
                         "url": {
                           "type": ["string", "null"]
+                        },
+                        "tagId": {
+                          "type": ["string", "null"],
+                          "format": "uuid",
+                          "description": "The list's tag this item has, if any."
                         },
                         "version": {
                           "type": "integer",
@@ -3947,6 +4207,7 @@
                         "name",
                         "notes",
                         "url",
+                        "tagId",
                         "version",
                         "createdAt",
                         "updatedAt",
@@ -3979,6 +4240,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4018,6 +4282,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4057,6 +4324,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4077,7 +4347,7 @@
             }
           },
           "404": {
-            "description": "The list or item doesn't exist for this account",
+            "description": "The list, item or tag doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -4096,6 +4366,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4135,6 +4408,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4174,6 +4450,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4213,6 +4492,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4277,6 +4559,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4316,6 +4601,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4336,7 +4624,7 @@
             }
           },
           "404": {
-            "description": "The list or item doesn't exist for this account",
+            "description": "The list, item or tag doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -4355,6 +4643,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4394,6 +4685,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4433,6 +4727,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4600,6 +4897,11 @@
                               "url": {
                                 "type": ["string", "null"]
                               },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
+                              },
                               "version": {
                                 "type": "integer",
                                 "minimum": 1,
@@ -4627,6 +4929,7 @@
                               "name",
                               "notes",
                               "url",
+                              "tagId",
                               "version",
                               "createdAt",
                               "updatedAt",
@@ -4653,6 +4956,11 @@
                               },
                               "url": {
                                 "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
                               },
                               "version": {
                                 "type": "integer",
@@ -4691,6 +4999,7 @@
                               "name",
                               "notes",
                               "url",
+                              "tagId",
                               "version",
                               "createdAt",
                               "updatedAt",
@@ -4719,6 +5028,11 @@
                               },
                               "url": {
                                 "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
                               },
                               "version": {
                                 "type": "integer",
@@ -4752,6 +5066,7 @@
                               "name",
                               "notes",
                               "url",
+                              "tagId",
                               "version",
                               "createdAt",
                               "updatedAt",
@@ -4779,6 +5094,11 @@
                               },
                               "url": {
                                 "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
                               },
                               "version": {
                                 "type": "integer",
@@ -4808,6 +5128,7 @@
                               "name",
                               "notes",
                               "url",
+                              "tagId",
                               "version",
                               "createdAt",
                               "updatedAt",
@@ -4818,6 +5139,24 @@
                         ]
                       },
                       "maxItems": 5000
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "name"]
+                      },
+                      "maxItems": 100,
+                      "description": "The list's tags, by name."
                     },
                     "preferences": {
                       "type": "object",
@@ -4856,6 +5195,7 @@
                     "createdAt",
                     "updatedAt",
                     "items",
+                    "tags",
                     "preferences"
                   ]
                 }
@@ -4882,6 +5222,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4921,6 +5264,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4960,6 +5306,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4980,7 +5329,7 @@
             }
           },
           "404": {
-            "description": "The list or item doesn't exist for this account",
+            "description": "The list, item or tag doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -4999,6 +5348,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5038,6 +5390,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5077,6 +5432,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5164,6 +5522,11 @@
                         "url": {
                           "type": ["string", "null"]
                         },
+                        "tagId": {
+                          "type": ["string", "null"],
+                          "format": "uuid",
+                          "description": "The list's tag this item has, if any."
+                        },
                         "version": {
                           "type": "integer",
                           "minimum": 1,
@@ -5191,6 +5554,7 @@
                         "name",
                         "notes",
                         "url",
+                        "tagId",
                         "version",
                         "createdAt",
                         "updatedAt",
@@ -5217,6 +5581,11 @@
                         },
                         "url": {
                           "type": ["string", "null"]
+                        },
+                        "tagId": {
+                          "type": ["string", "null"],
+                          "format": "uuid",
+                          "description": "The list's tag this item has, if any."
                         },
                         "version": {
                           "type": "integer",
@@ -5255,6 +5624,7 @@
                         "name",
                         "notes",
                         "url",
+                        "tagId",
                         "version",
                         "createdAt",
                         "updatedAt",
@@ -5283,6 +5653,11 @@
                         },
                         "url": {
                           "type": ["string", "null"]
+                        },
+                        "tagId": {
+                          "type": ["string", "null"],
+                          "format": "uuid",
+                          "description": "The list's tag this item has, if any."
                         },
                         "version": {
                           "type": "integer",
@@ -5316,6 +5691,7 @@
                         "name",
                         "notes",
                         "url",
+                        "tagId",
                         "version",
                         "createdAt",
                         "updatedAt",
@@ -5343,6 +5719,11 @@
                         },
                         "url": {
                           "type": ["string", "null"]
+                        },
+                        "tagId": {
+                          "type": ["string", "null"],
+                          "format": "uuid",
+                          "description": "The list's tag this item has, if any."
                         },
                         "version": {
                           "type": "integer",
@@ -5372,6 +5753,7 @@
                         "name",
                         "notes",
                         "url",
+                        "tagId",
                         "version",
                         "createdAt",
                         "updatedAt",
@@ -5404,6 +5786,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5443,6 +5828,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5482,6 +5870,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5502,7 +5893,7 @@
             }
           },
           "404": {
-            "description": "The list or item doesn't exist for this account",
+            "description": "The list, item or tag doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -5521,6 +5912,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5560,6 +5954,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5599,6 +5996,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5638,6 +6038,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5737,6 +6140,31 @@
                       }
                     },
                     "required": ["action", "itemIds"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": ["tag"]
+                      },
+                      "itemIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "minItems": 1,
+                        "maxItems": 5000,
+                        "description": "Ids that are no longer in the list are skipped."
+                      },
+                      "tagId": {
+                        "type": ["string", "null"],
+                        "format": "uuid",
+                        "description": "null clears the tag."
+                      }
+                    },
+                    "required": ["action", "itemIds", "tagId"]
                   },
                   {
                     "type": "object",
@@ -5867,6 +6295,11 @@
                               "url": {
                                 "type": ["string", "null"]
                               },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
+                              },
                               "version": {
                                 "type": "integer",
                                 "minimum": 1,
@@ -5894,6 +6327,7 @@
                               "name",
                               "notes",
                               "url",
+                              "tagId",
                               "version",
                               "createdAt",
                               "updatedAt",
@@ -5920,6 +6354,11 @@
                               },
                               "url": {
                                 "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
                               },
                               "version": {
                                 "type": "integer",
@@ -5958,6 +6397,7 @@
                               "name",
                               "notes",
                               "url",
+                              "tagId",
                               "version",
                               "createdAt",
                               "updatedAt",
@@ -5986,6 +6426,11 @@
                               },
                               "url": {
                                 "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
                               },
                               "version": {
                                 "type": "integer",
@@ -6019,6 +6464,7 @@
                               "name",
                               "notes",
                               "url",
+                              "tagId",
                               "version",
                               "createdAt",
                               "updatedAt",
@@ -6046,6 +6492,11 @@
                               },
                               "url": {
                                 "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
                               },
                               "version": {
                                 "type": "integer",
@@ -6075,6 +6526,7 @@
                               "name",
                               "notes",
                               "url",
+                              "tagId",
                               "version",
                               "createdAt",
                               "updatedAt",
@@ -6085,6 +6537,24 @@
                         ]
                       },
                       "maxItems": 5000
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "name"]
+                      },
+                      "maxItems": 100,
+                      "description": "The list's tags, by name."
                     },
                     "preferences": {
                       "type": "object",
@@ -6123,6 +6593,7 @@
                     "createdAt",
                     "updatedAt",
                     "items",
+                    "tags",
                     "preferences"
                   ]
                 }
@@ -6149,6 +6620,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6188,6 +6662,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6227,6 +6704,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6247,7 +6727,7 @@
             }
           },
           "404": {
-            "description": "The list or item doesn't exist for this account",
+            "description": "The list, item or tag doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -6266,6 +6746,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6305,6 +6788,9 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6344,6 +6830,951 @@
                         "too_many_changes",
                         "id_taken",
                         "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lists/{listId}/tags": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "listId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Made by the device, so a list or item exists before the server has seen it."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Unique in the list, ignoring case."
+                  }
+                },
+                "required": ["id", "name"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tag created; the same id sent again returns it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "name"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the item's kind doesn't belong in the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The list, item or tag doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lists/{listId}/tags/{tagId}": {
+      "patch": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "listId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "tagId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
+                  }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tag renamed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "name"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the item's kind doesn't belong in the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The list, item or tag doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "listId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "tagId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Tag deleted; its items have no tag"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The list, item or tag doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",

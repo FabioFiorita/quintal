@@ -8,7 +8,7 @@ import {
   type ListPreferences,
   type ListStore,
 } from "./domain.ts";
-import { accountPreferences, items, listPreferences, lists } from "./tables.ts";
+import { accountPreferences, items, listPreferences, lists, tags } from "./tables.ts";
 
 type ItemRow = typeof items.$inferSelect;
 
@@ -22,6 +22,7 @@ function ownKindValues(item: Item) {
     name: item.name,
     notes: item.notes,
     url: item.url,
+    tagId: item.tagId,
     version: item.version,
     updatedAt: item.updatedAt,
   };
@@ -48,6 +49,10 @@ const listColumns = {
   createdAt: lists.createdAt,
   updatedAt: lists.updatedAt,
 };
+
+function nameKey(name: string) {
+  return name.toLocaleLowerCase();
+}
 
 function listPreferenceValues(accountId: string, listId: string, preferences: ListPreferences) {
   return {
@@ -159,9 +164,12 @@ export function listStore(binding: D1Database): ListStore {
         ...records.map(({ id, ...record }) => db.update(items).set(record).where(eq(items.id, id))),
       ]);
     },
-    async insertListCopy(ownerId, list, records, preferences) {
+    async insertListCopy(ownerId, list, copiedTags, records, preferences) {
       await db.batch([
         db.insert(lists).values({ ...list, ownerId }),
+        ...copiedTags.map((tag) =>
+          db.insert(tags).values({ ...tag, listId: list.id, nameKey: nameKey(tag.name) }),
+        ),
         ...records.map((record, index) =>
           db.insert(items).values({ ...record, position: index + 1 }),
         ),
@@ -216,8 +224,45 @@ export function listStore(binding: D1Database): ListStore {
         .values(values)
         .onConflictDoUpdate({ target: accountPreferences.accountId, set: values });
     },
+    async tags(listId) {
+      return db
+        .select({ id: tags.id, name: tags.name })
+        .from(tags)
+        .where(eq(tags.listId, listId))
+        .orderBy(asc(tags.nameKey), asc(tags.sequence));
+    },
+    async tagListId(tagId) {
+      const [row] = await db.select({ listId: tags.listId }).from(tags).where(eq(tags.id, tagId));
+      return row?.listId;
+    },
+    async insertTag(listId, tag, updatedAt) {
+      await db.batch([
+        db.insert(tags).values({ ...tag, listId, nameKey: nameKey(tag.name) }),
+        touchList(listId, updatedAt),
+      ]);
+    },
+    async renameTag(listId, tag, updatedAt) {
+      await db.batch([
+        db
+          .update(tags)
+          .set({ name: tag.name, nameKey: nameKey(tag.name) })
+          .where(eq(tags.id, tag.id)),
+        touchList(listId, updatedAt),
+      ]);
+    },
+    async deleteTag(listId, tagId, updatedAt) {
+      await db.batch([
+        db
+          .update(items)
+          .set({ tagId: null, updatedAt })
+          .where(and(eq(items.listId, listId), eq(items.tagId, tagId))),
+        db.delete(tags).where(eq(tags.id, tagId)),
+        touchList(listId, updatedAt),
+      ]);
+    },
     async deleteList(listId) {
       await db.batch([
+        db.delete(tags).where(eq(tags.listId, listId)),
         db.delete(listPreferences).where(eq(listPreferences.listId, listId)),
         db.delete(items).where(eq(items.listId, listId)),
         db.delete(lists).where(eq(lists.id, listId)),
@@ -230,6 +275,7 @@ export function listStore(binding: D1Database): ListStore {
         db.delete(listPreferences).where(eq(listPreferences.accountId, ownerId)),
         db.delete(accountPreferences).where(eq(accountPreferences.accountId, ownerId)),
         db.delete(items).where(inArray(items.listId, owned)),
+        db.delete(tags).where(inArray(tags.listId, owned)),
         db.delete(lists).where(eq(lists.ownerId, ownerId)),
       ]);
     },

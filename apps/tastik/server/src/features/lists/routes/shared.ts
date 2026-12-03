@@ -35,6 +35,7 @@ export type ListsEnv = { Bindings: ListsDependencies };
 
 export const listParams = z.object({ listId: z.string() });
 export const itemParams = z.object({ listId: z.string(), itemId: z.string() });
+export const tagParams = z.object({ listId: z.string(), tagId: z.string() });
 
 const error = (description: string) => ({
   description,
@@ -45,7 +46,7 @@ export const errorResponses = {
   400: error("The input is invalid, or the item's kind doesn't belong in the list"),
   401: error("Not signed in"),
   402: error("The account has no active subscription"),
-  404: error("The list or item doesn't exist for this account"),
+  404: error("The list, item or tag doesn't exist for this account"),
   409: error(
     "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
   ),
@@ -69,6 +70,9 @@ export const statusFor: Record<ListsErrorCode, 400 | 401 | 404 | 409 | 429> = {
   too_many_changes: 429,
   id_taken: 409,
   item_changed: 409,
+  tag_not_found: 404,
+  tag_name_taken: 409,
+  tag_limit_reached: 409,
 };
 
 const invalidInput: Hook<unknown, ListsEnv, string, unknown> = (result, context) => {

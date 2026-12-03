@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, test } from "vitest";
-import { listTotal, sortedLists, visibleItems } from "../items.ts";
+import { listTotal, sortedLists, taggedWith, tagSections, visibleItems } from "../items.ts";
 import { listQueryOptions } from "../list.ts";
 import { moveItemMutationOptions } from "../move-item.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
@@ -189,6 +189,34 @@ test("sorts your lists by name, ignoring case, or by date in either direction", 
   expect(names({ by: "name", ascending: true })).toEqual(["Groceries", "packing", "Trip"]);
   expect(names({ by: "created", ascending: true })).toEqual(["Trip", "Groceries", "packing"]);
   expect(names({ by: "created", ascending: false })).toEqual(["packing", "Groceries", "Trip"]);
+});
+
+test("groups items by tag name, with untagged ones last, and filters by a tag", async () => {
+  const client = createLocalTastikClient({
+    lists: [
+      { name: "Chores", kind: "simple", items: [{ name: "A" }, { name: "B" }, { name: "C" }] },
+    ],
+  });
+  const [list] = await client.listLists();
+  const home = await client.createTag(list!.id, { id: client.newId(), name: "home" });
+  const garden = await client.createTag(list!.id, { id: client.newId(), name: "Garden" });
+  await client.createTag(list!.id, { id: client.newId(), name: "Unused" });
+  const [a, b] = (await client.getList(list!.id)).items;
+  await client.updateItem(list!.id, a!.id, { tagId: home.id, version: a!.version });
+  await client.updateItem(list!.id, b!.id, { tagId: garden.id, version: b!.version });
+  const { items, tags } = await client.getList(list!.id);
+  expect(
+    tagSections(items, tags).map((section) => [
+      section.tag?.name ?? null,
+      section.items.map((item) => item.name),
+    ]),
+  ).toEqual([
+    ["Garden", ["B"]],
+    ["home", ["A"]],
+    [null, ["C"]],
+  ]);
+  expect(taggedWith(items, home.id).map((item) => item.name)).toEqual(["A"]);
+  expect(taggedWith(items, undefined)).toHaveLength(3);
 });
 
 test("totals only the calculator amounts, counting refunds as negative", async () => {
