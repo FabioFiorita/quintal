@@ -169,4 +169,16 @@ export default {
   "support.pro.1": "A assinatura é grátis para você.",
   "support.site.title": "Algo quebrado neste site?",
   "support.site.1": "Conte qual página, qual navegador e o que aconteceu.",
+  "app.title": "Tastik",
+  "app.home": "Tastik, suas listas",
+  "app.unexpectedError": "Algo deu errado.",
+  "app.unexpectedErrorDetail":
+    "O Tastik teve um problema ao mostrar isto. Suas listas estão seguras.",
+  "app.retry": "Tentar de novo",
+  "app.notFound": "Não há nada aqui.",
+  "app.notFoundDetail":
+    "Este endereço não leva a nenhuma lista. Ela pode ter sido apagada, ou o link tem um erro de digitação.",
+  "app.backToLists": "Voltar para suas listas",
+  "lists.title": "Suas listas",
+  "lists.empty": "Nenhuma lista ainda.",
 } as const satisfies Record<keyof typeof en, string>;

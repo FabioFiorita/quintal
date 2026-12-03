@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/schibsted-grotesk-latin.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#f4efe6, #1b1a17);
+  --card: light-dark(#fffdf8, #262420);
+  --inset: light-dark(#f4efe6, #1b1a17);
+  --text: light-dark(#24221e, #efeae0);
+  --text-quiet: light-dark(#5f594e, #a9a295);
+  --hairline: light-dark(#e2dacb, #3a372f);
+  --control: light-dark(#fffdf8, #262420);
+  --control-hover: light-dark(#ece5d8, #312e28);
+  --action: light-dark(#24221e, #e3a948);
+  --on-action: light-dark(#fffdf8, #1b1a17);
+  --tick: light-dark(#24221e, #e3a948);
+  --on-tick: light-dark(#fffdf8, #1b1a17);
+  --accent: light-dark(#b7791f, #e3a948);
+  --focus: light-dark(#24221e, #e3a948);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-card: var(--card);
+  --color-inset: var(--inset);
+  --color-text: var(--text);
+  --color-text-quiet: var(--text-quiet);
+  --color-hairline: var(--hairline);
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-tick: var(--tick);
+  --color-on-tick: var(--on-tick);
+  --color-accent: var(--accent);
+  --color-focus: var(--focus);
+}
+
+@theme {
+  --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --container-page: 1180px;
+  --container-lead: 34rem;
+  --shadow-lifted: 0 12px 28px rgb(36 34 30 / 0.22);
+  --radius-card: 18px;
+  --radius-control: 12px;
+  --ease-settle: cubic-bezier(0.2, 1, 0.3, 1);
+  --breakpoint-*: initial;
+  --breakpoint-xs: 360px;
+  --breakpoint-sm: 481px;
+  --breakpoint-md: 600px;
+  --breakpoint-lg: 640px;
+  --breakpoint-xl: 900px;
+  --animate-arrive: arrive 300ms var(--ease-settle) both;
+  --animate-enter: enter 700ms var(--ease-settle) both;
+  --animate-reveal: enter linear both;
+  --animate-pop: pop 240ms var(--ease-settle) both;
+  --animate-settle: settle 320ms var(--ease-settle) both;
+  --animate-roll-up: roll-up 260ms var(--ease-settle) both;
+  --animate-roll-down: roll-down 260ms var(--ease-settle) both;
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+
+  @keyframes roll-up {
+    from {
+      opacity: 0;
+      transform: translateY(0.8em);
+    }
+  }
+
+  @keyframes roll-down {
+    from {
+      opacity: 0;
+      transform: translateY(-0.8em);
+    }
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0.25;
+      transform: translateY(-0.3em);
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply min-w-0 motion-reduce:animate-none! motion-reduce:transition-none!;
+  }
+
+  html {
+    @apply bg-ground;
+  }
+
+  body {
+    @apply min-h-dvh overflow-x-clip bg-ground font-sans text-[17px] leading-[1.55] text-text antialiased;
+  }
+
+  h1,
+  h2 {
+    @apply text-balance;
+  }
+
+  p {
+    @apply text-pretty;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
+  }
+}

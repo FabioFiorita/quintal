@@ -162,4 +162,15 @@ export default {
   "support.pro.1": "The subscription is free for you.",
   "support.site.title": "Something on this site broken?",
   "support.site.1": "Tell us which page, which browser and what happened.",
+  "app.title": "Tastik",
+  "app.home": "Tastik, your lists",
+  "app.unexpectedError": "Something went wrong.",
+  "app.unexpectedErrorDetail": "Tastik hit a problem showing this. Your lists are safe.",
+  "app.retry": "Try again",
+  "app.notFound": "There's nothing here.",
+  "app.notFoundDetail":
+    "This address doesn't lead to a list. It may have been deleted, or the link has a typo.",
+  "app.backToLists": "Back to your lists",
+  "lists.title": "Your lists",
+  "lists.empty": "No lists yet.",
 } as const;
