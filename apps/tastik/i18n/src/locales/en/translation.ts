@@ -232,4 +232,7 @@ export default {
   "error.notFound": "This list was deleted.",
   "error.itemNotFound": "This item was deleted.",
   "error.notSignedIn": "Sign in to see your lists.",
+  "signInEmail.subject": "Your Tastik sign-in code: {{code}}",
+  "signInEmail.body":
+    "Your Tastik sign-in code is {{code}}. It works for 5 minutes. If you didn't ask for it, you can ignore this email.",
 } as const;

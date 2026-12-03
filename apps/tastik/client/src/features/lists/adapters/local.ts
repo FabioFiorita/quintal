@@ -23,19 +23,22 @@ import {
 import type { z } from "zod";
 import type { TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
+import { localAccount, type LocalAccountOptions } from "../../account/adapters/local.ts";
 import { counted, fieldsOutsideKind, moved, withChanges } from "../items.ts";
 
 export interface TastikClientSources {
   now(): string;
   newId(): string;
   limits?: { listsPerAccount: number; itemsPerList: number };
+  deliverCode?(email: string, code: string): void;
 }
 
 export interface ListSeed extends CreateList {
   readonly items?: readonly CreateItem[];
 }
 
-export interface LocalTastikClientOptions extends Partial<TastikClientSources> {
+export interface LocalTastikClientOptions
+  extends Partial<TastikClientSources>, LocalAccountOptions {
   readonly lists?: readonly ListSeed[];
 }
 
@@ -78,6 +81,13 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     const action = nextCall.get(operation);
     nextCall.delete(operation);
     await action?.();
+  }
+
+  const account = localAccount(options, runNext);
+
+  async function begin(operation: Operation) {
+    await runNext(operation);
+    account.requireAccount();
   }
 
   function findList(listId: string) {
@@ -139,6 +149,8 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   }
 
   return {
+    ...account.methods,
+    lastCode: account.lastCode,
     holdNext(operation: Operation) {
       let resolve = () => {};
       const promise = new Promise<void>((done) => {
@@ -152,23 +164,23 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     async listLists(signal?: AbortSignal) {
       stopIfAborted(signal);
-      await runNext("listLists");
+      await begin("listLists");
       stopIfAborted(signal);
       const newest = [...lists].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       return checked(listsSchema, newest.map(summary));
     },
     async getList(listId: string, signal?: AbortSignal) {
       stopIfAborted(signal);
-      await runNext("getList");
+      await begin("getList");
       stopIfAborted(signal);
       return checked(listDetailSchema, detail(findList(listId)));
     },
     async createList(input: CreateList) {
-      await runNext("createList");
+      await begin("createList");
       return createList(input);
     },
     async updateList(listId: string, input: UpdateList) {
-      await runNext("updateList");
+      await begin("updateList");
       const list = findList(listId);
       const changes = parse(updateListSchema, input);
       const next = {
@@ -181,16 +193,16 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(listSchema, summary(next));
     },
     async deleteList(listId: string) {
-      await runNext("deleteList");
+      await begin("deleteList");
       findList(listId);
       lists = lists.filter((list) => list.id !== listId);
     },
     async createItem(listId: string, input: CreateItem) {
-      await runNext("createItem");
+      await begin("createItem");
       return createItem(listId, input);
     },
     async updateItem(listId: string, itemId: string, input: UpdateItem) {
-      await runNext("updateItem");
+      await begin("updateItem");
       const list = findList(listId);
       const item = findItem(list, itemId);
       const changes = parse(updateItemSchema, input);
@@ -205,7 +217,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(itemSchema, next);
     },
     async moveItem(listId: string, itemId: string, input: MoveItem) {
-      await runNext("moveItem");
+      await begin("moveItem");
       const list = findList(listId);
       const item = findItem(list, itemId);
       const move = parse(moveItemSchema, input);
@@ -221,7 +233,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(listDetailSchema, detail(next));
     },
     async deleteItem(listId: string, itemId: string) {
-      await runNext("deleteItem");
+      await begin("deleteItem");
       const list = findList(listId);
       findItem(list, itemId);
       replaceList({
@@ -233,6 +245,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   } satisfies TastikClient & {
     holdNext(operation: Operation): () => void;
     failNext(operation: Operation, error: Error): void;
+    lastCode(email: string): string | undefined;
   };
 }
 

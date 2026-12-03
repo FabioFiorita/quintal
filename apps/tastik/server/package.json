@@ -21,6 +21,8 @@
   "dependencies": {
     "@hono/zod-openapi": "catalog:",
     "@tastik/contracts": "workspace:*",
+    "@tastik/i18n": "workspace:*",
+    "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
     "zod": "catalog:"

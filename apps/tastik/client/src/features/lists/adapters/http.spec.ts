@@ -1,6 +1,7 @@
-import { accountHeader, createTestApp } from "@tastik/server/testing";
+import { createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
+import { memorySessionStore } from "../../../session-store.ts";
 import { createTastikClient } from "./http.ts";
 import type { TastikClientSources } from "./local.ts";
 import { testTastikClient } from "./testing.ts";
@@ -20,27 +21,25 @@ beforeAll(async () => {
 
 afterAll(async () => server?.dispose());
 
+async function signedIn(email: string) {
+  const client = createTastikClient(url, { fetch: server.fetch, session: memorySessionStore() });
+  await client.sendSignInCode({ email });
+  const code = server.lastCode(email)?.code ?? "";
+  await client.signIn({ email, code });
+  return client;
+}
+
 testTastikClient("HTTP client with local D1", async (nextSources) => {
   sources = nextSources;
   await server.reset();
-  return createTastikClient(url, { fetch: server.fetch });
+  return signedIn("owner@example.com");
 });
-
-function asAccount(account: string) {
-  return createTastikClient(url, {
-    fetch: (input, init) => {
-      const headers = new Headers(init?.headers);
-      headers.set(accountHeader, account);
-      return server.fetch(input, { ...init, headers });
-    },
-  });
-}
 
 test("each account sees only its own lists", async () => {
   sources = { now: () => "2026-01-01T00:00:00.000Z", newId: () => crypto.randomUUID() };
   await server.reset();
-  const ada = asAccount("ada");
-  const grace = asAccount("grace");
+  const ada = await signedIn("ada@example.com");
+  const grace = await signedIn("grace@example.com");
   const list = await ada.createList({ name: "Packing", kind: "simple" });
   expect(await grace.listLists()).toEqual([]);
   await expect(grace.getList(list.id)).rejects.toMatchObject({ status: 404 });
@@ -52,10 +51,22 @@ test("each account sees only its own lists", async () => {
 });
 
 test("refuses every list call without an account", async () => {
-  const signedOut = asAccount("");
+  const signedOut = createTastikClient(url, { fetch: server.fetch });
   const result = signedOut.listLists();
   await expect(result).rejects.toBeInstanceOf(TastikApiError);
   await expect(result).rejects.toMatchObject({ status: 401, body: { error: "not_signed_in" } });
+});
+
+test("refuses changes past the per-minute limit but still reads", async () => {
+  sources = { now: () => "2026-01-01T00:00:00.000Z", newId: () => crypto.randomUUID() };
+  await server.reset();
+  const client = await signedIn("busy@example.com");
+  server.blocked.changes = true;
+  await expect(client.createList({ name: "Packing", kind: "simple" })).rejects.toMatchObject({
+    status: 429,
+    body: { error: "too_many_changes" },
+  });
+  expect(await client.listLists()).toEqual([]);
 });
 
 test("detects invalid response bodies at the HTTP boundary", async () => {

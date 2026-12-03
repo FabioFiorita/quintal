@@ -663,6 +663,12 @@ importers:
       '@tastik/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@tastik/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      better-auth:
+        specifier: 'catalog:'
+        version: 1.7.29(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(kysely@0.29.9))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
       drizzle-orm:
         specifier: 'catalog:'
         version: 0.45.4(kysely@0.29.9)

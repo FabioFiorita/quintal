@@ -11,6 +11,7 @@ const route = createRoute({
     201: { description: "List created", content: { "application/json": { schema: listSchema } } },
     400: errorResponses[400],
     401: errorResponses[401],
+    429: errorResponses[429],
     409: errorResponses[409],
   },
 });

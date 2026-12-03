@@ -1,4 +1,12 @@
 export type { TastikClient } from "./client.ts";
+export {
+  sendSignInCodeMutationOptions,
+  useSendSignInCode,
+} from "./features/account/send-sign-in-code.ts";
+export { sessionQueryOptions, useSession } from "./features/account/session.ts";
+export { signInMutationOptions, useSignIn } from "./features/account/sign-in.ts";
+export { signOutMutationOptions, useSignOut } from "./features/account/sign-out.ts";
+export { memorySessionStore, type SessionStore } from "./session-store.ts";
 export { TastikApiError, TastikContractError } from "./errors.ts";
 export { createTastikClient } from "./features/lists/adapters/http.ts";
 export {

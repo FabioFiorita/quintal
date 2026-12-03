@@ -14,6 +14,8 @@ import type { TastikApp } from "@tastik/server";
 import { hc } from "hono/client";
 import type { TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
+import type { SessionStore } from "../../../session-store.ts";
+import { httpAccount } from "../../account/adapters/http.ts";
 
 interface ApiResponse {
   readonly ok: boolean;
@@ -44,12 +46,23 @@ async function readEmpty(response: ApiResponse) {
 
 export function createTastikClient(
   baseUrl: string,
-  options?: { fetch?: typeof fetch },
+  options: { fetch?: typeof fetch; session?: SessionStore } = {},
 ): TastikClient {
-  const { lists } = hc<TastikApp>(baseUrl, options).api;
+  const send = options.fetch ?? fetch;
+  const store = options.session;
+  const request: typeof fetch = store
+    ? async (input, init) => {
+        const token = await store.get();
+        const headers = new Headers(init?.headers);
+        if (token) headers.set("authorization", `Bearer ${token}`);
+        return send(input, { ...init, headers });
+      }
+    : (input, init) => send(input, init);
+  const { lists } = hc<TastikApp>(baseUrl, { fetch: request }).api;
   const list = lists[":listId"];
   const item = list.items[":itemId"];
   return {
+    ...httpAccount(baseUrl, request, store),
     async listLists(signal?: AbortSignal) {
       return readResponse(await lists.$get(undefined, { init: { signal } }), listsSchema);
     },
