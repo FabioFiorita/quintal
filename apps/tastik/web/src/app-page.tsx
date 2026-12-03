@@ -1,10 +1,22 @@
+import { useIsOffline } from "@tastik/client";
 import type { ComponentProps } from "react";
 import { SignOut } from "./features/sign-in/sign-out.tsx";
 import { useLanguage } from "./language.tsx";
 import { AppHeader } from "./ui/app-header.tsx";
 import { Page } from "./ui/page.tsx";
+import { Alert, AlertDescription } from "./ui/shadcn/alert.tsx";
 
-export function AppPage(props: Omit<ComponentProps<typeof Page>, "header">) {
+export function AppPage({ children, ...props }: Omit<ComponentProps<typeof Page>, "header">) {
   const { t } = useLanguage();
-  return <Page header={<AppHeader homeLabel={t("app.home")} account={<SignOut />} />} {...props} />;
+  const offline = useIsOffline();
+  return (
+    <Page header={<AppHeader homeLabel={t("app.home")} account={<SignOut />} />} {...props}>
+      {offline ? (
+        <Alert role="status">
+          <AlertDescription>{t("offline.note")}</AlertDescription>
+        </Alert>
+      ) : null}
+      {children}
+    </Page>
+  );
 }

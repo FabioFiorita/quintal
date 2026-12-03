@@ -1,4 +1,10 @@
-import { sortedLists, useLists, usePreferences, useUpdatePreferences } from "@tastik/client";
+import {
+  sortedLists,
+  useIsOffline,
+  useLists,
+  usePreferences,
+  useUpdatePreferences,
+} from "@tastik/client";
 import { listSorts, newAccountPreferences } from "@tastik/contracts";
 import { useLanguage } from "../../language.tsx";
 import { loadFailure } from "../saving.ts";
@@ -13,6 +19,7 @@ import { ListRow } from "./list-row.tsx";
 
 export function ListsScreen() {
   const { t } = useLanguage();
+  const offline = useIsOffline();
   const lists = useLists();
   const preferences = usePreferences();
   const updatePreferences = useUpdatePreferences();
@@ -27,7 +34,7 @@ export function ListsScreen() {
         </h2>
         {lists.isPending ? (
           <Alert role="status">
-            <AlertDescription>{t("lists.loading")}</AlertDescription>
+            <AlertDescription>{t(offline ? "offline.notSaved" : "lists.loading")}</AlertDescription>
           </Alert>
         ) : lists.data === undefined ? (
           <Alert variant="destructive">

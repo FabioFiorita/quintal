@@ -65,7 +65,7 @@ The app lives under `/app/`, as it does on tastik.fabiofiorita.com. It picks its
 language from the browser; add `?verify-locale=pt-BR` (or `en`) to an address to
 choose one. The run uses the local analytics and error reporting: `integrations`
 prints what they recorded, and `throw` raises an uncaught error on the page.
-`scheme` switches between light and dark, and `record <path>` / `record stop`
+`scheme` switches between light and dark, `offline on` / `offline off` cuts and restores the page's connection, and `record <path>` / `record stop`
 captures a video of a flow. `drag` moves a kanban card into a column (`todo`,
 `doing` or `done`) the way a mouse does, `card` focuses one for the keyboard
 path, and `board` prints each column's cards.
