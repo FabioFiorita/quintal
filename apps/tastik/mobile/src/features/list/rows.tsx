@@ -116,3 +116,28 @@ export function ItemRow({
     </Row>
   );
 }
+
+export function SelectableRow({
+  item,
+  last,
+  selected,
+  onToggle,
+}: {
+  item: Item;
+  last: boolean;
+  selected: boolean;
+  onToggle: () => void;
+}) {
+  const { t } = useLanguage();
+  const label = t("bulk.selectItem", { name: item.name });
+  return (
+    <Row last={last} label={label} onPress={onToggle}>
+      <Checkbox checked={selected} label={label} onChange={onToggle} />
+      <View className="flex-1 py-2">
+        <Text struck={isDone(item)} lines={2}>
+          {item.name}
+        </Text>
+      </View>
+    </Row>
+  );
+}
