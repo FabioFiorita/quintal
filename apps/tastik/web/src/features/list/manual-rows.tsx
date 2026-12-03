@@ -1,10 +1,9 @@
-import { useMoveItem } from "@tastik/client";
+import { placement, useMoveItem } from "@tastik/client";
 import type { Item, ListDetail } from "@tastik/contracts";
 import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
 import { ReorderList, type ReorderListMessage } from "../../ui/reorder-list.tsx";
 import { ItemRow } from "./item-row.tsx";
-import { placement } from "./manual-order.ts";
 
 export function ManualRows({
   list,

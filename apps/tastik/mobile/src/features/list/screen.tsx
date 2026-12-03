@@ -6,6 +6,8 @@ import {
   tagSections,
   useItemChangeFailure,
   useList,
+  placement,
+  useMoveItem,
   usePreferences,
   useUpdatePreferences,
   visibleItems,
@@ -20,6 +22,7 @@ import {
   IconButton,
   ListScreen,
   Loading,
+  ReorderableListScreen,
   Rows,
   Text,
   useLanguage,
@@ -43,6 +46,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   const changeFailure = useItemChangeFailure(listId);
   const preferences = usePreferences();
   const updatePreferences = useUpdatePreferences();
+  const moveItem = useMoveItem();
   const [viewing, setViewing] = useState(false);
   const [filterId, setFilterId] = useState(tagId);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -168,6 +172,40 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   }
   const sections = tagSections(items, detail.tags);
   const grouped = sections.some((section) => section.tag !== null);
+  const manual = detail.preferences.itemSort.by === "manual";
+  if (manual && !selection && !grouped && items.length > 1) {
+    const reorder = (from: number, to: number) => {
+      const shown = items.map((item) => item.id);
+      const dragged = shown[from];
+      if (dragged === undefined) return;
+      const rest = shown.filter((_, index) => index !== from);
+      const next = [...rest.slice(0, to), dragged, ...rest.slice(to)];
+      const moved = placement(
+        detail.items.map((item) => item.id),
+        shown,
+        next,
+        detail.preferences.itemSort.ascending,
+      );
+      if (moved) moveItem.mutate({ listId, ...moved });
+    };
+    return (
+      <ReorderableListScreen
+        entries={items}
+        keyOf={(item) => item.id}
+        onReorder={reorder}
+        render={(item, index) => (
+          <ItemRow
+            item={item}
+            last={index === items.length - 1}
+            hideCheckbox={detail.hideCheckboxes}
+            draggable
+          />
+        )}
+        header={header}
+        footer={footer}
+      />
+    );
+  }
   return (
     <ListScreen
       entries={sections}
