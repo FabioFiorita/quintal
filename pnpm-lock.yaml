@@ -718,6 +718,12 @@ importers:
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tastik/client':
+        specifier: workspace:*
+        version: link:../client
+      '@tastik/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@tastik/i18n':
         specifier: workspace:*
         version: link:../i18n
