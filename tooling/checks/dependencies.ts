@@ -19,6 +19,9 @@ interface Choice {
 
 const catalogFile = "pnpm-workspace.yaml";
 
+const addingATool =
+  "A well-known library, or one people commonly use for the job, needs no approval: name it with its reason in the PR description. If it does the same job as a tool the repo already uses, ask the owner under the PR's Open questions instead.";
+
 export const settledChoices: readonly Choice[] = [
   {
     settled: "Quintal is plain TypeScript, with Zod for data and Hono for HTTP, not Effect",
@@ -124,6 +127,19 @@ export const settledChoices: readonly Choice[] = [
     settled: "Server data in screens comes from TanStack Query in the product's client package",
     why: "one cache and one loading and error pattern for every screen.",
     instead: ["swr", "urql", "react-query", "@apollo/client", "@reduxjs/toolkit"],
+  },
+  {
+    settled: "Web animation uses UI SDK behaviors first and Motion for what they don't cover",
+    why: "UI SDK already has the behaviors people use, and one animation library keeps motion consistent.",
+    instead: [
+      "framer-motion",
+      "react-spring",
+      /^@react-spring\//,
+      "gsap",
+      "animejs",
+      "popmotion",
+      "@formkit/auto-animate",
+    ],
   },
   {
     settled: "Desktop apps use Electron",
@@ -245,7 +261,7 @@ function rejectedBy(name: string): Choice | undefined {
 }
 
 function rejection(name: string, choice: Choice, where: string): string {
-  return `${where} lists ${name}. ${choice.settled}, because ${choice.why} Use that instead of ${name}. Changing a settled choice needs the owner's approval.`;
+  return `${where} lists ${name}. ${choice.settled}, because ${choice.why} Use that instead of ${name}. Replacing a settled choice, or adding a tool that does the same job as one the repo uses, needs the owner's approval.`;
 }
 
 function exportTargets(value: unknown): string[] {
@@ -286,11 +302,11 @@ export function dependencyProblems(
       if (specifier.startsWith("workspace:")) continue;
       if (specifier !== "catalog:") {
         problems.push(
-          `${manifest.path} asks for ${name}@${specifier}. Dependencies come from the catalog in ${catalogFile}, the list of tools the owner approved. Write "catalog:" if ${name} is there. If it isn't, ask the owner before adding a tool, then pin its exact version in the catalog.`,
+          `${manifest.path} asks for ${name}@${specifier}. Dependencies come from the catalog in ${catalogFile}. Write "catalog:" and, if ${name} isn't there yet, pin its exact version in the catalog. ${addingATool}`,
         );
       } else if (!(name in catalog)) {
         problems.push(
-          `${manifest.path} asks for ${name} from the catalog, but ${catalogFile} doesn't list it. Ask the owner before adding a tool, then pin its exact version in the catalog.`,
+          `${manifest.path} asks for ${name} from the catalog, but ${catalogFile} doesn't list it. Pin its exact version in the catalog. ${addingATool}`,
         );
       }
     }
