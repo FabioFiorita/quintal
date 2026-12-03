@@ -24,6 +24,10 @@ window.addEventListener("unhandledrejection", (event) =>
   integrations.reporting.report(event.reason, { where: "promise", screen: router.screen() }),
 );
 
+if (import.meta.env.PROD && /^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
+  void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+}
+
 const root = document.getElementById("root");
 if (!root) throw new Error("Tastik needs a root element.");
 document.documentElement.lang = locale;
