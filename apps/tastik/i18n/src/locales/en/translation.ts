@@ -259,4 +259,10 @@ export default {
     "Your Tastik sign-in code is {{code}}. It works for 5 minutes. If you didn't ask for it, you can ignore this email.",
   "signOut.confirm": "Sign out of {{email}}?",
   "signOut.detail": "Your lists stay in your account.",
+  "account.title": "Account",
+  "account.signedInAs": "Signed in as {{email}}",
+  "deleteAccount.action": "Delete account",
+  "deleteAccount.confirm": "Delete your account?",
+  "deleteAccount.detail":
+    "Tastik deletes {{email}} and every list in it. This can't be undone. Deleting doesn't cancel a subscription; cancel it where you subscribed.",
 } as const;

@@ -1,7 +1,7 @@
-import { useLists, useSession, useSignOut } from "@tastik/client";
+import { useLists } from "@tastik/client";
 import type { List } from "@tastik/contracts";
 import { Stack, useRouter } from "expo-router";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import {
   Button,
   Card,
@@ -44,26 +44,17 @@ export function ListsScreen() {
   const { t } = useLanguage();
   const router = useRouter();
   const lists = useLists();
-  const session = useSession();
-  const signOut = useSignOut();
-
-  function confirmSignOut() {
-    Alert.alert(
-      t("signOut.confirm", { email: session.data?.account.email ?? "" }),
-      t("signOut.detail"),
-      [
-        { text: t("list.cancel"), style: "cancel" },
-        { text: t("app.signOut"), style: "destructive", onPress: () => signOut.mutate() },
-      ],
-    );
-  }
 
   return (
     <>
       <Stack.Screen
         options={{
           headerLeft: () => (
-            <IconButton icon="signOut" label={t("app.signOut")} onPress={confirmSignOut} />
+            <IconButton
+              icon="account"
+              label={t("account.title")}
+              onPress={() => router.push("/account")}
+            />
           ),
           headerRight: () => (
             <IconButton

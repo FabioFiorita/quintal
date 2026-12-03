@@ -268,4 +268,10 @@ export default {
     "Seu código para entrar no Tastik é {{code}}. Ele vale por 5 minutos. Se você não pediu, pode ignorar este e-mail.",
   "signOut.confirm": "Sair de {{email}}?",
   "signOut.detail": "Suas listas continuam na sua conta.",
+  "account.title": "Conta",
+  "account.signedInAs": "Você entrou como {{email}}",
+  "deleteAccount.action": "Apagar conta",
+  "deleteAccount.confirm": "Apagar sua conta?",
+  "deleteAccount.detail":
+    "O Tastik apaga {{email}} e todas as listas dela. Não dá para desfazer. Apagar a conta não cancela uma assinatura; cancele onde você assinou.",
 } as const satisfies Record<keyof typeof en, string>;
