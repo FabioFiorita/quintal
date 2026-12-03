@@ -13,10 +13,10 @@ const icons = {
 export type IconName = keyof typeof icons;
 
 const tones = {
-  text: "accent-text",
-  quiet: "accent-text-quiet",
-  onTick: "accent-on-tick",
-  onAction: "accent-on-action",
+  text: "accent-foreground",
+  quiet: "accent-muted-foreground",
+  onTick: "accent-primary-foreground",
+  onAction: "accent-primary-foreground",
 } as const;
 
 export function Icon({

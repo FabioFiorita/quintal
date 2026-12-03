@@ -11,7 +11,7 @@ export function SwitchRow({
   value: boolean;
   onChange: (value: boolean) => void;
 }) {
-  const [tick, hairline] = useCSSVariable(["--color-tick", "--color-hairline"]);
+  const [primary, input] = useCSSVariable(["--color-primary", "--color-input"]);
   const color = (value: unknown) => (typeof value === "string" ? value : undefined);
   return (
     <View className="min-h-12 flex-row items-center justify-between gap-3">
@@ -20,7 +20,7 @@ export function SwitchRow({
         accessibilityLabel={label}
         value={value}
         onValueChange={onChange}
-        trackColor={{ true: color(tick), false: color(hairline) }}
+        trackColor={{ true: color(primary), false: color(input) }}
       />
     </View>
   );

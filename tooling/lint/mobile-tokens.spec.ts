@@ -1,0 +1,106 @@
+import { expect, test } from "vitest";
+import { mobileTokenMessage, mobileTokenProblems } from "./mobile-tokens.ts";
+
+const web = `@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-primary: var(--primary);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --primary: oklch(0.555 0.163 48.998);
+  --radius: 0.875rem;
+}
+
+.dark {
+  --background: oklch(0.147 0.004 49.3);
+  --primary: oklch(0.473 0.137 46.201);
+}
+`;
+
+const phone = `@import "tailwindcss";
+@import "uniwind";
+
+@layer theme {
+  :root {
+    --radius: 0.875rem;
+
+    @variant light {
+      --background: oklch(1 0 0);
+      --primary: oklch(0.555 0.163 48.998);
+    }
+
+    @variant dark {
+      --background: oklch(0.147 0.004 49.3);
+      --primary: oklch(0.473 0.137 46.201);
+    }
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-primary: var(--primary);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+@theme {
+  --font-sans: "Schibsted Grotesk";
+}
+`;
+
+const problems = (source: string) =>
+  mobileTokenProblems("apps/tastik/mobile/src/ui/theme.css", source, web).map(
+    ({ line, message }) => ({ line, message: message.replace(` ${mobileTokenMessage}`, "") }),
+  );
+
+test("accepts phone tokens that match the web preset in light and dark", () => {
+  expect(problems(phone)).toEqual([]);
+});
+
+test("reports a phone value that differs from the web preset", () => {
+  expect(
+    problems(phone.replace("--primary: oklch(0.473 0.137 46.201)", "--primary: #e3a948")),
+  ).toEqual([
+    {
+      line: 15,
+      message: "--primary (dark) is #e3a948, the web preset has oklch(0.473 0.137 46.201).",
+    },
+  ]);
+});
+
+test("reports a token name the web preset doesn't have", () => {
+  expect(
+    problems(phone.replace("--primary: oklch(0.555 0.163 48.998);", "--tick: #24221e;")),
+  ).toEqual([{ line: 10, message: "--tick (light) isn't in the web preset." }]);
+});
+
+test("reports a utility mapped to a phone-only name or radius", () => {
+  expect(
+    problems(
+      phone
+        .replace("--color-primary: var(--primary);", "--color-action: var(--primary);")
+        .replace("calc(var(--radius) * 1.8)", "18px"),
+    ),
+  ).toEqual([
+    { line: 23, message: "--color-action (@theme) isn't in the web preset." },
+    {
+      line: 24,
+      message: "--radius-2xl (@theme) is 18px, the web preset has calc(var(--radius) * 1.8).",
+    },
+  ]);
+});
+
+test("reports a shared token that drifts from the web's root value", () => {
+  expect(problems(phone.replace("--radius: 0.875rem;", "--radius: 1rem;"))).toEqual([
+    { line: 6, message: "--radius (light) is 1rem, the web preset has 0.875rem." },
+    { line: 6, message: "--radius (dark) is 1rem, the web preset has 0.875rem." },
+  ]);
+});
+
+test("reports a stylesheet whose tokens aren't where Uniwind reads them", () => {
+  expect(problems(`@import "tailwindcss";\n:root { --background: oklch(1 0 0); }`)).toHaveLength(1);
+});

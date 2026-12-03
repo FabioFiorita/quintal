@@ -7,7 +7,7 @@ const Root = withUniwind(GestureHandlerRootView);
 
 export function AppRoot({ children }: { children: ReactNode }) {
   return (
-    <Root className="flex-1 bg-ground">
+    <Root className="flex-1 bg-background">
       <StatusBar style="auto" />
       {children}
     </Root>

@@ -20,7 +20,7 @@ export function Checkbox({
       className="size-11 items-center justify-center"
     >
       <View
-        className={`size-7 items-center justify-center rounded-full border-2 ${checked ? "border-tick bg-tick" : "border-hairline bg-control"}`}
+        className={`size-7 items-center justify-center rounded-full border-2 ${checked ? "border-primary bg-primary" : "border-input bg-input/30"}`}
       >
         {checked ? <Icon name="check" size={16} tone="onTick" bold /> : null}
       </View>

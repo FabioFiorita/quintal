@@ -56,7 +56,7 @@ export function ListDetailScreen({ listId }: { listId: string }) {
         {t("try.progress", { done: detail.doneCount, total: detail.itemCount })}
       </Text>
       {detail.showTotal ? (
-        <View className="flex-row items-center justify-between rounded-card border border-hairline bg-card px-4 py-3">
+        <View className="flex-row items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
           <Text variant="label">{t("try.total")}</Text>
           <Text variant="title">{number(listTotal(detail.items))}</Text>
         </View>
