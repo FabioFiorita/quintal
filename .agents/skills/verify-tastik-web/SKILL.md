@@ -1,0 +1,56 @@
+---
+name: verify-tastik-web
+description: Verify the Tastik web app on a disposable local Vite server with agent-browser, in both languages, light and dark, at desktop and phone widths, with the local analytics and error reporting.
+---
+
+# Verify Tastik web
+
+Run from the repository root after `pnpm install --frozen-lockfile`. If no Chromium
+binary is available, run `pnpm --filter @quintal/tooling exec agent-browser install`.
+
+```sh
+cli=.agents/skills/verify-tastik-web/cli.ts
+run=web-review
+e=".verify/evidence/$run"
+v() { node "$cli" "$@" --run "$run"; }
+v doctor
+v features
+v start
+v open /app/
+v viewport 1280 900
+v inspect
+v screenshot "$e/lists-en-1280.png"
+v open /app/nowhere
+v inspect
+v click link 'Back to your lists'
+v integrations
+v throw probe
+v integrations
+v open '/app/?verify-locale=pt-BR'
+v viewport 390 900
+v inspect
+v scheme dark
+v screenshot "$e/lists-pt-br-390-dark.png"
+v console
+v errors
+v stop
+```
+
+The app lives under `/app/`, as it does on tastik.fabiofiorita.com. It picks its
+language from the browser; add `?verify-locale=pt-BR` (or `en`) to an address to
+choose one. The run uses the local analytics and error reporting: `integrations`
+prints what they recorded, and `throw` raises an uncaught error on the page.
+`scheme` switches between light and dark, and `record <path>` / `record stop`
+captures a video of a flow.
+
+`features` prints what the app's code defines: each screen with its address and
+heading in each language, the analytics events and the error report fields.
+Open each screen at 1280 px and at 390 or 320 px, in light and dark, and check
+that `inspect` shows the page width equal to the viewport width. Check
+`v console` and `v errors` before stopping the run.
+
+The browser here is Chromium. The app's browser tests (`pnpm --filter
+@tastik/web test`) also run in WebKit, Safari's engine.
+
+Use a distinct run ID for concurrent reviews; `stop` removes the run's state.
+Use `status` and `logs` to diagnose startup failures.
