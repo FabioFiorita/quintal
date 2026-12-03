@@ -1,3 +1,4 @@
+import { TastikApiError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -6,6 +7,9 @@ import { useTestApp } from "../../testing.tsx";
 describe.each([1280, 320])("a list at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const heading = () => page.getByRole("heading", { level: 1 });
+  const saveMessage = (text: string) => page.getByRole("alert").filter({ hasText: text });
+  const didntSave = "That didn't save. Try again.";
+  const tooFast = "That's a lot of changes at once. Wait a minute and try again.";
 
   async function openList(lists: ListSeed[], locale?: "en" | "pt-BR") {
     const client = open("/", { lists, locale });
@@ -124,6 +128,57 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await page.getByRole("button", { name: "Delete", exact: true }).click();
     await expect.element(heading()).toHaveTextContent("Your lists");
     expect(await client.listLists()).toEqual([]);
+  });
+
+  test("says when a tick didn't save, puts it back, and clears the message once a change saves", async () => {
+    const { client, listId } = await openList([
+      { name: "Groceries", kind: "simple", items: [{ name: "Eggs" }, { name: "Milk" }] },
+    ]);
+    const eggs = page.getByRole("checkbox", { name: "Eggs" });
+    client.failNext("updateItem", new Error("The connection dropped."));
+    await eggs.click();
+    await expect.element(saveMessage(didntSave)).toBeVisible();
+    await expect.element(eggs).not.toBeChecked();
+    await page.getByRole("checkbox", { name: "Milk" }).click();
+    await expect.element(saveMessage(didntSave)).not.toBeInTheDocument();
+    expect((await client.getList(listId)).doneCount).toBe(1);
+  });
+
+  test("says when changes come too fast, for a kanban move and a deleted item", async () => {
+    const tooMany = () => new TastikApiError(429, { error: "too_many_changes" });
+    const { client, listId } = await openList([
+      { name: "Kitchen", kind: "kanban", items: [{ name: "Order the sink" }] },
+    ]);
+    client.failNext("moveItem", tooMany());
+    const card = page.getByRole("listitem").filter({ hasText: "Order the sink" });
+    await expect.element(card).toBeVisible();
+    card.element().focus();
+    await userEvent.keyboard(" ");
+    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard(" ");
+    await expect.element(saveMessage(tooFast)).toBeVisible();
+    const [sink] = (await client.getList(listId)).items;
+    expect(sink?.kind === "kanban" && sink.stage).toBe("todo");
+    client.failNext("deleteItem", tooMany());
+    await page.getByRole("button", { name: "Delete Order the sink" }).click();
+    await expect.element(saveMessage(tooFast)).toBeVisible();
+    await expect.element(page.getByText("Order the sink", { exact: true })).toBeVisible();
+  });
+
+  test("says when renaming or deleting the list didn't work", async () => {
+    const { client, listId } = await openList([{ name: "Lisbon", kind: "simple" }]);
+    client.failNext("updateList", new Error("The connection dropped."));
+    await page.getByRole("button", { name: "Rename" }).click();
+    await page.getByRole("textbox", { name: "List name" }).fill("Lisbon, May");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect.element(saveMessage(didntSave)).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    client.failNext("deleteList", new Error("The connection dropped."));
+    await page.getByRole("button", { name: "Delete list" }).click();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect.element(saveMessage(didntSave)).toBeVisible();
+    await expect.element(heading()).toHaveTextContent("Lisbon");
+    expect((await client.getList(listId)).name).toBe("Lisbon");
   });
 
   test("speaks Brazilian Portuguese", async () => {

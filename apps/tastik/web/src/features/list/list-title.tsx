@@ -54,8 +54,11 @@ export function ListTitle({ list }: { list: ListDetail }) {
           confirm={t("list.deleteConfirm")}
           cancel={t("list.cancel")}
           onConfirm={async () => {
-            await removal.mutateAsync(list.id);
-            await navigate({ to: "/" });
+            const deleted = await removal.mutateAsync(list.id).then(
+              () => true,
+              () => false,
+            );
+            if (deleted) await navigate({ to: "/" });
           }}
         />
       </div>

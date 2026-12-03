@@ -1,8 +1,8 @@
-import { listTotal, useList } from "@tastik/client";
+import { listTotal, useItemChangeFailure, useList, useListChangeFailure } from "@tastik/client";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { numbers } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
-import { loadFailure } from "../saving.ts";
+import { loadFailure, saveFailure } from "../saving.ts";
 import { Button } from "../../ui/button.tsx";
 import { Notice } from "../../ui/notice.tsx";
 import { AppPage } from "../../app-page.tsx";
@@ -18,6 +18,8 @@ export function ListScreen() {
   const { t, locale } = useLanguage();
   const { listId } = route.useParams();
   const list = useList(listId);
+  const itemFailure = useItemChangeFailure(listId);
+  const listFailure = useListChangeFailure(listId);
   const number = numbers(locale);
   const back = (
     <Link
@@ -58,6 +60,11 @@ export function ListScreen() {
         <div className="grid gap-1">
           {back}
           <ListTitle list={detail} />
+          {listFailure ? (
+            <p role="alert" className="text-[15px] text-accent">
+              {t(saveFailure(listFailure))}
+            </p>
+          ) : null}
         </div>
       }
     >
@@ -87,6 +94,11 @@ export function ListScreen() {
           </p>
         ) : null}
         <AddItemForm listId={detail.id} listKind={detail.kind} />
+        {itemFailure ? (
+          <p role="alert" className="text-[15px] text-accent">
+            {t(saveFailure(itemFailure))}
+          </p>
+        ) : null}
       </section>
     </AppPage>
   );
