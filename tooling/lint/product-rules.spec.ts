@@ -27,6 +27,14 @@ const rejected = {
     'export { setTimeout as sleep } from "node:timers/promises";',
     "scheduler",
   ],
+  "mobile/src/form.tsx": [
+    'import { ScrollView } from "react-native";\nexport const Form = () => <ScrollView className="flex-1" />;',
+    "contentInsetAdjustmentBehavior",
+  ],
+  "mobile/src/list.tsx": [
+    'import { FlatList } from "react-native";\nexport const List = () => <FlatList data={[]} renderItem={() => null} contentInsetAdjustmentBehavior="never" />;',
+    "contentInsetAdjustmentBehavior",
+  ],
   "site/src/later.astro": [
     "<script>window.setTimeout(() => console.log('later'), 100);</script>",
     "scheduler",
@@ -60,6 +68,8 @@ test("product lint preserves tooling, compiler directives and local timer-shaped
     "web/src/owner.ts":
       "export const start = (clock: { setInterval(): void }) => clock.setInterval();",
     "web/src/string.ts": 'export const literal = "/* oxlint-disable */";',
+    "mobile/src/form.tsx":
+      'import { ScrollView } from "react-native";\nexport const Form = () => <ScrollView contentInsetAdjustmentBehavior="automatic" />;',
   });
   expect(result.status, result.stdout).toBe(0);
 });

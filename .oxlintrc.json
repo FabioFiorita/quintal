@@ -29,6 +29,13 @@
       }
     },
     {
+      "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/**/*.tsx"],
+      "excludeFiles": ["**/*.spec.tsx"],
+      "rules": {
+        "product-rules/scroll-insets": "error"
+      }
+    },
+    {
       "files": ["**/*.spec.ts", "**/*.spec.tsx"],
       "plugins": ["oxc", "typescript", "unicorn", "vitest"],
       "jsPlugins": ["./tooling/lint/test-rules.ts"],
