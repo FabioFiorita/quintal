@@ -1,6 +1,5 @@
-import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-
-const healthSchema = z.object({ status: z.literal("ok") });
+import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
+import { healthSchema } from "@tastik/contracts";
 
 const health = createRoute({
   method: "get",

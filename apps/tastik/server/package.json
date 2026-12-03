@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@hono/zod-openapi": "catalog:",
+    "@tastik/contracts": "workspace:*",
     "hono": "catalog:",
     "zod": "catalog:"
   },

@@ -1,0 +1,32 @@
+import type { ListDetail } from "@tastik/contracts";
+import type { QueryClient } from "@tanstack/react-query";
+
+export const listsKey = ["tastik", "lists"] as const;
+
+export function listKey(listId: string) {
+  return [...listsKey, listId] as const;
+}
+
+export async function changeCachedList(
+  queryClient: QueryClient,
+  listId: string,
+  change: (detail: ListDetail) => ListDetail,
+) {
+  const key = listKey(listId);
+  await queryClient.cancelQueries({ queryKey: key });
+  const previous = queryClient.getQueryData<ListDetail>(key);
+  if (previous) queryClient.setQueryData(key, change(previous));
+  return { previous };
+}
+
+export function restoreCachedList(
+  queryClient: QueryClient,
+  listId: string,
+  snapshot: { previous?: ListDetail } | undefined,
+) {
+  if (snapshot?.previous) queryClient.setQueryData(listKey(listId), snapshot.previous);
+}
+
+export function refreshLists(queryClient: QueryClient) {
+  return queryClient.invalidateQueries({ queryKey: listsKey });
+}
