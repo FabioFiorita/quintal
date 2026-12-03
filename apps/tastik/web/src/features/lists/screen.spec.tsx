@@ -10,7 +10,7 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
   const create = () => page.getByRole("button", { name: "Create list" });
   const row = (name: string) => page.getByRole("link", { name, exact: true });
   const names = () =>
-    [...document.querySelectorAll("main ul > li a")].map((link) => link.textContent);
+    [...document.querySelectorAll("main ul > li a")].map((link) => link.getAttribute("aria-label"));
 
   test("shows each list with its kind and progress", async () => {
     open("/", {

@@ -40,33 +40,37 @@ export function ListRow({ list }: { list: List }) {
 
   return (
     <li className="animate-arrive">
-      <Item
-        variant="outline"
-        className="relative has-[a:hover]:bg-muted has-[a:focus-visible]:border-ring has-[a:focus-visible]:ring-[3px] has-[a:focus-visible]:ring-ring/50"
-      >
-        <ItemMedia>
-          <ListBadge glyph={list.icon} tone={list.color} />
-        </ItemMedia>
-        <ItemContent>
-          <ItemTitle className="text-base">
+      <div className="relative">
+        <Item
+          variant="outline"
+          className="pr-3"
+          render={
             <Link
               to="/lists/$listId"
               params={{ listId: list.id }}
+              aria-label={list.name}
               aria-describedby={progress}
-              className="outline-none after:absolute after:inset-0 after:rounded-2xl"
-            >
-              {list.name}
-            </Link>
-          </ItemTitle>
-          <ItemDescription id={progress}>
-            {t(`try.kind.${list.kind}`)} ·{" "}
-            {t("try.progress", {
-              done: number(list.doneCount),
-              total: number(list.itemCount),
-            })}
-          </ItemDescription>
-        </ItemContent>
-        <ItemActions className="relative">
+            />
+          }
+        >
+          <ItemMedia>
+            <ListBadge glyph={list.icon} tone={list.color} />
+          </ItemMedia>
+          <ItemContent className="mr-10">
+            <ItemTitle className="text-base">{list.name}</ItemTitle>
+            <ItemDescription id={progress}>
+              {t(`try.kind.${list.kind}`)} ·{" "}
+              {t("try.progress", {
+                done: number(list.doneCount),
+                total: number(list.itemCount),
+              })}
+            </ItemDescription>
+          </ItemContent>
+          <ItemActions>
+            <ChevronRightIcon aria-hidden="true" className="size-4" />
+          </ItemActions>
+        </Item>
+        <div className="absolute inset-y-0 right-9 flex items-center">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -86,9 +90,8 @@ export function ListRow({ list }: { list: List }) {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <ChevronRightIcon aria-hidden="true" className="size-4" />
-        </ItemActions>
-      </Item>
+        </div>
+      </div>
       {duplication.isError || removal.isError ? (
         <p role="alert" className="px-1 pt-1 text-sm text-destructive">
           {t(saveFailure(duplication.error ?? removal.error))}
