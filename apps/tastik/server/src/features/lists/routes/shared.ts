@@ -5,6 +5,7 @@ import {
   newItemDefaults,
   newListDefaults,
   newListPreferences,
+  versionedItemFields,
   type ApiError,
 } from "@tastik/contracts";
 import { OpenAPIHono, z, type Hook } from "@hono/zod-openapi";
@@ -45,7 +46,9 @@ export const errorResponses = {
   401: error("Not signed in"),
   402: error("The account has no active subscription"),
   404: error("The list or item doesn't exist for this account"),
-  409: error("A fair-use limit was reached, or the id is already used"),
+  409: error(
+    "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
+  ),
   429: error("Too many changes in the last minute"),
   503: error("The subscription couldn't be checked; try again"),
 };
@@ -65,6 +68,7 @@ export const statusFor: Record<ListsErrorCode, 400 | 401 | 404 | 409 | 429> = {
   item_limit_reached: 409,
   too_many_changes: 429,
   id_taken: 409,
+  item_changed: 409,
 };
 
 const invalidInput: Hook<unknown, ListsEnv, string, unknown> = (result, context) => {
@@ -88,6 +92,7 @@ export async function listsContext(context: Context<ListsEnv>): Promise<ListsCon
     rules: {
       limits,
       itemFields,
+      versionedItemFields,
       newItemDefaults,
       newListDefaults,
       newListPreferences,

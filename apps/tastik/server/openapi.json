@@ -76,6 +76,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -114,6 +115,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -257,6 +259,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -295,6 +298,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -333,6 +337,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -539,6 +544,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -577,6 +583,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -615,6 +622,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -635,7 +643,7 @@
             }
           },
           "409": {
-            "description": "A fair-use limit was reached, or the id is already used",
+            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
             "content": {
               "application/json": {
                 "schema": {
@@ -653,6 +661,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -691,6 +700,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -729,6 +739,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -859,6 +870,17 @@
                               "name": {
                                 "type": "string"
                               },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                              },
                               "createdAt": {
                                 "type": "string",
                                 "format": "date-time"
@@ -879,6 +901,9 @@
                               "id",
                               "listId",
                               "name",
+                              "notes",
+                              "url",
+                              "version",
                               "createdAt",
                               "updatedAt",
                               "kind",
@@ -899,6 +924,17 @@
                               "name": {
                                 "type": "string"
                               },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                              },
                               "createdAt": {
                                 "type": "string",
                                 "format": "date-time"
@@ -915,13 +951,13 @@
                                 "type": "boolean"
                               },
                               "count": {
-                                "type": "integer",
+                                "type": "number",
                                 "minimum": 0,
                                 "maximum": 1000000
                               },
                               "step": {
-                                "type": "integer",
-                                "minimum": 1,
+                                "type": "number",
+                                "exclusiveMinimum": 0,
                                 "maximum": 1000
                               }
                             },
@@ -929,6 +965,9 @@
                               "id",
                               "listId",
                               "name",
+                              "notes",
+                              "url",
+                              "version",
                               "createdAt",
                               "updatedAt",
                               "kind",
@@ -950,6 +989,17 @@
                               },
                               "name": {
                                 "type": "string"
+                              },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
                               },
                               "createdAt": {
                                 "type": "string",
@@ -976,6 +1026,9 @@
                               "id",
                               "listId",
                               "name",
+                              "notes",
+                              "url",
+                              "version",
                               "createdAt",
                               "updatedAt",
                               "kind",
@@ -996,6 +1049,17 @@
                               },
                               "name": {
                                 "type": "string"
+                              },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
                               },
                               "createdAt": {
                                 "type": "string",
@@ -1018,6 +1082,9 @@
                               "id",
                               "listId",
                               "name",
+                              "notes",
+                              "url",
+                              "version",
                               "createdAt",
                               "updatedAt",
                               "kind",
@@ -1090,6 +1157,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1128,6 +1196,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1166,6 +1235,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1204,6 +1274,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1414,6 +1485,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1452,6 +1524,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1490,6 +1563,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1528,6 +1602,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1566,6 +1641,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1604,6 +1680,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1659,6 +1736,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1697,6 +1775,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1735,6 +1814,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1773,6 +1853,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1811,6 +1892,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1982,6 +2064,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2020,6 +2103,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2058,6 +2142,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2096,6 +2181,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2116,7 +2202,7 @@
             }
           },
           "409": {
-            "description": "A fair-use limit was reached, or the id is already used",
+            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
             "content": {
               "application/json": {
                 "schema": {
@@ -2134,6 +2220,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2172,6 +2259,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2210,6 +2298,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2321,6 +2410,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2359,6 +2449,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2397,6 +2488,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2435,6 +2527,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2473,6 +2566,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2511,6 +2605,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2586,6 +2681,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2624,6 +2720,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2662,6 +2759,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2765,6 +2863,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2803,6 +2902,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2841,6 +2941,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2879,6 +2980,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2917,6 +3019,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2961,7 +3064,7 @@
                   "id": {
                     "type": "string",
                     "format": "uuid",
-                    "description": "Made by the device, so a list or item exists before the server has seen it."
+                    "description": "Sending the same add twice to the same list returns the item made first."
                   },
                   "name": {
                     "type": "string",
@@ -2972,17 +3075,26 @@
                     "enum": ["simple", "stepper", "calculator", "kanban"],
                     "description": "Defaults to the list's kind, or simple in a multi list."
                   },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 10000
+                  },
+                  "url": {
+                    "type": ["string", "null"],
+                    "maxLength": 2048,
+                    "description": "An http or https link; null for none."
+                  },
                   "done": {
                     "type": "boolean"
                   },
                   "count": {
-                    "type": "integer",
+                    "type": "number",
                     "minimum": 0,
                     "maximum": 1000000
                   },
                   "step": {
-                    "type": "integer",
-                    "minimum": 1,
+                    "type": "number",
+                    "exclusiveMinimum": 0,
                     "maximum": 1000
                   },
                   "amount": {
@@ -3021,6 +3133,17 @@
                         "name": {
                           "type": "string"
                         },
+                        "notes": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": ["string", "null"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                        },
                         "createdAt": {
                           "type": "string",
                           "format": "date-time"
@@ -3037,7 +3160,18 @@
                           "type": "boolean"
                         }
                       },
-                      "required": ["id", "listId", "name", "createdAt", "updatedAt", "kind", "done"]
+                      "required": [
+                        "id",
+                        "listId",
+                        "name",
+                        "notes",
+                        "url",
+                        "version",
+                        "createdAt",
+                        "updatedAt",
+                        "kind",
+                        "done"
+                      ]
                     },
                     {
                       "type": "object",
@@ -3052,6 +3186,17 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "notes": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": ["string", "null"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
                         },
                         "createdAt": {
                           "type": "string",
@@ -3069,13 +3214,13 @@
                           "type": "boolean"
                         },
                         "count": {
-                          "type": "integer",
+                          "type": "number",
                           "minimum": 0,
                           "maximum": 1000000
                         },
                         "step": {
-                          "type": "integer",
-                          "minimum": 1,
+                          "type": "number",
+                          "exclusiveMinimum": 0,
                           "maximum": 1000
                         }
                       },
@@ -3083,6 +3228,9 @@
                         "id",
                         "listId",
                         "name",
+                        "notes",
+                        "url",
+                        "version",
                         "createdAt",
                         "updatedAt",
                         "kind",
@@ -3104,6 +3252,17 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "notes": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": ["string", "null"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
                         },
                         "createdAt": {
                           "type": "string",
@@ -3130,6 +3289,9 @@
                         "id",
                         "listId",
                         "name",
+                        "notes",
+                        "url",
+                        "version",
                         "createdAt",
                         "updatedAt",
                         "kind",
@@ -3150,6 +3312,17 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "notes": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": ["string", "null"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
                         },
                         "createdAt": {
                           "type": "string",
@@ -3172,6 +3345,9 @@
                         "id",
                         "listId",
                         "name",
+                        "notes",
+                        "url",
+                        "version",
                         "createdAt",
                         "updatedAt",
                         "kind",
@@ -3202,6 +3378,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3240,6 +3417,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3278,6 +3456,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3316,6 +3495,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3336,7 +3516,7 @@
             }
           },
           "409": {
-            "description": "A fair-use limit was reached, or the id is already used",
+            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
             "content": {
               "application/json": {
                 "schema": {
@@ -3354,6 +3534,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3392,6 +3573,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3430,6 +3612,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3483,17 +3666,36 @@
                     "type": "string",
                     "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
                   },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 10000
+                  },
+                  "url": {
+                    "type": ["string", "null"],
+                    "maxLength": 2048,
+                    "description": "An http or https link; null for none."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": ["simple", "stepper", "calculator", "kanban"],
+                    "description": "Only in a multi list; converts the item's state."
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "The version the edit was made on. Required when changing anything but done, count or stage; a stale one answers 409 item_changed."
+                  },
                   "done": {
                     "type": "boolean"
                   },
                   "count": {
-                    "type": "integer",
+                    "type": "number",
                     "minimum": 0,
                     "maximum": 1000000
                   },
                   "step": {
-                    "type": "integer",
-                    "minimum": 1,
+                    "type": "number",
+                    "exclusiveMinimum": 0,
                     "maximum": 1000
                   },
                   "amount": {
@@ -3531,6 +3733,17 @@
                         "name": {
                           "type": "string"
                         },
+                        "notes": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": ["string", "null"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                        },
                         "createdAt": {
                           "type": "string",
                           "format": "date-time"
@@ -3547,7 +3760,18 @@
                           "type": "boolean"
                         }
                       },
-                      "required": ["id", "listId", "name", "createdAt", "updatedAt", "kind", "done"]
+                      "required": [
+                        "id",
+                        "listId",
+                        "name",
+                        "notes",
+                        "url",
+                        "version",
+                        "createdAt",
+                        "updatedAt",
+                        "kind",
+                        "done"
+                      ]
                     },
                     {
                       "type": "object",
@@ -3562,6 +3786,17 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "notes": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": ["string", "null"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
                         },
                         "createdAt": {
                           "type": "string",
@@ -3579,13 +3814,13 @@
                           "type": "boolean"
                         },
                         "count": {
-                          "type": "integer",
+                          "type": "number",
                           "minimum": 0,
                           "maximum": 1000000
                         },
                         "step": {
-                          "type": "integer",
-                          "minimum": 1,
+                          "type": "number",
+                          "exclusiveMinimum": 0,
                           "maximum": 1000
                         }
                       },
@@ -3593,6 +3828,9 @@
                         "id",
                         "listId",
                         "name",
+                        "notes",
+                        "url",
+                        "version",
                         "createdAt",
                         "updatedAt",
                         "kind",
@@ -3614,6 +3852,17 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "notes": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": ["string", "null"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
                         },
                         "createdAt": {
                           "type": "string",
@@ -3640,6 +3889,9 @@
                         "id",
                         "listId",
                         "name",
+                        "notes",
+                        "url",
+                        "version",
                         "createdAt",
                         "updatedAt",
                         "kind",
@@ -3660,6 +3912,17 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "notes": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": ["string", "null"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
                         },
                         "createdAt": {
                           "type": "string",
@@ -3682,6 +3945,9 @@
                         "id",
                         "listId",
                         "name",
+                        "notes",
+                        "url",
+                        "version",
                         "createdAt",
                         "updatedAt",
                         "kind",
@@ -3712,6 +3978,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3750,6 +4017,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3788,6 +4056,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3826,6 +4095,46 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3864,6 +4173,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3902,6 +4212,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3965,6 +4276,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4003,6 +4315,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4041,6 +4354,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4079,6 +4393,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4117,6 +4432,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4278,6 +4594,17 @@
                               "name": {
                                 "type": "string"
                               },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                              },
                               "createdAt": {
                                 "type": "string",
                                 "format": "date-time"
@@ -4298,6 +4625,9 @@
                               "id",
                               "listId",
                               "name",
+                              "notes",
+                              "url",
+                              "version",
                               "createdAt",
                               "updatedAt",
                               "kind",
@@ -4318,6 +4648,17 @@
                               "name": {
                                 "type": "string"
                               },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                              },
                               "createdAt": {
                                 "type": "string",
                                 "format": "date-time"
@@ -4334,13 +4675,13 @@
                                 "type": "boolean"
                               },
                               "count": {
-                                "type": "integer",
+                                "type": "number",
                                 "minimum": 0,
                                 "maximum": 1000000
                               },
                               "step": {
-                                "type": "integer",
-                                "minimum": 1,
+                                "type": "number",
+                                "exclusiveMinimum": 0,
                                 "maximum": 1000
                               }
                             },
@@ -4348,6 +4689,9 @@
                               "id",
                               "listId",
                               "name",
+                              "notes",
+                              "url",
+                              "version",
                               "createdAt",
                               "updatedAt",
                               "kind",
@@ -4369,6 +4713,17 @@
                               },
                               "name": {
                                 "type": "string"
+                              },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
                               },
                               "createdAt": {
                                 "type": "string",
@@ -4395,6 +4750,9 @@
                               "id",
                               "listId",
                               "name",
+                              "notes",
+                              "url",
+                              "version",
                               "createdAt",
                               "updatedAt",
                               "kind",
@@ -4415,6 +4773,17 @@
                               },
                               "name": {
                                 "type": "string"
+                              },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
                               },
                               "createdAt": {
                                 "type": "string",
@@ -4437,6 +4806,9 @@
                               "id",
                               "listId",
                               "name",
+                              "notes",
+                              "url",
+                              "version",
                               "createdAt",
                               "updatedAt",
                               "kind",
@@ -4509,6 +4881,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4547,6 +4920,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4585,6 +4959,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4623,6 +4998,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4661,6 +5037,7 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4699,6 +5076,568 @@
                         "item_limit_reached",
                         "too_many_changes",
                         "id_taken",
+                        "item_changed",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lists/{listId}/items/{itemId}/duplicate": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "listId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "itemId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Made by the device, so a list or item exists before the server has seen it."
+                  }
+                },
+                "required": ["id"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "A copy right after the item, unticked; a kanban card keeps its stage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "listId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "notes": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": ["string", "null"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": ["simple"]
+                        },
+                        "done": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "listId",
+                        "name",
+                        "notes",
+                        "url",
+                        "version",
+                        "createdAt",
+                        "updatedAt",
+                        "kind",
+                        "done"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "listId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "notes": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": ["string", "null"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": ["stepper"]
+                        },
+                        "done": {
+                          "type": "boolean"
+                        },
+                        "count": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        },
+                        "step": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1000
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "listId",
+                        "name",
+                        "notes",
+                        "url",
+                        "version",
+                        "createdAt",
+                        "updatedAt",
+                        "kind",
+                        "done",
+                        "count",
+                        "step"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "listId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "notes": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": ["string", "null"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": ["calculator"]
+                        },
+                        "done": {
+                          "type": "boolean"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "minimum": -1000000000,
+                          "maximum": 1000000000
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "listId",
+                        "name",
+                        "notes",
+                        "url",
+                        "version",
+                        "createdAt",
+                        "updatedAt",
+                        "kind",
+                        "done",
+                        "amount"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "listId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "notes": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": ["string", "null"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": ["kanban"]
+                        },
+                        "stage": {
+                          "type": "string",
+                          "enum": ["todo", "doing", "done"]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "listId",
+                        "name",
+                        "notes",
+                        "url",
+                        "version",
+                        "createdAt",
+                        "updatedAt",
+                        "kind",
+                        "stage"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the item's kind doesn't belong in the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The list or item doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",

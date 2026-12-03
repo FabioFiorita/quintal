@@ -15,6 +15,7 @@ const route = createRoute({
     503: errorResponses[503],
     404: errorResponses[404],
     429: errorResponses[429],
+    409: errorResponses[409],
   },
 });
 

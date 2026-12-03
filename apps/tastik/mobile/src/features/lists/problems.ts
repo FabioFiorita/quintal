@@ -39,6 +39,8 @@ export function problemMessage(
       return t("error.notFound");
     case "item_not_found":
       return t("error.itemNotFound");
+    case "item_changed":
+      return t("list.itemChanged");
     case "invalid_input":
       return t("lists.invalidName");
     case "subscription_required":
@@ -62,8 +64,13 @@ export function parseAmount(value: string): number | undefined {
   return Math.abs(amount) <= limits.amount ? amount : undefined;
 }
 
-export function parseWhole(value: string, min: number, max: number): number | undefined {
-  if (!/^\d+$/.test(value.trim())) return undefined;
-  const number = Number(value.trim());
+export function parseQuantity(
+  value: string,
+  { min, max, aboveZero = false }: { min: number; max: number; aboveZero?: boolean },
+): number | undefined {
+  const text = value.trim().replace(",", ".");
+  if (!/^\d*\.?\d+$/.test(text)) return undefined;
+  const number = Math.round(Number(text) * 1000) / 1000;
+  if (aboveZero && number <= 0) return undefined;
   return number >= min && number <= max ? number : undefined;
 }

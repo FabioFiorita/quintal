@@ -4,6 +4,7 @@ type SaveFailure =
   | "lists.limitReached"
   | "list.itemLimitReached"
   | "lists.tooManyChanges"
+  | "list.itemChanged"
   | "subscription.checkFailed"
   | "lists.saveFailure";
 
@@ -11,6 +12,7 @@ const messages: Partial<Record<string, SaveFailure>> = {
   list_limit_reached: "lists.limitReached",
   item_limit_reached: "list.itemLimitReached",
   too_many_changes: "lists.tooManyChanges",
+  item_changed: "list.itemChanged",
   subscription_check_failed: "subscription.checkFailed",
 };
 

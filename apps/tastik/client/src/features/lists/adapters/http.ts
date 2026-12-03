@@ -9,6 +9,7 @@ import {
   subscriptionSchema,
   type CreateItem,
   type CreateList,
+  type DuplicateItem,
   type DuplicateList,
   type UpdateAccountPreferences,
   type UpdateListPreferences,
@@ -128,6 +129,12 @@ export function createTastikClient(
       return readResponse(
         await item.move.$post({ param: { listId, itemId }, json: input }),
         listDetailSchema,
+      );
+    },
+    async duplicateItem(listId: string, itemId: string, input: DuplicateItem) {
+      return readResponse(
+        await item.duplicate.$post({ param: { listId, itemId }, json: input }),
+        itemSchema,
       );
     },
     async deleteItem(listId: string, itemId: string) {
