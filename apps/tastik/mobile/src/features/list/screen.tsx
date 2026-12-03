@@ -36,7 +36,7 @@ import { ListViewSheet } from "./view-sheet.tsx";
 
 const allItems = "all";
 
-export function ListDetailScreen({ listId }: { listId: string }) {
+export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: string }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
   const list = useList(listId);
@@ -44,7 +44,7 @@ export function ListDetailScreen({ listId }: { listId: string }) {
   const preferences = usePreferences();
   const updatePreferences = useUpdatePreferences();
   const [viewing, setViewing] = useState(false);
-  const [filterId, setFilterId] = useState<string>();
+  const [filterId, setFilterId] = useState(tagId);
   const [menuOpen, setMenuOpen] = useState(false);
   const [selection, setSelection] = useState<ReadonlySet<string>>();
   const number = numbers(locale);

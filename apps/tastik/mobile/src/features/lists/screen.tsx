@@ -73,6 +73,11 @@ export function ListsScreen() {
           ),
           headerRight: () => (
             <View className="flex-row items-center gap-1">
+              <IconButton
+                icon="search"
+                label={t("search.title")}
+                onPress={() => router.push("/search")}
+              />
               <IconButton icon="sort" label={t("lists.sort")} onPress={() => setSorting(true)} />
               <IconButton
                 icon="plus"
