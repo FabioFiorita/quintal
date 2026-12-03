@@ -606,6 +606,66 @@ export function testTastikClient(
       );
     });
 
+    test("completes and reopens chosen items or the whole list, moving kanban cards", async () => {
+      const list = await listOf("multi");
+      const add = (name: string, extra: object = {}) =>
+        client.createItem(list.id, { id: client.newId(), name, ...extra });
+      const a = await add("A");
+      const b = await add("B", { kind: "kanban", stage: "doing" });
+      await add("C", { kind: "stepper" });
+      now = later;
+      const chosen = await client.bulkItems(list.id, {
+        action: "complete",
+        itemIds: [a.id, b.id],
+      });
+      expect(chosen).toMatchObject({ doneCount: 2, itemCount: 3, updatedAt: later });
+      expect(chosen.items[1]).toMatchObject({ stage: "done", updatedAt: later });
+      const all = await client.bulkItems(list.id, { action: "complete" });
+      expect(all.doneCount).toBe(3);
+      const reopened = await client.bulkItems(list.id, { action: "reopen" });
+      expect(reopened.doneCount).toBe(0);
+      expect(reopened.items[1]).toMatchObject({ stage: "todo" });
+      expect(await client.getList(list.id)).toEqual(reopened);
+    });
+
+    test("deletes chosen items, skipping ids no longer there, and deletes completed ones", async () => {
+      const list = await listOf("simple");
+      const add = (name: string, done = false) =>
+        client.createItem(list.id, { id: client.newId(), name, done });
+      const a = await add("A", true);
+      const b = await add("B");
+      const c = await add("C", true);
+      await add("D");
+      const afterDelete = await client.bulkItems(list.id, {
+        action: "delete",
+        itemIds: [b.id, missing],
+      });
+      expect(afterDelete.items.map((item) => item.name)).toEqual(["A", "C", "D"]);
+      const left = await client.bulkItems(list.id, { action: "deleteCompleted" });
+      expect(left.items.map((item) => item.name)).toEqual(["D"]);
+      expect((await client.getList(list.id)).items.map((item) => item.id)).not.toContain(a.id);
+      expect(c).toMatchObject({ done: true });
+    });
+
+    test("reverses every amount's sign, ticked rows included", async () => {
+      const list = await listOf("calculator");
+      const add = (name: string, amount: number, done = false) =>
+        client.createItem(list.id, { id: client.newId(), name, amount, done });
+      const hotel = await add("Hotel", 420);
+      await add("Refund", -12, true);
+      await add("Nothing", 0);
+      const reversed = await client.bulkItems(list.id, { action: "reverseSigns" });
+      expect(reversed.items.map((item) => item.kind === "calculator" && item.amount)).toEqual([
+        -420, 12, 0,
+      ]);
+      expect(reversed.items[0]?.version).toBe(hotel.version + 1);
+      await rejectsWith(
+        client.updateItem(list.id, hotel.id, { amount: 5, version: hotel.version }),
+        409,
+        "item_changed",
+      );
+    });
+
     test("counts a kanban item as done when it reaches Done", async () => {
       const list = await listOf("kanban");
       const item = await client.createItem(list.id, { id: client.newId(), name: "Tiles" });

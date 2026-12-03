@@ -26,7 +26,9 @@ export {
 export { healthSchema, type Health } from "./health.ts";
 export {
   accountPreferencesSchema,
+  bulkItemsSchema,
   duplicateItemSchema,
+  type BulkItems,
   duplicateListSchema,
   invalidUrlCode,
   versionedItemFields,

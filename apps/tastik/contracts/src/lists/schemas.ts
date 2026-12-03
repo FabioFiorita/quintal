@@ -261,6 +261,36 @@ export const updateItemSchema = z.object({
 
 export const duplicateItemSchema = z.object({ id: newId });
 
+const chosenItems = z
+  .array(z.uuid())
+  .min(1)
+  .max(limits.itemsPerList)
+  .describe("Ids that are no longer in the list are skipped.");
+
+export const bulkItemsSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("complete"),
+    itemIds: chosenItems
+      .optional()
+      .describe("Every item when left out. Kanban cards move to Done."),
+  }),
+  z.object({
+    action: z.literal("reopen"),
+    itemIds: chosenItems
+      .optional()
+      .describe("Every item when left out. Done kanban cards move back to To Do."),
+  }),
+  z.object({ action: z.literal("delete"), itemIds: chosenItems }),
+  z.object({
+    action: z.literal("deleteCompleted").describe("Removes ticked items and Done cards."),
+  }),
+  z.object({
+    action: z
+      .literal("reverseSigns")
+      .describe("Flips every calculator amount in the list, hidden rows included."),
+  }),
+]);
+
 export const moveItemSchema = z.object({
   before: z
     .uuid()
@@ -289,3 +319,4 @@ export type AccountPreferences = z.infer<typeof accountPreferencesSchema>;
 export type UpdateAccountPreferences = z.input<typeof updateAccountPreferencesSchema>;
 export type DuplicateList = z.input<typeof duplicateListSchema>;
 export type DuplicateItem = z.input<typeof duplicateItemSchema>;
+export type BulkItems = z.input<typeof bulkItemsSchema>;

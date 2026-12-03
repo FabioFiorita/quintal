@@ -2,6 +2,7 @@ import {
   accountPreferencesSchema,
   createItemSchema,
   createListSchema,
+  bulkItemsSchema,
   duplicateItemSchema,
   duplicateListSchema,
   listPreferencesSchema,
@@ -23,6 +24,7 @@ import {
   type AccountPreferences,
   type CreateItem,
   type CreateList,
+  type BulkItems,
   type DuplicateItem,
   type DuplicateList,
   type ListPreferences,
@@ -50,6 +52,7 @@ import {
   type LocalSubscriptionOptions,
 } from "../../subscription/adapters/local.ts";
 import {
+  bulkChanged,
   convertedRecord,
   counted,
   fieldsOutsideKind,
@@ -400,6 +403,15 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       records.splice(index + 1, 0, recordOf(copy));
       replaceList({ ...list, updatedAt: createdAt, records });
       return checked(itemSchema, copy);
+    },
+    async bulkItems(listId: string, input: BulkItems) {
+      await begin("bulkItems");
+      const list = findList(listId);
+      const change = parse(bulkItemsSchema, input);
+      const updatedAt = now();
+      const next = withItems(list, bulkChanged(detail(list).items, change, updatedAt), updatedAt);
+      replaceList(next);
+      return checked(listDetailSchema, detail(next));
     },
     async deleteItem(listId: string, itemId: string) {
       await begin("deleteItem");

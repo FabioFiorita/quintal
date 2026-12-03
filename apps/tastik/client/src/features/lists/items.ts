@@ -1,4 +1,5 @@
 import {
+  type BulkItems,
   itemFields,
   newItemDefaults,
   versionedItemFields,
@@ -194,4 +195,34 @@ export function counted(detail: ListDetail): ListDetail {
     itemCount: detail.items.length,
     doneCount: detail.items.filter(isDone).length,
   };
+}
+
+function ticked(item: Item, done: boolean): Item {
+  if (item.kind !== "kanban") return item.done === done ? item : { ...item, done };
+  if (done) return item.stage === "done" ? item : { ...item, stage: "done" };
+  return item.stage === "done" ? { ...item, stage: "todo" } : item;
+}
+
+export function bulkChanged(items: readonly Item[], change: BulkItems, updatedAt?: string): Item[] {
+  const chosen = (item: Item) =>
+    !("itemIds" in change) || change.itemIds === undefined || change.itemIds.includes(item.id);
+  const stamped = (before: Item, after: Item) =>
+    after === before || updatedAt === undefined ? after : { ...after, updatedAt };
+  switch (change.action) {
+    case "complete":
+    case "reopen":
+      return items.map((item) =>
+        chosen(item) ? stamped(item, ticked(item, change.action === "complete")) : item,
+      );
+    case "delete":
+      return items.filter((item) => !chosen(item));
+    case "deleteCompleted":
+      return items.filter((item) => !isDone(item));
+    case "reverseSigns":
+      return items.map((item) =>
+        item.kind === "calculator" && item.amount !== 0
+          ? stamped(item, { ...item, amount: -item.amount, version: item.version + 1 })
+          : item,
+      );
+  }
 }

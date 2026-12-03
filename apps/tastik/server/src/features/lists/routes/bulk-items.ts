@@ -1,0 +1,28 @@
+import { bulkItemsSchema, listDetailSchema } from "@tastik/contracts";
+import { createRoute } from "@hono/zod-openapi";
+import { bulkChangeItems } from "../domain.ts";
+import { errorResponses, json, listParams, listRoutes, listsContext } from "./shared.ts";
+
+const route = createRoute({
+  method: "post",
+  path: "/lists/{listId}/items/bulk",
+  request: { params: listParams, body: json(bulkItemsSchema) },
+  responses: {
+    200: {
+      description: "The list after completing, reopening or deleting items, or reversing signs",
+      content: { "application/json": { schema: listDetailSchema } },
+    },
+    400: errorResponses[400],
+    401: errorResponses[401],
+    402: errorResponses[402],
+    503: errorResponses[503],
+    404: errorResponses[404],
+    429: errorResponses[429],
+  },
+});
+
+export const bulkItemsRoute = listRoutes().openapi(route, async (context) => {
+  const { listId } = context.req.valid("param");
+  const change = context.req.valid("json");
+  return context.json(await bulkChangeItems(await listsContext(context), listId, change), 200);
+});
