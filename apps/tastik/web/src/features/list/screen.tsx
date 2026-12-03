@@ -1,4 +1,10 @@
-import { listTotal, useItemChangeFailure, useList, useListChangeFailure } from "@tastik/client";
+import {
+  TastikApiError,
+  listTotal,
+  useItemChangeFailure,
+  useList,
+  useListChangeFailure,
+} from "@tastik/client";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { numbers } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
@@ -30,7 +36,10 @@ export function ListScreen() {
     </Link>
   );
 
-  if (list.isPending || list.isError) {
+  const detail = list.data;
+  const gone = list.error instanceof TastikApiError && list.error.body.error === "list_not_found";
+
+  if (detail === undefined || gone) {
     return (
       <AppPage title={back}>
         {list.isPending ? (
@@ -49,7 +58,6 @@ export function ListScreen() {
     );
   }
 
-  const detail = list.data;
   const total = listTotal(detail.items);
   const showTotal = detail.showTotal && detail.items.some((item) => item.kind === "calculator");
 
