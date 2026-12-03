@@ -27,6 +27,11 @@ export { healthSchema, type Health } from "./health.ts";
 export {
   accountPreferencesSchema,
   bulkItemsSchema,
+  searchQuerySchema,
+  searchResultSchema,
+  searchResultsSchema,
+  type SearchResult,
+  type SearchResults,
   createTagSchema,
   renameTagSchema,
   tagSchema,

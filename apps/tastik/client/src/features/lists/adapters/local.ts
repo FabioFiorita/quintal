@@ -3,6 +3,9 @@ import {
   createItemSchema,
   createListSchema,
   bulkItemsSchema,
+  searchQuerySchema,
+  searchResultsSchema,
+  type SearchResult,
   createTagSchema,
   renameTagSchema,
   tagSchema,
@@ -73,7 +76,12 @@ import {
 export interface TastikClientSources {
   now(): string;
   newId(): string;
-  limits?: { listsPerAccount: number; itemsPerList: number; tagsPerList: number };
+  limits?: {
+    listsPerAccount: number;
+    itemsPerList: number;
+    tagsPerList: number;
+    searchResults: number;
+  };
 }
 
 export interface ListSeed extends Omit<CreateList, "id"> {
@@ -123,6 +131,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   const newId = () => options.newId?.() ?? localId();
   const { listsPerAccount, itemsPerList } = options.limits ?? limits;
   const tagsPerList = options.limits?.tagsPerList ?? limits.tagsPerList;
+  const searchResults = options.limits?.searchResults ?? limits.searchResults;
   let lists: StoredList[] = [];
   let preferences: AccountPreferences = newAccountPreferences;
   const nextCall = new Map<Operation, () => Promise<void>>();
@@ -486,6 +495,44 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
         records: list.records.map((record) =>
           record.tagId === tagId ? { ...record, tagId: null, updatedAt } : record,
         ),
+      });
+    },
+    async search(text: string, signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("search");
+      const { q } = parse(searchQuerySchema, { q: text });
+      const needle = q.toLocaleLowerCase();
+      const has = (value: string) => value.toLocaleLowerCase().includes(needle);
+      const reference = ({ id, name, kind, icon, color }: StoredList) => ({
+        id,
+        name,
+        kind,
+        icon,
+        color,
+      });
+      const byName = (a: { name: string }, b: { name: string }) =>
+        a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase());
+      const all: SearchResult[] = [
+        ...[...lists]
+          .filter((list) => has(list.name))
+          .sort(byName)
+          .map((list) => ({ match: "list" as const, list: reference(list) })),
+        ...lists
+          .flatMap((list) => list.tags.filter((tag) => has(tag.name)).map((tag) => ({ list, tag })))
+          .sort((a, b) => byName(a.tag, b.tag))
+          .map(({ list, tag }) => ({ match: "tag" as const, list: reference(list), tag })),
+        ...lists
+          .flatMap((list) =>
+            list.records
+              .filter((record) => has(record.name) || has(record.notes))
+              .map((record) => ({ list, item: itemOf(record) })),
+          )
+          .sort((a, b) => b.item.updatedAt.localeCompare(a.item.updatedAt))
+          .map(({ list, item }) => ({ match: "item" as const, list: reference(list), item })),
+      ];
+      return checked(searchResultsSchema, {
+        results: all.slice(0, searchResults),
+        more: all.length > searchResults,
       });
     },
     async deleteItem(listId: string, itemId: string) {

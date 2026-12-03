@@ -1,5 +1,6 @@
-import { and, asc, count, desc, eq, inArray, max, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, max, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
+import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import {
   itemOf,
   type Item,
@@ -259,6 +260,44 @@ export function listStore(binding: D1Database): ListStore {
         db.delete(tags).where(eq(tags.id, tagId)),
         touchList(listId, updatedAt),
       ]);
+    },
+    async search(ownerId, text, limit) {
+      const needle = text.toLocaleLowerCase();
+      const contains = (column: SQLiteColumn) => gt(sql`instr(lower(${column}), ${needle})`, 0);
+      const reference = {
+        id: lists.id,
+        name: lists.name,
+        kind: lists.kind,
+        icon: lists.icon,
+        color: lists.color,
+      };
+      const [listRows, tagRows, itemRows] = await Promise.all([
+        db
+          .select(reference)
+          .from(lists)
+          .where(and(eq(lists.ownerId, ownerId), contains(lists.name)))
+          .orderBy(asc(lists.name))
+          .limit(limit),
+        db
+          .select({ list: reference, tag: { id: tags.id, name: tags.name } })
+          .from(tags)
+          .innerJoin(lists, eq(lists.id, tags.listId))
+          .where(and(eq(lists.ownerId, ownerId), contains(tags.name)))
+          .orderBy(asc(tags.nameKey))
+          .limit(limit),
+        db
+          .select({ list: reference, row: items })
+          .from(items)
+          .innerJoin(lists, eq(lists.id, items.listId))
+          .where(and(eq(lists.ownerId, ownerId), or(contains(items.name), contains(items.notes))))
+          .orderBy(desc(items.updatedAt), asc(items.sequence))
+          .limit(limit),
+      ]);
+      return {
+        lists: listRows,
+        tags: tagRows,
+        items: itemRows.map(({ list, row }) => ({ list, record: toRecord(row) })),
+      };
     },
     async deleteList(listId) {
       await db.batch([

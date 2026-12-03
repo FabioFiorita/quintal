@@ -150,7 +150,12 @@ export class ListsError extends Error {
 }
 
 export interface ListRules {
-  limits: { listsPerAccount: number; itemsPerList: number; tagsPerList: number };
+  limits: {
+    listsPerAccount: number;
+    itemsPerList: number;
+    tagsPerList: number;
+    searchResults: number;
+  };
   newListDefaults: ListSettings;
   newListPreferences: ListPreferences;
   newAccountPreferences: AccountPreferences;
@@ -200,6 +205,7 @@ export interface ListStore {
   insertTag(listId: string, tag: Tag, updatedAt: string): Promise<void>;
   renameTag(listId: string, tag: Tag, updatedAt: string): Promise<void>;
   deleteTag(listId: string, tagId: string, updatedAt: string): Promise<void>;
+  search(ownerId: string, text: string, limit: number): Promise<SearchMatches>;
   applyItemChanges(
     listId: string,
     changes: { updated: ItemRecord[]; deleted: string[]; updatedAt: string },
@@ -721,4 +727,35 @@ export async function deleteTag(context: ListsContext, listId: string, tagId: st
   await ownedList(context, listId);
   await requireTag(context, listId, tagId);
   await context.store.deleteTag(listId, tagId, context.now());
+}
+
+export type ListReference = Pick<List, "id" | "name" | "kind" | "icon" | "color">;
+
+export interface SearchMatches {
+  lists: ListReference[];
+  tags: { list: ListReference; tag: Tag }[];
+  items: { list: ListReference; record: ItemRecord }[];
+}
+
+export type SearchResult =
+  | { match: "list"; list: ListReference }
+  | { match: "item"; list: ListReference; item: Item }
+  | { match: "tag"; list: ListReference; tag: Tag };
+
+export async function search(
+  context: ListsContext,
+  text: string,
+): Promise<{ results: SearchResult[]; more: boolean }> {
+  const limit = context.rules.limits.searchResults;
+  const found = await context.store.search(context.ownerId, text, limit + 1);
+  const all: SearchResult[] = [
+    ...found.lists.map((list) => ({ match: "list" as const, list })),
+    ...found.tags.map(({ list, tag }) => ({ match: "tag" as const, list, tag })),
+    ...found.items.map(({ list, record }) => ({
+      match: "item" as const,
+      list,
+      item: itemOf(record),
+    })),
+  ];
+  return { results: all.slice(0, limit), more: all.length > limit };
 }
