@@ -4,6 +4,7 @@ import { Text } from "./text.tsx";
 
 const keyboards = {
   default: {},
+  url: { keyboardType: "url", autoCapitalize: "none", autoCorrect: false },
   decimal: { keyboardType: "numbers-and-punctuation" },
   number: { keyboardType: "number-pad" },
   email: {
@@ -45,6 +46,7 @@ export function TextField({
   keyboard = "default",
   autoFocus = false,
   hideLabel = false,
+  multiline = false,
 }: {
   label: string;
   value: string;
@@ -55,6 +57,7 @@ export function TextField({
   keyboard?: keyof typeof keyboards;
   autoFocus?: boolean;
   hideLabel?: boolean;
+  multiline?: boolean;
 }) {
   const quiet = useCSSVariable("--color-muted-foreground");
   return (
@@ -71,7 +74,8 @@ export function TextField({
         returnKeyType={onSubmit ? "done" : "default"}
         {...keyboards[keyboard]}
         autoFocus={autoFocus}
-        className={`min-h-12 rounded-4xl border bg-input/30 px-4 font-sans text-[17px] text-foreground ${error ? "border-destructive" : "border-input"}`}
+        multiline={multiline}
+        className={`min-h-12 border ${multiline ? "min-h-24 rounded-2xl py-3" : "rounded-4xl"} bg-input/30 px-4 font-sans text-[17px] text-foreground ${error ? "border-destructive" : "border-input"}`}
       />
       {error ? <Text variant="error">{error}</Text> : null}
     </View>

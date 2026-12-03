@@ -21,6 +21,7 @@
     "@tastik/i18n": "workspace:*",
     "better-auth": "catalog:",
     "expo": "catalog:",
+    "expo-clipboard": "catalog:",
     "expo-constants": "catalog:",
     "expo-crypto": "catalog:",
     "expo-dev-client": "catalog:",

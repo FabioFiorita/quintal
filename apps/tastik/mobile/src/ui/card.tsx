@@ -34,17 +34,20 @@ export function Row({
   children,
   last = false,
   onPress,
+  onLongPress,
   label,
 }: {
   children: ReactNode;
   last?: boolean;
   onPress?: () => void;
+  onLongPress?: () => void;
   label?: string;
 }) {
   return (
     <Pressable
       accessibilityLabel={label}
       onPress={onPress}
+      onLongPress={onLongPress}
       className={`min-h-14 flex-row items-center gap-2 px-3 py-1.5 active:bg-muted ${last ? "" : "border-b border-border"}`}
     >
       {children}

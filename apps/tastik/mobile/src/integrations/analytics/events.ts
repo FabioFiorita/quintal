@@ -9,6 +9,7 @@ export const screens = [
   "new-list",
   "edit-list",
   "edit-item",
+  "new-item",
   "account",
   "paywall",
 ] as const;

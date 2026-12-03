@@ -2,11 +2,13 @@ import { useCreateItem, useNewId } from "@tastik/client";
 import { itemKinds, type ItemKind, type ListKind } from "@tastik/contracts";
 import { useState } from "react";
 import { View } from "react-native";
-import { Button, Choice, TextField, useLanguage } from "../../ui/index.ts";
+import { useRouter } from "expo-router";
+import { Button, Choice, IconButton, TextField, useLanguage } from "../../ui/index.ts";
 import { parseAmount, problemMessage, validName } from "../lists/problems.ts";
 
 export function AddItem({ listId, listKind }: { listId: string; listKind: ListKind }) {
   const { t } = useLanguage();
+  const router = useRouter();
   const createItem = useCreateItem();
   const newId = useNewId();
   const [name, setName] = useState("");
@@ -83,6 +85,14 @@ export function AddItem({ listId, listKind }: { listId: string; listKind: ListKi
             />
           </View>
         ) : null}
+        <IconButton
+          icon="details"
+          label={t("editItem.newTitle")}
+          onPress={() => {
+            router.push({ pathname: "/lists/[listId]/new-item", params: { listId, name } });
+            setName("");
+          }}
+        />
         <Button label={t("try.add")} onPress={add} disabled={createItem.isPending} />
       </View>
     </View>

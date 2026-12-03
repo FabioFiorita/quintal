@@ -3,6 +3,7 @@ export { Button } from "./button.tsx";
 export { Card, Row, Rows } from "./card.tsx";
 export { Checkbox } from "./checkbox.tsx";
 export { Choice } from "./choice.tsx";
+export { copyText } from "./clipboard.ts";
 export { EmptyState } from "./empty-state.tsx";
 export { ErrorState } from "./error-state.tsx";
 export { FormScreen } from "./form-screen.tsx";

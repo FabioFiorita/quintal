@@ -2,8 +2,11 @@ import { numbers } from "@tastik/i18n";
 import { isDone, useMoveItem, useUpdateItem } from "@tastik/client";
 import { limits, stages, type Item, type Stage } from "@tastik/contracts";
 import { useRouter } from "expo-router";
-import { View } from "react-native";
-import { Checkbox, Pill, Row, Stepper, Text, useLanguage } from "../../ui/index.ts";
+import { useState } from "react";
+import { Linking, View } from "react-native";
+import { Checkbox, Pill, Row, Stepper, Text, TextLink, useLanguage } from "../../ui/index.ts";
+import { linkHost } from "../edit-item/draft.ts";
+import { ItemMenu } from "./item-menu.tsx";
 
 export function nextStage(stage: Stage): Stage {
   return stages[(stages.indexOf(stage) + 1) % stages.length]!;
@@ -22,13 +25,20 @@ export function ItemRow({
   const router = useRouter();
   const updateItem = useUpdateItem();
   const moveItem = useMoveItem();
+  const [menuOpen, setMenuOpen] = useState(false);
   const number = numbers(locale);
+  const firstNote = item.notes.split("\n").find((line) => line.trim() !== "");
   const change = (changes: Parameters<typeof updateItem.mutate>[0]["changes"]) =>
     updateItem.mutate({ listId: item.listId, itemId: item.id, changes });
   const edit = () => router.push(`/lists/${item.listId}/items/${item.id}`);
 
   return (
-    <Row last={last} label={t("list.editItem", { name: item.name })} onPress={edit}>
+    <Row
+      last={last}
+      label={t("list.editItem", { name: item.name })}
+      onPress={edit}
+      onLongPress={() => setMenuOpen(true)}
+    >
       {item.kind === "kanban" ? (
         hideCheckbox ? null : (
           <View className="size-11" />
@@ -40,6 +50,19 @@ export function ItemRow({
         <Text struck={item.kind !== "kanban" && isDone(item)} lines={3}>
           {item.name}
         </Text>
+        {firstNote ? (
+          <Text variant="quiet" lines={1}>
+            {firstNote}
+          </Text>
+        ) : null}
+        {item.url ? (
+          <TextLink
+            label={linkHost(item.url)}
+            inline
+            accessibilityLabel={t("item.openLink", { host: linkHost(item.url) })}
+            onPress={() => void Linking.openURL(item.url!)}
+          />
+        ) : null}
       </View>
       {item.kind === "stepper" ? (
         <Stepper
@@ -77,6 +100,7 @@ export function ItemRow({
           }
         />
       ) : null}
+      <ItemMenu item={item} open={menuOpen} onClose={() => setMenuOpen(false)} />
     </Row>
   );
 }
