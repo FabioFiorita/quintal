@@ -30,6 +30,8 @@ export function developmentClient(): TastikClient {
     lists: [
       {
         name: "Lisbon trip",
+        icon: "luggage",
+        color: "sky",
         kind: "simple",
         items: [
           { name: "Passport", done: true },
@@ -40,6 +42,8 @@ export function developmentClient(): TastikClient {
       },
       {
         name: "Groceries",
+        icon: "cart",
+        color: "green",
         kind: "stepper",
         items: [
           { name: "Lemons", count: 3 },
@@ -49,6 +53,8 @@ export function developmentClient(): TastikClient {
       },
       {
         name: "Trip costs",
+        icon: "plane",
+        color: "amber",
         kind: "calculator",
         items: [
           { name: "Flat, 3 nights", amount: 420 },
@@ -58,6 +64,8 @@ export function developmentClient(): TastikClient {
       },
       {
         name: "Kitchen",
+        icon: "house",
+        color: "orange",
         kind: "kanban",
         items: [
           { name: "Order the sink", stage: "doing" },
@@ -67,6 +75,8 @@ export function developmentClient(): TastikClient {
       },
       {
         name: "Weekend",
+        icon: "star",
+        color: "violet",
         kind: "multi",
         showTotal: true,
         items: [
