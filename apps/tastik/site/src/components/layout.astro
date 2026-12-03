@@ -41,17 +41,17 @@ const t = translator(locale);
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL("/tastik-icon.png", site).href} />
     <meta property="og:locale" content={locale === "en" ? "en_US" : "pt_BR"} />
-    <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1b1a17" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="oklch(1 0 0)" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="oklch(0.147 0.004 49.3)" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/tastik-icon.png" />
-    <link
-      rel="preload"
-      href="/fonts/schibsted-grotesk-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <script is:inline>
+      const scheme = matchMedia("(prefers-color-scheme: dark)");
+      const followScheme = () => document.documentElement.classList.toggle("dark", scheme.matches);
+      followScheme();
+      scheme.addEventListener("change", followScheme);
+    </script>
     {
       page === "home" ? (
         <script type="application/ld+json" is:inline set:html={structuredData(locale, site)} />
@@ -60,7 +60,7 @@ const t = translator(locale);
   </head>
   <body data-page={page}>
     <a
-      class="absolute -top-25 left-4 z-20 rounded-[10px] bg-action px-3.5 py-2.5 text-on-action underline focus:top-3"
+      class="absolute -top-25 left-4 z-20 rounded-lg bg-primary px-3.5 py-2.5 text-primary-foreground underline focus:top-3"
       href="#content">{t("nav.skip")}</a
     >
     <Header locale={locale} page={page} />

@@ -14,14 +14,14 @@ const other = otherLocale(locale);
 
 <header class="mx-auto flex w-full min-h-18 max-w-page items-center justify-between gap-2 px-[max(5vw,16px)]">
   <a
-    class="inline-flex items-center gap-2.5 text-[20px] font-bold tracking-[-0.01em]"
+    class="inline-flex items-center gap-2.5 font-heading text-xl font-semibold"
     href={pagePath(locale, "home")}
     aria-label={t("nav.home")}
   >
-    <img class="size-8 rounded-lg ring-1 ring-hairline" src="/favicon.svg" alt="" width="32" height="32" />Tastik
+    <img class="size-8 rounded-lg ring-1 ring-foreground/10" src="/favicon.svg" alt="" width="32" height="32" />Tastik
   </a>
   <a
-    class="inline-flex min-h-11 items-center rounded-[10px] px-3 font-medium text-text-quiet hover:bg-control-hover hover:text-text"
+    class="inline-flex min-h-11 items-center rounded-lg px-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
     href={pagePath(other, page)}
     hreflang={other}
     lang={other}
