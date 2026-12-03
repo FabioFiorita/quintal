@@ -41,6 +41,16 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+  --color-list-stone: var(--list-stone);
+  --color-list-red: var(--list-red);
+  --color-list-orange: var(--list-orange);
+  --color-list-amber: var(--list-amber);
+  --color-list-green: var(--list-green);
+  --color-list-teal: var(--list-teal);
+  --color-list-sky: var(--list-sky);
+  --color-list-blue: var(--list-blue);
+  --color-list-violet: var(--list-violet);
+  --color-list-pink: var(--list-pink);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -144,6 +154,16 @@
   --sidebar-accent-foreground: oklch(0.214 0.009 43.1);
   --sidebar-border: oklch(0.922 0.005 34.3);
   --sidebar-ring: oklch(0.714 0.014 41.2);
+  --list-stone: oklch(0.553 0.013 58.1);
+  --list-red: oklch(0.577 0.17 25);
+  --list-orange: oklch(0.62 0.16 48);
+  --list-amber: oklch(0.666 0.15 75);
+  --list-green: oklch(0.59 0.13 150);
+  --list-teal: oklch(0.586 0.1 185);
+  --list-sky: oklch(0.6 0.12 232);
+  --list-blue: oklch(0.546 0.16 262);
+  --list-violet: oklch(0.55 0.17 295);
+  --list-pink: oklch(0.6 0.17 350);
 }
 
 .dark {
@@ -178,6 +198,16 @@
   --sidebar-accent-foreground: oklch(0.986 0.002 67.8);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.547 0.021 43.1);
+  --list-stone: oklch(0.75 0.012 58.1);
+  --list-red: oklch(0.74 0.13 22);
+  --list-orange: oklch(0.77 0.13 52);
+  --list-amber: oklch(0.82 0.13 80);
+  --list-green: oklch(0.78 0.12 150);
+  --list-teal: oklch(0.78 0.09 185);
+  --list-sky: oklch(0.78 0.1 232);
+  --list-blue: oklch(0.74 0.12 262);
+  --list-violet: oklch(0.74 0.13 295);
+  --list-pink: oklch(0.76 0.13 350);
 }
 
 @layer base {
