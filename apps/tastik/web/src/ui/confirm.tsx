@@ -18,6 +18,7 @@ export function Confirm({
   description,
   confirm,
   cancel,
+  destructive,
   onConfirm,
 }: {
   trigger?: string;
@@ -27,6 +28,7 @@ export function Confirm({
   description: string;
   confirm: string;
   cancel: string;
+  destructive?: boolean;
   onConfirm: () => Promise<unknown>;
 }) {
   return (
@@ -41,7 +43,10 @@ export function Confirm({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{cancel}</AlertDialogCancel>
-          <AlertDialogCancel variant="destructive" action={onConfirm}>
+          <AlertDialogCancel
+            variant={destructive === false ? "default" : "destructive"}
+            action={onConfirm}
+          >
             {confirm}
           </AlertDialogCancel>
         </AlertDialogFooter>
