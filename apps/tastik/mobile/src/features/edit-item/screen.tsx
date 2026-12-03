@@ -78,7 +78,7 @@ function EditItemForm({ item }: { item: Item }) {
   return (
     <FormScreen>
       <TextField
-        label={t("lists.name")}
+        label={t("editItem.name")}
         value={name}
         onChange={setName}
         onSubmit={save}

@@ -272,6 +272,7 @@ export default {
   "editList.title": "Editar lista",
   "editList.showTotal": "Mostrar o total",
   "editItem.title": "Editar item",
+  "editItem.name": "Nome do item",
   "editItem.count": "Quantidade",
   "editItem.step": "Passo",
   "error.invalidNumber": "Digite um número.",
