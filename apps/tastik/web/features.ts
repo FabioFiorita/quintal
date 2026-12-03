@@ -8,6 +8,7 @@ const paths: Record<(typeof screens)[number], string> = {
   paywall: "/app/subscribe",
   lists: "/app/",
   list: "/app/lists/<id>",
+  account: "/app/account",
   not_found: "/app/nowhere",
 };
 
@@ -31,7 +32,9 @@ export function features() {
                       ? t("lists.title")
                       : screen === "list"
                         ? t("list.back")
-                        : t("app.notFound"),
+                        : screen === "account"
+                          ? t("account.title")
+                          : t("app.notFound"),
               ];
             }),
           ),

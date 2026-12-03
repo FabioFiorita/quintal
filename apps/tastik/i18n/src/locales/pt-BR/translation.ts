@@ -145,7 +145,7 @@ export default {
   "privacy.rights.1":
     "Pela LGPD e pelo GDPR europeu, você pode perguntar quais dados seus existem, pedir uma cópia ou pedir que sejam corrigidos ou apagados. Escreva para {{email}}.",
   "privacy.rights.2":
-    "Para apagar a sua conta, escreva do endereço com que você entra. A conta e todas as listas dela são apagadas.",
+    "Para apagar a sua conta, escolha Apagar conta na página Conta do app, ou escreva do endereço com que você entra. A conta e todas as listas dela são apagadas.",
   "privacy.changes.title": "Mudanças",
   "privacy.changes.1": "Quando esta página mudar, a data no topo muda também.",
   "terms.title": "Termos",
@@ -195,7 +195,6 @@ export default {
   "app.notFoundDetail":
     "Este endereço não leva a nenhuma lista. Ela pode ter sido apagada, ou o link tem um erro de digitação.",
   "app.signOut": "Sair",
-  "app.signedInAs": "Conectado como {{email}}",
   "signIn.title": "Entrar",
   "signIn.lead": "O Tastik envia um código para o seu e-mail. Não há senha para lembrar.",
   "signIn.email": "E-mail",

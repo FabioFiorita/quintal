@@ -1,5 +1,5 @@
 import { useSession, useSignOut } from "@tastik/client";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
 import { Button } from "../../ui/button.tsx";
 
@@ -11,9 +11,12 @@ export function SignOut() {
   if (!session.data) return null;
   return (
     <div className="flex min-w-0 items-center justify-end gap-1">
-      <p className="hidden min-w-0 truncate text-[14px] text-text-quiet sm:block">
-        {t("app.signedInAs", { email: session.data.account.email })}
-      </p>
+      <Link
+        to="/account"
+        className="inline-flex min-h-11 shrink-0 items-center rounded-[10px] px-3 text-[15px] font-medium whitespace-nowrap text-text-quiet hover:bg-control-hover hover:text-text"
+      >
+        {t("account.title")}
+      </Link>
       <Button
         tone="quiet"
         type="button"
