@@ -1,17 +1,19 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { app, BrowserWindow, protocol, session, shell } from "electron";
+import { app, BrowserWindow, ipcMain, protocol, safeStorage, session, shell } from "electron";
 import { rendererFile } from "./files.mjs";
+import { desktopSession, isToken } from "./session.mjs";
 
 const scheme = "tastik";
 const appUrl = `${scheme}://app/`;
+const api = "https://tastik.fabiofiorita.com";
 const csp = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
   "font-src 'self'",
   "img-src 'self'",
-  "connect-src 'self' https://us.i.posthog.com",
+  `connect-src 'self' ${api} https://us.i.posthog.com`,
   "base-uri 'none'",
   "form-action 'none'",
   "frame-ancestors 'none'",
@@ -52,6 +54,21 @@ void app
   .whenReady()
   .then(async () => {
     protocol.handle(scheme, serve);
+    const signIn = desktopSession({
+      file: join(app.getPath("userData"), "session"),
+      encryptor: safeStorage,
+      platform: process.platform,
+    });
+    /** @param {Electron.IpcMainInvokeEvent} event */
+    const fromApp = (event) => {
+      const url = URL.parse(event.senderFrame?.url ?? "");
+      return url !== null && isAppUrl(url);
+    };
+    ipcMain.handle("session:get", (event) => (fromApp(event) ? signIn.get() : null));
+    ipcMain.handle("session:set", (event, token) => {
+      if (!fromApp(event) || !isToken(token)) throw new Error("Refused a session change.");
+      return signIn.set(token);
+    });
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, respond) =>
       respond(false),
     );
@@ -69,6 +86,7 @@ void app
         nodeIntegration: false,
         sandbox: true,
         webviewTag: false,
+        preload: join(import.meta.dirname, "preload.cjs"),
       },
     });
     window.webContents.setWindowOpenHandler(({ url }) => {

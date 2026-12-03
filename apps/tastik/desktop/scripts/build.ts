@@ -20,11 +20,11 @@ export async function buildDesktop(directory: string, { development = false } = 
         NODE_ENV: "production",
         TASTIK_WEB_BASE: "/",
         VITE_TASTIK_INTEGRATIONS: development ? "local" : "posthog",
-        VITE_TASTIK_API: "local",
+        VITE_TASTIK_API: development ? "local" : "https://tastik.fabiofiorita.com",
       },
     },
   );
-  for (const file of ["main.mjs", "files.mjs"]) {
+  for (const file of ["main.mjs", "files.mjs", "session.mjs", "preload.cjs"]) {
     await copyFile(join(desktopDirectory, "src", file), join(directory, file));
   }
   await writeFile(
