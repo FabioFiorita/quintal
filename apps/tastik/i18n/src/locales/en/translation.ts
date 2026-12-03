@@ -217,6 +217,8 @@ export default {
   "paywall.loading": "Loading the plans…",
   "paywall.loadFailure": "The plans didn't load.",
   "paywall.purchaseFailed": "The purchase didn't go through. Try again.",
+  "paywall.restore": "Restore purchases",
+  "paywall.restoreFailed": "Tastik couldn't restore your purchases. Try again.",
   "paywall.checkAgain": "Already subscribed? Check again",
   "paywall.notYet":
     "Tastik doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",

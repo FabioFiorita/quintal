@@ -19,3 +19,4 @@ export { Stepper } from "./stepper.tsx";
 export { SwitchRow } from "./switch-row.tsx";
 export { Text } from "./text.tsx";
 export { TextField } from "./text-field.tsx";
+export { TextLink } from "./text-link.tsx";

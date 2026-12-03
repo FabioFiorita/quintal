@@ -6,6 +6,7 @@ import {
 } from "@tastik/client";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { Linking, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.tsx";
 import type { Plan } from "../../integrations/purchases/plans.ts";
@@ -17,8 +18,10 @@ import {
   IconButton,
   Loading,
   Text,
+  TextLink,
   useLanguage,
 } from "../../ui/index.ts";
+import { legalPage } from "./legal.ts";
 import { problemMessage } from "../lists/problems.ts";
 
 function planLine(plan: Plan) {
@@ -60,7 +63,7 @@ export function PaywallScreen() {
 }
 
 function Paywall({ header }: { header: ReactNode }) {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const { analytics, purchases } = useIntegrations();
   const session = useSession().data;
   const user = session ? purchasesUserId(session) : undefined;
@@ -82,14 +85,24 @@ function Paywall({ header }: { header: ReactNode }) {
     },
   });
 
-  const busy = buying.isPending || refresh.isPending;
+  const restoring = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error("Restoring needs a signed-in account.");
+      await purchases.restore(user);
+    },
+    onSettled: () => refresh.mutate(),
+  });
+
+  const busy = buying.isPending || restoring.isPending || refresh.isPending;
   const problem = buying.isError
     ? t("paywall.purchaseFailed")
-    : refresh.isError
-      ? problemMessage(t, refresh.error)
-      : refresh.data?.active === false
-        ? t("paywall.notYet")
-        : undefined;
+    : restoring.isError
+      ? t("paywall.restoreFailed")
+      : refresh.isError
+        ? problemMessage(t, refresh.error)
+        : refresh.data?.active === false
+          ? t("paywall.notYet")
+          : undefined;
 
   return (
     <FormScreen>
@@ -120,10 +133,20 @@ function Paywall({ header }: { header: ReactNode }) {
       {problem ? <Text variant="error">{problem}</Text> : null}
       <Button
         kind="secondary"
-        label={t("paywall.checkAgain")}
-        onPress={() => refresh.mutate()}
+        label={t("paywall.restore")}
+        onPress={() => restoring.mutate()}
         disabled={busy}
       />
+      <View className="flex-row justify-center">
+        <TextLink
+          label={t("nav.terms")}
+          onPress={() => void Linking.openURL(legalPage(locale, "terms"))}
+        />
+        <TextLink
+          label={t("nav.privacy")}
+          onPress={() => void Linking.openURL(legalPage(locale, "privacy"))}
+        />
+      </View>
     </FormScreen>
   );
 }

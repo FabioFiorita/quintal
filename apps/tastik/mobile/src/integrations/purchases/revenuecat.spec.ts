@@ -35,6 +35,10 @@ vi.mock("react-native-purchases", () => {
         },
       };
     }
+    static async restorePurchases() {
+      store.calls.push("restore");
+      return {};
+    }
     static async purchasePackage(rcPackage: { identifier: string }) {
       store.calls.push({ purchase: rcPackage.identifier });
       const outcome = store.nextPurchase;
@@ -77,6 +81,20 @@ describe("RevenueCat purchases on the phone, with the Test Store's offering", ()
       },
       { purchase: "$rc_annual" },
       { logIn: "account-two" },
+    ]);
+  });
+
+  test("restores as the account the server checks", async () => {
+    await testStore().restore(accountOne);
+    expect(store.calls).toEqual([
+      {
+        configure: {
+          apiKey: "test_key",
+          appUserID: "account-one",
+          dangerousSettings: { forceAllowTestStoreInReleaseBuilds: true },
+        },
+      },
+      "restore",
     ]);
   });
 

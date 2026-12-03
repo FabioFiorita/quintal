@@ -224,6 +224,8 @@ export default {
   "paywall.loading": "Carregando os planos…",
   "paywall.loadFailure": "Os planos não carregaram.",
   "paywall.purchaseFailed": "A compra não foi concluída. Tente de novo.",
+  "paywall.restore": "Restaurar compras",
+  "paywall.restoreFailed": "O Tastik não conseguiu restaurar suas compras. Tente de novo.",
   "paywall.checkAgain": "Já assinou? Verificar de novo",
   "paywall.notYet":
     "O Tastik ainda não vê uma assinatura nesta conta. Se você acabou de assinar, verifique de novo em instantes.",
