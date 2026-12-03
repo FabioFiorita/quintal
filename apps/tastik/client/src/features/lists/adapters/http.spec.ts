@@ -75,3 +75,25 @@ test("detects invalid response bodies at the HTTP boundary", async () => {
   await expect(result).rejects.toBeInstanceOf(TastikContractError);
   await expect(result).rejects.toMatchObject({ status: 200 });
 });
+
+test("a client holding its own session never sends the server's cookie", async () => {
+  sources = { now: () => "2026-01-01T00:00:00.000Z", newId: () => crypto.randomUUID() };
+  await server.reset();
+  const sent: (RequestCredentials | undefined)[] = [];
+  const client = createTastikClient(url, {
+    session: memorySessionStore(),
+    fetch: (input, init) => {
+      sent.push(init?.credentials);
+      return server.fetch(input, init);
+    },
+  });
+  await client.sendSignInCode({ email: "ada@example.com" });
+  await client.signIn({
+    email: "ada@example.com",
+    code: server.lastCode("ada@example.com")?.code ?? "",
+  });
+  await client.listLists();
+  await client.signOut();
+  expect(sent.length).toBeGreaterThanOrEqual(4);
+  expect(new Set(sent)).toEqual(new Set(["omit"]));
+});

@@ -1,15 +1,18 @@
 import "../ui/theme.css";
-import { TastikClientProvider, type TastikClient } from "@tastik/client";
+import { TastikClientProvider, useSession } from "@tastik/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import type { ReactNode } from "react";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.tsx";
 import { reportUncaughtErrors, startIntegrations } from "../integrations/startup.ts";
+import { problemMessage } from "../features/lists/problems.ts";
+import { startClient } from "../server.ts";
 import {
   AppRoot,
   ErrorState,
   LanguageProvider,
+  Loading,
   pickLocale,
   useLanguage,
   useReportOnce,
@@ -22,44 +25,58 @@ const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
 const client = startClient();
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 
-function startClient(): TastikClient {
-  if (__DEV__) {
-    const development = require("../development.ts") as typeof import("../development.ts");
-    return development.developmentClient();
-  }
-  throw new Error("The Tastik app has no server client yet.");
-}
-
 function Navigator() {
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
+  const session = useSession();
+  const screenOptions = useStackOptions();
+  if (session.isPending) return <Loading label={t("app.title")} />;
+  if (session.isError) {
+    return (
+      <ErrorState
+        title={problemMessage(t, session.error)}
+        retryLabel={t("app.retry")}
+        onRetry={() => void session.refetch()}
+      />
+    );
+  }
+  const signedIn = session.data !== null;
   return (
-    <Stack screenOptions={useStackOptions()}>
-      <Stack.Screen
-        name="index"
-        options={{ title: t("lists.title") }}
-        listeners={{ focus: () => analytics.screenViewed({ screen: "lists", locale }) }}
-      />
-      <Stack.Screen
-        name="lists/[listId]/index"
-        options={{ title: "", headerLargeTitle: false }}
-        listeners={{ focus: () => analytics.screenViewed({ screen: "list", locale }) }}
-      />
-      <Stack.Screen
-        name="new-list"
-        options={{ title: t("lists.new"), presentation: "modal", headerLargeTitle: false }}
-        listeners={{ focus: () => analytics.screenViewed({ screen: "new-list", locale }) }}
-      />
-      <Stack.Screen
-        name="lists/[listId]/edit"
-        options={{ title: t("editList.title"), presentation: "modal", headerLargeTitle: false }}
-        listeners={{ focus: () => analytics.screenViewed({ screen: "edit-list", locale }) }}
-      />
-      <Stack.Screen
-        name="lists/[listId]/items/[itemId]"
-        options={{ title: t("editItem.title"), presentation: "modal", headerLargeTitle: false }}
-        listeners={{ focus: () => analytics.screenViewed({ screen: "edit-item", locale }) }}
-      />
+    <Stack screenOptions={screenOptions}>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen
+          name="sign-in"
+          options={{ title: t("signIn.title") }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
+        />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen
+          name="index"
+          options={{ title: t("lists.title") }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "lists", locale }) }}
+        />
+        <Stack.Screen
+          name="lists/[listId]/index"
+          options={{ title: "", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "list", locale }) }}
+        />
+        <Stack.Screen
+          name="new-list"
+          options={{ title: t("lists.new"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "new-list", locale }) }}
+        />
+        <Stack.Screen
+          name="lists/[listId]/edit"
+          options={{ title: t("editList.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "edit-list", locale }) }}
+        />
+        <Stack.Screen
+          name="lists/[listId]/items/[itemId]"
+          options={{ title: t("editItem.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "edit-item", locale }) }}
+        />
+      </Stack.Protected>
     </Stack>
   );
 }

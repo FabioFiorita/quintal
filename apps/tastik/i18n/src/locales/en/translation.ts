@@ -257,4 +257,6 @@ export default {
   "signInEmail.subject": "Your Tastik sign-in code: {{code}}",
   "signInEmail.body":
     "Your Tastik sign-in code is {{code}}. It works for 5 minutes. If you didn't ask for it, you can ignore this email.",
+  "signOut.confirm": "Sign out of {{email}}?",
+  "signOut.detail": "Your lists stay in your account.",
 } as const;

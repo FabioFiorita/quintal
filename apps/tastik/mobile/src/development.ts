@@ -18,6 +18,8 @@ export function developmentIntegrations(): Integrations {
 export function developmentClient(): TastikClient {
   return createLocalTastikClient({
     newId: randomUUID,
+    deliverCode: (email, code) =>
+      console.info(`TASTIK_SIGN_IN_CODE ${JSON.stringify({ email, code })}`),
     lists: [
       {
         name: "Lisbon trip",

@@ -9,6 +9,18 @@ export function problemMessage(t: Translate, error: unknown): string {
       return t("lists.limitReached");
     case "item_limit_reached":
       return t("list.itemLimitReached");
+    case "invalid_email":
+      return t("signIn.error.invalid_email");
+    case "invalid_code":
+      return t("signIn.error.invalid_code");
+    case "code_expired":
+      return t("signIn.error.code_expired");
+    case "too_many_attempts":
+      return t("signIn.error.too_many_attempts");
+    case "too_many_requests":
+      return t("signIn.error.too_many_requests");
+    case "too_many_changes":
+      return t("lists.tooManyChanges");
     case "not_signed_in":
       return t("error.notSignedIn");
     case "list_not_found":

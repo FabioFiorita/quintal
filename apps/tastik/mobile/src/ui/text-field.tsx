@@ -1,6 +1,24 @@
-import { TextInput, View } from "react-native";
+import { TextInput, View, type TextInputProps } from "react-native";
 import { useCSSVariable } from "uniwind";
 import { Text } from "./text.tsx";
+
+const keyboards = {
+  default: {},
+  decimal: { keyboardType: "numbers-and-punctuation" },
+  number: { keyboardType: "number-pad" },
+  email: {
+    keyboardType: "email-address",
+    autoCapitalize: "none",
+    autoCorrect: false,
+    autoComplete: "email",
+    textContentType: "emailAddress",
+  },
+  code: {
+    keyboardType: "number-pad",
+    autoComplete: "one-time-code",
+    textContentType: "oneTimeCode",
+  },
+} as const satisfies Record<string, TextInputProps>;
 
 export function TextField({
   label,
@@ -19,7 +37,7 @@ export function TextField({
   placeholder?: string;
   onSubmit?: () => void;
   error?: string;
-  keyboard?: "default" | "decimal" | "number";
+  keyboard?: keyof typeof keyboards;
   autoFocus?: boolean;
   hideLabel?: boolean;
 }) {
@@ -36,13 +54,7 @@ export function TextField({
         onSubmitEditing={onSubmit}
         submitBehavior={onSubmit ? "submit" : "blurAndSubmit"}
         returnKeyType={onSubmit ? "done" : "default"}
-        keyboardType={
-          keyboard === "decimal"
-            ? "numbers-and-punctuation"
-            : keyboard === "number"
-              ? "number-pad"
-              : "default"
-        }
+        {...keyboards[keyboard]}
         autoFocus={autoFocus}
         className={`min-h-12 rounded-control border bg-control px-4 font-sans text-[17px] text-text ${error ? "border-danger" : "border-hairline"}`}
       />
