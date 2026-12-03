@@ -8,6 +8,7 @@ import {
   androidDependencies,
   androidTool,
   buildAndroid,
+  metroEnvironment,
   mobileDirectory,
 } from "../../../apps/tastik/mobile/scripts/android.ts";
 import { VerifyCli, type VerifyRun } from "../../../tooling/verify/verify-cli.ts";
@@ -101,7 +102,7 @@ class VerifyTastikMobile extends VerifyCli {
         "2",
       ],
       cwd: mobileDirectory,
-      env: { ...process.env, CI: "1", EXPO_NO_TELEMETRY: "1", EXPO_OFFLINE: "1" },
+      env: metroEnvironment(process.env),
     };
   }
 
