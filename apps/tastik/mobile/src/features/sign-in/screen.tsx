@@ -1,5 +1,6 @@
 import { useRequestPasswordReset, useSignIn, useSignUp } from "@tastik/client";
 import { emailSchema, passwordLength } from "@tastik/contracts";
+import { Stack } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.tsx";
 import { Button, FormScreen, Text, TextField, TextLink, useLanguage } from "../../ui/index.ts";
@@ -57,6 +58,7 @@ export function SignInScreen() {
   if (mode === "forgot") {
     return (
       <FormScreen>
+        <Stack.Screen options={{ title: t("forgot.title") }} />
         <Text variant="quiet">{t("forgot.lead")}</Text>
         <TextField
           label={t("signIn.email")}
@@ -78,6 +80,7 @@ export function SignInScreen() {
   const signingUp = mode === "signUp";
   return (
     <FormScreen>
+      <Stack.Screen options={{ title: signingUp ? t("signUp.title") : t("signIn.title") }} />
       <Text variant="quiet">{signingUp ? t("signUp.lead") : t("signIn.lead")}</Text>
       <TextField
         label={t("signIn.email")}
