@@ -20,8 +20,10 @@ import { AddItemForm } from "./add-item-form.tsx";
 import { ItemEditor, type Editing } from "./item-editor.tsx";
 import { ItemRow } from "./item-row.tsx";
 import { KanbanBoard } from "./kanban-board.tsx";
+import { ListActions } from "./list-actions.tsx";
 import { ListTitle } from "./list-title.tsx";
 import { ListView } from "./list-view.tsx";
+import { SelectableRow, SelectionBar } from "./selection.tsx";
 
 const route = getRouteApi("/_signedIn/lists/$listId");
 
@@ -33,6 +35,7 @@ export function ListScreen() {
   const listFailure = useListChangeFailure(listId);
   const number = numbers(locale);
   const [editing, setEditing] = useState<Editing | null>(null);
+  const [selection, setSelection] = useState<string[] | null>(null);
   const back = (
     <Link to="/" className={buttonVariants({ variant: "ghost", className: "-ml-3 w-fit" })}>
       ← {t("list.back")}
@@ -76,6 +79,9 @@ export function ListScreen() {
   const total = listTotal(detail.items);
   const shown = visibleItems(detail.items, detail.preferences);
   const showTotal = detail.showTotal && detail.items.some((item) => item.kind === "calculator");
+  const pool = detail.kind === "kanban" ? detail.items : shown;
+  const selected =
+    selection === null ? null : selection.filter((id) => pool.some((item) => item.id === id));
 
   return (
     <AppPage
@@ -102,11 +108,39 @@ export function ListScreen() {
                 total: number(detail.itemCount),
               })}
             </p>
-            {detail.kind === "kanban" || detail.items.length === 0 ? null : (
-              <ListView list={detail} />
+            {detail.items.length === 0 ? null : selected === null ? (
+              <div className="flex items-center gap-2">
+                {detail.kind === "kanban" ? null : <ListView list={detail} />}
+                <ListActions list={detail} onSelect={() => setSelection([])} />
+              </div>
+            ) : (
+              <SelectionBar
+                list={detail}
+                pool={pool}
+                selected={selected}
+                onSelectedChange={setSelection}
+                onFinish={() => setSelection(null)}
+              />
             )}
             {detail.items.length === 0 ? (
               <p className="py-4 text-muted-foreground">{t("list.empty")}</p>
+            ) : selected !== null && pool.length > 0 ? (
+              <ul className="grid content-start">
+                {pool.map((item) => (
+                  <SelectableRow
+                    key={item.id}
+                    item={item}
+                    selected={selected.includes(item.id)}
+                    onToggle={() =>
+                      setSelection(
+                        selected.includes(item.id)
+                          ? selected.filter((id) => id !== item.id)
+                          : [...selected, item.id],
+                      )
+                    }
+                  />
+                ))}
+              </ul>
             ) : detail.kind === "kanban" ? (
               <KanbanBoard
                 listId={detail.id}
