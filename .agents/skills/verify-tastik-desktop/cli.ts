@@ -2,7 +2,12 @@ import { access, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDesktop, desktopDirectory } from "../../../apps/tastik/desktop/scripts/build.ts";
-import { ensureElectron, sandboxMode } from "../../../apps/tastik/desktop/testing/launch.ts";
+import {
+  ensureElectron,
+  openLink,
+  sandboxMode,
+  type SandboxMode,
+} from "../../../apps/tastik/desktop/testing/launch.ts";
 import { features } from "../../../apps/tastik/web/features.ts";
 import { BrowserDriver } from "../../../tooling/verify/browser.ts";
 import { VerifyCli, type VerifyRun } from "../../../tooling/verify/verify-cli.ts";
@@ -13,6 +18,10 @@ const packaged = join(desktopDirectory, "dist/packages/Tastik-0.1.0.AppImage");
 const browser = new BrowserDriver({ connectOverCdp: true });
 const offlinePostHog =
   "--host-resolver-rules=MAP us.i.posthog.com ~NOTFOUND, MAP *.posthog.com ~NOTFOUND";
+
+function profileOf(directory: string) {
+  return join(dirname(directory), "profiles", basename(directory));
+}
 
 class VerifyTastikDesktop extends VerifyCli {
   private readonly build: "development" | "packaged";
@@ -41,7 +50,7 @@ class VerifyTastikDesktop extends VerifyCli {
       "--ozone-platform=headless",
       `--remote-debugging-port=${run.port}`,
       "--remote-debugging-address=127.0.0.1",
-      `--user-data-dir=${join(dirname(run.directory), "profiles", basename(run.directory))}`,
+      `--user-data-dir=${profileOf(run.directory)}`,
       "--password-store=gnome-libsecret",
     ];
     if (this.build === "packaged") {
@@ -96,6 +105,25 @@ class VerifyTastikDesktop extends VerifyCli {
     const command = browser.command.bind(browser, readRun);
     return {
       features: { usage: "features", run: async () => features() },
+      "deep-link": {
+        usage: "deep-link <url>",
+        run: async ([link]: string[], id: string) => {
+          const run = await readRun(id);
+          if (!run || !link) throw new Error("Start a run, then pass a tastik:// link.");
+          const details = (await this.runDetails(run.directory)) as {
+            build: string;
+            sandbox?: SandboxMode;
+          };
+          if (details.build !== "development") {
+            throw new Error("deep-link delivers links to development runs only.");
+          }
+          await openLink(join(run.directory, "app"), details.sandbox ?? "sandboxed", {
+            profile: profileOf(run.directory),
+            link,
+          });
+          return `Delivered ${link} as a second launch.`;
+        },
+      },
       ...browser.commands(readRun),
       open: command("open <path>", 1, ([path]) => {
         if (!path?.startsWith("/")) throw new Error("Open an app path starting with /.");

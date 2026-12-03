@@ -14,6 +14,8 @@ const integrations = await startIntegrations({ locale, onLocalPurchase: subscrib
 const queryClient = createTastikQueryClient();
 const router = createTastikRouter(integrations, locale, { client, queryClient });
 
+window.tastikDesktop?.onOpen((path) => void router.router.navigate({ href: path }));
+
 window.addEventListener("error", (event) =>
   integrations.reporting.report(event.error ?? event.message, {
     where: "window",
