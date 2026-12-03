@@ -8,13 +8,17 @@ declare global {
   }
 }
 
-export async function startClient(): Promise<{ client: TastikClient; subscribe?: () => void }> {
+export async function startClient(): Promise<{
+  client: TastikClient;
+  subscribe?: () => void;
+  keepsData: boolean;
+}> {
   const api = import.meta.env.VITE_TASTIK_API;
   if (api === "local" || (import.meta.env.DEV && api !== "http")) {
     const { createLocalTastikClient } = await import("@tastik/client/local");
     const client = createLocalTastikClient();
     window.__tastikLastEmail = (email, kind) => client.lastEmail(email, kind)?.link;
-    return { client, subscribe: client.subscribe };
+    return { client, subscribe: client.subscribe, keepsData: false };
   }
   const desktop = window.tastikDesktop;
   if (desktop) {
@@ -23,9 +27,11 @@ export async function startClient(): Promise<{ client: TastikClient; subscribe?:
         session: desktop.session,
         newId: () => crypto.randomUUID(),
       }),
+      keepsData: true,
     };
   }
   return {
     client: createTastikClient(window.location.origin, { newId: () => crypto.randomUUID() }),
+    keepsData: true,
   };
 }
