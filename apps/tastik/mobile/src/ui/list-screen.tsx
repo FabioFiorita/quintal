@@ -17,7 +17,7 @@ export function ListScreen<Entry>({
   empty?: ReactNode;
 }) {
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-ground">
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
       <FlatList
         data={entries}
         keyExtractor={keyOf}
@@ -31,7 +31,7 @@ export function ListScreen<Entry>({
         className="flex-1"
       />
       {footer ? (
-        <View className="border-t border-hairline bg-ground px-4 pt-3 pb-8">{footer}</View>
+        <View className="border-t border-border bg-background px-4 pt-3 pb-8">{footer}</View>
       ) : null}
     </KeyboardAvoidingView>
   );

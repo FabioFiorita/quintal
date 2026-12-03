@@ -21,7 +21,7 @@ function StepButton({
       disabled={disabled}
       hitSlop={4}
       onPress={onPress}
-      className={`size-10 items-center justify-center rounded-full border border-hairline bg-control active:bg-control-pressed ${disabled ? "opacity-40" : ""}`}
+      className={`size-10 items-center justify-center rounded-full border border-border bg-input/30 active:bg-muted ${disabled ? "opacity-40" : ""}`}
     >
       {children}
     </Pressable>
@@ -56,7 +56,7 @@ export function Stepper({
       >
         <Icon name="minus" size={18} />
       </StepButton>
-      <Text className="min-w-10 text-center font-sans text-[17px] font-semibold text-text tabular-nums">
+      <Text className="min-w-10 text-center font-sans text-[17px] font-semibold text-foreground tabular-nums">
         {display}
       </Text>
       <StepButton

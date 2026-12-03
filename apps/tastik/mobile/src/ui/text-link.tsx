@@ -8,7 +8,7 @@ export function TextLink({ label, onPress }: { label: string; onPress: () => voi
       onPress={onPress}
       className="px-3 py-2"
     >
-      <Text className="font-sans text-[15px] text-text-quiet underline">{label}</Text>
+      <Text className="font-sans text-[15px] text-muted-foreground underline">{label}</Text>
     </Pressable>
   );
 }

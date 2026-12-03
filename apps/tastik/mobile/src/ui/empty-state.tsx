@@ -12,7 +12,7 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <View className="items-center gap-2 rounded-card border border-hairline bg-card px-6 py-10">
+    <View className="items-center gap-2 rounded-2xl border border-border bg-card px-6 py-10">
       <Text variant="heading" center>
         {title}
       </Text>

@@ -28,12 +28,12 @@ export function Choice<Value extends string>({
             accessibilityLabel={option.label}
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
-            className={`min-h-10 items-center justify-center rounded-full border ${fill ? "flex-1 px-1" : "px-4"} ${selected ? "border-action bg-action" : "border-hairline bg-control active:bg-control-pressed"}`}
+            className={`min-h-10 items-center justify-center rounded-full border ${fill ? "flex-1 px-1" : "px-4"} ${selected ? "border-primary bg-primary" : "border-border bg-input/30 active:bg-muted"}`}
           >
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
-              className={`font-sans text-[15px] font-semibold ${selected ? "text-on-action" : "text-text"}`}
+              className={`font-sans text-[15px] font-semibold ${selected ? "text-primary-foreground" : "text-foreground"}`}
             >
               {option.label}
             </Text>

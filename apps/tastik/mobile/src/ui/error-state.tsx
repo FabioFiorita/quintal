@@ -12,7 +12,7 @@ export function ErrorState({
   onRetry: () => void;
 }) {
   return (
-    <View className="flex-1 items-center justify-center gap-4 bg-ground px-6">
+    <View className="flex-1 items-center justify-center gap-4 bg-background px-6">
       <Text variant="heading" center>
         {title}
       </Text>

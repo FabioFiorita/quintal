@@ -8,20 +8,20 @@ export interface Problem {
   readonly message: string;
 }
 
-interface Statement {
+export interface Statement {
   readonly kind: "statement";
   readonly text: string;
   readonly line: number;
 }
 
-interface Block {
+export interface Block {
   readonly kind: "block";
   readonly prelude: string;
   readonly line: number;
   readonly children: Node[];
 }
 
-type Node = Statement | Block;
+export type Node = Statement | Block;
 
 export const webStyleMessage =
   "Style web UI with Tailwind classes and theme tokens in the markup. The only stylesheet is the app's Tailwind entry, as shadcn writes it: imports, the layer order, @theme tokens, light and dark token values, @font-face, and base rules that only @apply classes.";
@@ -34,7 +34,7 @@ export function isWebStylePath(path: string): boolean {
   return webStylePath.test(path);
 }
 
-function parse(source: string): Node[] {
+export function parseStylesheet(source: string): Node[] {
   const root: Node[] = [];
   const stack: { children: Node[] }[] = [{ children: root }];
   let buffer = "";
@@ -124,7 +124,7 @@ function importsTailwind(nodes: Node[]) {
 }
 
 export function stylesheetProblems(path: string, source: string): Problem[] {
-  const nodes = parse(source);
+  const nodes = parseStylesheet(source);
   if (!importsTailwind(nodes)) return [{ path, line: 1, message: webStyleMessage }];
   return nodes
     .filter((node) => !allowedEntryNode(node))

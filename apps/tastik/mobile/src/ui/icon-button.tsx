@@ -16,7 +16,7 @@ export function IconButton({
       accessibilityLabel={label}
       hitSlop={10}
       onPress={onPress}
-      className="size-10 items-center justify-center rounded-full active:bg-control-pressed"
+      className="size-10 items-center justify-center rounded-full active:bg-muted"
     >
       <Icon name={icon} size={22} />
     </Pressable>

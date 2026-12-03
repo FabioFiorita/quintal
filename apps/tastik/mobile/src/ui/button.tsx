@@ -1,14 +1,14 @@
 import { Pressable, Text } from "react-native";
 
 const kinds = {
-  primary: { box: "bg-action active:opacity-80", label: "text-on-action" },
+  primary: { box: "bg-primary active:opacity-80", label: "text-primary-foreground" },
   secondary: {
-    box: "border border-hairline bg-control active:bg-control-pressed",
-    label: "text-text",
+    box: "border border-border bg-input/30 active:bg-muted",
+    label: "text-foreground",
   },
   danger: {
-    box: "border border-danger bg-control active:bg-control-pressed",
-    label: "text-danger",
+    box: "border border-transparent bg-destructive/10 active:bg-destructive/20 dark:bg-destructive/20 dark:active:bg-destructive/30",
+    label: "text-destructive",
   },
 } as const;
 
@@ -30,7 +30,7 @@ export function Button({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`min-h-12 items-center justify-center rounded-control px-5 ${kinds[kind].box} ${disabled ? "opacity-50" : ""}`}
+      className={`min-h-12 items-center justify-center rounded-4xl px-5 ${kinds[kind].box} ${disabled ? "opacity-50" : ""}`}
     >
       <Text className={`font-sans text-[17px] font-semibold ${kinds[kind].label}`}>{label}</Text>
     </Pressable>

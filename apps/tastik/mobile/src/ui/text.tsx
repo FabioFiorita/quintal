@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 import { Text as NativeText } from "react-native";
 
 const variants = {
-  title: "text-[32px] leading-[38px] font-bold text-text",
-  heading: "text-[20px] leading-[26px] font-semibold text-text",
-  body: "text-[17px] leading-[24px] text-text",
-  quiet: "text-[15px] leading-[21px] text-text-quiet",
-  label: "text-[15px] leading-[20px] font-semibold text-text",
-  error: "text-[15px] leading-[20px] text-danger",
-  amount: "text-[17px] leading-[24px] font-semibold text-text tabular-nums",
+  title: "text-[32px] leading-[38px] font-bold text-foreground",
+  heading: "text-[20px] leading-[26px] font-semibold text-foreground",
+  body: "text-[17px] leading-[24px] text-foreground",
+  quiet: "text-[15px] leading-[21px] text-muted-foreground",
+  label: "text-[15px] leading-[20px] font-semibold text-foreground",
+  error: "text-[15px] leading-[20px] text-destructive",
+  amount: "text-[17px] leading-[24px] font-semibold text-foreground tabular-nums",
 } as const;
 
 const roles: Partial<Record<keyof typeof variants, "header" | "alert">> = {
@@ -37,7 +37,7 @@ export function Text({
       key={struck ? "struck" : "plain"}
       numberOfLines={lines}
       selectable={selectable}
-      className={`font-sans ${variants[variant]} ${center ? "text-center" : ""} ${struck ? "text-text-quiet line-through" : ""}`}
+      className={`font-sans ${variants[variant]} ${center ? "text-center" : ""} ${struck ? "text-muted-foreground line-through" : ""}`}
       accessibilityRole={roles[variant]}
       accessibilityLiveRegion={variant === "error" ? "polite" : undefined}
     >

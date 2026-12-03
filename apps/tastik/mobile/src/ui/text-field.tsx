@@ -56,7 +56,7 @@ export function TextField({
   autoFocus?: boolean;
   hideLabel?: boolean;
 }) {
-  const quiet = useCSSVariable("--color-text-quiet");
+  const quiet = useCSSVariable("--color-muted-foreground");
   return (
     <View className="gap-1.5">
       {hideLabel ? null : <Text variant="label">{label}</Text>}
@@ -71,7 +71,7 @@ export function TextField({
         returnKeyType={onSubmit ? "done" : "default"}
         {...keyboards[keyboard]}
         autoFocus={autoFocus}
-        className={`min-h-12 rounded-control border bg-control px-4 font-sans text-[17px] text-text ${error ? "border-danger" : "border-hairline"}`}
+        className={`min-h-12 rounded-4xl border bg-input/30 px-4 font-sans text-[17px] text-foreground ${error ? "border-destructive" : "border-input"}`}
       />
       {error ? <Text variant="error">{error}</Text> : null}
     </View>
