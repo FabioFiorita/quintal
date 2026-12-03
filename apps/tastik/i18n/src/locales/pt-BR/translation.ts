@@ -413,4 +413,13 @@ export default {
   "lists.more": "Mais opções para {{name}}",
   "lists.duplicate": "Duplicar",
   "list.sortItems": "Ordenar itens",
+  "editItem.tag": "Etiqueta",
+  "tags.new": "Nova etiqueta",
+  "tags.add": "Adicionar etiqueta",
+  "tags.none": "Sem etiqueta",
+  "item.menuFor": "Opções de {{name}}",
+  "item.edit": "Editar",
+  "list.addDetails": "Mais detalhes",
+  "tags.nameTaken": "Já existe uma etiqueta com esse nome.",
+  "tags.limitReached": "Esta lista já tem o máximo de etiquetas. Apague uma para adicionar outra.",
 } as const satisfies Record<keyof typeof en, string>;

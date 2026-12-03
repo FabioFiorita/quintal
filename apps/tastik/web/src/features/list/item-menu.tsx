@@ -1,0 +1,78 @@
+import { useDeleteItem, useDuplicateItem, useNewId } from "@tastik/client";
+import type { Item } from "@tastik/contracts";
+import { numbers } from "@tastik/i18n";
+import { useLanguage } from "../../language.tsx";
+import { EllipsisIcon } from "../../ui/icons.ts";
+import { Button } from "../../ui/shadcn/button.tsx";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../../ui/shadcn/dropdown-menu.tsx";
+
+function valueOf(item: Item) {
+  if (item.kind === "stepper") return item.count;
+  if (item.kind === "calculator") return item.amount;
+  return undefined;
+}
+
+export function ItemMenu({ item, onEdit }: { item: Item; onEdit: () => void }) {
+  const { t, locale } = useLanguage();
+  const duplication = useDuplicateItem();
+  const removal = useDeleteItem();
+  const newId = useNewId();
+  const value = valueOf(item);
+  const copy = (text: string) => void navigator.clipboard.writeText(text).catch(() => undefined);
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("item.menuFor", { name: item.name })}
+          />
+        }
+      >
+        <EllipsisIcon />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto">
+        <DropdownMenuItem onSelect={onEdit}>{t("item.edit")}</DropdownMenuItem>
+        <DropdownMenuItem
+          onSelect={() =>
+            duplication.mutate({ listId: item.listId, itemId: item.id, copy: { id: newId() } })
+          }
+        >
+          {t("item.duplicate")}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => copy(item.name)}>{t("item.copyTitle")}</DropdownMenuItem>
+        {item.notes === "" ? null : (
+          <DropdownMenuItem onSelect={() => copy(item.notes)}>
+            {t("item.copyNotes")}
+          </DropdownMenuItem>
+        )}
+        {item.url === null ? null : (
+          <DropdownMenuItem onSelect={() => copy(item.url ?? "")}>
+            {t("item.copyLink")}
+          </DropdownMenuItem>
+        )}
+        {value === undefined ? null : (
+          <DropdownMenuItem onSelect={() => copy(numbers(locale)(value))}>
+            {t("item.copyValue")}
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          variant="destructive"
+          onSelect={() => removal.mutate({ listId: item.listId, itemId: item.id })}
+        >
+          {t("item.delete")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

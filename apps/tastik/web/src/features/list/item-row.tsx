@@ -7,8 +7,17 @@ import { AmountInput } from "../../ui/amount-input.tsx";
 import { Button } from "../../ui/shadcn/button.tsx";
 import { Checkbox } from "../../ui/shadcn/checkbox.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
+import { ItemMenu } from "./item-menu.tsx";
 
-export function ItemRow({ item, hideCheckbox }: { item: Item; hideCheckbox: boolean }) {
+export function ItemRow({
+  item,
+  hideCheckbox,
+  onEdit,
+}: {
+  item: Item;
+  hideCheckbox: boolean;
+  onEdit: () => void;
+}) {
   const { t, locale } = useLanguage();
   const update = useUpdateItem();
   const removal = useDeleteItem();
@@ -16,12 +25,14 @@ export function ItemRow({ item, hideCheckbox }: { item: Item; hideCheckbox: bool
   const change = (changes: Parameters<typeof update.mutate>[0]["changes"]) =>
     update.mutate({ listId: item.listId, itemId: item.id, changes });
   const done = item.kind !== "kanban" && item.done;
+  const firstLine = item.notes.split("\n", 1)[0]?.trim() ?? "";
+  const host = item.url === null ? undefined : URL.parse(item.url)?.host;
   const nextStage =
     item.kind === "kanban" ? stages[(stages.indexOf(item.stage) + 1) % stages.length] : undefined;
 
   return (
     <li
-      className="group flex min-h-14 animate-arrive items-center gap-3 border-b py-1.5 last:border-b-0"
+      className="group flex min-h-14 animate-arrive flex-wrap items-center gap-x-3 gap-y-1 border-b py-1.5 last:border-b-0"
       data-done={done ? "" : undefined}
     >
       {item.kind === "kanban" || hideCheckbox ? null : (
@@ -32,11 +43,32 @@ export function ItemRow({ item, hideCheckbox }: { item: Item; hideCheckbox: bool
           aria-label={item.name}
         />
       )}
-      <span className="flex-1 truncate">
-        <span className="bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle) group-data-done:bg-size-[100%_1.5px] group-data-done:text-muted-foreground">
-          {item.name}
-        </span>
-      </span>
+      <div className="grid min-w-24 flex-1">
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={t("list.editItem", { name: item.name })}
+          className="truncate rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <span className="bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle) group-data-done:bg-size-[100%_1.5px] group-data-done:text-muted-foreground">
+            {item.name}
+          </span>
+        </button>
+        {firstLine === "" ? null : (
+          <span className="truncate text-sm text-muted-foreground">{firstLine}</span>
+        )}
+        {host === undefined || item.url === null ? null : (
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noreferrer noopener"
+            aria-label={t("item.openLink", { host })}
+            className="w-fit truncate text-sm text-primary underline-offset-4 hover:underline"
+          >
+            {host}
+          </a>
+        )}
+      </div>
       {item.kind === "stepper" ? (
         <Stepper
           value={item.count}
@@ -76,6 +108,7 @@ export function ItemRow({ item, hideCheckbox }: { item: Item; hideCheckbox: bool
           </span>
         </Button>
       ) : null}
+      <ItemMenu item={item} onEdit={onEdit} />
       <Button
         variant="ghost"
         size="icon-sm"

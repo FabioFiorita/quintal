@@ -8,6 +8,7 @@ import {
 } from "@tastik/client";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { numbers } from "@tastik/i18n";
+import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { loadFailure, saveFailure } from "../saving.ts";
 import { Alert, AlertAction, AlertDescription } from "../../ui/shadcn/alert.tsx";
@@ -16,6 +17,7 @@ import { Card, CardContent } from "../../ui/shadcn/card.tsx";
 import { AppPage } from "../../app-page.tsx";
 import { RollingNumber } from "../../ui/rolling-number.tsx";
 import { AddItemForm } from "./add-item-form.tsx";
+import { ItemEditor, type Editing } from "./item-editor.tsx";
 import { ItemRow } from "./item-row.tsx";
 import { KanbanBoard } from "./kanban-board.tsx";
 import { ListTitle } from "./list-title.tsx";
@@ -30,6 +32,7 @@ export function ListScreen() {
   const itemFailure = useItemChangeFailure(listId);
   const listFailure = useListChangeFailure(listId);
   const number = numbers(locale);
+  const [editing, setEditing] = useState<Editing | null>(null);
   const back = (
     <Link to="/" className={buttonVariants({ variant: "ghost", className: "-ml-3 w-fit" })}>
       ← {t("list.back")}
@@ -105,13 +108,22 @@ export function ListScreen() {
             {detail.items.length === 0 ? (
               <p className="py-4 text-muted-foreground">{t("list.empty")}</p>
             ) : detail.kind === "kanban" ? (
-              <KanbanBoard listId={detail.id} items={detail.items} />
+              <KanbanBoard
+                listId={detail.id}
+                items={detail.items}
+                onEdit={(itemId) => setEditing({ itemId })}
+              />
             ) : shown.length === 0 ? (
               <p className="py-4 text-muted-foreground">{t("list.allHidden")}</p>
             ) : (
               <ul className="grid content-start">
                 {shown.map((item) => (
-                  <ItemRow key={item.id} item={item} hideCheckbox={detail.hideCheckboxes} />
+                  <ItemRow
+                    key={item.id}
+                    item={item}
+                    hideCheckbox={detail.hideCheckboxes}
+                    onEdit={() => setEditing({ itemId: item.id })}
+                  />
                 ))}
               </ul>
             )}
@@ -121,7 +133,12 @@ export function ListScreen() {
                 <RollingNumber value={total} text={number(total)} className="text-primary" />
               </p>
             ) : null}
-            <AddItemForm listId={detail.id} listKind={detail.kind} />
+            <AddItemForm
+              listId={detail.id}
+              listKind={detail.kind}
+              onDetails={() => setEditing({})}
+            />
+            <ItemEditor list={detail} editing={editing} onClose={() => setEditing(null)} />
             {itemFailure ? (
               <p role="alert" className="text-sm text-destructive">
                 {t(saveFailure(itemFailure))}

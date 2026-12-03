@@ -14,6 +14,7 @@
   "radio-group.tsx": "be660228d409ecf0205fcf94cf82e4298b9c274420afecfc831f4c57c0fb3fd9",
   "separator.tsx": "6d51c03039fc2f869c926e00aaba39d2a490c5ea289af6b290bab67e4db74724",
   "switch.tsx": "86d2ef73d833be3777bf994d369bc8ef8ac9a09dfe922fd1a68304eadcafca1b",
+  "textarea.tsx": "10b29bddcf9406648e55f77cab7e2773e14be4b78fc8145add191e2257f40127",
   "toggle-group.tsx": "f6ea1b386d8fad7c5ed16bca0f96090ea15b172220e0146d6e3ac12bf6de748b",
   "toggle.tsx": "5cb6ef9c12fcf806e3dd3cc0dba10378455c1f936aa6efa291ba4bd364846e0a"
 }

@@ -38,10 +38,17 @@ export function SortMenu<By extends string>({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="outline" size="sm" aria-label={`${label}: ${summary}`} />}
+        render={
+          <Button
+            variant="outline"
+            size="sm"
+            className="max-w-full"
+            aria-label={`${label}: ${summary}`}
+          />
+        }
       >
         <ArrowUpDownIcon data-icon="inline-start" />
-        {summary}
+        <span className="truncate">{summary}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto">
         <DropdownMenuGroup>

@@ -7,7 +7,15 @@ import { Button } from "../../ui/shadcn/button.tsx";
 import { Input } from "../../ui/shadcn/input.tsx";
 import { saveFailure } from "../saving.ts";
 
-export function AddItemForm({ listId, listKind }: { listId: string; listKind: ListKind }) {
+export function AddItemForm({
+  listId,
+  listKind,
+  onDetails,
+}: {
+  listId: string;
+  listKind: ListKind;
+  onDetails: () => void;
+}) {
   const { t } = useLanguage();
   const creation = useCreateItem();
   const newId = useNewId();
@@ -36,8 +44,9 @@ export function AddItemForm({ listId, listKind }: { listId: string; listKind: Li
           onValueChange={setKind}
         />
       ) : null}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Input
+          className="min-w-48 flex-1"
           value={name}
           onChange={(event) => setName(event.currentTarget.value)}
           placeholder={t("try.addPlaceholder")}
@@ -45,6 +54,9 @@ export function AddItemForm({ listId, listKind }: { listId: string; listKind: Li
           autoComplete="off"
         />
         <Button type="submit">{t("try.add")}</Button>
+        <Button type="button" variant="outline" onClick={onDetails}>
+          {t("list.addDetails")}
+        </Button>
       </div>
       {creation.isError ? (
         <p role="alert" className="text-sm text-destructive">
