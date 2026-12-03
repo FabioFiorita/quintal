@@ -1,0 +1,95 @@
+import { numbers } from "@tastik/i18n";
+import { TastikApiError, listTotal, useList } from "@tastik/client";
+import { Stack, useRouter } from "expo-router";
+import { View } from "react-native";
+import {
+  EmptyState,
+  ErrorState,
+  IconButton,
+  ListScreen,
+  Loading,
+  Rows,
+  Text,
+  useLanguage,
+} from "../../ui/index.ts";
+import { problemMessage } from "../lists/problems.ts";
+import { AddItem } from "./add-item.tsx";
+import { Board } from "./board.tsx";
+import { ItemRow } from "./rows.tsx";
+
+export function ListDetailScreen({ listId }: { listId: string }) {
+  const { t, locale } = useLanguage();
+  const router = useRouter();
+  const list = useList(listId);
+  const number = numbers(locale);
+
+  if (list.isPending) return <Loading label={t("lists.title")} />;
+  if (list.isError) {
+    const gone = list.error instanceof TastikApiError && list.error.body.error === "list_not_found";
+    return (
+      <ErrorState
+        title={problemMessage(t, list.error)}
+        retryLabel={gone ? t("app.backToLists") : t("app.retry")}
+        onRetry={() => (gone ? router.back() : void list.refetch())}
+      />
+    );
+  }
+
+  const detail = list.data;
+  const header = (
+    <>
+      <Stack.Screen
+        options={{
+          title: detail.name,
+          headerRight: () => (
+            <IconButton
+              icon="more"
+              label={t("list.options")}
+              onPress={() => router.push(`/lists/${listId}/edit`)}
+            />
+          ),
+        }}
+      />
+      <Text variant="quiet">
+        {t(`try.kind.${detail.kind}`)} ·{" "}
+        {t("try.progress", { done: detail.doneCount, total: detail.itemCount })}
+      </Text>
+      {detail.showTotal ? (
+        <View className="flex-row items-center justify-between rounded-card border border-hairline bg-card px-4 py-3">
+          <Text variant="label">{t("try.total")}</Text>
+          <Text variant="title">{number(listTotal(detail.items))}</Text>
+        </View>
+      ) : null}
+    </>
+  );
+  const footer = <AddItem listId={listId} listKind={detail.kind} />;
+  const empty = detail.items.length === 0 ? <EmptyState title={t("list.empty")} /> : null;
+
+  if (detail.kind === "kanban") {
+    return (
+      <ListScreen
+        entries={[detail.items]}
+        keyOf={() => "board"}
+        render={(items) => (empty ? <>{empty}</> : <Board items={items} />)}
+        header={header}
+        footer={footer}
+      />
+    );
+  }
+  return (
+    <ListScreen
+      entries={detail.items.length ? [detail.items] : []}
+      keyOf={() => "rows"}
+      render={(items) => (
+        <Rows>
+          {items.map((item, index) => (
+            <ItemRow key={item.id} item={item} last={index === items.length - 1} />
+          ))}
+        </Rows>
+      )}
+      header={header}
+      footer={footer}
+      empty={empty}
+    />
+  );
+}

@@ -6,6 +6,10 @@ const kinds = {
     box: "border border-hairline bg-control active:bg-control-pressed",
     label: "text-text",
   },
+  danger: {
+    box: "border border-danger bg-control active:bg-control-pressed",
+    label: "text-danger",
+  },
 } as const;
 
 export function Button({

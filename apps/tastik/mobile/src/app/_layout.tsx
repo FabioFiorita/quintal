@@ -1,4 +1,6 @@
 import "../ui/theme.css";
+import { TastikClientProvider, type TastikClient } from "@tastik/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import type { ReactNode } from "react";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
@@ -17,6 +19,16 @@ import {
 const integrations = startIntegrations();
 reportUncaughtErrors(integrations.reporting);
 const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
+const client = startClient();
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
+
+function startClient(): TastikClient {
+  if (__DEV__) {
+    const development = require("../development.ts") as typeof import("../development.ts");
+    return development.developmentClient();
+  }
+  throw new Error("The Tastik app has no server client yet.");
+}
 
 function Navigator() {
   const { t } = useLanguage();
@@ -28,6 +40,26 @@ function Navigator() {
         options={{ title: t("lists.title") }}
         listeners={{ focus: () => analytics.screenViewed({ screen: "lists", locale }) }}
       />
+      <Stack.Screen
+        name="lists/[listId]/index"
+        options={{ title: "", headerLargeTitle: false }}
+        listeners={{ focus: () => analytics.screenViewed({ screen: "list", locale }) }}
+      />
+      <Stack.Screen
+        name="new-list"
+        options={{ title: t("lists.new"), presentation: "modal", headerLargeTitle: false }}
+        listeners={{ focus: () => analytics.screenViewed({ screen: "new-list", locale }) }}
+      />
+      <Stack.Screen
+        name="lists/[listId]/edit"
+        options={{ title: t("editList.title"), presentation: "modal", headerLargeTitle: false }}
+        listeners={{ focus: () => analytics.screenViewed({ screen: "edit-list", locale }) }}
+      />
+      <Stack.Screen
+        name="lists/[listId]/items/[itemId]"
+        options={{ title: t("editItem.title"), presentation: "modal", headerLargeTitle: false }}
+        listeners={{ focus: () => analytics.screenViewed({ screen: "edit-item", locale }) }}
+      />
     </Stack>
   );
 }
@@ -36,7 +68,11 @@ function Providers({ children }: { children: ReactNode }) {
   return (
     <AppRoot>
       <LanguageProvider locale={locale}>
-        <IntegrationsProvider integrations={integrations}>{children}</IntegrationsProvider>
+        <IntegrationsProvider integrations={integrations}>
+          <TastikClientProvider client={client}>
+            <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+          </TastikClientProvider>
+        </IntegrationsProvider>
       </LanguageProvider>
     </AppRoot>
   );
