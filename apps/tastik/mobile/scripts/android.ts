@@ -9,6 +9,11 @@ const androidDirectory = join(mobileDirectory, "android");
 const apk = join(androidDirectory, "app/build/outputs/apk/debug/app-debug.apk");
 const fingerprint = join(mobileDirectory, ".verify/android-fingerprint");
 
+export function metroEnvironment(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const watching = Object.entries(environment).filter(([name]) => name !== "CI");
+  return { ...Object.fromEntries(watching), EXPO_NO_TELEMETRY: "1", EXPO_OFFLINE: "1" };
+}
+
 export const androidLimits = {
   buildLoad: 10,
   emulatorLoad: 12,
