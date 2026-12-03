@@ -1,0 +1,836 @@
+# Tastik first-release checklist
+
+This file is temporary. Each entry is one feature of the first release, with the check that proves it. The release is done when every check passes. Then this file is deleted.
+
+## How to read an entry
+
+- **Surfaces** say where the feature ships:
+  - **web:** the web app at `/app`.
+  - **ios:** the Expo app on iPhone and iPad.
+  - **desktop:** the Electron app on macOS.
+  - **server:** the API under `/api`.
+  - **site:** the marketing site.
+- **Checks** are scripted and use the local adapters unless they say otherwise:
+  - **server:** a spec against a local Worker.
+  - **web:** an agent-browser flow. The same flow runs in the desktop app, which is reached through `--remote-debugging-port` and `agent-browser connect`.
+  - **phone:** an agent-device `.ad` script on the Android emulator. Android doesn't ship; the emulator is the everyday check for what the phone app shares across platforms.
+  - **iOS simulator:** for what only iOS has: Apple's native sign-in, store purchases, the widget, Siri and the v4 import. These run on one simulator at a time.
+  - **Integration:** the same behavior with a real account (Apple, Google, RevenueCat sandbox, Resend). Run it before release.
+- An entry checks every surface it lists. A check line that names one surface applies to that surface; the rest run the same flow.
+- "Site promises this" means the live site already sells the feature.
+
+## Accounts and sign-in
+
+### ACC-1 Sign in with Apple
+
+- Does: One tap creates or opens the account. Hide-my-email addresses work. Desktop signs in through the browser.
+- Surfaces: web, ios, desktop, server
+- Check: server: a stubbed Apple ID token creates a session and `GET /api/me` returns the account; a second sign-in returns the same account.
+  - iOS simulator: the native button signs in with the local adapter.
+  - Integration: a real Apple ID on the web and on an iOS preview → the paywall or the lists open.
+
+### ACC-2 Sign in with Google
+
+- Does: One tap creates or opens the account with a Google account.
+- Surfaces: web, ios, desktop, server
+- Check: server: a stubbed Google ID token creates a session, and a second sign-in returns the same account.
+  - Integration: a real Google account on the web and on an iOS preview → the paywall or the lists open.
+
+### ACC-3 Sign up and sign in with email and password
+
+- Does: Create an account with an email and a password, then sign in with them. A wrong password says so without revealing whether the email exists.
+- Surfaces: web, ios, desktop, server
+- Check: web and phone: sign up a fresh email → signed in; sign out; the wrong password → the error; the right one → the lists.
+
+### ACC-4 Reset a forgotten password
+
+- Does: "Forgot password?" emails a reset link. The link sets a new password. The email is in the account's language.
+- Surfaces: web, ios, desktop, server
+- Check: server: request a reset → the local mailer holds one link; the link sets a new password; the new password signs in and the old one fails; a used link fails.
+  - web: the same flow through the screens.
+  - Integration: the reset email arrives through Resend.
+
+### ACC-13 Verify the email address
+
+- Does: A password account verifies its email through an emailed link. Until then it can't invite people or be invited. Apple and Google addresses count as verified.
+- Surfaces: web, ios, desktop, server
+- Check: server: an unverified account inviting someone → `email_not_verified`; after the link → the invite succeeds.
+
+### ACC-14 Two-factor sign-in
+
+- Does: A password account can turn on two-factor from Account, with an authenticator app and backup codes. Sign-in then asks for a code. It is optional.
+- Surfaces: web, ios, desktop, server
+- Check: server: turn it on → a password sign-in without a code is refused; a valid code signs in; each backup code works once.
+  - web: turn it on with a code generated from the shown secret → sign out → sign in asks for the code.
+
+### ACC-7 Sign out
+
+- Does: Ends this device's session. "Your lists stay in your account."
+- Surfaces: web, ios, desktop, server
+- Check: web: Sign out → `/app/sign-in`; opening `/app/lists/<id>` → sign-in.
+
+### ACC-8 Sign out everywhere
+
+- Does: Ends every session of the account after a confirmation.
+- Surfaces: web, ios, desktop, server
+- Check: sign in on the web and the phone; phone: Sign out everywhere → the web's next request goes to sign-in.
+
+### ACC-9 Account screen
+
+- Does: Shows "Signed in as {email}", with two-factor, Manage subscription, Sign out, Sign out everywhere and Delete account.
+- Surfaces: web, ios, desktop
+- Check: open Account → the email and every action are there.
+
+### ACC-11 Display name
+
+- Does: The name collaborators see on the member list and on items they added. It comes from Apple or Google, or the person types it once.
+- Surfaces: web, ios, desktop, server
+- Check: share a list; the collaborator opens Members → sees the owner's name.
+
+### ACC-12 Delete account (site promises this)
+
+- Does: "Delete your account?" deletes the account and every list it owns, and revokes Sign in with Apple tokens.
+  - With an active subscription, the screen first says "Your subscription keeps renewing until you cancel it" and offers Manage subscription.
+  - A web subscription is cancelled, if RevenueCat's API allows it.
+  - The customer is deleted from RevenueCat.
+- Surfaces: web, ios, desktop, server
+- Check: server: an Apple-signed account deletes → `GET /api/me` returns 401, its lists are gone, and the stubbed Apple revoke and RevenueCat delete were called.
+  - web: a subscribed account sees the renewal warning and Manage subscription before Delete.
+
+## Subscriptions and paywall
+
+### PAY-1 One subscription unlocks everything (site promises this)
+
+- Does: Without the `tastik_pro` entitlement the apps show the paywall. A lapsed subscriber keeps reading their lists and can copy them as Markdown, but can't change them.
+- Surfaces: web, ios, desktop, server
+- Check: server: no entitlement → reads succeed and writes answer 402 `subscription_required`.
+  - web and phone: `subscribed: false` with lists → the lists read, editing offers the paywall; `subscribe()` → editing works.
+
+### PAY-2 Yearly plan with the first week free (site promises this)
+
+- Does: $19.99 a year (R$129.90) with a 7-day free trial.
+- Surfaces: web, ios, desktop
+- Check: the local purchases adapter offers the yearly plan with a trial → the paywall reads "…a year, first week free"; buy → the lists open.
+  - Integration: the RevenueCat sandbox offering shows the trial.
+
+### PAY-3 Weekly plan (site promises this)
+
+- Does: $0.99 a week (R$6.90), "for a single trip or project".
+- Surfaces: web, ios, desktop
+- Check: local adapter → buy weekly → the lists open.
+  - Integration: a sandbox purchase → the server reports active, ending about a week out.
+
+### PAY-4 RevenueCat paywall on the phone
+
+- Does: The phone app shows RevenueCat's own paywall.
+- Surfaces: ios
+- Check: phone: an unsubscribed account → the RevenueCat paywall shows both plans; a Test Store purchase → the lists open.
+  - iOS simulator: the same with a StoreKit sandbox purchase.
+
+### PAY-5 RevenueCat Web Billing on the web
+
+- Does: The web buys through RevenueCat Web Billing (Stripe). The desktop app opens the web checkout in the browser; back in the app, "Check again" opens the lists.
+- Surfaces: web, desktop
+- Check: web: a sandbox purchase → back in the app → the lists open with no reload loop.
+  - desktop: Subscribe opens the browser; Check again after a purchase → the lists open.
+
+### PAY-6 Restore purchases
+
+- Does: Re-reads store purchases, then asks the server again.
+- Surfaces: ios
+- Check: phone: local adapter with a stored purchase → Restore → the lists open.
+  - Integration: a sandbox Apple ID on a fresh install → Restore → the lists open.
+
+### PAY-7 "Already subscribed? Check again"
+
+- Does: Asks the server for the subscription again.
+- Surfaces: web, ios, desktop
+- Check: subscribe on the phone, open the web paywall, Check again → the lists open.
+
+### PAY-8 The server owns "subscribed"
+
+- Does: The server asks RevenueCat with the account ID. It remembers an active answer until the period ends and an inactive one for a minute. When RevenueCat is down it answers `503 subscription_check_failed`, never the paywall.
+- Surfaces: server
+- Check: server: a RevenueCat stub returning 500 → 503 with the check-failed code.
+
+### PAY-9 Earlier Tastik Pro buyers get the subscription free (site promises this)
+
+- Does: An Apple ID that bought the v4 one-time Pro (`com.fabiofiorita.tastik.tastik_499_pro`) gets `tastik_pro` for good on every surface, once it restores in the iOS app. Buyers without an iPhone go through support.
+- Surfaces: ios, server
+- Check: server: a RevenueCat stub with a lifetime `tastik_pro` → the subscription is active with no end.
+  - Integration: an iOS sandbox Apple ID owning `tastik_499_pro` → Restore → the same account on the web opens the lists.
+
+### PAY-10 Manage or cancel the subscription
+
+- Does: Account links to the App Store or the Stripe portal, wherever the person subscribed.
+- Surfaces: web, ios, desktop
+- Check: local adapter subscribed on the web → Account → Manage subscription points to the Stripe portal.
+  - Integration: a sandbox account opens the right store page.
+
+### PAY-11 Purchases follow the account
+
+- Does: The RevenueCat app user ID is the account ID, so a purchase on any surface unlocks all of them.
+- Surfaces: web, ios, desktop, server
+- Check: buy on the phone → sign in on the web → the lists open without the paywall.
+
+### PAY-14 Fair-use limits (site promises this)
+
+- Does: 1,000 lists per account, 5,000 items per list, 100 tags per list and about 60 changes a minute. Past that: "Delete one to make another" or "Wait a minute".
+- Surfaces: web, ios, desktop, server
+- Check: server: the 1,001st list → `list_limit_exceeded`; the 101st tag → `tag_limit_exceeded`; the 61st change in a minute → 429 `too_many_changes`.
+
+## Lists
+
+### LST-1 Your lists
+
+- Does: Shows owned and shared lists, each with its name and "{Kind} · {done} of {total} done". Has empty, loading and retry states.
+- Surfaces: web, ios, desktop, server
+- Check: seed 3 lists → 3 rows with the right progress.
+
+### LST-2 Sort the lists
+
+- Does: By date created, date updated or name, either direction, remembered per account.
+- Surfaces: web, ios, desktop, server
+- Check: web: choose Name ascending → the rows reorder; phone, same account → the same order.
+
+### LST-3 Create a list with a name and a kind (site promises this)
+
+- Does: A name of 1–120 characters and one of five kinds. Opens the new list.
+- Surfaces: web, ios, desktop, server
+- Check: create "Groceries" as Stepper → the list opens empty with the Stepper controls.
+
+### LST-4 Rename a list
+
+- Does: Edit the name in place.
+- Surfaces: web, ios, desktop, server
+- Check: rename → the new name shows on the list and in Your lists.
+
+### LST-5 Change a list's kind later
+
+- Does: Converts every item. Kanban Done becomes ticked and back, the stage survives a round trip, and Multi keeps each item's old kind.
+- Surfaces: web, ios, desktop, server
+- Check: a Kanban list with 1 Done and 1 To Do → change to Simple → 1 ticked and 1 not; change back → the original stages.
+
+### LST-6 List icon
+
+- Does: Pick an icon per list from a small Lucide set. v4 SF Symbols map to it on import.
+- Surfaces: web, ios, desktop, server
+- Check: pick an icon → it shows on the row on the web and the phone.
+
+### LST-7 List colour
+
+- Does: Pick one of about 10 colours that fit the calm look.
+- Surfaces: web, ios, desktop, server
+- Check: pick a colour → it shows on the row on the web and the phone.
+
+### LST-9 Delete a list
+
+- Does: "Delete {name}?" removes the list and its items.
+- Surfaces: web, ios, desktop, server
+- Check: delete → confirm → gone, and `GET` the list returns 404.
+
+### LST-10 Duplicate a list
+
+- Does: Makes "{name} Copy" with its settings, tags, items and attachments, keeping their state. Any member can copy a shared list into their own account. Copied files count against the storage of whoever made the copy.
+- Surfaces: web, ios, desktop, server
+- Check: duplicate a list with 3 items, 1 tag and 1 attachment → the copy has all of them with the same ticks; the copier's storage use grows by the file's size.
+
+### LST-11 Show or hide completed items
+
+- Does: A per-list switch, saved per person.
+- Surfaces: web, ios, desktop, server
+- Check: tick 1 of 3, hide completed → 2 rows; reload → still 2.
+
+### LST-12 Hide checkboxes
+
+- Does: A per-list switch that removes the tick circle (not for Kanban).
+- Surfaces: web, ios, desktop, server
+- Check: turn it on → the rows have no checkbox.
+
+### LST-13 Show the total
+
+- Does: A per-list switch, on by default for Calculator. The total adds the amounts of unticked rows ("what's left"). Stepper counts never add into it.
+- Surfaces: web, ios, desktop, server
+- Check: 420, 35 and −12 with 35 ticked → Total 408; a Multi list with a stepper row at 6 and an amount of 10 → Total 10.
+
+### LST-14 Sort items in a list
+
+- Does: By date created, date updated, name or Manual (ITM-14), either direction, saved per person.
+- Surfaces: web, ios, desktop, server
+- Check: sort by Name descending → the order flips; another member's order is unchanged.
+
+### LST-15 Reopen the last list on launch
+
+- Does: The apps open the list you had open last.
+- Surfaces: web, ios, desktop, server
+- Check: open a list, relaunch → that list opens.
+
+### LST-16 Missing list
+
+- Does: A deleted or inaccessible list shows "This list was deleted." with "Back to your lists".
+- Surfaces: web, ios, desktop
+- Check: open `/app/lists/<deleted id>` → the message and the back link.
+
+## Items
+
+### ITM-1 Quick add
+
+- Does: Type and press Add or Return. The field stays ready for the next item. Kanban items start in To Do; in a Multi list it asks for the kind.
+- Surfaces: web, ios, desktop, server
+- Check: add 3 items in a row without leaving the field → 3 rows in order.
+
+### ITM-2 Tick and untick
+
+- Does: A checkbox per row, struck through at once.
+- Surfaces: web, ios, desktop, server
+- Check: tick → struck through; reload → still ticked.
+
+### ITM-3 Item notes
+
+- Does: Multi-line notes on any item. The first line shows under the name.
+- Surfaces: web, ios, desktop, server
+- Check: add a 2-line note → the row shows line 1 and the editor shows both.
+
+### ITM-4 Item link
+
+- Does: An http(s) link per item. The row shows the host, and tapping opens it. Anything else: "URL must start with http:// or https://".
+- Surfaces: web, ios, desktop, server
+- Check: set `https://example.com/x` → the row shows example.com and opens it; `ftp://x` → the error.
+
+### ITM-5 Edit an item
+
+- Does: The editor has name, notes, link, tag, attachments and the kind's fields (count and step, amount, stage), plus Delete.
+- Surfaces: web, ios, desktop, server
+- Check: open an item → rename it and change the step → both are saved after a reload.
+
+### ITM-6 Delete an item
+
+- Does: Swipe, × or the editor deletes it, with a confirmation on the phone.
+- Surfaces: web, ios, desktop, server
+- Check: delete → the row is gone after a reload.
+
+### ITM-7 Duplicate an item
+
+- Does: Copies every field. A ticked item's copy starts unticked; Done cards stay Done.
+- Surfaces: web, ios, desktop, server
+- Check: duplicate a ticked item → a new unticked row with the same fields.
+
+### ITM-8 Copy a field
+
+- Does: Copy title, Copy notes, Copy link or Copy value from the item's menu.
+- Surfaces: web, ios, desktop
+- Check: Copy title → the clipboard holds the name.
+
+### ITM-9 Select several items
+
+- Does: Select mode with a count. Duplicate, Tag or Clear tag, Complete, Reopen, or Delete with a confirmation.
+- Surfaces: web, ios, desktop, server
+- Check: select 2 → Complete → both ticked; select 2 → Delete → confirm → gone.
+
+### ITM-10 Complete all and reopen all
+
+- Does: List-wide, with a confirmation. Kanban cards move to Done or back to To Do.
+- Surfaces: web, ios, desktop, server
+- Check: Complete all on a 3-item list → 3 of 3 done; Reopen all → 0 of 3.
+
+### ITM-11 Delete completed
+
+- Does: Removes ticked items and Done cards across the list, after a confirmation.
+- Surfaces: web, ios, desktop, server
+- Check: 2 ticked of 3 → Delete completed → 1 left.
+
+### ITM-12 Group items by tag
+
+- Does: With tags present, sections in tag-name order, then "No Tag".
+- Surfaces: web, ios, desktop
+- Check: 2 tagged and 1 untagged → two sections with "No Tag" last.
+
+### ITM-13 Change an item's kind in a Multi list
+
+- Does: Switch one item between Simple, Stepper, Calculator and Kanban, converting its state.
+- Surfaces: web, ios, desktop, server
+- Check: change a Simple item to Calculator → an amount control appears at 0.
+
+### ITM-14 Reorder items by hand
+
+- Does: Drag items into your own order. Choosing it sets the list's sort to Manual. On the web it uses ui-sdk's reorder behavior; the keyboard can move a row too.
+- Surfaces: web, ios, desktop, server
+- Check: drag the third item to the top → the order holds after a reload and on the other surface; keyboard: move a row up → it moves and is announced.
+
+### ITM-15 "Changed elsewhere" protection
+
+- Does: Saving an edit made on a stale item says "This item changed elsewhere. Review it and save again." instead of overwriting. Ticks and steps are exempt: the latest one wins.
+- Surfaces: web, ios, desktop, server
+- Check: edit the same item's name in two tabs → the second save shows the message and keeps the newer name.
+
+### ITM-16 Safe retries for adds
+
+- Does: An add that's sent twice, after a retry or an offline replay, makes one item. Each add carries an ID made on the device.
+- Surfaces: web, ios, desktop, server
+- Check: server: send the same add twice → one item; web: drop the first response → the retry → one row.
+
+### ITM-17 Haptics
+
+- Does: Stepper ± and ticking give a light tap.
+- Surfaces: ios
+- Check: phone: the script ticks and steps with the haptics adapter recording → one tap each.
+
+### ITM-18 "Create another" in the editor
+
+- Does: The full editor has a "Create another" switch. With it on, saving clears the form for the next item instead of closing.
+- Surfaces: web, ios, desktop
+- Check: turn on Create another, save 2 items → both exist and the editor stays open and empty.
+
+## List kinds
+
+### KND-1 Simple (site promises this)
+
+- Does: Tick things off.
+- Surfaces: web, ios, desktop, server
+- Check: add and tick → "1 of 1 done".
+
+### KND-2 Stepper (site promises this)
+
+- Does: Each row has −/+ by its step (Eggs by 6). Counts and steps can be decimals (a 0.5 kg step, 1.5 litres) and never go below 0.
+- Surfaces: web, ios, desktop, server
+- Check: a new item starts at 1; set the step to 6 → + twice → 13; set the step to 0.5 → − → 12.5; − at 0 stays 0.
+
+### KND-3 Calculator (site promises this)
+
+- Does: An amount per row, negatives allowed ("A refund is just a minus"), with a total (LST-13).
+- Surfaces: web, ios, desktop, server
+- Check: 420, 35 and −12 → Total 443.
+
+### KND-4 Reverse signs
+
+- Does: Flips every amount in a Calculator list (expense ↔ income), hidden rows included, after a confirmation.
+- Surfaces: web, ios, desktop, server
+- Check: 420 and −12 → Reverse signs → −420 and 12.
+
+### KND-5 Kanban (site promises this)
+
+- Does: Stages To Do, Doing and Done. Web: drag between columns, or Space and the arrow keys with spoken announcements. Phone: a stage pill moves a card to the next stage.
+- Surfaces: web, ios, desktop, server
+- Check: web: drag a card from To Do to Doing → it stays after a reload; keyboard: Space, →, Space → the card moves and is announced. Phone: tap the pill → the card moves.
+
+### KND-6 Multi (site promises this)
+
+- Does: Each item picks its own kind in one list. An item added without a kind is Simple.
+- Surfaces: web, ios, desktop, server
+- Check: add one item of each kind → each row shows its own control.
+
+## Tags
+
+### TAG-1 Per-list tags
+
+- Does: Create, rename and delete tags inside a list. Names are unique ignoring case. Deleting a tag untags its items. Up to 100 per list. There are no global tags and no tag colours.
+- Surfaces: web, ios, desktop, server
+- Check: create "Home", then "home" → "A tag already uses this name."; delete "Home" → its items have no tag.
+
+### TAG-2 One tag per item
+
+- Does: Set it in the editor, with a new tag made on the spot, or in bulk (ITM-9).
+- Surfaces: web, ios, desktop, server
+- Check: in the editor, type a new tag name → the tag is created and set.
+
+### TAG-3 Filter by tag
+
+- Does: Show only the items with one tag.
+- Surfaces: web, ios, desktop
+- Check: 2 items tagged "Home" and 1 untagged → filter by Home → 2 rows; clear → 3.
+
+## Search
+
+### SRC-1 Search everything
+
+- Does: 3 or more characters. Matches list names, item names and notes, and tag names. Up to 50 results, then "Refine your search to see more matches." Opening a result shows the item, even when completed items are hidden.
+- Surfaces: web, ios, desktop, server
+- Check: "milk" → the item with its list name; "mi" → no request; open a ticked result in a list that hides completed items → the item shows.
+
+## Sharing
+
+### SHR-1 Invite someone to a list (site promises this)
+
+- Does: The owner invites a person by email address. They see the invitation after signing in with that email. Both accounts need a verified email (ACC-13).
+- Surfaces: web, ios, desktop, server
+- Check: A invites B's email → B signs in → B sees the invitation.
+
+### SHR-2 Accept or decline invitations
+
+- Does: "Pending invitations" sits at the top of Your lists, with the list name, "From {owner}", and Accept or Decline.
+- Surfaces: web, ios, desktop, server
+- Check: B accepts → the list appears for B with A's items; a second invite, declined → it disappears.
+
+### SHR-3 See who's on a list
+
+- Does: Members shows the owner and the editors.
+- Surfaces: web, ios, desktop, server
+- Check: after B accepts, both see the owner A and the editor B.
+
+### SHR-4 Remove a collaborator
+
+- Does: The owner removes one editor after a confirmation.
+- Surfaces: web, ios, desktop, server
+- Check: A removes B → B's next load of the list → not found.
+
+### SHR-5 Leave a shared list
+
+- Does: An editor leaves after a confirmation. The owner can't leave.
+- Surfaces: web, ios, desktop, server
+- Check: B leaves → the list is gone for B and unchanged for A.
+
+### SHR-6 Cancel a pending invitation
+
+- Does: The owner withdraws an invitation that hasn't been accepted.
+- Surfaces: web, ios, desktop, server
+- Check: A cancels → B's invitation disappears.
+
+### SHR-7 Stop sharing
+
+- Does: The owner removes every editor and invitation at once.
+- Surfaces: web, ios, desktop, server
+- Check: stop sharing → Members shows only the owner.
+
+### SHR-8 Shared badge
+
+- Does: Rows of shared lists say "Shared".
+- Surfaces: web, ios, desktop, server
+- Check: share a list → its row says Shared for both people.
+
+### SHR-9 Roles: owner and editor
+
+- Does: Editors add, edit and delete items, tags and attachments. Only the owner changes list settings, converts, deletes or manages sharing ("Only the list owner can make this change.").
+- Surfaces: web, ios, desktop, server
+- Check: server: as B, rename the list → 403 `forbidden`; add an item → saved.
+
+### SHR-10 Email the invitee
+
+- Does: An invitation also sends an email, in the invitee's language, with a link to Tastik.
+- Surfaces: server
+- Check: server: invite → the local mailer holds one email to the invitee with the list name and the owner's name.
+  - Integration: the email arrives through Resend.
+
+### SHR-11 See others' changes on refresh
+
+- Does: Shared lists refresh on focus and with pull to refresh.
+- Surfaces: web, ios, desktop
+- Check: B adds an item → A switches back to the tab → the item is there.
+
+### SHR-12 "Shared with Me" and "Shared by Me"
+
+- Does: Two views: lists others share with you, and lists you share.
+- Surfaces: web, ios, desktop, server
+- Check: A shares one list and B shares one with A → A's Shared with Me has B's list and Shared by Me has A's.
+
+### SHR-13 Live updates
+
+- Does: Others' changes appear on an open list without a refresh. One Cloudflare Durable Object per list holds a live connection to each open screen.
+- Surfaces: web, ios, desktop, server
+- Check: A and B open the same list; B adds and ticks an item → A sees both within 2 seconds without refreshing.
+
+## Attachments
+
+### ATT-1 Attach files and photos to an item
+
+- Does: Several files per item, any type, up to 25 MiB each, filename 1–255 characters. For example, screenshots on a side-project item.
+- Surfaces: web, ios, desktop, server
+- Check: attach two images to one item → both appear; a 26 MiB file → "too large".
+
+### ATT-2 Take a photo or paste a screenshot
+
+- Does: Phone: camera or photo library. Web and desktop: paste, drag and drop, or a file picker.
+- Surfaces: web, ios, desktop
+- Check: web: paste an image into the item → an attachment is made. Phone: pick a photo from the library → an attachment is made.
+
+### ATT-3 See an item's attachments
+
+- Does: Name, type, size and who added it.
+- Surfaces: web, ios, desktop, server
+- Check: an item with 2 files → both are listed with their sizes and who added them.
+
+### ATT-4 Open or download an attachment
+
+- Does: Opens the file in a viewer, or downloads it.
+- Surfaces: web, ios, desktop, server
+- Check: open → the bytes match the uploaded file.
+
+### ATT-5 Image thumbnails
+
+- Does: A small preview for images up to 20 MiB.
+- Surfaces: web, ios, desktop, server
+- Check: upload a PNG → the item shows its thumbnail.
+
+### ATT-6 Attachment badge on rows
+
+- Does: The row shows a file count, and whether one of the files is an image.
+- Surfaces: web, ios, desktop, server
+- Check: an item with 1 image → the badge shows 1 with the image marker.
+
+### ATT-7 Delete an attachment
+
+- Does: Any member deletes it for everyone. The stored file is removed later.
+- Surfaces: web, ios, desktop, server
+- Check: delete → gone for both members; after the cleanup job runs, the stored object is gone.
+
+### ATT-8 Storage cap per account
+
+- Does: 5 GB per account, 500 MB during the free week. Files in a shared list count against the list's owner.
+- Surfaces: server
+- Check: server: an upload past the cap → `storage_limit_exceeded`; during the trial the cap is 500 MB.
+
+## Import and export
+
+### IMP-1 Bring my v4 lists into my account
+
+- Does: Once, on the iPhone or iPad that has the v4 data.
+  - Reads v4's local SQLite (lists, tags, items and their settings).
+  - Shows "Lists: n / Items: n" and imports them with new IDs.
+  - Negative stepper values become 0, and the import says how many rows changed.
+  - A second try returns the first receipt ("You can import once into this account").
+  - Lists shared with you over iCloud aren't included; their owners import and share again.
+  - Someone who never paid can import and read before subscribing. Editing needs the subscription or the free week.
+- Surfaces: ios, server
+- Check: server: a seeded import payload → the counts match; the same payload again → the same receipt.
+  - iOS simulator: a seeded v4 install → sign in → Import → the server's list, item and tag counts match the seed.
+
+### IMP-2 Offer the import
+
+- Does: At first launch when v4 data exists (with "Not now"), and in Settings until it's done.
+- Surfaces: ios
+- Check: iOS simulator: a seeded device after sign-in → the import offer shows; Not now → it's still in Settings.
+
+### IMP-6 Copy a list as Markdown
+
+- Does: `# Name`, then `- [ ]` and `- [x]` rows, Kanban stages, values, and tag, notes and link as sub-bullets. It follows Show completed. It works on a lapsed subscription.
+- Surfaces: web, ios, desktop
+- Check: copy a 3-item list → the clipboard matches the expected Markdown.
+
+## AI and assistants
+
+All AI goes through one integration built on TanStack AI. The model vendor isn't chosen yet, so every check uses the local adapter.
+
+### AI-1 Connect an AI assistant (site promises this)
+
+- Does: An assistant connects to Tastik's MCP server with OAuth. The consent screen "Connect Tastik" lets the person choose read only, or read and change.
+- Surfaces: web, server
+- Check: server: an MCP client completes OAuth with read only → reads work and writes are refused; with read and change → writes work.
+  - web: the consent screen shows both choices in both languages.
+
+### AI-2 Assistant makes a list from a message (site promises this)
+
+- Does: One tool call creates a list with its items and tags.
+- Surfaces: server
+- Check: server: an MCP client calls create list with 3 items and a tag → the list exists with them.
+
+### AI-3 Assistant adds, changes and ticks items (site promises this)
+
+- Does: Tools add items, change them and tick them.
+- Surfaces: server
+- Check: server: add 2 items, rename one, tick the other → the list shows the changes.
+
+### AI-4 Assistant attaches a file (site promises this)
+
+- Does: The assistant uploads a file to an item, through a short-lived upload link.
+- Surfaces: server
+- Check: server: request an upload link, upload a PNG → the item has the attachment.
+
+### AI-5 Assistant finds anything you keep (site promises this)
+
+- Does: Search tools over lists, items and tags.
+- Surfaces: server
+- Check: server: search "milk" through MCP → the same results as SRC-1.
+
+### AI-6 Disconnect an assistant
+
+- Does: Account lists connected assistants. Disconnect revokes their access.
+- Surfaces: web, ios, desktop, server
+- Check: disconnect → the assistant's next call is refused.
+
+### AI-7 Smart Add
+
+- Does: A messy note ("milk, a dozen eggs, 2 coffee 8.90") becomes typed items with values. If the model fails, it becomes one plain item. Each account has a monthly cap.
+- Surfaces: web, ios, desktop, server
+- Check: server: the local model returns 3 typed items → 3 items with their values; a model error → one plain item; past the cap → `ai_limit_reached`.
+
+### AI-8 Describe a list
+
+- Does: "Packing for a beach weekend" becomes a ready list: name, kind, icon and 4–12 items.
+- Surfaces: web, ios, desktop, server
+- Check: the local model returns a list → it opens with its items.
+
+### AI-9 Dictation in the add field
+
+- Does: A mic button fills quick add. The phone uses its own speech recognition, so audio never reaches the server. Web and desktop use the browser's speech recognition and hide the button where there is none.
+- Surfaces: web, ios, desktop
+- Check: phone and web: the local speech adapter returns "milk" → quick add holds "milk"; with no speech support → no mic button.
+
+## Widget, Siri and Shortcuts
+
+### WGT-1 List widget on the Home Screen (site promises this)
+
+- Does: Pick a list. The widget shows its rows by size. Tick, step ± and advance a Kanban card from the widget; "+" opens quick add.
+- Surfaces: ios
+- Check: iOS simulator: add the widget for a seeded list → it shows the rows; tick one → the server has it ticked.
+
+### SIRI-1 Add an item by voice (site promises this)
+
+- Does: "Add to Tastik" asks "Which list?" and "What item?", then says "Added." It offers the most recent list first.
+- Surfaces: ios
+- Check: iOS simulator: run the Add Item shortcut with a list and "milk" → the item exists.
+
+### SIRI-2 Open a list by voice (site promises this)
+
+- Does: "Open {list} in Tastik".
+- Surfaces: ios
+- Check: iOS simulator: run the Open List shortcut → that list opens.
+
+### SIRI-3 More Shortcuts actions
+
+- Does: Create a list, add several items, read a list, tick an item, set a count, move a card, edit an item and rename a list.
+- Surfaces: ios
+- Check: iOS simulator: run each action once against a seeded list → the server shows each change.
+
+### SIRI-4 Spotlight and Apple Intelligence
+
+- Does: Lists and items show in Spotlight, and Siri can act on the list on screen.
+- Surfaces: ios
+- Check: iOS simulator: search Spotlight for a list name → the list; tapping it opens the list.
+
+## Settings
+
+### SET-1 Settings
+
+- Does: Account, Import (iOS), Rate Tastik, Support, Privacy and Terms.
+- Surfaces: web, ios, desktop
+- Check: open Settings → every row opens its destination.
+
+### SET-2 Rate Tastik and the review prompt
+
+- Does: A Rate Tastik row, and an automatic review prompt after 10 actions on 7 different days, at most once every 180 days.
+- Surfaces: ios
+- Check: phone: the local review adapter records one prompt after the 10th action on the 7th day, and none again inside 180 days.
+
+### SET-4 English and Brazilian Portuguese, following the device
+
+- Does: Every screen and every email (reset, verification, invitation) comes in en and pt-BR.
+- Surfaces: web, ios, desktop, server, site
+- Check: device or browser in pt-BR → the screens use the pt-BR words (Simples, Contador, Calculadora, Kanban, Misto); a reset email for a pt-BR account is in Portuguese.
+
+### SET-5 Light and dark follow the system
+
+- Does: No switch in the app.
+- Surfaces: web, ios, desktop
+- Check: emulate dark → the dark theme applies.
+
+## Onboarding
+
+### ONB-1 New onboarding
+
+- Does: A first-run flow designed from scratch, with a PostHog funnel that shows where people drop. The flow is proposed to the owner and approved before it's built. Its check is written with it.
+- Surfaces: web, ios, desktop
+- Check: written with the approved flow. Each step sends its funnel event.
+
+### ONB-5 Try a list on the site (site promises this)
+
+- Does: One demo per kind. You can tick, step, edit amounts, add and drag. "Try it. Nothing here is saved."
+- Surfaces: site
+- Check: verify-tastik-site: drag a kanban card, step Eggs +6 → the progress and total update; reload → reset.
+
+## Platform
+
+### PLT-1 One Worker serves `/api` and the web app at `/app`
+
+- Does: Deep links like `/app/lists/<id>` load directly. Each environment has one Worker: local per run, development at `dev.tastik.fabiofiorita.com`, and production at `tastik.fabiofiorita.com`.
+- Surfaces: web, server
+- Check: web: load `/app/lists/<id>` directly → the list, or sign-in and then the list.
+
+### PLT-2 iPhone and iPad app (site promises this)
+
+- Does: The Expo app, with a layout for iPad. It ships as the update of the existing App Store app (`com.fabiofiorita.Tastik`).
+- Surfaces: ios
+- Check: iOS simulator, iPhone and iPad: sign in, open a list, add an item.
+
+### PLT-4 Mac app (site promises this)
+
+- Does: Electron wraps the web app on macOS. The session is encrypted on disk, and links open in the browser.
+- Surfaces: desktop
+- Check: verify-tastik-desktop: sign in; the session survives a restart; an external link opens in the browser.
+
+### PLT-6 Lists on every device (site promises this)
+
+- Does: The server keeps the lists, so every device sees the same ones.
+- Surfaces: web, ios, desktop, server
+- Check: add an item on the phone → the web shows it.
+
+### PLT-7 Read lists offline
+
+- Does: The apps keep the last copy of each list they showed. With no connection, lists open with a calm "You're offline" note. The web app has a service worker, so `/app` opens without a connection.
+- Surfaces: web, ios, desktop
+- Check: web: open a list, go offline, reload → the list shows with the note. Phone: the same with the network off.
+
+### PLT-8 Keyboard shortcuts
+
+- Does: New list, new item, find, save, refresh and Escape to close.
+- Surfaces: web, desktop, ios (iPad keyboard)
+- Check: web: press N on Your lists → the new-list field has focus; ⌘F or Ctrl+F → search.
+
+### PLT-9 App deep links
+
+- Does: `tastik://lists/<id>` opens a list in the phone and desktop apps.
+- Surfaces: ios, desktop
+- Check: phone: open `tastik://lists/<id>` → that list. Desktop: the same link → that list.
+
+### PLT-11 Analytics and error reporting
+
+- Does: PostHog through two separate integrations, not tied to the account. Release builds refuse the local adapters.
+- Surfaces: web, ios, desktop, site
+- Check: a production build with the local adapter fails; create a list → a `list_created` event is sent.
+
+### PLT-12 Marketing site
+
+- Does: Home, privacy, terms and support in en and pt-BR, `/llms.txt`, and a sitemap with hreflang. The copy matches what ships: sign-in with Apple, Google or a password, no emailed codes.
+- Surfaces: site
+- Check: verify-tastik-site: `/`, `/pt-BR`, `/privacy`, `/terms` and `/support` load in both themes and at both widths; privacy and terms describe password, Apple and Google sign-in.
+
+### PLT-13 Support by email
+
+- Does: Settings links to the support address.
+- Surfaces: web, ios, desktop, site
+- Check: Settings → Support opens a mail draft to the support address.
+
+### PLT-14 Install the web app
+
+- Does: The browser offers to install Tastik, so people on Windows and Linux get an app window and an icon. It has the name, icons and colours of the app.
+- Surfaces: web
+- Check: web: the manifest loads with name, icons and `display: standalone`, and Chrome reports the app as installable.
+
+### PLT-15 Tick, step and add offline
+
+- Does: With no connection, ticks, steps and adds work and wait on the device. When the connection returns they're sent in order. A tick or step sent later replaces one made meanwhile. Everything else waits for a connection.
+- Surfaces: web, ios, desktop, server
+- Check: web: go offline, tick an item, step another, add one → back online → the server has all three; reload → still there. Phone: the same with the network off, then the app relaunched before reconnecting.
+
+## Later
+
+Not in the first release:
+
+- **IMP-7 Export the whole account:** a JSON or CSV download of every list.
+- **WGT-2 Lock Screen and StandBy widgets.**
+- **WGT-3 Control Center controls:** Add Item and Open List.
+- **PLT-10 Web links open the phone app:** Universal Links.
+
+## Appendix: v4 data to the server (for IMP-1)
+
+| v4 SQLite                                                         | Server                            | Note                                                                                  |
+| ----------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
+| `lists.name`, `type` (simple, calculator, stepper, kanban, multi) | list name, kind                   | A blank name becomes "Untitled List".                                                 |
+| `lists.icon` (SF Symbol), `color` (hex integer)                   | icon, colour                      | Symbols map to the Lucide set; colours to the nearest of the palette.                 |
+| `lists.status` (active, archived)                                 | —                                 | Archived lists import as ordinary lists.                                              |
+| `lists.sort_by`, `sort_ascending`, `show_completed`               | per-person list preferences       | LST-11, LST-14                                                                        |
+| `lists.hide_checkbox`, `show_total`                               | list settings                     | LST-12, LST-13                                                                        |
+| `list_tags.name`                                                  | tag                               | Duplicates merge, ignoring case.                                                      |
+| `items.name`, `notes`, `url`, `tag_id`                            | item fields                       | `tag_id` isn't a foreign key in v4; a dangling tag is dropped.                        |
+| `items.type` (Multi only)                                         | item kind                         |                                                                                       |
+| `items.completed`; `status` (todo, in_progress, done)             | ticked; stage (todo, doing, done) | `in_progress` becomes `doing`.                                                        |
+| `items.value`, `step` (REAL)                                      | count and step, or amount         | Decimals carry over; a negative count becomes 0 and is counted in the import summary. |
+| `created_at`, `updated_at` (Unix ms)                              | timestamps                        | Kept.                                                                                 |
