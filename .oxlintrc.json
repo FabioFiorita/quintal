@@ -183,6 +183,38 @@
           }
         ]
       }
+    },
+    {
+      "files": ["apps/*/{mobile,client,contracts,i18n}/src/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}", "**/testing.ts"],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          {
+            "property": "toSorted",
+            "message": "Hermes, the engine the mobile app runs on, has no Array.prototype.toSorted, and Node tests can't catch it. Copy and sort instead: [...items].sort(compare)."
+          },
+          {
+            "object": "Array",
+            "property": "fromAsync",
+            "message": "Hermes, the engine the mobile app runs on, has no Array.fromAsync, and Node tests can't catch it. Collect with for await...of into an array."
+          },
+          {
+            "object": "crypto",
+            "message": "Hermes, the engine the mobile app runs on, has no global crypto object, and Node tests can't catch it. Use Math.random for local and test data, or take the random function as an option and pass expo-crypto's from the app."
+          },
+          {
+            "object": "Intl",
+            "property": "Segmenter",
+            "message": "Hermes, the engine the mobile app runs on, has no Intl.Segmenter, and Node tests can't catch it. Split text another way, or ask the owner before adding a polyfill."
+          },
+          {
+            "object": "RegExp",
+            "property": "escape",
+            "message": "Hermes, the engine the mobile app runs on, has no RegExp.escape, and Node tests can't catch it. Escape the pattern with a replace over the special characters."
+          }
+        ]
+      }
     }
   ],
   "ignorePatterns": ["apps/*/web/src/routeTree.gen.ts"],
