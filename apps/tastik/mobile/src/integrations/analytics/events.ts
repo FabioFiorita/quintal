@@ -5,6 +5,7 @@ import { z } from "zod";
 export const screens = [
   "sign-in",
   "lists",
+  "search",
   "list",
   "new-list",
   "edit-list",

@@ -7,6 +7,7 @@ import {
   Ellipsis,
   Minus,
   Plus,
+  Search,
   X,
 } from "lucide-react-native";
 import { withUniwind } from "uniwind";
@@ -20,6 +21,7 @@ const icons = {
   more: withUniwind(Ellipsis),
   minus: withUniwind(Minus),
   plus: withUniwind(Plus),
+  search: withUniwind(Search),
   sort: withUniwind(ArrowUpDown),
 } as const;
 

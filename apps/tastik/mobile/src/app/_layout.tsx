@@ -98,6 +98,11 @@ function Navigator() {
           listeners={{ focus: () => analytics.screenViewed({ screen: "list", locale }) }}
         />
         <Stack.Screen
+          name="search"
+          options={{ title: t("search.title"), headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "search", locale }) }}
+        />
+        <Stack.Screen
           name="new-list"
           options={{ title: t("lists.new"), presentation: "modal", headerLargeTitle: false }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "new-list", locale }) }}
