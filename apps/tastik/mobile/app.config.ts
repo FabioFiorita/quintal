@@ -1,0 +1,88 @@
+import type { ExpoConfig } from "expo/config";
+
+const variants = {
+  development: { name: "Tastik Dev", id: "com.fabiofiorita.tastik.dev", scheme: "tastik-dev" },
+  preview: {
+    name: "Tastik Preview",
+    id: "com.fabiofiorita.tastik.preview",
+    scheme: "tastik-preview",
+  },
+} as const;
+
+function variant(name = "development") {
+  if (name === "development" || name === "preview") return variants[name];
+  throw new Error(
+    `Tastik mobile has no "${name}" build yet. The App Store identity for release is the owner's decision.`,
+  );
+}
+
+const identity = variant(process.env.APP_VARIANT);
+const projectId = "4a325180-d8c3-4541-b7f8-a92f1ab8d3ae";
+const font = (weight: string) =>
+  `node_modules/@expo-google-fonts/schibsted-grotesk/${weight}/SchibstedGrotesk_${weight}.ttf`;
+const weights = ["400Regular", "500Medium", "600SemiBold", "700Bold"];
+
+const config: ExpoConfig = {
+  name: identity.name,
+  slug: "tastik",
+  owner: "fabiofiorita",
+  version: "1.0.0",
+  scheme: identity.scheme,
+  platforms: ["ios", "android"],
+  userInterfaceStyle: "automatic",
+  icon: "./assets/icon.png",
+  backgroundColor: "#f4efe6",
+  ios: {
+    bundleIdentifier: identity.id,
+    supportsTablet: true,
+    config: { usesNonExemptEncryption: false },
+  },
+  android: {
+    package: identity.id,
+    adaptiveIcon: {
+      foregroundImage: "./assets/adaptive-foreground.png",
+      monochromeImage: "./assets/adaptive-foreground.png",
+      backgroundColor: "#f4efe6",
+    },
+  },
+  plugins: [
+    "expo-router",
+    "expo-localization",
+    "expo-secure-store",
+    "expo-web-browser",
+    "expo-dev-client",
+    [
+      "expo-font",
+      {
+        android: {
+          fonts: [
+            {
+              fontFamily: "Schibsted Grotesk",
+              fontDefinitions: weights.map((weight) => ({
+                path: font(weight),
+                weight: Number(weight.slice(0, 3)),
+              })),
+            },
+          ],
+        },
+        ios: { fonts: weights.map(font) },
+      },
+    ],
+    [
+      "expo-splash-screen",
+      {
+        image: "./assets/splash.png",
+        imageWidth: 160,
+        resizeMode: "contain",
+        backgroundColor: "#f4efe6",
+        dark: { image: "./assets/splash-dark.png", backgroundColor: "#1b1a17" },
+      },
+    ],
+  ],
+  experiments: { typedRoutes: true, reactCompiler: true },
+  runtimeVersion: { policy: "fingerprint" },
+  updates: { url: `https://u.expo.dev/${projectId}`, fallbackToCacheTimeout: 5000 },
+  extra: { eas: { projectId } },
+};
+
+export default config;

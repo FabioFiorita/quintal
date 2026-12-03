@@ -2,7 +2,7 @@
 
 Tastik keeps the lists people keep: what to buy, what to pack, what a trip cost, what's left to do. Lists have no dates, and each one takes one of five kinds: simple, stepper, calculator, kanban or multi.
 
-Verify marketing-site changes with the [verify-tastik-site skill](../../.agents/skills/verify-tastik-site/SKILL.md), and web app changes with the [verify-tastik-web skill](../../.agents/skills/verify-tastik-web/SKILL.md).
+Verify marketing-site changes with the [verify-tastik-site skill](../../.agents/skills/verify-tastik-site/SKILL.md), web app changes with the [verify-tastik-web skill](../../.agents/skills/verify-tastik-web/SKILL.md), and mobile app changes on the Android emulator with the [verify-tastik-mobile skill](../../.agents/skills/verify-tastik-mobile/SKILL.md).
 
 ## Hosting
 

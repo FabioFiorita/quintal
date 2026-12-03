@@ -38,11 +38,11 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/src/integrations/analytics/posthog.ts" },
+    unless: { files: "apps/*/mobile/src/integrations/{analytics,error-reporting}/posthog.ts" },
     mode: "deny",
     modules: /^posthog-react-native(?:\/|$)/,
     message:
-      "Only mobile src/integrations/analytics/posthog.ts may import the PostHog React Native SDK.",
+      "Only mobile src/integrations/analytics/posthog.ts and src/integrations/error-reporting/posthog.ts may import the PostHog React Native SDK.",
   },
   {
     files: "**/*",
@@ -112,7 +112,7 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: `apps/*/mobile/**/${source}`,
-    unless: { files: "apps/*/mobile/src/ui/**" },
+    unless: { files: "apps/*/mobile/{src/ui/**,metro.config.cjs}" },
     mode: "deny",
     modules:
       /^(?:@expo\/ui|nativewind|uniwind|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
