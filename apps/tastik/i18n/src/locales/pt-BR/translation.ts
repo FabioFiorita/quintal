@@ -266,4 +266,6 @@ export default {
   "signInEmail.subject": "Seu código para entrar no Tastik: {{code}}",
   "signInEmail.body":
     "Seu código para entrar no Tastik é {{code}}. Ele vale por 5 minutos. Se você não pediu, pode ignorar este e-mail.",
+  "signOut.confirm": "Sair de {{email}}?",
+  "signOut.detail": "Suas listas continuam na sua conta.",
 } as const satisfies Record<keyof typeof en, string>;

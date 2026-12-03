@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Ellipsis, Minus, Plus } from "lucide-react-native";
+import { Check, ChevronRight, Ellipsis, LogOut, Minus, Plus } from "lucide-react-native";
 import { withUniwind } from "uniwind";
 
 const icons = {
@@ -7,6 +7,7 @@ const icons = {
   more: withUniwind(Ellipsis),
   minus: withUniwind(Minus),
   plus: withUniwind(Plus),
+  signOut: withUniwind(LogOut),
 } as const;
 
 export type IconName = keyof typeof icons;

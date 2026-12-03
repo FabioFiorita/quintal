@@ -1,0 +1,21 @@
+import { createTastikClient, type SessionStore, type TastikClient } from "@tastik/client";
+import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";
+
+const sessionKey = "tastik.session";
+
+export const secureSessionStore: SessionStore = {
+  get: () => getItemAsync(sessionKey),
+  set: (token) => (token ? setItemAsync(sessionKey, token) : deleteItemAsync(sessionKey)),
+};
+
+export function startClient(): TastikClient {
+  const server = process.env.EXPO_PUBLIC_TASTIK_SERVER?.trim();
+  if (__DEV__ && !server) {
+    const development = require("./development.ts") as typeof import("./development.ts");
+    return development.developmentClient();
+  }
+  if (!server) {
+    throw new Error("Set EXPO_PUBLIC_TASTIK_SERVER when building the Tastik app for release.");
+  }
+  return createTastikClient(server, { session: secureSessionStore });
+}

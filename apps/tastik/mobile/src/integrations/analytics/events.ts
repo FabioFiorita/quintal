@@ -2,12 +2,13 @@ import { listKinds } from "@tastik/contracts";
 import { locales } from "@tastik/i18n/locales";
 import { z } from "zod";
 
-export const screens = ["lists", "list", "new-list", "edit-list", "edit-item"] as const;
+export const screens = ["sign-in", "lists", "list", "new-list", "edit-list", "edit-item"] as const;
 export type ScreenName = (typeof screens)[number];
 
 export const eventSchemas = {
   screen_viewed: z.object({ screen: z.enum(screens), locale: z.enum(locales) }),
   list_created: z.object({ kind: z.enum(listKinds) }),
+  signed_in: z.object({}),
 };
 
 type EventName = keyof typeof eventSchemas;
@@ -20,6 +21,7 @@ export type AnalyticsEntry = {
 export interface Analytics {
   screenViewed(properties: Events["screen_viewed"]): void;
   listCreated(kind: Events["list_created"]["kind"]): void;
+  signedIn(): void;
 }
 
 export function declaredProperties(event: string, properties: unknown) {
@@ -36,5 +38,6 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
   return {
     screenViewed: (properties) => emit("screen_viewed", properties),
     listCreated: (kind) => emit("list_created", { kind }),
+    signedIn: () => emit("signed_in", {}),
   };
 }

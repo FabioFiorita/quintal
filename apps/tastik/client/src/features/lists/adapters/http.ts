@@ -56,7 +56,7 @@ export function createTastikClient(
         const token = await store.get();
         const headers = new Headers(init?.headers);
         if (token) headers.set("authorization", `Bearer ${token}`);
-        return send(input, { ...init, headers });
+        return send(input, { ...init, headers, credentials: "omit" });
       }
     : (input, init) => send(input, init);
   const { lists, subscription } = hc<TastikApp>(baseUrl, { fetch: request }).api;

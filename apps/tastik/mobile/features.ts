@@ -11,6 +11,7 @@ export function features() {
         return [
           locale,
           {
+            signIn: { title: t("signIn.title"), sendCode: t("signIn.sendCode") },
             lists: { title: t("lists.title"), empty: t("lists.empty") },
             error: { title: t("app.unexpectedError"), retry: t("app.retry") },
           },
