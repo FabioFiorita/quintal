@@ -1,0 +1,29 @@
+{
+  "name": "@tastik/server",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "scripts": {
+    "dev": "wrangler dev --port 8810",
+    "deploy": "wrangler deploy",
+    "typecheck": "pnpm types:generate && tsc && tsc -p tsconfig.node.json",
+    "types:generate": "mkdir -p .wrangler && wrangler types .wrangler/worker.d.ts",
+    "prepare:types": "test -f .wrangler/worker.d.ts || pnpm types:generate",
+    "test": "wrangler deploy --dry-run && vitest run",
+    "openapi:generate": "node scripts/generate-openapi.ts"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "catalog:",
+    "hono": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

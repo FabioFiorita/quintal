@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tastik-server",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "tastik.fabiofiorita.com/api/*", "zone_name": "fabiofiorita.com" }],
+}
