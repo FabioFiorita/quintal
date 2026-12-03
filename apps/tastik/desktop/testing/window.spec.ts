@@ -1,0 +1,41 @@
+import { afterEach, beforeEach, expect, inject, test } from "vitest";
+import type { ElectronApplication, Page } from "playwright";
+import { launchDesktop } from "./launch.ts";
+
+let desktop: ElectronApplication;
+let page: Page;
+
+beforeEach(async () => {
+  desktop = await launchDesktop(inject("desktopApp"), inject("electronSandboxMode"), {
+    args: ["--lang=en-US"],
+  });
+  page = await desktop.firstWindow();
+});
+
+afterEach(() => desktop.close());
+
+const heading = () => page.getByRole("heading", { level: 1 });
+
+test("opens the lists in a Tastik window and makes a list there", async () => {
+  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  expect(await page.title()).toBe("Tastik");
+  await page.getByRole("textbox", { name: "List name" }).fill("Groceries");
+  await page.getByRole("button", { name: "Create list" }).click();
+  await expect.poll(() => heading().textContent()).toBe("Groceries");
+  expect(page.url()).toMatch(/^tastik:\/\/app\/lists\/[\w-]+$/);
+});
+
+test("reopens any screen's address", async () => {
+  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  await page.goto("tastik://app/nowhere");
+  await expect.poll(() => heading().textContent()).toBe("There's nothing here.");
+});
+
+test("keeps the window inside the app", async () => {
+  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  await page.evaluate(() => location.assign("https://outside.invalid/"));
+  await page.evaluate(() => window.open("https://outside.invalid/"));
+  expect(page.url()).toBe("tastik://app/");
+  expect(desktop.windows()).toHaveLength(1);
+  expect(await page.evaluate("window.__tastik.errors()")).toEqual([]);
+});

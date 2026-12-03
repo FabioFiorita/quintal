@@ -1,0 +1,48 @@
+import { execFile } from "node:child_process";
+import { copyFile, mkdir, rm, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { parseArgs, promisify } from "node:util";
+
+const exec = promisify(execFile);
+export const desktopDirectory = resolve(import.meta.dirname, "..");
+const root = resolve(desktopDirectory, "../../..");
+
+export async function buildDesktop(directory: string, { development = false } = {}) {
+  await rm(directory, { recursive: true, force: true });
+  await mkdir(directory, { recursive: true });
+  await exec(
+    "pnpm",
+    ["--filter", "@tastik/web", "build", "--outDir", join(directory, "renderer"), "--emptyOutDir"],
+    {
+      cwd: root,
+      env: {
+        ...process.env,
+        NODE_ENV: "production",
+        TASTIK_WEB_BASE: "/",
+        VITE_TASTIK_INTEGRATIONS: development ? "local" : "posthog",
+      },
+    },
+  );
+  for (const file of ["main.mjs", "files.mjs"]) {
+    await copyFile(join(desktopDirectory, "src", file), join(directory, file));
+  }
+  await writeFile(
+    join(directory, "package.json"),
+    JSON.stringify({
+      name: "tastik",
+      productName: "Tastik",
+      version: "0.1.0",
+      description: "Lists that tick, count, add up and move along.",
+      author: "Fábio Fiorita",
+      license: "PolyForm-Strict-1.0.0",
+      type: "module",
+      main: "main.mjs",
+    }),
+  );
+}
+
+if (import.meta.main) {
+  const { values } = parseArgs({ options: { development: { type: "boolean" } } });
+  await buildDesktop(join(desktopDirectory, "dist/app"), values);
+  console.log("Built Tastik desktop in dist/app.");
+}
