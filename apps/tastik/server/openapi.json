@@ -107,7 +107,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -213,7 +219,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -238,7 +250,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -263,7 +281,44 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -544,7 +599,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -569,7 +630,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -679,7 +746,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -704,7 +777,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -729,7 +808,44 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -771,7 +887,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -796,7 +918,44 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -1063,7 +1222,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -1088,7 +1253,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -1113,7 +1284,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -1138,7 +1315,44 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -1407,7 +1621,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -1432,7 +1652,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -1457,7 +1683,44 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -1507,7 +1770,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -1532,7 +1801,44 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -1844,7 +2150,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -1869,7 +2181,13 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },
@@ -1894,7 +2212,44 @@
                         "item_not_found",
                         "item_kind_not_allowed",
                         "list_limit_reached",
-                        "item_limit_reached"
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "invalid_email",
+                        "invalid_code",
+                        "code_expired",
+                        "too_many_attempts",
+                        "too_many_requests"
                       ]
                     }
                   },

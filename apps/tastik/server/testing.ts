@@ -3,15 +3,18 @@ import { limits } from "@tastik/contracts";
 import { getPlatformProxy } from "wrangler";
 import { readMigrations } from "./scripts/migrations.ts";
 import { createApp } from "./src/app.ts";
+import { createAuth } from "./src/features/accounts/auth.ts";
+import type { SignInCodeMessage } from "./src/features/accounts/email.ts";
+import { accountStore } from "./src/features/accounts/store.ts";
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
 import { listStore } from "./src/features/lists/store.ts";
 
-export const testAccount = "account-1";
-export const accountHeader = "x-test-account";
+export const testOrigin = "http://tastik.test";
 
 export async function createTestApp(
   overrides: Partial<Pick<ListsDependencies, "newId" | "now">> & {
     limits?: () => ListsDependencies["limits"] | undefined;
+    onSignInCode?: (message: SignInCodeMessage) => void;
   } = {},
 ) {
   const platform = await getPlatformProxy<Env>({
@@ -26,22 +29,41 @@ export async function createTestApp(
       await db.batch(statements.map((sql) => db.prepare(sql)));
     }
 
+    const sent: SignInCodeMessage[] = [];
+    const blocked = { changes: false, signInCodes: false };
+    const auth = createAuth({
+      database: accountStore(db),
+      secret: "a-test-secret-that-is-long-enough-for-better-auth",
+      baseURL: testOrigin,
+      trustedOrigins: [testOrigin],
+      sendSignInCode: async (message) => {
+        sent.push(message);
+        overrides.onSignInCode?.(message);
+      },
+    });
     const app = createApp();
-    const dependencies: ListsDependencies = {
+    const dependencies = {
+      auth,
+      allowSignInCode: async () => !blocked.signInCodes,
       lists: listStore(db),
       newId: overrides.newId ?? (() => crypto.randomUUID()),
       now: overrides.now ?? (() => new Date().toISOString()),
-      accountId: async (request) => {
-        const account = request.headers.get(accountHeader);
-        return account === null ? testAccount : account || null;
-      },
+      accountId: auth.accountId,
+      allowChange: async () => !blocked.changes,
       get limits() {
         return overrides.limits?.() ?? limits;
       },
     };
     return {
       app,
+      blocked,
+      lastCode(email: string) {
+        return sent.findLast((message) => message.email === email);
+      },
       async reset() {
+        sent.length = 0;
+        blocked.changes = false;
+        blocked.signInCodes = false;
         const { results } = await db
           .prepare("PRAGMA table_list")
           .all<{ schema: string; name: string; type: string }>();

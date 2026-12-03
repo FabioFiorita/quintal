@@ -1,7 +1,13 @@
 import { apiErrorSchema, itemFields, newItemDefaults, type ApiError } from "@tastik/contracts";
 import { OpenAPIHono, z, type Hook } from "@hono/zod-openapi";
 import type { Context } from "hono";
-import { ListsError, type ListRules, type ListsContext, type ListStore } from "../domain.ts";
+import {
+  ListsError,
+  type ListRules,
+  type ListsErrorCode,
+  type ListsContext,
+  type ListStore,
+} from "../domain.ts";
 
 export interface ListsDependencies {
   lists: ListStore;
@@ -9,6 +15,7 @@ export interface ListsDependencies {
   now: () => string;
   accountId: (request: Request) => Promise<string | null>;
   limits: ListRules["limits"];
+  allowChange: (accountId: string) => Promise<boolean>;
 }
 
 export type ListsEnv = { Bindings: ListsDependencies };
@@ -26,6 +33,7 @@ export const errorResponses = {
   401: error("Not signed in"),
   404: error("The list or item doesn't exist for this account"),
   409: error("A fair-use limit was reached"),
+  429: error("Too many changes in the last minute"),
 };
 
 export const json = <Schema extends z.ZodType>(schema: Schema) => ({
@@ -33,7 +41,7 @@ export const json = <Schema extends z.ZodType>(schema: Schema) => ({
   content: { "application/json": { schema } },
 });
 
-export const statusFor: Record<ApiError["error"], 400 | 401 | 404 | 409> = {
+export const statusFor: Record<ListsErrorCode, 400 | 401 | 404 | 409 | 429> = {
   not_signed_in: 401,
   invalid_input: 400,
   item_kind_not_allowed: 400,
@@ -41,6 +49,7 @@ export const statusFor: Record<ApiError["error"], 400 | 401 | 404 | 409> = {
   item_not_found: 404,
   list_limit_reached: 409,
   item_limit_reached: 409,
+  too_many_changes: 429,
 };
 
 const invalidInput: Hook<unknown, ListsEnv, string, unknown> = (result, context) => {
@@ -52,8 +61,11 @@ export function listRoutes() {
 }
 
 export async function listsContext(context: Context<ListsEnv>): Promise<ListsContext> {
-  const { lists, newId, now, accountId, limits } = context.env;
+  const { lists, newId, now, accountId, limits, allowChange } = context.env;
   const ownerId = await accountId(context.req.raw);
   if (!ownerId) throw new ListsError("not_signed_in");
+  if (context.req.method !== "GET" && !(await allowChange(ownerId))) {
+    throw new ListsError("too_many_changes");
+  }
   return { store: lists, rules: { limits, itemFields, newItemDefaults }, ownerId, newId, now };
 }

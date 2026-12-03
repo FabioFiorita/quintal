@@ -241,4 +241,7 @@ export default {
   "error.notFound": "Esta lista foi apagada.",
   "error.itemNotFound": "Este item foi apagado.",
   "error.notSignedIn": "Entre para ver suas listas.",
+  "signInEmail.subject": "Seu código para entrar no Tastik: {{code}}",
+  "signInEmail.body":
+    "Seu código para entrar no Tastik é {{code}}. Ele vale por 5 minutos. Se você não pediu, pode ignorar este e-mail.",
 } as const satisfies Record<keyof typeof en, string>;

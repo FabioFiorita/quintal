@@ -1,5 +1,6 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { healthSchema, type ApiError } from "@tastik/contracts";
+import { authRoute, type AccountsDependencies } from "./features/accounts/routes/auth.ts";
 import { ListsError } from "./features/lists/domain.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
@@ -8,7 +9,7 @@ import { deleteListRoute } from "./features/lists/routes/delete-list.ts";
 import { getListRoute } from "./features/lists/routes/get-list.ts";
 import { listListsRoute } from "./features/lists/routes/list-lists.ts";
 import { moveItemRoute } from "./features/lists/routes/move-item.ts";
-import { statusFor, type ListsEnv } from "./features/lists/routes/shared.ts";
+import { statusFor, type ListsDependencies } from "./features/lists/routes/shared.ts";
 import { updateItemRoute } from "./features/lists/routes/update-item.ts";
 import { updateListRoute } from "./features/lists/routes/update-list.ts";
 
@@ -24,7 +25,7 @@ const health = createRoute({
 });
 
 export function createApp() {
-  return new OpenAPIHono<ListsEnv>()
+  return new OpenAPIHono<{ Bindings: ListsDependencies & AccountsDependencies }>()
     .basePath("/api")
     .onError((error, context) => {
       if (error instanceof ListsError) {
@@ -33,6 +34,7 @@ export function createApp() {
       throw error;
     })
     .openapi(health, (context) => context.json({ status: "ok" as const }, 200))
+    .route("/", authRoute)
     .route("/", listListsRoute)
     .route("/", createListRoute)
     .route("/", getListRoute)

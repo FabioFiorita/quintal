@@ -50,7 +50,8 @@ export type ListsErrorCode =
   | "item_not_found"
   | "item_kind_not_allowed"
   | "list_limit_reached"
-  | "item_limit_reached";
+  | "item_limit_reached"
+  | "too_many_changes";
 
 export class ListsError extends Error {
   readonly code: ListsErrorCode;

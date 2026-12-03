@@ -1,5 +1,8 @@
 import type {
   CreateItem,
+  SendSignInCode,
+  Session,
+  SignIn,
   CreateList,
   Item,
   List,
@@ -20,4 +23,8 @@ export interface TastikClient {
   updateItem(listId: string, itemId: string, input: UpdateItem): Promise<Item>;
   moveItem(listId: string, itemId: string, input: MoveItem): Promise<ListDetail>;
   deleteItem(listId: string, itemId: string): Promise<void>;
+  sendSignInCode(input: SendSignInCode): Promise<void>;
+  signIn(input: SignIn): Promise<Session>;
+  signOut(): Promise<void>;
+  session(signal?: AbortSignal): Promise<Session | null>;
 }
