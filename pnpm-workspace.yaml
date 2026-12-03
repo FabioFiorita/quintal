@@ -8,7 +8,9 @@ catalog:
   astro: 7.4.13
   "@astrojs/react": 7.1.9
   "@babel/core": 8.1.4
+  "@better-auth/expo": 1.7.29
   "@hono/zod-openapi": 1.6.3
+  "@revenuecat/purchases-js": 1.79.0
   "@rolldown/plugin-babel": 0.3.2
   "@shadcn/lint": 0.2.0
   "@tailwindcss/vite": 4.3.5
@@ -24,19 +26,26 @@ catalog:
   "@vitejs/plugin-react": 6.3.0
   "@vitest/browser-playwright": 5.1.2
   babel-plugin-react-compiler: 1.0.0
+  better-auth: 1.7.29
   class-variance-authority: 0.7.1
   cn: 0.5.2
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
   electron: 45.5.0
+  electron-builder: 26.18.0
   expo: 58.1.0
   expo-constants: 58.0.16
   expo-crypto: 58.0.9
   expo-dev-client: 58.0.22
   expo-linking: 58.0.17
   expo-localization: 58.0.5
+  expo-network: 58.0.6
   expo-router: 58.0.33
+  expo-secure-store: 58.0.3
+  expo-web-browser: 58.1.0
   react-native: 0.88.1
+  react-native-purchases: 12.1.0
+  react-native-purchases-ui: 12.1.0
   react-native-safe-area-context: 5.11.1
   react-native-screens: 4.30.1
   hono: 4.13.23
@@ -55,6 +64,7 @@ catalog:
   react-dom: 19.3.1
   tailwindcss: 4.3.5
   typescript: 7.0.2
+  uniwind: 1.14.0
   vite: 8.4.0
   vitest: 5.1.2
   wrangler: 4.169.0
@@ -71,3 +81,4 @@ allowBuilds:
   lefthook: false
   esbuild: false
   workerd: false
+  electron-winstaller: false # Its postinstall only stages Squirrel.Windows installer tools, which no app builds.
