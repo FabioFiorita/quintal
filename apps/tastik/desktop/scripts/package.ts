@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs, promisify } from "node:util";
-import { buildDesktop, desktopDirectory } from "./build.ts";
+import { buildDesktop, desktopDirectory, refuseInMemoryClient } from "./build.ts";
 
 const exec = promisify(execFile);
 const { values } = parseArgs({
@@ -18,6 +18,7 @@ const electron = JSON.parse(
 ) as { version: string };
 
 await buildDesktop(join(desktopDirectory, "dist/app"));
+await refuseInMemoryClient(join(desktopDirectory, "dist/app"));
 const { stdout, stderr } = await exec(
   join(desktopDirectory, "node_modules/.bin/electron-builder"),
   [

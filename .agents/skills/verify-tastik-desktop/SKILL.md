@@ -49,6 +49,15 @@ v posthog
 v stop
 ```
 
+The packaged build talks to the real server at `tastik.fabiofiorita.com`, so
+signing in sends a real code by email. Use an address on `tastik.fabiofiorita.com`
+and read the code through Resend's receiving API. Each run keeps its Electron profile in
+`.verify/tastik-desktop/profiles/<run>`, which outlives `stop`. Running `start` again with the same `--run`
+restarts the app with the same profile, and a new run ID starts clean. The app
+keeps the sign-in token on disk only when the system keyring encrypts it. On a
+headless Linux host the keyring is usually locked, Chromium falls back to its
+fixed key, and the app keeps the token in memory, so a restart signs out there.
+
 The packaged run starts the AppImage with every PostHog host mapped to nowhere,
 so nothing reaches the real project. `inspect` should show `integrations:
 "posthog"`, and `posthog` lists the requests the app tried, each with status 0.

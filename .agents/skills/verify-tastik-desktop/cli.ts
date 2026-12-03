@@ -1,5 +1,5 @@
 import { access, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDesktop, desktopDirectory } from "../../../apps/tastik/desktop/scripts/build.ts";
 import { ensureElectron, sandboxMode } from "../../../apps/tastik/desktop/testing/launch.ts";
@@ -41,7 +41,8 @@ class VerifyTastikDesktop extends VerifyCli {
       "--ozone-platform=headless",
       `--remote-debugging-port=${run.port}`,
       "--remote-debugging-address=127.0.0.1",
-      `--user-data-dir=${join(run.directory, "profile")}`,
+      `--user-data-dir=${join(dirname(run.directory), "profiles", basename(run.directory))}`,
+      "--password-store=gnome-libsecret",
     ];
     if (this.build === "packaged") {
       await writeFile(join(run.directory, "desktop.json"), JSON.stringify({ build: "packaged" }));

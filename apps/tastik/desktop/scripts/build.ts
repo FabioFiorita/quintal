@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { copyFile, mkdir, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs, promisify } from "node:util";
 
@@ -20,11 +20,11 @@ export async function buildDesktop(directory: string, { development = false } = 
         NODE_ENV: "production",
         TASTIK_WEB_BASE: "/",
         VITE_TASTIK_INTEGRATIONS: development ? "local" : "posthog",
-        VITE_TASTIK_API: "local",
+        VITE_TASTIK_API: development ? "local" : "https://tastik.fabiofiorita.com",
       },
     },
   );
-  for (const file of ["main.mjs", "files.mjs"]) {
+  for (const file of ["main.mjs", "files.mjs", "session.mjs", "preload.cjs"]) {
     await copyFile(join(desktopDirectory, "src", file), join(directory, file));
   }
   await writeFile(
@@ -40,6 +40,20 @@ export async function buildDesktop(directory: string, { development = false } = 
       main: "main.mjs",
     }),
   );
+}
+
+const inMemoryClientHook = "__tastikSignInCode";
+
+export async function refuseInMemoryClient(directory: string) {
+  const assets = join(directory, "renderer", "assets");
+  for (const file of await readdir(assets)) {
+    if (!file.endsWith(".js")) continue;
+    if ((await readFile(join(assets, file), "utf8")).includes(inMemoryClientHook)) {
+      throw new Error(
+        `The desktop renderer in ${directory} keeps lists in memory. Release builds sign in and keep lists on the server; package only a build made without --development.`,
+      );
+    }
+  }
 }
 
 if (import.meta.main) {

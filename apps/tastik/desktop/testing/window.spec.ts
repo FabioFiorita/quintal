@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, inject, test } from "vitest";
 import type { ElectronApplication, Page } from "playwright";
+import { refuseInMemoryClient } from "../scripts/build.ts";
 import { launchDesktop } from "./launch.ts";
 
 let desktop: ElectronApplication;
@@ -38,4 +39,26 @@ test("keeps the window inside the app", async () => {
   expect(page.url()).toBe("tastik://app/");
   expect(desktop.windows()).toHaveLength(1);
   expect(await page.evaluate("window.__tastik.errors()")).toEqual([]);
+});
+
+test("lets the app keep a sign-in token through the desktop bridge only", async () => {
+  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  const kept = await page.evaluate(async () => {
+    const bridge = (
+      window as {
+        tastikDesktop?: {
+          session: { get(): Promise<string | null>; set(token: string | null): Promise<void> };
+        };
+      }
+    ).tastikDesktop;
+    await bridge?.session.set("token-1");
+    const token = await bridge?.session.get();
+    await bridge?.session.set(null);
+    return { token, process: "process" in globalThis, after: await bridge?.session.get() };
+  });
+  expect(kept).toEqual({ token: "token-1", process: false, after: null });
+});
+
+test("packaging refuses a renderer that keeps lists in memory", async () => {
+  await expect(refuseInMemoryClient(inject("desktopApp"))).rejects.toThrow("keeps lists in memory");
 });
