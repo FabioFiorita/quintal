@@ -1,11 +1,19 @@
 import type { TastikClient } from "@tastik/client";
+import type { Locale } from "@tastik/i18n";
 import { createLocalTastikClient } from "@tastik/client/local";
 import { randomUUID } from "expo-crypto";
 import { createLocalAnalytics } from "./integrations/analytics/local.ts";
 import { createLocalErrorReporting } from "./integrations/error-reporting/local.ts";
+import { createLocalPurchases } from "./integrations/purchases/local.ts";
 import type { Integrations } from "./integrations/startup.ts";
 
-export function developmentIntegrations(): Integrations {
+let localClient: ReturnType<typeof createLocalTastikClient> | undefined;
+
+export function developmentPurchases(locale: Locale) {
+  return createLocalPurchases({ locale, onBought: () => localClient?.subscribe() }).purchases;
+}
+
+export function developmentIntegrations(): Omit<Integrations, "purchases"> {
   const { analytics } = createLocalAnalytics((entry) =>
     console.info(`TASTIK_ANALYTICS ${JSON.stringify(entry)}`),
   );
@@ -16,7 +24,7 @@ export function developmentIntegrations(): Integrations {
 }
 
 export function developmentClient(): TastikClient {
-  return createLocalTastikClient({
+  localClient = createLocalTastikClient({
     newId: randomUUID,
     deliverCode: (email, code) =>
       console.info(`TASTIK_SIGN_IN_CODE ${JSON.stringify({ email, code })}`),
@@ -71,4 +79,5 @@ export function developmentClient(): TastikClient {
       },
     ],
   });
+  return localClient;
 }

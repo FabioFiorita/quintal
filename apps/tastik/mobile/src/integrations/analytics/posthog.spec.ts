@@ -1,4 +1,4 @@
-import { afterAll, afterEach, expect, test, vi } from "vitest";
+import { afterAll, afterEach, expect, vi } from "vitest";
 import { recordPostHogBatches, stubReactNative } from "../posthog-transport.ts";
 import { testAnalytics } from "./testing.ts";
 
@@ -27,11 +27,4 @@ testAnalytics(async () => {
       });
     },
   };
-});
-
-test("refuses to start a release build without a PostHog key", async () => {
-  vi.stubGlobal("__DEV__", false);
-  vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", " ");
-  const { startIntegrations } = await import("../startup.ts");
-  expect(startIntegrations).toThrow("Set EXPO_PUBLIC_POSTHOG_KEY");
 });

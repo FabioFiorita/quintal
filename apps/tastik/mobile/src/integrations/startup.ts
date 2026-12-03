@@ -1,23 +1,45 @@
+import type { Locale } from "@tastik/i18n";
 import type { Analytics } from "./analytics/events.ts";
 import { createPostHogAnalytics } from "./analytics/posthog.ts";
 import { createPostHogErrorReporting } from "./error-reporting/posthog.ts";
 import type { ErrorReporting } from "./error-reporting/reports.ts";
+import type { Purchases } from "./purchases/plans.ts";
+import { createRevenueCatPurchases } from "./purchases/revenuecat.ts";
 
 export interface Integrations {
   analytics: Analytics;
   reporting: ErrorReporting;
+  purchases: Purchases;
 }
 
-export function startIntegrations(): Integrations {
+function development() {
+  return require("../development.ts") as typeof import("../development.ts");
+}
+
+function startPurchases(locale: Locale): Purchases {
+  const key = process.env.EXPO_PUBLIC_REVENUECAT_KEY?.trim();
+  if (key) {
+    return createRevenueCatPurchases(key, {
+      allowTestStore: process.env.EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE === "true",
+    });
+  }
+  if (__DEV__) return development().developmentPurchases(locale);
+  throw new Error("Set EXPO_PUBLIC_REVENUECAT_KEY when building the Tastik app for release.");
+}
+
+export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
   if (__DEV__ && !key) {
-    const development = require("../development.ts") as typeof import("../development.ts");
-    return development.developmentIntegrations();
+    return { ...development().developmentIntegrations(), purchases: startPurchases(locale) };
   }
   if (!key) {
     throw new Error("Set EXPO_PUBLIC_POSTHOG_KEY when building the Tastik app for release.");
   }
-  return { analytics: createPostHogAnalytics(key), reporting: createPostHogErrorReporting(key) };
+  return {
+    analytics: createPostHogAnalytics(key),
+    reporting: createPostHogErrorReporting(key),
+    purchases: startPurchases(locale),
+  };
 }
 
 export function reportUncaughtErrors(reporting: ErrorReporting) {

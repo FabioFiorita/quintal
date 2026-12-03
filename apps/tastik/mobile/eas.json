@@ -25,7 +25,9 @@
       "env": {
         "APP_VARIANT": "preview",
         "EXPO_PUBLIC_POSTHOG_KEY": "phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS",
-        "EXPO_PUBLIC_TASTIK_SERVER": "https://tastik.fabiofiorita.com"
+        "EXPO_PUBLIC_TASTIK_SERVER": "https://tastik.fabiofiorita.com",
+        "EXPO_PUBLIC_REVENUECAT_KEY": "test_XBakuIvlETSdgBuLJmKPMcWLUkQ",
+        "EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE": "true"
       }
     }
   }

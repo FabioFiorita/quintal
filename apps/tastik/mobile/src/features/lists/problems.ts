@@ -29,6 +29,10 @@ export function problemMessage(t: Translate, error: unknown): string {
       return t("error.itemNotFound");
     case "invalid_input":
       return t("lists.invalidName");
+    case "subscription_required":
+      return t("paywall.title");
+    case "subscription_check_failed":
+      return t("subscription.checkFailed");
     default:
       return t("app.unexpectedError");
   }
