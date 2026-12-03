@@ -2,6 +2,7 @@ import {
   accountPreferencesSchema,
   apiErrorSchema,
   listPreferencesSchema,
+  tagSchema,
   itemSchema,
   listDetailSchema,
   listSchema,
@@ -10,6 +11,8 @@ import {
   type CreateItem,
   type CreateList,
   type BulkItems,
+  type CreateTag,
+  type RenameTag,
   type DuplicateItem,
   type DuplicateList,
   type UpdateAccountPreferences,
@@ -143,6 +146,18 @@ export function createTastikClient(
         await list.items.bulk.$post({ param: { listId }, json: input }),
         listDetailSchema,
       );
+    },
+    async createTag(listId: string, input: CreateTag) {
+      return readResponse(await list.tags.$post({ param: { listId }, json: input }), tagSchema);
+    },
+    async renameTag(listId: string, tagId: string, input: RenameTag) {
+      return readResponse(
+        await list.tags[":tagId"].$patch({ param: { listId, tagId }, json: input }),
+        tagSchema,
+      );
+    },
+    async deleteTag(listId: string, tagId: string) {
+      await readEmpty(await list.tags[":tagId"].$delete({ param: { listId, tagId } }));
     },
     async deleteItem(listId: string, itemId: string) {
       await readEmpty(await item.$delete({ param: { listId, itemId } }));

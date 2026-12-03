@@ -3,6 +3,9 @@ import {
   createItemSchema,
   createListSchema,
   bulkItemsSchema,
+  createTagSchema,
+  renameTagSchema,
+  tagSchema,
   duplicateItemSchema,
   duplicateListSchema,
   listPreferencesSchema,
@@ -25,6 +28,9 @@ import {
   type CreateItem,
   type CreateList,
   type BulkItems,
+  type CreateTag,
+  type RenameTag,
+  type Tag,
   type DuplicateItem,
   type DuplicateList,
   type ListPreferences,
@@ -67,7 +73,7 @@ import {
 export interface TastikClientSources {
   now(): string;
   newId(): string;
-  limits?: { listsPerAccount: number; itemsPerList: number };
+  limits?: { listsPerAccount: number; itemsPerList: number; tagsPerList: number };
 }
 
 export interface ListSeed extends Omit<CreateList, "id"> {
@@ -80,8 +86,9 @@ export interface LocalTastikClientOptions
 }
 
 type Operation = keyof TastikClient;
-type StoredList = Omit<ListDetail, "itemCount" | "doneCount" | "items" | "preferences"> & {
+type StoredList = Omit<ListDetail, "itemCount" | "doneCount" | "items" | "tags" | "preferences"> & {
   readonly records: readonly ItemRecord[];
+  readonly tags: readonly Tag[];
   readonly preferences?: ListPreferences;
 };
 
@@ -115,6 +122,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   const now = () => options.now?.() ?? new Date().toISOString();
   const newId = () => options.newId?.() ?? localId();
   const { listsPerAccount, itemsPerList } = options.limits ?? limits;
+  const tagsPerList = options.limits?.tagsPerList ?? limits.tagsPerList;
   let lists: StoredList[] = [];
   let preferences: AccountPreferences = newAccountPreferences;
   const nextCall = new Map<Operation, () => Promise<void>>();
@@ -148,10 +156,13 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     return record ? itemOf(record) : fail(404, "item_not_found");
   }
 
-  function detail({ records, preferences: chosen, ...list }: StoredList): ListDetail {
+  function detail({ records, tags, preferences: chosen, ...list }: StoredList): ListDetail {
     return counted({
       ...list,
       items: records.map(itemOf),
+      tags: [...tags].sort((a, b) =>
+        a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase()),
+      ),
       preferences: chosen ?? newListPreferences,
       itemCount: 0,
       doneCount: 0,
@@ -159,7 +170,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   }
 
   function summary(list: StoredList): List {
-    const { items: _items, preferences: _preferences, ...rest } = detail(list);
+    const { items: _items, tags: _tags, preferences: _preferences, ...rest } = detail(list);
     return rest;
   }
 
@@ -191,9 +202,19 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       createdAt,
       updatedAt: createdAt,
       records: [],
+      tags: [],
     };
     lists = [list, ...lists];
     return checked(listSchema, summary(list));
+  }
+
+  function requireTag(list: StoredList, tagId: string | null | undefined) {
+    if (tagId === undefined || tagId === null) return;
+    if (!list.tags.some((tag) => tag.id === tagId)) fail(404, "tag_not_found");
+  }
+
+  function sameName(a: string, b: string) {
+    return a.toLocaleLowerCase() === b.toLocaleLowerCase();
   }
 
   function replayedAdd(list: StoredList, itemId: string) {
@@ -209,6 +230,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
     if (list.kind !== "multi" && kind !== list.kind) fail(400, "item_kind_not_allowed");
     if (fieldsOutsideKind(kind, fields).length > 0) fail(400, "invalid_input");
+    requireTag(list, fields.tagId);
     const replayed = replayedAdd(list, id);
     if (replayed) return checked(itemSchema, replayed);
     if (list.records.length >= itemsPerList) fail(409, "item_limit_reached");
@@ -219,6 +241,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       name,
       notes: "",
       url: null,
+      tagId: null,
       version: 1,
       createdAt,
       updatedAt: createdAt,
@@ -301,13 +324,20 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       if (lists.length >= listsPerAccount) fail(409, "list_limit_reached");
       if (lists.some((list) => list.id === id)) fail(409, "id_taken");
       const createdAt = now();
+      const tagIds = new Map(source.tags.map((tag) => [tag.id, newId()]));
       const copy: StoredList = {
         ...source,
         id,
         name,
         createdAt,
         updatedAt: createdAt,
-        records: source.records.map((record) => ({ ...record, id: newId(), listId: id })),
+        tags: source.tags.map((tag) => ({ ...tag, id: tagIds.get(tag.id)! })),
+        records: source.records.map((record) => ({
+          ...record,
+          id: newId(),
+          listId: id,
+          tagId: record.tagId === null ? null : (tagIds.get(record.tagId) ?? null),
+        })),
       };
       lists = [copy, ...lists];
       return checked(listSchema, summary(copy));
@@ -348,6 +378,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       const edits = isEdit(changes);
       if (edits && changes.version === undefined) fail(400, "invalid_input");
       if (edits && changes.version !== record.version) fail(409, "item_changed");
+      requireTag(list, changes.tagId);
       const changingKind = changes.kind !== undefined && changes.kind !== record.kind;
       if (changingKind && list.kind !== "multi") fail(400, "item_kind_not_allowed");
       const base = changingKind ? convertedRecord(record, changes.kind!) : record;
@@ -408,10 +439,54 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       await begin("bulkItems");
       const list = findList(listId);
       const change = parse(bulkItemsSchema, input);
+      if (change.action === "tag") requireTag(list, change.tagId);
       const updatedAt = now();
       const next = withItems(list, bulkChanged(detail(list).items, change, updatedAt), updatedAt);
       replaceList(next);
       return checked(listDetailSchema, detail(next));
+    },
+    async createTag(listId: string, input: CreateTag) {
+      await begin("createTag");
+      const list = findList(listId);
+      const { id, name } = parse(createTagSchema, input);
+      const replayed = list.tags.find((tag) => tag.id === id);
+      if (replayed) return checked(tagSchema, replayed);
+      if (lists.some((entry) => entry.tags.some((tag) => tag.id === id))) fail(409, "id_taken");
+      if (list.tags.some((tag) => sameName(tag.name, name))) fail(409, "tag_name_taken");
+      if (list.tags.length >= tagsPerList) fail(409, "tag_limit_reached");
+      const tag = { id, name };
+      replaceList({ ...list, updatedAt: now(), tags: [...list.tags, tag] });
+      return checked(tagSchema, tag);
+    },
+    async renameTag(listId: string, tagId: string, input: RenameTag) {
+      await begin("renameTag");
+      const list = findList(listId);
+      const { name } = parse(renameTagSchema, input);
+      requireTag(list, tagId);
+      if (list.tags.some((tag) => tag.id !== tagId && sameName(tag.name, name))) {
+        fail(409, "tag_name_taken");
+      }
+      const tag = { id: tagId, name };
+      replaceList({
+        ...list,
+        updatedAt: now(),
+        tags: list.tags.map((entry) => (entry.id === tagId ? tag : entry)),
+      });
+      return checked(tagSchema, tag);
+    },
+    async deleteTag(listId: string, tagId: string) {
+      await begin("deleteTag");
+      const list = findList(listId);
+      requireTag(list, tagId);
+      const updatedAt = now();
+      replaceList({
+        ...list,
+        updatedAt,
+        tags: list.tags.filter((tag) => tag.id !== tagId),
+        records: list.records.map((record) =>
+          record.tagId === tagId ? { ...record, tagId: null, updatedAt } : record,
+        ),
+      });
     },
     async deleteItem(listId: string, itemId: string) {
       await begin("deleteItem");

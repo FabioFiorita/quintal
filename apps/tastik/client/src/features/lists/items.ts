@@ -11,6 +11,7 @@ import {
   type ListPreferences,
   type MoveItem,
   type Stage,
+  type Tag,
   type UpdateItem,
 } from "@tastik/contracts";
 
@@ -62,6 +63,7 @@ export interface ItemRecord {
   readonly name: string;
   readonly notes: string;
   readonly url: string | null;
+  readonly tagId: string | null;
   readonly version: number;
   readonly done: boolean | null;
   readonly count: number | null;
@@ -73,8 +75,8 @@ export interface ItemRecord {
 }
 
 export function itemOf(record: ItemRecord): Item {
-  const { id, listId, name, notes, url, version, createdAt, updatedAt } = record;
-  const base = { id, listId, name, notes, url, version, createdAt, updatedAt };
+  const { id, listId, name, notes, url, tagId, version, createdAt, updatedAt } = record;
+  const base = { id, listId, name, notes, url, tagId, version, createdAt, updatedAt };
   const done = record.done ?? false;
   switch (record.kind) {
     case "simple":
@@ -101,8 +103,20 @@ export function itemOf(record: ItemRecord): Item {
 
 export function recordOf(item: Item, previous?: ItemRecord): ItemRecord {
   const kept = previous ?? { done: null, count: null, step: null, amount: null, stage: null };
-  const { id, listId, kind, name, notes, url, version, createdAt, updatedAt } = item;
-  const base = { ...kept, id, listId, kind, name, notes, url, version, createdAt, updatedAt };
+  const { id, listId, kind, name, notes, url, tagId, version, createdAt, updatedAt } = item;
+  const base = {
+    ...kept,
+    id,
+    listId,
+    kind,
+    name,
+    notes,
+    url,
+    tagId,
+    version,
+    createdAt,
+    updatedAt,
+  };
   switch (item.kind) {
     case "simple":
       return { ...base, done: item.done };
@@ -154,6 +168,7 @@ export function withChanges(source: Item, changes: UpdateItem): Item {
     ...converted,
     notes: changes.notes ?? converted.notes,
     url: changes.url === undefined ? converted.url : changes.url,
+    tagId: changes.tagId === undefined ? converted.tagId : changes.tagId,
     version: isEdit(changes) ? source.version + 1 : source.version,
   };
   switch (item.kind) {
@@ -216,6 +231,12 @@ export function bulkChanged(items: readonly Item[], change: BulkItems, updatedAt
       );
     case "delete":
       return items.filter((item) => !chosen(item));
+    case "tag":
+      return items.map((item) =>
+        chosen(item) && item.tagId !== change.tagId
+          ? stamped(item, { ...item, tagId: change.tagId, version: item.version + 1 })
+          : item,
+      );
     case "deleteCompleted":
       return items.filter((item) => !isDone(item));
     case "reverseSigns":
@@ -225,4 +246,23 @@ export function bulkChanged(items: readonly Item[], change: BulkItems, updatedAt
           : item,
       );
   }
+}
+
+export interface TagSection {
+  readonly tag: Tag | null;
+  readonly items: readonly Item[];
+}
+
+export function tagSections(items: readonly Item[], tags: readonly Tag[]): TagSection[] {
+  const byName = [...tags].sort((a, b) => collator.compare(a.name, b.name));
+  const known = new Set(byName.map((tag) => tag.id));
+  const sections: TagSection[] = byName
+    .map((tag) => ({ tag, items: items.filter((item) => item.tagId === tag.id) }))
+    .filter((section) => section.items.length > 0);
+  const untagged = items.filter((item) => item.tagId === null || !known.has(item.tagId));
+  return untagged.length > 0 ? [...sections, { tag: null, items: untagged }] : sections;
+}
+
+export function taggedWith(items: readonly Item[], tagId: string | undefined): Item[] {
+  return tagId === undefined ? [...items] : items.filter((item) => item.tagId === tagId);
 }

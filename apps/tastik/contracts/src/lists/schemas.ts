@@ -54,6 +54,7 @@ export const limits = {
   count: 1_000_000,
   step: 1_000,
   notesLength: 10_000,
+  tagsPerList: 100,
   urlLength: 2_048,
   amount: 1_000_000_000,
 } as const;
@@ -83,9 +84,20 @@ export const apiErrorCodes = [
   "too_many_changes",
   "id_taken",
   "item_changed",
+  "tag_not_found",
+  "tag_name_taken",
+  "tag_limit_reached",
 ] as const;
 
-export const versionedItemFields = ["name", "notes", "url", "kind", "step", "amount"] as const;
+export const versionedItemFields = [
+  "name",
+  "notes",
+  "url",
+  "tagId",
+  "kind",
+  "step",
+  "amount",
+] as const;
 
 export type ApiErrorCode =
   | (typeof apiErrorCodes)[number]
@@ -126,6 +138,7 @@ const itemBase = {
   name: z.string(),
   notes: z.string(),
   url: z.string().nullable(),
+  tagId: z.uuid().nullable().describe("The list's tag this item has, if any."),
   version: z
     .int()
     .min(1)
@@ -186,8 +199,11 @@ export const listSchema = z.object({
 });
 
 export const listsSchema = z.array(listSchema).max(limits.listsPerAccount);
+export const tagSchema = z.object({ id: z.uuid(), name: z.string() });
+
 export const listDetailSchema = listSchema.extend({
   items: z.array(itemSchema).max(limits.itemsPerList),
+  tags: z.array(tagSchema).max(limits.tagsPerList).describe("The list's tags, by name."),
   preferences: listPreferencesSchema.describe("How this account sorts and filters the list."),
 });
 
@@ -241,10 +257,12 @@ export const createItemSchema = z.object({
     .describe("Defaults to the list's kind, or simple in a multi list."),
   notes: notes.optional(),
   url: url.optional(),
+  tagId: z.uuid().nullable().optional(),
   ...itemChanges,
 });
 
 export const updateItemSchema = z.object({
+  tagId: z.uuid().nullable().optional(),
   name: name.optional(),
   notes: notes.optional(),
   url: url.optional(),
@@ -260,6 +278,12 @@ export const updateItemSchema = z.object({
 });
 
 export const duplicateItemSchema = z.object({ id: newId });
+
+export const createTagSchema = z.object({
+  id: newId,
+  name: name.describe("Unique in the list, ignoring case."),
+});
+export const renameTagSchema = z.object({ name });
 
 const chosenItems = z
   .array(z.uuid())
@@ -281,6 +305,11 @@ export const bulkItemsSchema = z.discriminatedUnion("action", [
       .describe("Every item when left out. Done kanban cards move back to To Do."),
   }),
   z.object({ action: z.literal("delete"), itemIds: chosenItems }),
+  z.object({
+    action: z.literal("tag"),
+    itemIds: chosenItems,
+    tagId: z.uuid().nullable().describe("null clears the tag."),
+  }),
   z.object({
     action: z.literal("deleteCompleted").describe("Removes ticked items and Done cards."),
   }),
@@ -320,3 +349,6 @@ export type UpdateAccountPreferences = z.input<typeof updateAccountPreferencesSc
 export type DuplicateList = z.input<typeof duplicateListSchema>;
 export type DuplicateItem = z.input<typeof duplicateItemSchema>;
 export type BulkItems = z.input<typeof bulkItemsSchema>;
+export type Tag = z.infer<typeof tagSchema>;
+export type CreateTag = z.input<typeof createTagSchema>;
+export type RenameTag = z.input<typeof renameTagSchema>;

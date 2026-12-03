@@ -7,6 +7,7 @@ import {
   real,
   sqliteTable,
   text,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { listColors, listIcons } from "@tastik/contracts";
 import { user } from "../accounts/tables.ts";
@@ -56,6 +57,7 @@ export const items = sqliteTable(
     notes: text().notNull().default(""),
     url: text(),
     version: integer().notNull().default(1),
+    tagId: text("tag_id"),
   },
   (table) => [
     index("items_list_position").on(table.listId, table.position, table.sequence),
@@ -94,3 +96,17 @@ export const accountPreferences = sqliteTable("account_preferences", {
   listSortAscending: integer("list_sort_ascending", { mode: "boolean" }).notNull(),
   lastListId: text("last_list_id"),
 });
+
+export const tags = sqliteTable(
+  "tags",
+  {
+    sequence: integer().primaryKey(),
+    id: text().notNull().unique(),
+    listId: text("list_id")
+      .notNull()
+      .references(() => lists.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    nameKey: text("name_key").notNull(),
+  },
+  (table) => [uniqueIndex("tags_list_name").on(table.listId, table.nameKey)],
+);

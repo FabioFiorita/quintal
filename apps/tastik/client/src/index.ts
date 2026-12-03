@@ -62,7 +62,26 @@ export {
   useDuplicateList,
   type DuplicateListVariables,
 } from "./features/lists/duplicate-list.ts";
-export { isDone, listTotal, sortedLists, visibleItems } from "./features/lists/items.ts";
+export {
+  isDone,
+  listTotal,
+  sortedLists,
+  taggedWith,
+  tagSections,
+  visibleItems,
+  type TagSection,
+} from "./features/lists/items.ts";
+export {
+  createTagMutationOptions,
+  deleteTagMutationOptions,
+  renameTagMutationOptions,
+  useCreateTag,
+  useDeleteTag,
+  useRenameTag,
+  type CreateTagVariables,
+  type DeleteTagVariables,
+  type RenameTagVariables,
+} from "./features/lists/tags.ts";
 export {
   updateListPreferencesMutationOptions,
   useUpdateListPreferences,
