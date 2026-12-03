@@ -11,8 +11,7 @@ export default mergeConfig(
     defineConfig({
       base: "/",
       test: {
-        include: ["src/**/*.spec.{ts,tsx}"],
-        exclude: ["src/**/local.spec.ts", "src/language.spec.ts"],
+        include: ["src/**/*.spec.tsx", "src/integrations/**/posthog.spec.ts"],
         maxWorkers: 1,
         browser: {
           commands: posthogTransport,

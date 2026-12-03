@@ -1,10 +1,28 @@
+import { cn } from "cn";
 import type { ReactNode } from "react";
 
-export function Page({ title, children }: { title: string; children?: ReactNode }) {
+export function Page({
+  header,
+  title,
+  wide,
+  children,
+}: {
+  header: ReactNode;
+  title: ReactNode;
+  wide?: boolean;
+  children?: ReactNode;
+}) {
   return (
-    <main className="mx-auto grid w-full max-w-lead animate-arrive content-start gap-4 px-[max(5vw,16px)] pt-4 pb-12">
-      <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
-      {children}
-    </main>
+    <div className={cn("mx-auto w-full px-[max(5vw,16px)]", wide ? "max-w-page" : "max-w-lead")}>
+      {header}
+      <main className="grid animate-arrive content-start gap-4 pt-4 pb-12">
+        {typeof title === "string" ? (
+          <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
+        ) : (
+          title
+        )}
+        {children}
+      </main>
+    </div>
   );
 }

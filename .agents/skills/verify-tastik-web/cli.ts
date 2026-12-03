@@ -85,6 +85,64 @@ class VerifyTastikWeb extends VerifyCli {
         "eval",
         `({ analytics: window.__tastik?.analytics() ?? null, errors: window.__tastik?.errors() ?? null })`,
       ]),
+      drag: {
+        usage: "drag <card> <column>",
+        run: async (args: string[], id: string) => {
+          const [card, column] = args;
+          if (args.length !== 2 || card === undefined || column === undefined)
+            throw new Error("Use drag <card> <column>.");
+          const run = await readRun(id);
+          if (!run) throw new Error(`Run start --run ${id} before driving the browser.`);
+          const drive = (command: string[]) => browser.drive(run.directory, command);
+          const points = JSON.parse(
+            await drive([
+              "eval",
+              `(() => {
+                const card = Array.from(document.querySelectorAll('[data-slot="board-card"]'))
+                  .find((element) => element.querySelector("span")?.textContent === ${JSON.stringify(card)});
+                const column = document.querySelector('[data-slot="board-column"][data-column=${JSON.stringify(column)}]');
+                if (!card || !column) return JSON.stringify(null);
+                card.scrollIntoView({ block: "center" });
+                const from = card.getBoundingClientRect();
+                const to = column.getBoundingClientRect();
+                return JSON.stringify({ x: from.x + from.width / 2, y: from.y + from.height / 2,
+                  tx: to.x + to.width / 2, ty: to.y + to.height - 12 });
+              })()`,
+            ]),
+          ) as string;
+          const at = JSON.parse(points) as { x: number; y: number; tx: number; ty: number } | null;
+          if (at === null) throw new Error(`No card ${card} or column ${column} on the page.`);
+          await drive(["mouse", "move", String(at.x), String(at.y)]);
+          await drive(["mouse", "down"]);
+          await drive([
+            "mouse",
+            "move",
+            String(at.tx),
+            String(at.ty),
+            "--steps",
+            "24",
+            "--duration",
+            "900",
+          ]);
+          await drive(["mouse", "up"]);
+          return `Dragged ${card} to ${column}.`;
+        },
+      },
+      card: browser.command(readRun, "card <name>", 1, ([name]) => [
+        "eval",
+        `(() => {
+          const card = Array.from(document.querySelectorAll('[data-slot="board-card"]'))
+            .find((element) => element.querySelector("span")?.textContent === ${JSON.stringify(name)});
+          card?.focus();
+          return document.activeElement?.querySelector("span")?.textContent ?? null;
+        })()`,
+      ]),
+      board: browser.command(readRun, "board", 0, () => [
+        "eval",
+        `Object.fromEntries(Array.from(document.querySelectorAll('[data-slot="board-column"]'),
+          (column) => [column.dataset.column, Array.from(column.querySelectorAll('[data-slot="board-card"]'),
+            (card) => card.querySelector("span")?.textContent)]))`,
+      ]),
       throw: command("throw <message>", 1, ([message]) => [
         "eval",
         `(setTimeout(() => { throw new Error(${JSON.stringify(message)}); }), "thrown")`,

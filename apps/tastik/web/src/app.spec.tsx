@@ -1,3 +1,4 @@
+import { createLocalTastikClient } from "@tastik/client/local";
 import type { Locale } from "@tastik/i18n";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { createRoot, type Root } from "react-dom/client";
@@ -36,6 +37,7 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
     );
     root.render(
       <TastikWeb
+        client={createLocalTastikClient()}
         integrations={integrations}
         locale={locale}
         queryClient={createTastikQueryClient()}
@@ -48,6 +50,7 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
     open("/");
     await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Your lists");
     await expect.element(page.getByRole("link", { name: "Tastik, your lists" })).toBeVisible();
+    await expect.element(page.getByText("No lists yet. Make your first one below.")).toBeVisible();
     expect(analytics.read()).toEqual([
       { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
     ]);

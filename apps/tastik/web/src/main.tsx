@@ -1,3 +1,4 @@
+import { createLocalTastikClient } from "@tastik/client/local";
 import { translator } from "@tastik/i18n";
 import { createRoot } from "react-dom/client";
 import { createTastikQueryClient, createTastikRouter, TastikWeb } from "./app.tsx";
@@ -24,6 +25,7 @@ document.documentElement.lang = locale;
 document.title = translator(locale)("app.title");
 createRoot(root).render(
   <TastikWeb
+    client={createLocalTastikClient()}
     integrations={integrations}
     locale={locale}
     queryClient={createTastikQueryClient()}

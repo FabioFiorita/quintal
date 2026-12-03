@@ -20,6 +20,21 @@ v open /app/
 v viewport 1280 900
 v inspect
 v screenshot "$e/lists-en-1280.png"
+v fill textbox 'List name' Kitchen
+v click radio Kanban
+v click button 'Create list'
+v fill textbox 'New item' 'Order the sink'
+v click button Add
+v fill textbox 'New item' 'Pick the tiles'
+v click button Add
+v drag 'Order the sink' doing
+v card 'Pick the tiles'
+v press Space
+v press ArrowRight
+v press ArrowRight
+v press Space
+v board
+v click link '← Your lists'
 v open /app/nowhere
 v inspect
 v click link 'Back to your lists'
@@ -41,7 +56,15 @@ language from the browser; add `?verify-locale=pt-BR` (or `en`) to an address to
 choose one. The run uses the local analytics and error reporting: `integrations`
 prints what they recorded, and `throw` raises an uncaught error on the page.
 `scheme` switches between light and dark, and `record <path>` / `record stop`
-captures a video of a flow.
+captures a video of a flow. `drag` moves a kanban card into a column (`todo`,
+`doing` or `done`) the way a mouse does, `card` focuses one for the keyboard
+path, and `board` prints each column's cards.
+
+The run starts with no lists: the app uses the client's local adapter, which
+keeps lists in memory until the page reloads. agent-browser refuses to click
+the small buttons whose touch area is widened with `::after` (the stepper's −
+and +, a kanban item's stage pill); press them through the browser tests, or
+focus them and press Enter.
 
 `features` prints what the app's code defines: each screen with its address and
 heading in each language, the analytics events and the error report fields.

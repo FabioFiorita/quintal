@@ -1,3 +1,4 @@
+import { TastikClientProvider, type TastikClient } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider, type RouterHistory } from "@tanstack/react-router";
@@ -50,11 +51,13 @@ export function createTastikQueryClient() {
 }
 
 export function TastikWeb({
+  client,
   integrations,
   locale,
   queryClient,
   router,
 }: {
+  client: TastikClient;
   integrations: Integrations;
   locale: Locale;
   queryClient: QueryClient;
@@ -63,9 +66,11 @@ export function TastikWeb({
   return (
     <LanguageProvider locale={locale}>
       <IntegrationsProvider integrations={integrations}>
-        <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router.router} />
-        </QueryClientProvider>
+        <TastikClientProvider client={client}>
+          <QueryClientProvider client={queryClient}>
+            <RouterProvider router={router.router} />
+          </QueryClientProvider>
+        </TastikClientProvider>
       </IntegrationsProvider>
     </LanguageProvider>
   );

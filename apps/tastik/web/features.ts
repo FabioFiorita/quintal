@@ -5,6 +5,7 @@ import { screens } from "./src/screens.ts";
 
 const paths: Record<(typeof screens)[number], string> = {
   lists: "/app/",
+  list: "/app/lists/<id>",
   not_found: "/app/nowhere",
 };
 
@@ -18,7 +19,14 @@ export function features() {
           headings: Object.fromEntries(
             locales.map((locale) => {
               const t = translator(locale);
-              return [locale, screen === "lists" ? t("lists.title") : t("app.notFound")];
+              return [
+                locale,
+                screen === "lists"
+                  ? t("lists.title")
+                  : screen === "list"
+                    ? t("list.back")
+                    : t("app.notFound"),
+              ];
             }),
           ),
         },

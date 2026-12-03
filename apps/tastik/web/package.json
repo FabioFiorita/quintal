@@ -13,6 +13,8 @@
   "dependencies": {
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
+    "@tastik/client": "workspace:*",
+    "@tastik/contracts": "workspace:*",
     "@tastik/i18n": "workspace:*",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/react": "catalog:",

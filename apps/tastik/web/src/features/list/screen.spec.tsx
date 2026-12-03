@@ -1,0 +1,140 @@
+import type { ListSeed } from "@tastik/client/local";
+import { describe, expect, test } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { useTestApp } from "../../testing.tsx";
+
+describe.each([1280, 320])("a list at %i pixels", (width) => {
+  const { state, open } = useTestApp(width);
+  const heading = () => page.getByRole("heading", { level: 1 });
+
+  async function openList(lists: ListSeed[], locale?: "en" | "pt-BR") {
+    const client = open("/", { lists, locale });
+    const [summary] = await client.listLists();
+    await state.router.router.navigate({
+      to: "/lists/$listId",
+      params: { listId: summary?.id ?? "" },
+    });
+    return { client, listId: summary?.id ?? "" };
+  }
+
+  async function add(name: string) {
+    await page.getByRole("textbox", { name: "New item" }).fill(name);
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect.element(page.getByText(name, { exact: true })).toBeVisible();
+  }
+
+  test("ticks simple items and counts what's done", async () => {
+    const { client, listId } = await openList([
+      { name: "Lisbon trip", kind: "simple", items: [{ name: "Passport" }] },
+    ]);
+    await add("Charger");
+    await page.getByRole("checkbox", { name: "Passport" }).click();
+    await expect.element(page.getByText("Simple · 1 of 2 done")).toBeVisible();
+    expect((await client.getList(listId)).doneCount).toBe(1);
+    expect(document.documentElement.scrollWidth).toBe(width);
+  });
+
+  test("counts stepper items up by their step", async () => {
+    const { client, listId } = await openList([
+      { name: "Groceries", kind: "stepper", items: [{ name: "Eggs", count: 6, step: 6 }] },
+    ]);
+    await page.getByRole("button", { name: "Eggs, more" }).click();
+    await expect.element(page.getByText("12", { exact: true })).toBeVisible();
+    await expect
+      .poll(async () => (await client.getList(listId)).items[0])
+      .toMatchObject({ count: 12 });
+  });
+
+  test("adds up amounts and writes a refund with a minus sign", async () => {
+    const { client, listId } = await openList([
+      { name: "Trip costs", kind: "calculator", items: [{ name: "Flat", amount: 420 }] },
+    ]);
+    await add("Museum refund");
+    await page.getByRole("button", { name: "Museum refund, amount" }).click();
+    await userEvent.keyboard("-18{Enter}");
+    await expect
+      .element(page.getByRole("button", { name: "Museum refund, amount" }))
+      .toHaveTextContent("−18");
+    await expect.element(page.getByText("402", { exact: true })).toBeVisible();
+    await expect
+      .poll(async () => (await client.getList(listId)).items[1])
+      .toMatchObject({ amount: -18 });
+  });
+
+  test("moves kanban cards with the keyboard and keeps the order", async () => {
+    const { client, listId } = await openList([
+      {
+        name: "Kitchen",
+        kind: "kanban",
+        items: [{ name: "Order the sink" }, { name: "Paint the ceiling" }],
+      },
+    ]);
+    const card = page.getByRole("listitem").filter({ hasText: "Order the sink" });
+    await expect.element(card).toBeVisible();
+    card.element().focus();
+    await userEvent.keyboard(" ");
+    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard(" ");
+    await expect.element(page.getByText("Kanban · 0 of 2 done")).toBeVisible();
+    await expect
+      .poll(async () =>
+        (await client.getList(listId)).items.map((item) => item.kind === "kanban" && item.stage),
+      )
+      .toEqual(["todo", "doing"]);
+  });
+
+  test("mixes kinds of item in a multi list", async () => {
+    const { client, listId } = await openList([{ name: "Moving house", kind: "multi" }]);
+    await page.getByRole("radio", { name: "Calculator" }).click();
+    await add("Deposit");
+    await page.getByRole("radio", { name: "Kanban" }).click();
+    await add("Pack the books");
+    await page.getByRole("button", { name: "Pack the books: To Do. Move to Doing" }).click();
+    await expect.element(page.getByRole("button", { name: "Deposit, amount" })).toBeVisible();
+    await expect
+      .poll(async () => (await client.getList(listId)).items.map((item) => item.kind))
+      .toEqual(["calculator", "kanban"]);
+    await expect
+      .element(page.getByRole("button", { name: "Pack the books: Doing. Move to Done" }))
+      .toBeVisible();
+  });
+
+  test("deletes an item", async () => {
+    const { client, listId } = await openList([
+      { name: "Lisbon trip", kind: "simple", items: [{ name: "Passport" }, { name: "Charger" }] },
+    ]);
+    await page.getByRole("button", { name: "Delete Charger" }).click();
+    await expect.element(page.getByText("Charger", { exact: true })).not.toBeInTheDocument();
+    expect((await client.getList(listId)).items.map((item) => item.name)).toEqual(["Passport"]);
+  });
+
+  test("renames the list", async () => {
+    const { client, listId } = await openList([{ name: "Lisbon", kind: "simple" }]);
+    await page.getByRole("button", { name: "Rename" }).click();
+    await page.getByRole("textbox", { name: "List name" }).fill("Lisbon, May");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect.element(heading()).toHaveTextContent("Lisbon, May");
+    expect((await client.getList(listId)).name).toBe("Lisbon, May");
+  });
+
+  test("deletes the list after asking, and returns to the lists", async () => {
+    const { client } = await openList([{ name: "Old list", kind: "simple" }]);
+    await page.getByRole("button", { name: "Delete list" }).click();
+    await expect.element(page.getByRole("alertdialog", { name: "Delete Old list?" })).toBeVisible();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect.element(heading()).toHaveTextContent("Your lists");
+    expect(await client.listLists()).toEqual([]);
+  });
+
+  test("speaks Brazilian Portuguese", async () => {
+    await openList(
+      [{ name: "Custos", kind: "calculator", items: [{ name: "Reembolso", amount: -18.5 }] }],
+      "pt-BR",
+    );
+    await expect.element(page.getByText("Calculadora · 0 de 1 feitos")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Reembolso, valor" }))
+      .toHaveTextContent("−18,5");
+    await expect.element(page.getByRole("button", { name: "Apagar lista" })).toBeVisible();
+  });
+});
