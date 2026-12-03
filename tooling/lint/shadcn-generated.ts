@@ -79,19 +79,22 @@ function add(root: string, part: string, components: string[], overwrite: boolea
     ["exec", "shadcn", "add", ...components, "--yes", ...(overwrite ? ["--overwrite"] : [])],
     { cwd: directory, stdio: "inherit" },
   );
-  execFileSync(join(root, "node_modules/.bin/oxfmt"), [join(directory, shadcnFolder)], {
-    cwd: root,
-    stdio: "inherit",
-  });
-  const written = Object.fromEntries(
-    [...folderHashes(directory)].filter(
-      (entry): entry is [string, string] => entry[1] !== null && before.get(entry[0]) !== entry[1],
-    ),
-  );
-  writeRecord(directory, { ...readRecord(directory), ...written });
+  const written = [...folderHashes(directory)]
+    .filter(([name, hash]) => hash !== null && before.get(name) !== hash)
+    .map(([name]) => name);
+  if (written.length > 0) {
+    execFileSync(
+      join(root, "node_modules/.bin/oxfmt"),
+      written.map((name) => join(directory, shadcnFolder, name)),
+      { cwd: root, stdio: "inherit" },
+    );
+  }
+  const after = folderHashes(directory);
+  const recorded = Object.fromEntries(written.map((name) => [name, after.get(name) ?? ""]));
+  writeRecord(directory, { ...readRecord(directory), ...recorded });
   console.log(
-    Object.keys(written).length > 0
-      ? `Recorded what the shadcn CLI wrote: ${Object.keys(written).join(", ")}.`
+    written.length > 0
+      ? `Recorded what the shadcn CLI wrote: ${written.join(", ")}.`
       : "The shadcn CLI changed no file, so the record stays as it was.",
   );
 }
