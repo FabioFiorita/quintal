@@ -43,7 +43,7 @@ export function MenuSelect<Value extends string>({
           }}
         >
           {options.map((option) => (
-            <DropdownMenuRadioItem key={option.value} value={option.value}>
+            <DropdownMenuRadioItem key={option.value} value={option.value} closeOnSelect>
               {option.label}
             </DropdownMenuRadioItem>
           ))}

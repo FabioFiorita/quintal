@@ -445,4 +445,7 @@ export default {
   "bulk.reverseSigns": "Reverse signs",
   "bulk.reverseSignsTitle": "Reverse every amount in {{name}}?",
   "bulk.reverseSignsDetail": "Plus becomes minus and minus becomes plus, hidden items included.",
+  "tags.name": "Tag name",
+  "tags.renameTag": "Rename {{name}}",
+  "tags.deleteTag": "Delete the tag {{name}}",
 } as const;

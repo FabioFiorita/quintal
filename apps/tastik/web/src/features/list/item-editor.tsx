@@ -1,14 +1,12 @@
 import {
   TastikApiError,
   useCreateItem,
-  useCreateTag,
   useDeleteItem,
   useNewId,
   useUpdateItem,
 } from "@tastik/client";
 import {
   createItemSchema,
-  createTagSchema,
   invalidNameCode,
   invalidUrlCode,
   itemKinds,
@@ -26,6 +24,7 @@ import {
 import { useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
+import { NewTagField } from "./new-tag-field.tsx";
 import { MenuSelect } from "../../ui/menu-select.tsx";
 import { NumberField } from "../../ui/number-field.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
@@ -42,7 +41,7 @@ import { Input } from "../../ui/shadcn/input.tsx";
 import { Textarea } from "../../ui/shadcn/textarea.tsx";
 import { SwitchField } from "../../ui/switch-field.tsx";
 
-export type Editing = { itemId: string } | { itemId?: undefined };
+export type Editing = { itemId: string } | { itemId?: undefined; tagId?: string };
 
 interface Draft {
   readonly name: string;
@@ -58,13 +57,13 @@ interface Draft {
 
 const noTag = "none";
 
-function draftOf(item: Item | undefined, list: ListDetail): Draft {
+function draftOf(item: Item | undefined, list: ListDetail, tagId?: string): Draft {
   const kind = item?.kind ?? (list.kind === "multi" ? "simple" : list.kind);
   return {
     name: item?.name ?? "",
     notes: item?.notes ?? "",
     url: item?.url ?? "",
-    tagId: item?.tagId ?? null,
+    tagId: item?.tagId ?? tagId ?? null,
     kind,
     count: item?.kind === "stepper" ? item.count : newItemDefaults.stepper.count,
     step: item?.kind === "stepper" ? item.step : newItemDefaults.stepper.step,
@@ -145,6 +144,7 @@ export function ItemEditor({
             key={`${editing.itemId ?? "new"}-${revision}-${changedElsewhere ? item?.version : ""}`}
             list={list}
             item={item}
+            tagId={editing.itemId === undefined ? editing.tagId : undefined}
             changedElsewhere={changedElsewhere}
             another={another}
             onAnotherChange={setAnother}
@@ -170,6 +170,7 @@ export function ItemEditor({
 function ItemForm({
   list,
   item,
+  tagId,
   changedElsewhere,
   another,
   onAnotherChange,
@@ -179,6 +180,7 @@ function ItemForm({
 }: {
   list: ListDetail;
   item: Item | undefined;
+  tagId: string | undefined;
   changedElsewhere: boolean;
   another: boolean;
   onAnotherChange: (another: boolean) => void;
@@ -190,11 +192,9 @@ function ItemForm({
   const update = useUpdateItem();
   const creation = useCreateItem();
   const removal = useDeleteItem();
-  const tagCreation = useCreateTag();
   const newId = useNewId();
-  const [before] = useState(() => draftOf(item, list));
+  const [before] = useState(() => draftOf(item, list, tagId));
   const [draft, setDraft] = useState(before);
-  const [newTag, setNewTag] = useState("");
   const [problems, setProblems] = useState<{ name?: boolean; url?: boolean; number?: boolean }>({});
   const edit = (changes: Partial<Draft>) => {
     setProblems({});
@@ -241,14 +241,6 @@ function ItemForm({
         },
       },
     );
-  }
-
-  function addTag() {
-    const parsed = createTagSchema.safeParse({ id: newId(), name: newTag });
-    if (!parsed.success) return;
-    tagCreation.mutate({ listId: list.id, tag: parsed.data });
-    edit({ tagId: parsed.data.id });
-    setNewTag("");
   }
 
   return (
@@ -305,28 +297,8 @@ function ItemForm({
             ]}
             onValueChange={(tagId) => edit({ tagId: tagId === noTag ? null : tagId })}
           />
-          <Input
-            value={newTag}
-            onChange={(event) => setNewTag(event.currentTarget.value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter") return;
-              event.preventDefault();
-              addTag();
-            }}
-            aria-label={t("tags.new")}
-            placeholder={t("tags.new")}
-            autoComplete="off"
-            className="w-40 flex-1"
-          />
-          <Button type="button" variant="outline" onClick={addTag}>
-            {t("tags.add")}
-          </Button>
         </div>
-        {tagCreation.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {t(saveFailure(tagCreation.error))}
-          </p>
-        ) : null}
+        <NewTagField listId={list.id} onCreated={(tagId) => edit({ tagId })} />
       </div>
       {list.kind === "multi" ? (
         <RadioChoice

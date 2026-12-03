@@ -10,10 +10,12 @@ import { saveFailure } from "../saving.ts";
 export function AddItemForm({
   listId,
   listKind,
+  tagId,
   onDetails,
 }: {
   listId: string;
   listKind: ListKind;
+  tagId: string | undefined;
   onDetails: () => void;
 }) {
   const { t } = useLanguage();
@@ -27,6 +29,7 @@ export function AddItemForm({
     const parsed = createItemSchema.safeParse({
       id: newId(),
       name,
+      tagId,
       ...(listKind === "multi" ? { kind } : {}),
     });
     if (!parsed.success) return;

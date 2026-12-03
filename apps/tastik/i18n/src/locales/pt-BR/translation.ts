@@ -456,4 +456,7 @@ export default {
   "bulk.reverseSigns": "Inverter sinais",
   "bulk.reverseSignsTitle": "Inverter todos os valores de {{name}}?",
   "bulk.reverseSignsDetail": "Mais vira menos e menos vira mais, incluindo itens ocultos.",
+  "tags.name": "Nome da etiqueta",
+  "tags.renameTag": "Renomear {{name}}",
+  "tags.deleteTag": "Apagar a etiqueta {{name}}",
 } as const satisfies Record<keyof typeof en, string>;
