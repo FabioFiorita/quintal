@@ -1,26 +1,23 @@
-import { useLists } from "@tastik/client";
-import { numbers } from "@tastik/i18n";
-import { Link } from "@tanstack/react-router";
-import { ChevronRightIcon } from "../../ui/icons.ts";
+import { sortedLists, useLists, usePreferences, useUpdatePreferences } from "@tastik/client";
+import { listSorts, newAccountPreferences } from "@tastik/contracts";
 import { useLanguage } from "../../language.tsx";
 import { loadFailure } from "../saving.ts";
+import { sortWording } from "../sorting.ts";
 import { Alert, AlertAction, AlertDescription } from "../../ui/shadcn/alert.tsx";
 import { Button } from "../../ui/shadcn/button.tsx";
 import { Empty, EmptyDescription } from "../../ui/shadcn/empty.tsx";
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemTitle,
-} from "../../ui/shadcn/item.tsx";
+import { SortMenu } from "../../ui/sort-menu.tsx";
 import { AppPage } from "../../app-page.tsx";
 import { CreateListForm } from "./create-list-form.tsx";
+import { ListRow } from "./list-row.tsx";
 
 export function ListsScreen() {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const lists = useLists();
-  const number = numbers(locale);
+  const preferences = usePreferences();
+  const updatePreferences = useUpdatePreferences();
+  const sort = (preferences.data ?? newAccountPreferences).listSort;
+  const wording = sortWording(t, sort);
 
   return (
     <AppPage title={t("lists.title")}>
@@ -46,30 +43,25 @@ export function ListsScreen() {
             <EmptyDescription>{t("lists.empty")}</EmptyDescription>
           </Empty>
         ) : (
-          <ul className="grid gap-2">
-            {lists.data.map((list) => (
-              <li key={list.id} className="animate-arrive">
-                <Item
-                  variant="outline"
-                  render={<Link to="/lists/$listId" params={{ listId: list.id }} />}
-                >
-                  <ItemContent>
-                    <ItemTitle className="text-base">{list.name}</ItemTitle>
-                    <ItemDescription>
-                      {t(`try.kind.${list.kind}`)} ·{" "}
-                      {t("try.progress", {
-                        done: number(list.doneCount),
-                        total: number(list.itemCount),
-                      })}
-                    </ItemDescription>
-                  </ItemContent>
-                  <ItemActions>
-                    <ChevronRightIcon aria-hidden="true" className="size-4" />
-                  </ItemActions>
-                </Item>
-              </li>
-            ))}
-          </ul>
+          <>
+            <div className="flex justify-end">
+              <SortMenu
+                label={t("lists.sort")}
+                summary={wording.summary}
+                byLabel={t("sort.by")}
+                orderLabel={t("sort.order")}
+                sort={sort}
+                options={listSorts.map((value) => ({ value, label: t(`sort.${value}`) }))}
+                orders={wording.orders}
+                onSortChange={(listSort) => updatePreferences.mutate({ listSort })}
+              />
+            </div>
+            <ul className="grid gap-2">
+              {sortedLists(lists.data, sort).map((list) => (
+                <ListRow key={list.id} list={list} />
+              ))}
+            </ul>
+          </>
         )}
       </section>
       <CreateListForm />

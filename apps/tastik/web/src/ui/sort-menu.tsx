@@ -1,0 +1,77 @@
+import { ArrowUpDownIcon } from "lucide-react";
+import { Button } from "./shadcn/button.tsx";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./shadcn/dropdown-menu.tsx";
+
+export interface Sort<By extends string> {
+  readonly by: By;
+  readonly ascending: boolean;
+}
+
+export function SortMenu<By extends string>({
+  label,
+  summary,
+  byLabel,
+  orderLabel,
+  sort,
+  options,
+  orders,
+  onSortChange,
+}: {
+  label: string;
+  summary: string;
+  byLabel: string;
+  orderLabel: string;
+  sort: Sort<By>;
+  options: readonly { value: By; label: string }[];
+  orders: { ascending: string; descending: string };
+  onSortChange: (sort: Sort<By>) => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={<Button variant="outline" size="sm" aria-label={`${label}: ${summary}`} />}
+      >
+        <ArrowUpDownIcon data-icon="inline-start" />
+        {summary}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{byLabel}</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={sort.by}
+            onValueChange={(value) => {
+              const chosen = options.find((option) => option.value === value);
+              if (chosen) onSortChange({ ...sort, by: chosen.value });
+            }}
+          >
+            {options.map((option) => (
+              <DropdownMenuRadioItem key={option.value} value={option.value}>
+                {option.label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{orderLabel}</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={sort.ascending ? "ascending" : "descending"}
+            onValueChange={(value) => onSortChange({ ...sort, ascending: value === "ascending" })}
+          >
+            <DropdownMenuRadioItem value="ascending">{orders.ascending}</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="descending">{orders.descending}</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
