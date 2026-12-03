@@ -23,6 +23,19 @@ export function ResetPasswordScreen() {
     resetting.mutate({ token: token ?? "", password });
   }
 
+  if (token === undefined) {
+    return (
+      <AppPage title={t("reset.title")}>
+        <Alert role="alert">
+          <AlertDescription>{t("signIn.error.invalid_reset_link")}</AlertDescription>
+        </Alert>
+        <Link to="/forgot-password" className={buttonVariants({ size: "lg", className: "w-fit" })}>
+          {t("forgot.submit")}
+        </Link>
+      </AppPage>
+    );
+  }
+
   if (resetting.isSuccess) {
     return (
       <AppPage title={t("reset.title")}>

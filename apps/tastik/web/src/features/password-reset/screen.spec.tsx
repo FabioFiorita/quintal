@@ -52,6 +52,16 @@ describe.each([1280, 320])("resetting the password at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
+  test("says a link that was already used or has expired is dead, and offers a new one", async () => {
+    open("/reset-password?error=INVALID_TOKEN", { signedOut: true });
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("This link has expired or was already used. Ask for a new one.");
+    await expect.element(newPassword()).not.toBeInTheDocument();
+    await page.getByRole("link", { name: "Email me a link" }).click();
+    await expect.element(heading()).toHaveTextContent("Reset your password");
+  });
+
   test("speaks Portuguese", async () => {
     open("/forgot-password", { signedOut: true, locale: "pt-BR" });
     await expect.element(heading()).toHaveTextContent("Redefinir a senha");
