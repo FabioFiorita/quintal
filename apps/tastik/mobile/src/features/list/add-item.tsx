@@ -36,7 +36,7 @@ export function AddItem({ listId, listKind }: { listId: string; listKind: ListKi
           setName("");
           setAmount("");
         },
-        onError: (error) => setProblem(problemMessage(t, error)),
+        onError: (error) => setProblem(problemMessage(t, error, "lists.saveFailure")),
       },
     );
   }

@@ -11,6 +11,12 @@ const variants = {
   amount: "text-[17px] leading-[24px] font-semibold text-text tabular-nums",
 } as const;
 
+const roles: Partial<Record<keyof typeof variants, "header" | "alert">> = {
+  title: "header",
+  heading: "header",
+  error: "alert",
+};
+
 export function Text({
   variant = "body",
   children,
@@ -28,7 +34,8 @@ export function Text({
     <NativeText
       numberOfLines={lines}
       className={`font-sans ${variants[variant]} ${center ? "text-center" : ""} ${struck ? "text-text-quiet line-through" : ""}`}
-      accessibilityRole={variant === "title" || variant === "heading" ? "header" : undefined}
+      accessibilityRole={roles[variant]}
+      accessibilityLiveRegion={variant === "error" ? "polite" : undefined}
     >
       {children}
     </NativeText>

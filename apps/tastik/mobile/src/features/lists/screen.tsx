@@ -67,7 +67,7 @@ export function ListsScreen() {
       />
       {lists.isPending ? (
         <Loading label={t("lists.title")} />
-      ) : lists.isError ? (
+      ) : lists.data === undefined ? (
         <ErrorState
           title={problemMessage(t, lists.error)}
           retryLabel={t("app.retry")}

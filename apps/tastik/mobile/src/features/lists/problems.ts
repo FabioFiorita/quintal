@@ -2,8 +2,12 @@ import { TastikApiError } from "@tastik/client";
 import { limits } from "@tastik/contracts";
 import type { Translate } from "@tastik/i18n";
 
-export function problemMessage(t: Translate, error: unknown): string {
-  if (!(error instanceof TastikApiError)) return t("app.unexpectedError");
+export function problemMessage(
+  t: Translate,
+  error: unknown,
+  fallback: "app.unexpectedError" | "lists.saveFailure" = "app.unexpectedError",
+): string {
+  if (!(error instanceof TastikApiError)) return t(fallback);
   switch (error.body.error) {
     case "list_limit_reached":
       return t("lists.limitReached");
@@ -34,7 +38,7 @@ export function problemMessage(t: Translate, error: unknown): string {
     case "subscription_check_failed":
       return t("subscription.checkFailed");
     default:
-      return t("app.unexpectedError");
+      return t(fallback);
   }
 }
 
