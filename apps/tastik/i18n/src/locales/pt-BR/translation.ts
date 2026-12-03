@@ -249,6 +249,7 @@ export default {
   "list.itemKind": "Tipo de item",
   "list.deleteItem": "Apagar {{name}}",
   "list.amount": "{{name}}, valor",
+  "list.itemChanged": "Este item mudou em outro lugar. Confira e salve de novo.",
   "list.itemLimitReached":
     "Esta lista já tem todos os itens que cabem. Apague alguns para adicionar mais.",
   "list.amountField": "Valor",

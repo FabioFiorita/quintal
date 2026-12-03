@@ -1,6 +1,7 @@
 import {
   itemFields,
   newItemDefaults,
+  versionedItemFields,
   type AccountPreferences,
   type Item,
   type ItemKind,
@@ -58,6 +59,9 @@ export interface ItemRecord {
   readonly listId: string;
   readonly kind: ItemKind;
   readonly name: string;
+  readonly notes: string;
+  readonly url: string | null;
+  readonly version: number;
   readonly done: boolean | null;
   readonly count: number | null;
   readonly step: number | null;
@@ -68,8 +72,8 @@ export interface ItemRecord {
 }
 
 export function itemOf(record: ItemRecord): Item {
-  const { id, listId, name, createdAt, updatedAt } = record;
-  const base = { id, listId, name, createdAt, updatedAt };
+  const { id, listId, name, notes, url, version, createdAt, updatedAt } = record;
+  const base = { id, listId, name, notes, url, version, createdAt, updatedAt };
   const done = record.done ?? false;
   switch (record.kind) {
     case "simple":
@@ -96,8 +100,8 @@ export function itemOf(record: ItemRecord): Item {
 
 export function recordOf(item: Item, previous?: ItemRecord): ItemRecord {
   const kept = previous ?? { done: null, count: null, step: null, amount: null, stage: null };
-  const { id, listId, kind, name, createdAt, updatedAt } = item;
-  const base = { ...kept, id, listId, kind, name, createdAt, updatedAt };
+  const { id, listId, kind, name, notes, url, version, createdAt, updatedAt } = item;
+  const base = { ...kept, id, listId, kind, name, notes, url, version, createdAt, updatedAt };
   switch (item.kind) {
     case "simple":
       return { ...base, done: item.done };
@@ -133,8 +137,24 @@ export function fieldsOutsideKind(kind: Item["kind"], input: UpdateItem): string
   );
 }
 
-export function withChanges(item: Item, changes: UpdateItem): Item {
-  const name = changes.name ?? item.name;
+export function isEdit(changes: UpdateItem) {
+  return versionedItemFields.some((field) => changes[field] !== undefined);
+}
+
+export function withKind(item: Item, kind: ItemKind | undefined): Item {
+  if (kind === undefined || kind === item.kind) return item;
+  return itemOf(convertedRecord(recordOf(item), kind));
+}
+
+export function withChanges(source: Item, changes: UpdateItem): Item {
+  const converted = withKind(source, changes.kind);
+  const name = changes.name ?? converted.name;
+  const item = {
+    ...converted,
+    notes: changes.notes ?? converted.notes,
+    url: changes.url === undefined ? converted.url : changes.url,
+    version: isEdit(changes) ? source.version + 1 : source.version,
+  };
   switch (item.kind) {
     case "simple":
       return { ...item, name, done: changes.done ?? item.done };

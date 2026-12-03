@@ -53,6 +53,8 @@ export const limits = {
   itemsPerList: 5_000,
   count: 1_000_000,
   step: 1_000,
+  notesLength: 10_000,
+  urlLength: 2_048,
   amount: 1_000_000_000,
 } as const;
 
@@ -80,7 +82,10 @@ export const apiErrorCodes = [
   "item_limit_reached",
   "too_many_changes",
   "id_taken",
+  "item_changed",
 ] as const;
+
+export const versionedItemFields = ["name", "notes", "url", "kind", "step", "amount"] as const;
 
 export type ApiErrorCode =
   | (typeof apiErrorCodes)[number]
@@ -88,6 +93,7 @@ export type ApiErrorCode =
   | (typeof subscriptionErrorCodes)[number];
 
 export const invalidNameCode = "invalid_name";
+export const invalidUrlCode = "invalid_url";
 
 const name = z
   .string()
@@ -97,8 +103,19 @@ const name = z
   })
   .describe(`Trimmed and whitespace-collapsed before the 1–${limits.nameLength} character check.`);
 
-const count = z.int().min(0).max(limits.count);
-const step = z.int().min(1).max(limits.step);
+const toThousandths = (value: number) => Math.round(value * 1000) / 1000;
+const count = z.number().overwrite(toThousandths).min(0).max(limits.count);
+const step = z.number().overwrite(toThousandths).positive().max(limits.step);
+const notes = z.string().max(limits.notesLength);
+const url = z
+  .string()
+  .trim()
+  .max(limits.urlLength)
+  .refine((value) => /^https?:\/\/\S+$/i.test(value) && URL.canParse(value), {
+    message: invalidUrlCode,
+  })
+  .nullable()
+  .describe("An http or https link; null for none.");
 const amount = z.number().min(-limits.amount).max(limits.amount);
 const stage = z.enum(stages);
 const timestamp = z.iso.datetime();
@@ -107,6 +124,12 @@ const itemBase = {
   id: z.uuid(),
   listId: z.uuid(),
   name: z.string(),
+  notes: z.string(),
+  url: z.string().nullable(),
+  version: z
+    .int()
+    .min(1)
+    .describe("Goes up with each edit; ticks, steps and moves leave it unchanged."),
   createdAt: timestamp,
   updatedAt: timestamp,
 };
@@ -210,16 +233,33 @@ const itemChanges = {
 };
 
 export const createItemSchema = z.object({
-  id: newId,
+  id: newId.describe("Sending the same add twice to the same list returns the item made first."),
   name,
   kind: z
     .enum(itemKinds)
     .optional()
     .describe("Defaults to the list's kind, or simple in a multi list."),
+  notes: notes.optional(),
+  url: url.optional(),
   ...itemChanges,
 });
 
-export const updateItemSchema = z.object({ name: name.optional(), ...itemChanges });
+export const updateItemSchema = z.object({
+  name: name.optional(),
+  notes: notes.optional(),
+  url: url.optional(),
+  kind: z.enum(itemKinds).optional().describe("Only in a multi list; converts the item's state."),
+  version: z
+    .int()
+    .min(1)
+    .optional()
+    .describe(
+      "The version the edit was made on. Required when changing anything but done, count or stage; a stale one answers 409 item_changed.",
+    ),
+  ...itemChanges,
+});
+
+export const duplicateItemSchema = z.object({ id: newId });
 
 export const moveItemSchema = z.object({
   before: z
@@ -248,3 +288,4 @@ export type UpdateListPreferences = z.input<typeof updateListPreferencesSchema>;
 export type AccountPreferences = z.infer<typeof accountPreferencesSchema>;
 export type UpdateAccountPreferences = z.input<typeof updateAccountPreferencesSchema>;
 export type DuplicateList = z.input<typeof duplicateListSchema>;
+export type DuplicateItem = z.input<typeof duplicateItemSchema>;

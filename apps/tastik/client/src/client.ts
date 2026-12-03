@@ -18,6 +18,7 @@ import type {
   UpdateItem,
   UpdateList,
   AccountPreferences,
+  DuplicateItem,
   DuplicateList,
   ListPreferences,
   UpdateAccountPreferences,
@@ -39,6 +40,7 @@ export interface TastikClient {
   updateItem(listId: string, itemId: string, input: UpdateItem): Promise<Item>;
   moveItem(listId: string, itemId: string, input: MoveItem): Promise<ListDetail>;
   deleteItem(listId: string, itemId: string): Promise<void>;
+  duplicateItem(listId: string, itemId: string, input: DuplicateItem): Promise<Item>;
   signUp(input: Credentials): Promise<Session>;
   signIn(input: Credentials): Promise<SignInResult>;
   verifyTwoFactor(input: TwoFactorCode): Promise<Session>;

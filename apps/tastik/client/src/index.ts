@@ -48,6 +48,11 @@ export {
 } from "./features/lists/delete-item.ts";
 export { deleteListMutationOptions, useDeleteList } from "./features/lists/delete-list.ts";
 export {
+  duplicateItemMutationOptions,
+  useDuplicateItem,
+  type DuplicateItemVariables,
+} from "./features/lists/duplicate-item.ts";
+export {
   duplicateListMutationOptions,
   useDuplicateList,
   type DuplicateListVariables,

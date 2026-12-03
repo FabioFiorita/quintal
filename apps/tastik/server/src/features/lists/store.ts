@@ -1,35 +1,16 @@
 import { and, asc, count, desc, eq, inArray, max, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import type { Item, ItemRecord, List, ListPreferences, ListStore } from "./domain.ts";
+import {
+  itemOf,
+  type Item,
+  type ItemRecord,
+  type List,
+  type ListPreferences,
+  type ListStore,
+} from "./domain.ts";
 import { accountPreferences, items, listPreferences, lists } from "./tables.ts";
 
 type ItemRow = typeof items.$inferSelect;
-
-function toItem(row: ItemRow): Item {
-  const base = {
-    id: row.id,
-    listId: row.listId,
-    name: row.name,
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
-  };
-  switch (row.kind) {
-    case "simple":
-      return { ...base, kind: "simple", done: row.done ?? false };
-    case "stepper":
-      return {
-        ...base,
-        kind: "stepper",
-        done: row.done ?? false,
-        count: row.count ?? 0,
-        step: row.step ?? 1,
-      };
-    case "calculator":
-      return { ...base, kind: "calculator", done: row.done ?? false, amount: row.amount ?? 0 };
-    case "kanban":
-      return { ...base, kind: "kanban", stage: row.stage ?? "todo" };
-  }
-}
 
 function toRecord(row: ItemRow): ItemRecord {
   const { sequence: _sequence, position: _position, ...record } = row;
@@ -37,7 +18,13 @@ function toRecord(row: ItemRow): ItemRecord {
 }
 
 function ownKindValues(item: Item) {
-  const base = { name: item.name, updatedAt: item.updatedAt };
+  const base = {
+    name: item.name,
+    notes: item.notes,
+    url: item.url,
+    version: item.version,
+    updatedAt: item.updatedAt,
+  };
   switch (item.kind) {
     case "simple":
       return { ...base, done: item.done };
@@ -128,7 +115,7 @@ export function listStore(binding: D1Database): ListStore {
         .from(items)
         .where(eq(items.listId, listId))
         .orderBy(asc(items.position), asc(items.sequence));
-      return rows.map(toItem);
+      return rows.map((row) => itemOf(toRecord(row)));
     },
     async countLists(ownerId) {
       const [row] = await db
@@ -145,9 +132,12 @@ export function listStore(binding: D1Database): ListStore {
       const [row] = await db.select({ id: lists.id }).from(lists).where(eq(lists.id, listId));
       return row !== undefined;
     },
-    async itemIdTaken(itemId) {
-      const [row] = await db.select({ id: items.id }).from(items).where(eq(items.id, itemId));
-      return row !== undefined;
+    async itemListId(itemId) {
+      const [row] = await db
+        .select({ listId: items.listId })
+        .from(items)
+        .where(eq(items.id, itemId));
+      return row?.listId;
     },
     async insertList(ownerId, list: List) {
       await db.insert(lists).values({ ...list, ownerId });
@@ -243,8 +233,8 @@ export function listStore(binding: D1Database): ListStore {
         db.delete(lists).where(eq(lists.ownerId, ownerId)),
       ]);
     },
-    async insertItem(item) {
-      const at = await position(item.listId, null);
+    async insertItem(item, before) {
+      const at = await position(item.listId, before);
       await db.batch([
         db.insert(items).values({
           ...ownKindValues(item),
@@ -257,10 +247,10 @@ export function listStore(binding: D1Database): ListStore {
         touchList(item.listId, item.updatedAt),
       ]);
     },
-    async updateItem(item) {
+    async updateItem({ id, ...record }) {
       await db.batch([
-        db.update(items).set(ownKindValues(item)).where(eq(items.id, item.id)),
-        touchList(item.listId, item.updatedAt),
+        db.update(items).set(record).where(eq(items.id, id)),
+        touchList(record.listId, record.updatedAt),
       ]);
     },
     async moveItem(item, before) {

@@ -56,7 +56,7 @@ export function ItemRow({ item }: { item: Item }) {
           label={t("list.amount", { name: item.name })}
           min={-limits.amount}
           max={limits.amount}
-          onCommit={(amount) => change({ amount })}
+          onCommit={(amount) => change({ amount, version: item.version })}
         />
       ) : null}
       {item.kind === "kanban" && nextStage !== undefined ? (

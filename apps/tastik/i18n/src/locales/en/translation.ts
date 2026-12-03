@@ -240,6 +240,7 @@ export default {
   "list.itemKind": "Kind of item",
   "list.deleteItem": "Delete {{name}}",
   "list.amount": "{{name}}, amount",
+  "list.itemChanged": "This item changed elsewhere. Review it and save again.",
   "list.itemLimitReached": "This list holds as many items as it can. Delete some to add more.",
   "list.amountField": "Amount",
   "lists.open": "Open {{name}}",

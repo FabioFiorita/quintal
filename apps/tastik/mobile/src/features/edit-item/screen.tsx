@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
 import { Button, Choice, FormScreen, Loading, TextField, useLanguage } from "../../ui/index.ts";
-import { parseAmount, parseWhole, problemMessage, validName } from "../lists/problems.ts";
+import { parseAmount, parseQuantity, problemMessage, validName } from "../lists/problems.ts";
 
 export function EditItemScreen({ listId, itemId }: { listId: string; itemId: string }) {
   const { t } = useLanguage();
@@ -30,8 +30,8 @@ function EditItemForm({ item }: { item: Item }) {
     const valid = validName(name);
     if (!valid) return t("lists.invalidName");
     if (item.kind === "stepper") {
-      const nextCount = parseWhole(count, 0, limits.count);
-      const nextStep = parseWhole(step, 1, limits.step);
+      const nextCount = parseQuantity(count, { min: 0, max: limits.count });
+      const nextStep = parseQuantity(step, { min: 0, max: limits.step, aboveZero: true });
       if (nextCount === undefined || nextStep === undefined) return t("error.invalidNumber");
       return { name: valid, count: nextCount, step: nextStep };
     }
@@ -52,7 +52,7 @@ function EditItemForm({ item }: { item: Item }) {
     }
     setProblem(undefined);
     updateItem.mutate(
-      { listId: item.listId, itemId: item.id, changes: next },
+      { listId: item.listId, itemId: item.id, changes: { ...next, version: item.version } },
       { onSuccess: () => router.back(), onError: (error) => setProblem(problemMessage(t, error)) },
     );
   }

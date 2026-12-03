@@ -2,6 +2,7 @@ import {
   accountPreferencesSchema,
   createItemSchema,
   createListSchema,
+  duplicateItemSchema,
   duplicateListSchema,
   listPreferencesSchema,
   newAccountPreferences,
@@ -22,6 +23,7 @@ import {
   type AccountPreferences,
   type CreateItem,
   type CreateList,
+  type DuplicateItem,
   type DuplicateList,
   type ListPreferences,
   type UpdateAccountPreferences,
@@ -51,6 +53,7 @@ import {
   convertedRecord,
   counted,
   fieldsOutsideKind,
+  isEdit,
   itemOf,
   moved,
   recordOf,
@@ -190,19 +193,37 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     return checked(listSchema, summary(list));
   }
 
+  function replayedAdd(list: StoredList, itemId: string) {
+    const owner = lists.find((entry) => entry.records.some((record) => record.id === itemId));
+    if (!owner) return undefined;
+    if (owner.id !== list.id) fail(409, "id_taken");
+    return findItem(list, itemId);
+  }
+
   function createItem(listId: string, input: CreateItem): Item {
     const list = findList(listId);
     const { id, kind: requested, name, ...fields } = parse(createItemSchema, input);
     const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
     if (list.kind !== "multi" && kind !== list.kind) fail(400, "item_kind_not_allowed");
     if (fieldsOutsideKind(kind, fields).length > 0) fail(400, "invalid_input");
+    const replayed = replayedAdd(list, id);
+    if (replayed) return checked(itemSchema, replayed);
     if (list.records.length >= itemsPerList) fail(409, "item_limit_reached");
-    if (lists.some((entry) => entry.records.some((item) => item.id === id))) fail(409, "id_taken");
     const createdAt = now();
-    const base = { id, listId, name, createdAt, updatedAt: createdAt };
+    const base = {
+      id,
+      listId,
+      name,
+      notes: "",
+      url: null,
+      version: 1,
+      createdAt,
+      updatedAt: createdAt,
+    };
     const item = withChanges({ ...base, kind, ...newItemDefaults[kind] } as Item, fields);
-    replaceList({ ...list, updatedAt: createdAt, records: [...list.records, recordOf(item)] });
-    return checked(itemSchema, item);
+    const created = { ...item, version: 1 };
+    replaceList({ ...list, updatedAt: createdAt, records: [...list.records, recordOf(created)] });
+    return checked(itemSchema, created);
   }
 
   for (const seed of [...(options.lists ?? [])].reverse()) {
@@ -318,14 +339,27 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     async updateItem(listId: string, itemId: string, input: UpdateItem) {
       await begin("updateItem");
       const list = findList(listId);
-      const item = findItem(list, itemId);
+      const record = list.records.find((entry) => entry.id === itemId);
+      if (!record) fail(404, "item_not_found");
       const changes = parse(updateItemSchema, input);
+      const edits = isEdit(changes);
+      if (edits && changes.version === undefined) fail(400, "invalid_input");
+      if (edits && changes.version !== record.version) fail(409, "item_changed");
+      const changingKind = changes.kind !== undefined && changes.kind !== record.kind;
+      if (changingKind && list.kind !== "multi") fail(400, "item_kind_not_allowed");
+      const base = changingKind ? convertedRecord(record, changes.kind!) : record;
+      const item = itemOf(base);
       if (fieldsOutsideKind(item.kind, changes).length > 0) fail(400, "invalid_input");
       const updatedAt = now();
-      const next = { ...withChanges(item, changes), updatedAt };
-      const items = detail(list).items.map((entry) => (entry.id === itemId ? next : entry));
-      replaceList(withItems(list, items, updatedAt));
-      return checked(itemSchema, next);
+      const converted = { ...withChanges(item, changes), updatedAt };
+      replaceList({
+        ...list,
+        updatedAt,
+        records: list.records.map((entry) =>
+          entry.id === itemId ? recordOf(converted, base) : entry,
+        ),
+      });
+      return checked(itemSchema, converted);
     },
     async moveItem(listId: string, itemId: string, input: MoveItem) {
       await begin("moveItem");
@@ -342,6 +376,30 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       const next = withItems(list, items, updatedAt);
       replaceList(next);
       return checked(listDetailSchema, detail(next));
+    },
+    async duplicateItem(listId: string, itemId: string, input: DuplicateItem) {
+      await begin("duplicateItem");
+      const list = findList(listId);
+      const index = list.records.findIndex((record) => record.id === itemId);
+      const record = list.records[index];
+      if (!record) fail(404, "item_not_found");
+      const { id } = parse(duplicateItemSchema, input);
+      const replayed = replayedAdd(list, id);
+      if (replayed) return checked(itemSchema, replayed);
+      if (list.records.length >= itemsPerList) fail(409, "item_limit_reached");
+      const createdAt = now();
+      const source = itemOf(record);
+      const copy = {
+        ...(source.kind === "kanban" ? source : { ...source, done: false }),
+        id,
+        version: 1,
+        createdAt,
+        updatedAt: createdAt,
+      };
+      const records = [...list.records];
+      records.splice(index + 1, 0, recordOf(copy));
+      replaceList({ ...list, updatedAt: createdAt, records });
+      return checked(itemSchema, copy);
     },
     async deleteItem(listId: string, itemId: string) {
       await begin("deleteItem");

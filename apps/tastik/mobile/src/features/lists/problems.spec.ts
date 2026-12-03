@@ -1,7 +1,7 @@
 import { TastikApiError } from "@tastik/client";
 import type { Translate } from "@tastik/i18n";
 import { expect, test } from "vitest";
-import { parseAmount, parseWhole, problemMessage, validName } from "./problems.ts";
+import { parseAmount, parseQuantity, problemMessage, validName } from "./problems.ts";
 
 test("reads amounts typed with a comma, a dot, a minus or a minus sign", () => {
   expect(parseAmount("12,50")).toBe(12.5);
@@ -13,9 +13,10 @@ test("reads amounts typed with a comma, a dot, a minus or a minus sign", () => {
 });
 
 test("accepts whole numbers inside the allowed range only", () => {
-  expect(parseWhole("6", 1, 1000)).toBe(6);
-  expect(parseWhole("0", 1, 1000)).toBeUndefined();
-  expect(parseWhole("2.5", 0, 10)).toBeUndefined();
+  expect(parseQuantity("6", { min: 0, max: 1000 })).toBe(6);
+  expect(parseQuantity("1,5", { min: 0, max: 10 })).toBe(1.5);
+  expect(parseQuantity("0", { min: 0, max: 1000, aboveZero: true })).toBeUndefined();
+  expect(parseQuantity("-1", { min: 0, max: 10 })).toBeUndefined();
 });
 
 test("trims names and refuses empty ones", () => {

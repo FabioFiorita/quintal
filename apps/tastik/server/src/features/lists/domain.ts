@@ -69,6 +69,9 @@ interface ItemBase {
   id: string;
   listId: string;
   name: string;
+  notes: string;
+  url: string | null;
+  version: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -89,6 +92,9 @@ export interface ItemRecord {
   listId: string;
   kind: ItemKind;
   name: string;
+  notes: string;
+  url: string | null;
+  version: number;
   done: boolean | null;
   count: number | null;
   step: number | null;
@@ -100,6 +106,8 @@ export interface ItemRecord {
 
 export interface ItemChanges {
   name?: string;
+  notes?: string;
+  url?: string | null;
   done?: boolean;
   count?: number;
   step?: number;
@@ -116,7 +124,8 @@ export type ListsErrorCode =
   | "list_limit_reached"
   | "item_limit_reached"
   | "too_many_changes"
-  | "id_taken";
+  | "id_taken"
+  | "item_changed";
 
 export class ListsError extends Error {
   readonly code: ListsErrorCode;
@@ -134,6 +143,7 @@ export interface ListRules {
   newListPreferences: ListPreferences;
   newAccountPreferences: AccountPreferences;
   itemFields: Record<ItemKind, readonly string[]>;
+  versionedItemFields: readonly string[];
   newItemDefaults: {
     simple: { done: boolean };
     stepper: { done: boolean; count: number; step: number };
@@ -152,7 +162,8 @@ export interface ListStore {
   updateList(list: List): Promise<void>;
   deleteList(listId: string): Promise<void>;
   deleteOwnedBy(ownerId: string): Promise<void>;
-  insertItem(item: Item): Promise<void>;
+  insertItem(item: Item, before: string | null): Promise<void>;
+  itemListId(itemId: string): Promise<string | undefined>;
   itemRecords(listId: string): Promise<ItemRecord[]>;
   changeListKind(list: List, records: ItemRecord[]): Promise<void>;
   insertListCopy(
@@ -170,8 +181,7 @@ export interface ListStore {
   accountPreferences(accountId: string): Promise<AccountPreferences | undefined>;
   saveAccountPreferences(accountId: string, preferences: AccountPreferences): Promise<void>;
   listIdTaken(listId: string): Promise<boolean>;
-  itemIdTaken(itemId: string): Promise<boolean>;
-  updateItem(item: Item): Promise<void>;
+  updateItem(record: ItemRecord): Promise<void>;
   moveItem(item: Item, before: string | null): Promise<void>;
   deleteItem(listId: string, itemId: string, updatedAt: string): Promise<void>;
 }
@@ -188,8 +198,42 @@ function isDone(item: Item) {
   return item.kind === "kanban" ? item.stage === "done" : item.done;
 }
 
-function withChanges(item: Item, changes: ItemChanges): Item {
-  const name = changes.name ?? item.name;
+export function itemOf(record: ItemRecord): Item {
+  const { kind: _kind, done, count, step, amount, stage, ...base } = record;
+  switch (record.kind) {
+    case "simple":
+      return { ...base, kind: "simple", done: done ?? false };
+    case "stepper":
+      return { ...base, kind: "stepper", done: done ?? false, count: count ?? 1, step: step ?? 1 };
+    case "calculator":
+      return { ...base, kind: "calculator", done: done ?? false, amount: amount ?? 0 };
+    case "kanban":
+      return { ...base, kind: "kanban", stage: stage ?? "todo" };
+  }
+}
+
+export function recordOf(item: Item, previous: ItemRecord): ItemRecord {
+  const { id, listId, kind, name, notes, url, version, createdAt, updatedAt } = item;
+  const base = { ...previous, id, listId, kind, name, notes, url, version, createdAt, updatedAt };
+  switch (item.kind) {
+    case "simple":
+      return { ...base, done: item.done };
+    case "stepper":
+      return { ...base, done: item.done, count: item.count, step: item.step };
+    case "calculator":
+      return { ...base, done: item.done, amount: item.amount };
+    case "kanban":
+      return { ...base, stage: item.stage };
+  }
+}
+
+function withChanges(source: Item, changes: ItemChanges): Item {
+  const name = changes.name ?? source.name;
+  const item = {
+    ...source,
+    notes: changes.notes ?? source.notes,
+    url: changes.url === undefined ? source.url : changes.url,
+  };
   switch (item.kind) {
     case "simple":
       return { ...item, name, done: changes.done ?? item.done };
@@ -232,6 +276,22 @@ async function ownedItem(context: ListsContext, listId: string, itemId: string) 
   const item = (await context.store.items(listId)).find((entry) => entry.id === itemId);
   if (!item) throw new ListsError("item_not_found");
   return item;
+}
+
+async function ownedRecords(context: ListsContext, listId: string, itemId: string) {
+  const list = await ownedList(context, listId);
+  const records = await context.store.itemRecords(listId);
+  const index = records.findIndex((entry) => entry.id === itemId);
+  const record = records[index];
+  if (!record) throw new ListsError("item_not_found");
+  return { list, record, next: records[index + 1] };
+}
+
+async function replayedAdd(context: ListsContext, listId: string, itemId: string) {
+  const existingList = await context.store.itemListId(itemId);
+  if (existingList === undefined) return undefined;
+  if (existingList !== listId) throw new ListsError("id_taken");
+  return ownedItem(context, listId, itemId);
 }
 
 export function listLists({ store, ownerId }: ListsContext) {
@@ -395,27 +455,77 @@ export async function createItem(
   const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
   if (list.kind !== "multi" && kind !== list.kind) throw new ListsError("item_kind_not_allowed");
   refuseFieldsOutside(rules, kind, fields);
+  const replayed = await replayedAdd(context, listId, id);
+  if (replayed) return replayed;
   if ((await store.countItems(listId)) >= rules.limits.itemsPerList) {
     throw new ListsError("item_limit_reached");
   }
-  if (await store.itemIdTaken(id)) throw new ListsError("id_taken");
   const createdAt = context.now();
-  const base = { id, listId, name, createdAt, updatedAt: createdAt };
+  const base = {
+    id,
+    listId,
+    name,
+    notes: "",
+    url: null,
+    version: 1,
+    createdAt,
+    updatedAt: createdAt,
+  };
   const item = withChanges({ ...base, kind, ...rules.newItemDefaults[kind] } as Item, fields);
-  await store.insertItem(item);
+  await store.insertItem(item, null);
   return item;
+}
+
+export async function duplicateItem(
+  context: ListsContext,
+  listId: string,
+  itemId: string,
+  input: { id: string },
+): Promise<Item> {
+  const { record, next } = await ownedRecords(context, listId, itemId);
+  const replayed = await replayedAdd(context, listId, input.id);
+  if (replayed) return replayed;
+  if ((await context.store.countItems(listId)) >= context.rules.limits.itemsPerList) {
+    throw new ListsError("item_limit_reached");
+  }
+  const createdAt = context.now();
+  const source = itemOf(record);
+  const copy = {
+    ...(source.kind === "kanban" ? source : { ...source, done: false }),
+    id: input.id,
+    version: 1,
+    createdAt,
+    updatedAt: createdAt,
+  };
+  await context.store.insertItem(copy, next?.id ?? null);
+  return copy;
 }
 
 export async function updateItem(
   context: ListsContext,
   listId: string,
   itemId: string,
-  changes: ItemChanges,
+  changes: ItemChanges & { kind?: ItemKind; version?: number },
 ): Promise<Item> {
-  const item = await ownedItem(context, listId, itemId);
-  refuseFieldsOutside(context.rules, item.kind, changes);
-  const next = { ...withChanges(item, changes), updatedAt: context.now() };
-  await context.store.updateItem(next);
+  const { rules } = context;
+  const { list, record } = await ownedRecords(context, listId, itemId);
+  const { kind, version, ...fieldChanges } = changes;
+  const edits = rules.versionedItemFields.some(
+    (field) => changes[field as keyof typeof changes] !== undefined,
+  );
+  if (edits && version === undefined) throw new ListsError("invalid_input");
+  if (edits && version !== record.version) throw new ListsError("item_changed");
+  const changingKind = kind !== undefined && kind !== record.kind;
+  if (changingKind && list.kind !== "multi") throw new ListsError("item_kind_not_allowed");
+  const base = changingKind ? convertedRecord(rules, record, kind) : record;
+  const item = itemOf(base);
+  refuseFieldsOutside(rules, item.kind, fieldChanges);
+  const next = {
+    ...withChanges(item, fieldChanges),
+    version: edits ? record.version + 1 : record.version,
+    updatedAt: context.now(),
+  };
+  await context.store.updateItem(recordOf(next, base));
   return next;
 }
 

@@ -272,11 +272,6 @@ export function testTastikClient(
       expect(list.id).toBe(id);
       await rejectsWith(client.createList({ id, name: "Again", kind: "simple" }), 409, "id_taken");
       const item = await client.createItem(list.id, { id: client.newId(), name: "Passport" });
-      await rejectsWith(
-        client.createItem(list.id, { id: item.id, name: "Passport again" }),
-        409,
-        "id_taken",
-      );
       expect((await client.getList(list.id)).items).toEqual([item]);
     });
 
@@ -361,6 +356,9 @@ export function testTastikClient(
           id: expect.any(String),
           listId: list.id,
           name: "Lemons",
+          notes: "",
+          url: null,
+          version: 1,
           createdAt: start,
           updatedAt: start,
           ...expected[kind],
@@ -430,7 +428,7 @@ export function testTastikClient(
       ["calculator", { stage: "done" }],
       ["stepper", { count: -1 }],
       ["stepper", { step: 0 }],
-      ["stepper", { count: 1.5 }],
+      ["stepper", { step: -0.5 }],
       ["calculator", { amount: limits.amount + 1 }],
     ] as const)("refuses a %s item with %o", async (kind, fields) => {
       const list = await listOf(kind);
@@ -449,8 +447,16 @@ export function testTastikClient(
         name: "Limes",
         count: 6,
         done: true,
+        version: item.version,
       });
-      expect(updated).toEqual({ ...item, name: "Limes", count: 6, done: true, updatedAt: later });
+      expect(updated).toEqual({
+        ...item,
+        name: "Limes",
+        count: 6,
+        done: true,
+        version: 2,
+        updatedAt: later,
+      });
       const detail = await client.getList(list.id);
       expect(detail).toMatchObject({
         itemCount: 1,
@@ -459,6 +465,145 @@ export function testTastikClient(
         items: [updated],
       });
       expect((await client.listLists())[0]).toMatchObject({ itemCount: 1, doneCount: 1 });
+    });
+
+    test("counts and steps by decimals, rounded to thousandths, never below 0", async () => {
+      const list = await listOf("stepper");
+      const item = await client.createItem(list.id, { id: client.newId(), name: "Flour" });
+      expect(item).toMatchObject({ count: 1, step: 1 });
+      const stepped = await client.updateItem(list.id, item.id, {
+        step: 0.5,
+        count: 12.5,
+        version: item.version,
+      });
+      expect(stepped).toMatchObject({ step: 0.5, count: 12.5 });
+      expect(await client.updateItem(list.id, item.id, { count: 0.1 + 0.2 })).toMatchObject({
+        count: 0.3,
+      });
+      await rejectsWith(client.updateItem(list.id, item.id, { count: -0.5 }), 400, "invalid_input");
+    });
+
+    test("keeps notes and an http or https link, and refuses other links", async () => {
+      const list = await listOf("simple");
+      const item = await client.createItem(list.id, {
+        id: client.newId(),
+        name: "Tent",
+        notes: "Two-person\nCheck the poles",
+        url: " https://example.com/x ",
+      });
+      expect(item).toMatchObject({
+        notes: "Two-person\nCheck the poles",
+        url: "https://example.com/x",
+        version: 1,
+      });
+      await rejectsWith(
+        client.updateItem(list.id, item.id, { url: "ftp://x", version: item.version }),
+        400,
+        "invalid_input",
+      );
+      const cleared = await client.updateItem(list.id, item.id, {
+        url: null,
+        notes: "",
+        version: item.version,
+      });
+      expect(cleared).toMatchObject({ url: null, notes: "", version: 2 });
+      expect((await client.getList(list.id)).items).toEqual([cleared]);
+    });
+
+    test("refuses an edit made on a stale item, but lets ticks and steps through", async () => {
+      const list = await listOf("stepper");
+      const item = await client.createItem(list.id, { id: client.newId(), name: "Eggs" });
+      const first = await client.updateItem(list.id, item.id, {
+        name: "Free-range eggs",
+        version: item.version,
+      });
+      await rejectsWith(
+        client.updateItem(list.id, item.id, { name: "Duck eggs", version: item.version }),
+        409,
+        "item_changed",
+      );
+      await rejectsWith(
+        client.updateItem(list.id, item.id, { name: "Duck eggs" }),
+        400,
+        "invalid_input",
+      );
+      const ticked = await client.updateItem(list.id, item.id, { done: true, count: 7 });
+      expect(ticked).toMatchObject({ name: "Free-range eggs", done: true, count: 7 });
+      expect(ticked.version).toBe(first.version);
+    });
+
+    test("an add sent twice makes one item, and an id from another list stays taken", async () => {
+      const list = await listOf("simple");
+      const other = await listOf("simple");
+      const id = client.newId();
+      const item = await client.createItem(list.id, { id, name: "Passport" });
+      expect(await client.createItem(list.id, { id, name: "Passport" })).toEqual(item);
+      expect((await client.getList(list.id)).items).toEqual([item]);
+      await rejectsWith(client.createItem(other.id, { id, name: "Passport" }), 409, "id_taken");
+    });
+
+    test("duplicates an item right after it, unticked; a Done card stays Done", async () => {
+      const list = await listOf("multi");
+      const eggs = await client.createItem(list.id, {
+        id: client.newId(),
+        name: "Eggs",
+        kind: "stepper",
+        count: 6,
+        step: 6,
+        done: true,
+        notes: "Free range",
+      });
+      const last = await client.createItem(list.id, { id: client.newId(), name: "Milk" });
+      const card = await client.createItem(list.id, {
+        id: client.newId(),
+        name: "Tiles",
+        kind: "kanban",
+        stage: "done",
+      });
+      now = later;
+      const copyId = client.newId();
+      const copy = await client.duplicateItem(list.id, eggs.id, { id: copyId });
+      expect(copy).toEqual({
+        ...eggs,
+        id: copyId,
+        done: false,
+        createdAt: later,
+        updatedAt: later,
+      });
+      expect(await client.duplicateItem(list.id, eggs.id, { id: copyId })).toEqual(copy);
+      const cardCopy = await client.duplicateItem(list.id, card.id, { id: client.newId() });
+      expect(cardCopy).toMatchObject({ kind: "kanban", stage: "done" });
+      expect((await client.getList(list.id)).items.map((item) => item.id)).toEqual([
+        eggs.id,
+        copyId,
+        last.id,
+        card.id,
+        cardCopy.id,
+      ]);
+    });
+
+    test("changes an item's kind in a multi list, converting its state", async () => {
+      const list = await listOf("multi");
+      const item = await client.createItem(list.id, { id: client.newId(), name: "Van" });
+      const calculator = await client.updateItem(list.id, item.id, {
+        kind: "calculator",
+        version: item.version,
+      });
+      expect(calculator).toMatchObject({ kind: "calculator", amount: 0, done: false, version: 2 });
+      const card = await client.updateItem(list.id, item.id, {
+        kind: "kanban",
+        stage: "doing",
+        version: calculator.version,
+      });
+      expect(card).toMatchObject({ kind: "kanban", stage: "doing" });
+      expect((await client.getList(list.id)).items).toEqual([card]);
+      const simple = await listOf("simple");
+      const plain = await client.createItem(simple.id, { id: client.newId(), name: "Tent" });
+      await rejectsWith(
+        client.updateItem(simple.id, plain.id, { kind: "stepper", version: plain.version }),
+        400,
+        "item_kind_not_allowed",
+      );
     });
 
     test("counts a kanban item as done when it reaches Done", async () => {
@@ -546,7 +691,11 @@ export function testTastikClient(
         404,
         "list_not_found",
       );
-      await rejectsWith(client.updateItem(list.id, missing, { name: "X" }), 404, "item_not_found");
+      await rejectsWith(
+        client.updateItem(list.id, missing, { name: "X", version: 1 }),
+        404,
+        "item_not_found",
+      );
       await rejectsWith(client.deleteItem(list.id, missing), 404, "item_not_found");
     });
 

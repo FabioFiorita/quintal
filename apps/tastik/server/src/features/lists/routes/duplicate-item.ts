@@ -1,0 +1,29 @@
+import { duplicateItemSchema, itemSchema } from "@tastik/contracts";
+import { createRoute } from "@hono/zod-openapi";
+import { duplicateItem } from "../domain.ts";
+import { errorResponses, itemParams, json, listRoutes, listsContext } from "./shared.ts";
+
+const route = createRoute({
+  method: "post",
+  path: "/lists/{listId}/items/{itemId}/duplicate",
+  request: { params: itemParams, body: json(duplicateItemSchema) },
+  responses: {
+    201: {
+      description: "A copy right after the item, unticked; a kanban card keeps its stage",
+      content: { "application/json": { schema: itemSchema } },
+    },
+    400: errorResponses[400],
+    401: errorResponses[401],
+    402: errorResponses[402],
+    503: errorResponses[503],
+    404: errorResponses[404],
+    429: errorResponses[429],
+    409: errorResponses[409],
+  },
+});
+
+export const duplicateItemRoute = listRoutes().openapi(route, async (context) => {
+  const { listId, itemId } = context.req.valid("param");
+  const input = context.req.valid("json");
+  return context.json(await duplicateItem(await listsContext(context), listId, itemId, input), 201);
+});
