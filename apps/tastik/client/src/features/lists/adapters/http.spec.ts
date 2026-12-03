@@ -51,6 +51,10 @@ test("each account sees only its own lists", async () => {
   });
   await expect(grace.deleteList(list.id)).rejects.toMatchObject({ status: 404 });
   expect(await ada.listLists()).toEqual([list]);
+  await ada.createItem(list.id, { id: ada.newId(), name: "Packing cubes" });
+  await ada.createTag(list.id, { id: ada.newId(), name: "Packed" });
+  expect((await ada.search("pack")).results).toHaveLength(3);
+  expect(await grace.search("pack")).toEqual({ results: [], more: false });
 });
 
 test("refuses every list call without an account", async () => {

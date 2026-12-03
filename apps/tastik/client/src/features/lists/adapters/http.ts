@@ -2,6 +2,7 @@ import {
   accountPreferencesSchema,
   apiErrorSchema,
   listPreferencesSchema,
+  searchResultsSchema,
   tagSchema,
   itemSchema,
   listDetailSchema,
@@ -69,7 +70,8 @@ export function createTastikClient(
         return send(input, { ...init, headers, credentials: "omit" });
       }
     : (input, init) => send(input, init);
-  const { lists, subscription, preferences } = hc<TastikApp>(baseUrl, { fetch: request }).api;
+  const api = hc<TastikApp>(baseUrl, { fetch: request }).api;
+  const { lists, subscription, preferences } = api;
   const list = lists[":listId"];
   const item = list.items[":itemId"];
   return {
@@ -158,6 +160,12 @@ export function createTastikClient(
     },
     async deleteTag(listId: string, tagId: string) {
       await readEmpty(await list.tags[":tagId"].$delete({ param: { listId, tagId } }));
+    },
+    async search(text: string, signal?: AbortSignal) {
+      return readResponse(
+        await api.search.$get({ query: { q: text } }, { init: { signal } }),
+        searchResultsSchema,
+      );
     },
     async deleteItem(listId: string, itemId: string) {
       await readEmpty(await item.$delete({ param: { listId, itemId } }));

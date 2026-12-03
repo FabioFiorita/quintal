@@ -8,7 +8,7 @@ import { listQueryOptions } from "../list.ts";
 import { listsQueryOptions } from "../lists.ts";
 import type { TastikClientSources } from "./local.ts";
 
-const testLimits = { listsPerAccount: 5, itemsPerList: 5, tagsPerList: 3 };
+const testLimits = { listsPerAccount: 5, itemsPerList: 5, tagsPerList: 3, searchResults: 50 };
 
 export async function rejectsWith(promise: Promise<unknown>, status: number, error: ApiErrorCode) {
   await expect(promise).rejects.toBeInstanceOf(TastikApiError);
@@ -748,6 +748,51 @@ export function testTastikClient(
       expect(copied.tags).toEqual([{ id: expect.any(String), name: "Home" }]);
       expect(copied.tags[0]?.id).not.toBe(home.id);
       expect(copied.items.map((item) => item.tagId)).toEqual([copied.tags[0]?.id, null]);
+    });
+
+    test("searches list names, item names and notes, and tag names", async () => {
+      const groceries = await client.createList({
+        id: client.newId(),
+        name: "Groceries",
+        kind: "simple",
+      });
+      const milkRun = await client.createList({
+        id: client.newId(),
+        name: "Milk run",
+        kind: "simple",
+      });
+      const milk = await client.createItem(groceries.id, {
+        id: client.newId(),
+        name: "Oat MILK",
+        done: true,
+      });
+      await client.createItem(groceries.id, {
+        id: client.newId(),
+        name: "Coffee",
+        notes: "with milk",
+      });
+      await client.createItem(groceries.id, { id: client.newId(), name: "Bread" });
+      const tag = await client.createTag(milkRun.id, { id: client.newId(), name: "Milkman" });
+      const found = await client.search("  milk ");
+      expect(found.more).toBe(false);
+      expect(
+        found.results.map((result) =>
+          result.match === "list"
+            ? ["list", result.list.name]
+            : result.match === "tag"
+              ? ["tag", result.list.name, result.tag.name]
+              : ["item", result.list.name, result.item.name],
+        ),
+      ).toEqual(
+        expect.arrayContaining([
+          ["list", "Milk run"],
+          ["tag", "Milk run", tag.name],
+          ["item", "Groceries", milk.name],
+          ["item", "Groceries", "Coffee"],
+        ]),
+      );
+      expect(found.results).toHaveLength(4);
+      await rejectsWith(client.search("mi"), 400, "invalid_input");
     });
 
     test("counts a kanban item as done when it reaches Done", async () => {

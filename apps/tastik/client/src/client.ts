@@ -19,6 +19,7 @@ import type {
   UpdateList,
   AccountPreferences,
   BulkItems,
+  SearchResults,
   CreateTag,
   RenameTag,
   Tag,
@@ -46,6 +47,7 @@ export interface TastikClient {
   deleteItem(listId: string, itemId: string): Promise<void>;
   duplicateItem(listId: string, itemId: string, input: DuplicateItem): Promise<Item>;
   bulkItems(listId: string, input: BulkItems): Promise<ListDetail>;
+  search(text: string, signal?: AbortSignal): Promise<SearchResults>;
   createTag(listId: string, input: CreateTag): Promise<Tag>;
   renameTag(listId: string, tagId: string, input: RenameTag): Promise<Tag>;
   deleteTag(listId: string, tagId: string): Promise<void>;

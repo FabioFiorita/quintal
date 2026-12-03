@@ -11,6 +11,7 @@ import { ListsError } from "./features/lists/domain.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
 import { bulkItemsRoute } from "./features/lists/routes/bulk-items.ts";
+import { searchRoute } from "./features/lists/routes/search.ts";
 import { createTagRoute } from "./features/lists/routes/create-tag.ts";
 import { deleteTagRoute } from "./features/lists/routes/delete-tag.ts";
 import { renameTagRoute } from "./features/lists/routes/rename-tag.ts";
@@ -87,6 +88,7 @@ export function createApp() {
     .route("/", moveItemRoute)
     .route("/", duplicateItemRoute)
     .route("/", bulkItemsRoute)
+    .route("/", searchRoute)
     .route("/", createTagRoute)
     .route("/", renameTagRoute)
     .route("/", deleteTagRoute)

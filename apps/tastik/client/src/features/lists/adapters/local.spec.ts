@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, test } from "vitest";
 import { listTotal, sortedLists, taggedWith, tagSections, visibleItems } from "../items.ts";
+import { searchable, searchQueryOptions } from "../search.ts";
 import { listQueryOptions } from "../list.ts";
 import { moveItemMutationOptions } from "../move-item.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
@@ -217,6 +218,28 @@ test("groups items by tag name, with untagged ones last, and filters by a tag", 
   ]);
   expect(taggedWith(items, home.id).map((item) => item.name)).toEqual(["A"]);
   expect(taggedWith(items, undefined)).toHaveLength(3);
+});
+
+test("stops at 50 search results and says there are more", async () => {
+  const client = createLocalTastikClient({
+    lists: [
+      {
+        name: "Pantry",
+        kind: "simple",
+        items: Array.from({ length: 51 }, (_, index) => ({ name: `Milk ${index}` })),
+      },
+    ],
+  });
+  const found = await client.search("milk");
+  expect(found.results).toHaveLength(50);
+  expect(found.more).toBe(true);
+});
+
+test("asks the server only from three characters", async () => {
+  const client = createLocalTastikClient();
+  expect(searchable("mi")).toBe(false);
+  expect(searchQueryOptions(client, " mi ").enabled).toBe(false);
+  expect(searchQueryOptions(client, "mil").enabled).toBe(true);
 });
 
 test("totals only the calculator amounts, counting refunds as negative", async () => {

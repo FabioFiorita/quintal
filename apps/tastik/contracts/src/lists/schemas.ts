@@ -55,6 +55,8 @@ export const limits = {
   step: 1_000,
   notesLength: 10_000,
   tagsPerList: 100,
+  searchResults: 50,
+  searchLength: { min: 3, max: 100 },
   urlLength: 2_048,
   amount: 1_000_000_000,
 } as const;
@@ -352,3 +354,34 @@ export type BulkItems = z.input<typeof bulkItemsSchema>;
 export type Tag = z.infer<typeof tagSchema>;
 export type CreateTag = z.input<typeof createTagSchema>;
 export type RenameTag = z.input<typeof renameTagSchema>;
+
+export const searchQuerySchema = z.object({
+  q: z
+    .string()
+    .trim()
+    .min(limits.searchLength.min)
+    .max(limits.searchLength.max)
+    .describe("Matches list names, item names and notes, and tag names, ignoring case."),
+});
+
+const listReference = listSchema.pick({
+  id: true,
+  name: true,
+  kind: true,
+  icon: true,
+  color: true,
+});
+
+export const searchResultSchema = z.discriminatedUnion("match", [
+  z.object({ match: z.literal("list"), list: listReference }),
+  z.object({ match: z.literal("item"), list: listReference, item: itemSchema }),
+  z.object({ match: z.literal("tag"), list: listReference, tag: tagSchema }),
+]);
+
+export const searchResultsSchema = z.object({
+  results: z.array(searchResultSchema).max(limits.searchResults),
+  more: z.boolean().describe("More matches exist than the results hold."),
+});
+
+export type SearchResult = z.infer<typeof searchResultSchema>;
+export type SearchResults = z.infer<typeof searchResultsSchema>;
