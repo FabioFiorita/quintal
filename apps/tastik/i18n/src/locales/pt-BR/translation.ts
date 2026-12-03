@@ -109,53 +109,69 @@ export default {
   "nav.support": "Suporte",
   "legal.updated": "Atualizado em {{date}}",
   "privacy.title": "Privacidade",
-  "privacy.description": "O que o site do Tastik coleta, por quê, e como perguntar sobre isso.",
-  "privacy.intro": "Esta página explica o que este site coleta e por quê.",
+  "privacy.description": "O que o Tastik guarda sobre você, por quê, e como perguntar sobre isso.",
+  "privacy.intro": "Esta página explica o que o Tastik e este site guardam sobre você, e por quê.",
   "privacy.who.title": "Quem é o responsável",
   "privacy.who.1":
-    "Fábio Fiorita publica este site. Escreva para {{email}} sobre qualquer coisa desta página.",
-  "privacy.collect.title": "O que o site coleta",
+    "Fábio Fiorita faz o Tastik e publica este site. Escreva para {{email}} sobre qualquer coisa desta página.",
+  "privacy.account.title": "Sua conta e suas listas",
+  "privacy.account.1":
+    "Para guardar listas no Tastik, você entra com o seu e-mail. O Tastik guarda esse endereço, as listas e os itens que você cria, e quando você os criou e mudou, para mostrá-los em cada aparelho.",
+  "privacy.account.2":
+    "Para entrar, o Tastik envia um código para o seu e-mail. O código vale uma vez, por 5 minutos.",
+  "privacy.account.3":
+    "Para cada aparelho em que você entra, o Tastik guarda um registro de acesso com o seu endereço IP e navegador, para proteger a sua conta. Sair da conta apaga esse registro; se não, ele para de valer depois de 7 dias sem uso.",
+  "privacy.account.4":
+    "Na web, um cookie mantém você conectado. É o único cookie que o Tastik usa, e o site em si não usa nenhum.",
+  "privacy.collect.title": "Visitas e erros",
   "privacy.collect.1":
-    "Não há conta, formulário nem cookie. O site conta as visitas e registra erros pelo PostHog.",
+    "O site e o app contam as telas abertas e registram erros pelo PostHog. Nada disso fica ligado à sua conta nem ao seu e-mail.",
   "privacy.collect.2":
-    "Numa visita: a página que você abriu, o idioma e cada tipo de lista que você testou.",
+    "Numa visita: a página ou tela que você abriu, o idioma e cada tipo de lista que você testou ou criou.",
   "privacy.collect.3":
     "Num erro: a mensagem de erro, a página onde aconteceu e o seu navegador e sistema, com as versões, para que ele seja corrigido.",
   "privacy.collect.4":
-    "Seu endereço IP não é guardado, nenhum perfil seu é criado e o site não acompanha você em outros sites.",
+    "Nenhum perfil seu é criado para publicidade, e o Tastik não acompanha você em outros sites.",
   "privacy.email.title": "E-mail",
   "privacy.email.1":
     "Se você escrever para {{email}}, o Resend recebe e guarda a mensagem, e o Fábio responde por lá. Seu endereço e sua mensagem servem só para responder você e são apagados quando não forem mais necessários.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
-    "A Cloudflare serve o site e guarda registros técnicos curtos para protegê-lo. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O Resend cuida do e-mail de suporte.",
+    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os códigos de acesso e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos.",
   "privacy.keep.title": "Por quanto tempo fica guardado",
   "privacy.keep.1":
-    "Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",
+    "Suas listas ficam guardadas até você apagá-las. Uma lista apagada pode continuar nas cópias de recuperação da Cloudflare por até 30 dias. Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",
   "privacy.rights.title": "Seus direitos",
   "privacy.rights.1":
     "Pela LGPD e pelo GDPR europeu, você pode perguntar quais dados seus existem, pedir uma cópia ou pedir que sejam corrigidos ou apagados. Escreva para {{email}}.",
   "privacy.rights.2":
-    "O site não sabe quem você é, então em geral a única coisa ligada a você é um e-mail que você enviou.",
+    "Para apagar a sua conta, escreva do endereço com que você entra. A conta e todas as listas dela são apagadas.",
   "privacy.changes.title": "Mudanças",
   "privacy.changes.1": "Quando esta página mudar, a data no topo muda também.",
   "terms.title": "Termos",
-  "terms.description": "Os termos de uso do site do Tastik.",
-  "terms.intro": "Estes termos valem para este site.",
-  "terms.site.title": "O que é este site",
-  "terms.site.1": "Este site apresenta o Tastik. Recursos e preços podem mudar.",
-  "terms.site.2": "A lista que você testa aqui é uma demonstração. Nada nela fica salvo.",
+  "terms.description": "Os termos de uso do Tastik e do site dele.",
+  "terms.intro": "Estes termos valem para o Tastik em qualquer aparelho e para este site.",
+  "terms.site.title": "O que é o Tastik",
+  "terms.site.1": "O Tastik guarda as suas listas. Recursos e preços podem mudar.",
+  "terms.site.2": "A lista que você testa neste site é uma demonstração. Nada nela fica salvo.",
+  "terms.account.title": "Sua conta",
+  "terms.account.1":
+    "Você entra com um e-mail que você consegue ler. Quem consegue ler essa caixa de entrada consegue entrar como você, então mantenha-a segura.",
+  "terms.account.2": "Suas listas são suas. O Tastik as guarda só para mostrá-las a você.",
   "terms.prices.title": "Preços",
   "terms.prices.1":
     "Os preços mostrados são o que o Tastik cobra. A App Store define o preço final do lugar onde você mora e cuida do pagamento, da renovação e dos reembolsos.",
   "terms.pro.title": "Quem comprou o Tastik Pro",
   "terms.pro.1": "Se você comprou o Tastik Pro antes, a assinatura é grátis para você.",
-  "terms.use.title": "Uso do site",
+  "terms.fair.title": "Uso justo",
+  "terms.fair.1":
+    "O Tastik é feito para pessoas cuidarem das próprias listas. Cada conta pode ter até {{lists}} listas, cada uma com até {{items}} itens, e fazer cerca de 60 mudanças por minuto. Passando disso, o Tastik pede para você esperar ou apagar algo antes.",
+  "terms.use.title": "Uso do Tastik",
   "terms.use.1":
-    "Você pode ler, compartilhar e linkar este site. Não tente quebrá-lo nem sobrecarregá-lo, e não apresente o texto ou o design dele como seus.",
+    "Você pode ler, compartilhar e linkar este site. Não tente quebrar nem sobrecarregar o Tastik, não o use para guardar nada ilegal e não apresente o texto ou o design dele como seus. Uma conta que fizer isso pode ser encerrada.",
   "terms.warranty.title": "Sem garantia",
   "terms.warranty.1":
-    "O site é oferecido como está. Fábio Fiorita não responde por perdas decorrentes do uso, exceto quando a lei não permitir esse limite.",
+    "O Tastik é oferecido como está. Guarde a sua própria cópia do que você não pode perder. Fábio Fiorita não responde por perdas decorrentes do uso, exceto quando a lei não permitir esse limite.",
   "terms.law.title": "Lei aplicável",
   "terms.law.1":
     "Estes termos seguem as leis do Brasil. Se você mora em outro país, as proteções ao consumidor de lá continuam valendo.",

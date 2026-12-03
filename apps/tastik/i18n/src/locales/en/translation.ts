@@ -103,52 +103,69 @@ export default {
   "nav.support": "Support",
   "legal.updated": "Last updated {{date}}",
   "privacy.title": "Privacy",
-  "privacy.description": "What the Tastik website collects, why, and how to ask about it.",
-  "privacy.intro": "This page explains what this website collects and why.",
+  "privacy.description": "What Tastik keeps about you, why, and how to ask about it.",
+  "privacy.intro": "This page explains what Tastik and this website keep about you, and why.",
   "privacy.who.title": "Who is responsible",
   "privacy.who.1":
-    "Fábio Fiorita publishes this site. Write to {{email}} about anything on this page.",
-  "privacy.collect.title": "What the site collects",
+    "Fábio Fiorita makes Tastik and publishes this site. Write to {{email}} about anything on this page.",
+  "privacy.account.title": "Your account and lists",
+  "privacy.account.1":
+    "To keep lists in Tastik, you sign in with your email address. Tastik keeps that address, the lists and items you make, and when you made and changed them, so it can show them to you on each device.",
+  "privacy.account.2": "To sign in, Tastik emails you a code. The code works once, for 5 minutes.",
+  "privacy.account.3":
+    "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it; otherwise it stops working after 7 days without use.",
+  "privacy.account.4":
+    "On the web, a cookie keeps you signed in. It's the only cookie Tastik sets, and the website itself sets none.",
+  "privacy.collect.title": "Visits and errors",
   "privacy.collect.1":
-    "There's no account, no form and no cookie. The site counts visits and records errors through PostHog.",
+    "The website and the app count screens opened and record errors through PostHog. None of it is tied to your account or email.",
   "privacy.collect.2":
-    "For a visit: the page you opened, its language, and each kind of list you tried.",
+    "For a visit: the page or screen you opened, its language, and each kind of list you tried or made.",
   "privacy.collect.3":
     "For an error: the error message, the page it happened on, and your browser and operating system with their versions, so it can be fixed.",
   "privacy.collect.4":
-    "Your IP address isn't stored, no profile of you is built, and the site doesn't follow you to other sites.",
+    "No profile of you is built for advertising, and Tastik doesn't follow you to other sites.",
   "privacy.email.title": "Email",
   "privacy.email.1":
     "If you write to {{email}}, Resend receives and keeps the message, and Fábio answers it from there. Your address and message are used only to answer you, and are deleted once they're no longer needed.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
-    "Cloudflare serves the site and keeps short technical logs to protect it. PostHog stores visit and error records, in the United States. Resend handles support email.",
+    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the sign-in codes and handles support email. PostHog stores visit and error records, in the United States.",
   "privacy.keep.title": "How long it's kept",
-  "privacy.keep.1": "Visit and error records are kept for up to one year, then deleted.",
+  "privacy.keep.1":
+    "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",
   "privacy.rights.title": "Your rights",
   "privacy.rights.1":
     "Under Brazil's LGPD and Europe's GDPR, you can ask what data about you exists, get a copy, or have it corrected or deleted. Write to {{email}}.",
   "privacy.rights.2":
-    "The site doesn't know who you are, so usually the only thing tied to you is an email you sent.",
+    "To delete your account, write from the address you sign in with. Your account and every list in it are deleted.",
   "privacy.changes.title": "Changes",
   "privacy.changes.1": "When this page changes, the date at the top changes too.",
   "terms.title": "Terms",
-  "terms.description": "The terms for using the Tastik website.",
-  "terms.intro": "These terms cover this website.",
-  "terms.site.title": "What this site is",
-  "terms.site.1": "This site describes Tastik. Features and prices can change.",
-  "terms.site.2": "The list you can try here is a demonstration. Nothing in it is saved.",
+  "terms.description": "The terms for using Tastik and its website.",
+  "terms.intro": "These terms cover Tastik on every device, and this website.",
+  "terms.site.title": "What Tastik is",
+  "terms.site.1": "Tastik keeps your lists. Features and prices can change.",
+  "terms.site.2":
+    "The list you can try on this website is a demonstration. Nothing in it is saved.",
+  "terms.account.title": "Your account",
+  "terms.account.1":
+    "You sign in with an email address you can read. Anyone who can read that inbox can sign in as you, so keep it safe.",
+  "terms.account.2": "Your lists are yours. Tastik stores them only to show them to you.",
   "terms.prices.title": "Prices",
   "terms.prices.1":
     "The prices shown are what Tastik charges. The App Store sets the final price where you live and handles payment, renewal and refunds.",
   "terms.pro.title": "Earlier Tastik Pro buyers",
   "terms.pro.1": "If you bought Tastik Pro before, the subscription is free for you.",
-  "terms.use.title": "Using the site",
+  "terms.fair.title": "Fair use",
+  "terms.fair.1":
+    "Tastik is made for people keeping their own lists. Each account can have up to {{lists}} lists, each with up to {{items}} items, and make about 60 changes a minute. Past that, Tastik asks you to wait or to remove something first.",
+  "terms.use.title": "Using Tastik",
   "terms.use.1":
-    "You can read, share and link to this site. Don't try to break it or overload it, and don't present its text or design as your own.",
+    "You can read, share and link to this site. Don't try to break Tastik or overload it, don't use it to store anything illegal, and don't present its text or design as your own. An account that does may be closed.",
   "terms.warranty.title": "No warranty",
   "terms.warranty.1":
-    "The site is provided as it is. Fábio Fiorita isn't liable for losses from using it, except where the law doesn't allow that limit.",
+    "Tastik is provided as it is. Keep your own copy of anything you can't afford to lose. Fábio Fiorita isn't liable for losses from using it, except where the law doesn't allow that limit.",
   "terms.law.title": "Law",
   "terms.law.1":
     "These terms follow the laws of Brazil. If you live elsewhere, the consumer protections where you live still apply.",
