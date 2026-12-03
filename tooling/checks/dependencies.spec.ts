@@ -60,6 +60,8 @@ test.each([
   ["@clerk/clerk-expo", "Better Auth"],
   ["react-native-iap", "RevenueCat"],
   ["@emotion/react", "Tailwind v4"],
+  ["framer-motion", "UI SDK behaviors first and Motion"],
+  ["@react-spring/web", "UI SDK behaviors first and Motion"],
   ["react-intl", "i18next"],
   ["jest", "Vitest"],
   ["prettier", "oxlint and oxfmt"],
@@ -91,7 +93,11 @@ test("a version written in a package instead of the catalog fails", () => {
 test("a catalog reference to a tool the catalog doesn't list fails", () => {
   expect(
     dependencyProblems([manifest({ dependencies: { "left-pad": "catalog:" } })], catalog),
-  ).toEqual([expect.stringContaining("doesn't list it. Ask the owner before adding a tool")]);
+  ).toEqual([
+    expect.stringContaining(
+      "doesn't list it. Pin its exact version in the catalog. A well-known library",
+    ),
+  ]);
 });
 
 test.each(["^4.13.23", "~4.13.23", "4.x", "latest", ">=4"])(

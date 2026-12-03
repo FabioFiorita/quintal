@@ -12,7 +12,7 @@ The monorepo where the owner builds their apps. Products ship to the web, phones
 
 1. **Going live without the owner.** A deploy, a domain change, a release, a migration, a destructive action or a rule change needs the owner's approval unless they already gave it.
 2. **Using another run's resources.** Concurrent runs get their own ports and data; leave what other runs own alone. Steps that need the same simulator or emulator run one at a time.
-3. **Picking an open question yourself.** When a question that sets a pattern for other apps (a tool, styling, structure, a vendor) is unanswered, ask the owner again with a recommendation and list it under the PR's "Open questions", which blocks merging until it's answered. Keep working only on parts that don't depend on it.
+3. **Picking an open question yourself.** When a question that sets a pattern for other apps (a tool that does the same job as one the repo uses, styling, structure, a vendor) is unanswered, ask the owner again with a recommendation and list it under the PR's "Open questions", which blocks merging until it's answered. Keep working only on parts that don't depend on it.
 
 ## Hit every surface
 
@@ -82,6 +82,7 @@ Hello, the first reference product, was removed. Its code stays at the `hello-re
 ## Taste
 
 - Prefer standards: OpenAPI, plain SQL migrations, OAuth, Conventional Commits (the `commit-msg` hook and the PR title check enforce the last).
-- Use the best tool. The catalog in `pnpm-workspace.yaml` is the list of tools the owner approved, and `tooling/checks/dependencies.ts` refuses anything else on install. Adding a tool needs the owner's approval: follow the tooling a product already has, ask whether another project should be the reference, then recommend what fits. A prerelease is fine when it is the better tool; keep it behind one module like any vendor. A patched dependency needs a written reason next to it.
+- Use the best tool. Dependencies come from the catalog in `pnpm-workspace.yaml`, and `tooling/checks/dependencies.ts` refuses anything outside it and anything that replaces a settled choice. Follow the tooling a product already has. A well-known library, or one people commonly use for the job (Motion, Zustand, Zod), needs no approval: add it to the catalog and name it with its reason in the PR description. A library that does the same job as one the repo already uses, such as React Router next to TanStack Router, needs the owner: list it under "Open questions" with your recommendation. A prerelease is fine when it is the better tool; keep it behind one module like any vendor. A patched dependency needs a written reason next to it.
+- Animate web UI with UI SDK behaviors first; use Motion only for what they don't cover (`dependencies.ts` refuses other animation libraries).
 - Derive UI values during render, handle user actions in event handlers, and keep server state in the client queries. Let the React Compiler handle memoization, and scope a necessary effect to a named hook in `src/ui/hooks` that owns the external resource (`import-boundaries` enforces both).
 - Express intent with names and structure, not comments in product code (`product-rules/no-source-comments`).
