@@ -7,7 +7,7 @@ const contentTypes = {
 };
 
 const servedFiles =
-  /^\/(?:assets\/[\w-]+\.(?:js|css|woff2|svg)|fonts\/[\w-]+\.woff2|favicon\.svg)$/;
+  /^\/(?:assets\/[\w-]+(?:\.[\w-]+)*\.(?:js|css|woff2|svg)|fonts\/[\w-]+\.woff2|favicon\.svg)$/;
 
 /** @param {string} pathname */
 export function rendererFile(pathname) {

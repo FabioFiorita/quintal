@@ -6,6 +6,10 @@ test("serves the web app's built files with their types", () => {
     file: "assets/index-a1B2.js",
     contentType: "text/javascript",
   });
+  expect(rendererFile("/assets/module.no-external-DM5nG8RE.js")).toEqual({
+    file: "assets/module.no-external-DM5nG8RE.js",
+    contentType: "text/javascript",
+  });
   expect(rendererFile("/assets/index-a1B2.css").contentType).toBe("text/css");
   expect(rendererFile("/fonts/schibsted-grotesk-latin.woff2").contentType).toBe("font/woff2");
   expect(rendererFile("/favicon.svg").contentType).toBe("image/svg+xml");
