@@ -1,4 +1,5 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
+import { tokenSessionHeader, twoFactorCookieHeader } from "@tastik/contracts";
 import type { Auth } from "../auth.ts";
 
 export interface AccountsDependencies {
@@ -16,7 +17,6 @@ const limitedPaths = new Set([
   "/api/auth/two-factor/verify-backup-code",
 ]);
 
-export const twoFactorCookieHeader = "two-factor-cookie";
 const twoFactorCookie = /^(?:__Secure-)?better-auth\.two_factor=[^;]+/;
 
 function withTwoFactorCookie(request: Request) {
@@ -49,6 +49,7 @@ export const authRoute = new OpenAPIHono<{ Bindings: AccountsDependencies }>().o
     ) {
       return context.json({ error: "too_many_requests" }, 429);
     }
-    return exposingTwoFactorCookie(await context.env.auth.handler(withTwoFactorCookie(request)));
+    const response = await context.env.auth.handler(withTwoFactorCookie(request));
+    return request.headers.has(tokenSessionHeader) ? exposingTwoFactorCookie(response) : response;
   },
 );

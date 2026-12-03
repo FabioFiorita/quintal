@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import { expect, test } from "vitest";
+import { tokenSessionHeader, twoFactorCookieHeader } from "@tastik/contracts";
 import { createApp, desktopOrigin, openApiDocument } from "./app.ts";
 
 test("the server answers its health check under /api", async () => {
@@ -24,11 +25,13 @@ test("lets the desktop app call the API with its token from tastik://app", async
     headers: {
       origin: desktopOrigin,
       "access-control-request-method": "POST",
-      "access-control-request-headers": "authorization, content-type",
+      "access-control-request-headers": `authorization, content-type, ${tokenSessionHeader}, ${twoFactorCookieHeader}`,
     },
   });
   expect(response.headers.get("access-control-allow-origin")).toBe(desktopOrigin);
-  expect(response.headers.get("access-control-allow-headers")).toContain("authorization");
+  expect(response.headers.get("access-control-allow-headers")?.split(",")).toEqual(
+    expect.arrayContaining(["authorization", tokenSessionHeader, twoFactorCookieHeader]),
+  );
   const signIn = await createApp().request("/api/health", { headers: { origin: desktopOrigin } });
   expect(signIn.headers.get("access-control-expose-headers")).toContain("set-auth-token");
 });
