@@ -29,8 +29,7 @@ function fail(status: number, error: ApiErrorCode): never {
 }
 
 function randomCode() {
-  const digits = crypto.getRandomValues(new Uint32Array(signInCodeLength));
-  return Array.from(digits, (digit) => String(digit % 10)).join("");
+  return Array.from({ length: signInCodeLength }, () => Math.floor(Math.random() * 10)).join("");
 }
 
 export function localAccount(
@@ -85,7 +84,7 @@ export function localAccount(
         email = null;
       },
       async session(signal?: AbortSignal) {
-        if (signal?.aborted) throw signal.reason ?? new Error("The request was aborted.");
+        signal?.throwIfAborted();
         await runNext("session");
         return email === null ? null : session(email);
       },

@@ -1,4 +1,5 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import type { Session } from "@tastik/contracts";
+import { queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
 
@@ -13,4 +14,12 @@ export function sessionQueryOptions(client: TastikClient) {
 
 export function useSession() {
   return useQuery(sessionQueryOptions(useTastikClient()));
+}
+
+export function switchAccount(queryClient: QueryClient, session: Session | null) {
+  queryClient.setQueryData(sessionKey, session);
+  queryClient.removeQueries({
+    queryKey: ["tastik"],
+    predicate: ({ queryKey }) => queryKey[1] !== sessionKey[1],
+  });
 }
