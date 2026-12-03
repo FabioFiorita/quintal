@@ -55,6 +55,24 @@ test("refuses an edit or a delete made offline and leaves the list as it was", a
   expect((await client.getList(listId)).items).toMatchObject([{ name: "Passport" }]);
 });
 
+test("keeps a tick that was still sending when the app closed, and sends it again", async () => {
+  const storage = memoryOfflineStorage();
+  const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+  client.holdNext("updateItem");
+  void run(updateItemMutationOptions(client), { listId, itemId, changes: { done: true } }).catch(
+    () => undefined,
+  );
+  await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(1));
+  stop();
+  queryClient.clear();
+
+  const reopened = createTastikQueryClient(client);
+  const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
+  await vi.waitFor(() => expect(reopened.isMutating()).toBe(0));
+  stopReopened();
+  expect((await client.getList(listId)).items).toMatchObject([{ id: itemId, done: true }]);
+});
+
 test("restores only what still matches the contracts", async () => {
   const storage = memoryOfflineStorage();
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });

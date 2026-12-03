@@ -951,6 +951,16 @@ export function testTastikClient(
             { id: itemId, done: true },
           ]);
           expect(after.isMutating()).toBe(2);
+          await after.refetchQueries();
+          await vi.waitFor(() =>
+            expect(
+              after
+                .getMutationCache()
+                .getAll()
+                .map((mutation) => mutation.state.isPaused),
+            ).toEqual([true, true]),
+          );
+          await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(2));
           onlineManager.setOnline(true);
           await vi.waitFor(() => expect(after.isMutating()).toBe(0));
           expect((await client.getList(list.id)).items).toMatchObject([
