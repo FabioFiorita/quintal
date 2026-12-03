@@ -8,10 +8,30 @@ interface Engine {
   readonly range: string;
 }
 
+const easMachines = { os: ["darwin", "linux"], cpu: ["arm64", "x64"] };
+
+function platformList(entry: string, field: "os" | "cpu"): string[] | undefined {
+  const list = new RegExp(`\\n {4}${field}: \\[([^\\]]*)\\]`).exec(entry)?.[1];
+  return list?.split(",").map((value) => value.trim().replace(/^'|'$/g, ""));
+}
+
+function installsOn(list: string[] | undefined, machines: readonly string[]): boolean {
+  if (!list) return true;
+  return machines.some((machine) =>
+    list.some((value) => value.startsWith("!"))
+      ? !list.includes(`!${machine}`)
+      : list.includes(machine),
+  );
+}
+
 function enginesFromLockfile(lockfile: string): Engine[] {
   return [...lockfile.matchAll(/\npackages:\n([\s\S]*?)(?=\n\S|$)/g)]
     .flatMap((section) => section[1]!.split(/\n(?=  \S)/))
-    .filter((entry) => !/\n {4}(os|cpu|libc):/.test(entry))
+    .filter(
+      (entry) =>
+        installsOn(platformList(entry, "os"), easMachines.os) &&
+        installsOn(platformList(entry, "cpu"), easMachines.cpu),
+    )
     .flatMap((entry) => {
       const name = /^ {2}'?([^':]+)'?:/m.exec(entry)?.[1];
       const range = /\n {4}engines: \{[^}]*?node: '?([^',}]+)'?/.exec(entry)?.[1];
@@ -42,7 +62,7 @@ test.each(Object.entries(eas.build))(
   },
 );
 
-test("reads engines from the lockfile and skips packages for another platform", () => {
+test("reads engines from the lockfile and skips packages no EAS machine installs", () => {
   const lockfile = `---
 lockfileVersion: '9.0'
 
@@ -71,6 +91,12 @@ packages:
     cpu: [ia32]
     os: [win32]
 
+  '@img/sharp-darwin-arm64@0.35.6':
+    resolution: {integrity: sha512-d}
+    engines: {node: ^18.17.0 || ^20.3.0 || >=21.0.0}
+    cpu: [arm64]
+    os: [darwin]
+
   expo@58.1.0:
     resolution: {integrity: sha512-c}
     engines: {node: '>= 20.19.0'}
@@ -84,6 +110,7 @@ snapshots:
   expect(found).toEqual([
     { name: "pnpm@12.24.0", range: ">=22" },
     { name: "@inquirer/confirm@6.4.0", range: "^22.22.2 || ^24.15.0 || >=26.0.0" },
+    { name: "@img/sharp-darwin-arm64@0.35.6", range: "^18.17.0 || ^20.3.0 || >=21.0.0" },
     { name: "expo@58.1.0", range: ">= 20.19.0" },
   ]);
   expect(refusedEngines("24.11.1", found)).toEqual([
