@@ -1,0 +1,25 @@
+import { listDetailSchema, moveItemSchema } from "@tastik/contracts";
+import { createRoute } from "@hono/zod-openapi";
+import { moveItem } from "../domain.ts";
+import { errorResponses, itemParams, json, listRoutes, listsContext } from "./shared.ts";
+
+const route = createRoute({
+  method: "post",
+  path: "/lists/{listId}/items/{itemId}/move",
+  request: { params: itemParams, body: json(moveItemSchema) },
+  responses: {
+    200: {
+      description: "The list in its new order",
+      content: { "application/json": { schema: listDetailSchema } },
+    },
+    400: errorResponses[400],
+    401: errorResponses[401],
+    404: errorResponses[404],
+  },
+});
+
+export const moveItemRoute = listRoutes().openapi(route, async (context) => {
+  const { listId, itemId } = context.req.valid("param");
+  const move = context.req.valid("json");
+  return context.json(await moveItem(await listsContext(context), listId, itemId, move), 200);
+});

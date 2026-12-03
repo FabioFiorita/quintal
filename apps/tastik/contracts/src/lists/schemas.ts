@@ -32,6 +32,7 @@ export const newItemDefaults = {
 } as const;
 
 export const apiErrorCodes = [
+  "not_signed_in",
   "invalid_input",
   "list_not_found",
   "item_not_found",

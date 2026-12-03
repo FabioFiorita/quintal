@@ -30,3 +30,13 @@ export function restoreCachedList(
 export function refreshLists(queryClient: QueryClient) {
   return queryClient.invalidateQueries({ queryKey: listsKey });
 }
+
+export const itemChange = {
+  mutationKey: ["tastik", "item-change"],
+  scope: { id: "tastik-item-change" },
+} as const;
+
+export function refreshAfterItemChange(queryClient: QueryClient) {
+  if (queryClient.isMutating({ mutationKey: itemChange.mutationKey }) > 1) return;
+  return refreshLists(queryClient);
+}

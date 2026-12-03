@@ -6,4 +6,12 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "tastik.fabiofiorita.com/api/*", "zone_name": "fabiofiorita.com" }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tastik",
+      "database_id": "6914280a-63d3-4847-844e-21d84a700e6b",
+      "migrations_dir": "migrations",
+    },
+  ],
 }

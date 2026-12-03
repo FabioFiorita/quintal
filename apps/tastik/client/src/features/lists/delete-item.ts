@@ -2,7 +2,7 @@ import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
 import { counted } from "./items.ts";
-import { changeCachedList, refreshLists, restoreCachedList } from "./keys.ts";
+import { changeCachedList, itemChange, refreshAfterItemChange, restoreCachedList } from "./keys.ts";
 
 export interface DeleteItemVariables {
   readonly listId: string;
@@ -11,6 +11,7 @@ export interface DeleteItemVariables {
 
 export function deleteItemMutationOptions(client: TastikClient) {
   return mutationOptions({
+    ...itemChange,
     mutationFn: ({ listId, itemId }: DeleteItemVariables) => client.deleteItem(listId, itemId),
     onMutate: ({ listId, itemId }, { client: queryClient }) =>
       changeCachedList(queryClient, listId, (detail) =>
@@ -19,7 +20,7 @@ export function deleteItemMutationOptions(client: TastikClient) {
     onError: (_error, { listId }, snapshot, { client: queryClient }) =>
       restoreCachedList(queryClient, listId, snapshot),
     onSettled: async (_nothing, _error, _variables, _snapshot, { client: queryClient }) =>
-      refreshLists(queryClient),
+      refreshAfterItemChange(queryClient),
   });
 }
 

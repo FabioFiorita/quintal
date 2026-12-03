@@ -46,8 +46,9 @@ The common defect is a change that works where it was tested and is missing ever
 
 Hello, the first reference product, was removed. Its code stays at the `hello-reference` tag: read an example with `git show hello-reference:<path>`, or list a folder with `git ls-tree -r --name-only hello-reference <path>`. The examples show the pattern; where their file layout differs from the building blocks above, follow the building blocks. When a real product carries a pattern, replace its pointer with a path in that product.
 
-- Zod contracts shared by the server and the client: `apps/hello/contracts/src/greetings/schemas.ts`.
-- An in-memory local client passes the same suite as the HTTP client, instead of mocking requests with MSW: `apps/hello/client/src/client.spec.ts`, with the suite in `apps/hello/client/src/features/greetings/testing.ts`.
+- Zod contracts shared by the server and the client: `apps/tastik/contracts/src/lists/schemas.ts`.
+- An in-memory local client passes the same suite as the HTTP client, instead of mocking requests with MSW: `apps/tastik/client/src/features/lists/adapters/local.spec.ts` and `http.spec.ts` beside it, with the suite in `testing.ts`.
+- A server feature split into `domain.ts`, `tables.ts`, `store.ts` and one file per endpoint: `apps/tastik/server/src/features/lists/`.
 - The server returns data and stable codes, and the UI writes the sentences: `invalidGreetingNameCode` in `apps/hello/contracts/src/greetings/schemas.ts`, worded in `apps/hello/web/src/features/greetings/screen.tsx`.
 - English and Brazilian Portuguese with typed translation keys: `apps/tastik/i18n/src/index.ts`.
 - Each integration has one module that imports the vendor SDK, a local version, and one suite both pass: `posthog.ts`, `local.ts` and `testing.ts` in `apps/tastik/site/src/integrations/analytics/`. Error reporting is a separate integration beside it, with its own PostHog module.

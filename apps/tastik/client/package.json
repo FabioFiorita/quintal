@@ -9,15 +9,17 @@
     "./testing": "./src/features/lists/adapters/testing.ts"
   },
   "scripts": {
-    "typecheck": "tsc && tsc -p tsconfig.node.json",
+    "typecheck": "pnpm --filter @tastik/server prepare:types && tsc && tsc -p tsconfig.node.json",
     "test": "vitest run"
   },
   "dependencies": {
     "@tanstack/react-query": "catalog:",
     "@tastik/contracts": "workspace:*",
+    "hono": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@tastik/server": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "react": "catalog:",

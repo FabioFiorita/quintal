@@ -1,0 +1,59 @@
+import { apiErrorSchema, itemFields, newItemDefaults, type ApiError } from "@tastik/contracts";
+import { OpenAPIHono, z, type Hook } from "@hono/zod-openapi";
+import type { Context } from "hono";
+import { ListsError, type ListRules, type ListsContext, type ListStore } from "../domain.ts";
+
+export interface ListsDependencies {
+  lists: ListStore;
+  newId: () => string;
+  now: () => string;
+  accountId: (request: Request) => Promise<string | null>;
+  limits: ListRules["limits"];
+}
+
+export type ListsEnv = { Bindings: ListsDependencies };
+
+export const listParams = z.object({ listId: z.string() });
+export const itemParams = z.object({ listId: z.string(), itemId: z.string() });
+
+const error = (description: string) => ({
+  description,
+  content: { "application/json": { schema: apiErrorSchema } },
+});
+
+export const errorResponses = {
+  400: error("The input is invalid, or the item's kind doesn't belong in the list"),
+  401: error("Not signed in"),
+  404: error("The list or item doesn't exist for this account"),
+  409: error("A fair-use limit was reached"),
+};
+
+export const json = <Schema extends z.ZodType>(schema: Schema) => ({
+  required: true,
+  content: { "application/json": { schema } },
+});
+
+export const statusFor: Record<ApiError["error"], 400 | 401 | 404 | 409> = {
+  not_signed_in: 401,
+  invalid_input: 400,
+  item_kind_not_allowed: 400,
+  list_not_found: 404,
+  item_not_found: 404,
+  list_limit_reached: 409,
+  item_limit_reached: 409,
+};
+
+const invalidInput: Hook<unknown, ListsEnv, string, unknown> = (result, context) => {
+  if (!result.success) return context.json({ error: "invalid_input" } satisfies ApiError, 400);
+};
+
+export function listRoutes() {
+  return new OpenAPIHono<ListsEnv>({ defaultHook: invalidInput });
+}
+
+export async function listsContext(context: Context<ListsEnv>): Promise<ListsContext> {
+  const { lists, newId, now, accountId, limits } = context.env;
+  const ownerId = await accountId(context.req.raw);
+  if (!ownerId) throw new ListsError("not_signed_in");
+  return { store: lists, rules: { limits, itemFields, newItemDefaults }, ownerId, newId, now };
+}

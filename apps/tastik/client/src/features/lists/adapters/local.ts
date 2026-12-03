@@ -28,6 +28,7 @@ import { counted, fieldsOutsideKind, moved, withChanges } from "../items.ts";
 export interface TastikClientSources {
   now(): string;
   newId(): string;
+  limits?: { listsPerAccount: number; itemsPerList: number };
 }
 
 export interface ListSeed extends CreateList {
@@ -60,6 +61,7 @@ function checked<Schema extends z.ZodType>(schema: Schema, value: unknown): z.ou
 export function createLocalTastikClient(options: LocalTastikClientOptions = {}) {
   const now = () => options.now?.() ?? new Date().toISOString();
   const newId = () => options.newId?.() ?? crypto.randomUUID();
+  const { listsPerAccount, itemsPerList } = options.limits ?? limits;
   let lists: StoredList[] = [];
   const nextCall = new Map<Operation, () => Promise<void>>();
 
@@ -97,7 +99,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
 
   function createList(input: CreateList): List {
     const { name, kind, showTotal } = parse(createListSchema, input);
-    if (lists.length >= limits.listsPerAccount) fail(409, "list_limit_reached");
+    if (lists.length >= listsPerAccount) fail(409, "list_limit_reached");
     const createdAt = now();
     const list: StoredList = {
       id: newId(),
@@ -118,7 +120,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
     if (list.kind !== "multi" && kind !== list.kind) fail(400, "item_kind_not_allowed");
     if (fieldsOutsideKind(kind, fields).length > 0) fail(400, "invalid_input");
-    if (list.items.length >= limits.itemsPerList) fail(409, "item_limit_reached");
+    if (list.items.length >= itemsPerList) fail(409, "item_limit_reached");
     const createdAt = now();
     const base = { id: newId(), listId, name, createdAt, updatedAt: createdAt };
     const item = withChanges({ ...base, kind, ...newItemDefaults[kind] } as Item, fields);
