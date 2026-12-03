@@ -13,6 +13,7 @@ export { signOutMutationOptions, useSignOut } from "./features/account/sign-out.
 export { memorySessionStore, type SessionStore } from "./session-store.ts";
 export { TastikApiError, TastikContractError } from "./errors.ts";
 export { createTastikClient } from "./features/lists/adapters/http.ts";
+export { useItemChangeFailure, useListChangeFailure } from "./features/lists/change-failure.ts";
 export {
   createItemMutationOptions,
   useCreateItem,

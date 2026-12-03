@@ -36,6 +36,10 @@ export const itemChange = {
   scope: { id: "tastik-item-change" },
 } as const;
 
+export const listChange = {
+  mutationKey: ["tastik", "list-change"],
+} as const;
+
 export function refreshAfterItemChange(queryClient: QueryClient) {
   if (queryClient.isMutating({ mutationKey: itemChange.mutationKey }) > 1) return;
   return refreshLists(queryClient);
