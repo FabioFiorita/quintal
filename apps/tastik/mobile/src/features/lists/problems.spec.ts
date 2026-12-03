@@ -32,3 +32,15 @@ test("words the codes the server sends, and falls back for ones it doesn't know"
   expect(problem("some_future_code")).toBe("app.unexpectedError");
   expect(problemMessage(t, new Error("offline"))).toBe("app.unexpectedError");
 });
+
+test("a change that didn't save says so, unless the server named why", () => {
+  const t = ((key: string) => key) as unknown as Translate;
+  const saving = (error: unknown) => problemMessage(t, error, "lists.saveFailure");
+  expect(saving(new TypeError("Network request failed"))).toBe("lists.saveFailure");
+  expect(saving(new TastikApiError(500, { error: "some_future_code" } as never))).toBe(
+    "lists.saveFailure",
+  );
+  expect(saving(new TastikApiError(429, { error: "too_many_changes" } as never))).toBe(
+    "lists.tooManyChanges",
+  );
+});

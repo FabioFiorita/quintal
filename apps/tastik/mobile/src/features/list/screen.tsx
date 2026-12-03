@@ -1,5 +1,5 @@
 import { numbers } from "@tastik/i18n";
-import { TastikApiError, listTotal, useList } from "@tastik/client";
+import { TastikApiError, listTotal, useItemChangeFailure, useList } from "@tastik/client";
 import { Stack, useRouter } from "expo-router";
 import { View } from "react-native";
 import {
@@ -21,11 +21,13 @@ export function ListDetailScreen({ listId }: { listId: string }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
   const list = useList(listId);
+  const changeFailure = useItemChangeFailure(listId);
   const number = numbers(locale);
 
   if (list.isPending) return <Loading label={t("lists.title")} />;
-  if (list.isError) {
-    const gone = list.error instanceof TastikApiError && list.error.body.error === "list_not_found";
+  const detail = list.data;
+  const gone = list.error instanceof TastikApiError && list.error.body.error === "list_not_found";
+  if (detail === undefined || gone) {
     return (
       <ErrorState
         title={problemMessage(t, list.error)}
@@ -35,7 +37,6 @@ export function ListDetailScreen({ listId }: { listId: string }) {
     );
   }
 
-  const detail = list.data;
   const header = (
     <>
       <Stack.Screen
@@ -62,7 +63,14 @@ export function ListDetailScreen({ listId }: { listId: string }) {
       ) : null}
     </>
   );
-  const footer = <AddItem listId={listId} listKind={detail.kind} />;
+  const footer = (
+    <View className="gap-2">
+      {changeFailure ? (
+        <Text variant="error">{problemMessage(t, changeFailure, "lists.saveFailure")}</Text>
+      ) : null}
+      <AddItem listId={listId} listKind={detail.kind} />
+    </View>
+  );
   const empty = detail.items.length === 0 ? <EmptyState title={t("list.empty")} /> : null;
 
   if (detail.kind === "kanban") {
