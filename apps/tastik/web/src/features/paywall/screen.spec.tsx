@@ -21,7 +21,6 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await expect.element(page.getByRole("link", { name: /Packing/ })).toBeVisible();
     expect(state.purchases.read()).toEqual([{ user: "local-1", planId: "$rc_annual" }]);
     expect(state.analytics.read()).toEqual([
-      { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
       { event: "screen_viewed", properties: { screen: "paywall", locale: "en" } },
       { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
     ]);
