@@ -134,6 +134,11 @@ function EditListForm({ list }: { list: ListDetail }) {
       <SwitchRow label={t("editList.showTotal")} value={showTotal} onChange={setShowTotal} />
       <Button label={t("list.save")} onPress={save} disabled={busy} />
       <Button
+        label={t("tags.manage")}
+        kind="secondary"
+        onPress={() => router.push(`/lists/${list.id}/tags`)}
+      />
+      <Button
         label={t("editList.duplicate")}
         kind="secondary"
         onPress={duplicate}

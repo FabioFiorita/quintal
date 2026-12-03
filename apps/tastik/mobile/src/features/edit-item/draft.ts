@@ -10,6 +10,7 @@ export interface ItemDraft {
   readonly step: string;
   readonly amount: string;
   readonly stage: Stage;
+  readonly tagId: string | null;
 }
 
 export interface DraftFields {
@@ -17,6 +18,7 @@ export interface DraftFields {
   readonly notes: string;
   readonly url: string | null;
   readonly kind: ItemKind;
+  readonly tagId: string | null;
   readonly count?: number;
   readonly step?: number;
   readonly amount?: number;
@@ -25,7 +27,12 @@ export interface DraftFields {
 
 export type DraftProblem = "name" | "number" | "url";
 
-export function draftOf(item: Item | undefined, kind: ItemKind, name = ""): ItemDraft {
+export function draftOf(
+  item: Item | undefined,
+  kind: ItemKind,
+  name = "",
+  tagId: string | null = null,
+): ItemDraft {
   return {
     name: item?.name ?? name,
     notes: item?.notes ?? "",
@@ -35,11 +42,12 @@ export function draftOf(item: Item | undefined, kind: ItemKind, name = ""): Item
     step: String(item?.kind === "stepper" ? item.step : newItemDefaults.stepper.step),
     amount: String(item?.kind === "calculator" ? item.amount : newItemDefaults.calculator.amount),
     stage: item?.kind === "kanban" ? item.stage : newItemDefaults.kanban.stage,
+    tagId: item ? item.tagId : tagId,
   };
 }
 
 export function nextDraft(draft: ItemDraft): ItemDraft {
-  return { ...draftOf(undefined, draft.kind), stage: draft.stage };
+  return { ...draftOf(undefined, draft.kind, "", draft.tagId), stage: draft.stage };
 }
 
 export function parseLink(value: string): string | null | undefined {
@@ -59,7 +67,13 @@ export function draftFields(draft: ItemDraft): DraftFields | DraftProblem {
   if (!name) return "name";
   const url = parseLink(draft.url);
   if (url === undefined) return "url";
-  const base = { name, notes: draft.notes.slice(0, limits.notesLength), url, kind: draft.kind };
+  const base = {
+    name,
+    notes: draft.notes.slice(0, limits.notesLength),
+    url,
+    kind: draft.kind,
+    tagId: draft.tagId,
+  };
   switch (draft.kind) {
     case "stepper": {
       const count = parseQuantity(draft.count, { min: 0, max: limits.count });

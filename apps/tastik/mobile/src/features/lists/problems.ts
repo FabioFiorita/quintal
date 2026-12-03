@@ -41,6 +41,10 @@ export function problemMessage(
       return t("error.itemNotFound");
     case "item_changed":
       return t("list.itemChanged");
+    case "tag_name_taken":
+      return t("tags.nameTaken");
+    case "tag_limit_reached":
+      return t("tags.limitReached");
     case "invalid_input":
       return t("lists.invalidName");
     case "subscription_required":
