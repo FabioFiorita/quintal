@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { app, BrowserWindow, ipcMain, protocol, safeStorage, session, shell } from "electron";
 import { rendererFile } from "./files.mjs";
+import { linkedPath, linkedPathIn } from "./links.mjs";
 import { server } from "./server.mjs";
 import { desktopSession, isToken } from "./session.mjs";
 
@@ -48,11 +49,36 @@ async function serve(request) {
   }
 }
 
+const primary = app.requestSingleInstanceLock();
+if (!primary) app.quit();
+
+/** @type {BrowserWindow | undefined} */
+let window;
+let startPath = linkedPathIn(process.argv);
+
+/** @param {string | undefined} path */
+function openPath(path) {
+  if (!window) {
+    startPath = path ?? startPath;
+    return;
+  }
+  if (window.isMinimized()) window.restore();
+  window.focus();
+  if (path !== undefined) window.webContents.send("app:open", path);
+}
+
+app.on("open-url", (event, link) => {
+  event.preventDefault();
+  openPath(linkedPath(link));
+});
+app.on("second-instance", (_event, argv) => openPath(linkedPathIn(argv)));
 app.on("window-all-closed", () => app.quit());
 
 void app
   .whenReady()
   .then(async () => {
+    if (!primary) return;
+    if (app.isPackaged) app.setAsDefaultProtocolClient(scheme);
     protocol.handle(scheme, serve);
     const signIn = desktopSession({
       file: join(app.getPath("userData"), "session"),
@@ -69,12 +95,22 @@ void app
       if (!fromApp(event) || !isToken(token)) throw new Error("Refused a session change.");
       return signIn.set(token);
     });
-    session.defaultSession.setPermissionRequestHandler((_contents, _permission, respond) =>
-      respond(false),
+    /**
+     * @param {string} permission
+     * @param {string} origin
+     */
+    const allowed = (permission, origin) => {
+      const url = URL.parse(origin);
+      return permission === "clipboard-sanitized-write" && url !== null && isAppUrl(url);
+    };
+    session.defaultSession.setPermissionRequestHandler((contents, permission, respond) =>
+      respond(allowed(permission, contents.getURL())),
     );
-    session.defaultSession.setPermissionCheckHandler(() => false);
+    session.defaultSession.setPermissionCheckHandler((_contents, permission, origin) =>
+      allowed(permission, origin),
+    );
 
-    const window = new BrowserWindow({
+    window = new BrowserWindow({
       width: 1100,
       height: 760,
       minWidth: 360,
@@ -90,7 +126,8 @@ void app
       },
     });
     window.webContents.setWindowOpenHandler(({ url }) => {
-      if (URL.parse(url)?.protocol === "https:") void shell.openExternal(url);
+      const protocol = URL.parse(url)?.protocol;
+      if (protocol === "https:" || protocol === "http:") void shell.openExternal(url);
       return { action: "deny" };
     });
     window.webContents.on("will-frame-navigate", (event) => {
@@ -101,7 +138,7 @@ void app
       }
     });
     window.webContents.on("will-redirect", (event) => event.preventDefault());
-    await window.loadURL(appUrl);
+    await window.loadURL(new URL(startPath ?? "/", appUrl).href);
     window.show();
   })
   .catch((error) => {

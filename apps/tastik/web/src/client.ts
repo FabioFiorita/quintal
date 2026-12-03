@@ -4,7 +4,7 @@ import type { AccountEmailKind } from "@tastik/client/local";
 declare global {
   interface Window {
     __tastikLastEmail?: (email: string, kind: AccountEmailKind) => string | undefined;
-    tastikDesktop?: { session: SessionStore };
+    tastikDesktop?: { session: SessionStore; onOpen: (listener: (path: string) => void) => void };
   }
 }
 

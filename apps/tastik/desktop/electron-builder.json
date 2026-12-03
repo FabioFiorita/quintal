@@ -9,6 +9,7 @@
   },
   "files": ["**/*"],
   "asar": true,
+  "protocols": [{ "name": "Tastik", "schemes": ["tastik"] }],
   "linux": {
     "target": ["AppImage", "tar.gz"],
     "category": "Utility",

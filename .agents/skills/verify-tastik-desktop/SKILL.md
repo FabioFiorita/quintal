@@ -38,6 +38,9 @@ available on this host. `features` lists the web app's screens, which the
 desktop window shows at `tastik://app/<path>`; `open /lists/<id>` reopens one.
 `attempt-outside-navigation` tries to leave the app and open a new window, and
 should print the address it stayed on.
+`deep-link tastik://lists/<id>` launches the app a second time with the link, the
+way the operating system hands one over, and the running window opens that list.
+macOS delivers links through `open-url` instead, which only a Mac can check.
 
 To check a release build, package it and start it packaged:
 

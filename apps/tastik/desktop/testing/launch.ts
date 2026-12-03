@@ -31,24 +31,49 @@ export async function ensureElectron() {
 export async function launchDesktop(
   app: string,
   sandbox: SandboxMode,
-  { args = [], display = "headless" }: { args?: string[]; display?: "headless" | "screen" } = {},
+  {
+    args = [],
+    display = "headless",
+    profile,
+    link,
+  }: { args?: string[]; display?: "headless" | "screen"; profile?: string; link?: string } = {},
 ): Promise<ElectronApplication> {
-  const profile = await mkdtemp(join(stateRoot, "desktop-profile-"));
+  const userData = profile ?? (await newProfile());
   return _electron.launch({
     executablePath: electron,
     args: [
       ...(display === "headless" ? ["--ozone-platform=headless"] : []),
       ...(sandbox === "unsandboxed" ? ["--no-sandbox"] : []),
-      `--user-data-dir=${profile}`,
+      `--user-data-dir=${userData}`,
       ...args,
       app,
+      ...(link === undefined ? [] : [link]),
     ],
-    env: Object.fromEntries(
-      Object.entries(process.env).filter(
-        ([name]) => name !== "ELECTRON_RUN_AS_NODE" && name !== "ELECTRON_DISABLE_SANDBOX",
-      ),
-    ) as Record<string, string>,
+    env: electronEnvironment(),
   });
+}
+
+export function newProfile() {
+  return mkdtemp(join(stateRoot, "desktop-profile-"));
+}
+
+function electronEnvironment() {
+  return Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([name]) => name !== "ELECTRON_RUN_AS_NODE" && name !== "ELECTRON_DISABLE_SANDBOX",
+    ),
+  ) as Record<string, string>;
+}
+
+export async function handOverLink(
+  app: string,
+  { profile, link }: { profile: string; link: string },
+) {
+  await exec(
+    electron,
+    ["--ozone-platform=headless", "--no-sandbox", `--user-data-dir=${profile}`, app, link],
+    { env: electronEnvironment(), timeout: 30_000 },
+  );
 }
 
 export async function sandboxMode(app: string): Promise<{ mode: SandboxMode; reason?: string }> {
