@@ -1,7 +1,6 @@
-import {
-  createLocalAnalytics,
-  createLocalErrorReporting,
-} from "@quintal/integrations/mobile/local";
+import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import { errorContextSchema } from "@quintal/integrations/mobile";
+import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { CapshugClientProvider, createCapshugQueryClient } from "@capshug/client";
 import {
   createLocalCapshugClient,
@@ -37,7 +36,7 @@ export function useTestScreen() {
     const analytics = createLocalAnalytics(createAnalytics);
     const integrations = {
       analytics: analytics.analytics,
-      reporting: createLocalErrorReporting().reporting,
+      reporting: createLocalErrorReporting(errorContextSchema).reporting,
     };
     render(
       <LanguageProvider locale={locale}>

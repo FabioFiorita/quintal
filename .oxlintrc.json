@@ -23,7 +23,7 @@
         "apps/*/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}",
         "packages/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}"
       ],
-      "excludeFiles": ["**/*.spec.{ts,tsx}"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}", "packages/ui/src/ui/hooks/use-render-again-at.ts"],
       "rules": {
         "product-rules/no-ad-hoc-timers": "error"
       }
@@ -229,8 +229,10 @@
     {
       "files": [
         "apps/*/{mobile,client,contracts,i18n}/src/**/*.{ts,tsx}",
+        "apps/*/server/**/{domain,*.pure}.ts",
         "packages/*/src/contracts/**/*.{ts,tsx}",
         "packages/*/src/client/**/*.{ts,tsx}",
+        "packages/*/src/error-reporting/**/*.{ts,tsx}",
         "packages/*/src/mobile/**/*.{ts,tsx}"
       ],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "**/testing.ts"],

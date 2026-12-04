@@ -28,6 +28,9 @@ export function localSubscription(
     subscribe: () => {
       active = true;
     },
+    lapse: () => {
+      active = false;
+    },
     methods: {
       async subscription(signal?: AbortSignal): Promise<Subscription> {
         signal?.throwIfAborted();

@@ -1,0 +1,320 @@
+import { CapshugApiError } from "@capshug/client";
+import { scheduleErrorCodes } from "@capshug/contracts";
+import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { setPlatform } from "@quintal/mobile-testing/react-native";
+import { onlineManager } from "@tanstack/react-query";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import AddMedicineRoute from "../../app/medicines/new.tsx";
+import { pick, pickerField, systemDialog } from "../../testing/pickers.ts";
+import { useTestScreen } from "../../testing/screen.tsx";
+
+const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
+const button = (name: string) => page.getByRole("button", { name, exact: true });
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-04T15:00:00.000Z"));
+});
+
+afterEach(() => {
+  onlineManager.setOnline(true);
+  vi.useRealTimers();
+});
+
+describe("adding a medicine by hand on the phone", () => {
+  const { show } = useTestScreen();
+
+  test("ADD-7 and SCH-2: three daily times in one block and a 7-day course, then it closes", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Amoxicilina");
+    await button("Capsule").click();
+    await textbox("Strength (optional)").fill("500 mg");
+    await textbox("How many do you have? (optional)").fill("21");
+    await button("Add a time").click();
+    await button("Add a time").click();
+    await expect.element(pickerField("Time 1")).toHaveValue("08:00");
+    await expect.element(pickerField("Time 3")).toHaveValue("10:00");
+    await pick(pickerField("Time 2"), "14:00");
+    await pick(pickerField("Time 3"), "20:00");
+    await pick(pickerField("Last day of treatment (optional)"), "2026-12-10");
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    const [made] = await client.listMedicines();
+    expect(made).toMatchObject({
+      name: "Amoxicilina",
+      form: "capsule",
+      strength: "500 mg",
+      stock: 21,
+      schedules: [
+        {
+          kind: "times",
+          startsOn: "2026-12-04",
+          every: 1,
+          unit: "day",
+          times: [
+            { time: "08:00", amount: 1 },
+            { time: "14:00", amount: 1 },
+            { time: "20:00", amount: 1 },
+          ],
+        },
+      ],
+    });
+    expect(new Date(made?.courseEndsAt ?? "").toLocaleDateString("en-CA")).toBe("2026-12-11");
+  });
+
+  test("ADD-8: choosing Liquid asks for the dose and the stock in mL", async () => {
+    await show(<AddMedicineRoute />);
+    await expect.element(page.getByText("Dose", { exact: true })).toBeVisible();
+    await button("Liquid").click();
+    await expect.element(page.getByText("Dose in mL", { exact: true })).toBeVisible();
+    await expect.element(textbox("How much do you have, in mL? (optional)")).toBeInTheDocument();
+  });
+
+  test("ADD-9 and STK-7: a chosen color, and an empty stock that isn't counted", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Dipirona");
+    await page.getByRole("button", { name: "Red", exact: true }).click();
+    await button("As needed").click();
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect(await client.listMedicines()).toMatchObject([
+      { name: "Dipirona", color: "red", stock: null, schedules: [{ kind: "as_needed" }] },
+    ]);
+  });
+
+  test("SCH-8, SCH-12 and SCH-13: Monday, Wednesday and Friday plus a labelled schedule that starts tomorrow", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Metotrexato");
+    await button("week").click();
+    for (const day of ["Mon", "Wed", "Fri"]) await button(day).click();
+    await pick(pickerField("Time 1"), "09:00");
+    await button("Add another schedule").click();
+    await button("As needed").nth(1).click();
+    await expect.element(pickerField("Starts on").nth(1)).toHaveValue("2026-12-04");
+    await pick(pickerField("Starts on").nth(1), "2026-12-05");
+    await page.getByRole("textbox", { name: "Label (optional)" }).nth(1).fill("with breakfast");
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]?.schedules).toMatchObject([
+      { kind: "times", unit: "week", weekdays: [1, 3, 5], times: [{ time: "09:00" }] },
+      { kind: "as_needed", startsOn: "2026-12-05", label: "with breakfast" },
+    ]);
+  });
+
+  test("SCH-4 and SCH-3: every 8 hours from 06:00, two at a time", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Ibuprofeno");
+    await button("Every few hours").click();
+    await pick(pickerField("First dose at"), "06:00");
+    await textbox("Dose").fill("2");
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]?.schedules).toMatchObject([
+      { kind: "interval", everyHours: 8, first: { time: "06:00", amount: 2 } },
+    ]);
+  });
+
+  test("says what to fix next to each field, and sends nothing", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    const created = vi.spyOn(client, "createMedicine");
+    await button("Add a time").click();
+    await textbox("Dose at time 1").fill("lots");
+    await button("Add medicine").click();
+    await expect.element(page.getByText("Enter the medicine's name.")).toBeVisible();
+    await expect.element(page.getByText("Enter the dose as a number, up to 1,000.")).toBeVisible();
+    await pick(pickerField("Time 2"), "08:00");
+    await button("Add medicine").click();
+    await expect
+      .element(page.getByText("Two doses are at the same time. Change one or remove it."))
+      .toBeVisible();
+    expect(created).not.toHaveBeenCalled();
+    expect(routerNavigations()).toEqual([]);
+  });
+
+  test("a refused Save scrolls back to the first field with a problem and says to check the fields", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    const created = vi.spyOn(client, "createMedicine");
+    for (let more = 0; more < 4; more += 1) await button("Add another schedule").click();
+    await textbox("Notes (optional)").fill("Take with water");
+    await button("Add medicine").click();
+    await expect.element(page.getByText("Check the fields marked above.")).toBeVisible();
+    await expect.element(textbox("Name")).toBeInViewport();
+    expect(created).not.toHaveBeenCalled();
+  });
+
+  test.each(scheduleErrorCodes)("words the server's %s plainly", async (code) => {
+    const { client } = await show(<AddMedicineRoute />, {
+      before: async (local) =>
+        local.failNext("createMedicine", new CapshugApiError(400, { error: code })),
+    });
+    await textbox("Name").fill("Losartana");
+    await button("Add medicine").click();
+    const message = page.getByRole("alert").last();
+    await expect.element(message).toBeVisible();
+    expect(message.element().textContent).not.toBe("Something went wrong.");
+    expect(message.element().textContent?.length).toBeGreaterThan(20);
+    expect(await client.listMedicines()).toEqual([]);
+    expect(routerNavigations()).toEqual([]);
+  });
+
+  test("offline, says saving needs a connection and keeps what was typed", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    onlineManager.setOnline(false);
+    await expect
+      .element(page.getByText("You're offline. Saving a medicine needs a connection."))
+      .toBeVisible();
+    await textbox("Name").fill("Losartana");
+    await button("Add medicine").click();
+    await expect
+      .element(page.getByText("This change needs a connection. Try again when you're back online."))
+      .toBeVisible();
+    await expect.element(textbox("Name")).toHaveValue("Losartana");
+    expect(await client.listMedicines()).toEqual([]);
+  });
+
+  test("SCH-2 on iPhone: an added time starts an hour after the one before, and one tap changes nothing", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Losartana");
+    await button("Add a time").click();
+    await expect.element(pickerField("Time 2")).toHaveValue("09:00");
+    await pickerField("Time 2").click();
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]?.schedules[0]).toMatchObject({
+      times: [{ time: "08:00" }, { time: "09:00" }],
+    });
+  });
+
+  test("on iPhone, an added time shows what it saves before anyone taps it", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Losartana");
+    await pick(pickerField("Time 1"), "07:00");
+    await button("Add a time").click();
+    await expect.element(pickerField("Time 2")).toHaveValue("08:00");
+    await pickerField("Time 2").click();
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]?.schedules[0]).toMatchObject({
+      times: [{ time: "07:00" }, { time: "08:00" }],
+    });
+  });
+
+  test("ADD-8: an injection counts injections by default", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await expect.element(button("Units")).not.toBeInTheDocument();
+    await textbox("Name").fill("Ozempic");
+    await button("Injection").click();
+    await expect.element(button("Injections")).toHaveAttribute("aria-selected", "true");
+    await expect.element(page.getByText("Dose", { exact: true })).toBeVisible();
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]).toMatchObject({ form: "injection", unit: "count" });
+  });
+
+  test("ADD-8: insulin asks for its dose and stock in units, and a form without that choice goes back to its own unit", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Lantus");
+    await button("Injection").click();
+    await button("Units").click();
+    await expect.element(button("Units")).toHaveAttribute("aria-selected", "true");
+    await expect.element(page.getByText("Dose in units", { exact: true })).toBeVisible();
+    await button("Pill").click();
+    await expect.element(button("Units")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Dose", { exact: true })).toBeVisible();
+    await button("Injection").click();
+    await button("Units").click();
+    await textbox("How much do you have, in units? (optional)").fill("300");
+    await textbox("Dose at time 1").fill("10");
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]).toMatchObject({
+      form: "injection",
+      unit: "iu",
+      stock: 300,
+      schedules: [{ times: [{ time: "08:00", amount: 10 }] }],
+    });
+  });
+
+  test("ADD-8: in Portuguese, insulin counts in UI", async () => {
+    const { client } = await show(<AddMedicineRoute />, { locale: "pt-BR" });
+    await textbox("Nome").fill("Lantus");
+    await button("Injeção").click();
+    await expect.element(button("Aplicações")).toHaveAttribute("aria-selected", "true");
+    await button("UI").click();
+    await expect.element(page.getByText("Dose em UI", { exact: true })).toBeVisible();
+    await textbox("Quanto você tem, em UI? (opcional)").fill("300");
+    await button("Adicionar remédio").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]).toMatchObject({ unit: "iu", stock: 300 });
+  });
+
+  test("on iPhone, one tap on the last day of treatment sets nothing", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Losartana");
+    const lastDay = page.getByRole("button", { name: "Last day of treatment (optional)" });
+    await lastDay.click();
+    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Choose a date");
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]?.courseEndsAt).toBeNull();
+  });
+
+  test("in Portuguese, with an evening time, a decimal comma and a time added after it", async () => {
+    const { client } = await show(<AddMedicineRoute />, { locale: "pt-BR" });
+    await textbox("Nome").fill("Xarope");
+    await button("Líquido").click();
+    await expect.element(page.getByText("Dose em mL", { exact: true })).toBeVisible();
+    await pick(pickerField("Horário 1"), "20:00");
+    await textbox("Dose do horário 1").fill("7,5");
+    await button("Adicionar um horário").click();
+    await expect.element(pickerField("Horário 2")).toHaveValue("21:00");
+    await expect.element(textbox("Dose do horário 2")).toHaveValue("7,5");
+    await button("Adicionar remédio").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]).toMatchObject({
+      form: "liquid",
+      unit: "ml",
+      schedules: [
+        {
+          times: [
+            { time: "20:00", amount: 7.5 },
+            { time: "21:00", amount: 7.5 },
+          ],
+        },
+      ],
+    });
+  });
+
+  test("on Android, times show as the phone is set and the last day stays empty after Cancel", async () => {
+    setPlatform("android");
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Amoxicilina");
+    await expect.element(pickerField("Time 1")).toHaveAttribute("aria-valuetext", "8:00 AM");
+    await button("Add a time").click();
+    await expect.element(pickerField("Time 2")).toHaveAttribute("aria-valuetext", "9:00 AM");
+    await pick(pickerField("Time 2"), "14:00");
+    await expect.element(pickerField("Time 2")).toHaveAttribute("aria-valuetext", "2:00 PM");
+    const lastDay = pickerField("Last day of treatment (optional)");
+    await lastDay.click();
+    await systemDialog().getByRole("button", { name: "Cancel" }).click();
+    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Choose a date");
+    await pick(lastDay, "2026-12-10");
+    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Dec 10, 2026");
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    const [made] = await client.listMedicines();
+    expect(made?.schedules[0]).toMatchObject({ times: [{ time: "08:00" }, { time: "14:00" }] });
+    expect(new Date(made?.courseEndsAt ?? "").toLocaleDateString("en-CA")).toBe("2026-12-11");
+  });
+
+  test("on Android in Portuguese with the phone on 24 hours, times show in 24 hours", async () => {
+    setPlatform("android");
+    setUses24hourClock(true);
+    await show(<AddMedicineRoute />, { locale: "pt-BR" });
+    await expect.element(pickerField("Horário 1")).toHaveAttribute("aria-valuetext", "08:00");
+    await pick(pickerField("Horário 1"), "20:00");
+    await expect.element(pickerField("Horário 1")).toHaveAttribute("aria-valuetext", "20:00");
+  });
+});

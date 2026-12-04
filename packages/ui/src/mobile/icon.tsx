@@ -5,25 +5,33 @@ import {
   CircleUser,
   Expand,
   Ellipsis,
+  File,
   GripVertical,
+  Image,
   Minus,
+  Paperclip,
   Plus,
   Search,
+  Share,
   X,
 } from "lucide-react-native";
 import { withUniwind } from "uniwind";
 
 const icons = {
   account: withUniwind(CircleUser),
+  attachment: withUniwind(Paperclip),
   check: withUniwind(Check),
   close: withUniwind(X),
   next: withUniwind(ChevronRight),
   details: withUniwind(Expand),
+  file: withUniwind(File),
+  image: withUniwind(Image),
   more: withUniwind(Ellipsis),
   grip: withUniwind(GripVertical),
   minus: withUniwind(Minus),
   plus: withUniwind(Plus),
   search: withUniwind(Search),
+  share: withUniwind(Share),
   sort: withUniwind(ArrowUpDown),
 } as const;
 

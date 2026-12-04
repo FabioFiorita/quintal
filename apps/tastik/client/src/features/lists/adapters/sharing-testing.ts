@@ -6,6 +6,7 @@ import { rejectsWith, testLimits } from "./testing.ts";
 export interface SharingPeople {
   person(email: string, name: string): Promise<TastikClient>;
   unverified(email: string): Promise<{ client: TastikClient; verify(): Promise<void> }>;
+  lapse(person: TastikClient, stillSubscribed: TastikClient[]): Promise<void>;
 }
 
 export function testTastikSharing(
@@ -157,6 +158,44 @@ export function testTastikSharing(
       ]);
       await rejectsWith(ana.leaveList(list.id), 403, "forbidden");
       await rejectsWith(bea.leaveList(list.id), 404, "list_not_found");
+    });
+
+    test("an editor attaches a file to a shared item, and the owner sees and downloads it", async () => {
+      const { list, invitation } = await sharedList();
+      await bea.acceptInvitation(invitation.id);
+      const [lemons] = (await bea.getList(list.id)).items;
+      const receipt = await bea.addAttachment(list.id, lemons!.id, {
+        id: bea.newId(),
+        name: "receipt.png",
+        file: new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
+      });
+      expect(receipt.addedBy).toBe(await idOf(bea));
+      expect((await ana.getList(list.id)).attachments).toEqual([receipt]);
+      const file = await ana.attachmentFile(list.id, lemons!.id, receipt.id);
+      expect([...new Uint8Array(await file.arrayBuffer())]).toEqual([1, 2, 3]);
+      await ana.removeCollaborator(list.id, await idOf(bea));
+      await rejectsWith(bea.attachmentFile(list.id, lemons!.id, receipt.id), 404, "list_not_found");
+    });
+
+    test("a lapsed editor still reads the shared list, but changes and sharing ask for a subscription", async () => {
+      const { list, invitation } = await sharedList();
+      await bea.acceptInvitation(invitation.id);
+      await people.lapse(bea, [ana]);
+      expect((await bea.listLists()).map((entry) => entry.id)).toEqual([list.id]);
+      expect((await bea.getList(list.id)).items.map((item) => item.name)).toEqual(["Lemons"]);
+      for (const change of [
+        () => bea.createItem(list.id, { id: bea.newId(), name: "Eggs" }),
+        () => bea.leaveList(list.id),
+        () => bea.receivedInvitations(),
+        () => bea.invite(list.id, { email: "cora@example.com" }),
+      ]) {
+        await rejectsWith(change(), 402, "subscription_required");
+      }
+      await ana.createItem(list.id, { id: ana.newId(), name: "Eggs" });
+      expect((await bea.getList(list.id)).items.map((item) => item.name)).toEqual([
+        "Lemons",
+        "Eggs",
+      ]);
     });
 
     test("the owner cancels a pending invitation", async () => {

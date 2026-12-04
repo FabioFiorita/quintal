@@ -1,3 +1,5 @@
+import { attachmentOf, type Attachment, type AttachmentRecord } from "../attachments/domain.ts";
+
 export type ItemKind = "simple" | "stepper" | "calculator" | "kanban";
 export type ListKind = ItemKind | "multi";
 export type Stage = "todo" | "doing" | "done";
@@ -105,6 +107,7 @@ export interface Tag {
 export interface ListDetail extends ListSummary {
   items: Item[];
   tags: Tag[];
+  attachments: Attachment[];
   preferences: ListPreferences;
   members: Member[];
 }
@@ -159,7 +162,10 @@ export type ListsErrorCode =
   | "invitation_not_found"
   | "collaborator_not_found"
   | "already_on_list"
-  | "collaborator_limit_reached";
+  | "collaborator_limit_reached"
+  | "attachment_not_found"
+  | "file_too_large"
+  | "storage_limit_exceeded";
 
 export class ListsError extends Error {
   readonly code: ListsErrorCode;
@@ -203,6 +209,7 @@ export interface ListStore {
         list: ListAccess;
         items: Item[];
         tags: Tag[];
+        attachments: AttachmentRecord[];
         preferences: ListPreferences | undefined;
         members: Member[];
       }
@@ -225,7 +232,9 @@ export interface ListStore {
     tags: Tag[],
     records: ItemRecord[],
     preferences: ListPreferences | undefined,
+    attachments: AttachmentRecord[],
   ): Promise<void>;
+  attachments(listId: string): Promise<AttachmentRecord[]>;
   listPreferences(accountId: string, listId: string): Promise<ListPreferences | undefined>;
   saveListPreferences(
     accountId: string,
@@ -256,6 +265,7 @@ export interface ListsContext {
   accountId: string;
   now(): string;
   newId(): string;
+  ensureRoom(ownerId: string, bytes: number): Promise<void>;
 }
 
 function isDone(item: Item) {
@@ -386,13 +396,14 @@ export function listLists({ store, accountId }: ListsContext) {
 export async function getList(context: ListsContext, listId: string): Promise<ListDetail> {
   const detail = await context.store.listDetail(context.accountId, listId);
   if (!detail) throw new ListsError("list_not_found");
-  const { list, items, tags, preferences, members } = detail;
+  const { list, items, tags, attachments, preferences, members } = detail;
   return {
     ...list,
     itemCount: items.length,
     doneCount: items.filter(isDone).length,
     items,
     tags,
+    attachments: attachments.map(attachmentOf),
     preferences: preferences ?? context.rules.newListPreferences,
     members,
   };
@@ -401,6 +412,7 @@ export async function getList(context: ListsContext, listId: string): Promise<Li
 function summaryOf({
   items: _items,
   tags: _tags,
+  attachments: _attachments,
   preferences: _preferences,
   members: _members,
   ...summary
@@ -501,19 +513,38 @@ export async function duplicateList(
   const copy: List = { ...source, id: input.id, name: input.name, createdAt, updatedAt: createdAt };
   const tagIds = new Map((await store.tags(listId)).map((tag) => [tag.id, context.newId()]));
   const tags = (await store.tags(listId)).map((tag) => ({ ...tag, id: tagIds.get(tag.id)! }));
-  const records = (await store.itemRecords(listId)).map((record) => ({
-    ...record,
+  const itemIds = new Map<string, string>();
+  const records = (await store.itemRecords(listId)).map((record) => {
+    const id = context.newId();
+    itemIds.set(record.id, id);
+    return {
+      ...record,
+      id,
+      listId: copy.id,
+      tagId: record.tagId === null ? null : (tagIds.get(record.tagId) ?? null),
+      addedBy: null,
+    };
+  });
+  const files = (await store.attachments(listId)).map((attachment) => ({
+    ...attachment,
     id: context.newId(),
+    itemId: itemIds.get(attachment.itemId)!,
     listId: copy.id,
-    tagId: record.tagId === null ? null : (tagIds.get(record.tagId) ?? null),
-    addedBy: null,
+    ownerId: accountId,
+    addedBy: accountId,
+    createdAt,
   }));
+  await context.ensureRoom(
+    accountId,
+    files.reduce((total, file) => total + file.size, 0),
+  );
   await store.insertListCopy(
     accountId,
     copy,
     tags,
     records,
     await store.listPreferences(accountId, listId),
+    files,
   );
   return listSummary(context, copy.id);
 }

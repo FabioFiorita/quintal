@@ -1,7 +1,19 @@
 import { locales } from "@capshug/i18n/locales";
 import { z } from "zod";
 
-export const screens = ["sign-in", "medicines", "refill", "correct-stock", "account"] as const;
+export const screens = [
+  "sign-in",
+  "today",
+  "medicines",
+  "add-medicine",
+  "edit-medicine",
+  "took-it",
+  "refill",
+  "correct-stock",
+  "treatment-limit",
+  "pause-until",
+  "account",
+] as const;
 export type ScreenName = (typeof screens)[number];
 
 export const eventSchemas = {
@@ -19,12 +31,6 @@ export type AnalyticsEntry = {
 export interface Analytics {
   screenViewed(properties: Events["screen_viewed"]): void;
   signedIn(): void;
-}
-
-export function declaredProperties(event: string, properties: unknown) {
-  if (!Object.hasOwn(eventSchemas, event)) return;
-  const result = eventSchemas[event as EventName].safeParse(properties);
-  return result.success ? result.data : undefined;
 }
 
 export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analytics {

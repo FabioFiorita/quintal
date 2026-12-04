@@ -1,5 +1,5 @@
 import { planAheadDays, planDoses, type DoseRecord, type PlanInput } from "../doses/plan.pure.ts";
-import type { DoseWindows } from "../doses/status.pure.ts";
+import type { DoseTiming, DoseWindows } from "../doses/status.pure.ts";
 import {
   addDays,
   dayNumber,
@@ -24,7 +24,7 @@ export type MedicineForm =
   | "spray"
   | "cream"
   | "powder";
-export type DoseUnit = "count" | "ml" | "puff" | "drop" | "spray" | "g";
+export type DoseUnit = "count" | "ml" | "puff" | "drop" | "spray" | "g" | "iu";
 export type MedicineColor =
   | "red"
   | "orange"
@@ -201,9 +201,30 @@ export class MedicinesError extends Error {
   }
 }
 
+export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> = {
+  not_signed_in: 401,
+  invalid_input: 400,
+  too_many_changes: 429,
+  time_zone_required: 400,
+  medicine_not_found: 404,
+  medicine_limit_reached: 409,
+  medicine_changed: 409,
+  medicine_archived: 409,
+  id_taken: 409,
+  course_end_needs_stock: 400,
+  pause_end_passed: 400,
+  medicine_paused: 409,
+  medicine_finished: 409,
+  medicine_not_as_needed: 409,
+  dose_not_found: 404,
+  dose_changed: 409,
+  schedule_starts_after_course_end: 400,
+};
+
 export interface MedicineRules {
   limits: { medicinesPerAccount: number };
-  unitForForm: Record<MedicineForm, DoseUnit>;
+  unitFits: (form: MedicineForm, unit: DoseUnit) => boolean;
+  unitForForm: (form: MedicineForm, kept?: DoseUnit) => DoseUnit;
   newMedicineDefaults: {
     color: MedicineColor;
     alert: AlertKind;
@@ -211,6 +232,10 @@ export interface MedicineRules {
     createdVia: CreatedVia;
   };
   doseWindows: DoseWindows;
+  doseTiming: (
+    dose: Pick<DoseRecord, "source" | "dueAt">,
+    takenAt: string | null,
+  ) => DoseTiming | null;
 }
 
 export interface RevisionChanges {
@@ -536,12 +561,19 @@ export async function listMedicines(context: MedicinesContext) {
   return inListOrder(states.map((state) => medicineOf(state, now)));
 }
 
+function unitFor(rules: MedicineRules, form: MedicineForm, sent?: DoseUnit, kept?: DoseUnit) {
+  if (sent === undefined) return rules.unitForForm(form, kept);
+  if (!rules.unitFits(form, sent)) throw new MedicinesError("invalid_input");
+  return sent;
+}
+
 export interface CreateMedicineInput {
   id: string;
   name: string;
   activeIngredient?: string | null;
   strength?: string | null;
   form: MedicineForm;
+  unit?: DoseUnit;
   color?: MedicineColor;
   notes?: string;
   alert?: AlertKind;
@@ -588,7 +620,7 @@ export async function createMedicine(
     activeIngredient: input.activeIngredient ?? null,
     strength: input.strength ?? null,
     form: input.form,
-    unit: rules.unitForForm[input.form],
+    unit: unitFor(rules, input.form, input.unit),
     color: input.color ?? defaults.color,
     notes: input.notes ?? "",
     status: "active",
@@ -625,6 +657,7 @@ export interface MedicineChanges {
   activeIngredient?: string | null;
   strength?: string | null;
   form?: MedicineForm;
+  unit?: DoseUnit;
   color?: MedicineColor;
   notes?: string;
   alert?: AlertKind;
@@ -661,7 +694,7 @@ export async function updateMedicine(
       changes.activeIngredient === undefined ? medicine.activeIngredient : changes.activeIngredient,
     strength: changes.strength === undefined ? medicine.strength : changes.strength,
     form,
-    unit: context.rules.unitForForm[form],
+    unit: unitFor(context.rules, form, changes.unit, medicine.unit),
     color: changes.color ?? medicine.color,
     notes: changes.notes ?? medicine.notes,
     alert: changes.alert ?? medicine.alert,

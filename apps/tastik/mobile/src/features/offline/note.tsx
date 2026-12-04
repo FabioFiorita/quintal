@@ -1,16 +1,12 @@
 import { useIsOffline } from "@tastik/client";
 import { View } from "react-native";
-import { EmptyState, Text, useLanguage } from "../../ui/index.ts";
+import { EmptyState, OfflineNote as Note, useLanguage } from "../../ui/index.ts";
 
 export function OfflineNote() {
   const { t } = useLanguage();
   const offline = useIsOffline();
   if (!offline) return null;
-  return (
-    <View accessibilityRole="alert" className="rounded-2xl border border-border bg-card px-4 py-3">
-      <Text variant="quiet">{t("offline.note")}</Text>
-    </View>
-  );
+  return <Note>{t("offline.note")}</Note>;
 }
 
 export function NotSavedYet() {

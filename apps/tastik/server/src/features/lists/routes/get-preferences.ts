@@ -12,11 +12,9 @@ const route = createRoute({
       content: { "application/json": { schema: accountPreferencesSchema } },
     },
     401: errorResponses[401],
-    402: errorResponses[402],
-    503: errorResponses[503],
   },
 });
 
 export const getPreferencesRoute = listRoutes().openapi(route, async (context) =>
-  context.json(await accountPreferences(await listsContext(context)), 200),
+  context.json(await accountPreferences(await listsContext(context, "read")), 200),
 );

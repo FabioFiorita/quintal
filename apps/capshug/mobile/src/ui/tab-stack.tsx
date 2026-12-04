@@ -1,0 +1,33 @@
+import { useStackOptions } from "@quintal/ui/mobile";
+import { Stack } from "expo-router";
+import { useCSSVariable } from "uniwind";
+
+export function TabStack({
+  screen,
+  title,
+  onFocus,
+}: {
+  screen: string;
+  title: string;
+  onFocus: () => void;
+}) {
+  return (
+    <Stack screenOptions={useStackOptions()}>
+      <Stack.Screen name={screen} options={{ title }} listeners={{ focus: onFocus }} />
+    </Stack>
+  );
+}
+
+export function useTabColors() {
+  const [primary, quiet, card] = useCSSVariable([
+    "--color-primary",
+    "--color-muted-foreground",
+    "--color-card",
+  ]).map((value) => (typeof value === "string" ? value : undefined));
+  return {
+    tintColor: primary,
+    backgroundColor: card,
+    labelStyle: { default: { color: quiet }, selected: { color: primary } },
+    disableIndicator: true,
+  };
+}

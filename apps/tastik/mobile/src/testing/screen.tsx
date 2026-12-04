@@ -1,7 +1,6 @@
-import {
-  createLocalAnalytics,
-  createLocalErrorReporting,
-} from "@quintal/integrations/mobile/local";
+import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import { errorContextSchema } from "@quintal/integrations/mobile";
+import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { createTastikQueryClient, TastikClientProvider, useLists } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
@@ -9,6 +8,7 @@ import type { Locale } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { createAnalytics } from "../integrations/analytics/events.ts";
+import { createLocalFiles } from "../integrations/files/local.ts";
 import { createLocalHaptics } from "../integrations/haptics/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
 import { createLocalPurchases } from "../integrations/purchases/local.tsx";
@@ -37,10 +37,12 @@ export function useTestScreen() {
     if (signedOut) await client.signOut();
     const analytics = createLocalAnalytics(createAnalytics);
     const purchases = createLocalPurchases({ locale, onBought: client.subscribe });
+    const files = createLocalFiles();
     const integrations = {
       analytics: analytics.analytics,
-      reporting: createLocalErrorReporting().reporting,
+      reporting: createLocalErrorReporting(errorContextSchema).reporting,
       haptics: createLocalHaptics().haptics,
+      files: files.files,
       purchases: purchases.purchases,
     };
     render(
@@ -54,7 +56,7 @@ export function useTestScreen() {
         </IntegrationsProvider>
       </LanguageProvider>,
     );
-    return { client, analytics, purchases };
+    return { client, analytics, purchases, files };
   }
 
   return { show };

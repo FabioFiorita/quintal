@@ -26,5 +26,5 @@ const route = createRoute({
 export const createTagRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const input = context.req.valid("json");
-  return context.json(await createTag(await listsContext(context), listId, input), 201);
+  return context.json(await createTag(await listsContext(context, "change"), listId, input), 201);
 });
