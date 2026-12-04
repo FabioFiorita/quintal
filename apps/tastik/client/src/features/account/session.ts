@@ -1,4 +1,4 @@
-import type { Session } from "@tastik/contracts";
+import type { Session } from "@quintal/auth/contracts";
 import { queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";

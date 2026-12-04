@@ -3,9 +3,7 @@ import { limits } from "@tastik/contracts";
 import { getPlatformProxy } from "wrangler";
 import { readMigrations } from "./scripts/migrations.ts";
 import { createApp, desktopOrigin } from "./src/app.ts";
-import { createAuth } from "./src/features/accounts/auth.ts";
-import type { AccountEmail } from "./src/features/accounts/email.ts";
-import { accountStore } from "./src/features/accounts/store.ts";
+import { accountStore, createAuth, type AccountEmail } from "@quintal/auth/server";
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
 import { listStore } from "./src/features/lists/store.ts";
 import { SubscriptionsError } from "./src/features/subscriptions/domain.ts";
@@ -41,6 +39,7 @@ export async function createTestApp(
     };
     const lists = listStore(db);
     const auth = createAuth({
+      issuer: "Tastik",
       database: accountStore(db),
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
       baseURL: testOrigin,

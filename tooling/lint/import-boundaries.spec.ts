@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import { lintAppSnippets } from "./lint-snippet.ts";
+import { lintAppSnippets, lintPackageSnippets } from "./lint-snippet.ts";
 
 const rejected = {
   "mobile/src/features/analytics.ts": [
@@ -131,6 +131,26 @@ const rejected = {
     "desktop process",
   ],
   "desktop/src/testing-import.ts": ['import "@example/web/platform/testing";', "renderer"],
+  "web/src/features/sign-in/screen.tsx": [
+    'import { createAuth } from "@quintal/auth/server";',
+    "server entry runs only in apps/*/server",
+  ],
+  "mobile/src/features/sign-in/screen.tsx": [
+    'import type { Auth } from "@quintal/auth/server";',
+    "server entry runs only in apps/*/server",
+  ],
+  "client/src/features/account/auth.ts": [
+    'export type { AuthOptions } from "@quintal/auth/server";',
+    "server entry runs only in apps/*/server",
+  ],
+  "desktop/src/auth.ts": [
+    'export const load = () => import("@quintal/auth/server");',
+    "server entry runs only in apps/*/server",
+  ],
+  "contracts/src/accounts.ts": [
+    'export * from "@quintal/auth/server";',
+    "server entry runs only in apps/*/server",
+  ],
 } satisfies Record<string, [string, string]>;
 
 const accepted = {
@@ -178,6 +198,14 @@ const accepted = {
     'export { testPlatformExport } from "@example/web/platform/testing";',
   "web/src/user-loader.ts":
     'export const load = (require: (id: string) => string) => require("electron");',
+  "web/src/features/sign-in/fields.ts": 'export { emailSchema } from "@quintal/auth/contracts";',
+  "mobile/src/features/sign-in/fields.ts":
+    'export { passwordLength } from "@quintal/auth/contracts";',
+  "client/src/features/account/schemas.ts":
+    'export { credentialsSchema } from "@quintal/auth/contracts";',
+  "desktop/src/headers.ts": 'export { tokenSessionHeader } from "@quintal/auth/contracts";',
+  "contracts/src/errors.ts": 'export { accountErrorCodes } from "@quintal/auth/contracts";',
+  "server/src/worker-auth.ts": 'export { createAuth } from "@quintal/auth/server";',
 };
 
 test("the import boundary table rejects each forbidden import", () => {
@@ -196,6 +224,51 @@ test("the import boundary table rejects each forbidden import", () => {
 test("each import boundary allows its permitted forms", () => {
   const result = lintAppSnippets(accepted);
   expect(result.status, result.stdout).toBe(0);
+});
+
+const rejectedInPackages = {
+  "src/server/auth.ts": [
+    'import "drizzle-orm/d1";',
+    "In a shared package they live under src/server",
+  ],
+  "src/contracts/tables.ts": ['import "drizzle-orm/sqlite-core";', "tables.ts and store.ts"],
+  "src/server/store.ts": ['import "@hono/zod-openapi";', "src/server/routes/<endpoint>.ts"],
+  "src/server/routes/nested/sign-in.ts": ['import "hono";', "src/server/routes/<endpoint>.ts"],
+  "src/contracts/headers.ts": ['import "hono/cookie";', "Only route files"],
+  "src/server/domain.ts": ['import "zod";', "other domain.ts files and .pure.ts helpers"],
+  "src/server/rules.pure.ts": [
+    'import "./store.ts";',
+    "other domain.ts files and .pure.ts helpers",
+  ],
+  "src/contracts/session.ts": [
+    'export { user } from "../server/tables.ts";',
+    "can't reach server code",
+  ],
+  "src/contracts/auth.ts": ['import "@quintal/auth/server";', "can't reach server code"],
+} satisfies Record<string, [string, string]>;
+
+const acceptedInPackages = {
+  "src/server/tables.ts": 'import "drizzle-orm/sqlite-core";',
+  "src/server/store.ts": 'import "drizzle-orm/d1";',
+  "src/server/routes/sign-in.ts": 'import "@hono/zod-openapi";',
+  "src/server/domain.ts": 'import "./rules.pure.ts";',
+  "src/server/auth.ts": 'import "../contracts/schemas.ts";',
+  "src/contracts/schemas.ts": 'import "zod";',
+};
+
+test("a shared package's server code follows the product server's import rules", () => {
+  const snippets = Object.fromEntries(
+    Object.entries(rejectedInPackages).map(([path, [source]]) => [path, source]),
+  );
+  const result = lintPackageSnippets(snippets);
+  expect(result.status, result.stdout).toBe(1);
+  const diagnostics = result.stdout.split("\n").filter((line) => line.includes("[Error/"));
+  expect(diagnostics, result.stdout).toHaveLength(Object.keys(rejectedInPackages).length);
+  for (const [path, [, message]] of Object.entries(rejectedInPackages)) {
+    expect(diagnostics.find((line) => line.includes(`${path}:`))).toContain(message);
+  }
+  const permitted = lintPackageSnippets(acceptedInPackages);
+  expect(permitted.status, permitted.stdout).toBe(0);
 });
 
 test("the test-file timer restriction still applies under server, client and web", () => {

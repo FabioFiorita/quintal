@@ -1,4 +1,4 @@
-import type { PasswordCheck, TwoFactorCode } from "@tastik/contracts";
+import type { PasswordCheck, TwoFactorCode } from "@quintal/auth/contracts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";

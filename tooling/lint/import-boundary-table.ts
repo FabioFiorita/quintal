@@ -1,4 +1,4 @@
-import { browserParts, frontendParts, partsGlob } from "./app-parts.ts";
+import { appParts, browserParts, frontendParts, partsGlob } from "./app-parts.ts";
 
 interface Boundary {
   files: string;
@@ -13,6 +13,9 @@ interface Boundary {
 
 const source = "*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}";
 const server = "apps/*/server";
+const sharedServer = "packages/*/src/server";
+const servers = `{${server},${sharedServer}}`;
+const besideServers = partsGlob(appParts.filter((part) => part !== "server"));
 const client = "apps/*/client";
 const frontend = partsGlob(frontendParts);
 const browser = partsGlob(browserParts);
@@ -76,26 +79,43 @@ export const importBoundaries: readonly Boundary[] = [
     message: "Only the product's i18n package imports i18next or react-i18next.",
   },
   {
-    files: `${server}/**/{domain,*.pure}.ts`,
+    files: `${servers}/**/{domain,*.pure}.ts`,
     mode: "allow-only",
     modules: /^\.\.?\/(?:.*\/)?(?:domain|[^/]*\.pure)\.ts$/,
     message:
       "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers. Use a route file in routes/ for contracts, store.ts for storage and worker.ts for Worker bindings.",
   },
   {
-    files: `${server}/**/${source}`,
-    unless: { files: `${server}/**/{tables,store}.ts` },
+    files: `{${server},packages/*}/**/${source}`,
+    unless: { files: `${servers}/**/{tables,store}.ts` },
     mode: "deny",
     modules: /(?:^|\/)drizzle-orm(?:\/|$)/i,
-    message: "Only tables.ts and store.ts import Drizzle ORM.",
+    message:
+      "Only tables.ts and store.ts import Drizzle ORM. In a shared package they live under src/server.",
   },
   {
-    files: `${server}/**/${source}`,
-    unless: { files: `${server}/{src/features/*/routes/*,src/app,src/worker}.ts` },
+    files: `{${server},packages/*}/**/${source}`,
+    unless: {
+      files: `{${server}/src/features/*/routes/*,${server}/src/app,${server}/src/worker,${sharedServer}/routes/*}.ts`,
+    },
     mode: "deny",
     modules: hono,
     message:
-      "Only route files, app.ts and worker.ts import Hono. Put each endpoint in its own file at src/features/<feature>/routes/<endpoint>.ts, named for what it does, like routes/join.ts.",
+      "Only route files, app.ts and worker.ts import Hono. Put each endpoint in its own file at src/features/<feature>/routes/<endpoint>.ts (src/server/routes/<endpoint>.ts in a shared package), named for what it does, like routes/join.ts.",
+  },
+  {
+    files: `${besideServers}/**/${source}`,
+    mode: "deny",
+    modules: /^@quintal\/[^/]+\/server(?:\/|$)/,
+    message:
+      "A shared package's server entry runs only in apps/*/server, like the product's own server. Import its contracts entry, like @quintal/auth/contracts, and call the server through the product's client.",
+  },
+  {
+    files: `packages/*/src/contracts/**/${source}`,
+    mode: "deny",
+    modules: /^(?:\.\.\/)+server(?:\/|$)|^@quintal\/[^/]+\/server(?:\/|$)/,
+    message:
+      "Every app imports the contracts entry, so it can't reach server code. Keep what both entries need in src/contracts and import it from src/server.",
   },
   {
     files: `${client}/**/${source}`,

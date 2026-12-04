@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@fontsource-variable/figtree": "catalog:",
+    "@quintal/auth": "workspace:*",
     "@revenuecat/purchases-js": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",

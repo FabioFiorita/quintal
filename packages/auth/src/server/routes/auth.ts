@@ -1,8 +1,8 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
-import { tokenSessionHeader, twoFactorCookieHeader } from "@tastik/contracts";
+import { tokenSessionHeader, twoFactorCookieHeader } from "../../contracts/schemas.ts";
 import type { Auth } from "../auth.ts";
 
-export interface AccountsDependencies {
+export interface AuthDependencies {
   auth: Auth;
   allowAuthAttempt: (request: Request) => Promise<boolean>;
 }
@@ -38,7 +38,7 @@ function exposingTwoFactorCookie(response: Response) {
   return exposed;
 }
 
-export const authRoute = new OpenAPIHono<{ Bindings: AccountsDependencies }>().on(
+export const authRoute = new OpenAPIHono<{ Bindings: AuthDependencies }>().on(
   ["GET", "POST"],
   "/auth/*",
   async (context) => {

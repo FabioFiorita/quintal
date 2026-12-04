@@ -5,7 +5,6 @@ import {
   twoFactorCodeSchema,
   requestPasswordResetSchema,
   resetPasswordSchema,
-  type ApiErrorCode,
   type Credentials,
   type PasswordCheck,
   type SignInResult,
@@ -14,7 +13,8 @@ import {
   type RequestPasswordReset,
   type ResetPassword,
   type Session,
-} from "@tastik/contracts";
+} from "@quintal/auth/contracts";
+import { type ApiErrorCode } from "@tastik/contracts";
 import { TastikApiError } from "../../../errors.ts";
 
 export type AccountEmailKind = "verify_email" | "reset_password";

@@ -1,9 +1,9 @@
+import { sessionSchema } from "@quintal/auth/contracts";
 import {
   accountPreferencesSchema,
   createItemSchema,
   listDetailSchema,
   listsSchema,
-  sessionSchema,
   subscriptionSchema,
   updateItemSchema,
 } from "@tastik/contracts";

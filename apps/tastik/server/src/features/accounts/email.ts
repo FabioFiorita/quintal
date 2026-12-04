@@ -1,20 +1,6 @@
+import type { SendAccountEmail } from "@quintal/auth/server";
 import { resendEmail } from "@quintal/email";
-import { translator, type Locale } from "@tastik/i18n";
-
-export type AccountEmailKind = "verify_email" | "reset_password";
-
-export interface AccountEmail {
-  kind: AccountEmailKind;
-  email: string;
-  link: string;
-  locale: Locale;
-}
-
-export type SendAccountEmail = (message: AccountEmail) => Promise<void>;
-
-export function localeFrom(acceptLanguage: string | null | undefined): Locale {
-  return acceptLanguage?.trim().toLowerCase().startsWith("pt") ? "pt-BR" : "en";
-}
+import { translator } from "@tastik/i18n";
 
 const wording = {
   verify_email: { subject: "verifyEmail.subject", body: "verifyEmail.body" },

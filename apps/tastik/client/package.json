@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@quintal/auth": "workspace:*",
     "@tanstack/query-async-storage-persister": "catalog:",
     "@tanstack/query-persist-client-core": "catalog:",
     "@tanstack/react-query": "catalog:",

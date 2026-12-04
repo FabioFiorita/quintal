@@ -10,7 +10,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { listColors, listIcons } from "@tastik/contracts";
-import { user } from "../accounts/tables.ts";
+import { user } from "@quintal/auth/server";
 
 export const lists = sqliteTable(
   "lists",

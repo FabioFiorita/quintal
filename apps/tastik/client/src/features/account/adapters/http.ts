@@ -3,7 +3,6 @@ import {
   emailSchema,
   requestPasswordResetSchema,
   resetPasswordSchema,
-  type ApiErrorCode,
   passwordCheckSchema,
   twoFactorCodeSchema,
   type Credentials,
@@ -16,7 +15,8 @@ import {
   type TwoFactorSetup,
   tokenSessionHeader,
   twoFactorCookieHeader,
-} from "@tastik/contracts";
+} from "@quintal/auth/contracts";
+import { type ApiErrorCode } from "@tastik/contracts";
 import { z } from "zod";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import type { SessionStore } from "../../../session-store.ts";

@@ -1,12 +1,8 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
-import {
-  healthSchema,
-  tokenSessionHeader,
-  twoFactorCookieHeader,
-  type ApiError,
-} from "@tastik/contracts";
-import { authRoute, type AccountsDependencies } from "./features/accounts/routes/auth.ts";
+import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
+import { authRoute, type AuthDependencies } from "@quintal/auth/server";
+import { healthSchema, type ApiError } from "@tastik/contracts";
 import { ListsError } from "./features/lists/domain.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
@@ -46,7 +42,7 @@ const health = createRoute({
 export const desktopOrigin = "tastik://app";
 
 export function createApp() {
-  const app = new OpenAPIHono<{ Bindings: ListsDependencies & AccountsDependencies }>().basePath(
+  const app = new OpenAPIHono<{ Bindings: ListsDependencies & AuthDependencies }>().basePath(
     "/api",
   );
   app.use(

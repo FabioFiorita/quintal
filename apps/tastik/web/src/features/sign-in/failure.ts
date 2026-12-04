@@ -1,5 +1,5 @@
 import { TastikApiError } from "@tastik/client";
-import { accountErrorCodes, type AccountErrorCode } from "@tastik/contracts";
+import { accountErrorCodes, type AccountErrorCode } from "@quintal/auth/contracts";
 
 export function accountFailure(
   error: unknown,

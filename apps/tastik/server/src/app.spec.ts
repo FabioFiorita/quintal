@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import { expect, test } from "vitest";
-import { tokenSessionHeader, twoFactorCookieHeader } from "@tastik/contracts";
+import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { createApp, desktopOrigin, openApiDocument } from "./app.ts";
 
 test("the server answers its health check under /api", async () => {

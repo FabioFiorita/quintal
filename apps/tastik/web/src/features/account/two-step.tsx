@@ -4,7 +4,7 @@ import {
   useSetUpTwoFactor,
   useTurnOffTwoFactor,
 } from "@tastik/client";
-import type { TwoFactorSetup } from "@tastik/contracts";
+import type { TwoFactorSetup } from "@quintal/auth/contracts";
 import { useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
 import { QrCode } from "../../ui/qr-code.tsx";

@@ -1,8 +1,7 @@
 import { limits } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
-import { createAuth } from "./features/accounts/auth.ts";
+import { accountStore, createAuth } from "@quintal/auth/server";
 import { resendAccountEmails } from "./features/accounts/email.ts";
-import { accountStore } from "./features/accounts/store.ts";
 import { listStore } from "./features/lists/store.ts";
 import { revenueCatEntitlement } from "./features/subscriptions/revenuecat.ts";
 import { subscriptionStore } from "./features/subscriptions/store.ts";
@@ -17,6 +16,7 @@ export default {
     const origin = env.ORIGIN;
     const lists = listStore(env.DB);
     const auth = createAuth({
+      issuer: "Tastik",
       database: accountStore(env.DB),
       secret: env.BETTER_AUTH_SECRET,
       baseURL: origin,

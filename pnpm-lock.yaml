@@ -520,6 +520,9 @@ importers:
 
   apps/tastik/client:
     dependencies:
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
       '@tanstack/query-async-storage-persister':
         specifier: 'catalog:'
         version: 5.108.4
@@ -560,6 +563,9 @@ importers:
 
   apps/tastik/contracts:
     dependencies:
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -617,6 +623,9 @@ importers:
       '@expo-google-fonts/schibsted-grotesk':
         specifier: 'catalog:'
         version: 0.4.2
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
       '@react-native-async-storage/async-storage':
         specifier: 'catalog:'
         version: 2.2.0(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))
@@ -762,6 +771,9 @@ importers:
       '@hono/zod-openapi':
         specifier: 'catalog:'
         version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
       '@quintal/email':
         specifier: workspace:*
         version: link:../../../packages/email
@@ -890,6 +902,9 @@ importers:
       '@fontsource-variable/figtree':
         specifier: 'catalog:'
         version: 5.3.0
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
       '@revenuecat/purchases-js':
         specifier: 'catalog:'
         version: 1.79.0
@@ -993,6 +1008,25 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/auth:
+    dependencies:
+      '@hono/zod-openapi':
+        specifier: 'catalog:'
+        version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+      better-auth:
+        specifier: 'catalog:'
+        version: 1.7.29(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(kysely@0.29.9))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.45.4(kysely@0.29.9)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
 
   packages/email:
     devDependencies:
