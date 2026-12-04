@@ -1,4 +1,4 @@
-import { Text } from "@quintal/ui/mobile";
+import { Text } from "./text.tsx";
 import { View } from "react-native";
 
 export function OfflineNote({ children }: { children: string }) {

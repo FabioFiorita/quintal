@@ -25,9 +25,18 @@ export function readDate(text: string, locale: string) {
   return date.toISOString().slice(0, 10);
 }
 
+const dayLength = 86_400_000;
+
+function dayNumber(date: string) {
+  return Date.parse(`${date}T00:00:00Z`) / dayLength;
+}
+
 export function addDays(date: string, days: number) {
-  const moved = new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000);
-  return moved.toISOString().slice(0, 10);
+  return new Date((dayNumber(date) + days) * dayLength).toISOString().slice(0, 10);
+}
+
+export function daysBetween(from: string, to: string) {
+  return dayNumber(to) - dayNumber(from);
 }
 
 export function writeTime(time: string, locale: string) {

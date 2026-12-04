@@ -71,7 +71,6 @@ export type FieldProblem =
   | { readonly kind: "whole"; readonly max: number }
   | { readonly kind: "lastDay" }
   | { readonly kind: "stopAt" }
-  | { readonly kind: "needsStock" }
   | { readonly kind: "schedule"; readonly code: ScheduleErrorCode };
 
 export type Problems = Readonly<Record<string, FieldProblem>>;
@@ -306,8 +305,7 @@ function courseEndOf(
   if (lastDay === unreadable || (lastDay !== null && lastDay < today)) {
     check.flag("lastDay", { kind: "lastDay" });
   }
-  const stopAt = stockOf(check, "stopAt", draft.stopAt, { kind: "stopAt" });
-  if (stopAt !== null && !counting) check.flag("stopAt", { kind: "needsStock" });
+  const stopAt = counting ? stockOf(check, "stopAt", draft.stopAt, { kind: "stopAt" }) : null;
   return {
     courseEndsAt:
       lastDay === null || lastDay === unreadable ? null : atWallClock(addDays(lastDay, 1)),

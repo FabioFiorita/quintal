@@ -30,8 +30,6 @@ export function fieldMessage(
       return t("courseEnd.invalidDate", { example: writeDate(today, locale) });
     case "stopAt":
       return t("courseEnd.invalidStock");
-    case "needsStock":
-      return t("medicines.needsStock");
     case "schedule":
       return scheduleProblem(t, problem.code);
   }

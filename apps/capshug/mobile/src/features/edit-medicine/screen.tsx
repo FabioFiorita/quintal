@@ -21,7 +21,7 @@ import { medicineDraftOf, updateInput, type Problems } from "../medicine-form/dr
 import { MedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { useMedicineActions } from "../medicines/actions.ts";
-import { WithMedicine } from "../medicines/medicine-form.tsx";
+import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../medicines/problems.ts";
 
 type Update = ReturnType<typeof useUpdateMedicine>;
@@ -71,6 +71,7 @@ function EditMedicineForm({
   const [draft, setDraft] = useState(() => medicineDraftOf(medicine, locale));
   const [problems, setProblems] = useState<Problems>({});
   const [saveProblem, setSaveProblem] = useState<string>();
+  const [failedSaves, setFailedSaves] = useState(0);
   const problem = problemText(t, locale, today, problems);
 
   function save() {
@@ -78,6 +79,8 @@ function EditMedicineForm({
     setSaveProblem(undefined);
     if (!checked.ok) {
       setProblems(checked.problems);
+      setSaveProblem(t("medicineForm.checkFields"));
+      setFailedSaves(failedSaves + 1);
       return;
     }
     setProblems({});
@@ -96,7 +99,7 @@ function EditMedicineForm({
   }
 
   return (
-    <FormScreen>
+    <FormScreen failedSaves={failedSaves}>
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
       <MedicineFields
         draft={draft}

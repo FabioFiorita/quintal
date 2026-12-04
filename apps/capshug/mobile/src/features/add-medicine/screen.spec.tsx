@@ -129,6 +129,17 @@ describe("adding a medicine by hand on the phone", () => {
     expect(navigation.backs).toBe(0);
   });
 
+  test("a refused Save scrolls back to the first field with a problem and says to check the fields", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    const created = vi.spyOn(client, "createMedicine");
+    for (let more = 0; more < 4; more += 1) await button("Add another schedule").click();
+    await textbox("Notes (optional)").fill("Take with water");
+    await button("Add medicine").click();
+    await expect.element(page.getByText("Check the fields marked above.")).toBeVisible();
+    await expect.element(textbox("Name")).toBeInViewport();
+    expect(created).not.toHaveBeenCalled();
+  });
+
   test.each(scheduleErrorCodes)("words the server's %s plainly", async (code) => {
     const { client } = await show(<AddMedicineRoute />, {
       before: async (local) =>

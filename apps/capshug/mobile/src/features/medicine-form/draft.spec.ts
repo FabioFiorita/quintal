@@ -273,9 +273,9 @@ describe("what the form refuses before it sends", () => {
     expect(past).toMatchObject({ problems: { lastDay: { kind: "lastDay" } } });
   });
 
-  test("stopping at an amount needs a counted stock", () => {
+  test("an amount to stop at counts only with a counted stock, and a hidden one never blocks Save", () => {
     const checked = createInput(draft({ courseEnd: { lastDay: null, stopAt: "0" } }), id, today);
-    expect(checked).toMatchObject({ problems: { stopAt: { kind: "needsStock" } } });
+    expect(checked).toMatchObject({ ok: true, input: { stock: null, courseEndsAtStock: null } });
     const counted = createInput(
       draft({ stock: "20", courseEnd: { lastDay: null, stopAt: "0" } }),
       id,

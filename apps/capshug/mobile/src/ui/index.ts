@@ -6,6 +6,7 @@ export {
   FormScreen,
   IconButton,
   Loading,
+  OfflineNote,
   pickLocale,
   refetchWhenAppReturns,
   Sheet,
@@ -26,6 +27,5 @@ export { unreadable, type Typed } from "./typed.ts";
 export { Bubbles, ColorDot, Level, type PackColor } from "./blister.tsx";
 export { useToday } from "./hooks/use-today.ts";
 export { LanguageProvider, useLanguage } from "./language.ts";
-export { OfflineNote } from "./offline-note.tsx";
 export { StockText } from "./stock-text.tsx";
 export { SwipeRow, type SwipeAction } from "./swipe-row.tsx";

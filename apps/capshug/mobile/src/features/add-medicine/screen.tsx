@@ -18,6 +18,7 @@ export function AddMedicineScreen() {
   const [draft, setDraft] = useState(() => newMedicineDraft(newId(), newId(), today));
   const [problems, setProblems] = useState<Problems>({});
   const [saveProblem, setSaveProblem] = useState<string>();
+  const [failedSaves, setFailedSaves] = useState(0);
   const problem = problemText(t, locale, today, problems);
   const unit = unitOf(draft.form);
 
@@ -26,6 +27,8 @@ export function AddMedicineScreen() {
     setSaveProblem(undefined);
     if (!checked.ok) {
       setProblems(checked.problems);
+      setSaveProblem(t("medicineForm.checkFields"));
+      setFailedSaves(failedSaves + 1);
       return;
     }
     setProblems({});
@@ -36,7 +39,7 @@ export function AddMedicineScreen() {
   }
 
   return (
-    <FormScreen>
+    <FormScreen failedSaves={failedSaves}>
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
       <MedicineFields
         draft={draft}

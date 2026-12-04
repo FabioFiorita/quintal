@@ -19,7 +19,7 @@ import {
   writeTime,
   type Typed,
 } from "../../ui/index.ts";
-import { WithMedicine } from "../medicines/medicine-form.tsx";
+import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../medicines/problems.ts";
 
 export function PauseUntilScreen({ medicineId }: { medicineId: string }) {

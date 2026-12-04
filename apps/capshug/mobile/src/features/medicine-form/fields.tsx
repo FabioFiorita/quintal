@@ -149,25 +149,22 @@ function Repeat({
   return (
     <View className="gap-3">
       <Text variant="label">{t("schedule.every")}</Text>
-      <View className="flex-row items-start gap-3">
-        <View className="w-20">
-          <TextField
-            label={t("schedule.every")}
-            hideLabel
-            value={schedule.every}
-            onChange={(every) => onChange({ every })}
-            keyboard="number"
-          />
-        </View>
-        <View className="flex-1 pt-1">
-          <Choice
-            label={t("schedule.every")}
-            value={schedule.unit}
-            onChange={(unit) => onChange({ unit })}
-            options={repeatUnits.map((unit) => ({ value: unit, label: unitWords[unit] }))}
-          />
-        </View>
+      <View className="w-24">
+        <TextField
+          label={t("schedule.every")}
+          hideLabel
+          value={schedule.every}
+          onChange={(every) => onChange({ every })}
+          keyboard="number"
+        />
       </View>
+      <Choice
+        label={t("schedule.every")}
+        value={schedule.unit}
+        onChange={(unit) => onChange({ unit })}
+        options={repeatUnits.map((unit) => ({ value: unit, label: unitWords[unit] }))}
+        fill
+      />
       {problem(field("every")) ? <Text variant="error">{problem(field("every"))}</Text> : null}
       {schedule.unit === "week" ? (
         <View className="gap-1.5">

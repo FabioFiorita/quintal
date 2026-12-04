@@ -8,6 +8,7 @@ export {
   Icon,
   IconButton,
   Loading,
+  OfflineNote,
   pickLocale,
   refetchWhenAppReturns,
   Sheet,

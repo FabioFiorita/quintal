@@ -235,6 +235,16 @@ describe("Capshug's Medicines screen", () => {
     await expect.element(page.getByText("Pausado", { exact: true })).toBeVisible();
   });
 
+  test("LIF-1: a pack paused until a date says when it resumes", async () => {
+    await show(<MedicinesRoute />, {
+      before: async (client) => {
+        const made = await add(client, { name: "Clonazepam", form: "pill", stock: 20 });
+        await client.pauseMedicine(made.id, { until: new Date(2099, 11, 5, 8).toISOString() });
+      },
+    });
+    await expect.element(page.getByText(/^Paused until Dec 5 at 8:00\sAM$/)).toBeVisible();
+  });
+
   test("a list that fails to load offers Try again", async () => {
     await show(<MedicinesRoute />, {
       before: async (client) => {

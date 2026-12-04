@@ -1,13 +1,8 @@
 import type { Medicine } from "@capshug/contracts";
-
-const dayLength = 86_400_000;
+import { daysBetween } from "../../ui/dates.ts";
 
 export function localDate(instant: number, timeZone?: string) {
   return new Intl.DateTimeFormat("en-CA", { timeZone }).format(instant);
-}
-
-function dayNumber(date: string) {
-  return Date.parse(`${date}T00:00:00Z`) / dayLength;
 }
 
 export type CourseEnd =
@@ -22,7 +17,7 @@ export function courseEndOf(
   if (finished) return { kind: "finished" };
   if (courseEndsAt === null) return null;
   const lastDay = localDate(Date.parse(courseEndsAt) - 1, timeZone);
-  return { kind: "ends", lastDay, daysLeft: dayNumber(lastDay) - dayNumber(today) };
+  return { kind: "ends", lastDay, daysLeft: daysBetween(today, lastDay) };
 }
 
 export function formatDay(date: string, locale: string) {

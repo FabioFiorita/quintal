@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent, ReactNode, Ref } from "react";
 
 type AccessibilityRole = "button" | "link" | "header" | "alert" | "progressbar" | "switch";
 
@@ -28,16 +28,54 @@ function accessible({ accessibilityRole, accessibilityLabel, accessibilityState 
   };
 }
 
-export function View(props: Accessible) {
-  return <div {...accessible(props)}>{props.children}</div>;
+type MeasureLayout = (
+  relativeTo: Element,
+  onSuccess: (left: number, top: number, width: number, height: number) => void,
+) => void;
+
+function hostRef<Node extends Element>(ref: Ref<Node> | undefined, extra: object = {}) {
+  return (node: Node | null) => {
+    if (node === null) return;
+    const measureLayout: MeasureLayout = (relativeTo, onSuccess) => {
+      const own = node.getBoundingClientRect();
+      const base = relativeTo.getBoundingClientRect();
+      onSuccess(own.left - base.left, own.top - base.top, own.width, own.height);
+    };
+    Object.assign(node, { measureLayout }, extra);
+    if (typeof ref === "function") return ref(node);
+    if (ref) ref.current = node;
+    return () => {
+      if (ref) ref.current = null;
+    };
+  };
 }
 
-export function Text(props: Accessible) {
-  return <span {...accessible(props)}>{props.children}</span>;
+export function View({ ref, ...props }: Accessible & { ref?: Ref<HTMLDivElement> }) {
+  return (
+    <div ref={hostRef(ref)} {...accessible(props)}>
+      {props.children}
+    </div>
+  );
 }
 
-export function ScrollView({ children }: { children?: ReactNode }) {
-  return <div>{children}</div>;
+export function Text({ ref, ...props }: Accessible & { ref?: Ref<HTMLSpanElement> }) {
+  return (
+    <span ref={hostRef(ref)} {...accessible(props)}>
+      {props.children}
+    </span>
+  );
+}
+
+export function ScrollView({ ref, children }: { ref?: Ref<HTMLDivElement>; children?: ReactNode }) {
+  const scroller = (node: HTMLDivElement | null) => {
+    if (node !== null) Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
+    return hostRef(ref, {
+      scrollTo: ({ y = 0 }: { y?: number }) => {
+        if (node) node.scrollTop = y;
+      },
+    })(node);
+  };
+  return <div ref={scroller}>{children}</div>;
 }
 
 export function KeyboardAvoidingView({ children }: { children?: ReactNode }) {

@@ -92,6 +92,8 @@ export default {
   "medicines.deleteConfirm": "Delete {{name}}?",
   "medicines.deleteDetail": "Its doses, refills and history are deleted too. This can't be undone.",
   "medicines.paused": "Paused",
+  "medicines.pausedUntil": "Paused until {{date}}",
+  "medicines.pausedUntilTime": "Paused until {{date}} at {{time}}",
   "medicines.finished": "Treatment finished",
   "medicines.endsOn": "Treatment ends {{date}}, in {{days}} days",
   "medicines.endsToday": "Treatment ends today",
@@ -145,6 +147,7 @@ export default {
   "medicineForm.newTitle": "Add medicine",
   "medicineForm.editTitle": "Edit medicine",
   "medicineForm.offline": "You're offline. Saving a medicine needs a connection.",
+  "medicineForm.checkFields": "Check the fields marked above.",
   "medicineForm.name": "Name",
   "medicineForm.form": "Form",
   "medicineForm.strength": "Strength (optional)",
@@ -232,7 +235,7 @@ export default {
     "Days of the week only work when it repeats by week.",
   "schedule.error.schedule_cycle_needs_every_day": "Breaks only work when it repeats every day.",
   "schedule.error.schedule_every_too_large":
-    "Repeat at most every 365 days, 52 weeks, 24 months or 10 years.",
+    "Repeat at most every {{day}} days, {{week}} weeks, {{month}} months or {{year}} years.",
   "schedule.error.schedule_ids_repeat":
     "Two schedules got mixed up. Close this screen and try again.",
   "schedule.error.schedule_starts_after_course_end":

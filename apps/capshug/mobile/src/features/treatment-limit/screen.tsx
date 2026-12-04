@@ -6,7 +6,7 @@ import { Button, FormScreen, OfflineNote, Text, useLanguage, useToday } from "..
 import { courseEndDraftOf, courseEndInput, type Problems } from "../medicine-form/draft.ts";
 import { CourseEndFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
-import { WithMedicine } from "../medicines/medicine-form.tsx";
+import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../medicines/problems.ts";
 
 export function TreatmentLimitScreen({ medicineId }: { medicineId: string }) {

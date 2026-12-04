@@ -18,6 +18,7 @@ export { Icon, type IconName } from "./icon.tsx";
 export { IconButton } from "./icon-button.tsx";
 export { createLanguage, pickLocale } from "./language.tsx";
 export { Loading } from "./loading.tsx";
+export { OfflineNote } from "./offline-note.tsx";
 export { useStackOptions } from "./stack-options.ts";
 export { Sheet, SheetHeading, SheetOption } from "./sheet.tsx";
 export { SwatchPicker } from "./swatch-picker.tsx";

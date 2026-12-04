@@ -1,10 +1,12 @@
 import { CapshugApiError, CapshugOfflineError } from "@capshug/client";
-import { scheduleErrorCodes, type ScheduleErrorCode } from "@capshug/contracts";
+import { limits, scheduleErrorCodes, type ScheduleErrorCode } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
 import { problemMessage as accountProblem } from "../account/problems.ts";
 
 export function scheduleProblem(t: Translate, code: ScheduleErrorCode): string {
-  return t(`schedule.error.${code}`);
+  return code === "schedule_every_too_large"
+    ? t("schedule.error.schedule_every_too_large", limits.every)
+    : t(`schedule.error.${code}`);
 }
 
 const isScheduleCode = (code: string): code is ScheduleErrorCode =>

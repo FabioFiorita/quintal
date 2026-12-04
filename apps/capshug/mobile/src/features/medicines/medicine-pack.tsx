@@ -15,7 +15,7 @@ import type { MedicineActions } from "./actions.ts";
 import { courseEndOf } from "./course.ts";
 import { packOf } from "./pack.ts";
 import { isRunningLow, runsOut } from "./supply.ts";
-import { courseEndText, leftText, quantityText, runsOutText } from "./wording.ts";
+import { courseEndText, leftText, pausedText, quantityText, runsOutText } from "./wording.ts";
 
 function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: boolean }) {
   const { t, locale } = useLanguage();
@@ -72,7 +72,11 @@ export function MedicinePack({
           ]
             .filter(Boolean)
             .join(" · ");
-  const status = paused ? t("medicines.paused") : end ? courseEndText(t, locale, end) : null;
+  const status = paused
+    ? pausedText(t, locale, medicine.pause?.endsAt ?? null)
+    : end
+      ? courseEndText(t, locale, end)
+      : null;
   const swipe = [
     ...(actions.canPause(medicine)
       ? [{ label: actions.pauseLabel(medicine), onPress: () => actions.togglePause(medicine) }]

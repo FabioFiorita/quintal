@@ -96,6 +96,8 @@ export default {
   "medicines.deleteDetail":
     "As doses, reposições e o histórico dele também são apagados. Não dá para desfazer.",
   "medicines.paused": "Pausado",
+  "medicines.pausedUntil": "Pausado até {{date}}",
+  "medicines.pausedUntilTime": "Pausado até {{date}} às {{time}}",
   "medicines.finished": "Tratamento concluído",
   "medicines.endsOn": "Tratamento termina em {{date}}, faltam {{days}} dias",
   "medicines.endsToday": "Tratamento termina hoje",
@@ -150,6 +152,7 @@ export default {
   "medicineForm.newTitle": "Adicionar remédio",
   "medicineForm.editTitle": "Editar remédio",
   "medicineForm.offline": "Você está offline. Salvar um remédio precisa de conexão.",
+  "medicineForm.checkFields": "Confira os campos marcados acima.",
   "medicineForm.name": "Nome",
   "medicineForm.form": "Forma",
   "medicineForm.strength": "Dosagem (opcional)",
@@ -237,7 +240,7 @@ export default {
     "Dias da semana só valem quando repete por semana.",
   "schedule.error.schedule_cycle_needs_every_day": "Pausas só valem quando repete todo dia.",
   "schedule.error.schedule_every_too_large":
-    "Repita no máximo a cada 365 dias, 52 semanas, 24 meses ou 10 anos.",
+    "Repita no máximo a cada {{day}} dias, {{week}} semanas, {{month}} meses ou {{year}} anos.",
   "schedule.error.schedule_ids_repeat":
     "Duas rotinas se misturaram. Feche esta tela e tente de novo.",
   "schedule.error.schedule_starts_after_course_end":

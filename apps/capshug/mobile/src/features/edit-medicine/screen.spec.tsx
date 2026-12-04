@@ -119,6 +119,19 @@ describe("editing a medicine on the phone", () => {
     expect(await client.listMedicines()).toEqual([]);
   });
 
+  test("a refused Save shows the field's problem and says to check the fields marked above", async () => {
+    const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
+      before: addLosartana,
+    });
+    const updated = vi.spyOn(client, "updateMedicine");
+    await textbox("Name").fill("");
+    await button("Save changes").click();
+    await expect.element(page.getByText("Enter the medicine's name.")).toBeVisible();
+    await expect.element(page.getByText("Check the fields marked above.")).toBeVisible();
+    await expect.element(textbox("Name")).toBeInViewport();
+    expect(updated).not.toHaveBeenCalled();
+  });
+
   test("offline, says saving needs a connection", async () => {
     await show(<EditMedicineScreen medicineId={medicineId} />, { before: addLosartana });
     await expect.element(textbox("Name")).toBeVisible();
@@ -140,5 +153,8 @@ describe("editing a medicine on the phone", () => {
     await expect.element(textbox("Horário 1")).toHaveValue("08:00");
     await expect.element(button("Salvar alterações")).toBeVisible();
     await expect.element(button("Apagar remédio")).toBeVisible();
+    await textbox("Nome").fill("");
+    await button("Salvar alterações").click();
+    await expect.element(page.getByText("Confira os campos marcados acima.")).toBeVisible();
   });
 });
