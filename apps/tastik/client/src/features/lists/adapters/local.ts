@@ -464,9 +464,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     async deleteAccount() {
       const me = signedIn();
       await account.methods.deleteAccount();
-      for (const list of world.lists.filter((entry) => entry.owner === me.id)) {
-        for (const { fileKey } of list.attachments) world.files.delete(fileKey);
-      }
+      const deleted = world.lists.filter((list) => list.owner === me.id);
       world.lists = world.lists
         .filter((list) => list.owner !== me.id)
         .map((list) => ({
@@ -475,6 +473,12 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
             record.addedBy === me.id ? { ...record, addedBy: null } : record,
           ),
         }));
+      const kept = new Set(
+        world.lists.flatMap((list) => list.attachments.map(({ fileKey }) => fileKey)),
+      );
+      for (const { fileKey } of deleted.flatMap((list) => list.attachments)) {
+        if (!kept.has(fileKey)) world.files.delete(fileKey);
+      }
       world.people.delete(me.id);
       preferencesByAccount.delete(me.id);
     },
