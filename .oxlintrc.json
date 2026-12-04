@@ -237,7 +237,7 @@
       }
     },
     {
-      "files": ["apps/*/{web,site,desktop}/src/**/*.tsx", "packages/*/src/**/*.tsx"],
+      "files": ["apps/*/{web,site,desktop,mobile}/src/**/*.tsx", "packages/*/src/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
         "ui-rules/no-label-arrows": "error"

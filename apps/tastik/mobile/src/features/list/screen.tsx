@@ -98,10 +98,11 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
         }}
       />
       <OfflineNote />
-      <Text variant="quiet">
-        {t(`try.kind.${detail.kind}`)} ·{" "}
-        {t("try.progress", { done: detail.doneCount, total: detail.itemCount })}
-      </Text>
+      {detail.itemCount === 0 ? null : (
+        <Text variant="quiet">
+          {t("try.progress", { done: detail.doneCount, total: detail.itemCount })}
+        </Text>
+      )}
       {detail.showTotal ? (
         <View className="flex-row items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
           <Text variant="label">{t("try.total")}</Text>
