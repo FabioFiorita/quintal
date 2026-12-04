@@ -1,7 +1,12 @@
+import { planAheadDays, planDoses, type DoseRecord, type PlanInput } from "../doses/plan.pure.ts";
+import type { DoseWindows } from "../doses/status.pure.ts";
 import {
+  addDays,
   dayNumber,
+  localDateOf,
   localDay,
   nextOccurrence,
+  startOfDay,
   type DoseTime,
   type RepeatUnit,
   type ScheduleRule,
@@ -107,6 +112,9 @@ export interface MedicineState {
   schedules: ScheduleRevision[];
   stockTotal: number;
   latestPause: Pause | null;
+  doses: DoseRecord[];
+  rules: Record<string, ScheduleRule>;
+  anchors: Record<string, string>;
 }
 
 export interface StockMovement {
@@ -162,6 +170,11 @@ export type MedicinesErrorCode =
   | "id_taken"
   | "course_end_needs_stock"
   | "pause_end_passed"
+  | "medicine_paused"
+  | "medicine_finished"
+  | "medicine_not_as_needed"
+  | "dose_not_found"
+  | "dose_changed"
   | "schedule_starts_after_course_end";
 
 export class MedicinesError extends Error {
@@ -183,6 +196,7 @@ export interface MedicineRules {
     lowStockDays: number;
     createdVia: CreatedVia;
   };
+  doseWindows: DoseWindows;
 }
 
 export interface RevisionChanges {
@@ -194,8 +208,12 @@ export interface RevisionChanges {
 export interface MedicineStore {
   selfPerson(accountId: string): Promise<Person | undefined>;
   insertSelfPerson(person: Person, createdAt: string): Promise<void>;
-  medicines(accountId: string): Promise<MedicineState[]>;
-  medicine(accountId: string, medicineId: string): Promise<MedicineState | undefined>;
+  medicines(accountId: string, dosesSince: string): Promise<MedicineState[]>;
+  medicine(
+    accountId: string,
+    medicineId: string,
+    dosesSince: string,
+  ): Promise<MedicineState | undefined>;
   medicineAccount(medicineId: string): Promise<string | undefined>;
   seriesMedicines(seriesIds: string[]): Promise<Map<string, string>>;
   movementMedicine(movementId: string): Promise<string | undefined>;
@@ -213,6 +231,7 @@ export interface MedicineStore {
     updatedAt: string,
     endPauseAt: string | null,
   ): Promise<void>;
+  archive(medicineId: string, span: Pause, updatedAt: string): Promise<void>;
   setCourseEnd(medicineId: string, end: CourseEnd, updatedAt: string): Promise<void>;
   insertMovement(medicineId: string, movement: StockMovement, updatedAt: string): Promise<void>;
   deleteMedicine(medicineId: string): Promise<void>;
@@ -225,6 +244,13 @@ export interface MedicinesContext {
   accountId: string;
   now(): string;
   newId(): string;
+  syncDoses(medicineIds: string[]): Promise<void>;
+}
+
+const recentDoseHours = 48;
+
+export function dosesSince(now: string) {
+  return new Date(Date.parse(now) - recentDoseHours * 3_600_000).toISOString();
 }
 
 export function ruleOf(input: ScheduleInput): ScheduleRule {
@@ -308,18 +334,65 @@ export function isFinished(state: MedicineState, now: string) {
   return courseEndsAtStock !== null && stock !== null && stock <= courseEndsAtStock;
 }
 
+export function planInput(
+  state: MedicineState,
+  now: string,
+  from: string,
+  until: string,
+): PlanInput {
+  const { medicine } = state;
+  return {
+    timeZone: state.timeZone,
+    now,
+    from,
+    until,
+    revisions: state.schedules,
+    rules: state.rules,
+    doses: state.doses,
+    anchors: state.anchors,
+    stops: {
+      archived: medicine.status === "archived",
+      finished: isFinished(state, now),
+      courseEndsAt: medicine.courseEndsAt,
+      pause: state.latestPause,
+    },
+  };
+}
+
+function startOfToday(state: Pick<MedicineState, "timeZone">, now: string) {
+  return startOfDay(localDateOf(now, state.timeZone), state.timeZone);
+}
+
+export function planAheadUntil(timeZone: string, now: string) {
+  return startOfDay(addDays(localDateOf(now, timeZone), planAheadDays + 1), timeZone);
+}
+
+export function planMedicineDoses(
+  state: MedicineState,
+  now: string,
+  from = startOfToday(state, now),
+) {
+  return planDoses(planInput(state, now, from, planAheadUntil(state.timeZone, now)));
+}
+
 export function nextDoseAt(state: MedicineState, now: string) {
   const { medicine } = state;
   if (medicine.status === "archived" || isFinished(state, now)) return null;
   const pause = pauseInForce(state.latestPause, now);
   if (pause && pause.endsAt === null) return null;
-  const after = pause?.endsAt ?? now;
+  const planned = planMedicineDoses(state, now, now).wanted.find(
+    ({ dueAt, existing }) => dueAt >= now && (existing === null || existing.status === "pending"),
+  );
+  if (planned) return planned.dueAt;
+  const horizon = planAheadUntil(state.timeZone, now);
+  const after = pause?.endsAt && pause.endsAt > horizon ? pause.endsAt : horizon;
   const next = state.schedules
     .map((revision) =>
       nextOccurrence(
         revision.rule,
         state.timeZone,
         after > revision.effectiveFrom ? after : revision.effectiveFrom,
+        state.anchors[revision.seriesId] ?? null,
       ),
     )
     .map((occurrence) => occurrence?.at ?? null)
@@ -336,7 +409,7 @@ function scheduleView({ seriesId, rule, label, effectiveFrom }: ScheduleRevision
 
 export function medicineOf(state: MedicineState, now: string): Medicine {
   const { countsStock: _countsStock, ...medicine } = state.medicine;
-  const pause = pauseInForce(state.latestPause, now);
+  const pause = medicine.status === "archived" ? null : pauseInForce(state.latestPause, now);
   return {
     ...medicine,
     status: medicine.status === "paused" && !pause ? "active" : medicine.status,
@@ -390,13 +463,22 @@ async function refuseSeriesOfOtherMedicines(
 }
 
 async function ownedMedicine(context: MedicinesContext, medicineId: string) {
-  const state = await context.store.medicine(context.accountId, medicineId);
+  const state = await context.store.medicine(
+    context.accountId,
+    medicineId,
+    dosesSince(context.now()),
+  );
   if (!state) throw new MedicinesError("medicine_not_found");
   return state;
 }
 
 async function answer(context: MedicinesContext, medicineId: string) {
   return medicineOf(await ownedMedicine(context, medicineId), context.now());
+}
+
+async function synced(context: MedicinesContext, medicineId: string) {
+  await context.syncDoses([medicineId]);
+  return answer(context, medicineId);
 }
 
 async function selfPerson(context: MedicinesContext, timeZone: string | undefined) {
@@ -412,7 +494,7 @@ async function selfPerson(context: MedicinesContext, timeZone: string | undefine
 
 export async function listMedicines(context: MedicinesContext) {
   const now = context.now();
-  const states = await context.store.medicines(context.accountId);
+  const states = await context.store.medicines(context.accountId, dosesSince(now));
   return inListOrder(states.map((state) => medicineOf(state, now)));
 }
 
@@ -496,16 +578,7 @@ export async function createMedicine(
         }
       : null;
   await store.insertMedicine(medicine, started, firstStock);
-  return medicineOf(
-    {
-      medicine,
-      timeZone: person.timeZone,
-      schedules: started,
-      stockTotal: stock ?? 0,
-      latestPause: null,
-    },
-    now,
-  );
+  return synced(context, medicine.id);
 }
 
 export interface MedicineChanges {
@@ -560,7 +633,7 @@ export async function updateMedicine(
     updatedAt: now,
   };
   await context.store.updateMedicine(next, revisions, now);
-  return answer(context, medicineId);
+  return synced(context, medicineId);
 }
 
 export async function pauseMedicine(
@@ -577,7 +650,7 @@ export async function pauseMedicine(
     ? { ...current, endsAt: until }
     : { id: context.newId(), startsAt: now, endsAt: until };
   await context.store.savePause(medicineId, pause, now);
-  return answer(context, medicineId);
+  return synced(context, medicineId);
 }
 
 export async function resumeMedicine(context: MedicinesContext, medicineId: string) {
@@ -585,21 +658,27 @@ export async function resumeMedicine(context: MedicinesContext, medicineId: stri
   if (state.medicine.status === "archived") throw new MedicinesError("medicine_archived");
   const now = context.now();
   await context.store.changeStatus(medicineId, "active", now, now);
-  return answer(context, medicineId);
+  return synced(context, medicineId);
 }
 
 export async function archiveMedicine(context: MedicinesContext, medicineId: string) {
-  await ownedMedicine(context, medicineId);
+  const state = await ownedMedicine(context, medicineId);
+  if (state.medicine.status === "archived") return medicineOf(state, context.now());
   const now = context.now();
-  await context.store.changeStatus(medicineId, "archived", now, now);
-  return answer(context, medicineId);
+  await context.store.archive(
+    medicineId,
+    { id: context.newId(), startsAt: now, endsAt: null },
+    now,
+  );
+  return synced(context, medicineId);
 }
 
 export async function restoreMedicine(context: MedicinesContext, medicineId: string) {
   const state = await ownedMedicine(context, medicineId);
   if (state.medicine.status !== "archived") return medicineOf(state, context.now());
-  await context.store.changeStatus(medicineId, "active", context.now(), null);
-  return answer(context, medicineId);
+  const now = context.now();
+  await context.store.changeStatus(medicineId, "active", now, now);
+  return synced(context, medicineId);
 }
 
 export async function setCourseEnd(
@@ -617,7 +696,7 @@ export async function setCourseEnd(
     end.courseEndsAt,
   );
   await context.store.setCourseEnd(medicineId, end, context.now());
-  return answer(context, medicineId);
+  return synced(context, medicineId);
 }
 
 export async function recordStock(
@@ -649,7 +728,7 @@ export async function recordStock(
           occurredAt: input.occurredAt ?? now,
         };
   await context.store.insertMovement(medicineId, movement, now);
-  return answer(context, medicineId);
+  return synced(context, medicineId);
 }
 
 export async function deleteMedicine(context: MedicinesContext, medicineId: string) {

@@ -4,6 +4,8 @@ import { getPlatformProxy } from "wrangler";
 import { readMigrations } from "../../../tooling/migrations/read.ts";
 import { createApp } from "./src/app.ts";
 import { capshugAuth } from "./src/features/accounts/auth.ts";
+import { recordMissedDoses } from "./src/features/doses/domain.ts";
+import { doseStore } from "./src/features/doses/store.ts";
 import type { MedicinesDependencies } from "./src/features/medicines/routes/shared.ts";
 import { medicineStore } from "./src/features/medicines/store.ts";
 
@@ -26,6 +28,7 @@ export async function createTestApp(overrides: Partial<Pick<MedicinesDependencie
     const blocked = { authAttempts: false, changes: false };
     const app = createApp();
     const medicines = medicineStore(db);
+    const doses = doseStore(db);
     const auth = capshugAuth({
       database: accountStore(db),
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
@@ -39,6 +42,7 @@ export async function createTestApp(overrides: Partial<Pick<MedicinesDependencie
       auth,
       allowAuthAttempt: async () => !blocked.authAttempts,
       medicines,
+      doses,
       now: overrides.now ?? (() => new Date().toISOString()),
       accountId: auth.accountId,
       allowChange: async () => !blocked.changes,
@@ -59,7 +63,8 @@ export async function createTestApp(overrides: Partial<Pick<MedicinesDependencie
           | "medicines"
           | "schedules"
           | "pauses"
-          | "stock_movements",
+          | "stock_movements"
+          | "doses",
       ) {
         const row = await db
           .prepare(`SELECT count(*) AS rows FROM "${table}"`)
@@ -99,6 +104,35 @@ export async function createTestApp(overrides: Partial<Pick<MedicinesDependencie
             effectiveUntil: string | null;
           }>();
         return results.map((row) => ({ ...row, times: JSON.parse(row.times) as unknown }));
+      },
+      async recordMissedDoses() {
+        await recordMissedDoses(doses, dependencies.now());
+      },
+      async doseRows(medicineId: string) {
+        const { results } = await db
+          .prepare(
+            "SELECT id, local_due AS localDue, due_at AS dueAt, amount, status, taken_at AS takenAt, next_notify_at AS nextNotifyAt FROM doses WHERE medicine_id = ? ORDER BY due_at, sequence",
+          )
+          .bind(medicineId)
+          .all<{
+            id: string;
+            localDue: string;
+            dueAt: string;
+            amount: number;
+            status: string;
+            takenAt: string | null;
+            nextNotifyAt: string | null;
+          }>();
+        return results;
+      },
+      async doseMovements(medicineId: string) {
+        const { results } = await db
+          .prepare(
+            "SELECT dose_id AS doseId, quantity FROM stock_movements WHERE medicine_id = ? AND kind = 'dose' ORDER BY sequence",
+          )
+          .bind(medicineId)
+          .all<{ doseId: string; quantity: number }>();
+        return results;
       },
       async reset() {
         sent.length = 0;

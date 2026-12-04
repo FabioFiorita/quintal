@@ -81,6 +81,32 @@ export function localDay(instant: string, timeZone: string) {
   return Math.floor(wallClock(Date.parse(instant), timeZone) / day);
 }
 
+function dateOf(dayValue: number) {
+  return new Date(dayValue * day).toISOString().slice(0, 10);
+}
+
+export function localDateOf(instant: string, timeZone: string) {
+  return dateOf(localDay(instant, timeZone));
+}
+
+export function localDueOf(instant: string, timeZone: string) {
+  return new Date(wallClock(Date.parse(instant), timeZone)).toISOString().slice(0, 16);
+}
+
+export function addDays(date: string, days: number) {
+  return dateOf(dayNumber(date) + days);
+}
+
+export function startOfDay(date: string, timeZone: string) {
+  return new Date(instantAt(dayNumber(date) * day, timeZone)).toISOString();
+}
+
+export function sameTimeNextDay(instant: string, timeZone: string) {
+  return new Date(
+    instantAt(wallClock(Date.parse(instant), timeZone) + day, timeZone),
+  ).toISOString();
+}
+
 function minutesOf(time: string) {
   const [hours = 0, minutes = 0] = time.split(":").map(Number);
   return hours * 60 + minutes;

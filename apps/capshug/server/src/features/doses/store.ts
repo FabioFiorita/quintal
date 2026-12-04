@@ -1,0 +1,240 @@
+import { and, asc, eq, inArray, lte, sql } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
+import { drizzle } from "drizzle-orm/d1";
+import { medicines, people, schedules, stockMovements } from "../medicines/tables.ts";
+import type { DoseStore } from "./domain.ts";
+import type { DoseRecord } from "./plan.pure.ts";
+import { doses } from "./tables.ts";
+
+export const doseColumns = {
+  id: doses.id,
+  medicineId: doses.medicineId,
+  scheduleId: doses.scheduleId,
+  seriesId: doses.seriesId,
+  label: schedules.label,
+  localDue: doses.localDue,
+  dueAt: doses.dueAt,
+  amount: doses.amount,
+  status: doses.status,
+  takenAt: doses.takenAt,
+  source: doses.source,
+  missedAfter: doses.missedAfter,
+  snoozedUntil: doses.snoozedUntil,
+  version: doses.version,
+};
+
+export function doseRecordOf(row: DoseRecord): DoseRecord {
+  return { ...row, label: row.label ?? null };
+}
+
+const boundParametersPerQuery = 100;
+
+function chunks<Item>(items: Item[], size: number) {
+  return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
+    items.slice(index * size, (index + 1) * size),
+  );
+}
+
+export function doseStore(binding: D1Database): DoseStore {
+  const db = drizzle(binding);
+
+  function ownedBy(accountId: string) {
+    return db
+      .select({ id: medicines.id })
+      .from(medicines)
+      .innerJoin(people, eq(people.id, medicines.personId))
+      .where(eq(people.accountId, accountId));
+  }
+
+  const movementFor = (doseId: string, movementId: string, quantity: number, version: number) =>
+    db
+      .insert(stockMovements)
+      .select(
+        db
+          .select({
+            sequence: sql`null`.as("sequence"),
+            id: sql`${movementId}`.as("id"),
+            medicineId: doses.medicineId,
+            kind: sql`'dose'`.as("kind"),
+            quantity: sql`${quantity}`.as("quantity"),
+            doseId: doses.id,
+            priceCents: sql`null`.as("price_cents"),
+            currency: sql`null`.as("currency"),
+            occurredAt: doses.takenAt,
+            createdAt: doses.updatedAt,
+          })
+          .from(doses)
+          .where(and(eq(doses.id, doseId), eq(doses.status, "taken"), eq(doses.version, version))),
+      )
+      .onConflictDoNothing();
+
+  return {
+    async applyPlan(changes, now) {
+      const removed = changes.flatMap(({ remove }) => remove);
+      const rows = changes.flatMap(({ medicineId, insert }) =>
+        insert.map((planned) => ({
+          id: crypto.randomUUID(),
+          medicineId,
+          scheduleId: planned.scheduleId,
+          seriesId: planned.seriesId,
+          localDue: planned.localDue,
+          dueAt: planned.dueAt,
+          amount: planned.amount,
+          status: "pending" as const,
+          source: "schedule" as const,
+          missedAfter: planned.missedAfter,
+          nextNotifyAt: planned.dueAt >= now ? planned.dueAt : null,
+          version: 1,
+          createdAt: now,
+          updatedAt: now,
+        })),
+      );
+      const columns = Object.keys(rows[0] ?? {}).length || 1;
+      const statements: BatchItem<"sqlite">[] = [
+        ...chunks(removed, boundParametersPerQuery - 1).map((ids) =>
+          db.delete(doses).where(and(inArray(doses.id, ids), eq(doses.status, "pending"))),
+        ),
+        ...chunks(rows, Math.floor(boundParametersPerQuery / columns)).map((values) =>
+          db.insert(doses).values(values).onConflictDoNothing(),
+        ),
+      ];
+      const [first, ...rest] = statements;
+      if (first) await db.batch([first, ...rest]);
+    },
+    async dosesById(accountId, ids) {
+      const found = await Promise.all(
+        chunks(ids, boundParametersPerQuery - 1).map((part) =>
+          db
+            .select(doseColumns)
+            .from(doses)
+            .leftJoin(schedules, eq(schedules.id, doses.scheduleId))
+            .where(and(inArray(doses.id, part), inArray(doses.medicineId, ownedBy(accountId))))
+            .orderBy(asc(doses.dueAt), asc(doses.sequence)),
+        ),
+      );
+      return found.flat().map(doseRecordOf);
+    },
+    async doseAccount(doseId) {
+      const [row] = await db
+        .select({ accountId: people.accountId })
+        .from(doses)
+        .innerJoin(medicines, eq(medicines.id, doses.medicineId))
+        .innerJoin(people, eq(people.id, medicines.personId))
+        .where(eq(doses.id, doseId));
+      return row?.accountId;
+    },
+    async resolve(writes, now) {
+      const statements = writes.flatMap((write): BatchItem<"sqlite">[] => {
+        const { dose } = write;
+        const current = and(eq(doses.id, dose.id), eq(doses.version, dose.version));
+        switch (write.kind) {
+          case "take":
+            return [
+              db
+                .update(doses)
+                .set({
+                  status: "taken",
+                  takenAt: write.takenAt,
+                  nextNotifyAt: null,
+                  snoozedUntil: null,
+                  version: dose.version + 1,
+                  updatedAt: now,
+                })
+                .where(and(current, inArray(doses.status, ["pending", "missed"]))),
+              movementFor(dose.id, write.movementId, write.quantity, dose.version + 1),
+            ];
+          case "skip":
+            return [
+              db
+                .update(doses)
+                .set({
+                  status: "skipped",
+                  nextNotifyAt: null,
+                  snoozedUntil: null,
+                  version: dose.version + 1,
+                  updatedAt: now,
+                })
+                .where(and(current, inArray(doses.status, ["pending", "missed"]))),
+            ];
+          case "undo":
+            return [
+              db
+                .update(doses)
+                .set({
+                  status: "pending",
+                  takenAt: null,
+                  nextNotifyAt: write.nextNotifyAt,
+                  version: dose.version + 1,
+                  updatedAt: now,
+                })
+                .where(and(current, inArray(doses.status, ["taken", "skipped"]))),
+              db.delete(stockMovements).where(
+                and(
+                  eq(stockMovements.doseId, dose.id),
+                  inArray(
+                    stockMovements.doseId,
+                    db
+                      .select({ id: doses.id })
+                      .from(doses)
+                      .where(and(eq(doses.id, dose.id), eq(doses.status, "pending"))),
+                  ),
+                ),
+              ),
+            ];
+          case "remove":
+            return [
+              db
+                .delete(stockMovements)
+                .where(
+                  and(
+                    eq(stockMovements.doseId, dose.id),
+                    inArray(
+                      stockMovements.doseId,
+                      db.select({ id: doses.id }).from(doses).where(current),
+                    ),
+                  ),
+                ),
+              db.delete(doses).where(current),
+            ];
+        }
+      });
+      const [first, ...rest] = statements;
+      if (first) await db.batch([first, ...rest]);
+    },
+    async insertAsNeeded(dose, movementId, quantity, now) {
+      await db.batch([
+        db
+          .insert(doses)
+          .values({
+            id: dose.id,
+            medicineId: dose.medicineId,
+            scheduleId: null,
+            seriesId: null,
+            localDue: dose.localDue,
+            dueAt: dose.dueAt,
+            amount: dose.amount,
+            status: "taken",
+            takenAt: dose.takenAt,
+            source: "as_needed",
+            missedAfter: null,
+            nextNotifyAt: null,
+            snoozedUntil: null,
+            version: 1,
+            createdAt: now,
+            updatedAt: now,
+          })
+          .onConflictDoNothing(),
+        movementFor(dose.id, movementId, quantity, 1),
+      ]);
+    },
+    async recordMissed(now, accountId) {
+      const due = and(eq(doses.status, "pending"), lte(doses.missedAfter, now));
+      await db
+        .update(doses)
+        .set({ status: "missed", nextNotifyAt: null, updatedAt: now })
+        .where(
+          accountId === undefined ? due : and(due, inArray(doses.medicineId, ownedBy(accountId))),
+        );
+    },
+  };
+}

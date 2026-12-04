@@ -15,6 +15,13 @@
       "when": 1796355930627,
       "tag": "0001_medicines",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796359825901,
+      "tag": "0002_doses",
+      "breakpoints": true
     }
   ]
 }

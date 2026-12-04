@@ -561,6 +561,7 @@ test("STK-7: no stock means not counting, rather than 0, until a refill starts t
 test("ADD-11: deleting removes the medicine and its records for good, for its owner only", async () => {
   const token = await signUp();
   const made = await create(token, medicine({ stock: 10 }));
+  expect(await server.rowsIn("doses")).toBeGreaterThan(0);
   await call(token, "POST", `/medicines/${made.id}/pause`, { until: null });
   const other = await signUp("bia@example.com");
   expect(await errorOf(await call(other, "DELETE", `/medicines/${made.id}`))).toEqual({
@@ -577,7 +578,7 @@ test("ADD-11: deleting removes the medicine and its records for good, for its ow
 
   expect((await call(token, "DELETE", `/medicines/${made.id}`)).status).toBe(204);
   expect(await list(token)).toEqual([]);
-  for (const table of ["medicines", "schedules", "pauses", "stock_movements"] as const) {
+  for (const table of ["medicines", "schedules", "pauses", "stock_movements", "doses"] as const) {
     expect(await server.rowsIn(table)).toBe(0);
   }
   expect((await call(token, "DELETE", `/medicines/${made.id}`)).status).toBe(404);
@@ -592,7 +593,7 @@ test("ACC-6: deleting the account deletes its person, medicines and everything u
     schedules: [daily(["09:00"])],
   });
   await call(token, "POST", `/medicines/${made.id}/pause`, { until: null });
-  await create(kept, medicine());
+  const keptMedicine = await create(kept, medicine());
 
   const deleted = await server.fetch(`${testOrigin}/api/auth/delete-user`, {
     method: "POST",
@@ -609,6 +610,7 @@ test("ACC-6: deleting the account deletes its person, medicines and everything u
   expect(await server.rowsIn("schedules")).toBe(1);
   expect(await server.rowsIn("pauses")).toBe(0);
   expect(await server.rowsIn("stock_movements")).toBe(0);
+  expect(await server.rowsIn("doses")).toBe((await server.doseRows(keptMedicine.id)).length);
   expect(await list(kept)).toHaveLength(1);
 });
 

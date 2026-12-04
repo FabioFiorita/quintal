@@ -1,5 +1,6 @@
 import {
   apiErrorSchema,
+  doseWindows,
   limits,
   medicineSchema,
   newMedicineDefaults,
@@ -10,6 +11,7 @@ import {
 } from "@capshug/contracts";
 import { OpenAPIHono, z, type Hook } from "@hono/zod-openapi";
 import type { Context } from "hono";
+import { syncDoses, type DoseStore } from "../../doses/domain.ts";
 import {
   MedicinesError,
   type MedicinesContext,
@@ -19,6 +21,7 @@ import {
 
 export interface MedicinesDependencies {
   medicines: MedicineStore;
+  doses: DoseStore;
   now: () => string;
   accountId: (request: Request) => Promise<string | null>;
   allowChange: (accountId: string) => Promise<boolean>;
@@ -38,9 +41,9 @@ export const errorResponses = {
     "The input is invalid, a schedule can't be followed (its stable code says why), or the first medicine needs the time zone",
   ),
   401: error("Not signed in"),
-  404: error("The medicine doesn't exist for this account"),
+  404: error("The medicine or dose doesn't exist for this account"),
   409: error(
-    "The fair-use limit was reached, an id is already used, the medicine changed since the edit began, or it's archived",
+    "The fair-use limit was reached, an id is already used, the medicine or dose changed since the device saw it, or the medicine is paused, archived or finished",
   ),
   429: error("Too many changes in the last minute"),
 };
@@ -67,6 +70,11 @@ export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> 
   id_taken: 409,
   course_end_needs_stock: 400,
   pause_end_passed: 400,
+  medicine_paused: 409,
+  medicine_finished: 409,
+  medicine_not_as_needed: 409,
+  dose_not_found: 404,
+  dose_changed: 409,
   schedule_starts_after_course_end: 400,
 };
 
@@ -85,21 +93,24 @@ export function medicineRoutes() {
 }
 
 export async function medicinesContext(context: Context<MedicinesEnv>): Promise<MedicinesContext> {
-  const { medicines, now, accountId, allowChange } = context.env;
+  const { medicines, doses, now, accountId, allowChange } = context.env;
   const signedIn = await accountId(context.req.raw);
   if (!signedIn) throw new MedicinesError("not_signed_in");
   if (context.req.method !== "GET" && !(await allowChange(signedIn))) {
     throw new MedicinesError("too_many_changes");
   }
-  return {
+  const made: MedicinesContext = {
     store: medicines,
     rules: {
       limits: { medicinesPerAccount: limits.medicinesPerAccount },
       unitForForm,
       newMedicineDefaults,
+      doseWindows,
     },
     accountId: signedIn,
     now,
     newId: () => crypto.randomUUID(),
+    syncDoses: (medicineIds) => syncDoses({ ...made, doses }, medicineIds),
   };
+  return made;
 }

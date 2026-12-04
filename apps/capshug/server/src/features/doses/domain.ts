@@ -1,0 +1,382 @@
+import {
+  dosesSince,
+  isFinished,
+  medicineOf,
+  MedicinesError,
+  pauseInForce,
+  planMedicineDoses,
+  stockOf,
+  type Medicine,
+  type MedicinesContext,
+  type MedicineState,
+} from "../medicines/domain.ts";
+import { localDateOf, localDueOf, startOfDay } from "../medicines/occurrences.pure.ts";
+import type { DoseRecord, PlannedDose } from "./plan.pure.ts";
+import {
+  doseState,
+  doseTiming,
+  isMissedBy,
+  type DoseState,
+  type DoseTiming,
+} from "./status.pure.ts";
+
+export type DoseWrite =
+  | { kind: "take"; dose: DoseRecord; takenAt: string; movementId: string; quantity: number }
+  | { kind: "skip"; dose: DoseRecord }
+  | { kind: "undo"; dose: DoseRecord; nextNotifyAt: string | null }
+  | { kind: "remove"; dose: DoseRecord };
+
+export interface PlanChanges {
+  medicineId: string;
+  insert: PlannedDose[];
+  remove: string[];
+}
+
+export interface DoseStore {
+  applyPlan(changes: PlanChanges[], now: string): Promise<void>;
+  dosesById(accountId: string, ids: string[]): Promise<DoseRecord[]>;
+  doseAccount(doseId: string): Promise<string | undefined>;
+  resolve(writes: DoseWrite[], now: string): Promise<void>;
+  insertAsNeeded(
+    dose: DoseRecord,
+    movementId: string,
+    quantity: number,
+    now: string,
+  ): Promise<void>;
+  recordMissed(now: string, accountId?: string): Promise<void>;
+}
+
+export interface DosesContext extends MedicinesContext {
+  doses: DoseStore;
+}
+
+export interface Dose {
+  id: string;
+  medicineId: string;
+  scheduleId: string | null;
+  label: string | null;
+  localDue: string;
+  dueAt: string;
+  amount: number;
+  status: DoseState;
+  missedAt: string | null;
+  takenAt: string | null;
+  timing: DoseTiming | null;
+  snoozedUntil: string | null;
+  source: DoseRecord["source"];
+  version: number;
+}
+
+export interface Today {
+  date: string;
+  timeZone: string | null;
+  groups: { dueAt: string; time: string; doses: Dose[] }[];
+  missed: Dose[];
+  done: Dose[];
+  left: number;
+}
+
+export interface DoseChanges {
+  doses: Dose[];
+  medicines: Medicine[];
+}
+
+export interface DoseVersion {
+  id: string;
+  version: number;
+}
+
+function earlier(a: string, b: string) {
+  return a < b ? a : b;
+}
+
+function hasChanges(changes: PlanChanges) {
+  return changes.insert.length > 0 || changes.remove.length > 0;
+}
+
+export async function recordMissedDoses(doses: DoseStore, now: string, accountId?: string) {
+  await doses.recordMissed(now, accountId);
+}
+
+export async function syncDoses(context: DosesContext, medicineIds: string[]) {
+  const now = context.now();
+  const states = await context.store.medicines(context.accountId, dosesSince(now));
+  const changes = states
+    .filter(({ medicine }) => medicineIds.includes(medicine.id))
+    .map((state) => ({ medicineId: state.medicine.id, ...planMedicineDoses(state, now) }))
+    .filter(hasChanges);
+  if (changes.length > 0) await context.doses.applyPlan(changes, now);
+}
+
+function doseOf(record: DoseRecord, context: DosesContext, now: string): Dose {
+  const windows = context.rules.doseWindows;
+  return {
+    id: record.id,
+    medicineId: record.medicineId,
+    scheduleId: record.seriesId,
+    label: record.label,
+    localDue: record.localDue,
+    dueAt: record.dueAt,
+    amount: record.amount,
+    status: doseState(record, now, windows),
+    missedAt: record.missedAfter,
+    takenAt: record.takenAt,
+    timing: doseTiming(record, windows),
+    snoozedUntil: record.snoozedUntil,
+    source: record.source,
+    version: record.version,
+  };
+}
+
+function takingRefused(state: MedicineState, now: string) {
+  if (state.medicine.status === "archived") return "medicine_archived" as const;
+  if (pauseInForce(state.latestPause, now)) return "medicine_paused" as const;
+  if (isFinished(state, now)) return "medicine_finished" as const;
+  return null;
+}
+
+async function settledStates(context: DosesContext, since: string) {
+  const { store, doses, accountId } = context;
+  const now = context.now();
+  let states = await store.medicines(accountId, since);
+  if (states.some((state) => state.doses.some((dose) => isMissedBy(dose, now)))) {
+    await recordMissedDoses(doses, now, accountId);
+    states = await store.medicines(accountId, since);
+  }
+  const changes = states
+    .map((state) => ({ medicineId: state.medicine.id, ...planMedicineDoses(state, now) }))
+    .filter(hasChanges);
+  if (changes.length === 0) return states;
+  await doses.applyPlan(changes, now);
+  return store.medicines(accountId, since);
+}
+
+export async function readToday(context: DosesContext, date: string): Promise<Today> {
+  const person = await context.store.selfPerson(context.accountId);
+  if (!person) return { date, timeZone: null, groups: [], missed: [], done: [], left: 0 };
+  const now = context.now();
+  const { timeZone } = person;
+  const today = localDateOf(now, timeZone);
+  const states = await settledStates(context, earlier(startOfDay(date, timeZone), dosesSince(now)));
+  const pending = new Map<string, { dose: Dose; name: string }[]>();
+  const missed: { dose: Dose; name: string }[] = [];
+  const done: { dose: Dose; name: string }[] = [];
+  for (const state of states) {
+    if (state.medicine.status === "archived") continue;
+    const takeable = takingRefused(state, now) === null;
+    for (const record of state.doses) {
+      const onDay = record.localDue.startsWith(date);
+      const dose = doseOf(record, context, now);
+      const entry = { dose, name: state.medicine.name };
+      if (dose.status === "taken" || dose.status === "skipped") {
+        if (onDay) done.push(entry);
+      } else if (!takeable) {
+        continue;
+      } else if (dose.status === "missed") {
+        if (onDay) missed.push(entry);
+      } else if (onDay || (date === today && record.localDue < date)) {
+        pending.set(dose.dueAt, [...(pending.get(dose.dueAt) ?? []), entry]);
+      }
+    }
+  }
+  const ordered = (entries: { dose: Dose; name: string }[]) =>
+    entries
+      .sort(
+        (a, b) =>
+          a.dose.dueAt.localeCompare(b.dose.dueAt) ||
+          a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
+          a.dose.id.localeCompare(b.dose.id),
+      )
+      .map(({ dose }) => dose);
+  const groups = [...pending.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([dueAt, entries]) => ({
+      dueAt,
+      time: localDueOf(dueAt, timeZone).slice(11),
+      doses: ordered(entries),
+    }));
+  return {
+    date,
+    timeZone,
+    groups,
+    missed: ordered(missed),
+    done: ordered(done),
+    left: groups.reduce((total, group) => total + group.doses.length, 0),
+  };
+}
+
+async function changesFor(
+  context: DosesContext,
+  doseIds: string[],
+  medicineIds: string[],
+): Promise<DoseChanges> {
+  const now = context.now();
+  const [records, states] = await Promise.all([
+    context.doses.dosesById(context.accountId, doseIds),
+    context.store.medicines(context.accountId, dosesSince(now)),
+  ]);
+  return {
+    doses: records.map((record) => doseOf(record, context, now)),
+    medicines: states
+      .filter(({ medicine }) => medicineIds.includes(medicine.id))
+      .map((state) => medicineOf(state, now)),
+  };
+}
+
+async function loadAction(context: DosesContext, asked: DoseVersion[]) {
+  const ids = asked.map(({ id }) => id);
+  const records = await context.doses.dosesById(context.accountId, ids);
+  if (records.length !== ids.length) throw new MedicinesError("dose_not_found");
+  const now = context.now();
+  const states = await context.store.medicines(context.accountId, dosesSince(now));
+  const byId = new Map(records.map((record) => [record.id, record]));
+  const stateOf = new Map(states.map((state) => [state.medicine.id, state]));
+  const doses = asked.flatMap(({ id, version }) => {
+    const dose = byId.get(id);
+    const state = dose && stateOf.get(dose.medicineId);
+    return dose && state ? [{ dose, state, version }] : [];
+  });
+  return { now, doses, medicineIds: [...new Set(records.map(({ medicineId }) => medicineId))] };
+}
+
+async function finish(
+  context: DosesContext,
+  writes: DoseWrite[],
+  doseIds: string[],
+  medicineIds: string[],
+) {
+  if (writes.length > 0) {
+    await context.doses.resolve(writes, context.now());
+    await syncDoses(context, medicineIds);
+  }
+  return changesFor(context, doseIds, medicineIds);
+}
+
+function refuseChanged(dose: DoseRecord, version: number, from: DoseRecord["status"][]) {
+  if (dose.version !== version || !from.includes(dose.status)) {
+    throw new MedicinesError("dose_changed");
+  }
+}
+
+function refuseTaking(state: MedicineState, now: string) {
+  const refused = takingRefused(state, now);
+  if (refused) throw new MedicinesError(refused);
+}
+
+export function doseMovement(stock: number | null, amount: number) {
+  if (stock === null) return 0;
+  return -Math.min(amount, Math.max(stock, 0));
+}
+
+export async function takeDoses(
+  context: DosesContext,
+  asked: DoseVersion[],
+  takenAt: string | undefined,
+): Promise<DoseChanges> {
+  const { now, doses, medicineIds } = await loadAction(context, asked);
+  const at = takenAt !== undefined && takenAt < now ? takenAt : now;
+  const stockLeft = new Map<string, number | null>();
+  const writes: DoseWrite[] = [];
+  for (const { dose, state, version } of doses) {
+    if (dose.status === "taken") continue;
+    refuseChanged(dose, version, ["pending", "missed"]);
+    refuseTaking(state, now);
+    const stock = stockLeft.has(dose.medicineId)
+      ? (stockLeft.get(dose.medicineId) ?? null)
+      : stockOf(state);
+    const quantity = doseMovement(stock, dose.amount);
+    stockLeft.set(dose.medicineId, stock === null ? null : stock + quantity);
+    writes.push({ kind: "take", dose, takenAt: at, movementId: context.newId(), quantity });
+  }
+  return finish(
+    context,
+    writes,
+    asked.map(({ id }) => id),
+    medicineIds,
+  );
+}
+
+export async function skipDoses(context: DosesContext, asked: DoseVersion[]) {
+  const { now, doses, medicineIds } = await loadAction(context, asked);
+  const writes: DoseWrite[] = [];
+  for (const { dose, state, version } of doses) {
+    if (dose.status === "skipped") continue;
+    refuseChanged(dose, version, ["pending", "missed"]);
+    refuseTaking(state, now);
+    writes.push({ kind: "skip", dose });
+  }
+  return finish(
+    context,
+    writes,
+    asked.map(({ id }) => id),
+    medicineIds,
+  );
+}
+
+export async function undoDoses(context: DosesContext, asked: DoseVersion[]) {
+  const { now, doses, medicineIds } = await loadAction(context, asked);
+  const writes: DoseWrite[] = [];
+  for (const { dose, version } of doses) {
+    if (dose.status === "pending") continue;
+    refuseChanged(dose, version, ["taken", "skipped"]);
+    writes.push(
+      dose.source === "as_needed"
+        ? { kind: "remove", dose }
+        : { kind: "undo", dose, nextNotifyAt: dose.dueAt > now ? dose.dueAt : null },
+    );
+  }
+  return finish(
+    context,
+    writes,
+    asked.map(({ id }) => id),
+    medicineIds,
+  );
+}
+
+export interface AsNeededInput {
+  id: string;
+  amount: number;
+  takenAt?: string;
+}
+
+export async function takeAsNeeded(
+  context: DosesContext,
+  medicineId: string,
+  input: AsNeededInput,
+): Promise<DoseChanges> {
+  const now = context.now();
+  const state = await context.store.medicine(context.accountId, medicineId, dosesSince(now));
+  if (!state) throw new MedicinesError("medicine_not_found");
+  const owner = await context.doses.doseAccount(input.id);
+  if (owner === context.accountId) return changesFor(context, [input.id], [medicineId]);
+  if (owner !== undefined) throw new MedicinesError("id_taken");
+  if (!state.schedules.some(({ rule }) => rule.kind === "as_needed")) {
+    throw new MedicinesError("medicine_not_as_needed");
+  }
+  refuseTaking(state, now);
+  const takenAt = input.takenAt !== undefined && input.takenAt < now ? input.takenAt : now;
+  const dose: DoseRecord = {
+    id: input.id,
+    medicineId,
+    scheduleId: null,
+    seriesId: null,
+    label: null,
+    localDue: localDueOf(takenAt, state.timeZone),
+    dueAt: takenAt,
+    amount: input.amount,
+    status: "taken",
+    takenAt,
+    source: "as_needed",
+    missedAfter: null,
+    snoozedUntil: null,
+    version: 1,
+  };
+  await context.doses.insertAsNeeded(
+    dose,
+    context.newId(),
+    doseMovement(stockOf(state), input.amount),
+    now,
+  );
+  await syncDoses(context, [medicineId]);
+  return changesFor(context, [input.id], [medicineId]);
+}

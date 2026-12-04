@@ -51,6 +51,8 @@ export const createdVia = ["manual", "photo", "text"] as const;
 export const scheduleKinds = ["times", "interval", "after_last", "as_needed"] as const;
 export const repeatUnits = ["day", "week", "month", "year"] as const;
 export const stockMovementKinds = ["refill", "dose", "adjust"] as const;
+export const doseStatuses = ["pending", "taken", "skipped", "missed"] as const;
+export const doseSources = ["schedule", "as_needed"] as const;
 
 export type MedicineColor = (typeof medicineColors)[number];
 export type MedicineStatus = (typeof medicineStatuses)[number];
@@ -59,6 +61,8 @@ export type CreatedVia = (typeof createdVia)[number];
 export type ScheduleKind = (typeof scheduleKinds)[number];
 export type RepeatUnit = (typeof repeatUnits)[number];
 export type StockMovementKind = (typeof stockMovementKinds)[number];
+export type DoseStatus = (typeof doseStatuses)[number];
+export type DoseSource = (typeof doseSources)[number];
 
 export const limits = {
   nameLength: 120,
@@ -77,6 +81,7 @@ export const limits = {
   everyHours: 168,
   cycleDays: 365,
   priceCents: 100_000_000,
+  dosesPerAction: 50,
 } as const;
 
 export const newMedicineDefaults = {
@@ -116,6 +121,11 @@ export const medicineErrorCodes = [
   "id_taken",
   "course_end_needs_stock",
   "pause_end_passed",
+  "medicine_paused",
+  "medicine_finished",
+  "medicine_not_as_needed",
+  "dose_not_found",
+  "dose_changed",
   ...scheduleErrorCodes,
 ] as const;
 
@@ -141,7 +151,7 @@ export const timeZoneSchema = z
   })
   .describe("An IANA time zone, such as America/Sao_Paulo.");
 
-const newId = z
+export const newId = z
   .uuid()
   .describe("Made by the device, so the thing exists before the server has seen it.");
 const text = (max: number) =>
@@ -151,18 +161,18 @@ const text = (max: number) =>
     .min(1)
     .max(max);
 const optionalText = (max: number) => text(max).nullable().optional();
-const instant = z.iso.datetime();
-const timestamp = z.iso
+export const instant = z.iso.datetime();
+export const timestamp = z.iso
   .datetime({ offset: true })
   .overwrite((value) => (Number.isNaN(Date.parse(value)) ? value : new Date(value).toISOString()))
   .describe("Any offset; stored and answered in UTC.");
-const localDate = z.iso.date().describe("A day on the person's wall calendar, YYYY-MM-DD.");
+export const localDate = z.iso.date().describe("A day on the person's wall calendar, YYYY-MM-DD.");
 const wallTime = z
   .string()
   .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/)
   .describe("A time on the person's wall clock, HH:MM, kept through daylight-saving changes.");
 const toThousandths = (value: number) => Math.round(value * 1000) / 1000;
-const amount = z.number().overwrite(toThousandths).positive().max(limits.amount);
+export const amount = z.number().overwrite(toThousandths).positive().max(limits.amount);
 const stockCount = z.number().overwrite(toThousandths).min(0).max(limits.stock);
 const stockAdded = z.number().overwrite(toThousandths).positive().max(limits.stock);
 
