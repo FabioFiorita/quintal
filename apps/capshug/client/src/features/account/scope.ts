@@ -1,3 +1,4 @@
-import type { AccountScope } from "@quintal/auth/client";
+import { offlineScope } from "@quintal/api/client";
+import { doseChange } from "../doses/keys.ts";
 
-export const accountScope: AccountScope<"capshug"> = { prefix: "capshug" };
+export const accountScope = offlineScope("capshug", doseChange.mutationKey);

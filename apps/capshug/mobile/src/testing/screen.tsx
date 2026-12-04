@@ -20,11 +20,13 @@ export function useTestScreen() {
     {
       locale = "en",
       ...options
-    }: LocalCapshugClientOptions & {
+    }: Partial<LocalCapshugClientOptions> & {
       locale?: Locale;
     } = {},
   ) {
-    const client = createLocalCapshugClient(options);
+    let made = 0;
+    const newId = () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`;
+    const client = createLocalCapshugClient({ newId, ...options });
     const analytics = createLocalAnalytics(createAnalytics);
     const integrations = {
       analytics: analytics.analytics,
@@ -34,7 +36,9 @@ export function useTestScreen() {
       <LanguageProvider locale={locale}>
         <IntegrationsProvider integrations={integrations}>
           <CapshugClientProvider client={client}>
-            <QueryClientProvider client={createCapshugQueryClient()}>{screen}</QueryClientProvider>
+            <QueryClientProvider client={createCapshugQueryClient(client)}>
+              {screen}
+            </QueryClientProvider>
           </CapshugClientProvider>
         </IntegrationsProvider>
       </LanguageProvider>,

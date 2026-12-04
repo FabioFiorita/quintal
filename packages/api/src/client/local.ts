@@ -1,3 +1,5 @@
+import type { z } from "zod";
+
 export function localControls<Operation extends string>() {
   const nextCall = new Map<Operation, () => Promise<void>>();
 
@@ -24,4 +26,18 @@ export function localControls<Operation extends string>() {
       setNext(operation, () => Promise.reject(error));
     },
   };
+}
+
+export function stopIfAborted(signal: AbortSignal | undefined) {
+  if (signal?.aborted) throw signal.reason ?? new Error("The request was aborted.");
+}
+
+export function checkedOutput<Schema extends z.ZodType>(
+  schema: Schema,
+  value: unknown,
+  malformed: (cause: unknown) => Error,
+): z.output<Schema> {
+  const result = schema.safeParse(value);
+  if (!result.success) throw malformed(result.error);
+  return result.data;
 }

@@ -1,4 +1,4 @@
-import { MalformedResponseError, RefusedError } from "@quintal/api/client";
+import { MalformedResponseError, OfflineChangeError, RefusedError } from "@quintal/api/client";
 import type { ApiError, ApiErrorCode } from "@capshug/contracts";
 
 export class CapshugApiError extends RefusedError<ApiErrorCode> {
@@ -12,6 +12,13 @@ export class CapshugContractError extends MalformedResponseError {
   constructor(status: number, cause: unknown) {
     super("Capshug", status, cause);
     this.name = "CapshugContractError";
+  }
+}
+
+export class CapshugOfflineError extends OfflineChangeError {
+  constructor() {
+    super("Capshug");
+    this.name = "CapshugOfflineError";
   }
 }
 

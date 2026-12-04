@@ -1,11 +1,77 @@
 export type { CapshugClient } from "./client.ts";
-export { CapshugApiError, CapshugContractError, endsSession } from "./errors.ts";
-export { CapshugClientProvider, useCapshugClient } from "./provider.ts";
-export { createCapshugClient } from "./features/account/adapters/http.ts";
+export {
+  CapshugApiError,
+  CapshugContractError,
+  CapshugOfflineError,
+  endsSession,
+} from "./errors.ts";
+export { CapshugClientProvider, useCapshugClient, useNewId } from "./provider.ts";
+export {
+  createCapshugClient,
+  type CapshugClientOptions,
+} from "./features/medicines/adapters/http.ts";
 export {
   createCapshugQueryClient,
   type CapshugQueryClientOptions,
-} from "./features/account/query-client.ts";
+} from "./features/offline/query-client.ts";
+export { keepOffline, type OfflineStorage } from "./features/offline/persist.ts";
+export { changesSending, useIsOffline } from "@quintal/api/client";
+export {
+  archiveMedicineMutationOptions,
+  restoreMedicineMutationOptions,
+  useArchiveMedicine,
+  useRestoreMedicine,
+} from "./features/medicines/archive-medicine.ts";
+export {
+  setCourseEndMutationOptions,
+  useSetCourseEnd,
+  type SetCourseEndVariables,
+} from "./features/medicines/course-end.ts";
+export {
+  createMedicineMutationOptions,
+  useCreateMedicine,
+} from "./features/medicines/create-medicine.ts";
+export {
+  deleteMedicineMutationOptions,
+  useDeleteMedicine,
+} from "./features/medicines/delete-medicine.ts";
+export { medicineChange, medicinesKey } from "./features/medicines/keys.ts";
+export {
+  medicinesQueryOptions,
+  useMedicine,
+  useMedicines,
+} from "./features/medicines/medicines.ts";
+export {
+  pauseMedicineMutationOptions,
+  resumeMedicineMutationOptions,
+  usePauseMedicine,
+  useResumeMedicine,
+  type PauseMedicineVariables,
+} from "./features/medicines/pause-medicine.ts";
+export {
+  recordStockMutationOptions,
+  useRecordStock,
+  type RecordStockVariables,
+} from "./features/medicines/record-stock.ts";
+export {
+  updateMedicineMutationOptions,
+  useUpdateMedicine,
+  type UpdateMedicineVariables,
+} from "./features/medicines/update-medicine.ts";
+export { dayQueryOptions, useDay } from "./features/doses/day.ts";
+export { dayKey, doseChange } from "./features/doses/keys.ts";
+export { skipDosesMutationOptions, useSkipDoses } from "./features/doses/skip-doses.ts";
+export {
+  takeAsNeededMutationOptions,
+  useTakeAsNeeded,
+  type TakeAsNeededVariables,
+} from "./features/doses/take-as-needed.ts";
+export {
+  takeDosesMutationOptions,
+  useTakeDoses,
+  type TakeDosesVariables,
+} from "./features/doses/take-doses.ts";
+export { undoDosesMutationOptions, useUndoDoses } from "./features/doses/undo-doses.ts";
 export {
   deleteAccountMutationOptions,
   useDeleteAccount,

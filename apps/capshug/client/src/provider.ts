@@ -18,3 +18,7 @@ export function useCapshugClient() {
   if (!client) throw new Error("Wrap Capshug hooks in a CapshugClientProvider.");
   return client;
 }
+
+export function useNewId() {
+  return useCapshugClient().newId;
+}

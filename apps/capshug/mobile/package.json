@@ -21,6 +21,7 @@
     "@tanstack/react-query": "catalog:",
     "expo": "catalog:",
     "expo-constants": "catalog:",
+    "expo-crypto": "catalog:",
     "expo-dev-client": "catalog:",
     "expo-linking": "catalog:",
     "expo-localization": "catalog:",

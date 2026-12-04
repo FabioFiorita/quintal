@@ -11,13 +11,14 @@ checkPhoneRelease({
     "mobile/src/integrations/error-reporting/posthog.ts",
     "node_modules/posthog-react-native/dist/posthog-rn.js",
     "integrations/src/mobile/error-reporting.ts",
-    "client/src/features/account/adapters/http.ts",
+    "client/src/features/medicines/adapters/http.ts",
     "auth/src/client/adapters/http.ts",
   ],
   excludes: [
     "mobile/src/development.ts",
     "integrations/src/mobile/local.ts",
-    "client/src/features/account/adapters/local.ts",
+    "client/src/features/medicines/adapters/local.ts",
+    "api/src/client/local.ts",
     "auth/src/client/adapters/local.ts",
   ],
 });

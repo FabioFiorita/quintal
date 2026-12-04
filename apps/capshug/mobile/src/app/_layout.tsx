@@ -28,7 +28,7 @@ const integrations = startIntegrations();
 reportUncaughtErrors(integrations.reporting);
 refetchWhenAppReturns();
 const client = startClient();
-const queryClient = createCapshugQueryClient();
+const queryClient = createCapshugQueryClient(client);
 
 function Navigator() {
   const { t } = useLanguage();
