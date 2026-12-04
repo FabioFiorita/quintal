@@ -469,6 +469,9 @@ importers:
 
   apps/capshug/contracts:
     dependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../../../packages/api
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
@@ -504,6 +507,9 @@ importers:
       '@hono/zod-openapi':
         specifier: 'catalog:'
         version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../../../packages/api
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
@@ -584,6 +590,9 @@ importers:
 
   apps/tastik/contracts:
     dependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../../../packages/api
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
@@ -807,6 +816,9 @@ importers:
       '@hono/zod-openapi':
         specifier: 'catalog:'
         version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../../../packages/api
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
@@ -1047,6 +1059,31 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/api:
+    dependencies:
+      '@hono/zod-openapi':
+        specifier: 'catalog:'
+        version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+      hono:
+        specifier: 'catalog:'
+        version: 4.13.23
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      wrangler:
+        specifier: 'catalog:'
+        version: 4.169.0(@types/node@24.19.4)(vitest@5.1.2)
 
   packages/auth:
     dependencies:

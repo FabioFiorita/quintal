@@ -1,6 +1,7 @@
-import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
+import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
-import { healthSchema, type ApiError } from "@capshug/contracts";
+import type { ApiError } from "@capshug/contracts";
+import { healthRoute } from "@quintal/api/server";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { authRoute, type AuthDependencies } from "@quintal/auth/server";
 import { readTodayRoute } from "./features/doses/routes/read-today.ts";
@@ -20,17 +21,6 @@ import { resumeMedicineRoute } from "./features/medicines/routes/resume-medicine
 import { setCourseEndRoute } from "./features/medicines/routes/set-course-end.ts";
 import { statusFor, type MedicinesDependencies } from "./features/medicines/routes/shared.ts";
 import { updateMedicineRoute } from "./features/medicines/routes/update-medicine.ts";
-
-const health = createRoute({
-  method: "get",
-  path: "/health",
-  responses: {
-    200: {
-      description: "Server is running",
-      content: { "application/json": { schema: healthSchema } },
-    },
-  },
-});
 
 export function createApp() {
   const app = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>().basePath(
@@ -52,7 +42,7 @@ export function createApp() {
       }
       throw error;
     })
-    .openapi(health, (context) => context.json({ status: "ok" as const }, 200))
+    .route("/", healthRoute)
     .route("/", authRoute)
     .route("/", listMedicinesRoute)
     .route("/", createMedicineRoute)

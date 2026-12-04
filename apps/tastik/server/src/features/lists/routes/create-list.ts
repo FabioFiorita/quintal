@@ -1,12 +1,13 @@
 import { createListSchema, listSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { createList } from "../domain.ts";
-import { errorResponses, json, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listRoutes, listsContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
   path: "/lists",
-  request: { body: json(createListSchema) },
+  request: { body: jsonBody(createListSchema) },
   responses: {
     201: { description: "List created", content: { "application/json": { schema: listSchema } } },
     400: errorResponses[400],

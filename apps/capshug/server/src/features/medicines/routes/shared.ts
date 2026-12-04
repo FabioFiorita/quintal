@@ -6,11 +6,16 @@ import {
   newMedicineDefaults,
   scheduleErrorCodes,
   unitForForm,
-  type ApiError,
-  type ScheduleErrorCode,
+  type ApiErrorCode,
 } from "@capshug/contracts";
-import { OpenAPIHono, z, type Hook } from "@hono/zod-openapi";
+import { z } from "@hono/zod-openapi";
 import type { Context } from "hono";
+import {
+  describeErrors,
+  signedInAccount,
+  validatedRoutes,
+  type SignedInDependencies,
+} from "@quintal/api/server";
 import { syncDoses, type DoseStore } from "../../doses/domain.ts";
 import {
   MedicinesError,
@@ -19,43 +24,27 @@ import {
   type MedicineStore,
 } from "../domain.ts";
 
-export interface MedicinesDependencies {
+export interface MedicinesDependencies extends SignedInDependencies {
   medicines: MedicineStore;
   doses: DoseStore;
   now: () => string;
-  accountId: (request: Request) => Promise<string | null>;
-  allowChange: (accountId: string) => Promise<boolean>;
 }
 
 export type MedicinesEnv = { Bindings: MedicinesDependencies };
 
 export const medicineParams = z.object({ medicineId: z.uuid() });
 
-const error = (description: string) => ({
-  description,
-  content: { "application/json": { schema: apiErrorSchema } },
+export const errorResponses = describeErrors(apiErrorSchema, {
+  400: "The input is invalid, a schedule can't be followed (its stable code says why), or the first medicine needs the time zone",
+  401: "Not signed in",
+  404: "The medicine or dose doesn't exist for this account",
+  409: "The fair-use limit was reached, an id is already used, the medicine or dose changed since the device saw it, or the medicine is paused, archived or finished",
+  429: "Too many changes in the last minute",
 });
-
-export const errorResponses = {
-  400: error(
-    "The input is invalid, a schedule can't be followed (its stable code says why), or the first medicine needs the time zone",
-  ),
-  401: error("Not signed in"),
-  404: error("The medicine or dose doesn't exist for this account"),
-  409: error(
-    "The fair-use limit was reached, an id is already used, the medicine or dose changed since the device saw it, or the medicine is paused, archived or finished",
-  ),
-  429: error("Too many changes in the last minute"),
-};
 
 export const medicineResponse = (description: string) => ({
   description,
   content: { "application/json": { schema: medicineSchema } },
-});
-
-export const json = <Schema extends z.ZodType>(schema: Schema) => ({
-  required: true,
-  content: { "application/json": { schema } },
 });
 
 export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> = {
@@ -78,27 +67,17 @@ export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> 
   schedule_starts_after_course_end: 400,
 };
 
-function isScheduleErrorCode(message: string): message is ScheduleErrorCode {
-  return (scheduleErrorCodes as readonly string[]).includes(message);
-}
-
-const invalidInput: Hook<unknown, MedicinesEnv, string, unknown> = (result, context) => {
-  if (result.success) return;
-  const code = result.error.issues.map(({ message }) => message).find(isScheduleErrorCode);
-  return context.json({ error: code ?? "invalid_input" } satisfies ApiError, 400);
-};
-
 export function medicineRoutes() {
-  return new OpenAPIHono<MedicinesEnv>({ defaultHook: invalidInput });
+  return validatedRoutes<MedicinesEnv, ApiErrorCode>(scheduleErrorCodes);
 }
 
 export async function medicinesContext(context: Context<MedicinesEnv>): Promise<MedicinesContext> {
-  const { medicines, doses, now, accountId, allowChange } = context.env;
-  const signedIn = await accountId(context.req.raw);
-  if (!signedIn) throw new MedicinesError("not_signed_in");
-  if (context.req.method !== "GET" && !(await allowChange(signedIn))) {
-    throw new MedicinesError("too_many_changes");
-  }
+  const { medicines, doses, now } = context.env;
+  const signedIn = await signedInAccount(
+    context.env,
+    context.req.raw,
+    (code) => new MedicinesError(code),
+  );
   const made: MedicinesContext = {
     store: medicines,
     rules: {

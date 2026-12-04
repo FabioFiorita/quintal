@@ -1,3 +1,4 @@
+import { rateLimits } from "@quintal/api/server";
 import { limits, phoneOrigins } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
 import { accountStore, createAuth } from "@quintal/auth/server";
@@ -31,14 +32,10 @@ export default {
     });
     return app.fetch(request, {
       auth,
-      allowAuthAttempt: async (incoming) => {
-        const key = incoming.headers.get("cf-connecting-ip") ?? "unknown";
-        return (await env.AUTH_ATTEMPTS.limit({ key })).success;
-      },
+      ...rateLimits(env),
       lists,
       now: () => new Date().toISOString(),
       accountId: auth.accountId,
-      allowChange: async (key) => (await env.CHANGES.limit({ key })).success,
       limits,
       subscriptions: subscriptionStore(env.DB),
       revenueCat,

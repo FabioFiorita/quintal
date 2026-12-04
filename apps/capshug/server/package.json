@@ -21,6 +21,7 @@
     "@capshug/contracts": "workspace:*",
     "@capshug/i18n": "workspace:*",
     "@hono/zod-openapi": "catalog:",
+    "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/email": "workspace:*",
     "drizzle-orm": "catalog:",

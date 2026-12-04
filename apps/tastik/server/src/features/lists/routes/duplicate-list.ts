@@ -1,12 +1,13 @@
 import { duplicateListSchema, listSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { duplicateList } from "../domain.ts";
-import { errorResponses, json, listParams, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listParams, listRoutes, listsContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
   path: "/lists/{listId}/duplicate",
-  request: { params: listParams, body: json(duplicateListSchema) },
+  request: { params: listParams, body: jsonBody(duplicateListSchema) },
   responses: {
     201: {
       description: "A copy of the list with its settings and items, keeping their state",

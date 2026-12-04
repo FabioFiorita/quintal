@@ -1,3 +1,4 @@
+import { rateLimits } from "@quintal/api/server";
 import { accountStore } from "@quintal/auth/server";
 import { createApp } from "./app.ts";
 import { capshugAuth } from "./features/accounts/auth.ts";
@@ -20,15 +21,11 @@ export default {
     });
     return app.fetch(request, {
       auth,
-      allowAuthAttempt: async (incoming) => {
-        const key = incoming.headers.get("cf-connecting-ip") ?? "unknown";
-        return (await env.AUTH_ATTEMPTS.limit({ key })).success;
-      },
+      ...rateLimits(env),
       medicines,
       doses: doseStore(env.DB),
       now: () => new Date().toISOString(),
       accountId: auth.accountId,
-      allowChange: async (key) => (await env.CHANGES.limit({ key })).success,
     });
   },
   async scheduled(controller, env) {

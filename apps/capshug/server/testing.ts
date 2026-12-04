@@ -1,7 +1,6 @@
-import { fileURLToPath, URL as NodeURL } from "node:url";
-import { accountStore, type AccountEmail } from "@quintal/auth/server";
-import { getPlatformProxy } from "wrangler";
-import { readMigrations } from "../../../tooling/migrations/read.ts";
+import { accountStore } from "@quintal/auth/server";
+import { testDatabase, testRateLimits } from "@quintal/api/testing";
+import { testAccountEmails } from "@quintal/auth/testing";
 import { createApp } from "./src/app.ts";
 import { capshugAuth } from "./src/features/accounts/auth.ts";
 import { doseStore } from "./src/features/doses/store.ts";
@@ -12,20 +11,11 @@ import worker from "./src/worker.ts";
 export const testOrigin = "http://capshug.test";
 
 export async function createTestApp(overrides: Partial<Pick<MedicinesDependencies, "now">> = {}) {
-  const platform = await getPlatformProxy<Env>({
-    configPath: fileURLToPath(new NodeURL("./wrangler.jsonc", import.meta.url)),
-    persist: false,
-    remoteBindings: false,
-  });
-  const db = platform.env.DB;
+  const database = await testDatabase<Env>(import.meta.url);
+  const db = database.env.DB;
   try {
-    for (const migration of await readMigrations(new NodeURL("./migrations/", import.meta.url))) {
-      const statements = migration.split("--> statement-breakpoint").filter((sql) => sql.trim());
-      await db.batch(statements.map((sql) => db.prepare(sql)));
-    }
-
-    const sent: AccountEmail[] = [];
-    const blocked = { authAttempts: false, changes: false };
+    const emails = testAccountEmails();
+    const rateLimits = testRateLimits();
     const app = createApp();
     const medicines = medicineStore(db);
     const doses = doseStore(db);
@@ -33,26 +23,22 @@ export async function createTestApp(overrides: Partial<Pick<MedicinesDependencie
       database: accountStore(db),
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
       origin: testOrigin,
-      sendAccountEmail: async (message) => {
-        sent.push(message);
-      },
+      sendAccountEmail: emails.send,
       deleteAccountData: (accountId) => medicines.deleteOwnedBy(accountId),
     });
     const dependencies = {
       auth,
-      allowAuthAttempt: async () => !blocked.authAttempts,
+      allowAuthAttempt: rateLimits.allowAuthAttempt,
       medicines,
       doses,
       now: overrides.now ?? (() => new Date().toISOString()),
       accountId: auth.accountId,
-      allowChange: async () => !blocked.changes,
+      allowChange: rateLimits.allowChange,
     };
     return {
       app,
-      blocked,
-      lastEmail(email: string, kind: AccountEmail["kind"]) {
-        return sent.findLast((message) => message.email === email && message.kind === kind);
-      },
+      blocked: rateLimits.blocked,
+      lastEmail: emails.last,
       async rowsIn(
         table:
           | "user"
@@ -66,10 +52,7 @@ export async function createTestApp(overrides: Partial<Pick<MedicinesDependencie
           | "stock_movements"
           | "doses",
       ) {
-        const row = await db
-          .prepare(`SELECT count(*) AS rows FROM "${table}"`)
-          .first<{ rows: number }>();
-        return row?.rows ?? 0;
+        return database.rowsIn(table);
       },
       async people() {
         const { results } = await db
@@ -105,7 +88,7 @@ export async function createTestApp(overrides: Partial<Pick<MedicinesDependencie
           }>();
         return results.map((row) => ({ ...row, times: JSON.parse(row.times) as unknown }));
       },
-      async runJob(at = dependencies.now(), env = platform.env) {
+      async runJob(at = dependencies.now(), env = database.env) {
         const controller: ScheduledController = {
           scheduledTime: Date.parse(at),
           cron: "* * * * *",
@@ -151,7 +134,7 @@ export async function createTestApp(overrides: Partial<Pick<MedicinesDependencie
             return Reflect.get(target, key, target);
           },
         });
-        await this.runJob(at, { ...platform.env, DB: recording });
+        await this.runJob(at, { ...database.env, DB: recording });
         return Promise.all(
           statements.map(async ({ sql, params }) => {
             const { results } = await db
@@ -189,30 +172,16 @@ export async function createTestApp(overrides: Partial<Pick<MedicinesDependencie
         return results;
       },
       async reset() {
-        sent.length = 0;
-        blocked.authAttempts = false;
-        blocked.changes = false;
-        const { results } = await db
-          .prepare("PRAGMA table_list")
-          .all<{ schema: string; name: string; type: string }>();
-        const deletes = results
-          .filter(
-            ({ schema, name, type }) =>
-              schema === "main" &&
-              (type === "table" || type === "virtual") &&
-              !/^(?:sqlite_|_cf_|d1_migrations$)/i.test(name),
-          )
-          .map(({ name }) => db.prepare(`DELETE FROM "${name.replaceAll('"', '""')}"`));
-        if (deletes.length > 0) {
-          await db.batch([db.prepare("PRAGMA defer_foreign_keys = ON"), ...deletes]);
-        }
+        emails.clear();
+        rateLimits.reset();
+        await database.clear();
       },
       fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
         app.request(input, init, dependencies),
-      dispose: platform.dispose,
+      dispose: database.dispose,
     };
   } catch (error) {
-    await platform.dispose();
+    await database.dispose();
     throw error;
   }
 }

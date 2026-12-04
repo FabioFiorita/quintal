@@ -1,12 +1,13 @@
 import { createTagSchema, tagSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { createTag } from "../domain.ts";
-import { errorResponses, json, listParams, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listParams, listRoutes, listsContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
   path: "/lists/{listId}/tags",
-  request: { params: listParams, body: json(createTagSchema) },
+  request: { params: listParams, body: jsonBody(createTagSchema) },
   responses: {
     201: {
       description: "Tag created; the same id sent again returns it",

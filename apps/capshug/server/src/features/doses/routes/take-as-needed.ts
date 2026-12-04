@@ -1,18 +1,14 @@
 import { takeAsNeededSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { takeAsNeeded } from "../domain.ts";
-import {
-  errorResponses,
-  json,
-  medicineParams,
-  medicineRoutes,
-} from "../../medicines/routes/shared.ts";
+import { errorResponses, medicineParams, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { doseChangesResponse, dosesContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
   path: "/medicines/{medicineId}/doses",
-  request: { params: medicineParams, body: json(takeAsNeededSchema) },
+  request: { params: medicineParams, body: jsonBody(takeAsNeededSchema) },
   responses: {
     201: doseChangesResponse(
       "An as-needed dose taken with its amount, and its stock movement. Sending the same id again returns the dose recorded first.",

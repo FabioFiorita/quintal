@@ -1,12 +1,13 @@
 import { accountPreferencesSchema, updateAccountPreferencesSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { updateAccountPreferences } from "../domain.ts";
-import { errorResponses, json, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listRoutes, listsContext } from "./shared.ts";
 
 const route = createRoute({
   method: "patch",
   path: "/preferences",
-  request: { body: json(updateAccountPreferencesSchema) },
+  request: { body: jsonBody(updateAccountPreferencesSchema) },
   responses: {
     200: {
       description: "The account's preferences after the change",

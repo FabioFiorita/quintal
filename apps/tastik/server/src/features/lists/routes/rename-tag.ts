@@ -1,12 +1,13 @@
 import { renameTagSchema, tagSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { renameTag } from "../domain.ts";
-import { errorResponses, json, listRoutes, listsContext, tagParams } from "./shared.ts";
+import { errorResponses, listRoutes, listsContext, tagParams } from "./shared.ts";
 
 const route = createRoute({
   method: "patch",
   path: "/lists/{listId}/tags/{tagId}",
-  request: { params: tagParams, body: json(renameTagSchema) },
+  request: { params: tagParams, body: jsonBody(renameTagSchema) },
   responses: {
     200: { description: "Tag renamed", content: { "application/json": { schema: tagSchema } } },
     400: errorResponses[400],

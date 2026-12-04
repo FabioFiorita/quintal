@@ -1,5 +1,6 @@
-import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
+import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
+import { healthRoute } from "@quintal/api/server";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { authRoute, type AuthDependencies } from "@quintal/auth/server";
 import {
@@ -8,7 +9,7 @@ import {
   SubscriptionsError,
   subscriptionStatus,
 } from "@quintal/subscriptions/server";
-import { healthSchema, type ApiError } from "@tastik/contracts";
+import type { ApiError } from "@tastik/contracts";
 import { ListsError } from "./features/lists/domain.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
@@ -30,17 +31,6 @@ import { moveItemRoute } from "./features/lists/routes/move-item.ts";
 import { statusFor, type ListsDependencies } from "./features/lists/routes/shared.ts";
 import { updateItemRoute } from "./features/lists/routes/update-item.ts";
 import { updateListRoute } from "./features/lists/routes/update-list.ts";
-
-const health = createRoute({
-  method: "get",
-  path: "/health",
-  responses: {
-    200: {
-      description: "Server is running",
-      content: { "application/json": { schema: healthSchema } },
-    },
-  },
-});
 
 export const desktopOrigin = "tastik://app";
 
@@ -70,7 +60,7 @@ export function createApp() {
       }
       throw error;
     })
-    .openapi(health, (context) => context.json({ status: "ok" as const }, 200))
+    .route("/", healthRoute)
     .route("/", authRoute)
     .route("/", getSubscriptionRoute)
     .route("/", getSubscriptionManagementRoute)

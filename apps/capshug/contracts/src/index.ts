@@ -1,4 +1,3 @@
-export { healthSchema, type Health } from "./health.ts";
 export {
   alertKinds,
   apiErrorSchema,

@@ -1,12 +1,13 @@
 import { listPreferencesSchema, updateListPreferencesSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { updateListPreferences } from "../domain.ts";
-import { errorResponses, json, listParams, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listParams, listRoutes, listsContext } from "./shared.ts";
 
 const route = createRoute({
   method: "patch",
   path: "/lists/{listId}/preferences",
-  request: { params: listParams, body: json(updateListPreferencesSchema) },
+  request: { params: listParams, body: jsonBody(updateListPreferencesSchema) },
   responses: {
     200: {
       description: "How this account now sorts and filters the list",

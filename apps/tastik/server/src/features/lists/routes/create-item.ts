@@ -1,12 +1,13 @@
 import { createItemSchema, itemSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { createItem } from "../domain.ts";
-import { errorResponses, json, listParams, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listParams, listRoutes, listsContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
   path: "/lists/{listId}/items",
-  request: { params: listParams, body: json(createItemSchema) },
+  request: { params: listParams, body: jsonBody(createItemSchema) },
   responses: {
     201: {
       description: "Item added at the end of the list",

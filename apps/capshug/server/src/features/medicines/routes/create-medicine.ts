@@ -1,13 +1,8 @@
 import { createMedicineSchema, timeZoneHeader, timeZoneSchema } from "@capshug/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { createMedicine } from "../domain.ts";
-import {
-  errorResponses,
-  json,
-  medicineResponse,
-  medicineRoutes,
-  medicinesContext,
-} from "./shared.ts";
+import { errorResponses, medicineResponse, medicineRoutes, medicinesContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -20,7 +15,7 @@ const route = createRoute({
           "The phone's time zone. Required on the account's first medicine, which sets up the person it belongs to.",
         ),
     }),
-    body: json(createMedicineSchema),
+    body: jsonBody(createMedicineSchema),
   },
   responses: {
     201: medicineResponse("Medicine created with its schedules"),
