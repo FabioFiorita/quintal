@@ -17,11 +17,16 @@ export const screens = [
 ] as const;
 export type ScreenName = (typeof screens)[number];
 
+const planPeriods = ["yearly", "weekly"] as const;
+
 export const eventSchemas = {
   screen_viewed: z.object({ screen: z.enum(screens), locale: z.enum(locales) }),
   list_created: z.object({ kind: z.enum(listKinds) }),
   signed_in: z.object({}),
-  subscribed: z.object({ period: z.enum(["yearly", "weekly"]) }),
+  purchase_started: z.object({ period: z.enum(planPeriods) }),
+  purchase_completed: z.object({ period: z.enum(planPeriods), free_trial: z.boolean() }),
+  purchases_restored: z.object({}),
+  subscription_checked: z.object({ active: z.boolean() }),
 };
 
 type EventName = keyof typeof eventSchemas;
@@ -35,7 +40,10 @@ export interface Analytics {
   screenViewed(properties: Events["screen_viewed"]): void;
   listCreated(kind: Events["list_created"]["kind"]): void;
   signedIn(): void;
-  subscribed(period: Events["subscribed"]["period"]): void;
+  purchaseStarted(properties: Events["purchase_started"]): void;
+  purchaseCompleted(properties: Events["purchase_completed"]): void;
+  purchasesRestored(): void;
+  subscriptionChecked(properties: Events["subscription_checked"]): void;
 }
 
 export function declaredProperties(event: string, properties: unknown) {
@@ -53,6 +61,9 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
     screenViewed: (properties) => emit("screen_viewed", properties),
     listCreated: (kind) => emit("list_created", { kind }),
     signedIn: () => emit("signed_in", {}),
-    subscribed: (period) => emit("subscribed", { period }),
+    purchaseStarted: (properties) => emit("purchase_started", properties),
+    purchaseCompleted: (properties) => emit("purchase_completed", properties),
+    purchasesRestored: () => emit("purchases_restored", {}),
+    subscriptionChecked: (properties) => emit("subscription_checked", properties),
   };
 }

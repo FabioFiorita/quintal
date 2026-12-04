@@ -5,7 +5,7 @@ import { randomUUID } from "expo-crypto";
 import { createLocalAnalytics } from "./integrations/analytics/local.ts";
 import { createLocalErrorReporting } from "./integrations/error-reporting/local.ts";
 import { createLocalHaptics } from "./integrations/haptics/local.ts";
-import { createLocalPurchases } from "./integrations/purchases/local.ts";
+import { createLocalPurchases } from "./integrations/purchases/local.tsx";
 import type { Integrations } from "./integrations/startup.ts";
 
 let localClient: ReturnType<typeof createLocalTastikClient> | undefined;

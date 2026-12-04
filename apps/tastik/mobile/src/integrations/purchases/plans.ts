@@ -1,24 +1,22 @@
 import type { PurchasesUserId } from "@tastik/client";
+import type { ComponentType } from "react";
 
 export type PlanPeriod = "yearly" | "weekly";
 
-export interface Plan {
-  id: string;
+export interface PlanChoice {
   period: PlanPeriod;
-  price: string;
   freeTrial: boolean;
 }
 
-export type PurchaseOutcome = "bought" | "cancelled";
-
-export interface Purchases {
-  plans(user: PurchasesUserId): Promise<Plan[]>;
-  buy(user: PurchasesUserId, planId: string): Promise<PurchaseOutcome>;
-  restore(user: PurchasesUserId): Promise<void>;
+export interface PaywallEvents {
+  onPurchaseStarted: (plan: PlanChoice) => void;
+  onPurchaseCompleted: (plan: PlanChoice) => void;
+  onPurchaseFailed: () => void;
+  onRestoreCompleted: () => void;
+  onRestoreFailed: () => void;
 }
 
-export class PurchaseFailedError extends Error {
-  constructor(cause: unknown) {
-    super("The purchase didn't go through.", { cause });
-  }
+export interface Purchases {
+  identify(user: PurchasesUserId): Promise<void>;
+  Paywall: ComponentType<PaywallEvents>;
 }

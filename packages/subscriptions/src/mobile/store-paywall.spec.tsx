@@ -1,0 +1,156 @@
+import { useScreenRoot } from "@quintal/mobile-testing/screen";
+import { QueryClient, QueryClientProvider, useMutation } from "@tanstack/react-query";
+import { Pressable, Text } from "react-native";
+import { expect, test } from "vitest";
+import { page } from "vitest/browser";
+import type { Subscription } from "../contracts/schemas.ts";
+import { StorePaywall, type PaywallText, type StorePaywallEvents } from "./index.ts";
+
+const words: Record<PaywallText, string> = {
+  checkAgain: "Already subscribed? Check again",
+  notYet: "No subscription yet.",
+  purchaseFailed: "The purchase didn't go through.",
+  restoreFailed: "Nothing was restored.",
+};
+
+function StandInPaywall(events: StorePaywallEvents<string>) {
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Buy yearly"
+        onPress={() => {
+          events.onPurchaseStarted("yearly");
+          events.onPurchaseCompleted("yearly");
+        }}
+      >
+        <Text>Buy yearly</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Fail"
+        onPress={() => {
+          events.onPurchaseStarted("weekly");
+          events.onPurchaseFailed();
+        }}
+      >
+        <Text>Fail</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Restore"
+        onPress={events.onRestoreCompleted}
+      >
+        <Text>Restore</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Restore fails"
+        onPress={events.onRestoreFailed}
+      >
+        <Text>Restore fails</Text>
+      </Pressable>
+    </>
+  );
+}
+
+const { render } = useScreenRoot();
+
+function open({ identify = async () => {}, answers = [] as Subscription[] } = {}) {
+  const recorded: unknown[] = [];
+  let checks = 0;
+  function Screen() {
+    const check = useMutation({
+      mutationFn: async () => {
+        checks += 1;
+        return answers.shift() ?? { active: false, expiresAt: null };
+      },
+    });
+    return (
+      <StorePaywall
+        account="account-one"
+        identify={identify}
+        Paywall={StandInPaywall}
+        check={check}
+        funnel={{
+          purchaseStarted: (plan) => recorded.push(["started", plan]),
+          purchaseCompleted: (plan) => recorded.push(["completed", plan]),
+          purchasesRestored: () => recorded.push(["restored"]),
+          subscriptionChecked: (active) => recorded.push(["checked", active]),
+        }}
+        t={(text) => words[text]}
+        checkFailure={() => "Couldn't check."}
+        loading={<Text>Loading</Text>}
+        failure={(retry) => (
+          <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={retry}>
+            <Text>Try again</Text>
+          </Pressable>
+        )}
+      />
+    );
+  }
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <Screen />
+    </QueryClientProvider>,
+  );
+  return { recorded, checks: () => checks };
+}
+
+test("a purchase records the plan and asks the server again", async () => {
+  const screen = open({ answers: [{ active: true, expiresAt: null }] });
+  await page.getByRole("button", { name: "Buy yearly" }).click();
+  await expect.poll(screen.checks).toBe(1);
+  expect(screen.recorded).toEqual([
+    ["started", "yearly"],
+    ["completed", "yearly"],
+  ]);
+  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+});
+
+test("says when a purchase or a restore fails, and a restore asks the server again", async () => {
+  const screen = open();
+  await page.getByRole("button", { name: "Fail" }).click();
+  await expect
+    .element(page.getByRole("alert"))
+    .toHaveTextContent("The purchase didn't go through.");
+  expect(screen.checks()).toBe(0);
+  await page.getByRole("button", { name: "Restore fails" }).click();
+  await expect.element(page.getByRole("alert")).toHaveTextContent("Nothing was restored.");
+  await page.getByRole("button", { name: "Restore", exact: true }).click();
+  await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
+  expect(screen.recorded).toEqual([["started", "weekly"], ["restored"]]);
+});
+
+test("Check again records the answer", async () => {
+  const screen = open({
+    answers: [
+      { active: false, expiresAt: null },
+      { active: true, expiresAt: null },
+    ],
+  });
+  const checkAgain = page.getByRole("button", { name: "Already subscribed? Check again" });
+  await checkAgain.click();
+  await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
+  await checkAgain.click();
+  await expect
+    .poll(() => screen.recorded)
+    .toEqual([
+      ["checked", false],
+      ["checked", true],
+    ]);
+});
+
+test("waits for the store to know the account, and offers a retry when it can't", async () => {
+  let attempts = 0;
+  open({
+    identify: async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error("offline");
+    },
+  });
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect.element(page.getByRole("button", { name: "Buy yearly" })).toBeVisible();
+});

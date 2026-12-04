@@ -6,20 +6,27 @@
   "exports": {
     "./contracts": "./src/contracts/index.ts",
     "./server": "./src/server/index.ts",
-    "./client": "./src/client/index.ts"
+    "./client": "./src/client/index.ts",
+    "./mobile": "./src/mobile/index.ts"
   },
   "scripts": {
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run && vitest run -c vitest.browser.config.ts"
   },
   "dependencies": {
     "@hono/zod-openapi": "catalog:",
     "@quintal/auth": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "drizzle-orm": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "uniwind": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@quintal/mobile-testing": "workspace:*",
+    "@rolldown/plugin-babel": "catalog:",
+    "@types/react": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

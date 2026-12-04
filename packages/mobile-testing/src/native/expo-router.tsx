@@ -3,3 +3,9 @@ function Screen({ options }: { options?: { title?: string } }) {
 }
 
 export const Stack = { Screen };
+
+const pushed: string[] = [];
+
+export function useRouter() {
+  return { push: (path: string) => pushed.push(path), back: () => {} };
+}
