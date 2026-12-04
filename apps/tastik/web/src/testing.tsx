@@ -47,9 +47,15 @@ export function useTestApp(width: number) {
       subscribedThrough,
       checkout,
       before,
+      world,
+      account,
+      name,
     }: {
       locale?: Locale;
       lists?: LocalTastikClientOptions["lists"];
+      world?: LocalTastikClientOptions["world"];
+      account?: LocalTastikClientOptions["account"];
+      name?: LocalTastikClientOptions["name"];
       signedOut?: boolean;
       subscribed?: boolean;
       subscribedThrough?: LocalTastikClientOptions["subscribedThrough"];
@@ -62,6 +68,9 @@ export function useTestApp(width: number) {
       signedIn: !signedOut,
       subscribed,
       subscribedThrough,
+      world,
+      account,
+      name,
     });
     before?.(state.client);
     state.purchases = createLocalPurchases({ locale, onBought: state.client.subscribe });

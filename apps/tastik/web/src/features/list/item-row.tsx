@@ -9,6 +9,7 @@ import { Checkbox } from "../../ui/shadcn/checkbox.tsx";
 import { ReorderHandle, ReorderItem } from "../../ui/reorder-list.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
 import { ItemMenu } from "./item-menu.tsx";
+import { AddedBy } from "../sharing/added-by.tsx";
 
 export function ItemRow({
   item,
@@ -57,6 +58,7 @@ export function ItemRow({
         {firstLine === "" ? null : (
           <span className="truncate text-sm text-muted-foreground">{firstLine}</span>
         )}
+        <AddedBy item={item} className="truncate text-sm text-muted-foreground" />
         {host === undefined || item.url === null ? null : (
           <a
             href={item.url}

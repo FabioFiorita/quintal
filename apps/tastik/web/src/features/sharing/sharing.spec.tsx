@@ -1,0 +1,174 @@
+import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
+import { describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { useTestApp } from "../../testing.tsx";
+
+describe.each([1280, 320])("sharing a list at %i pixels", (width) => {
+  const { state, open } = useTestApp(width);
+  const dialog = () => page.getByRole("dialog");
+  const confirm = (name: string) =>
+    page.getByRole("alertdialog").getByRole("button", { name, exact: true }).click();
+
+  async function sharedByAna() {
+    const world = createLocalTastikWorld();
+    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+    await ana.createItem(list.id, { id: ana.newId(), name: "Lemons" });
+    const invitation = await ana.invite(list.id, { email: "bea@example.com" });
+    return { world, ana, list, invitation };
+  }
+
+  async function openAsBea(world: ReturnType<typeof createLocalTastikWorld>) {
+    open("/", { world, account: "bea@example.com", name: "Bea" });
+    await expect.element(page.getByRole("heading", { name: "Invitations" })).toBeVisible();
+  }
+
+  test("the invited person accepts, and the list opens with the owner's items", async () => {
+    const { world, ana, list } = await sharedByAna();
+    await openAsBea(world);
+    await expect.element(page.getByText("From Ana", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Accept Groceries" }).click();
+
+    const row = page.getByRole("link", { name: "Groceries", exact: true });
+    await expect.element(row).toHaveAccessibleDescription("Simple · Shared · 0 of 1 done");
+    await expect
+      .element(page.getByRole("heading", { name: "Invitations" }))
+      .not.toBeInTheDocument();
+    expect((await ana.getList(list.id)).members.map((member) => member.name)).toEqual([
+      "Ana",
+      "Bea",
+    ]);
+    expect(document.documentElement.scrollWidth).toBe(width);
+
+    await row.click();
+    await expect.element(page.getByText("Added by Ana", { exact: true })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Rename" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Delete list" })).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Members" }).click();
+    await expect.element(dialog().getByText("Bea (you)", { exact: true })).toBeVisible();
+    await expect.element(dialog().getByText("ana@example.com · Owner")).toBeVisible();
+    await expect
+      .element(dialog().getByRole("textbox", { name: "Email address" }))
+      .not.toBeInTheDocument();
+  });
+
+  test("declining an invitation removes it without adding the list", async () => {
+    const { world } = await sharedByAna();
+    await openAsBea(world);
+    await page.getByRole("button", { name: "Decline Groceries" }).click();
+    await expect
+      .element(page.getByRole("heading", { name: "Invitations" }))
+      .not.toBeInTheDocument();
+    expect(await state.client.listLists()).toEqual([]);
+  });
+
+  test("an editor leaves a list from its menu after asking, and the owner keeps it", async () => {
+    const { world, ana, list } = await sharedByAna();
+    await openAsBea(world);
+    await page.getByRole("button", { name: "Accept Groceries" }).click();
+    await page.getByRole("button", { name: "More for Groceries" }).click();
+    await expect.element(page.getByRole("menuitem", { name: "Delete" })).not.toBeInTheDocument();
+    await page.getByRole("menuitem", { name: "Leave list" }).click();
+    await confirm("Leave list");
+    await expect
+      .element(page.getByRole("link", { name: "Groceries", exact: true }))
+      .not.toBeInTheDocument();
+    expect((await ana.getList(list.id)).members.map((member) => member.name)).toEqual(["Ana"]);
+  });
+
+  test("the owner gives their name once, invites, sees the invitation, and cancels it", async () => {
+    const world = createLocalTastikWorld();
+    createLocalTastikClient({ world, account: "bea@example.com", name: "Bea" });
+    const client = open("/", {
+      world,
+      account: "ana@example.com",
+      lists: [{ name: "Groceries", kind: "simple" }],
+    });
+    const [list] = await client.listLists();
+    await state.router.router.navigate({ to: "/lists/$listId", params: { listId: list!.id } });
+    await page.getByRole("button", { name: "Share" }).click();
+    await dialog().getByRole("textbox", { name: "Name" }).fill("Ana");
+    await dialog().getByRole("button", { name: "Save and continue" }).click();
+
+    const email = dialog().getByRole("textbox", { name: "Email address" });
+    await email.fill("not an email");
+    await dialog().getByRole("button", { name: "Invite" }).click();
+    await expect
+      .element(dialog().getByRole("alert"))
+      .toHaveTextContent("That email address doesn't look right.");
+    await email.fill("bea@example.com");
+    await dialog().getByRole("button", { name: "Invite" }).click();
+    await expect
+      .element(dialog().getByRole("status"))
+      .toHaveTextContent("Invited bea@example.com.");
+    await expect.element(dialog().getByText("Waiting for an answer")).toBeVisible();
+    await expect.element(email).toHaveValue("");
+
+    await email.fill("ana@example.com");
+    await dialog().getByRole("button", { name: "Invite" }).click();
+    await expect
+      .element(dialog().getByRole("alert"))
+      .toHaveTextContent("That person is already on this list.");
+
+    await dialog()
+      .getByRole("button", { name: "Cancel the invitation to bea@example.com" })
+      .click();
+    await expect.element(dialog().getByText("Waiting for an answer")).not.toBeInTheDocument();
+    expect(await client.pendingInvitations(list!.id)).toEqual([]);
+    expect(document.documentElement.scrollWidth).toBe(width);
+  });
+
+  test("the owner removes an editor after asking, then stops sharing", async () => {
+    const { world, invitation } = await sharedByAna();
+    const bea = createLocalTastikClient({ world, account: "bea@example.com", name: "Bea" });
+    await bea.acceptInvitation(invitation.id);
+    const cy = createLocalTastikClient({ world, account: "cy@example.com", name: "Cy" });
+    const client = open("/", { world, account: "dee@example.com", name: "Dee" });
+    const own = await client.createList({ id: client.newId(), name: "Camping", kind: "simple" });
+    await client.invite(own.id, { email: "cy@example.com" });
+    await cy.acceptInvitation((await cy.receivedInvitations())[0]!.id);
+    await client.invite(own.id, { email: "bea@example.com" });
+    await state.router.router.navigate({ to: "/lists/$listId", params: { listId: own.id } });
+
+    await page.getByRole("button", { name: "Share" }).click();
+    await dialog().getByRole("button", { name: "Remove Cy" }).click();
+    await confirm("Remove");
+    await expect.element(dialog().getByText("Cy", { exact: true })).not.toBeInTheDocument();
+    expect(await cy.listLists()).toEqual([]);
+
+    await dialog().getByRole("button", { name: "Stop sharing" }).click();
+    await confirm("Stop sharing");
+    await expect.element(dialog().getByText("Waiting for an answer")).not.toBeInTheDocument();
+    await expect
+      .element(dialog().getByRole("button", { name: "Stop sharing" }))
+      .not.toBeInTheDocument();
+    expect(await bea.receivedInvitations()).toEqual([]);
+  });
+
+  test("Shared with me and Shared by me show the right lists", async () => {
+    const { world } = await sharedByAna();
+    const client = open("/", {
+      world,
+      account: "bea@example.com",
+      name: "Bea",
+      lists: [
+        { name: "Camping", kind: "simple" },
+        { name: "Books", kind: "simple" },
+      ],
+    });
+    const camping = (await client.listLists()).find((list) => list.name === "Camping")!;
+    await client.invite(camping.id, { email: "ana@example.com" });
+    await page.getByRole("button", { name: "Accept Groceries" }).click();
+    const names = () =>
+      [...document.querySelectorAll("main ul > li a")].map((link) =>
+        link.getAttribute("aria-label"),
+      );
+
+    await page.getByRole("button", { name: "Show: All lists" }).click();
+    await page.getByRole("menuitemradio", { name: "Shared with me" }).click();
+    await expect.poll(names).toEqual(["Groceries"]);
+    await page.getByRole("button", { name: "Show: Shared with me" }).click();
+    await page.getByRole("menuitemradio", { name: "Shared by me" }).click();
+    await expect.poll(names).toEqual(["Camping"]);
+  });
+});

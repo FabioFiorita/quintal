@@ -16,7 +16,7 @@ export function TextField({
   value: string;
   onChange: (value: string) => void;
   type: "email" | "password" | "code" | "name";
-  autoComplete: "email" | "current-password" | "new-password" | "one-time-code" | "name";
+  autoComplete: "email" | "current-password" | "new-password" | "one-time-code" | "name" | "off";
   description?: string;
   invalid?: boolean;
   focusOnMount?: boolean;
