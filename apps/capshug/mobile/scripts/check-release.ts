@@ -7,8 +7,7 @@ checkPhoneRelease({
     EXPO_PUBLIC_CAPSHUG_SERVER: "https://capshug.invalid",
   },
   includes: [
-    "mobile/src/integrations/analytics/posthog.ts",
-    "mobile/src/integrations/error-reporting/posthog.ts",
+    "integrations/src/mobile/posthog.ts",
     "node_modules/posthog-react-native/dist/posthog-rn.js",
     "integrations/src/mobile/error-reporting.ts",
     "client/src/features/medicines/adapters/http.ts",

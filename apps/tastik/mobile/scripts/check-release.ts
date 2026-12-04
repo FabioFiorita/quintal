@@ -8,8 +8,7 @@ checkPhoneRelease({
     EXPO_PUBLIC_REVENUECAT_KEY: "test_bundle_contract",
   },
   includes: [
-    "mobile/src/integrations/analytics/posthog.ts",
-    "mobile/src/integrations/error-reporting/posthog.ts",
+    "integrations/src/mobile/posthog.ts",
     "node_modules/posthog-react-native/dist/posthog-rn.js",
     "integrations/src/mobile/error-reporting.ts",
     "mobile/src/integrations/purchases/revenuecat.ts",
