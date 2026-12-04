@@ -105,8 +105,26 @@ v click button 'Already subscribed? Check again'
 ```
 
 `subscription <on|off|unreachable>` sets what the server hears about every
-account; `unreachable` makes it answer `503 subscription_check_failed`. The
-server remembers an active answer, so use a new address to see the paywall
+account; `unreachable` makes it answer `503 subscription_check_failed`. These
+give access without a store purchase, so Account has nothing to manage.
+
+`subscription <app-store|web> <email>` gives one account a renewing store
+subscription in the server's local RevenueCat. Create the account or sign in to
+it on this run's server first. Account then shows Manage subscription: the
+App Store's subscriptions page for `app-store`, RevenueCat's portal for `web`.
+Delete account warns that the subscription keeps renewing. `off` removes these
+subscriptions too.
+
+```sh
+v subscription app-store ana@tastik.test
+v open /app/account
+```
+
+A phone check reaches the same screens through this server: build the app with
+`EXPO_PUBLIC_TASTIK_SERVER` set to the run's address, and switch the
+subscription with this command.
+
+The server remembers an active answer, so use a new address to see the paywall
 again. The step from the server to RevenueCat is checked only on production.
 
 Two-step sign-in asks for a code from an authenticator app. With the local

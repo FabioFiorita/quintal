@@ -137,15 +137,29 @@ class VerifyTastikWeb extends VerifyCli {
         "eval",
         `fetch("/__verify/backup-code").then((answer) => answer.ok ? answer.json() : "Start with --server to read a backup code, or use local-backup-1 with the local client.")`,
       ]),
-      subscription: command("subscription <on|off|unreachable>", 1, ([mode]) => {
-        if (!["on", "off", "unreachable"].includes(mode ?? "")) {
-          throw new Error("Use subscription <on|off|unreachable>.");
-        }
-        return [
-          "eval",
-          `fetch("/__verify/subscription", { method: "POST", body: JSON.stringify({ mode: ${JSON.stringify(mode)} }) }).then((answer) => answer.ok ? ${JSON.stringify(mode)} : "Start with --server to switch the subscription.")`,
-        ];
-      }),
+      subscription: {
+        usage: "subscription <on|off|unreachable> | subscription <app-store|web> <email>",
+        run: async (args: string[], id: string) => {
+          const [mode, email] = args;
+          const everyone = ["on", "off", "unreachable"].includes(mode ?? "") && args.length === 1;
+          const store = ["app-store", "web"].includes(mode ?? "") && args.length === 2;
+          if (!everyone && !store)
+            throw new Error(
+              "Use subscription <on|off|unreachable>, or subscription <app-store|web> <email>.",
+            );
+          const run = await readRun(id);
+          if (!run) throw new Error(`Run start --run ${id} before switching the subscription.`);
+          const answer = await fetch(new URL("/__verify/subscription", run.url), {
+            method: "POST",
+            body: JSON.stringify({ mode, email }),
+          });
+          if (!answer.headers.get("content-type")?.includes("json"))
+            throw new Error("Start with --server to switch the subscription.");
+          const result = (await answer.json()) as { error?: string };
+          if (result.error) throw new Error(result.error);
+          return result;
+        },
+      },
       drag: {
         usage: "drag <card> <column>",
         run: async (args: string[], id: string) => {
