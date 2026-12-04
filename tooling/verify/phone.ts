@@ -3,12 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import {
-  androidDependencies,
-  androidTool,
-  buildAndroid,
-  metroEnvironment,
-} from "./android.ts";
+import { androidDependencies, androidTool, buildAndroid, metroEnvironment } from "./android.ts";
 import { VerifyCli, type VerifyRun } from "./verify-cli.ts";
 
 export interface PhoneApp {

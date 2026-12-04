@@ -21,8 +21,7 @@ export const androidLimits = {
 };
 
 async function oneMinuteLoad() {
-  if (process.platform !== "linux")
-    throw new Error("Phone verification runs Android on Linux.");
+  if (process.platform !== "linux") throw new Error("Phone verification runs Android on Linux.");
   const [oneMinute] = (await readFile("/proc/loadavg", "utf8")).split(" ");
   const load = Number(oneMinute);
   if (!Number.isFinite(load))
