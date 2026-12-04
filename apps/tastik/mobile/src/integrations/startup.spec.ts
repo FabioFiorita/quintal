@@ -1,5 +1,5 @@
 import { afterAll, afterEach, expect, test, vi } from "vitest";
-import { recordPostHogBatches, stubReactNative } from "./posthog-transport.ts";
+import { recordPostHogBatches, stubReactNative } from "@quintal/mobile-testing/posthog";
 
 const hook = stubReactNative();
 

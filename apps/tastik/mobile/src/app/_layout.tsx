@@ -1,4 +1,5 @@
 import "../ui/theme.css";
+import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import {
   createTastikQueryClient,
   subscriptionQueryOptions,
@@ -10,8 +11,8 @@ import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import { Suspense, use, type ReactNode } from "react";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
-import { IntegrationsProvider, useIntegrations } from "../integrations/provider.tsx";
-import { reportUncaughtErrors, startIntegrations } from "../integrations/startup.ts";
+import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
+import { startIntegrations } from "../integrations/startup.ts";
 import { problemMessage } from "../features/lists/problems.ts";
 import { followNetwork, restoreOffline } from "../offline.ts";
 import { startClient } from "../server.ts";

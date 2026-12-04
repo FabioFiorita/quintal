@@ -1,6 +1,6 @@
 import { SignInScreen as SharedSignInScreen } from "@quintal/auth/mobile";
 import { useRequestPasswordReset, useSignIn, useSignUp, useVerifyTwoFactor } from "@capshug/client";
-import { useIntegrations } from "../../integrations/provider.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useAccountScreenProduct } from "../account/product.ts";
 
 export function SignInScreen() {

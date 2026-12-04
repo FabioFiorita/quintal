@@ -16,6 +16,7 @@
     "@capshug/contracts": "workspace:*",
     "@capshug/i18n": "workspace:*",
     "@quintal/auth": "workspace:*",
+    "@quintal/integrations": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "expo": "catalog:",

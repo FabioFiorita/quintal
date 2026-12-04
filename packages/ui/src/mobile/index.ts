@@ -1,10 +1,18 @@
 import type {} from "uniwind/types";
 
+declare module "uniwind" {
+  export interface UniwindConfig {
+    themes: readonly ["light", "dark"];
+  }
+}
+
+export { useReportOnce } from "../ui/hooks/use-report-once.ts";
 export { refetchWhenAppReturns } from "./app-focus.ts";
 export { AppRoot } from "./app-root.tsx";
 export { Button } from "./button.tsx";
 export { ErrorState } from "./error-state.tsx";
 export { FormScreen } from "./form-screen.tsx";
+export { createLanguage, pickLocale } from "./language.tsx";
 export { Loading } from "./loading.tsx";
 export { useStackOptions } from "./stack-options.ts";
 export { Text } from "./text.tsx";

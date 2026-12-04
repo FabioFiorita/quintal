@@ -1,5 +1,5 @@
 import { PostHog } from "posthog-react-native";
-import { createErrorReporting } from "./reports.ts";
+import { createErrorReporting } from "@quintal/integrations/mobile";
 
 const keptProperties = new Set([
   "$exception_list",
