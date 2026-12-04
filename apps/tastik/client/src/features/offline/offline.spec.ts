@@ -7,6 +7,7 @@ import { createLocalTastikClient } from "../lists/adapters/local.ts";
 import { deleteItemMutationOptions } from "../lists/delete-item.ts";
 import { listQueryOptions } from "../lists/list.ts";
 import { listsQueryOptions } from "../lists/lists.ts";
+import { preferencesQueryOptions, updatePreferencesMutationOptions } from "../lists/preferences.ts";
 import { updateItemMutationOptions } from "../lists/update-item.ts";
 import { keepOffline } from "./persist.ts";
 import { createTastikQueryClient } from "./query-client.ts";
@@ -187,6 +188,33 @@ test("when the server says nobody is signed in, the lists and the copy on the de
   expect(queryClient.getQueryData(listQueryOptions(client, listId).queryKey)).toBeUndefined();
   expect(savedNames(storage)).not.toContain("lists");
   stop();
+});
+
+test("a tick refused because the session ended leaves no list in memory or on the device", async () => {
+  const storage = memoryOfflineStorage();
+  const stop = await savedWithLists(storage);
+  client.failNext("updateItem", new TastikApiError(401, { error: "not_signed_in" }));
+  await expect(
+    run(updateItemMutationOptions(client), { listId, itemId, changes: { done: true } }),
+  ).rejects.toBeInstanceOf(TastikApiError);
+  expect(queryClient.getQueryData(sessionKey)).toBeNull();
+  expect(queryClient.getQueryData(listQueryOptions(client, listId).queryKey)).toBeUndefined();
+  await vi.waitFor(() => expect(savedNames(storage)).toEqual(["session"]));
+  stop();
+});
+
+test("a preference saved after the session ended elsewhere stays off the device", async () => {
+  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await queryClient.fetchQuery(preferencesQueryOptions(client));
+  const release = client.holdNext("updatePreferences");
+  const saving = run(updatePreferencesMutationOptions(client), { showCompleted: false });
+  await vi.waitFor(() => expect(queryClient.isMutating()).toBe(1));
+  client.failNext("listLists", new TastikApiError(401, { error: "not_signed_in" }));
+  await expect(queryClient.fetchQuery(listsQueryOptions(client))).rejects.toThrow();
+  release();
+  await saving;
+  expect(queryClient.getQueryData(sessionKey)).toBeNull();
+  expect(queryClient.getQueryData(preferencesQueryOptions(client).queryKey)).toBeUndefined();
 });
 
 test("a copy saved for someone the server no longer has signed in opens no lists", async () => {

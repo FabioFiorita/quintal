@@ -7,23 +7,51 @@ export function retryTransient(failureCount: number, error: unknown) {
   return failureCount < queuedRetries && isTransient(error);
 }
 
+const accountChangesSeen = new WeakMap<QueryClient, number>();
+
+function accountChanges(queryClient: QueryClient) {
+  return accountChangesSeen.get(queryClient) ?? 0;
+}
+
+export function endCachedChanges(queryClient: QueryClient) {
+  accountChangesSeen.set(queryClient, accountChanges(queryClient) + 1);
+}
+
+export interface CachedChange<Data> {
+  readonly previous?: Data;
+  readonly accountChanges: number;
+}
+
 export async function changeCachedQuery<Data>(
   queryClient: QueryClient,
   queryKey: QueryKey,
   change: (data: Data) => Data,
-) {
+): Promise<CachedChange<Data>> {
   await queryClient.cancelQueries({ queryKey });
   const previous = queryClient.getQueryData<Data>(queryKey);
   if (previous !== undefined) queryClient.setQueryData(queryKey, change(previous));
-  return { previous };
+  return { previous, accountChanges: accountChanges(queryClient) };
+}
+
+export function settleCachedQuery<Data>(
+  queryClient: QueryClient,
+  queryKey: QueryKey,
+  change: CachedChange<Data> | undefined,
+  data: Data,
+) {
+  if (change?.accountChanges === accountChanges(queryClient)) {
+    queryClient.setQueryData(queryKey, data);
+  }
 }
 
 export function restoreCachedQuery<Data>(
   queryClient: QueryClient,
   queryKey: QueryKey,
-  snapshot: { previous?: Data } | undefined,
+  change: CachedChange<Data> | undefined,
 ) {
-  if (snapshot?.previous !== undefined) queryClient.setQueryData(queryKey, snapshot.previous);
+  if (change?.previous !== undefined) {
+    settleCachedQuery(queryClient, queryKey, change, change.previous);
+  }
 }
 
 export function changesSending(
