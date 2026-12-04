@@ -23,7 +23,7 @@
         "apps/*/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}",
         "packages/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}"
       ],
-      "excludeFiles": ["**/*.spec.{ts,tsx}"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}", "packages/ui/src/ui/hooks/use-render-again-at.ts"],
       "rules": {
         "product-rules/no-ad-hoc-timers": "error"
       }

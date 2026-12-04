@@ -411,9 +411,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### TOD-12 Undo
 
-- Does: After Take, Took all or Skip, an Undo button returns the doses to pending for a few seconds.
+- Does: After Take, Took all or Skip, an Undo button returns the doses to pending for about 10 seconds, then goes away by itself.
 - Surfaces: ios, server
-- Check: phone: Took all → Undo → all four pending again, and stock is restored.
+- Check: phone: Took all → Undo → all four pending again, and stock is restored; Take and wait on Today → the Undo bar goes after about 10 seconds.
 
 ### TOD-13 A dose taken anywhere shows everywhere
 

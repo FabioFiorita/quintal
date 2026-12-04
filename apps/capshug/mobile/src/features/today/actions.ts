@@ -69,6 +69,7 @@ export function useDoseActions(now: string) {
 
   return {
     undoable,
+    undoEndsAt: undoable ? Date.parse(undoable.offeredAt) + undoForMilliseconds : null,
     dismissUndo: () => setOffered(undefined),
     take(row: DoseRow) {
       const { dose, medicine } = row;
