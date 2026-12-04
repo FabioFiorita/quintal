@@ -487,6 +487,9 @@ importers:
       '@capshug/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@capshug/server':
+        specifier: workspace:*
+        version: link:../server
       '@quintal/api':
         specifier: workspace:*
         version: link:../../../packages/api
@@ -503,9 +506,6 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@capshug/server':
-        specifier: workspace:*
-        version: link:../server
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4

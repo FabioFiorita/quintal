@@ -265,6 +265,8 @@ export const versionLimits: readonly VersionLimit[] = [
 
 const exactVersion = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const builtCode = /\.(?:[cm]?jsx?|d\.[cm]?ts)$/;
+const serverManifest = /^apps\/[^/]+\/server\/package\.json$/;
+const plainServerFile = /^\.\/(?!.*\.\.\/)(?:.*\/)?(?:domain|[^/]*\.pure)\.ts$/;
 
 function rejectedBy(name: string): Choice | undefined {
   return settledChoices.find(({ instead }) =>
@@ -334,6 +336,16 @@ export function dependencyProblems(
     for (const target of exportTargets(manifest.exports).filter((path) => builtCode.test(path))) {
       problems.push(
         `${manifest.path} exports ${target}. Packages export their TypeScript source, with no build step between packages. Point the export at the .ts or .tsx file.`,
+      );
+    }
+
+    const domainEntry =
+      serverManifest.test(manifest.path) && manifest.exports && typeof manifest.exports === "object"
+        ? (manifest.exports as Record<string, unknown>)["./domain"]
+        : undefined;
+    for (const target of exportTargets(domainEntry).filter((path) => !plainServerFile.test(path))) {
+      problems.push(
+        `${manifest.path} exports ./domain from ${target}. The owner decided on 2026-12-04 that a client's local adapter may run the server's ./domain entry, so it must stay plain TypeScript: a domain.ts or .pure.ts file inside the server, which the import-boundaries lint lets import only other domain.ts and .pure.ts files. Point ./domain at the server's root domain.ts and re-export the feature domain.ts and .pure.ts files from it.`,
       );
     }
   }

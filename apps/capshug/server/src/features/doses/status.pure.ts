@@ -23,10 +23,3 @@ export function doseState(dose: DoseRecord, now: string, windows: DoseWindows): 
   if (isMissedBy(dose, now)) return "missed";
   return minutesBetween(dose.dueAt, now) > windows.lateAfterMinutes ? "late" : "pending";
 }
-
-export function doseTiming(dose: DoseRecord, windows: DoseWindows): DoseTiming | null {
-  if (dose.status !== "taken" || dose.takenAt === null || dose.source !== "schedule") return null;
-  const minutesLate = minutesBetween(dose.dueAt, dose.takenAt);
-  if (minutesLate < -windows.earlyBeforeMinutes) return "early";
-  return minutesLate > windows.lateAfterMinutes ? "late" : "on_time";
-}

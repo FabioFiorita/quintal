@@ -88,6 +88,38 @@ const rejected = {
     'import "@example/server/testing";',
     "server/testing entry is for specs",
   ],
+  "client/src/features/doses/resolved.ts": [
+    'import { doseTiming } from "@example/server/domain";',
+    "Only a client's local adapter",
+  ],
+  "client/src/features/doses/day.ts": [
+    'export const load = () => import("@example/server/domain");',
+    "Only a client's local adapter",
+  ],
+  "client/src/features/medicines/adapters/local-store.ts": [
+    'export { readToday } from "@example/server/domain";',
+    "Only a client's local adapter",
+  ],
+  "client/src/features/medicines/adapters/local.ts": [
+    'import { createApp } from "@example/server";',
+    "only types from the server package",
+  ],
+  "client/src/features/doses/adapters/local.ts": [
+    'import "@example/server/testing";',
+    "server/testing entry is for specs",
+  ],
+  "client/src/features/doses/relative.ts": [
+    'import { readToday } from "../../../../server/domain.ts";',
+    "only types from the server package",
+  ],
+  "client/src/features/account/adapters/local.ts": [
+    'import { createTestApp } from "../../../../../server/testing.ts";',
+    "only types from the server package",
+  ],
+  "server/domain.ts": [
+    'export { medicineStore } from "./src/features/medicines/store.ts";',
+    "other domain.ts files and .pure.ts helpers",
+  ],
   "server/src/features/accounts/codes.ts": [
     'import { authenticatorCode } from "@quintal/auth/testing";',
     "is for specs and testing.ts files",
@@ -227,6 +259,11 @@ const accepted = {
   "client/server-reexport.ts": 'export type { App } from "@example/server";',
   "client/server-reexport-inline.ts": 'export { type App } from "@example/server";',
   "client/testing.spec.ts": 'import "@example/server/testing";',
+  "client/src/features/medicines/adapters/local.ts":
+    'import { readToday } from "@example/server/domain"; export const read = readToday;',
+  "client/src/features/doses/resolved.ts":
+    'import type { DoseRecord } from "@example/server/domain"; export type Probe = DoseRecord;',
+  "server/domain.ts": 'export { readToday } from "./src/features/doses/domain.ts";',
   "server/src/features/accounts/two-step.spec.ts":
     'export { authenticatorCode } from "@quintal/auth/testing";',
   "server/testing.ts": 'export { authenticatorCode } from "@quintal/auth/testing";',
