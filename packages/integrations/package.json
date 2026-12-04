@@ -1,0 +1,34 @@
+{
+  "name": "@quintal/integrations",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "exports": {
+    "./mobile": "./src/mobile/index.ts",
+    "./mobile/local": "./src/mobile/local.ts",
+    "./mobile/posthog": "./src/mobile/posthog.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@quintal/mobile-testing": "workspace:*",
+    "@types/react": "catalog:",
+    "expo": "catalog:",
+    "posthog-react-native": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "posthog-react-native": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:"
+  }
+}

@@ -1,5 +1,5 @@
 import { TastikApiError, TastikOfflineError } from "@tastik/client";
-import { limits } from "@tastik/contracts";
+import { limits, nameSchema } from "@tastik/contracts";
 import type { Translate } from "@tastik/i18n";
 
 export function problemMessage(
@@ -58,8 +58,8 @@ export function problemMessage(
 }
 
 export function validName(value: string): string | undefined {
-  const name = value.trim().replace(/\s+/g, " ");
-  return name.length >= 1 && name.length <= limits.nameLength ? name : undefined;
+  const parsed = nameSchema.safeParse(value);
+  return parsed.success ? parsed.data : undefined;
 }
 
 export function parseAmount(value: string): number | undefined {

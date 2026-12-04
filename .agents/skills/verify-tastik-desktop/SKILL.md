@@ -41,6 +41,9 @@ should print the address it stayed on.
 `deep-link tastik://lists/<id>` launches the app a second time with the link, the
 way the operating system hands one over, and the running window opens that list.
 macOS delivers links through `open-url` instead, which only a Mac can check.
+`upload`, `paste-file` and `drop-file` attach files as in the
+[web verifier](../verify-tastik-web/SKILL.md). `download` doesn't work over the
+debugging port; the desktop tests check that a download saves the same bytes.
 
 To check a release build, package it and start it packaged:
 

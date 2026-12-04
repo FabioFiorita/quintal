@@ -17,6 +17,7 @@ const sharedServer = "packages/*/src/server";
 const servers = `{${server},${sharedServer}}`;
 const besideServers = partsGlob(appParts.filter((part) => part !== "server"));
 const client = "apps/*/client";
+const localAdapter = `${client}/src/features/*/adapters/local.ts`;
 const frontend = partsGlob(frontendParts);
 const browser = partsGlob(browserParts);
 const app = `{apps/*/*,packages/*}/**/${source}`;
@@ -41,11 +42,11 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/src/integrations/{analytics,error-reporting}/posthog.ts" },
+    unless: { files: "packages/integrations/src/mobile/posthog.ts" },
     mode: "deny",
     modules: /^posthog-react-native(?:\/|$)/,
     message:
-      "Only mobile src/integrations/analytics/posthog.ts and src/integrations/error-reporting/posthog.ts may import the PostHog React Native SDK.",
+      "Only packages/integrations/src/mobile/posthog.ts imports the PostHog React Native SDK, so both phone apps send the same privacy-filtered events. A phone app passes its key, host and event list to createPostHogAnalytics and createPostHogErrorReporting from @quintal/integrations/mobile/posthog.",
   },
   {
     files: "**/*",
@@ -129,15 +130,23 @@ export const importBoundaries: readonly Boundary[] = [
     files: `${client}/**/${source}`,
     unless: { files: `${client}/**/*.spec.{ts,tsx}`, modules: /^@[^/]+\/server\/testing$/i },
     mode: "types-only",
-    modules: /^@[^/]+\/server(?:\/|$)/i,
+    modules: /^@[^/]+\/server(?:$|\/(?!domain$))|^(?:\.\.\/)+server(?:\/|$)/i,
     message:
-      "Client code may import only types from the server package. Use the product's contracts for values. The server/testing entry is for specs.",
+      "Client code may import only types from the server package, by its name (@<product>/server). Use the product's contracts for values. The server/testing entry is for specs.",
+  },
+  {
+    files: `${client}/**/${source}`,
+    unless: { files: localAdapter },
+    mode: "types-only",
+    modules: /^@[^/]+\/server\/domain$/i,
+    message:
+      "Only a client's local adapter (src/features/<feature>/adapters/local.ts) may import values from @<product>/server/domain. The owner decided on 2026-12-04 that the in-memory client runs the server's own plain-TypeScript rules so the two can't drift, and release builds refuse local adapters, so this code never ships to phones or browsers. Elsewhere, import types only and take shared values and rules from the product's contracts.",
   },
   {
     files: app,
     unless: { files: "**/{*.spec.{ts,tsx},testing.ts}" },
     mode: "deny",
-    modules: /^@quintal\/[^/]+\/testing$/,
+    modules: /^@quintal\/.+\/testing$/,
     message:
       "A shared package's testing entry, like @quintal/auth/testing, is for specs and testing.ts files. Product code never generates test values such as two-step codes.",
   },
@@ -175,7 +184,7 @@ export const importBoundaries: readonly Boundary[] = [
     unless: { files: "apps/*/mobile/{src/ui/**,metro.config.cjs}" },
     mode: "deny",
     modules:
-      /^(?:@expo\/ui|@quintal\/ui|nativewind|uniwind|react-native-reorderable-list|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
+      /^(?:@expo\/ui|@quintal\/ui|@react-native-community\/datetimepicker|nativewind|uniwind|react-native-reorderable-list|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
     message:
       "Import the mobile app's components from src/ui, which re-exports the shared parts from @quintal/ui/mobile. Only src/ui may import UI vendors.",
   },

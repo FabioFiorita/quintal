@@ -1,4 +1,8 @@
 import {
+  attachmentNameSchema,
+  attachmentSchema,
+  attachmentTypeSchema,
+  type Attachment,
   accountPreferencesSchema,
   createItemSchema,
   createListSchema,
@@ -46,7 +50,7 @@ import {
   type UpdateList,
 } from "@tastik/contracts";
 import type { z } from "zod";
-import type { TastikClient } from "../../../client.ts";
+import type { NewAttachment, TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { localAccount, type LocalAccountOptions } from "@quintal/auth/client/local";
 import { tastikAccount } from "../../account/setup.ts";
@@ -77,6 +81,8 @@ export interface TastikClientSources {
     itemsPerList: number;
     tagsPerList: number;
     searchResults: number;
+    attachmentBytes?: number;
+    storageBytes?: number;
   };
 }
 
@@ -90,11 +96,17 @@ export interface LocalTastikClientOptions
 }
 
 type Operation = keyof TastikClient;
-type StoredList = Omit<ListDetail, "itemCount" | "doneCount" | "items" | "tags" | "preferences"> & {
+type StoredList = Omit<
+  ListDetail,
+  "itemCount" | "doneCount" | "items" | "tags" | "attachments" | "preferences"
+> & {
   readonly records: readonly ItemRecord[];
   readonly tags: readonly Tag[];
+  readonly attachments: readonly StoredAttachment[];
   readonly preferences?: ListPreferences;
 };
+
+type StoredAttachment = Attachment & { readonly fileKey: string };
 
 function fail(status: number, error: ApiErrorCode): never {
   throw new TastikApiError(status, { error });
@@ -128,6 +140,9 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   const { listsPerAccount, itemsPerList } = options.limits ?? limits;
   const tagsPerList = options.limits?.tagsPerList ?? limits.tagsPerList;
   const searchResults = options.limits?.searchResults ?? limits.searchResults;
+  const attachmentBytes = options.limits?.attachmentBytes ?? limits.attachmentBytes;
+  const storageBytes = options.limits?.storageBytes ?? limits.storageBytes;
+  const files = new Map<string, Blob>();
   let lists: StoredList[] = [];
   let preferences: AccountPreferences = newAccountPreferences;
   const nextCall = new Map<Operation, () => Promise<void>>();
@@ -150,6 +165,11 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   );
   const subscription = localSubscription(options, runNext, () => account.requireAccount());
 
+  async function currentAccount() {
+    const session = await account.methods.session();
+    return { addedBy: session?.account.id ?? fail(401, "not_signed_in") };
+  }
+
   async function begin(operation: Operation) {
     await runNext(operation);
     account.requireAccount();
@@ -165,9 +185,39 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     return record ? itemOf(record) : fail(404, "item_not_found");
   }
 
+  function liveAttachments(list: StoredList) {
+    return list.attachments.filter(({ itemId }) =>
+      list.records.some((record) => record.id === itemId),
+    );
+  }
+
+  function storageUsed() {
+    return lists.flatMap(liveAttachments).reduce((total, { size }) => total + size, 0);
+  }
+
+  function ensureRoom(bytes: number) {
+    if (bytes > 0 && storageUsed() + bytes > storageBytes) fail(409, "storage_limit_exceeded");
+  }
+
+  function attachmentOf({ fileKey: _fileKey, ...attachment }: StoredAttachment): Attachment {
+    return attachment;
+  }
+
+  function findAttachment(list: StoredList, itemId: string, attachmentId: string) {
+    findItem(list, itemId);
+    return (
+      liveAttachments(list).find(
+        (attachment) => attachment.id === attachmentId && attachment.itemId === itemId,
+      ) ?? fail(404, "attachment_not_found")
+    );
+  }
+
   function detail({ records, tags, preferences: chosen, ...list }: StoredList): ListDetail {
     return counted({
       ...list,
+      attachments: liveAttachments({ ...list, records, tags, attachments: list.attachments }).map(
+        attachmentOf,
+      ),
       items: records.map(itemOf),
       tags: [...tags].sort((a, b) =>
         a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase()),
@@ -179,7 +229,13 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   }
 
   function summary(list: StoredList): List {
-    const { items: _items, tags: _tags, preferences: _preferences, ...rest } = detail(list);
+    const {
+      items: _items,
+      tags: _tags,
+      attachments: _attachments,
+      preferences: _preferences,
+      ...rest
+    } = detail(list);
     return rest;
   }
 
@@ -212,6 +268,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       updatedAt: createdAt,
       records: [],
       tags: [],
+      attachments: [],
     };
     lists = [list, ...lists];
     return checked(listSchema, summary(list));
@@ -262,6 +319,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     async deleteAccount() {
       await account.methods.deleteAccount();
       lists = [];
+      files.clear();
       preferences = newAccountPreferences;
     },
     lastEmail: account.lastEmail,
@@ -316,12 +374,16 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     async duplicateList(listId: string, input: DuplicateList) {
       await begin("duplicateList");
+      const { addedBy } = await currentAccount();
       const source = findList(listId);
       const { id, name } = parse(duplicateListSchema, input);
       if (lists.length >= listsPerAccount) fail(409, "list_limit_reached");
       if (lists.some((list) => list.id === id)) fail(409, "id_taken");
       const createdAt = now();
       const tagIds = new Map(source.tags.map((tag) => [tag.id, newId()]));
+      const itemIds = new Map(source.records.map((record) => [record.id, newId()]));
+      const copiedFiles = liveAttachments(source);
+      ensureRoom(copiedFiles.reduce((total, { size }) => total + size, 0));
       const copy: StoredList = {
         ...source,
         id,
@@ -331,9 +393,16 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
         tags: source.tags.map((tag) => ({ ...tag, id: tagIds.get(tag.id)! })),
         records: source.records.map((record) => ({
           ...record,
-          id: newId(),
+          id: itemIds.get(record.id)!,
           listId: id,
           tagId: record.tagId === null ? null : (tagIds.get(record.tagId) ?? null),
+        })),
+        attachments: copiedFiles.map((attachment) => ({
+          ...attachment,
+          id: newId(),
+          itemId: itemIds.get(attachment.itemId)!,
+          addedBy,
+          createdAt,
         })),
       };
       lists = [copy, ...lists];
@@ -531,6 +600,63 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
         ...list,
         updatedAt: now(),
         records: list.records.filter((record) => record.id !== itemId),
+      });
+    },
+    async addAttachment(listId: string, itemId: string, input: NewAttachment) {
+      await begin("addAttachment");
+      const { addedBy } = await currentAccount();
+      const name = parse(attachmentNameSchema, input.name);
+      const type = attachmentTypeSchema.parse(input.file.type);
+      if (input.file.size > attachmentBytes) fail(413, "file_too_large");
+      const list = findList(listId);
+      findItem(list, itemId);
+      const existing = lists
+        .flatMap((entry) => entry.attachments)
+        .find((attachment) => attachment.id === input.id);
+      if (existing) {
+        if (existing.itemId !== itemId) fail(409, "id_taken");
+        return checked(attachmentSchema, attachmentOf(existing));
+      }
+      ensureRoom(input.file.size);
+      const createdAt = now();
+      const attachment: StoredAttachment = {
+        id: input.id,
+        itemId,
+        name,
+        type,
+        size: input.file.size,
+        addedBy,
+        createdAt,
+        fileKey: input.id,
+      };
+      files.set(attachment.fileKey, new Blob([input.file], { type }));
+      replaceList({
+        ...list,
+        updatedAt: createdAt,
+        attachments: [...list.attachments, attachment],
+      });
+      return checked(attachmentSchema, attachmentOf(attachment));
+    },
+    async attachmentFile(
+      listId: string,
+      itemId: string,
+      attachmentId: string,
+      signal?: AbortSignal,
+    ) {
+      stopIfAborted(signal);
+      await begin("attachmentFile");
+      stopIfAborted(signal);
+      const { fileKey } = findAttachment(findList(listId), itemId, attachmentId);
+      return files.get(fileKey) ?? fail(404, "attachment_not_found");
+    },
+    async deleteAttachment(listId: string, itemId: string, attachmentId: string) {
+      await begin("deleteAttachment");
+      const list = findList(listId);
+      findAttachment(list, itemId, attachmentId);
+      replaceList({
+        ...list,
+        updatedAt: now(),
+        attachments: list.attachments.filter((attachment) => attachment.id !== attachmentId),
       });
     },
   } satisfies TastikClient & {

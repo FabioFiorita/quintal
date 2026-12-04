@@ -2,7 +2,7 @@ import { useCreateList, useNewId } from "@tastik/client";
 import { listKinds, type ListKind } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { useIntegrations } from "../../integrations/provider.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { Button, Choice, FormScreen, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { problemMessage, validName } from "../lists/problems.ts";
 

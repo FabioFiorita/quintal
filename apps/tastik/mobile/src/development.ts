@@ -1,9 +1,12 @@
+import { createAnalytics } from "./integrations/analytics/events.ts";
+import {
+  createLocalAnalytics,
+  createLocalErrorReporting,
+} from "@quintal/integrations/mobile/local";
 import type { TastikClient } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import { createLocalTastikClient } from "@tastik/client/local";
 import { randomUUID } from "expo-crypto";
-import { createLocalAnalytics } from "./integrations/analytics/local.ts";
-import { createLocalErrorReporting } from "./integrations/error-reporting/local.ts";
 import { createLocalHaptics } from "./integrations/haptics/local.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.tsx";
 import type { Integrations } from "./integrations/startup.ts";
@@ -14,8 +17,8 @@ export function developmentPurchases(locale: Locale) {
   return createLocalPurchases({ locale, onBought: () => localClient?.subscribe() }).purchases;
 }
 
-export function developmentIntegrations(): Omit<Integrations, "purchases"> {
-  const { analytics } = createLocalAnalytics((entry) =>
+export function developmentIntegrations(): Omit<Integrations, "purchases" | "files"> {
+  const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`TASTIK_ANALYTICS ${JSON.stringify(entry)}`),
   );
   const { reporting } = createLocalErrorReporting(({ error, where, fatal }) =>

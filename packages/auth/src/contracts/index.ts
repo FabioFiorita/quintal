@@ -1,6 +1,9 @@
 export {
   accountErrorCodes,
   appOriginHeader,
+  changeNameSchema,
+  displayNameLength,
+  displayNameSchema,
   credentialsSchema,
   emailErrorCodes,
   emailSchema,
@@ -16,6 +19,7 @@ export {
   twoFactorCookieHeader,
   twoFactorSetupSchema,
   type AccountErrorCode,
+  type ChangeName,
   type Credentials,
   type PasswordCheck,
   type RequestPasswordReset,

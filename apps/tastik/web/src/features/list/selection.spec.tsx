@@ -57,6 +57,40 @@ describe.each([1280, 320])("acting on several items at %i pixels", (width) => {
     await expect.element(page.getByRole("checkbox", { name: "Gym", exact: true })).toBeVisible();
   });
 
+  test.each([
+    {
+      locale: "en",
+      more: "More actions",
+      select: "Select items",
+      count: "Selected: 0",
+      done: "Done",
+    },
+    {
+      locale: "pt-BR",
+      more: "Mais ações",
+      select: "Selecionar itens",
+      count: "Selecionados: 0",
+      done: "Pronto",
+    },
+  ] as const)("keeps Done on the count's row in $locale", async ({ locale, ...label }) => {
+    const client = open("/", {
+      locale,
+      lists: [{ name: "Errands", kind: "simple", items: [{ name: "Post" }] }],
+    });
+    const [summary] = await client.listLists();
+    await state.router.router.navigate({
+      to: "/lists/$listId",
+      params: { listId: summary?.id ?? "" },
+    });
+    await page.getByRole("button", { name: label.more }).click();
+    await page.getByRole("menuitem", { name: label.select }).click();
+    const done = page.getByRole("button", { name: label.done, exact: true });
+    await expect.element(done).toBeVisible();
+    expect(done.element().getBoundingClientRect().top).toBeLessThan(
+      page.getByText(label.count).element().getBoundingClientRect().bottom,
+    );
+  });
+
   test("duplicates and tags the selection, and clears the tag", async () => {
     const homeId = crypto.randomUUID();
     const { items } = await openList(

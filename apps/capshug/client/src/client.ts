@@ -1,0 +1,34 @@
+import type { AccountClient } from "@quintal/auth/client";
+import type {
+  CourseEnd,
+  CreateMedicine,
+  DoseChanges,
+  DoseVersions,
+  Medicine,
+  Medicines,
+  PauseMedicine,
+  StockMovementInput,
+  TakeAsNeeded,
+  TakeDoses,
+  Today,
+  UpdateMedicine,
+} from "@capshug/contracts";
+
+export interface CapshugClient extends AccountClient {
+  readonly newId: () => string;
+  listMedicines(signal?: AbortSignal): Promise<Medicines>;
+  createMedicine(input: CreateMedicine): Promise<Medicine>;
+  updateMedicine(medicineId: string, input: UpdateMedicine): Promise<Medicine>;
+  deleteMedicine(medicineId: string): Promise<void>;
+  pauseMedicine(medicineId: string, input: PauseMedicine): Promise<Medicine>;
+  resumeMedicine(medicineId: string): Promise<Medicine>;
+  archiveMedicine(medicineId: string): Promise<Medicine>;
+  restoreMedicine(medicineId: string): Promise<Medicine>;
+  setCourseEnd(medicineId: string, input: CourseEnd): Promise<Medicine>;
+  recordStock(medicineId: string, input: StockMovementInput): Promise<Medicine>;
+  day(date: string, signal?: AbortSignal): Promise<Today>;
+  takeDoses(input: TakeDoses): Promise<DoseChanges>;
+  skipDoses(input: DoseVersions): Promise<DoseChanges>;
+  undoDoses(input: DoseVersions): Promise<DoseChanges>;
+  takeAsNeeded(medicineId: string, input: TakeAsNeeded): Promise<DoseChanges>;
+}

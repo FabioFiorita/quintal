@@ -303,6 +303,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -312,6 +315,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -345,6 +349,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -354,6 +361,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -387,6 +395,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -396,6 +407,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -597,6 +609,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -606,6 +621,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -639,6 +655,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -648,6 +667,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -681,6 +701,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -690,6 +713,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -701,7 +725,7 @@
             }
           },
           "409": {
-            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
+            "description": "A fair-use limit or the storage cap was reached, the id is already used, or the item changed since the edit began",
             "content": {
               "application/json": {
                 "schema": {
@@ -723,6 +747,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -732,6 +759,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -765,6 +793,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -774,6 +805,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -807,6 +839,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -816,6 +851,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -1186,6 +1222,46 @@
                       },
                       "maxItems": 5000
                     },
+                    "attachments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "itemId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The file's media type, such as image/png."
+                          },
+                          "size": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 26214400,
+                            "description": "In bytes."
+                          },
+                          "addedBy": {
+                            "type": "string",
+                            "description": "The account that added the file to this list."
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["id", "itemId", "name", "type", "size", "addedBy", "createdAt"]
+                      },
+                      "default": [],
+                      "description": "The files on the list's items, oldest first."
+                    },
                     "tags": {
                       "type": "array",
                       "items": {
@@ -1271,6 +1347,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1280,6 +1359,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -1313,6 +1393,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1322,6 +1405,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -1333,7 +1417,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -1355,6 +1439,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1364,6 +1451,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -1397,6 +1485,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1406,6 +1497,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -1611,6 +1703,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1620,6 +1715,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -1653,6 +1749,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1662,6 +1761,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -1695,6 +1795,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1704,6 +1807,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -1715,7 +1819,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -1737,6 +1841,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1746,6 +1853,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -1779,6 +1887,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1788,6 +1899,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -1821,6 +1933,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1830,6 +1945,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -1880,6 +1996,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1889,6 +2008,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -1922,6 +2042,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1931,6 +2054,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -1942,7 +2066,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -1964,6 +2088,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -1973,6 +2100,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2006,6 +2134,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2015,6 +2146,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2048,6 +2180,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2057,6 +2192,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2223,6 +2359,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2232,6 +2371,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2265,6 +2405,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2274,6 +2417,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2307,6 +2451,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2316,6 +2463,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2327,7 +2475,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -2349,6 +2497,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2358,6 +2509,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2369,7 +2521,7 @@
             }
           },
           "409": {
-            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
+            "description": "A fair-use limit or the storage cap was reached, the id is already used, or the item changed since the edit began",
             "content": {
               "application/json": {
                 "schema": {
@@ -2391,6 +2543,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2400,6 +2555,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2433,6 +2589,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2442,6 +2601,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2475,6 +2635,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2484,6 +2647,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2590,6 +2754,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2599,6 +2766,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2632,6 +2800,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2641,6 +2812,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2674,6 +2846,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2683,6 +2858,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2694,7 +2870,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -2716,6 +2892,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2725,6 +2904,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2758,6 +2938,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2767,6 +2950,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2800,6 +2984,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2809,6 +2996,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2879,6 +3067,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2888,6 +3079,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2921,6 +3113,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2930,6 +3125,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -2963,6 +3159,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -2972,6 +3171,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -3070,6 +3270,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3079,6 +3282,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -3112,6 +3316,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3121,6 +3328,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -3154,6 +3362,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3163,6 +3374,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -3196,6 +3408,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3205,6 +3420,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -3238,6 +3454,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3247,6 +3466,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -3628,6 +3848,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3637,6 +3860,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -3670,6 +3894,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3679,6 +3906,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -3712,6 +3940,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3721,6 +3952,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -3732,7 +3964,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -3754,6 +3986,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3763,6 +3998,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -3774,7 +4010,7 @@
             }
           },
           "409": {
-            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
+            "description": "A fair-use limit or the storage cap was reached, the id is already used, or the item changed since the edit began",
             "content": {
               "application/json": {
                 "schema": {
@@ -3796,6 +4032,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3805,6 +4044,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -3838,6 +4078,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3847,6 +4090,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -3880,6 +4124,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -3889,6 +4136,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -4277,6 +4525,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4286,6 +4537,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -4319,6 +4571,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4328,6 +4583,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -4361,6 +4617,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4370,6 +4629,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -4381,7 +4641,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -4403,6 +4663,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4412,6 +4675,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -4423,7 +4687,7 @@
             }
           },
           "409": {
-            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
+            "description": "A fair-use limit or the storage cap was reached, the id is already used, or the item changed since the edit began",
             "content": {
               "application/json": {
                 "schema": {
@@ -4445,6 +4709,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4454,6 +4721,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -4487,6 +4755,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4496,6 +4767,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -4529,6 +4801,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4538,6 +4813,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -4596,6 +4872,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4605,6 +4884,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -4638,6 +4918,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4647,6 +4930,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -4658,7 +4942,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -4680,6 +4964,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4689,6 +4976,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -4722,6 +5010,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4731,6 +5022,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -4764,6 +5056,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -4773,6 +5068,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -5174,6 +5470,46 @@
                       },
                       "maxItems": 5000
                     },
+                    "attachments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "itemId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The file's media type, such as image/png."
+                          },
+                          "size": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 26214400,
+                            "description": "In bytes."
+                          },
+                          "addedBy": {
+                            "type": "string",
+                            "description": "The account that added the file to this list."
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["id", "itemId", "name", "type", "size", "addedBy", "createdAt"]
+                      },
+                      "default": [],
+                      "description": "The files on the list's items, oldest first."
+                    },
                     "tags": {
                       "type": "array",
                       "items": {
@@ -5259,6 +5595,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5268,6 +5607,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -5301,6 +5641,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5310,6 +5653,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -5343,6 +5687,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5352,6 +5699,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -5363,7 +5711,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -5385,6 +5733,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5394,6 +5745,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -5427,6 +5779,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5436,6 +5791,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -5469,6 +5825,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5478,6 +5837,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -5823,6 +6183,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5832,6 +6195,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -5865,6 +6229,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5874,6 +6241,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -5907,6 +6275,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5916,6 +6287,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -5927,7 +6299,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -5949,6 +6321,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -5958,6 +6333,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -5969,7 +6345,7 @@
             }
           },
           "409": {
-            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
+            "description": "A fair-use limit or the storage cap was reached, the id is already used, or the item changed since the edit began",
             "content": {
               "application/json": {
                 "schema": {
@@ -5991,6 +6367,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6000,6 +6379,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -6033,6 +6413,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6042,6 +6425,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -6075,6 +6459,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6084,6 +6471,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -6572,6 +6960,46 @@
                       },
                       "maxItems": 5000
                     },
+                    "attachments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "itemId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The file's media type, such as image/png."
+                          },
+                          "size": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 26214400,
+                            "description": "In bytes."
+                          },
+                          "addedBy": {
+                            "type": "string",
+                            "description": "The account that added the file to this list."
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["id", "itemId", "name", "type", "size", "addedBy", "createdAt"]
+                      },
+                      "default": [],
+                      "description": "The files on the list's items, oldest first."
+                    },
                     "tags": {
                       "type": "array",
                       "items": {
@@ -6657,6 +7085,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6666,6 +7097,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -6699,6 +7131,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6708,6 +7143,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -6741,6 +7177,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6750,6 +7189,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -6761,7 +7201,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -6783,6 +7223,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6792,6 +7235,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -6825,6 +7269,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6834,6 +7281,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -6867,6 +7315,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -6876,6 +7327,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -7419,6 +7871,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -7428,6 +7883,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -7461,6 +7917,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -7470,6 +7929,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -7503,6 +7963,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -7512,6 +7975,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -7545,6 +8009,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -7554,6 +8021,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -7645,6 +8113,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -7654,6 +8125,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -7687,6 +8159,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -7696,6 +8171,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -7729,6 +8205,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -7738,6 +8217,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -7749,7 +8229,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -7771,6 +8251,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -7780,6 +8263,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -7791,7 +8275,7 @@
             }
           },
           "409": {
-            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
+            "description": "A fair-use limit or the storage cap was reached, the id is already used, or the item changed since the edit began",
             "content": {
               "application/json": {
                 "schema": {
@@ -7813,6 +8297,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -7822,6 +8309,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -7855,6 +8343,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -7864,6 +8355,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -7897,6 +8389,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -7906,6 +8401,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -8000,6 +8496,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -8009,6 +8508,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -8042,6 +8542,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -8051,6 +8554,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -8084,6 +8588,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -8093,6 +8600,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -8104,7 +8612,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -8126,6 +8634,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -8135,6 +8646,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -8146,7 +8658,7 @@
             }
           },
           "409": {
-            "description": "A fair-use limit was reached, the id is already used, or the item changed since the edit began",
+            "description": "A fair-use limit or the storage cap was reached, the id is already used, or the item changed since the edit began",
             "content": {
               "application/json": {
                 "schema": {
@@ -8168,6 +8680,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -8177,6 +8692,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -8210,6 +8726,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -8219,6 +8738,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -8252,6 +8772,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -8261,6 +8784,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -8319,6 +8843,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -8328,6 +8855,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -8361,6 +8889,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -8370,6 +8901,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -8381,7 +8913,7 @@
             }
           },
           "404": {
-            "description": "The list, item or tag doesn't exist for this account",
+            "description": "The list, item, tag or attachment doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -8403,6 +8935,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -8412,6 +8947,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -8445,6 +8981,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -8454,6 +8993,7 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -8487,6 +9027,9 @@
                         "tag_not_found",
                         "tag_name_taken",
                         "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
                         "invalid_email",
                         "invalid_password",
                         "email_taken",
@@ -8496,6 +9039,966 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lists/{listId}/items/{itemId}/attachments/{attachmentId}": {
+      "put": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "listId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "itemId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Made by the device, so sending the same file twice returns the attachment made first."
+            },
+            "required": true,
+            "description": "Made by the device, so sending the same file twice returns the attachment made first.",
+            "name": "attachmentId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "The file's name, 1–255 characters."
+            },
+            "required": true,
+            "description": "The file's name, 1–255 characters.",
+            "name": "name",
+            "in": "query"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The file's bytes, with its media type as Content-Type and its size as Content-Length. Sending the same id again returns the attachment made first.",
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The file is stored on the item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "itemId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "The file's media type, such as image/png."
+                    },
+                    "size": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 26214400,
+                      "description": "In bytes."
+                    },
+                    "addedBy": {
+                      "type": "string",
+                      "description": "The account that added the file to this list."
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": ["id", "itemId", "name", "type", "size", "addedBy", "createdAt"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the item's kind doesn't belong in the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The list, item, tag or attachment doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A fair-use limit or the storage cap was reached, the id is already used, or the item changed since the edit began",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is larger than 25 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "listId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "itemId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "attachmentId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The attachment is gone for everyone; the stored file is removed later"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The list, item, tag or attachment doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lists/{listId}/items/{itemId}/attachments/{attachmentId}/file": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "listId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "itemId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "attachmentId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file's bytes, always as a download: it never runs or renders on the app's own origin.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The list, item, tag or attachment doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
                         "subscription_required",
                         "subscription_check_failed"
                       ]

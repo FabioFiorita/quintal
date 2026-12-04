@@ -1,5 +1,6 @@
 import type {
   AccountErrorCode,
+  ChangeName,
   Credentials,
   PasswordCheck,
   RequestPasswordReset,
@@ -22,6 +23,7 @@ export interface AccountClient {
   requestPasswordReset(input: RequestPasswordReset): Promise<void>;
   resetPassword(input: ResetPassword): Promise<void>;
   resendVerification(): Promise<void>;
+  changeName(input: ChangeName): Promise<Session>;
   signOut(): Promise<void>;
   signOutEverywhere(): Promise<void>;
   deleteAccount(): Promise<void>;

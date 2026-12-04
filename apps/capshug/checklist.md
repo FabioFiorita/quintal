@@ -243,9 +243,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### MED-6 Quick actions on a pack
 
-- Does: A long press offers Edit, Refill, Treatment limit, Pause or Resume, Archive and Delete; a swipe offers Pause or Resume, Archive and Delete.
+- Does: A long press offers Edit, Refill, Correct stock, Treatment limit, Pause or Resume, Archive and Delete; a swipe offers Pause or Resume, Archive and Delete.
 - Surfaces: ios
-- Check: phone: long-press a pack → all six actions → Archive moves it out of the list.
+- Check: phone: long-press a pack → all seven actions → Archive moves it out of the list.
 
 ## Schedules
 
@@ -381,7 +381,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### TOD-7 Very late: take or use the next dose
 
-- Does: After 90% of the gap to the next dose, Take offers "Take anyway" or "Skip and use next dose".
+- Does: After 90% of the gap to the next dose, Take offers "Take anyway" or "Skip and use next dose". A dose whose next one is further away, such as a weekly dose the morning after, is taken straight away.
 - Surfaces: ios
 - Check: phone: every 8 hours, at 7 h 30 min late → both choices; "Skip and use next dose" → skipped.
 

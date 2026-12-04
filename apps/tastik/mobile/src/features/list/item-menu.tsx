@@ -31,7 +31,7 @@ export function ItemMenu({
     action();
   };
   const copies = [
-    { label: t("item.copyTitle"), text: item.name },
+    { label: t("item.copyName"), text: item.name },
     { label: t("item.copyNotes"), text: item.notes || undefined },
     { label: t("item.copyLink"), text: item.url ?? undefined },
     { label: t("item.copyValue"), text: value },

@@ -1,0 +1,92 @@
+@import "tailwindcss";
+@import "uniwind";
+@source "../../../../../packages/*/src/mobile/**/*.{ts,tsx}";
+@source "../**/*.{ts,tsx}";
+
+@layer theme {
+  :root {
+    --radius: 0.875rem;
+
+    @variant light {
+      --background: #fbf8ff;
+      --foreground: #1d1533;
+      --card: #ffffff;
+      --primary: #6d3be6;
+      --primary-foreground: #ffffff;
+      --accent: #ff6f61;
+      --muted: #f1ecfa;
+      --muted-foreground: #6b6385;
+      --destructive: #c8283a;
+      --border: #e6e1ef;
+      --input: #ddd6ea;
+      --running-low: #b45309;
+      --medicine-red: #ef4444;
+      --medicine-orange: #f97316;
+      --medicine-amber: #f59e0b;
+      --medicine-green: #22c55e;
+      --medicine-teal: #14b8a6;
+      --medicine-sky: #0ea5e9;
+      --medicine-blue: #3b82f6;
+      --medicine-violet: #8b5cf6;
+      --medicine-pink: #ec4899;
+      --medicine-stone: #78716c;
+    }
+
+    @variant dark {
+      --background: #140f21;
+      --foreground: #f2eefb;
+      --card: #1e1730;
+      --primary: #6d3be6;
+      --primary-foreground: #ffffff;
+      --accent: #ff8e80;
+      --muted: #251e39;
+      --muted-foreground: #a79dc2;
+      --destructive: #ff5c72;
+      --border: #2e2645;
+      --input: #3a3154;
+      --running-low: #fbbf24;
+      --medicine-red: #f87171;
+      --medicine-orange: #fb923c;
+      --medicine-amber: #fbbf24;
+      --medicine-green: #4ade80;
+      --medicine-teal: #2dd4bf;
+      --medicine-sky: #38bdf8;
+      --medicine-blue: #60a5fa;
+      --medicine-violet: #a78bfa;
+      --medicine-pink: #f472b6;
+      --medicine-stone: #a8a29e;
+    }
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-running-low: var(--running-low);
+  --color-medicine-red: var(--medicine-red);
+  --color-medicine-orange: var(--medicine-orange);
+  --color-medicine-amber: var(--medicine-amber);
+  --color-medicine-green: var(--medicine-green);
+  --color-medicine-teal: var(--medicine-teal);
+  --color-medicine-sky: var(--medicine-sky);
+  --color-medicine-blue: var(--medicine-blue);
+  --color-medicine-violet: var(--medicine-violet);
+  --color-medicine-pink: var(--medicine-pink);
+  --color-medicine-stone: var(--medicine-stone);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@theme {
+  --font-sans: "System";
+}

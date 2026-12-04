@@ -1,22 +1,25 @@
-import { useDeleteItem, useUpdateItem } from "@tastik/client";
+import { useDeleteItem, useUpdateItem, type AttachmentBadge as Badge } from "@tastik/client";
 import { limits, stages, type Item } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { XIcon } from "../../ui/icons.ts";
+import { ArrowRightIcon, XIcon } from "../../ui/icons.ts";
 import { useLanguage } from "../../language.tsx";
 import { AmountInput } from "../../ui/amount-input.tsx";
 import { Button } from "../../ui/shadcn/button.tsx";
 import { Checkbox } from "../../ui/shadcn/checkbox.tsx";
 import { ReorderHandle, ReorderItem } from "../../ui/reorder-list.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
+import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemMenu } from "./item-menu.tsx";
 
 export function ItemRow({
   item,
+  attachments,
   hideCheckbox,
   reorderHint,
   onEdit,
 }: {
   item: Item;
+  attachments: Badge | undefined;
   hideCheckbox: boolean;
   reorderHint?: string;
   onEdit: () => void;
@@ -43,7 +46,7 @@ export function ItemRow({
           aria-label={item.name}
         />
       )}
-      <div className="grid min-w-24 flex-1">
+      <div className="grid min-w-20 flex-1">
         <button
           type="button"
           onClick={onEdit}
@@ -69,6 +72,7 @@ export function ItemRow({
           </a>
         )}
       </div>
+      <AttachmentBadge badge={attachments} />
       {item.kind === "stepper" ? (
         <Stepper
           value={item.count}
@@ -103,8 +107,9 @@ export function ItemRow({
             next: t(`try.stage.${nextStage}`),
           })}
         >
+          <ArrowRightIcon aria-hidden="true" />
           <span key={item.stage} className="inline-block animate-settle">
-            {t(`try.stage.${item.stage}`)}
+            {t(`try.stage.${nextStage}`)}
           </span>
         </Button>
       ) : null}

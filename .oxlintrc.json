@@ -29,10 +29,41 @@
       }
     },
     {
+      "files": [
+        "apps/*/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
+        "packages/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"
+      ],
+      "excludeFiles": [
+        "**/*.spec.{ts,tsx}",
+        "**/testing.ts",
+        "packages/api/src/client/changes.ts",
+        "packages/auth/src/client/session.ts"
+      ],
+      "rules": {
+        "product-rules/cached-writes": "error"
+      }
+    },
+    {
       "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
         "product-rules/scroll-insets": "error"
+      }
+    },
+    {
+      "files": ["apps/*/web/src/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/ui/shadcn/dialog.tsx"],
+                "message": "Import dialogs from src/ui/dialog.tsx. Its DialogContent takes the close button's name in the reader's language, while shadcn's names it \"Close\" in English for everyone."
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -198,6 +229,7 @@
     {
       "files": [
         "apps/*/{mobile,client,contracts,i18n}/src/**/*.{ts,tsx}",
+        "apps/*/server/**/{domain,*.pure}.ts",
         "packages/*/src/contracts/**/*.{ts,tsx}",
         "packages/*/src/client/**/*.{ts,tsx}",
         "packages/*/src/mobile/**/*.{ts,tsx}"

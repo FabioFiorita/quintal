@@ -131,7 +131,7 @@ test("Check again records the answer", async () => {
       { active: true, expiresAt: null },
     ],
   });
-  const checkAgain = page.getByRole("button", { name: "Already subscribed? Check again" });
+  const checkAgain = page.getByRole("link", { name: "Already subscribed? Check again" });
   await checkAgain.click();
   await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
   await checkAgain.click();

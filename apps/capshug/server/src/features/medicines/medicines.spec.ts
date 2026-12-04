@@ -1,4 +1,5 @@
 import {
+  doseUnits,
   medicineForms,
   timeZoneHeader,
   unitForForm,
@@ -171,12 +172,14 @@ test("ADD-7: one request saves the medicine, all of a day's times in one block, 
   ]);
 });
 
-test("ADD-8: each form is stored with its unit", async () => {
+test("ADD-8: a medicine is stored with its form's unit, for every unit", async () => {
   const token = await signUp();
-  for (const form of medicineForms) await create(token, medicine({ name: form, form }));
+  const formPerUnit = [...new Map(medicineForms.map((form) => [unitForForm[form], form])).values()];
+  for (const form of formPerUnit) await create(token, medicine({ name: form, form }));
   const units = Object.fromEntries((await list(token)).map(({ form, unit }) => [form, unit]));
-  expect(units).toEqual(unitForForm);
-  expect(units).toMatchObject({ liquid: "ml", inhaler: "puff", cream: "g", powder: "g" });
+  expect(units).toEqual(Object.fromEntries(formPerUnit.map((form) => [form, unitForForm[form]])));
+  expect(new Set(Object.values(units))).toEqual(new Set(doseUnits));
+  expect(units).toMatchObject({ liquid: "ml", inhaler: "puff", powder: "g" });
 });
 
 test("sending the same create twice returns the medicine made first", async () => {

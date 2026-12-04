@@ -7,5 +7,5 @@
     "types": ["node", "react-native", "expo/types"],
     "skipLibCheck": true
   },
-  "include": ["src", "app.config.ts", ".expo/types/**/*.ts", "expo-env.d.ts"]
+  "include": ["src", "app.config.ts", "features.ts", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }

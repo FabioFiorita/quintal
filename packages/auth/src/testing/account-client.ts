@@ -89,6 +89,23 @@ export function testAccountClient<Client extends AccountClient>(
       expect((await client.session())?.account.emailVerified).toBe(true);
     });
 
+    test("keeps the display name given once, tidied, on every device", async () => {
+      const { client, freshDevice } = await signedOut();
+      expect((await client.signUp(ada)).account.name).toBe("");
+      await rejectsWith(client.changeName({ name: "   " }), 400, "invalid_name");
+      await rejectsWith(client.changeName({ name: "a".repeat(61) }), 400, "invalid_name");
+      const session = await client.changeName({ name: "  Ada \t Lovelace " });
+      expect(session.account.name).toBe("Ada Lovelace");
+      expect(await client.session()).toEqual(session);
+      const phone = freshDevice();
+      expect(await phone.signIn(ada)).toMatchObject({ account: { name: "Ada Lovelace" } });
+    });
+
+    test("asks for a sign-in before changing the name", async () => {
+      const { client } = await signedOut();
+      await rejectsWith(client.changeName({ name: "Ada" }), 401, "not_signed_in");
+    });
+
     test("resets a forgotten password once, and the old password stops working", async () => {
       const { client, lastMail } = await signedOut();
       await client.signUp(ada);

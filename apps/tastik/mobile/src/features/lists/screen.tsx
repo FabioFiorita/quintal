@@ -37,8 +37,10 @@ function ListCard({ list }: { list: List }) {
             {list.name}
           </Text>
           <Text variant="quiet">
-            {t(`try.kind.${list.kind}`)} ·{" "}
-            {t("try.progress", { done: list.doneCount, total: list.itemCount })}
+            {t(`try.kind.${list.kind}`)}
+            {list.itemCount === 0
+              ? null
+              : ` · ${t("try.progress", { done: list.doneCount, total: list.itemCount })}`}
           </Text>
         </View>
         <Icon name="next" tone="quiet" />

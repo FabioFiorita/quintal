@@ -1,6 +1,12 @@
+import {
+  type CachedChange,
+  changeCachedQuery,
+  refreshAfterLastChange,
+  restoreCachedQuery,
+  retryTransient,
+} from "@quintal/api/client";
 import type { ListDetail } from "@tastik/contracts";
 import type { QueryClient } from "@tanstack/react-query";
-import { isTransient } from "../../errors.ts";
 
 export const listsKey = ["tastik", "lists"] as const;
 
@@ -10,24 +16,20 @@ export function listKey(listId: string) {
   return [...listsKey, listId] as const;
 }
 
-export async function changeCachedList(
+export function changeCachedList(
   queryClient: QueryClient,
   listId: string,
   change: (detail: ListDetail) => ListDetail,
 ) {
-  const key = listKey(listId);
-  await queryClient.cancelQueries({ queryKey: key });
-  const previous = queryClient.getQueryData<ListDetail>(key);
-  if (previous) queryClient.setQueryData(key, change(previous));
-  return { previous };
+  return changeCachedQuery(queryClient, listKey(listId), change);
 }
 
 export function restoreCachedList(
   queryClient: QueryClient,
   listId: string,
-  snapshot: { previous?: ListDetail } | undefined,
+  change: CachedChange<ListDetail> | undefined,
 ) {
-  if (snapshot?.previous) queryClient.setQueryData(listKey(listId), snapshot.previous);
+  restoreCachedQuery(queryClient, listKey(listId), change);
 }
 
 export function refreshLists(queryClient: QueryClient) {
@@ -38,12 +40,6 @@ export const itemChange = {
   mutationKey: ["tastik", "item-change"],
   scope: { id: "tastik-item-change" },
 } as const;
-
-export const queuedRetries = 3;
-
-function retryTransient(failureCount: number, error: unknown) {
-  return failureCount < queuedRetries && isTransient(error);
-}
 
 export const addItemChange = {
   mutationKey: [...itemChange.mutationKey, "add"],
@@ -62,6 +58,7 @@ export const listChange = {
 } as const;
 
 export function refreshAfterItemChange(queryClient: QueryClient) {
-  if (queryClient.isMutating({ mutationKey: itemChange.mutationKey }) > 1) return;
-  return refreshLists(queryClient);
+  return refreshAfterLastChange(queryClient, itemChange.mutationKey, () =>
+    refreshLists(queryClient),
+  );
 }

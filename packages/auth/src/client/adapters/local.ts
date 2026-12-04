@@ -1,10 +1,12 @@
 import {
+  changeNameSchema,
   credentialsSchema,
   emailSchema,
   passwordCheckSchema,
   requestPasswordResetSchema,
   resetPasswordSchema,
   twoFactorCodeSchema,
+  type ChangeName,
   type Credentials,
   type PasswordCheck,
   type RequestPasswordReset,
@@ -41,6 +43,7 @@ export interface LocalAccountProduct extends AccountProduct {
 
 interface LocalAccount {
   id: string;
+  name: string;
   password: string;
   verified: boolean;
   sessions: number;
@@ -88,6 +91,7 @@ export function localAccount(
     created += 1;
     const account: LocalAccount = {
       id: `local-${created}`,
+      name: "",
       password: localPassword,
       verified,
       sessions: 0,
@@ -112,6 +116,7 @@ export function localAccount(
     account: {
       id: account.id,
       email,
+      name: account.name,
       emailVerified: account.verified,
       twoFactorEnabled: account.twoFactor === "on",
     },
@@ -238,6 +243,15 @@ export function localAccount(
       const now = current();
       if (!now) fail(401, "not_signed_in");
       sendVerification(now.email);
+    },
+    async changeName(input: ChangeName) {
+      await runNext("changeName");
+      const now = current();
+      if (!now) fail(401, "not_signed_in");
+      const parsed = changeNameSchema.safeParse(input);
+      if (!parsed.success) fail(400, "invalid_name");
+      now.account.name = parsed.data.name;
+      return session(now);
     },
     async signOut() {
       await runNext("signOut");

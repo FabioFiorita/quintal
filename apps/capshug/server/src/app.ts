@@ -9,7 +9,7 @@ import { skipDosesRoute } from "./features/doses/routes/skip-doses.ts";
 import { takeAsNeededRoute } from "./features/doses/routes/take-as-needed.ts";
 import { takeDosesRoute } from "./features/doses/routes/take-doses.ts";
 import { undoDosesRoute } from "./features/doses/routes/undo-doses.ts";
-import { MedicinesError } from "./features/medicines/domain.ts";
+import { MedicinesError, statusFor } from "./features/medicines/domain.ts";
 import { archiveMedicineRoute } from "./features/medicines/routes/archive-medicine.ts";
 import { createMedicineRoute } from "./features/medicines/routes/create-medicine.ts";
 import { deleteMedicineRoute } from "./features/medicines/routes/delete-medicine.ts";
@@ -19,7 +19,7 @@ import { recordStockRoute } from "./features/medicines/routes/record-stock.ts";
 import { restoreMedicineRoute } from "./features/medicines/routes/restore-medicine.ts";
 import { resumeMedicineRoute } from "./features/medicines/routes/resume-medicine.ts";
 import { setCourseEndRoute } from "./features/medicines/routes/set-course-end.ts";
-import { statusFor, type MedicinesDependencies } from "./features/medicines/routes/shared.ts";
+import type { MedicinesDependencies } from "./features/medicines/routes/shared.ts";
 import { updateMedicineRoute } from "./features/medicines/routes/update-medicine.ts";
 
 export function createApp() {

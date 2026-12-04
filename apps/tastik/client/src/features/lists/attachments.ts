@@ -1,0 +1,175 @@
+import { limits, type Attachment } from "@tastik/contracts";
+import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import type { NewAttachment, TastikClient } from "../../client.ts";
+import { TastikApiError, TastikOfflineError } from "../../errors.ts";
+import { useNewId, useTastikClient } from "../../provider.ts";
+import { changeCachedList, refreshLists, restoreCachedList } from "./keys.ts";
+
+const viewableImageTypes = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/gif",
+  "image/webp",
+  "image/avif",
+  "image/heic",
+  "image/heif",
+  "image/bmp",
+]);
+
+export function isImage(attachment: Pick<Attachment, "type">) {
+  return viewableImageTypes.has(attachment.type);
+}
+
+export interface AttachmentBadge {
+  readonly count: number;
+  readonly image: boolean;
+}
+
+export function attachmentsOf(attachments: readonly Attachment[], itemId: string) {
+  return attachments.filter((attachment) => attachment.itemId === itemId);
+}
+
+export function attachmentBadge(
+  attachments: readonly Attachment[],
+  itemId: string,
+): AttachmentBadge | undefined {
+  const own = attachmentsOf(attachments, itemId);
+  if (own.length === 0) return undefined;
+  return { count: own.length, image: own.some(isImage) };
+}
+
+const attachmentChange = { mutationKey: ["tastik", "attachment-change"] } as const;
+
+export interface AddAttachmentVariables {
+  readonly listId: string;
+  readonly itemId: string;
+  readonly attachment: NewAttachment;
+}
+
+export function addAttachmentMutationOptions(client: TastikClient) {
+  return mutationOptions({
+    ...attachmentChange,
+    mutationFn: ({ listId, itemId, attachment }: AddAttachmentVariables) =>
+      client.addAttachment(listId, itemId, attachment),
+    onSuccess: async (added, { listId }, _result, { client: queryClient }) => {
+      await changeCachedList(queryClient, listId, (detail) => ({
+        ...detail,
+        attachments: [
+          ...detail.attachments.filter((attachment) => attachment.id !== added.id),
+          added,
+        ],
+      }));
+      await refreshLists(queryClient);
+    },
+  });
+}
+
+export function useAddAttachment() {
+  return useMutation(addAttachmentMutationOptions(useTastikClient()));
+}
+
+export interface FileToAttach {
+  readonly name: string;
+  readonly file: Blob;
+}
+
+export type AttachProblemCode = "too_large" | "storage_full" | "offline" | "failed";
+
+export interface AttachProblem {
+  readonly name: string;
+  readonly code: AttachProblemCode;
+}
+
+function attachProblemCode(error: unknown): AttachProblemCode {
+  if (error instanceof TastikOfflineError) return "offline";
+  const code = error instanceof TastikApiError ? error.body.error : undefined;
+  if (code === "file_too_large") return "too_large";
+  if (code === "storage_limit_exceeded") return "storage_full";
+  return "failed";
+}
+
+export function useAttachFiles(listId: string, itemId: string) {
+  const addition = useAddAttachment();
+  const newId = useNewId();
+  const [adding, setAdding] = useState<readonly { id: string; name: string }[]>([]);
+  const [problems, setProblems] = useState<readonly AttachProblem[]>([]);
+
+  async function attachOne({ name: given, file }: FileToAttach) {
+    const name = given.trim() === "" ? "file" : given;
+    if (file.size > limits.attachmentBytes) {
+      setProblems((current) => [...current, { name, code: "too_large" }]);
+      return;
+    }
+    const id = newId();
+    setAdding((current) => [...current, { id, name }]);
+    const failure = await addition
+      .mutateAsync({ listId, itemId, attachment: { id, name, file } })
+      .then(
+        () => null,
+        (error: unknown) => attachProblemCode(error),
+      );
+    setAdding((current) => current.filter((entry) => entry.id !== id));
+    if (failure !== null) setProblems((current) => [...current, { name, code: failure }]);
+  }
+
+  function attach(files: readonly FileToAttach[]) {
+    if (files.length === 0) return;
+    setProblems([]);
+    for (const file of files) void attachOne(file);
+  }
+
+  return { attach, adding, problems };
+}
+
+export interface DeleteAttachmentVariables {
+  readonly listId: string;
+  readonly itemId: string;
+  readonly attachmentId: string;
+}
+
+export function deleteAttachmentMutationOptions(client: TastikClient) {
+  return mutationOptions({
+    ...attachmentChange,
+    mutationFn: ({ listId, itemId, attachmentId }: DeleteAttachmentVariables) =>
+      client.deleteAttachment(listId, itemId, attachmentId),
+    onMutate: ({ listId, attachmentId }, { client: queryClient }) =>
+      changeCachedList(queryClient, listId, (detail) => ({
+        ...detail,
+        attachments: detail.attachments.filter((attachment) => attachment.id !== attachmentId),
+      })),
+    onError: (_error, { listId }, snapshot, { client: queryClient }) =>
+      restoreCachedList(queryClient, listId, snapshot),
+    onSettled: async (_nothing, _error, _variables, _snapshot, { client: queryClient }) =>
+      refreshLists(queryClient),
+  });
+}
+
+export function useDeleteAttachment() {
+  return useMutation(deleteAttachmentMutationOptions(useTastikClient()));
+}
+
+export function attachmentFileQueryOptions(
+  client: TastikClient,
+  listId: string,
+  attachment: Pick<Attachment, "id" | "itemId">,
+) {
+  return queryOptions({
+    queryKey: ["tastik", "attachment-file", attachment.id] as const,
+    queryFn: ({ signal }) =>
+      client.attachmentFile(listId, attachment.itemId, attachment.id, signal),
+    staleTime: Infinity,
+    gcTime: 5 * 60 * 1000,
+  });
+}
+
+export function useAttachmentFile(
+  listId: string,
+  attachment: Pick<Attachment, "id" | "itemId">,
+  options: { enabled?: boolean } = {},
+) {
+  return useQuery({
+    ...attachmentFileQueryOptions(useTastikClient(), listId, attachment),
+    enabled: options.enabled ?? true,
+  });
+}

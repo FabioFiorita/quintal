@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "../../ui/shadcn/dialog.tsx";
+} from "../../ui/dialog.tsx";
 import { Input } from "../../ui/shadcn/input.tsx";
 import { useShortcut, useShortcutHint } from "../../ui/shortcuts.ts";
 
@@ -53,7 +53,7 @@ export function SearchDialog() {
       >
         <SearchIcon />
       </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>
         <DialogHeader>
           <DialogTitle>{t("search.title")}</DialogTitle>
         </DialogHeader>

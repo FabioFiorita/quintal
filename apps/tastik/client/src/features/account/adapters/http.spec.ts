@@ -131,6 +131,34 @@ test("slows down repeated sign-in attempts", async () => {
   await rejectsWith(device().requestPasswordReset({ email: ada.email }), 429, "too_many_requests");
 });
 
+test("the server refuses a blank or overlong name from a client that skips the check", async () => {
+  await server.reset();
+  const session = memorySessionStore();
+  const client = createTastikClient(url, {
+    newId: () => crypto.randomUUID(),
+    fetch: server.fetch,
+    session,
+    appOrigin: phoneOrigin,
+  });
+  await client.signUp(ada);
+  const changeName = async (name: string) =>
+    server.fetch(`${url}/api/auth/update-user`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${await session.get()}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ name }),
+    });
+  for (const name of ["   ", "a".repeat(61)]) {
+    const response = await changeName(name);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code: "INVALID_NAME" });
+  }
+  expect((await changeName("  Ada  Lovelace ")).status).toBe(200);
+  expect((await client.session())?.account.name).toBe("Ada Lovelace");
+});
+
 test("the reset link opens the web app's reset screen with its token", async () => {
   await server.reset();
   const client = device();

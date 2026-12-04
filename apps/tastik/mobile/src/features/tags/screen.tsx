@@ -47,7 +47,7 @@ export function TagsScreen({ listId }: { listId: string }) {
               onPress={() => setEditing(tag)}
             >
               <View className="flex-1 py-2 pl-1">
-                <Text>{tag.name}</Text>
+                <Text lines={1}>{tag.name}</Text>
               </View>
               <Icon name="next" size={18} tone="quiet" />
             </Row>
@@ -110,7 +110,7 @@ function TagSheet({ listId, tag, onClose }: { listId: string; tag: Tag; onClose:
     <Sheet open title={t("tags.rename")} closeLabel={t("app.close")} onClose={onClose}>
       <View className="gap-3 px-2">
         <TextField
-          label={t("lists.name")}
+          label={t("tags.name")}
           value={name}
           onChange={(value) => {
             setProblem(undefined);

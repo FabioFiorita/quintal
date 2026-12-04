@@ -21,6 +21,8 @@ const { authenticatorCode } = (await import(
 const server = await createTestApp();
 server.store.subscribeEveryone = false;
 let twoFactorSetup: { totpURI: string; backupCodes: string[] } | undefined;
+const accounts = new Map<string, string>();
+const storeSubscriptions = { "app-store": "app_store", web: "web" } as const;
 
 async function body(request: IncomingMessage) {
   const chunks: Buffer[] = [];
@@ -44,11 +46,13 @@ async function forward(request: IncomingMessage, response: ServerResponse) {
       body: method === "GET" || method === "HEAD" ? undefined : await body(request),
     }),
   );
-  if (
-    answer.ok &&
-    new URL(request.url ?? "/", testOrigin).pathname === "/api/auth/two-factor/enable"
-  ) {
+  const path = new URL(request.url ?? "/", testOrigin).pathname;
+  if (answer.ok && path === "/api/auth/two-factor/enable") {
     twoFactorSetup = (await answer.clone().json()) as typeof twoFactorSetup;
+  }
+  if (answer.ok && /^\/api\/auth\/sign-(?:up|in)\/email$/.test(path)) {
+    const { user } = (await answer.clone().json()) as { user?: { id: string; email: string } };
+    if (user) accounts.set(user.email, user.id);
   }
   response.statusCode = answer.status;
   answer.headers.forEach((value, name) => {
@@ -80,10 +84,27 @@ async function control(request: IncomingMessage, response: ServerResponse) {
     return;
   }
   if (url.pathname === "/__verify/subscription" && request.method === "POST") {
-    const { mode } = JSON.parse((await body(request)).toString()) as { mode: string };
-    server.store.subscribeEveryone = mode === "on";
-    server.store.unreachable = mode === "unreachable";
-    response.end(JSON.stringify({ mode }));
+    const { mode, email } = JSON.parse((await body(request)).toString()) as {
+      mode: string;
+      email?: string;
+    };
+    if (mode === "app-store" || mode === "web") {
+      const accountId = accounts.get(email ?? "");
+      if (!accountId) {
+        response.statusCode = 404;
+        response.end(
+          JSON.stringify({ error: `Create or sign in to ${email} on this run's server first.` }),
+        );
+        return;
+      }
+      const renewsOn = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+      server.store.subscribe(accountId, renewsOn, storeSubscriptions[mode]);
+    } else {
+      server.store.reset();
+      server.store.subscribeEveryone = mode === "on";
+      server.store.unreachable = mode === "unreachable";
+    }
+    response.end(JSON.stringify({ mode, email }));
     return;
   }
   response.statusCode = 404;

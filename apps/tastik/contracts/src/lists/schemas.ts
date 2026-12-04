@@ -60,6 +60,10 @@ export const limits = {
   searchLength: { min: 3, max: 100 },
   urlLength: 2_048,
   amount: 1_000_000_000,
+  attachmentBytes: 25 * 1024 * 1024,
+  attachmentNameLength: 255,
+  storageBytes: 5_000_000_000,
+  trialStorageBytes: 500_000_000,
 } as const;
 
 export const itemFields = {
@@ -90,6 +94,9 @@ export const apiErrorCodes = [
   "tag_not_found",
   "tag_name_taken",
   "tag_limit_reached",
+  "attachment_not_found",
+  "file_too_large",
+  "storage_limit_exceeded",
 ] as const;
 
 export const versionedItemFields = [
@@ -110,7 +117,7 @@ export type ApiErrorCode =
 export const invalidNameCode = "invalid_name";
 export const invalidUrlCode = "invalid_url";
 
-const name = spacedTextSchema
+export const nameSchema = spacedTextSchema
   .refine((value) => value.length >= 1 && value.length <= limits.nameLength, {
     message: invalidNameCode,
   })
@@ -201,8 +208,22 @@ export const listSchema = z.object({
 export const listsSchema = z.array(listSchema).max(limits.listsPerAccount);
 export const tagSchema = z.object({ id: z.uuid(), name: z.string() });
 
+export const attachmentSchema = z.object({
+  id: z.uuid(),
+  itemId: z.uuid(),
+  name: z.string(),
+  type: z.string().describe("The file's media type, such as image/png."),
+  size: z.int().min(0).max(limits.attachmentBytes).describe("In bytes."),
+  addedBy: z.string().describe("The account that added the file to this list."),
+  createdAt: timestamp,
+});
+
 export const listDetailSchema = listSchema.extend({
   items: z.array(itemSchema).max(limits.itemsPerList),
+  attachments: z
+    .array(attachmentSchema)
+    .default([])
+    .describe("The files on the list's items, oldest first."),
   tags: z.array(tagSchema).max(limits.tagsPerList).describe("The list's tags, by name."),
   preferences: listPreferencesSchema.describe("How this account sorts and filters the list."),
 });
@@ -213,7 +234,7 @@ const newId = deviceIdSchema.describe(
 
 export const createListSchema = z.object({
   id: newId,
-  name,
+  name: nameSchema,
   kind: z.enum(listKinds),
   icon: z.enum(listIcons).optional(),
   color: z.enum(listColors).optional(),
@@ -222,7 +243,7 @@ export const createListSchema = z.object({
 });
 
 export const updateListSchema = z.object({
-  name: name.optional(),
+  name: nameSchema.optional(),
   kind: z
     .enum(listKinds)
     .optional()
@@ -237,7 +258,7 @@ export const updateListSchema = z.object({
 
 export const duplicateListSchema = z.object({
   id: newId,
-  name: name.describe('The copy\'s name, worded by the app, such as "Groceries Copy".'),
+  name: nameSchema.describe('The copy\'s name, worded by the app, such as "Groceries Copy".'),
 });
 
 const itemChanges = {
@@ -250,7 +271,7 @@ const itemChanges = {
 
 export const createItemSchema = z.object({
   id: newId.describe("Sending the same add twice to the same list returns the item made first."),
-  name,
+  name: nameSchema,
   kind: z
     .enum(itemKinds)
     .optional()
@@ -263,7 +284,7 @@ export const createItemSchema = z.object({
 
 export const updateItemSchema = z.object({
   tagId: z.uuid().nullable().optional(),
-  name: name.optional(),
+  name: nameSchema.optional(),
   notes: notes.optional(),
   url: url.optional(),
   kind: z.enum(itemKinds).optional().describe("Only in a multi list; converts the item's state."),
@@ -277,11 +298,32 @@ export const updateItemSchema = z.object({
 
 export const duplicateItemSchema = z.object({ id: newId });
 
+export const attachmentNameSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(limits.attachmentNameLength)
+  .refine((value) => !/\p{Cc}/u.test(value))
+  .describe(`The file's name, 1–${limits.attachmentNameLength} characters.`);
+
+const mediaType = /^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}$/;
+
+export const attachmentTypeSchema = z
+  .string()
+  .optional()
+  .transform((value) => {
+    const type = value?.split(";")[0]?.trim().toLowerCase() ?? "";
+    return mediaType.test(type) ? type : "application/octet-stream";
+  })
+  .describe("The file's media type; anything unreadable becomes application/octet-stream.");
+
+export const addAttachmentQuerySchema = z.object({ name: attachmentNameSchema });
+
 export const createTagSchema = z.object({
   id: newId,
-  name: name.describe("Unique in the list, ignoring case."),
+  name: nameSchema.describe("Unique in the list, ignoring case."),
 });
-export const renameTagSchema = z.object({ name });
+export const renameTagSchema = z.object({ name: nameSchema });
 
 const chosenItems = z
   .array(z.uuid())
@@ -348,6 +390,7 @@ export type DuplicateList = z.input<typeof duplicateListSchema>;
 export type DuplicateItem = z.input<typeof duplicateItemSchema>;
 export type BulkItems = z.input<typeof bulkItemsSchema>;
 export type Tag = z.infer<typeof tagSchema>;
+export type Attachment = z.infer<typeof attachmentSchema>;
 export type CreateTag = z.input<typeof createTagSchema>;
 export type RenameTag = z.input<typeof renameTagSchema>;
 

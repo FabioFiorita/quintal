@@ -59,11 +59,13 @@ export function ListRow({ list }: { list: List }) {
           <ItemContent className="mr-10">
             <ItemTitle className="text-base">{list.name}</ItemTitle>
             <ItemDescription id={progress}>
-              {t(`try.kind.${list.kind}`)} ·{" "}
-              {t("try.progress", {
-                done: number(list.doneCount),
-                total: number(list.itemCount),
-              })}
+              {t(`try.kind.${list.kind}`)}
+              {list.itemCount === 0
+                ? null
+                : ` · ${t("try.progress", {
+                    done: number(list.doneCount),
+                    total: number(list.itemCount),
+                  })}`}
             </ItemDescription>
           </ItemContent>
           <ItemActions>

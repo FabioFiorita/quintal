@@ -8,18 +8,34 @@
     "./theme": "./src/mobile/theme.ts"
   },
   "scripts": {
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vitest run"
   },
   "devDependencies": {
+    "@tanstack/react-query": "catalog:",
     "@types/react": "catalog:",
+    "expo": "catalog:",
+    "expo-router": "catalog:",
+    "expo-status-bar": "catalog:",
+    "lucide-react": "catalog:",
+    "lucide-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
+    "react-native-gesture-handler": "catalog:",
+    "react-native-safe-area-context": "catalog:",
     "typescript": "catalog:",
-    "uniwind": "catalog:"
+    "uniwind": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@tanstack/react-query": "catalog:",
+    "expo-router": "catalog:",
+    "expo-status-bar": "catalog:",
+    "lucide-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
+    "react-native-gesture-handler": "catalog:",
+    "react-native-safe-area-context": "catalog:",
     "uniwind": "catalog:"
   }
 }

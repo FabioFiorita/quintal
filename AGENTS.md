@@ -33,7 +33,7 @@ The common defect is a change that works where it was tested and is missing ever
 ### Building blocks
 
 - **Feature.** One folder per capability under `src/features/`, with its behavior tests alongside. Give it a boundary where its behavior can be exercised on its own, and name it in the product's language so the owner can trace a product decision to the code.
-- **Contract.** Zod schemas and inferred types for data crossing an app boundary. Contracts carry data and stable codes, and screens own the wording. Validate data where it enters an app and pass the resulting types inward. When two layers disagree on a type, fix the contract instead of re-parsing an internal value.
+- **Contract.** Zod schemas and inferred types for data crossing an app boundary. Contracts carry data and stable codes, and screens own the wording. They may also hold a small plain rule over contract data that the server and the client both run, like `doseTiming` in `apps/capshug/contracts/src/doses/schemas.ts`. Validate data where it enters an app and pass the resulting types inward. When two layers disagree on a type, fix the contract instead of re-parsing an internal value.
 - **Client.** The product package that owns API calls, response validation, and shared queries used by screens. Each operation lives in `src/features/<feature>/<operation>.ts`, and `src/features/<feature>/adapters/` holds the `http` and `local` adapters and the suite both pass.
 - **Package boundaries.** Import another package through its public exports. Group files that change together by capability, keep the tests beside them, and keep public entry points small.
 - **Integration.** The only module allowed to import an outside vendor's SDK, with a real and a local implementation and one shared suite.
@@ -53,7 +53,7 @@ Hello, the first reference product, was removed. Its code stays at the `hello-re
 - The server returns data and stable codes, and the UI writes the sentences: `invalidGreetingNameCode` in `apps/hello/contracts/src/greetings/schemas.ts`, worded in `apps/hello/web/src/features/greetings/screen.tsx`.
 - English and Brazilian Portuguese with typed translation keys: `apps/tastik/i18n/src/index.ts`.
 - Each integration has one module that imports the vendor SDK, a local version, and one suite both pass: `posthog.ts`, `local.ts` and `testing.ts` in `apps/tastik/site/src/integrations/analytics/`. Error reporting is a separate integration beside it, with its own PostHog module.
-- Release builds refuse local adapters: `apps/tastik/site/vite-check-production.ts`, and for mobile `apps/hello/mobile/scripts/check-release.ts`.
+- Release builds refuse local adapters: `apps/tastik/site/vite-check-production.ts`, and for mobile `apps/tastik/mobile/scripts/check-release.ts` through `tooling/checks/phone-release.ts`.
 - Thin routes with one screen per feature: `apps/hello/web/src/routes/index.tsx` and `apps/hello/web/src/features/greetings/screen.tsx`.
 - Phone screen tests run in Vitest browser mode, with React Native and Expo modules swapped for DOM stand-ins in one folder: `apps/tastik/mobile/vitest.browser.config.ts`, `apps/tastik/mobile/src/testing/`, and the example `apps/tastik/mobile/src/features/sign-in/screen.spec.tsx`.
 

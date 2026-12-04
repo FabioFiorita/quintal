@@ -5,7 +5,11 @@
   "type": "module",
   "exports": {
     "./screen": "./src/screen.tsx",
-    "./vitest": "./src/vitest.ts"
+    "./expo-router": "./src/native/expo-router.tsx",
+    "./react-native": "./src/native/react-native.tsx",
+    "./expo-localization": "./src/native/expo-localization.ts",
+    "./vitest": "./src/vitest.ts",
+    "./posthog": "./src/posthog.ts"
   },
   "scripts": {
     "typecheck": "tsc",

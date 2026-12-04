@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { afterEach, beforeEach, expect, inject, test } from "vitest";
 import type { ElectronApplication, Page } from "playwright";
 import { refuseInMemoryClient } from "../scripts/build.ts";
@@ -107,6 +109,52 @@ test("lets the app keep a sign-in token through the desktop bridge only", async 
     return { token, process: "process" in globalThis, after: await bridge?.session.get() };
   });
   expect(kept).toEqual({ token: "token-1", process: false, after: null });
+});
+
+test("shows an attached image and saves an attached file with the same bytes", async () => {
+  const image = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+    "base64",
+  );
+  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  await page.getByRole("textbox", { name: "List name" }).fill("Side project");
+  await page.getByRole("button", { name: "Create list" }).click();
+  await page.getByRole("textbox", { name: "New item" }).fill("Landing page");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("button", { name: "Edit Landing page" }).click();
+  await page
+    .locator("input[type=file]")
+    .setInputFiles({ name: "dot.png", mimeType: "image/png", buffer: image });
+  await page.getByRole("button", { name: "Open dot.png" }).click();
+  const shown = page.getByRole("dialog", { name: "dot.png" }).getByRole("img", { name: "dot.png" });
+  await expect.poll(() => shown.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
+
+  const target = join(profile, "saved", "dot.png");
+  await desktop.evaluate(({ session }, path) => {
+    const pending = new Promise<string>((resolve) => {
+      session.defaultSession.once("will-download", (_event, item) => {
+        item.setSavePath(path);
+        item.once("done", (_done, state) => resolve(state));
+      });
+    });
+    Object.assign(globalThis, { pendingDownload: pending });
+  }, target);
+  await page.getByRole("button", { name: "Download", exact: true }).click();
+  const state = await desktop.evaluate(
+    () => (globalThis as { pendingDownload?: Promise<string> }).pendingDownload,
+  );
+  expect(state).toBe("completed");
+  expect(await readFile(target)).toEqual(image);
+  expect(page.url()).toMatch(/^tastik:\/\/app\/lists\//);
+});
+
+test("keeps the tests away from the system keyring", async () => {
+  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  const backend = await desktop.evaluate(async ({ safeStorage }) => {
+    await safeStorage.isAsyncEncryptionAvailable();
+    return safeStorage.getSelectedStorageBackend();
+  });
+  expect(backend).toBe("basic_text");
 });
 
 test("packaging refuses a renderer that keeps lists in memory", async () => {

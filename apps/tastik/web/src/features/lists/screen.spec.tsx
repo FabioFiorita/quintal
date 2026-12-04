@@ -12,7 +12,7 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
   const names = () =>
     [...document.querySelectorAll("main ul > li a")].map((link) => link.getAttribute("aria-label"));
 
-  test("shows each list with its kind and progress", async () => {
+  test("shows each list with its kind, and its progress once it has items", async () => {
     open("/", {
       lists: [
         {
@@ -24,7 +24,7 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
       ],
     });
     await expect.element(row("Lisbon trip")).toHaveAccessibleDescription("Simple · 1 of 2 done");
-    await expect.element(row("Trip costs")).toHaveAccessibleDescription("Calculator · 0 of 0 done");
+    await expect.element(row("Trip costs")).toHaveAccessibleDescription("Calculator");
     await expect.element(page.getByRole("link", { name: "Lisbon trip" })).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
   });
@@ -187,7 +187,7 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
   test("speaks Brazilian Portuguese", async () => {
     open("/", { locale: "pt-BR", lists: [{ name: "Mercado", kind: "stepper" }] });
     await expect.element(heading()).toHaveTextContent("Suas listas");
-    await expect.element(row("Mercado")).toHaveAccessibleDescription("Contador · 0 de 0 feitos");
+    await expect.element(row("Mercado")).toHaveAccessibleDescription("Contador");
     await expect.element(page.getByRole("button", { name: "Criar lista" })).toBeVisible();
   });
 });

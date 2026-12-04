@@ -1,4 +1,4 @@
-import { accountStore } from "@quintal/auth/server";
+import { accountStore, type AccountEmail } from "@quintal/auth/server";
 import { testDatabase, testRateLimits } from "@quintal/api/testing";
 import { testAccountEmails } from "@quintal/auth/testing";
 import { createApp } from "./src/app.ts";
@@ -10,11 +10,15 @@ import worker from "./src/worker.ts";
 
 export const testOrigin = "http://capshug.test";
 
-export async function createTestApp(overrides: Partial<Pick<MedicinesDependencies, "now">> = {}) {
+export async function createTestApp(
+  overrides: Partial<Pick<MedicinesDependencies, "now">> & {
+    onAccountEmail?: (message: AccountEmail) => void;
+  } = {},
+) {
   const database = await testDatabase<Env>(import.meta.url);
   const db = database.env.DB;
   try {
-    const emails = testAccountEmails();
+    const emails = testAccountEmails(overrides.onAccountEmail);
     const rateLimits = testRateLimits();
     const app = createApp();
     const medicines = medicineStore(db);

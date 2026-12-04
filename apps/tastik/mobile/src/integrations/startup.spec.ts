@@ -1,5 +1,5 @@
 import { afterAll, afterEach, expect, test, vi } from "vitest";
-import { recordPostHogBatches, stubReactNative } from "./posthog-transport.ts";
+import { recordPostHogBatches, stubReactNative } from "@quintal/mobile-testing/posthog";
 
 const hook = stubReactNative();
 
@@ -9,6 +9,15 @@ vi.mock("react-native-purchases", () => ({
 
 vi.mock("react-native-purchases-ui", () => ({ default: { Paywall: () => null } }));
 
+vi.mock("expo-image-picker", () => ({}));
+vi.mock("expo-document-picker", () => ({}));
+vi.mock("expo-file-system", () => ({
+  Directory: class {
+    exists = false;
+  },
+  Paths: { cache: "file:///cache" },
+}));
+vi.mock("expo-sharing", () => ({}));
 vi.mock("expo-haptics", () => ({
   ImpactFeedbackStyle: { Light: "light" },
   impactAsync: async () => {},
