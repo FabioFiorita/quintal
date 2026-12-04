@@ -1,23 +1,25 @@
-import { queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
+import {
+  refreshSubscriptionMutationOptions as refreshOptions,
+  subscriptionQueryOptions as queryOptions,
+} from "@quintal/subscriptions/client";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
 
-export const subscriptionKey = ["tastik", "subscription"] as const;
+const prefix = "tastik";
 
 export function subscriptionQueryOptions(client: TastikClient) {
-  return queryOptions({
-    queryKey: subscriptionKey,
-    queryFn: ({ signal }) => client.subscription(signal),
-  });
+  return queryOptions((signal) => client.subscription(signal), prefix);
+}
+
+export function refreshSubscriptionMutationOptions(client: TastikClient) {
+  return refreshOptions(() => client.subscription(), prefix);
 }
 
 export function useSubscription() {
   return useQuery(subscriptionQueryOptions(useTastikClient()));
 }
 
-export function reopenAfterSubscribing(queryClient: QueryClient) {
-  return queryClient.invalidateQueries({
-    queryKey: ["tastik"],
-    predicate: ({ queryKey }) => queryKey[1] !== "session" && queryKey[1] !== subscriptionKey[1],
-  });
+export function useRefreshSubscription() {
+  return useMutation(refreshSubscriptionMutationOptions(useTastikClient()));
 }

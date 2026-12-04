@@ -6,8 +6,7 @@ import { createApp, desktopOrigin } from "./src/app.ts";
 import { accountStore, createAuth, type AccountEmail } from "@quintal/auth/server";
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
 import { listStore } from "./src/features/lists/store.ts";
-import { SubscriptionsError } from "./src/features/subscriptions/domain.ts";
-import { subscriptionStore } from "./src/features/subscriptions/store.ts";
+import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 
 export const testOrigin = "http://tastik.test";
 
@@ -31,12 +30,8 @@ export async function createTestApp(
 
     const sent: AccountEmail[] = [];
     const blocked = { changes: false, authAttempts: false };
-    const store = {
-      subscribeEveryone: true,
-      subscribers: new Map<string, string | null>(),
-      unreachable: false,
-      checks: 0,
-    };
+    const store = createLocalRevenueCat();
+    store.subscribeEveryone = true;
     const lists = listStore(db);
     const auth = createAuth({
       issuer: "Tastik",
@@ -62,14 +57,7 @@ export async function createTestApp(
         return overrides.limits?.() ?? limits;
       },
       subscriptions: subscriptionStore(db),
-      entitlement: async (accountId: string) => {
-        store.checks += 1;
-        if (store.unreachable) throw new SubscriptionsError("subscription_check_failed");
-        if (store.subscribers.has(accountId)) {
-          return { active: true, expiresAt: store.subscribers.get(accountId) ?? null };
-        }
-        return { active: store.subscribeEveryone, expiresAt: null };
-      },
+      revenueCat: store.revenueCat,
     };
     return {
       app,
@@ -97,10 +85,8 @@ export async function createTestApp(
         sent.length = 0;
         blocked.changes = false;
         blocked.authAttempts = false;
+        store.reset();
         store.subscribeEveryone = true;
-        store.subscribers.clear();
-        store.unreachable = false;
-        store.checks = 0;
         const { results } = await db
           .prepare("PRAGMA table_list")
           .all<{ schema: string; name: string; type: string }>();

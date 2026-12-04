@@ -1,4 +1,5 @@
 import { appOriginHeader } from "@quintal/auth/contracts";
+import { subscriptionSchema } from "@quintal/subscriptions/contracts";
 import {
   accountPreferencesSchema,
   apiErrorSchema,
@@ -9,7 +10,6 @@ import {
   listDetailSchema,
   listSchema,
   listsSchema,
-  subscriptionSchema,
   type CreateItem,
   type CreateList,
   type BulkItems,

@@ -10,11 +10,11 @@ import {
 } from "@tastik/contracts";
 import { OpenAPIHono, z, type Hook } from "@hono/zod-openapi";
 import type { Context } from "hono";
-import { requireSubscription } from "../../subscriptions/domain.ts";
 import {
+  requireSubscription,
   subscriptionsContext,
   type SubscriptionsDependencies,
-} from "../../subscriptions/routes/shared.ts";
+} from "@quintal/subscriptions/server";
 import {
   ListsError,
   type ListRules,

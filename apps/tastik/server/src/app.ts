@@ -2,6 +2,11 @@ import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { authRoute, type AuthDependencies } from "@quintal/auth/server";
+import {
+  getSubscriptionRoute,
+  SubscriptionsError,
+  subscriptionStatus,
+} from "@quintal/subscriptions/server";
 import { healthSchema, type ApiError } from "@tastik/contracts";
 import { ListsError } from "./features/lists/domain.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
@@ -22,9 +27,6 @@ import { getListRoute } from "./features/lists/routes/get-list.ts";
 import { listListsRoute } from "./features/lists/routes/list-lists.ts";
 import { moveItemRoute } from "./features/lists/routes/move-item.ts";
 import { statusFor, type ListsDependencies } from "./features/lists/routes/shared.ts";
-import { SubscriptionsError } from "./features/subscriptions/domain.ts";
-import { getSubscriptionRoute } from "./features/subscriptions/routes/get-subscription.ts";
-import { subscriptionStatus } from "./features/subscriptions/routes/shared.ts";
 import { updateItemRoute } from "./features/lists/routes/update-item.ts";
 import { updateListRoute } from "./features/lists/routes/update-list.ts";
 

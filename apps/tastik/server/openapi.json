@@ -34,7 +34,7 @@
     },
     "/api/subscription": {
       "get": {
-        "description": "Asks the store again and remembers the answer. Call it after a purchase so lists open right away.",
+        "description": "Asks the store again and remembers the answer. Call it after a purchase so the app opens right away.",
         "responses": {
           "200": {
             "description": "Whether the account's subscription is active",
@@ -68,27 +68,6 @@
                       "type": "string",
                       "enum": [
                         "not_signed_in",
-                        "invalid_input",
-                        "list_not_found",
-                        "item_not_found",
-                        "item_kind_not_allowed",
-                        "list_limit_reached",
-                        "item_limit_reached",
-                        "too_many_changes",
-                        "id_taken",
-                        "item_changed",
-                        "tag_not_found",
-                        "tag_name_taken",
-                        "tag_limit_reached",
-                        "invalid_email",
-                        "invalid_password",
-                        "email_taken",
-                        "wrong_email_or_password",
-                        "invalid_reset_link",
-                        "wrong_password",
-                        "wrong_code",
-                        "sign_in_expired",
-                        "too_many_requests",
                         "subscription_required",
                         "subscription_check_failed"
                       ]
@@ -110,27 +89,6 @@
                       "type": "string",
                       "enum": [
                         "not_signed_in",
-                        "invalid_input",
-                        "list_not_found",
-                        "item_not_found",
-                        "item_kind_not_allowed",
-                        "list_limit_reached",
-                        "item_limit_reached",
-                        "too_many_changes",
-                        "id_taken",
-                        "item_changed",
-                        "tag_not_found",
-                        "tag_name_taken",
-                        "tag_limit_reached",
-                        "invalid_email",
-                        "invalid_password",
-                        "email_taken",
-                        "wrong_email_or_password",
-                        "invalid_reset_link",
-                        "wrong_password",
-                        "wrong_code",
-                        "sign_in_expired",
-                        "too_many_requests",
                         "subscription_required",
                         "subscription_check_failed"
                       ]

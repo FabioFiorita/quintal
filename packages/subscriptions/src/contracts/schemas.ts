@@ -1,11 +1,5 @@
 import { z } from "zod";
-
-export const subscriptionErrorCodes = [
-  "subscription_required",
-  "subscription_check_failed",
-] as const;
-
-export type SubscriptionErrorCode = (typeof subscriptionErrorCodes)[number];
+import { subscriptionErrorCodes } from "./codes.pure.ts";
 
 export const subscriptionSchema = z.object({
   active: z.boolean(),
@@ -16,3 +10,7 @@ export const subscriptionSchema = z.object({
 });
 
 export type Subscription = z.infer<typeof subscriptionSchema>;
+
+export const subscriptionCheckErrorSchema = z.object({
+  error: z.enum(["not_signed_in", ...subscriptionErrorCodes]),
+});

@@ -1,10 +1,9 @@
 import { limits, phoneOrigins } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
 import { accountStore, createAuth } from "@quintal/auth/server";
+import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { resendAccountEmails } from "./features/accounts/email.ts";
 import { listStore } from "./features/lists/store.ts";
-import { revenueCatEntitlement } from "./features/subscriptions/revenuecat.ts";
-import { subscriptionStore } from "./features/subscriptions/store.ts";
 
 const app = createApp();
 
@@ -36,7 +35,7 @@ export default {
       allowChange: async (key) => (await env.CHANGES.limit({ key })).success,
       limits,
       subscriptions: subscriptionStore(env.DB),
-      entitlement: revenueCatEntitlement({
+      revenueCat: createRevenueCat({
         apiKey: env.REVENUECAT_API_KEY,
         projectId: env.REVENUECAT_PROJECT_ID,
         entitlementId: env.REVENUECAT_ENTITLEMENT_ID,
