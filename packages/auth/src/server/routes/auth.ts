@@ -27,15 +27,22 @@ function withTwoFactorCookie(request: Request) {
   return new Request(request, { headers });
 }
 
-function exposingTwoFactorCookie(response: Response) {
-  const pending = response.headers
+function pendingTwoFactorCookie(response: Response) {
+  return response.headers
     .getSetCookie()
     .map((cookie) => twoFactorCookie.exec(cookie)?.[0])
     .find((cookie) => cookie !== undefined);
+}
+
+function askingForCode(response: Response, request: Request) {
+  const pending = pendingTwoFactorCookie(response);
   if (!pending) return response;
-  const exposed = new Response(response.body, response);
-  exposed.headers.set(twoFactorCookieHeader, pending);
-  return exposed;
+  const challenge = new Response(response.body, response);
+  challenge.headers.delete("set-auth-token");
+  if (request.headers.has(tokenSessionHeader)) {
+    challenge.headers.set(twoFactorCookieHeader, pending);
+  }
+  return challenge;
 }
 
 export const authRoute = new OpenAPIHono<{ Bindings: AuthDependencies }>().on(
@@ -49,7 +56,6 @@ export const authRoute = new OpenAPIHono<{ Bindings: AuthDependencies }>().on(
     ) {
       return context.json({ error: "too_many_requests" }, 429);
     }
-    const response = await context.env.auth.handler(withTwoFactorCookie(request));
-    return request.headers.has(tokenSessionHeader) ? exposingTwoFactorCookie(response) : response;
+    return askingForCode(await context.env.auth.handler(withTwoFactorCookie(request)), request);
   },
 );
