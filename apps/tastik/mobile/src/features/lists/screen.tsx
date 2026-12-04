@@ -157,6 +157,7 @@ function ListsInView({
           <Invitations />
           {anyShared ? (
             <Choice
+              scroll
               label={t("sharing.view")}
               options={listViews.map((option) => ({
                 value: option,
