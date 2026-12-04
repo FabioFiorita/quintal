@@ -363,6 +363,9 @@ catalogs:
     i18next-cli:
       specifier: 1.95.7
       version: 1.95.7
+    jsonc-parser:
+      specifier: 3.3.1
+      version: 3.3.1
     lefthook:
       specifier: 2.2.4
       version: 2.2.4
@@ -1546,6 +1549,9 @@ importers:
       agent-browser:
         specifier: 'catalog:'
         version: 0.45.0
+      jsonc-parser:
+        specifier: 'catalog:'
+        version: 3.3.1
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
