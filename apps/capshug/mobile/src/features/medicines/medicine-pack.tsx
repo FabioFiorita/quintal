@@ -8,6 +8,7 @@ import {
   StockText,
   SwipeRow,
   Text,
+  useClock,
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
@@ -53,6 +54,7 @@ export function MedicinePack({
   onActions: () => void;
 }) {
   const { t, locale } = useLanguage();
+  const { uses24hourClock } = useClock();
   const today = useToday();
   const low = isRunningLow(medicine);
   const out = runsOut(medicine);
@@ -73,7 +75,7 @@ export function MedicinePack({
             .filter(Boolean)
             .join(" · ");
   const status = paused
-    ? pausedText(t, locale, medicine.pause?.endsAt ?? null)
+    ? pausedText(t, locale, uses24hourClock, medicine.pause?.endsAt ?? null)
     : end
       ? courseEndText(t, locale, end)
       : null;

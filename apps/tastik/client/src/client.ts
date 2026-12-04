@@ -1,6 +1,7 @@
 import type { AccountClient } from "@quintal/auth/client";
 import type { Subscription, SubscriptionManagement } from "@quintal/subscriptions/contracts";
 import type {
+  Attachment,
   CreateItem,
   CreateList,
   Item,
@@ -23,6 +24,12 @@ import type {
   UpdateListPreferences,
 } from "@tastik/contracts";
 
+export interface NewAttachment {
+  id: string;
+  name: string;
+  file: Blob;
+}
+
 export interface TastikClient extends AccountClient {
   readonly newId: () => string;
   listLists(signal?: AbortSignal): Promise<Lists>;
@@ -44,6 +51,14 @@ export interface TastikClient extends AccountClient {
   createTag(listId: string, input: CreateTag): Promise<Tag>;
   renameTag(listId: string, tagId: string, input: RenameTag): Promise<Tag>;
   deleteTag(listId: string, tagId: string): Promise<void>;
+  addAttachment(listId: string, itemId: string, input: NewAttachment): Promise<Attachment>;
+  attachmentFile(
+    listId: string,
+    itemId: string,
+    attachmentId: string,
+    signal?: AbortSignal,
+  ): Promise<Blob>;
+  deleteAttachment(listId: string, itemId: string, attachmentId: string): Promise<void>;
   subscription(signal?: AbortSignal): Promise<Subscription>;
   subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
 }

@@ -53,7 +53,7 @@ function TreatmentLimitForm({ medicine }: { medicine: Medicine }) {
         draft={draft}
         unit={medicine.unit}
         counting={medicine.stock !== null}
-        problem={problemText(t, locale, today, problems)}
+        problem={problemText(t, locale, problems)}
         onChange={setDraft}
       />
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}

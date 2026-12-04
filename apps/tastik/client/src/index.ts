@@ -1,4 +1,18 @@
-export type { TastikClient } from "./client.ts";
+export type { NewAttachment, TastikClient } from "./client.ts";
+export {
+  addAttachmentMutationOptions,
+  attachmentBadge,
+  attachmentFileQueryOptions,
+  attachmentsOf,
+  deleteAttachmentMutationOptions,
+  isImage,
+  useAddAttachment,
+  useAttachmentFile,
+  useDeleteAttachment,
+  type AddAttachmentVariables,
+  type AttachmentBadge,
+  type DeleteAttachmentVariables,
+} from "./features/lists/attachments.ts";
 export { changeNameMutationOptions, useChangeName } from "./features/account/change-name.ts";
 export {
   deleteAccountMutationOptions,

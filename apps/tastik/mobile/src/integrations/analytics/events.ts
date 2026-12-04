@@ -46,12 +46,6 @@ export interface Analytics {
   subscriptionChecked(properties: Events["subscription_checked"]): void;
 }
 
-export function declaredProperties(event: string, properties: unknown) {
-  if (!Object.hasOwn(eventSchemas, event)) return;
-  const result = eventSchemas[event as EventName].safeParse(properties);
-  return result.success ? result.data : undefined;
-}
-
 export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analytics {
   function emit<Name extends EventName>(event: Name, properties: Events[Name]) {
     record({ event, properties: eventSchemas[event].parse(properties) } as AnalyticsEntry);
