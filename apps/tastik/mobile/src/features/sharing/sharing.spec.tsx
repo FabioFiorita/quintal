@@ -158,9 +158,12 @@ describe("sharing a list on the phone", () => {
       .element(page.getByText("cleo@example.com", { exact: true }))
       .not.toBeInTheDocument();
 
+    const bea = page.getByText("bea@example.com", { exact: true });
+    await expect.element(bea).toBeVisible();
+    await expect.element(page.getByText("Editor", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Remove Bea" }).click();
     await confirm("Remove");
-    await expect.element(page.getByText("bea@example.com · Editor")).not.toBeInTheDocument();
+    await expect.element(bea).not.toBeInTheDocument();
     expect((await client.getList(listId)).members.map((member) => member.name)).toEqual(["Ana"]);
   });
 

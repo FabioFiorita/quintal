@@ -150,8 +150,12 @@ function MemberRow({ list, member, last }: { list: ListDetail; member: Member; l
     <Row last={last}>
       <View className="flex-1 gap-0.5 py-2 pl-1">
         <Text lines={1}>{member.id === me ? t("sharing.you", { name: shown }) : shown}</Text>
-        <Text variant="quiet" lines={1}>
-          {member.name ? `${member.email} · ` : ""}
+        {member.name ? (
+          <Text variant="quiet" lines={1}>
+            {member.email}
+          </Text>
+        ) : null}
+        <Text variant="quiet">
           {t(member.role === "owner" ? "sharing.owner" : "sharing.editor")}
         </Text>
         {removal.isError ? (
