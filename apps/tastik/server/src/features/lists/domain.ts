@@ -201,7 +201,20 @@ export interface ListRules {
 export interface ListStore {
   lists(accountId: string): Promise<ListSummary[]>;
   list(accountId: string, listId: string): Promise<ListAccess | undefined>;
-  members(listId: string): Promise<Member[]>;
+  listDetail(
+    accountId: string,
+    listId: string,
+  ): Promise<
+    | {
+        list: ListAccess;
+        items: Item[];
+        tags: Tag[];
+        attachments: AttachmentRecord[];
+        preferences: ListPreferences | undefined;
+        members: Member[];
+      }
+    | undefined
+  >;
   items(listId: string): Promise<Item[]>;
   countLists(ownerId: string): Promise<number>;
   countItems(listId: string): Promise<number>;
@@ -381,15 +394,9 @@ export function listLists({ store, accountId }: ListsContext) {
 }
 
 export async function getList(context: ListsContext, listId: string): Promise<ListDetail> {
-  const list = await accessibleList(context, listId);
-  const items = await context.store.items(listId);
-  const preferences =
-    (await context.store.listPreferences(context.accountId, listId)) ??
-    context.rules.newListPreferences;
-  const [tags, attachments] = await Promise.all([
-    context.store.tags(listId),
-    context.store.attachments(listId),
-  ]);
+  const detail = await context.store.listDetail(context.accountId, listId);
+  if (!detail) throw new ListsError("list_not_found");
+  const { list, items, tags, attachments, preferences, members } = detail;
   return {
     ...list,
     itemCount: items.length,
@@ -397,8 +404,8 @@ export async function getList(context: ListsContext, listId: string): Promise<Li
     items,
     tags,
     attachments: attachments.map(attachmentOf),
-    preferences,
-    members: await context.store.members(listId),
+    preferences: preferences ?? context.rules.newListPreferences,
+    members,
   };
 }
 
