@@ -15,6 +15,8 @@ export function subscriptionQueryOptions(read: ReadSubscription, prefix: string)
   });
 }
 
+const portalLinkLifetimeMs = 5 * 60_000;
+
 export function subscriptionManagementQueryOptions(
   read: ReadSubscriptionManagement,
   prefix: string,
@@ -24,6 +26,7 @@ export function subscriptionManagementQueryOptions(
     queryFn: ({ signal }) => read(signal),
     staleTime: 0,
     gcTime: 0,
+    refetchInterval: portalLinkLifetimeMs - 60_000,
   });
 }
 
