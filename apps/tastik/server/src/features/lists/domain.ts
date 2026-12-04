@@ -208,7 +208,24 @@ export interface ListStore {
       }
     | undefined
   >;
-  items(listId: string): Promise<Item[]>;
+  listRecords(
+    accountId: string,
+    listId: string,
+  ): Promise<{ list: ListAccess; records: ItemRecord[] } | undefined>;
+  itemAddition(
+    accountId: string,
+    listId: string,
+    itemId: string,
+    tagId: string | null,
+  ): Promise<
+    | {
+        list: ListAccess;
+        itemListId: string | undefined;
+        itemCount: number;
+        tagListId: string | undefined;
+      }
+    | undefined
+  >;
   countLists(ownerId: string): Promise<number>;
   countItems(listId: string): Promise<number>;
   insertList(ownerId: string, list: List): Promise<void>;
@@ -356,24 +373,35 @@ export async function ownersList(context: ListsContext, listId: string) {
   return list;
 }
 
-async function ownedItem(context: ListsContext, listId: string, itemId: string) {
-  await accessibleList(context, listId);
-  const item = (await context.store.items(listId)).find((entry) => entry.id === itemId);
-  if (!item) throw new ListsError("item_not_found");
-  return item;
+async function accessibleRecords({ store, accountId }: ListsContext, listId: string) {
+  const found = await store.listRecords(accountId, listId);
+  if (!found) throw new ListsError("list_not_found");
+  return found;
 }
 
-async function ownedRecords(context: ListsContext, listId: string, itemId: string) {
-  const list = await accessibleList(context, listId);
-  const records = await context.store.itemRecords(listId);
+function recordIn(records: ItemRecord[], itemId: string) {
   const index = records.findIndex((entry) => entry.id === itemId);
   const record = records[index];
   if (!record) throw new ListsError("item_not_found");
-  return { list, record, next: records[index + 1] };
+  return { record, next: records[index + 1] };
 }
 
-async function replayedAdd(context: ListsContext, listId: string, itemId: string) {
-  const existingList = await context.store.itemListId(itemId);
+async function ownedItem(context: ListsContext, listId: string, itemId: string) {
+  const { records } = await accessibleRecords(context, listId);
+  return itemOf(recordIn(records, itemId).record);
+}
+
+async function ownedRecords(context: ListsContext, listId: string, itemId: string) {
+  const { list, records } = await accessibleRecords(context, listId);
+  return { list, ...recordIn(records, itemId) };
+}
+
+async function replayedAdd(
+  context: ListsContext,
+  listId: string,
+  itemId: string,
+  existingList: string | undefined,
+) {
   if (existingList === undefined) return undefined;
   if (existingList !== listId) throw new ListsError("id_taken");
   return ownedItem(context, listId, itemId);
@@ -556,17 +584,18 @@ export async function createItem(
   input: ItemChanges & { id: string; name: string; kind?: ItemKind },
 ): Promise<Item> {
   const { store, rules } = context;
-  const list = await accessibleList(context, listId);
   const { id, kind: requested, name, ...fields } = input;
+  const tagId = fields.tagId ?? null;
+  const found = await store.itemAddition(context.accountId, listId, id, tagId);
+  if (!found) throw new ListsError("list_not_found");
+  const { list, itemListId, itemCount, tagListId } = found;
   const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
   if (list.kind !== "multi" && kind !== list.kind) throw new ListsError("item_kind_not_allowed");
   refuseFieldsOutside(rules, kind, fields);
-  await requireTag(context, listId, fields.tagId);
-  const replayed = await replayedAdd(context, listId, id);
+  if (tagId !== null && tagListId !== listId) throw new ListsError("tag_not_found");
+  const replayed = await replayedAdd(context, listId, id, itemListId);
   if (replayed) return replayed;
-  if ((await store.countItems(listId)) >= rules.limits.itemsPerList) {
-    throw new ListsError("item_limit_reached");
-  }
+  if (itemCount >= rules.limits.itemsPerList) throw new ListsError("item_limit_reached");
   const createdAt = context.now();
   const base = {
     id,
@@ -592,7 +621,12 @@ export async function duplicateItem(
   input: { id: string },
 ): Promise<Item> {
   const { record, next } = await ownedRecords(context, listId, itemId);
-  const replayed = await replayedAdd(context, listId, input.id);
+  const replayed = await replayedAdd(
+    context,
+    listId,
+    input.id,
+    await context.store.itemListId(input.id),
+  );
   if (replayed) return replayed;
   if ((await context.store.countItems(listId)) >= context.rules.limits.itemsPerList) {
     throw new ListsError("item_limit_reached");
@@ -646,10 +680,11 @@ export async function moveItem(
   itemId: string,
   move: { before: string | null; stage?: Stage },
 ): Promise<ListDetail> {
-  const item = await ownedItem(context, listId, itemId);
+  const { records } = await accessibleRecords(context, listId);
+  const item = itemOf(recordIn(records, itemId).record);
   if (move.stage !== undefined && item.kind !== "kanban") throw new ListsError("invalid_input");
   if (move.before === itemId) throw new ListsError("invalid_input");
-  if (move.before !== null) await ownedItem(context, listId, move.before);
+  if (move.before !== null) recordIn(records, move.before);
   const updatedAt = context.now();
   const next =
     item.kind === "kanban" && move.stage
@@ -685,9 +720,8 @@ export async function bulkChangeItems(
   listId: string,
   change: BulkItems,
 ): Promise<ListDetail> {
-  await accessibleList(context, listId);
+  const { records } = await accessibleRecords(context, listId);
   if (change.action === "tag") await requireTag(context, listId, change.tagId);
-  const records = await context.store.itemRecords(listId);
   const updatedAt = context.now();
   const chosen = (record: ItemRecord) =>
     !("itemIds" in change) || change.itemIds === undefined || change.itemIds.includes(record.id);
