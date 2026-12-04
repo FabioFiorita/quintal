@@ -145,7 +145,7 @@ test("with two-step on, a password alone doesn't open a session and a backup cod
   const verified = await post(
     "/two-factor/verify-backup-code",
     { code: backupCodes[0] },
-    { [twoFactorCookieHeader]: pending },
+    { [twoFactorCookieHeader]: pending, origin: testOrigin },
   );
   expect(verified.status).toBe(200);
   expect(await sessionEmail(verified.headers.get("set-auth-token") ?? "")).toBe(ana.email);
@@ -154,7 +154,7 @@ test("with two-step on, a password alone doesn't open a session and a backup cod
   const reused = await post(
     "/two-factor/verify-backup-code",
     { code: backupCodes[0] },
-    { [twoFactorCookieHeader]: again.headers.get(twoFactorCookieHeader) ?? "" },
+    { [twoFactorCookieHeader]: again.headers.get(twoFactorCookieHeader) ?? "", origin: testOrigin },
   );
   expect(reused.status).toBe(401);
 });
