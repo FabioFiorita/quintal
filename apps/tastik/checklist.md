@@ -25,7 +25,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: One tap creates or opens the account. Hide-my-email addresses work. Desktop signs in through the browser.
 - Surfaces: web, ios, desktop, server
-- Check: server: a stubbed Apple ID token creates a session and `GET /api/me` returns the account; a second sign-in returns the same account.
+- Check: server: a stubbed Apple ID token creates a session and `GET /api/auth/get-session` returns the account; a second sign-in returns the same account.
   - iOS simulator: the native button signs in with the local adapter.
   - Integration: a real Apple ID on the web and on an iOS preview → the paywall or the lists open.
 
@@ -94,7 +94,7 @@ This file is temporary. Each entry is one feature of the first release, with the
   - A web subscription is cancelled, if RevenueCat's API allows it.
   - The customer is deleted from RevenueCat.
 - Surfaces: web, ios, desktop, server
-- Check: server: an Apple-signed account deletes → `GET /api/me` returns 401, its lists are gone, and the stubbed Apple revoke and RevenueCat delete were called.
+- Check: server: an Apple-signed account deletes → `GET /api/auth/get-session` returns no session, its lists are gone, and the stubbed Apple revoke and RevenueCat delete were called.
   - web: a subscribed account sees the renewal warning and Manage subscription before Delete.
 
 ## Subscriptions and paywall
