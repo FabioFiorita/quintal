@@ -26,6 +26,8 @@ import { useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
 import { NewTagField } from "./new-tag-field.tsx";
+import { ItemAttachments, useAttachFiles } from "./item-attachments.tsx";
+import { useIncomingFiles } from "../../ui/hooks/incoming-files.ts";
 import { MenuSelect } from "../../ui/menu-select.tsx";
 import { NumberField } from "../../ui/number-field.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
@@ -204,6 +206,8 @@ function ItemForm({
     setDraft((current) => ({ ...current, ...changes }));
   };
   const failure = update.error ?? creation.error;
+  const files = useAttachFiles(list.id, item?.id ?? "");
+  const dropping = useIncomingFiles(form, item === undefined ? undefined : files.attach);
 
   function check(issues: readonly { message: string; path: PropertyKey[] }[]) {
     setProblems({
@@ -357,6 +361,9 @@ function ItemForm({
           onValueChange={(stage) => edit({ stage })}
         />
       ) : null}
+      {item === undefined ? null : (
+        <ItemAttachments list={list} itemId={item.id} files={files} dropping={dropping} />
+      )}
       {item === undefined ? (
         <SwitchField
           label={t("editItem.createAnother")}

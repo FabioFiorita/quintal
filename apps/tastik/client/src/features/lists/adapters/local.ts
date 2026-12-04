@@ -374,6 +374,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     async duplicateList(listId: string, input: DuplicateList) {
       await begin("duplicateList");
+      const { addedBy } = await currentAccount();
       const source = findList(listId);
       const { id, name } = parse(duplicateListSchema, input);
       if (lists.length >= listsPerAccount) fail(409, "list_limit_reached");
@@ -383,7 +384,6 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       const itemIds = new Map(source.records.map((record) => [record.id, newId()]));
       const copiedFiles = liveAttachments(source);
       ensureRoom(copiedFiles.reduce((total, { size }) => total + size, 0));
-      const { addedBy } = await currentAccount();
       const copy: StoredList = {
         ...source,
         id,
@@ -604,6 +604,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     async addAttachment(listId: string, itemId: string, input: NewAttachment) {
       await begin("addAttachment");
+      const { addedBy } = await currentAccount();
       const name = parse(attachmentNameSchema, input.name);
       const type = attachmentTypeSchema.parse(input.file.type);
       if (input.file.size > attachmentBytes) fail(413, "file_too_large");
@@ -617,7 +618,6 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
         return checked(attachmentSchema, attachmentOf(existing));
       }
       ensureRoom(input.file.size);
-      const { addedBy } = await currentAccount();
       const createdAt = now();
       const attachment: StoredAttachment = {
         id: input.id,

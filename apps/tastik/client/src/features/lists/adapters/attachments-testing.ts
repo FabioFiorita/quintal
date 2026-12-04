@@ -53,6 +53,17 @@ export function testAttachments(
       return { list, item };
     }
 
+    test("ATT-1: files added at the same time are all kept", async () => {
+      const { list, item } = await listWithItem();
+      const added = await Promise.all(
+        ["one.png", "two.png", "three.png"].map((name) =>
+          client.addAttachment(list.id, item.id, { id: client.newId(), name, file: png(5) }),
+        ),
+      );
+      const kept = (await client.getList(list.id)).attachments;
+      expect(kept.map(({ id }) => id).sort()).toEqual(added.map(({ id }) => id).sort());
+    });
+
     test("ATT-1, ATT-3: two images on one item are listed with their sizes and who added them", async () => {
       const { list, item } = await listWithItem();
       now = later;
