@@ -4,6 +4,7 @@ import { subscriptionManagementSchema, subscriptionSchema } from "@quintal/subsc
 import {
   accountPreferencesSchema,
   apiErrorSchema,
+  attachmentSchema,
   listPreferencesSchema,
   searchResultsSchema,
   tagSchema,
@@ -26,7 +27,7 @@ import {
 } from "@tastik/contracts";
 import type { TastikApp } from "@tastik/server";
 import { hc } from "hono/client";
-import type { TastikClient } from "../../../client.ts";
+import type { NewAttachment, TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { tastikAccount } from "../../account/setup.ts";
 
@@ -54,6 +55,7 @@ export function createTastikClient(
   const { lists, subscription, preferences } = api;
   const list = lists[":listId"];
   const item = list.items[":itemId"];
+  const attachment = item.attachments[":attachmentId"];
   return {
     ...httpAccount({ baseUrl, fetch: request, session: options.session, product: tastikAccount }),
     newId: options.newId,
@@ -155,6 +157,34 @@ export function createTastikClient(
     },
     async deleteItem(listId: string, itemId: string) {
       await readEmpty(await item.$delete({ param: { listId, itemId } }));
+    },
+    async addAttachment(listId: string, itemId: string, { id, name, file }: NewAttachment) {
+      return readResponse(
+        await attachment.$put(
+          { param: { listId, itemId, attachmentId: id }, query: { name } },
+          {
+            headers: { "content-type": file.type || "application/octet-stream" },
+            init: { body: file },
+          },
+        ),
+        attachmentSchema,
+      );
+    },
+    async attachmentFile(
+      listId: string,
+      itemId: string,
+      attachmentId: string,
+      signal?: AbortSignal,
+    ) {
+      const response = await attachment.file.$get(
+        { param: { listId, itemId, attachmentId } },
+        { init: { signal } },
+      );
+      await readEmpty(response);
+      return response.blob();
+    },
+    async deleteAttachment(listId: string, itemId: string, attachmentId: string) {
+      await readEmpty(await attachment.$delete({ param: { listId, itemId, attachmentId } }));
     },
   };
 }

@@ -7,9 +7,11 @@ import { moveItemMutationOptions } from "../move-item.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
 import { TastikApiError } from "../../../errors.ts";
 import { createLocalTastikClient } from "./local.ts";
+import { testAttachments } from "./attachments-testing.ts";
 import { testTastikClient } from "./testing.ts";
 
 testTastikClient("in-memory client", createLocalTastikClient);
+testAttachments("in-memory attachments", createLocalTastikClient);
 
 const queryClient = new QueryClient();
 afterEach(() => queryClient.clear());
