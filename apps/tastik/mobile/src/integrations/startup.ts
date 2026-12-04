@@ -1,12 +1,16 @@
 import type { Locale } from "@tastik/i18n";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
-import { createAnalytics, type Analytics } from "./analytics/events.ts";
-import { createPostHogAnalytics } from "./analytics/posthog.ts";
-import { createPostHogErrorReporting } from "./error-reporting/posthog.ts";
+import {
+  createPostHogAnalytics,
+  createPostHogErrorReporting,
+} from "@quintal/integrations/mobile/posthog";
+import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
 import { createExpoHaptics } from "./haptics/expo.ts";
 import type { Haptics } from "./haptics/haptics.ts";
 import type { Purchases } from "./purchases/plans.ts";
 import { createRevenueCatPurchases } from "./purchases/revenuecat.ts";
+
+const postHogHost = "https://us.i.posthog.com";
 
 export interface Integrations {
   analytics: Analytics;
@@ -60,8 +64,8 @@ export function startIntegrations(locale: Locale): Integrations {
     throw new Error("Set EXPO_PUBLIC_POSTHOG_KEY when building the Tastik app for release.");
   }
   return {
-    analytics: createPostHogAnalytics(key),
-    reporting: createPostHogErrorReporting(key),
+    analytics: createPostHogAnalytics(createAnalytics, { key, host: postHogHost }, eventSchemas),
+    reporting: createPostHogErrorReporting({ key, host: postHogHost }),
     haptics: createExpoHaptics(),
     purchases: startPurchases(locale),
   };

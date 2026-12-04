@@ -6,6 +6,7 @@
   "exports": {
     "./mobile": "./src/mobile/index.ts",
     "./mobile/local": "./src/mobile/local.ts",
+    "./mobile/posthog": "./src/mobile/posthog.ts",
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {
@@ -16,14 +17,17 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@quintal/mobile-testing": "workspace:*",
     "@types/react": "catalog:",
     "expo": "catalog:",
+    "posthog-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "posthog-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:"
   }

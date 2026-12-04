@@ -1,3 +1,5 @@
+import { attachmentOf, type Attachment, type AttachmentRecord } from "../attachments/domain.ts";
+
 export type ItemKind = "simple" | "stepper" | "calculator" | "kanban";
 export type ListKind = ItemKind | "multi";
 export type Stage = "todo" | "doing" | "done";
@@ -91,6 +93,7 @@ export interface Tag {
 export interface ListDetail extends ListSummary {
   items: Item[];
   tags: Tag[];
+  attachments: Attachment[];
   preferences: ListPreferences;
 }
 
@@ -137,7 +140,10 @@ export type ListsErrorCode =
   | "item_changed"
   | "tag_not_found"
   | "tag_name_taken"
-  | "tag_limit_reached";
+  | "tag_limit_reached"
+  | "attachment_not_found"
+  | "file_too_large"
+  | "storage_limit_exceeded";
 
 export class ListsError extends Error {
   readonly code: ListsErrorCode;
@@ -189,7 +195,9 @@ export interface ListStore {
     tags: Tag[],
     records: ItemRecord[],
     preferences: ListPreferences | undefined,
+    attachments: AttachmentRecord[],
   ): Promise<void>;
+  attachments(listId: string): Promise<AttachmentRecord[]>;
   listPreferences(accountId: string, listId: string): Promise<ListPreferences | undefined>;
   saveListPreferences(
     accountId: string,
@@ -220,6 +228,7 @@ export interface ListsContext {
   ownerId: string;
   now(): string;
   newId(): string;
+  ensureRoom(ownerId: string, bytes: number): Promise<void>;
 }
 
 function isDone(item: Item) {
@@ -345,12 +354,17 @@ export async function getList(context: ListsContext, listId: string): Promise<Li
   const preferences =
     (await context.store.listPreferences(context.ownerId, listId)) ??
     context.rules.newListPreferences;
+  const [tags, attachments] = await Promise.all([
+    context.store.tags(listId),
+    context.store.attachments(listId),
+  ]);
   return {
     ...list,
     itemCount: items.length,
     doneCount: items.filter(isDone).length,
     items,
-    tags: await context.store.tags(listId),
+    tags,
+    attachments: attachments.map(attachmentOf),
     preferences,
   };
 }
@@ -358,6 +372,7 @@ export async function getList(context: ListsContext, listId: string): Promise<Li
 function summaryOf({
   items: _items,
   tags: _tags,
+  attachments: _attachments,
   preferences: _preferences,
   ...summary
 }: ListDetail) {
@@ -453,18 +468,37 @@ export async function duplicateList(
   const copy: List = { ...source, id: input.id, name: input.name, createdAt, updatedAt: createdAt };
   const tagIds = new Map((await store.tags(listId)).map((tag) => [tag.id, context.newId()]));
   const tags = (await store.tags(listId)).map((tag) => ({ ...tag, id: tagIds.get(tag.id)! }));
-  const records = (await store.itemRecords(listId)).map((record) => ({
-    ...record,
+  const itemIds = new Map<string, string>();
+  const records = (await store.itemRecords(listId)).map((record) => {
+    const id = context.newId();
+    itemIds.set(record.id, id);
+    return {
+      ...record,
+      id,
+      listId: copy.id,
+      tagId: record.tagId === null ? null : (tagIds.get(record.tagId) ?? null),
+    };
+  });
+  const files = (await store.attachments(listId)).map((attachment) => ({
+    ...attachment,
     id: context.newId(),
+    itemId: itemIds.get(attachment.itemId)!,
     listId: copy.id,
-    tagId: record.tagId === null ? null : (tagIds.get(record.tagId) ?? null),
+    ownerId,
+    addedBy: ownerId,
+    createdAt,
   }));
+  await context.ensureRoom(
+    ownerId,
+    files.reduce((total, file) => total + file.size, 0),
+  );
   await store.insertListCopy(
     ownerId,
     copy,
     tags,
     records,
     await store.listPreferences(ownerId, listId),
+    files,
   );
   return summaryOf(await getList(context, copy.id));
 }
