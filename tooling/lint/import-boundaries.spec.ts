@@ -81,6 +81,10 @@ const rejected = {
     'export { authenticatorCode } from "@quintal/auth/testing";',
     "is for specs and testing.ts files",
   ],
+  "client/src/features/offline/storage.ts": [
+    'export { memoryOfflineStorage } from "@quintal/api/client/testing";',
+    "is for specs and testing.ts files",
+  ],
   "jobs/rpc.ts": ['export * from "hono/client";', "apps/*/client"],
   "web/routes/transport.ts": ['import "hono";', "@<product>/client"],
   "mobile/routes/transport.ts": ['import "@hono/zod-openapi";', "@<product>/client"],
@@ -212,6 +216,8 @@ const accepted = {
   "server/src/features/accounts/two-step.spec.ts":
     'export { authenticatorCode } from "@quintal/auth/testing";',
   "server/testing.ts": 'export { authenticatorCode } from "@quintal/auth/testing";',
+  "client/src/features/offline/testing.ts":
+    'export { memoryOfflineStorage } from "@quintal/api/client/testing";',
   "client/rpc.ts": 'import "hono/client";',
   "web/routes/client.ts": 'import "@example/client";',
   "mobile/routes/client.ts": 'import "@example/client";',

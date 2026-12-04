@@ -472,6 +472,9 @@ importers:
       '@capshug/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../../../packages/api
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
@@ -681,18 +684,15 @@ importers:
 
   apps/tastik/client:
     dependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../../../packages/api
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions
-      '@tanstack/query-async-storage-persister':
-        specifier: 'catalog:'
-        version: 5.108.4
-      '@tanstack/query-persist-client-core':
-        specifier: 'catalog:'
-        version: 5.108.4
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -1208,6 +1208,15 @@ importers:
       '@hono/zod-openapi':
         specifier: 'catalog:'
         version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+      '@tanstack/query-async-storage-persister':
+        specifier: 'catalog:'
+        version: 5.108.4
+      '@tanstack/query-persist-client-core':
+        specifier: 'catalog:'
+        version: 5.108.4
+      '@tanstack/react-query':
+        specifier: 'catalog:'
+        version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
       hono:
         specifier: 'catalog:'
         version: 4.13.23
@@ -1218,6 +1227,12 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
       typescript:
         specifier: 'catalog:'
         version: 7.0.2

@@ -13,10 +13,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
-    "@tanstack/query-async-storage-persister": "catalog:",
-    "@tanstack/query-persist-client-core": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tastik/contracts": "workspace:*",
     "hono": "catalog:",

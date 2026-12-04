@@ -4,6 +4,9 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
+    "./client": "./src/client/index.ts",
+    "./client/local": "./src/client/local.ts",
+    "./client/testing": "./src/client/testing.ts",
     "./contracts": "./src/contracts/index.ts",
     "./server": "./src/server/index.ts",
     "./testing": "./src/testing/index.ts"
@@ -14,13 +17,21 @@
   },
   "dependencies": {
     "@hono/zod-openapi": "catalog:",
+    "@tanstack/query-async-storage-persister": "catalog:",
+    "@tanstack/query-persist-client-core": "catalog:",
+    "@tanstack/react-query": "catalog:",
     "hono": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "react": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "wrangler": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
   }
 }
