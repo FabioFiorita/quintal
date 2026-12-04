@@ -1,6 +1,18 @@
 export { phoneOrigins, phoneSchemes } from "./apps.ts";
 export {
   accountPreferencesSchema,
+  invitationSchema,
+  invitationsSchema,
+  inviteSchema,
+  memberSchema,
+  receivedInvitationSchema,
+  receivedInvitationsSchema,
+  roles,
+  type Invitation,
+  type Invite,
+  type Member,
+  type ReceivedInvitation,
+  type Role,
   addAttachmentQuerySchema,
   attachmentNameSchema,
   attachmentSchema,

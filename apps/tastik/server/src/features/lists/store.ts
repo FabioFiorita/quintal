@@ -1,5 +1,6 @@
-import { and, asc, count, desc, eq, gt, inArray, isNull, max, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, gt, inArray, isNull, max, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
+import { user } from "@quintal/auth/server";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import {
   itemOf,
@@ -11,6 +12,7 @@ import {
 } from "./domain.ts";
 import { attachmentColumns, itemOfAttachment } from "../attachments/store.ts";
 import { attachments } from "../attachments/tables.ts";
+import { listInvitations, listMembers } from "../sharing/tables.ts";
 import { accountPreferences, items, listPreferences, lists, tags } from "./tables.ts";
 
 type ItemRow = typeof items.$inferSelect;
@@ -70,6 +72,37 @@ function listPreferenceValues(accountId: string, listId: string, preferences: Li
 export function listStore(binding: D1Database): ListStore {
   const db = drizzle(binding);
 
+  function accessibleBy(accountId: string) {
+    return or(
+      eq(lists.ownerId, accountId),
+      exists(
+        db
+          .select({ listId: listMembers.listId })
+          .from(listMembers)
+          .where(and(eq(listMembers.listId, lists.id), eq(listMembers.accountId, accountId))),
+      ),
+    );
+  }
+
+  function accessColumns(accountId: string) {
+    return {
+      role: sql<
+        "owner" | "editor"
+      >`case when ${lists.ownerId} = ${accountId} then 'owner' else 'editor' end`,
+      shared: sql<boolean>`(${exists(
+        db
+          .select({ listId: listMembers.listId })
+          .from(listMembers)
+          .where(eq(listMembers.listId, lists.id)),
+      )} or ${exists(
+        db
+          .select({ listId: listInvitations.listId })
+          .from(listInvitations)
+          .where(eq(listInvitations.listId, lists.id)),
+      )})`.mapWith(Boolean),
+    };
+  }
+
   function updateListRow(list: List) {
     const { id, createdAt: _createdAt, ...values } = list;
     return db.update(lists).set(values).where(eq(lists.id, id));
@@ -97,25 +130,44 @@ export function listStore(binding: D1Database): ListStore {
   }
 
   return {
-    async lists(ownerId) {
+    async lists(accountId) {
       return db
         .select({
           ...listColumns,
+          ...accessColumns(accountId),
           itemCount: sql<number>`count(${items.id})`,
           doneCount: sql<number>`coalesce(sum(case when ${items.kind} = 'kanban' then ${items.stage} = 'done' else ${items.done} end), 0)`,
         })
         .from(lists)
         .leftJoin(items, eq(items.listId, lists.id))
-        .where(eq(lists.ownerId, ownerId))
+        .where(accessibleBy(accountId))
         .groupBy(lists.sequence)
         .orderBy(desc(lists.createdAt), desc(lists.sequence));
     },
-    async list(ownerId, listId) {
+    async list(accountId, listId) {
       const [list] = await db
-        .select(listColumns)
+        .select({ ...listColumns, ...accessColumns(accountId) })
         .from(lists)
-        .where(and(eq(lists.ownerId, ownerId), eq(lists.id, listId)));
+        .where(and(eq(lists.id, listId), accessibleBy(accountId)));
       return list;
+    },
+    async members(listId) {
+      const person = { id: user.id, name: user.name, email: user.email };
+      const [owner] = await db
+        .select(person)
+        .from(lists)
+        .innerJoin(user, eq(user.id, lists.ownerId))
+        .where(eq(lists.id, listId));
+      const editors = await db
+        .select(person)
+        .from(listMembers)
+        .innerJoin(user, eq(user.id, listMembers.accountId))
+        .where(eq(listMembers.listId, listId))
+        .orderBy(asc(listMembers.joinedAt), asc(user.email));
+      return [
+        ...(owner ? [{ ...owner, role: "owner" as const }] : []),
+        ...editors.map((editor) => ({ ...editor, role: "editor" as const })),
+      ];
     },
     async items(listId) {
       const rows = await db
@@ -277,7 +329,7 @@ export function listStore(binding: D1Database): ListStore {
         touchList(listId, updatedAt),
       ]);
     },
-    async search(ownerId, text, limit) {
+    async search(accountId, text, limit) {
       const needle = text.toLocaleLowerCase();
       const contains = (column: SQLiteColumn) => gt(sql`instr(lower(${column}), ${needle})`, 0);
       const reference = {
@@ -291,21 +343,21 @@ export function listStore(binding: D1Database): ListStore {
         db
           .select(reference)
           .from(lists)
-          .where(and(eq(lists.ownerId, ownerId), contains(lists.name)))
+          .where(and(accessibleBy(accountId), contains(lists.name)))
           .orderBy(asc(lists.name))
           .limit(limit),
         db
           .select({ list: reference, tag: { id: tags.id, name: tags.name } })
           .from(tags)
           .innerJoin(lists, eq(lists.id, tags.listId))
-          .where(and(eq(lists.ownerId, ownerId), contains(tags.name)))
+          .where(and(accessibleBy(accountId), contains(tags.name)))
           .orderBy(asc(tags.nameKey))
           .limit(limit),
         db
           .select({ list: reference, row: items })
           .from(items)
           .innerJoin(lists, eq(lists.id, items.listId))
-          .where(and(eq(lists.ownerId, ownerId), or(contains(items.name), contains(items.notes))))
+          .where(and(accessibleBy(accountId), or(contains(items.name), contains(items.notes))))
           .orderBy(desc(items.updatedAt), asc(items.sequence))
           .limit(limit),
       ]);
@@ -317,6 +369,8 @@ export function listStore(binding: D1Database): ListStore {
     },
     async deleteList(listId) {
       await db.batch([
+        db.delete(listMembers).where(eq(listMembers.listId, listId)),
+        db.delete(listInvitations).where(eq(listInvitations.listId, listId)),
         db.delete(tags).where(eq(tags.listId, listId)),
         db.delete(listPreferences).where(eq(listPreferences.listId, listId)),
         db.delete(items).where(eq(items.listId, listId)),
@@ -326,6 +380,10 @@ export function listStore(binding: D1Database): ListStore {
     async deleteOwnedBy(ownerId) {
       const owned = db.select({ id: lists.id }).from(lists).where(eq(lists.ownerId, ownerId));
       await db.batch([
+        db.delete(listMembers).where(inArray(listMembers.listId, owned)),
+        db.delete(listMembers).where(eq(listMembers.accountId, ownerId)),
+        db.delete(listInvitations).where(inArray(listInvitations.listId, owned)),
+        db.update(items).set({ addedBy: null }).where(eq(items.addedBy, ownerId)),
         db.delete(listPreferences).where(inArray(listPreferences.listId, owned)),
         db.delete(listPreferences).where(eq(listPreferences.accountId, ownerId)),
         db.delete(accountPreferences).where(eq(accountPreferences.accountId, ownerId)),
@@ -342,6 +400,7 @@ export function listStore(binding: D1Database): ListStore {
           id: item.id,
           listId: item.listId,
           kind: item.kind,
+          addedBy: item.addedBy,
           position: at,
           createdAt: item.createdAt,
         }),

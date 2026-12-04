@@ -4,6 +4,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { createTastikClient } from "./http.ts";
 import type { TastikClientSources } from "./local.ts";
+import { testTastikSharing } from "./sharing-testing.ts";
 import { testAttachments } from "./attachments-testing.ts";
 import { testTastikClient } from "./testing.ts";
 
@@ -35,6 +36,67 @@ testTastikClient("HTTP client with local D1", async (nextSources) => {
   sources = nextSources;
   await server.reset();
   return signedIn("owner@example.com");
+});
+
+testTastikSharing("HTTP clients sharing through local D1", async (nextSources) => {
+  sources = nextSources;
+  await server.reset();
+  async function verify(email: string) {
+    const response = await server.fetch(server.lastEmail(email, "verify_email")?.link ?? "");
+    expect(response.status).toBeLessThan(400);
+  }
+  return {
+    async person(email, name) {
+      const client = await signedIn(email);
+      await verify(email);
+      await client.changeName({ name });
+      return client;
+    },
+    async unverified(email) {
+      return { client: await signedIn(email), verify: () => verify(email) };
+    },
+    async lapse(person, stillSubscribed) {
+      server.store.subscribeEveryone = false;
+      for (const client of stillSubscribed) {
+        const session = await client.session();
+        server.store.subscribe(session!.account.id);
+      }
+      await person.subscription();
+    },
+  };
+});
+
+test("an invitation emails the invitee once, in the inviter's language, with the list and the owner's name", async () => {
+  sources = { now: () => "2026-01-01T00:00:00.000Z", newId: () => crypto.randomUUID() };
+  await server.reset();
+  const ana = await signedIn("ana@example.com");
+  await server.fetch(server.lastEmail("ana@example.com", "verify_email")?.link ?? "");
+  await ana.changeName({ name: "Ana" });
+  const list = await ana.createList({ id: ana.newId(), name: "Feira", kind: "simple" });
+  const portuguese = createTastikClient(url, {
+    newId: () => crypto.randomUUID(),
+    session: memorySessionStore(),
+    fetch: (input, init) => {
+      const headers = new Headers(init?.headers);
+      headers.set("accept-language", "pt-BR,pt;q=0.9");
+      return server.fetch(input, { ...init, headers });
+    },
+  });
+  await portuguese.signIn({ email: "ana@example.com", password: "correct horse battery" });
+  await portuguese.invite(list.id, { email: "bea@example.com" });
+  await portuguese.invite(list.id, { email: "bea@example.com" });
+  await ana.invite(list.id, { email: "cora@example.com" });
+  expect(server.invitationsTo("bea@example.com")).toEqual([
+    {
+      to: "bea@example.com",
+      locale: "pt-BR",
+      subject: 'Ana compartilhou "Feira" com você no Tastik',
+      text: expect.stringContaining(`${url}/app/`),
+    },
+  ]);
+  expect(server.invitationsTo("cora@example.com")).toEqual([
+    expect.objectContaining({ locale: "en", subject: 'Ana shared "Feira" with you on Tastik' }),
+  ]);
 });
 
 testAttachments("HTTP attachments with local D1 and R2", async (nextSources) => {

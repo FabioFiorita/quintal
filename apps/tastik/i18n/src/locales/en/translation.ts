@@ -382,6 +382,9 @@ export default {
   "verifyEmail.subject": "Confirm your email for Tastik",
   "verifyEmail.body":
     "Open this link to confirm your email address for Tastik:\n\n{{link}}\n\nIf you didn't create a Tastik account, you can ignore this email.",
+  "invitationEmail.subject": '{{from}} shared "{{list}}" with you on Tastik',
+  "invitationEmail.body":
+    '{{from}} invited you to the list "{{list}}" on Tastik. To accept, sign in or create an account with this email address:\n\n{{link}}\n\nIf you don\'t know {{from}}, you can ignore this email.',
   "resetEmail.subject": "Reset your Tastik password",
   "resetEmail.body":
     "Open this link to set a new password for Tastik. It works once, for 1 hour:\n\n{{link}}\n\nIf you didn't ask for it, you can ignore this email. Your password stays the same.",

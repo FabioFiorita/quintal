@@ -34,6 +34,15 @@ import { moveItemRoute } from "./features/lists/routes/move-item.ts";
 import { statusFor, type ListsDependencies } from "./features/lists/routes/shared.ts";
 import { updateItemRoute } from "./features/lists/routes/update-item.ts";
 import { updateListRoute } from "./features/lists/routes/update-list.ts";
+import { acceptInvitationRoute } from "./features/sharing/routes/accept-invitation.ts";
+import { cancelInvitationRoute } from "./features/sharing/routes/cancel-invitation.ts";
+import { declineInvitationRoute } from "./features/sharing/routes/decline-invitation.ts";
+import { inviteRoute } from "./features/sharing/routes/invite.ts";
+import { leaveListRoute } from "./features/sharing/routes/leave-list.ts";
+import { pendingInvitationsRoute } from "./features/sharing/routes/pending-invitations.ts";
+import { receivedInvitationsRoute } from "./features/sharing/routes/received-invitations.ts";
+import { removeCollaboratorRoute } from "./features/sharing/routes/remove-collaborator.ts";
+import { stopSharingRoute } from "./features/sharing/routes/stop-sharing.ts";
 
 export const desktopOrigin = "tastik://app";
 
@@ -86,6 +95,15 @@ export function createApp() {
     .route("/", renameTagRoute)
     .route("/", deleteTagRoute)
     .route("/", deleteItemRoute)
+    .route("/", receivedInvitationsRoute)
+    .route("/", acceptInvitationRoute)
+    .route("/", declineInvitationRoute)
+    .route("/", inviteRoute)
+    .route("/", pendingInvitationsRoute)
+    .route("/", cancelInvitationRoute)
+    .route("/", removeCollaboratorRoute)
+    .route("/", leaveListRoute)
+    .route("/", stopSharingRoute)
     .route("/", addAttachmentRoute)
     .route("/", attachmentFileRoute)
     .route("/", deleteAttachmentRoute);

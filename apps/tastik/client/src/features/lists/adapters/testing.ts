@@ -15,7 +15,13 @@ import type { TastikClientSources } from "./local.ts";
 
 export { testFileTransport, type FileServer } from "./file-transport-testing.ts";
 
-const testLimits = { listsPerAccount: 5, itemsPerList: 5, tagsPerList: 3, searchResults: 50 };
+export const testLimits = {
+  listsPerAccount: 5,
+  itemsPerList: 5,
+  tagsPerList: 3,
+  searchResults: 50,
+  collaboratorsPerList: 2,
+};
 
 export async function rejectsWith(promise: Promise<unknown>, status: number, error: ApiErrorCode) {
   await expect(promise).rejects.toBeInstanceOf(TastikApiError);
@@ -62,18 +68,29 @@ export function testTastikClient(
         color: "stone",
         hideCheckboxes: false,
         showTotal: false,
+        role: "owner",
+        shared: false,
         itemCount: 0,
         doneCount: 0,
         createdAt: start,
         updatedAt: start,
       });
       expect(await client.listLists()).toEqual([list]);
+      const session = await client.session();
       expect(await client.getList(list.id)).toEqual({
         ...list,
         items: [],
         tags: [],
         attachments: [],
         preferences: { showCompleted: true, itemSort: { by: "manual", ascending: true } },
+        members: [
+          {
+            id: session?.account.id,
+            name: session?.account.name,
+            email: session?.account.email,
+            role: "owner",
+          },
+        ],
       });
     });
 
@@ -218,9 +235,12 @@ export function testTastikClient(
       const original = await client.getList(list.id);
       const copied = await client.getList(copyId);
       expect(copied.preferences.showCompleted).toBe(false);
-      expect(copied.items.map(({ id: _id, listId: _listId, ...item }) => item)).toEqual(
-        original.items.map(({ id: _id, listId: _listId, ...item }) => item),
+      expect(
+        copied.items.map(({ id: _id, listId: _listId, addedBy: _addedBy, ...item }) => item),
+      ).toEqual(
+        original.items.map(({ id: _id, listId: _listId, addedBy: _addedBy, ...item }) => item),
       );
+      expect(copied.items.map((item) => item.addedBy)).toEqual([null, null]);
       expect(copied.items.every((item) => item.listId === copyId)).toBe(true);
       expect(new Set([...original.items, ...copied.items].map((item) => item.id)).size).toBe(4);
       await rejectsWith(
@@ -357,6 +377,7 @@ export function testTastikClient(
         calculator: { kind: "calculator", done: false, amount: 0 },
         kanban: { kind: "kanban", stage: "todo" },
       } as const;
+      const me = (await client.session())?.account.id;
       for (const kind of ["simple", "stepper", "calculator", "kanban"] as const) {
         const list = await listOf(kind);
         const first = await client.createItem(list.id, { id: client.newId(), name: " Lemons " });
@@ -368,6 +389,7 @@ export function testTastikClient(
           notes: "",
           url: null,
           tagId: null,
+          addedBy: me,
           version: 1,
           createdAt: start,
           updatedAt: start,

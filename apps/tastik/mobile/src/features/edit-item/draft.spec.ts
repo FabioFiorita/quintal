@@ -9,6 +9,7 @@ const eggs: Item = {
   notes: "Free range\nThe big box",
   url: "https://www.example.com/eggs",
   tagId: null,
+  addedBy: null,
   version: 3,
   kind: "stepper",
   done: false,

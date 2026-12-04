@@ -43,6 +43,13 @@
       "when": 1796402151886,
       "tag": "0005_attachments",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796425043013,
+      "tag": "0006_sharing",
+      "breakpoints": true
     }
   ]
 }
