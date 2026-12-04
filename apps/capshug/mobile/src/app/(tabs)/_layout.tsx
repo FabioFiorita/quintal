@@ -1,12 +1,12 @@
 import { NativeTabs } from "expo-router/native-tabs";
-import { useLanguage, useTabTint } from "../../ui/index.ts";
+import { useLanguage, useTabColors } from "../../ui/index.ts";
 
 export const unstable_settings = { initialRouteName: "(today)" };
 
 export default function TabsLayout() {
   const { t } = useLanguage();
   return (
-    <NativeTabs tintColor={useTabTint()}>
+    <NativeTabs {...useTabColors()}>
       <NativeTabs.Trigger name="(today)">
         <NativeTabs.Trigger.Icon sf="checklist" />
         <NativeTabs.Trigger.Label>{t("today.title")}</NativeTabs.Trigger.Label>

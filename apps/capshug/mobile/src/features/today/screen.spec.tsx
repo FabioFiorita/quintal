@@ -1,8 +1,8 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { useCapshugClient, useCreateMedicine } from "@capshug/client";
+import { CapshugApiError, useCapshugClient, useCreateMedicine } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
-import { onlineManager } from "@tanstack/react-query";
+import { focusManager, onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
@@ -44,6 +44,11 @@ function add(
     schedules: [daily(client, times)],
     ...medicine,
   });
+}
+
+function appReturns() {
+  focusManager.setFocused(false);
+  focusManager.setFocused(true);
 }
 
 async function stockOf(client: LocalCapshugClient, name: string) {
@@ -89,6 +94,7 @@ beforeEach(() => {
 
 afterEach(() => {
   onlineManager.setOnline(true);
+  focusManager.setFocused(undefined);
   vi.useRealTimers();
 });
 
@@ -235,6 +241,96 @@ describe("Capshug's Today screen", () => {
     await asked.getByRole("button", { name: "Skip and use next dose" }).click();
     await expect.element(page.getByText("Skipped", { exact: true })).toBeVisible();
     await expect.poll(() => stockOf(client, "Paracetamol")).toBe(10);
+  });
+
+  test.each([
+    { repeat: "every week", every: 1, unit: "week" as const },
+    { repeat: "every 2 days", every: 2, unit: "day" as const },
+  ])(
+    "TOD-7: a dose taken $repeat is taken straight away the morning after, with no next dose soon",
+    async ({ every, unit }) => {
+      const { client } = await show(<TodayRoute />, {
+        timeZone: () => timeZone,
+        before: async (client) => {
+          vi.setSystemTime(new Date(2026, 11, 3, 7));
+          await add(client, "Vitamina D", [], {
+            schedules: [
+              {
+                id: client.newId(),
+                kind: "times",
+                startsOn: "2026-12-03",
+                times: [{ time: "08:00", amount: 1 }],
+                every,
+                unit,
+              },
+            ],
+          });
+          vi.setSystemTime(at(6));
+        },
+      });
+      await page.getByRole("button", { name: "Take Vitamina D" }).click();
+      await expect.element(page.getByText("Vitamina D taken")).toBeVisible();
+      expect(page.getByRole("alertdialog").elements()).toHaveLength(0);
+      await expect.poll(() => stockOf(client, "Vitamina D")).toBe(9);
+    },
+  );
+
+  test("TOD-7: a daily dose taken the morning after offers the dose due at the same time", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        vi.setSystemTime(new Date(2026, 11, 3, 7));
+        await add(client, "Losartana", [], {
+          schedules: [{ ...daily(client, ["08:00"]), startsOn: "2026-12-03" }],
+        });
+        vi.setSystemTime(at(6));
+      },
+    });
+    await page.getByRole("button", { name: "Take Losartana" }).click();
+    await expect
+      .element(
+        page.getByRole("alertdialog", { name: "Losartana is very late" }).getByRole("paragraph"),
+      )
+      .toHaveTextContent(
+        `The next dose is at ${clock(8)}. Taking this one now puts the two close together.`,
+      );
+  });
+
+  test("TOD-12: Undo is offered for 10 seconds, and is gone when Today shows again later", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        vi.setSystemTime(at(8));
+      },
+    });
+    await page.getByRole("button", { name: "Take Losartana" }).click();
+    await expect.element(page.getByText("Losartana taken")).toBeVisible();
+    vi.setSystemTime(new Date(2026, 11, 4, 8, 0, 9));
+    appReturns();
+    await expect.element(page.getByText("Losartana taken")).toBeVisible();
+    vi.setSystemTime(new Date(2026, 11, 4, 8, 0, 12));
+    appReturns();
+    await expect.element(page.getByText("Losartana taken")).not.toBeInTheDocument();
+    await expect.element(page.getByText(`Taken at ${clock(8)}`)).toBeVisible();
+  });
+
+  test("a refused Take says why and offers no Undo", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        vi.setSystemTime(at(8));
+        client.failNext("takeDoses", new CapshugApiError(409, { error: "dose_changed" }));
+      },
+    });
+    await page.getByRole("button", { name: "Take Losartana" }).click();
+    await expect
+      .element(page.getByRole("alertdialog"))
+      .toHaveAccessibleName("This dose changed on another device. Check it and try again.");
+    await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
+    await expect.element(page.getByText("Losartana taken")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Undo" })).not.toBeInTheDocument();
   });
 
   test("TOD-8: Skip asks first, then records the dose skipped without touching stock", async () => {

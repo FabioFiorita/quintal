@@ -16,53 +16,64 @@ export interface DoseRow {
 }
 
 export interface Undoable {
-  readonly key: number;
   readonly status: "taken" | "skipped";
   readonly doseIds: readonly string[];
   readonly names: readonly string[];
+  readonly offeredAt: string;
 }
+
+const undoForMilliseconds = 10_000;
 
 const versions = (doses: readonly Dose[]) => doses.map(({ id, version }) => ({ id, version }));
 
-export function useDoseActions() {
+export function useDoseActions(now: string) {
   const { t, locale } = useLanguage();
   const router = useRouter();
   const take = useTakeDoses();
   const skip = useSkipDoses();
   const undo = useUndoDoses();
-  const [undoable, setUndoable] = useState<Undoable>();
+  const [offered, setOffered] = useState<Undoable>();
+  const undoable =
+    offered && Date.parse(now) - Date.parse(offered.offeredAt) <= undoForMilliseconds
+      ? offered
+      : undefined;
   const failed = (error: unknown) =>
     Alert.alert(problemMessage(t, error), undefined, [{ text: t("medicines.close") }]);
 
   function offerUndo(status: Undoable["status"], rows: readonly DoseRow[]) {
-    setUndoable({
-      key: (undoable?.key ?? 0) + 1,
+    const offer: Undoable = {
       status,
       doseIds: rows.map(({ dose }) => dose.id),
       names: rows.map(({ medicine }) => medicine.name),
-    });
+      offeredAt: new Date().toISOString(),
+    };
+    setOffered(offer);
+    return (error: unknown) => {
+      setOffered((current) => (current === offer ? undefined : current));
+      failed(error);
+    };
   }
 
   function recordTaken(rows: readonly DoseRow[]) {
+    const onError = offerUndo("taken", rows);
     take.mutate(
       { doses: versions(rows.map(({ dose }) => dose)), takenAt: new Date().toISOString() },
-      { onError: failed },
+      { onError },
     );
-    offerUndo("taken", rows);
   }
 
   function recordSkipped(rows: readonly DoseRow[]) {
-    skip.mutate({ doses: versions(rows.map(({ dose }) => dose)) }, { onError: failed });
-    offerUndo("skipped", rows);
+    const onError = offerUndo("skipped", rows);
+    skip.mutate({ doses: versions(rows.map(({ dose }) => dose)) }, { onError });
   }
 
   return {
     undoable,
-    dismissUndo: () => setUndoable(undefined),
+    dismissUndo: () => setOffered(undefined),
     take(row: DoseRow) {
       const { dose, medicine } = row;
       const cancel = { text: t("today.cancel"), style: "cancel" as const };
-      switch (takeCheck(dose, new Date().toISOString())) {
+      switch (takeCheck(dose, medicine.nextDoseAt, new Date().toISOString())) {
         case "early":
           return Alert.alert(
             t("today.earlyTitle", { name: medicine.name }),
@@ -73,7 +84,7 @@ export function useDoseActions() {
           return Alert.alert(
             t("today.veryLateTitle", { name: medicine.name }),
             t("today.veryLateDetail", {
-              time: writeTime(wallTimeOf(dose.missedAt ?? dose.dueAt, dose), locale),
+              time: writeTime(wallTimeOf(medicine.nextDoseAt ?? dose.dueAt, dose), locale),
             }),
             [
               { text: t("today.takeAnyway"), onPress: () => recordTaken([row]) },
@@ -97,7 +108,7 @@ export function useDoseActions() {
       if (!undoable) return;
       const ids = new Set(undoable.doseIds);
       const doses = done.filter(({ id }) => ids.has(id));
-      setUndoable(undefined);
+      setOffered(undefined);
       if (doses.length > 0) undo.mutate({ doses: versions(doses) }, { onError: failed });
     },
   };

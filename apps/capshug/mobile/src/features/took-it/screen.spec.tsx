@@ -1,4 +1,5 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { CapshugApiError } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -69,7 +70,7 @@ describe("Capshug's Took it screen", () => {
     await expect.element(page.getByText(`Was due at ${clock("en", 8)} · 50 mg`)).toBeVisible();
     await field.fill("8:40");
     await page.getByRole("button", { name: `Took it at ${clock("en", 8, 40)}` }).click();
-    expect(routerNavigations().at(-1)).toBe("back");
+    await expect.poll(() => routerNavigations().at(-1)).toBe("back");
     await expect
       .poll(() => missedDose(client))
       .toMatchObject({
@@ -96,6 +97,25 @@ describe("Capshug's Took it screen", () => {
     expect((await missedDose(client))?.status).toBe("missed");
     await field.fill("8h40");
     await expect.element(page.getByRole("button", { name: "Tomei às 08:40" })).toBeVisible();
+  });
+
+  test("a refused save stays open and says why, with the time kept", async () => {
+    const { client } = await show(<TookItScreen doseId={missedId} />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await missLosartana(client);
+        client.failNext("takeDoses", new CapshugApiError(409, { error: "dose_changed" }));
+      },
+    });
+    const field = page.getByRole("textbox", { name: "What time did you take it?" });
+    await field.fill("8:40");
+    await page.getByRole("button", { name: `Took it at ${clock("en", 8, 40)}` }).click();
+    await expect
+      .element(page.getByText("This dose changed on another device. Check it and try again."))
+      .toBeVisible();
+    await expect.element(field).toHaveValue("8:40");
+    expect(routerNavigations()).not.toContain("back");
+    expect((await missedDose(client))?.status).toBe("missed");
   });
 
   test("a dose already recorded elsewhere says it's no longer on the list", async () => {

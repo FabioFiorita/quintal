@@ -116,7 +116,7 @@ function TodayList({
   const { t, locale } = useLanguage();
   const router = useRouter();
   const now = latest(useNow(), readAt);
-  const actions = useDoseActions();
+  const actions = useDoseActions(now);
   const [opened, setOpened] = useState<readonly string[]>([]);
   const byId = new Map(medicines.map((medicine) => [medicine.id, medicine]));
   const rows = (doses: readonly Dose[]): DoseRow[] =>

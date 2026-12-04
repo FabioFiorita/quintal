@@ -18,7 +18,16 @@ export function TabStack({
   );
 }
 
-export function useTabTint() {
-  const [primary] = useCSSVariable(["--color-primary"]);
-  return typeof primary === "string" ? primary : undefined;
+export function useTabColors() {
+  const [primary, quiet, card] = useCSSVariable([
+    "--color-primary",
+    "--color-muted-foreground",
+    "--color-card",
+  ]).map((value) => (typeof value === "string" ? value : undefined));
+  return {
+    tintColor: primary,
+    backgroundColor: card,
+    labelStyle: { default: { color: quiet }, selected: { color: primary } },
+    disableIndicator: true,
+  };
 }

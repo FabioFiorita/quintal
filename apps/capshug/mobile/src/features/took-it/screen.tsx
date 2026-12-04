@@ -1,4 +1,4 @@
-import { useDay, useMedicines, useTakeDoses } from "@capshug/client";
+import { useDay, useIsOffline, useMedicines, useTakeDoses } from "@capshug/client";
 import type { Dose, Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -17,7 +17,7 @@ import {
   type Typed,
 } from "../../ui/index.ts";
 import { takenAtFor, wallTimeOf } from "../today/clock-time.ts";
-import { loadProblem } from "../today/problems.ts";
+import { loadProblem, problemMessage } from "../today/problems.ts";
 import { doseDetail, dueTime } from "../today/wording.ts";
 
 export function TookItScreen({ doseId }: { doseId: string }) {
@@ -25,6 +25,7 @@ export function TookItScreen({ doseId }: { doseId: string }) {
   const today = useToday();
   const day = useDay(today);
   const medicines = useMedicines();
+  const take = useTakeDoses();
   if (day.isPending || medicines.isPending) return <Loading label={t("tookIt.title")} />;
   if (!day.data || !medicines.data) {
     return (
@@ -38,9 +39,12 @@ export function TookItScreen({ doseId }: { doseId: string }) {
       />
     );
   }
-  const dose = [...day.data.missed, ...day.data.groups.flatMap(({ doses }) => doses)].find(
-    ({ id }) => id === doseId,
-  );
+  const taking = take.isPending || take.isSuccess;
+  const dose = [
+    ...day.data.missed,
+    ...day.data.groups.flatMap(({ doses }) => doses),
+    ...(taking ? day.data.done : []),
+  ].find(({ id }) => id === doseId);
   const medicine = medicines.data.find(({ id }) => id === dose?.medicineId);
   if (!dose || !medicine) {
     return (
@@ -51,14 +55,22 @@ export function TookItScreen({ doseId }: { doseId: string }) {
       />
     );
   }
-  return <TookItForm dose={dose} medicine={medicine} />;
+  return <TookItForm dose={dose} medicine={medicine} take={take} />;
 }
 
-function TookItForm({ dose, medicine }: { dose: Dose; medicine: Medicine }) {
+function TookItForm({
+  dose,
+  medicine,
+  take,
+}: {
+  dose: Dose;
+  medicine: Medicine;
+  take: ReturnType<typeof useTakeDoses>;
+}) {
   const { t, locale } = useLanguage();
   const router = useRouter();
   const now = useNow();
-  const take = useTakeDoses();
+  const offline = useIsOffline();
   const [time, setTime] = useState<Typed<string>>(() => wallTimeOf(now, dose));
   const [invalid, setInvalid] = useState(false);
   const readable = time === null || time === unreadable ? null : time;
@@ -69,8 +81,11 @@ function TookItForm({ dose, medicine }: { dose: Dose; medicine: Medicine }) {
       setInvalid(true);
       return;
     }
-    take.mutate({ doses: [{ id: dose.id, version: dose.version }], takenAt });
-    router.back();
+    take.mutate(
+      { doses: [{ id: dose.id, version: dose.version }], takenAt },
+      { onSuccess: () => router.back() },
+    );
+    if (offline) router.back();
   }
 
   return (
@@ -94,12 +109,14 @@ function TookItForm({ dose, medicine }: { dose: Dose; medicine: Medicine }) {
         }}
         error={invalid ? t("tookIt.invalid", { example: writeTime("08:40", locale) }) : undefined}
       />
+      {take.isError ? <Text variant="error">{problemMessage(t, take.error)}</Text> : null}
       <Button
         label={
           readable === null || takenAt === null
             ? t("tookIt.title")
             : t("tookIt.save", { time: writeTime(readable, locale) })
         }
+        disabled={take.isPending}
         onPress={save}
       />
     </FormScreen>
