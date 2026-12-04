@@ -92,7 +92,13 @@ describe("editing a medicine on the phone", () => {
     expect(await name()).toBe("Losartana genérica");
     expect(routerNavigations()).toEqual([]);
     await textbox("Name").fill("Losartana 50");
+    const saved = vi.spyOn(client, "updateMedicine");
+    const refetched = client.holdNext("listMedicines");
     await button("Save changes").click();
+    await expect.poll(() => saved.mock.settledResults.length).toBe(1);
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    refetched();
     await expect.poll(name).toBe("Losartana 50");
     await expect.poll(routerNavigations).toEqual(["back"]);
   });
