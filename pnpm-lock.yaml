@@ -495,9 +495,18 @@ importers:
       '@capshug/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@capshug/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@hono/zod-openapi':
         specifier: 'catalog:'
         version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
+      '@quintal/email':
+        specifier: workspace:*
+        version: link:../../../packages/email
       hono:
         specifier: 'catalog:'
         version: 4.13.23
@@ -508,6 +517,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
+      drizzle-kit:
+        specifier: 'catalog:'
+        version: 0.31.11
       typescript:
         specifier: 'catalog:'
         version: 7.0.2

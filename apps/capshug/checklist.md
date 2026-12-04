@@ -21,7 +21,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: One tap creates the account or opens it. Hide-my-email addresses work.
 - Surfaces: ios, server
-- Check: server: POST a stubbed Apple ID token → session, and `GET /api/me` returns the account; a second sign-in returns the same account.
+- Check: server: POST a stubbed Apple ID token → session, and `GET /api/auth/get-session` returns the account; a second sign-in returns the same account.
   - Integration: a real Apple ID on the preview build → Today opens.
 
 ### ACC-2 Sign in with Google
@@ -53,7 +53,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Confirmed twice. It deletes every medicine, dose, refill and device, and ends all sessions. Apple requires it in apps that create accounts.
 - Surfaces: ios, server
-- Check: server: DELETE the account → `GET /api/me` returns 401 and the account's rows are gone from the local D1.
+- Check: server: DELETE the account → `GET /api/auth/get-session` returns no session and the account's rows are gone from the local D1.
   - phone: Settings → Delete account → the sign-in screen.
 
 ## Subscription and paywall
