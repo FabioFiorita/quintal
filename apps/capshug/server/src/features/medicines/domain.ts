@@ -110,11 +110,19 @@ export interface Pause {
   endsAt: string | null;
 }
 
+export interface StockMark {
+  kind: "refill" | "adjust";
+  totalAfter: number;
+  priceCents: number | null;
+  currency: string | null;
+}
+
 export interface MedicineState {
   medicine: MedicineRecord;
   timeZone: string;
   schedules: ScheduleRevision[];
   stockTotal: number;
+  stockMarks: StockMark[];
   latestPause: Pause | null;
   doses: DoseRecord[];
   rules: Record<string, ScheduleRule>;
@@ -157,6 +165,8 @@ export type ScheduleView = (
 export interface Medicine extends Omit<MedicineRecord, "countsStock"> {
   pause: { startsAt: string; endsAt: string | null } | null;
   stock: number | null;
+  packSize: number | null;
+  lastPrice: { priceCents: number; currency: string } | null;
   finished: boolean;
   nextDoseAt: string | null;
   schedules: ScheduleView[];
@@ -329,6 +339,22 @@ export function stockOf(state: Pick<MedicineState, "medicine" | "stockTotal">) {
   return state.medicine.countsStock ? Math.round(state.stockTotal * 1000) / 1000 : null;
 }
 
+export function packSizeOf(state: Pick<MedicineState, "medicine" | "stockTotal" | "stockMarks">) {
+  const stock = stockOf(state);
+  if (stock === null) return null;
+  const latestRefill = state.stockMarks.findLastIndex(({ kind }) => kind === "refill");
+  const sinceRefill = state.stockMarks.slice(Math.max(latestRefill, 0));
+  const highest = Math.max(stock, ...sinceRefill.map(({ totalAfter }) => totalAfter));
+  return Math.round(highest * 1000) / 1000;
+}
+
+export function lastPriceOf(marks: StockMark[]) {
+  for (const { priceCents, currency } of marks.toReversed()) {
+    if (priceCents !== null && currency !== null) return { priceCents, currency };
+  }
+  return null;
+}
+
 export function adjustment(stock: number | null, count: number) {
   return count - (stock ?? 0);
 }
@@ -425,6 +451,8 @@ export function medicineOf(state: MedicineState, now: string): Medicine {
     status: medicine.status === "paused" && !pause ? "active" : medicine.status,
     pause: pause ? { startsAt: pause.startsAt, endsAt: pause.endsAt } : null,
     stock: stockOf(state),
+    packSize: packSizeOf(state),
+    lastPrice: lastPriceOf(state.stockMarks),
     finished: isFinished(state, now),
     nextDoseAt: nextDoseAt(state, now),
     schedules: state.schedules.map(scheduleView),

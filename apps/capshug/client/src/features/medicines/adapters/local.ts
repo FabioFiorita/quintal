@@ -75,7 +75,15 @@ interface StoredMedicine {
   readonly countsStock: boolean;
   readonly schedules: readonly Revision[];
   readonly pause: Pause | null;
-  readonly movements: readonly { readonly id: string; readonly quantity: number }[];
+  readonly movements: readonly StoredMovement[];
+}
+
+interface StoredMovement {
+  readonly id: string;
+  readonly kind: "refill" | "adjust";
+  readonly quantity: number;
+  readonly priceCents: number | null;
+  readonly currency: string | null;
 }
 
 function fail(status: number, error: ApiErrorCode): never {
@@ -185,6 +193,26 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     return Math.round(total * 1000) / 1000;
   }
 
+  function packSizeOf(stored: StoredMedicine) {
+    const stock = stockOf(stored);
+    if (stock === null) return null;
+    let total = 0;
+    const totals = stored.movements.map(({ kind, quantity }) => ({
+      kind,
+      after: (total += quantity),
+    }));
+    const latestRefill = totals.findLastIndex(({ kind }) => kind === "refill");
+    const sinceRefill = totals.slice(Math.max(latestRefill, 0)).map(({ after }) => after);
+    return Math.round(Math.max(stock, ...sinceRefill) * 1000) / 1000;
+  }
+
+  function lastPriceOf(stored: StoredMedicine) {
+    for (const { priceCents, currency } of stored.movements.toReversed()) {
+      if (priceCents !== null && currency !== null) return { priceCents, currency };
+    }
+    return null;
+  }
+
   function isFinished(stored: StoredMedicine, at: string) {
     const { courseEndsAt, courseEndsAtStock } = stored.medicine;
     if (courseEndsAt !== null && courseEndsAt <= at) return true;
@@ -202,6 +230,8 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       status: medicine.status === "paused" && !pause ? "active" : medicine.status,
       pause,
       stock: stockOf(stored),
+      packSize: packSizeOf(stored),
+      lastPrice: lastPriceOf(stored),
       finished: isFinished(stored, at),
       nextDoseAt: null,
       schedules: stored.schedules.map(
@@ -289,7 +319,10 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       countsStock: stock !== null,
       schedules: revised([], parsed.schedules, at),
       pause: null,
-      movements: stock !== null && stock > 0 ? [{ id: newId(), quantity: stock }] : [],
+      movements:
+        stock !== null && stock > 0
+          ? [{ id: newId(), kind: "adjust", quantity: stock, priceCents: null, currency: null }]
+          : [],
     };
     medicines = [...medicines, stored];
     return checked(medicineSchema, view(stored));
@@ -414,12 +447,26 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       const owner = movementOwner(movement.id);
       if (owner?.medicine.id === medicineId) return checked(medicineSchema, view(stored));
       if (owner) fail(409, "id_taken");
-      const quantity =
-        movement.kind === "refill" ? movement.quantity : movement.count - (stockOf(stored) ?? 0);
+      const recorded: StoredMovement =
+        movement.kind === "refill"
+          ? {
+              id: movement.id,
+              kind: "refill",
+              quantity: movement.quantity,
+              priceCents: movement.priceCents ?? null,
+              currency: movement.currency ?? null,
+            }
+          : {
+              id: movement.id,
+              kind: "adjust",
+              quantity: movement.count - (stockOf(stored) ?? 0),
+              priceCents: null,
+              currency: null,
+            };
       return save({
         ...changed(stored, {}),
         countsStock: true,
-        movements: [...stored.movements, { id: movement.id, quantity }],
+        movements: [...stored.movements, recorded],
       });
     },
     async day(date: string, signal?: AbortSignal) {
