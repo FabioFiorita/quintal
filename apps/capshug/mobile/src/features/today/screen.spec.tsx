@@ -47,6 +47,13 @@ function add(
   });
 }
 
+function letTimersRun() {
+  vi.useFakeTimers({
+    toFake: ["Date", "setTimeout", "clearTimeout", "setInterval", "clearInterval"],
+    shouldAdvanceTime: true,
+  });
+}
+
 function appReturns() {
   focusManager.setFocused(false);
   focusManager.setFocused(true);
@@ -316,6 +323,24 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText(`Taken at ${clock(8)}`)).toBeVisible();
   });
 
+  test("TOD-12: Undo goes away by itself 10 seconds after it's offered, while Today stays open", async () => {
+    letTimersRun();
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        vi.setSystemTime(new Date(2026, 11, 4, 8, 0, 0, 400));
+      },
+    });
+    await page.getByRole("button", { name: "Take Losartana" }).click();
+    await expect.element(page.getByText("Losartana taken")).toBeVisible();
+    await vi.advanceTimersByTimeAsync(9_000);
+    await expect.element(page.getByText("Losartana taken")).toBeVisible();
+    await vi.advanceTimersByTimeAsync(2_000);
+    await expect.element(page.getByText("Losartana taken")).not.toBeInTheDocument();
+    await expect.element(page.getByText(`Taken at ${clock(8)}`)).toBeVisible();
+  });
+
   test("TOD-12: Undo tapped after the 10 seconds keeps the dose taken", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,
@@ -524,7 +549,8 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText("3 doses left today")).toBeVisible();
   });
 
-  test("a dose comes due while Today stays open", async () => {
+  test("a dose comes due, then late, while Today stays open", async () => {
+    letTimersRun();
     await show(<TodayRoute />, {
       timeZone: () => timeZone,
       before: async (client) => {
@@ -535,11 +561,46 @@ describe("Capshug's Today screen", () => {
     await expect
       .element(page.getByRole("button", { name: `${clock(8)} · 1 medicine` }))
       .toBeVisible();
-    vi.setSystemTime(new Date(2026, 11, 4, 8, 0, 1));
-    await expect
-      .element(page.getByRole("heading", { name: "Due now" }), { timeout: 6000 })
-      .toBeVisible();
+    await vi.advanceTimersByTimeAsync(4_000);
+    await expect.element(page.getByRole("heading", { name: "Due now" })).toBeVisible();
     await expect.element(page.getByText(`Due at ${clock(8)}`)).toBeVisible();
+    await vi.advanceTimersByTimeAsync(30 * 60_000);
+    await expect.element(page.getByText(`Late, due at ${clock(8)}`)).toBeVisible();
+  });
+
+  test("offline, a dose comes due while Today stays open", async () => {
+    letTimersRun();
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        vi.setSystemTime(new Date(2026, 11, 4, 7, 59, 58));
+      },
+    });
+    await expect
+      .element(page.getByRole("button", { name: `${clock(8)} · 1 medicine` }))
+      .toBeVisible();
+    onlineManager.setOnline(false);
+    await expect.element(page.getByText("You're offline.", { exact: false })).toBeVisible();
+    await vi.advanceTimersByTimeAsync(4_000);
+    await expect.element(page.getByRole("heading", { name: "Due now" })).toBeVisible();
+    await expect.element(page.getByText(`Due at ${clock(8)}`)).toBeVisible();
+  });
+
+  test("at midnight, Today moves to the new day while it stays open", async () => {
+    letTimersRun();
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"], {
+          schedules: [{ ...daily(client, ["08:00"]), startsOn: "2026-12-05" }],
+        });
+        vi.setSystemTime(new Date(2026, 11, 4, 23, 59, 58));
+      },
+    });
+    await expect.element(page.getByText("Nothing to take today")).toBeVisible();
+    await vi.advanceTimersByTimeAsync(4_000);
+    await expect.element(page.getByText("1 dose left today")).toBeVisible();
   });
 
   test("in Portuguese, missed, early and very late doses ask in plain words, on a 24-hour phone", async () => {

@@ -17,6 +17,7 @@ import {
   useClock,
   useLanguage,
   useNow,
+  useRenderAgainAt,
   useToday,
 } from "../../ui/index.ts";
 import { useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
@@ -39,6 +40,11 @@ function useDayAsItChanges(date: string) {
       );
     },
   });
+}
+
+function wholeSecondAfterSoonest(...moments: readonly (number | null)[]) {
+  const known = moments.filter((moment) => moment !== null);
+  return known.length === 0 ? null : (Math.floor(Math.min(...known) / second) + 1) * second;
 }
 
 function latest(...instants: readonly string[]) {
@@ -127,6 +133,13 @@ function TodayList({
       return medicine ? [{ dose, medicine }] : [];
     });
   const plan = todayPlan(day, now);
+  const nextChange = nextChangeAt(day, now);
+  useRenderAgainAt(
+    wholeSecondAfterSoonest(
+      nextChange === null ? null : Date.parse(nextChange),
+      actions.undoEndsAt,
+    ),
+  );
   const dueNow = rows(plan.dueNow);
   const missed = rows(plan.missed);
   const done = rows(plan.done);

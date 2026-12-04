@@ -1,3 +1,4 @@
+import { useRenderAgainAt } from "@quintal/ui/mobile";
 import { useSyncExternalStore } from "react";
 import { subscribeToAppReturns } from "./app-returns.ts";
 
@@ -7,12 +8,19 @@ function today() {
   return new Intl.DateTimeFormat("en-CA").format(Date.now());
 }
 
+function midnightAfter(date: string) {
+  const [year = 0, month = 1, day = 1] = date.split("-").map(Number);
+  return new Date(year, month - 1, day + 1).getTime();
+}
+
 function thisSecond() {
   return new Date(Math.floor(Date.now() / second) * second).toISOString();
 }
 
 export function useToday() {
-  return useSyncExternalStore(subscribeToAppReturns, today, today);
+  const date = useSyncExternalStore(subscribeToAppReturns, today, today);
+  useRenderAgainAt(midnightAfter(date));
+  return date;
 }
 
 export function useNow() {

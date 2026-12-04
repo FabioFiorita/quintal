@@ -15,6 +15,7 @@ export {
   Text,
   TextField,
   TextLink,
+  useRenderAgainAt,
   useReportOnce,
   useStackOptions,
   Choice,
