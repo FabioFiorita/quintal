@@ -1,6 +1,6 @@
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { TastikOfflineError } from "../../errors.ts";
+import { TastikApiError, TastikOfflineError } from "../../errors.ts";
 import { sessionKey, sessionQueryOptions } from "../account/session.ts";
 import { signOutMutationOptions } from "../account/sign-out.ts";
 import { createLocalTastikClient } from "../lists/adapters/local.ts";
@@ -231,4 +231,35 @@ test("a copy saved with nobody signed in restores no lists, even offline", async
       .map((query) => query.queryKey),
   ).toEqual([sessionKey]);
   reopened.clear();
+});
+
+test("a session check that fails to connect keeps the lists for the next launch", async () => {
+  const storage = memoryOfflineStorage();
+  const stop = await savedWithLists(storage);
+  stop();
+
+  client.failNext("session", new TypeError("Failed to fetch"));
+  const reopened = createTastikQueryClient(client);
+  const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
+  await reopened.refetchQueries({ queryKey: listsQueryOptions(client).queryKey });
+  await vi.waitFor(() => expect(savedNames(storage)).toContain("session"));
+  stopReopened();
+  reopened.clear();
+
+  onlineManager.setOnline(false);
+  const offline = createTastikQueryClient(client);
+  const stopOffline = await keepOffline(offline, storage, { throttleTime: 0 });
+  stopOffline();
+  expect(offline.getQueryData(listQueryOptions(client, listId).queryKey)).toMatchObject({
+    name: "Packing",
+  });
+  offline.clear();
+});
+
+test("a server error is not taken for being signed out", async () => {
+  await queryClient.fetchQuery(sessionQueryOptions(client));
+  client.failNext("listLists", new TastikApiError(503, { error: "not_signed_in" }));
+  await expect(queryClient.fetchQuery(listsQueryOptions(client))).rejects.toThrow();
+  expect(queryClient.getQueryData(sessionKey)).not.toBeNull();
+  expect(queryClient.getQueryData(listQueryOptions(client, listId).queryKey)).toBeDefined();
 });

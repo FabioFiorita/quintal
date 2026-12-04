@@ -7,7 +7,7 @@ import {
   type MutationKey,
 } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { TastikApiError, TastikOfflineError } from "../../errors.ts";
+import { endsSession, TastikOfflineError } from "../../errors.ts";
 import { sessionQueryOptions, switchAccount } from "../account/session.ts";
 import { createItemMutationOptions } from "../lists/create-item.ts";
 import { isEdit } from "../lists/items.ts";
@@ -34,9 +34,7 @@ export function createTastikQueryClient(
   { onError }: TastikQueryClientOptions = {},
 ) {
   function failed(error: unknown) {
-    if (error instanceof TastikApiError && error.body.error === "not_signed_in") {
-      switchAccount(queryClient, null);
-    }
+    if (endsSession(error)) switchAccount(queryClient, null);
     onError?.(error);
   }
   const queryClient: QueryClient = new QueryClient({

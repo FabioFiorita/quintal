@@ -1,4 +1,5 @@
 import {
+  endsSession,
   sessionQueryOptions,
   TastikApiError,
   TastikClientProvider,
@@ -74,7 +75,7 @@ export function createTastikRouter(
   }
   function redirectFor(error: unknown) {
     const code = errorCode(error);
-    if (code === "not_signed_in") sessionEnded();
+    if (endsSession(error)) sessionEnded();
     if (
       code === "subscription_required" &&
       screen() !== "paywall" &&

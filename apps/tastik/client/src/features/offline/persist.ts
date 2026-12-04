@@ -59,7 +59,10 @@ function stored(client: PersistedClient) {
   return JSON.stringify({
     ...client,
     clientState: {
-      queries,
+      queries: queries.map((query) => ({
+        ...query,
+        state: { ...query.state, status: "success", error: null, fetchFailureReason: null },
+      })),
       mutations: mutations.map((mutation) => ({
         ...mutation,
         state: { ...mutation.state, context: undefined },
@@ -112,7 +115,7 @@ export async function keepOffline(
     maxAge: keptOfflineFor,
     dehydrateOptions: {
       shouldDehydrateQuery: (query) =>
-        query.state.status === "success" && keptQuerySchema(query.queryKey) !== undefined,
+        query.state.data !== undefined && keptQuerySchema(query.queryKey) !== undefined,
       shouldDehydrateMutation: (mutation) =>
         mutation.state.status === "pending" &&
         isQueuedChange(mutation.options.mutationKey, mutation.state.variables),
