@@ -1,23 +1,19 @@
 import "../ui/theme.css";
 import {
+  createTastikQueryClient,
   subscriptionQueryOptions,
   TastikApiError,
   TastikClientProvider,
   useSession,
 } from "@tastik/client";
-import {
-  MutationCache,
-  QueryCache,
-  QueryClient,
-  QueryClientProvider,
-  useQuery,
-} from "@tanstack/react-query";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
-import type { ReactNode } from "react";
+import { Suspense, use, type ReactNode } from "react";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.tsx";
 import { reportUncaughtErrors, startIntegrations } from "../integrations/startup.ts";
 import { problemMessage } from "../features/lists/problems.ts";
+import { followNetwork, restoreOffline } from "../offline.ts";
 import { startClient } from "../server.ts";
 import { refetchWhenAppReturns } from "../ui/app-focus.ts";
 import {
@@ -37,7 +33,8 @@ const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
 const integrations = startIntegrations(locale);
 reportUncaughtErrors(integrations.reporting);
 refetchWhenAppReturns();
-const client = startClient();
+followNetwork();
+const { client, keepsData } = startClient();
 const subscription = subscriptionQueryOptions(client);
 
 function recheckSubscription(error: unknown) {
@@ -46,13 +43,11 @@ function recheckSubscription(error: unknown) {
   }
 }
 
-const queryClient: QueryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1 } },
-  queryCache: new QueryCache({ onError: recheckSubscription }),
-  mutationCache: new MutationCache({ onError: recheckSubscription }),
-});
+const queryClient = createTastikQueryClient(client, { onError: recheckSubscription });
+const restored = restoreOffline(queryClient, keepsData);
 
 function Navigator() {
+  use(restored);
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
   const session = useSession();
@@ -157,10 +152,17 @@ function Providers({ children }: { children: ReactNode }) {
   );
 }
 
+function Starting() {
+  const { t } = useLanguage();
+  return <Loading label={t("app.title")} />;
+}
+
 export default function RootLayout() {
   return (
     <Providers>
-      <Navigator />
+      <Suspense fallback={<Starting />}>
+        <Navigator />
+      </Suspense>
     </Providers>
   );
 }

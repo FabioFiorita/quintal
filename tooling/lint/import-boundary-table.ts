@@ -62,6 +62,14 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
+    unless: { files: "apps/*/mobile/src/offline.ts" },
+    mode: "deny",
+    modules: /^(?:@react-native-async-storage\/async-storage|expo-network)(?:\/|$)/,
+    message:
+      "Only mobile src/offline.ts imports AsyncStorage or expo-network. It keeps the query cache on the device and tells TanStack Query when the phone goes offline; screens read useIsOffline from the product client.",
+  },
+  {
+    files: "**/*",
     unless: { files: "apps/*/i18n/**" },
     mode: "deny",
     modules: /^(?:i18next|react-i18next)(?:\/|$)/,

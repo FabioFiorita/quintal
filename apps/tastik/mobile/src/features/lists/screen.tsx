@@ -1,4 +1,4 @@
-import { sortedLists, useLists, usePreferences } from "@tastik/client";
+import { sortedLists, useIsOffline, useLists, usePreferences } from "@tastik/client";
 import { newAccountPreferences, type List } from "@tastik/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
@@ -17,6 +17,7 @@ import {
   useLanguage,
   useWhenReady,
 } from "../../ui/index.ts";
+import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
 import { problemMessage } from "./problems.ts";
 import { reopenOnLaunch } from "./reopen.ts";
 import { ListSortSheet } from "./sort-sheet.tsx";
@@ -50,6 +51,7 @@ export function ListsScreen() {
   const { t } = useLanguage();
   const router = useRouter();
   const lists = useLists();
+  const offline = useIsOffline();
   const preferences = usePreferences();
   const [sorting, setSorting] = useState(false);
   const sort = preferences.data?.listSort ?? newAccountPreferences.listSort;
@@ -88,7 +90,9 @@ export function ListsScreen() {
           ),
         }}
       />
-      {lists.isPending ? (
+      {lists.isPending && offline ? (
+        <NotSavedYet />
+      ) : lists.isPending ? (
         <Loading label={t("lists.title")} />
       ) : lists.data === undefined ? (
         <ErrorState
@@ -101,6 +105,7 @@ export function ListsScreen() {
           entries={sortedLists(lists.data, sort)}
           keyOf={(list) => list.id}
           render={(list) => <ListCard list={list} />}
+          header={offline ? <OfflineNote /> : undefined}
           empty={
             <EmptyState title={t("lists.empty")}>
               <Button label={t("lists.new")} onPress={() => router.push("/new-list")} />

@@ -4,6 +4,7 @@ import {
   listTotal,
   taggedWith,
   tagSections,
+  useIsOffline,
   useItemChangeFailure,
   useList,
   placement,
@@ -29,6 +30,7 @@ import {
   useWhenReady,
 } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
+import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
 import { AddItem } from "./add-item.tsx";
 import { Board } from "./board.tsx";
 import { stillSelected, toggled } from "./list-actions.ts";
@@ -44,6 +46,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   const router = useRouter();
   const list = useList(listId);
   const changeFailure = useItemChangeFailure(listId);
+  const offline = useIsOffline();
   const preferences = usePreferences();
   const updatePreferences = useUpdatePreferences();
   const moveItem = useMoveItem();
@@ -57,6 +60,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
     if (preferences.data?.lastListId !== opened) updatePreferences.mutate({ lastListId: opened });
   });
 
+  if (list.isPending && offline) return <NotSavedYet />;
   if (list.isPending) return <Loading label={t("lists.title")} />;
   const detail = list.data;
   const gone = list.error instanceof TastikApiError && list.error.body.error === "list_not_found";
@@ -93,6 +97,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
             ),
         }}
       />
+      <OfflineNote />
       <Text variant="quiet">
         {t(`try.kind.${detail.kind}`)} ·{" "}
         {t("try.progress", { done: detail.doneCount, total: detail.itemCount })}

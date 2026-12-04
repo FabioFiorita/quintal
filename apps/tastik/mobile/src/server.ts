@@ -9,14 +9,17 @@ export const secureSessionStore: SessionStore = {
   set: (token) => (token ? setItemAsync(sessionKey, token) : deleteItemAsync(sessionKey)),
 };
 
-export function startClient(): TastikClient {
+export function startClient(): { client: TastikClient; keepsData: boolean } {
   const server = process.env.EXPO_PUBLIC_TASTIK_SERVER?.trim();
   if (__DEV__ && !server) {
     const development = require("./development.ts") as typeof import("./development.ts");
-    return development.developmentClient();
+    return { client: development.developmentClient(), keepsData: false };
   }
   if (!server) {
     throw new Error("Set EXPO_PUBLIC_TASTIK_SERVER when building the Tastik app for release.");
   }
-  return createTastikClient(server, { session: secureSessionStore, newId: randomUUID });
+  return {
+    client: createTastikClient(server, { session: secureSessionStore, newId: randomUUID }),
+    keepsData: true,
+  };
 }

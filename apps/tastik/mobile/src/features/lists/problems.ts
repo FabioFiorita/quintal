@@ -1,4 +1,4 @@
-import { TastikApiError } from "@tastik/client";
+import { TastikApiError, TastikOfflineError } from "@tastik/client";
 import { limits } from "@tastik/contracts";
 import type { Translate } from "@tastik/i18n";
 
@@ -7,6 +7,7 @@ export function problemMessage(
   error: unknown,
   fallback: "app.unexpectedError" | "lists.saveFailure" = "app.unexpectedError",
 ): string {
+  if (error instanceof TastikOfflineError) return t("offline.needsConnection");
   if (!(error instanceof TastikApiError)) return t(fallback);
   switch (error.body.error) {
     case "list_limit_reached":
