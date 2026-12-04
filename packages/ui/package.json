@@ -11,7 +11,9 @@
     "typecheck": "tsc"
   },
   "devDependencies": {
+    "@tanstack/react-query": "catalog:",
     "@types/react": "catalog:",
+    "expo": "catalog:",
     "expo-router": "catalog:",
     "expo-status-bar": "catalog:",
     "react": "catalog:",
@@ -21,6 +23,7 @@
     "uniwind": "catalog:"
   },
   "peerDependencies": {
+    "@tanstack/react-query": "catalog:",
     "expo-router": "catalog:",
     "expo-status-bar": "catalog:",
     "react": "catalog:",

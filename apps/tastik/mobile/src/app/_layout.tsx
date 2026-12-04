@@ -16,13 +16,13 @@ import { problemMessage } from "../features/lists/problems.ts";
 import { followNetwork, restoreOffline } from "../offline.ts";
 import { startClient } from "../server.ts";
 import { fontFamily } from "../ui/font.ts";
-import { refetchWhenAppReturns } from "../ui/app-focus.ts";
 import {
   AppRoot,
   ErrorState,
   LanguageProvider,
   Loading,
   pickLocale,
+  refetchWhenAppReturns,
   useLanguage,
   useReportOnce,
   useStackOptions,

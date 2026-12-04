@@ -1,5 +1,6 @@
 import type {} from "uniwind/types";
 
+export { refetchWhenAppReturns } from "./app-focus.ts";
 export { AppRoot } from "./app-root.tsx";
 export { Button } from "./button.tsx";
 export { ErrorState } from "./error-state.tsx";
