@@ -1,4 +1,5 @@
-import { createTastikClient, type SessionStore, type TastikClient } from "@tastik/client";
+import type { SessionStore } from "@quintal/auth/client";
+import { createTastikClient, type TastikClient } from "@tastik/client";
 import { randomUUID } from "expo-crypto";
 import { createURL } from "expo-linking";
 import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";

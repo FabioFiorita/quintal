@@ -1,16 +1,16 @@
-import type { PasswordCheck, TwoFactorCode } from "@quintal/auth/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import {
+  confirmTwoFactorMutationOptions as confirmOptions,
+  setUpTwoFactorMutationOptions as setUpOptions,
+  turnOffTwoFactorMutationOptions as turnOffOptions,
+  verifyTwoFactorMutationOptions as verifyOptions,
+} from "@quintal/auth/client";
+import { useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
-import { sessionKey, switchAccount } from "./session.ts";
+import { accountScope } from "./scope.ts";
 
 export function verifyTwoFactorMutationOptions(client: TastikClient) {
-  return mutationOptions({
-    mutationFn: (input: TwoFactorCode) => client.verifyTwoFactor(input),
-    onSuccess: async (session, _input, _result, { client: queryClient }) => {
-      switchAccount(queryClient, session);
-    },
-  });
+  return verifyOptions(client, accountScope);
 }
 
 export function useVerifyTwoFactor() {
@@ -18,9 +18,7 @@ export function useVerifyTwoFactor() {
 }
 
 export function setUpTwoFactorMutationOptions(client: TastikClient) {
-  return mutationOptions({
-    mutationFn: (input: PasswordCheck) => client.setUpTwoFactor(input),
-  });
+  return setUpOptions(client);
 }
 
 export function useSetUpTwoFactor() {
@@ -28,12 +26,7 @@ export function useSetUpTwoFactor() {
 }
 
 export function confirmTwoFactorMutationOptions(client: TastikClient) {
-  return mutationOptions({
-    mutationFn: (input: TwoFactorCode) => client.confirmTwoFactor(input),
-    onSuccess: async (session, _input, _result, { client: queryClient }) => {
-      queryClient.setQueryData(sessionKey, session);
-    },
-  });
+  return confirmOptions(client, accountScope);
 }
 
 export function useConfirmTwoFactor() {
@@ -41,12 +34,7 @@ export function useConfirmTwoFactor() {
 }
 
 export function turnOffTwoFactorMutationOptions(client: TastikClient) {
-  return mutationOptions({
-    mutationFn: (input: PasswordCheck) => client.turnOffTwoFactor(input),
-    onSuccess: async (_nothing, _input, _result, { client: queryClient }) => {
-      await queryClient.invalidateQueries({ queryKey: sessionKey });
-    },
-  });
+  return turnOffOptions(client, accountScope);
 }
 
 export function useTurnOffTwoFactor() {

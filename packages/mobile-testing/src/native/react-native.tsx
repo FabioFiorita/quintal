@@ -117,6 +117,7 @@ export function Switch({
       type="checkbox"
       role="switch"
       aria-label={accessibilityLabel}
+      aria-checked={value}
       checked={value}
       onChange={(event) => onValueChange?.(event.currentTarget.checked)}
     />

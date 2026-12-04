@@ -31,7 +31,6 @@ export {
   useVerifyTwoFactor,
   verifyTwoFactorMutationOptions,
 } from "./features/account/two-factor.ts";
-export { memorySessionStore, type SessionStore } from "./session-store.ts";
 export { endsSession, TastikApiError, TastikContractError, TastikOfflineError } from "./errors.ts";
 export {
   createTastikQueryClient,

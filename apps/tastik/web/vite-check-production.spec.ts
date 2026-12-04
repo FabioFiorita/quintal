@@ -9,6 +9,7 @@ const localPurchases = integration("purchases/local.ts");
 const postHogAnalytics = integration("analytics/posthog.ts");
 const postHogErrors = integration("error-reporting/posthog.ts");
 const localClient = fileURLToPath(import.meta.resolve("@tastik/client/local"));
+const localAccount = fileURLToPath(import.meta.resolve("@quintal/auth/client/local"));
 
 function chunk(...modules: string[]) {
   return {
@@ -94,5 +95,6 @@ describe("the release build check", () => {
   it("finds the in-memory client in a release bundle unless it was asked for", () => {
     expect(misplacedModulesIn(chunk(localClient), {})).toEqual([localClient]);
     expect(misplacedModulesIn(chunk(localClient), { VITE_TASTIK_API: "local" })).toEqual([]);
+    expect(misplacedModulesIn(chunk(localAccount), {})).toEqual([localAccount]);
   });
 });

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { createLocalTastikClient } from "../../lists/adapters/local.ts";
-import { localAuthenticatorCode, localPassword } from "./local.ts";
+import { localAuthenticatorCode, localPassword } from "@quintal/auth/client/local";
 import { testTastikAccount } from "./testing.ts";
 
 testTastikAccount("in-memory account", (mailbox) => {

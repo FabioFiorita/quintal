@@ -48,13 +48,9 @@ import {
 import type { z } from "zod";
 import type { TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
-import { localAccount, type LocalAccountOptions } from "../../account/adapters/local.ts";
+import { localAccount, type LocalAccountOptions } from "@quintal/auth/client/local";
+import { tastikAccount } from "../../account/setup.ts";
 
-export {
-  localAuthenticatorCode,
-  localPassword,
-  type AccountEmailKind,
-} from "../../account/adapters/local.ts";
 import {
   localSubscription,
   type LocalSubscriptionOptions,
@@ -147,7 +143,11 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     await action?.();
   }
 
-  const account = localAccount(options, runNext);
+  const account = localAccount(
+    options,
+    { ...tastikAccount, origin: "http://tastik.local" },
+    runNext,
+  );
   const subscription = localSubscription(options, runNext, () => account.requireAccount());
 
   async function begin(operation: Operation) {

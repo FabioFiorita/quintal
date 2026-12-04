@@ -1,5 +1,6 @@
-import { createTastikClient, type SessionStore, type TastikClient } from "@tastik/client";
-import type { AccountEmailKind } from "@tastik/client/local";
+import type { SessionStore } from "@quintal/auth/client";
+import type { AccountEmailKind } from "@quintal/auth/client/local";
+import { createTastikClient, type TastikClient } from "@tastik/client";
 
 declare global {
   interface Window {

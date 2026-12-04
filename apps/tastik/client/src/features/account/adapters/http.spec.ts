@@ -1,12 +1,12 @@
+import { memorySessionStore } from "@quintal/auth/client";
 import { twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { phoneOrigins } from "@tastik/contracts";
-import { authenticatorCode } from "@quintal/auth/testing";
+import { authenticatorCode, type AccountMailbox } from "@quintal/auth/testing";
 import { createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { memorySessionStore } from "../../../session-store.ts";
 import { createTastikClient } from "../../lists/adapters/http.ts";
 import { rejectsWith } from "../../lists/adapters/testing.ts";
-import { testTastikAccount, type AccountMailbox } from "./testing.ts";
+import { testTastikAccount } from "./testing.ts";
 
 const url = "http://tastik.test";
 const ada = { email: "ada@example.com", password: "correct horse battery" };

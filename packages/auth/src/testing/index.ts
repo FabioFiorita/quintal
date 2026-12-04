@@ -25,3 +25,11 @@ export async function authenticatorCode(link: string, at = Date.now()) {
   const value = new DataView(hash.buffer).getUint32(offset) & 0x7fffffff;
   return String(value % 1_000_000).padStart(6, "0");
 }
+
+export {
+  resetToken,
+  testAccountClient,
+  type AccountHarness,
+  type AccountMailbox,
+  type RejectsWith,
+} from "./account-client.ts";

@@ -1,0 +1,22 @@
+import type { ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach } from "vitest";
+
+export function useScreenRoot() {
+  const state = {} as { root: Root; container: HTMLDivElement };
+
+  beforeEach(() => {
+    state.container = document.createElement("div");
+    document.body.append(state.container);
+    state.root = createRoot(state.container);
+  });
+
+  afterEach(() => {
+    state.root.unmount();
+    state.container.remove();
+  });
+
+  return {
+    render: (screen: ReactNode) => state.root.render(screen),
+  };
+}

@@ -1,5 +1,5 @@
 import { TastikApiError } from "@tastik/client";
-import { localPassword } from "@tastik/client/local";
+import { localPassword } from "@quintal/auth/client/local";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";

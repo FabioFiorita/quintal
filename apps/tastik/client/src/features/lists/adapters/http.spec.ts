@@ -1,7 +1,7 @@
+import { memorySessionStore } from "@quintal/auth/client";
 import { createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
-import { memorySessionStore } from "../../../session-store.ts";
 import { createTastikClient } from "./http.ts";
 import type { TastikClientSources } from "./local.ts";
 import { testTastikClient } from "./testing.ts";

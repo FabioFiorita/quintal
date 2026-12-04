@@ -1,13 +1,4 @@
-import type {
-  Credentials,
-  PasswordCheck,
-  RequestPasswordReset,
-  ResetPassword,
-  Session,
-  SignInResult,
-  TwoFactorCode,
-  TwoFactorSetup,
-} from "@quintal/auth/contracts";
+import type { AccountClient } from "@quintal/auth/client";
 import type { Subscription, SubscriptionManagement } from "@quintal/subscriptions/contracts";
 import type {
   CreateItem,
@@ -32,7 +23,7 @@ import type {
   UpdateListPreferences,
 } from "@tastik/contracts";
 
-export interface TastikClient {
+export interface TastikClient extends AccountClient {
   readonly newId: () => string;
   listLists(signal?: AbortSignal): Promise<Lists>;
   getList(listId: string, signal?: AbortSignal): Promise<ListDetail>;
@@ -53,19 +44,6 @@ export interface TastikClient {
   createTag(listId: string, input: CreateTag): Promise<Tag>;
   renameTag(listId: string, tagId: string, input: RenameTag): Promise<Tag>;
   deleteTag(listId: string, tagId: string): Promise<void>;
-  signUp(input: Credentials): Promise<Session>;
-  signIn(input: Credentials): Promise<SignInResult>;
-  verifyTwoFactor(input: TwoFactorCode): Promise<Session>;
-  setUpTwoFactor(input: PasswordCheck): Promise<TwoFactorSetup>;
-  confirmTwoFactor(input: TwoFactorCode): Promise<Session>;
-  turnOffTwoFactor(input: PasswordCheck): Promise<void>;
-  requestPasswordReset(input: RequestPasswordReset): Promise<void>;
-  resetPassword(input: ResetPassword): Promise<void>;
-  resendVerification(): Promise<void>;
-  signOut(): Promise<void>;
-  signOutEverywhere(): Promise<void>;
-  deleteAccount(): Promise<void>;
-  session(signal?: AbortSignal): Promise<Session | null>;
   subscription(signal?: AbortSignal): Promise<Subscription>;
   subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
 }
