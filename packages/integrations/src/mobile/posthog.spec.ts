@@ -1,5 +1,5 @@
 import { recordPostHogBatches, stubReactNative } from "@quintal/mobile-testing/posthog";
-import { afterAll, afterEach, describe, expect, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, test, vi } from "vitest";
 import {
   createExampleAnalytics,
   exampleEventSchemas,
@@ -53,4 +53,23 @@ describe("PostHog analytics", () => {
       },
     };
   });
+});
+
+test("PostHog analytics sends only the properties an event declares, even from a loose schema", async () => {
+  vi.stubGlobal("__DEV__", true);
+  const { batches } = recordPostHogBatches();
+  const { createPostHogAnalytics } = await import("./posthog.ts");
+  const analytics = createPostHogAnalytics(createExampleAnalytics, project, {
+    screen_viewed: exampleEventSchemas.screen_viewed.loose(),
+    signed_in: exampleEventSchemas.signed_in.loose(),
+  });
+  analytics.screenViewed("home");
+  analytics.signedIn();
+  const sent = { $geoip_disable: true, $process_person_profile: false };
+  await expect
+    .poll(() => batches.map(({ event, properties }) => ({ event, properties })))
+    .toEqual([
+      { event: "screen_viewed", properties: { screen: "home", ...sent } },
+      { event: "signed_in", properties: sent },
+    ]);
 });
