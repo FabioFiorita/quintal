@@ -1,6 +1,6 @@
 import type { KeyboardEvent, ReactNode } from "react";
 
-type AccessibilityRole = "button" | "header" | "alert" | "progressbar" | "switch";
+type AccessibilityRole = "button" | "link" | "header" | "alert" | "progressbar" | "switch";
 
 interface Accessible {
   accessibilityRole?: AccessibilityRole;
@@ -11,6 +11,7 @@ interface Accessible {
 
 const domRoles: Record<AccessibilityRole, string> = {
   button: "button",
+  link: "link",
   header: "heading",
   alert: "alert",
   progressbar: "progressbar",
