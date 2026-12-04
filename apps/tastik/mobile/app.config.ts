@@ -1,6 +1,6 @@
 import type { ExpoConfig } from "expo/config";
 
-const variants = {
+export const variants = {
   development: { name: "Tastik Dev", id: "com.fabiofiorita.tastik.dev", scheme: "tastik-dev" },
   preview: {
     name: "Tastik Preview",

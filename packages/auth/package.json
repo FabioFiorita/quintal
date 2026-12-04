@@ -11,6 +11,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@better-auth/expo": "catalog:",
     "@hono/zod-openapi": "catalog:",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",

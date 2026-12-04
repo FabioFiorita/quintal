@@ -1,5 +1,6 @@
 export {
   accountErrorCodes,
+  appOriginHeader,
   credentialsSchema,
   emailSchema,
   passwordLength,

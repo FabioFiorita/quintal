@@ -1,3 +1,4 @@
+import { expo } from "@better-auth/expo";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { bearer, twoFactor } from "better-auth/plugins";
 import { passwordLength } from "../contracts/schemas.ts";
@@ -32,6 +33,7 @@ export function createAuth({
     baseURL,
     basePath: "/api/auth",
     trustedOrigins,
+    advanced: { disableOriginCheck: false },
     session: { freshAge: 0 },
     emailAndPassword: {
       enabled: true,
@@ -64,7 +66,7 @@ export function createAuth({
         beforeDelete: async (user) => deleteAccountData(user.id),
       },
     },
-    plugins: [bearer(), twoFactor({ issuer, backupCodeOptions: { amount: 10 } })],
+    plugins: [expo(), bearer(), twoFactor({ issuer, backupCodeOptions: { amount: 10 } })],
   });
   return {
     handler: (request: Request) => auth.handler(request),
