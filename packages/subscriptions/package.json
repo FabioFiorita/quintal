@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@hono/zod-openapi": "catalog:",
+    "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
