@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 export function Choice<Value extends string>({
   label,
@@ -6,18 +6,20 @@ export function Choice<Value extends string>({
   value,
   onChange,
   fill = false,
+  scroll = false,
 }: {
   label: string;
   options: readonly { value: Value; label: string }[];
   value: Value;
   onChange: (value: Value) => void;
   fill?: boolean;
+  scroll?: boolean;
 }) {
-  return (
+  const group = (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      className={`flex-row gap-2 ${fill ? "" : "flex-wrap"}`}
+      className={`flex-row gap-2 ${fill || scroll ? "" : "flex-wrap"}`}
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -41,5 +43,17 @@ export function Choice<Value extends string>({
         );
       })}
     </View>
+  );
+  if (!scroll) return group;
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentInsetAdjustmentBehavior="automatic"
+      className="-mx-4"
+      contentContainerClassName="px-4"
+    >
+      {group}
+    </ScrollView>
   );
 }

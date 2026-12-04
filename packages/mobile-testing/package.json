@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./screen": "./src/screen.tsx",
+    "./expo-router": "./src/native/expo-router.tsx",
     "./vitest": "./src/vitest.ts",
     "./posthog": "./src/posthog.ts"
   },
