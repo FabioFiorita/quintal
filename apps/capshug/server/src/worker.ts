@@ -2,6 +2,7 @@ import { accountStore } from "@quintal/auth/server";
 import { createApp } from "./app.ts";
 import { capshugAuth } from "./features/accounts/auth.ts";
 import { resendAccountEmails } from "./features/accounts/email.ts";
+import { doseStore } from "./features/doses/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
 
 const app = createApp();
@@ -23,6 +24,7 @@ export default {
         return (await env.AUTH_ATTEMPTS.limit({ key })).success;
       },
       medicines,
+      doses: doseStore(env.DB),
       now: () => new Date().toISOString(),
       accountId: auth.accountId,
       allowChange: async (key) => (await env.CHANGES.limit({ key })).success,

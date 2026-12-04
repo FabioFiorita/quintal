@@ -1,0 +1,32 @@
+import { takeAsNeededSchema } from "@capshug/contracts";
+import { createRoute } from "@hono/zod-openapi";
+import { takeAsNeeded } from "../domain.ts";
+import {
+  errorResponses,
+  json,
+  medicineParams,
+  medicineRoutes,
+} from "../../medicines/routes/shared.ts";
+import { doseChangesResponse, dosesContext } from "./shared.ts";
+
+const route = createRoute({
+  method: "post",
+  path: "/medicines/{medicineId}/doses",
+  request: { params: medicineParams, body: json(takeAsNeededSchema) },
+  responses: {
+    201: doseChangesResponse(
+      "An as-needed dose taken with its amount, and its stock movement. Sending the same id again returns the dose recorded first.",
+    ),
+    400: errorResponses[400],
+    401: errorResponses[401],
+    404: errorResponses[404],
+    409: errorResponses[409],
+    429: errorResponses[429],
+  },
+});
+
+export const takeAsNeededRoute = medicineRoutes().openapi(route, async (context) => {
+  const { medicineId } = context.req.valid("param");
+  const input = context.req.valid("json");
+  return context.json(await takeAsNeeded(await dosesContext(context), medicineId, input), 201);
+});

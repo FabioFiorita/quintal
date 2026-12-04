@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import type {
   MedicineRecord,
@@ -7,12 +7,14 @@ import type {
   Pause,
   ScheduleRevision,
 } from "./domain.ts";
+import { doseColumns, doseRecordOf } from "../doses/store.ts";
+import { doses } from "../doses/tables.ts";
 import { medicines, pauses, people, schedules, stockMovements } from "./tables.ts";
 
 type ScheduleRow = typeof schedules.$inferSelect;
 type ScheduleValues = typeof schedules.$inferInsert;
 
-function revisionOf(row: ScheduleRow): ScheduleRevision {
+export function revisionOf(row: ScheduleRow): ScheduleRevision {
   const base = {
     id: row.id,
     seriesId: row.seriesId,
@@ -115,7 +117,11 @@ export function medicineStore(binding: D1Database): MedicineStore {
       .where(eq(people.accountId, accountId));
   }
 
-  async function load(accountId: string, medicineId?: string): Promise<MedicineState[]> {
+  async function load(
+    accountId: string,
+    dosesSince: string,
+    medicineId?: string,
+  ): Promise<MedicineState[]> {
     const mine = medicineId
       ? and(eq(people.accountId, accountId), eq(medicines.id, medicineId))
       : eq(people.accountId, accountId);
@@ -124,7 +130,11 @@ export function medicineStore(binding: D1Database): MedicineStore {
       .from(medicines)
       .innerJoin(people, eq(people.id, medicines.personId))
       .where(mine);
-    const [rows, current, totals, pauseRows] = await db.batch([
+    const recentDoses = and(
+      inArray(doses.medicineId, owned),
+      or(gte(doses.dueAt, dosesSince), eq(doses.status, "pending")),
+    );
+    const [rows, current, totals, pauseRows, doseRows, doseRevisions, anchorRows] = await db.batch([
       db
         .select({ ...medicineColumns, timeZone: people.timeZone })
         .from(medicines)
@@ -148,13 +158,66 @@ export function medicineStore(binding: D1Database): MedicineStore {
         .from(pauses)
         .where(inArray(pauses.medicineId, owned))
         .orderBy(desc(pauses.startsAt), desc(pauses.sequence)),
+      db
+        .select(doseColumns)
+        .from(doses)
+        .leftJoin(schedules, eq(schedules.id, doses.scheduleId))
+        .where(recentDoses)
+        .orderBy(asc(doses.dueAt), asc(doses.sequence)),
+      db
+        .select()
+        .from(schedules)
+        .where(
+          inArray(
+            schedules.id,
+            db
+              .select({ id: sql<string>`${doses.scheduleId}` })
+              .from(doses)
+              .where(and(recentDoses, isNotNull(doses.scheduleId))),
+          ),
+        ),
+      db
+        .select({
+          seriesId: sql<string>`${doses.seriesId}`,
+          at: sql<string>`max(case when ${doses.status} = 'taken' then ${doses.takenAt} else ${doses.dueAt} end)`,
+        })
+        .from(doses)
+        .where(
+          and(
+            inArray(
+              doses.seriesId,
+              db
+                .select({ seriesId: schedules.seriesId })
+                .from(schedules)
+                .where(
+                  and(
+                    inArray(schedules.medicineId, owned),
+                    eq(schedules.kind, "after_last"),
+                    isNull(schedules.effectiveUntil),
+                  ),
+                ),
+            ),
+            inArray(doses.status, ["taken", "skipped", "missed"]),
+          ),
+        )
+        .groupBy(doses.seriesId),
     ]);
+    const anchors = Object.fromEntries(anchorRows.map(({ seriesId, at }) => [seriesId, at]));
     return rows.map(({ timeZone, ...medicine }) => {
       const latest = pauseRows.find((pause) => pause.medicineId === medicine.id);
+      const revisions = [...current, ...doseRevisions].filter(
+        (row) => row.medicineId === medicine.id,
+      );
+      const seriesIds = new Set(revisions.map(({ seriesId }) => seriesId));
       return {
         medicine: medicine satisfies MedicineRecord,
         timeZone,
         schedules: current.filter((row) => row.medicineId === medicine.id).map(revisionOf),
+        doses: doseRows.filter((row) => row.medicineId === medicine.id).map(doseRecordOf),
+        rules: Object.fromEntries(revisions.map((row) => [row.id, revisionOf(row).rule])),
+        anchors: Object.fromEntries(
+          Object.entries(anchors).filter(([seriesId]) => seriesIds.has(seriesId)),
+        ),
         stockTotal: totals.find((total) => total.medicineId === medicine.id)?.total ?? 0,
         latestPause: latest
           ? ({ id: latest.id, startsAt: latest.startsAt, endsAt: latest.endsAt } satisfies Pause)
@@ -190,9 +253,9 @@ export function medicineStore(binding: D1Database): MedicineStore {
         .values({ ...person, name: "", isSelf: true, createdAt, updatedAt: createdAt })
         .onConflictDoNothing();
     },
-    medicines: (accountId) => load(accountId),
-    async medicine(accountId, medicineId) {
-      const [state] = await load(accountId, medicineId);
+    medicines: (accountId, dosesSince) => load(accountId, dosesSince),
+    async medicine(accountId, medicineId, dosesSince) {
+      const [state] = await load(accountId, dosesSince, medicineId);
       return state;
     },
     async medicineAccount(medicineId) {
@@ -272,6 +335,16 @@ export function medicineStore(binding: D1Database): MedicineStore {
         ...(endPauseAt === null ? [] : [endOpenPauses(medicineId, endPauseAt)]),
       ]);
     },
+    async archive(medicineId, span, updatedAt) {
+      await db.batch([
+        endOpenPauses(medicineId, updatedAt),
+        db.insert(pauses).values({ ...span, medicineId }),
+        db
+          .update(medicines)
+          .set({ status: "archived", updatedAt })
+          .where(eq(medicines.id, medicineId)),
+      ]);
+    },
     async setCourseEnd(medicineId, end, updatedAt) {
       await db
         .update(medicines)
@@ -289,6 +362,7 @@ export function medicineStore(binding: D1Database): MedicineStore {
     },
     async deleteMedicine(medicineId) {
       await db.batch([
+        db.delete(doses).where(eq(doses.medicineId, medicineId)),
         db.delete(stockMovements).where(eq(stockMovements.medicineId, medicineId)),
         db.delete(pauses).where(eq(pauses.medicineId, medicineId)),
         db.delete(schedules).where(eq(schedules.medicineId, medicineId)),
@@ -298,6 +372,7 @@ export function medicineStore(binding: D1Database): MedicineStore {
     async deleteOwnedBy(accountId) {
       const owned = ownedBy(accountId);
       await db.batch([
+        db.delete(doses).where(inArray(doses.medicineId, owned)),
         db.delete(stockMovements).where(inArray(stockMovements.medicineId, owned)),
         db.delete(pauses).where(inArray(pauses.medicineId, owned)),
         db.delete(schedules).where(inArray(schedules.medicineId, owned)),

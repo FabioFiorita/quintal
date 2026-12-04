@@ -148,6 +148,9 @@ function state(medicine: Partial<MedicineState["medicine"]>, stockTotal = 0): Me
     schedules: [],
     stockTotal,
     latestPause: null,
+    doses: [],
+    rules: {},
+    anchors: {},
   };
 }
 

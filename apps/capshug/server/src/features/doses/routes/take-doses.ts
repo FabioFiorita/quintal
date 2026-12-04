@@ -1,0 +1,26 @@
+import { takeDosesSchema } from "@capshug/contracts";
+import { createRoute } from "@hono/zod-openapi";
+import { takeDoses } from "../domain.ts";
+import { errorResponses, json, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { doseChangesResponse, dosesContext } from "./shared.ts";
+
+const route = createRoute({
+  method: "post",
+  path: "/doses/take",
+  request: { body: json(takeDosesSchema) },
+  responses: {
+    200: doseChangesResponse(
+      "One dose or every dose of a time group taken, each with a stock movement. Stock stops at 0; a dose taken early is accepted.",
+    ),
+    400: errorResponses[400],
+    401: errorResponses[401],
+    404: errorResponses[404],
+    409: errorResponses[409],
+    429: errorResponses[429],
+  },
+});
+
+export const takeDosesRoute = medicineRoutes().openapi(route, async (context) => {
+  const { doses, takenAt } = context.req.valid("json");
+  return context.json(await takeDoses(await dosesContext(context), doses, takenAt), 200);
+});

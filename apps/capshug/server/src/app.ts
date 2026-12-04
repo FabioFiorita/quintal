@@ -3,6 +3,11 @@ import { cors } from "hono/cors";
 import { healthSchema, type ApiError } from "@capshug/contracts";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { authRoute, type AuthDependencies } from "@quintal/auth/server";
+import { readTodayRoute } from "./features/doses/routes/read-today.ts";
+import { skipDosesRoute } from "./features/doses/routes/skip-doses.ts";
+import { takeAsNeededRoute } from "./features/doses/routes/take-as-needed.ts";
+import { takeDosesRoute } from "./features/doses/routes/take-doses.ts";
+import { undoDosesRoute } from "./features/doses/routes/undo-doses.ts";
 import { MedicinesError } from "./features/medicines/domain.ts";
 import { archiveMedicineRoute } from "./features/medicines/routes/archive-medicine.ts";
 import { createMedicineRoute } from "./features/medicines/routes/create-medicine.ts";
@@ -58,7 +63,12 @@ export function createApp() {
     .route("/", archiveMedicineRoute)
     .route("/", restoreMedicineRoute)
     .route("/", setCourseEndRoute)
-    .route("/", recordStockRoute);
+    .route("/", recordStockRoute)
+    .route("/", readTodayRoute)
+    .route("/", takeDosesRoute)
+    .route("/", skipDosesRoute)
+    .route("/", undoDosesRoute)
+    .route("/", takeAsNeededRoute);
 }
 
 export function openApiDocument() {
