@@ -4,6 +4,7 @@ export {
   EmptyState,
   ErrorState,
   FormScreen,
+  Icon,
   IconButton,
   Loading,
   OfflineNote,
@@ -25,7 +26,9 @@ export { addDays, atWallClock } from "./dates.ts";
 export { DateField, OptionalDateField, TimeField } from "./date-time-fields.tsx";
 export { useClock } from "./hooks/use-clock.ts";
 export { Bubbles, ColorDot, Level, type PackColor } from "./blister.tsx";
-export { useToday } from "./hooks/use-today.ts";
+export { useNow, useToday } from "./hooks/use-today.ts";
 export { LanguageProvider, useLanguage } from "./language.ts";
 export { StockText } from "./stock-text.tsx";
 export { SwipeRow, type SwipeAction } from "./swipe-row.tsx";
+export { TabStack, useTabColors } from "./tab-stack.tsx";
+export { FloatingBar } from "./floating-bar.tsx";

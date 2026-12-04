@@ -1,0 +1,72 @@
+import { doseWindows, type Dose, type Today } from "@capshug/contracts";
+
+const minute = 60_000;
+
+export interface LaterGroup {
+  readonly dueAt: string;
+  readonly time: string;
+  readonly doses: readonly Dose[];
+}
+
+export interface TodayPlan {
+  readonly dueNow: readonly Dose[];
+  readonly missed: readonly Dose[];
+  readonly later: readonly LaterGroup[];
+  readonly done: readonly Dose[];
+  readonly left: number;
+}
+
+export function isMissedBy(dose: Dose, now: string) {
+  return dose.missedAt !== null && Date.parse(dose.missedAt) <= Date.parse(now);
+}
+
+export function isLateBy(dose: Dose, now: string) {
+  return Date.parse(now) - Date.parse(dose.dueAt) > doseWindows.lateAfterMinutes * minute;
+}
+
+function isDueBy(dose: Dose, now: string) {
+  return Date.parse(dose.dueAt) <= Date.parse(now);
+}
+
+const byDue = (a: Dose, b: Dose) => Date.parse(a.dueAt) - Date.parse(b.dueAt);
+
+export function todayPlan(day: Today, now: string): TodayPlan {
+  const open = day.groups.map((group) => ({
+    ...group,
+    doses: group.doses.filter((dose) => !isMissedBy(dose, now)),
+  }));
+  const dueNow = open.flatMap(({ doses }) => doses.filter((dose) => isDueBy(dose, now)));
+  const later = open
+    .map((group) => ({ ...group, doses: group.doses.filter((dose) => !isDueBy(dose, now)) }))
+    .filter(({ doses }) => doses.length > 0);
+  const missed = [
+    ...day.missed,
+    ...day.groups.flatMap(({ doses }) =>
+      doses.filter((dose) => isMissedBy(dose, now) && dose.localDue.startsWith(day.date)),
+    ),
+  ].sort(byDue);
+  return {
+    dueNow,
+    missed,
+    later,
+    done: day.done,
+    left: dueNow.length + later.reduce((count, { doses }) => count + doses.length, 0),
+  };
+}
+
+export function nextChangeAt(day: Today, now: string): string | null {
+  const at = Date.parse(now);
+  const changes = day.groups
+    .flatMap(({ doses }) => doses)
+    .flatMap((dose) => {
+      const due = Date.parse(dose.dueAt);
+      return [
+        due,
+        due + doseWindows.lateAfterMinutes * minute,
+        dose.missedAt === null ? Number.POSITIVE_INFINITY : Date.parse(dose.missedAt),
+      ];
+    })
+    .filter((change) => change > at);
+  const next = Math.min(...changes);
+  return Number.isFinite(next) ? new Date(next).toISOString() : null;
+}
