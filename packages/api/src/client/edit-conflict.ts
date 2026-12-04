@@ -6,5 +6,6 @@ export function useEditConflict() {
     changedElsewhere: reloads > 0,
     formKey: (live: number) => (reloads === 0 ? "as-opened" : `reload-${reloads}-${live}`),
     reload: () => setReloads((count) => count + 1),
+    reset: () => setReloads(0),
   };
 }

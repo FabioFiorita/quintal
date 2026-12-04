@@ -2,6 +2,7 @@ import {
   TastikApiError,
   useCreateItem,
   useDeleteItem,
+  useEditConflict,
   useNewId,
   useUpdateItem,
 } from "@tastik/client";
@@ -118,14 +119,14 @@ export function ItemEditor({
 }) {
   const { t } = useLanguage();
   const update = useUpdateItem();
-  const [revision, setRevision] = useState(0);
-  const [changedElsewhere, setChangedElsewhere] = useState(false);
+  const conflict = useEditConflict();
+  const [added, setAdded] = useState(0);
   const [another, setAnother] = useState(false);
   const item = list.items.find((entry) => entry.id === editing?.itemId);
   const missing = editing?.itemId !== undefined && item === undefined;
 
   function close() {
-    setChangedElsewhere(false);
+    conflict.reset();
     update.reset();
     onClose();
   }
@@ -147,22 +148,16 @@ export function ItemEditor({
           </p>
         ) : editing === null ? null : (
           <ItemForm
-            key={`${editing.itemId ?? "new"}-${revision}-${changedElsewhere ? item?.version : ""}`}
+            key={`${editing.itemId ?? "new"}-${added}-${conflict.formKey(item?.version ?? 0)}`}
             update={update}
             list={list}
             item={item}
             tagId={editing.itemId === undefined ? editing.tagId : undefined}
-            changedElsewhere={changedElsewhere}
+            changedElsewhere={conflict.changedElsewhere}
             another={another}
             onAnotherChange={setAnother}
-            onChangedElsewhere={() => {
-              setChangedElsewhere(true);
-              setRevision((current) => current + 1);
-            }}
-            onSaved={() => {
-              setChangedElsewhere(false);
-              setRevision((current) => current + 1);
-            }}
+            onChangedElsewhere={conflict.reload}
+            onSaved={() => setAdded((current) => current + 1)}
             onClose={close}
           />
         )}
