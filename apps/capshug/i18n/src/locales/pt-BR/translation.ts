@@ -119,7 +119,6 @@ export default {
   "today.leftMany": "Faltam {{number}} doses hoje",
   "today.allDone": "Tudo certo por hoje",
   "today.nothingToday": "Nada para tomar hoje",
-  "today.emptyHint": "Os remédios que você adicionar aparecem aqui na hora de tomar.",
   "today.dueNow": "Na hora de tomar",
   "today.missed": "Doses perdidas",
   "today.done": "Feitas",

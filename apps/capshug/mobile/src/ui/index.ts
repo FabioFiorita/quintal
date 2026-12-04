@@ -31,3 +31,4 @@ export { LanguageProvider, useLanguage } from "./language.ts";
 export { StockText } from "./stock-text.tsx";
 export { SwipeRow, type SwipeAction } from "./swipe-row.tsx";
 export { TabStack, useTabTint } from "./tab-stack.tsx";
+export { FloatingBar } from "./floating-bar.tsx";

@@ -114,7 +114,6 @@ export default {
   "today.leftMany": "{{number}} doses left today",
   "today.allDone": "All done for today",
   "today.nothingToday": "Nothing to take today",
-  "today.emptyHint": "Medicines you add show up here when it's time to take them.",
   "today.dueNow": "Due now",
   "today.missed": "Missed",
   "today.done": "Done",

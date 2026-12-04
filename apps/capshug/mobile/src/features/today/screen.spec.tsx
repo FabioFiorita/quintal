@@ -245,9 +245,6 @@ describe("Capshug's Today screen", () => {
   test("TOD-15: a new account shows the empty state with Add medicine", async () => {
     await show(<TodayRoute />);
     await expect.element(page.getByText("No medicines yet")).toBeVisible();
-    await expect
-      .element(page.getByText("Medicines you add show up here when it's time to take them."))
-      .toBeVisible();
     await page.getByRole("button", { name: "Add medicine" }).click();
     expect(routerNavigations().at(-1)).toBe("/medicines/new");
   });

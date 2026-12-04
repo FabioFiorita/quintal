@@ -8,6 +8,7 @@ import {
   Button,
   EmptyState,
   ErrorState,
+  FloatingBar,
   Icon,
   IconButton,
   Loading,
@@ -147,7 +148,7 @@ function TodayList({
           hasMedicines ? (
             <EmptyState title={t("today.nothingToday")} />
           ) : (
-            <EmptyState title={t("medicines.empty")} hint={t("today.emptyHint")}>
+            <EmptyState title={t("medicines.empty")}>
               <View className="mt-2 self-stretch">
                 <Button label={t("medicines.add")} onPress={() => router.push("/medicines/new")} />
               </View>
@@ -174,7 +175,7 @@ function TodayList({
                   }),
                 )}
               >
-                <OpenDoseButtons row={row} actions={actions} />
+                <OpenDoseButtons row={row} actions={actions} primary={dueNow.length === 1} />
               </DoseLine>
             ))}
             {dueNow.length > 1 ? (
@@ -205,6 +206,7 @@ function TodayList({
                   onPress={() => actions.skip(row)}
                 />
                 <Button
+                  kind="secondary"
                   label={t("today.tookIt")}
                   accessibilityLabel={t("today.tookItNamed", { name: row.medicine.name })}
                   onPress={() => actions.tookIt(row)}
@@ -242,10 +244,7 @@ function TodayList({
         ) : null}
       </ScrollView>
       {actions.undoable ? (
-        <View
-          accessibilityLiveRegion="polite"
-          className="absolute inset-x-4 bottom-4 flex-row items-center gap-3 rounded-2xl border border-border bg-card py-2 pr-2 pl-4"
-        >
+        <FloatingBar>
           <View className="flex-1">
             <Text>{undoText(t, actions.undoable)}</Text>
           </View>
@@ -254,13 +253,21 @@ function TodayList({
             label={t("today.undo")}
             onPress={() => actions.undo(plan.done)}
           />
-        </View>
+        </FloatingBar>
       ) : null}
     </View>
   );
 }
 
-function OpenDoseButtons({ row, actions }: { row: DoseRow; actions: DoseActions }) {
+function OpenDoseButtons({
+  row,
+  actions,
+  primary,
+}: {
+  row: DoseRow;
+  actions: DoseActions;
+  primary: boolean;
+}) {
   const { t } = useLanguage();
   return (
     <>
@@ -271,6 +278,7 @@ function OpenDoseButtons({ row, actions }: { row: DoseRow; actions: DoseActions 
         onPress={() => actions.skip(row)}
       />
       <Button
+        kind={primary ? "primary" : "secondary"}
         label={t("today.take")}
         accessibilityLabel={t("today.takeNamed", { name: row.medicine.name })}
         onPress={() => actions.take(row)}
@@ -315,7 +323,7 @@ function LaterTime({
               row={row}
               detail={doseDetail(t, locale, row.dose, row.medicine, null)}
             >
-              <OpenDoseButtons row={row} actions={actions} />
+              <OpenDoseButtons row={row} actions={actions} primary={false} />
             </DoseLine>
           ))
         : null}
