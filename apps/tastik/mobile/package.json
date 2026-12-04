@@ -5,7 +5,7 @@
   "type": "module",
   "main": "expo-router/entry",
   "scripts": {
-    "android:build": "node scripts/android.ts",
+    "android:build": "node ../../../tooling/verify/android.ts .",
     "dev": "expo start --dev-client",
     "typecheck": "tsc",
     "test": "vitest run && vitest run -c vitest.browser.config.ts && pnpm release:check",
