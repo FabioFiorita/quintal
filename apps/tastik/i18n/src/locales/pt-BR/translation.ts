@@ -218,6 +218,8 @@ export default {
   "paywall.restore": "Restaurar compras",
   "paywall.restoreFailed": "O Tastik não conseguiu restaurar suas compras. Tente de novo.",
   "paywall.checkAgain": "Já assinou? Verificar de novo",
+  "paywall.continueInBrowser":
+    "Termine de assinar no navegador e depois volte aqui para verificar de novo.",
   "paywall.notYet":
     "O Tastik ainda não vê uma assinatura nesta conta. Se você acabou de assinar, verifique de novo em instantes.",
   "subscription.checkFailed":

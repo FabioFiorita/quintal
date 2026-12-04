@@ -48,6 +48,27 @@ function requiredRevenueCatKey(key: string) {
 export async function startIntegrations({
   locale,
   onLocalPurchase,
+  checkout,
+}: {
+  locale: Locale;
+  onLocalPurchase?: () => void;
+  checkout?: string;
+}): Promise<Integrations> {
+  const integrations = await integrationsFor({ locale, onLocalPurchase });
+  if (checkout === undefined) return integrations;
+  const { checkoutInBrowser } = await import("./purchases/checkout-in-browser.ts");
+  return {
+    ...integrations,
+    purchases: checkoutInBrowser(integrations.purchases, {
+      checkout,
+      open: (url) => void window.open(url, "_blank", "noopener"),
+    }),
+  };
+}
+
+async function integrationsFor({
+  locale,
+  onLocalPurchase,
 }: {
   locale: Locale;
   onLocalPurchase?: () => void;
