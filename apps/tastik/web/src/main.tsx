@@ -12,8 +12,8 @@ followColorScheme(document.documentElement, matchMedia("(prefers-color-scheme: d
 onlineManager.setOnline(navigator.onLine);
 
 const locale = preferredLocale(navigator.languages);
-const { client, subscribe, keepsData } = await startClient();
-const integrations = await startIntegrations({ locale, onLocalPurchase: subscribe });
+const { client, subscribe, keepsData, checkout } = await startClient();
+const integrations = await startIntegrations({ locale, onLocalPurchase: subscribe, checkout });
 const queryClient = createTastikQueryClient(client);
 if (keepsData) await keepOffline(queryClient, localStorage);
 const router = createTastikRouter(integrations, locale, { client, queryClient });

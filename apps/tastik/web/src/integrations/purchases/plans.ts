@@ -9,7 +9,7 @@ export interface Plan {
   freeTrial: boolean;
 }
 
-export type PurchaseOutcome = "bought" | "cancelled";
+export type PurchaseOutcome = "bought" | "cancelled" | "continuesInBrowser";
 
 export interface Purchases {
   plans(user: PurchasesUserId): Promise<Plan[]>;

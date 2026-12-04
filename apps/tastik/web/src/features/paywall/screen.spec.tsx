@@ -80,6 +80,21 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
+  test("on the desktop, subscribes in the browser and opens the lists after checking again", async () => {
+    const checkout = "https://dev.tastik.fabiofiorita.com/app/subscribe";
+    const client = open("/", { subscribed: false, checkout });
+    await yearly().click();
+    await expect
+      .element(page.getByRole("status"))
+      .toHaveTextContent("Finish subscribing in your browser, then come back and check again.");
+    expect(state.opened).toEqual([checkout]);
+    expect(state.purchases.read()).toEqual([]);
+    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+    client.subscribe();
+    await page.getByRole("button", { name: "Already subscribed? Check again" }).click();
+    await expect.element(heading()).toHaveTextContent("Your lists");
+  });
+
   test("says when the subscription can't be checked, without asking to pay", async () => {
     open("/", { before: (client) => client.failNext("listLists", checkFailed()) });
     await expect

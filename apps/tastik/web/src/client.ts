@@ -12,6 +12,7 @@ export async function startClient(): Promise<{
   client: TastikClient;
   subscribe?: () => void;
   keepsData: boolean;
+  checkout?: string;
 }> {
   const api = import.meta.env.VITE_TASTIK_API;
   if (api === "local" || (import.meta.env.DEV && api !== "http")) {
@@ -22,8 +23,10 @@ export async function startClient(): Promise<{
   }
   const desktop = window.tastikDesktop;
   if (desktop) {
+    const server = api ?? window.location.origin;
     return {
-      client: createTastikClient(api ?? window.location.origin, {
+      checkout: new URL("/app/subscribe", server).href,
+      client: createTastikClient(server, {
         session: desktop.session,
         newId: () => crypto.randomUUID(),
       }),

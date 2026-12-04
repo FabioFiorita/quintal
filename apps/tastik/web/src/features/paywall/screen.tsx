@@ -107,6 +107,10 @@ export function PaywallScreen() {
         <p role="alert" className="text-sm text-destructive">
           {problem}
         </p>
+      ) : buying.data === "continuesInBrowser" ? (
+        <Alert role="status">
+          <AlertDescription>{t("paywall.continueInBrowser")}</AlertDescription>
+        </Alert>
       ) : null}
       <div>
         <Button variant="ghost" type="button" disabled={busy} onClick={checkAgain}>

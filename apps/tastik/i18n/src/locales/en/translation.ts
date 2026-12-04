@@ -211,6 +211,8 @@ export default {
   "paywall.restore": "Restore purchases",
   "paywall.restoreFailed": "Tastik couldn't restore your purchases. Try again.",
   "paywall.checkAgain": "Already subscribed? Check again",
+  "paywall.continueInBrowser":
+    "Finish subscribing in your browser, then come back and check again.",
   "paywall.notYet":
     "Tastik doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
   "subscription.checkFailed": "Tastik couldn't check your subscription just now. Try again.",
