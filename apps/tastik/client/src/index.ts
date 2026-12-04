@@ -1,4 +1,5 @@
 export type { TastikClient } from "./client.ts";
+export { changeNameMutationOptions, useChangeName } from "./features/account/change-name.ts";
 export {
   deleteAccountMutationOptions,
   useDeleteAccount,

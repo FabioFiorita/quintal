@@ -15,8 +15,8 @@ export function TextField({
   label: string;
   value: string;
   onChange: (value: string) => void;
-  type: "email" | "password" | "code";
-  autoComplete: "email" | "current-password" | "new-password" | "one-time-code";
+  type: "email" | "password" | "code" | "name";
+  autoComplete: "email" | "current-password" | "new-password" | "one-time-code" | "name";
   description?: string;
   invalid?: boolean;
   focusOnMount?: boolean;
@@ -28,7 +28,7 @@ export function TextField({
       <Input
         ref={focusOnMount ? (element: HTMLInputElement | null) => element?.focus() : undefined}
         id={id}
-        type={type === "code" ? "text" : type}
+        type={type === "code" || type === "name" ? "text" : type}
         inputMode={type === "email" ? "email" : undefined}
         autoCapitalize={type === "code" ? "none" : undefined}
         spellCheck={type === "code" ? false : undefined}

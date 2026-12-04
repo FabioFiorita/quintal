@@ -53,6 +53,33 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     expect(await client.session()).toBeNull();
   });
 
+  test("adds the name people see when you share, and refuses a blank one", async () => {
+    const client = open("/account");
+    await expect
+      .element(page.getByText("No name yet. People you share lists with see your email instead."))
+      .toBeVisible();
+    await page.getByRole("button", { name: "Add your name" }).click();
+    const name = page.getByRole("textbox", { name: "Name" });
+    await expect.element(name).toHaveFocus();
+    await expect
+      .element(page.getByText("People you share lists with see this name."))
+      .toBeVisible();
+    await name.fill("   ");
+    await page.getByRole("button", { name: "Save name" }).click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Use a name with 1 to 60 characters.");
+    await name.fill("  Ana   Souza ");
+    await page.getByRole("button", { name: "Save name" }).click();
+    await expect.element(page.getByText("Ana Souza", { exact: true })).toBeVisible();
+    expect(document.documentElement.scrollWidth).toBe(width);
+    expect((await client.session())?.account.name).toBe("Ana Souza");
+    await page.getByRole("button", { name: "Change name" }).click();
+    await expect.element(name).toHaveValue("Ana Souza");
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect.element(page.getByText("Ana Souza", { exact: true })).toBeVisible();
+  });
+
   test("keeps the account when the confirmation is cancelled", async () => {
     const client = open("/account");
     await deleteAccount().click();

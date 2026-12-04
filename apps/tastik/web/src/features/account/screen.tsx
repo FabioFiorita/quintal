@@ -13,6 +13,7 @@ import { Confirm } from "../../ui/confirm.tsx";
 import { Button, buttonVariants } from "../../ui/shadcn/button.tsx";
 import { Card, CardContent } from "../../ui/shadcn/card.tsx";
 import { accountFailure } from "../sign-in/failure.ts";
+import { DisplayName } from "./display-name.tsx";
 import { TwoStepSignIn } from "./two-step.tsx";
 
 export function AccountScreen() {
@@ -78,6 +79,7 @@ export function AccountScreen() {
           ) : null}
         </CardContent>
       </Card>
+      <DisplayName />
       <TwoStepSignIn />
       <div className="-ml-3 flex flex-wrap gap-1">
         {manage("ghost")}

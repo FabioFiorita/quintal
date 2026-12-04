@@ -398,6 +398,14 @@ export default {
   "account.unverified": "Confirme seu e-mail com o link que o Tastik enviou.",
   "account.resend": "Enviar o link de novo",
   "account.resent": "Outro link está a caminho.",
+  "displayName.title": "Seu nome",
+  "displayName.label": "Nome",
+  "displayName.detail": "As pessoas com quem você compartilha listas veem esse nome.",
+  "displayName.none":
+    "Ainda sem nome. As pessoas com quem você compartilha listas veem seu e-mail.",
+  "displayName.add": "Adicionar seu nome",
+  "displayName.change": "Mudar nome",
+  "displayName.save": "Salvar nome",
   "account.cancel": "Cancelar",
   "account.signOut": "Sair",
   "signOutEverywhere.action": "Sair em todos os aparelhos",
@@ -407,6 +415,7 @@ export default {
   "signIn.error.wrong_password": "Essa senha não está certa.",
   "signIn.error.wrong_code": "Esse código não está certo. Confira o app e tente de novo.",
   "signIn.error.sign_in_expired": "Demorou demais. Entre de novo.",
+  "signIn.error.invalid_name": "Use um nome com 1 a 60 caracteres.",
   "twoStep.title": "Verificação em duas etapas",
   "twoStep.codeLead":
     "Digite o código de 6 dígitos do seu app autenticador ou um dos seus códigos de backup.",

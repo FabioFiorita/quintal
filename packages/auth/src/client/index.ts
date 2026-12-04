@@ -11,6 +11,7 @@ export {
   type AccountFetchOptions,
   type HttpAccountOptions,
 } from "./adapters/http.ts";
+export { changeNameMutationOptions } from "./change-name.ts";
 export { deleteAccountMutationOptions } from "./delete-account.ts";
 export {
   requestPasswordResetMutationOptions,
