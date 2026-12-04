@@ -2,6 +2,7 @@ import type { LocalCapshugClient } from "@capshug/client/local";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { pick, pickerField } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { RefillScreen } from "./screen.tsx";
 
@@ -119,19 +120,35 @@ describe("Capshug's Refill screen", () => {
       before: (client) => addMetformina(client, medicineId),
     });
     const recorded = vi.spyOn(client, "recordStock");
-    const date = page.getByRole("textbox", { name: "Bought on" });
-    await expect.element(date).toHaveValue("12/04/2026");
+    const date = pickerField("Bought on");
+    await expect.element(date).toHaveAttribute("aria-valuetext", "Dec 4, 2026");
     await page.getByRole("textbox", { name: "How many did you buy?" }).fill("30");
-    await date.fill("12/05/2026");
+    await pick(date, "2026-12-05");
     await page.getByRole("button", { name: "Add to stock" }).click();
-    await expect
-      .element(page.getByText("Enter a date like 12/04/2026, today or earlier."))
-      .toBeVisible();
-    await date.fill("12/01/2026");
+    await expect.element(page.getByText("Choose today or an earlier day.")).toBeVisible();
+    await pick(date, "2026-12-01");
+    await expect.element(date).toHaveAttribute("aria-valuetext", "Dec 1, 2026");
     await page.getByRole("button", { name: "Add to stock" }).click();
     await expect.poll(() => recorded.mock.calls.length).toBe(1);
     const movement = recorded.mock.calls[0]?.[1];
     expect(movement).toMatchObject({ kind: "refill", quantity: 30 });
     expect(new Date(String(movement?.occurredAt)).toLocaleDateString("en-CA")).toBe("2026-12-01");
+  });
+
+  test("refuses a day still to come, in Portuguese", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-04T15:00:00.000Z"));
+    const { client } = await show(<RefillScreen medicineId={medicineId} />, {
+      locale: "pt-BR",
+      before: (client) => addMetformina(client, medicineId),
+    });
+    const recorded = vi.spyOn(client, "recordStock");
+    const date = pickerField("Comprado em");
+    await expect.element(date).toHaveAttribute("aria-valuetext", "4 de dez. de 2026");
+    await page.getByRole("textbox", { name: "Quantos você comprou?" }).fill("30");
+    await pick(date, "2026-12-06");
+    await page.getByRole("button", { name: "Adicionar ao estoque" }).click();
+    await expect.element(page.getByText("Escolha hoje ou um dia anterior.")).toBeVisible();
+    expect(recorded).not.toHaveBeenCalled();
   });
 });

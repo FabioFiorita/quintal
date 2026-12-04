@@ -370,6 +370,7 @@ export function CourseEndFields({
         label={t("courseEnd.lastDay")}
         value={draft.lastDay}
         onChange={(lastDay) => onChange({ ...draft, lastDay })}
+        onClear={() => onChange({ ...draft, lastDay: null })}
         error={problem("lastDay")}
       />
       {counting ? (

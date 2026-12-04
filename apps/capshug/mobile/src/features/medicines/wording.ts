@@ -1,8 +1,8 @@
 import type { Medicine } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { formatAmount } from "./amounts.ts";
-import { writeTime } from "../../ui/dates.ts";
-import { formatDay, localDate, type CourseEnd } from "./course.ts";
+import { localDate, writeTime } from "../../ui/dates.ts";
+import { formatDay, type CourseEnd } from "./course.ts";
 import type { RunsOut } from "./supply.ts";
 
 function unitWord(t: Translate, unit: Exclude<Medicine["unit"], "count">, amount: number) {

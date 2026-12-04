@@ -1,11 +1,11 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { pick, pickerField } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { PauseUntilScreen } from "./screen.tsx";
 
 const medicineId = "00000000-0000-4000-8000-0000000000aa";
-const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -30,9 +30,10 @@ describe("pausing a medicine until a date", () => {
           schedules: [{ id: local.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
         }),
     });
-    await expect.element(textbox("Resume on")).toHaveValue("12/05/2026");
-    await expect.element(textbox("At")).toHaveValue("8:00 AM");
-    await textbox("At").fill("9:30 PM");
+    await expect.element(pickerField("Resume on")).toHaveAttribute("aria-valuetext", "Dec 5, 2026");
+    await expect.element(pickerField("At")).toHaveAttribute("aria-valuetext", "8:00 AM");
+    await pick(pickerField("At"), "21:30");
+    await expect.element(pickerField("At")).toHaveAttribute("aria-valuetext", "9:30 PM");
     await page.getByRole("button", { name: "Pause", exact: true }).click();
     await expect.poll(routerNavigations).toEqual(["back"]);
     const [paused] = await client.listMedicines();
@@ -51,11 +52,12 @@ describe("pausing a medicine until a date", () => {
           schedules: [{ id: local.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
         }),
     });
-    await textbox("Retomar em").fill("01/12/2026");
-    await page.getByRole("button", { name: "Pausar", exact: true }).click();
     await expect
-      .element(page.getByText("Digite uma data como 05/12/2026, hoje ou depois."))
-      .toBeVisible();
+      .element(pickerField("Retomar em"))
+      .toHaveAttribute("aria-valuetext", "5 de dez. de 2026");
+    await pick(pickerField("Retomar em"), "2026-12-01");
+    await page.getByRole("button", { name: "Pausar", exact: true }).click();
+    await expect.element(page.getByText("Escolha hoje ou um dia depois.")).toBeVisible();
     expect(routerNavigations()).toEqual([]);
   });
 });

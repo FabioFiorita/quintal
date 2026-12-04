@@ -3,5 +3,5 @@ export function getLocales() {
 }
 
 export function getCalendars() {
-  return [{ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }];
+  return [{ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, uses24hourClock: false }];
 }

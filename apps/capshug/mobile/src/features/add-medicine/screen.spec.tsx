@@ -5,6 +5,7 @@ import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import AddMedicineRoute from "../../app/medicines/new.tsx";
+import { pick, pickerField } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
@@ -31,9 +32,12 @@ describe("adding a medicine by hand on the phone", () => {
     await textbox("How many do you have? (optional)").fill("21");
     await button("Add a time").click();
     await button("Add a time").click();
-    await textbox("Time 2").fill("14:00");
-    await textbox("Time 3").fill("8:00 PM");
-    await textbox("Last day of treatment (optional)").fill("12/10/2026");
+    await expect.element(pickerField("Time 1")).toHaveAttribute("aria-valuetext", "8:00 AM");
+    await expect.element(pickerField("Time 2")).toHaveTextContent("Choose a time");
+    await pick(pickerField("Time 2"), "14:00");
+    await pick(pickerField("Time 3"), "20:00");
+    await expect.element(pickerField("Time 3")).toHaveAttribute("aria-valuetext", "8:00 PM");
+    await pick(pickerField("Last day of treatment (optional)"), "2026-12-10");
     await button("Add medicine").click();
     await expect.poll(routerNavigations).toEqual(["back"]);
     const [made] = await client.listMedicines();
@@ -84,10 +88,13 @@ describe("adding a medicine by hand on the phone", () => {
     await textbox("Name").fill("Metotrexato");
     await button("week").click();
     for (const day of ["Mon", "Wed", "Fri"]) await button(day).click();
-    await textbox("Time 1").fill("9:00 AM");
+    await pick(pickerField("Time 1"), "09:00");
     await button("Add another schedule").click();
     await button("As needed").nth(1).click();
-    await page.getByRole("textbox", { name: "Starts on" }).nth(1).fill("12/05/2026");
+    await expect
+      .element(pickerField("Starts on").nth(1))
+      .toHaveAttribute("aria-valuetext", "Dec 4, 2026");
+    await pick(pickerField("Starts on").nth(1), "2026-12-05");
     await page.getByRole("textbox", { name: "Label (optional)" }).nth(1).fill("with breakfast");
     await button("Add medicine").click();
     await expect.poll(routerNavigations).toEqual(["back"]);
@@ -101,7 +108,7 @@ describe("adding a medicine by hand on the phone", () => {
     const { client } = await show(<AddMedicineRoute />);
     await textbox("Name").fill("Ibuprofeno");
     await button("Every few hours").click();
-    await textbox("First dose at").fill("6:00 AM");
+    await pick(pickerField("First dose at"), "06:00");
     await textbox("Dose").fill("2");
     await button("Add medicine").click();
     await expect.poll(routerNavigations).toEqual(["back"]);
@@ -114,17 +121,17 @@ describe("adding a medicine by hand on the phone", () => {
     const { client } = await show(<AddMedicineRoute />);
     const created = vi.spyOn(client, "createMedicine");
     await button("Add a time").click();
-    await textbox("Time 2").fill("8:00 AM");
     await textbox("Dose at time 1").fill("lots");
     await button("Add medicine").click();
     await expect.element(page.getByText("Enter the medicine's name.")).toBeVisible();
     await expect.element(page.getByText("Enter the dose as a number, up to 1,000.")).toBeVisible();
+    await expect.element(page.getByText("Choose a time.")).toBeVisible();
+    await pick(pickerField("Time 2"), "08:00");
+    await button("Add medicine").click();
     await expect
       .element(page.getByText("Two doses are at the same time. Change one or remove it."))
       .toBeVisible();
-    await textbox("Time 2").fill("soon");
-    await button("Add medicine").click();
-    await expect.element(page.getByText("Enter a time like 8:00 AM.")).toBeVisible();
+    await expect.element(page.getByText("Choose a time.")).not.toBeInTheDocument();
     expect(created).not.toHaveBeenCalled();
     expect(routerNavigations()).toEqual([]);
   });
@@ -170,13 +177,18 @@ describe("adding a medicine by hand on the phone", () => {
     expect(await client.listMedicines()).toEqual([]);
   });
 
-  test("in Portuguese, with a 24-hour time and a decimal comma", async () => {
+  test("in Portuguese, with an evening time and a decimal comma", async () => {
     const { client } = await show(<AddMedicineRoute />, { locale: "pt-BR" });
     await textbox("Nome").fill("Xarope");
     await button("Líquido").click();
     await expect.element(page.getByText("Dose em mL", { exact: true })).toBeVisible();
-    await textbox("Horário 1").fill("20h");
+    await pick(pickerField("Horário 1"), "20:00");
     await textbox("Dose do horário 1").fill("7,5");
+    await button("Adicionar um horário").click();
+    await expect.element(pickerField("Horário 2")).toHaveTextContent("Escolher horário");
+    await button("Adicionar remédio").click();
+    await expect.element(page.getByText("Escolha um horário.")).toBeVisible();
+    await button("Remover horário 2").click();
     await button("Adicionar remédio").click();
     await expect.poll(routerNavigations).toEqual(["back"]);
     expect((await client.listMedicines())[0]).toMatchObject({

@@ -1,7 +1,6 @@
 import { createLocalCapshugClient } from "@capshug/client/local";
 import type { ScheduleInput } from "@capshug/contracts";
 import { describe, expect, test } from "vitest";
-import { unreadable } from "../../ui/typed.ts";
 import {
   courseEndDraftOf,
   courseEndInput,
@@ -190,12 +189,12 @@ describe("turning the medicine form into a new medicine", () => {
 });
 
 describe("what the form refuses before it sends", () => {
-  test("a missing name, an unreadable time, a bad dose and a bad stock", () => {
+  test("a missing name, a time not chosen yet, a bad dose and a bad stock", () => {
     const checked = createInput(
       draft({
         name: "  ",
         stock: "a lot",
-        schedules: [schedule({ times: times(["08:00", "0"]), startsOn: unreadable })],
+        schedules: [schedule({ times: times(["08:00", "0"]) })],
       }),
       id,
       today,
@@ -205,18 +204,17 @@ describe("what the form refuses before it sends", () => {
       problems: {
         name: { kind: "missingName" },
         stock: { kind: "stock" },
-        "schedules.0.startsOn": { kind: "date" },
         "schedules.0.times.0.amount": { kind: "dose" },
       },
     });
-    const unreadableTime = createInput(
+    const noTime = createInput(
       draft({
-        schedules: [schedule({ times: [{ key: "t0", time: unreadable, amount: "1" }] })],
+        schedules: [schedule({ times: [{ key: "t0", time: null, amount: "1" }] })],
       }),
       id,
       today,
     );
-    expect(unreadableTime).toMatchObject({
+    expect(noTime).toMatchObject({
       problems: { "schedules.0.times.0.time": { kind: "time" } },
     });
   });

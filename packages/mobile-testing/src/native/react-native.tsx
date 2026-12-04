@@ -6,6 +6,7 @@ interface Accessible {
   accessibilityRole?: AccessibilityRole;
   accessibilityLabel?: string;
   accessibilityState?: { disabled?: boolean; checked?: boolean; selected?: boolean };
+  accessibilityValue?: { text?: string };
   children?: ReactNode;
 }
 
@@ -18,13 +19,19 @@ const domRoles: Record<AccessibilityRole, string> = {
   switch: "switch",
 };
 
-function accessible({ accessibilityRole, accessibilityLabel, accessibilityState }: Accessible) {
+function accessible({
+  accessibilityRole,
+  accessibilityLabel,
+  accessibilityState,
+  accessibilityValue,
+}: Accessible) {
   return {
     role: accessibilityRole ? domRoles[accessibilityRole] : undefined,
     "aria-label": accessibilityLabel,
     "aria-disabled": accessibilityState?.disabled,
     "aria-checked": accessibilityState?.checked,
     "aria-selected": accessibilityState?.selected,
+    "aria-valuetext": accessibilityValue?.text,
   };
 }
 
@@ -194,6 +201,8 @@ export function FlatList<Item>({
     </div>
   );
 }
+
+export const Platform = { OS: "android" };
 
 export const AppState = {
   currentState: "active",

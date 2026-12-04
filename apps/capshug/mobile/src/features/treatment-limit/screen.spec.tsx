@@ -3,6 +3,7 @@ import type { CreateMedicine } from "@capshug/contracts";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { pick, pickerField } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { TreatmentLimitScreen } from "./screen.tsx";
 
@@ -37,7 +38,11 @@ describe("a medicine's treatment limit", () => {
     const { client } = await show(<TreatmentLimitScreen medicineId={medicineId} />, {
       before: (local) => addAmoxicilina(local),
     });
-    await textbox("Last day of treatment (optional)").fill("12/10/2026");
+    const lastDay = pickerField("Last day of treatment (optional)");
+    await expect.element(lastDay).toHaveTextContent("Choose a date");
+    await expect.element(page.getByRole("button", { name: "Clear date" })).not.toBeInTheDocument();
+    await pick(lastDay, "2026-12-10");
+    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Dec 10, 2026");
     await textbox("Stop when this many are left (optional)").fill("0");
     await save();
     await expect.poll(routerNavigations).toEqual(["back"]);
@@ -51,9 +56,10 @@ describe("a medicine's treatment limit", () => {
       before: (local) =>
         addAmoxicilina(local, { courseEndsAt: new Date(2026, 11, 11).toISOString() }),
     });
-    const lastDay = textbox("Last day of treatment (optional)");
-    await expect.element(lastDay).toHaveValue("12/10/2026");
-    await lastDay.fill("");
+    const lastDay = pickerField("Last day of treatment (optional)");
+    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Dec 10, 2026");
+    await page.getByRole("button", { name: "Clear date" }).click();
+    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Choose a date");
     await save();
     await expect.poll(async () => (await client.listMedicines())[0]?.courseEndsAt).toBeNull();
   });
@@ -63,20 +69,25 @@ describe("a medicine's treatment limit", () => {
       before: (local) => addAmoxicilina(local, { stock: null }),
     });
     await expect.element(page.getByRole("textbox", { name: /^Stop when/ })).not.toBeInTheDocument();
-    await textbox("Last day of treatment (optional)").fill("12/01/2026");
+    await pick(pickerField("Last day of treatment (optional)"), "2026-12-01");
     await save();
-    await expect
-      .element(page.getByText("Enter a date like 12/04/2026, today or later."))
-      .toBeVisible();
+    await expect.element(page.getByText("Choose today or a later day.")).toBeVisible();
     expect(routerNavigations()).toEqual([]);
   });
 
-  test("in Portuguese, the amount is asked in the medicine's unit", async () => {
+  test("in Portuguese, the amount is asked in the medicine's unit and the last day clears", async () => {
     await show(<TreatmentLimitScreen medicineId={medicineId} />, {
       locale: "pt-BR",
       before: (local) => addAmoxicilina(local, { form: "liquid", stock: 100 }),
     });
     await expect.element(textbox("Parar quando restar, em mL (opcional)")).toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "Salvar fim" })).toBeVisible();
+    const lastDay = pickerField("Último dia do tratamento (opcional)");
+    await expect.element(lastDay).toHaveTextContent("Escolher data");
+    await pick(lastDay, "2026-12-01");
+    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "1 de dez. de 2026");
+    await page.getByRole("button", { name: "Salvar fim" }).click();
+    await expect.element(page.getByText("Escolha hoje ou um dia depois.")).toBeVisible();
+    await page.getByRole("button", { name: "Limpar data" }).click();
+    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Escolher data");
   });
 });

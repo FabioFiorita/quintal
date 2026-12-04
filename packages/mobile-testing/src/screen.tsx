@@ -16,7 +16,11 @@ export function useScreenRoot() {
   afterEach(() => {
     state.root.unmount();
     state.container.remove();
-    for (const dialog of document.querySelectorAll('[role="alertdialog"]')) dialog.remove();
+    for (const dialog of document.querySelectorAll(
+      'body > [role="dialog"], [role="alertdialog"]',
+    )) {
+      dialog.remove();
+    }
   });
 
   return {

@@ -18,6 +18,7 @@ export const nativeStandIns = {
   "expo-status-bar": native("expo-status-bar.tsx"),
   "expo-clipboard": native("expo-clipboard.ts"),
   "expo-localization": native("expo-localization.ts"),
+  "@react-native-community/datetimepicker": native("datetimepicker.tsx"),
   uniwind: native("uniwind.tsx"),
   "lucide-react-native": "lucide-react",
 };

@@ -12,12 +12,8 @@ import {
   OfflineNote,
   Text,
   TimeField,
-  unreadable,
   useLanguage,
   useToday,
-  writeDate,
-  writeTime,
-  type Typed,
 } from "../../ui/index.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../medicines/problems.ts";
@@ -32,31 +28,21 @@ export function PauseUntilScreen({ medicineId }: { medicineId: string }) {
 }
 
 function PauseUntilForm({ medicine }: { medicine: Medicine }) {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const router = useRouter();
   const today = useToday();
   const offline = useIsOffline();
   const pause = usePauseMedicine();
-  const [date, setDate] = useState<Typed<string>>(() => addDays(today, 1));
-  const [time, setTime] = useState<Typed<string>>("08:00");
-  const [problems, setProblems] = useState<{ date?: string; time?: string; saving?: string }>({});
+  const [date, setDate] = useState(() => addDays(today, 1));
+  const [time, setTime] = useState("08:00");
+  const [problems, setProblems] = useState<{ date?: string; saving?: string }>({});
 
   function save() {
-    const validDate = date !== null && date !== unreadable && date >= today ? date : null;
-    const validTime = time !== null && time !== unreadable ? time : null;
-    setProblems({
-      date:
-        validDate === null
-          ? t("pause.invalidDate", { example: writeDate(addDays(today, 1), locale) })
-          : undefined,
-      time:
-        validTime === null
-          ? t("schedule.invalidTime", { example: writeTime("08:00", locale) })
-          : undefined,
-    });
-    if (validDate === null || validTime === null) return;
+    const pastDate = date < today;
+    setProblems({ date: pastDate ? t("pause.invalidDate") : undefined });
+    if (pastDate) return;
     pause.mutate(
-      { medicineId: medicine.id, until: atWallClock(validDate, validTime) },
+      { medicineId: medicine.id, until: atWallClock(date, time) },
       {
         onSuccess: () => router.back(),
         onError: (error) => setProblems({ saving: problemMessage(t, error) }),
@@ -78,12 +64,7 @@ function PauseUntilForm({ medicine }: { medicine: Medicine }) {
           />
         </View>
         <View className="flex-1">
-          <TimeField
-            label={t("pause.time")}
-            value={time}
-            onChange={setTime}
-            error={problems.time}
-          />
+          <TimeField label={t("pause.time")} value={time} onChange={setTime} />
         </View>
       </View>
       {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
