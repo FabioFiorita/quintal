@@ -2,6 +2,7 @@ import {
   TastikApiError,
   useCreateItem,
   useDeleteItem,
+  useEditConflict,
   useList,
   useNewId,
   useUpdateItem,
@@ -195,20 +196,16 @@ function EditItemForm({
   tags: readonly Tag[];
 }) {
   const updateItem = useUpdateItem();
-  const [changedElsewhere, setChangedElsewhere] = useState(false);
-  const [revision, setRevision] = useState(0);
+  const conflict = useEditConflict();
   return (
     <ItemEditor
-      key={`${revision}-${changedElsewhere ? item.version : ""}`}
+      key={conflict.formKey(item.version)}
       updateItem={updateItem}
       item={item}
       listKind={listKind}
       tags={tags}
-      changedElsewhere={changedElsewhere}
-      onChangedElsewhere={() => {
-        setChangedElsewhere(true);
-        setRevision((current) => current + 1);
-      }}
+      changedElsewhere={conflict.changedElsewhere}
+      onChangedElsewhere={conflict.reload}
     />
   );
 }

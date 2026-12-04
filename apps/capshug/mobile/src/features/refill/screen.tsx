@@ -2,13 +2,24 @@ import { useNewId, useRecordStock } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, FormScreen, Text, TextField, useLanguage, useToday } from "../../ui/index.ts";
+import {
+  Button,
+  DateField,
+  FormScreen,
+  Text,
+  TextField,
+  unreadable,
+  useLanguage,
+  useToday,
+  writeDate,
+  type Typed,
+} from "../../ui/index.ts";
 import { formatPrice, priceField, readAmount, readPriceCents } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/medicine-form.tsx";
 import { problemMessage } from "../medicines/problems.ts";
 import { howMuchLabel } from "../medicines/wording.ts";
 import { deviceCurrency } from "./currency.ts";
-import { dateField, purchasedAt, readDate } from "./purchase-date.ts";
+import { purchasedAt } from "./purchased-at.ts";
 
 export function RefillScreen({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
@@ -34,7 +45,7 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
   const [refillId] = useState(newId);
   const today = useToday();
   const [quantity, setQuantity] = useState("");
-  const [boughtOn, setBoughtOn] = useState(() => dateField(today, locale));
+  const [boughtOn, setBoughtOn] = useState<Typed<string>>(today);
   const [price, setPrice] = useState("");
   const [problems, setProblems] = useState<Problems>({});
   const currency = medicine.lastPrice?.currency ?? deviceCurrency();
@@ -43,13 +54,13 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
   function save() {
     const amount = readAmount(quantity);
     const priceCents = price.trim() === "" ? undefined : readPriceCents(price);
-    const date = readDate(boughtOn, locale);
-    const validDate = date !== null && date <= today ? date : null;
+    const validDate =
+      boughtOn !== null && boughtOn !== unreadable && boughtOn <= today ? boughtOn : null;
     const found: Problems = {
       quantity: amount === null || amount <= 0 ? t("refill.invalidQuantity") : undefined,
       date:
         validDate === null
-          ? t("refill.invalidDate", { example: dateField(today, locale) })
+          ? t("refill.invalidDate", { example: writeDate(today, locale) })
           : undefined,
       price:
         priceCents === null
@@ -88,11 +99,10 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
         error={problems.quantity}
         autoFocus
       />
-      <TextField
+      <DateField
         label={t("refill.boughtOn")}
         value={boughtOn}
         onChange={setBoughtOn}
-        keyboard="decimal"
         error={problems.date}
       />
       {currency === null ? null : (
