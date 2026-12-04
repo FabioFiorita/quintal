@@ -8,7 +8,7 @@
     "android:build": "node scripts/android.ts",
     "dev": "expo start --dev-client",
     "typecheck": "tsc",
-    "test": "vitest run && pnpm release:check",
+    "test": "vitest run && vitest run -c vitest.browser.config.ts && pnpm release:check",
     "release:check": "node scripts/check-release.ts",
     "update:preview": "node scripts/update-preview.ts"
   },
@@ -57,10 +57,17 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@rolldown/plugin-babel": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "@types/semver": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
     "babel-plugin-react-compiler": "catalog:",
+    "lucide-react": "catalog:",
+    "playwright": "catalog:",
+    "react-dom": "catalog:",
     "semver": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
