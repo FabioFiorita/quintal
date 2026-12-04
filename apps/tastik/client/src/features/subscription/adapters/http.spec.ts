@@ -36,51 +36,69 @@ const minutes = (count: number) => count * 60 * 1000;
 
 testTastikSubscription("HTTP subscription with local D1", async () => {
   const { client, accountId } = await signedIn();
+  const periodEnd = start + minutes(60);
   return {
     client,
-    subscribe: () => server.store.subscribe(accountId, new Date(start + minutes(60)).toISOString()),
+    subscribe: () => server.store.subscribe(accountId, new Date(periodEnd).toISOString()),
+    lapse: () => {
+      server.store.subscribers.delete(accountId);
+      now = periodEnd + minutes(1);
+    },
   };
 });
+
+const packing = (client: Awaited<ReturnType<typeof signedIn>>["client"]) =>
+  client.createList({ id: client.newId(), name: "Packing", kind: "simple" });
 
 test("asks the store once while a subscription is active, and at most once a minute without one", async () => {
   const { client, accountId } = await signedIn();
   server.store.subscribers.set(accountId, new Date(start + minutes(60)).toISOString());
+  await packing(client);
+  await packing(client);
   await client.listLists();
-  await client.listLists();
-  await client.createList({ id: client.newId(), name: "Packing", kind: "simple" });
   expect(server.store.checks).toBe(1);
 
   const other = await signedIn("other@example.com");
-  await rejectsWith(other.client.listLists(), 402, "subscription_required");
-  await rejectsWith(other.client.listLists(), 402, "subscription_required");
+  await rejectsWith(packing(other.client), 402, "subscription_required");
+  await rejectsWith(packing(other.client), 402, "subscription_required");
   expect(server.store.checks).toBe(2);
 });
 
-test("lists close when the period ends and reopen within a minute of a renewal", async () => {
+test("changes stop when the period ends and resume within a minute of a renewal", async () => {
   const { client, accountId } = await signedIn();
   server.store.subscribers.set(accountId, new Date(start + minutes(5)).toISOString());
-  expect(await client.listLists()).toEqual([]);
+  await packing(client);
   now = start + minutes(6);
-  await rejectsWith(client.listLists(), 402, "subscription_required");
+  await rejectsWith(packing(client), 402, "subscription_required");
   server.store.subscribers.set(accountId, new Date(start + minutes(12)).toISOString());
-  await rejectsWith(client.listLists(), 402, "subscription_required");
+  await rejectsWith(packing(client), 402, "subscription_required");
   now += minutes(1);
+  await packing(client);
+  expect(await client.listLists()).toHaveLength(2);
+});
+
+test("reading lists never asks the store", async () => {
+  const { client } = await signedIn();
+  server.store.unreachable = true;
   expect(await client.listLists()).toEqual([]);
+  await client.preferences();
+  expect(server.store.checks).toBe(0);
 });
 
 test("a store outage answers that the check failed, never the paywall", async () => {
   const { client } = await signedIn();
   server.store.unreachable = true;
-  await rejectsWith(client.listLists(), 503, "subscription_check_failed");
+  await rejectsWith(packing(client), 503, "subscription_check_failed");
   await rejectsWith(client.subscription(), 503, "subscription_check_failed");
 });
 
 test("a subscriber keeps their lists through a store outage until the period ends", async () => {
   const { client, accountId } = await signedIn();
   server.store.subscribers.set(accountId, new Date(start + minutes(60)).toISOString());
-  await client.listLists();
+  await packing(client);
   server.store.unreachable = true;
-  expect(await client.listLists()).toEqual([]);
+  await packing(client);
+  expect(await client.listLists()).toHaveLength(2);
 });
 
 test("deleting a web subscriber's account stops the renewal and deletes the RevenueCat customer", async () => {

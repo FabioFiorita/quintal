@@ -97,7 +97,7 @@ v open /app/
 v click link 'New to Tastik? Create an account'
 v fill textbox Email ana@tastik.test
 v fill-label Password 'correct horse battery'
-v click button 'Create account'   # lists answer 402, so the paywall opens
+v click button 'Create account'   # no subscription and no lists, so the paywall opens
 v click button 'Subscribe yearly'
 v click button 'Test valid purchase'
 v subscription on                 # what RevenueCat would now tell the server

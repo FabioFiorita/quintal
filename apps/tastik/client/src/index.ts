@@ -119,6 +119,7 @@ export {
 export { searchable, searchQueryOptions, useSearch } from "./features/lists/search.ts";
 export { TastikClientProvider, useNewId, useTastikClient } from "./provider.ts";
 export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
+export { opensOnPaywall } from "./features/subscription/entry.ts";
 export {
   refreshSubscriptionMutationOptions,
   subscriptionManagementQueryOptions,

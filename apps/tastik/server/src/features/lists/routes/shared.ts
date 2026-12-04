@@ -71,14 +71,19 @@ export function listRoutes() {
   return validatedRoutes<ListsEnv, ApiErrorCode>();
 }
 
-export async function listsContext(context: Context<ListsEnv>): Promise<ListsContext> {
+export type ListsAccess = "read" | "personal" | "change";
+
+export async function listsContext(
+  context: Context<ListsEnv>,
+  access: ListsAccess,
+): Promise<ListsContext> {
   const { lists, now, limits } = context.env;
   const ownerId = await signedInAccount(
     context.env,
     context.req.raw,
     (code) => new ListsError(code),
   );
-  await requireSubscription(subscriptionsContext(context.env), ownerId);
+  if (access === "change") await requireSubscription(subscriptionsContext(context.env), ownerId);
   return {
     store: lists,
     rules: {

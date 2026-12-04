@@ -14,12 +14,10 @@ const route = createRoute({
     },
     400: errorResponses[400],
     401: errorResponses[401],
-    402: errorResponses[402],
-    503: errorResponses[503],
   },
 });
 
 export const searchRoute = listRoutes().openapi(route, async (context) => {
   const { q } = context.req.valid("query");
-  return context.json(await search(await listsContext(context), q), 200);
+  return context.json(await search(await listsContext(context, "read"), q), 200);
 });
