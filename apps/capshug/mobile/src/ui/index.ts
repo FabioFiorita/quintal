@@ -4,6 +4,7 @@ export {
   ErrorState,
   FormScreen,
   Loading,
+  refetchWhenAppReturns,
   Text,
   TextField,
   TextLink,

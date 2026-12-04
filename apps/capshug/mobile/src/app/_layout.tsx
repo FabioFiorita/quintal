@@ -14,6 +14,7 @@ import {
   LanguageProvider,
   Loading,
   pickLocale,
+  refetchWhenAppReturns,
   useLanguage,
   useReportOnce,
   useStackOptions,
@@ -24,6 +25,7 @@ export const unstable_settings = { initialRouteName: "index" };
 const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
 const integrations = startIntegrations();
 reportUncaughtErrors(integrations.reporting);
+refetchWhenAppReturns();
 const client = startClient();
 const queryClient = createCapshugQueryClient();
 

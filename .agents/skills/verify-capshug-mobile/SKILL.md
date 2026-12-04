@@ -62,7 +62,7 @@ Check each entry in English and Brazilian Portuguese, light and dark.
 | Account → Delete account           | Says it deletes every medicine, dose and refill and can't be undone, offers only Cancel and Delete account, then opens the sign-in screen.               |
 | Sign in                            | A wrong password says the email and password don't match; the local password opens Account; analytics records `signed_in`.                               |
 | Sign in → Create an account        | A new email opens Account with the email unconfirmed; a taken email says so under the field.                                                             |
-| Sign in → Forgot password?         | Says a link is on its way and logs the reset email.                                                                                                      |
+| Sign in → Forgot password?         | Says a link is on its way and logs the reset email. The page that sets the new password isn't built yet, so the link itself can't be checked.            |
 | Sign in with two-step on           | Asks for the code after the password; a wrong code says so; `123456` opens Account.                                                                      |
 
 Today, Medicines and the paywall aren't built yet.
