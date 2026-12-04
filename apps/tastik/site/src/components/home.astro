@@ -39,10 +39,10 @@ const section = `${wrap} py-20 border-t border-border`;
 const pair = "grid gap-10 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:items-start xl:gap-16";
 const heading = "text-[clamp(32px,4.6vw,48px)] leading-[1.05] font-bold tracking-[-0.03em]";
 const lead = "mt-4 max-w-lead text-lg text-muted-foreground";
-const reveal =
-  "supports-[animation-timeline:view()]:animate-reveal supports-[animation-timeline:view()]:[animation-timeline:view()] supports-[animation-timeline:view()]:[animation-range:entry_5%_cover_30%]";
 const played =
   "[@media(scripting:enabled)]:[animation-play-state:paused] group-data-shown/play:[animation-play-state:running]";
+const dash =
+  "relative pl-6.5 before:absolute before:top-[0.5em] before:left-0 before:h-0.5 before:w-3 before:rounded-full before:bg-primary before:content-['']";
 const stepDelays = ["[animation-delay:900ms]", "[animation-delay:1350ms]", "[animation-delay:1800ms]"];
 const itemDelays = [
   "[animation-delay:2350ms]",
@@ -73,13 +73,13 @@ const itemDelays = [
     </section>
 
     <section class={`${section} ${pair}`} aria-labelledby="assistant-title">
-      <div class={reveal}>
+      <div>
         <h2 id="assistant-title" class={heading}>{t("assistant.title")}</h2>
         <p class={lead}>{t("assistant.lead")}</p>
         <ul class="mt-7 grid gap-2.5">
           {
             can.map((line) => (
-              <li class="relative pl-6.5 before:absolute before:top-[0.5em] before:left-0 before:h-0.5 before:w-3 before:rounded-full before:bg-primary before:content-['']">
+              <li class={dash}>
                 {line}
               </li>
             ))
@@ -134,7 +134,7 @@ const itemDelays = [
     </section>
 
     <section class={`${section} ${pair}`} aria-labelledby="price-title">
-      <div class={reveal}>
+      <div>
         <h2 id="price-title" class={heading}>{t("price.title")}</h2>
         <p class="mt-6 text-xl font-bold">{t("price.yearly", { price: price.yearly })}</p>
         <p class="mt-2 max-w-lead text-lg text-muted-foreground">
@@ -142,10 +142,10 @@ const itemDelays = [
         </p>
         <p class="mt-4 text-sm text-muted-foreground">{t("price.where")}</p>
       </div>
-      <ul class={`grid gap-3 md:grid-cols-2 xl:pt-3 ${reveal}`}>
+      <ul class="grid gap-3 md:grid-cols-2 xl:pt-3">
         {
           features.map((feature) => (
-            <li class="relative pl-7 before:absolute before:top-[0.45em] before:left-0 before:size-3.5 before:rounded-full before:border-2 before:border-primary before:content-['']">
+            <li class={dash}>
               {feature}
             </li>
           ))

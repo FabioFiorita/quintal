@@ -137,7 +137,7 @@ export default {
     "Se você escrever para {{email}}, o Resend recebe e guarda a mensagem, e o Fábio responde por lá. Seu endereço e sua mensagem servem só para responder você e são apagados quando não forem mais necessários.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
-    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço ou redefinem a sua senha, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas: recebe o ID da sua conta e o que você comprou, nunca as suas listas. Os pagamentos passam pela App Store, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
+    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço ou redefinem a sua senha, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas. Os pagamentos passam pela App Store, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
   "privacy.keep.title": "Por quanto tempo fica guardado",
   "privacy.keep.1":
     "Suas listas ficam guardadas até você apagá-las. Uma lista apagada pode continuar nas cópias de recuperação da Cloudflare por até 30 dias. Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",
@@ -156,7 +156,7 @@ export default {
   "terms.site.2": "A lista que você testa neste site é uma demonstração. Nada nela fica salvo.",
   "terms.account.title": "Sua conta",
   "terms.account.1":
-    "Você entra com um e-mail que você consegue ler e uma senha. Guarde a senha só para você e mantenha a caixa de entrada segura: quem tiver uma das duas consegue entrar na sua conta.",
+    "Você entra com um e-mail que você consegue ler e uma senha. Guarde a senha só para você e mantenha a caixa de entrada segura. Quem tiver uma das duas consegue entrar na sua conta.",
   "terms.account.2": "Suas listas são suas. O Tastik as guarda só para mostrá-las a você.",
   "terms.prices.title": "Preços",
   "terms.prices.1":
