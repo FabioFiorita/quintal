@@ -1,0 +1,90 @@
+export const uiMessages = {
+  dashes:
+    "Interface copy has no em dashes and no spaced hyphens or en dashes used as dashes (ui-review, unslop 13): they read as machine-written. End the sentence or use a comma. A lone — for an empty value and an unspaced range such as 1–3 are fine.",
+  genericLabels:
+    'A link or button says where it goes or what it does (ui-review, U22): "Learn more", "Submit" and "OK" make people read around them, and a screen reader lists links by their names alone. Name the destination or the result, such as "Read the privacy policy" or "Save password".',
+  aiVocabulary:
+    'Interface copy uses plain words (ui-review, unslop 7): words like "seamless", "elevate" and "unlock" read as machine-written and say nothing a person can check. Use the plain word, or say what the thing does.',
+  labelArrows:
+    "A link or button label has no trailing arrow (ui-review, U21): the words already say where it goes, and a screen reader reads the glyph aloud. Delete the arrow. Use ↗ only for a link that leaves the site.",
+  eyebrows:
+    "No eyebrow labels in product UI (ui-review, U1): small uppercase letter-spaced text above a heading repeats what the heading already says. Delete it and let the heading name the section.",
+  pulse:
+    "animate-pulse is for loading skeletons only (ui-review, U10): a pulsing dot or badge claims live state, and people watch it for a change that never comes. Use the shadcn Skeleton while something loads, or show the state as text bound to real data.",
+  reducedMotion:
+    "An app that defines its own animations turns them off for people who ask their system to reduce motion (ui-review, motion): motion can make them feel sick. Keep the base rule that applies motion-reduce:animate-none! and motion-reduce:transition-none! to every element in the Tailwind entry.",
+  edgeStripes:
+    "No accent stripe on one side of a card, row or panel (ui-review, U24): it looks like it means something and encodes nothing, and its straight edge fights the preset's rounded corners. Use the container's own border, a neutral background, or an alert component when it marks a real state.",
+} as const;
+
+export type UiProblem = keyof typeof uiMessages;
+
+const dash = /—|\s[-–]\s/;
+const loneDash = /^\s*—\s*$/;
+
+export function hasDash(text: string): boolean {
+  return dash.test(text) && !loneDash.test(text);
+}
+
+const genericLabels = new Set([
+  "click here",
+  "click",
+  "learn more",
+  "read more",
+  "more info",
+  "submit",
+  "ok",
+  "go",
+  "clique aqui",
+  "saiba mais",
+  "leia mais",
+  "mais informações",
+  "enviar",
+  "ir",
+]);
+
+export function isGenericLabel(text: string): boolean {
+  const label = text
+    .replace(/(?:→|->|›|»|\.{3}|…|[.!:])\s*$/u, "")
+    .trim()
+    .toLowerCase();
+  return genericLabels.has(label);
+}
+
+const aiVocabulary =
+  /\b(?:crucial|delv(?:e|es|ing)|enhanc(?:e|es|ed|ing|ement)|seamless(?:ly)?|showcas(?:e|es|ed|ing)|pivotal|vibrant|landscape|testament|elevat(?:e|es|ed|ing)|unlock(?:s|ed|ing)?|empower(?:s|ed|ing)?|leverag(?:e|es|ed|ing)|utiliz(?:e|es|ed|ing)|effortless(?:ly)?|streamlin(?:e|es|ed|ing)|supercharg(?:e|es|ed|ing)|revolutioniz(?:e|es|ed|ing)|game-changer|cutting-edge|paradigm|synergy|alavanc\p{L}*|potencializ\p{L}*|impulsion\p{L}*|aprimor\p{L}*|desbloque\p{L}*|revolucion\p{L}*|sem esforço|sem complicaç\p{L}*|vibrante)\b/iu;
+
+export function hasAiVocabulary(text: string): boolean {
+  return aiVocabulary.test(text);
+}
+
+export function hasTrailingArrow(text: string): boolean {
+  return /(?:→|->|⟶|⇒)\s*$/.test(text);
+}
+
+export function hasMarkupArrow(line: string): boolean {
+  return /(?:→|⟶|⇒)\s*(?:<|$)/.test(line);
+}
+
+const classTokens = (text: string) =>
+  text.split(/[\s"'`{}]+/).map((token) => token.split(":").at(-1));
+
+export function classProblems(text: string): UiProblem[] {
+  const tokens = classTokens(text);
+  const problems: UiProblem[] = [];
+  if (
+    tokens.includes("uppercase") &&
+    tokens.some((token) => /^tracking-(?:wide|wider|widest|\[(?!-)[^\]]+\])$/.test(token ?? ""))
+  )
+    problems.push("eyebrows");
+  if (tokens.some((token) => token === "animate-pulse")) problems.push("pulse");
+  if (
+    tokens.some(
+      (token) =>
+        /^border-[lrse]-(?:[2-9]|\d{2,}|\[[^\]]+\])$/.test(token ?? "") ||
+        /^shadow-\[inset_-?(?:[2-9]|\d{2,})px_0(?:px)?_/.test(token ?? ""),
+    )
+  )
+    problems.push("edgeStripes");
+  return problems;
+}

@@ -227,18 +227,52 @@
       }
     },
     {
+      "files": ["apps/*/i18n/src/**/*.ts"],
+      "excludeFiles": ["**/*.spec.ts"],
+      "rules": {
+        "ui-rules/no-dashes": "error",
+        "ui-rules/no-generic-labels": "error",
+        "ui-rules/no-ai-vocabulary": "error",
+        "ui-rules/no-label-arrows": "error"
+      }
+    },
+    {
+      "files": ["apps/*/{web,site,desktop}/src/**/*.tsx", "packages/*/src/**/*.tsx"],
+      "excludeFiles": ["**/*.spec.tsx"],
+      "rules": {
+        "ui-rules/no-label-arrows": "error"
+      }
+    },
+    {
+      "files": ["apps/*/{web,site,desktop,mobile}/src/**/*.tsx", "packages/*/src/**/*.tsx"],
+      "excludeFiles": ["**/*.spec.tsx"],
+      "rules": {
+        "ui-rules/no-eyebrows": "error",
+        "ui-rules/no-pulse": "error",
+        "ui-rules/no-edge-stripes": "error"
+      }
+    },
+    {
       "files": ["apps/*/{web,site}/src/ui/shadcn/**/*.tsx", "packages/*/src/ui/shadcn/**/*.tsx"],
       "plugins": ["oxc", "typescript", "unicorn", "vitest", "jsx-a11y"],
       "rules": {
         "import-boundaries/imports": "off",
         "jsx-a11y/label-has-associated-control": "off",
         "shadcn/no-arbitrary-values": "off",
-        "shadcn/no-inline-styles": "off"
+        "shadcn/no-inline-styles": "off",
+        "ui-rules/no-label-arrows": "off",
+        "ui-rules/no-eyebrows": "off",
+        "ui-rules/no-pulse": "off",
+        "ui-rules/no-edge-stripes": "off"
       }
     }
   ],
   "ignorePatterns": ["apps/*/web/src/routeTree.gen.ts"],
-  "jsPlugins": ["./tooling/lint/import-boundaries.ts", "./tooling/lint/product-rules.ts"],
+  "jsPlugins": [
+    "./tooling/lint/import-boundaries.ts",
+    "./tooling/lint/product-rules.ts",
+    "./tooling/lint/ui-rules.ts"
+  ],
   "settings": {
     "shadcn": {
       "componentImports": ["(?:^|/)ui(?:/|$)"]

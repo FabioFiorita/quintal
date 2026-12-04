@@ -126,3 +126,9 @@ The browser here is Chromium. The app's browser tests (`pnpm --filter
 
 Use a distinct run ID for concurrent reviews; `stop` removes the run's state.
 Use `status` and `logs` to diagnose startup failures.
+
+## Before the pull request
+
+Run the [ui-review skill](../ui-review/SKILL.md) on every screen the change touches, as
+the final pass: it renders each one with the commands above, across its states, and
+cuts what people do not need.

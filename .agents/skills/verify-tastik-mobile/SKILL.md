@@ -59,3 +59,9 @@ as an over-the-air update to the `preview` channel; a change to native modules o
 secret expo -- eas build --platform ios --profile preview --non-interactive --no-wait
 secret expo -- pnpm update:preview --message "What changed"
 ```
+
+## Before the pull request
+
+Run the [ui-review skill](../ui-review/SKILL.md) on every screen the change touches, as
+the final pass: it renders each one with the commands above, across its states, and
+cuts what people do not need.

@@ -89,3 +89,4 @@ Hello, the first reference product, was removed. Its code stays at the `hello-re
 - Animate web UI with UI SDK behaviors first; use Motion only for what they don't cover (`dependencies.ts` refuses other animation libraries).
 - Derive UI values during render, handle user actions in event handlers, and keep server state in the client queries. Let the React Compiler handle memoization, and scope a necessary effect to a named hook in `src/ui/hooks` that owns the external resource (`import-boundaries` enforces both).
 - Express intent with names and structure, not comments in product code (`product-rules/no-source-comments`).
+- Put on a screen only what people need to act, and don't explain what is already visible. The [ui-review skill](.agents/skills/ui-review/SKILL.md) is the final pass before a UI pull request; `ui-rules` lint enforces what it can.

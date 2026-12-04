@@ -105,6 +105,13 @@ const planted: Record<string, Planted> = {
     jsx: true,
   },
   "shadcn/no-arbitrary-values": jsx('<p className="text-[#ff0000]">Lists</p>'),
+  "ui-rules/no-dashes": { source: 'export default { lead: "Lists — and more" };' },
+  "ui-rules/no-generic-labels": { source: 'export default { submit: "Submit" };' },
+  "ui-rules/no-ai-vocabulary": { source: 'export default { lead: "A seamless list" };' },
+  "ui-rules/no-label-arrows": { source: 'export default { pricing: "See pricing →" };' },
+  "ui-rules/no-eyebrows": jsx('<p className="text-xs uppercase tracking-widest">Lists</p>'),
+  "ui-rules/no-pulse": jsx('<span className="size-2 animate-pulse rounded-full" />'),
+  "ui-rules/no-edge-stripes": jsx('<div className="border-l-4 border-primary">Lists</div>'),
 };
 
 const entryLists: Record<string, (options: Record<string, unknown>) => string[]> = {
