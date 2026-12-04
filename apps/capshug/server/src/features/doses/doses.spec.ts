@@ -358,32 +358,51 @@ test("a dose that isn't counted records a movement of 0, so a first count later 
   expect(((await adjusted.json()) as Medicine).stock).toBe(12);
 });
 
-test("ADD-10: after taking 08:00, moving it to 09:00 keeps the past dose and adds none today", async () => {
-  const token = await signUp();
-  const schedule = daily(["08:00"]);
-  const made = await create(token, { schedules: [schedule] });
-  clock.now = "2026-12-04T11:10:00.000Z";
-  await act(token, "take", pendingOf(await readToday(token)));
+async function moveTo0900(token: string, made: Medicine, schedule: ScheduleInput) {
   clock.now = "2026-12-04T11:30:00.000Z";
   const edited = await call(token, "PATCH", `/medicines/${made.id}`, {
     version: 1,
     schedules: [{ ...schedule, times: [{ time: "09:00", amount: 1 }] }],
   });
-  const medicine = (await edited.json()) as Medicine;
-  expect(medicine.nextDoseAt).toBe("2026-12-05T12:00:00.000Z");
+  return (await edited.json()) as Medicine;
+}
+
+test.each(["take", "skip"] as const)(
+  "ADD-10: after a %s of 08:00, moving it to 09:00 keeps the past dose and adds none today",
+  async (action) => {
+    const token = await signUp();
+    const schedule = daily(["08:00"]);
+    const made = await create(token, { schedules: [schedule] });
+    clock.now = "2026-12-04T11:10:00.000Z";
+    await act(token, action, pendingOf(await readToday(token)));
+    const medicine = await moveTo0900(token, made, schedule);
+    expect(medicine.nextDoseAt).toBe("2026-12-05T12:00:00.000Z");
+    const day = await readToday(token);
+    expect(day.groups).toEqual([]);
+    expect(day.done.map(({ localDue, status }) => [localDue, status])).toEqual([
+      ["2026-12-04T08:00", action === "take" ? "taken" : "skipped"],
+    ]);
+    const tomorrow = await readToday(token, "2026-12-05");
+    expect(pendingOf(tomorrow).map(({ localDue }) => localDue)).toEqual(["2026-12-05T09:00"]);
+    expect((await server.doseRows(made.id)).map(({ localDue }) => localDue)).toEqual([
+      "2026-12-04T08:00",
+      "2026-12-05T09:00",
+      "2026-12-06T09:00",
+      "2026-12-07T09:00",
+    ]);
+  },
+);
+
+test("ADD-10: an 08:00 still open when moved to 09:00 stays the day's only dose", async () => {
+  const token = await signUp();
+  const schedule = daily(["08:00"]);
+  const made = await create(token, { schedules: [schedule] });
+  await moveTo0900(token, made, schedule);
   const day = await readToday(token);
-  expect(day.groups).toEqual([]);
-  expect(day.done.map(({ localDue, status }) => [localDue, status])).toEqual([
-    ["2026-12-04T08:00", "taken"],
+  expect(pendingOf(day).map(({ localDue, status }) => [localDue, status])).toEqual([
+    ["2026-12-04T08:00", "pending"],
   ]);
-  const tomorrow = await readToday(token, "2026-12-05");
-  expect(pendingOf(tomorrow).map(({ localDue }) => localDue)).toEqual(["2026-12-05T09:00"]);
-  expect((await server.doseRows(made.id)).map(({ localDue }) => localDue)).toEqual([
-    "2026-12-04T08:00",
-    "2026-12-05T09:00",
-    "2026-12-06T09:00",
-    "2026-12-07T09:00",
-  ]);
+  expect(day.left).toBe(1);
 });
 
 test("SCH-10: every 6 hours after the last dose; taken at 09:10, the next is due at 15:10", async () => {

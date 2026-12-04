@@ -113,10 +113,14 @@ function slotIndex(rule: ScheduleRule, timeZone: string, localDue: string) {
   ).findIndex((occurrence) => localDueOfOccurrence(occurrence, timeZone) === localDue);
 }
 
-function takenSlots(input: PlanInput, revision: PlanRevision) {
+function isReplaced(dose: DoseRecord, now: string) {
+  return dose.status === "pending" && dose.dueAt >= now;
+}
+
+function usedSlots(input: PlanInput, revision: PlanRevision) {
   const slots = new Set<string>();
   for (const dose of input.doses) {
-    if (dose.status !== "taken" || dose.seriesId !== revision.seriesId) continue;
+    if (dose.seriesId !== revision.seriesId || isReplaced(dose, input.now)) continue;
     if (dose.scheduleId === null || dose.scheduleId === revision.id) continue;
     const rule = input.rules[dose.scheduleId];
     if (!rule) continue;
@@ -131,14 +135,14 @@ function onTimes(input: PlanInput, revision: PlanRevision, until: string): Plann
   const { timeZone } = input;
   const start = input.from > revision.effectiveFrom ? input.from : revision.effectiveFrom;
   if (start >= until) return [];
-  const taken = takenSlots(input, revision);
+  const used = usedSlots(input, revision);
   const planned: PlannedDose[] = [];
   for (const occurrence of occurrencesBetween(rule, timeZone, start, until)) {
     if (stopped(input.stops, occurrence.at)) continue;
     const localDue = localDueOfOccurrence(occurrence, timeZone);
-    if (taken.size > 0) {
+    if (used.size > 0) {
       const slot = `${localDue.slice(0, 10)}#${slotIndex(rule, timeZone, localDue)}`;
-      if (taken.has(slot)) continue;
+      if (used.has(slot)) continue;
     }
     planned.push({
       scheduleId: revision.id,

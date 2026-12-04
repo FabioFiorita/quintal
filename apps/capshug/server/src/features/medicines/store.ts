@@ -134,80 +134,78 @@ export function medicineStore(binding: D1Database): MedicineStore {
       inArray(doses.medicineId, owned),
       or(gte(doses.dueAt, dosesSince), eq(doses.status, "pending")),
     );
-    const [rows, current, totals, pauseRows, doseRows, takenRevisions, anchorRows] = await db.batch(
-      [
-        db
-          .select({ ...medicineColumns, timeZone: people.timeZone })
-          .from(medicines)
-          .innerJoin(people, eq(people.id, medicines.personId))
-          .where(mine),
-        db
-          .select()
-          .from(schedules)
-          .where(and(inArray(schedules.medicineId, owned), isNull(schedules.effectiveUntil)))
-          .orderBy(asc(schedules.sequence)),
-        db
-          .select({
-            medicineId: stockMovements.medicineId,
-            total: sql<number>`coalesce(sum(${stockMovements.quantity}), 0)`,
-          })
-          .from(stockMovements)
-          .where(inArray(stockMovements.medicineId, owned))
-          .groupBy(stockMovements.medicineId),
-        db
-          .select()
-          .from(pauses)
-          .where(inArray(pauses.medicineId, owned))
-          .orderBy(desc(pauses.startsAt), desc(pauses.sequence)),
-        db
-          .select(doseColumns)
-          .from(doses)
-          .leftJoin(schedules, eq(schedules.id, doses.scheduleId))
-          .where(recentDoses)
-          .orderBy(asc(doses.dueAt), asc(doses.sequence)),
-        db
-          .select()
-          .from(schedules)
-          .where(
-            inArray(
-              schedules.id,
-              db
-                .select({ id: sql<string>`${doses.scheduleId}` })
-                .from(doses)
-                .where(and(recentDoses, eq(doses.status, "taken"), isNotNull(doses.scheduleId))),
-            ),
+    const [rows, current, totals, pauseRows, doseRows, doseRevisions, anchorRows] = await db.batch([
+      db
+        .select({ ...medicineColumns, timeZone: people.timeZone })
+        .from(medicines)
+        .innerJoin(people, eq(people.id, medicines.personId))
+        .where(mine),
+      db
+        .select()
+        .from(schedules)
+        .where(and(inArray(schedules.medicineId, owned), isNull(schedules.effectiveUntil)))
+        .orderBy(asc(schedules.sequence)),
+      db
+        .select({
+          medicineId: stockMovements.medicineId,
+          total: sql<number>`coalesce(sum(${stockMovements.quantity}), 0)`,
+        })
+        .from(stockMovements)
+        .where(inArray(stockMovements.medicineId, owned))
+        .groupBy(stockMovements.medicineId),
+      db
+        .select()
+        .from(pauses)
+        .where(inArray(pauses.medicineId, owned))
+        .orderBy(desc(pauses.startsAt), desc(pauses.sequence)),
+      db
+        .select(doseColumns)
+        .from(doses)
+        .leftJoin(schedules, eq(schedules.id, doses.scheduleId))
+        .where(recentDoses)
+        .orderBy(asc(doses.dueAt), asc(doses.sequence)),
+      db
+        .select()
+        .from(schedules)
+        .where(
+          inArray(
+            schedules.id,
+            db
+              .select({ id: sql<string>`${doses.scheduleId}` })
+              .from(doses)
+              .where(and(recentDoses, isNotNull(doses.scheduleId))),
           ),
-        db
-          .select({
-            seriesId: sql<string>`${doses.seriesId}`,
-            at: sql<string>`max(case when ${doses.status} = 'taken' then ${doses.takenAt} else ${doses.dueAt} end)`,
-          })
-          .from(doses)
-          .where(
-            and(
-              inArray(
-                doses.seriesId,
-                db
-                  .select({ seriesId: schedules.seriesId })
-                  .from(schedules)
-                  .where(
-                    and(
-                      inArray(schedules.medicineId, owned),
-                      eq(schedules.kind, "after_last"),
-                      isNull(schedules.effectiveUntil),
-                    ),
+        ),
+      db
+        .select({
+          seriesId: sql<string>`${doses.seriesId}`,
+          at: sql<string>`max(case when ${doses.status} = 'taken' then ${doses.takenAt} else ${doses.dueAt} end)`,
+        })
+        .from(doses)
+        .where(
+          and(
+            inArray(
+              doses.seriesId,
+              db
+                .select({ seriesId: schedules.seriesId })
+                .from(schedules)
+                .where(
+                  and(
+                    inArray(schedules.medicineId, owned),
+                    eq(schedules.kind, "after_last"),
+                    isNull(schedules.effectiveUntil),
                   ),
-              ),
-              inArray(doses.status, ["taken", "skipped", "missed"]),
+                ),
             ),
-          )
-          .groupBy(doses.seriesId),
-      ],
-    );
+            inArray(doses.status, ["taken", "skipped", "missed"]),
+          ),
+        )
+        .groupBy(doses.seriesId),
+    ]);
     const anchors = Object.fromEntries(anchorRows.map(({ seriesId, at }) => [seriesId, at]));
     return rows.map(({ timeZone, ...medicine }) => {
       const latest = pauseRows.find((pause) => pause.medicineId === medicine.id);
-      const revisions = [...current, ...takenRevisions].filter(
+      const revisions = [...current, ...doseRevisions].filter(
         (row) => row.medicineId === medicine.id,
       );
       const seriesIds = new Set(revisions.map(({ seriesId }) => seriesId));

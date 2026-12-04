@@ -164,19 +164,38 @@ test("ADD-10: moving 08:00 to 09:00 after taking today's 08:00 adds no second do
   expect(plan.remove).toEqual([tomorrowOld.id]);
 });
 
-test("ADD-10: without a taken dose, the moved time still comes today", () => {
+test.each([
+  ["skipped", { status: "skipped" }],
+  ["missed", { status: "missed" }],
+  ["still open", { status: "pending" }],
+] as const)("ADD-10: a %s 08:00 also keeps a moved 09:00 from coming today", (_, left) => {
+  const plan = planDoses(
+    input({
+      now: "2026-12-04T11:30:00.000Z",
+      revisions: [revision("r2", daily(["09:00"]), "2026-12-04T11:30:00.000Z")],
+      rules: { r1: daily(["08:00"]) },
+      doses: [dose({ scheduleId: "r1", ...left })],
+    }),
+  );
+  expect(dues(plan.insert)[0]).toBe("2026-12-05T09:00");
+  expect(plan.remove).toEqual([]);
+});
+
+test("ADD-10: an 08:00 not yet due gives way to the moved 09:00 the same day", () => {
+  const upcoming = dose({ scheduleId: "r1" });
   const plan = planDoses(
     input({
       now: "2026-12-04T10:30:00.000Z",
       revisions: [revision("r2", daily(["09:00"]), "2026-12-04T10:30:00.000Z")],
       rules: { r1: daily(["08:00"]) },
-      doses: [dose({ scheduleId: "r1", status: "skipped" })],
+      doses: [upcoming],
     }),
   );
   expect(dues(plan.insert)[0]).toBe("2026-12-04T09:00");
+  expect(plan.remove).toEqual([upcoming.id]);
 });
 
-test("ADD-10: a taken dose uses up the slot at its own position, not the day's first", () => {
+test("ADD-10: an earlier dose uses up the slot at its own position, not the day's first", () => {
   const eveningTakenEarly = dose({
     scheduleId: "r1",
     localDue: "2026-12-04T20:00",
