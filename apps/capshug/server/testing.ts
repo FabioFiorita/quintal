@@ -1,6 +1,11 @@
 import { fileURLToPath, URL as NodeURL } from "node:url";
+import { accountStore, type AccountEmail } from "@quintal/auth/server";
 import { getPlatformProxy } from "wrangler";
+import { readMigrations } from "./scripts/migrations.ts";
 import { createApp } from "./src/app.ts";
+import { capshugAuth } from "./src/features/accounts/auth.ts";
+
+export const testOrigin = "http://capshug.test";
 
 export async function createTestApp() {
   const platform = await getPlatformProxy<Env>({
@@ -8,11 +13,91 @@ export async function createTestApp() {
     persist: false,
     remoteBindings: false,
   });
-  const app = createApp();
-  return {
-    app,
-    fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
-      app.request(input, init, platform.env),
-    dispose: platform.dispose,
-  };
+  const db = platform.env.DB;
+  try {
+    for (const migration of await readMigrations()) {
+      const statements = migration.split("--> statement-breakpoint").filter((sql) => sql.trim());
+      await db.batch(statements.map((sql) => db.prepare(sql)));
+    }
+
+    const sent: AccountEmail[] = [];
+    const blocked = { authAttempts: false };
+    const app = createApp();
+    const dependencies = {
+      auth: capshugAuth({
+        database: accountStore(db),
+        secret: "a-test-secret-that-is-long-enough-for-better-auth",
+        origin: testOrigin,
+        sendAccountEmail: async (message) => {
+          sent.push(message);
+        },
+      }),
+      allowAuthAttempt: async () => !blocked.authAttempts,
+    };
+    return {
+      app,
+      blocked,
+      lastEmail(email: string, kind: AccountEmail["kind"]) {
+        return sent.findLast((message) => message.email === email && message.kind === kind);
+      },
+      async rowsIn(table: "user" | "session" | "account" | "two_factor") {
+        const row = await db
+          .prepare(`SELECT count(*) AS rows FROM "${table}"`)
+          .first<{ rows: number }>();
+        return row?.rows ?? 0;
+      },
+      async reset() {
+        sent.length = 0;
+        blocked.authAttempts = false;
+        const { results } = await db
+          .prepare("PRAGMA table_list")
+          .all<{ schema: string; name: string; type: string }>();
+        const deletes = results
+          .filter(
+            ({ schema, name, type }) =>
+              schema === "main" &&
+              (type === "table" || type === "virtual") &&
+              !/^(?:sqlite_|_cf_|d1_migrations$)/i.test(name),
+          )
+          .map(({ name }) => db.prepare(`DELETE FROM "${name.replaceAll('"', '""')}"`));
+        if (deletes.length > 0) {
+          await db.batch([db.prepare("PRAGMA defer_foreign_keys = ON"), ...deletes]);
+        }
+      },
+      fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
+        app.request(input, init, dependencies),
+      dispose: platform.dispose,
+    };
+  } catch (error) {
+    await platform.dispose();
+    throw error;
+  }
+}
+
+function base32Bytes(text: string) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bits = text
+    .replace(/=+$/, "")
+    .toUpperCase()
+    .split("")
+    .map((letter) => alphabet.indexOf(letter).toString(2).padStart(5, "0"))
+    .join("");
+  return Uint8Array.from(bits.match(/.{8}/g) ?? [], (byte) => Number.parseInt(byte, 2));
+}
+
+export async function authenticatorCode(link: string, at = Date.now()) {
+  const secret = new URL(link).searchParams.get("secret") ?? "";
+  const key = await crypto.subtle.importKey(
+    "raw",
+    base32Bytes(secret),
+    { name: "HMAC", hash: "SHA-1" },
+    false,
+    ["sign"],
+  );
+  const counter = new DataView(new ArrayBuffer(8));
+  counter.setBigUint64(0, BigInt(Math.floor(at / 30_000)));
+  const hash = new Uint8Array(await crypto.subtle.sign("HMAC", key, counter.buffer));
+  const offset = (hash.at(-1) ?? 0) & 0xf;
+  const value = new DataView(hash.buffer).getUint32(offset) & 0x7fffffff;
+  return String(value % 1_000_000).padStart(6, "0");
 }
