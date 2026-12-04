@@ -4,16 +4,24 @@ import { formatAmount } from "./amounts.ts";
 import { formatDay, type CourseEnd } from "./course.ts";
 import type { RunsOut } from "./supply.ts";
 
+function unitWord(t: Translate, unit: Exclude<Medicine["unit"], "count">, amount: number) {
+  if (amount === 1 && (unit === "puff" || unit === "drop" || unit === "spray")) {
+    return t(`unit.${unit}One`);
+  }
+  return t(`unit.${unit}`);
+}
+
 export function quantityText(t: Translate, locale: Locale, amount: number, unit: Medicine["unit"]) {
   const number = formatAmount(amount, locale);
-  return unit === "count" ? number : `${number} ${t(`unit.${unit}`)}`;
+  return unit === "count" ? number : `${number} ${unitWord(t, unit, amount)}`;
 }
 
 export function leftText(t: Translate, locale: Locale, stock: number, unit: Medicine["unit"]) {
-  const amount = formatAmount(Math.max(stock, 0), locale);
+  const left = Math.max(stock, 0);
+  const amount = formatAmount(left, locale);
   return unit === "count"
     ? t("medicines.left", { amount })
-    : t("medicines.leftWithUnit", { amount, unit: t(`unit.${unit}`) });
+    : t("medicines.leftWithUnit", { amount, unit: unitWord(t, unit, left) });
 }
 
 export function runsOutText(t: Translate, runsOut: RunsOut) {

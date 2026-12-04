@@ -49,6 +49,29 @@ export function testCapshugDoses(
       };
     }
 
+    test("MED-5: by next dose, then as-needed and paused", async () => {
+      await client.createMedicine(
+        medicine({ name: "Eight", schedules: [daily(client.newId(), ["08:00"])] }),
+      );
+      await client.createMedicine(
+        medicine({ name: "Seven", schedules: [daily(client.newId(), ["07:00"])] }),
+      );
+      await client.createMedicine(
+        medicine({ name: "As needed", schedules: [asNeeded(client.newId())] }),
+      );
+      const paused = await client.createMedicine(
+        medicine({ name: "A paused one", schedules: [daily(client.newId(), ["06:00"])] }),
+      );
+      await client.pauseMedicine(paused.id, { until: null });
+      const listed = await client.listMedicines();
+      expect(listed.map(({ name, nextDoseAt }) => [name, nextDoseAt])).toEqual([
+        ["Seven", "2026-12-04T10:00:00.000Z"],
+        ["Eight", "2026-12-04T11:00:00.000Z"],
+        ["As needed", null],
+        ["A paused one", null],
+      ]);
+    });
+
     test("Today groups the day's doses by time and counts what's left", async () => {
       for (const name of ["A", "B"]) await client.createMedicine(medicine({ name }));
       await client.createMedicine(
