@@ -251,14 +251,14 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await expect.element(page.getByText("This list didn't open.")).not.toBeInTheDocument();
   });
 
-  test("says the list was deleted once it's gone, even with a copy on screen", async () => {
+  test("says the list is gone once it was deleted, even with a copy on screen", async () => {
     const { client, listId } = await openList([
       { name: "Groceries", kind: "simple", items: [{ name: "Eggs" }] },
     ]);
     await expect.element(heading()).toHaveTextContent("Groceries");
     await client.deleteList(listId);
     await page.getByRole("checkbox", { name: "Eggs" }).click();
-    await expect.element(heading()).toHaveTextContent("This list was deleted.");
+    await expect.element(heading()).toHaveTextContent("You don't have this list anymore.");
     await expect.element(page.getByRole("link", { name: "Back to your lists" })).toBeVisible();
   });
 

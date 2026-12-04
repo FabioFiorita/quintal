@@ -113,9 +113,9 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     await expect.poll(async () => (await client.preferences()).lastListId).toBe(packing?.id);
   });
 
-  test("says a missing list was deleted and leads back to your lists", async () => {
+  test("says a missing list is gone and leads back to your lists", async () => {
     open("/lists/0b5e4f7e-2b8f-4c38-9d1f-6f1f1d7f0c11");
-    await expect.element(heading()).toHaveTextContent("This list was deleted.");
+    await expect.element(heading()).toHaveTextContent("You don't have this list anymore.");
     await page.getByRole("link", { name: "Back to your lists" }).click();
     await expect.element(heading()).toHaveTextContent("Your lists");
   });

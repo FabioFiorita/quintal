@@ -352,7 +352,7 @@ export default {
   "editItem.count": "Quantidade",
   "editItem.step": "Passo",
   "error.invalidNumber": "Digite um número.",
-  "error.notFound": "Esta lista foi apagada.",
+  "error.notFound": "Você não tem mais esta lista.",
   "error.itemNotFound": "Este item foi apagado.",
   "error.notSignedIn": "Entre para ver suas listas.",
   "signOut.confirm": "Sair de {{email}}?",

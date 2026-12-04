@@ -267,7 +267,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### LST-16 Missing list
 
-- Does: A deleted or inaccessible list shows "This list was deleted." with "Back to your lists".
+- Does: A deleted list, or one you were removed from, shows "You don't have this list anymore." with "Back to your lists". The server answers both the same way, so it never says whether a list exists.
 - Surfaces: web, ios, desktop
 - Check: open `/app/lists/<deleted id>` → the message and the back link.
 
