@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
-import { readMigrations } from "./migrations.ts";
+import { pathToFileURL } from "node:url";
+import { readMigrations } from "./read.ts";
 
 function schema(scripts: string[]) {
   using db = new DatabaseSync(":memory:");
@@ -17,8 +18,9 @@ function removeUnquotedWhitespace(sql: string) {
   return sql.replace(/("(?:[^"]|"")*"|`[^`]*`|'(?:[^']|'')*')|\s+/g, "$1");
 }
 
+const migrations = new URL("migrations/", pathToFileURL(`${process.cwd()}/`));
 const tables = execFileSync("drizzle-kit", ["export"], { encoding: "utf8" });
-if (JSON.stringify(schema([tables])) !== JSON.stringify(schema(await readMigrations()))) {
+if (JSON.stringify(schema([tables])) !== JSON.stringify(schema(await readMigrations(migrations)))) {
   console.error(
     "Drizzle tables and SQL migrations disagree. Run pnpm db:generate and review the SQL.",
   );

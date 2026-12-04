@@ -1,6 +1,7 @@
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
+import { authenticatorCode } from "@quintal/auth/testing";
 import { afterAll, beforeEach, expect, test } from "vitest";
-import { authenticatorCode, createTestApp, testOrigin } from "../../../testing.ts";
+import { createTestApp, testOrigin } from "../../../testing.ts";
 
 const server = await createTestApp();
 afterAll(() => server.dispose());

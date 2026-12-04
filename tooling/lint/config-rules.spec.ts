@@ -308,7 +308,7 @@ test("the Hermes rule covers every workspace package the mobile apps bundle", ()
           readFileSync(join(root, directory, "package.json"), "utf8"),
         ) as { exports: Record<string, string> };
         return Object.entries(exports)
-          .filter(([entry]) => !entry.endsWith("/server"))
+          .filter(([entry]) => !entry.endsWith("/server") && !entry.endsWith("/testing"))
           .map(([, target]) => join(directory, dirname(target), "sample.ts"));
       });
     return [

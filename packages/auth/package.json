@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     "./contracts": "./src/contracts/index.ts",
-    "./server": "./src/server/index.ts"
+    "./server": "./src/server/index.ts",
+    "./testing": "./src/testing/index.ts"
   },
   "scripts": {
     "typecheck": "tsc"
@@ -13,6 +14,7 @@
   "dependencies": {
     "@better-auth/expo": "catalog:",
     "@hono/zod-openapi": "catalog:",
+    "@quintal/email": "workspace:*",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "zod": "catalog:"

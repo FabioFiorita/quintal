@@ -1,6 +1,7 @@
 import { twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { phoneOrigins } from "@tastik/contracts";
-import { authenticatorCode, createTestApp } from "@tastik/server/testing";
+import { authenticatorCode } from "@quintal/auth/testing";
+import { createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { memorySessionStore } from "../../../session-store.ts";
 import { createTastikClient } from "../../lists/adapters/http.ts";

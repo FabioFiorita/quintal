@@ -126,6 +126,14 @@ export const importBoundaries: readonly Boundary[] = [
       "Client code may import only types from the server package. Use the product's contracts for values. The server/testing entry is for specs.",
   },
   {
+    files: app,
+    unless: { files: "**/{*.spec.{ts,tsx},testing.ts}" },
+    mode: "deny",
+    modules: /^@quintal\/[^/]+\/testing$/,
+    message:
+      "A shared package's testing entry, like @quintal/auth/testing, is for specs and testing.ts files. Product code never generates test values such as two-step codes.",
+  },
+  {
     files: `${frontend}/**/${source}`,
     mode: "deny",
     modules: /(?:^|\/)hono(?:\/|$)|^@hono\//i,

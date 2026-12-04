@@ -16,7 +16,7 @@
     "prepare:types": "test -f .wrangler/worker.d.ts || pnpm types:generate",
     "test": "mkdir -p ../web/dist && wrangler deploy --dry-run --env development && wrangler deploy --dry-run --env production && pnpm db:check && vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:check": "node scripts/check-migrations.ts",
+    "db:check": "node ../../../tooling/migrations/check.ts",
     "openapi:generate": "node scripts/generate-openapi.ts"
   },
   "dependencies": {

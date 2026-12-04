@@ -1,7 +1,7 @@
 import { fileURLToPath, URL as NodeURL } from "node:url";
 import { limits, phoneOrigins } from "@tastik/contracts";
 import { getPlatformProxy } from "wrangler";
-import { readMigrations } from "./scripts/migrations.ts";
+import { readMigrations } from "../../../tooling/migrations/read.ts";
 import { createApp, desktopOrigin } from "./src/app.ts";
 import { accountStore, createAuth, type AccountEmail } from "@quintal/auth/server";
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
@@ -23,7 +23,7 @@ export async function createTestApp(
   });
   const db = platform.env.DB;
   try {
-    for (const migration of await readMigrations()) {
+    for (const migration of await readMigrations(new NodeURL("./migrations/", import.meta.url))) {
       const statements = migration.split("--> statement-breakpoint").filter((sql) => sql.trim());
       await db.batch(statements.map((sql) => db.prepare(sql)));
     }
@@ -110,32 +110,4 @@ export async function createTestApp(
     await platform.dispose();
     throw error;
   }
-}
-
-function base32Bytes(text: string) {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  const bits = text
-    .replace(/=+$/, "")
-    .toUpperCase()
-    .split("")
-    .map((letter) => alphabet.indexOf(letter).toString(2).padStart(5, "0"))
-    .join("");
-  return Uint8Array.from(bits.match(/.{8}/g) ?? [], (byte) => Number.parseInt(byte, 2));
-}
-
-export async function authenticatorCode(link: string, at = Date.now()) {
-  const secret = new URL(link).searchParams.get("secret") ?? "";
-  const key = await crypto.subtle.importKey(
-    "raw",
-    base32Bytes(secret),
-    { name: "HMAC", hash: "SHA-1" },
-    false,
-    ["sign"],
-  );
-  const counter = new DataView(new ArrayBuffer(8));
-  counter.setBigUint64(0, BigInt(Math.floor(at / 30_000)));
-  const hash = new Uint8Array(await crypto.subtle.sign("HMAC", key, counter.buffer));
-  const offset = (hash.at(-1) ?? 0) & 0xf;
-  const value = new DataView(hash.buffer).getUint32(offset) & 0x7fffffff;
-  return String(value % 1_000_000).padStart(6, "0");
 }
