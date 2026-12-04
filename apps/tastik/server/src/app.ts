@@ -11,6 +11,7 @@ import {
 } from "@quintal/subscriptions/server";
 import type { ApiError } from "@tastik/contracts";
 import { ListsError } from "./features/lists/domain.ts";
+import { liveTicketRoute } from "./features/live/routes/live-ticket.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
 import { bulkItemsRoute } from "./features/lists/routes/bulk-items.ts";
@@ -43,6 +44,8 @@ import { stopSharingRoute } from "./features/sharing/routes/stop-sharing.ts";
 
 export const desktopOrigin = "tastik://app";
 
+const listWrites = new Set(["POST", "PATCH", "DELETE"]);
+
 export function createApp() {
   const app = new OpenAPIHono<{ Bindings: ListsDependencies & AuthDependencies }>().basePath(
     "/api",
@@ -56,6 +59,12 @@ export function createApp() {
       maxAge: 600,
     }),
   );
+  app.use("/lists/:listId/*", async (context, next) => {
+    await next();
+    if (listWrites.has(context.req.method) && context.res.ok) {
+      context.env.rooms.changed(context.req.param("listId"));
+    }
+  });
   return app
     .onError((error, context) => {
       if (error instanceof ListsError) {
@@ -76,6 +85,7 @@ export function createApp() {
     .route("/", listListsRoute)
     .route("/", createListRoute)
     .route("/", getListRoute)
+    .route("/", liveTicketRoute)
     .route("/", updateListRoute)
     .route("/", deleteListRoute)
     .route("/", duplicateListRoute)

@@ -6,6 +6,7 @@ import { accountStore, createAuth, type AccountEmail } from "@quintal/auth/serve
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
 import { listStore } from "./src/features/lists/store.ts";
+import { localListRooms } from "./src/features/live/local-rooms.ts";
 import type { InvitationEmail } from "./src/features/sharing/domain.ts";
 import { invitationEmails } from "./src/features/sharing/email.ts";
 import { sharingStore } from "./src/features/sharing/store.ts";
@@ -13,6 +14,8 @@ import type { Email } from "@quintal/email";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 
 export const testOrigin = "http://tastik.test";
+
+export const testSecret = "a-test-secret-that-is-long-enough-for-better-auth";
 
 export async function createTestApp(
   overrides: Partial<Pick<ListsDependencies, "now">> & {
@@ -28,6 +31,8 @@ export async function createTestApp(
     const store = createLocalRevenueCat();
     store.subscribeEveryone = true;
     const lists = listStore(db);
+    const now = overrides.now ?? (() => new Date().toISOString());
+    const live = localListRooms({ store: lists, liveSecret: testSecret, now });
     const invitations: (Email & Pick<InvitationEmail, "locale">)[] = [];
     const sendInvitation = (message: InvitationEmail) =>
       invitationEmails(async (email) => {
@@ -36,7 +41,7 @@ export async function createTestApp(
     const auth = createAuth({
       issuer: "Tastik",
       database: accountStore(db),
-      secret: "a-test-secret-that-is-long-enough-for-better-auth",
+      secret: testSecret,
       baseURL: testOrigin,
       trustedOrigins: [testOrigin, desktopOrigin, ...phoneOrigins],
       sendAccountEmail: emails.send,
@@ -49,7 +54,7 @@ export async function createTestApp(
       lists,
       sharing: sharingStore(db),
       sendInvitation,
-      now: overrides.now ?? (() => new Date().toISOString()),
+      now,
       accountId: auth.accountId,
       allowChange: rateLimits.allowChange,
       get limits() {
@@ -57,11 +62,16 @@ export async function createTestApp(
       },
       subscriptions: subscriptionStore(db),
       revenueCat: store.revenueCat,
+      rooms: live.rooms,
+      liveSecret: testSecret,
     };
     return {
       app,
       blocked: rateLimits.blocked,
       store,
+      lists,
+      roomEvents: live.events,
+      openLiveSocket: live.open,
       lastEmail: emails.last,
       invitationsTo: (email: string) => invitations.filter((message) => message.to === email),
       async rowsIn(
@@ -81,6 +91,8 @@ export async function createTestApp(
       async reset() {
         emails.clear();
         invitations.length = 0;
+        live.events.length = 0;
+        live.clear();
         rateLimits.reset();
         store.reset();
         store.subscribeEveryone = true;

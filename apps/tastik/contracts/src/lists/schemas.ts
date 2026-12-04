@@ -381,11 +381,28 @@ export const receivedInvitationSchema = z.object({
 
 export const receivedInvitationsSchema = z.array(receivedInvitationSchema);
 
+export const liveSocket = {
+  path: "/api/live",
+  changed: "changed",
+  removed: "removed",
+  removedCode: 4403,
+} as const;
+
+export const liveTicketSchema = z.object({
+  ticket: z
+    .string()
+    .describe(
+      'Opens the list\'s live connection at /api/live?ticket=…, which sends "changed" whenever someone changes the list, and "removed" before it closes for someone who lost the list.',
+    ),
+  expiresAt: timestamp.describe("Open the connection before this time."),
+});
+
 export type Item = z.infer<typeof itemSchema>;
 export type Member = z.infer<typeof memberSchema>;
 export type Invite = z.input<typeof inviteSchema>;
 export type Invitation = z.infer<typeof invitationSchema>;
 export type ReceivedInvitation = z.infer<typeof receivedInvitationSchema>;
+export type LiveTicket = z.infer<typeof liveTicketSchema>;
 export type List = z.infer<typeof listSchema>;
 export type Lists = z.infer<typeof listsSchema>;
 export type ListDetail = z.infer<typeof listDetailSchema>;

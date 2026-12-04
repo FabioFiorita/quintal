@@ -6,6 +6,7 @@ import {
   apiErrorSchema,
   invitationSchema,
   invitationsSchema,
+  liveTicketSchema,
   receivedInvitationsSchema,
   type Invite,
   listPreferencesSchema,
@@ -30,9 +31,15 @@ import {
 } from "@tastik/contracts";
 import type { TastikApp } from "@tastik/server";
 import { hc } from "hono/client";
-import type { TastikClient } from "../../../client.ts";
+import type { ListWatch, TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { tastikAccount } from "../../account/setup.ts";
+import {
+  liveSocketUrl,
+  openWebSocket,
+  watchOverSocket,
+  type OpenLiveSocket,
+} from "../../live/socket.ts";
 
 const { read: readResponse, empty: readEmpty } = responseReader({
   errorSchema: apiErrorSchema,
@@ -47,6 +54,7 @@ export function createTastikClient(
     session?: SessionStore;
     appOrigin?: string;
     newId: () => string;
+    openLiveSocket?: OpenLiveSocket;
   },
 ): TastikClient {
   const request = accountFetch({
@@ -81,6 +89,15 @@ export function createTastikClient(
         await list.$get({ param: { listId } }, { init: { signal } }),
         listDetailSchema,
       );
+    },
+    watchList(listId: string, watch: ListWatch) {
+      return watchOverSocket({
+        ticket: async () =>
+          readResponse(await list.live.$get({ param: { listId } }), liveTicketSchema),
+        socketUrl: (ticket) => liveSocketUrl(baseUrl, ticket),
+        openSocket: options.openLiveSocket ?? openWebSocket,
+        watch,
+      });
     },
     async createList(input: CreateList) {
       return readResponse(await lists.$post({ json: input }), listSchema);

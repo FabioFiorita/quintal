@@ -53,7 +53,7 @@ import {
   type UpdateList,
 } from "@tastik/contracts";
 import type { z } from "zod";
-import type { TastikClient } from "../../../client.ts";
+import type { ListWatch, TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { localAccount, type LocalAccountOptions } from "@quintal/auth/client/local";
 import { tastikAccount } from "../../account/setup.ts";
@@ -111,9 +111,16 @@ type StoredList = Omit<
   readonly preferences: Readonly<Record<string, ListPreferences>>;
 };
 
+interface ListWatcher {
+  readonly listId: string;
+  readonly accountId: string;
+  readonly watch: ListWatch;
+}
+
 export interface LocalTastikWorld {
   lists: StoredList[];
   readonly people: Map<string, Person>;
+  readonly watchers: Set<ListWatcher>;
   readonly newAccountId: () => string;
 }
 
@@ -122,6 +129,7 @@ export function createLocalTastikWorld(): LocalTastikWorld {
   return {
     lists: [],
     people: new Map(),
+    watchers: new Set(),
     newAccountId: () => `local-${(accounts += 1)}`,
   };
 }
@@ -283,8 +291,26 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     };
   }
 
+  function changed(listId: string) {
+    for (const watcher of world.watchers) {
+      if (watcher.listId === listId) queueMicrotask(() => watcher.watch.changed());
+    }
+  }
+
+  function removedFrom(listId: string, accountIds: readonly string[]) {
+    for (const watcher of world.watchers) {
+      if (watcher.listId !== listId || !accountIds.includes(watcher.accountId)) continue;
+      world.watchers.delete(watcher);
+      queueMicrotask(() => {
+        watcher.watch.ended();
+        watcher.watch.changed();
+      });
+    }
+  }
+
   function replaceList(next: StoredList) {
     world.lists = world.lists.map((list) => (list.id === next.id ? next : list));
+    changed(next.id);
   }
 
   function ownedCount(me: Person) {
@@ -437,6 +463,27 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       stopIfAborted(signal);
       return checked(listDetailSchema, detail(me, findList(me, listId)));
     },
+    watchList(listId: string, watch: ListWatch) {
+      let stopped = false;
+      let watcher: ListWatcher | undefined;
+      void begin("watchList").then(
+        (me) => {
+          if (stopped) return;
+          const list = world.lists.find((entry) => entry.id === listId);
+          if (!list || !canOpen(list, me.id)) return watch.ended();
+          watcher = { listId, accountId: me.id, watch };
+          world.watchers.add(watcher);
+          watch.changed();
+        },
+        () => {
+          if (!stopped) watch.ended();
+        },
+      );
+      return () => {
+        stopped = true;
+        if (watcher) world.watchers.delete(watcher);
+      };
+    },
     async createList(input: CreateList) {
       const me = await begin("createList");
       return createList(me, input);
@@ -520,6 +567,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       const me = await begin("deleteList");
       ownersList(me, listId);
       world.lists = world.lists.filter((list) => list.id !== listId);
+      changed(listId);
     },
     async createItem(listId: string, input: CreateItem) {
       const me = await begin("createItem");
@@ -774,17 +822,23 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       if (!list.editors.some((editor) => editor.id === accountId)) {
         fail(404, "collaborator_not_found");
       }
+      removedFrom(listId, [accountId]);
       replaceList(withoutEditors(list, (editor) => editor === accountId));
     },
     async leaveList(listId: string) {
       const me = await begin("leaveList");
       const list = findList(me, listId);
       if (list.owner === me.id) fail(403, "forbidden");
+      removedFrom(listId, [me.id]);
       replaceList(withoutEditors(list, (editor) => editor === me.id));
     },
     async stopSharing(listId: string) {
       const me = await begin("stopSharing");
       const list = ownersList(me, listId);
+      removedFrom(
+        listId,
+        list.editors.map((editor) => editor.id),
+      );
       replaceList({ ...withoutEditors(list, (accountId) => accountId !== me.id), invitations: [] });
     },
   } satisfies TastikClient & {
