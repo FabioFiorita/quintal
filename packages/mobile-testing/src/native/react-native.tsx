@@ -1,6 +1,13 @@
 import type { KeyboardEvent, ReactNode, Ref } from "react";
 
-type AccessibilityRole = "button" | "link" | "header" | "alert" | "progressbar" | "switch";
+type AccessibilityRole =
+  | "button"
+  | "link"
+  | "header"
+  | "alert"
+  | "progressbar"
+  | "switch"
+  | "image";
 
 interface Accessible {
   accessibilityRole?: AccessibilityRole;
@@ -17,6 +24,7 @@ const domRoles: Record<AccessibilityRole, string> = {
   alert: "alert",
   progressbar: "progressbar",
   switch: "switch",
+  image: "img",
 };
 
 function accessible({
@@ -168,6 +176,16 @@ export function Switch({
       onChange={(event) => onValueChange?.(event.currentTarget.checked)}
     />
   );
+}
+
+export function Image({
+  source,
+  accessibilityLabel,
+}: {
+  source: { uri: string };
+  accessibilityLabel?: string;
+}) {
+  return <img src={source.uri} alt={accessibilityLabel ?? ""} />;
 }
 
 export function Modal({ visible = true, children }: { visible?: boolean; children?: ReactNode }) {

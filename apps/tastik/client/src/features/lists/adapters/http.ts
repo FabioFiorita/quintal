@@ -1,5 +1,5 @@
 import { responseReader } from "@quintal/api/client";
-import { accountFetch, httpAccount, type SessionStore } from "@quintal/auth/client";
+import { accountFetch, accountRequest, httpAccount, type SessionStore } from "@quintal/auth/client";
 import { subscriptionManagementSchema, subscriptionSchema } from "@quintal/subscriptions/contracts";
 import {
   accountPreferencesSchema,
@@ -30,6 +30,7 @@ import { hc } from "hono/client";
 import type { NewAttachment, TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { tastikAccount } from "../../account/setup.ts";
+import { fetchFileTransport, RefusedDownload, type FileTransport } from "./file-transport.ts";
 
 const { read: readResponse, empty: readEmpty } = responseReader({
   errorSchema: apiErrorSchema,
@@ -41,16 +42,16 @@ export function createTastikClient(
   baseUrl: string,
   options: {
     fetch?: typeof fetch;
+    files?: FileTransport;
     session?: SessionStore;
     appOrigin?: string;
     newId: () => string;
   },
 ): TastikClient {
-  const request = accountFetch({
-    fetch: options.fetch,
-    session: options.session,
-    appOrigin: options.appOrigin,
-  });
+  const account = { session: options.session, appOrigin: options.appOrigin };
+  const request = accountFetch({ fetch: options.fetch, ...account });
+  const authorize = accountRequest(account);
+  const files = options.files ?? fetchFileTransport(options.fetch);
   const api = hc<TastikApp>(baseUrl, { fetch: request }).api;
   const { lists, subscription, preferences } = api;
   const list = lists[":listId"];
@@ -159,16 +160,12 @@ export function createTastikClient(
       await readEmpty(await item.$delete({ param: { listId, itemId } }));
     },
     async addAttachment(listId: string, itemId: string, { id, name, file }: NewAttachment) {
-      return readResponse(
-        await attachment.$put(
-          { param: { listId, itemId, attachmentId: id }, query: { name } },
-          {
-            headers: { "content-type": file.type || "application/octet-stream" },
-            init: { body: file },
-          },
-        ),
-        attachmentSchema,
-      );
+      const url = attachment.$url({ param: { listId, itemId, attachmentId: id }, query: { name } });
+      const init = await authorize({
+        method: "PUT",
+        headers: { "content-type": file.type || "application/octet-stream" },
+      });
+      return readResponse(await files.upload(url.href, { ...init, body: file }), attachmentSchema);
     },
     async attachmentFile(
       listId: string,
@@ -176,12 +173,12 @@ export function createTastikClient(
       attachmentId: string,
       signal?: AbortSignal,
     ) {
-      const response = await attachment.file.$get(
-        { param: { listId, itemId, attachmentId } },
-        { init: { signal } },
-      );
-      await readEmpty(response);
-      return response.blob();
+      const url = attachment.file.$url({ param: { listId, itemId, attachmentId } });
+      const init = await authorize({ signal });
+      return files.download(url.href, init).catch(async (failure: unknown) => {
+        if (failure instanceof RefusedDownload) await readEmpty(failure.response);
+        throw failure;
+      });
     },
     async deleteAttachment(listId: string, itemId: string, attachmentId: string) {
       await readEmpty(await attachment.$delete({ param: { listId, itemId, attachmentId } }));

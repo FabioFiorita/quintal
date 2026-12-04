@@ -1,4 +1,5 @@
 import {
+  attachmentBadge,
   TastikApiError,
   listTotal,
   taggedWith,
@@ -185,6 +186,7 @@ export function ListScreen() {
               <KanbanBoard
                 listId={detail.id}
                 items={pool}
+                attachments={detail.attachments}
                 onEdit={(itemId) => setEditing({ itemId })}
               />
             ) : (
@@ -212,6 +214,7 @@ export function ListScreen() {
                           <ItemRow
                             key={item.id}
                             item={item}
+                            attachments={attachmentBadge(detail.attachments, item.id)}
                             hideCheckbox={detail.hideCheckboxes}
                             onEdit={() => setEditing({ itemId: item.id })}
                           />

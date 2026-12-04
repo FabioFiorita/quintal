@@ -5,6 +5,8 @@ import {
   createPostHogErrorReporting,
 } from "@quintal/integrations/mobile/posthog";
 import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
+import { createExpoFiles } from "./files/expo.ts";
+import type { DeviceFiles } from "./files/files.ts";
 import { createExpoHaptics } from "./haptics/expo.ts";
 import type { Haptics } from "./haptics/haptics.ts";
 import type { Purchases } from "./purchases/plans.ts";
@@ -16,6 +18,7 @@ export interface Integrations {
   analytics: Analytics;
   reporting: ErrorReporting;
   haptics: Haptics;
+  files: DeviceFiles;
   purchases: Purchases;
 }
 
@@ -51,12 +54,17 @@ function keptOnDevice(key: string | undefined): Pick<Integrations, "analytics" |
 export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
   if (__DEV__ && !key) {
-    return { ...development().developmentIntegrations(), purchases: startPurchases(locale) };
+    return {
+      ...development().developmentIntegrations(),
+      files: createExpoFiles(),
+      purchases: startPurchases(locale),
+    };
   }
   if (process.env.EXPO_PUBLIC_TASTIK_INTEGRATIONS === "development") {
     return {
       ...keptOnDevice(key),
       haptics: createExpoHaptics(),
+      files: createExpoFiles(),
       purchases: startPurchases(locale),
     };
   }
@@ -67,6 +75,7 @@ export function startIntegrations(locale: Locale): Integrations {
     analytics: createPostHogAnalytics(createAnalytics, { key, host: postHogHost }, eventSchemas),
     reporting: createPostHogErrorReporting({ key, host: postHogHost }),
     haptics: createExpoHaptics(),
+    files: createExpoFiles(),
     purchases: startPurchases(locale),
   };
 }

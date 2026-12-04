@@ -71,6 +71,13 @@ captures a video of a flow. `drag` moves a kanban card into a column (`todo`,
 path, and `board` prints each column's cards. `drag-row <item> <onto>` drags a row by its
 handle onto another row when the list is in My order.
 
+Attachments: `upload <label> <path>` picks a file through the file input with that
+`aria-label` (`'Add files'`), at any size. `paste-file <path> <type>` pastes a file into
+the focused field, and `drop-file <path> <type>` drops one onto the middle of the
+open dialog; both take files up to 48 KiB. `download <label> <path>` clicks the
+control with that `aria-label` (`'Download notes.txt'`) and saves what it downloads,
+so `sha256sum` can compare it with the original.
+
 The run starts signed in as you@example.com, password `a-local-password`, with
 no lists: the app uses the client's local adapter, which keeps accounts and
 lists in memory until the page reloads. `fill-label <label> <value>` fills a
