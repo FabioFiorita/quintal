@@ -1,3 +1,4 @@
+import { doseTiming } from "@capshug/contracts";
 import { expect, test } from "vitest";
 import type { ScheduleRule } from "../medicines/occurrences.pure.ts";
 import {
@@ -7,7 +8,7 @@ import {
   type PlanInput,
   type PlanRevision,
 } from "./plan.pure.ts";
-import { doseState, doseTiming } from "./status.pure.ts";
+import { doseState } from "./status.pure.ts";
 
 const saoPaulo = "America/Sao_Paulo";
 const newYork = "America/New_York";
@@ -388,10 +389,11 @@ test("TOD-10: pending at +10 minutes, late at +40, missed once the next dose arr
 });
 
 test("a taken dose is on time within 30 minutes, early before that and late after", () => {
-  const taken = (takenAt: string) => dose({ status: "taken", takenAt });
-  expect(doseTiming(taken("2026-12-04T09:00:00.000Z"), windows)).toBe("early");
-  expect(doseTiming(taken("2026-12-04T10:45:00.000Z"), windows)).toBe("on_time");
-  expect(doseTiming(taken("2026-12-04T11:30:00.000Z"), windows)).toBe("on_time");
-  expect(doseTiming(taken("2026-12-04T11:31:00.000Z"), windows)).toBe("late");
-  expect(doseTiming(dose({}), windows)).toBeNull();
+  const due = dose({});
+  expect(doseTiming(due, "2026-12-04T09:00:00.000Z")).toBe("early");
+  expect(doseTiming(due, "2026-12-04T10:45:00.000Z")).toBe("on_time");
+  expect(doseTiming(due, "2026-12-04T11:30:00.000Z")).toBe("on_time");
+  expect(doseTiming(due, "2026-12-04T11:31:00.000Z")).toBe("late");
+  expect(doseTiming(due, null)).toBeNull();
+  expect(doseTiming({ ...due, source: "as_needed" }, "2026-12-04T11:00:00.000Z")).toBeNull();
 });

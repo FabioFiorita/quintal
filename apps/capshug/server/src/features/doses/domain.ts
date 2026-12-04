@@ -12,13 +12,7 @@ import {
 } from "../medicines/domain.ts";
 import { localDateOf, localDueOf, startOfDay } from "../medicines/occurrences.pure.ts";
 import type { DoseRecord, PlannedDose } from "./plan.pure.ts";
-import {
-  doseState,
-  doseTiming,
-  isMissedBy,
-  type DoseState,
-  type DoseTiming,
-} from "./status.pure.ts";
+import { doseState, isMissedBy, type DoseState, type DoseTiming } from "./status.pure.ts";
 
 export type DoseWrite =
   | { kind: "take"; dose: DoseRecord; takenAt: string; movementId: string; quantity: number }
@@ -109,6 +103,14 @@ export async function planAhead(
   if (changes.length > 0) await doses.applyPlan(changes, now);
 }
 
+export function createDosesContext(parts: Omit<DosesContext, "syncDoses">): DosesContext {
+  const context: DosesContext = {
+    ...parts,
+    syncDoses: (medicineIds) => syncDoses(context, medicineIds),
+  };
+  return context;
+}
+
 export async function syncDoses(context: DosesContext, medicineIds: string[]) {
   const now = context.now();
   const states = await context.store.medicines(context.accountId, dosesSince(now));
@@ -120,7 +122,7 @@ export async function syncDoses(context: DosesContext, medicineIds: string[]) {
 }
 
 function doseOf(record: DoseRecord, context: DosesContext, now: string): Dose {
-  const windows = context.rules.doseWindows;
+  const { doseWindows, doseTiming } = context.rules;
   return {
     id: record.id,
     medicineId: record.medicineId,
@@ -129,10 +131,10 @@ function doseOf(record: DoseRecord, context: DosesContext, now: string): Dose {
     localDue: record.localDue,
     dueAt: record.dueAt,
     amount: record.amount,
-    status: doseState(record, now, windows),
+    status: doseState(record, now, doseWindows),
     missedAt: record.missedAfter,
     takenAt: record.takenAt,
-    timing: doseTiming(record, windows),
+    timing: doseTiming(record, record.status === "taken" ? record.takenAt : null),
     snoozedUntil: record.snoozedUntil,
     source: record.source,
     version: record.version,

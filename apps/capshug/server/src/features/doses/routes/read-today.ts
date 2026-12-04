@@ -1,8 +1,7 @@
 import { todayQuerySchema, todaySchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { readToday } from "../domain.ts";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
-import { dosesContext } from "./shared.ts";
+import { errorResponses, medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -21,5 +20,5 @@ const route = createRoute({
 
 export const readTodayRoute = medicineRoutes().openapi(route, async (context) => {
   const { date } = context.req.valid("query");
-  return context.json(await readToday(await dosesContext(context), date), 200);
+  return context.json(await readToday(await medicinesContext(context), date), 200);
 });

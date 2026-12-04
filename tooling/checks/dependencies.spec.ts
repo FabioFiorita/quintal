@@ -145,6 +145,28 @@ test("an export that points at built JavaScript or declarations fails", () => {
   ]);
 });
 
+test("a server's domain entry must be a plain domain.ts or .pure.ts file", () => {
+  const exportsDomain = (target: string) => manifest({ exports: { "./domain": target } });
+  expect(
+    dependencyProblems(
+      [exportsDomain("./domain.ts"), exportsDomain("./src/features/doses/plan.pure.ts")],
+      catalog,
+    ),
+  ).toEqual([]);
+  expect(
+    dependencyProblems(
+      [
+        exportsDomain("./src/features/medicines/store.ts"),
+        exportsDomain("./src/../../web/src/domain.ts"),
+      ],
+      catalog,
+    ),
+  ).toEqual([
+    expect.stringContaining("exports ./domain from ./src/features/medicines/store.ts."),
+    expect.stringContaining("exports ./domain from ./src/../../web/src/domain.ts."),
+  ]);
+});
+
 test("an app's runtime entry and stylesheet exports pass", () => {
   expect(
     dependencyProblems(
