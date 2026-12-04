@@ -109,6 +109,15 @@ test("lets the app keep a sign-in token through the desktop bridge only", async 
   expect(kept).toEqual({ token: "token-1", process: false, after: null });
 });
 
+test("keeps the tests away from the system keyring", async () => {
+  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  const backend = await desktop.evaluate(async ({ safeStorage }) => {
+    await safeStorage.isAsyncEncryptionAvailable();
+    return safeStorage.getSelectedStorageBackend();
+  });
+  expect(backend).toBe("basic_text");
+});
+
 test("packaging refuses a renderer that keeps lists in memory", async () => {
   await expect(refuseInMemoryClient(inject("desktopApp"))).rejects.toThrow("keeps lists in memory");
 });
