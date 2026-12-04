@@ -1,3 +1,9 @@
+import {
+  changeCachedQuery,
+  changesSending,
+  restoreCachedQuery,
+  settleCachedQuery,
+} from "@quintal/api/client";
 import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import type { AccountPreferences, UpdateAccountPreferences } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
@@ -24,18 +30,16 @@ export function updatePreferencesMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...preferencesChange,
     mutationFn: (changes: UpdateAccountPreferences) => client.updatePreferences(changes),
-    onMutate: async (changes, { client: queryClient }) => {
-      await queryClient.cancelQueries({ queryKey: preferencesKey });
-      const previous = queryClient.getQueryData<AccountPreferences>(preferencesKey);
-      if (previous) queryClient.setQueryData(preferencesKey, { ...previous, ...changes });
-      return { previous };
-    },
-    onError: (_error, _changes, snapshot, { client: queryClient }) => {
-      if (snapshot?.previous) queryClient.setQueryData(preferencesKey, snapshot.previous);
-    },
-    onSuccess: (preferences, _changes, _snapshot, { client: queryClient }) => {
-      if (queryClient.isMutating({ mutationKey: preferencesChange.mutationKey }) <= 1) {
-        queryClient.setQueryData(preferencesKey, preferences);
+    onMutate: (changes, { client: queryClient }) =>
+      changeCachedQuery<AccountPreferences>(queryClient, preferencesKey, (previous) => ({
+        ...previous,
+        ...changes,
+      })),
+    onError: (_error, _changes, snapshot, { client: queryClient }) =>
+      restoreCachedQuery(queryClient, preferencesKey, snapshot),
+    onSuccess: (preferences, _changes, snapshot, { client: queryClient }) => {
+      if (changesSending(queryClient, preferencesChange.mutationKey) <= 1) {
+        settleCachedQuery(queryClient, preferencesKey, snapshot, preferences);
       }
     },
   });

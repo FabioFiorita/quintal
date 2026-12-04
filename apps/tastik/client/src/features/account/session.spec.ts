@@ -41,6 +41,7 @@ test("a screen watching the session sees signing out and signing back in", async
     account: {
       id: "local-1",
       email: "ana@example.com",
+      name: "",
       emailVerified: true,
       twoFactorEnabled: false,
     },

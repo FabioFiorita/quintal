@@ -19,6 +19,7 @@ test("starts signed in so screens can be built without the sign-in flow", async 
     account: {
       id: "local-1",
       email: "you@example.com",
+      name: "",
       emailVerified: true,
       twoFactorEnabled: false,
     },

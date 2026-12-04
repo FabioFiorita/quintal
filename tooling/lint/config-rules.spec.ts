@@ -37,6 +37,10 @@ const planted: Record<string, Planted> = {
   },
   "product-rules/no-ad-hoc-timers": { source: "export const later = setTimeout;" },
   "product-rules/scroll-insets": jsx("<ScrollView />"),
+  "product-rules/cached-writes": {
+    source:
+      'import { QueryClient } from "@tanstack/react-query";\nnew QueryClient().setQueryData(["example"], 1);',
+  },
   "vitest/no-focused-tests": { source: 'import { it } from "vitest";\nit.only("runs", () => {});' },
   "vitest/no-disabled-tests": {
     source: 'import { it } from "vitest";\nit.skip("runs", () => {});',
@@ -57,6 +61,10 @@ const planted: Record<string, Planted> = {
   },
   "no-restricted-imports:timers/promises": {
     source: 'import { setImmediate } from "timers/promises";\nsetImmediate;',
+  },
+  "no-restricted-imports:**/ui/shadcn/dialog.tsx": {
+    source:
+      'import { DialogContent } from "./ui/shadcn/dialog.tsx";\nexport const Sample = DialogContent;',
   },
   "no-restricted-properties:Date.now": { source: "export const at = Date.now();" },
   "no-restricted-properties:performance.now": { source: "export const at = performance.now();" },
@@ -119,8 +127,10 @@ const planted: Record<string, Planted> = {
 const entryLists: Record<string, (options: Record<string, unknown>) => string[]> = {
   "no-restricted-globals": (options) =>
     (options["globals"] as { name: string }[]).map(({ name }) => name),
-  "no-restricted-imports": (options) =>
-    (options["paths"] as { name: string }[]).map(({ name }) => name),
+  "no-restricted-imports": (options) => [
+    ...((options["paths"] ?? []) as { name: string }[]).map(({ name }) => name),
+    ...((options["patterns"] ?? []) as { group: string[] }[]).flatMap(({ group }) => group),
+  ],
 };
 
 function entries(rule: string, setting: unknown): string[] {
@@ -148,7 +158,8 @@ function samplePath(glob: string, directory: string, needsJsx: boolean): string 
     : glob.startsWith("apps/")
       ? `apps/${directory}/${appPart(glob)}/src`
       : `tooling/lint/${directory}`;
-  return `${base}/sample${spec}.${extension}`;
+  const name = glob.endsWith("*.pure}.ts") ? "sample.pure" : `sample${spec}`;
+  return `${base}/${name}.${extension}`;
 }
 
 function cases() {
@@ -313,9 +324,21 @@ test("the Hermes rule covers every workspace package the mobile apps bundle", ()
           .filter(([entry]) => !entry.endsWith("/server") && !entry.endsWith("/testing"))
           .map(([, target]) => join(directory, dirname(target), "sample.ts"));
       });
+    const clientManifest = join(root, "apps", product, "client/package.json");
+    const client = (
+      existsSync(clientManifest) ? JSON.parse(readFileSync(clientManifest, "utf8")) : {}
+    ) as { dependencies?: Record<string, string> };
+    const serverRules = Object.hasOwn(client.dependencies ?? {}, `@${product}/server`)
+      ? [
+          `apps/${product}/server/domain.ts`,
+          `apps/${product}/server/src/features/sample/domain.ts`,
+          `apps/${product}/server/src/features/sample/rules.pure.ts`,
+        ]
+      : [];
     return [
       ...["mobile", ...parts].map((part) => `apps/${product}/${part}/src/sample.ts`),
       ...shared,
+      ...serverRules,
     ];
   });
   expect(mobileApps.length).toBeGreaterThan(0);

@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "../../ui/shadcn/dialog.tsx";
+} from "../../ui/dialog.tsx";
 import { Input } from "../../ui/shadcn/input.tsx";
 import { saveFailure } from "../saving.ts";
 import { NewTagField } from "./new-tag-field.tsx";
@@ -24,7 +24,7 @@ export function ManageTags({ list }: { list: ListDetail }) {
   return (
     <Dialog>
       <DialogTrigger render={<Button variant="ghost" />}>{t("tags.manage")}</DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>
         <DialogHeader>
           <DialogTitle>{t("tags.title")}</DialogTitle>
           <DialogDescription>{list.name}</DialogDescription>

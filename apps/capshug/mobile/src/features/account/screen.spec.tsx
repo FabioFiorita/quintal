@@ -1,0 +1,39 @@
+import { describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import AccountRoute from "../../app/account.tsx";
+import { useTestScreen } from "../../testing/screen.tsx";
+
+describe("Capshug's account route", () => {
+  const { show } = useTestScreen();
+
+  test("deletes the account after saying what goes with it, and offers nothing about a subscription", async () => {
+    const { client } = await show(<AccountRoute />);
+    await expect.element(page.getByText("you@example.com", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Delete account" }).click();
+    const asked = page.getByRole("alertdialog", { name: "Delete your account?" });
+    await expect
+      .element(asked.getByRole("paragraph"))
+      .toHaveTextContent(
+        "Capshug deletes you@example.com and every medicine, dose and refill in it. This can't be undone.",
+      );
+    expect(
+      asked
+        .getByRole("button")
+        .elements()
+        .map((button) => button.textContent),
+    ).toEqual(["Cancel", "Delete account"]);
+    await asked.getByRole("button", { name: "Delete account" }).click();
+    await expect.poll(() => client.session()).toBeNull();
+  });
+
+  test("signs out in Portuguese after asking", async () => {
+    const { client } = await show(<AccountRoute />, { locale: "pt-BR" });
+    await page.getByRole("button", { name: "Sair", exact: true }).click();
+    const asked = page.getByRole("alertdialog", { name: "Sair de you@example.com?" });
+    await expect
+      .element(asked.getByRole("paragraph"))
+      .toHaveTextContent("Seus remédios continuam na sua conta.");
+    await asked.getByRole("button", { name: "Sair" }).click();
+    await expect.poll(() => client.session()).toBeNull();
+  });
+});

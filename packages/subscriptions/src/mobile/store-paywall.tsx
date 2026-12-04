@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ComponentType, type ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { View } from "react-native";
+import { Text, TextLink } from "@quintal/ui/mobile";
 import type { Subscription } from "../contracts/schemas.ts";
 
 export interface StorePaywallEvents<Plan> {
@@ -106,25 +107,19 @@ export function StorePaywall<Plan>({
       />
       <View className="items-center gap-2 px-4 pb-6 pt-2">
         {message ? (
-          <Text accessibilityRole="alert" className="text-center font-sans text-destructive">
+          <Text variant="error" center>
             {message}
           </Text>
         ) : null}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("checkAgain")}
+        <TextLink
+          label={t("checkAgain")}
           onPress={() => {
             setProblem(undefined);
             check.mutate(undefined, {
               onSuccess: (subscription) => funnel.subscriptionChecked(subscription.active),
             });
           }}
-          className="min-h-11 justify-center px-3"
-        >
-          <Text className="font-sans text-[15px] text-muted-foreground underline">
-            {t("checkAgain")}
-          </Text>
-        </Pressable>
+        />
       </View>
     </View>
   );

@@ -1,0 +1,43 @@
+import type { ErrorReporting } from "@quintal/integrations/mobile";
+import {
+  createPostHogAnalytics,
+  createPostHogErrorReporting,
+} from "@quintal/integrations/mobile/posthog";
+import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
+
+const postHogHost = "https://us.i.posthog.com";
+
+export interface Integrations {
+  analytics: Analytics;
+  reporting: ErrorReporting;
+}
+
+function keptOnDevice(key: string | undefined): Integrations {
+  if (key) {
+    throw new Error(
+      "Development builds send no analytics or error reports, so leave EXPO_PUBLIC_POSTHOG_KEY unset. To test the PostHog integration, build without EXPO_PUBLIC_CAPSHUG_INTEGRATIONS=development and delete the test events afterwards.",
+    );
+  }
+  const { createLocalAnalytics, createLocalErrorReporting } =
+    require("@quintal/integrations/mobile/local") as typeof import("@quintal/integrations/mobile/local");
+  return {
+    analytics: createLocalAnalytics(createAnalytics).analytics,
+    reporting: createLocalErrorReporting().reporting,
+  };
+}
+
+export function startIntegrations(): Integrations {
+  const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
+  if (__DEV__ && !key) {
+    const development = require("../development.ts") as typeof import("../development.ts");
+    return development.developmentIntegrations();
+  }
+  if (process.env.EXPO_PUBLIC_CAPSHUG_INTEGRATIONS === "development") return keptOnDevice(key);
+  if (!key) {
+    throw new Error("Set EXPO_PUBLIC_POSTHOG_KEY when building the Capshug app for release.");
+  }
+  return {
+    analytics: createPostHogAnalytics(createAnalytics, { key, host: postHogHost }, eventSchemas),
+    reporting: createPostHogErrorReporting({ key, host: postHogHost }),
+  };
+}

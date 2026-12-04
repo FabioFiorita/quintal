@@ -1,17 +1,24 @@
 import type { Locale } from "@tastik/i18n";
-import type { Analytics } from "./analytics/events.ts";
-import { createPostHogAnalytics } from "./analytics/posthog.ts";
-import { createPostHogErrorReporting } from "./error-reporting/posthog.ts";
-import type { ErrorReporting } from "./error-reporting/reports.ts";
+import type { ErrorReporting } from "@quintal/integrations/mobile";
+import {
+  createPostHogAnalytics,
+  createPostHogErrorReporting,
+} from "@quintal/integrations/mobile/posthog";
+import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
+import { createExpoFiles } from "./files/expo.ts";
+import type { DeviceFiles } from "./files/files.ts";
 import { createExpoHaptics } from "./haptics/expo.ts";
 import type { Haptics } from "./haptics/haptics.ts";
 import type { Purchases } from "./purchases/plans.ts";
 import { createRevenueCatPurchases } from "./purchases/revenuecat.ts";
 
+const postHogHost = "https://us.i.posthog.com";
+
 export interface Integrations {
   analytics: Analytics;
   reporting: ErrorReporting;
   haptics: Haptics;
+  files: DeviceFiles;
   purchases: Purchases;
 }
 
@@ -36,12 +43,10 @@ function keptOnDevice(key: string | undefined): Pick<Integrations, "analytics" |
       "Development builds send no analytics or error reports, so leave EXPO_PUBLIC_POSTHOG_KEY unset. To test the PostHog integration, build without EXPO_PUBLIC_TASTIK_INTEGRATIONS=development and delete the test events afterwards.",
     );
   }
-  const { createLocalAnalytics } =
-    require("./analytics/local.ts") as typeof import("./analytics/local.ts");
-  const { createLocalErrorReporting } =
-    require("./error-reporting/local.ts") as typeof import("./error-reporting/local.ts");
+  const { createLocalAnalytics, createLocalErrorReporting } =
+    require("@quintal/integrations/mobile/local") as typeof import("@quintal/integrations/mobile/local");
   return {
-    analytics: createLocalAnalytics().analytics,
+    analytics: createLocalAnalytics(createAnalytics).analytics,
     reporting: createLocalErrorReporting().reporting,
   };
 }
@@ -49,12 +54,17 @@ function keptOnDevice(key: string | undefined): Pick<Integrations, "analytics" |
 export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
   if (__DEV__ && !key) {
-    return { ...development().developmentIntegrations(), purchases: startPurchases(locale) };
+    return {
+      ...development().developmentIntegrations(),
+      files: createExpoFiles(),
+      purchases: startPurchases(locale),
+    };
   }
   if (process.env.EXPO_PUBLIC_TASTIK_INTEGRATIONS === "development") {
     return {
       ...keptOnDevice(key),
       haptics: createExpoHaptics(),
+      files: createExpoFiles(),
       purchases: startPurchases(locale),
     };
   }
@@ -62,17 +72,10 @@ export function startIntegrations(locale: Locale): Integrations {
     throw new Error("Set EXPO_PUBLIC_POSTHOG_KEY when building the Tastik app for release.");
   }
   return {
-    analytics: createPostHogAnalytics(key),
-    reporting: createPostHogErrorReporting(key),
+    analytics: createPostHogAnalytics(createAnalytics, { key, host: postHogHost }, eventSchemas),
+    reporting: createPostHogErrorReporting({ key, host: postHogHost }),
     haptics: createExpoHaptics(),
+    files: createExpoFiles(),
     purchases: startPurchases(locale),
   };
-}
-
-export function reportUncaughtErrors(reporting: ErrorReporting) {
-  const previous = ErrorUtils.getGlobalHandler();
-  ErrorUtils.setGlobalHandler((error, fatal) => {
-    reporting.report(error, { where: "app", fatal: fatal ?? false });
-    previous(error, fatal);
-  });
 }

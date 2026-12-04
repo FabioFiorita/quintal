@@ -1,13 +1,17 @@
+import {
+  createLocalAnalytics,
+  createLocalErrorReporting,
+} from "@quintal/integrations/mobile/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
-import { createTastikQueryClient, TastikClientProvider } from "@tastik/client";
+import { createTastikQueryClient, TastikClientProvider, useLists } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
 import type { Locale } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { createLocalAnalytics } from "../integrations/analytics/local.ts";
-import { createLocalErrorReporting } from "../integrations/error-reporting/local.ts";
+import { createAnalytics } from "../integrations/analytics/events.ts";
+import { createLocalFiles } from "../integrations/files/local.ts";
 import { createLocalHaptics } from "../integrations/haptics/local.ts";
-import { IntegrationsProvider } from "../integrations/provider.tsx";
+import { IntegrationsProvider } from "../integrations/provider.ts";
 import { createLocalPurchases } from "../integrations/purchases/local.tsx";
 import { LanguageProvider } from "../ui/index.ts";
 
@@ -32,12 +36,14 @@ export function useTestScreen() {
     const client = createLocalTastikClient({ ...options, signedIn: true });
     await before?.(client);
     if (signedOut) await client.signOut();
-    const analytics = createLocalAnalytics();
+    const analytics = createLocalAnalytics(createAnalytics);
     const purchases = createLocalPurchases({ locale, onBought: client.subscribe });
+    const files = createLocalFiles();
     const integrations = {
       analytics: analytics.analytics,
       reporting: createLocalErrorReporting().reporting,
       haptics: createLocalHaptics().haptics,
+      files: files.files,
       purchases: purchases.purchases,
     };
     render(
@@ -51,8 +57,13 @@ export function useTestScreen() {
         </IntegrationsProvider>
       </LanguageProvider>,
     );
-    return { client, analytics, purchases };
+    return { client, analytics, purchases, files };
   }
 
   return { show };
+}
+
+export function FirstList({ screen }: { screen: (listId: string) => ReactNode }) {
+  const listId = useLists().data?.[0]?.id;
+  return listId === undefined ? null : screen(listId);
 }

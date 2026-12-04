@@ -1,0 +1,78 @@
+import { locales, translator } from "@capshug/i18n";
+import { eventSchemas, screens } from "./src/integrations/analytics/events.ts";
+import { errorContextSchema } from "@quintal/integrations/mobile";
+
+export function features() {
+  return {
+    screens,
+    languages: Object.fromEntries(
+      locales.map((locale) => {
+        const t = translator(locale);
+        return [
+          locale,
+          {
+            signIn: {
+              title: t("signIn.title"),
+              submit: t("signIn.submit"),
+              forgot: t("signIn.forgot"),
+              signUp: t("signUp.submit"),
+            },
+            today: {
+              title: t("today.title"),
+              dueNow: t("today.dueNow"),
+              missed: t("today.missed"),
+              done: t("today.done"),
+              take: t("today.take"),
+              skip: t("today.skip"),
+              tookAll: t("today.tookAll"),
+              tookIt: t("today.tookIt"),
+              undo: t("today.undo"),
+              takeAnyway: t("today.takeAnyway"),
+              useNext: t("today.useNext"),
+              offline: t("today.offline"),
+            },
+            tookIt: { title: t("tookIt.title"), when: t("tookIt.when") },
+            medicines: {
+              title: t("medicines.title"),
+              empty: t("medicines.empty"),
+              add: t("medicines.add"),
+              edit: t("medicines.edit"),
+              treatmentLimit: t("medicines.treatmentLimit"),
+              offline: t("medicines.offline"),
+              refill: t("medicines.refill"),
+              correctStock: t("medicines.correctStock"),
+              pause: t("medicines.pause"),
+              resume: t("medicines.resume"),
+              archive: t("medicines.archive"),
+              delete: t("medicines.delete"),
+              notCounting: t("medicines.notCounting"),
+              ranOut: t("medicines.ranOut"),
+            },
+            addMedicine: { title: t("medicineForm.newTitle"), save: t("medicineForm.create") },
+            editMedicine: {
+              title: t("medicineForm.editTitle"),
+              save: t("medicineForm.save"),
+              delete: t("medicineForm.delete"),
+            },
+            treatmentLimit: { title: t("courseEnd.title"), save: t("courseEnd.save") },
+            pauseUntil: { title: t("pause.title"), save: t("pause.save") },
+            refill: { title: t("refill.title"), save: t("refill.save") },
+            correctStock: { title: t("correctStock.title"), save: t("correctStock.save") },
+            account: {
+              title: t("account.title"),
+              signOut: t("account.signOut"),
+              signOutEverywhere: t("signOutEverywhere.action"),
+              twoStep: t("twoStep.turnOn"),
+              deleteAccount: t("deleteAccount.action"),
+            },
+            error: { title: t("app.unexpectedError"), retry: t("app.retry") },
+          },
+        ];
+      }),
+    ),
+    analytics: Object.fromEntries(
+      Object.entries(eventSchemas).map(([event, schema]) => [event, Object.keys(schema.shape)]),
+    ),
+    errorReports: Object.keys(errorContextSchema.shape),
+  };
+}

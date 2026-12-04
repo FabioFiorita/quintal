@@ -1,10 +1,15 @@
 import { describe, expect, test } from "vitest";
 import type { Store } from "../contracts/codes.pure.ts";
-import { subscriptionManagement, type RevenueCat } from "./domain.ts";
+import { inFreeTrial, subscriptionManagement, type RevenueCat } from "./domain.ts";
 
 export interface RevenueCatSetup {
   revenueCat: RevenueCat;
-  subscribe: (accountId: string, expiresAt: string | null, store?: Store) => void;
+  subscribe: (
+    accountId: string,
+    expiresAt: string | null,
+    store?: Store,
+    trialing?: boolean,
+  ) => void;
   breakDown: () => void;
 }
 
@@ -71,6 +76,16 @@ export function testRevenueCat(name: string, setup: () => RevenueCatSetup) {
       expect(await revenueCat.subscriptions("account-1")).toMatchObject([
         { store: "web", givesAccess: true, renews: false },
       ]);
+    });
+
+    test("a subscription in its free trial says so, and a paid one doesn't", async () => {
+      const { revenueCat, subscribe } = setup();
+      subscribe("trying", nextYear, "app_store", true);
+      subscribe("paying", nextYear, "app_store");
+      expect(await revenueCat.subscriptions("trying")).toMatchObject([{ trialing: true }]);
+      expect(await inFreeTrial(revenueCat, "trying")).toBe(true);
+      expect(await inFreeTrial(revenueCat, "paying")).toBe(false);
+      expect(await inFreeTrial(revenueCat, "never-seen")).toBe(false);
     });
 
     test("deleting a customer forgets their purchases, and an unknown one is already gone", async () => {

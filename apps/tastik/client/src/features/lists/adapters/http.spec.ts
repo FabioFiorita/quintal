@@ -4,6 +4,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { createTastikClient } from "./http.ts";
 import type { TastikClientSources } from "./local.ts";
+import { testAttachments } from "./attachments-testing.ts";
 import { testTastikClient } from "./testing.ts";
 
 const url = "http://tastik.test";
@@ -31,6 +32,12 @@ async function signedIn(email: string) {
 }
 
 testTastikClient("HTTP client with local D1", async (nextSources) => {
+  sources = nextSources;
+  await server.reset();
+  return signedIn("owner@example.com");
+});
+
+testAttachments("HTTP attachments with local D1 and R2", async (nextSources) => {
   sources = nextSources;
   await server.reset();
   return signedIn("owner@example.com");

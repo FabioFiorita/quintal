@@ -1,0 +1,91 @@
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { useTestScreen } from "../../testing/screen.tsx";
+import { EditItemScreen } from "./screen.tsx";
+
+const nextPaint = () => new Promise(requestAnimationFrame);
+
+describe("editing an item on the phone", () => {
+  const { show } = useTestScreen();
+
+  test("says a failed save next to Save, not under the name", async () => {
+    const ids = { list: "", item: "" };
+    function Screen() {
+      return <EditItemScreen listId={ids.list} itemId={ids.item} />;
+    }
+    const { client } = await show(<Screen />, {
+      lists: [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }] }],
+      before: async (local) => {
+        const [list] = await local.listLists();
+        ids.list = list?.id ?? "";
+        ids.item = (await local.getList(ids.list)).items[0]?.id ?? "";
+      },
+    });
+    Object.assign(client, {
+      updateItem: async () => {
+        throw new TypeError("Failed to fetch");
+      },
+    });
+    const save = page.getByRole("button", { name: "Save" });
+    await save.click();
+    const problem = page.getByText("That didn't save. Try again.");
+    await expect.element(problem).toBeVisible();
+    expect(
+      save.element().compareDocumentPosition(problem.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  test("reloads the other person's version with a note when the item changed elsewhere, then saves what it shows", async () => {
+    const ids = { list: "", item: "" };
+    function Screen() {
+      return <EditItemScreen listId={ids.list} itemId={ids.item} />;
+    }
+    const { client } = await show(<Screen />, {
+      lists: [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }] }],
+      before: async (local) => {
+        const [list] = await local.listLists();
+        ids.list = list?.id ?? "";
+        ids.item = (await local.getList(ids.list)).items[0]?.id ?? "";
+      },
+    });
+    const name = async () => (await client.getList(ids.list)).items[0]?.name;
+    const field = page.getByRole("textbox", { name: "Item name" });
+    await field.fill("Washing up");
+    const [dishes] = (await client.getList(ids.list)).items;
+    const refreshed = { done: false };
+    const getList = client.getList.bind(client);
+    Object.assign(client, {
+      getList: async (listId: string) => {
+        const list = await getList(listId);
+        if (list.items[0]?.name === "Wash the dishes") refreshed.done = true;
+        return list;
+      },
+    });
+    await client.updateItem(ids.list, ids.item, {
+      name: "Wash the dishes",
+      version: dishes?.version,
+    });
+    window.dispatchEvent(new Event("visibilitychange"));
+    await expect.poll(() => refreshed.done).toBe(true);
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect
+      .element(page.getByText("This item changed elsewhere. Review it and save again."))
+      .toBeVisible();
+    await expect.element(field).toHaveValue("Wash the dishes");
+    expect(await name()).toBe("Wash the dishes");
+    await field.fill("Wash the dishes tonight");
+    const updateItem = client.updateItem.bind(client);
+    Object.assign(client, {
+      updateItem: async (...request: Parameters<typeof updateItem>) => {
+        await nextPaint();
+        await nextPaint();
+        return updateItem(...request);
+      },
+    });
+    const before = routerNavigations().length;
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect.poll(name).toBe("Wash the dishes tonight");
+    await expect.poll(() => routerNavigations().slice(before)).toEqual(["back"]);
+  });
+});

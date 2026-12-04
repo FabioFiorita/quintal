@@ -1,3 +1,4 @@
+export { phoneOrigins, phoneSchemes } from "./apps.ts";
 export {
   alertKinds,
   apiErrorSchema,
@@ -59,6 +60,7 @@ export {
   doseGroupSchema,
   doseSchema,
   doseStates,
+  doseTiming,
   doseTimings,
   doseVersionsSchema,
   doseWindows,

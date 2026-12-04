@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "uniwind";
 @source "../../../../../packages/*/src/mobile/**/*.{ts,tsx}";
+@source "../**/*.{ts,tsx}";
 
 @layer theme {
   :root {
@@ -81,5 +82,5 @@
 }
 
 @theme {
-  --font-sans: "Schibsted Grotesk";
+  --font-sans: "Figtree";
 }

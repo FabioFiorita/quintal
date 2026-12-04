@@ -23,6 +23,7 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
       account: {
         id: "local-2",
         email: "ana@example.com",
+        name: "",
         emailVerified: false,
         twoFactorEnabled: false,
       },

@@ -1,7 +1,28 @@
 import type {} from "uniwind/types";
 
+declare module "uniwind" {
+  export interface UniwindConfig {
+    themes: readonly ["light", "dark"];
+  }
+}
+
+export { useReportOnce } from "../ui/hooks/use-report-once.ts";
+export { refetchWhenAppReturns } from "./app-focus.ts";
+export { AppRoot } from "./app-root.tsx";
 export { Button } from "./button.tsx";
+export { Choice, MultiChoice } from "./choice.tsx";
+export { EmptyState } from "./empty-state.tsx";
+export { ErrorState } from "./error-state.tsx";
 export { FormScreen } from "./form-screen.tsx";
+export { Icon, type IconName } from "./icon.tsx";
+export { IconButton } from "./icon-button.tsx";
+export { createLanguage, pickLocale } from "./language.tsx";
+export { Loading } from "./loading.tsx";
+export { OfflineNote } from "./offline-note.tsx";
+export { useStackOptions } from "./stack-options.ts";
+export { Sheet, SheetHeading, SheetOption } from "./sheet.tsx";
+export { SwatchPicker } from "./swatch-picker.tsx";
+export { SwitchRow } from "./switch-row.tsx";
 export { Text } from "./text.tsx";
 export { TextField } from "./text-field.tsx";
 export { TextLink } from "./text-link.tsx";

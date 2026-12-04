@@ -28,6 +28,23 @@ describe.each([1280, 320])("tags at %i pixels", (width) => {
   const headings = () =>
     [...document.querySelectorAll("main section h2")].map((heading) => heading.textContent);
 
+  test("names the dialog's close buttons in Portuguese", async () => {
+    const client = open("/", { locale: "pt-BR", lists: [{ name: "Tarefas", kind: "simple" }] });
+    const [summary] = await client.listLists();
+    await state.router.router.navigate({
+      to: "/lists/$listId",
+      params: { listId: summary?.id ?? "" },
+    });
+    await page.getByRole("button", { name: "Gerenciar etiquetas" }).click();
+    await expect.element(dialog().getByRole("button", { name: "Fechar" }).first()).toBeVisible();
+    expect(
+      dialog()
+        .getByRole("button")
+        .elements()
+        .map((button) => button.textContent?.trim() || button.getAttribute("aria-label")),
+    ).not.toContain("Close");
+  });
+
   test("creates, refuses a repeated name, renames and deletes a tag", async () => {
     const { detail } = await openList(
       [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }] }],

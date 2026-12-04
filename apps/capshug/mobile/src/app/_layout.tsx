@@ -1,0 +1,172 @@
+import "../ui/theme.css";
+import { reportUncaughtErrors } from "@quintal/integrations/mobile";
+import { CapshugClientProvider, createCapshugQueryClient, useSession } from "@capshug/client";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { getLocales } from "expo-localization";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
+import { Suspense, use, type ReactNode } from "react";
+import { problemMessage } from "../features/account/problems.ts";
+import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
+import { startIntegrations } from "../integrations/startup.ts";
+import { followNetwork, restoreOffline } from "../offline.ts";
+import { startClient } from "../server.ts";
+import {
+  AppRoot,
+  ErrorState,
+  LanguageProvider,
+  Loading,
+  pickLocale,
+  refetchWhenAppReturns,
+  useLanguage,
+  useReportOnce,
+  useStackOptions,
+} from "../ui/index.ts";
+
+export const unstable_settings = { initialRouteName: "(tabs)" };
+
+const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
+const integrations = startIntegrations();
+reportUncaughtErrors(integrations.reporting);
+refetchWhenAppReturns();
+followNetwork();
+const { client, keepsData } = startClient();
+const queryClient = createCapshugQueryClient(client);
+const restored = restoreOffline(queryClient, keepsData);
+
+function Navigator() {
+  use(restored);
+  const { t } = useLanguage();
+  const { analytics } = useIntegrations();
+  const session = useSession();
+  const screenOptions = useStackOptions();
+  if (session.isPending) return <Loading label={t("app.title")} />;
+  if (session.isError) {
+    return (
+      <ErrorState
+        title={problemMessage(t, session.error)}
+        retryLabel={t("app.retry")}
+        onRetry={() => void session.refetch()}
+      />
+    );
+  }
+  const signedIn = session.data != null;
+  return (
+    <Stack screenOptions={screenOptions}>
+      <Stack.Protected guard={!signedIn} redirectTo="/">
+        <Stack.Screen
+          name="sign-in"
+          options={{ title: t("signIn.title") }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
+        />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn} redirectTo="/sign-in">
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("today.title") }} />
+        <Stack.Screen
+          name="doses/[doseId]/taken"
+          options={{ title: t("tookIt.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "took-it", locale }) }}
+        />
+        <Stack.Screen
+          name="medicines/new"
+          options={{
+            title: t("medicineForm.newTitle"),
+            presentation: "modal",
+            headerLargeTitle: false,
+          }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "add-medicine", locale }) }}
+        />
+        <Stack.Screen
+          name="medicines/[medicineId]/edit"
+          options={{
+            title: t("medicineForm.editTitle"),
+            presentation: "modal",
+            headerLargeTitle: false,
+          }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "edit-medicine", locale }) }}
+        />
+        <Stack.Screen
+          name="medicines/[medicineId]/treatment-limit"
+          options={{ title: t("courseEnd.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{
+            focus: () => analytics.screenViewed({ screen: "treatment-limit", locale }),
+          }}
+        />
+        <Stack.Screen
+          name="medicines/[medicineId]/pause"
+          options={{ title: t("pause.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "pause-until", locale }) }}
+        />
+        <Stack.Screen
+          name="medicines/[medicineId]/refill"
+          options={{ title: t("refill.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "refill", locale }) }}
+        />
+        <Stack.Screen
+          name="medicines/[medicineId]/stock"
+          options={{
+            title: t("correctStock.title"),
+            presentation: "modal",
+            headerLargeTitle: false,
+          }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "correct-stock", locale }) }}
+        />
+        <Stack.Screen
+          name="account"
+          options={{ title: t("account.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "account", locale }) }}
+        />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+function Providers({ children }: { children: ReactNode }) {
+  return (
+    <AppRoot>
+      <LanguageProvider locale={locale}>
+        <IntegrationsProvider integrations={integrations}>
+          <CapshugClientProvider client={client}>
+            <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+          </CapshugClientProvider>
+        </IntegrationsProvider>
+      </LanguageProvider>
+    </AppRoot>
+  );
+}
+
+function Starting() {
+  const { t } = useLanguage();
+  return <Loading label={t("app.title")} />;
+}
+
+export default function RootLayout() {
+  return (
+    <Providers>
+      <Suspense fallback={<Starting />}>
+        <Navigator />
+      </Suspense>
+    </Providers>
+  );
+}
+
+function ScreenError({ error, retry }: ErrorBoundaryProps) {
+  const { t } = useLanguage();
+  useReportOnce(error, (value) =>
+    integrations.reporting.report(value, { where: "screen", fatal: false }),
+  );
+  return (
+    <ErrorState
+      title={t("app.unexpectedError")}
+      retryLabel={t("app.retry")}
+      onRetry={() => void retry()}
+    />
+  );
+}
+
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  return (
+    <Providers>
+      <ScreenError {...props} />
+    </Providers>
+  );
+}

@@ -10,12 +10,15 @@ const escaped = (path: string) => path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const nativeStandIns = {
   "react-native": native("react-native.tsx"),
+  "react-native-gesture-handler/ReanimatedSwipeable": native("reanimated-swipeable.tsx"),
   "react-native-gesture-handler": native("react-native-gesture-handler.tsx"),
   "react-native-reorderable-list": native("react-native-reorderable-list.tsx"),
-  "react-native-safe-area-context": native("react-native-safe-area-context.ts"),
+  "react-native-safe-area-context": native("react-native-safe-area-context.tsx"),
   "expo-router": native("expo-router.tsx"),
   "expo-status-bar": native("expo-status-bar.tsx"),
   "expo-clipboard": native("expo-clipboard.ts"),
+  "expo-localization": native("expo-localization.ts"),
+  "@react-native-community/datetimepicker": native("datetimepicker.tsx"),
   uniwind: native("uniwind.tsx"),
   "lucide-react-native": "lucide-react",
 };

@@ -1,5 +1,5 @@
 import { planAheadDays, planDoses, type DoseRecord, type PlanInput } from "../doses/plan.pure.ts";
-import type { DoseWindows } from "../doses/status.pure.ts";
+import type { DoseTiming, DoseWindows } from "../doses/status.pure.ts";
 import {
   addDays,
   dayNumber,
@@ -110,11 +110,19 @@ export interface Pause {
   endsAt: string | null;
 }
 
+export interface StockMark {
+  kind: "refill" | "adjust";
+  totalAfter: number;
+  priceCents: number | null;
+  currency: string | null;
+}
+
 export interface MedicineState {
   medicine: MedicineRecord;
   timeZone: string;
   schedules: ScheduleRevision[];
   stockTotal: number;
+  stockMarks: StockMark[];
   latestPause: Pause | null;
   doses: DoseRecord[];
   rules: Record<string, ScheduleRule>;
@@ -157,6 +165,8 @@ export type ScheduleView = (
 export interface Medicine extends Omit<MedicineRecord, "countsStock"> {
   pause: { startsAt: string; endsAt: string | null } | null;
   stock: number | null;
+  packSize: number | null;
+  lastPrice: { priceCents: number; currency: string } | null;
   finished: boolean;
   nextDoseAt: string | null;
   schedules: ScheduleView[];
@@ -191,6 +201,26 @@ export class MedicinesError extends Error {
   }
 }
 
+export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> = {
+  not_signed_in: 401,
+  invalid_input: 400,
+  too_many_changes: 429,
+  time_zone_required: 400,
+  medicine_not_found: 404,
+  medicine_limit_reached: 409,
+  medicine_changed: 409,
+  medicine_archived: 409,
+  id_taken: 409,
+  course_end_needs_stock: 400,
+  pause_end_passed: 400,
+  medicine_paused: 409,
+  medicine_finished: 409,
+  medicine_not_as_needed: 409,
+  dose_not_found: 404,
+  dose_changed: 409,
+  schedule_starts_after_course_end: 400,
+};
+
 export interface MedicineRules {
   limits: { medicinesPerAccount: number };
   unitForForm: Record<MedicineForm, DoseUnit>;
@@ -201,6 +231,10 @@ export interface MedicineRules {
     createdVia: CreatedVia;
   };
   doseWindows: DoseWindows;
+  doseTiming: (
+    dose: Pick<DoseRecord, "source" | "dueAt">,
+    takenAt: string | null,
+  ) => DoseTiming | null;
 }
 
 export interface RevisionChanges {
@@ -329,6 +363,22 @@ export function stockOf(state: Pick<MedicineState, "medicine" | "stockTotal">) {
   return state.medicine.countsStock ? Math.round(state.stockTotal * 1000) / 1000 : null;
 }
 
+export function packSizeOf(state: Pick<MedicineState, "medicine" | "stockTotal" | "stockMarks">) {
+  const stock = stockOf(state);
+  if (stock === null) return null;
+  const latestRefill = state.stockMarks.findLastIndex(({ kind }) => kind === "refill");
+  const sinceRefill = state.stockMarks.slice(Math.max(latestRefill, 0));
+  const highest = Math.max(stock, ...sinceRefill.map(({ totalAfter }) => totalAfter));
+  return Math.round(highest * 1000) / 1000;
+}
+
+export function lastPriceOf(marks: StockMark[]) {
+  for (const { priceCents, currency } of marks.toReversed()) {
+    if (priceCents !== null && currency !== null) return { priceCents, currency };
+  }
+  return null;
+}
+
 export function adjustment(stock: number | null, count: number) {
   return count - (stock ?? 0);
 }
@@ -425,6 +475,8 @@ export function medicineOf(state: MedicineState, now: string): Medicine {
     status: medicine.status === "paused" && !pause ? "active" : medicine.status,
     pause: pause ? { startsAt: pause.startsAt, endsAt: pause.endsAt } : null,
     stock: stockOf(state),
+    packSize: packSizeOf(state),
+    lastPrice: lastPriceOf(state.stockMarks),
     finished: isFinished(state, now),
     nextDoseAt: nextDoseAt(state, now),
     schedules: state.schedules.map(scheduleView),

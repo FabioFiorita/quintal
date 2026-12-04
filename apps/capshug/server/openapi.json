@@ -130,6 +130,23 @@
                         "type": ["number", "null"],
                         "description": "The total of the stock record; null when not counted."
                       },
+                      "packSize": {
+                        "type": ["number", "null"],
+                        "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                      },
+                      "lastPrice": {
+                        "type": ["object", "null"],
+                        "properties": {
+                          "priceCents": {
+                            "type": "integer"
+                          },
+                          "currency": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["priceCents", "currency"],
+                        "description": "The price of the latest refill that had one, offered on the next refill."
+                      },
                       "courseEndsAt": {
                         "type": ["string", "null"],
                         "format": "date-time"
@@ -426,6 +443,8 @@
                       "alert",
                       "lowStockDays",
                       "stock",
+                      "packSize",
+                      "lastPrice",
                       "courseEndsAt",
                       "courseEndsAtStock",
                       "finished",
@@ -484,7 +503,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -927,6 +947,23 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
+                    "packSize": {
+                      "type": ["number", "null"],
+                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                    },
+                    "lastPrice": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "priceCents": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["priceCents", "currency"],
+                      "description": "The price of the latest refill that had one, offered on the next refill."
+                    },
                     "courseEndsAt": {
                       "type": ["string", "null"],
                       "format": "date-time"
@@ -1223,6 +1260,8 @@
                     "alert",
                     "lowStockDays",
                     "stock",
+                    "packSize",
+                    "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
                     "finished",
@@ -1278,7 +1317,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -1327,7 +1367,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -1376,7 +1417,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -1425,7 +1467,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -1847,6 +1890,23 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
+                    "packSize": {
+                      "type": ["number", "null"],
+                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                    },
+                    "lastPrice": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "priceCents": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["priceCents", "currency"],
+                      "description": "The price of the latest refill that had one, offered on the next refill."
+                    },
                     "courseEndsAt": {
                       "type": ["string", "null"],
                       "format": "date-time"
@@ -2143,6 +2203,8 @@
                     "alert",
                     "lowStockDays",
                     "stock",
+                    "packSize",
+                    "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
                     "finished",
@@ -2198,7 +2260,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -2247,7 +2310,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -2296,7 +2360,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -2345,7 +2410,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -2394,7 +2460,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -2461,7 +2528,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -2510,7 +2578,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -2559,7 +2628,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -2608,7 +2678,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -2745,6 +2816,23 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
+                    "packSize": {
+                      "type": ["number", "null"],
+                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                    },
+                    "lastPrice": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "priceCents": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["priceCents", "currency"],
+                      "description": "The price of the latest refill that had one, offered on the next refill."
+                    },
                     "courseEndsAt": {
                       "type": ["string", "null"],
                       "format": "date-time"
@@ -3041,6 +3129,8 @@
                     "alert",
                     "lowStockDays",
                     "stock",
+                    "packSize",
+                    "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
                     "finished",
@@ -3096,7 +3186,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -3145,7 +3236,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -3194,7 +3286,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -3243,7 +3336,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -3292,7 +3386,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -3411,6 +3506,23 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
+                    "packSize": {
+                      "type": ["number", "null"],
+                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                    },
+                    "lastPrice": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "priceCents": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["priceCents", "currency"],
+                      "description": "The price of the latest refill that had one, offered on the next refill."
+                    },
                     "courseEndsAt": {
                       "type": ["string", "null"],
                       "format": "date-time"
@@ -3707,6 +3819,8 @@
                     "alert",
                     "lowStockDays",
                     "stock",
+                    "packSize",
+                    "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
                     "finished",
@@ -3762,7 +3876,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -3811,7 +3926,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -3860,7 +3976,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -3909,7 +4026,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -3958,7 +4076,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -4077,6 +4196,23 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
+                    "packSize": {
+                      "type": ["number", "null"],
+                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                    },
+                    "lastPrice": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "priceCents": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["priceCents", "currency"],
+                      "description": "The price of the latest refill that had one, offered on the next refill."
+                    },
                     "courseEndsAt": {
                       "type": ["string", "null"],
                       "format": "date-time"
@@ -4373,6 +4509,8 @@
                     "alert",
                     "lowStockDays",
                     "stock",
+                    "packSize",
+                    "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
                     "finished",
@@ -4428,7 +4566,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -4477,7 +4616,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -4526,7 +4666,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -4575,7 +4716,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -4694,6 +4836,23 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
+                    "packSize": {
+                      "type": ["number", "null"],
+                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                    },
+                    "lastPrice": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "priceCents": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["priceCents", "currency"],
+                      "description": "The price of the latest refill that had one, offered on the next refill."
+                    },
                     "courseEndsAt": {
                       "type": ["string", "null"],
                       "format": "date-time"
@@ -4990,6 +5149,8 @@
                     "alert",
                     "lowStockDays",
                     "stock",
+                    "packSize",
+                    "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
                     "finished",
@@ -5045,7 +5206,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -5094,7 +5256,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -5143,7 +5306,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -5192,7 +5356,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -5334,6 +5499,23 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
+                    "packSize": {
+                      "type": ["number", "null"],
+                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                    },
+                    "lastPrice": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "priceCents": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["priceCents", "currency"],
+                      "description": "The price of the latest refill that had one, offered on the next refill."
+                    },
                     "courseEndsAt": {
                       "type": ["string", "null"],
                       "format": "date-time"
@@ -5630,6 +5812,8 @@
                     "alert",
                     "lowStockDays",
                     "stock",
+                    "packSize",
+                    "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
                     "finished",
@@ -5685,7 +5869,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -5734,7 +5919,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -5783,7 +5969,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -5832,7 +6019,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -6023,6 +6211,23 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
+                    "packSize": {
+                      "type": ["number", "null"],
+                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                    },
+                    "lastPrice": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "priceCents": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["priceCents", "currency"],
+                      "description": "The price of the latest refill that had one, offered on the next refill."
+                    },
                     "courseEndsAt": {
                       "type": ["string", "null"],
                       "format": "date-time"
@@ -6319,6 +6524,8 @@
                     "alert",
                     "lowStockDays",
                     "stock",
+                    "packSize",
+                    "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
                     "finished",
@@ -6374,7 +6581,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -6423,7 +6631,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -6472,7 +6681,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -6521,7 +6731,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -6570,7 +6781,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -6944,7 +7156,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -6993,7 +7206,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -7231,6 +7445,23 @@
                             "type": ["number", "null"],
                             "description": "The total of the stock record; null when not counted."
                           },
+                          "packSize": {
+                            "type": ["number", "null"],
+                            "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                          },
+                          "lastPrice": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "priceCents": {
+                                "type": "integer"
+                              },
+                              "currency": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["priceCents", "currency"],
+                            "description": "The price of the latest refill that had one, offered on the next refill."
+                          },
                           "courseEndsAt": {
                             "type": ["string", "null"],
                             "format": "date-time"
@@ -7527,6 +7758,8 @@
                           "alert",
                           "lowStockDays",
                           "stock",
+                          "packSize",
+                          "lastPrice",
                           "courseEndsAt",
                           "courseEndsAtStock",
                           "finished",
@@ -7587,7 +7820,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -7636,7 +7870,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -7685,7 +7920,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -7734,7 +7970,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -7783,7 +8020,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -8016,6 +8254,23 @@
                             "type": ["number", "null"],
                             "description": "The total of the stock record; null when not counted."
                           },
+                          "packSize": {
+                            "type": ["number", "null"],
+                            "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                          },
+                          "lastPrice": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "priceCents": {
+                                "type": "integer"
+                              },
+                              "currency": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["priceCents", "currency"],
+                            "description": "The price of the latest refill that had one, offered on the next refill."
+                          },
                           "courseEndsAt": {
                             "type": ["string", "null"],
                             "format": "date-time"
@@ -8312,6 +8567,8 @@
                           "alert",
                           "lowStockDays",
                           "stock",
+                          "packSize",
+                          "lastPrice",
                           "courseEndsAt",
                           "courseEndsAtStock",
                           "finished",
@@ -8372,7 +8629,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -8421,7 +8679,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -8470,7 +8729,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -8519,7 +8779,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -8568,7 +8829,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -8801,6 +9063,23 @@
                             "type": ["number", "null"],
                             "description": "The total of the stock record; null when not counted."
                           },
+                          "packSize": {
+                            "type": ["number", "null"],
+                            "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                          },
+                          "lastPrice": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "priceCents": {
+                                "type": "integer"
+                              },
+                              "currency": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["priceCents", "currency"],
+                            "description": "The price of the latest refill that had one, offered on the next refill."
+                          },
                           "courseEndsAt": {
                             "type": ["string", "null"],
                             "format": "date-time"
@@ -9097,6 +9376,8 @@
                           "alert",
                           "lowStockDays",
                           "stock",
+                          "packSize",
+                          "lastPrice",
                           "courseEndsAt",
                           "courseEndsAtStock",
                           "finished",
@@ -9157,7 +9438,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -9206,7 +9488,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -9255,7 +9538,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -9304,7 +9588,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -9353,7 +9638,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -9592,6 +9878,23 @@
                             "type": ["number", "null"],
                             "description": "The total of the stock record; null when not counted."
                           },
+                          "packSize": {
+                            "type": ["number", "null"],
+                            "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                          },
+                          "lastPrice": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "priceCents": {
+                                "type": "integer"
+                              },
+                              "currency": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["priceCents", "currency"],
+                            "description": "The price of the latest refill that had one, offered on the next refill."
+                          },
                           "courseEndsAt": {
                             "type": ["string", "null"],
                             "format": "date-time"
@@ -9888,6 +10191,8 @@
                           "alert",
                           "lowStockDays",
                           "stock",
+                          "packSize",
+                          "lastPrice",
                           "courseEndsAt",
                           "courseEndsAtStock",
                           "finished",
@@ -9948,7 +10253,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -9997,7 +10303,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -10046,7 +10353,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -10095,7 +10403,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },
@@ -10144,7 +10453,8 @@
                         "wrong_password",
                         "wrong_code",
                         "sign_in_expired",
-                        "too_many_requests"
+                        "too_many_requests",
+                        "invalid_name"
                       ]
                     }
                   },

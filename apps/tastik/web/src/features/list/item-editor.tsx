@@ -1,7 +1,9 @@
 import {
   TastikApiError,
+  useAttachFiles,
   useCreateItem,
   useDeleteItem,
+  useEditConflict,
   useNewId,
   useUpdateItem,
 } from "@tastik/client";
@@ -25,6 +27,8 @@ import { useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
 import { NewTagField } from "./new-tag-field.tsx";
+import { attachable, ItemAttachments } from "./item-attachments.tsx";
+import { useIncomingFiles } from "../../ui/hooks/incoming-files.ts";
 import { MenuSelect } from "../../ui/menu-select.tsx";
 import { NumberField } from "../../ui/number-field.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
@@ -36,7 +40,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../../ui/shadcn/dialog.tsx";
+} from "../../ui/dialog.tsx";
 import { Field, FieldError, FieldLabel } from "../../ui/shadcn/field.tsx";
 import { Input } from "../../ui/shadcn/input.tsx";
 import { Textarea } from "../../ui/shadcn/textarea.tsx";
@@ -117,22 +121,27 @@ export function ItemEditor({
   onClose: () => void;
 }) {
   const { t } = useLanguage();
-  const [revision, setRevision] = useState(0);
-  const [changedElsewhere, setChangedElsewhere] = useState(false);
+  const update = useUpdateItem();
+  const conflict = useEditConflict();
+  const [added, setAdded] = useState(0);
   const [another, setAnother] = useState(false);
   const item = list.items.find((entry) => entry.id === editing?.itemId);
   const missing = editing?.itemId !== undefined && item === undefined;
+
+  function close() {
+    conflict.reset();
+    update.reset();
+    onClose();
+  }
 
   return (
     <Dialog
       open={editing !== null}
       onOpenChange={(open) => {
-        if (open) return;
-        setChangedElsewhere(false);
-        onClose();
+        if (!open) close();
       }}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>
         <DialogHeader>
           <DialogTitle>{t(editing?.itemId ? "editItem.title" : "editItem.newTitle")}</DialogTitle>
         </DialogHeader>
@@ -142,25 +151,17 @@ export function ItemEditor({
           </p>
         ) : editing === null ? null : (
           <ItemForm
-            key={`${editing.itemId ?? "new"}-${revision}-${changedElsewhere ? item?.version : ""}`}
+            key={`${editing.itemId ?? "new"}-${added}-${conflict.formKey(item?.version ?? 0)}`}
+            update={update}
             list={list}
             item={item}
             tagId={editing.itemId === undefined ? editing.tagId : undefined}
-            changedElsewhere={changedElsewhere}
+            changedElsewhere={conflict.changedElsewhere}
             another={another}
             onAnotherChange={setAnother}
-            onChangedElsewhere={() => {
-              setChangedElsewhere(true);
-              setRevision((current) => current + 1);
-            }}
-            onSaved={() => {
-              setChangedElsewhere(false);
-              setRevision((current) => current + 1);
-            }}
-            onClose={() => {
-              setChangedElsewhere(false);
-              onClose();
-            }}
+            onChangedElsewhere={conflict.reload}
+            onSaved={() => setAdded((current) => current + 1)}
+            onClose={close}
           />
         )}
       </DialogContent>
@@ -169,6 +170,7 @@ export function ItemEditor({
 }
 
 function ItemForm({
+  update,
   list,
   item,
   tagId,
@@ -179,6 +181,7 @@ function ItemForm({
   onSaved,
   onClose,
 }: {
+  update: ReturnType<typeof useUpdateItem>;
   list: ListDetail;
   item: Item | undefined;
   tagId: string | undefined;
@@ -190,12 +193,12 @@ function ItemForm({
   onClose: () => void;
 }) {
   const { t, locale } = useLanguage();
-  const update = useUpdateItem();
   const creation = useCreateItem();
   const removal = useDeleteItem();
   const newId = useNewId();
   const form = useRef<HTMLFormElement>(null);
   useShortcut("mod+s", () => form.current?.requestSubmit(), { layer: form });
+  const [original] = useState(item);
   const [before] = useState(() => draftOf(item, list, tagId));
   const [draft, setDraft] = useState(before);
   const [problems, setProblems] = useState<{ name?: boolean; url?: boolean; number?: boolean }>({});
@@ -204,6 +207,11 @@ function ItemForm({
     setDraft((current) => ({ ...current, ...changes }));
   };
   const failure = update.error ?? creation.error;
+  const files = useAttachFiles(list.id, item?.id ?? "");
+  const dropping = useIncomingFiles(
+    form,
+    item === undefined ? undefined : (incoming) => files.attach(attachable(incoming)),
+  );
 
   function check(issues: readonly { message: string; path: PropertyKey[] }[]) {
     setProblems({
@@ -231,7 +239,7 @@ function ItemForm({
       else onClose();
       return;
     }
-    const parsed = updateItemSchema.safeParse(changesFrom(item, before, draft));
+    const parsed = updateItemSchema.safeParse(changesFrom(original ?? item, before, draft));
     if (!parsed.success) return check(parsed.error.issues);
     update.mutate(
       { listId: list.id, itemId: item.id, changes: parsed.data },
@@ -357,6 +365,9 @@ function ItemForm({
           onValueChange={(stage) => edit({ stage })}
         />
       ) : null}
+      {item === undefined ? null : (
+        <ItemAttachments list={list} itemId={item.id} files={files} dropping={dropping} />
+      )}
       {item === undefined ? (
         <SwitchField
           label={t("editItem.createAnother")}

@@ -3,6 +3,8 @@ import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
+const nextPaint = () => new Promise(requestAnimationFrame);
+
 describe.each([1280, 320])("the item editor at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const dialog = () => page.getByRole("dialog");
@@ -59,7 +61,7 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
     expect((await items())[0]?.url).toBeNull();
   });
 
-  test("says the item changed elsewhere and shows the newer version", async () => {
+  test("says the item changed elsewhere, shows the newer version, and closes after saving it", async () => {
     const { client, listId, items } = await openList([
       { name: "Groceries", kind: "simple", items: [{ name: "Milk" }] },
     ]);
@@ -74,8 +76,52 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
     await expect.element(field("Item name")).toHaveValue("Whole milk");
     expect((await items())[0]?.name).toBe("Whole milk");
     await field("Item name").fill("Oat milk");
+    const updateItem = client.updateItem.bind(client);
+    Object.assign(client, {
+      updateItem: async (...request: Parameters<typeof updateItem>) => {
+        await nextPaint();
+        await nextPaint();
+        return updateItem(...request);
+      },
+    });
     await save();
     await expect.poll(async () => (await items())[0]?.name).toBe("Oat milk");
+    await expect.element(dialog()).not.toBeInTheDocument();
+  });
+
+  test("still says the item changed elsewhere after the list refreshed behind the editor", async () => {
+    const { client, listId, items } = await openList([
+      { name: "Groceries", kind: "simple", items: [{ name: "Milk" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Milk" }).click();
+    await field("Item name").fill("Oat milk");
+    const [milk] = await items();
+    await client.updateItem(listId, milk?.id ?? "", { name: "Whole milk", version: milk?.version });
+    window.dispatchEvent(new Event("visibilitychange"));
+    await expect.element(page.getByText("Whole milk", { exact: true })).toBeInTheDocument();
+    await save();
+    await expect
+      .element(dialog().getByText("This item changed elsewhere. Review it and save again."))
+      .toBeVisible();
+    expect((await items())[0]?.name).toBe("Whole milk");
+  });
+
+  test("forgets the change elsewhere once the editor closes", async () => {
+    const { client, listId, items } = await openList([
+      { name: "Groceries", kind: "simple", items: [{ name: "Milk" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Milk" }).click();
+    await field("Item name").fill("Oat milk");
+    const [milk] = await items();
+    await client.updateItem(listId, milk?.id ?? "", { name: "Whole milk", version: milk?.version });
+    await save();
+    const note = dialog().getByText("This item changed elsewhere. Review it and save again.");
+    await expect.element(note).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Edit Whole milk" }).click();
+    await expect.element(field("Item name")).toHaveValue("Whole milk");
+    await expect.element(note).not.toBeInTheDocument();
   });
 
   test("keeps the editor open and empty with Create another", async () => {
@@ -135,7 +181,7 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
     ]);
     const copied = vi.spyOn(navigator.clipboard, "writeText");
     await page.getByRole("button", { name: "Options for Post" }).first().click();
-    await page.getByRole("menuitem", { name: "Copy title" }).click();
+    await page.getByRole("menuitem", { name: "Copy name" }).click();
     await expect.poll(() => copied.mock.calls).toEqual([["Post"]]);
     copied.mockRestore();
   });

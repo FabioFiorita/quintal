@@ -1,4 +1,12 @@
-import { useCreateItem, useDeleteItem, useList, useNewId, useUpdateItem } from "@tastik/client";
+import {
+  TastikApiError,
+  useCreateItem,
+  useDeleteItem,
+  useEditConflict,
+  useList,
+  useNewId,
+  useUpdateItem,
+} from "@tastik/client";
 import { itemKinds, stages, type Item, type ListKind, type Tag } from "@tastik/contracts";
 import type { Translate } from "@tastik/i18n";
 import { Stack, useRouter } from "expo-router";
@@ -16,12 +24,13 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { ItemMenu } from "../list/item-menu.tsx";
+import { ItemAttachments } from "./attachments.tsx";
 import { TagField } from "../tags/tag-field.tsx";
 import { problemMessage } from "../lists/problems.ts";
 import { draftFields, draftOf, nextDraft, type DraftProblem, type ItemDraft } from "./draft.ts";
 
 interface Problem {
-  readonly field: DraftProblem;
+  readonly field: DraftProblem | "save";
   readonly message: string;
 }
 
@@ -36,8 +45,12 @@ function draftProblem(t: Translate, field: DraftProblem): Problem {
   }
 }
 
+function SaveProblem({ problem }: { problem?: Problem }) {
+  return problem?.field === "save" ? <Text variant="error">{problem.message}</Text> : null;
+}
+
 function saveProblem(t: Translate, error: unknown): Problem {
-  return { field: "name", message: problemMessage(t, error, "lists.saveFailure") };
+  return { field: "save", message: problemMessage(t, error, "lists.saveFailure") };
 }
 
 export function EditItemScreen({ listId, itemId }: { listId: string; itemId: string }) {
@@ -183,11 +196,41 @@ function EditItemForm({
   listKind: ListKind;
   tags: readonly Tag[];
 }) {
+  const updateItem = useUpdateItem();
+  const conflict = useEditConflict();
+  return (
+    <ItemEditor
+      key={conflict.formKey(item.version)}
+      updateItem={updateItem}
+      item={item}
+      listKind={listKind}
+      tags={tags}
+      changedElsewhere={conflict.changedElsewhere}
+      onChangedElsewhere={conflict.reload}
+    />
+  );
+}
+
+function ItemEditor({
+  updateItem,
+  item,
+  listKind,
+  tags,
+  changedElsewhere,
+  onChangedElsewhere,
+}: {
+  updateItem: ReturnType<typeof useUpdateItem>;
+  item: Item;
+  listKind: ListKind;
+  tags: readonly Tag[];
+  changedElsewhere: boolean;
+  onChangedElsewhere: () => void;
+}) {
   const { t } = useLanguage();
   const router = useRouter();
-  const updateItem = useUpdateItem();
   const deleteItem = useDeleteItem();
   const [draft, setDraft] = useState(() => draftOf(item, item.kind));
+  const [startedOn] = useState(item.version);
   const [problem, setProblem] = useState<Problem>();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -206,10 +249,19 @@ function EditItemForm({
         changes: {
           ...rest,
           ...(listKind === "multi" ? { kind } : {}),
-          version: item.version,
+          version: startedOn,
         },
       },
-      { onSuccess: () => router.back(), onError: (error) => setProblem(saveProblem(t, error)) },
+      {
+        onSuccess: () => router.back(),
+        onError: (error) => {
+          if (error instanceof TastikApiError && error.body.error === "item_changed") {
+            onChangedElsewhere();
+            return;
+          }
+          setProblem(saveProblem(t, error));
+        },
+      },
     );
   }
 
@@ -241,6 +293,7 @@ function EditItemForm({
         }}
       />
       <FormScreen>
+        {changedElsewhere ? <Text variant="error">{t("list.itemChanged")}</Text> : null}
         <ItemFields
           listId={item.listId}
           tags={tags}
@@ -250,7 +303,9 @@ function EditItemForm({
           onChange={setDraft}
           onSubmit={save}
         />
+        <ItemAttachments listId={item.listId} itemId={item.id} />
         <Button label={t("list.save")} onPress={save} disabled={updateItem.isPending} />
+        <SaveProblem problem={problem} />
         <Button
           label={t("list.deleteItem", { name: item.name })}
           kind="danger"
@@ -333,6 +388,7 @@ function NewItemForm({
       <SwitchRow label={t("editItem.createAnother")} value={another} onChange={setAnother} />
       {added ? <Text variant="quiet">{added}</Text> : null}
       <Button label={t("editItem.create")} onPress={save} disabled={createItem.isPending} />
+      <SaveProblem problem={problem} />
     </FormScreen>
   );
 }

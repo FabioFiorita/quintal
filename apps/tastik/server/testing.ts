@@ -6,13 +6,42 @@ import { accountStore, createAuth, type AccountEmail } from "@quintal/auth/serve
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
 import { listStore } from "./src/features/lists/store.ts";
+import { r2Files } from "./src/features/attachments/files.ts";
+import { attachmentStore } from "./src/features/attachments/store.ts";
+import { removeDeletedFiles } from "./src/features/attachments/job.ts";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 
 export const testOrigin = "http://tastik.test";
 
+function bucketInNode(bucket: R2Bucket): R2Bucket {
+  return new Proxy(bucket, {
+    get(target, property) {
+      if (property !== "put") {
+        const value: unknown = Reflect.get(target, property);
+        return typeof value === "function" ? value.bind(target) : value;
+      }
+      return async (key: string, value: unknown, options?: R2PutOptions) =>
+        target.put(
+          key,
+          value instanceof ReadableStream
+            ? await new Response(value).arrayBuffer()
+            : (value as ArrayBuffer),
+          options,
+        );
+    },
+  });
+}
+
+function withContentLength(init: RequestInit | undefined): RequestInit | undefined {
+  if (!(init?.body instanceof Blob)) return init;
+  const headers = new Headers(init.headers);
+  if (!headers.has("content-length")) headers.set("content-length", String(init.body.size));
+  return { ...init, headers };
+}
+
 export async function createTestApp(
   overrides: Partial<Pick<ListsDependencies, "now">> & {
-    limits?: () => ListsDependencies["limits"] | undefined;
+    limits?: () => Partial<ListsDependencies["limits"]> | undefined;
     onAccountEmail?: (message: AccountEmail) => void;
   } = {},
 ) {
@@ -38,11 +67,13 @@ export async function createTestApp(
       auth,
       allowAuthAttempt: rateLimits.allowAuthAttempt,
       lists,
+      attachments: attachmentStore(db),
+      files: r2Files(bucketInNode(database.env.FILES)),
       now: overrides.now ?? (() => new Date().toISOString()),
       accountId: auth.accountId,
       allowChange: rateLimits.allowChange,
       get limits() {
-        return overrides.limits?.() ?? limits;
+        return { ...limits, ...overrides.limits?.() };
       },
       subscriptions: subscriptionStore(db),
       revenueCat: store.revenueCat,
@@ -60,19 +91,33 @@ export async function createTestApp(
           | "account_preferences"
           | "session"
           | "user"
-          | "subscriptions",
+          | "subscriptions"
+          | "attachments",
       ) {
         return database.rowsIn(table);
       },
+      async storedFiles() {
+        const listed = await database.env.FILES.list();
+        return listed.objects.map((object) => object.key).sort();
+      },
+      removeDeletedFiles: (options: { perRound?: number } = {}) =>
+        removeDeletedFiles({
+          store: dependencies.attachments,
+          files: dependencies.files,
+          ...options,
+        }),
+      storageUsed: (accountId: string) => dependencies.attachments.storageUsed(accountId),
       async reset() {
         emails.clear();
+        const stored = await database.env.FILES.list();
+        await database.env.FILES.delete(stored.objects.map((object) => object.key));
         rateLimits.reset();
         store.reset();
         store.subscribeEveryone = true;
         await database.clear();
       },
       fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
-        app.request(input, init, dependencies),
+        app.request(input, withContentLength(init), dependencies),
       dispose: database.dispose,
     };
   } catch (error) {

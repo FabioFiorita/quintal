@@ -1,12 +1,8 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
+import { describeErrors } from "@quintal/api/server";
 import { subscriptionCheckErrorSchema, subscriptionSchema } from "../../contracts/schemas.ts";
 import { freshSubscription } from "../domain.ts";
 import { subscriptionsContext, type SubscriptionsDependencies } from "./shared.ts";
-
-const error = (description: string) => ({
-  description,
-  content: { "application/json": { schema: subscriptionCheckErrorSchema } },
-});
 
 const route = createRoute({
   method: "get",
@@ -18,8 +14,10 @@ const route = createRoute({
       description: "Whether the account's subscription is active",
       content: { "application/json": { schema: subscriptionSchema } },
     },
-    401: error("Not signed in"),
-    503: error("The subscription couldn't be checked; try again"),
+    ...describeErrors(subscriptionCheckErrorSchema, {
+      401: "Not signed in",
+      503: "The subscription couldn't be checked; try again",
+    }),
   },
 });
 

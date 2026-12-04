@@ -44,15 +44,18 @@ function EditListForm({ list }: { list: ListDetail }) {
   const [color, setColor] = useState(list.color);
   const [hideCheckboxes, setHideCheckboxes] = useState(list.hideCheckboxes);
   const [showTotal, setShowTotal] = useState(list.showTotal);
-  const [problem, setProblem] = useState<string>();
+  const [nameProblem, setNameProblem] = useState<string>();
+  const [actionProblem, setActionProblem] = useState<string>();
   const busy = updateList.isPending || duplicateList.isPending || deleteList.isPending;
 
   function save() {
     const valid = validName(name);
     if (!valid) {
-      setProblem(t("lists.invalidName"));
+      setNameProblem(t("lists.invalidName"));
       return;
     }
+    setNameProblem(undefined);
+    setActionProblem(undefined);
     updateList.mutate(
       {
         listId: list.id,
@@ -60,7 +63,7 @@ function EditListForm({ list }: { list: ListDetail }) {
       },
       {
         onSuccess: () => router.back(),
-        onError: (error) => setProblem(problemMessage(t, error)),
+        onError: (error) => setActionProblem(problemMessage(t, error, "lists.saveFailure")),
       },
     );
   }
@@ -70,7 +73,7 @@ function EditListForm({ list }: { list: ListDetail }) {
       { listId: list.id, copy: { id: newId(), name: copyName(t, list.name) } },
       {
         onSuccess: (copy) => router.dismissTo(`/lists/${copy.id}`),
-        onError: (error) => setProblem(problemMessage(t, error)),
+        onError: (error) => setActionProblem(problemMessage(t, error)),
       },
     );
   }
@@ -84,7 +87,7 @@ function EditListForm({ list }: { list: ListDetail }) {
         onPress: () =>
           deleteList.mutate(list.id, {
             onSuccess: () => router.dismissTo("/"),
-            onError: (error) => setProblem(problemMessage(t, error)),
+            onError: (error) => setActionProblem(problemMessage(t, error)),
           }),
       },
     ]);
@@ -97,7 +100,7 @@ function EditListForm({ list }: { list: ListDetail }) {
         value={name}
         onChange={setName}
         onSubmit={save}
-        error={problem}
+        error={nameProblem}
       />
       <Text variant="label">{t("try.kinds")}</Text>
       <Choice
@@ -133,6 +136,7 @@ function EditListForm({ list }: { list: ListDetail }) {
       )}
       <SwitchRow label={t("editList.showTotal")} value={showTotal} onChange={setShowTotal} />
       <Button label={t("list.save")} onPress={save} disabled={busy} />
+      {actionProblem ? <Text variant="error">{actionProblem}</Text> : null}
       <Button
         label={t("tags.manage")}
         kind="secondary"

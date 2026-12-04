@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { ExpoConfig } from "expo/config";
 import { backgroundColors, mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
+import { fontFamily } from "./src/ui/font.ts";
 
 export const variants = {
   development: { name: "Tastik Dev", id: "com.fabiofiorita.tastik.dev", scheme: "tastik-dev" },
@@ -21,8 +22,12 @@ function variant(name = "development") {
 const identity = variant(process.env.APP_VARIANT);
 const projectId = "4a325180-d8c3-4541-b7f8-a92f1ab8d3ae";
 const font = (weight: string) =>
-  `node_modules/@expo-google-fonts/schibsted-grotesk/${weight}/SchibstedGrotesk_${weight}.ttf`;
+  `node_modules/@expo-google-fonts/figtree/${weight}/Figtree_${weight}.ttf`;
 const weights = ["400Regular", "500Medium", "600SemiBold", "700Bold"];
+export const revenueCatPaywallFonts = [
+  "./assets/fonts/Figtree-Regular.ttf",
+  "./assets/fonts/Figtree-Bold.ttf",
+];
 export const backgrounds = backgroundColors(
   mobileTokens(readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8")),
   "src/ui/theme.css",
@@ -58,17 +63,26 @@ const config: ExpoConfig = {
     "expo-web-browser",
     "expo-dev-client",
     [
+      "expo-image-picker",
+      {
+        photosPermission: "Tastik attaches the photos you choose to your list items.",
+        cameraPermission: "Tastik attaches the photos you take to your list items.",
+        microphonePermission: false,
+      },
+    ],
+    [
       "expo-font",
       {
         android: {
           fonts: [
             {
-              fontFamily: "Schibsted Grotesk",
+              fontFamily,
               fontDefinitions: weights.map((weight) => ({
                 path: font(weight),
                 weight: Number(weight.slice(0, 3)),
               })),
             },
+            ...revenueCatPaywallFonts,
           ],
         },
         ios: { fonts: weights.map(font) },

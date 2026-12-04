@@ -1,0 +1,29 @@
+import { checkPhoneRelease } from "../../../../tooling/checks/phone-release.ts";
+
+checkPhoneRelease({
+  mobile: new URL("../", import.meta.url),
+  env: {
+    EXPO_PUBLIC_POSTHOG_KEY: "phc_bundle_contract_test",
+    EXPO_PUBLIC_CAPSHUG_SERVER: "https://capshug.invalid",
+  },
+  includes: [
+    "integrations/src/mobile/posthog.ts",
+    "node_modules/posthog-react-native/dist/posthog-rn.js",
+    "integrations/src/mobile/error-reporting.ts",
+    "client/src/features/medicines/adapters/http.ts",
+    "auth/src/client/adapters/http.ts",
+  ],
+  excludes: [
+    "mobile/src/development.ts",
+    "integrations/src/mobile/local.ts",
+    "client/src/features/medicines/adapters/local.ts",
+    "server/domain.ts",
+    "server/src/features/doses/domain.ts",
+    "server/src/features/medicines/domain.ts",
+    "api/src/client/local.ts",
+    "auth/src/client/adapters/local.ts",
+  ],
+});
+console.log(
+  "Verified the Android release bundle includes PostHog and the server client and excludes the local adapters and the server's domain code.",
+);

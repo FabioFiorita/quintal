@@ -58,6 +58,37 @@ export function testTastikSubscription(
       expect((await client.getList(list.id)).items).toMatchObject([{ name: "Socks", done: false }]);
     });
 
+    test("after a subscription lapses, attachments still download but can't be added or deleted", async () => {
+      const { client, subscribe, lapse } = await signedInWithoutSubscription();
+      await subscribe();
+      const list = await client.createList({ id: client.newId(), name: "Trip", kind: "simple" });
+      const item = await client.createItem(list.id, { id: client.newId(), name: "Tickets" });
+      const ticket = await client.addAttachment(list.id, item.id, {
+        id: client.newId(),
+        name: "ticket.png",
+        file: new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
+      });
+      await lapse();
+
+      const file = await client.attachmentFile(list.id, item.id, ticket.id);
+      expect([...new Uint8Array(await file.arrayBuffer())]).toEqual([1, 2, 3]);
+      await rejectsWith(
+        client.addAttachment(list.id, item.id, {
+          id: client.newId(),
+          name: "receipt.png",
+          file: new Blob([new Uint8Array([4])], { type: "image/png" }),
+        }),
+        402,
+        "subscription_required",
+      );
+      await rejectsWith(
+        client.deleteAttachment(list.id, item.id, ticket.id),
+        402,
+        "subscription_required",
+      );
+      expect((await client.getList(list.id)).attachments).toEqual([ticket]);
+    });
+
     test("subscribing lets changes through as soon as the subscription is checked again", async () => {
       const { client, subscribe } = await signedInWithoutSubscription();
       await subscribe();

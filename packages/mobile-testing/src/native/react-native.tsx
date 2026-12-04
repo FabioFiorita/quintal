@@ -1,42 +1,96 @@
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent, ReactNode, Ref } from "react";
 
-type AccessibilityRole = "button" | "header" | "alert" | "progressbar" | "switch";
+type AccessibilityRole =
+  | "button"
+  | "link"
+  | "header"
+  | "alert"
+  | "progressbar"
+  | "switch"
+  | "image";
 
 interface Accessible {
   accessibilityRole?: AccessibilityRole;
   accessibilityLabel?: string;
   accessibilityState?: { disabled?: boolean; checked?: boolean; selected?: boolean };
+  accessibilityValue?: { text?: string };
   children?: ReactNode;
 }
 
 const domRoles: Record<AccessibilityRole, string> = {
   button: "button",
+  link: "link",
   header: "heading",
   alert: "alert",
   progressbar: "progressbar",
   switch: "switch",
+  image: "img",
 };
 
-function accessible({ accessibilityRole, accessibilityLabel, accessibilityState }: Accessible) {
+function accessible({
+  accessibilityRole,
+  accessibilityLabel,
+  accessibilityState,
+  accessibilityValue,
+}: Accessible) {
   return {
     role: accessibilityRole ? domRoles[accessibilityRole] : undefined,
     "aria-label": accessibilityLabel,
     "aria-disabled": accessibilityState?.disabled,
     "aria-checked": accessibilityState?.checked,
     "aria-selected": accessibilityState?.selected,
+    "aria-valuetext": accessibilityValue?.text,
   };
 }
 
-export function View(props: Accessible) {
-  return <div {...accessible(props)}>{props.children}</div>;
+type MeasureLayout = (
+  relativeTo: Element,
+  onSuccess: (left: number, top: number, width: number, height: number) => void,
+) => void;
+
+function hostRef<Node extends Element>(ref: Ref<Node> | undefined, extra: object = {}) {
+  return (node: Node | null) => {
+    if (node === null) return;
+    const measureLayout: MeasureLayout = (relativeTo, onSuccess) => {
+      const own = node.getBoundingClientRect();
+      const base = relativeTo.getBoundingClientRect();
+      onSuccess(own.left - base.left, own.top - base.top, own.width, own.height);
+    };
+    Object.assign(node, { measureLayout }, extra);
+    if (typeof ref === "function") return ref(node);
+    if (ref) ref.current = node;
+    return () => {
+      if (ref) ref.current = null;
+    };
+  };
 }
 
-export function Text(props: Accessible) {
-  return <span {...accessible(props)}>{props.children}</span>;
+export function View({ ref, ...props }: Accessible & { ref?: Ref<HTMLDivElement> }) {
+  return (
+    <div ref={hostRef(ref)} {...accessible(props)}>
+      {props.children}
+    </div>
+  );
 }
 
-export function ScrollView({ children }: { children?: ReactNode }) {
-  return <div>{children}</div>;
+export function Text({ ref, ...props }: Accessible & { ref?: Ref<HTMLSpanElement> }) {
+  return (
+    <span ref={hostRef(ref)} {...accessible(props)}>
+      {props.children}
+    </span>
+  );
+}
+
+export function ScrollView({ ref, children }: { ref?: Ref<HTMLDivElement>; children?: ReactNode }) {
+  const scroller = (node: HTMLDivElement | null) => {
+    if (node !== null) Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
+    return hostRef(ref, {
+      scrollTo: ({ y = 0 }: { y?: number }) => {
+        if (node) node.scrollTop = y;
+      },
+    })(node);
+  };
+  return <div ref={scroller}>{children}</div>;
 }
 
 export function KeyboardAvoidingView({ children }: { children?: ReactNode }) {
@@ -124,6 +178,16 @@ export function Switch({
   );
 }
 
+export function Image({
+  source,
+  accessibilityLabel,
+}: {
+  source: { uri: string };
+  accessibilityLabel?: string;
+}) {
+  return <img src={source.uri} alt={accessibilityLabel ?? ""} />;
+}
+
 export function Modal({ visible = true, children }: { visible?: boolean; children?: ReactNode }) {
   return visible ? <div role="dialog">{children}</div> : null;
 }
@@ -154,6 +218,14 @@ export function FlatList<Item>({
       {ListFooterComponent}
     </div>
   );
+}
+
+type PlatformName = "ios" | "android";
+
+export const Platform: { OS: PlatformName } = { OS: "ios" };
+
+export function setPlatform(os: PlatformName) {
+  Platform.OS = os;
 }
 
 export const AppState = {

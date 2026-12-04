@@ -4,7 +4,7 @@ import { limits, stages, type Item, type Stage } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
-import { useIntegrations } from "../../integrations/provider.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Checkbox,
   DragHandle,
@@ -16,6 +16,7 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { linkHost } from "../edit-item/draft.ts";
+import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemMenu } from "./item-menu.tsx";
 
 export function nextStage(stage: Stage): Stage {
@@ -84,6 +85,7 @@ export function ItemRow({
           />
         ) : null}
       </View>
+      <AttachmentBadge listId={item.listId} itemId={item.id} />
       {item.kind === "stepper" ? (
         <Stepper
           value={item.count}
@@ -108,7 +110,7 @@ export function ItemRow({
       ) : null}
       {item.kind === "kanban" ? (
         <Pill
-          label={t(`try.stage.${item.stage}`)}
+          label={t("try.moveNext", { next: t(`try.stage.${nextStage(item.stage)}`) })}
           accessibilityLabel={t("try.moveTo", {
             name: item.name,
             stage: t(`try.stage.${item.stage}`),

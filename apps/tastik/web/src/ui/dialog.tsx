@@ -1,0 +1,43 @@
+import type { ComponentProps } from "react";
+import { XIcon } from "./icons.ts";
+import { Button } from "./shadcn/button.tsx";
+import {
+  DialogClose,
+  DialogContent as ShadcnDialogContent,
+  DialogFooter as ShadcnDialogFooter,
+} from "./shadcn/dialog.tsx";
+
+export {
+  Dialog,
+  DialogClose,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./shadcn/dialog.tsx";
+
+export function DialogContent({
+  closeLabel,
+  children,
+  ...props
+}: Omit<ComponentProps<typeof ShadcnDialogContent>, "showCloseButton"> & {
+  closeLabel: string;
+}) {
+  return (
+    <ShadcnDialogContent showCloseButton={false} {...props}>
+      {children}
+      <DialogClose
+        render={<Button variant="ghost" className="absolute top-4 right-4" size="icon-sm" />}
+      >
+        <XIcon />
+        <span className="sr-only">{closeLabel}</span>
+      </DialogClose>
+    </ShadcnDialogContent>
+  );
+}
+
+export function DialogFooter(
+  props: Omit<ComponentProps<typeof ShadcnDialogFooter>, "showCloseButton">,
+) {
+  return <ShadcnDialogFooter {...props} />;
+}

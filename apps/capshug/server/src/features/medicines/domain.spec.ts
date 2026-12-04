@@ -147,6 +147,7 @@ function state(medicine: Partial<MedicineState["medicine"]>, stockTotal = 0): Me
     timeZone: "America/Sao_Paulo",
     schedules: [],
     stockTotal,
+    stockMarks: [],
     latestPause: null,
     doses: [],
     rules: {},

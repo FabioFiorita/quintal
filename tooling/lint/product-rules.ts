@@ -118,11 +118,29 @@ const scrollInsets = {
   },
 } satisfies Rule;
 
+const cacheWrites = new Set<string | undefined>(["setQueryData", "setQueriesData"]);
+
+const cachedWrites = {
+  create(context) {
+    return {
+      CallExpression(node) {
+        if (!cacheWrites.has(memberName(node.callee))) return;
+        context.report({
+          node,
+          message:
+            "Write through changeCachedQuery/settleCachedQuery so a signed-out account's data can't come back (#202). Start the change in onMutate with changeCachedQuery or startCachedChange, then write the answer with settleCachedQuery from @quintal/api/client.",
+        });
+      },
+    };
+  },
+} satisfies Rule;
+
 export default {
   meta: { name: "product-rules" },
   rules: {
     "no-source-comments": noSourceComments,
     "no-ad-hoc-timers": noAdHocTimers,
     "scroll-insets": scrollInsets,
+    "cached-writes": cachedWrites,
   },
 };

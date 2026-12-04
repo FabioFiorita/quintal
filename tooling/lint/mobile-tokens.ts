@@ -36,6 +36,15 @@ function themeMappings(nodes: readonly Node[]): Tokens {
   return tokens;
 }
 
+export function sansFamily(source: string): Token | undefined {
+  const font = declarations(children(parseStylesheet(source), /^@theme\b/)).get("--font-sans");
+  const family = font?.value
+    .split(",")[0]
+    ?.trim()
+    .replace(/^["']|["']$/g, "");
+  return font && family ? { value: family.replace(/ Variable$/, ""), line: font.line } : undefined;
+}
+
 export function webTokens(source: string) {
   const nodes = parseStylesheet(source);
   const light = declarations(children(nodes, /^:root$/));
@@ -116,6 +125,14 @@ export function mobileTokenProblems(
   };
   for (const theme of themes) compare(theme, mobile[theme], web[theme]);
   compare("@theme", mobile.mappings, web.mappings);
+  const phoneFont = sansFamily(mobileSource);
+  const presetFont = sansFamily(webSource);
+  if (presetFont && phoneFont?.value !== presetFont.value)
+    problems.push({
+      path: mobilePath,
+      line: phoneFont?.line ?? 1,
+      message: `--font-sans (@theme) is ${phoneFont?.value ?? "missing"}, the web preset's font is ${presetFont.value}. Embed the preset's font in the phone app and name it in --font-sans. ${mobileTokenMessage}`,
+    });
   return problems;
 }
 

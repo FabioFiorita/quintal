@@ -21,7 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "../../ui/shadcn/dialog.tsx";
+} from "../../ui/dialog.tsx";
 import { FieldLegend, FieldSet } from "../../ui/shadcn/field.tsx";
 import { SwitchField } from "../../ui/switch-field.tsx";
 
@@ -33,7 +33,7 @@ export function ListSettings({ list }: { list: ListDetail }) {
   return (
     <Dialog>
       <DialogTrigger render={<Button variant="ghost" />}>{t("editList.title")}</DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>
         <DialogHeader>
           <DialogTitle>{t("editList.title")}</DialogTitle>
           <DialogDescription>{list.name}</DialogDescription>
