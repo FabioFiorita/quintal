@@ -1,5 +1,6 @@
+import type { FileTransport } from "@tastik/client";
 import { getDocumentAsync } from "expo-document-picker";
-import { File, Paths } from "expo-file-system";
+import { Directory, File, Paths } from "expo-file-system";
 import {
   launchCameraAsync,
   launchImageLibraryAsync,
@@ -13,26 +14,21 @@ interface Chosen {
   readonly name: string | null | undefined;
 }
 
+const openedFiles = new Directory(Paths.cache, "attachments");
+let made = 0;
+
+function freshFolder() {
+  const folder = new Directory(openedFiles, `${Date.now()}-${++made}`);
+  folder.create({ intermediates: true, idempotent: true });
+  return folder;
+}
+
 function nameOf({ uri, name }: Chosen) {
   return name?.trim() || decodeURIComponent(uri.split("/").pop() ?? "") || "file";
 }
 
-function bytesOf(uri: string) {
-  return new Promise<Blob>((resolve, reject) => {
-    const request = new XMLHttpRequest();
-    request.responseType = "blob";
-    request.onload = () => resolve(request.response as Blob);
-    request.onerror = () => reject(new Error("The picked file couldn't be read."));
-    request.open("GET", uri);
-    request.send();
-  });
-}
-
-async function picked(chosen: readonly Chosen[]): Promise<Picked> {
-  const files = await Promise.all(
-    chosen.map(async (entry) => ({ name: nameOf(entry), file: await bytesOf(entry.uri) })),
-  );
-  return { files };
+function picked(chosen: readonly Chosen[]): Picked {
+  return { files: chosen.map((entry) => ({ name: nameOf(entry), file: new File(entry.uri) })) };
 }
 
 function base64Of(file: Blob) {
@@ -46,6 +42,17 @@ function base64Of(file: Blob) {
     reader.onerror = () => reject(reader.error ?? new Error("The file couldn't be read."));
     reader.readAsDataURL(file);
   });
+}
+
+async function onDisk(file: Blob, name: string) {
+  const kept = new File(freshFolder(), name.replace(/[/\\]/g, "_"));
+  if (file instanceof File) {
+    await file.copy(kept);
+    return kept;
+  }
+  kept.create({ overwrite: true });
+  await kept.write(await base64Of(file), { encoding: "base64" });
+  return kept;
 }
 
 async function choose(source: FileSource): Promise<Picked> {
@@ -71,14 +78,36 @@ async function choose(source: FileSource): Promise<Picked> {
 }
 
 export function createExpoFiles(): DeviceFiles {
+  if (openedFiles.exists) openedFiles.delete();
   return {
     pick: choose,
-    async keep(file, name) {
-      const kept = new File(Paths.cache, `${Date.now()}-${name.replace(/[/\\]/g, "_")}`);
-      kept.create({ overwrite: true });
-      await kept.write(await base64Of(file), { encoding: "base64" });
-      return kept.uri;
-    },
+    keep: async (file, name) => (await onDisk(file, name)).uri,
     share: (uri, type) => shareAsync(uri, { mimeType: type }),
+  };
+}
+
+function plainHeaders(headers: HeadersInit | undefined) {
+  const plain: Record<string, string> = {};
+  new Headers(headers).forEach((value, name) => {
+    plain[name] = value;
+  });
+  return plain;
+}
+
+export function createExpoFileTransport(): FileTransport {
+  return {
+    async upload(url, { body, method, headers }) {
+      const file = body instanceof File ? body : await onDisk(body, "upload");
+      const answer = await file.upload(url, {
+        httpMethod: method === "POST" || method === "PATCH" ? method : "PUT",
+        headers: plainHeaders(headers),
+      });
+      return new Response(answer.body, { status: answer.status, headers: answer.headers });
+    },
+    download: (url, { headers, signal }) =>
+      File.downloadFileAsync(url, new File(freshFolder(), "download"), {
+        headers: plainHeaders(headers),
+        signal: signal ?? undefined,
+      }),
   };
 }

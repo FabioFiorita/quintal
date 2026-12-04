@@ -502,4 +502,5 @@ export default {
   "attachments.fromFiles": "Choose files",
   "attachments.cameraDenied": "Tastik can't use the camera. Allow it in your phone's settings.",
   "attachments.share": "Share",
+  "attachments.pickFailed": "The files you chose couldn't be added. Try again.",
 } as const;

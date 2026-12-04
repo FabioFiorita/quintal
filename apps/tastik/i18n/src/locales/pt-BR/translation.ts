@@ -518,4 +518,5 @@ export default {
   "attachments.cameraDenied":
     "O Tastik não pode usar a câmera. Permita nas configurações do celular.",
   "attachments.share": "Compartilhar",
+  "attachments.pickFailed": "Não deu para adicionar os arquivos que você escolheu. Tente de novo.",
 } as const satisfies Record<keyof typeof en, string>;

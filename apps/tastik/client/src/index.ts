@@ -58,6 +58,7 @@ export {
 export { keepOffline, type OfflineStorage } from "./features/offline/persist.ts";
 export { useEditConflict, useIsOffline } from "@quintal/api/client";
 export { createTastikClient } from "./features/lists/adapters/http.ts";
+export type { FileTransport } from "./features/lists/adapters/file-transport.ts";
 export { useItemChangeFailure, useListChangeFailure } from "./features/lists/change-failure.ts";
 export {
   createItemMutationOptions,

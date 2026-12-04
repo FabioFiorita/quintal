@@ -65,6 +65,16 @@ describe("files on an item on the phone", () => {
       .toEqual(["brief.pdf", "notes.txt"]);
   });
 
+  test("says when the chosen files couldn't be added", async () => {
+    const { files, attachments } = await editItem();
+    files.willPick("files", "fails");
+    await addFrom("Choose files");
+    await expect
+      .element(page.getByText("The files you chose couldn't be added. Try again."))
+      .toBeVisible();
+    expect(await attachments()).toEqual([]);
+  });
+
   test("says when the camera isn't allowed", async () => {
     const { files, attachments } = await editItem();
     files.willPick("camera", "denied");

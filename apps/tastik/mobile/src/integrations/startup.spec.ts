@@ -11,7 +11,12 @@ vi.mock("react-native-purchases-ui", () => ({ default: { Paywall: () => null } }
 
 vi.mock("expo-image-picker", () => ({}));
 vi.mock("expo-document-picker", () => ({}));
-vi.mock("expo-file-system", () => ({}));
+vi.mock("expo-file-system", () => ({
+  Directory: class {
+    exists = false;
+  },
+  Paths: { cache: "file:///cache" },
+}));
 vi.mock("expo-sharing", () => ({}));
 vi.mock("expo-haptics", () => ({
   ImpactFeedbackStyle: { Light: "light" },

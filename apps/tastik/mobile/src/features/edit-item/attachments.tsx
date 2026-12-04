@@ -63,12 +63,10 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
   async function add(source: FileSource) {
     setChoosing(false);
     setProblem(null);
-    const picked = await device.pick(source).catch(() => ({ files: [] }));
-    if ("denied" in picked) {
-      setProblem(t("attachments.cameraDenied"));
-      return;
-    }
-    files.attach(picked.files);
+    const picked = await device.pick(source).catch(() => null);
+    if (picked === null) setProblem(t("attachments.pickFailed"));
+    else if ("denied" in picked) setProblem(t("attachments.cameraDenied"));
+    else files.attach(picked.files);
   }
 
   async function open(attachment: Attachment) {

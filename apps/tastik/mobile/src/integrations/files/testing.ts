@@ -3,7 +3,7 @@ import type { DeviceFiles, FileSource, PickedFile } from "./files.ts";
 
 interface Recorder {
   files: DeviceFiles;
-  willPick(source: FileSource, picked: readonly PickedFile[] | "denied"): void;
+  willPick(source: FileSource, picked: readonly PickedFile[] | "denied" | "fails"): void;
   shared(): readonly { uri: string; type: string }[];
 }
 
@@ -26,6 +26,12 @@ export function testFiles(create: () => Recorder | Promise<Recorder>) {
     recorder.willPick("camera", "denied");
     expect(await recorder.files.pick("library")).toEqual({ files: [] });
     expect(await recorder.files.pick("camera")).toEqual({ denied: true });
+  });
+
+  test("a picker that fails gives the failure instead of an empty pick", async () => {
+    const recorder = await create();
+    recorder.willPick("files", "fails");
+    await expect(recorder.files.pick("files")).rejects.toThrow();
   });
 
   test("keeps a file and shares it with its type", async () => {
