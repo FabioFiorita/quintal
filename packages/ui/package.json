@@ -12,14 +12,20 @@
   },
   "devDependencies": {
     "@types/react": "catalog:",
+    "expo-router": "catalog:",
+    "expo-status-bar": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
+    "react-native-gesture-handler": "catalog:",
     "typescript": "catalog:",
     "uniwind": "catalog:"
   },
   "peerDependencies": {
+    "expo-router": "catalog:",
+    "expo-status-bar": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
+    "react-native-gesture-handler": "catalog:",
     "uniwind": "catalog:"
   }
 }
