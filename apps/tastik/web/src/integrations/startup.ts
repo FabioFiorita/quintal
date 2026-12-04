@@ -1,6 +1,6 @@
 import type { Locale } from "@tastik/i18n";
 import type { Analytics } from "./analytics/events.ts";
-import type { ErrorReporting } from "./error-reporting/reports.ts";
+import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
 import type { Purchases } from "./purchases/plans.ts";
 
 export interface Integrations {
@@ -23,10 +23,10 @@ declare global {
 async function analyticsAndErrorsInThePage() {
   const [{ createLocalAnalytics }, { createLocalErrorReporting }] = await Promise.all([
     import("./analytics/local.ts"),
-    import("./error-reporting/local.ts"),
+    import("@quintal/integrations/error-reporting/local"),
   ]);
   const analytics = createLocalAnalytics();
-  const errors = createLocalErrorReporting();
+  const errors = createLocalErrorReporting(errorContextSchema);
   return {
     analytics: analytics.analytics,
     reporting: errors.reporting,

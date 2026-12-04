@@ -8,6 +8,10 @@ import {
 } from "../testing/index.ts";
 
 const hook = stubReactNative();
+const phoneContexts = [
+  { where: "screen", fatal: false },
+  { where: "app", fatal: true },
+] as const;
 const project = { key: "phc_mobile_contract_test", host: "https://us.i.posthog.com" };
 
 afterEach(() => vi.unstubAllGlobals());
@@ -32,7 +36,7 @@ describe("PostHog error reporting", () => {
             };
           }),
     };
-  });
+  }, phoneContexts);
 });
 
 describe("PostHog analytics", () => {

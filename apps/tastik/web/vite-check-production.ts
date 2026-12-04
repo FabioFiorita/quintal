@@ -3,18 +3,18 @@ import { normalizePath, type Plugin } from "vite";
 
 const resolveAll = (relatives: string[]) =>
   relatives.map((relative) => normalizePath(fileURLToPath(new URL(relative, import.meta.url))));
-const analyticsAndErrorsInThePage = resolveAll([
-  "./src/integrations/analytics/local.ts",
-  "./src/integrations/error-reporting/local.ts",
-]);
+const resolveEntries = (entries: string[]) =>
+  entries.map((entry) => normalizePath(fileURLToPath(import.meta.resolve(entry))));
+const analyticsAndErrorsInThePage = [
+  ...resolveAll(["./src/integrations/analytics/local.ts"]),
+  ...resolveEntries(["@quintal/integrations/error-reporting/local"]),
+];
 const localPurchases = resolveAll(["./src/integrations/purchases/local.ts"]);
 const postHog = resolveAll([
   "./src/integrations/analytics/posthog.ts",
   "./src/integrations/error-reporting/posthog.ts",
 ]);
-const localClients = ["@tastik/client/local", "@quintal/auth/client/local"].map((entry) =>
-  normalizePath(fileURLToPath(import.meta.resolve(entry))),
-);
+const localClients = resolveEntries(["@tastik/client/local", "@quintal/auth/client/local"]);
 
 interface RenderedChunk {
   type: "chunk" | "asset";

@@ -1,7 +1,7 @@
 import { describe } from "vitest";
 import { commands } from "vitest/browser";
 import { createPostHogErrorReporting } from "./posthog.ts";
-import { testErrorReporting } from "./testing.ts";
+import { testErrorReporting } from "@quintal/integrations/testing";
 
 describe("PostHog error reporting", () => {
   testErrorReporting(async () => {
@@ -22,5 +22,8 @@ describe("PostHog error reporting", () => {
           };
         });
     return { reporting, read };
-  });
+  }, [
+    { where: "screen", screen: "lists" },
+    { where: "promise", screen: "unknown" },
+  ]);
 });
