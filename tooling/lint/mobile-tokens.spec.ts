@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { mobileTokenMessage, mobileTokenProblems } from "./mobile-tokens.ts";
+import {
+  backgroundColors,
+  hexColor,
+  mobileTokenMessage,
+  mobileTokenProblems,
+  mobileTokens,
+} from "./mobile-tokens.ts";
 
 const web = `@import "tailwindcss";
 
@@ -103,4 +109,23 @@ test("reports a shared token that drifts from the web's root value", () => {
 
 test("reports a stylesheet whose tokens aren't where Uniwind reads them", () => {
   expect(problems(`@import "tailwindcss";\n:root { --background: oklch(1 0 0); }`)).toHaveLength(1);
+});
+
+test("turns the preset's oklch colours into the hex colours native and browser code read", () => {
+  expect(hexColor("oklch(1 0 0)")).toBe("#ffffff");
+  expect(hexColor("oklch(0.555 0.163 48.998)")).toBe("#bb4d00");
+  expect(() => hexColor("#ffffff")).toThrow("oklch");
+});
+
+test("reads the phone theme's light and dark backgrounds", () => {
+  expect(backgroundColors(mobileTokens(phone), "src/ui/theme.css")).toEqual({
+    light: "#ffffff",
+    dark: "#0c0a09",
+  });
+  expect(() =>
+    backgroundColors(
+      mobileTokens(phone.replaceAll(/--background: [^;]+;/g, "")),
+      "src/ui/theme.css",
+    ),
+  ).toThrow("The preset in src/ui/theme.css has no light --background.");
 });

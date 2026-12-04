@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import {
-  hexColor,
   presetBackgrounds,
   serviceWorkerSource,
   shellFiles,
@@ -173,14 +172,11 @@ describe("the web manifest", () => {
     );
   });
 
-  it("turns the preset's oklch colours into the hex colours browsers read", () => {
-    expect(hexColor("oklch(1 0 0)")).toBe("#ffffff");
-    expect(hexColor("oklch(0.555 0.163 48.998)")).toBe("#bb4d00");
+  it("reads the preset's light and dark backgrounds as the hex colours browsers read", () => {
     expect(
       presetBackgrounds(
         ":root { --background: oklch(1 0 0); }\n.dark { --background: oklch(0.147 0.004 49.3); }",
       ),
     ).toEqual({ light: "#ffffff", dark: "#0c0a09" });
-    expect(() => hexColor("#ffffff")).toThrow("oklch");
   });
 });

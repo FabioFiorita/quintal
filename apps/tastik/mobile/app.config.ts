@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import type { ExpoConfig } from "expo/config";
+import { backgroundColors, mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
 
 export const variants = {
   development: { name: "Tastik Dev", id: "com.fabiofiorita.tastik.dev", scheme: "tastik-dev" },
@@ -21,6 +23,10 @@ const projectId = "4a325180-d8c3-4541-b7f8-a92f1ab8d3ae";
 const font = (weight: string) =>
   `node_modules/@expo-google-fonts/schibsted-grotesk/${weight}/SchibstedGrotesk_${weight}.ttf`;
 const weights = ["400Regular", "500Medium", "600SemiBold", "700Bold"];
+export const backgrounds = backgroundColors(
+  mobileTokens(readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8")),
+  "src/ui/theme.css",
+);
 
 const config: ExpoConfig = {
   name: identity.name,
@@ -31,7 +37,7 @@ const config: ExpoConfig = {
   platforms: ["ios", "android"],
   userInterfaceStyle: "automatic",
   icon: "./assets/icon.png",
-  backgroundColor: "#f4efe6",
+  backgroundColor: backgrounds.light,
   ios: {
     bundleIdentifier: identity.id,
     supportsTablet: true,
@@ -74,8 +80,8 @@ const config: ExpoConfig = {
         image: "./assets/splash.png",
         imageWidth: 160,
         resizeMode: "contain",
-        backgroundColor: "#f4efe6",
-        dark: { image: "./assets/splash-dark.png", backgroundColor: "#1b1a17" },
+        backgroundColor: backgrounds.light,
+        dark: { image: "./assets/splash-dark.png", backgroundColor: backgrounds.dark },
       },
     ],
   ],
