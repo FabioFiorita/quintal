@@ -1,0 +1,82 @@
+import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CreateMedicine } from "@capshug/contracts";
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import { useTestScreen } from "../../testing/screen.tsx";
+import { TreatmentLimitScreen } from "./screen.tsx";
+
+const medicineId = "00000000-0000-4000-8000-0000000000aa";
+const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
+const save = () => page.getByRole("button", { name: "Save limit" }).click();
+
+function addAmoxicilina(client: LocalCapshugClient, changes: Partial<CreateMedicine> = {}) {
+  return client.createMedicine({
+    id: medicineId,
+    name: "Amoxicilina",
+    form: "capsule",
+    stock: 21,
+    schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
+    ...changes,
+  });
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-04T15:00:00.000Z"));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("a medicine's treatment limit", () => {
+  const { show } = useTestScreen();
+
+  test("LIF-5 and LIF-6: ends after a last day or at an amount left, then closes", async () => {
+    const { client } = await show(<TreatmentLimitScreen medicineId={medicineId} />, {
+      before: (local) => addAmoxicilina(local),
+    });
+    await textbox("Last day of treatment (optional)").fill("12/10/2026");
+    await textbox("Stop when this many are left (optional)").fill("0");
+    await save();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    const [made] = await client.listMedicines();
+    expect(made?.courseEndsAtStock).toBe(0);
+    expect(new Date(made?.courseEndsAt ?? "").toLocaleDateString("en-CA")).toBe("2026-12-11");
+  });
+
+  test("starts from the limit already set, and clearing it removes it", async () => {
+    const { client } = await show(<TreatmentLimitScreen medicineId={medicineId} />, {
+      before: (local) =>
+        addAmoxicilina(local, { courseEndsAt: new Date(2026, 11, 11).toISOString() }),
+    });
+    const lastDay = textbox("Last day of treatment (optional)");
+    await expect.element(lastDay).toHaveValue("12/10/2026");
+    await lastDay.fill("");
+    await save();
+    await expect.poll(async () => (await client.listMedicines())[0]?.courseEndsAt).toBeNull();
+  });
+
+  test("refuses a day already gone, and offers the amount only when the stock is counted", async () => {
+    await show(<TreatmentLimitScreen medicineId={medicineId} />, {
+      before: (local) => addAmoxicilina(local, { stock: null }),
+    });
+    await expect.element(page.getByRole("textbox", { name: /^Stop when/ })).not.toBeInTheDocument();
+    await textbox("Last day of treatment (optional)").fill("12/01/2026");
+    await save();
+    await expect
+      .element(page.getByText("Enter a date like 12/04/2026, today or later."))
+      .toBeVisible();
+    expect(routerNavigations()).toEqual([]);
+  });
+
+  test("in Portuguese, the amount is asked in the medicine's unit", async () => {
+    await show(<TreatmentLimitScreen medicineId={medicineId} />, {
+      locale: "pt-BR",
+      before: (local) => addAmoxicilina(local, { form: "liquid", stock: 100 }),
+    });
+    await expect.element(textbox("Parar quando restar, em mL (opcional)")).toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Salvar fim" })).toBeVisible();
+  });
+});

@@ -71,3 +71,7 @@ export function Level({
     </View>
   );
 }
+
+export function ColorDot({ color }: { color: PackColor }) {
+  return <View className={`size-7 rounded-full ${fills[color]}`} />;
+}

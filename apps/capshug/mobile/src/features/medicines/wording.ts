@@ -1,7 +1,8 @@
 import type { Medicine } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { formatAmount } from "./amounts.ts";
-import { formatDay, type CourseEnd } from "./course.ts";
+import { writeTime } from "../../ui/dates.ts";
+import { formatDay, localDate, type CourseEnd } from "./course.ts";
 import type { RunsOut } from "./supply.ts";
 
 function unitWord(t: Translate, unit: Exclude<Medicine["unit"], "count">, amount: number) {
@@ -48,9 +49,37 @@ export function howMuchLabel(
   t: Translate,
   unit: Medicine["unit"],
   keys: {
-    many: "refill.howMany" | "correctStock.howMany";
-    much: "refill.howMuch" | "correctStock.howMuch";
+    many:
+      | "refill.howMany"
+      | "correctStock.howMany"
+      | "medicineForm.stockHowMany"
+      | "courseEnd.stopAtMany";
+    much:
+      | "refill.howMuch"
+      | "correctStock.howMuch"
+      | "medicineForm.stockHowMuch"
+      | "courseEnd.stopAtMuch";
   },
 ) {
   return unit === "count" ? t(keys.many) : t(keys.much, { unit: t(`unit.${unit}`) });
+}
+
+export function doseLabel(t: Translate, unit: Medicine["unit"]) {
+  return unit === "count"
+    ? t("schedule.dose")
+    : t("schedule.doseIn", { unit: unitWord(t, unit, 2) });
+}
+
+export function pausedText(t: Translate, locale: Locale, endsAt: string | null) {
+  if (endsAt === null) return t("medicines.paused");
+  const resumes = new Date(endsAt);
+  const date = formatDay(localDate(resumes.getTime()), locale);
+  const hours = resumes.getHours();
+  const minutes = resumes.getMinutes();
+  if (hours === 0 && minutes === 0) return t("medicines.pausedUntil", { date });
+  const time = writeTime(
+    `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`,
+    locale,
+  );
+  return t("medicines.pausedUntilTime", { date, time });
 }

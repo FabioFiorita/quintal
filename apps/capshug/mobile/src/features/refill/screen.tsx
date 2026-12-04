@@ -15,7 +15,7 @@ import {
   type Typed,
 } from "../../ui/index.ts";
 import { formatPrice, priceField, readAmount, readPriceCents } from "../medicines/amounts.ts";
-import { WithMedicine } from "../medicines/medicine-form.tsx";
+import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../medicines/problems.ts";
 import { howMuchLabel } from "../medicines/wording.ts";
 import { deviceCurrency } from "./currency.ts";

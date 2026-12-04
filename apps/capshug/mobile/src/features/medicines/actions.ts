@@ -21,6 +21,10 @@ export function useMedicineActions() {
     Alert.alert(problemMessage(t, error), undefined, [{ text: t("medicines.close") }]);
 
   return {
+    edit: (medicine: Medicine) => router.push(`/medicines/${medicine.id}/edit`),
+    treatmentLimit: (medicine: Medicine) =>
+      router.push(`/medicines/${medicine.id}/treatment-limit`),
+    deleting: remove.isPending,
     refill: (medicine: Medicine) => router.push(`/medicines/${medicine.id}/refill`),
     correctStock: (medicine: Medicine) => router.push(`/medicines/${medicine.id}/stock`),
     canPause: (medicine: Medicine) => !medicine.finished,
@@ -29,9 +33,20 @@ export function useMedicineActions() {
     togglePause: (medicine: Medicine) =>
       medicine.status === "paused"
         ? resume.mutate(medicine.id, { onError: failed })
-        : pause.mutate({ medicineId: medicine.id, until: null }, { onError: failed }),
+        : Alert.alert(t("medicines.pauseHow", { name: medicine.name }), undefined, [
+            { text: t("medicines.cancel"), style: "cancel" },
+            {
+              text: t("medicines.pauseUntilResume"),
+              onPress: () =>
+                pause.mutate({ medicineId: medicine.id, until: null }, { onError: failed }),
+            },
+            {
+              text: t("medicines.pauseUntilDate"),
+              onPress: () => router.push(`/medicines/${medicine.id}/pause`),
+            },
+          ]),
     archive: (medicine: Medicine) => archive.mutate(medicine.id, { onError: failed }),
-    remove: (medicine: Medicine) =>
+    remove: (medicine: Medicine, onDeleted?: () => void) =>
       Alert.alert(
         t("medicines.deleteConfirm", { name: medicine.name }),
         t("medicines.deleteDetail"),
@@ -40,7 +55,7 @@ export function useMedicineActions() {
           {
             text: t("medicines.delete"),
             style: "destructive",
-            onPress: () => remove.mutate(medicine.id, { onError: failed }),
+            onPress: () => remove.mutate(medicine.id, { onSuccess: onDeleted, onError: failed }),
           },
         ],
       ),
