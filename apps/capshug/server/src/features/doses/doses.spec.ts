@@ -236,11 +236,11 @@ test("TOD-10: pending at +10 minutes, late at +40, missed once the next dose arr
   expect(states).toEqual(["pending", "late", "missed"]);
 });
 
-test("TOD-11: the job's function saves a dose past its window as missed, without a read", async () => {
+test("TOD-11: the scheduled job saves a dose past its window as missed, without a read", async () => {
   const token = await signUp();
   const made = await create(token, { schedules: [daily(["08:00", "20:00"])] });
   clock.now = "2026-12-04T23:00:00.000Z";
-  await server.recordMissedDoses();
+  await server.runJob();
   const rows = await server.doseRows(made.id);
   expect(
     rows.slice(0, 2).map(({ localDue, status, nextNotifyAt }) => [localDue, status, nextNotifyAt]),

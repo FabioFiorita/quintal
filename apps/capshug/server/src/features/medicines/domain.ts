@@ -46,6 +46,10 @@ export interface Person {
   timeZone: string;
 }
 
+export interface PersonToPlan extends Person {
+  hasMedicines: boolean;
+}
+
 export interface MedicineRecord {
   id: string;
   personId: string;
@@ -207,6 +211,8 @@ export interface RevisionChanges {
 
 export interface MedicineStore {
   selfPerson(accountId: string): Promise<Person | undefined>;
+  peopleToPlan(now: string, limit: number): Promise<PersonToPlan[]>;
+  setNextPlans(plans: { personId: string; nextPlanAt: string }[]): Promise<void>;
   insertSelfPerson(person: Person, createdAt: string): Promise<void>;
   medicines(accountId: string, dosesSince: string): Promise<MedicineState[]>;
   medicine(
@@ -365,6 +371,10 @@ function startOfToday(state: Pick<MedicineState, "timeZone">, now: string) {
 
 export function planAheadUntil(timeZone: string, now: string) {
   return startOfDay(addDays(localDateOf(now, timeZone), planAheadDays + 1), timeZone);
+}
+
+export function nextPlanAt(timeZone: string, now: string) {
+  return startOfDay(addDays(localDateOf(now, timeZone), 1), timeZone);
 }
 
 export function planMedicineDoses(

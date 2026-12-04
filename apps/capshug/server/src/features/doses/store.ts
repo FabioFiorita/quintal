@@ -27,9 +27,9 @@ export function doseRecordOf(row: DoseRecord): DoseRecord {
   return { ...row, label: row.label ?? null };
 }
 
-const boundParametersPerQuery = 100;
+export const boundParametersPerQuery = 100;
 
-function chunks<Item>(items: Item[], size: number) {
+export function chunks<Item>(items: Item[], size: number) {
   return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
     items.slice(index * size, (index + 1) * size),
   );
@@ -227,13 +227,23 @@ export function doseStore(binding: D1Database): DoseStore {
         movementFor(dose.id, movementId, quantity, 1),
       ]);
     },
-    async recordMissed(now, accountId) {
+    async recordMissed(now, scope) {
       const due = and(eq(doses.status, "pending"), lte(doses.missedAfter, now));
       await db
         .update(doses)
         .set({ status: "missed", nextNotifyAt: null, updatedAt: now })
         .where(
-          accountId === undefined ? due : and(due, inArray(doses.medicineId, ownedBy(accountId))),
+          "accountId" in scope
+            ? and(due, inArray(doses.medicineId, ownedBy(scope.accountId)))
+            : inArray(
+                doses.sequence,
+                db
+                  .select({ sequence: doses.sequence })
+                  .from(doses)
+                  .where(due)
+                  .orderBy(asc(doses.missedAfter))
+                  .limit(scope.limit),
+              ),
         );
     },
   };

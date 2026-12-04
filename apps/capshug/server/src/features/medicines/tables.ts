@@ -21,6 +21,8 @@ import {
 } from "@capshug/contracts";
 import { user } from "@quintal/auth/server";
 
+const planNow = "1970-01-01T00:00:00.000Z";
+
 export const people = sqliteTable(
   "people",
   {
@@ -34,9 +36,11 @@ export const people = sqliteTable(
     timeZone: text("time_zone").notNull(),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
+    nextPlanAt: text("next_plan_at").notNull().default(planNow),
   },
   (table) => [
     index("people_account").on(table.accountId),
+    index("people_next_plan").on(table.nextPlanAt),
     uniqueIndex("people_one_self")
       .on(table.accountId)
       .where(sql`${table.isSelf} = 1`),
