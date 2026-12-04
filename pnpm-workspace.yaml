@@ -42,7 +42,7 @@ catalog:
   expo-crypto: 58.0.9
   expo-dev-client: 58.0.22
   expo-font: 58.0.12
-  "@expo-google-fonts/schibsted-grotesk": 0.4.2
+  "@expo-google-fonts/figtree": 0.4.1
   expo-clipboard: 58.0.4
   expo-haptics: 58.0.8
   expo-linking: 58.0.17

@@ -11,7 +11,9 @@ test("serves the web app's built files with their types", () => {
     contentType: "text/javascript",
   });
   expect(rendererFile("/assets/index-a1B2.css").contentType).toBe("text/css");
-  expect(rendererFile("/fonts/schibsted-grotesk-latin.woff2").contentType).toBe("font/woff2");
+  expect(rendererFile("/assets/figtree-latin-wght-normal-a1B2.woff2").contentType).toBe(
+    "font/woff2",
+  );
   expect(rendererFile("/favicon.svg").contentType).toBe("image/svg+xml");
 });
 

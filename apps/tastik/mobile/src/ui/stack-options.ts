@@ -1,5 +1,6 @@
 import type { NativeStackNavigationOptions } from "expo-router";
 import { useCSSVariable } from "uniwind";
+import { fontFamily } from "./font.ts";
 
 export function useStackOptions(): NativeStackNavigationOptions {
   const [background, foreground] = useCSSVariable(["--color-background", "--color-foreground"]);
@@ -11,8 +12,8 @@ export function useStackOptions(): NativeStackNavigationOptions {
     headerStyle: { backgroundColor: color(background) },
     headerLargeStyle: { backgroundColor: color(background) },
     headerTintColor: color(foreground),
-    headerTitleStyle: { fontFamily: "Schibsted Grotesk", color: color(foreground) },
-    headerLargeTitleStyle: { fontFamily: "Schibsted Grotesk", color: color(foreground) },
+    headerTitleStyle: { fontFamily, color: color(foreground) },
+    headerLargeTitleStyle: { fontFamily, color: color(foreground) },
     contentStyle: { backgroundColor: color(background) },
   };
 }
