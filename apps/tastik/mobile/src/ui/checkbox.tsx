@@ -1,5 +1,5 @@
 import { Pressable, View } from "react-native";
-import { Icon } from "./icon.tsx";
+import { Icon } from "@quintal/ui/mobile";
 
 export function Checkbox({
   checked,

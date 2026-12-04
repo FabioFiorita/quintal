@@ -1,0 +1,30 @@
+import type { Medicine } from "@capshug/contracts";
+import { Sheet, SheetOption, useLanguage } from "../../ui/index.ts";
+import type { MedicineActions } from "./actions.ts";
+
+export function ActionsSheet({
+  medicine,
+  actions,
+  onClose,
+}: {
+  medicine: Medicine;
+  actions: MedicineActions;
+  onClose: () => void;
+}) {
+  const { t } = useLanguage();
+  const act = (action: (medicine: Medicine) => void) => () => {
+    onClose();
+    action(medicine);
+  };
+  return (
+    <Sheet open title={medicine.name} closeLabel={t("medicines.close")} onClose={onClose}>
+      <SheetOption label={t("medicines.refill")} onPress={act(actions.refill)} />
+      <SheetOption label={t("medicines.correctStock")} onPress={act(actions.correctStock)} />
+      {actions.canPause(medicine) ? (
+        <SheetOption label={actions.pauseLabel(medicine)} onPress={act(actions.togglePause)} />
+      ) : null}
+      <SheetOption label={t("medicines.archive")} onPress={act(actions.archive)} />
+      <SheetOption label={t("medicines.delete")} danger onPress={act(actions.remove)} />
+    </Sheet>
+  );
+}

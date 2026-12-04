@@ -28,12 +28,12 @@ printf '["%s"]' "<agent-device path from device_open>" > ".verify/$run-driver.js
 v bind ".verify/$run-driver.json"
 v open
 v snapshot
-v screenshot "$e/account-en-light.png"
+v screenshot "$e/medicines-en-light.png"
 v integrations
 v language pt-BR
 v open
 v scheme dark
-v screenshot "$e/account-pt-br-dark.png"
+v screenshot "$e/medicines-pt-br-dark.png"
 v scheme light
 v language en
 v close
@@ -45,7 +45,9 @@ If Expo opens its development menu on first launch, use `v tap Close`.
 `features` prints what the app's code defines: its screens, each language's titles,
 the analytics events and the error report fields. In development the app uses the
 local client and integrations: it starts signed in as `you@example.com`, whose
-password is `a-local-password`, and `integrations` prints the analytics events and
+password is `a-local-password`, with the sample medicines in
+`apps/capshug/mobile/src/development-medicines.ts`, one for each state the Medicines
+screen shows. `integrations` prints the analytics events and
 error reports it recorded, read from the app's log. Account emails, such as the reset
 link, are written to the log with the `CAPSHUG_ACCOUNT_EMAIL` prefix.
 
@@ -53,19 +55,31 @@ link, are written to the log with the `CAPSHUG_ACCOUNT_EMAIL` prefix.
 
 Check each entry in English and Brazilian Portuguese, light and dark.
 
-| Screen                             | Check                                                                                                                                                    |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Account (`/`)                      | Shows the signed-in email and whether it's confirmed.                                                                                                    |
-| Account → Turn on two-step sign-in | Asks for the password, shows the key and the authenticator link, takes code `123456`, then shows the backup codes. Turn off asks for the password again. |
-| Account → Sign out                 | Asks first; Cancel keeps you signed in; Sign out opens the sign-in screen.                                                                               |
-| Account → Sign out everywhere      | Asks first, then opens the sign-in screen.                                                                                                               |
-| Account → Delete account           | Says it deletes every medicine, dose and refill and can't be undone, offers only Cancel and Delete account, then opens the sign-in screen.               |
-| Sign in                            | A wrong password says the email and password don't match; the local password opens Account; analytics records `signed_in`.                               |
-| Sign in → Create an account        | A new email opens Account with the email unconfirmed; a taken email says so under the field.                                                             |
-| Sign in → Forgot password?         | Says a link is on its way and logs the reset email. The page that sets the new password isn't built yet, so the link itself can't be checked.            |
-| Sign in with two-step on           | Asks for the code after the password; a wrong code says so; `123456` opens Account.                                                                      |
+| Screen                             | Check                                                                                                                                                                                                                                         |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Medicines (`/`)                    | Each sample medicine is a pack. Losartana shows 24 full and 6 popped bubbles. Vitamina D (90), the syrup (mL), the cream (g) and Aerolin (puffs) show a level.                                                                                |
+| Medicines, running low             | Metformina (9 left, twice a day) has an amber border, "Stock runs out in 4 days" and Refill. Omeprazol says "Out of stock" with Refill.                                                                                                       |
+| Medicines, states                  | Dipirona says "Not counting". Clonazepam says "Paused" with a faded pack. Prednisona says "Treatment finished". Amoxicilina says "Treatment ends" with its last day and the days left.                                                        |
+| Medicines, long name and many      | The long Losartana Potássica name wraps to two lines, and the list scrolls through every sample.                                                                                                                                              |
+| Medicines, order                   | Scheduled medicines come first, then as-needed, paused and finished ones by name. This version can't work out dose times yet (#209), so scheduled medicines are in name order here; the server sorts them by next dose.                       |
+| Medicines → long press or ⋯        | Offers Refill, Correct stock, Pause (Resume when paused), Archive and Delete. Archive takes the pack off the list. Delete asks first.                                                                                                         |
+| Medicines → swipe left on a pack   | Offers Pause or Resume, Archive and Delete. Delete asks first.                                                                                                                                                                                |
+| Medicines → Refill                 | Asks how many (in mL for the syrup), the purchase date (today to start with) and an optional price in the phone's currency. After a priced refill, the next one offers the same price. Refill 30 on Metformina turns its pack back to normal. |
+| Medicines → Correct stock          | Starts with the current count. Saving 12 on Losartana shows 12 full and 18 popped bubbles and "Stock runs out in 12 days".                                                                                                                    |
+| Medicines offline                  | Turn off the emulator's network: the list stays, a note says refills and other changes need a connection, and Archive says it needs one.                                                                                                      |
+| Medicines → account button         | Opens Account.                                                                                                                                                                                                                                |
+| Account                            | Shows the signed-in email and whether it's confirmed.                                                                                                                                                                                         |
+| Account → Turn on two-step sign-in | Asks for the password, shows the key and the authenticator link, takes code `123456`, then shows the backup codes. Turn off asks for the password again.                                                                                      |
+| Account → Sign out                 | Asks first; Cancel keeps you signed in; Sign out opens the sign-in screen.                                                                                                                                                                    |
+| Account → Sign out everywhere      | Asks first, then opens the sign-in screen.                                                                                                                                                                                                    |
+| Account → Delete account           | Says it deletes every medicine, dose and refill and can't be undone, offers only Cancel and Delete account, then opens the sign-in screen.                                                                                                    |
+| Sign in                            | A wrong password says the email and password don't match; the local password opens Medicines; analytics records `signed_in`.                                                                                                                  |
+| Sign in → Create an account        | A new email opens Medicines, and Account shows the email unconfirmed; a taken email says so under the field.                                                                                                                                  |
+| Sign in → Forgot password?         | Says a link is on its way and logs the reset email. The page that sets the new password isn't built yet, so the link itself can't be checked.                                                                                                 |
+| Sign in with two-step on           | Asks for the code after the password; a wrong code says so; `123456` opens Medicines.                                                                                                                                                         |
 
-Today, Medicines and the paywall aren't built yet.
+Today and the paywall aren't built yet. Taking a dose isn't in the local client, so
+"Take on Today → a popped bubble" waits for Today; Correct stock down shows popped bubbles meanwhile.
 
 Keep screenshots and recordings outside the run directory, and attach them to the PR
 with `gh pr create --attach`; never commit them.

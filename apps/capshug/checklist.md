@@ -243,9 +243,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### MED-6 Quick actions on a pack
 
-- Does: A long press offers Edit, Refill, Treatment limit, Pause or Resume, Archive and Delete; a swipe offers Pause or Resume, Archive and Delete.
+- Does: A long press offers Edit, Refill, Correct stock, Treatment limit, Pause or Resume, Archive and Delete; a swipe offers Pause or Resume, Archive and Delete.
 - Surfaces: ios
-- Check: phone: long-press a pack → all six actions → Archive moves it out of the list.
+- Check: phone: long-press a pack → all seven actions → Archive moves it out of the list.
 
 ## Schedules
 

@@ -4,10 +4,11 @@ import { CapshugClientProvider, createCapshugQueryClient, useSession } from "@ca
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
-import type { ReactNode } from "react";
+import { Suspense, use, type ReactNode } from "react";
 import { problemMessage } from "../features/account/problems.ts";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
+import { followNetwork, restoreOffline } from "../offline.ts";
 import { startClient } from "../server.ts";
 import {
   AppRoot,
@@ -27,10 +28,13 @@ const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
 const integrations = startIntegrations();
 reportUncaughtErrors(integrations.reporting);
 refetchWhenAppReturns();
-const client = startClient();
+followNetwork();
+const { client, keepsData } = startClient();
 const queryClient = createCapshugQueryClient(client);
+const restored = restoreOffline(queryClient, keepsData);
 
 function Navigator() {
+  use(restored);
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
   const session = useSession();
@@ -58,7 +62,26 @@ function Navigator() {
       <Stack.Protected guard={signedIn} redirectTo="/sign-in">
         <Stack.Screen
           name="index"
-          options={{ title: t("account.title") }}
+          options={{ title: t("medicines.title") }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "medicines", locale }) }}
+        />
+        <Stack.Screen
+          name="medicines/[medicineId]/refill"
+          options={{ title: t("refill.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "refill", locale }) }}
+        />
+        <Stack.Screen
+          name="medicines/[medicineId]/stock"
+          options={{
+            title: t("correctStock.title"),
+            presentation: "modal",
+            headerLargeTitle: false,
+          }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "correct-stock", locale }) }}
+        />
+        <Stack.Screen
+          name="account"
+          options={{ title: t("account.title"), presentation: "modal", headerLargeTitle: false }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "account", locale }) }}
         />
       </Stack.Protected>
@@ -80,10 +103,17 @@ function Providers({ children }: { children: ReactNode }) {
   );
 }
 
+function Starting() {
+  const { t } = useLanguage();
+  return <Loading label={t("app.title")} />;
+}
+
 export default function RootLayout() {
   return (
     <Providers>
-      <Navigator />
+      <Suspense fallback={<Starting />}>
+        <Navigator />
+      </Suspense>
     </Providers>
   );
 }

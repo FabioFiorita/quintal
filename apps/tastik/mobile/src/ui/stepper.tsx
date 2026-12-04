@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
-import { Icon } from "./icon.tsx";
+import { Icon } from "@quintal/ui/mobile";
 
 function StepButton({
   label,

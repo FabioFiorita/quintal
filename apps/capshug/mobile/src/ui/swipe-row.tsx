@@ -1,0 +1,49 @@
+import type { ReactNode } from "react";
+import { Pressable, Text as NativeText, View } from "react-native";
+import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
+
+export interface SwipeAction {
+  readonly label: string;
+  readonly danger?: boolean;
+  readonly onPress: () => void;
+}
+
+export function SwipeRow({
+  actions,
+  children,
+}: {
+  actions: readonly SwipeAction[];
+  children: ReactNode;
+}) {
+  return (
+    <ReanimatedSwipeable
+      friction={2}
+      rightThreshold={40}
+      overshootRight={false}
+      renderRightActions={(_progress, _translation, swipeable) => (
+        <View className="flex-row gap-2 pl-2">
+          {actions.map(({ label, danger = false, onPress }) => (
+            <Pressable
+              key={label}
+              accessibilityRole="button"
+              accessibilityLabel={label}
+              onPress={() => {
+                swipeable.close();
+                onPress();
+              }}
+              className={`w-22 items-center justify-center rounded-2xl px-2 ${danger ? "bg-destructive" : "bg-muted active:opacity-80"}`}
+            >
+              <NativeText
+                className={`text-center font-sans text-[15px] font-semibold ${danger ? "text-primary-foreground" : "text-foreground"}`}
+              >
+                {label}
+              </NativeText>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    >
+      {children}
+    </ReanimatedSwipeable>
+  );
+}

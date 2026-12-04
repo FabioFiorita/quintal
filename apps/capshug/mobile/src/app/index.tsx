@@ -1,1 +1,1 @@
-export { AccountScreen as default } from "../features/account/screen.tsx";
+export { MedicinesScreen as default } from "../features/medicines/screen.tsx";

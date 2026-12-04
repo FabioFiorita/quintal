@@ -405,6 +405,16 @@ export const medicineSchema = z.object({
   alert: z.enum(alertKinds),
   lowStockDays: z.int(),
   stock: z.number().nullable().describe("The total of the stock record; null when not counted."),
+  packSize: z
+    .number()
+    .nullable()
+    .describe(
+      "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted.",
+    ),
+  lastPrice: z
+    .object({ priceCents: z.int(), currency: z.string() })
+    .nullable()
+    .describe("The price of the latest refill that had one, offered on the next refill."),
   courseEndsAt: instant.nullable(),
   courseEndsAtStock: z.number().nullable(),
   finished: z.boolean().describe("The course end date passed or the stock reached its end amount."),

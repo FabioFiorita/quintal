@@ -49,6 +49,29 @@ export function testCapshugDoses(
       };
     }
 
+    test("MED-5: by next dose, then as-needed and paused", async () => {
+      await client.createMedicine(
+        medicine({ name: "Eight", schedules: [daily(client.newId(), ["08:00"])] }),
+      );
+      await client.createMedicine(
+        medicine({ name: "Seven", schedules: [daily(client.newId(), ["07:00"])] }),
+      );
+      await client.createMedicine(
+        medicine({ name: "As needed", schedules: [asNeeded(client.newId())] }),
+      );
+      const paused = await client.createMedicine(
+        medicine({ name: "A paused one", schedules: [daily(client.newId(), ["06:00"])] }),
+      );
+      await client.pauseMedicine(paused.id, { until: null });
+      const listed = await client.listMedicines();
+      expect(listed.map(({ name, nextDoseAt }) => [name, nextDoseAt])).toEqual([
+        ["Seven", "2026-12-04T10:00:00.000Z"],
+        ["Eight", "2026-12-04T11:00:00.000Z"],
+        ["As needed", null],
+        ["A paused one", null],
+      ]);
+    });
+
     test("Today groups the day's doses by time and counts what's left", async () => {
       for (const name of ["A", "B"]) await client.createMedicine(medicine({ name }));
       await client.createMedicine(
@@ -107,8 +130,8 @@ export function testCapshugDoses(
         ["taken", takenAt, "on_time", 2],
         ["taken", takenAt, "on_time", 2],
       ]);
-      expect(changes.medicines.map(({ id, stock }) => [id, stock])).toEqual(
-        made.map(({ id }) => [id, 9]),
+      expect(changes.medicines.map(({ id, stock, packSize }) => [id, stock, packSize])).toEqual(
+        made.map(({ id }) => [id, 9, 10]),
       );
       const day = await client.day(today);
       expect(day).toMatchObject({ groups: [], left: 0 });
@@ -143,10 +166,10 @@ export function testCapshugDoses(
       expect(skipped.doses).toMatchObject([{ status: "skipped", takenAt: null, timing: null }]);
       expect(skipped.medicines).toMatchObject([{ id: made.id, stock: 5 }]);
       const taken = await client.takeDoses({ doses: versions([evening!]), takenAt: start });
-      expect(taken.medicines).toMatchObject([{ stock: 4 }]);
+      expect(taken.medicines).toMatchObject([{ stock: 4, packSize: 5 }]);
       const undone = await client.undoDoses({ doses: versions(taken.doses) });
       expect(undone.doses).toMatchObject([{ id: evening!.id, status: "pending", takenAt: null }]);
-      expect(undone.medicines).toMatchObject([{ stock: 5 }]);
+      expect(undone.medicines).toMatchObject([{ stock: 5, packSize: 5 }]);
     });
 
     test("an as-needed dose is recorded with its amount, once per id, and Undo deletes it", async () => {
