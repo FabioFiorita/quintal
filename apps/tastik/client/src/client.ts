@@ -8,9 +8,9 @@ import type {
   TwoFactorCode,
   TwoFactorSetup,
 } from "@quintal/auth/contracts";
+import type { Subscription } from "@quintal/subscriptions/contracts";
 import type {
   CreateItem,
-  Subscription,
   CreateList,
   Item,
   List,

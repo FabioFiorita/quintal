@@ -23,6 +23,7 @@
     "@hono/zod-openapi": "catalog:",
     "@quintal/auth": "workspace:*",
     "@quintal/email": "workspace:*",
+    "@quintal/subscriptions": "workspace:*",
     "@tastik/contracts": "workspace:*",
     "@tastik/i18n": "workspace:*",
     "better-auth": "catalog:",

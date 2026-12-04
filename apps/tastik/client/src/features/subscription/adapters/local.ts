@@ -1,4 +1,5 @@
-import type { ApiErrorCode, Subscription } from "@tastik/contracts";
+import type { Subscription } from "@quintal/subscriptions/contracts";
+import type { ApiErrorCode } from "@tastik/contracts";
 import { TastikApiError } from "../../../errors.ts";
 
 export interface LocalSubscriptionOptions {

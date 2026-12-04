@@ -119,9 +119,10 @@ export {
 } from "./features/lists/update-list.ts";
 export { searchable, searchQueryOptions, useSearch } from "./features/lists/search.ts";
 export { TastikClientProvider, useNewId, useTastikClient } from "./provider.ts";
-export { purchasesUserId, type PurchasesUserId } from "./features/subscription/purchases-user.ts";
+export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
 export {
   refreshSubscriptionMutationOptions,
+  subscriptionQueryOptions,
   useRefreshSubscription,
-} from "./features/subscription/refresh-subscription.ts";
-export { subscriptionQueryOptions, useSubscription } from "./features/subscription/subscription.ts";
+  useSubscription,
+} from "./features/subscription/subscription.ts";

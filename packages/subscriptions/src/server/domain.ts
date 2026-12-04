@@ -1,9 +1,9 @@
-export type SubscriptionsErrorCode = "subscription_required" | "subscription_check_failed";
+import type { SubscriptionErrorCode } from "../contracts/codes.pure.ts";
 
 export class SubscriptionsError extends Error {
-  readonly code: SubscriptionsErrorCode;
+  readonly code: SubscriptionErrorCode;
 
-  constructor(code: SubscriptionsErrorCode) {
+  constructor(code: SubscriptionErrorCode) {
     super(code);
     this.name = "SubscriptionsError";
     this.code = code;
@@ -24,9 +24,13 @@ export interface SubscriptionStore {
   save(accountId: string, subscription: StoredSubscription): Promise<void>;
 }
 
+export interface RevenueCat {
+  entitlement: (accountId: string) => Promise<Entitlement>;
+}
+
 export interface SubscriptionsContext {
   store: SubscriptionStore;
-  entitlement: (accountId: string) => Promise<Entitlement>;
+  revenueCat: RevenueCat;
   now: () => string;
 }
 
@@ -40,7 +44,7 @@ function stillActive(subscription: Entitlement, now: number) {
 }
 
 async function checkStore(context: SubscriptionsContext, accountId: string) {
-  const entitlement = await context.entitlement(accountId);
+  const entitlement = await context.revenueCat.entitlement(accountId);
   const checked = { ...entitlement, checkedAt: context.now() };
   await context.store.save(accountId, checked);
   return entitlement;

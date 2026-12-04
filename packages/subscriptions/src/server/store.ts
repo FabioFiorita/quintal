@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/d1";
+import { drizzle, type AnyD1Database } from "drizzle-orm/d1";
 import type { SubscriptionStore } from "./domain.ts";
 import { subscriptions } from "./tables.ts";
 
-export function subscriptionStore(binding: D1Database): SubscriptionStore {
+export function subscriptionStore(binding: AnyD1Database): SubscriptionStore {
   const db = drizzle(binding);
   return {
     async get(accountId) {

@@ -2,8 +2,7 @@ import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { createLocalTastikClient } from "../lists/adapters/local.ts";
 import { listsQueryOptions } from "../lists/lists.ts";
-import { refreshSubscriptionMutationOptions } from "./refresh-subscription.ts";
-import { subscriptionQueryOptions } from "./subscription.ts";
+import { refreshSubscriptionMutationOptions, subscriptionQueryOptions } from "./subscription.ts";
 
 test("after a purchase, refreshing the subscription reopens the lists behind the paywall", async () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

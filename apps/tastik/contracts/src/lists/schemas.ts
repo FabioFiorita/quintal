@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { accountErrorCodes } from "@quintal/auth/contracts";
-import { subscriptionErrorCodes } from "../subscriptions/schemas.ts";
+import { subscriptionErrorCodes } from "@quintal/subscriptions/contracts";
 
 export const listKinds = ["simple", "stepper", "calculator", "kanban", "multi"] as const;
 export const itemKinds = ["simple", "stepper", "calculator", "kanban"] as const;

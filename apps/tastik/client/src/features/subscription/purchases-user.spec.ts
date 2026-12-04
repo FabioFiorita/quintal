@@ -1,6 +1,6 @@
 import { expect, expectTypeOf, test } from "vitest";
 import { createLocalTastikClient } from "../lists/adapters/local.ts";
-import { purchasesUserId, type PurchasesUserId } from "./purchases-user.ts";
+import { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
 
 test("the store knows a purchase by the account id the server checks", async () => {
   const session = await createLocalTastikClient().session();

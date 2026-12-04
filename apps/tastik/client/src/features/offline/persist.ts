@@ -1,10 +1,10 @@
 import { sessionSchema } from "@quintal/auth/contracts";
+import { subscriptionSchema } from "@quintal/subscriptions/contracts";
 import {
   accountPreferencesSchema,
   createItemSchema,
   listDetailSchema,
   listsSchema,
-  subscriptionSchema,
   updateItemSchema,
 } from "@tastik/contracts";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
