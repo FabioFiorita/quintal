@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { KeyboardAvoidingView, Pressable, View } from "react-native";
 import ReorderableList, { useReorderableDrag } from "react-native-reorderable-list";
-import { Icon } from "./icon.tsx";
+import { Icon } from "@quintal/ui/mobile";
 
 export function ReorderableListScreen<Entry>({
   entries,

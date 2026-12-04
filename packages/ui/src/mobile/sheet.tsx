@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 import { Modal, Pressable, ScrollView, Text as NativeText, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { withUniwind } from "uniwind";
 import { Icon } from "./icon.tsx";
-import { Text } from "@quintal/ui/mobile";
+import { Text } from "./text.tsx";
+
+const Panel = withUniwind(SafeAreaView);
 
 export function Sheet({
   open,
@@ -17,7 +20,6 @@ export function Sheet({
   onClose: () => void;
   children: ReactNode;
 }) {
-  const insets = useSafeAreaInsets();
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 justify-end">
@@ -27,10 +29,10 @@ export function Sheet({
           onPress={onClose}
           className="absolute inset-0 bg-foreground/30 dark:bg-background/70"
         />
-        <View
+        <Panel
+          edges={["bottom"]}
           accessibilityViewIsModal
-          className="max-h-[85%] rounded-t-4xl border border-border bg-card px-4 pt-4"
-          style={{ paddingBottom: insets.bottom + 12 }}
+          className="max-h-[85%] rounded-t-4xl border border-border bg-card px-4 pt-4 pb-3"
         >
           <View className="flex-row items-center justify-between pb-2 pl-2">
             <Text variant="heading">{title}</Text>
@@ -51,7 +53,7 @@ export function Sheet({
           >
             {children}
           </ScrollView>
-        </View>
+        </Panel>
       </View>
     </Modal>
   );
