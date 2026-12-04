@@ -196,6 +196,7 @@ function ItemForm({
   const newId = useNewId();
   const form = useRef<HTMLFormElement>(null);
   useShortcut("mod+s", () => form.current?.requestSubmit(), { layer: form });
+  const [original] = useState(item);
   const [before] = useState(() => draftOf(item, list, tagId));
   const [draft, setDraft] = useState(before);
   const [problems, setProblems] = useState<{ name?: boolean; url?: boolean; number?: boolean }>({});
@@ -231,7 +232,7 @@ function ItemForm({
       else onClose();
       return;
     }
-    const parsed = updateItemSchema.safeParse(changesFrom(item, before, draft));
+    const parsed = updateItemSchema.safeParse(changesFrom(original ?? item, before, draft));
     if (!parsed.success) return check(parsed.error.issues);
     update.mutate(
       { listId: list.id, itemId: item.id, changes: parsed.data },
