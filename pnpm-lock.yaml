@@ -192,9 +192,9 @@ catalogs:
     '@better-auth/expo':
       specifier: 1.7.29
       version: 1.7.29
-    '@expo-google-fonts/schibsted-grotesk':
-      specifier: 0.4.2
-      version: 0.4.2
+    '@expo-google-fonts/figtree':
+      specifier: 0.4.1
+      version: 0.4.1
     '@fontsource-variable/figtree':
       specifier: 5.3.0
       version: 5.3.0
@@ -653,9 +653,9 @@ importers:
       '@better-auth/expo':
         specifier: 'catalog:'
         version: 1.7.29(d008e190034326694464b4a50a6e207d)
-      '@expo-google-fonts/schibsted-grotesk':
+      '@expo-google-fonts/figtree':
         specifier: 'catalog:'
-        version: 0.4.2
+        version: 0.4.1
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
@@ -2656,8 +2656,8 @@ packages:
     resolution: {integrity: sha512-yL/sLrpmtDaFEiUj1osRP4TI2MDz1AddJL+jZ7KSqvBuliN4xqYY54IfdN8qD8Toa6g1iloph1fxQNkjOxrrpQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@expo-google-fonts/schibsted-grotesk@0.4.2':
-    resolution: {integrity: sha512-OqscHDqXmG/noftZFsGvGXiYoJGIZ1HFKXO7dNNEuitIKVA/qzNhrfoBK7upnxsVlC/AubnYEWeTS5QNw2A+HA==}
+  '@expo-google-fonts/figtree@0.4.1':
+    resolution: {integrity: sha512-6IQQddGeR3yZBSwiIjy2kd1gA+5s2esF8JAFw6M1qqU4RUlj4Zxkw9J+gixAtZFgd+QIS875EPHqeYlpaRcCRw==}
 
   '@expo/cli@58.1.22':
     resolution: {integrity: sha512-4hZuA2DkV7dQyXkOk0Ek1NzePRGRTxy6bFQqK12k8xYSsv1R5nGLiAu8kDWyNuA9BP4ORN7vOfkuTUnMGRhS6Q==}
@@ -11206,7 +11206,7 @@ snapshots:
     dependencies:
       '@types/json-schema': 7.0.15
 
-  '@expo-google-fonts/schibsted-grotesk@0.4.2': {}
+  '@expo-google-fonts/figtree@0.4.1': {}
 
   '@expo/cli@58.1.22(45cfbec97ab233151860c328579abcab)':
     dependencies:

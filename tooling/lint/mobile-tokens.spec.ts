@@ -10,6 +10,7 @@ import {
 const web = `@import "tailwindcss";
 
 @theme inline {
+  --font-sans: "Figtree Variable", sans-serif;
   --color-background: var(--background);
   --color-primary: var(--primary);
   --radius-2xl: calc(var(--radius) * 1.8);
@@ -54,7 +55,7 @@ const phone = `@import "tailwindcss";
 }
 
 @theme {
-  --font-sans: "Schibsted Grotesk";
+  --font-sans: "Figtree";
 }
 `;
 
@@ -128,4 +129,14 @@ test("reads the phone theme's light and dark backgrounds", () => {
       "src/ui/theme.css",
     ),
   ).toThrow("The preset in src/ui/theme.css has no light --background.");
+});
+
+test("reports a phone font that isn't the web preset's", () => {
+  expect(problems(phone.replace('"Figtree"', '"Schibsted Grotesk"'))).toEqual([
+    {
+      line: 28,
+      message:
+        "--font-sans (@theme) is Schibsted Grotesk, the web preset's font is Figtree. Embed the preset's font in the phone app and name it in --font-sans.",
+    },
+  ]);
 });
