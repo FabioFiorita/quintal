@@ -1,4 +1,4 @@
-import { placement, useMoveItem } from "@tastik/client";
+import { attachmentBadge, placement, useMoveItem } from "@tastik/client";
 import type { Item, ListDetail } from "@tastik/contracts";
 import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -58,6 +58,7 @@ export function ManualRows({
               <ItemRow
                 key={id}
                 item={item}
+                attachments={attachmentBadge(list.attachments, item.id)}
                 addedBy={addedByName(list, item, me)}
                 hideCheckbox={list.hideCheckboxes}
                 reorderHint={hint}

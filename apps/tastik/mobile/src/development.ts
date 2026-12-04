@@ -1,8 +1,7 @@
 import { createAnalytics } from "./integrations/analytics/events.ts";
-import {
-  createLocalAnalytics,
-  createLocalErrorReporting,
-} from "@quintal/integrations/mobile/local";
+import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import { errorContextSchema } from "@quintal/integrations/mobile";
+import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import type { TastikClient } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import { createLocalTastikClient } from "@tastik/client/local";
@@ -17,11 +16,11 @@ export function developmentPurchases(locale: Locale) {
   return createLocalPurchases({ locale, onBought: () => localClient?.subscribe() }).purchases;
 }
 
-export function developmentIntegrations(): Omit<Integrations, "purchases"> {
+export function developmentIntegrations(): Omit<Integrations, "purchases" | "files"> {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`TASTIK_ANALYTICS ${JSON.stringify(entry)}`),
   );
-  const { reporting } = createLocalErrorReporting(({ error, where, fatal }) =>
+  const { reporting } = createLocalErrorReporting(errorContextSchema, ({ error, where, fatal }) =>
     console.info(`TASTIK_ERROR ${JSON.stringify({ message: error.message, where, fatal })}`),
   );
   const { haptics } = createLocalHaptics((event) =>

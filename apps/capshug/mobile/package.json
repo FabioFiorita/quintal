@@ -19,6 +19,7 @@
     "@quintal/integrations": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@react-native-async-storage/async-storage": "catalog:",
+    "@react-native-community/datetimepicker": "catalog:",
     "@tanstack/react-query": "catalog:",
     "expo": "catalog:",
     "expo-constants": "catalog:",

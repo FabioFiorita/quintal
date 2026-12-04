@@ -1,16 +1,37 @@
-import type { ReactNode } from "react";
-import { KeyboardAvoidingView, ScrollView } from "react-native";
+import { useRef, useState, type ReactNode } from "react";
+import {
+  KeyboardAvoidingView,
+  ScrollView,
+  View,
+  type HostInstance,
+  type ScrollViewInstance,
+} from "react-native";
+import { useRevealProblems } from "../ui/hooks/use-reveal-problems.ts";
+import { ProblemSpotsContext, type ProblemSpots } from "./form-problems.ts";
 
-export function FormScreen({ children }: { children: ReactNode }) {
+export function FormScreen({
+  children,
+  failedSaves = 0,
+}: {
+  children: ReactNode;
+  failedSaves?: number;
+}) {
+  const scroll = useRef<ScrollViewInstance>(null);
+  const content = useRef<HostInstance>(null);
+  const [spots] = useState<ProblemSpots>(() => new Set());
+  useRevealProblems(failedSaves, scroll, content, spots);
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
       <ScrollView
+        ref={scroll}
         className="flex-1"
-        contentContainerClassName="gap-5 px-5 pt-5 pb-10"
+        contentContainerClassName="px-5 pt-5 pb-10"
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
-        {children}
+        <View ref={content} className="gap-5">
+          <ProblemSpotsContext value={spots}>{children}</ProblemSpotsContext>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );

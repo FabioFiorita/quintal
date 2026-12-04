@@ -19,7 +19,7 @@ function planLine(plan: Plan) {
 
 export function PaywallScreen() {
   const { t } = useLanguage();
-  const { purchases } = useIntegrations();
+  const { analytics, purchases } = useIntegrations();
   const { next } = route.useSearch();
   const router = useRouter();
   const session = useSession().data;
@@ -31,21 +31,29 @@ export function PaywallScreen() {
   });
   const refresh = useRefreshSubscription();
   const buying = useMutation({
-    mutationFn: async (planId: string) => {
+    mutationFn: async (plan: Plan) => {
       if (!user) throw new Error("A purchase needs a signed-in account.");
-      return purchases.buy(user, planId);
+      analytics.purchaseStarted({ period: plan.period });
+      return purchases.buy(user, plan.id);
     },
-    onSuccess: (outcome) => {
-      if (outcome === "bought") checkAgain();
+    onSuccess: (outcome, plan) => {
+      if (outcome !== "bought") return;
+      analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
+      openListsOnceSubscribed();
     },
   });
 
-  function checkAgain() {
+  function openListsOnceSubscribed(onChecked?: (active: boolean) => void) {
     refresh.mutate(undefined, {
       onSuccess: (subscription) => {
+        onChecked?.(subscription.active);
         if (subscription.active) void router.navigate({ href: next ?? "/", replace: true });
       },
     });
+  }
+
+  function checkAgain() {
+    openListsOnceSubscribed((active) => analytics.subscriptionChecked({ active }));
   }
 
   const busy = buying.isPending || refresh.isPending;
@@ -58,7 +66,7 @@ export function PaywallScreen() {
         : undefined;
 
   return (
-    <AppPage title={t("paywall.title")}>
+    <AppPage title={t("paywall.title")} hideReadOnlyNote>
       <p className="text-muted-foreground">{t("price.title")}</p>
       {plans.isPending ? (
         <Alert role="status">
@@ -89,7 +97,7 @@ export function PaywallScreen() {
                     type="button"
                     variant={plan.period === "yearly" ? "default" : "outline"}
                     disabled={busy}
-                    onClick={() => buying.mutate(plan.id)}
+                    onClick={() => buying.mutate(plan)}
                   >
                     {t(
                       plan.period === "yearly"

@@ -1,5 +1,5 @@
 import { planAheadDays, planDoses, type DoseRecord, type PlanInput } from "../doses/plan.pure.ts";
-import type { DoseWindows } from "../doses/status.pure.ts";
+import type { DoseTiming, DoseWindows } from "../doses/status.pure.ts";
 import {
   addDays,
   dayNumber,
@@ -201,6 +201,26 @@ export class MedicinesError extends Error {
   }
 }
 
+export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> = {
+  not_signed_in: 401,
+  invalid_input: 400,
+  too_many_changes: 429,
+  time_zone_required: 400,
+  medicine_not_found: 404,
+  medicine_limit_reached: 409,
+  medicine_changed: 409,
+  medicine_archived: 409,
+  id_taken: 409,
+  course_end_needs_stock: 400,
+  pause_end_passed: 400,
+  medicine_paused: 409,
+  medicine_finished: 409,
+  medicine_not_as_needed: 409,
+  dose_not_found: 404,
+  dose_changed: 409,
+  schedule_starts_after_course_end: 400,
+};
+
 export interface MedicineRules {
   limits: { medicinesPerAccount: number };
   unitForForm: Record<MedicineForm, DoseUnit>;
@@ -211,6 +231,10 @@ export interface MedicineRules {
     createdVia: CreatedVia;
   };
   doseWindows: DoseWindows;
+  doseTiming: (
+    dose: Pick<DoseRecord, "source" | "dueAt">,
+    takenAt: string | null,
+  ) => DoseTiming | null;
 }
 
 export interface RevisionChanges {

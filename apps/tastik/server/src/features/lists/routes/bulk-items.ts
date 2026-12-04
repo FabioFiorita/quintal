@@ -25,5 +25,8 @@ const route = createRoute({
 export const bulkItemsRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const change = context.req.valid("json");
-  return context.json(await bulkChangeItems(await listsContext(context), listId, change), 200);
+  return context.json(
+    await bulkChangeItems(await listsContext(context, "change"), listId, change),
+    200,
+  );
 });

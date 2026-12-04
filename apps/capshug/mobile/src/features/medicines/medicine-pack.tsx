@@ -8,6 +8,7 @@ import {
   StockText,
   SwipeRow,
   Text,
+  useClock,
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
@@ -15,7 +16,7 @@ import type { MedicineActions } from "./actions.ts";
 import { courseEndOf } from "./course.ts";
 import { packOf } from "./pack.ts";
 import { isRunningLow, runsOut } from "./supply.ts";
-import { courseEndText, leftText, quantityText, runsOutText } from "./wording.ts";
+import { courseEndText, leftText, pausedText, quantityText, runsOutText } from "./wording.ts";
 
 function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: boolean }) {
   const { t, locale } = useLanguage();
@@ -53,6 +54,7 @@ export function MedicinePack({
   onActions: () => void;
 }) {
   const { t, locale } = useLanguage();
+  const { uses24hourClock } = useClock();
   const today = useToday();
   const low = isRunningLow(medicine);
   const out = runsOut(medicine);
@@ -72,7 +74,11 @@ export function MedicinePack({
           ]
             .filter(Boolean)
             .join(" · ");
-  const status = paused ? t("medicines.paused") : end ? courseEndText(t, locale, end) : null;
+  const status = paused
+    ? pausedText(t, locale, uses24hourClock, medicine.pause?.endsAt ?? null)
+    : end
+      ? courseEndText(t, locale, end)
+      : null;
   const swipe = [
     ...(actions.canPause(medicine)
       ? [{ label: actions.pauseLabel(medicine), onPress: () => actions.togglePause(medicine) }]

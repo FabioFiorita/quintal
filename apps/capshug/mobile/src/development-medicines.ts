@@ -2,10 +2,20 @@ import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
 import type { LocalCapshugClient } from "@capshug/client/local";
 
 const day = 86_400_000;
+const minute = 60_000;
 
 function localDay(offset: number) {
   const date = new Date(Date.now() + offset * day);
   return new Intl.DateTimeFormat("en-CA").format(date);
+}
+
+function minutesFromNow(minutes: number) {
+  const date = new Date(Date.now() + minutes * minute);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return {
+    date: new Intl.DateTimeFormat("en-CA").format(date),
+    time: `${pad(date.getHours())}:${pad(Math.floor(date.getMinutes() / 5) * 5)}`,
+  };
 }
 
 function startOfLocalDay(offset: number) {
@@ -122,6 +132,43 @@ export async function addSampleMedicines(client: LocalCapshugClient) {
     stock: 4,
     courseEndsAt: startOfLocalDay(0),
     schedules: [daily(["08:00"], 1, localDay(-5))],
+  });
+  await add({
+    name: "Atenolol",
+    strength: "25 mg",
+    form: "pill",
+    color: "pink",
+    stock: 30,
+    schedules: [
+      {
+        id: client.newId(),
+        kind: "times",
+        startsOn: localDay(0),
+        times: [-180, -60, 120].map((minutes) => ({
+          time: minutesFromNow(minutes).time,
+          amount: 1,
+        })),
+        every: 1,
+        unit: "day",
+      },
+    ],
+  });
+  const veryLate = minutesFromNow(-450);
+  await add({
+    name: "Paracetamol",
+    strength: "750 mg",
+    form: "pill",
+    color: "sky",
+    stock: 20,
+    schedules: [
+      {
+        id: client.newId(),
+        kind: "interval",
+        startsOn: veryLate.date,
+        everyHours: 8,
+        first: { time: veryLate.time, amount: 1 },
+      },
+    ],
   });
   await add({
     name: "Losartana Potássica + Hidroclorotiazida 50 mg + 12,5 mg comprimidos revestidos",

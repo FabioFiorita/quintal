@@ -14,16 +14,31 @@ const rejected = {
   "mobile/src/features/design.ts": ['import "@expo/ui";', "src/ui"],
   "mobile/src/features/theme.ts": ['import "uniwind";', "src/ui"],
   "mobile/src/features/list/drag.tsx": ['import "react-native-reorderable-list";', "src/ui"],
+  "mobile/src/features/refill/date.tsx": [
+    'import "@react-native-community/datetimepicker";',
+    "src/ui",
+  ],
   "mobile/src/features/styles.ts": ['export { StyleSheet } from "react-native";', "src/ui"],
   "web/src/features/posthog.ts": ['import "posthog-js/no-external";', "analytics/posthog.ts"],
   "site/src/integrations/startup.ts": [
     'import "posthog-js/no-external";',
     "error-reporting/posthog.ts",
   ],
-  "mobile/src/features/posthog.ts": ['import "posthog-react-native";', "analytics/posthog.ts"],
+  "mobile/src/features/posthog.ts": [
+    'import "posthog-react-native";',
+    "packages/integrations/src/mobile/posthog.ts",
+  ],
   "mobile/src/integrations/startup.ts": [
     'import "posthog-react-native";',
-    "error-reporting/posthog.ts",
+    "@quintal/integrations/mobile/posthog",
+  ],
+  "mobile/src/integrations/analytics/posthog.ts": [
+    'import "posthog-react-native";',
+    "packages/integrations/src/mobile/posthog.ts",
+  ],
+  "mobile/src/integrations/error-reporting/posthog.ts": [
+    'import "posthog-react-native";',
+    "packages/integrations/src/mobile/posthog.ts",
   ],
   "web/src/features/paywall/screen.tsx": [
     'import "@revenuecat/purchases-js";',
@@ -72,6 +87,38 @@ const rejected = {
   "client/server-testing.ts": [
     'import "@example/server/testing";',
     "server/testing entry is for specs",
+  ],
+  "client/src/features/doses/resolved.ts": [
+    'import { doseTiming } from "@example/server/domain";',
+    "Only a client's local adapter",
+  ],
+  "client/src/features/doses/day.ts": [
+    'export const load = () => import("@example/server/domain");',
+    "Only a client's local adapter",
+  ],
+  "client/src/features/medicines/adapters/local-store.ts": [
+    'export { readToday } from "@example/server/domain";',
+    "Only a client's local adapter",
+  ],
+  "client/src/features/medicines/adapters/local.ts": [
+    'import { createApp } from "@example/server";',
+    "only types from the server package",
+  ],
+  "client/src/features/doses/adapters/local.ts": [
+    'import "@example/server/testing";',
+    "server/testing entry is for specs",
+  ],
+  "client/src/features/doses/relative.ts": [
+    'import { readToday } from "../../../../server/domain.ts";',
+    "only types from the server package",
+  ],
+  "client/src/features/account/adapters/local.ts": [
+    'import { createTestApp } from "../../../../../server/testing.ts";',
+    "only types from the server package",
+  ],
+  "server/domain.ts": [
+    'export { medicineStore } from "./src/features/medicines/store.ts";',
+    "other domain.ts files and .pure.ts helpers",
   ],
   "server/src/features/accounts/codes.ts": [
     'import { authenticatorCode } from "@quintal/auth/testing";',
@@ -191,11 +238,10 @@ const accepted = {
   "mobile/src/ui/button.ts": 'import "@expo/ui";',
   "mobile/metro.config.cjs": 'require("uniwind/metro");',
   "mobile/src/ui/drag.tsx": 'import "react-native-reorderable-list";',
+  "mobile/src/ui/date-time-fields.tsx": 'import "@react-native-community/datetimepicker";',
   "web/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',
   "site/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',
   "site/src/integrations/error-reporting/posthog.ts": 'import "posthog-js/no-external";',
-  "mobile/src/integrations/analytics/posthog.ts": 'import "posthog-react-native";',
-  "mobile/src/integrations/error-reporting/posthog.ts": 'import "posthog-react-native";',
   "web/src/integrations/purchases/revenuecat.ts": 'import "@revenuecat/purchases-js";',
   "mobile/src/integrations/purchases/revenuecat.ts": 'import "react-native-purchases";',
   "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
@@ -213,6 +259,11 @@ const accepted = {
   "client/server-reexport.ts": 'export type { App } from "@example/server";',
   "client/server-reexport-inline.ts": 'export { type App } from "@example/server";',
   "client/testing.spec.ts": 'import "@example/server/testing";',
+  "client/src/features/medicines/adapters/local.ts":
+    'import { readToday } from "@example/server/domain"; export const read = readToday;',
+  "client/src/features/doses/resolved.ts":
+    'import type { DoseRecord } from "@example/server/domain"; export type Probe = DoseRecord;',
+  "server/domain.ts": 'export { readToday } from "./src/features/doses/domain.ts";',
   "server/src/features/accounts/two-step.spec.ts":
     'export { authenticatorCode } from "@quintal/auth/testing";',
   "server/testing.ts": 'export { authenticatorCode } from "@quintal/auth/testing";',
@@ -265,6 +316,17 @@ test("each import boundary allows its permitted forms", () => {
   expect(result.status, result.stdout).toBe(0);
 });
 
+test("the shared phone PostHog module may import the PostHog React Native SDK", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [oxlint, "--format", "unix", "packages/integrations/src/mobile/posthog.ts"],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
 const rejectedInPackages = {
   "src/server/auth.ts": [
     'import "drizzle-orm/d1";',
@@ -301,6 +363,18 @@ const rejectedInPackages = {
     'export { SignInScreen } from "@quintal/auth/mobile";',
     "only phone apps (apps/*/mobile)",
   ],
+  "src/mobile/posthog.ts": [
+    'import "posthog-react-native";',
+    "packages/integrations/src/mobile/posthog.ts",
+  ],
+  "src/error-reporting/reports.ts": [
+    'import { Platform } from "react-native"; export const os = Platform.OS;',
+    "imports only zod and its own files",
+  ],
+  "src/error-reporting/local.ts": [
+    'export { errorContextSchema } from "../mobile/error-reporting.ts";',
+    "imports only zod and its own files",
+  ],
 } satisfies Record<string, [string, string]>;
 
 const acceptedInPackages = {
@@ -314,6 +388,9 @@ const acceptedInPackages = {
   "src/client/index.ts": 'import "@quintal/auth/contracts";',
   "src/mobile/sign-in.tsx": 'import "../contracts/schemas.ts";',
   "src/mobile/account.tsx": 'export { Button } from "@quintal/ui/mobile";',
+  "src/error-reporting/reports.ts": 'export { z } from "zod";',
+  "src/error-reporting/local.ts": 'export { asError } from "./reports.ts";',
+  "src/error-reporting/local.spec.ts": 'export { test } from "vitest";',
 };
 
 test("a shared package's server code follows the product server's import rules", () => {

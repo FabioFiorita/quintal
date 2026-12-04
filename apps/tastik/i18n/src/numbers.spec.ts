@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { numbers } from "./numbers.ts";
+import { fileSizes, numbers } from "./numbers.ts";
 
 describe("numbers", () => {
   it("writes a negative amount with a minus sign, not a hyphen", () => {
@@ -12,5 +12,16 @@ describe("numbers", () => {
     expect(numbers("pt-BR")(1500)).toBe("1.500");
     expect(numbers("en")(520.8)).toBe("520.8");
     expect(numbers("en")(1 / 3)).toBe("0.33");
+  });
+});
+
+describe("fileSizes", () => {
+  it("writes a file's size in the largest unit that fits, in each language", () => {
+    expect(fileSizes("en")(1)).toBe("1 byte");
+    expect(fileSizes("en")(999)).toBe("999 bytes");
+    expect(fileSizes("en")(1_500)).toBe("2 kB");
+    expect(fileSizes("en")(26_214_400)).toBe("26.2 MB");
+    expect(fileSizes("pt-BR")(26_214_400)).toBe("26,2 MB");
+    expect(fileSizes("pt-BR")(5_000_000_000)).toBe("5 GB");
   });
 });

@@ -13,10 +13,37 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
+env:
+  CHECK_SCOPE: ${{ github.event_name == 'push' && '--full' || '' }}
+
 jobs:
-  check:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - id: plan
+        run: |
+          shards=$(node tooling/checks/check-changed.ts --plan $CHECK_SCOPE)
+          echo "shards=$shards" >> "$GITHUB_OUTPUT"
+
+  shard:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --user 1001 --init
@@ -32,7 +59,19 @@ jobs:
         with:
           cache: true
       - run: pnpm install --frozen-lockfile
-      - if: github.event_name == 'pull_request'
-        run: pnpm check:changed
-      - if: github.event_name == 'push'
-        run: pnpm check
+      - run: node tooling/checks/check-changed.ts --shard "$SHARD" $CHECK_SCOPE
+        env:
+          SHARD: ${{ matrix.shard }}
+
+  check:
+    needs: [plan, shard]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "plan: $PLAN, shards: $SHARDS"
+          test "$PLAN" = success && test "$SHARDS" = success
+        env:
+          PLAN: ${{ needs.plan.result }}
+          SHARDS: ${{ needs.shard.result }}
