@@ -9,7 +9,8 @@ export default {
   "app.retry": "Try again",
   "app.unexpectedError": "Something went wrong.",
   "picker.chooseDate": "Choose a date",
-  "picker.chooseTime": "Choose a time",
+  "picker.done": "Done",
+  "picker.cancel": "Cancel",
   "picker.clearDate": "Clear date",
   "error.notSignedIn": "You were signed out. Sign in again.",
   "account.title": "Account",
@@ -228,7 +229,6 @@ export default {
   "schedule.startsOn": "Starts on",
   "schedule.label": "Label (optional)",
   "schedule.labelExample": "with breakfast",
-  "schedule.missingTime": "Choose a time.",
   "schedule.invalidDose": "Enter the dose as a number, up to {{max}}.",
   "schedule.invalidWhole": "Enter a whole number from 1 to {{max}}.",
   "schedule.error.schedule_times_repeat":

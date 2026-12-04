@@ -16,6 +16,7 @@ import {
   DateField,
   IconButton,
   MultiChoice,
+  OptionalDateField,
   SwatchPicker,
   SwitchRow,
   Text,
@@ -26,6 +27,7 @@ import {
 import { doseLabel, howMuchLabel } from "../medicines/wording.ts";
 import {
   fieldOf,
+  newDoseTime,
   newSchedule,
   unitOf,
   type CourseEndDraft,
@@ -63,7 +65,6 @@ function DoseRows({
   const index = number - 1;
   const change = (row: number, changes: Partial<DoseTimeDraft>) =>
     onChange(times.map((dose, at) => (at === row ? { ...dose, ...changes } : dose)));
-  const last = times.at(-1);
   return (
     <View className="gap-2">
       <View className="flex-row gap-3">
@@ -84,7 +85,6 @@ function DoseRows({
                 hideLabel
                 value={dose.time}
                 onChange={(time) => change(row, { time })}
-                error={problem(fieldOf.time(index, row))}
               />
             </View>
             <View className="flex-1">
@@ -116,9 +116,7 @@ function DoseRows({
         <Button
           kind="secondary"
           label={t("schedule.addTime")}
-          onPress={() =>
-            onChange([...times, { key: newKey(), time: null, amount: last?.amount ?? "1" }])
-          }
+          onPress={() => onChange([...times, newDoseTime(newKey(), times)])}
         />
       ) : null}
     </View>
@@ -283,7 +281,6 @@ function ScheduleBlock({
                   onChange={(time) =>
                     set({ times: [{ ...first, time }, ...schedule.times.slice(1)] })
                   }
-                  error={problem(fieldOf.time(number - 1, 0))}
                 />
               </View>
               <View className="flex-1">
@@ -366,7 +363,7 @@ export function CourseEndFields({
   const { t } = useLanguage();
   return (
     <>
-      <DateField
+      <OptionalDateField
         label={t("courseEnd.lastDay")}
         value={draft.lastDay}
         onChange={(lastDay) => onChange({ ...draft, lastDay })}

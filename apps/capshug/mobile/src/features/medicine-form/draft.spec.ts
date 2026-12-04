@@ -6,6 +6,7 @@ import {
   courseEndInput,
   createInput,
   medicineDraftOf,
+  newDoseTime,
   newMedicineDraft,
   newSchedule,
   updateInput,
@@ -188,8 +189,25 @@ describe("turning the medicine form into a new medicine", () => {
   });
 });
 
+describe("a time added to a schedule", () => {
+  const at = (...clock: string[]) =>
+    clock.map((time, row) => ({ key: `t${row}`, time, amount: "2" }));
+
+  test("starts an hour after the time before it and keeps its dose", () => {
+    expect(newDoseTime("new", at("08:00"))).toEqual({ key: "new", time: "09:00", amount: "2" });
+  });
+
+  test("wraps past midnight", () => {
+    expect(newDoseTime("new", at("23:30")).time).toBe("00:30");
+  });
+
+  test("skips an hour another time already uses", () => {
+    expect(newDoseTime("new", at("09:00", "08:00")).time).toBe("10:00");
+  });
+});
+
 describe("what the form refuses before it sends", () => {
-  test("a missing name, a time not chosen yet, a bad dose and a bad stock", () => {
+  test("a missing name, a bad dose and a bad stock", () => {
     const checked = createInput(
       draft({
         name: "  ",
@@ -206,16 +224,6 @@ describe("what the form refuses before it sends", () => {
         stock: { kind: "stock" },
         "schedules.0.times.0.amount": { kind: "dose" },
       },
-    });
-    const noTime = createInput(
-      draft({
-        schedules: [schedule({ times: [{ key: "t0", time: null, amount: "1" }] })],
-      }),
-      id,
-      today,
-    );
-    expect(noTime).toMatchObject({
-      problems: { "schedules.0.times.0.time": { kind: "time" } },
     });
   });
 

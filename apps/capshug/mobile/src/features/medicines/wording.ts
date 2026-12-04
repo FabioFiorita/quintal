@@ -70,7 +70,12 @@ export function doseLabel(t: Translate, unit: Medicine["unit"]) {
     : t("schedule.doseIn", { unit: unitWord(t, unit, 2) });
 }
 
-export function pausedText(t: Translate, locale: Locale, endsAt: string | null) {
+export function pausedText(
+  t: Translate,
+  locale: Locale,
+  uses24hourClock: boolean | null,
+  endsAt: string | null,
+) {
   if (endsAt === null) return t("medicines.paused");
   const resumes = new Date(endsAt);
   const date = formatDay(localDate(resumes.getTime()), locale);
@@ -80,6 +85,7 @@ export function pausedText(t: Translate, locale: Locale, endsAt: string | null) 
   const time = writeTime(
     `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`,
     locale,
+    uses24hourClock,
   );
   return t("medicines.pausedUntilTime", { date, time });
 }

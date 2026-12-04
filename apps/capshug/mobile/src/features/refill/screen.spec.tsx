@@ -2,6 +2,7 @@ import type { LocalCapshugClient } from "@capshug/client/local";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { pick, pickerField } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { RefillScreen } from "./screen.tsx";
@@ -121,13 +122,13 @@ describe("Capshug's Refill screen", () => {
     });
     const recorded = vi.spyOn(client, "recordStock");
     const date = pickerField("Bought on");
-    await expect.element(date).toHaveAttribute("aria-valuetext", "Dec 4, 2026");
+    await expect.element(date).toHaveValue("2026-12-04");
     await page.getByRole("textbox", { name: "How many did you buy?" }).fill("30");
     await pick(date, "2026-12-05");
     await page.getByRole("button", { name: "Add to stock" }).click();
     await expect.element(page.getByText("Choose today or an earlier day.")).toBeVisible();
     await pick(date, "2026-12-01");
-    await expect.element(date).toHaveAttribute("aria-valuetext", "Dec 1, 2026");
+    await expect.element(date).toHaveValue("2026-12-01");
     await page.getByRole("button", { name: "Add to stock" }).click();
     await expect.poll(() => recorded.mock.calls.length).toBe(1);
     const movement = recorded.mock.calls[0]?.[1];
@@ -135,7 +136,8 @@ describe("Capshug's Refill screen", () => {
     expect(new Date(String(movement?.occurredAt)).toLocaleDateString("en-CA")).toBe("2026-12-01");
   });
 
-  test("refuses a day still to come, in Portuguese", async () => {
+  test("on Android in Portuguese, refuses a day still to come", async () => {
+    setPlatform("android");
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-04T15:00:00.000Z"));
     const { client } = await show(<RefillScreen medicineId={medicineId} />, {

@@ -11,7 +11,8 @@ export default {
   "app.retry": "Tentar de novo",
   "app.unexpectedError": "Algo deu errado.",
   "picker.chooseDate": "Escolher data",
-  "picker.chooseTime": "Escolher horário",
+  "picker.done": "Concluído",
+  "picker.cancel": "Cancelar",
   "picker.clearDate": "Limpar data",
   "error.notSignedIn": "Você saiu da conta. Entre de novo.",
   "account.title": "Conta",
@@ -233,7 +234,6 @@ export default {
   "schedule.startsOn": "Começa em",
   "schedule.label": "Etiqueta (opcional)",
   "schedule.labelExample": "no café da manhã",
-  "schedule.missingTime": "Escolha um horário.",
   "schedule.invalidDose": "Digite a dose em números, até {{max}}.",
   "schedule.invalidWhole": "Digite um número inteiro de 1 a {{max}}.",
   "schedule.error.schedule_times_repeat":

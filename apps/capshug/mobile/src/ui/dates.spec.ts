@@ -20,8 +20,8 @@ test("writes a day the way each language reads it", () => {
 });
 
 test("writes a time the way each language reads it, unless the phone says otherwise", () => {
-  expect(writeTime("20:30", "en")).toMatch(/^8:30\sPM$/);
-  expect(writeTime("08:00", "pt-BR")).toBe("08:00");
+  expect(writeTime("20:30", "en", null)).toMatch(/^8:30\sPM$/);
+  expect(writeTime("08:00", "pt-BR", null)).toBe("08:00");
   expect(writeTime("20:30", "en", true)).toBe("20:30");
   expect(writeTime("20:30", "pt-BR", false)).toMatch(/^08:30\sPM$/);
   expect(writeTime("00:15", "en", false)).toMatch(/^12:15\sAM$/);

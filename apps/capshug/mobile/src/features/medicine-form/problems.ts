@@ -14,8 +14,6 @@ export function fieldMessage(t: Translate, locale: Locale, problem: FieldProblem
       return t("medicineForm.invalidStock");
     case "dose":
       return t("schedule.invalidDose", { max: formatAmount(limits.amount, locale) });
-    case "time":
-      return t("schedule.missingTime");
     case "whole":
       return t("schedule.invalidWhole", { max: problem.max });
     case "lastDay":

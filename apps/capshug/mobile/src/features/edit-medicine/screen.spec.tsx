@@ -1,5 +1,6 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -45,7 +46,7 @@ describe("editing a medicine on the phone", () => {
     const before = (await client.listMedicines())[0]?.schedules[0];
     await expect.element(textbox("Name")).toHaveValue("Losartana");
     await expect.element(textbox("Strength (optional)")).toHaveValue("50 mg");
-    await expect.element(pickerField("Starts on")).toHaveAttribute("aria-valuetext", "Dec 1, 2026");
+    await expect.element(pickerField("Starts on")).toHaveValue("2026-12-01");
     await pick(pickerField("Time 1"), "09:00");
     const updated = vi.spyOn(client, "updateMedicine");
     const refetched = client.holdNext("listMedicines");
@@ -156,7 +157,8 @@ describe("editing a medicine on the phone", () => {
       .toBeVisible();
   });
 
-  test("in Portuguese", async () => {
+  test("on Android in Portuguese, the fields write the time and day as the phone is set", async () => {
+    setPlatform("android");
     await show(<EditMedicineScreen medicineId={medicineId} />, {
       locale: "pt-BR",
       before: addLosartana,

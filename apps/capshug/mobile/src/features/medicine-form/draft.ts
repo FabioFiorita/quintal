@@ -15,12 +15,12 @@ import {
   type ScheduleKind,
   type UpdateMedicine,
 } from "@capshug/contracts";
-import { addDays, atWallClock, localDate } from "../../ui/dates.ts";
+import { addDays, atWallClock, laterTime, localDate } from "../../ui/dates.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
 
 export interface DoseTimeDraft {
   readonly key: string;
-  readonly time: string | null;
+  readonly time: string;
   readonly amount: string;
 }
 
@@ -64,7 +64,6 @@ export type FieldProblem =
   | { readonly kind: "tooLong"; readonly max: number }
   | { readonly kind: "stock" }
   | { readonly kind: "dose" }
-  | { readonly kind: "time" }
   | { readonly kind: "whole"; readonly max: number }
   | { readonly kind: "lastDay" }
   | { readonly kind: "stopAt" }
@@ -74,7 +73,6 @@ export type Problems = Readonly<Record<string, FieldProblem>>;
 
 export const fieldOf = {
   schedule: (index: number, field: string) => `schedules.${index}.${field}`,
-  time: (index: number, row: number) => `schedules.${index}.times.${row}.time`,
   dose: (index: number, row: number) => `schedules.${index}.times.${row}.amount`,
 };
 
@@ -93,6 +91,14 @@ export function newSchedule(id: string, timeKey: string, today: string): Schedul
     daysOff: "7",
     everyHours: "8",
   };
+}
+
+export function newDoseTime(key: string, times: readonly DoseTimeDraft[]): DoseTimeDraft {
+  const taken = new Set(times.map(({ time }) => time));
+  const last = times.at(-1);
+  let time = laterTime(last?.time ?? "08:00", 1);
+  for (let tries = 1; tries < 24 && taken.has(time); tries += 1) time = laterTime(time, 1);
+  return { key, time, amount: last?.amount ?? "1" };
 }
 
 export function newMedicineDraft(
@@ -191,14 +197,6 @@ class Checker {
     return valid ? amount : 1;
   }
 
-  time(field: string, value: string | null) {
-    if (value === null) {
-      this.flag(field, { kind: "time" });
-      return "00:00";
-    }
-    return value;
-  }
-
   get valid() {
     return Object.keys(this.problems).length === 0;
   }
@@ -219,7 +217,7 @@ function scheduleInput(check: Checker, schedule: ScheduleDraft, index: number): 
         ? []
         : schedule.times.slice(0, 1);
   const doses = used.map((dose, row) => ({
-    time: check.time(fieldOf.time(index, row), dose.time),
+    time: dose.time,
     amount: check.dose(fieldOf.dose(index, row), dose.amount),
   }));
   switch (schedule.kind) {

@@ -37,9 +37,15 @@ export function writeDay(date: string, locale: string) {
   );
 }
 
-export function writeTime(time: string, locale: string, uses24hourClock?: boolean | null) {
+export function laterTime(time: string, hours: number) {
+  const [hour = 0, minutes = 0] = time.split(":").map(Number);
+  const later = (hour + hours) % 24;
+  return `${String(later).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+}
+
+export function writeTime(time: string, locale: string, uses24hourClock: boolean | null) {
   const [hours = 0, minutes = 0] = time.split(":").map(Number);
   const options: Intl.DateTimeFormatOptions = { timeStyle: "short", timeZone: "UTC" };
-  if (uses24hourClock != null) options.hourCycle = uses24hourClock ? "h23" : "h12";
+  if (uses24hourClock !== null) options.hourCycle = uses24hourClock ? "h23" : "h12";
   return new Intl.DateTimeFormat(locale, options).format(Date.UTC(1970, 0, 1, hours, minutes));
 }

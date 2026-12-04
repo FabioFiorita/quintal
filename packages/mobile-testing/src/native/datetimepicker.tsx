@@ -4,6 +4,7 @@ interface PickerProps {
   mode?: Mode;
   value: Date;
   accessibilityLabel?: string;
+  is24Hour?: boolean;
   onValueChange?: (
     event: { nativeEvent: { timestamp: number; utcOffset: number } },
     date: Date,
@@ -60,10 +61,11 @@ export default function DateTimePicker({
 }
 
 export const DateTimePickerAndroid = {
-  open({ mode = "date", value, onValueChange, onDismiss }: PickerProps) {
+  open({ mode = "date", value, is24Hour, onValueChange, onDismiss }: PickerProps) {
     const dialog = document.createElement("div");
     dialog.setAttribute("role", "dialog");
     dialog.setAttribute("aria-label", mode === "time" ? "Set time" : "Set date");
+    if (is24Hour !== undefined) dialog.dataset.clock = is24Hour ? "24-hour" : "12-hour";
     const field = input(mode, value, mode === "time" ? "Time" : "Date");
     const button = (text: string, onPress: () => void) => {
       const element = document.createElement("button");

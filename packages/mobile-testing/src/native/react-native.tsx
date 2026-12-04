@@ -202,7 +202,13 @@ export function FlatList<Item>({
   );
 }
 
-export const Platform = { OS: "android" };
+type PlatformName = "ios" | "android";
+
+export const Platform: { OS: PlatformName } = { OS: "ios" };
+
+export function setPlatform(os: PlatformName) {
+  Platform.OS = os;
+}
 
 export const AppState = {
   currentState: "active",
