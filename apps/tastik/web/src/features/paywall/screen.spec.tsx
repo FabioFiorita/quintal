@@ -22,6 +22,8 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     expect(state.purchases.read()).toEqual([{ user: "local-1", planId: "$rc_annual" }]);
     expect(state.analytics.read()).toEqual([
       { event: "screen_viewed", properties: { screen: "paywall", locale: "en" } },
+      { event: "purchase_started", properties: { period: "yearly" } },
+      { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
       { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
     ]);
   });
@@ -78,6 +80,12 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     client.subscribe();
     await checkAgain.click();
     await expect.element(heading()).toHaveTextContent("Your lists");
+    expect(
+      state.analytics.read().filter((entry) => entry.event === "subscription_checked"),
+    ).toEqual([
+      { event: "subscription_checked", properties: { active: false } },
+      { event: "subscription_checked", properties: { active: true } },
+    ]);
   });
 
   test("on the desktop, subscribes in the browser and opens the lists after checking again", async () => {
@@ -89,6 +97,13 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
       .toHaveTextContent("Finish subscribing in your browser, then come back and check again.");
     expect(state.opened).toEqual([checkout]);
     expect(state.purchases.read()).toEqual([]);
+    expect(state.analytics.read()).toContainEqual({
+      event: "purchase_started",
+      properties: { period: "yearly" },
+    });
+    expect(state.analytics.read()).not.toContainEqual(
+      expect.objectContaining({ event: "purchase_completed" }),
+    );
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     client.subscribe();
     await page.getByRole("button", { name: "Already subscribed? Check again" }).click();
