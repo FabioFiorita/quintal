@@ -8,7 +8,7 @@ import { createLocalAnalytics } from "../integrations/analytics/local.ts";
 import { createLocalErrorReporting } from "../integrations/error-reporting/local.ts";
 import { createLocalHaptics } from "../integrations/haptics/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.tsx";
-import { createLocalPurchases } from "../integrations/purchases/local.ts";
+import { createLocalPurchases } from "../integrations/purchases/local.tsx";
 import { LanguageProvider } from "../ui/index.ts";
 
 type LocalClient = ReturnType<typeof createLocalTastikClient>;
@@ -33,11 +33,12 @@ export function useTestScreen() {
     await before?.(client);
     if (signedOut) await client.signOut();
     const analytics = createLocalAnalytics();
+    const purchases = createLocalPurchases({ locale, onBought: client.subscribe });
     const integrations = {
       analytics: analytics.analytics,
       reporting: createLocalErrorReporting().reporting,
       haptics: createLocalHaptics().haptics,
-      purchases: createLocalPurchases({ locale, onBought: client.subscribe }).purchases,
+      purchases: purchases.purchases,
     };
     render(
       <LanguageProvider locale={locale}>
@@ -50,7 +51,7 @@ export function useTestScreen() {
         </IntegrationsProvider>
       </LanguageProvider>,
     );
-    return { client, analytics };
+    return { client, analytics, purchases };
   }
 
   return { show };

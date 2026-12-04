@@ -1,38 +1,24 @@
-import {
-  purchasesUserId,
-  useRefreshSubscription,
-  useSession,
-  useSubscription,
-} from "@tastik/client";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
-import { Linking, View } from "react-native";
+import { StorePaywall, type PaywallText } from "@quintal/subscriptions/mobile";
+import { purchasesUserId, useRefreshSubscription, useSession } from "@tastik/client";
 import { Stack, useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.tsx";
-import type { Plan } from "../../integrations/purchases/plans.ts";
-import {
-  Button,
-  Card,
-  ErrorState,
-  FormScreen,
-  IconButton,
-  Loading,
-  Text,
-  TextLink,
-  useLanguage,
-} from "../../ui/index.ts";
-import { legalPage } from "./legal.ts";
+import type { PlanChoice } from "../../integrations/purchases/plans.ts";
+import { ErrorState, IconButton, Loading, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
 
-function planLine(plan: Plan) {
-  if (plan.period === "weekly") return "paywall.weekly" as const;
-  return plan.freeTrial ? ("paywall.yearlyTrial" as const) : ("paywall.yearly" as const);
-}
+const wording = {
+  checkAgain: "paywall.checkAgain",
+  notYet: "paywall.notYet",
+  purchaseFailed: "paywall.purchaseFailed",
+  restoreFailed: "paywall.restoreFailed",
+} as const satisfies Record<PaywallText, string>;
 
 export function PaywallScreen() {
   const { t } = useLanguage();
   const router = useRouter();
-  const subscription = useSubscription();
+  const { analytics, purchases } = useIntegrations();
+  const session = useSession().data;
+  const check = useRefreshSubscription();
   const header = (
     <Stack.Screen
       options={{
@@ -46,108 +32,29 @@ export function PaywallScreen() {
       }}
     />
   );
-  if (subscription.isPending) return <Loading label={t("app.title")} />;
-  if (subscription.isError) {
-    return (
-      <>
-        {header}
-        <ErrorState
-          title={problemMessage(t, subscription.error)}
-          retryLabel={t("app.retry")}
-          onRetry={() => void subscription.refetch()}
-        />
-      </>
-    );
-  }
-  return <Paywall header={header} />;
-}
-
-function Paywall({ header }: { header: ReactNode }) {
-  const { locale, t } = useLanguage();
-  const { analytics, purchases } = useIntegrations();
-  const session = useSession().data;
-  const user = session ? purchasesUserId(session) : undefined;
-  const plans = useQuery({
-    queryKey: ["purchases", "plans", user],
-    queryFn: () => (user ? purchases.plans(user) : Promise.resolve([])),
-    enabled: user !== undefined,
-  });
-  const refresh = useRefreshSubscription();
-  const buying = useMutation({
-    mutationFn: async (plan: Plan) => {
-      if (!user) throw new Error("A purchase needs a signed-in account.");
-      return purchases.buy(user, plan.id);
-    },
-    onSuccess: (outcome, plan) => {
-      if (outcome !== "bought") return;
-      analytics.subscribed(plan.period);
-      refresh.mutate();
-    },
-  });
-
-  const restoring = useMutation({
-    mutationFn: async () => {
-      if (!user) throw new Error("Restoring needs a signed-in account.");
-      await purchases.restore(user);
-    },
-    onSettled: () => refresh.mutate(),
-  });
-
-  const busy = buying.isPending || restoring.isPending || refresh.isPending;
-  const problem = buying.isError
-    ? t("paywall.purchaseFailed")
-    : restoring.isError
-      ? t("paywall.restoreFailed")
-      : refresh.isError
-        ? problemMessage(t, refresh.error)
-        : refresh.data?.active === false
-          ? t("paywall.notYet")
-          : undefined;
-
+  const loading = <Loading label={t("app.title")} />;
+  if (!session) return loading;
+  const user = purchasesUserId(session);
   return (
-    <FormScreen>
-      {header}
-      <Text variant="title">{t("paywall.title")}</Text>
-      <Text variant="quiet">{t("price.title")}</Text>
-      {plans.isPending ? (
-        <Text variant="quiet">{t("paywall.loading")}</Text>
-      ) : plans.isError ? (
-        <>
-          <Text variant="error">{t("paywall.loadFailure")}</Text>
-          <Button kind="secondary" label={t("app.retry")} onPress={() => void plans.refetch()} />
-        </>
-      ) : (
-        plans.data.map((plan) => (
-          <Card key={plan.id}>
-            <Text variant="heading">{t(planLine(plan), { price: plan.price })}</Text>
-            <Button
-              label={t(
-                plan.period === "yearly" ? "paywall.subscribeYearly" : "paywall.subscribeWeekly",
-              )}
-              kind={plan.period === "yearly" ? "primary" : "secondary"}
-              onPress={() => buying.mutate(plan)}
-              disabled={busy}
-            />
-          </Card>
-        ))
+    <StorePaywall<PlanChoice>
+      account={user}
+      identify={() => purchases.identify(user)}
+      Paywall={purchases.Paywall}
+      check={check}
+      funnel={{
+        purchaseStarted: (plan) => analytics.purchaseStarted({ period: plan.period }),
+        purchaseCompleted: (plan) =>
+          analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial }),
+        purchasesRestored: () => analytics.purchasesRestored(),
+        subscriptionChecked: (active) => analytics.subscriptionChecked({ active }),
+      }}
+      t={(text) => t(wording[text])}
+      checkFailure={(error) => problemMessage(t, error)}
+      header={header}
+      loading={loading}
+      failure={(retry) => (
+        <ErrorState title={t("paywall.loadFailure")} retryLabel={t("app.retry")} onRetry={retry} />
       )}
-      {problem ? <Text variant="error">{problem}</Text> : null}
-      <Button
-        kind="secondary"
-        label={t("paywall.restore")}
-        onPress={() => restoring.mutate()}
-        disabled={busy}
-      />
-      <View className="flex-row justify-center">
-        <TextLink
-          label={t("nav.terms")}
-          onPress={() => void Linking.openURL(legalPage(locale, "terms"))}
-        />
-        <TextLink
-          label={t("nav.privacy")}
-          onPress={() => void Linking.openURL(legalPage(locale, "privacy"))}
-        />
-      </View>
-    </FormScreen>
+    />
   );
 }

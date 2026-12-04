@@ -7,6 +7,8 @@ vi.mock("react-native-purchases", () => ({
   default: { PACKAGE_TYPE: {}, PURCHASES_ERROR_CODE: {}, configure: () => {} },
 }));
 
+vi.mock("react-native-purchases-ui", () => ({ default: { Paywall: () => null } }));
+
 vi.mock("expo-haptics", () => ({
   ImpactFeedbackStyle: { Light: "light" },
   impactAsync: async () => {},
