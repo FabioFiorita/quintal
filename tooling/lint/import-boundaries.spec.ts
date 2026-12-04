@@ -14,16 +14,31 @@ const rejected = {
   "mobile/src/features/design.ts": ['import "@expo/ui";', "src/ui"],
   "mobile/src/features/theme.ts": ['import "uniwind";', "src/ui"],
   "mobile/src/features/list/drag.tsx": ['import "react-native-reorderable-list";', "src/ui"],
+  "mobile/src/features/refill/date.tsx": [
+    'import "@react-native-community/datetimepicker";',
+    "src/ui",
+  ],
   "mobile/src/features/styles.ts": ['export { StyleSheet } from "react-native";', "src/ui"],
   "web/src/features/posthog.ts": ['import "posthog-js/no-external";', "analytics/posthog.ts"],
   "site/src/integrations/startup.ts": [
     'import "posthog-js/no-external";',
     "error-reporting/posthog.ts",
   ],
-  "mobile/src/features/posthog.ts": ['import "posthog-react-native";', "analytics/posthog.ts"],
+  "mobile/src/features/posthog.ts": [
+    'import "posthog-react-native";',
+    "packages/integrations/src/mobile/posthog.ts",
+  ],
   "mobile/src/integrations/startup.ts": [
     'import "posthog-react-native";',
-    "error-reporting/posthog.ts",
+    "@quintal/integrations/mobile/posthog",
+  ],
+  "mobile/src/integrations/analytics/posthog.ts": [
+    'import "posthog-react-native";',
+    "packages/integrations/src/mobile/posthog.ts",
+  ],
+  "mobile/src/integrations/error-reporting/posthog.ts": [
+    'import "posthog-react-native";',
+    "packages/integrations/src/mobile/posthog.ts",
   ],
   "web/src/features/paywall/screen.tsx": [
     'import "@revenuecat/purchases-js";',
@@ -223,11 +238,10 @@ const accepted = {
   "mobile/src/ui/button.ts": 'import "@expo/ui";',
   "mobile/metro.config.cjs": 'require("uniwind/metro");',
   "mobile/src/ui/drag.tsx": 'import "react-native-reorderable-list";',
+  "mobile/src/ui/date-time-fields.tsx": 'import "@react-native-community/datetimepicker";',
   "web/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',
   "site/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',
   "site/src/integrations/error-reporting/posthog.ts": 'import "posthog-js/no-external";',
-  "mobile/src/integrations/analytics/posthog.ts": 'import "posthog-react-native";',
-  "mobile/src/integrations/error-reporting/posthog.ts": 'import "posthog-react-native";',
   "web/src/integrations/purchases/revenuecat.ts": 'import "@revenuecat/purchases-js";',
   "mobile/src/integrations/purchases/revenuecat.ts": 'import "react-native-purchases";',
   "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
@@ -302,6 +316,17 @@ test("each import boundary allows its permitted forms", () => {
   expect(result.status, result.stdout).toBe(0);
 });
 
+test("the shared phone PostHog module may import the PostHog React Native SDK", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [oxlint, "--format", "unix", "packages/integrations/src/mobile/posthog.ts"],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
 const rejectedInPackages = {
   "src/server/auth.ts": [
     'import "drizzle-orm/d1";',
@@ -337,6 +362,10 @@ const rejectedInPackages = {
   "src/client/screens.ts": [
     'export { SignInScreen } from "@quintal/auth/mobile";',
     "only phone apps (apps/*/mobile)",
+  ],
+  "src/mobile/posthog.ts": [
+    'import "posthog-react-native";',
+    "packages/integrations/src/mobile/posthog.ts",
   ],
 } satisfies Record<string, [string, string]>;
 

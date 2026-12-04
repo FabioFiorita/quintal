@@ -9,12 +9,10 @@ import {
   Loading,
   Text,
   TimeField,
-  unreadable,
+  useClock,
   useLanguage,
   useNow,
   useToday,
-  writeTime,
-  type Typed,
 } from "../../ui/index.ts";
 import { takenAtFor, wallTimeOf } from "../today/clock-time.ts";
 import { loadProblem, problemMessage } from "../today/problems.ts";
@@ -68,13 +66,13 @@ function TookItForm({
   take: ReturnType<typeof useTakeDoses>;
 }) {
   const { t, locale } = useLanguage();
+  const clock = useClock();
   const router = useRouter();
   const now = useNow();
   const offline = useIsOffline();
-  const [time, setTime] = useState<Typed<string>>(() => wallTimeOf(now, dose));
+  const [time, setTime] = useState(() => wallTimeOf(now, dose));
   const [invalid, setInvalid] = useState(false);
-  const readable = time === null || time === unreadable ? null : time;
-  const takenAt = readable === null ? null : takenAtFor(readable, dose, now);
+  const takenAt = takenAtFor(time, dose, now);
 
   function save() {
     if (takenAt === null) {
@@ -92,13 +90,7 @@ function TookItForm({
     <FormScreen>
       <Text variant="heading">{medicine.name}</Text>
       <Text variant="quiet">
-        {doseDetail(
-          t,
-          locale,
-          dose,
-          medicine,
-          t("today.missedAt", { time: dueTime(locale, dose) }),
-        )}
+        {doseDetail(t, locale, dose, medicine, t("today.missedAt", { time: dueTime(clock, dose) }))}
       </Text>
       <TimeField
         label={t("tookIt.when")}
@@ -107,14 +99,12 @@ function TookItForm({
           setTime(value);
           setInvalid(false);
         }}
-        error={invalid ? t("tookIt.invalid", { example: writeTime("08:40", locale) }) : undefined}
+        error={invalid ? t("tookIt.afterNow") : undefined}
       />
       {take.isError ? <Text variant="error">{problemMessage(t, take.error)}</Text> : null}
       <Button
         label={
-          readable === null || takenAt === null
-            ? t("tookIt.title")
-            : t("tookIt.save", { time: writeTime(readable, locale) })
+          takenAt === null ? t("tookIt.title") : t("tookIt.save", { time: clock.writeTime(time) })
         }
         disabled={take.isPending}
         onPress={save}

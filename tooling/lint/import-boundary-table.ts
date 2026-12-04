@@ -42,11 +42,11 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/src/integrations/{analytics,error-reporting}/posthog.ts" },
+    unless: { files: "packages/integrations/src/mobile/posthog.ts" },
     mode: "deny",
     modules: /^posthog-react-native(?:\/|$)/,
     message:
-      "Only mobile src/integrations/analytics/posthog.ts and src/integrations/error-reporting/posthog.ts may import the PostHog React Native SDK.",
+      "Only packages/integrations/src/mobile/posthog.ts imports the PostHog React Native SDK, so both phone apps send the same privacy-filtered events. A phone app passes its key, host and event list to createPostHogAnalytics and createPostHogErrorReporting from @quintal/integrations/mobile/posthog.",
   },
   {
     files: "**/*",
@@ -184,7 +184,7 @@ export const importBoundaries: readonly Boundary[] = [
     unless: { files: "apps/*/mobile/{src/ui/**,metro.config.cjs}" },
     mode: "deny",
     modules:
-      /^(?:@expo\/ui|@quintal\/ui|nativewind|uniwind|react-native-reorderable-list|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
+      /^(?:@expo\/ui|@quintal\/ui|@react-native-community\/datetimepicker|nativewind|uniwind|react-native-reorderable-list|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
     message:
       "Import the mobile app's components from src/ui, which re-exports the shared parts from @quintal/ui/mobile. Only src/ui may import UI vendors.",
   },

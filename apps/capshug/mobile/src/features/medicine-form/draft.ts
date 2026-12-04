@@ -15,21 +15,19 @@ import {
   type ScheduleKind,
   type UpdateMedicine,
 } from "@capshug/contracts";
-import { addDays, atWallClock } from "../../ui/dates.ts";
-import { unreadable, type Typed } from "../../ui/typed.ts";
+import { addDays, atWallClock, laterTime, localDate } from "../../ui/dates.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
-import { localDate } from "../medicines/course.ts";
 
 export interface DoseTimeDraft {
   readonly key: string;
-  readonly time: Typed<string>;
+  readonly time: string;
   readonly amount: string;
 }
 
 export interface ScheduleDraft {
   readonly id: string;
   readonly kind: ScheduleKind;
-  readonly startsOn: Typed<string>;
+  readonly startsOn: string;
   readonly label: string;
   readonly times: readonly DoseTimeDraft[];
   readonly every: string;
@@ -52,7 +50,7 @@ export interface MedicineDraft {
 }
 
 export interface CourseEndDraft {
-  readonly lastDay: Typed<string>;
+  readonly lastDay: string | null;
   readonly stopAt: string;
 }
 
@@ -66,8 +64,6 @@ export type FieldProblem =
   | { readonly kind: "tooLong"; readonly max: number }
   | { readonly kind: "stock" }
   | { readonly kind: "dose" }
-  | { readonly kind: "time" }
-  | { readonly kind: "date" }
   | { readonly kind: "whole"; readonly max: number }
   | { readonly kind: "lastDay" }
   | { readonly kind: "stopAt" }
@@ -77,7 +73,6 @@ export type Problems = Readonly<Record<string, FieldProblem>>;
 
 export const fieldOf = {
   schedule: (index: number, field: string) => `schedules.${index}.${field}`,
-  time: (index: number, row: number) => `schedules.${index}.times.${row}.time`,
   dose: (index: number, row: number) => `schedules.${index}.times.${row}.amount`,
 };
 
@@ -96,6 +91,14 @@ export function newSchedule(id: string, timeKey: string, today: string): Schedul
     daysOff: "7",
     everyHours: "8",
   };
+}
+
+export function newDoseTime(key: string, times: readonly DoseTimeDraft[]): DoseTimeDraft {
+  const taken = new Set(times.map(({ time }) => time));
+  const last = times.at(-1);
+  let time = laterTime(last?.time ?? "08:00", 1);
+  for (let tries = 1; tries < 24 && taken.has(time); tries += 1) time = laterTime(time, 1);
+  return { key, time, amount: last?.amount ?? "1" };
 }
 
 export function newMedicineDraft(
@@ -194,22 +197,6 @@ class Checker {
     return valid ? amount : 1;
   }
 
-  day(field: string, value: Typed<string>) {
-    if (value === null || value === unreadable) {
-      this.flag(field, { kind: "date" });
-      return "";
-    }
-    return value;
-  }
-
-  time(field: string, value: Typed<string>) {
-    if (value === null || value === unreadable) {
-      this.flag(field, { kind: "time" });
-      return "00:00";
-    }
-    return value;
-  }
-
   get valid() {
     return Object.keys(this.problems).length === 0;
   }
@@ -220,7 +207,7 @@ function scheduleInput(check: Checker, schedule: ScheduleDraft, index: number): 
   const label = check.text(field("label"), schedule.label, limits.labelLength, false);
   const base = {
     id: schedule.id,
-    startsOn: check.day(field("startsOn"), schedule.startsOn),
+    startsOn: schedule.startsOn,
     label,
   };
   const used =
@@ -230,7 +217,7 @@ function scheduleInput(check: Checker, schedule: ScheduleDraft, index: number): 
         ? []
         : schedule.times.slice(0, 1);
   const doses = used.map((dose, row) => ({
-    time: check.time(fieldOf.time(index, row), dose.time),
+    time: dose.time,
     amount: check.dose(fieldOf.dose(index, row), dose.amount),
   }));
   switch (schedule.kind) {
@@ -302,13 +289,12 @@ function courseEndOf(
   counting: boolean,
 ): CourseEnd {
   const { lastDay } = draft;
-  if (lastDay === unreadable || (lastDay !== null && lastDay < today)) {
+  if (lastDay !== null && lastDay < today) {
     check.flag("lastDay", { kind: "lastDay" });
   }
   const stopAt = counting ? stockOf(check, "stopAt", draft.stopAt, { kind: "stopAt" }) : null;
   return {
-    courseEndsAt:
-      lastDay === null || lastDay === unreadable ? null : atWallClock(addDays(lastDay, 1)),
+    courseEndsAt: lastDay === null ? null : atWallClock(addDays(lastDay, 1)),
     courseEndsAtStock: stopAt,
   };
 }

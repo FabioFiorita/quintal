@@ -3,8 +3,7 @@ import type { Dose, Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
-import { useLanguage } from "../../ui/index.ts";
-import { writeTime } from "../../ui/dates.ts";
+import { useClock, useLanguage } from "../../ui/index.ts";
 import { wallTimeOf } from "./clock-time.ts";
 import { problemMessage } from "./problems.ts";
 import { takeCheck } from "./take-check.ts";
@@ -27,7 +26,8 @@ const undoForMilliseconds = 10_000;
 const versions = (doses: readonly Dose[]) => doses.map(({ id, version }) => ({ id, version }));
 
 export function useDoseActions(now: string) {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
+  const clock = useClock();
   const router = useRouter();
   const take = useTakeDoses();
   const skip = useSkipDoses();
@@ -78,14 +78,14 @@ export function useDoseActions(now: string) {
         case "early":
           return Alert.alert(
             t("today.earlyTitle", { name: medicine.name }),
-            t("today.earlyDetail", { time: dueTime(locale, dose) }),
+            t("today.earlyDetail", { time: dueTime(clock, dose) }),
             [cancel, { text: t("today.takeNow"), onPress: () => recordTaken([row]) }],
           );
         case "veryLate":
           return Alert.alert(
             t("today.veryLateTitle", { name: medicine.name }),
             t("today.veryLateDetail", {
-              time: writeTime(wallTimeOf(check.nextDoseAt, dose), locale),
+              time: clock.writeTime(wallTimeOf(check.nextDoseAt, dose)),
             }),
             [
               { text: t("today.takeAnyway"), onPress: () => recordTaken([row]) },

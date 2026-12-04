@@ -1,6 +1,11 @@
 export { phoneOrigins, phoneSchemes } from "./apps.ts";
 export {
   accountPreferencesSchema,
+  addAttachmentQuerySchema,
+  attachmentNameSchema,
+  attachmentSchema,
+  attachmentTypeSchema,
+  type Attachment,
   bulkItemsSchema,
   searchQuerySchema,
   searchResultSchema,

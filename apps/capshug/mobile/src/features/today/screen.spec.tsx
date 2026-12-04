@@ -4,6 +4,7 @@ import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
 import { focusManager, onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { page } from "vitest/browser";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -481,7 +482,8 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText("21 doses left today")).toBeVisible();
   });
 
-  test("in Portuguese, the day reads in plain words", async () => {
+  test("in Portuguese, the day reads in plain words, on a 24-hour phone", async () => {
+    setUses24hourClock(true);
     await show(<TodayRoute />, {
       locale: "pt-BR",
       timeZone: () => timeZone,
@@ -540,7 +542,8 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText(`Due at ${clock(8)}`)).toBeVisible();
   });
 
-  test("in Portuguese, missed, early and very late doses ask in plain words", async () => {
+  test("in Portuguese, missed, early and very late doses ask in plain words, on a 24-hour phone", async () => {
+    setUses24hourClock(true);
     const { client } = await show(<TodayRoute />, {
       locale: "pt-BR",
       timeZone: () => timeZone,

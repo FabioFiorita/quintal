@@ -70,6 +70,7 @@ export function testTastikClient(
         ...list,
         items: [],
         tags: [],
+        attachments: [],
         preferences: { showCompleted: true, itemSort: { by: "manual", ascending: true } },
       });
     });

@@ -6,6 +6,9 @@ import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/serv
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import { resendAccountEmails } from "./features/accounts/email.ts";
 import { listStore } from "./features/lists/store.ts";
+import { r2Files } from "./features/attachments/files.ts";
+import { attachmentStore } from "./features/attachments/store.ts";
+import { removeDeletedFiles } from "./features/attachments/job.ts";
 
 const app = createApp();
 
@@ -34,11 +37,16 @@ export default {
       auth,
       ...rateLimits(env),
       lists,
+      attachments: attachmentStore(env.DB),
+      files: r2Files(env.FILES),
       now: () => new Date().toISOString(),
       accountId: auth.accountId,
       limits,
       subscriptions: subscriptionStore(env.DB),
       revenueCat,
     });
+  },
+  async scheduled(_controller, env) {
+    await removeDeletedFiles({ store: attachmentStore(env.DB), files: r2Files(env.FILES) });
   },
 } satisfies ExportedHandler<Env>;

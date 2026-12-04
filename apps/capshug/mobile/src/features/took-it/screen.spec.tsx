@@ -1,8 +1,10 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { CapshugApiError } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { pick, pickerField } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { TookItScreen } from "./screen.tsx";
 
@@ -59,16 +61,16 @@ afterEach(() => {
 describe("Capshug's Took it screen", () => {
   const { show } = useTestScreen();
 
-  test("TOD-3: a missed dose is taken at the time typed, and the screen closes", async () => {
+  test("TOD-3: a missed dose is taken at the time picked, and the screen closes", async () => {
     const { client } = await show(<TookItScreen doseId={missedId} />, {
       timeZone: () => timeZone,
       before: missLosartana,
     });
     expect((await missedDose(client))?.id).toBe(missedId);
-    const field = page.getByRole("textbox", { name: "What time did you take it?" });
-    await expect.element(field).toHaveValue(clock("en", 9, 15));
+    const field = pickerField("What time did you take it?");
+    await expect.element(field).toHaveValue("09:15");
     await expect.element(page.getByText(`Was due at ${clock("en", 8)} · 50 mg`)).toBeVisible();
-    await field.fill("8:40");
+    await pick(field, "08:40");
     await page.getByRole("button", { name: `Took it at ${clock("en", 8, 40)}` }).click();
     await expect.poll(() => routerNavigations().at(-1)).toBe("back");
     await expect
@@ -80,22 +82,21 @@ describe("Capshug's Took it screen", () => {
       });
   });
 
-  test("a time it can't read says how to write one, in Portuguese", async () => {
+  test("a time later than now says to choose an earlier one, in Portuguese on a 24-hour phone", async () => {
+    setUses24hourClock(true);
     const { client } = await show(<TookItScreen doseId={missedId} />, {
       locale: "pt-BR",
       timeZone: () => timeZone,
       before: missLosartana,
     });
-    const field = page.getByRole("textbox", { name: "Que horas você tomou?" });
+    const field = pickerField("Que horas você tomou?");
     await expect.element(field).toHaveValue("09:15");
-    await field.fill("oito");
-    await page.getByRole("button", { name: "Tomei" }).click();
-    await expect.element(page.getByText("Digite um horário como 08:40, até agora.")).toBeVisible();
-    await field.fill("20h15");
-    await page.getByRole("button", { name: "Tomei" }).click();
-    await expect.element(page.getByText("Digite um horário como 08:40, até agora.")).toBeVisible();
+    await pick(field, "20:15");
+    await page.getByRole("button", { name: "Tomei", exact: true }).click();
+    await expect.element(page.getByText("Escolha um horário até agora.")).toBeVisible();
     expect((await missedDose(client))?.status).toBe("missed");
-    await field.fill("8h40");
+    await pick(field, "08:40");
+    await expect.element(page.getByText("Escolha um horário até agora.")).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Tomei às 08:40" })).toBeVisible();
   });
 
@@ -107,13 +108,13 @@ describe("Capshug's Took it screen", () => {
         client.failNext("takeDoses", new CapshugApiError(409, { error: "dose_changed" }));
       },
     });
-    const field = page.getByRole("textbox", { name: "What time did you take it?" });
-    await field.fill("8:40");
+    const field = pickerField("What time did you take it?");
+    await pick(field, "08:40");
     await page.getByRole("button", { name: `Took it at ${clock("en", 8, 40)}` }).click();
     await expect
       .element(page.getByText("This dose changed on another device. Check it and try again."))
       .toBeVisible();
-    await expect.element(field).toHaveValue("8:40");
+    await expect.element(field).toHaveValue("08:40");
     expect(routerNavigations()).not.toContain("back");
     expect((await missedDose(client))?.status).toBe("missed");
   });

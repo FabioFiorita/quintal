@@ -14,6 +14,7 @@ import {
   Loading,
   OfflineNote,
   Text,
+  useClock,
   useLanguage,
   useNow,
   useToday,
@@ -114,6 +115,7 @@ function TodayList({
   offline: boolean;
 }) {
   const { t, locale } = useLanguage();
+  const clock = useClock();
   const router = useRouter();
   const now = latest(useNow(), readAt);
   const actions = useDoseActions(now);
@@ -171,7 +173,7 @@ function TodayList({
                   row.dose,
                   row.medicine,
                   t(isLateBy(row.dose, now) ? "today.lateSince" : "today.dueAt", {
-                    time: dueTime(locale, row.dose),
+                    time: dueTime(clock, row.dose),
                   }),
                 )}
               >
@@ -196,7 +198,7 @@ function TodayList({
                   locale,
                   row.dose,
                   row.medicine,
-                  t("today.missedAt", { time: dueTime(locale, row.dose) }),
+                  t("today.missedAt", { time: dueTime(clock, row.dose) }),
                 )}
               >
                 <Button
@@ -231,13 +233,7 @@ function TodayList({
               <DoseLine
                 key={row.dose.id}
                 row={row}
-                detail={doseDetail(
-                  t,
-                  locale,
-                  row.dose,
-                  row.medicine,
-                  doneText(t, locale, row.dose),
-                )}
+                detail={doseDetail(t, locale, row.dose, row.medicine, doneText(t, clock, row.dose))}
               />
             ))}
           </Section>
@@ -301,7 +297,8 @@ function LaterTime({
   actions: DoseActions;
 }) {
   const { t, locale } = useLanguage();
-  const line = laterText(t, locale, group);
+  const clock = useClock();
+  const line = laterText(t, clock, group);
   return (
     <Section>
       <Pressable
