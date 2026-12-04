@@ -1,5 +1,6 @@
 import {
   TastikApiError,
+  useAttachFiles,
   useCreateItem,
   useDeleteItem,
   useEditConflict,
@@ -26,7 +27,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
 import { NewTagField } from "./new-tag-field.tsx";
-import { ItemAttachments, useAttachFiles } from "./item-attachments.tsx";
+import { attachable, ItemAttachments } from "./item-attachments.tsx";
 import { useIncomingFiles } from "../../ui/hooks/incoming-files.ts";
 import { MenuSelect } from "../../ui/menu-select.tsx";
 import { NumberField } from "../../ui/number-field.tsx";
@@ -207,7 +208,10 @@ function ItemForm({
   };
   const failure = update.error ?? creation.error;
   const files = useAttachFiles(list.id, item?.id ?? "");
-  const dropping = useIncomingFiles(form, item === undefined ? undefined : files.attach);
+  const dropping = useIncomingFiles(
+    form,
+    item === undefined ? undefined : (incoming) => files.attach(attachable(incoming)),
+  );
 
   function check(issues: readonly { message: string; path: PropertyKey[] }[]) {
     setProblems({

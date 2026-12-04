@@ -19,6 +19,28 @@ vi.mock("expo-network", () => ({
   },
 }));
 
+const app = vi.hoisted(() => ({
+  state: "active",
+  listeners: new Set<(state: string) => void>(),
+}));
+
+vi.mock("react-native", () => ({
+  AppState: {
+    get currentState() {
+      return app.state;
+    },
+    addEventListener: (_event: "change", listener: (state: string) => void) => {
+      app.listeners.add(listener);
+      return { remove: () => app.listeners.delete(listener) };
+    },
+  },
+}));
+
+function appBecomes(state: string) {
+  app.state = state;
+  for (const listener of app.listeners) listener(state);
+}
+
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: {
     getItem: async (key: string) => network.stored.get(key) ?? null,
@@ -36,6 +58,7 @@ afterEach(() => {
   for (const stop of network.stops.splice(0)) stop();
   network.connected = true;
   network.stored.clear();
+  app.state = "active";
   onlineManager.setOnline(true);
 });
 
@@ -68,4 +91,14 @@ test("keeps an opened list on the phone for the next launch", async () => {
   const next = createTastikQueryClient(client);
   await restored(next, true);
   expect(next.getQueryData(["tastik", "lists", list.id])).toMatchObject({ name: "Trip" });
+});
+
+test("keeps the connection while a picker covers the app, then checks it when the app returns", async () => {
+  followNetwork();
+  appBecomes("background");
+  for (const listener of network.listeners) listener({ isConnected: false });
+  expect(onlineManager.isOnline()).toBe(true);
+  network.connected = false;
+  appBecomes("active");
+  await vi.waitFor(() => expect(onlineManager.isOnline()).toBe(false));
 });

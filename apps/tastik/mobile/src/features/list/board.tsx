@@ -3,6 +3,7 @@ import { stages, type Item } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { Card, Pill, Text, useLanguage } from "../../ui/index.ts";
+import { AttachmentBadge } from "./attachment-badge.tsx";
 import { nextStage } from "./rows.tsx";
 
 type Card = Extract<Item, { kind: "kanban" }>;
@@ -23,6 +24,7 @@ function BoardCard({ card }: { card: Card }) {
             {card.name}
           </Text>
         </View>
+        <AttachmentBadge listId={card.listId} itemId={card.id} />
         <Pill
           label={t("try.moveNext", { next: t(`try.stage.${next}`) })}
           accessibilityLabel={t("try.moveTo", {

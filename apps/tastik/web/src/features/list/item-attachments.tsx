@@ -2,16 +2,15 @@ import {
   attachmentFileQueryOptions,
   attachmentsOf,
   isImage,
-  TastikApiError,
   TastikOfflineError,
-  useAddAttachment,
   useAttachmentFile,
+  useAttachFiles,
   useDeleteAttachment,
-  useNewId,
   useSession,
+  type AttachProblem,
   useTastikClient,
 } from "@tastik/client";
-import { limits, type Attachment, type ListDetail } from "@tastik/contracts";
+import type { Attachment, ListDetail } from "@tastik/contracts";
 import { fileSizes, type Translate } from "@tastik/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
@@ -28,12 +27,17 @@ import {
   DialogTitle,
 } from "../../ui/dialog.tsx";
 
-function addFailure(t: Translate, error: unknown, name: string) {
-  if (error instanceof TastikOfflineError) return t("offline.needsConnection");
-  const code = error instanceof TastikApiError ? error.body.error : undefined;
-  if (code === "file_too_large") return t("attachments.tooLarge", { name });
-  if (code === "storage_limit_exceeded") return t("attachments.storageFull", { name });
-  return t("attachments.failed", { name });
+function attachProblem(t: Translate, { name, code }: AttachProblem) {
+  switch (code) {
+    case "offline":
+      return t("offline.needsConnection");
+    case "too_large":
+      return t("attachments.tooLarge", { name });
+    case "storage_full":
+      return t("attachments.storageFull", { name });
+    case "failed":
+      return t("attachments.failed", { name });
+  }
 }
 
 function openFailure(t: Translate, error: unknown) {
@@ -42,38 +46,8 @@ function openFailure(t: Translate, error: unknown) {
     : t("attachments.openFailed");
 }
 
-export function useAttachFiles(listId: string, itemId: string) {
-  const { t } = useLanguage();
-  const addition = useAddAttachment();
-  const newId = useNewId();
-  const [adding, setAdding] = useState<readonly { id: string; name: string }[]>([]);
-  const [problems, setProblems] = useState<readonly string[]>([]);
-
-  async function attachOne(file: File) {
-    const name = file.name.trim() === "" ? "file" : file.name;
-    if (file.size > limits.attachmentBytes) {
-      setProblems((current) => [...current, t("attachments.tooLarge", { name })]);
-      return;
-    }
-    const id = newId();
-    setAdding((current) => [...current, { id, name }]);
-    const failure = await addition
-      .mutateAsync({ listId, itemId, attachment: { id, name, file } })
-      .then(
-        () => null,
-        (error: unknown) => addFailure(t, error, name),
-      );
-    setAdding((current) => current.filter((entry) => entry.id !== id));
-    if (failure !== null) setProblems((current) => [...current, failure]);
-  }
-
-  function attach(files: readonly File[]) {
-    if (files.length === 0) return;
-    setProblems([]);
-    for (const file of files) void attachOne(file);
-  }
-
-  return { attach, adding, problems };
+export function attachable(files: readonly File[]) {
+  return files.map((file) => ({ name: file.name, file }));
 }
 
 export type AttachFiles = ReturnType<typeof useAttachFiles>;
@@ -142,7 +116,7 @@ export function ItemAttachments({
           hidden
           aria-label={t("attachments.add")}
           onChange={(event) => {
-            files.attach([...(event.currentTarget.files ?? [])]);
+            files.attach(attachable([...(event.currentTarget.files ?? [])]));
             event.currentTarget.value = "";
           }}
         />
@@ -217,7 +191,10 @@ export function ItemAttachments({
           ))}
         </ul>
       ) : null}
-      {[...files.problems, ...(problem === null ? [] : [problem])].map((message) => (
+      {[
+        ...files.problems.map((entry) => attachProblem(t, entry)),
+        ...(problem === null ? [] : [problem]),
+      ].map((message) => (
         <p key={message} role="alert" className="text-sm text-destructive">
           {message}
         </p>

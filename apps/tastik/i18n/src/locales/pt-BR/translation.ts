@@ -511,4 +511,12 @@ export default {
   "attachments.cantShow": "Não dá para mostrar esta imagem aqui. Baixe para abrir.",
   "attachments.badge": "Arquivos: {{files}}",
   "attachments.badgeWithImage": "Arquivos: {{files}}, com imagem",
+  "attachments.limit": "Até 25 MB cada.",
+  "attachments.fromCamera": "Tirar foto",
+  "attachments.fromLibrary": "Escolher fotos",
+  "attachments.fromFiles": "Escolher arquivos",
+  "attachments.cameraDenied":
+    "O Tastik não pode usar a câmera. Permita nas configurações do celular.",
+  "attachments.share": "Compartilhar",
+  "attachments.pickFailed": "Não deu para adicionar os arquivos que você escolheu. Tente de novo.",
 } as const satisfies Record<keyof typeof en, string>;

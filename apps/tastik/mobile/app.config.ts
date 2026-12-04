@@ -63,6 +63,14 @@ const config: ExpoConfig = {
     "expo-web-browser",
     "expo-dev-client",
     [
+      "expo-image-picker",
+      {
+        photosPermission: "Tastik attaches the photos you choose to your list items.",
+        cameraPermission: "Tastik attaches the photos you take to your list items.",
+        microphonePermission: false,
+      },
+    ],
+    [
       "expo-font",
       {
         android: {
