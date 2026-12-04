@@ -1,12 +1,9 @@
-import { createLocalTastikClient } from "@tastik/client/local";
-import { createTastikQueryClient, sessionQueryOptions } from "@tastik/client";
-import { onlineManager, type QueryClient } from "@tanstack/react-query";
+import { onlineManager, QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import { followNetwork, restoreOffline } from "./offline.ts";
 
 const network = vi.hoisted(() => ({
   connected: true,
-  stops: [] as (() => void)[],
   listeners: new Set<(state: { isConnected: boolean }) => void>(),
   stored: new Map<string, string>(),
 }));
@@ -36,11 +33,6 @@ vi.mock("react-native", () => ({
   },
 }));
 
-function appBecomes(state: string) {
-  app.state = state;
-  for (const listener of app.listeners) listener(state);
-}
-
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: {
     getItem: async (key: string) => network.stored.get(key) ?? null,
@@ -49,13 +41,16 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
   },
 }));
 
-async function restored(queryClient: QueryClient, keepsData: boolean) {
-  const stop = await restoreOffline(queryClient, keepsData);
-  if (stop) network.stops.push(stop);
+function phoneConnects(isConnected: boolean) {
+  for (const listener of network.listeners) listener({ isConnected });
+}
+
+function appBecomes(state: string) {
+  app.state = state;
+  for (const listener of app.listeners) listener(state);
 }
 
 afterEach(() => {
-  for (const stop of network.stops.splice(0)) stop();
   network.connected = true;
   network.stored.clear();
   app.state = "active";
@@ -64,41 +59,41 @@ afterEach(() => {
 
 test("starts offline when the phone has no connection", async () => {
   network.connected = false;
-  const queryClient = createTastikQueryClient(createLocalTastikClient());
-  await restored(queryClient, false);
+  await restoreOffline(new QueryClient());
   expect(onlineManager.isOnline()).toBe(false);
 });
 
 test("follows the phone going offline and back", () => {
   followNetwork();
-  for (const listener of network.listeners) listener({ isConnected: false });
+  phoneConnects(false);
   expect(onlineManager.isOnline()).toBe(false);
-  for (const listener of network.listeners) listener({ isConnected: true });
+  phoneConnects(true);
   expect(onlineManager.isOnline()).toBe(true);
-});
-
-test("keeps an opened list on the phone for the next launch", async () => {
-  const client = createLocalTastikClient();
-  const list = await client.createList({ id: crypto.randomUUID(), name: "Trip", kind: "simple" });
-  const first = createTastikQueryClient(client);
-  await first.fetchQuery(sessionQueryOptions(client));
-  await restored(first, true);
-  first.setQueryData(["tastik", "lists", list.id], await client.getList(list.id));
-  await vi.waitFor(() => expect([...network.stored.values()].join()).toContain("Trip"), {
-    timeout: 3000,
-  });
-
-  const next = createTastikQueryClient(client);
-  await restored(next, true);
-  expect(next.getQueryData(["tastik", "lists", list.id])).toMatchObject({ name: "Trip" });
 });
 
 test("keeps the connection while a picker covers the app, then checks it when the app returns", async () => {
   followNetwork();
   appBecomes("background");
-  for (const listener of network.listeners) listener({ isConnected: false });
+  phoneConnects(false);
   expect(onlineManager.isOnline()).toBe(true);
   network.connected = false;
   appBecomes("active");
   await vi.waitFor(() => expect(onlineManager.isOnline()).toBe(false));
+});
+
+test("keeps the product's data in the phone's storage when the app keeps data", async () => {
+  const queryClient = new QueryClient();
+  const stop = vi.fn();
+  const kept = await restoreOffline(queryClient, async (kept, storage) => {
+    expect(kept).toBe(queryClient);
+    await storage.setItem("product-offline", "kept");
+    return stop;
+  });
+  expect(kept).toBe(stop);
+  expect(network.stored.get("product-offline")).toBe("kept");
+});
+
+test("keeps nothing on the phone when the app doesn't keep data", async () => {
+  expect(await restoreOffline(new QueryClient())).toBeUndefined();
+  expect(network.stored.size).toBe(0);
 });

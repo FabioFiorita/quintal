@@ -1,6 +1,12 @@
 import "../ui/theme.css";
+import { followNetwork, restoreOffline } from "@quintal/api/mobile";
 import { reportUncaughtErrors } from "@quintal/integrations/mobile";
-import { CapshugClientProvider, createCapshugQueryClient, useSession } from "@capshug/client";
+import {
+  CapshugClientProvider,
+  createCapshugQueryClient,
+  keepOffline,
+  useSession,
+} from "@capshug/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
@@ -8,7 +14,6 @@ import { Suspense, use, type ReactNode } from "react";
 import { problemMessage } from "../features/account/problems.ts";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
-import { followNetwork, restoreOffline } from "../offline.ts";
 import { startClient } from "../server.ts";
 import {
   AppRoot,
@@ -31,7 +36,7 @@ refetchWhenAppReturns();
 followNetwork();
 const { client, keepsData } = startClient();
 const queryClient = createCapshugQueryClient(client);
-const restored = restoreOffline(queryClient, keepsData);
+const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 
 function Navigator() {
   use(restored);

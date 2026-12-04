@@ -1,7 +1,9 @@
 import "../ui/theme.css";
+import { followNetwork, restoreOffline } from "@quintal/api/mobile";
 import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import {
   createTastikQueryClient,
+  keepOffline,
   subscriptionQueryOptions,
   TastikApiError,
   TastikClientProvider,
@@ -14,7 +16,6 @@ import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { problemMessage } from "../features/lists/problems.ts";
-import { followNetwork, restoreOffline } from "../offline.ts";
 import { startClient } from "../server.ts";
 import { fontFamily } from "../ui/font.ts";
 import {
@@ -46,7 +47,7 @@ function recheckSubscription(error: unknown) {
 }
 
 const queryClient = createTastikQueryClient(client, { onError: recheckSubscription });
-const restored = restoreOffline(queryClient, keepsData);
+const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 
 function Navigator() {
   use(restored);
