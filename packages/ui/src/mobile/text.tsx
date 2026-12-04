@@ -37,6 +37,8 @@ export function Text({
       key={struck ? "struck" : "plain"}
       numberOfLines={lines}
       selectable={selectable}
+      textBreakStrategy={center ? "balanced" : undefined}
+      lineBreakStrategyIOS={center ? "push-out" : undefined}
       className={`font-sans ${variants[variant]} ${center ? "text-center" : ""} ${struck ? "text-muted-foreground line-through" : ""}`}
       accessibilityRole={roles[variant]}
       accessibilityLiveRegion={variant === "error" ? "polite" : undefined}
