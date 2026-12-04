@@ -7,7 +7,7 @@ import { Alert, AlertDescription } from "../../ui/shadcn/alert.tsx";
 import { Button, buttonVariants } from "../../ui/shadcn/button.tsx";
 import { Card, CardContent } from "../../ui/shadcn/card.tsx";
 import { TextField } from "../../ui/text-field.tsx";
-import { accountFailure } from "./failure.ts";
+import { accountFailure, failsOnEmail } from "./failure.ts";
 
 const route = getRouteApi("/sign-in");
 
@@ -22,6 +22,12 @@ export function SignInScreen() {
   const [code, setCode] = useState("");
   const [askingForCode, setAskingForCode] = useState(false);
   const goOn = () => void router.navigate({ href: next ?? "/", replace: true });
+  const emailFailed = signingIn.isError && failsOnEmail(signingIn.error);
+  const problem = signingIn.isError ? (
+    <p role="alert" className="text-sm text-destructive">
+      {t(accountFailure(signingIn.error))}
+    </p>
+  ) : null;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -103,8 +109,10 @@ export function SignInScreen() {
                 setEmail(value);
                 signingIn.reset();
               }}
+              invalid={emailFailed}
               focusOnMount
             />
+            {emailFailed ? problem : null}
             <TextField
               label={t("signIn.password")}
               type="password"
@@ -114,13 +122,9 @@ export function SignInScreen() {
                 setPassword(value);
                 signingIn.reset();
               }}
-              invalid={signingIn.isError}
+              invalid={signingIn.isError && !emailFailed}
             />
-            {signingIn.isError ? (
-              <p role="alert" className="text-sm text-destructive">
-                {t(accountFailure(signingIn.error))}
-              </p>
-            ) : null}
+            {emailFailed ? null : problem}
             <div className="flex flex-wrap items-center gap-2">
               <Button size="lg" type="submit" disabled={signingIn.isPending}>
                 {t("signIn.submit")}

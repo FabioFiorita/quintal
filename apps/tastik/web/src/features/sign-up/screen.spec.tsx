@@ -46,6 +46,22 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
       .toHaveTextContent("There's already an account with that email. Sign in instead.");
   });
 
+  test("marks the email when it already has an account", async () => {
+    open("/sign-up", { signedOut: true });
+    await email().fill("you@example.com");
+    await password().fill("correct horse battery");
+    await create().click();
+    const problem = page.getByRole("alert");
+    await expect
+      .element(problem)
+      .toHaveTextContent("There's already an account with that email. Sign in instead.");
+    await expect.element(email()).toHaveAttribute("aria-invalid", "true");
+    expect(
+      problem.element().compareDocumentPosition(password().element()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   test("asks to confirm the email on the account page and sends the link again", async () => {
     const client = open("/sign-up", { signedOut: true });
     await email().fill("ana@example.com");

@@ -6,7 +6,7 @@ import { useLanguage } from "../../language.tsx";
 import { Button, buttonVariants } from "../../ui/shadcn/button.tsx";
 import { Card, CardContent } from "../../ui/shadcn/card.tsx";
 import { TextField } from "../../ui/text-field.tsx";
-import { accountFailure } from "../sign-in/failure.ts";
+import { accountFailure, failsOnEmail } from "../sign-in/failure.ts";
 
 const route = getRouteApi("/sign-up");
 
@@ -17,7 +17,12 @@ export function SignUpScreen() {
   const signingUp = useSignUp();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const problem = signingUp.isError ? t(accountFailure(signingUp.error)) : undefined;
+  const emailFailed = signingUp.isError && failsOnEmail(signingUp.error);
+  const problem = signingUp.isError ? (
+    <p role="alert" className="text-sm text-destructive">
+      {t(accountFailure(signingUp.error))}
+    </p>
+  ) : null;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,8 +48,10 @@ export function SignUpScreen() {
                 setEmail(value);
                 signingUp.reset();
               }}
+              invalid={emailFailed}
               focusOnMount
             />
+            {emailFailed ? problem : null}
             <TextField
               label={t("signIn.password")}
               type="password"
@@ -56,11 +63,7 @@ export function SignUpScreen() {
               }}
               description={t("signUp.passwordHint")}
             />
-            {problem ? (
-              <p role="alert" className="text-sm text-destructive">
-                {problem}
-              </p>
-            ) : null}
+            {emailFailed ? null : problem}
             <div>
               <Button size="lg" type="submit" disabled={signingUp.isPending}>
                 {t("signUp.submit")}

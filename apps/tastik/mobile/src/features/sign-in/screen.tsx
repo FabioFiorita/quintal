@@ -1,5 +1,11 @@
-import { useRequestPasswordReset, useSignIn, useSignUp, useVerifyTwoFactor } from "@tastik/client";
-import { emailSchema, passwordLength } from "@quintal/auth/contracts";
+import {
+  TastikApiError,
+  useRequestPasswordReset,
+  useSignIn,
+  useSignUp,
+  useVerifyTwoFactor,
+} from "@tastik/client";
+import { emailErrorCodes, emailSchema, passwordLength } from "@quintal/auth/contracts";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.tsx";
@@ -55,7 +61,12 @@ export function SignInScreen() {
     setProblem(undefined);
     const address = validEmail();
     if (address === undefined) return;
-    const onError = (error: unknown) => setProblem(problemMessage(t, error));
+    const onError = (error: unknown) => {
+      const aboutEmail =
+        error instanceof TastikApiError &&
+        emailErrorCodes.some((code) => code === error.body.error);
+      (aboutEmail ? setEmailProblem : setProblem)(problemMessage(t, error));
+    };
     if (mode === "forgot") {
       requestReset.mutate(
         { email: address },
