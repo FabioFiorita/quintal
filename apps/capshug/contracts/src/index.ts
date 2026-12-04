@@ -60,6 +60,7 @@ export {
   doseGroupSchema,
   doseSchema,
   doseStates,
+  doseTiming,
   doseTimings,
   doseVersionsSchema,
   doseWindows,

@@ -1,7 +1,11 @@
 import type { ErrorReporting } from "@quintal/integrations/mobile";
-import { createAnalytics, type Analytics } from "./analytics/events.ts";
-import { createPostHogAnalytics } from "./analytics/posthog.ts";
-import { createPostHogErrorReporting } from "./error-reporting/posthog.ts";
+import {
+  createPostHogAnalytics,
+  createPostHogErrorReporting,
+} from "@quintal/integrations/mobile/posthog";
+import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
+
+const postHogHost = "https://us.i.posthog.com";
 
 export interface Integrations {
   analytics: Analytics;
@@ -33,7 +37,7 @@ export function startIntegrations(): Integrations {
     throw new Error("Set EXPO_PUBLIC_POSTHOG_KEY when building the Capshug app for release.");
   }
   return {
-    analytics: createPostHogAnalytics(key),
-    reporting: createPostHogErrorReporting(key),
+    analytics: createPostHogAnalytics(createAnalytics, { key, host: postHogHost }, eventSchemas),
+    reporting: createPostHogErrorReporting({ key, host: postHogHost }),
   };
 }

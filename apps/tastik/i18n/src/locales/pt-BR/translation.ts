@@ -220,6 +220,8 @@ export default {
   "paywall.checkAgain": "Já assinou? Verificar de novo",
   "paywall.continueInBrowser":
     "Termine de assinar no navegador e depois volte aqui para verificar de novo.",
+  "paywall.readOnly": "Suas listas ficam só para leitura até você assinar.",
+  "paywall.subscribe": "Assinar",
   "paywall.notYet":
     "O Tastik ainda não vê uma assinatura nesta conta. Se você acabou de assinar, verifique de novo em instantes.",
   "subscription.checkFailed":
@@ -496,4 +498,30 @@ export default {
   "list.announce.drop": "{{name}} solto, {{position}} de {{total}}.",
   "list.announce.cancel": "{{name}} voltou para o lugar.",
   "search.failure": "A busca não funcionou. Tente de novo.",
+  "attachments.title": "Arquivos",
+  "attachments.add": "Adicionar arquivos",
+  "attachments.hint": "Cole ou solte arquivos aqui, até 25 MB cada.",
+  "attachments.dropHere": "Solte para anexar",
+  "attachments.adding": "Adicionando {{name}}…",
+  "attachments.addedByYou": "Adicionado por você",
+  "attachments.open": "Abrir {{name}}",
+  "attachments.download": "Baixar {{name}}",
+  "attachments.delete": "Apagar {{name}}",
+  "attachments.downloadButton": "Baixar",
+  "attachments.tooLarge": "{{name}} passa de 25 MB.",
+  "attachments.storageFull":
+    "Não há mais espaço para {{name}}. Apague alguns arquivos para liberar espaço.",
+  "attachments.failed": "{{name}} não foi adicionado. Tente de novo.",
+  "attachments.openFailed": "Não deu para abrir este arquivo. Tente de novo.",
+  "attachments.cantShow": "Não dá para mostrar esta imagem aqui. Baixe para abrir.",
+  "attachments.badge": "Arquivos: {{files}}",
+  "attachments.badgeWithImage": "Arquivos: {{files}}, com imagem",
+  "attachments.limit": "Até 25 MB cada.",
+  "attachments.fromCamera": "Tirar foto",
+  "attachments.fromLibrary": "Escolher fotos",
+  "attachments.fromFiles": "Escolher arquivos",
+  "attachments.cameraDenied":
+    "O Tastik não pode usar a câmera. Permita nas configurações do celular.",
+  "attachments.share": "Compartilhar",
+  "attachments.pickFailed": "Não deu para adicionar os arquivos que você escolheu. Tente de novo.",
 } as const satisfies Record<keyof typeof en, string>;

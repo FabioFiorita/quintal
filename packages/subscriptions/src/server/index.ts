@@ -1,6 +1,7 @@
 export {
   appStoreSubscriptionsUrl,
   forgetCustomer,
+  inFreeTrial,
   freshSubscription,
   subscriptionManagement,
   recheckInactiveAfterMs,

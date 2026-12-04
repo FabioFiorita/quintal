@@ -19,6 +19,7 @@ export function createLocalRevenueCat() {
     subscribeEveryone: false,
     subscribers: new Map<string, string | null>(),
     stores: new Map<string, Store>(),
+    trials: new Set<string>(),
     cancelled: new Set<string>(),
     deleted: [] as string[],
     unreachable: false,
@@ -43,6 +44,7 @@ export function createLocalRevenueCat() {
             store,
             givesAccess: true,
             renews: local.subscribers.get(accountId) !== null && !local.cancelled.has(id),
+            trialing: local.trials.has(accountId),
             managementUrl: store === "app_store" ? appStoreSubscriptionsUrl : null,
           },
         ];
@@ -59,17 +61,26 @@ export function createLocalRevenueCat() {
         reachable();
         local.subscribers.delete(accountId);
         local.stores.delete(accountId);
+        local.trials.delete(accountId);
         local.deleted.push(accountId);
       },
     } satisfies RevenueCat,
-    subscribe: (accountId: string, expiresAt: string | null = null, store: Store = "app_store") => {
+    subscribe: (
+      accountId: string,
+      expiresAt: string | null = null,
+      store: Store = "app_store",
+      trialing = false,
+    ) => {
       local.subscribers.set(accountId, expiresAt);
       local.stores.set(accountId, store);
+      if (trialing) local.trials.add(accountId);
+      else local.trials.delete(accountId);
     },
     reset: () => {
       local.subscribeEveryone = false;
       local.subscribers.clear();
       local.stores.clear();
+      local.trials.clear();
       local.cancelled.clear();
       local.deleted.length = 0;
       local.unreachable = false;

@@ -2,10 +2,14 @@ import { listKinds } from "@tastik/contracts";
 import { locales } from "@tastik/i18n/locales";
 import { z } from "zod";
 import { screens } from "../../screens.ts";
+import { planPeriods } from "../purchases/periods.ts";
 
 export const eventSchemas = {
   screen_viewed: z.object({ screen: z.enum(screens), locale: z.enum(locales) }),
   list_created: z.object({ kind: z.enum(listKinds) }),
+  purchase_started: z.object({ period: z.enum(planPeriods) }),
+  purchase_completed: z.object({ period: z.enum(planPeriods), free_trial: z.boolean() }),
+  subscription_checked: z.object({ active: z.boolean() }),
 };
 
 type EventName = keyof typeof eventSchemas;
@@ -18,6 +22,9 @@ export type AnalyticsEntry = {
 export interface Analytics {
   screenViewed(properties: Events["screen_viewed"]): void;
   listCreated(kind: Events["list_created"]["kind"]): void;
+  purchaseStarted(properties: Events["purchase_started"]): void;
+  purchaseCompleted(properties: Events["purchase_completed"]): void;
+  subscriptionChecked(properties: Events["subscription_checked"]): void;
 }
 
 export function declaredProperties(event: string, properties: unknown) {
@@ -34,5 +41,8 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
   return {
     screenViewed: (properties) => emit("screen_viewed", properties),
     listCreated: (kind) => emit("list_created", { kind }),
+    purchaseStarted: (properties) => emit("purchase_started", properties),
+    purchaseCompleted: (properties) => emit("purchase_completed", properties),
+    subscriptionChecked: (properties) => emit("subscription_checked", properties),
   };
 }

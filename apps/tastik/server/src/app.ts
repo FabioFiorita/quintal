@@ -10,6 +10,9 @@ import {
   subscriptionStatus,
 } from "@quintal/subscriptions/server";
 import type { ApiError } from "@tastik/contracts";
+import { addAttachmentRoute } from "./features/attachments/routes/add-attachment.ts";
+import { attachmentFileRoute } from "./features/attachments/routes/attachment-file.ts";
+import { deleteAttachmentRoute } from "./features/attachments/routes/delete-attachment.ts";
 import { ListsError } from "./features/lists/domain.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
@@ -50,7 +53,7 @@ export function createApp() {
   app.use(
     cors({
       origin: [desktopOrigin],
-      allowMethods: ["GET", "POST", "PATCH", "DELETE"],
+      allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
       allowHeaders: ["authorization", "content-type", tokenSessionHeader, twoFactorCookieHeader],
       exposeHeaders: ["set-auth-token", twoFactorCookieHeader],
       maxAge: 600,
@@ -100,7 +103,10 @@ export function createApp() {
     .route("/", cancelInvitationRoute)
     .route("/", removeCollaboratorRoute)
     .route("/", leaveListRoute)
-    .route("/", stopSharingRoute);
+    .route("/", stopSharingRoute)
+    .route("/", addAttachmentRoute)
+    .route("/", attachmentFileRoute)
+    .route("/", deleteAttachmentRoute);
 }
 
 export function openApiDocument() {

@@ -15,8 +15,6 @@ const route = createRoute({
     },
     400: errorResponses[400],
     401: errorResponses[401],
-    402: errorResponses[402],
-    503: errorResponses[503],
     404: errorResponses[404],
     429: errorResponses[429],
   },
@@ -26,7 +24,7 @@ export const updateListPreferencesRoute = listRoutes().openapi(route, async (con
   const { listId } = context.req.valid("param");
   const changes = context.req.valid("json");
   return context.json(
-    await updateListPreferences(await listsContext(context), listId, changes),
+    await updateListPreferences(await listsContext(context, "personal"), listId, changes),
     200,
   );
 });

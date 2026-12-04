@@ -9,6 +9,7 @@ export {
   startCachedChange,
   type CachedChange,
 } from "./changes.ts";
+export { useEditConflict } from "./edit-conflict.ts";
 export {
   endsSession,
   isTransient,

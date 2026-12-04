@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Text as NativeText } from "react-native";
+import { useProblemSpot } from "./form-problems.ts";
 
 const variants = {
   title: "text-[32px] leading-[38px] font-bold text-foreground",
@@ -32,8 +33,10 @@ export function Text({
   lines?: number;
   selectable?: boolean;
 }) {
+  const problemSpot = useProblemSpot(variant === "error");
   return (
     <NativeText
+      ref={problemSpot}
       key={struck ? "struck" : "plain"}
       numberOfLines={lines}
       selectable={selectable}

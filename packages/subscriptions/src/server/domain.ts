@@ -29,6 +29,7 @@ export interface StoreSubscription {
   store: Store;
   givesAccess: boolean;
   renews: boolean;
+  trialing: boolean;
   managementUrl: string | null;
 }
 
@@ -97,6 +98,11 @@ export async function subscriptionManagement(revenueCat: RevenueCat, accountId: 
     renews: current.renews,
     url: await managementUrl(revenueCat, current),
   };
+}
+
+export async function inFreeTrial(revenueCat: RevenueCat, accountId: string) {
+  const subscriptions = await revenueCat.subscriptions(accountId);
+  return subscriptions.some((subscription) => subscription.givesAccess && subscription.trialing);
 }
 
 export async function forgetCustomer(revenueCat: RevenueCat, accountId: string) {

@@ -1,8 +1,7 @@
 import {
-  doseWindows,
+  doseTiming,
   type Dose,
   type DoseChanges,
-  type DoseTiming,
   type Medicines,
   type Today,
 } from "@capshug/contracts";
@@ -17,16 +16,6 @@ import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { placeMedicines, refreshMedicinesAndDays } from "../medicines/keys.ts";
 import { daysKey, doseChange } from "./keys.ts";
 
-const minute = 60_000;
-
-function timingOf(dose: Dose, takenAt: string): DoseTiming | null {
-  if (dose.source !== "schedule") return null;
-  const minutes = (Date.parse(takenAt) - Date.parse(dose.dueAt)) / minute;
-  if (minutes < -doseWindows.earlyBeforeMinutes) return "early";
-  if (minutes > doseWindows.lateAfterMinutes) return "late";
-  return "on_time";
-}
-
 export type Resolution = { status: "taken"; takenAt: string } | { status: "skipped" };
 
 function resolved(dose: Dose, resolution: Resolution): Dose {
@@ -35,7 +24,7 @@ function resolved(dose: Dose, resolution: Resolution): Dose {
     ...dose,
     status: resolution.status,
     takenAt,
-    timing: takenAt === null ? null : timingOf(dose, takenAt),
+    timing: doseTiming(dose, takenAt),
     version: dose.version + 1,
   };
 }

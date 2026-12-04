@@ -20,15 +20,24 @@ export function developmentIntegrations(): Integrations {
   return { analytics, reporting };
 }
 
+const samplesStartedHoursAgo = 12;
+
 export function developmentClient(): CapshugClient {
+  let hoursBack = samplesStartedHoursAgo;
   const client = createLocalCapshugClient({
     newId: randomUUID,
     timeZone: deviceTimeZone,
+    now: () => new Date(Date.now() - hoursBack * 3_600_000).toISOString(),
     deliverEmail: (mail) => console.info(`CAPSHUG_ACCOUNT_EMAIL ${JSON.stringify(mail)}`),
   });
   const listAfterSamples = client.holdNext("listMedicines");
+  const dayAfterSamples = client.holdNext("day");
   void addSampleMedicines(client)
     .catch((error: unknown) => console.error("CAPSHUG_SAMPLES", error))
-    .finally(listAfterSamples);
+    .finally(() => {
+      hoursBack = 0;
+      listAfterSamples();
+      dayAfterSamples();
+    });
   return client;
 }
