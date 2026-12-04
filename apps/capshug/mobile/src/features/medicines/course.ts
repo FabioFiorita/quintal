@@ -1,9 +1,5 @@
 import type { Medicine } from "@capshug/contracts";
-import { daysBetween } from "../../ui/dates.ts";
-
-export function localDate(instant: number, timeZone?: string) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone }).format(instant);
-}
+import { daysBetween, localDate } from "../../ui/dates.ts";
 
 export type CourseEnd =
   | { readonly kind: "finished" }

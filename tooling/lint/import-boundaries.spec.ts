@@ -14,6 +14,10 @@ const rejected = {
   "mobile/src/features/design.ts": ['import "@expo/ui";', "src/ui"],
   "mobile/src/features/theme.ts": ['import "uniwind";', "src/ui"],
   "mobile/src/features/list/drag.tsx": ['import "react-native-reorderable-list";', "src/ui"],
+  "mobile/src/features/refill/date.tsx": [
+    'import "@react-native-community/datetimepicker";',
+    "src/ui",
+  ],
   "mobile/src/features/styles.ts": ['export { StyleSheet } from "react-native";', "src/ui"],
   "web/src/features/posthog.ts": ['import "posthog-js/no-external";', "analytics/posthog.ts"],
   "site/src/integrations/startup.ts": [
@@ -202,6 +206,7 @@ const accepted = {
   "mobile/src/ui/button.ts": 'import "@expo/ui";',
   "mobile/metro.config.cjs": 'require("uniwind/metro");',
   "mobile/src/ui/drag.tsx": 'import "react-native-reorderable-list";',
+  "mobile/src/ui/date-time-fields.tsx": 'import "@react-native-community/datetimepicker";',
   "web/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',
   "site/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',
   "site/src/integrations/error-reporting/posthog.ts": 'import "posthog-js/no-external";',

@@ -23,9 +23,11 @@ test("a pack paused until a date says when it resumes, with the time unless it's
   const pt = translator("pt-BR");
   const morning = new Date(2026, 11, 5, 21, 30).toISOString();
   const wholeDay = new Date(2026, 11, 5).toISOString();
-  expect(pausedText(en, "en", null)).toBe("Paused");
-  expect(pausedText(en, "en", wholeDay)).toBe("Paused until Dec 5");
-  expect(pausedText(pt, "pt-BR", wholeDay)).toBe("Pausado até 5 de dez.");
-  expect(pausedText(en, "en", morning)).toMatch(/^Paused until Dec 5 at 9:30\sPM$/);
-  expect(pausedText(pt, "pt-BR", morning)).toBe("Pausado até 5 de dez. às 21:30");
+  expect(pausedText(en, "en", false, null)).toBe("Paused");
+  expect(pausedText(en, "en", false, wholeDay)).toBe("Paused until Dec 5");
+  expect(pausedText(pt, "pt-BR", true, wholeDay)).toBe("Pausado até 5 de dez.");
+  expect(pausedText(en, "en", false, morning)).toMatch(/^Paused until Dec 5 at 9:30\sPM$/);
+  expect(pausedText(en, "en", true, morning)).toBe("Paused until Dec 5 at 21:30");
+  expect(pausedText(pt, "pt-BR", true, morning)).toBe("Pausado até 5 de dez. às 21:30");
+  expect(pausedText(pt, "pt-BR", false, morning)).toMatch(/^Pausado até 5 de dez\. às 0?9:30\sPM$/);
 });
