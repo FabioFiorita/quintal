@@ -1,4 +1,4 @@
-import type { ErrorReporting } from "@quintal/integrations/mobile";
+import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
 import {
   createPostHogAnalytics,
   createPostHogErrorReporting,
@@ -18,11 +18,13 @@ function keptOnDevice(key: string | undefined): Integrations {
       "Development builds send no analytics or error reports, so leave EXPO_PUBLIC_POSTHOG_KEY unset. To test the PostHog integration, build without EXPO_PUBLIC_CAPSHUG_INTEGRATIONS=development and delete the test events afterwards.",
     );
   }
-  const { createLocalAnalytics, createLocalErrorReporting } =
+  const { createLocalAnalytics } =
     require("@quintal/integrations/mobile/local") as typeof import("@quintal/integrations/mobile/local");
+  const { createLocalErrorReporting } =
+    require("@quintal/integrations/error-reporting/local") as typeof import("@quintal/integrations/error-reporting/local");
   return {
     analytics: createLocalAnalytics(createAnalytics).analytics,
-    reporting: createLocalErrorReporting().reporting,
+    reporting: createLocalErrorReporting(errorContextSchema).reporting,
   };
 }
 

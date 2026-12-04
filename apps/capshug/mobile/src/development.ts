@@ -1,8 +1,7 @@
 import { createAnalytics } from "./integrations/analytics/events.ts";
-import {
-  createLocalAnalytics,
-  createLocalErrorReporting,
-} from "@quintal/integrations/mobile/local";
+import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import { errorContextSchema } from "@quintal/integrations/mobile";
+import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import type { CapshugClient } from "@capshug/client";
 import { createLocalCapshugClient } from "@capshug/client/local";
 import { randomUUID } from "expo-crypto";
@@ -14,7 +13,7 @@ export function developmentIntegrations(): Integrations {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`CAPSHUG_ANALYTICS ${JSON.stringify(entry)}`),
   );
-  const { reporting } = createLocalErrorReporting(({ error, where, fatal }) =>
+  const { reporting } = createLocalErrorReporting(errorContextSchema, ({ error, where, fatal }) =>
     console.info(`CAPSHUG_ERROR ${JSON.stringify({ message: error.message, where, fatal })}`),
   );
   return { analytics, reporting };

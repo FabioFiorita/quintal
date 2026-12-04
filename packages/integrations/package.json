@@ -4,6 +4,8 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
+    "./error-reporting": "./src/error-reporting/reports.ts",
+    "./error-reporting/local": "./src/error-reporting/local.ts",
     "./mobile": "./src/mobile/index.ts",
     "./mobile/local": "./src/mobile/local.ts",
     "./mobile/posthog": "./src/mobile/posthog.ts",

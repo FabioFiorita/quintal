@@ -1,6 +1,7 @@
 import { PostHog } from "posthog-react-native";
 import type { ZodObject } from "zod";
-import { createErrorReporting, type ErrorReporting } from "./error-reporting.ts";
+import { createErrorReporting } from "../error-reporting/reports.ts";
+import { errorContextSchema, type ErrorReporting } from "./error-reporting.ts";
 
 export interface PostHogProject {
   readonly key: string;
@@ -113,7 +114,7 @@ export function createPostHogErrorReporting({ key, host }: PostHogProject): Erro
       };
     },
   });
-  return createErrorReporting(({ error, where, fatal }) =>
+  return createErrorReporting(errorContextSchema, ({ error, where, fatal }) =>
     sdk.captureException(error, { where, fatal }),
   );
 }

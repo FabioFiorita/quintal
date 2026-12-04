@@ -1,7 +1,7 @@
 import { locales } from "@tastik/i18n/locales";
 import { pages } from "../site.ts";
 import type { Analytics } from "./analytics/events.ts";
-import type { ErrorReporting } from "./error-reporting/reports.ts";
+import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
 
 interface Integrations {
   analytics: Analytics;
@@ -18,10 +18,10 @@ async function start(): Promise<Integrations> {
   if (local) {
     const [{ createLocalAnalytics }, { createLocalErrorReporting }] = await Promise.all([
       import("./analytics/local.ts"),
-      import("./error-reporting/local.ts"),
+      import("@quintal/integrations/error-reporting/local"),
     ]);
     const analytics = createLocalAnalytics();
-    const errors = createLocalErrorReporting();
+    const errors = createLocalErrorReporting(errorContextSchema);
     window.__tastik = { analytics: analytics.read, errors: errors.read };
     return { analytics: analytics.analytics, reporting: errors.reporting };
   }

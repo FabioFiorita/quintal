@@ -1,24 +1,25 @@
 import { expect, test } from "vitest";
 import { z } from "zod";
-import type { ErrorReporting } from "../mobile/error-reporting.ts";
+import type { ErrorReporting } from "../error-reporting/reports.ts";
 
 interface Recorder {
   read: () => readonly unknown[] | Promise<readonly unknown[]>;
 }
 
-export function testErrorReporting(
+export function testErrorReporting<Context extends object>(
   create: () =>
-    | (Recorder & { reporting: ErrorReporting })
-    | Promise<Recorder & { reporting: ErrorReporting }>,
+    | (Recorder & { reporting: ErrorReporting<Context> })
+    | Promise<Recorder & { reporting: ErrorReporting<Context> }>,
+  [first, second]: readonly [Context, Context],
 ) {
-  test("reports each error with its message, where it happened and whether it was fatal", async () => {
+  test("reports each error with its message and where it happened", async () => {
     const { reporting, read } = await create();
-    reporting.report(new Error("The screen didn't open"), { where: "screen", fatal: false });
-    reporting.report("Lost the app", { where: "app", fatal: true });
+    reporting.report(new Error("The screen didn't open"), first);
+    reporting.report("Lost the connection", second);
 
     await expect.poll(read).toEqual([
-      { message: "The screen didn't open", where: "screen", fatal: false },
-      { message: "Lost the app", where: "app", fatal: true },
+      { message: "The screen didn't open", ...first },
+      { message: "Lost the connection", ...second },
     ]);
   });
 }

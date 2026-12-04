@@ -7,7 +7,8 @@ import { afterEach, beforeEach } from "vitest";
 import { page } from "vitest/browser";
 import { createTastikRouter, TastikWeb } from "./app.tsx";
 import { createLocalAnalytics } from "./integrations/analytics/local.ts";
-import { createLocalErrorReporting } from "./integrations/error-reporting/local.ts";
+import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import { errorContextSchema } from "./integrations/error-reporting/reports.ts";
 import { checkoutInBrowser } from "./integrations/purchases/checkout-in-browser.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.ts";
 
@@ -16,7 +17,7 @@ export function useTestApp(width: number) {
     root: Root;
     container: HTMLDivElement;
     analytics: ReturnType<typeof createLocalAnalytics>;
-    errors: ReturnType<typeof createLocalErrorReporting>;
+    errors: ReturnType<typeof createLocalErrorReporting<typeof errorContextSchema>>;
     client: ReturnType<typeof createLocalTastikClient>;
     purchases: ReturnType<typeof createLocalPurchases>;
     router: ReturnType<typeof createTastikRouter>;
@@ -26,7 +27,7 @@ export function useTestApp(width: number) {
   beforeEach(async () => {
     await page.viewport(width, 800);
     state.analytics = createLocalAnalytics();
-    state.errors = createLocalErrorReporting();
+    state.errors = createLocalErrorReporting(errorContextSchema);
     state.container = document.createElement("div");
     document.body.append(state.container);
     state.root = createRoot(state.container);
