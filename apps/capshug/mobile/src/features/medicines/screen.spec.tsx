@@ -95,9 +95,9 @@ describe("Capshug's Medicines screen", () => {
       },
     });
     for (const [label, text] of [
-      ["95 mL of 100 mL left", "Runs out in 19 days"],
+      ["95 mL of 100 mL left", "95 mL left · Runs out in 19 days"],
       ["30 g of 30 g left", "30 g left"],
-      ["90 of 90 left", "Runs out in 90 days"],
+      ["90 of 90 left", "90 left · Runs out in 90 days"],
     ]) {
       const level = page.getByLabelText(label);
       await expect.element(level).toBeInTheDocument();
