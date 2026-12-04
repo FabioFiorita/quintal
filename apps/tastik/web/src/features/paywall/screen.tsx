@@ -87,6 +87,7 @@ export function PaywallScreen() {
                   <Button
                     size="lg"
                     type="button"
+                    variant={plan.period === "yearly" ? "default" : "outline"}
                     disabled={busy}
                     onClick={() => buying.mutate(plan.id)}
                   >

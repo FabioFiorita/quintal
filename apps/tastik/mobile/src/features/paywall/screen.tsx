@@ -124,6 +124,7 @@ function Paywall({ header }: { header: ReactNode }) {
               label={t(
                 plan.period === "yearly" ? "paywall.subscribeYearly" : "paywall.subscribeWeekly",
               )}
+              kind={plan.period === "yearly" ? "primary" : "secondary"}
               onPress={() => buying.mutate(plan)}
               disabled={busy}
             />
