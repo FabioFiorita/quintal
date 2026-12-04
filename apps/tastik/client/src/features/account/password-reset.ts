@@ -1,12 +1,13 @@
-import type { RequestPasswordReset, ResetPassword } from "@quintal/auth/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import {
+  requestPasswordResetMutationOptions as requestOptions,
+  resetPasswordMutationOptions as resetOptions,
+} from "@quintal/auth/client";
+import { useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
 
 export function requestPasswordResetMutationOptions(client: TastikClient) {
-  return mutationOptions({
-    mutationFn: (input: RequestPasswordReset) => client.requestPasswordReset(input),
-  });
+  return requestOptions(client);
 }
 
 export function useRequestPasswordReset() {
@@ -14,9 +15,7 @@ export function useRequestPasswordReset() {
 }
 
 export function resetPasswordMutationOptions(client: TastikClient) {
-  return mutationOptions({
-    mutationFn: (input: ResetPassword) => client.resetPassword(input),
-  });
+  return resetOptions(client);
 }
 
 export function useResetPassword() {

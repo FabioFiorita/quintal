@@ -8,7 +8,9 @@ import {
 } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { endsSession, TastikOfflineError } from "../../errors.ts";
-import { sessionQueryOptions, switchAccount } from "../account/session.ts";
+import { endSession } from "@quintal/auth/client";
+import { accountScope } from "../account/scope.ts";
+import { sessionQueryOptions } from "../account/session.ts";
 import { createItemMutationOptions } from "../lists/create-item.ts";
 import { isEdit } from "../lists/items.ts";
 import { addItemChange, updateItemChange } from "../lists/keys.ts";
@@ -34,7 +36,7 @@ export function createTastikQueryClient(
   { onError }: TastikQueryClientOptions = {},
 ) {
   function failed(error: unknown) {
-    if (endsSession(error)) switchAccount(queryClient, null);
+    if (endsSession(error)) endSession(queryClient, accountScope);
     onError?.(error);
   }
   const queryClient: QueryClient = new QueryClient({

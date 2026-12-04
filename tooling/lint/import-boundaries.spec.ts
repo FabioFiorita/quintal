@@ -256,6 +256,11 @@ const rejectedInPackages = {
     "can't reach server code",
   ],
   "src/contracts/auth.ts": ['import "@quintal/auth/server";', "can't reach server code"],
+  "src/client/adapters/http.ts": [
+    'import { createAuth } from "../../server/auth.ts";',
+    "can't reach server code",
+  ],
+  "src/client/session.ts": ['export * from "@quintal/auth/server";', "can't reach server code"],
 } satisfies Record<string, [string, string]>;
 
 const acceptedInPackages = {
@@ -265,6 +270,8 @@ const acceptedInPackages = {
   "src/server/domain.ts": 'import "./rules.pure.ts";',
   "src/server/auth.ts": 'import "../contracts/schemas.ts";',
   "src/contracts/schemas.ts": 'import "zod";',
+  "src/client/adapters/http.ts": 'import "../../contracts/schemas.ts";',
+  "src/client/index.ts": 'import "@quintal/auth/contracts";',
 };
 
 test("a shared package's server code follows the product server's import rules", () => {

@@ -52,7 +52,7 @@ try {
     "mobile/src/integrations/purchases/revenuecat.ts",
     "mobile/src/integrations/haptics/expo.ts",
     "client/src/features/lists/adapters/http.ts",
-    "client/src/features/account/adapters/http.ts",
+    "auth/src/client/adapters/http.ts",
   ]) {
     if (!sources.some((source) => source.endsWith(name))) {
       throw new Error(`The Android release bundle is missing ${name}.`);
@@ -65,7 +65,7 @@ try {
     "mobile/src/integrations/purchases/local.ts",
     "mobile/src/integrations/haptics/local.ts",
     "client/src/features/lists/adapters/local.ts",
-    "client/src/features/account/adapters/local.ts",
+    "auth/src/client/adapters/local.ts",
   ]) {
     if (sources.some((source) => source.endsWith(name))) {
       throw new Error(`The Android release bundle includes development code from ${name}.`);

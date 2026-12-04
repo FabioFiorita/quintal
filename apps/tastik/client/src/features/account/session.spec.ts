@@ -1,7 +1,7 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { createLocalTastikClient } from "../lists/adapters/local.ts";
-import { localPassword } from "./adapters/local.ts";
+import { localPassword } from "@quintal/auth/client/local";
 import { listsQueryOptions } from "../lists/lists.ts";
 import { deleteAccountMutationOptions } from "./delete-account.ts";
 import { sessionQueryOptions } from "./session.ts";

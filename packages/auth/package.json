@@ -5,21 +5,26 @@
   "type": "module",
   "exports": {
     "./contracts": "./src/contracts/index.ts",
+    "./client": "./src/client/index.ts",
+    "./client/local": "./src/client/adapters/local.ts",
     "./server": "./src/server/index.ts",
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vitest run"
   },
   "dependencies": {
     "@better-auth/expo": "catalog:",
     "@hono/zod-openapi": "catalog:",
     "@quintal/email": "workspace:*",
+    "@tanstack/react-query": "catalog:",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

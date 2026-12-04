@@ -1,11 +1,10 @@
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { resendVerificationMutationOptions as options } from "@quintal/auth/client";
+import { useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
 
 export function resendVerificationMutationOptions(client: TastikClient) {
-  return mutationOptions({
-    mutationFn: () => client.resendVerification(),
-  });
+  return options(client);
 }
 
 export function useResendVerification() {

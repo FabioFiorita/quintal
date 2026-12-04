@@ -111,11 +111,11 @@ export const importBoundaries: readonly Boundary[] = [
       "A shared package's server entry runs only in apps/*/server, like the product's own server. Import its contracts entry, like @quintal/auth/contracts, and call the server through the product's client.",
   },
   {
-    files: `packages/*/src/contracts/**/${source}`,
+    files: `packages/*/src/{contracts,client}/**/${source}`,
     mode: "deny",
     modules: /^(?:\.\.\/)+server(?:\/|$)|^@quintal\/[^/]+\/server(?:\/|$)/,
     message:
-      "Every app imports the contracts entry, so it can't reach server code. Keep what both entries need in src/contracts and import it from src/server.",
+      "Apps import the contracts and client entries, so they can't reach server code, which would ship server secrets and Node-only modules to phones and browsers. Keep what both sides need in src/contracts and import it from src/server and src/client.",
   },
   {
     files: `${client}/**/${source}`,

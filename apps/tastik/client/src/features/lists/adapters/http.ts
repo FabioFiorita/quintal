@@ -1,4 +1,4 @@
-import { appOriginHeader } from "@quintal/auth/contracts";
+import { accountFetch, httpAccount, type SessionStore } from "@quintal/auth/client";
 import { subscriptionManagementSchema, subscriptionSchema } from "@quintal/subscriptions/contracts";
 import {
   accountPreferencesSchema,
@@ -27,8 +27,7 @@ import type { TastikApp } from "@tastik/server";
 import { hc } from "hono/client";
 import type { TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
-import type { SessionStore } from "../../../session-store.ts";
-import { httpAccount } from "../../account/adapters/http.ts";
+import { tastikAccount } from "../../account/setup.ts";
 
 interface ApiResponse {
   readonly ok: boolean;
@@ -66,24 +65,17 @@ export function createTastikClient(
     newId: () => string;
   },
 ): TastikClient {
-  const send = options.fetch ?? fetch;
-  const store = options.session;
-  const appOrigin = options.appOrigin;
-  const request: typeof fetch = store
-    ? async (input, init) => {
-        const token = await store.get();
-        const headers = new Headers(init?.headers);
-        if (token) headers.set("authorization", `Bearer ${token}`);
-        if (appOrigin) headers.set(appOriginHeader, appOrigin);
-        return send(input, { ...init, headers, credentials: "omit" });
-      }
-    : (input, init) => send(input, init);
+  const request = accountFetch({
+    fetch: options.fetch,
+    session: options.session,
+    appOrigin: options.appOrigin,
+  });
   const api = hc<TastikApp>(baseUrl, { fetch: request }).api;
   const { lists, subscription, preferences } = api;
   const list = lists[":listId"];
   const item = list.items[":itemId"];
   return {
-    ...httpAccount(baseUrl, request, store),
+    ...httpAccount({ baseUrl, fetch: request, session: options.session, product: tastikAccount }),
     newId: options.newId,
     async subscription(signal?: AbortSignal) {
       return readResponse(

@@ -1,10 +1,14 @@
+import { z } from "zod";
 import {
+  appOriginHeader,
   credentialsSchema,
   emailSchema,
+  passwordCheckSchema,
   requestPasswordResetSchema,
   resetPasswordSchema,
-  passwordCheckSchema,
+  tokenSessionHeader,
   twoFactorCodeSchema,
+  twoFactorCookieHeader,
   type Credentials,
   type PasswordCheck,
   type RequestPasswordReset,
@@ -13,13 +17,9 @@ import {
   type SignInResult,
   type TwoFactorCode,
   type TwoFactorSetup,
-  tokenSessionHeader,
-  twoFactorCookieHeader,
-} from "@quintal/auth/contracts";
-import { type ApiErrorCode } from "@tastik/contracts";
-import { z } from "zod";
-import { TastikApiError, TastikContractError } from "../../../errors.ts";
-import type { SessionStore } from "../../../session-store.ts";
+} from "../../contracts/schemas.ts";
+import type { AccountClient, AccountFailureCode, AccountProduct } from "../account.ts";
+import type { SessionStore } from "../session-store.ts";
 
 const betterAuthError = z.object({ code: z.string().optional() });
 const betterAuthUser = z.object({
@@ -33,10 +33,7 @@ const twoFactorEnabled = z.object({ totpURI: z.string(), backupCodes: z.array(z.
 const backupCodePattern = /[^\d\s]/;
 const betterAuthSession = z.object({ user: betterAuthUser }).nullable();
 
-export const resetPasswordPath = "/app/reset-password";
-const afterVerification = "/app/";
-
-const accountErrors: Record<string, ApiErrorCode> = {
+const accountErrors: Record<string, AccountFailureCode> = {
   INVALID_EMAIL: "invalid_email",
   INVALID_EMAIL_OR_PASSWORD: "wrong_email_or_password",
   PASSWORD_TOO_SHORT: "invalid_password",
@@ -52,24 +49,6 @@ const accountErrors: Record<string, ApiErrorCode> = {
   INVALID_TWO_FACTOR_COOKIE: "sign_in_expired",
 };
 
-function fail(status: number, error: ApiErrorCode): never {
-  throw new TastikApiError(status, { error });
-}
-
-function credentials(input: Credentials) {
-  const email = emailSchema.safeParse(input.email);
-  if (!email.success) fail(400, "invalid_email");
-  const parsed = credentialsSchema.safeParse({ ...input, email: email.data });
-  if (!parsed.success) fail(400, "invalid_password");
-  return parsed.data;
-}
-
-async function refuse(response: Response, fallback: ApiErrorCode): Promise<never> {
-  if (response.status === 429) fail(429, "too_many_requests");
-  const body = betterAuthError.safeParse(await response.json().catch(() => ({})));
-  fail(response.status, accountErrors[body.data?.code ?? ""] ?? fallback);
-}
-
 function asSession(user: z.infer<typeof betterAuthUser>): Session {
   return {
     account: {
@@ -81,8 +60,61 @@ function asSession(user: z.infer<typeof betterAuthUser>): Session {
   };
 }
 
-export function httpAccount(baseUrl: string, request: typeof fetch, store?: SessionStore) {
+export interface AccountFetchOptions {
+  readonly fetch?: typeof fetch;
+  readonly session?: SessionStore;
+  readonly appOrigin?: string;
+}
+
+export function accountFetch({
+  fetch: send = fetch,
+  session,
+  appOrigin,
+}: AccountFetchOptions): typeof fetch {
+  if (!session) return (input, init) => send(input, init);
+  return async (input, init) => {
+    const token = await session.get();
+    const headers = new Headers(init?.headers);
+    if (token) headers.set("authorization", `Bearer ${token}`);
+    if (appOrigin) headers.set(appOriginHeader, appOrigin);
+    return send(input, { ...init, headers, credentials: "omit" });
+  };
+}
+
+export interface HttpAccountOptions {
+  readonly baseUrl: string;
+  readonly fetch: typeof fetch;
+  readonly session?: SessionStore;
+  readonly product: AccountProduct;
+}
+
+export function httpAccount({
+  baseUrl,
+  fetch: request,
+  session: store,
+  product,
+}: HttpAccountOptions): AccountClient {
+  const { failures, afterVerificationPath } = product;
   let pendingTwoFactor: string | null = null;
+
+  function fail(status: number, code: AccountFailureCode): never {
+    throw failures.refused(status, code);
+  }
+
+  function credentials(input: Credentials) {
+    const email = emailSchema.safeParse(input.email);
+    if (!email.success) fail(400, "invalid_email");
+    const parsed = credentialsSchema.safeParse({ ...input, email: email.data });
+    if (!parsed.success) fail(400, "invalid_password");
+    return parsed.data;
+  }
+
+  async function refuse(response: Response, fallback: AccountFailureCode): Promise<never> {
+    if (response.status === 429) fail(429, "too_many_requests");
+    const body = betterAuthError.safeParse(await response.json().catch(() => ({})));
+    fail(response.status, accountErrors[body.data?.code ?? ""] ?? fallback);
+  }
+
   const post = (path: string, body: unknown) =>
     request(`${baseUrl}/api/auth${path}`, {
       method: "POST",
@@ -102,11 +134,11 @@ export function httpAccount(baseUrl: string, request: typeof fetch, store?: Sess
   async function sessionFrom(response: Response, body: unknown) {
     await keepToken(response);
     const parsed = z.object({ user: betterAuthUser }).safeParse(body);
-    if (!parsed.success) throw new TastikContractError(response.status, parsed.error);
+    if (!parsed.success) throw failures.malformed(response.status, parsed.error);
     return asSession(parsed.data.user);
   }
 
-  async function signedIn(response: Response, fallback: ApiErrorCode) {
+  async function signedIn(response: Response, fallback: AccountFailureCode) {
     if (!response.ok) await refuse(response, fallback);
     return sessionFrom(response, await response.json());
   }
@@ -115,7 +147,7 @@ export function httpAccount(baseUrl: string, request: typeof fetch, store?: Sess
     const response = await request(`${baseUrl}/api/auth/get-session`, { signal });
     if (!response.ok) await refuse(response, "not_signed_in");
     const body = betterAuthSession.safeParse(await response.json());
-    if (!body.success) throw new TastikContractError(response.status, body.error);
+    if (!body.success) throw failures.malformed(response.status, body.error);
     return body.data && asSession(body.data.user);
   }
 
@@ -123,7 +155,12 @@ export function httpAccount(baseUrl: string, request: typeof fetch, store?: Sess
     async signUp(input: Credentials) {
       const { email, password } = credentials(input);
       return signedIn(
-        await post("/sign-up/email", { email, password, name: "", callbackURL: afterVerification }),
+        await post("/sign-up/email", {
+          email,
+          password,
+          name: "",
+          callbackURL: afterVerificationPath,
+        }),
         "invalid_email",
       );
     },
@@ -153,11 +190,11 @@ export function httpAccount(baseUrl: string, request: typeof fetch, store?: Sess
       if (!parsed.success) fail(400, "wrong_password");
       const response = await post("/two-factor/enable", {
         password: parsed.data.password,
-        issuer: "Tastik",
+        issuer: product.name,
       });
       if (!response.ok) await refuse(response, "wrong_password");
       const body = twoFactorEnabled.safeParse(await response.json());
-      if (!body.success) throw new TastikContractError(response.status, body.error);
+      if (!body.success) throw failures.malformed(response.status, body.error);
       return { authenticatorLink: body.data.totpURI, backupCodes: body.data.backupCodes };
     },
     async confirmTwoFactor(input: TwoFactorCode) {
@@ -183,7 +220,7 @@ export function httpAccount(baseUrl: string, request: typeof fetch, store?: Sess
       if (!parsed.success) fail(400, "invalid_email");
       const response = await post("/request-password-reset", {
         email: parsed.data.email,
-        redirectTo: resetPasswordPath,
+        redirectTo: product.resetPasswordPath,
       });
       if (!response.ok) await refuse(response, "invalid_email");
     },
@@ -202,7 +239,7 @@ export function httpAccount(baseUrl: string, request: typeof fetch, store?: Sess
       if (!current) fail(401, "not_signed_in");
       const response = await post("/send-verification-email", {
         email: current.account.email,
-        callbackURL: afterVerification,
+        callbackURL: afterVerificationPath,
       });
       if (!response.ok) await refuse(response, "not_signed_in");
     },

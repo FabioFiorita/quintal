@@ -194,7 +194,8 @@
     {
       "files": [
         "apps/*/{mobile,client,contracts,i18n}/src/**/*.{ts,tsx}",
-        "packages/*/src/contracts/**/*.{ts,tsx}"
+        "packages/*/src/contracts/**/*.{ts,tsx}",
+        "packages/*/src/client/**/*.{ts,tsx}"
       ],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "**/testing.ts"],
       "rules": {

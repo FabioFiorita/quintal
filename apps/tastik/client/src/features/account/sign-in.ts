@@ -1,16 +1,11 @@
-import type { Credentials } from "@quintal/auth/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { signInMutationOptions as options } from "@quintal/auth/client";
+import { useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
-import { switchAccount } from "./session.ts";
+import { accountScope } from "./scope.ts";
 
 export function signInMutationOptions(client: TastikClient) {
-  return mutationOptions({
-    mutationFn: (input: Credentials) => client.signIn(input),
-    onSuccess: async (result, _input, _result, { client: queryClient }) => {
-      if ("account" in result) switchAccount(queryClient, result);
-    },
-  });
+  return options(client, accountScope);
 }
 
 export function useSignIn() {

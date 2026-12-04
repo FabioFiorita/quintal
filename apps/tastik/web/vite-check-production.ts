@@ -12,7 +12,9 @@ const postHog = resolveAll([
   "./src/integrations/analytics/posthog.ts",
   "./src/integrations/error-reporting/posthog.ts",
 ]);
-const localClient = normalizePath(fileURLToPath(import.meta.resolve("@tastik/client/local")));
+const localClients = ["@tastik/client/local", "@quintal/auth/client/local"].map((entry) =>
+  normalizePath(fileURLToPath(import.meta.resolve(entry))),
+);
 
 interface RenderedChunk {
   type: "chunk" | "asset";
@@ -47,7 +49,7 @@ export function misplacedModulesIn(
 ): string[] {
   return [
     ...bundled(bundle, refusedIntegrations(env)),
-    ...(env["VITE_TASTIK_API"] === "local" ? [] : bundled(bundle, [localClient])),
+    ...(env["VITE_TASTIK_API"] === "local" ? [] : bundled(bundle, localClients)),
   ];
 }
 
