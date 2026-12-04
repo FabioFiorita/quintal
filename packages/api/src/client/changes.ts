@@ -22,15 +22,20 @@ export interface CachedChange<Data> {
   readonly accountChanges: number;
 }
 
+export function startCachedChange(queryClient: QueryClient): CachedChange<never> {
+  return { accountChanges: accountChanges(queryClient) };
+}
+
 export async function changeCachedQuery<Data>(
   queryClient: QueryClient,
   queryKey: QueryKey,
   change: (data: Data) => Data,
 ): Promise<CachedChange<Data>> {
   await queryClient.cancelQueries({ queryKey });
+  const started = startCachedChange(queryClient);
   const previous = queryClient.getQueryData<Data>(queryKey);
   if (previous !== undefined) queryClient.setQueryData(queryKey, change(previous));
-  return { previous, accountChanges: accountChanges(queryClient) };
+  return { ...started, previous };
 }
 
 export function settleCachedQuery<Data>(

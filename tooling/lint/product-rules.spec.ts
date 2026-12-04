@@ -39,9 +39,17 @@ const rejected = {
     "<script>window.setTimeout(() => console.log('later'), 100);</script>",
     "scheduler",
   ],
+  "client/src/features/account/rename.ts": [
+    'import type { QueryClient } from "@tanstack/react-query";\nexport const renamed = (queryClient: QueryClient, name: string) => queryClient.setQueryData(["example", "session"], { name });',
+    "settleCachedQuery",
+  ],
+  "mobile/src/subscription.ts": [
+    'import type { QueryClient } from "@tanstack/react-query";\nexport const subscribed = (queryClient: QueryClient) => queryClient["setQueriesData"]({ queryKey: ["example"] }, { active: true });',
+    "settleCachedQuery",
+  ],
 } satisfies Record<string, [string, string]>;
 
-test("product lint rejects prose and ad hoc scheduling", () => {
+test("product lint rejects prose, ad hoc scheduling and unguarded cache writes", () => {
   const sources = Object.fromEntries(
     Object.entries(rejected).map(([path, [source]]) => [path, source]),
   );
@@ -56,7 +64,7 @@ test("product lint rejects prose and ad hoc scheduling", () => {
   }
 });
 
-test("product lint preserves tooling, compiler directives and local timer-shaped APIs", () => {
+test("product lint preserves tooling, compiler directives, local timer-shaped APIs and guarded cache writes", () => {
   const result = lintAppSnippets({
     "mobile/scripts/android.ts": 'export { setTimeout as backoff } from "node:timers/promises";',
     "server/scripts/cli.mjs": '#!/usr/bin/env node\nconsole.log("running");',
@@ -70,6 +78,12 @@ test("product lint preserves tooling, compiler directives and local timer-shaped
     "web/src/string.ts": 'export const literal = "/* oxlint-disable */";',
     "mobile/src/form.tsx":
       'import { ScrollView } from "react-native";\nexport const Form = () => <ScrollView contentInsetAdjustmentBehavior="automatic" />;',
+    "client/src/features/account/rename.ts":
+      'import { settleCachedQuery, type CachedChange } from "@quintal/api/client";\nimport type { QueryClient } from "@tanstack/react-query";\nexport const renamed = (queryClient: QueryClient, change: CachedChange<string>, name: string) => settleCachedQuery(queryClient, ["example", "session"], change, name);',
+    "client/src/features/account/rename.spec.ts":
+      'import { QueryClient } from "@tanstack/react-query";\nnew QueryClient().setQueryData(["example", "session"], null);',
+    "client/src/features/account/testing.ts":
+      'import type { QueryClient } from "@tanstack/react-query";\nexport const signedIn = (queryClient: QueryClient) => queryClient.setQueryData(["example", "session"], null);',
   });
   expect(result.status, result.stdout).toBe(0);
 });

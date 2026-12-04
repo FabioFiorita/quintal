@@ -1,6 +1,7 @@
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { TastikApiError, TastikOfflineError } from "../../errors.ts";
+import { changeNameMutationOptions } from "../account/change-name.ts";
 import { sessionKey, sessionQueryOptions } from "../account/session.ts";
 import { signOutMutationOptions } from "../account/sign-out.ts";
 import { createLocalTastikClient } from "../lists/adapters/local.ts";
@@ -169,6 +170,13 @@ function savedNames(storage: TestStorage) {
   return storage.saved()?.clientState.queries.map((query) => query.queryKey[1]) ?? [];
 }
 
+function savedSession(storage: TestStorage) {
+  const session = storage
+    .saved()
+    ?.clientState.queries.find((query) => query.queryKey[1] === sessionKey[1]);
+  return session && { saved: session.state.data };
+}
+
 test("signing out wipes the copy on the device at once, before the next save", async () => {
   const storage = memoryOfflineStorage();
   const stop = await savedWithLists(storage, 1000);
@@ -215,6 +223,30 @@ test("a preference saved after the session ended elsewhere stays off the device"
   await saving;
   expect(queryClient.getQueryData(sessionKey)).toBeNull();
   expect(queryClient.getQueryData(preferencesQueryOptions(client).queryKey)).toBeUndefined();
+});
+
+test("a name change that lands after the session ended keeps the account off the device", async () => {
+  const storage = memoryOfflineStorage();
+  const stop = await savedWithLists(storage);
+  const release = client.holdNext("changeName");
+  const renaming = run(changeNameMutationOptions(client), { name: "Ana" });
+  await vi.waitFor(() => expect(queryClient.isMutating()).toBe(1));
+  client.failNext("listLists", new TastikApiError(401, { error: "not_signed_in" }));
+  await expect(
+    queryClient.fetchQuery({ ...listsQueryOptions(client), staleTime: 0 }),
+  ).rejects.toThrow();
+  release();
+  await renaming;
+  expect(queryClient.getQueryData(sessionKey)).toBeNull();
+  await vi.waitFor(() => expect(savedSession(storage)).toEqual({ saved: null }));
+  stop();
+});
+
+test("a preference the server saves shows the server's answer", async () => {
+  await queryClient.fetchQuery(sessionQueryOptions(client));
+  const saved = await run(updatePreferencesMutationOptions(client), { lastListId: listId });
+  expect(queryClient.getQueryData(preferencesQueryOptions(client).queryKey)).toEqual(saved);
+  expect(saved).toMatchObject({ lastListId: listId });
 });
 
 test("a copy saved for someone the server no longer has signed in opens no lists", async () => {
