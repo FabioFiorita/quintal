@@ -189,7 +189,12 @@ describe("Capshug's Medicines screen", () => {
   test("shows the empty state without an action that goes nowhere", async () => {
     await show(<MedicinesRoute />);
     await expect.element(page.getByText("No medicines yet")).toBeVisible();
-    expect(page.getByRole("button").elements()).toHaveLength(0);
+    expect(
+      page
+        .getByRole("button")
+        .elements()
+        .map((button) => button.ariaLabel),
+    ).toEqual(["Account"]);
   });
 
   test("a list that fails to load offers Try again", async () => {
