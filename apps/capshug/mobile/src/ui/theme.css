@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "uniwind";
+@source "../../../../../packages/*/src/mobile/**/*.{ts,tsx}";
+
+@layer theme {
+  :root {
+    --radius: 0.875rem;
+
+    @variant light {
+      --background: #fbf8ff;
+      --foreground: #1d1533;
+      --card: #ffffff;
+      --primary: #6d3be6;
+      --primary-foreground: #ffffff;
+      --accent: #ff6f61;
+      --muted: #f1ecfa;
+      --muted-foreground: #6b6385;
+      --destructive: #c8283a;
+      --border: #e6e1ef;
+      --input: #ddd6ea;
+    }
+
+    @variant dark {
+      --background: #140f21;
+      --foreground: #f2eefb;
+      --card: #1e1730;
+      --primary: #7a4af0;
+      --primary-foreground: #ffffff;
+      --accent: #ff8e80;
+      --muted: #251e39;
+      --muted-foreground: #a79dc2;
+      --destructive: #ff5c72;
+      --border: #2e2645;
+      --input: #3a3154;
+    }
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@theme {
+  --font-sans: "System";
+}
