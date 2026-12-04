@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tooling/tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2024"],
+    "types": [],
+    "noUncheckedSideEffectImports": true,
+    "skipLibCheck": true
+  },
+  "files": [".wrangler/worker.d.ts"],
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts"]
+}

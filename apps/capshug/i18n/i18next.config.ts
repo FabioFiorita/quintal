@@ -1,0 +1,11 @@
+import { defineConfig } from "i18next-cli";
+
+export default defineConfig({
+  locales: ["en", "pt-BR"],
+  extract: {
+    input: ["../server/src/**/*.ts"],
+    output: "src/locales/{{language}}/{{namespace}}.ts",
+    outputFormat: "ts",
+    keySeparator: false,
+  },
+});
