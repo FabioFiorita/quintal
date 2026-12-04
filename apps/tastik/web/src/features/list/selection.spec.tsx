@@ -92,10 +92,10 @@ describe.each([1280, 320])("acting on several items at %i pixels", (width) => {
       .element(alert().getByRole("heading", { name: "Complete everything in Trip?" }))
       .toBeVisible();
     await alert().getByRole("button", { name: "Complete all" }).click();
-    await expect.element(page.getByText("Simple · 3 of 3 done")).toBeVisible();
+    await expect.element(page.getByText("3 of 3 done", { exact: true })).toBeVisible();
     await listAction("Reopen all");
     await alert().getByRole("button", { name: "Reopen all" }).click();
-    await expect.element(page.getByText("Simple · 0 of 3 done")).toBeVisible();
+    await expect.element(page.getByText("0 of 3 done", { exact: true })).toBeVisible();
   });
 
   test("deletes the completed items after a confirmation", async () => {

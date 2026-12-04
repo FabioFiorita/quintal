@@ -33,7 +33,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     ]);
     await add("Charger");
     await page.getByRole("checkbox", { name: "Passport" }).click();
-    await expect.element(page.getByText("Simple · 1 of 2 done")).toBeVisible();
+    await expect.element(page.getByText("1 of 2 done", { exact: true })).toBeVisible();
     expect((await client.getList(listId)).doneCount).toBe(1);
     expect(document.documentElement.scrollWidth).toBe(width);
   });
@@ -79,7 +79,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await userEvent.keyboard(" ");
     await userEvent.keyboard("{ArrowRight}");
     await userEvent.keyboard(" ");
-    await expect.element(page.getByText("Kanban · 0 of 2 done")).toBeVisible();
+    await expect.element(page.getByText("0 of 2 done", { exact: true })).toBeVisible();
     await expect
       .poll(async () =>
         (await client.getList(listId)).items.map((item) => item.kind === "kanban" && item.stage),
@@ -119,7 +119,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
 
   test("picks the list's icon and colour", async () => {
     const { client, listId } = await openList([{ name: "Groceries", kind: "simple" }]);
-    await page.getByRole("button", { name: "List options" }).click();
+    await page.getByRole("button", { name: "Edit list" }).click();
     await page.getByRole("button", { name: "Cart" }).click();
     await page.getByRole("button", { name: "Green" }).click();
     await expect
@@ -141,9 +141,9 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
         items: [{ name: "Order the sink", stage: "done" }, { name: "Paint the ceiling" }],
       },
     ]);
-    await page.getByRole("button", { name: "List options" }).click();
+    await page.getByRole("button", { name: "Edit list" }).click();
     await page.getByRole("radio", { name: "Simple" }).click();
-    await expect.element(page.getByText("Simple · 1 of 2 done")).toBeVisible();
+    await expect.element(page.getByText("1 of 2 done", { exact: true })).toBeVisible();
     await page.getByRole("radio", { name: "Kanban" }).click();
     await expect
       .poll(async () =>
@@ -158,7 +158,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     ]);
     await expect.element(page.getByRole("checkbox", { name: "Flat" })).toBeVisible();
     await expect.element(page.getByText("Total")).toBeVisible();
-    await page.getByRole("button", { name: "List options" }).click();
+    await page.getByRole("button", { name: "Edit list" }).click();
     await page.getByRole("switch", { name: "Hide checkboxes" }).click();
     await page.getByRole("switch", { name: "Show the total" }).click();
     await page.getByRole("button", { name: "Close", exact: true }).first().click();
@@ -302,7 +302,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       [{ name: "Custos", kind: "calculator", items: [{ name: "Reembolso", amount: -18.5 }] }],
       "pt-BR",
     );
-    await expect.element(page.getByText("Calculadora · 0 de 1 feitos")).toBeVisible();
+    await expect.element(page.getByText("0 de 1 feitos", { exact: true })).toBeVisible();
     await expect
       .element(page.getByRole("button", { name: "Reembolso, valor" }))
       .toHaveTextContent("−18,5");

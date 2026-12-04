@@ -22,7 +22,7 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
 
   test("turns on with the password and an authenticator code, then shows the backup codes", async () => {
     const client = open("/account");
-    await expect.element(page.getByText(/Two-step sign-in is off\./)).toBeVisible();
+    await expect.element(page.getByText(/It's off\./)).toBeVisible();
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
     await section().getByLabelText("Your password").fill("not the password");
     await page.getByRole("button", { name: "Continue" }).click();
@@ -33,7 +33,7 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
     await expect.element(codes.first()).toHaveTextContent("local-backup-1");
     expect(codes.elements()).toHaveLength(10);
     await page.getByRole("button", { name: "Done" }).click();
-    await expect.element(page.getByText(/Two-step sign-in is on\./)).toBeVisible();
+    await expect.element(page.getByText(/It's on\./)).toBeVisible();
     expect((await client.session())?.account.twoFactorEnabled).toBe(true);
   });
 
@@ -64,15 +64,13 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
     await page.getByRole("button", { name: "Turn off two-step sign-in" }).click();
     await section().getByLabelText("Your password").fill(localPassword);
     await section().getByRole("button", { name: "Turn off two-step sign-in" }).click();
-    await expect.element(page.getByText(/Two-step sign-in is off\./)).toBeVisible();
+    await expect.element(page.getByText(/It's off\./)).toBeVisible();
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);
   });
 
   test("speaks Portuguese", async () => {
     open("/account", { locale: "pt-BR" });
-    await expect
-      .element(page.getByText(/A verificação em duas etapas está desligada\./))
-      .toBeVisible();
+    await expect.element(page.getByText(/Está desligada\./)).toBeVisible();
     await page.getByRole("button", { name: "Ativar a verificação em duas etapas" }).click();
     await expect
       .element(page.getByText("Digite sua senha para mudar a verificação em duas etapas."))

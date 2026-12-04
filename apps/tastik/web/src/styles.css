@@ -72,7 +72,6 @@
   --breakpoint-xl: 900px;
   --animate-arrive: arrive 300ms var(--ease-settle) both;
   --animate-enter: enter 700ms var(--ease-settle) both;
-  --animate-reveal: enter linear both;
   --animate-pop: pop 240ms var(--ease-settle) both;
   --animate-settle: settle 320ms var(--ease-settle) both;
   --animate-roll-up: roll-up 260ms var(--ease-settle) both;
