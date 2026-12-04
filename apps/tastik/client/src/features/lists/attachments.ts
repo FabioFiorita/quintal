@@ -1,7 +1,9 @@
-import type { Attachment } from "@tastik/contracts";
+import { limits, type Attachment } from "@tastik/contracts";
 import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import type { NewAttachment, TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { TastikApiError, TastikOfflineError } from "../../errors.ts";
+import { useNewId, useTastikClient } from "../../provider.ts";
 import { changeCachedList, refreshLists, restoreCachedList } from "./keys.ts";
 
 const viewableImageTypes = new Set([
@@ -65,6 +67,59 @@ export function addAttachmentMutationOptions(client: TastikClient) {
 
 export function useAddAttachment() {
   return useMutation(addAttachmentMutationOptions(useTastikClient()));
+}
+
+export interface FileToAttach {
+  readonly name: string;
+  readonly file: Blob;
+}
+
+export type AttachProblemCode = "too_large" | "storage_full" | "offline" | "failed";
+
+export interface AttachProblem {
+  readonly name: string;
+  readonly code: AttachProblemCode;
+}
+
+function attachProblemCode(error: unknown): AttachProblemCode {
+  if (error instanceof TastikOfflineError) return "offline";
+  const code = error instanceof TastikApiError ? error.body.error : undefined;
+  if (code === "file_too_large") return "too_large";
+  if (code === "storage_limit_exceeded") return "storage_full";
+  return "failed";
+}
+
+export function useAttachFiles(listId: string, itemId: string) {
+  const addition = useAddAttachment();
+  const newId = useNewId();
+  const [adding, setAdding] = useState<readonly { id: string; name: string }[]>([]);
+  const [problems, setProblems] = useState<readonly AttachProblem[]>([]);
+
+  async function attachOne({ name: given, file }: FileToAttach) {
+    const name = given.trim() === "" ? "file" : given;
+    if (file.size > limits.attachmentBytes) {
+      setProblems((current) => [...current, { name, code: "too_large" }]);
+      return;
+    }
+    const id = newId();
+    setAdding((current) => [...current, { id, name }]);
+    const failure = await addition
+      .mutateAsync({ listId, itemId, attachment: { id, name, file } })
+      .then(
+        () => null,
+        (error: unknown) => attachProblemCode(error),
+      );
+    setAdding((current) => current.filter((entry) => entry.id !== id));
+    if (failure !== null) setProblems((current) => [...current, { name, code: failure }]);
+  }
+
+  function attach(files: readonly FileToAttach[]) {
+    if (files.length === 0) return;
+    setProblems([]);
+    for (const file of files) void attachOne(file);
+  }
+
+  return { attach, adding, problems };
 }
 
 export interface DeleteAttachmentVariables {

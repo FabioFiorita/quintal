@@ -7,9 +7,13 @@ export {
   deleteAttachmentMutationOptions,
   isImage,
   useAddAttachment,
+  useAttachFiles,
   useAttachmentFile,
   useDeleteAttachment,
   type AddAttachmentVariables,
+  type AttachProblem,
+  type AttachProblemCode,
+  type FileToAttach,
   type AttachmentBadge,
   type DeleteAttachmentVariables,
 } from "./features/lists/attachments.ts";

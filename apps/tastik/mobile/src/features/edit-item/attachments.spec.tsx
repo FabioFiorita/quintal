@@ -1,0 +1,147 @@
+import { limits } from "@tastik/contracts";
+import { onlineManager } from "@tanstack/react-query";
+import { afterEach, describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { FirstList, useTestScreen } from "../../testing/screen.tsx";
+import { ListDetailScreen } from "../list/screen.tsx";
+import { EditItemScreen } from "./screen.tsx";
+
+const onePixelPng = Uint8Array.from(
+  atob(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+  ),
+  (character) => character.charCodeAt(0),
+);
+
+const png = () => new Blob([onePixelPng], { type: "image/png" });
+
+describe("files on an item on the phone", () => {
+  const { show } = useTestScreen();
+
+  afterEach(() => onlineManager.setOnline(true));
+
+  async function editItem() {
+    const ids = { list: "", item: "" };
+    function Screen() {
+      return <EditItemScreen listId={ids.list} itemId={ids.item} />;
+    }
+    const shown = await show(<Screen />, {
+      lists: [{ name: "Side project", kind: "simple", items: [{ name: "Landing page" }] }],
+      before: async (local) => {
+        const [list] = await local.listLists();
+        ids.list = list?.id ?? "";
+        ids.item = (await local.getList(ids.list)).items[0]?.id ?? "";
+      },
+    });
+    const attachments = async () => (await shown.client.getList(ids.list)).attachments;
+    return { ...shown, ids, attachments };
+  }
+
+  async function addFrom(source: string) {
+    await page.getByRole("button", { name: "Add files" }).click();
+    await page.getByRole("button", { name: source }).click();
+  }
+
+  test("ATT-2: a photo from the library is attached and listed with its size and who added it", async () => {
+    const { files, attachments } = await editItem();
+    files.willPick("library", [{ name: "IMG_0042.png", file: png() }]);
+    await addFrom("Choose photos");
+    await expect.element(page.getByText("IMG_0042.png")).toBeVisible();
+    await expect.element(page.getByText("68 bytes · Added by you")).toBeVisible();
+    await expect.poll(attachments).toMatchObject([{ name: "IMG_0042.png", type: "image/png" }]);
+  });
+
+  test("ATT-1: several files at once, and one over 25 MB is too large", async () => {
+    const { files, attachments } = await editItem();
+    files.willPick("files", [
+      { name: "brief.pdf", file: new Blob(["%PDF"], { type: "application/pdf" }) },
+      { name: "notes.txt", file: new Blob(["total"], { type: "text/plain" }) },
+      { name: "demo.mov", file: new Blob([new Uint8Array(limits.attachmentBytes + 1)]) },
+    ]);
+    await addFrom("Choose files");
+    await expect.element(page.getByText("demo.mov is larger than 25 MB.")).toBeVisible();
+    await expect
+      .poll(async () => (await attachments()).map(({ name }) => name).sort())
+      .toEqual(["brief.pdf", "notes.txt"]);
+  });
+
+  test("says when the camera isn't allowed", async () => {
+    const { files, attachments } = await editItem();
+    files.willPick("camera", "denied");
+    await addFrom("Take a photo");
+    await expect
+      .element(page.getByText("Tastik can't use the camera. Allow it in your phone's settings."))
+      .toBeVisible();
+    expect(await attachments()).toEqual([]);
+  });
+
+  test("ATT-4: opens an image in a viewer and shares the same bytes; other files go straight to sharing", async () => {
+    const { client, files, ids } = await editItem();
+    await client.addAttachment(ids.list, ids.item, {
+      id: client.newId(),
+      name: "dot.png",
+      file: png(),
+    });
+    await client.addAttachment(ids.list, ids.item, {
+      id: client.newId(),
+      name: "notes.txt",
+      file: new Blob(["total"], { type: "text/plain" }),
+    });
+    await page.getByRole("button", { name: "Open dot.png" }).click();
+    const image = page.getByRole("img", { name: "dot.png" });
+    await expect
+      .poll(() => (image.element() as HTMLImageElement | null)?.naturalWidth ?? 0)
+      .toBe(1);
+    await page.getByRole("button", { name: "Share" }).click();
+    await page.getByRole("button", { name: "Open notes.txt" }).click();
+    await expect
+      .poll(() => files.shared().map(({ type }) => type))
+      .toEqual(["image/png", "text/plain"]);
+    const [image0, text] = files.shared();
+    expect(new Uint8Array((await image0?.file?.arrayBuffer()) ?? new ArrayBuffer(0))).toEqual(
+      onePixelPng,
+    );
+    expect(await text?.file?.text()).toBe("total");
+  });
+
+  test("ATT-7: deletes a file", async () => {
+    const { client, ids, attachments } = await editItem();
+    await client.addAttachment(ids.list, ids.item, {
+      id: client.newId(),
+      name: "old.png",
+      file: png(),
+    });
+    await page.getByRole("button", { name: "Delete old.png" }).click();
+    await expect.element(page.getByText("old.png")).not.toBeInTheDocument();
+    await expect.poll(attachments).toEqual([]);
+  });
+
+  test("says adding a file needs a connection when offline", async () => {
+    const { files, attachments } = await editItem();
+    await expect.element(page.getByRole("button", { name: "Add files" })).toBeVisible();
+    onlineManager.setOnline(false);
+    files.willPick("library", [{ name: "IMG_0042.png", file: png() }]);
+    await addFrom("Choose photos");
+    await expect.element(page.getByText("This change needs a connection.")).toBeVisible();
+    expect(await attachments()).toEqual([]);
+  });
+
+  test("ATT-6: a row shows how many files its item has and whether one is an image", async () => {
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      lists: [{ name: "Side project", kind: "simple", items: [{ name: "Landing page" }] }],
+      before: async (local) => {
+        const [list] = await local.listLists();
+        const listId = list?.id ?? "";
+        const itemId = (await local.getList(listId)).items[0]?.id ?? "";
+        await local.addAttachment(listId, itemId, {
+          id: local.newId(),
+          name: "dot.png",
+          file: png(),
+        });
+      },
+    });
+    await expect
+      .element(page.getByRole("img", { name: "Files: 1, including an image" }))
+      .toBeVisible();
+  });
+});

@@ -496,4 +496,10 @@ export default {
   "attachments.cantShow": "This image can't be shown here. Download it to open it.",
   "attachments.badge": "Files: {{files}}",
   "attachments.badgeWithImage": "Files: {{files}}, including an image",
+  "attachments.limit": "Up to 25 MB each.",
+  "attachments.fromCamera": "Take a photo",
+  "attachments.fromLibrary": "Choose photos",
+  "attachments.fromFiles": "Choose files",
+  "attachments.cameraDenied": "Tastik can't use the camera. Allow it in your phone's settings.",
+  "attachments.share": "Share",
 } as const;
