@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { normalizePath, type Plugin } from "vite";
-import { webTokens } from "../../../tooling/lint/mobile-tokens.ts";
+import { backgroundColors, webTokens } from "../../../tooling/lint/mobile-tokens.ts";
 
 const styles = new URL("./src/styles.css", import.meta.url);
 export const serviceWorkerFile = "sw.js";
@@ -15,37 +15,8 @@ export const icons = [
   { src: "icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
 ] as const;
 
-export function hexColor(color: string): string {
-  const match = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/.exec(color);
-  if (!match) throw new Error(`Write the preset colour as oklch(L C H), found ${color}.`);
-  const [lightness, chroma, hue] = match.slice(1).map(Number) as [number, number, number];
-  const a = chroma * Math.cos((hue * Math.PI) / 180);
-  const b = chroma * Math.sin((hue * Math.PI) / 180);
-  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const linear = [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ];
-  const channels = linear.map((value) => {
-    const encoded = value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055;
-    return Math.round(Math.min(1, Math.max(0, encoded)) * 255)
-      .toString(16)
-      .padStart(2, "0");
-  });
-  return `#${channels.join("")}`;
-}
-
 export function presetBackgrounds(source = readFileSync(styles, "utf8")) {
-  const tokens = webTokens(source);
-  const background = (theme: "light" | "dark") => {
-    const value = tokens[theme].get("--background")?.value;
-    if (!value) throw new Error(`The preset in src/styles.css has no ${theme} --background.`);
-    return hexColor(value);
-  };
-  return { light: background("light"), dark: background("dark") };
+  return backgroundColors(webTokens(source), "src/styles.css");
 }
 
 export function webManifest(base: string, backgrounds: { light: string }) {
