@@ -109,6 +109,47 @@ test("ATT-4: a file always downloads, so an uploaded page or SVG never runs on t
   }
 });
 
+test("a phone's file transport moves the bytes, with the client's URLs and sign-in", async () => {
+  const moved: { kind: string; url: string; headers: Headers }[] = [];
+  const sessions = memorySessionStore();
+  const client = createTastikClient(url, {
+    fetch: (input, init) => server.fetch(input, init),
+    files: {
+      async upload(target, init) {
+        moved.push({ kind: "upload", url: target, headers: new Headers(init.headers) });
+        return server.fetch(target, init);
+      },
+      async download(target, init) {
+        moved.push({ kind: "download", url: target, headers: new Headers(init.headers) });
+        return (await server.fetch(target, init)).blob();
+      },
+    },
+    session: sessions,
+    appOrigin: "tastik-dev://",
+    newId: () => crypto.randomUUID(),
+  });
+  await client.signUp({ email: "ada@example.com", password: "correct horse battery" });
+  const { list, item } = await itemIn(client);
+  const sent = new Uint8Array(64).fill(7);
+  const attachment = await client.addAttachment(list.id, item.id, {
+    id: client.newId(),
+    name: "beach day.png",
+    file: new Blob([sent], { type: "image/png" }),
+  });
+  const opened = await client.attachmentFile(list.id, item.id, attachment.id);
+  expect(new Uint8Array(await opened.arrayBuffer())).toEqual(sent);
+  const base = `${url}/api/lists/${list.id}/items/${item.id}/attachments/${attachment.id}`;
+  expect(moved.map(({ kind, url: target }) => [kind, target])).toEqual([
+    ["upload", `${base}?name=beach+day.png`],
+    ["download", `${base}/file`],
+  ]);
+  for (const { headers } of moved) {
+    expect(headers.get("authorization")).toBe(`Bearer ${await sessions.get()}`);
+    expect(headers.get("expo-origin")).toBe("tastik-dev://");
+  }
+  expect(moved[0]?.headers.get("content-type")).toBe("image/png");
+});
+
 test("an upload without its size is refused before anything is stored", async () => {
   const ada = await signedIn("ada@example.com");
   const { list, item } = await itemIn(ada.client);

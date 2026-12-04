@@ -16,6 +16,7 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { linkHost } from "../edit-item/draft.ts";
+import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemMenu } from "./item-menu.tsx";
 
 export function nextStage(stage: Stage): Stage {
@@ -84,6 +85,7 @@ export function ItemRow({
           />
         ) : null}
       </View>
+      <AttachmentBadge listId={item.listId} itemId={item.id} />
       {item.kind === "stepper" ? (
         <Stepper
           value={item.count}

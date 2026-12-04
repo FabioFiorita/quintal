@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { mkdir, readFile } from "node:fs/promises";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import type { VerifyCommand, VerifyRun } from "./verify-cli.ts";
@@ -19,6 +19,41 @@ function browserDirectory(directory: string) {
 
 function namespace(directory: string) {
   return `quintal-${createHash("sha256").update(resolve(directory)).digest("hex").slice(0, 16)}`;
+}
+
+const largestPageFile = 48 * 1024;
+
+async function pageFile(path: string, type: string) {
+  const bytes = await readFile(resolve(path));
+  if (bytes.length > largestPageFile)
+    throw new Error(
+      `Paste or drop files up to ${largestPageFile / 1024} KiB; use upload for larger ones.`,
+    );
+  return { name: basename(path), type, base64: bytes.toString("base64") };
+}
+
+function transferScript(
+  file: { name: string; type: string; base64: string },
+  kind: "paste" | "drop",
+) {
+  return `(() => {
+    const file = ${JSON.stringify(file)};
+    const bytes = Uint8Array.from(atob(file.base64), (character) => character.charCodeAt(0));
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([bytes], file.name, { type: file.type }));
+    if (${JSON.stringify(kind)} === "paste") {
+      const target = document.activeElement ?? document.body;
+      target.dispatchEvent(new ClipboardEvent("paste", { clipboardData: transfer, bubbles: true, cancelable: true }));
+      return { pasted: file.name, into: target.getAttribute("aria-label") ?? target.tagName };
+    }
+    const dialogs = document.querySelectorAll("[role=dialog]");
+    const area = (dialogs[dialogs.length - 1] ?? document.body).getBoundingClientRect();
+    const target = document.elementFromPoint(area.left + area.width / 2, area.top + area.height / 2) ?? document.body;
+    for (const type of ["dragenter", "dragover", "drop"]) {
+      target.dispatchEvent(new DragEvent(type, { dataTransfer: transfer, bubbles: true, cancelable: true }));
+    }
+    return { dropped: file.name, onto: target.getAttribute("aria-label") ?? target.tagName };
+  })()`;
 }
 
 export class BrowserDriver {
@@ -141,6 +176,24 @@ export class BrowserDriver {
         const output = resolve(path);
         await mkdir(dirname(output), { recursive: true });
         return ["screenshot", output];
+      }),
+      upload: command("upload <label> <path>", 2, ([label, path]) => [
+        "upload",
+        `input[type=file][aria-label=${JSON.stringify(label)}]`,
+        resolve(path),
+      ]),
+      "paste-file": command("paste-file <path> <type>", 2, async ([path, type]) => [
+        "eval",
+        transferScript(await pageFile(path, type), "paste"),
+      ]),
+      "drop-file": command("drop-file <path> <type>", 2, async ([path, type]) => [
+        "eval",
+        transferScript(await pageFile(path, type), "drop"),
+      ]),
+      download: command("download <label> <path>", 2, async ([label, path]) => {
+        const output = resolve(path);
+        await mkdir(dirname(output), { recursive: true });
+        return ["download", `[aria-label=${JSON.stringify(label)}]`, output];
       }),
       console: command("console", 0, () => ["console"]),
       errors: command("errors", 0, () => ["errors"]),
