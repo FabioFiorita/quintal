@@ -75,7 +75,7 @@ export function AddItem({
           />
         </View>
         {itemKind === "calculator" ? (
-          <View className="w-28">
+          <View className="w-24">
             <TextField
               label={t("list.amountField")}
               hideLabel

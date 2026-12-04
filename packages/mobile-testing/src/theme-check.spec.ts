@@ -1,5 +1,5 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, test } from "vitest";
 import { phoneThemeProblems } from "./theme-check.ts";
@@ -51,4 +51,14 @@ test("names the shared phone files the theme doesn't scan", () => {
       "packages/ui/src/mobile/button.tsx",
     ]),
   );
+});
+
+test("names the app's own files the theme doesn't scan", () => {
+  const app = phoneAppWithTheme(tastikTheme.replace('@source "../**/*.{ts,tsx}";', ""));
+  mkdirSync(join(app, "src/features/list"), { recursive: true });
+  writeFileSync(join(app, "src/features/list/add-item.tsx"), "");
+  writeFileSync(join(app, "src/ui/button.tsx"), "");
+  expect(phoneThemeProblems(app).unscannedFiles).toEqual([
+    `${relative(repository, app)}/src/features/list/add-item.tsx`,
+  ]);
 });

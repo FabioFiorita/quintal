@@ -11,11 +11,14 @@ export function phoneThemeProblems(app: string) {
   const theme = readFileSync(join(ui, "theme.css"), "utf8");
   const sources = [...theme.matchAll(/^@source "([^"]+)";$/gm)].map(([, pattern]) => pattern ?? "");
   const shared = globSync("packages/*/src/mobile/**/*.{ts,tsx}", { cwd: repository });
+  const own = globSync("src/**/*.{ts,tsx}", { cwd: app })
+    .map((file) => relative(repository, join(app, file)))
+    .filter((file) => relative(ui, join(repository, file)).startsWith("../"));
   return {
     missingTokens: themeTokens.filter(
       (token) => !new RegExp(`(?:^|[\\s;{])${token}\\s*:`, "m").test(theme),
     ),
-    unscannedFiles: shared.filter(
+    unscannedFiles: [...shared, ...own].filter(
       (file) =>
         !sources.some((pattern) => matchesGlob(relative(ui, join(repository, file)), pattern)),
     ),
@@ -34,7 +37,7 @@ export default function checkPhoneTheme({ config }: TestProject) {
       : []),
     ...(unscannedFiles.length
       ? [
-          `Add an @source line to ${app}/src/ui/theme.css that covers these shared phone files, or Uniwind won't build their class names: ${unscannedFiles.join(", ")}.`,
+          `Add an @source line to ${app}/src/ui/theme.css that covers these phone files, because Uniwind only scans the folder that holds theme.css and won't build class names used anywhere else: ${unscannedFiles.join(", ")}.`,
         ]
       : []),
   ];
