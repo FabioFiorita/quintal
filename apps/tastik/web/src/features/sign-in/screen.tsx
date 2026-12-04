@@ -94,7 +94,6 @@ export function SignInScreen() {
       <Card>
         <CardContent>
           <form noValidate onSubmit={submit} aria-label={t("signIn.title")} className="grid gap-4">
-            <p className="text-muted-foreground">{t("signIn.lead")}</p>
             <TextField
               label={t("signIn.email")}
               type="email"
