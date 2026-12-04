@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { ColorDot, ListMark, type ListMarkColor, type ListMarkIcon } from "./list-mark.tsx";
-import { Text } from "./text.tsx";
+import { Text } from "@quintal/ui/mobile";
 
 function Swatch({
   label,

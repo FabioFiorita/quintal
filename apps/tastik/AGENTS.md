@@ -6,6 +6,8 @@ Verify marketing-site changes with the [verify-tastik-site skill](../../.agents/
 
 Phone screens get a `screen.spec.tsx` beside them that renders the screen with `useTestScreen` from `mobile/src/testing/screen.tsx` and the local client. `vitest.browser.config.ts` uses `phoneScreenTests` from `@quintal/mobile-testing/vitest`, which swaps React Native, Expo Router and Uniwind for the DOM stand-ins in `packages/mobile-testing/src/native/`, so a new stand-in or export goes there.
 
+Sign-in and Account are the shared screens from `@quintal/auth/mobile`, built from the parts in `@quintal/ui/mobile`. Tastik's `src/features/sign-in/screen.tsx` and `src/features/account/screen.tsx` only pass in Tastik's hooks, wording (`useAccountScreenProduct`), analytics and the Manage subscription section. Change how those screens behave in `packages/auth/src/mobile`, where their tests run against an example product, and keep Tastik's own specs to what Tastik passes in. `src/ui/theme.css` has an `@source` line so Uniwind builds the class names used in `packages/*/src/mobile`.
+
 ## What Tastik is
 
 - **Purpose.** A calm companion for lists without deadlines: groceries, a trip, splitting a barbecue bill, a side project. It sits next to Reminders, Todoist or TickTick rather than competing with them. Lists have no date property, on purpose. Attachments matter, such as screenshots on a side-project item.

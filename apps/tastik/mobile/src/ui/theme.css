@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "uniwind";
-@source "../../../../../packages/subscriptions/src/mobile";
+@source "../../../../../packages/*/src/mobile/**/*.{ts,tsx}";
 
 @layer theme {
   :root {

@@ -159,6 +159,26 @@ const rejected = {
     'export * from "@quintal/auth/server";',
     "server entry runs only in apps/*/server",
   ],
+  "web/src/features/sign-in/phone-screen.tsx": [
+    'import { SignInScreen } from "@quintal/auth/mobile";',
+    "only phone apps (apps/*/mobile)",
+  ],
+  "client/src/features/account/screens.ts": [
+    'export type { AccountScreenProduct } from "@quintal/auth/mobile";',
+    "only phone apps (apps/*/mobile)",
+  ],
+  "desktop/src/sign-in.ts": [
+    'export const load = () => import("@quintal/auth/mobile");',
+    "only phone apps (apps/*/mobile)",
+  ],
+  "server/src/features/accounts/screens.ts": [
+    'import "@quintal/ui/mobile";',
+    "only phone apps (apps/*/mobile)",
+  ],
+  "mobile/src/features/lists/empty.tsx": [
+    'import { Button } from "@quintal/ui/mobile";',
+    "re-exports the shared parts from @quintal/ui/mobile",
+  ],
 } satisfies Record<string, [string, string]>;
 
 const accepted = {
@@ -217,6 +237,8 @@ const accepted = {
   "desktop/src/headers.ts": 'export { tokenSessionHeader } from "@quintal/auth/contracts";',
   "contracts/src/errors.ts": 'export { accountErrorCodes } from "@quintal/auth/contracts";',
   "server/src/worker-auth.ts": 'export { createAuth } from "@quintal/auth/server";',
+  "mobile/src/features/sign-in/screen.tsx": 'export { SignInScreen } from "@quintal/auth/mobile";',
+  "mobile/src/ui/index.ts": 'export { Button } from "@quintal/ui/mobile";',
 };
 
 test("the import boundary table rejects each forbidden import", () => {
@@ -261,6 +283,18 @@ const rejectedInPackages = {
     "can't reach server code",
   ],
   "src/client/session.ts": ['export * from "@quintal/auth/server";', "can't reach server code"],
+  "src/mobile/sign-in.tsx": [
+    'import { createAuth } from "../server/auth.ts";',
+    "can't reach server code",
+  ],
+  "src/mobile/account.tsx": [
+    'import type { Auth } from "@quintal/auth/server";',
+    "can't reach server code",
+  ],
+  "src/client/screens.ts": [
+    'export { SignInScreen } from "@quintal/auth/mobile";',
+    "only phone apps (apps/*/mobile)",
+  ],
 } satisfies Record<string, [string, string]>;
 
 const acceptedInPackages = {
@@ -272,6 +306,8 @@ const acceptedInPackages = {
   "src/contracts/schemas.ts": 'import "zod";',
   "src/client/adapters/http.ts": 'import "../../contracts/schemas.ts";',
   "src/client/index.ts": 'import "@quintal/auth/contracts";',
+  "src/mobile/sign-in.tsx": 'import "../contracts/schemas.ts";',
+  "src/mobile/account.tsx": 'export { Button } from "@quintal/ui/mobile";',
 };
 
 test("a shared package's server code follows the product server's import rules", () => {

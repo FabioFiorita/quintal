@@ -1,6 +1,6 @@
 import { Switch, View } from "react-native";
 import { useCSSVariable } from "uniwind";
-import { Text } from "./text.tsx";
+import { Text } from "@quintal/ui/mobile";
 
 export function SwitchRow({
   label,

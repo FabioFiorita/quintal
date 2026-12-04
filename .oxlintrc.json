@@ -105,7 +105,10 @@
       }
     },
     {
-      "files": ["apps/*/{web,site,mobile}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+      "files": [
+        "apps/*/{web,site,mobile}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
+        "packages/*/src/mobile/**/*.{ts,tsx}"
+      ],
       "rules": {
         "no-restricted-globals": [
           "error",
@@ -172,7 +175,8 @@
         "jsx-a11y/role-has-required-aria-props": "error",
         "jsx-a11y/role-supports-aria-props": "error",
         "jsx-a11y/tabindex-no-positive": "error"
-      }
+      },
+      "excludeFiles": ["packages/*/src/mobile/**"]
     },
     {
       "files": ["apps/*/{web,site,desktop}/src/**/*.{tsx,jsx}", "packages/*/src/**/*.{tsx,jsx}"],
@@ -252,6 +256,13 @@
         "ui-rules/no-eyebrows": "error",
         "ui-rules/no-pulse": "error",
         "ui-rules/no-edge-stripes": "error"
+      }
+    },
+    {
+      "files": ["packages/*/src/mobile/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.spec.tsx"],
+      "rules": {
+        "ui-rules/no-raw-colors": "error"
       }
     },
     {

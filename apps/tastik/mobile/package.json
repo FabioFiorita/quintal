@@ -17,6 +17,7 @@
     "@expo-google-fonts/schibsted-grotesk": "catalog:",
     "@quintal/auth": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
+    "@quintal/ui": "workspace:*",
     "@react-native-async-storage/async-storage": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tastik/client": "workspace:*",

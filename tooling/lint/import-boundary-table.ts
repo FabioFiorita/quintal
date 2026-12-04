@@ -111,11 +111,19 @@ export const importBoundaries: readonly Boundary[] = [
       "A shared package's server entry runs only in apps/*/server, like the product's own server. Import its contracts entry, like @quintal/auth/contracts, and call the server through the product's client.",
   },
   {
-    files: `packages/*/src/{contracts,client}/**/${source}`,
+    files: `packages/*/src/{contracts,client,mobile}/**/${source}`,
     mode: "deny",
     modules: /^(?:\.\.\/)+server(?:\/|$)|^@quintal\/[^/]+\/server(?:\/|$)/,
     message:
-      "Apps import the contracts and client entries, so they can't reach server code, which would ship server secrets and Node-only modules to phones and browsers. Keep what both sides need in src/contracts and import it from src/server and src/client.",
+      "Apps import the contracts, client and mobile entries, so they can't reach server code, which would ship server secrets and Node-only modules to phones and browsers. Keep what both sides need in src/contracts and import it from src/server, src/client and src/mobile.",
+  },
+  {
+    files: "**/*",
+    unless: { files: "{apps/*/mobile,packages/*/src/mobile}/**" },
+    mode: "deny",
+    modules: /^@quintal\/[^/]+\/mobile(?:\/|$)/,
+    message:
+      "A shared package's mobile entry, like @quintal/auth/mobile, holds React Native screens and parts, so only phone apps (apps/*/mobile) and other shared phone code use it. Web and desktop use their own screens, and servers and clients stay free of React Native.",
   },
   {
     files: `${client}/**/${source}`,
@@ -167,8 +175,9 @@ export const importBoundaries: readonly Boundary[] = [
     unless: { files: "apps/*/mobile/{src/ui/**,metro.config.cjs}" },
     mode: "deny",
     modules:
-      /^(?:@expo\/ui|nativewind|uniwind|react-native-reorderable-list|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
-    message: "Import the mobile app's components from src/ui. Only src/ui may import UI vendors.",
+      /^(?:@expo\/ui|@quintal\/ui|nativewind|uniwind|react-native-reorderable-list|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
+    message:
+      "Import the mobile app's components from src/ui, which re-exports the shared parts from @quintal/ui/mobile. Only src/ui may import UI vendors.",
   },
   {
     files: `apps/*/mobile/**/${source}`,

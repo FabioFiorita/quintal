@@ -25,7 +25,7 @@ export function phoneScreenTests({ babel }: { babel: typeof appBabel }) {
       react(),
       babel({
         include: /\/src\/.*\.[jt]sx?$/,
-        exclude: [/\/src\/testing\//, new RegExp(`^${escaped(sharedSetup)}`)],
+        exclude: [/\/src\/(?:[^/]+\/)*testing\//, new RegExp(`^${escaped(sharedSetup)}`)],
         presets: [reactCompilerPreset({ panicThreshold: "all_errors" })],
       }),
     ],
