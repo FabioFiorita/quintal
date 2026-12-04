@@ -14,6 +14,7 @@ interface Customer {
     store: string;
     gives_access: boolean;
     auto_renewal_status: string;
+    status: string;
     management_url: string | null;
   }[];
 }
@@ -71,7 +72,12 @@ function revenueCatApi() {
     });
   };
 
-  function subscribe(accountId: string, expiresAt: string | null, store: Store = "app_store") {
+  function subscribe(
+    accountId: string,
+    expiresAt: string | null,
+    store: Store = "app_store",
+    trialing = false,
+  ) {
     customers.set(accountId, {
       entitlements: [
         { entitlement_id: "entl_other", expires_at: null },
@@ -86,6 +92,7 @@ function revenueCatApi() {
           store: rawStores[store],
           gives_access: true,
           auto_renewal_status: expiresAt === null ? "will_not_renew" : "will_renew",
+          status: trialing ? "trialing" : "active",
           management_url:
             store === "app_store" ? "https://apps.apple.com/account/subscriptions" : null,
         },

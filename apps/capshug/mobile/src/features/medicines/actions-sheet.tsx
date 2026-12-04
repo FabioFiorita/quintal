@@ -18,8 +18,10 @@ export function ActionsSheet({
   };
   return (
     <Sheet open title={medicine.name} closeLabel={t("medicines.close")} onClose={onClose}>
+      <SheetOption label={t("medicines.edit")} onPress={act(actions.edit)} />
       <SheetOption label={t("medicines.refill")} onPress={act(actions.refill)} />
       <SheetOption label={t("medicines.correctStock")} onPress={act(actions.correctStock)} />
+      <SheetOption label={t("medicines.treatmentLimit")} onPress={act(actions.treatmentLimit)} />
       {actions.canPause(medicine) ? (
         <SheetOption label={actions.pauseLabel(medicine)} onPress={act(actions.togglePause)} />
       ) : null}

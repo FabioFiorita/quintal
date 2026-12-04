@@ -15,13 +15,14 @@ const route = createRoute({
     },
     400: errorResponses[400],
     401: errorResponses[401],
-    402: errorResponses[402],
-    503: errorResponses[503],
     429: errorResponses[429],
   },
 });
 
 export const updatePreferencesRoute = listRoutes().openapi(route, async (context) => {
   const changes = context.req.valid("json");
-  return context.json(await updateAccountPreferences(await listsContext(context), changes), 200);
+  return context.json(
+    await updateAccountPreferences(await listsContext(context, "personal"), changes),
+    200,
+  );
 });

@@ -3,6 +3,7 @@ import { createTastikClient, type TastikClient } from "@tastik/client";
 import { randomUUID } from "expo-crypto";
 import { createURL } from "expo-linking";
 import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";
+import { createExpoFileTransport } from "./integrations/files/expo.ts";
 
 const sessionKey = "tastik.session";
 
@@ -22,6 +23,7 @@ export function startClient(): { client: TastikClient; keepsData: boolean } {
   }
   return {
     client: createTastikClient(server, {
+      files: createExpoFileTransport(),
       session: secureSessionStore,
       appOrigin: createURL(""),
       newId: randomUUID,

@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, exists, gt, inArray, max, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, gt, inArray, isNull, max, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { user } from "@quintal/auth/server";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
@@ -10,6 +10,8 @@ import {
   type ListPreferences,
   type ListStore,
 } from "./domain.ts";
+import { attachmentColumns, itemOfAttachment } from "../attachments/store.ts";
+import { attachments } from "../attachments/tables.ts";
 import { listInvitations, listMembers } from "../sharing/tables.ts";
 import { accountPreferences, items, listPreferences, lists, tags } from "./tables.ts";
 
@@ -149,6 +151,20 @@ export function listStore(binding: D1Database): ListStore {
       .orderBy(asc(tags.nameKey), asc(tags.sequence));
   }
 
+  function attachmentsQuery(listId: string) {
+    return db
+      .select({
+        ...attachmentColumns,
+        listId: attachments.listId,
+        ownerId: attachments.ownerId,
+        fileKey: attachments.fileKey,
+      })
+      .from(attachments)
+      .innerJoin(items, itemOfAttachment)
+      .where(and(eq(attachments.listId, listId), isNull(attachments.deletedAt)))
+      .orderBy(asc(attachments.createdAt), asc(attachments.sequence));
+  }
+
   function preferencesQuery(accountId: string, listId: string) {
     return db
       .select()
@@ -224,19 +240,22 @@ export function listStore(binding: D1Database): ListStore {
       return list;
     },
     async listDetail(accountId, listId) {
-      const [[list], itemRows, tagRows, [preferences], [owner], editors] = await db.batch([
-        listQuery(accountId, listId),
-        itemsQuery(listId),
-        tagsQuery(listId),
-        preferencesQuery(accountId, listId),
-        ownerQuery(listId),
-        editorsQuery(listId),
-      ]);
+      const [[list], itemRows, tagRows, attachmentRows, [preferences], [owner], editors] =
+        await db.batch([
+          listQuery(accountId, listId),
+          itemsQuery(listId),
+          tagsQuery(listId),
+          attachmentsQuery(listId),
+          preferencesQuery(accountId, listId),
+          ownerQuery(listId),
+          editorsQuery(listId),
+        ]);
       if (!list) return undefined;
       return {
         list,
         items: itemsOf(itemRows),
         tags: tagRows,
+        attachments: attachmentRows,
         preferences: preferencesOf(preferences),
         members: [
           ...(owner ? [{ ...owner, role: "owner" as const }] : []),
@@ -298,7 +317,10 @@ export function listStore(binding: D1Database): ListStore {
         ...records.map(({ id, ...record }) => db.update(items).set(record).where(eq(items.id, id))),
       ]);
     },
-    async insertListCopy(ownerId, list, copiedTags, records, preferences) {
+    async attachments(listId) {
+      return attachmentsQuery(listId);
+    },
+    async insertListCopy(ownerId, list, copiedTags, records, preferences, files) {
       await db.batch([
         db.insert(lists).values({ ...list, ownerId }),
         ...copiedTags.map((tag) =>
@@ -310,6 +332,7 @@ export function listStore(binding: D1Database): ListStore {
         ...(preferences
           ? [db.insert(listPreferences).values(listPreferenceValues(ownerId, list.id, preferences))]
           : []),
+        ...files.map((file) => db.insert(attachments).values(file)),
       ]);
     },
     async listPreferences(accountId, listId) {

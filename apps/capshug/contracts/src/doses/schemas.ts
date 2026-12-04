@@ -4,6 +4,7 @@ import {
   amount,
   doseSources,
   instant,
+  type DoseSource,
   limits,
   localDate,
   medicineSchema,
@@ -20,6 +21,18 @@ export const doseWindows = {
   lateAfterMinutes: 30,
   earlyBeforeMinutes: 30,
 } as const;
+
+const minute = 60_000;
+
+export function doseTiming(
+  dose: { readonly source: DoseSource; readonly dueAt: string },
+  takenAt: string | null,
+): DoseTiming | null {
+  if (takenAt === null || dose.source !== "schedule") return null;
+  const minutesLate = (Date.parse(takenAt) - Date.parse(dose.dueAt)) / minute;
+  if (minutesLate < -doseWindows.earlyBeforeMinutes) return "early";
+  return minutesLate > doseWindows.lateAfterMinutes ? "late" : "on_time";
+}
 
 export const doseSchema = z.object({
   id: z.uuid(),

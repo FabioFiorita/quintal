@@ -5,6 +5,7 @@ import { rejectsWith } from "../../lists/adapters/testing.ts";
 export interface SubscriptionSetup {
   client: TastikClient;
   subscribe: () => void | Promise<void>;
+  lapse: () => void | Promise<void>;
 }
 
 export function testTastikSubscription(
@@ -12,10 +13,10 @@ export function testTastikSubscription(
   signedInWithoutSubscription: () => Promise<SubscriptionSetup>,
 ) {
   describe(name, () => {
-    test("an account without a subscription can't open or change lists", async () => {
+    test("an account without a subscription reads its lists but can't change them", async () => {
       const { client } = await signedInWithoutSubscription();
       expect(await client.subscription()).toEqual({ active: false, expiresAt: null });
-      await rejectsWith(client.listLists(), 402, "subscription_required");
+      expect(await client.listLists()).toEqual([]);
       await rejectsWith(
         client.createList({ id: client.newId(), name: "Packing", kind: "simple" }),
         402,
@@ -45,12 +46,77 @@ export function testTastikSubscription(
       await rejectsWith(client.updateItem(missing, missing, { done: true }), 401, "not_signed_in");
     });
 
-    test("subscribing opens lists as soon as the subscription is checked again", async () => {
+    test("after a subscription lapses, the lists still read and every change asks for a subscription", async () => {
+      const { client, subscribe, lapse } = await signedInWithoutSubscription();
+      await subscribe();
+      const list = await client.createList({ id: client.newId(), name: "Packing", kind: "simple" });
+      const item = await client.createItem(list.id, { id: client.newId(), name: "Socks" });
+      await lapse();
+      expect(await client.subscription()).toEqual({ active: false, expiresAt: null });
+
+      expect((await client.listLists()).map(({ name }) => name)).toEqual(["Packing"]);
+      expect((await client.getList(list.id)).items.map(({ name }) => name)).toEqual(["Socks"]);
+      expect((await client.search("Socks")).results).toHaveLength(1);
+      await client.preferences();
+      expect(await client.updatePreferences({ lastListId: list.id })).toMatchObject({
+        lastListId: list.id,
+      });
+      expect(await client.updateListPreferences(list.id, { showCompleted: false })).toMatchObject({
+        showCompleted: false,
+      });
+
+      for (const change of [
+        () => client.createList({ id: client.newId(), name: "Trip", kind: "simple" }),
+        () => client.updateList(list.id, { name: "Packed" }),
+        () => client.duplicateList(list.id, { id: client.newId(), name: "Packing copy" }),
+        () => client.deleteList(list.id),
+        () => client.createItem(list.id, { id: client.newId(), name: "Hat" }),
+        () => client.updateItem(list.id, item.id, { version: item.version, done: true }),
+        () => client.deleteItem(list.id, item.id),
+        () => client.createTag(list.id, { id: client.newId(), name: "Clothes" }),
+      ]) {
+        await rejectsWith(change(), 402, "subscription_required");
+      }
+      expect((await client.getList(list.id)).items).toMatchObject([{ name: "Socks", done: false }]);
+    });
+
+    test("after a subscription lapses, attachments still download but can't be added or deleted", async () => {
+      const { client, subscribe, lapse } = await signedInWithoutSubscription();
+      await subscribe();
+      const list = await client.createList({ id: client.newId(), name: "Trip", kind: "simple" });
+      const item = await client.createItem(list.id, { id: client.newId(), name: "Tickets" });
+      const ticket = await client.addAttachment(list.id, item.id, {
+        id: client.newId(),
+        name: "ticket.png",
+        file: new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
+      });
+      await lapse();
+
+      const file = await client.attachmentFile(list.id, item.id, ticket.id);
+      expect([...new Uint8Array(await file.arrayBuffer())]).toEqual([1, 2, 3]);
+      await rejectsWith(
+        client.addAttachment(list.id, item.id, {
+          id: client.newId(),
+          name: "receipt.png",
+          file: new Blob([new Uint8Array([4])], { type: "image/png" }),
+        }),
+        402,
+        "subscription_required",
+      );
+      await rejectsWith(
+        client.deleteAttachment(list.id, item.id, ticket.id),
+        402,
+        "subscription_required",
+      );
+      expect((await client.getList(list.id)).attachments).toEqual([ticket]);
+    });
+
+    test("subscribing lets changes through as soon as the subscription is checked again", async () => {
       const { client, subscribe } = await signedInWithoutSubscription();
-      await rejectsWith(client.listLists(), 402, "subscription_required");
       await subscribe();
       expect(await client.subscription()).toMatchObject({ active: true });
-      expect(await client.listLists()).toEqual([]);
+      await client.createList({ id: client.newId(), name: "Packing", kind: "simple" });
+      expect(await client.listLists()).toHaveLength(1);
     });
 
     test("a subscriber learns where to manage the subscription", async () => {

@@ -29,6 +29,9 @@ test("lets the desktop app call the API with its token from tastik://app", async
     },
   });
   expect(response.headers.get("access-control-allow-origin")).toBe(desktopOrigin);
+  expect(response.headers.get("access-control-allow-methods")?.split(",")).toEqual(
+    expect.arrayContaining(["POST", "PUT", "DELETE"]),
+  );
   expect(response.headers.get("access-control-allow-headers")?.split(",")).toEqual(
     expect.arrayContaining(["authorization", tokenSessionHeader, twoFactorCookieHeader]),
   );

@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import { parseArgs } from "node:util";
 
 export interface WorkspacePackage {
   name: string;
@@ -28,13 +29,58 @@ export function affectedPackages(paths: readonly string[], workspace: readonly W
   return workspace.filter(({ name }) => selected.has(name)).map(({ name }) => name);
 }
 
+export const shards = ["repo", "shared", "tastik-web", "tastik", "capshug"] as const;
+export type Shard = (typeof shards)[number];
+
+function isShard(name: string): name is Shard {
+  return (shards as readonly string[]).includes(name);
+}
+
+const packageShards: readonly {
+  shard: Exclude<Shard, "repo">;
+  owns: (directory: string) => boolean;
+}[] = [
+  {
+    shard: "shared",
+    owns: (directory) => directory === "tooling" || directory.startsWith("packages/"),
+  },
+  { shard: "tastik-web", owns: (directory) => directory === "apps/tastik/web" },
+  { shard: "tastik", owns: (directory) => directory.startsWith("apps/tastik/") },
+  { shard: "capshug", owns: (directory) => directory.startsWith("apps/capshug/") },
+];
+
+export function shardOf({ name, directory }: WorkspacePackage) {
+  const owner = packageShards.find(({ owns }) => owns(directory));
+  if (!owner) {
+    throw new Error(
+      `${name} (${directory}) has no CI shard, so CI would never typecheck or test it. Add a rule for its directory to packageShards in tooling/checks/check-changed.ts; give a new product its own shard.`,
+    );
+  }
+  return owner.shard;
+}
+
+export function planShards(
+  selected: readonly string[] | "full",
+  workspace: readonly WorkspacePackage[],
+) {
+  const packages = workspace.filter(
+    ({ name, directory }) => directory !== "" && (selected === "full" || selected.includes(name)),
+  );
+  return shards
+    .map((shard) => ({
+      shard,
+      packages: packages.filter((pkg) => shardOf(pkg) === shard).map(({ name }) => name),
+    }))
+    .filter(({ shard, packages }) => shard === "repo" || packages.length > 0);
+}
+
 const root = resolve(import.meta.dirname, "../..");
 
 function command(file: string, args: string[]) {
   return execFileSync(file, args, { cwd: root, encoding: "utf8" });
 }
 
-function readWorkspace(): WorkspacePackage[] {
+export function readWorkspace(): WorkspacePackage[] {
   const projects = JSON.parse(command("pnpm", ["-r", "list", "--depth", "-1", "--json"])) as {
     name: string;
     path: string;
@@ -69,58 +115,130 @@ function runPnpm(...args: string[]) {
   execFileSync("pnpm", args, { cwd: root, stdio: "inherit" });
 }
 
-export function checkChanged(baseRef = "origin/main") {
-  let base: string;
+function changedPaths(base: string) {
+  return [
+    ...command("git", ["diff", "--name-only", "-z", "--no-renames", base, "--"]).split("\0"),
+    ...command("git", ["ls-files", "--others", "--exclude-standard", "-z"]).split("\0"),
+  ].filter(Boolean);
+}
+
+function mergeBase(baseRef: string) {
   try {
-    base = execFileSync("git", ["merge-base", baseRef, "HEAD"], {
+    return execFileSync("git", ["merge-base", baseRef, "HEAD"], {
       cwd: root,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
   } catch {
-    console.log(`Running the full check because there is no merge base with ${baseRef}.`);
-    runPnpm("check");
-    return;
-  }
-
-  const paths = [
-    ...command("git", ["diff", "--name-only", "-z", "--no-renames", base, "--"]).split("\0"),
-    ...command("git", ["ls-files", "--others", "--exclude-standard", "-z"]).split("\0"),
-  ].filter(Boolean);
-
-  const workspace = readWorkspace();
-  const selected = affectedPackages(paths, workspace);
-  if (selected === "full") {
-    console.log(
-      "Running the full check because changes include paths outside workspace package directories.",
-    );
-    runPnpm("check");
-    return;
-  }
-
-  if (selected.length) {
-    const changed = workspace
-      .filter(({ directory }) => paths.some((path) => path.startsWith(`${directory}/`)))
-      .map(({ name }) => name);
-    console.log(`Changed packages since ${base.slice(0, 7)}: ${changed.join(", ")}`);
-    console.log(`Checking changed packages and their dependents: ${selected.join(", ")}`);
-  } else {
-    console.log(
-      `No affected packages since ${base.slice(0, 7)}. Running repository lint and format checks.`,
-    );
-  }
-  const filters = selected.flatMap((name) => ["--filter", name]);
-  runPnpm("lint");
-  runPnpm("format:check");
-  if (selected.length) {
-    runPnpm("-r", ...filters, "--if-present", "run", "typecheck");
-    runPnpm("-r", ...filters, "--if-present", "run", "test");
+    return undefined;
   }
 }
 
+interface Selection {
+  packages: readonly string[] | "full";
+  reason: string;
+}
+
+function select(workspace: readonly WorkspacePackage[], baseRef: string, full: boolean): Selection {
+  if (full) return { packages: "full", reason: "Running the full check." };
+  const base = mergeBase(baseRef);
+  if (!base) {
+    return {
+      packages: "full",
+      reason: `Running the full check because there is no merge base with ${baseRef}.`,
+    };
+  }
+  const paths = changedPaths(base);
+  const packages = affectedPackages(paths, workspace);
+  if (packages === "full") {
+    return {
+      packages,
+      reason:
+        "Running the full check because changes include paths outside workspace package directories.",
+    };
+  }
+  if (!packages.length) {
+    return {
+      packages,
+      reason: `No affected packages since ${base.slice(0, 7)}. Running repository lint and format checks.`,
+    };
+  }
+  const changed = workspace
+    .filter(({ directory }) => paths.some((path) => path.startsWith(`${directory}/`)))
+    .map(({ name }) => name);
+  return {
+    packages,
+    reason: [
+      `Changed packages since ${base.slice(0, 7)}: ${changed.join(", ")}`,
+      `Checking changed packages and their dependents: ${packages.join(", ")}`,
+    ].join("\n"),
+  };
+}
+
+function typecheckAndTest(packages: readonly string[]) {
+  if (!packages.length) return;
+  const filters = packages.flatMap((name) => ["--filter", name]);
+  runPnpm("-r", ...filters, "--if-present", "run", "typecheck");
+  runPnpm("-r", ...filters, "--if-present", "run", "test");
+}
+
+export function checkChanged(baseRef = "origin/main") {
+  const workspace = readWorkspace();
+  const { packages, reason } = select(workspace, baseRef, false);
+  console.log(reason);
+  if (packages === "full") {
+    runPnpm("check");
+    return;
+  }
+  runPnpm("lint");
+  runPnpm("format:check");
+  typecheckAndTest(packages);
+}
+
+export function planCi(full: boolean, baseRef = "origin/main") {
+  const workspace = readWorkspace();
+  const { packages, reason } = select(workspace, baseRef, full);
+  console.error(reason);
+  return planShards(packages, workspace).map(({ shard }) => shard);
+}
+
+export function checkShard(shard: Shard, full: boolean, baseRef = "origin/main") {
+  const workspace = readWorkspace();
+  const { packages, reason } = select(workspace, baseRef, full);
+  console.log(reason);
+  if (shard === "repo") {
+    runPnpm("lint");
+    runPnpm("format:check");
+    return;
+  }
+  const work = planShards(packages, workspace).find((planned) => planned.shard === shard);
+  if (!work) {
+    console.log(`Nothing in the ${shard} shard is affected.`);
+    return;
+  }
+  console.log(`Checking the ${shard} shard: ${work.packages.join(", ")}`);
+  typecheckAndTest(work.packages);
+}
+
 if (import.meta.main) {
+  const { values } = parseArgs({
+    options: {
+      plan: { type: "boolean", default: false },
+      shard: { type: "string" },
+      full: { type: "boolean", default: false },
+    },
+  });
   try {
-    checkChanged();
+    if (values.plan) {
+      console.log(JSON.stringify(planCi(values.full)));
+    } else if (values.shard !== undefined) {
+      if (!isShard(values.shard)) {
+        throw new Error(`Unknown shard "${values.shard}". Use one of: ${shards.join(", ")}.`);
+      }
+      checkShard(values.shard, values.full);
+    } else {
+      checkChanged();
+    }
   } catch (error) {
     const status = (error as { status?: number }).status;
     if (status) process.exitCode = status;

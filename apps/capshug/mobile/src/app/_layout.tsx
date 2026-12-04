@@ -1,6 +1,12 @@
 import "../ui/theme.css";
+import { followNetwork, restoreOffline } from "@quintal/api/mobile";
 import { reportUncaughtErrors } from "@quintal/integrations/mobile";
-import { CapshugClientProvider, createCapshugQueryClient, useSession } from "@capshug/client";
+import {
+  CapshugClientProvider,
+  createCapshugQueryClient,
+  keepOffline,
+  useSession,
+} from "@capshug/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
@@ -8,7 +14,6 @@ import { Suspense, use, type ReactNode } from "react";
 import { problemMessage } from "../features/account/problems.ts";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
-import { followNetwork, restoreOffline } from "../offline.ts";
 import { startClient } from "../server.ts";
 import {
   AppRoot,
@@ -22,7 +27,7 @@ import {
   useStackOptions,
 } from "../ui/index.ts";
 
-export const unstable_settings = { initialRouteName: "index" };
+export const unstable_settings = { initialRouteName: "(tabs)" };
 
 const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
 const integrations = startIntegrations();
@@ -31,7 +36,7 @@ refetchWhenAppReturns();
 followNetwork();
 const { client, keepsData } = startClient();
 const queryClient = createCapshugQueryClient(client);
-const restored = restoreOffline(queryClient, keepsData);
+const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 
 function Navigator() {
   use(restored);
@@ -60,10 +65,41 @@ function Navigator() {
         />
       </Stack.Protected>
       <Stack.Protected guard={signedIn} redirectTo="/sign-in">
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("today.title") }} />
         <Stack.Screen
-          name="index"
-          options={{ title: t("medicines.title") }}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "medicines", locale }) }}
+          name="doses/[doseId]/taken"
+          options={{ title: t("tookIt.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "took-it", locale }) }}
+        />
+        <Stack.Screen
+          name="medicines/new"
+          options={{
+            title: t("medicineForm.newTitle"),
+            presentation: "modal",
+            headerLargeTitle: false,
+          }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "add-medicine", locale }) }}
+        />
+        <Stack.Screen
+          name="medicines/[medicineId]/edit"
+          options={{
+            title: t("medicineForm.editTitle"),
+            presentation: "modal",
+            headerLargeTitle: false,
+          }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "edit-medicine", locale }) }}
+        />
+        <Stack.Screen
+          name="medicines/[medicineId]/treatment-limit"
+          options={{ title: t("courseEnd.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{
+            focus: () => analytics.screenViewed({ screen: "treatment-limit", locale }),
+          }}
+        />
+        <Stack.Screen
+          name="medicines/[medicineId]/pause"
+          options={{ title: t("pause.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "pause-until", locale }) }}
         />
         <Stack.Screen
           name="medicines/[medicineId]/refill"

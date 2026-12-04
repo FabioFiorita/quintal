@@ -1,10 +1,12 @@
 import {
   apiErrorSchema,
+  doseTiming,
   doseWindows,
   limits,
   medicineSchema,
   newMedicineDefaults,
   scheduleErrorCodes,
+  unitFits,
   unitForForm,
   type ApiErrorCode,
 } from "@capshug/contracts";
@@ -16,13 +18,8 @@ import {
   validatedRoutes,
   type SignedInDependencies,
 } from "@quintal/api/server";
-import { syncDoses, type DoseStore } from "../../doses/domain.ts";
-import {
-  MedicinesError,
-  type MedicinesContext,
-  type MedicinesErrorCode,
-  type MedicineStore,
-} from "../domain.ts";
+import { createDosesContext, type DoseStore, type DosesContext } from "../../doses/domain.ts";
+import { MedicinesError, type MedicineStore } from "../domain.ts";
 
 export interface MedicinesDependencies extends SignedInDependencies {
   medicines: MedicineStore;
@@ -47,49 +44,30 @@ export const medicineResponse = (description: string) => ({
   content: { "application/json": { schema: medicineSchema } },
 });
 
-export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> = {
-  not_signed_in: 401,
-  invalid_input: 400,
-  too_many_changes: 429,
-  time_zone_required: 400,
-  medicine_not_found: 404,
-  medicine_limit_reached: 409,
-  medicine_changed: 409,
-  medicine_archived: 409,
-  id_taken: 409,
-  course_end_needs_stock: 400,
-  pause_end_passed: 400,
-  medicine_paused: 409,
-  medicine_finished: 409,
-  medicine_not_as_needed: 409,
-  dose_not_found: 404,
-  dose_changed: 409,
-  schedule_starts_after_course_end: 400,
-};
-
 export function medicineRoutes() {
   return validatedRoutes<MedicinesEnv, ApiErrorCode>(scheduleErrorCodes);
 }
 
-export async function medicinesContext(context: Context<MedicinesEnv>): Promise<MedicinesContext> {
+export async function medicinesContext(context: Context<MedicinesEnv>): Promise<DosesContext> {
   const { medicines, doses, now } = context.env;
   const signedIn = await signedInAccount(
     context.env,
     context.req.raw,
     (code) => new MedicinesError(code),
   );
-  const made: MedicinesContext = {
+  return createDosesContext({
     store: medicines,
+    doses,
     rules: {
       limits: { medicinesPerAccount: limits.medicinesPerAccount },
+      unitFits,
       unitForForm,
       newMedicineDefaults,
       doseWindows,
+      doseTiming,
     },
     accountId: signedIn,
     now,
     newId: () => crypto.randomUUID(),
-    syncDoses: (medicineIds) => syncDoses({ ...made, doses }, medicineIds),
-  };
-  return made;
+  });
 }

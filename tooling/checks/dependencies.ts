@@ -265,6 +265,8 @@ export const versionLimits: readonly VersionLimit[] = [
 
 const exactVersion = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const builtCode = /\.(?:[cm]?jsx?|d\.[cm]?ts)$/;
+const serverManifest = /^apps\/[^/]+\/server\/package\.json$/;
+const plainServerFile = /^\.\/(?!.*\.\.\/)(?:.*\/)?(?:domain|[^/]*\.pure)\.ts$/;
 
 function rejectedBy(name: string): Choice | undefined {
   return settledChoices.find(({ instead }) =>
@@ -336,6 +338,16 @@ export function dependencyProblems(
         `${manifest.path} exports ${target}. Packages export their TypeScript source, with no build step between packages. Point the export at the .ts or .tsx file.`,
       );
     }
+
+    const domainEntry =
+      serverManifest.test(manifest.path) && manifest.exports && typeof manifest.exports === "object"
+        ? (manifest.exports as Record<string, unknown>)["./domain"]
+        : undefined;
+    for (const target of exportTargets(domainEntry).filter((path) => !plainServerFile.test(path))) {
+      problems.push(
+        `${manifest.path} exports ./domain from ${target}. The owner decided on 2026-12-04 that a client's local adapter may run the server's ./domain entry, so it must stay plain TypeScript: a domain.ts or .pure.ts file inside the server, which the import-boundaries lint lets import only other domain.ts and .pure.ts files. Point ./domain at the server's root domain.ts and re-export the feature domain.ts and .pure.ts files from it.`,
+      );
+    }
   }
 
   return problems;
@@ -366,12 +378,12 @@ export function browserImageProblems(
   const image = /mcr\.microsoft\.com\/playwright:\S+/.exec(workflow)?.[0];
   if (image !== expected) {
     problems.push(
-      `${checkWorkflowFile} runs the check job in ${image ?? "no Playwright image"}, but the catalog in ${catalogFile} pins playwright to ${playwright}. The job runs in Playwright's own image so WebKit's system libraries and the browsers come preinstalled, and each image carries only the browsers its Playwright version expects. Set the job's container to ${expected}.`,
+      `${checkWorkflowFile} runs the shard job in ${image ?? "no Playwright image"}, but the catalog in ${catalogFile} pins playwright to ${playwright}. The job runs in Playwright's own image so WebKit's system libraries and the browsers come preinstalled, and each image carries only the browsers its Playwright version expects. Set the shard job's container to ${expected}.`,
     );
   }
   if (image && !/^\s*options:.*--init\b/m.test(workflow)) {
     problems.push(
-      `${checkWorkflowFile} runs the check job's container without --init. GitHub starts the container with a process that never reaps exited children, so the verify tools' stop waits for processes that already ended. Add --init to the container's options.`,
+      `${checkWorkflowFile} runs the shard job's container without --init. GitHub starts the container with a process that never reaps exited children, so the verify tools' stop waits for processes that already ended. Add --init to the container's options.`,
     );
   }
   return problems;

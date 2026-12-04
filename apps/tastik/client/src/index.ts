@@ -1,4 +1,22 @@
-export type { TastikClient } from "./client.ts";
+export type { NewAttachment, TastikClient } from "./client.ts";
+export {
+  addAttachmentMutationOptions,
+  attachmentBadge,
+  attachmentFileQueryOptions,
+  attachmentsOf,
+  deleteAttachmentMutationOptions,
+  isImage,
+  useAddAttachment,
+  useAttachFiles,
+  useAttachmentFile,
+  useDeleteAttachment,
+  type AddAttachmentVariables,
+  type AttachProblem,
+  type AttachProblemCode,
+  type FileToAttach,
+  type AttachmentBadge,
+  type DeleteAttachmentVariables,
+} from "./features/lists/attachments.ts";
 export { changeNameMutationOptions, useChangeName } from "./features/account/change-name.ts";
 export {
   deleteAccountMutationOptions,
@@ -38,8 +56,9 @@ export {
   type TastikQueryClientOptions,
 } from "./features/offline/query-client.ts";
 export { keepOffline, type OfflineStorage } from "./features/offline/persist.ts";
-export { useIsOffline } from "@quintal/api/client";
+export { useEditConflict, useIsOffline } from "@quintal/api/client";
 export { createTastikClient } from "./features/lists/adapters/http.ts";
+export type { FileTransport } from "./features/lists/adapters/file-transport.ts";
 export { useItemChangeFailure, useListChangeFailure } from "./features/lists/change-failure.ts";
 export {
   createItemMutationOptions,
@@ -120,6 +139,7 @@ export {
 export { searchable, searchQueryOptions, useSearch } from "./features/lists/search.ts";
 export { TastikClientProvider, useNewId, useTastikClient } from "./provider.ts";
 export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
+export { opensOnPaywall } from "./features/subscription/entry.ts";
 export {
   refreshSubscriptionMutationOptions,
   subscriptionManagementQueryOptions,
