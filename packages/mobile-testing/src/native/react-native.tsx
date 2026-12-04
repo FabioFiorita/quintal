@@ -1,11 +1,19 @@
 import type { KeyboardEvent, ReactNode, Ref } from "react";
 
-type AccessibilityRole = "button" | "link" | "header" | "alert" | "progressbar" | "switch";
+type AccessibilityRole =
+  | "button"
+  | "link"
+  | "header"
+  | "alert"
+  | "progressbar"
+  | "switch"
+  | "image";
 
 interface Accessible {
   accessibilityRole?: AccessibilityRole;
   accessibilityLabel?: string;
   accessibilityState?: { disabled?: boolean; checked?: boolean; selected?: boolean };
+  accessibilityValue?: { text?: string };
   children?: ReactNode;
 }
 
@@ -16,15 +24,22 @@ const domRoles: Record<AccessibilityRole, string> = {
   alert: "alert",
   progressbar: "progressbar",
   switch: "switch",
+  image: "img",
 };
 
-function accessible({ accessibilityRole, accessibilityLabel, accessibilityState }: Accessible) {
+function accessible({
+  accessibilityRole,
+  accessibilityLabel,
+  accessibilityState,
+  accessibilityValue,
+}: Accessible) {
   return {
     role: accessibilityRole ? domRoles[accessibilityRole] : undefined,
     "aria-label": accessibilityLabel,
     "aria-disabled": accessibilityState?.disabled,
     "aria-checked": accessibilityState?.checked,
     "aria-selected": accessibilityState?.selected,
+    "aria-valuetext": accessibilityValue?.text,
   };
 }
 
@@ -163,6 +178,16 @@ export function Switch({
   );
 }
 
+export function Image({
+  source,
+  accessibilityLabel,
+}: {
+  source: { uri: string };
+  accessibilityLabel?: string;
+}) {
+  return <img src={source.uri} alt={accessibilityLabel ?? ""} />;
+}
+
 export function Modal({ visible = true, children }: { visible?: boolean; children?: ReactNode }) {
   return visible ? <div role="dialog">{children}</div> : null;
 }
@@ -193,6 +218,14 @@ export function FlatList<Item>({
       {ListFooterComponent}
     </div>
   );
+}
+
+type PlatformName = "ios" | "android";
+
+export const Platform: { OS: PlatformName } = { OS: "ios" };
+
+export function setPlatform(os: PlatformName) {
+  Platform.OS = os;
 }
 
 export const AppState = {

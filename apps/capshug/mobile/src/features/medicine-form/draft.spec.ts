@@ -1,12 +1,12 @@
 import { createLocalCapshugClient } from "@capshug/client/local";
 import type { ScheduleInput } from "@capshug/contracts";
 import { describe, expect, test } from "vitest";
-import { unreadable } from "../../ui/typed.ts";
 import {
   courseEndDraftOf,
   courseEndInput,
   createInput,
   medicineDraftOf,
+  newDoseTime,
   newMedicineDraft,
   newSchedule,
   updateInput,
@@ -189,13 +189,30 @@ describe("turning the medicine form into a new medicine", () => {
   });
 });
 
+describe("a time added to a schedule", () => {
+  const at = (...clock: string[]) =>
+    clock.map((time, row) => ({ key: `t${row}`, time, amount: "2" }));
+
+  test("starts an hour after the time before it and keeps its dose", () => {
+    expect(newDoseTime("new", at("08:00"))).toEqual({ key: "new", time: "09:00", amount: "2" });
+  });
+
+  test("wraps past midnight", () => {
+    expect(newDoseTime("new", at("23:30")).time).toBe("00:30");
+  });
+
+  test("skips an hour another time already uses", () => {
+    expect(newDoseTime("new", at("09:00", "08:00")).time).toBe("10:00");
+  });
+});
+
 describe("what the form refuses before it sends", () => {
-  test("a missing name, an unreadable time, a bad dose and a bad stock", () => {
+  test("a missing name, a bad dose and a bad stock", () => {
     const checked = createInput(
       draft({
         name: "  ",
         stock: "a lot",
-        schedules: [schedule({ times: times(["08:00", "0"]), startsOn: unreadable })],
+        schedules: [schedule({ times: times(["08:00", "0"]) })],
       }),
       id,
       today,
@@ -205,19 +222,8 @@ describe("what the form refuses before it sends", () => {
       problems: {
         name: { kind: "missingName" },
         stock: { kind: "stock" },
-        "schedules.0.startsOn": { kind: "date" },
         "schedules.0.times.0.amount": { kind: "dose" },
       },
-    });
-    const unreadableTime = createInput(
-      draft({
-        schedules: [schedule({ times: [{ key: "t0", time: unreadable, amount: "1" }] })],
-      }),
-      id,
-      today,
-    );
-    expect(unreadableTime).toMatchObject({
-      problems: { "schedules.0.times.0.time": { kind: "time" } },
     });
   });
 

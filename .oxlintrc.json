@@ -229,6 +229,7 @@
     {
       "files": [
         "apps/*/{mobile,client,contracts,i18n}/src/**/*.{ts,tsx}",
+        "apps/*/server/**/{domain,*.pure}.ts",
         "packages/*/src/contracts/**/*.{ts,tsx}",
         "packages/*/src/client/**/*.{ts,tsx}",
         "packages/*/src/mobile/**/*.{ts,tsx}"

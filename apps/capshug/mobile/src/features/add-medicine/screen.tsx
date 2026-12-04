@@ -19,7 +19,7 @@ export function AddMedicineScreen() {
   const [problems, setProblems] = useState<Problems>({});
   const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
-  const problem = problemText(t, locale, today, problems);
+  const problem = problemText(t, locale, problems);
   const unit = unitOf(draft.form);
 
   function save() {

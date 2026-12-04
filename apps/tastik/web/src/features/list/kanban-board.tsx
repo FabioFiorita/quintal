@@ -1,5 +1,5 @@
-import { useDeleteItem, useMoveItem } from "@tastik/client";
-import { stages, type Item, type Stage } from "@tastik/contracts";
+import { attachmentBadge, useDeleteItem, useMoveItem } from "@tastik/client";
+import { stages, type Attachment, type Item, type Stage } from "@tastik/contracts";
 import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
 import {
@@ -11,16 +11,19 @@ import {
 } from "../../ui/board.tsx";
 import { XIcon } from "../../ui/icons.ts";
 import { Button } from "../../ui/shadcn/button.tsx";
+import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemMenu } from "./item-menu.tsx";
 import { boardColumns, movedCard } from "./kanban.ts";
 
 export function KanbanBoard({
   listId,
   items,
+  attachments,
   onEdit,
 }: {
   listId: string;
   items: readonly Item[];
+  attachments: readonly Attachment[];
   onEdit: (itemId: string) => void;
 }) {
   const { t } = useLanguage();
@@ -67,6 +70,7 @@ export function KanbanBoard({
             >
               {(lists[stage] ?? []).map((id) => (
                 <BoardCard key={id} value={id} label={names.get(id) ?? ""} hint={hint}>
+                  <AttachmentBadge badge={attachmentBadge(attachments, id)} />
                   {cards.get(id) === undefined ? null : (
                     <ItemMenu item={cards.get(id) as Item} onEdit={() => onEdit(id)} />
                   )}

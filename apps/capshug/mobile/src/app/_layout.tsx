@@ -22,7 +22,7 @@ import {
   useStackOptions,
 } from "../ui/index.ts";
 
-export const unstable_settings = { initialRouteName: "index" };
+export const unstable_settings = { initialRouteName: "(tabs)" };
 
 const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
 const integrations = startIntegrations();
@@ -60,10 +60,11 @@ function Navigator() {
         />
       </Stack.Protected>
       <Stack.Protected guard={signedIn} redirectTo="/sign-in">
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("today.title") }} />
         <Stack.Screen
-          name="index"
-          options={{ title: t("medicines.title") }}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "medicines", locale }) }}
+          name="doses/[doseId]/taken"
+          options={{ title: t("tookIt.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "took-it", locale }) }}
         />
         <Stack.Screen
           name="medicines/new"

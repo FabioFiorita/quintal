@@ -24,6 +24,7 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { ItemMenu } from "../list/item-menu.tsx";
+import { ItemAttachments } from "./attachments.tsx";
 import { TagField } from "../tags/tag-field.tsx";
 import { problemMessage } from "../lists/problems.ts";
 import { draftFields, draftOf, nextDraft, type DraftProblem, type ItemDraft } from "./draft.ts";
@@ -302,6 +303,7 @@ function ItemEditor({
           onChange={setDraft}
           onSubmit={save}
         />
+        <ItemAttachments listId={item.listId} itemId={item.id} />
         <Button label={t("list.save")} onPress={save} disabled={updateItem.isPending} />
         <SaveProblem problem={problem} />
         <Button

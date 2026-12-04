@@ -3,9 +3,11 @@ import { z } from "zod";
 
 export const screens = [
   "sign-in",
+  "today",
   "medicines",
   "add-medicine",
   "edit-medicine",
+  "took-it",
   "refill",
   "correct-stock",
   "treatment-limit",

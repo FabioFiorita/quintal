@@ -381,7 +381,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### TOD-7 Very late: take or use the next dose
 
-- Does: After 90% of the gap to the next dose, Take offers "Take anyway" or "Skip and use next dose".
+- Does: After 90% of the gap to the next dose, Take offers "Take anyway" or "Skip and use next dose". A dose whose next one is further away, such as a weekly dose the morning after, is taken straight away.
 - Surfaces: ios
 - Check: phone: every 8 hours, at 7 h 30 min late → both choices; "Skip and use next dose" → skipped.
 

@@ -17,7 +17,7 @@ export function developmentPurchases(locale: Locale) {
   return createLocalPurchases({ locale, onBought: () => localClient?.subscribe() }).purchases;
 }
 
-export function developmentIntegrations(): Omit<Integrations, "purchases"> {
+export function developmentIntegrations(): Omit<Integrations, "purchases" | "files"> {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`TASTIK_ANALYTICS ${JSON.stringify(entry)}`),
   );

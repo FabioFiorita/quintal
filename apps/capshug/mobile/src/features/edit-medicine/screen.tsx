@@ -80,7 +80,7 @@ function EditMedicineForm({
   const [problems, setProblems] = useState<Problems>({});
   const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
-  const problem = problemText(t, locale, today, problems);
+  const problem = problemText(t, locale, problems);
 
   function save() {
     const checked = updateInput(draft, medicine, startedOn);

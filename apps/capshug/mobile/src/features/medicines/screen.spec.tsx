@@ -1,10 +1,11 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
+import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import MedicinesRoute from "../../app/index.tsx";
+import MedicinesRoute from "../../app/(tabs)/(medicines)/medicines.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const today = "2026-12-04";
@@ -244,6 +245,24 @@ describe("Capshug's Medicines screen", () => {
     });
     await expect.element(page.getByText(/^Paused until Dec 5 at 8:00\sAM$/)).toBeVisible();
   });
+
+  test.each([
+    { locale: "pt-BR", uses24hourClock: false, says: /^Pausado até 5 de dez\. às 0?8:00\sAM$/ },
+    { locale: "en", uses24hourClock: true, says: /^Paused until Dec 5 at 08:00$/ },
+  ] as const)(
+    "LIF-1 in $locale: the resume time follows the phone's clock, not the language",
+    async ({ locale, uses24hourClock, says }) => {
+      setUses24hourClock(uses24hourClock);
+      await show(<MedicinesRoute />, {
+        locale,
+        before: async (client) => {
+          const made = await add(client, { name: "Clonazepam", form: "pill", stock: 20 });
+          await client.pauseMedicine(made.id, { until: new Date(2099, 11, 5, 8).toISOString() });
+        },
+      });
+      await expect.element(page.getByText(says)).toBeVisible();
+    },
+  );
 
   test("a list that fails to load offers Try again", async () => {
     await show(<MedicinesRoute />, {

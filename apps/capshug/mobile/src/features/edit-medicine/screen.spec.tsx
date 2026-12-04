@@ -1,8 +1,10 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { pick, pickerField } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { EditMedicineScreen } from "./screen.tsx";
 
@@ -44,7 +46,8 @@ describe("editing a medicine on the phone", () => {
     const before = (await client.listMedicines())[0]?.schedules[0];
     await expect.element(textbox("Name")).toHaveValue("Losartana");
     await expect.element(textbox("Strength (optional)")).toHaveValue("50 mg");
-    await textbox("Time 1").fill("9:00 AM");
+    await expect.element(pickerField("Starts on")).toHaveValue("2026-12-01");
+    await pick(pickerField("Time 1"), "09:00");
     const updated = vi.spyOn(client, "updateMedicine");
     const refetched = client.holdNext("listMedicines");
     await button("Save changes").click();
@@ -154,12 +157,16 @@ describe("editing a medicine on the phone", () => {
       .toBeVisible();
   });
 
-  test("in Portuguese", async () => {
+  test("on Android in Portuguese, the fields write the time and day as the phone is set", async () => {
+    setPlatform("android");
     await show(<EditMedicineScreen medicineId={medicineId} />, {
       locale: "pt-BR",
       before: addLosartana,
     });
-    await expect.element(textbox("Horário 1")).toHaveValue("08:00");
+    await expect.element(pickerField("Horário 1")).toHaveAttribute("aria-valuetext", "08:00 AM");
+    await expect
+      .element(pickerField("Começa em"))
+      .toHaveAttribute("aria-valuetext", "1 de dez. de 2026");
     await expect.element(button("Salvar alterações")).toBeVisible();
     await expect.element(button("Apagar remédio")).toBeVisible();
     await textbox("Nome").fill("");
