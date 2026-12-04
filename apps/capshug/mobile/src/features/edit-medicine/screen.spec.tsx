@@ -1,5 +1,5 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
-import { navigation } from "@quintal/mobile-testing/screen";
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -51,7 +51,7 @@ describe("editing a medicine on the phone", () => {
     await expect.poll(() => updated.mock.settledResults.length).toBe(1);
     await expect.element(button("Save changes")).toBeVisible();
     refetched();
-    await expect.poll(() => navigation.backs).toBe(1);
+    await expect.poll(routerNavigations).toEqual(["back"]);
     const after = (await client.listMedicines())[0];
     expect(after?.schedules).toMatchObject([
       { id: before?.id, startsOn: "2026-12-01", times: [{ time: "09:00", amount: 1 }] },
@@ -68,13 +68,13 @@ describe("editing a medicine on the phone", () => {
     await textbox("Name").fill("Losartana Potássica");
     await textbox("Strength (optional)").fill("");
     await button("Save changes").click();
-    await expect.poll(() => navigation.backs).toBe(1);
+    await expect.poll(routerNavigations).toEqual(["back"]);
     const after = (await client.listMedicines())[0];
     expect(after).toMatchObject({ name: "Losartana Potássica", strength: null });
     expect(after?.schedules).toEqual(before);
   });
 
-  test("says the medicine changed on another device after it refreshed behind the editor, then saves over it", async () => {
+  test("reloads the other device's version with a note when the medicine changed elsewhere, then saves what it shows", async () => {
     const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
       before: addLosartana,
     });
@@ -83,15 +83,18 @@ describe("editing a medicine on the phone", () => {
     await client.updateMedicine(medicineId, { version: 1, name: "Losartana genérica" });
     window.dispatchEvent(new Event("visibilitychange"));
     await expect.poll(async () => (await client.listMedicines())[0]?.version).toBe(2);
+    await expect.element(textbox("Name")).toHaveValue("Losartana 100");
     await button("Save changes").click();
     await expect
       .element(page.getByText("This medicine changed on another device. Review it and save again."))
       .toBeVisible();
+    await expect.element(textbox("Name")).toHaveValue("Losartana genérica");
     expect(await name()).toBe("Losartana genérica");
-    expect(navigation.backs).toBe(0);
+    expect(routerNavigations()).toEqual([]);
+    await textbox("Name").fill("Losartana 50");
     await button("Save changes").click();
-    await expect.poll(name).toBe("Losartana 100");
-    await expect.poll(() => navigation.backs).toBe(1);
+    await expect.poll(name).toBe("Losartana 50");
+    await expect.poll(routerNavigations).toEqual(["back"]);
   });
 
   test("ADD-11: Delete medicine asks first, then deletes it and closes", async () => {
@@ -115,7 +118,7 @@ describe("editing a medicine on the phone", () => {
       .element(page.getByText("This medicine was deleted on another device."))
       .not.toBeInTheDocument();
     refetched();
-    await expect.poll(() => navigation.backs).toBe(1);
+    await expect.poll(routerNavigations).toEqual(["back"]);
     expect(await client.listMedicines()).toEqual([]);
   });
 

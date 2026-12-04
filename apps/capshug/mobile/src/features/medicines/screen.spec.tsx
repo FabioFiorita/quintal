@@ -1,6 +1,6 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
-import { navigation } from "@quintal/mobile-testing/screen";
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -199,7 +199,7 @@ describe("Capshug's Medicines screen", () => {
     expect(add.elements()).toHaveLength(2);
     await add.first().click();
     await add.last().click();
-    expect(navigation.pushed).toEqual(["/medicines/new", "/medicines/new"]);
+    expect(routerNavigations()).toEqual(["/medicines/new", "/medicines/new"]);
   });
 
   test("MED-6: Edit and Treatment limit open their screens, and Pause offers a date", async () => {
@@ -220,7 +220,7 @@ describe("Capshug's Medicines screen", () => {
       .getByRole("button", { name: "Until a date" })
       .click();
     const at = "/medicines/00000000-0000-4000-8000-0000000000aa";
-    expect(navigation.pushed).toEqual([`${at}/edit`, `${at}/treatment-limit`, `${at}/pause`]);
+    expect(routerNavigations()).toEqual([`${at}/edit`, `${at}/treatment-limit`, `${at}/pause`]);
   });
 
   test("a swipe's Pause asks the same, in Portuguese", async () => {

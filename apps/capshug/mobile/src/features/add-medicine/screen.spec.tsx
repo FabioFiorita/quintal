@@ -1,6 +1,6 @@
 import { CapshugApiError } from "@capshug/client";
 import { scheduleErrorCodes } from "@capshug/contracts";
-import { navigation } from "@quintal/mobile-testing/screen";
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -35,7 +35,7 @@ describe("adding a medicine by hand on the phone", () => {
     await textbox("Time 3").fill("8:00 PM");
     await textbox("Last day of treatment (optional)").fill("12/10/2026");
     await button("Add medicine").click();
-    await expect.poll(() => navigation.backs).toBe(1);
+    await expect.poll(routerNavigations).toEqual(["back"]);
     const [made] = await client.listMedicines();
     expect(made).toMatchObject({
       name: "Amoxicilina",
@@ -73,7 +73,7 @@ describe("adding a medicine by hand on the phone", () => {
     await page.getByRole("button", { name: "Red", exact: true }).click();
     await button("As needed").click();
     await button("Add medicine").click();
-    await expect.poll(() => navigation.backs).toBe(1);
+    await expect.poll(routerNavigations).toEqual(["back"]);
     expect(await client.listMedicines()).toMatchObject([
       { name: "Dipirona", color: "red", stock: null, schedules: [{ kind: "as_needed" }] },
     ]);
@@ -90,7 +90,7 @@ describe("adding a medicine by hand on the phone", () => {
     await page.getByRole("textbox", { name: "Starts on" }).nth(1).fill("12/05/2026");
     await page.getByRole("textbox", { name: "Label (optional)" }).nth(1).fill("with breakfast");
     await button("Add medicine").click();
-    await expect.poll(() => navigation.backs).toBe(1);
+    await expect.poll(routerNavigations).toEqual(["back"]);
     expect((await client.listMedicines())[0]?.schedules).toMatchObject([
       { kind: "times", unit: "week", weekdays: [1, 3, 5], times: [{ time: "09:00" }] },
       { kind: "as_needed", startsOn: "2026-12-05", label: "with breakfast" },
@@ -104,7 +104,7 @@ describe("adding a medicine by hand on the phone", () => {
     await textbox("First dose at").fill("6:00 AM");
     await textbox("Dose").fill("2");
     await button("Add medicine").click();
-    await expect.poll(() => navigation.backs).toBe(1);
+    await expect.poll(routerNavigations).toEqual(["back"]);
     expect((await client.listMedicines())[0]?.schedules).toMatchObject([
       { kind: "interval", everyHours: 8, first: { time: "06:00", amount: 2 } },
     ]);
@@ -126,7 +126,7 @@ describe("adding a medicine by hand on the phone", () => {
     await button("Add medicine").click();
     await expect.element(page.getByText("Enter a time like 8:00 AM.")).toBeVisible();
     expect(created).not.toHaveBeenCalled();
-    expect(navigation.backs).toBe(0);
+    expect(routerNavigations()).toEqual([]);
   });
 
   test("a refused Save scrolls back to the first field with a problem and says to check the fields", async () => {
@@ -152,7 +152,7 @@ describe("adding a medicine by hand on the phone", () => {
     expect(message.element().textContent).not.toBe("Something went wrong.");
     expect(message.element().textContent?.length).toBeGreaterThan(20);
     expect(await client.listMedicines()).toEqual([]);
-    expect(navigation.backs).toBe(0);
+    expect(routerNavigations()).toEqual([]);
   });
 
   test("offline, says saving needs a connection and keeps what was typed", async () => {
@@ -178,7 +178,7 @@ describe("adding a medicine by hand on the phone", () => {
     await textbox("Horário 1").fill("20h");
     await textbox("Dose do horário 1").fill("7,5");
     await button("Adicionar remédio").click();
-    await expect.poll(() => navigation.backs).toBe(1);
+    await expect.poll(routerNavigations).toEqual(["back"]);
     expect((await client.listMedicines())[0]).toMatchObject({
       form: "liquid",
       unit: "ml",

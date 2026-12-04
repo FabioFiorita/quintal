@@ -1,6 +1,6 @@
 import {
   CapshugApiError,
-  useEditedVersion,
+  useEditConflict,
   useIsOffline,
   useNewId,
   useUpdateMedicine,
@@ -31,14 +31,18 @@ export function EditMedicineScreen({ medicineId }: { medicineId: string }) {
   const router = useRouter();
   const update = useUpdateMedicine();
   const actions = useMedicineActions();
+  const conflict = useEditConflict();
   const [deleted, setDeleted] = useState(false);
   if (actions.deleting || deleted) return <Loading label={t("medicineForm.editTitle")} />;
   return (
     <WithMedicine medicineId={medicineId} title={t("medicineForm.editTitle")}>
       {(medicine) => (
         <EditMedicineForm
+          key={conflict.formKey(medicine.version)}
           medicine={medicine}
           update={update}
+          changedElsewhere={conflict.changedElsewhere}
+          onChangedElsewhere={conflict.reload}
           onSaved={() => router.back()}
           onDelete={() =>
             actions.remove(medicine, () => {
@@ -55,11 +59,15 @@ export function EditMedicineScreen({ medicineId }: { medicineId: string }) {
 function EditMedicineForm({
   medicine,
   update,
+  changedElsewhere,
+  onChangedElsewhere,
   onSaved,
   onDelete,
 }: {
   medicine: Medicine;
   update: Update;
+  changedElsewhere: boolean;
+  onChangedElsewhere: () => void;
   onSaved: () => void;
   onDelete: () => void;
 }) {
@@ -67,7 +75,7 @@ function EditMedicineForm({
   const newId = useNewId();
   const today = useToday();
   const offline = useIsOffline();
-  const edited = useEditedVersion(medicine.version);
+  const [startedOn] = useState(medicine.version);
   const [draft, setDraft] = useState(() => medicineDraftOf(medicine, locale));
   const [problems, setProblems] = useState<Problems>({});
   const [saveProblem, setSaveProblem] = useState<string>();
@@ -75,7 +83,7 @@ function EditMedicineForm({
   const problem = problemText(t, locale, today, problems);
 
   function save() {
-    const checked = updateInput(draft, medicine, edited.version);
+    const checked = updateInput(draft, medicine, startedOn);
     setSaveProblem(undefined);
     if (!checked.ok) {
       setProblems(checked.problems);
@@ -90,7 +98,8 @@ function EditMedicineForm({
         onSuccess: onSaved,
         onError: (error) => {
           if (error instanceof CapshugApiError && error.body.error === "medicine_changed") {
-            edited.toldChangedElsewhere();
+            onChangedElsewhere();
+            return;
           }
           setSaveProblem(problemMessage(t, error));
         },
@@ -100,6 +109,7 @@ function EditMedicineForm({
 
   return (
     <FormScreen failedSaves={failedSaves}>
+      {changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
       <MedicineFields
         draft={draft}

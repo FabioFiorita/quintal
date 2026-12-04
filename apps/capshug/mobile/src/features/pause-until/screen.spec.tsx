@@ -1,4 +1,4 @@
-import { navigation } from "@quintal/mobile-testing/screen";
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -34,7 +34,7 @@ describe("pausing a medicine until a date", () => {
     await expect.element(textbox("At")).toHaveValue("8:00 AM");
     await textbox("At").fill("9:30 PM");
     await page.getByRole("button", { name: "Pause", exact: true }).click();
-    await expect.poll(() => navigation.backs).toBe(1);
+    await expect.poll(routerNavigations).toEqual(["back"]);
     const [paused] = await client.listMedicines();
     expect(paused?.status).toBe("paused");
     expect(paused?.pause?.endsAt).toBe(new Date(2026, 11, 5, 21, 30).toISOString());
@@ -56,6 +56,6 @@ describe("pausing a medicine until a date", () => {
     await expect
       .element(page.getByText("Digite uma data como 05/12/2026, hoje ou depois."))
       .toBeVisible();
-    expect(navigation.backs).toBe(0);
+    expect(routerNavigations()).toEqual([]);
   });
 });

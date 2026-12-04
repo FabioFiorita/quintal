@@ -1,6 +1,6 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine } from "@capshug/contracts";
-import { navigation } from "@quintal/mobile-testing/screen";
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -40,7 +40,7 @@ describe("a medicine's treatment limit", () => {
     await textbox("Last day of treatment (optional)").fill("12/10/2026");
     await textbox("Stop when this many are left (optional)").fill("0");
     await save();
-    await expect.poll(() => navigation.backs).toBe(1);
+    await expect.poll(routerNavigations).toEqual(["back"]);
     const [made] = await client.listMedicines();
     expect(made?.courseEndsAtStock).toBe(0);
     expect(new Date(made?.courseEndsAt ?? "").toLocaleDateString("en-CA")).toBe("2026-12-11");
@@ -68,7 +68,7 @@ describe("a medicine's treatment limit", () => {
     await expect
       .element(page.getByText("Enter a date like 12/04/2026, today or later."))
       .toBeVisible();
-    expect(navigation.backs).toBe(0);
+    expect(routerNavigations()).toEqual([]);
   });
 
   test("in Portuguese, the amount is asked in the medicine's unit", async () => {
