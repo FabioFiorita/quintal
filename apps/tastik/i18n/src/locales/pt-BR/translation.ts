@@ -398,6 +398,8 @@ export default {
   "account.unverified": "Confirme seu e-mail com o link que o Tastik enviou.",
   "account.resend": "Enviar o link de novo",
   "account.resent": "Outro link está a caminho.",
+  "account.cancel": "Cancelar",
+  "account.signOut": "Sair",
   "signOutEverywhere.action": "Sair em todos os aparelhos",
   "signOutEverywhere.confirm": "Sair em todos os aparelhos?",
   "signOutEverywhere.detail":

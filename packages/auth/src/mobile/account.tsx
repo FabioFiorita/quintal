@@ -47,14 +47,14 @@ export function AccountScreen({
 
   function confirmSignOut() {
     Alert.alert(t("signOut.confirm", { email }), t("signOut.detail"), [
-      { text: t("list.cancel"), style: "cancel" },
-      { text: t("app.signOut"), style: "destructive", onPress: () => signOut.mutate() },
+      { text: t("account.cancel"), style: "cancel" },
+      { text: t("account.signOut"), style: "destructive", onPress: () => signOut.mutate() },
     ]);
   }
 
   function confirmSignOutEverywhere() {
     Alert.alert(t("signOutEverywhere.confirm"), t("signOutEverywhere.detail", { email }), [
-      { text: t("list.cancel"), style: "cancel" },
+      { text: t("account.cancel"), style: "cancel" },
       {
         text: t("signOutEverywhere.action"),
         style: "destructive",
@@ -69,7 +69,7 @@ export function AccountScreen({
   function confirmDelete() {
     const detail = t("deleteAccount.detail", { email });
     Alert.alert(t("deleteAccount.confirm"), [detail, deleteNotice].filter(Boolean).join("\n\n"), [
-      { text: t("list.cancel"), style: "cancel" },
+      { text: t("account.cancel"), style: "cancel" },
       ...(deleteAlternative
         ? [{ text: deleteAlternative.label, onPress: deleteAlternative.onPress }]
         : []),
@@ -110,7 +110,12 @@ export function AccountScreen({
         turnOff={turnOffTwoFactor}
       />
       {section}
-      <Button kind="secondary" label={t("app.signOut")} onPress={confirmSignOut} disabled={busy} />
+      <Button
+        kind="secondary"
+        label={t("account.signOut")}
+        onPress={confirmSignOut}
+        disabled={busy}
+      />
       <Button
         kind="secondary"
         label={t("signOutEverywhere.action")}

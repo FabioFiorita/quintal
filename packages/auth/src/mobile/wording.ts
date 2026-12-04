@@ -1,12 +1,13 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 
 export type AccountScreenKey =
+  | "account.cancel"
   | "account.resend"
   | "account.resent"
   | "account.signedInAs"
+  | "account.signOut"
   | "account.unverified"
   | "account.verified"
-  | "app.signOut"
   | "deleteAccount.action"
   | "deleteAccount.confirm"
   | "deleteAccount.detail"
@@ -15,7 +16,6 @@ export type AccountScreenKey =
   | "forgot.sent"
   | "forgot.submit"
   | "forgot.title"
-  | "list.cancel"
   | "signIn.email"
   | "signIn.emailPlaceholder"
   | "signIn.error.invalid_email"
