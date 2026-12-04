@@ -2,7 +2,7 @@ import { useCreateMedicine, useIsOffline, useNewId } from "@capshug/client";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, FormScreen, OfflineNote, Text, useLanguage, useToday } from "../../ui/index.ts";
-import { createInput, newMedicineDraft, unitOf, type Problems } from "../medicine-form/draft.ts";
+import { createInput, newMedicineDraft, type Problems } from "../medicine-form/draft.ts";
 import { CourseEndFields, MedicineFields, StockField } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { problemMessage } from "../medicines/problems.ts";
@@ -20,7 +20,6 @@ export function AddMedicineScreen() {
   const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
   const problem = problemText(t, locale, problems);
-  const unit = unitOf(draft.form);
 
   function save() {
     const checked = createInput(draft, medicineId, today);
@@ -51,7 +50,7 @@ export function AddMedicineScreen() {
         afterForm={
           <StockField
             value={draft.stock}
-            unit={unit}
+            unit={draft.unit}
             problem={problem}
             onChange={(stock) => setDraft({ ...draft, stock })}
           />
@@ -59,7 +58,7 @@ export function AddMedicineScreen() {
         afterSchedules={
           <CourseEndFields
             draft={draft.courseEnd}
-            unit={unit}
+            unit={draft.unit}
             counting={draft.stock.trim() !== ""}
             problem={problem}
             onChange={(courseEnd) => setDraft({ ...draft, courseEnd })}

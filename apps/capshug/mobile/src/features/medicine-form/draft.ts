@@ -5,6 +5,7 @@ import {
   type AlertKind,
   type CourseEnd,
   type CreateMedicine,
+  type DoseUnit,
   type Medicine,
   type MedicineColor,
   type MedicineForm,
@@ -42,6 +43,7 @@ export interface ScheduleDraft {
 export interface MedicineDraft {
   readonly name: string;
   readonly form: MedicineForm;
+  readonly unit: DoseUnit;
   readonly strength: string;
   readonly color: MedicineColor;
   readonly alert: AlertKind;
@@ -109,6 +111,7 @@ export function newMedicineDraft(
   return {
     name: "",
     form: "pill",
+    unit: unitForForm("pill"),
     strength: "",
     color: newMedicineDefaults.color,
     alert: newMedicineDefaults.alert,
@@ -152,6 +155,7 @@ export function medicineDraftOf(medicine: Medicine, locale: string): MedicineDra
   return {
     name: medicine.name,
     form: medicine.form,
+    unit: medicine.unit,
     strength: medicine.strength ?? "",
     color: medicine.color,
     alert: medicine.alert,
@@ -264,6 +268,7 @@ function medicineFields(check: Checker, draft: MedicineDraft) {
   return {
     name: check.text("name", draft.name, limits.nameLength, true) ?? "",
     form: draft.form,
+    unit: draft.unit,
     strength: check.text("strength", draft.strength, limits.strengthLength, false),
     color: draft.color,
     alert: draft.alert,
@@ -357,8 +362,4 @@ export function courseEndInput(
   const end = courseEndOf(check, draft, today, medicine.stock !== null);
   refuseStartsAfterEnd(check, medicine.schedules, end, () => "lastDay");
   return result(check, end);
-}
-
-export function unitOf(form: MedicineForm) {
-  return unitForForm[form];
 }

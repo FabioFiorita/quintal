@@ -5,6 +5,8 @@ import {
   medicineForms,
   repeatUnits,
   scheduleKinds,
+  unitForForm,
+  unitsForForm,
   type DoseUnit,
 } from "@capshug/contracts";
 import type { ReactNode } from "react";
@@ -29,7 +31,6 @@ import {
   fieldOf,
   newDoseTime,
   newSchedule,
-  unitOf,
   type CourseEndDraft,
   type DoseTimeDraft,
   type MedicineDraft,
@@ -407,8 +408,7 @@ export function MedicineFields({
 }) {
   const { t } = useLanguage();
   const set = (changes: Partial<MedicineDraft>) => onChange({ ...draft, ...changes });
-  const unit = unitOf(draft.form);
-  const { schedules } = draft;
+  const { unit, schedules } = draft;
   return (
     <>
       <TextField
@@ -423,10 +423,25 @@ export function MedicineFields({
         <Choice
           label={t("medicineForm.form")}
           value={draft.form}
-          onChange={(form) => set({ form })}
+          onChange={(form) => set({ form, unit: unitForForm(form, unit) })}
           options={medicineForms.map((form) => ({ value: form, label: t(`form.${form}`) }))}
         />
       </View>
+      {draft.form === "injection" ? (
+        <View className="gap-1.5">
+          <Text variant="label">{t("medicineForm.injectionUnit")}</Text>
+          <Choice
+            label={t("medicineForm.injectionUnit")}
+            value={unit}
+            onChange={(chosen) => set({ unit: chosen })}
+            options={unitsForForm.injection.map((choice) => ({
+              value: choice,
+              label: t(`medicineForm.injectionUnit.${choice}`),
+            }))}
+            fill
+          />
+        </View>
+      ) : null}
       <TextField
         label={t("medicineForm.strength")}
         value={draft.strength}
