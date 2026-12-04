@@ -2,7 +2,7 @@ import { useMedicine } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import type { ReactNode } from "react";
 import { ErrorState, Loading, useLanguage } from "../../ui/index.ts";
-import { problemMessage } from "./problems.ts";
+import { loadProblem } from "./problems.ts";
 
 export function WithMedicine({
   medicineId,
@@ -19,7 +19,7 @@ export function WithMedicine({
   if (!medicine.data) {
     return (
       <ErrorState
-        title={medicine.error ? problemMessage(t, medicine.error) : t("medicines.gone")}
+        title={medicine.error ? loadProblem(t, medicine.error) : t("medicines.gone")}
         retryLabel={t("app.retry")}
         onRetry={() => void medicine.refetch()}
       />

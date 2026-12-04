@@ -61,14 +61,10 @@ export function MedicinePack({
   const stock =
     medicine.stock === null
       ? t("medicines.notCounting")
-      : out?.kind === "ranOut"
+      : out
         ? runsOutText(t, out)
-        : [leftText(t, locale, medicine.stock, medicine.unit), out ? runsOutText(t, out) : null]
-            .filter(Boolean)
-            .join(" · ");
-  const status = [paused ? t("medicines.paused") : null, end ? courseEndText(t, locale, end) : null]
-    .filter(Boolean)
-    .join(" · ");
+        : leftText(t, locale, medicine.stock, medicine.unit);
+  const status = paused ? t("medicines.paused") : end ? courseEndText(t, locale, end) : null;
   const swipe = [
     ...(actions.canPause(medicine)
       ? [{ label: actions.pauseLabel(medicine), onPress: () => actions.togglePause(medicine) }]

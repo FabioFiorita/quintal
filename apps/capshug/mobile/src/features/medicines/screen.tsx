@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, IconButton, Loading, Text, useLanguage } from "
 import { ActionsSheet } from "./actions-sheet.tsx";
 import { useMedicineActions } from "./actions.ts";
 import { MedicinePack } from "./medicine-pack.tsx";
-import { problemMessage } from "./problems.ts";
+import { loadProblem } from "./problems.ts";
 
 export function MedicinesScreen() {
   const { t } = useLanguage();
@@ -39,7 +39,7 @@ export function MedicinesScreen() {
         <Loading label={t("medicines.title")} />
       ) : listed === undefined ? (
         <ErrorState
-          title={problemMessage(t, medicines.error)}
+          title={loadProblem(t, medicines.error)}
           retryLabel={t("app.retry")}
           onRetry={() => void medicines.refetch()}
         />

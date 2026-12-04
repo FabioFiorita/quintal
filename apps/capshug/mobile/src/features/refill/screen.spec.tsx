@@ -27,7 +27,7 @@ describe("Capshug's Refill screen", () => {
       before: (client) => addMetformina(client, medicineId),
     });
     await page.getByRole("textbox", { name: "How many did you buy?" }).fill("30");
-    await page.getByRole("textbox", { name: "Price in USD, if you want to keep it" }).fill("12.5");
+    await page.getByRole("textbox", { name: "Price in USD (optional)" }).fill("12.5");
     await page.getByRole("button", { name: "Add to stock" }).click();
     await expect
       .poll(async () => (await client.listMedicines())[0])
@@ -50,7 +50,7 @@ describe("Capshug's Refill screen", () => {
     });
     await page.getByRole("button", { name: "O mesmo da última vez, R$ 24,90" }).click();
     await expect
-      .element(page.getByRole("textbox", { name: "Preço em BRL, se quiser guardar" }))
+      .element(page.getByRole("textbox", { name: "Preço em BRL (opcional)" }))
       .toHaveValue("24,90");
     await page.getByRole("textbox", { name: "Quantos você comprou?" }).fill("30");
     await page.getByRole("button", { name: "Adicionar ao estoque" }).click();
@@ -63,13 +63,13 @@ describe("Capshug's Refill screen", () => {
     const { client } = await show(<RefillScreen medicineId={medicineId} />, {
       before: (client) => addMetformina(client, medicineId),
     });
-    await page.getByRole("textbox", { name: "Price in USD, if you want to keep it" }).fill("cheap");
+    await page.getByRole("textbox", { name: "Price in USD (optional)" }).fill("cheap");
     await page.getByRole("button", { name: "Add to stock" }).click();
     await expect.element(page.getByText("Enter how much you bought as a number.")).toBeVisible();
     await expect
       .element(page.getByText("Enter the price as a number, such as 24.90."))
       .toBeVisible();
-    await page.getByRole("textbox", { name: "Price in USD, if you want to keep it" }).fill("");
+    await page.getByRole("textbox", { name: "Price in USD (optional)" }).fill("");
     await page.getByRole("textbox", { name: "How many did you buy?" }).fill("10");
     await page.getByRole("button", { name: "Add to stock" }).click();
     await expect

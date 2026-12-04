@@ -79,8 +79,7 @@ export default {
   "medicines.empty": "No medicines yet",
   "medicines.notSaved":
     "Your medicines aren't on this phone yet. They show up when you're back online.",
-  "medicines.offline":
-    "You're offline. Doses you take are sent when you're back. Refills and other changes need a connection.",
+  "medicines.offline": "You're offline. Refills and other changes need a connection.",
   "medicines.actions": "Actions for {{name}}",
   "medicines.close": "Close",
   "medicines.refill": "Refill",
@@ -106,6 +105,7 @@ export default {
   "medicines.runsOutTomorrow": "Runs out tomorrow",
   "medicines.runsOutInDays": "Runs out in {{days}} days",
   "medicines.needsConnection": "This change needs a connection. Try again when you're back online.",
+  "medicines.didntLoad": "Your medicines didn't load.",
   "medicines.gone": "This medicine was deleted on another device.",
   "unit.ml": "mL",
   "unit.g": "g",
@@ -115,7 +115,7 @@ export default {
   "refill.title": "Refill",
   "refill.howMany": "How many did you buy?",
   "refill.howMuch": "How much did you buy, in {{unit}}?",
-  "refill.price": "Price in {{currency}}, if you want to keep it",
+  "refill.price": "Price in {{currency}} (optional)",
   "refill.samePrice": "Same as last time, {{price}}",
   "refill.save": "Add to stock",
   "refill.invalidQuantity": "Enter how much you bought as a number.",

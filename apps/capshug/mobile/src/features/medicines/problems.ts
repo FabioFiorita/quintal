@@ -9,3 +9,8 @@ export function problemMessage(t: Translate, error: unknown): string {
   }
   return accountProblem(t, error);
 }
+
+export function loadProblem(t: Translate, error: unknown): string {
+  const message = problemMessage(t, error);
+  return message === t("app.unexpectedError") ? t("medicines.didntLoad") : message;
+}

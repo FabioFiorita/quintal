@@ -82,8 +82,7 @@ export default {
   "medicines.empty": "Nenhum remédio ainda",
   "medicines.notSaved":
     "Seus remédios ainda não estão neste celular. Eles aparecem quando você voltar a ficar online.",
-  "medicines.offline":
-    "Você está offline. As doses que você tomar são enviadas quando a conexão voltar. Reposições e outras mudanças precisam de conexão.",
+  "medicines.offline": "Você está offline. Reposições e outras mudanças precisam de conexão.",
   "medicines.actions": "Ações de {{name}}",
   "medicines.close": "Fechar",
   "medicines.refill": "Repor",
@@ -111,6 +110,7 @@ export default {
   "medicines.runsOutInDays": "Acaba em {{days}} dias",
   "medicines.needsConnection":
     "Essa mudança precisa de conexão. Tente de novo quando estiver online.",
+  "medicines.didntLoad": "Seus remédios não carregaram.",
   "medicines.gone": "Este remédio foi apagado em outro aparelho.",
   "unit.ml": "mL",
   "unit.g": "g",
@@ -120,7 +120,7 @@ export default {
   "refill.title": "Repor",
   "refill.howMany": "Quantos você comprou?",
   "refill.howMuch": "Quanto você comprou, em {{unit}}?",
-  "refill.price": "Preço em {{currency}}, se quiser guardar",
+  "refill.price": "Preço em {{currency}} (opcional)",
   "refill.samePrice": "O mesmo da última vez, {{price}}",
   "refill.save": "Adicionar ao estoque",
   "refill.invalidQuantity": "Digite quanto você comprou em números.",

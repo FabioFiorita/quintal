@@ -17,7 +17,8 @@ export function useMedicineActions() {
   const resume = useResumeMedicine();
   const archive = useArchiveMedicine();
   const remove = useDeleteMedicine();
-  const failed = (error: unknown) => Alert.alert(problemMessage(t, error));
+  const failed = (error: unknown) =>
+    Alert.alert(problemMessage(t, error), undefined, [{ text: t("medicines.close") }]);
 
   return {
     refill: (medicine: Medicine) => router.push(`/medicines/${medicine.id}/refill`),
