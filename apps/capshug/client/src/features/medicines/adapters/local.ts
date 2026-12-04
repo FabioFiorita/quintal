@@ -34,6 +34,7 @@ import type { z } from "zod";
 import type { CapshugClient } from "../../../client.ts";
 import { CapshugApiError, CapshugContractError } from "../../../errors.ts";
 import { capshugAccount } from "../../account/setup.ts";
+import { localNextDoseAt } from "./local-next-dose.ts";
 
 export interface CapshugClientSources {
   now(): string;
@@ -227,6 +228,17 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     return courseEndsAtStock !== null && stock !== null && stock <= courseEndsAtStock;
   }
 
+  function nextDoseAt(stored: StoredMedicine, pause: Pause | null, at: string) {
+    if (stored.medicine.status === "archived" || isFinished(stored, at) || !person) return null;
+    if (pause && pause.endsAt === null) return null;
+    return localNextDoseAt(
+      stored.schedules,
+      person.timeZone,
+      pause?.endsAt ?? at,
+      stored.medicine.courseEndsAt,
+    );
+  }
+
   function view(stored: StoredMedicine): Medicine {
     const at = now();
     const { medicine } = stored;
@@ -240,7 +252,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       packSize: packSizeOf(stored),
       lastPrice: lastPriceOf(stored),
       finished: isFinished(stored, at),
-      nextDoseAt: null,
+      nextDoseAt: nextDoseAt(stored, pause, at),
       schedules: stored.schedules.map(
         ({ seriesId, rule, label, effectiveFrom }) =>
           ({ ...rule, id: seriesId, label, effectiveFrom }) as Schedule,

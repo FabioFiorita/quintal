@@ -58,7 +58,7 @@ describe("Capshug's Medicines screen", () => {
     const pack = page.getByLabelText("9 of 10 left");
     await expect.element(pack).toBeInTheDocument();
     expect(pack.element().children).toHaveLength(10);
-    await expect.element(page.getByText("Runs out in 9 days")).toBeVisible();
+    await expect.element(page.getByText("Stock runs out in 9 days")).toBeVisible();
   });
 
   test("MED-2: under its low-stock days the pack offers Refill, and a full one doesn't", async () => {
@@ -69,9 +69,9 @@ describe("Capshug's Medicines screen", () => {
         await add(client, { name: "Omeprazol", form: "capsule", stock: 0 });
       },
     });
-    await expect.element(page.getByText("Runs out in 5 days")).toBeVisible();
-    await expect.element(page.getByText("Ran out")).toBeVisible();
-    await expect.element(page.getByText("Runs out in 30 days")).toBeVisible();
+    await expect.element(page.getByText("Stock runs out in 5 days")).toBeVisible();
+    await expect.element(page.getByText("Out of stock")).toBeVisible();
+    await expect.element(page.getByText("Stock runs out in 30 days")).toBeVisible();
     expect(page.getByRole("button", { name: "Refill", exact: true }).elements()).toHaveLength(2);
   });
 
@@ -95,9 +95,9 @@ describe("Capshug's Medicines screen", () => {
       },
     });
     for (const [label, text] of [
-      ["95 mL of 100 mL left", "95 mL left · Runs out in 19 days"],
+      ["95 mL of 100 mL left", "95 mL left · Stock runs out in 19 days"],
       ["30 g of 30 g left", "30 g left"],
-      ["90 of 90 left", "90 left · Runs out in 90 days"],
+      ["90 of 90 left", "90 left · Stock runs out in 90 days"],
     ]) {
       const level = page.getByLabelText(label);
       await expect.element(level).toBeInTheDocument();
@@ -135,8 +135,8 @@ describe("Capshug's Medicines screen", () => {
         });
       },
     });
-    await expect.element(page.getByText("Ends Dec 10, 6 days left")).toBeVisible();
-    await expect.element(page.getByText("Finished")).toBeVisible();
+    await expect.element(page.getByText("Treatment ends Dec 10, in 6 days")).toBeVisible();
+    await expect.element(page.getByText("Treatment finished")).toBeVisible();
     await expect.element(page.getByText("4 left", { exact: true })).toBeVisible();
   });
 
@@ -159,7 +159,7 @@ describe("Capshug's Medicines screen", () => {
 
     await card("Clonazepam").click();
     await page.getByRole("dialog").getByRole("button", { name: "Resume" }).click();
-    await expect.element(page.getByText("Runs out in 20 days")).toBeVisible();
+    await expect.element(page.getByText("Stock runs out in 20 days")).toBeVisible();
 
     await card("Clonazepam").click();
     await page.getByRole("dialog").getByRole("button", { name: "Archive" }).click();
