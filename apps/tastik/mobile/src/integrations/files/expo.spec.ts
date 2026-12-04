@@ -172,6 +172,18 @@ describe("expo files", () => {
     expect(device.reads).toBe(0);
   });
 
+  test("names a new camera photo by when it was taken", async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 4, 16, 10, 32), toFake: ["Date"] });
+    const uri = "file:///cache/ImagePicker/cfdf7cdd-d56a-4226-8881-202ef9ee1efa.jpeg";
+    device.stored.set(uri, new Blob([new Uint8Array(10)]));
+    device.queue.set("camera", [{ canceled: false, assets: [{ uri, fileName: null }] }]);
+    const picked = await createExpoFiles().pick("camera");
+    vi.useRealTimers();
+    expect("files" in picked && picked.files.map(({ name }) => name)).toEqual([
+      "2026-12-04 16.10.32.jpeg",
+    ]);
+  });
+
   test("removes the files opened in an earlier session when the app starts", async () => {
     const files = createExpoFiles();
     const opened = await files.keep(new Blob(["total"]), "notes.txt");

@@ -27,6 +27,15 @@ function nameOf({ uri, name }: Chosen) {
   return name?.trim() || decodeURIComponent(uri.split("/").pop() ?? "") || "file";
 }
 
+function takenNow(uri: string) {
+  const now = new Date();
+  const two = (value: number) => String(value).padStart(2, "0");
+  const day = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  const time = `${two(now.getHours())}.${two(now.getMinutes())}.${two(now.getSeconds())}`;
+  const extension = /\.[a-z0-9]+$/i.exec(uri)?.[0] ?? ".jpg";
+  return `${day} ${time}${extension}`;
+}
+
 function picked(chosen: readonly Chosen[]): Picked {
   return { files: chosen.map((entry) => ({ name: nameOf(entry), file: new File(entry.uri) })) };
 }
@@ -66,7 +75,7 @@ async function choose(source: FileSource): Promise<Picked> {
     const result = await launchCameraAsync({ mediaTypes: ["images"] });
     return result.canceled
       ? { files: [] }
-      : picked(result.assets.map((asset) => ({ uri: asset.uri, name: asset.fileName })));
+      : picked(result.assets.map((asset) => ({ uri: asset.uri, name: takenNow(asset.uri) })));
   }
   const result = await launchImageLibraryAsync({
     mediaTypes: ["images", "videos"],
