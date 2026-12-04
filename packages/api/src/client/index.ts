@@ -1,9 +1,12 @@
 export {
   changeCachedQuery,
   changesSending,
+  endCachedChanges,
   refreshAfterLastChange,
   restoreCachedQuery,
   retryTransient,
+  settleCachedQuery,
+  type CachedChange,
 } from "./changes.ts";
 export {
   endsSession,

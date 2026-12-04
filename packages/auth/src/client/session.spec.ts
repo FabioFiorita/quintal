@@ -1,3 +1,4 @@
+import { changeCachedQuery, restoreCachedQuery } from "@quintal/api/client";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import type { AccountProduct } from "./account.ts";
@@ -65,6 +66,17 @@ test("signing out everywhere and deleting the account forget the account's data"
 test("ending the session, as the product does on a not-signed-in answer, forgets the account's data", () => {
   const device = signedIn();
   endSession(device.queryClient, device.scope);
+  forgot(device);
+});
+
+test("a change that fails after the session ended doesn't put the account's data back", async () => {
+  const device = signedIn();
+  const change = await changeCachedQuery<string[]>(device.queryClient, listsKey, (lists) => [
+    ...lists,
+    "Trip",
+  ]);
+  endSession(device.queryClient, device.scope);
+  restoreCachedQuery(device.queryClient, listsKey, change);
   forgot(device);
 });
 

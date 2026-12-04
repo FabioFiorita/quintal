@@ -1,4 +1,5 @@
 import {
+  type CachedChange,
   changeCachedQuery,
   refreshAfterLastChange,
   restoreCachedQuery,
@@ -26,9 +27,9 @@ export function changeCachedList(
 export function restoreCachedList(
   queryClient: QueryClient,
   listId: string,
-  snapshot: { previous?: ListDetail } | undefined,
+  change: CachedChange<ListDetail> | undefined,
 ) {
-  restoreCachedQuery(queryClient, listKey(listId), snapshot);
+  restoreCachedQuery(queryClient, listKey(listId), change);
 }
 
 export function refreshLists(queryClient: QueryClient) {

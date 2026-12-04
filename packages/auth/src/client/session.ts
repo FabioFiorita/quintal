@@ -1,4 +1,4 @@
-import type { OfflineAccount } from "@quintal/api/client";
+import { endCachedChanges, type OfflineAccount } from "@quintal/api/client";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { sessionSchema, type Session } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
@@ -13,6 +13,7 @@ export function sessionKey<Prefix extends string>(prefix: Prefix) {
 }
 
 function forgetAccountData(queryClient: QueryClient, scope: AccountScope) {
+  endCachedChanges(queryClient);
   scope.onAccountChange?.(queryClient);
   const [, session] = sessionKey(scope.prefix);
   queryClient.removeQueries({
