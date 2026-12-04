@@ -4,6 +4,8 @@ function Screen({ options }: { options?: { title?: string } }) {
 
 export const Stack = { Screen };
 
+export function usePreventRemove() {}
+
 const pushed: string[] = [];
 
 export function useRouter() {

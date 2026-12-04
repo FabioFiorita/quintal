@@ -320,7 +320,7 @@ export default {
   "list.deleteItemTitle": "Apagar {{name}}?",
   "item.menu": "Opções do item",
   "item.duplicate": "Duplicar",
-  "item.copyTitle": "Copiar título",
+  "item.copyName": "Copiar nome",
   "item.copyNotes": "Copiar notas",
   "item.copyLink": "Copiar link",
   "item.copyValue": "Copiar valor",

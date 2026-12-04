@@ -66,7 +66,6 @@ export function TagField({
             hideLabel
             value={newTag.name}
             onChange={newTag.setName}
-            placeholder={t("tags.new")}
             onSubmit={() => newTag.add((tag) => choose(tag.id))}
             error={newTag.problem}
           />

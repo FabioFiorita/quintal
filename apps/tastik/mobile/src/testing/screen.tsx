@@ -1,5 +1,5 @@
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
-import { createTastikQueryClient, TastikClientProvider } from "@tastik/client";
+import { createTastikQueryClient, TastikClientProvider, useLists } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
 import type { Locale } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -55,4 +55,9 @@ export function useTestScreen() {
   }
 
   return { show };
+}
+
+export function FirstList({ screen }: { screen: (listId: string) => ReactNode }) {
+  const listId = useLists().data?.[0]?.id;
+  return listId === undefined ? null : screen(listId);
 }

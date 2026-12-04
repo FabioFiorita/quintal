@@ -135,7 +135,7 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
     ]);
     const copied = vi.spyOn(navigator.clipboard, "writeText");
     await page.getByRole("button", { name: "Options for Post" }).first().click();
-    await page.getByRole("menuitem", { name: "Copy title" }).click();
+    await page.getByRole("menuitem", { name: "Copy name" }).click();
     await expect.poll(() => copied.mock.calls).toEqual([["Post"]]);
     copied.mockRestore();
   });

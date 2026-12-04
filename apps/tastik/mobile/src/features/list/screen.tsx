@@ -13,7 +13,7 @@ import {
   useUpdatePreferences,
   visibleItems,
 } from "@tastik/client";
-import { Stack, useRouter } from "expo-router";
+import { Stack, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import {
@@ -59,6 +59,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   useWhenReady(list.data ? listId : undefined, (opened) => {
     if (preferences.data?.lastListId !== opened) updatePreferences.mutate({ lastListId: opened });
   });
+  usePreventRemove(selection !== undefined, () => setSelection(undefined));
 
   if (list.isPending && offline) return <NotSavedYet />;
   if (list.isPending) return <Loading label={t("lists.title")} />;
@@ -82,6 +83,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
       <Stack.Screen
         options={{
           title: selected ? t("bulk.count", { selected: selected.length }) : detail.name,
+          headerBackVisible: !selected,
           headerRight: () =>
             selected ? (
               <IconButton
@@ -218,7 +220,9 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
       keyOf={(section) => section.tag?.id ?? "untagged"}
       render={(section) => (
         <View className="gap-2">
-          {grouped ? <Text variant="label">{section.tag?.name ?? t("tags.none")}</Text> : null}
+          {grouped && !filter ? (
+            <Text variant="label">{section.tag?.name ?? t("tags.none")}</Text>
+          ) : null}
           <Rows>
             {section.items.map((item, index) =>
               selection ? (

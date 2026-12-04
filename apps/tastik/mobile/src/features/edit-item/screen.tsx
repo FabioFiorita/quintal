@@ -21,7 +21,7 @@ import { problemMessage } from "../lists/problems.ts";
 import { draftFields, draftOf, nextDraft, type DraftProblem, type ItemDraft } from "./draft.ts";
 
 interface Problem {
-  readonly field: DraftProblem;
+  readonly field: DraftProblem | "save";
   readonly message: string;
 }
 
@@ -36,8 +36,12 @@ function draftProblem(t: Translate, field: DraftProblem): Problem {
   }
 }
 
+function SaveProblem({ problem }: { problem?: Problem }) {
+  return problem?.field === "save" ? <Text variant="error">{problem.message}</Text> : null;
+}
+
 function saveProblem(t: Translate, error: unknown): Problem {
-  return { field: "name", message: problemMessage(t, error, "lists.saveFailure") };
+  return { field: "save", message: problemMessage(t, error, "lists.saveFailure") };
 }
 
 export function EditItemScreen({ listId, itemId }: { listId: string; itemId: string }) {
@@ -251,6 +255,7 @@ function EditItemForm({
           onSubmit={save}
         />
         <Button label={t("list.save")} onPress={save} disabled={updateItem.isPending} />
+        <SaveProblem problem={problem} />
         <Button
           label={t("list.deleteItem", { name: item.name })}
           kind="danger"
@@ -333,6 +338,7 @@ function NewItemForm({
       <SwitchRow label={t("editItem.createAnother")} value={another} onChange={setAnother} />
       {added ? <Text variant="quiet">{added}</Text> : null}
       <Button label={t("editItem.create")} onPress={save} disabled={createItem.isPending} />
+      <SaveProblem problem={problem} />
     </FormScreen>
   );
 }
