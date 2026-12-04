@@ -1,4 +1,4 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { items, lists } from "../lists/tables.ts";
 import type { AttachmentStore } from "./domain.ts";
@@ -59,6 +59,28 @@ export function attachmentStore(binding: D1Database): AttachmentStore {
     },
     async insert(record, updatedAt) {
       await db.batch([db.insert(attachments).values(record), touchList(record.listId, updatedAt)]);
+    },
+    async removedAttachments(limit) {
+      return db
+        .select({ id: attachments.id, fileKey: attachments.fileKey })
+        .from(attachments)
+        .leftJoin(items, itemOfAttachment)
+        .where(or(isNotNull(attachments.deletedAt), isNull(items.id)))
+        .orderBy(attachments.sequence)
+        .limit(limit);
+    },
+    async fileKeysInUse(fileKeys) {
+      if (fileKeys.length === 0) return [];
+      const rows = await db
+        .selectDistinct({ fileKey: attachments.fileKey })
+        .from(attachments)
+        .innerJoin(items, itemOfAttachment)
+        .where(and(inArray(attachments.fileKey, fileKeys), isNull(attachments.deletedAt)));
+      return rows.map((row) => row.fileKey);
+    },
+    async forget(attachmentIds) {
+      if (attachmentIds.length === 0) return;
+      await db.delete(attachments).where(inArray(attachments.id, attachmentIds));
     },
     async markDeleted(record, deletedAt) {
       await db.batch([
