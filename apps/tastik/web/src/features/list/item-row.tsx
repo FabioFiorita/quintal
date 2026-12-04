@@ -13,11 +13,13 @@ import { AddedBy } from "../sharing/added-by.tsx";
 
 export function ItemRow({
   item,
+  addedBy,
   hideCheckbox,
   reorderHint,
   onEdit,
 }: {
   item: Item;
+  addedBy: string | undefined;
   hideCheckbox: boolean;
   reorderHint?: string;
   onEdit: () => void;
@@ -58,7 +60,7 @@ export function ItemRow({
         {firstLine === "" ? null : (
           <span className="truncate text-sm text-muted-foreground">{firstLine}</span>
         )}
-        <AddedBy item={item} className="truncate text-sm text-muted-foreground" />
+        <AddedBy name={addedBy} className="truncate text-sm text-muted-foreground" />
         {host === undefined || item.url === null ? null : (
           <a
             href={item.url}
