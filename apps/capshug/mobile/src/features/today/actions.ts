@@ -73,7 +73,8 @@ export function useDoseActions(now: string) {
     take(row: DoseRow) {
       const { dose, medicine } = row;
       const cancel = { text: t("today.cancel"), style: "cancel" as const };
-      switch (takeCheck(dose, medicine.nextDoseAt, new Date().toISOString())) {
+      const check = takeCheck(dose, medicine.nextDoseAt, new Date().toISOString());
+      switch (check.kind) {
         case "early":
           return Alert.alert(
             t("today.earlyTitle", { name: medicine.name }),
@@ -84,7 +85,7 @@ export function useDoseActions(now: string) {
           return Alert.alert(
             t("today.veryLateTitle", { name: medicine.name }),
             t("today.veryLateDetail", {
-              time: writeTime(wallTimeOf(medicine.nextDoseAt ?? dose.dueAt, dose), locale),
+              time: writeTime(wallTimeOf(check.nextDoseAt, dose), locale),
             }),
             [
               { text: t("today.takeAnyway"), onPress: () => recordTaken([row]) },
@@ -106,6 +107,10 @@ export function useDoseActions(now: string) {
     tookIt: (row: DoseRow) => router.push(`/doses/${row.dose.id}/taken`),
     undo(done: readonly Dose[]) {
       if (!undoable) return;
+      if (Date.now() - Date.parse(undoable.offeredAt) > undoForMilliseconds) {
+        setOffered(undefined);
+        return;
+      }
       const ids = new Set(undoable.doseIds);
       const doses = done.filter(({ id }) => ids.has(id));
       setOffered(undefined);

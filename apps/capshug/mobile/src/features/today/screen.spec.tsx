@@ -315,6 +315,24 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText(`Taken at ${clock(8)}`)).toBeVisible();
   });
 
+  test("TOD-12: Undo tapped after the 10 seconds keeps the dose taken", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        vi.setSystemTime(at(8));
+      },
+    });
+    await page.getByRole("button", { name: "Take Losartana" }).click();
+    await expect.element(page.getByText("Losartana taken")).toBeVisible();
+    await expect.poll(() => stockOf(client, "Losartana")).toBe(9);
+    vi.setSystemTime(at(9, 30));
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect.element(page.getByText("Losartana taken")).not.toBeInTheDocument();
+    await expect.element(page.getByText(`Taken at ${clock(8)}`)).toBeVisible();
+    expect(await stockOf(client, "Losartana")).toBe(9);
+  });
+
   test("a refused Take says why and offers no Undo", async () => {
     await show(<TodayRoute />, {
       timeZone: () => timeZone,
