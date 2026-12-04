@@ -1,15 +1,32 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { localModulesIn, releaseProblem } from "./vite-check-production.ts";
+import { misplacedModulesIn, releaseProblem } from "./vite-check-production.ts";
 
-const local = fileURLToPath(new URL("./src/integrations/analytics/local.ts", import.meta.url));
-const posthog = fileURLToPath(new URL("./src/integrations/analytics/posthog.ts", import.meta.url));
+const integration = (path: string) =>
+  fileURLToPath(new URL(`./src/integrations/${path}`, import.meta.url));
+const localAnalytics = integration("analytics/local.ts");
+const localPurchases = integration("purchases/local.ts");
+const postHogAnalytics = integration("analytics/posthog.ts");
+const postHogErrors = integration("error-reporting/posthog.ts");
 const localClient = fileURLToPath(import.meta.resolve("@tastik/client/local"));
 
+function chunk(...modules: string[]) {
+  return {
+    "index.js": {
+      type: "chunk" as const,
+      modules: Object.fromEntries(modules.map((path) => [path, { renderedLength: 900 }])),
+    },
+    "index.css": { type: "asset" as const },
+  };
+}
+
 describe("the release build check", () => {
-  it("refuses a release build without a PostHog key", () => {
+  it("refuses a production build without a PostHog key", () => {
     expect(releaseProblem({})).toContain("Set VITE_POSTHOG_KEY");
     expect(releaseProblem({ VITE_POSTHOG_KEY: "  " })).toContain("Set VITE_POSTHOG_KEY");
+    expect(
+      releaseProblem({ VITE_TASTIK_INTEGRATIONS: "", VITE_REVENUECAT_KEY: "test_key" }),
+    ).toContain("Set VITE_POSTHOG_KEY");
     expect(releaseProblem({ VITE_POSTHOG_KEY: "phc_real" })).toContain("Set VITE_REVENUECAT_KEY");
     expect(
       releaseProblem({ VITE_POSTHOG_KEY: "phc_real", VITE_REVENUECAT_KEY: "test_key" }),
@@ -17,33 +34,65 @@ describe("the release build check", () => {
     expect(releaseProblem({ VITE_TASTIK_INTEGRATIONS: "local" })).toBeUndefined();
   });
 
-  it("finds a local integration that made it into the bundle", () => {
-    const bundle = {
-      "index.js": {
-        type: "chunk" as const,
-        modules: { [local]: { renderedLength: 120 }, [posthog]: { renderedLength: 900 } },
-      },
-      "index.css": { type: "asset" as const },
-    };
-    expect(localModulesIn(bundle, {})).toEqual([local]);
-    expect(localModulesIn(bundle, { VITE_TASTIK_INTEGRATIONS: "local" })).toEqual([]);
+  it("refuses a PostHog key in a development build and still needs RevenueCat", () => {
+    expect(
+      releaseProblem({
+        VITE_TASTIK_INTEGRATIONS: "development",
+        VITE_POSTHOG_KEY: "phc_real",
+        VITE_REVENUECAT_KEY: "test_key",
+      }),
+    ).toContain("Development builds send no analytics");
+    expect(releaseProblem({ VITE_TASTIK_INTEGRATIONS: "development" })).toContain(
+      "Set VITE_REVENUECAT_KEY",
+    );
+    expect(
+      releaseProblem({ VITE_TASTIK_INTEGRATIONS: "development", VITE_REVENUECAT_KEY: "test_key" }),
+    ).toBeUndefined();
+  });
+
+  it("refuses a build target it doesn't know", () => {
+    expect(
+      releaseProblem({
+        VITE_TASTIK_INTEGRATIONS: "posthog",
+        VITE_POSTHOG_KEY: "phc_real",
+        VITE_REVENUECAT_KEY: "test_key",
+      }),
+    ).toContain("takes local or development, not posthog");
+  });
+
+  it("finds a local integration that made it into a production bundle", () => {
+    expect(misplacedModulesIn(chunk(localAnalytics, postHogAnalytics), {})).toEqual([
+      localAnalytics,
+    ]);
+    expect(
+      misplacedModulesIn(chunk(localAnalytics), { VITE_TASTIK_INTEGRATIONS: "local" }),
+    ).toEqual([]);
+  });
+
+  it("finds PostHog or the local purchases in a development bundle", () => {
+    const development = { VITE_TASTIK_INTEGRATIONS: "development" };
+    expect(misplacedModulesIn(chunk(localAnalytics), development)).toEqual([]);
+    expect(
+      misplacedModulesIn(chunk(localAnalytics, postHogAnalytics, postHogErrors), development),
+    ).toEqual([postHogAnalytics, postHogErrors]);
+    expect(misplacedModulesIn(chunk(localPurchases), development)).toEqual([localPurchases]);
   });
 
   it("passes a bundle where the local integration was left out", () => {
     const bundle = {
       "index.js": {
         type: "chunk" as const,
-        modules: { [local]: { renderedLength: 0 }, [posthog]: { renderedLength: 900 } },
+        modules: {
+          [localAnalytics]: { renderedLength: 0 },
+          [postHogAnalytics]: { renderedLength: 900 },
+        },
       },
     };
-    expect(localModulesIn(bundle, {})).toEqual([]);
+    expect(misplacedModulesIn(bundle, {})).toEqual([]);
   });
 
   it("finds the in-memory client in a release bundle unless it was asked for", () => {
-    const bundle = {
-      "client.js": { type: "chunk" as const, modules: { [localClient]: { renderedLength: 4000 } } },
-    };
-    expect(localModulesIn(bundle, {})).toEqual([localClient]);
-    expect(localModulesIn(bundle, { VITE_TASTIK_API: "local" })).toEqual([]);
+    expect(misplacedModulesIn(chunk(localClient), {})).toEqual([localClient]);
+    expect(misplacedModulesIn(chunk(localClient), { VITE_TASTIK_API: "local" })).toEqual([]);
   });
 });

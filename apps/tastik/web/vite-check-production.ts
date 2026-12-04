@@ -1,11 +1,17 @@
 import { fileURLToPath } from "node:url";
 import { normalizePath, type Plugin } from "vite";
 
-const localIntegrations = [
+const resolveAll = (relatives: string[]) =>
+  relatives.map((relative) => normalizePath(fileURLToPath(new URL(relative, import.meta.url))));
+const analyticsAndErrorsInThePage = resolveAll([
   "./src/integrations/analytics/local.ts",
   "./src/integrations/error-reporting/local.ts",
-  "./src/integrations/purchases/local.ts",
-].map((relative) => normalizePath(fileURLToPath(new URL(relative, import.meta.url))));
+]);
+const localPurchases = resolveAll(["./src/integrations/purchases/local.ts"]);
+const postHog = resolveAll([
+  "./src/integrations/analytics/posthog.ts",
+  "./src/integrations/error-reporting/posthog.ts",
+]);
 const localClient = normalizePath(fileURLToPath(import.meta.resolve("@tastik/client/local")));
 
 interface RenderedChunk {
@@ -21,23 +27,45 @@ function bundled(bundle: Record<string, RenderedChunk>, modules: string[]): stri
   );
 }
 
-export function localModulesIn(
+const integrationsIn = (env: Record<string, string | undefined>) =>
+  env["VITE_TASTIK_INTEGRATIONS"]?.trim() || undefined;
+
+function refusedIntegrations(env: Record<string, string | undefined>): string[] {
+  switch (integrationsIn(env)) {
+    case "local":
+      return [];
+    case "development":
+      return [...postHog, ...localPurchases];
+    default:
+      return [...analyticsAndErrorsInThePage, ...localPurchases];
+  }
+}
+
+export function misplacedModulesIn(
   bundle: Record<string, RenderedChunk>,
   env: Record<string, string | undefined>,
 ): string[] {
   return [
-    ...(env["VITE_TASTIK_INTEGRATIONS"] === "local" ? [] : bundled(bundle, localIntegrations)),
+    ...bundled(bundle, refusedIntegrations(env)),
     ...(env["VITE_TASTIK_API"] === "local" ? [] : bundled(bundle, [localClient])),
   ];
 }
 
 export function releaseProblem(env: Record<string, string | undefined>): string | undefined {
-  if (env["VITE_TASTIK_INTEGRATIONS"] === "local") return;
-  if ((env["VITE_POSTHOG_KEY"] ?? "").trim() === "") {
-    return "Set VITE_POSTHOG_KEY to build the web app for release. Build with VITE_TASTIK_INTEGRATIONS=local only to verify it locally.";
+  const integrations = integrationsIn(env);
+  if (integrations === "local") return;
+  const hasPostHogKey = (env["VITE_POSTHOG_KEY"] ?? "").trim() !== "";
+  if (integrations === "development" && hasPostHogKey) {
+    return "Development builds send no analytics or error reports, so leave VITE_POSTHOG_KEY unset. To test the PostHog integration, build for production on purpose (pnpm build:production) and delete the test events afterwards.";
+  }
+  if (integrations !== undefined && integrations !== "development") {
+    return `VITE_TASTIK_INTEGRATIONS takes local or development, not ${integrations}. Leave it unset for a production build.`;
+  }
+  if (integrations === undefined && !hasPostHogKey) {
+    return "Set VITE_POSTHOG_KEY to build the web app for production. Build with VITE_TASTIK_INTEGRATIONS=development for the development server, or local only to verify it locally.";
   }
   if ((env["VITE_REVENUECAT_KEY"] ?? "").trim() === "") {
-    return "Set VITE_REVENUECAT_KEY to build the web app for release; the paywall sells through RevenueCat. Build with VITE_TASTIK_INTEGRATIONS=local only to verify it locally.";
+    return "Set VITE_REVENUECAT_KEY to build the web app for a server; the paywall sells through RevenueCat. Build with VITE_TASTIK_INTEGRATIONS=local only to verify it locally.";
   }
 }
 
@@ -52,9 +80,9 @@ export function checkProductionBuild(): Plugin {
       if (problem) throw new Error(problem);
     },
     generateBundle(_options, bundle) {
-      for (const path of localModulesIn(bundle as Record<string, RenderedChunk>, env)) {
+      for (const path of misplacedModulesIn(bundle as Record<string, RenderedChunk>, env)) {
         this.error(
-          `The release build contains the local module ${path}. Release builds send analytics and errors to PostHog, sell through RevenueCat and keep lists on the server; build with VITE_TASTIK_INTEGRATIONS=local or VITE_TASTIK_API=local only to verify locally.`,
+          `The build contains ${path}, which doesn't belong in it. Production builds send analytics and errors to PostHog, development builds (VITE_TASTIK_INTEGRATIONS=development) keep them in the page, and both sell through RevenueCat and keep lists on the server; build with VITE_TASTIK_INTEGRATIONS=local or VITE_TASTIK_API=local only to verify locally.`,
         );
       }
     },

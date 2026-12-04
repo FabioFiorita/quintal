@@ -62,9 +62,14 @@ keeps the sign-in token on disk only when the system keyring encrypts it. On a
 headless Linux host the keyring is usually locked, Chromium falls back to its
 fixed key, and the app keeps the token in memory, so a restart signs out there.
 
-The packaged run starts the AppImage with every PostHog host mapped to nowhere,
-so nothing reaches the real project. `inspect` should show `integrations:
-"posthog"`, and `posthog` lists the requests the app tried, each with status 0.
+The packaged build is a development build: it keeps analytics and error reports
+in memory, so `inspect` shows `integrations: "local"`, `integrations` prints what
+they recorded, and `posthog` lists no requests. To check the PostHog
+integration, package with `pnpm --filter @tastik/desktop package:production`
+instead. The packaged run starts the AppImage with every PostHog host mapped to
+nowhere, so nothing reaches the real project; `inspect` then shows
+`integrations: "posthog"`, and `posthog` lists the requests the app tried, each
+with status 0.
 On Ubuntu 23.10 and later, AppArmor blocks Electron's sandbox for the unpacked
 binary; the AppImage works around it, the `tar.gz` needs `chrome-sandbox` owned
 by root with mode 4755.
