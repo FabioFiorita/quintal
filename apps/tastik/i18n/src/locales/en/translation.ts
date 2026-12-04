@@ -115,7 +115,7 @@ export default {
   "privacy.account.2":
     "Tastik stores your password only in a scrambled form that can't be turned back into it. Tastik emails you a link to confirm your address, and another when you ask to reset your password. A reset link works once, for 1 hour. If you turn on two-step sign-in, Tastik also keeps the key your authenticator app uses and your backup codes, both encrypted.",
   "privacy.account.3":
-    "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it; otherwise it stops working after 7 days without use.",
+    "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it. Otherwise, it stops working after 7 days without use.",
   "privacy.account.4":
     "On the web, a cookie keeps you signed in. It's the only cookie Tastik itself sets, and the website sets none. If you subscribe on the web, the payment form from Stripe may set its own cookies.",
   "privacy.collect.title": "Visits and errors",

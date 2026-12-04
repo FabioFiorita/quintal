@@ -121,7 +121,7 @@ export default {
   "privacy.account.2":
     "O Tastik guarda a sua senha só de um jeito embaralhado, que não dá para transformar de volta nela. O Tastik envia um link para o seu e-mail para confirmar o endereço, e outro quando você pede para redefinir a senha. O link de redefinição vale uma vez, por 1 hora. Se você ativar a verificação em duas etapas, o Tastik também guarda a chave que o seu app autenticador usa e os seus códigos de backup, os dois criptografados.",
   "privacy.account.3":
-    "Para cada aparelho em que você entra, o Tastik guarda um registro de acesso com o seu endereço IP e navegador, para proteger a sua conta. Sair da conta apaga esse registro; se não, ele para de valer depois de 7 dias sem uso.",
+    "Para cada aparelho em que você entra, o Tastik guarda um registro de acesso com o seu endereço IP e navegador, para proteger a sua conta. Sair da conta apaga esse registro. Caso contrário, ele para de valer depois de 7 dias sem uso.",
   "privacy.account.4":
     "Na web, um cookie mantém você conectado. É o único cookie que o próprio Tastik usa, e o site não usa nenhum. Se você assinar pela web, o formulário de pagamento do Stripe pode usar cookies próprios.",
   "privacy.collect.title": "Visitas e erros",
