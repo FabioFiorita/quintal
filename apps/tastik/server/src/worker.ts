@@ -8,6 +8,7 @@ import { resendAccountEmails } from "./features/accounts/email.ts";
 import { listStore } from "./features/lists/store.ts";
 import { r2Files } from "./features/attachments/files.ts";
 import { attachmentStore } from "./features/attachments/store.ts";
+import { removeDeletedFiles } from "./features/attachments/job.ts";
 
 const app = createApp();
 
@@ -44,5 +45,8 @@ export default {
       subscriptions: subscriptionStore(env.DB),
       revenueCat,
     });
+  },
+  async scheduled(_controller, env) {
+    await removeDeletedFiles({ store: attachmentStore(env.DB), files: r2Files(env.FILES) });
   },
 } satisfies ExportedHandler<Env>;

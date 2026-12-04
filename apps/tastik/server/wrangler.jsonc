@@ -21,6 +21,7 @@
     { "name": "AUTH_ATTEMPTS", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
   ],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "tastik-local-files" }],
+  "triggers": { "crons": ["17 * * * *"] },
   "d1_databases": [
     {
       "binding": "DB",
@@ -47,6 +48,7 @@
         },
       ],
       "r2_buckets": [{ "binding": "FILES", "bucket_name": "tastik-development-files" }],
+      "triggers": { "crons": ["17 * * * *"] },
       "d1_databases": [
         {
           "binding": "DB",
@@ -77,6 +79,7 @@
         },
       ],
       "r2_buckets": [{ "binding": "FILES", "bucket_name": "tastik-files" }],
+      "triggers": { "crons": ["17 * * * *"] },
       "d1_databases": [
         {
           "binding": "DB",

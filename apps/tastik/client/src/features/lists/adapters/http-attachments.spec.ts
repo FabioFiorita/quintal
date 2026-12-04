@@ -173,13 +173,21 @@ test("ATT-8: during the free week the cap is the trial's, then the full one", as
 test("ATT-8: RevenueCat is asked about a trial only when an upload would pass the trial's cap", async () => {
   const ada = await signedIn("ada@example.com");
   const { list, item } = await itemIn(ada.client);
-  const checks = server.store.checks;
+  server.store.unreachable = true;
   await ada.client.addAttachment(list.id, item.id, {
     id: ada.client.newId(),
     name: "a",
     file: file(50),
   });
-  expect(server.store.checks).toBe(checks);
+  await rejectsWith(
+    ada.client.addAttachment(list.id, item.id, {
+      id: ada.client.newId(),
+      name: "b",
+      file: file(60),
+    }),
+    503,
+    "subscription_check_failed",
+  );
 });
 
 test("LST-10: a list copy shares the stored file, bills the copier, and outlives the original", async () => {
@@ -202,4 +210,81 @@ test("LST-10: a list copy shares the stored file, bills the copier, and outlives
   const [copied] = (await ada.client.getList(copy.id)).attachments;
   const bytes = await ada.client.attachmentFile(copy.id, copied!.itemId, copied!.id);
   expect(bytes.size).toBe(40);
+});
+
+test("ATT-7: the cleanup job removes a deleted file's stored object and its row", async () => {
+  const ada = await signedIn("ada@example.com");
+  const { list, item } = await itemIn(ada.client);
+  const kept = await ada.client.addAttachment(list.id, item.id, {
+    id: ada.client.newId(),
+    name: "kept.png",
+    file: file(5),
+  });
+  const removed = await ada.client.addAttachment(list.id, item.id, {
+    id: ada.client.newId(),
+    name: "removed.png",
+    file: file(5),
+  });
+  await ada.client.deleteAttachment(list.id, item.id, removed.id);
+  expect(await server.storedFiles()).toHaveLength(2);
+  await server.removeDeletedFiles();
+  expect(await server.storedFiles()).toEqual([`files/${kept.id}`]);
+  expect(await server.rowsIn("attachments")).toBe(1);
+});
+
+test("LST-10: cleanup keeps a file a copy still uses, and removes it once both are deleted", async () => {
+  const ada = await signedIn("ada@example.com");
+  const { list, item } = await itemIn(ada.client);
+  const original = await ada.client.addAttachment(list.id, item.id, {
+    id: ada.client.newId(),
+    name: "map.png",
+    file: file(40),
+  });
+  const copy = await ada.client.duplicateList(list.id, {
+    id: ada.client.newId(),
+    name: "Trip Copy",
+  });
+  await ada.client.deleteAttachment(list.id, item.id, original.id);
+  await server.removeDeletedFiles();
+  expect(await server.storedFiles()).toEqual([`files/${original.id}`]);
+  const [copied] = (await ada.client.getList(copy.id)).attachments;
+  expect((await ada.client.attachmentFile(copy.id, copied!.itemId, copied!.id)).size).toBe(40);
+  await ada.client.deleteAttachment(copy.id, copied!.itemId, copied!.id);
+  await server.removeDeletedFiles();
+  expect(await server.storedFiles()).toEqual([]);
+  expect(await server.rowsIn("attachments")).toBe(0);
+});
+
+test("cleanup removes the files of deleted items, lists and accounts, many at a time", async () => {
+  storage = { storageBytes: 10_000, trialStorageBytes: 10_000 };
+  const ada = await signedIn("ada@example.com");
+  const { list, item } = await itemIn(ada.client);
+  const other = await ada.client.createItem(list.id, { id: ada.client.newId(), name: "Hotel" });
+  for (let index = 0; index < 5; index += 1) {
+    await ada.client.addAttachment(list.id, item.id, {
+      id: ada.client.newId(),
+      name: `${index}.png`,
+      file: file(1),
+    });
+  }
+  await ada.client.addAttachment(list.id, other.id, {
+    id: ada.client.newId(),
+    name: "booking.pdf",
+    file: file(1),
+  });
+  await ada.client.deleteItem(list.id, item.id);
+  await server.removeDeletedFiles({ perRound: 2 });
+  expect(await server.storedFiles()).toHaveLength(1);
+  const grace = await signedIn("grace@example.com");
+  const trip = await itemIn(grace.client);
+  await grace.client.addAttachment(trip.list.id, trip.item.id, {
+    id: grace.client.newId(),
+    name: "passport.png",
+    file: file(1),
+  });
+  await ada.client.deleteList(list.id);
+  await grace.client.deleteAccount();
+  await server.removeDeletedFiles();
+  expect(await server.storedFiles()).toEqual([]);
+  expect(await server.rowsIn("attachments")).toBe(0);
 });

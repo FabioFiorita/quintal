@@ -8,6 +8,7 @@ import { deleteAccountData } from "./src/features/accounts/delete-account-data.t
 import { listStore } from "./src/features/lists/store.ts";
 import { r2Files } from "./src/features/attachments/files.ts";
 import { attachmentStore } from "./src/features/attachments/store.ts";
+import { removeDeletedFiles } from "./src/features/attachments/job.ts";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 
 export const testOrigin = "http://tastik.test";
@@ -99,6 +100,12 @@ export async function createTestApp(
         const listed = await database.env.FILES.list();
         return listed.objects.map((object) => object.key).sort();
       },
+      removeDeletedFiles: (options: { perRound?: number } = {}) =>
+        removeDeletedFiles({
+          store: dependencies.attachments,
+          files: dependencies.files,
+          ...options,
+        }),
       storageUsed: (accountId: string) => dependencies.attachments.storageUsed(accountId),
       async reset() {
         emails.clear();

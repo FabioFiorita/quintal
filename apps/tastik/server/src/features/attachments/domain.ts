@@ -27,6 +27,9 @@ export interface AttachmentStore {
   storageUsed(ownerId: string): Promise<number>;
   insert(record: AttachmentRecord, updatedAt: string): Promise<void>;
   markDeleted(record: AttachmentRecord, deletedAt: string): Promise<void>;
+  removedAttachments(limit: number): Promise<{ id: string; fileKey: string }[]>;
+  fileKeysInUse(fileKeys: string[]): Promise<string[]>;
+  forget(attachmentIds: string[]): Promise<void>;
 }
 
 export interface StoredFile {
