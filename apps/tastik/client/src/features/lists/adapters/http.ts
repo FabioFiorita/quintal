@@ -1,3 +1,4 @@
+import { appOriginHeader } from "@quintal/auth/contracts";
 import {
   accountPreferencesSchema,
   apiErrorSchema,
@@ -58,15 +59,22 @@ async function readEmpty(response: ApiResponse) {
 
 export function createTastikClient(
   baseUrl: string,
-  options: { fetch?: typeof fetch; session?: SessionStore; newId: () => string },
+  options: {
+    fetch?: typeof fetch;
+    session?: SessionStore;
+    appOrigin?: string;
+    newId: () => string;
+  },
 ): TastikClient {
   const send = options.fetch ?? fetch;
   const store = options.session;
+  const appOrigin = options.appOrigin;
   const request: typeof fetch = store
     ? async (input, init) => {
         const token = await store.get();
         const headers = new Headers(init?.headers);
         if (token) headers.set("authorization", `Bearer ${token}`);
+        if (appOrigin) headers.set(appOriginHeader, appOrigin);
         return send(input, { ...init, headers, credentials: "omit" });
       }
     : (input, init) => send(input, init);

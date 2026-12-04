@@ -1,4 +1,5 @@
 import { twoFactorCookieHeader } from "@quintal/auth/contracts";
+import { phoneOrigins } from "@tastik/contracts";
 import { authenticatorCode, createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { memorySessionStore } from "../../../session-store.ts";
@@ -8,6 +9,7 @@ import { testTastikAccount, type AccountMailbox } from "./testing.ts";
 
 const url = "http://tastik.test";
 const ada = { email: "ada@example.com", password: "correct horse battery" };
+const [phoneOrigin] = phoneOrigins;
 let server: Awaited<ReturnType<typeof createTestApp>>;
 let mailbox: AccountMailbox | undefined;
 
@@ -24,6 +26,7 @@ const device = () =>
     newId: () => crypto.randomUUID(),
     fetch: server.fetch,
     session: memorySessionStore(),
+    appOrigin: phoneOrigin,
   });
 
 testTastikAccount("HTTP account with local D1", async (next) => {
@@ -98,6 +101,7 @@ test("only mobile and desktop get the pending two-step cookie in a header script
     newId: () => crypto.randomUUID(),
     fetch: watching(server.fetch),
     session: memorySessionStore(),
+    appOrigin: phoneOrigin,
   });
   expect(await app.signIn(ada)).toEqual({ twoFactorRequired: true });
   expect((await app.verifyTwoFactor({ code })).account.email).toBe(ada.email);

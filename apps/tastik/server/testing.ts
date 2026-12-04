@@ -1,5 +1,5 @@
 import { fileURLToPath, URL as NodeURL } from "node:url";
-import { limits } from "@tastik/contracts";
+import { limits, phoneOrigins } from "@tastik/contracts";
 import { getPlatformProxy } from "wrangler";
 import { readMigrations } from "./scripts/migrations.ts";
 import { createApp, desktopOrigin } from "./src/app.ts";
@@ -43,7 +43,7 @@ export async function createTestApp(
       database: accountStore(db),
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
       baseURL: testOrigin,
-      trustedOrigins: [testOrigin, desktopOrigin],
+      trustedOrigins: [testOrigin, desktopOrigin, ...phoneOrigins],
       sendAccountEmail: async (message) => {
         sent.push(message);
         overrides.onAccountEmail?.(message);

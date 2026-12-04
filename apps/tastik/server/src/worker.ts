@@ -1,4 +1,4 @@
-import { limits } from "@tastik/contracts";
+import { limits, phoneOrigins } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
 import { accountStore, createAuth } from "@quintal/auth/server";
 import { resendAccountEmails } from "./features/accounts/email.ts";
@@ -20,7 +20,7 @@ export default {
       database: accountStore(env.DB),
       secret: env.BETTER_AUTH_SECRET,
       baseURL: origin,
-      trustedOrigins: [origin, desktopOrigin],
+      trustedOrigins: [origin, desktopOrigin, ...phoneOrigins],
       sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
       deleteAccountData: (accountId) => lists.deleteOwnedBy(accountId),
     });
