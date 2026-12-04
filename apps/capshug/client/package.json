@@ -1,0 +1,30 @@
+{
+  "name": "@capshug/client",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./local": "./src/features/account/adapters/local.ts"
+  },
+  "scripts": {
+    "typecheck": "pnpm --filter @capshug/server prepare:types && tsc && tsc -p tsconfig.node.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@capshug/contracts": "workspace:*",
+    "@quintal/auth": "workspace:*",
+    "@tanstack/react-query": "catalog:"
+  },
+  "devDependencies": {
+    "@capshug/server": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  }
+}

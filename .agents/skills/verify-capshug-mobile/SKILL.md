@@ -1,0 +1,77 @@
+---
+name: verify-capshug-mobile
+description: Verify the Capshug phone app on an Android emulator with a development build, Metro and a bound agent-device command, in both languages and light and dark.
+---
+
+# Verify Capshug mobile
+
+Capshug ships on iPhone and iPad. Android doesn't ship, but the Android emulator on
+Linux is the everyday check for what the phone app shares across platforms. Open an
+emulator in T3's Device panel first (`device_list`, then `device_open`); it boots the
+emulator and returns an agent-device command bound to it. With more than one emulator
+booted, set `CAPSHUG_MOBILE_SERIAL` to the one you opened. One run uses the emulator at a
+time: if another product's run holds it, wait for it.
+
+`start` builds the development APK (the native build is skipped when the lockfile,
+`app.config.ts` and `package.json` are unchanged), installs it, forwards Metro's port
+and starts Metro. The build refuses to start above a one-minute load of 10.
+
+```sh
+cli=.agents/skills/verify-capshug-mobile/cli.ts
+run=capshug-review
+e=".verify/evidence/$run"
+v() { node "$cli" "$@" --run "$run"; }
+v doctor
+v features
+v start
+printf '["%s"]' "<agent-device path from device_open>" > ".verify/$run-driver.json"
+v bind ".verify/$run-driver.json"
+v open
+v snapshot
+v screenshot "$e/account-en-light.png"
+v integrations
+v language pt-BR
+v open
+v scheme dark
+v screenshot "$e/account-pt-br-dark.png"
+v scheme light
+v language en
+v close
+v stop
+```
+
+If Expo opens its development menu on first launch, use `v tap Close`.
+
+`features` prints what the app's code defines: its screens, each language's titles,
+the analytics events and the error report fields. In development the app uses the
+local client and integrations: it starts signed in as `you@example.com`, whose
+password is `a-local-password`, and `integrations` prints the analytics events and
+error reports it recorded, read from the app's log. Account emails, such as the reset
+link, are written to the log with the `CAPSHUG_ACCOUNT_EMAIL` prefix.
+
+## Feature map
+
+Check each entry in English and Brazilian Portuguese, light and dark.
+
+| Screen                             | Check                                                                                                                                                    |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Account (`/`)                      | Shows the signed-in email and whether it's confirmed.                                                                                                    |
+| Account → Turn on two-step sign-in | Asks for the password, shows the key and the authenticator link, takes code `123456`, then shows the backup codes. Turn off asks for the password again. |
+| Account → Sign out                 | Asks first; Cancel keeps you signed in; Sign out opens the sign-in screen.                                                                               |
+| Account → Sign out everywhere      | Asks first, then opens the sign-in screen.                                                                                                               |
+| Account → Delete account           | Says it deletes every medicine, dose and refill and can't be undone, offers only Cancel and Delete account, then opens the sign-in screen.               |
+| Sign in                            | A wrong password says the email and password don't match; the local password opens Account; analytics records `signed_in`.                               |
+| Sign in → Create an account        | A new email opens Account with the email unconfirmed; a taken email says so under the field.                                                             |
+| Sign in → Forgot password?         | Says a link is on its way and logs the reset email. The page that sets the new password isn't built yet, so the link itself can't be checked.            |
+| Sign in with two-step on           | Asks for the code after the password; a wrong code says so; `123456` opens Account.                                                                      |
+
+Today, Medicines and the paywall aren't built yet.
+
+Keep screenshots and recordings outside the run directory, and attach them to the PR
+with `gh pr create --attach`; never commit them.
+
+## Before the pull request
+
+Run the [ui-review skill](../ui-review/SKILL.md) on every screen the change touches, as
+the final pass: it renders each one with the commands above, across its states, and
+cuts what people do not need.

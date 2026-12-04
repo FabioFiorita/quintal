@@ -1,0 +1,37 @@
+import { locales, translator } from "@capshug/i18n";
+import { eventSchemas, screens } from "./src/integrations/analytics/events.ts";
+import { errorContextSchema } from "./src/integrations/error-reporting/reports.ts";
+
+export function features() {
+  return {
+    screens,
+    languages: Object.fromEntries(
+      locales.map((locale) => {
+        const t = translator(locale);
+        return [
+          locale,
+          {
+            signIn: {
+              title: t("signIn.title"),
+              submit: t("signIn.submit"),
+              forgot: t("signIn.forgot"),
+              signUp: t("signUp.submit"),
+            },
+            account: {
+              title: t("account.title"),
+              signOut: t("account.signOut"),
+              signOutEverywhere: t("signOutEverywhere.action"),
+              twoStep: t("twoStep.turnOn"),
+              deleteAccount: t("deleteAccount.action"),
+            },
+            error: { title: t("app.unexpectedError"), retry: t("app.retry") },
+          },
+        ];
+      }),
+    ),
+    analytics: Object.fromEntries(
+      Object.entries(eventSchemas).map(([event, schema]) => [event, Object.keys(schema.shape)]),
+    ),
+    errorReports: Object.keys(errorContextSchema.shape),
+  };
+}
