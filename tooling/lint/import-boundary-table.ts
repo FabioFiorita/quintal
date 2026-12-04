@@ -66,11 +66,11 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/src/offline.ts" },
+    unless: { files: "packages/api/src/mobile/offline.ts" },
     mode: "deny",
     modules: /^(?:@react-native-async-storage\/async-storage|expo-network)(?:\/|$)/,
     message:
-      "Only mobile src/offline.ts imports AsyncStorage or expo-network. It keeps the query cache on the device and tells TanStack Query when the phone goes offline; screens read useIsOffline from the product client.",
+      "Only packages/api/src/mobile/offline.ts imports AsyncStorage or expo-network, so both phone apps keep the query cache on the device and follow the network the same way, including ignoring the no-network report Android sends while a picker covers the app. A phone app calls followNetwork and restoreOffline from @quintal/api/mobile; screens read useIsOffline from the product client.",
   },
   {
     files: "**/*",
