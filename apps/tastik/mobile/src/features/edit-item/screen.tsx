@@ -194,11 +194,13 @@ function EditItemForm({
   listKind: ListKind;
   tags: readonly Tag[];
 }) {
+  const updateItem = useUpdateItem();
   const [changedElsewhere, setChangedElsewhere] = useState(false);
   const [revision, setRevision] = useState(0);
   return (
     <ItemEditor
       key={`${revision}-${changedElsewhere ? item.version : ""}`}
+      updateItem={updateItem}
       item={item}
       listKind={listKind}
       tags={tags}
@@ -212,12 +214,14 @@ function EditItemForm({
 }
 
 function ItemEditor({
+  updateItem,
   item,
   listKind,
   tags,
   changedElsewhere,
   onChangedElsewhere,
 }: {
+  updateItem: ReturnType<typeof useUpdateItem>;
   item: Item;
   listKind: ListKind;
   tags: readonly Tag[];
@@ -226,7 +230,6 @@ function ItemEditor({
 }) {
   const { t } = useLanguage();
   const router = useRouter();
-  const updateItem = useUpdateItem();
   const deleteItem = useDeleteItem();
   const [draft, setDraft] = useState(() => draftOf(item, item.kind));
   const [startedOn] = useState(item.version);

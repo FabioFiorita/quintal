@@ -6,8 +6,15 @@ export const Stack = { Screen };
 
 export function usePreventRemove() {}
 
-const pushed: string[] = [];
+const navigations: string[] = [];
+
+export function routerNavigations(): readonly string[] {
+  return [...navigations];
+}
 
 export function useRouter() {
-  return { push: (path: string) => pushed.push(path), back: () => {} };
+  return {
+    push: (path: string) => navigations.push(path),
+    back: () => navigations.push("back"),
+  };
 }

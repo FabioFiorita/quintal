@@ -1,7 +1,10 @@
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { EditItemScreen } from "./screen.tsx";
+
+const nextPaint = () => new Promise(requestAnimationFrame);
 
 describe("editing an item on the phone", () => {
   const { show } = useTestScreen();
@@ -72,7 +75,17 @@ describe("editing an item on the phone", () => {
     await expect.element(field).toHaveValue("Wash the dishes");
     expect(await name()).toBe("Wash the dishes");
     await field.fill("Wash the dishes tonight");
+    const updateItem = client.updateItem.bind(client);
+    Object.assign(client, {
+      updateItem: async (...request: Parameters<typeof updateItem>) => {
+        await nextPaint();
+        await nextPaint();
+        return updateItem(...request);
+      },
+    });
+    const before = routerNavigations().length;
     await page.getByRole("button", { name: "Save" }).click();
     await expect.poll(name).toBe("Wash the dishes tonight");
+    await expect.poll(() => routerNavigations().slice(before)).toEqual(["back"]);
   });
 });
