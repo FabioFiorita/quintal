@@ -1,4 +1,4 @@
-import type { Session } from "@tastik/contracts";
+import type { Session } from "@quintal/auth/contracts";
 
 declare const purchasesUser: unique symbol;
 

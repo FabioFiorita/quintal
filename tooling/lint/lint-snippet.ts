@@ -36,6 +36,10 @@ export function lintAppSnippets(snippets: Record<string, string>, args?: string[
   return lintSnippets(snippets, "apps", args);
 }
 
+export function lintPackageSnippets(snippets: Record<string, string>) {
+  return lintSnippets(snippets, "packages");
+}
+
 export function expectRuleErrors(
   result: ReturnType<typeof lintSnippet>,
   rule: string,

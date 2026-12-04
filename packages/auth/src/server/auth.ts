@@ -1,9 +1,10 @@
-import { passwordLength } from "@tastik/contracts";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { bearer, twoFactor } from "better-auth/plugins";
+import { passwordLength } from "../contracts/schemas.ts";
 import { localeFrom, type SendAccountEmail } from "./email.ts";
 
 export interface AuthOptions {
+  issuer: string;
   database: BetterAuthOptions["database"];
   secret: string;
   baseURL: string;
@@ -15,6 +16,7 @@ export interface AuthOptions {
 const resetLinkLifetime = 60 * 60;
 
 export function createAuth({
+  issuer,
   database,
   secret,
   baseURL,
@@ -62,7 +64,7 @@ export function createAuth({
         beforeDelete: async (user) => deleteAccountData(user.id),
       },
     },
-    plugins: [bearer(), twoFactor({ issuer: "Tastik", backupCodeOptions: { amount: 10 } })],
+    plugins: [bearer(), twoFactor({ issuer, backupCodeOptions: { amount: 10 } })],
   });
   return {
     handler: (request: Request) => auth.handler(request),

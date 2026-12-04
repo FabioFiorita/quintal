@@ -1,5 +1,4 @@
 import type {
-  CreateItem,
   Credentials,
   PasswordCheck,
   RequestPasswordReset,
@@ -8,6 +7,9 @@ import type {
   SignInResult,
   TwoFactorCode,
   TwoFactorSetup,
+} from "@quintal/auth/contracts";
+import type {
+  CreateItem,
   Subscription,
   CreateList,
   Item,

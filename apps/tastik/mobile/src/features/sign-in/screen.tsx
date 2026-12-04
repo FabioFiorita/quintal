@@ -1,5 +1,5 @@
 import { useRequestPasswordReset, useSignIn, useSignUp, useVerifyTwoFactor } from "@tastik/client";
-import { emailSchema, passwordLength } from "@tastik/contracts";
+import { emailSchema, passwordLength } from "@quintal/auth/contracts";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.tsx";

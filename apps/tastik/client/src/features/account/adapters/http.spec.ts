@@ -1,4 +1,4 @@
-import { twoFactorCookieHeader } from "@tastik/contracts";
+import { twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { authenticatorCode, createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { memorySessionStore } from "../../../session-store.ts";

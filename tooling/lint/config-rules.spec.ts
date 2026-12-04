@@ -133,8 +133,9 @@ function appPart(glob: string): string {
 function samplePath(glob: string, directory: string, needsJsx: boolean): string {
   const spec = glob.includes(".spec.") ? ".spec" : "";
   const extension = needsJsx || glob.endsWith(".tsx") ? "tsx" : "ts";
+  const packageFolder = /^packages\/\*\/src\/((?:[^/*{]+\/)*)\*\*/.exec(glob)?.[1] ?? "";
   const base = glob.startsWith("packages/")
-    ? `packages/${directory}/src`
+    ? `packages/${directory}/src/${packageFolder}`.replace(/\/$/, "")
     : glob.startsWith("apps/")
       ? `apps/${directory}/${appPart(glob)}/src`
       : `tooling/lint/${directory}`;
@@ -286,10 +287,27 @@ test("the Hermes rule covers every workspace package the mobile apps bundle", ()
     const manifest = JSON.parse(
       readFileSync(join(root, "apps", product, "mobile/package.json"), "utf8"),
     ) as { dependencies?: Record<string, string> };
-    const parts = Object.entries(manifest.dependencies ?? {})
+    const workspace = Object.entries(manifest.dependencies ?? {})
       .filter(([, version]) => version.startsWith("workspace:"))
-      .map(([name]) => name.replace(`@${product}/`, ""));
-    return ["mobile", ...parts].map((part) => `apps/${product}/${part}/src/sample.ts`);
+      .map(([name]) => name);
+    const parts = workspace
+      .filter((name) => name.startsWith(`@${product}/`))
+      .map((name) => name.replace(`@${product}/`, ""));
+    const shared = workspace
+      .filter((name) => !name.startsWith(`@${product}/`))
+      .flatMap((name) => {
+        const directory = `packages/${name.split("/").at(-1)}`;
+        const { exports } = JSON.parse(
+          readFileSync(join(root, directory, "package.json"), "utf8"),
+        ) as { exports: Record<string, string> };
+        return Object.entries(exports)
+          .filter(([entry]) => !entry.endsWith("/server"))
+          .map(([, target]) => join(directory, dirname(target), "sample.ts"));
+      });
+    return [
+      ...["mobile", ...parts].map((part) => `apps/${product}/${part}/src/sample.ts`),
+      ...shared,
+    ];
   });
   expect(mobileApps.length).toBeGreaterThan(0);
   expect(bundled.filter((path) => !hermes!.files.some((glob) => matchesGlob(path, glob)))).toEqual(

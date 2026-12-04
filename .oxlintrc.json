@@ -192,7 +192,10 @@
       }
     },
     {
-      "files": ["apps/*/{mobile,client,contracts,i18n}/src/**/*.{ts,tsx}"],
+      "files": [
+        "apps/*/{mobile,client,contracts,i18n}/src/**/*.{ts,tsx}",
+        "packages/*/src/contracts/**/*.{ts,tsx}"
+      ],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "**/testing.ts"],
       "rules": {
         "no-restricted-properties": [

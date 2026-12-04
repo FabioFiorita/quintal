@@ -4,7 +4,7 @@ import {
   useSetUpTwoFactor,
   useTurnOffTwoFactor,
 } from "@tastik/client";
-import type { TwoFactorSetup } from "@tastik/contracts";
+import type { TwoFactorSetup } from "@quintal/auth/contracts";
 import { useState } from "react";
 import { Linking } from "react-native";
 import { Button, Text, TextField, useLanguage } from "../../ui/index.ts";

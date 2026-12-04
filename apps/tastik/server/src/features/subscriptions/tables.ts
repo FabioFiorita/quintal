@@ -1,5 +1,5 @@
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { user } from "../accounts/tables.ts";
+import { user } from "@quintal/auth/server";
 
 export const subscriptions = sqliteTable("subscriptions", {
   accountId: text("account_id")
