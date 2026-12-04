@@ -1,3 +1,4 @@
+import { spacedTextSchema } from "@quintal/api/contracts";
 import { z } from "zod";
 
 export const twoFactorCookieHeader = "two-factor-cookie";
@@ -28,9 +29,7 @@ export const passwordSchema = z.string().min(passwordLength.min).max(passwordLen
 
 export const displayNameLength = { min: 1, max: 60 } as const;
 
-export const displayNameSchema = z
-  .string()
-  .overwrite((value) => value.trim().replace(/\s+/g, " "))
+export const displayNameSchema = spacedTextSchema
   .min(displayNameLength.min)
   .max(displayNameLength.max);
 

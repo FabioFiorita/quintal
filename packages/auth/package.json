@@ -18,6 +18,7 @@
   "dependencies": {
     "@better-auth/expo": "catalog:",
     "@hono/zod-openapi": "catalog:",
+    "@quintal/api": "workspace:*",
     "@quintal/email": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",

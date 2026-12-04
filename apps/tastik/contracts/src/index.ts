@@ -52,6 +52,7 @@ export {
   listSchema,
   listsSchema,
   moveItemSchema,
+  nameSchema,
   newItemDefaults,
   stages,
   updateItemSchema,

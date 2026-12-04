@@ -110,7 +110,7 @@ export type ApiErrorCode =
 export const invalidNameCode = "invalid_name";
 export const invalidUrlCode = "invalid_url";
 
-const name = spacedTextSchema
+export const nameSchema = spacedTextSchema
   .refine((value) => value.length >= 1 && value.length <= limits.nameLength, {
     message: invalidNameCode,
   })
@@ -213,7 +213,7 @@ const newId = deviceIdSchema.describe(
 
 export const createListSchema = z.object({
   id: newId,
-  name,
+  name: nameSchema,
   kind: z.enum(listKinds),
   icon: z.enum(listIcons).optional(),
   color: z.enum(listColors).optional(),
@@ -222,7 +222,7 @@ export const createListSchema = z.object({
 });
 
 export const updateListSchema = z.object({
-  name: name.optional(),
+  name: nameSchema.optional(),
   kind: z
     .enum(listKinds)
     .optional()
@@ -237,7 +237,7 @@ export const updateListSchema = z.object({
 
 export const duplicateListSchema = z.object({
   id: newId,
-  name: name.describe('The copy\'s name, worded by the app, such as "Groceries Copy".'),
+  name: nameSchema.describe('The copy\'s name, worded by the app, such as "Groceries Copy".'),
 });
 
 const itemChanges = {
@@ -250,7 +250,7 @@ const itemChanges = {
 
 export const createItemSchema = z.object({
   id: newId.describe("Sending the same add twice to the same list returns the item made first."),
-  name,
+  name: nameSchema,
   kind: z
     .enum(itemKinds)
     .optional()
@@ -263,7 +263,7 @@ export const createItemSchema = z.object({
 
 export const updateItemSchema = z.object({
   tagId: z.uuid().nullable().optional(),
-  name: name.optional(),
+  name: nameSchema.optional(),
   notes: notes.optional(),
   url: url.optional(),
   kind: z.enum(itemKinds).optional().describe("Only in a multi list; converts the item's state."),
@@ -279,9 +279,9 @@ export const duplicateItemSchema = z.object({ id: newId });
 
 export const createTagSchema = z.object({
   id: newId,
-  name: name.describe("Unique in the list, ignoring case."),
+  name: nameSchema.describe("Unique in the list, ignoring case."),
 });
-export const renameTagSchema = z.object({ name });
+export const renameTagSchema = z.object({ name: nameSchema });
 
 const chosenItems = z
   .array(z.uuid())
