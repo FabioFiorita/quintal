@@ -55,6 +55,7 @@ Hello, the first reference product, was removed. Its code stays at the `hello-re
 - Each integration has one module that imports the vendor SDK, a local version, and one suite both pass: `posthog.ts`, `local.ts` and `testing.ts` in `apps/tastik/site/src/integrations/analytics/`. Error reporting is a separate integration beside it, with its own PostHog module.
 - Release builds refuse local adapters: `apps/tastik/site/vite-check-production.ts`, and for mobile `apps/hello/mobile/scripts/check-release.ts`.
 - Thin routes with one screen per feature: `apps/hello/web/src/routes/index.tsx` and `apps/hello/web/src/features/greetings/screen.tsx`.
+- Phone screen tests run in Vitest browser mode, with React Native and Expo modules swapped for DOM stand-ins in one folder: `apps/tastik/mobile/vitest.browser.config.ts`, `apps/tastik/mobile/src/testing/`, and the example `apps/tastik/mobile/src/features/sign-in/screen.spec.tsx`.
 
 ## Working here
 

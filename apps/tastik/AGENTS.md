@@ -4,6 +4,8 @@ Tastik keeps the lists people keep: what to buy, what to pack, what a trip cost,
 
 Verify marketing-site changes with the [verify-tastik-site skill](../../.agents/skills/verify-tastik-site/SKILL.md), web app changes with the [verify-tastik-web skill](../../.agents/skills/verify-tastik-web/SKILL.md), desktop changes with the [verify-tastik-desktop skill](../../.agents/skills/verify-tastik-desktop/SKILL.md), and mobile app changes on the Android emulator with the [verify-tastik-mobile skill](../../.agents/skills/verify-tastik-mobile/SKILL.md).
 
+Phone screens get a `screen.spec.tsx` beside them that renders the screen with `useTestScreen` from `mobile/src/testing/screen.tsx` and the local client. `vitest.browser.config.ts` swaps React Native, Expo Router and Uniwind for the DOM stand-ins in `mobile/src/testing/native/`, so a new stand-in or export goes there.
+
 ## What Tastik is
 
 - **Purpose.** A calm companion for lists without deadlines: groceries, a trip, splitting a barbecue bill, a side project. It sits next to Reminders, Todoist or TickTick rather than competing with them. Lists have no date property, on purpose. Attachments matter, such as screenshots on a side-project item.
