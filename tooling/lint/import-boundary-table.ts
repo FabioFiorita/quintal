@@ -137,7 +137,7 @@ export const importBoundaries: readonly Boundary[] = [
     files: app,
     unless: { files: "**/{*.spec.{ts,tsx},testing.ts}" },
     mode: "deny",
-    modules: /^@quintal\/[^/]+\/testing$/,
+    modules: /^@quintal\/.+\/testing$/,
     message:
       "A shared package's testing entry, like @quintal/auth/testing, is for specs and testing.ts files. Product code never generates test values such as two-step codes.",
   },

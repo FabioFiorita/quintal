@@ -38,7 +38,7 @@ export {
   type TastikQueryClientOptions,
 } from "./features/offline/query-client.ts";
 export { keepOffline, type OfflineStorage } from "./features/offline/persist.ts";
-export { useIsOffline } from "./features/offline/online.ts";
+export { useIsOffline } from "@quintal/api/client";
 export { createTastikClient } from "./features/lists/adapters/http.ts";
 export { useItemChangeFailure, useListChangeFailure } from "./features/lists/change-failure.ts";
 export {

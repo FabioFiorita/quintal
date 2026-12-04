@@ -1,3 +1,4 @@
+import { responseReader } from "@quintal/api/client";
 import { accountFetch, httpAccount, type SessionStore } from "@quintal/auth/client";
 import { subscriptionManagementSchema, subscriptionSchema } from "@quintal/subscriptions/contracts";
 import {
@@ -29,32 +30,11 @@ import type { TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { tastikAccount } from "../../account/setup.ts";
 
-interface ApiResponse {
-  readonly ok: boolean;
-  readonly status: number;
-  json(): Promise<unknown>;
-}
-
-async function readBody<T>(response: ApiResponse, schema: { parse(value: unknown): T }) {
-  try {
-    return schema.parse(await response.json());
-  } catch (cause) {
-    throw new TastikContractError(response.status, cause);
-  }
-}
-
-async function readResponse<T>(response: ApiResponse, schema: { parse(value: unknown): T }) {
-  if (!response.ok) {
-    throw new TastikApiError(response.status, await readBody(response, apiErrorSchema));
-  }
-  return readBody(response, schema);
-}
-
-async function readEmpty(response: ApiResponse) {
-  if (!response.ok) {
-    throw new TastikApiError(response.status, await readBody(response, apiErrorSchema));
-  }
-}
+const { read: readResponse, empty: readEmpty } = responseReader({
+  errorSchema: apiErrorSchema,
+  refused: (status, body) => new TastikApiError(status, body),
+  malformed: (status, cause) => new TastikContractError(status, cause),
+});
 
 export function createTastikClient(
   baseUrl: string,

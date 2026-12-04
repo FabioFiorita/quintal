@@ -18,7 +18,14 @@ export {
   resetPasswordMutationOptions,
 } from "./password-reset.ts";
 export { resendVerificationMutationOptions } from "./resend-verification.ts";
-export { endSession, sessionKey, sessionQueryOptions, type AccountScope } from "./session.ts";
+export {
+  endSession,
+  offlineAccount,
+  sessionCheck,
+  sessionKey,
+  sessionQueryOptions,
+  type AccountScope,
+} from "./session.ts";
 export { memorySessionStore, type SessionStore } from "./session-store.ts";
 export { signInMutationOptions } from "./sign-in.ts";
 export { signOutEverywhereMutationOptions } from "./sign-out-everywhere.ts";

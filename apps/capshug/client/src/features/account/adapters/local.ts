@@ -1,3 +1,4 @@
+import { localControls } from "@quintal/api/client/local";
 import type { AccountOperation } from "@quintal/auth/client";
 import { localAccount, type LocalAccountOptions } from "@quintal/auth/client/local";
 import type { CapshugClient } from "../../../client.ts";
@@ -6,26 +7,17 @@ import { capshugAccount } from "../setup.ts";
 export type LocalCapshugClientOptions = LocalAccountOptions;
 
 export function createLocalCapshugClient(options: LocalCapshugClientOptions = {}) {
-  const nextCall = new Map<AccountOperation, () => Promise<void>>();
-
-  async function runNext(operation: AccountOperation) {
-    const action = nextCall.get(operation);
-    nextCall.delete(operation);
-    await action?.();
-  }
+  const controls = localControls<AccountOperation>();
 
   const account = localAccount(
     options,
     { ...capshugAccount, origin: "http://capshug.local" },
-    runNext,
+    controls.runNext,
   );
 
   return {
     ...account.methods,
-    failNext(operation: AccountOperation, error: Error) {
-      if (nextCall.has(operation)) throw new Error(`A ${operation} control is already queued.`);
-      nextCall.set(operation, () => Promise.reject(error));
-    },
+    failNext: controls.failNext,
     requireAccount: () => account.requireAccount(),
     lastEmail: account.lastEmail,
     openLink: account.openLink,
