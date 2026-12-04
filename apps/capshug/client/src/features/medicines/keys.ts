@@ -1,10 +1,5 @@
 import type { Medicine, Medicines } from "@capshug/contracts";
-import {
-  changeCachedQuery,
-  refreshAfterLastChange,
-  settleCachedQuery,
-  type CachedChange,
-} from "@quintal/api/client";
+import { refreshAfterLastChange, settleCachedQuery, type CachedChange } from "@quintal/api/client";
 import type { QueryClient } from "@tanstack/react-query";
 import { daysKey } from "../doses/keys.ts";
 
@@ -12,15 +7,9 @@ export const medicinesKey = ["capshug", "medicines"] as const;
 
 export const medicineChange = { mutationKey: ["capshug", "medicine-change"] } as const;
 
-export type MedicinesBeforeChange = CachedChange<Medicines>;
-
-export function medicinesBeforeChange(queryClient: QueryClient): Promise<MedicinesBeforeChange> {
-  return changeCachedQuery<Medicines>(queryClient, medicinesKey, (medicines) => medicines);
-}
-
 function settleMedicines(
   queryClient: QueryClient,
-  before: MedicinesBeforeChange | undefined,
+  before: CachedChange<Medicines> | undefined,
   change: (medicines: Medicines) => Medicines,
 ) {
   const medicines = queryClient.getQueryData<Medicines>(medicinesKey);
@@ -29,7 +18,7 @@ function settleMedicines(
 
 export function placeMedicines(
   queryClient: QueryClient,
-  before: MedicinesBeforeChange | undefined,
+  before: CachedChange<Medicines> | undefined,
   changed: readonly Medicine[],
 ) {
   const byId = new Map(changed.map((medicine) => [medicine.id, medicine]));
@@ -44,7 +33,7 @@ export function placeMedicines(
 
 export function forgetMedicine(
   queryClient: QueryClient,
-  before: MedicinesBeforeChange | undefined,
+  before: CachedChange<Medicines> | undefined,
   medicineId: string,
 ) {
   settleMedicines(queryClient, before, (medicines) =>

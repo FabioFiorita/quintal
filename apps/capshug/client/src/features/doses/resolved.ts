@@ -3,21 +3,18 @@ import {
   type Dose,
   type DoseChanges,
   type DoseTiming,
+  type Medicines,
   type Today,
 } from "@capshug/contracts";
 import {
   changeCachedQuery,
   refreshAfterLastChange,
   restoreCachedQuery,
+  startCachedChange,
   type CachedChange,
 } from "@quintal/api/client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
-import {
-  medicinesBeforeChange,
-  placeMedicines,
-  refreshMedicinesAndDays,
-  type MedicinesBeforeChange,
-} from "../medicines/keys.ts";
+import { placeMedicines, refreshMedicinesAndDays } from "../medicines/keys.ts";
 import { daysKey, doseChange } from "./keys.ts";
 
 const minute = 60_000;
@@ -65,7 +62,7 @@ export function withDosesResolved(
 }
 
 export interface ResolvedDoses {
-  readonly medicines: MedicinesBeforeChange;
+  readonly medicines: CachedChange<Medicines>;
   readonly days: readonly { readonly queryKey: QueryKey; readonly change: CachedChange<Today> }[];
 }
 
@@ -74,7 +71,7 @@ export async function resolveCachedDoses(
   doseIds: readonly string[],
   resolution: Resolution,
 ): Promise<ResolvedDoses> {
-  const medicines = await medicinesBeforeChange(queryClient);
+  const medicines = startCachedChange(queryClient);
   const days = queryClient.getQueryCache().findAll({ queryKey: daysKey });
   return {
     medicines,
@@ -97,7 +94,7 @@ export function restoreCachedDoses(queryClient: QueryClient, resolved: ResolvedD
 
 export function placeDoseChanges(
   queryClient: QueryClient,
-  before: MedicinesBeforeChange | undefined,
+  before: CachedChange<Medicines> | undefined,
   changes: DoseChanges,
 ) {
   placeMedicines(queryClient, before, changes.medicines);
