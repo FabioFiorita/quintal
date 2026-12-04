@@ -131,7 +131,7 @@ export const importBoundaries: readonly Boundary[] = [
     unless: { files: "apps/*/mobile/{src/ui/**,metro.config.cjs}" },
     mode: "deny",
     modules:
-      /^(?:@expo\/ui|nativewind|uniwind|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
+      /^(?:@expo\/ui|nativewind|uniwind|react-native-reorderable-list|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
     message: "Import the mobile app's components from src/ui. Only src/ui may import UI vendors.",
   },
   {

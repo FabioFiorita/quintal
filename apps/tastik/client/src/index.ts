@@ -77,6 +77,7 @@ export {
   visibleItems,
   type TagSection,
 } from "./features/lists/items.ts";
+export { placement, type Placement } from "./features/lists/manual-order.ts";
 export {
   createTagMutationOptions,
   deleteTagMutationOptions,

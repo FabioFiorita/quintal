@@ -45,6 +45,7 @@
     "react-native-purchases": "catalog:",
     "react-native-purchases-ui": "catalog:",
     "react-native-reanimated": "catalog:",
+    "react-native-reorderable-list": "catalog:",
     "react-native-safe-area-context": "catalog:",
     "react-native-screens": "catalog:",
     "react-native-svg": "catalog:",

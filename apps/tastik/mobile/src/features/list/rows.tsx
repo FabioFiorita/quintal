@@ -5,7 +5,16 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.tsx";
-import { Checkbox, Pill, Row, Stepper, Text, TextLink, useLanguage } from "../../ui/index.ts";
+import {
+  Checkbox,
+  DragHandle,
+  Pill,
+  Row,
+  Stepper,
+  Text,
+  TextLink,
+  useLanguage,
+} from "../../ui/index.ts";
 import { linkHost } from "../edit-item/draft.ts";
 import { ItemMenu } from "./item-menu.tsx";
 
@@ -17,10 +26,12 @@ export function ItemRow({
   item,
   last,
   hideCheckbox,
+  draggable = false,
 }: {
   item: Item;
   last: boolean;
   hideCheckbox: boolean;
+  draggable?: boolean;
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
@@ -112,6 +123,7 @@ export function ItemRow({
           }
         />
       ) : null}
+      {draggable ? <DragHandle label={t("list.reorder", { name: item.name })} /> : null}
       <ItemMenu item={item} open={menuOpen} onClose={() => setMenuOpen(false)} />
     </Row>
   );
