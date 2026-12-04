@@ -33,7 +33,7 @@ describe("editing an item on the phone", () => {
     ).toBeTruthy();
   });
 
-  test("says the item changed elsewhere after it refreshed behind the editor, then saves over it", async () => {
+  test("reloads the other person's version with a note when the item changed elsewhere, then saves what it shows", async () => {
     const ids = { list: "", item: "" };
     function Screen() {
       return <EditItemScreen listId={ids.list} itemId={ids.item} />;
@@ -69,8 +69,10 @@ describe("editing an item on the phone", () => {
     await expect
       .element(page.getByText("This item changed elsewhere. Review it and save again."))
       .toBeVisible();
+    await expect.element(field).toHaveValue("Wash the dishes");
     expect(await name()).toBe("Wash the dishes");
+    await field.fill("Wash the dishes tonight");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect.poll(name).toBe("Washing up");
+    await expect.poll(name).toBe("Wash the dishes tonight");
   });
 });

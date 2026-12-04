@@ -194,13 +194,42 @@ function EditItemForm({
   listKind: ListKind;
   tags: readonly Tag[];
 }) {
+  const [changedElsewhere, setChangedElsewhere] = useState(false);
+  const [revision, setRevision] = useState(0);
+  return (
+    <ItemEditor
+      key={`${revision}-${changedElsewhere ? item.version : ""}`}
+      item={item}
+      listKind={listKind}
+      tags={tags}
+      changedElsewhere={changedElsewhere}
+      onChangedElsewhere={() => {
+        setChangedElsewhere(true);
+        setRevision((current) => current + 1);
+      }}
+    />
+  );
+}
+
+function ItemEditor({
+  item,
+  listKind,
+  tags,
+  changedElsewhere,
+  onChangedElsewhere,
+}: {
+  item: Item;
+  listKind: ListKind;
+  tags: readonly Tag[];
+  changedElsewhere: boolean;
+  onChangedElsewhere: () => void;
+}) {
   const { t } = useLanguage();
   const router = useRouter();
   const updateItem = useUpdateItem();
   const deleteItem = useDeleteItem();
   const [draft, setDraft] = useState(() => draftOf(item, item.kind));
   const [startedOn] = useState(item.version);
-  const [toldChangedElsewhere, setToldChangedElsewhere] = useState(false);
   const [problem, setProblem] = useState<Problem>();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -219,14 +248,15 @@ function EditItemForm({
         changes: {
           ...rest,
           ...(listKind === "multi" ? { kind } : {}),
-          version: toldChangedElsewhere ? item.version : startedOn,
+          version: startedOn,
         },
       },
       {
         onSuccess: () => router.back(),
         onError: (error) => {
           if (error instanceof TastikApiError && error.body.error === "item_changed") {
-            setToldChangedElsewhere(true);
+            onChangedElsewhere();
+            return;
           }
           setProblem(saveProblem(t, error));
         },
@@ -262,6 +292,7 @@ function EditItemForm({
         }}
       />
       <FormScreen>
+        {changedElsewhere ? <Text variant="error">{t("list.itemChanged")}</Text> : null}
         <ItemFields
           listId={item.listId}
           tags={tags}
