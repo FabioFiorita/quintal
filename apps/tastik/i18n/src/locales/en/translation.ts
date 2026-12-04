@@ -375,7 +375,7 @@ export default {
   "reset.done": "Your new password is saved. Sign in with it.",
   "verifyEmail.subject": "Confirm your email for Tastik",
   "verifyEmail.body":
-    "Open this link to confirm your email address for Tastik:\n\n{{link}}\n\nIf you didn't make a Tastik account, you can ignore this email.",
+    "Open this link to confirm your email address for Tastik:\n\n{{link}}\n\nIf you didn't create a Tastik account, you can ignore this email.",
   "resetEmail.subject": "Reset your Tastik password",
   "resetEmail.body":
     "Open this link to set a new password for Tastik. It works once, for 1 hour:\n\n{{link}}\n\nIf you didn't ask for it, you can ignore this email. Your password stays the same.",

@@ -17,7 +17,7 @@ test.each([
     kind: "verify_email" as const,
     locale: "en" as const,
     subject: "Confirm your email for Capshug",
-    text: `Welcome to Capshug. Open this link to confirm your email address:\n\n${link}\n\nIf you didn't make a Capshug account, you can ignore this email.`,
+    text: `Welcome to Capshug. Open this link to confirm your email address:\n\n${link}\n\nIf you didn't create a Capshug account, you can ignore this email.`,
   },
   {
     kind: "verify_email" as const,
