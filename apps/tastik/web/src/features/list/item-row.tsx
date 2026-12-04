@@ -6,16 +6,19 @@ import { useLanguage } from "../../language.tsx";
 import { AmountInput } from "../../ui/amount-input.tsx";
 import { Button } from "../../ui/shadcn/button.tsx";
 import { Checkbox } from "../../ui/shadcn/checkbox.tsx";
+import { ReorderHandle, ReorderItem } from "../../ui/reorder-list.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
 import { ItemMenu } from "./item-menu.tsx";
 
 export function ItemRow({
   item,
   hideCheckbox,
+  reorderHint,
   onEdit,
 }: {
   item: Item;
   hideCheckbox: boolean;
+  reorderHint?: string;
   onEdit: () => void;
 }) {
   const { t, locale } = useLanguage();
@@ -30,11 +33,8 @@ export function ItemRow({
   const nextStage =
     item.kind === "kanban" ? stages[(stages.indexOf(item.stage) + 1) % stages.length] : undefined;
 
-  return (
-    <li
-      className="group flex min-h-14 animate-arrive flex-wrap items-center gap-x-3 gap-y-1 border-b py-1.5 last:border-b-0"
-      data-done={done ? "" : undefined}
-    >
+  const content = (
+    <>
       {item.kind === "kanban" || hideCheckbox ? null : (
         <Checkbox
           className="size-5"
@@ -118,6 +118,23 @@ export function ItemRow({
       >
         <XIcon />
       </Button>
+    </>
+  );
+  const className =
+    "group flex min-h-14 animate-arrive flex-wrap items-center gap-x-2 gap-y-1 border-b py-1.5 last:border-b-0 sm:gap-x-3";
+
+  return reorderHint === undefined ? (
+    <li className={className} data-done={done ? "" : undefined}>
+      {content}
     </li>
+  ) : (
+    <ReorderItem value={item.id} className={className} data-done={done ? "" : undefined}>
+      <ReorderHandle
+        value={item.id}
+        label={t("list.reorder", { name: item.name })}
+        hint={reorderHint}
+      />
+      {content}
+    </ReorderItem>
   );
 }

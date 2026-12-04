@@ -27,6 +27,7 @@ import { KanbanBoard } from "./kanban-board.tsx";
 import { ListActions } from "./list-actions.tsx";
 import { ListTitle } from "./list-title.tsx";
 import { ListView } from "./list-view.tsx";
+import { ManualRows } from "./manual-rows.tsx";
 import { SelectableRow, SelectionBar } from "./selection.tsx";
 
 const route = getRouteApi("/_signedIn/lists/$listId");
@@ -196,16 +197,24 @@ export function ListScreen() {
                         {section.tag?.name ?? t("tags.none")}
                       </h2>
                     ) : null}
-                    <ul className="grid content-start">
-                      {section.items.map((item) => (
-                        <ItemRow
-                          key={item.id}
-                          item={item}
-                          hideCheckbox={detail.hideCheckboxes}
-                          onEdit={() => setEditing({ itemId: item.id })}
-                        />
-                      ))}
-                    </ul>
+                    {detail.preferences.itemSort.by === "manual" ? (
+                      <ManualRows
+                        list={detail}
+                        items={section.items}
+                        onEdit={(itemId) => setEditing({ itemId })}
+                      />
+                    ) : (
+                      <ul className="grid content-start">
+                        {section.items.map((item) => (
+                          <ItemRow
+                            key={item.id}
+                            item={item}
+                            hideCheckbox={detail.hideCheckboxes}
+                            onEdit={() => setEditing({ itemId: item.id })}
+                          />
+                        ))}
+                      </ul>
+                    )}
                   </section>
                 ))}
               </div>

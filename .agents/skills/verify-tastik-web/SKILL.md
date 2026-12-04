@@ -68,7 +68,8 @@ prints what they recorded, and `throw` raises an uncaught error on the page.
 `scheme` switches between light and dark, `offline on` / `offline off` cuts and restores the page's connection, and `record <path>` / `record stop`
 captures a video of a flow. `drag` moves a kanban card into a column (`todo`,
 `doing` or `done`) the way a mouse does, `card` focuses one for the keyboard
-path, and `board` prints each column's cards.
+path, and `board` prints each column's cards. `drag-row <item> <onto>` drags a row by its
+handle onto another row when the list is in My order.
 
 The run starts signed in as you@example.com, password `a-local-password`, with
 no lists: the app uses the client's local adapter, which keeps accounts and

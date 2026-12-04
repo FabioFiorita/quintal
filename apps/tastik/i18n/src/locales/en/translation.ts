@@ -460,4 +460,10 @@ export default {
   "offline.note": "You're offline. Ticks, steps and new items are kept and sent when you're back.",
   "offline.needsConnection": "This change needs a connection.",
   "offline.notSaved": "This isn't saved on this device yet. It opens when you're back online.",
+  "list.reorder": "Move {{name}}",
+  "list.announce.grab":
+    "Picked up {{name}}. {{position}} of {{total}}. Use the arrow keys to move it, Space to drop it.",
+  "list.announce.move": "{{position}} of {{total}}.",
+  "list.announce.drop": "Dropped {{name}}, {{position}} of {{total}}.",
+  "list.announce.cancel": "Put {{name}} back.",
 } as const;

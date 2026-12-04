@@ -472,4 +472,10 @@ export default {
     "Você está offline. Marcações, contagens e itens novos ficam guardados e são enviados quando a conexão voltar.",
   "offline.needsConnection": "Esta mudança precisa de conexão.",
   "offline.notSaved": "Isto ainda não está guardado neste aparelho. Abre quando a conexão voltar.",
+  "list.reorder": "Mover {{name}}",
+  "list.announce.grab":
+    "{{name}} na mão. {{position}} de {{total}}. Use as setas para mover e Espaço para soltar.",
+  "list.announce.move": "{{position}} de {{total}}.",
+  "list.announce.drop": "{{name}} solto, {{position}} de {{total}}.",
+  "list.announce.cancel": "{{name}} voltou para o lugar.",
 } as const satisfies Record<keyof typeof en, string>;
