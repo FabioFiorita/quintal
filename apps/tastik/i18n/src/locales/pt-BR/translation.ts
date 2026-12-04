@@ -226,7 +226,7 @@ export default {
     "O Tastik não conseguiu verificar sua assinatura agora. Tente de novo.",
   "app.backToLists": "Voltar para suas listas",
   "lists.title": "Suas listas",
-  "lists.empty": "Nenhuma lista ainda. Crie a primeira aqui embaixo.",
+  "lists.empty": "Nenhuma lista ainda. Crie a primeira.",
   "lists.loading": "Carregando suas listas…",
   "lists.loadFailure": "Suas listas não carregaram.",
   "lists.new": "Nova lista",

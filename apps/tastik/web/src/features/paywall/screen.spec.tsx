@@ -102,7 +102,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
       .toBeVisible();
     await expect.element(heading()).toHaveTextContent("Your lists");
     await page.getByRole("button", { name: "Try again" }).click();
-    await expect.element(page.getByText("No lists yet. Make your first one below.")).toBeVisible();
+    await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
   });
 
   test("speaks Portuguese, in reais", async () => {

@@ -59,7 +59,7 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
     open("/");
     await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Your lists");
     await expect.element(page.getByRole("link", { name: "Tastik, your lists" })).toBeVisible();
-    await expect.element(page.getByText("No lists yet. Make your first one below.")).toBeVisible();
+    await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
     expect(analytics.read()).toEqual([
       { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
     ]);
