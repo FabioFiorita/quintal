@@ -232,6 +232,7 @@
         "apps/*/server/**/{domain,*.pure}.ts",
         "packages/*/src/contracts/**/*.{ts,tsx}",
         "packages/*/src/client/**/*.{ts,tsx}",
+        "packages/*/src/error-reporting/**/*.{ts,tsx}",
         "packages/*/src/mobile/**/*.{ts,tsx}"
       ],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "**/testing.ts"],

@@ -382,6 +382,14 @@ const rejectedInPackages = {
     "packages/integrations/src/mobile/posthog.ts",
   ],
   "src/mobile/offline.ts": ['import "expo-network";', "packages/api/src/mobile/offline.ts"],
+  "src/error-reporting/reports.ts": [
+    'import { Platform } from "react-native"; export const os = Platform.OS;',
+    "imports only zod and its own files",
+  ],
+  "src/error-reporting/local.ts": [
+    'export { errorContextSchema } from "../mobile/error-reporting.ts";',
+    "imports only zod and its own files",
+  ],
 } satisfies Record<string, [string, string]>;
 
 const acceptedInPackages = {
@@ -395,6 +403,9 @@ const acceptedInPackages = {
   "src/client/index.ts": 'import "@quintal/auth/contracts";',
   "src/mobile/sign-in.tsx": 'import "../contracts/schemas.ts";',
   "src/mobile/account.tsx": 'export { Button } from "@quintal/ui/mobile";',
+  "src/error-reporting/reports.ts": 'export { z } from "zod";',
+  "src/error-reporting/local.ts": 'export { asError } from "./reports.ts";',
+  "src/error-reporting/local.spec.ts": 'export { test } from "vitest";',
 };
 
 test("a shared package's server code follows the product server's import rules", () => {

@@ -2,9 +2,9 @@ import { fileURLToPath } from "node:url";
 import { normalizePath, type Plugin } from "vite";
 
 const localModules = [
-  "./src/integrations/analytics/local.ts",
-  "./src/integrations/error-reporting/local.ts",
-].map((relative) => normalizePath(fileURLToPath(new URL(relative, import.meta.url))));
+  new URL("./src/integrations/analytics/local.ts", import.meta.url),
+  import.meta.resolve("@quintal/integrations/error-reporting/local"),
+].map((url) => normalizePath(fileURLToPath(url)));
 
 interface RenderedChunk {
   type: "chunk" | "asset";

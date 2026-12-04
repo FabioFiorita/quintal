@@ -49,6 +49,14 @@ export const importBoundaries: readonly Boundary[] = [
       "Only packages/integrations/src/mobile/posthog.ts imports the PostHog React Native SDK, so both phone apps send the same privacy-filtered events. A phone app passes its key, host and event list to createPostHogAnalytics and createPostHogErrorReporting from @quintal/integrations/mobile/posthog.",
   },
   {
+    files: `packages/*/src/error-reporting/**/${source}`,
+    unless: { files: "packages/*/src/error-reporting/**/*.spec.ts" },
+    mode: "allow-only",
+    modules: /^(?:zod|\.\/[^/]+\.ts)$/,
+    message:
+      "The shared error-reporting core (@quintal/integrations/error-reporting) runs in the web app, the site and both phone apps, so it imports only zod and its own files. Keep React Native, Expo and vendor SDKs in src/mobile or the app's own integration, and pass each app's context schema in.",
+  },
+  {
     files: "**/*",
     unless: { files: "apps/*/{web,mobile}/src/integrations/purchases/revenuecat.ts" },
     mode: "deny",

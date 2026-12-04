@@ -1,7 +1,6 @@
-import {
-  createLocalAnalytics,
-  createLocalErrorReporting,
-} from "@quintal/integrations/mobile/local";
+import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import { errorContextSchema } from "@quintal/integrations/mobile";
+import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { createTastikQueryClient, TastikClientProvider, useLists } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
@@ -41,7 +40,7 @@ export function useTestScreen() {
     const files = createLocalFiles();
     const integrations = {
       analytics: analytics.analytics,
-      reporting: createLocalErrorReporting().reporting,
+      reporting: createLocalErrorReporting(errorContextSchema).reporting,
       haptics: createLocalHaptics().haptics,
       files: files.files,
       purchases: purchases.purchases,

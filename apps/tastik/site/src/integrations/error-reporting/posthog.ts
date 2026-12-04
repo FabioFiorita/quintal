@@ -1,5 +1,6 @@
 import { PostHog } from "posthog-js/no-external";
-import { createErrorReporting } from "./reports.ts";
+import { createErrorReporting } from "@quintal/integrations/error-reporting";
+import { errorContextSchema } from "./reports.ts";
 
 const keptProperties = new Set([
   "distinct_id",
@@ -67,7 +68,7 @@ export function createPostHogErrorReporting(
       };
     },
   });
-  return createErrorReporting(({ error, where, page }) =>
+  return createErrorReporting(errorContextSchema, ({ error, where, page }) =>
     sdk.captureException(error, { where, page, $geoip_disable: true }),
   );
 }
