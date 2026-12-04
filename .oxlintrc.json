@@ -29,6 +29,21 @@
       }
     },
     {
+      "files": [
+        "apps/*/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
+        "packages/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"
+      ],
+      "excludeFiles": [
+        "**/*.spec.{ts,tsx}",
+        "**/testing.ts",
+        "packages/api/src/client/changes.ts",
+        "packages/auth/src/client/session.ts"
+      ],
+      "rules": {
+        "product-rules/cached-writes": "error"
+      }
+    },
+    {
       "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx"],
       "rules": {

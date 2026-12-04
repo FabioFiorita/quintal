@@ -6,6 +6,7 @@ export {
   restoreCachedQuery,
   retryTransient,
   settleCachedQuery,
+  startCachedChange,
   type CachedChange,
 } from "./changes.ts";
 export {

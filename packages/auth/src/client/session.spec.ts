@@ -2,12 +2,14 @@ import { changeCachedQuery, restoreCachedQuery } from "@quintal/api/client";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import type { AccountProduct } from "./account.ts";
-import { localAccount, localPassword } from "./adapters/local.ts";
+import { localAccount, localAuthenticatorCode, localPassword } from "./adapters/local.ts";
+import { changeNameMutationOptions } from "./change-name.ts";
 import { deleteAccountMutationOptions } from "./delete-account.ts";
 import { endSession, sessionKey, sessionQueryOptions, type AccountScope } from "./session.ts";
 import { signInMutationOptions } from "./sign-in.ts";
 import { signOutEverywhereMutationOptions } from "./sign-out-everywhere.ts";
 import { signOutMutationOptions } from "./sign-out.ts";
+import { confirmTwoFactorMutationOptions, setUpTwoFactorMutationOptions } from "./two-factor.ts";
 
 const product: AccountProduct & { origin: string } = {
   name: "Example",
@@ -107,4 +109,20 @@ test("signing in to an account forgets what the device held before", async () =>
   expect(device.queryClient.getQueryData(sessionKey("example"))).toMatchObject({
     account: { email: "ana@example.com" },
   });
+});
+
+test("a name change or two-step sign-in the server accepts shows on the signed-in session", async () => {
+  const device = signedIn();
+  await device.run(changeNameMutationOptions(device.client, device.scope), { name: "Ana" });
+  expect(device.queryClient.getQueryData(sessionKey("example"))).toMatchObject({
+    account: { name: "Ana" },
+  });
+  await device.run(setUpTwoFactorMutationOptions(device.client), { password: localPassword });
+  await device.run(confirmTwoFactorMutationOptions(device.client, device.scope), {
+    code: localAuthenticatorCode,
+  });
+  expect(device.queryClient.getQueryData(sessionKey("example"))).toMatchObject({
+    account: { name: "Ana", twoFactorEnabled: true },
+  });
+  expect(device.changes).toEqual([]);
 });
