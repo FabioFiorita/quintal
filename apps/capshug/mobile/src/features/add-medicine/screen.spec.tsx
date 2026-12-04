@@ -201,7 +201,7 @@ describe("adding a medicine by hand on the phone", () => {
     });
   });
 
-  test("ADD-8: an injection counts injections by default, and insulin can count units instead", async () => {
+  test("ADD-8: an injection counts injections by default", async () => {
     const { client } = await show(<AddMedicineRoute />);
     await expect.element(button("Units")).not.toBeInTheDocument();
     await textbox("Name").fill("Ozempic");

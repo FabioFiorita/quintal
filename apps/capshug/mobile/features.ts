@@ -48,7 +48,15 @@ export function features() {
               notCounting: t("medicines.notCounting"),
               ranOut: t("medicines.ranOut"),
             },
-            addMedicine: { title: t("medicineForm.newTitle"), save: t("medicineForm.create") },
+            addMedicine: {
+              title: t("medicineForm.newTitle"),
+              save: t("medicineForm.create"),
+              injectionUnit: t("medicineForm.injectionUnit"),
+              injectionUnits: {
+                count: t("medicineForm.injectionUnit.count"),
+                iu: t("medicineForm.injectionUnit.iu"),
+              },
+            },
             editMedicine: {
               title: t("medicineForm.editTitle"),
               save: t("medicineForm.save"),
