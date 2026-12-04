@@ -1,4 +1,19 @@
-import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  exists,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import type {
   MedicineRecord,
@@ -7,7 +22,7 @@ import type {
   Pause,
   ScheduleRevision,
 } from "./domain.ts";
-import { doseColumns, doseRecordOf } from "../doses/store.ts";
+import { boundParametersPerQuery, chunks, doseColumns, doseRecordOf } from "../doses/store.ts";
 import { doses } from "../doses/tables.ts";
 import { medicines, pauses, people, schedules, stockMovements } from "./tables.ts";
 
@@ -246,6 +261,35 @@ export function medicineStore(binding: D1Database): MedicineStore {
         .from(people)
         .where(and(eq(people.accountId, accountId), eq(people.isSelf, true)));
       return person;
+    },
+    async peopleToPlan(now, limit) {
+      return db
+        .select({
+          id: people.id,
+          accountId: people.accountId,
+          timeZone: people.timeZone,
+          hasMedicines: exists(
+            db
+              .select({ id: medicines.id })
+              .from(medicines)
+              .where(and(eq(medicines.personId, people.id), ne(medicines.status, "archived"))),
+          ).mapWith(Boolean),
+        })
+        .from(people)
+        .where(lte(people.nextPlanAt, now))
+        .orderBy(asc(people.nextPlanAt))
+        .limit(limit);
+    },
+    async setNextPlans(plans) {
+      const byInstant = Map.groupBy(plans, ({ nextPlanAt }) => nextPlanAt);
+      const statements = [...byInstant].flatMap(([nextPlanAt, group]) =>
+        chunks(
+          group.map(({ personId }) => personId),
+          boundParametersPerQuery - 1,
+        ).map((ids) => db.update(people).set({ nextPlanAt }).where(inArray(people.id, ids))),
+      );
+      const [first, ...rest] = statements;
+      if (first) await db.batch([first, ...rest]);
     },
     async insertSelfPerson(person, createdAt) {
       await db

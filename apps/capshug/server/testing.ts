@@ -4,10 +4,10 @@ import { getPlatformProxy } from "wrangler";
 import { readMigrations } from "../../../tooling/migrations/read.ts";
 import { createApp } from "./src/app.ts";
 import { capshugAuth } from "./src/features/accounts/auth.ts";
-import { recordMissedDoses } from "./src/features/doses/domain.ts";
 import { doseStore } from "./src/features/doses/store.ts";
 import type { MedicinesDependencies } from "./src/features/medicines/routes/shared.ts";
 import { medicineStore } from "./src/features/medicines/store.ts";
+import worker from "./src/worker.ts";
 
 export const testOrigin = "http://capshug.test";
 
@@ -105,8 +105,62 @@ export async function createTestApp(overrides: Partial<Pick<MedicinesDependencie
           }>();
         return results.map((row) => ({ ...row, times: JSON.parse(row.times) as unknown }));
       },
-      async recordMissedDoses() {
-        await recordMissedDoses(doses, dependencies.now());
+      async runJob(at = dependencies.now(), env = platform.env) {
+        const controller: ScheduledController = {
+          scheduledTime: Date.parse(at),
+          cron: "* * * * *",
+          noRetry() {},
+        };
+        await worker.scheduled(controller, env);
+      },
+      async jobQueryPlans(at = dependencies.now()) {
+        const statements: { sql: string; params: unknown[] }[] = [];
+        const real = new WeakMap<D1PreparedStatement, D1PreparedStatement>();
+        const recorded = (
+          statement: D1PreparedStatement,
+          seen: { sql: string; params: unknown[] },
+        ): D1PreparedStatement => {
+          const wrapped = new Proxy(statement, {
+            get(target, key) {
+              if (key === "bind") {
+                return (...params: unknown[]) => {
+                  seen.params = params;
+                  return recorded(target.bind(...params), seen);
+                };
+              }
+              const value: unknown = Reflect.get(target, key, target);
+              return typeof value === "function" ? value.bind(target) : value;
+            },
+          });
+          real.set(wrapped, statement);
+          return wrapped;
+        };
+        const recording = new Proxy(db, {
+          get(target, key) {
+            if (key === "prepare") {
+              return (query: string) => {
+                const seen = { sql: query, params: [] as unknown[] };
+                statements.push(seen);
+                return recorded(target.prepare(query), seen);
+              };
+            }
+            if (key === "batch") {
+              return (batch: D1PreparedStatement[]) =>
+                target.batch(batch.map((statement) => real.get(statement) ?? statement));
+            }
+            return Reflect.get(target, key, target);
+          },
+        });
+        await this.runJob(at, { ...platform.env, DB: recording });
+        return Promise.all(
+          statements.map(async ({ sql, params }) => {
+            const { results } = await db
+              .prepare(`EXPLAIN QUERY PLAN ${sql}`)
+              .bind(...params)
+              .all<{ detail: string }>();
+            return { sql, plan: results.map(({ detail }) => detail) };
+          }),
+        );
       },
       async doseRows(medicineId: string) {
         const { results } = await db

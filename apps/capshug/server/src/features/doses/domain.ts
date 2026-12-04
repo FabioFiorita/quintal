@@ -43,7 +43,7 @@ export interface DoseStore {
     quantity: number,
     now: string,
   ): Promise<void>;
-  recordMissed(now: string, accountId?: string): Promise<void>;
+  recordMissed(now: string, scope: { accountId: string } | { limit: number }): Promise<void>;
 }
 
 export interface DosesContext extends MedicinesContext {
@@ -94,17 +94,28 @@ function hasChanges(changes: PlanChanges) {
   return changes.insert.length > 0 || changes.remove.length > 0;
 }
 
-export async function recordMissedDoses(doses: DoseStore, now: string, accountId?: string) {
-  await doses.recordMissed(now, accountId);
+function planChanges(states: MedicineState[], now: string) {
+  return states
+    .map((state) => ({ medicineId: state.medicine.id, ...planMedicineDoses(state, now) }))
+    .filter(hasChanges);
+}
+
+export async function planAhead(
+  { store, doses }: Pick<DosesContext, "store" | "doses">,
+  accountId: string,
+  now: string,
+) {
+  const changes = planChanges(await store.medicines(accountId, dosesSince(now)), now);
+  if (changes.length > 0) await doses.applyPlan(changes, now);
 }
 
 export async function syncDoses(context: DosesContext, medicineIds: string[]) {
   const now = context.now();
   const states = await context.store.medicines(context.accountId, dosesSince(now));
-  const changes = states
-    .filter(({ medicine }) => medicineIds.includes(medicine.id))
-    .map((state) => ({ medicineId: state.medicine.id, ...planMedicineDoses(state, now) }))
-    .filter(hasChanges);
+  const changes = planChanges(
+    states.filter(({ medicine }) => medicineIds.includes(medicine.id)),
+    now,
+  );
   if (changes.length > 0) await context.doses.applyPlan(changes, now);
 }
 
@@ -140,12 +151,10 @@ async function settledStates(context: DosesContext, since: string) {
   const now = context.now();
   let states = await store.medicines(accountId, since);
   if (states.some((state) => state.doses.some((dose) => isMissedBy(dose, now)))) {
-    await recordMissedDoses(doses, now, accountId);
+    await doses.recordMissed(now, { accountId });
     states = await store.medicines(accountId, since);
   }
-  const changes = states
-    .map((state) => ({ medicineId: state.medicine.id, ...planMedicineDoses(state, now) }))
-    .filter(hasChanges);
+  const changes = planChanges(states, now);
   if (changes.length === 0) return states;
   await doses.applyPlan(changes, now);
   return store.medicines(accountId, since);

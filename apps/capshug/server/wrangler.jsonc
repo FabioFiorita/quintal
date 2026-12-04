@@ -5,6 +5,7 @@
   "compatibility_date": "2026-11-29",
   "workers_dev": false,
   "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] },
   "vars": { "ORIGIN": "http://localhost:8787" },
   "secrets": { "required": ["BETTER_AUTH_SECRET", "RESEND_API_KEY"] },
   "ratelimits": [
@@ -22,6 +23,7 @@
   "env": {
     "development": {
       "routes": [{ "pattern": "dev.capshug.fabiofiorita.com", "custom_domain": true }],
+      "triggers": { "crons": ["* * * * *"] },
       "vars": { "ORIGIN": "https://dev.capshug.fabiofiorita.com" },
       "secrets": { "required": ["BETTER_AUTH_SECRET", "RESEND_API_KEY"] },
       "ratelimits": [
