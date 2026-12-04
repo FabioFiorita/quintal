@@ -24,11 +24,11 @@ export function takeDosesMutationOptions(client: CapshugClient) {
         doses.map(({ id }) => id),
         { status: "taken", takenAt },
       ),
-    onSuccess: (changes, _variables, _snapshots, { client: queryClient }) =>
-      placeDoseChanges(queryClient, changes),
-    onError: (_error, _variables, snapshots, { client: queryClient }) =>
-      restoreCachedDoses(queryClient, snapshots),
-    onSettled: async (_changes, _error, _variables, _snapshots, { client: queryClient }) =>
+    onSuccess: (changes, _variables, resolved, { client: queryClient }) =>
+      placeDoseChanges(queryClient, resolved?.medicines, changes),
+    onError: (_error, _variables, resolved, { client: queryClient }) =>
+      restoreCachedDoses(queryClient, resolved),
+    onSettled: async (_changes, _error, _variables, _resolved, { client: queryClient }) =>
       refreshAfterDoseChange(queryClient),
   });
 }

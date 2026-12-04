@@ -1,6 +1,11 @@
 import type { Medicine } from "@capshug/contracts";
 import { mutationOptions } from "@tanstack/react-query";
-import { medicineChange, placeMedicines, refreshAfterMedicineChange } from "./keys.ts";
+import {
+  medicineChange,
+  medicinesBeforeChange,
+  placeMedicines,
+  refreshAfterMedicineChange,
+} from "./keys.ts";
 
 export function medicineChangeOptions<Variables>(
   send: (variables: Variables) => Promise<Medicine>,
@@ -8,8 +13,10 @@ export function medicineChangeOptions<Variables>(
   return mutationOptions({
     ...medicineChange,
     mutationFn: send,
-    onSuccess: (medicine: Medicine, _variables: Variables, _result, { client: queryClient }) =>
-      placeMedicines(queryClient, [medicine]),
+    onMutate: (_variables: Variables, { client: queryClient }) =>
+      medicinesBeforeChange(queryClient),
+    onSuccess: (medicine: Medicine, _variables: Variables, before, { client: queryClient }) =>
+      placeMedicines(queryClient, before, [medicine]),
     onSettled: async (_medicine, _error, _variables, _result, { client: queryClient }) =>
       refreshAfterMedicineChange(queryClient),
   });

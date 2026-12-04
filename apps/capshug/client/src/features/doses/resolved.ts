@@ -5,9 +5,19 @@ import {
   type DoseTiming,
   type Today,
 } from "@capshug/contracts";
-import { changeCachedQuery, refreshAfterLastChange } from "@quintal/api/client";
-import type { QueryClient } from "@tanstack/react-query";
-import { placeMedicines, refreshMedicinesAndDays } from "../medicines/keys.ts";
+import {
+  changeCachedQuery,
+  refreshAfterLastChange,
+  restoreCachedQuery,
+  type CachedChange,
+} from "@quintal/api/client";
+import type { QueryClient, QueryKey } from "@tanstack/react-query";
+import {
+  medicinesBeforeChange,
+  placeMedicines,
+  refreshMedicinesAndDays,
+  type MedicinesBeforeChange,
+} from "../medicines/keys.ts";
 import { daysKey, doseChange } from "./keys.ts";
 
 const minute = 60_000;
@@ -54,32 +64,43 @@ export function withDosesResolved(
   };
 }
 
+export interface ResolvedDoses {
+  readonly medicines: MedicinesBeforeChange;
+  readonly days: readonly { readonly queryKey: QueryKey; readonly change: CachedChange<Today> }[];
+}
+
 export async function resolveCachedDoses(
   queryClient: QueryClient,
   doseIds: readonly string[],
   resolution: Resolution,
-) {
+): Promise<ResolvedDoses> {
+  const medicines = await medicinesBeforeChange(queryClient);
   const days = queryClient.getQueryCache().findAll({ queryKey: daysKey });
-  return Promise.all(
-    days.map(({ queryKey }) =>
-      changeCachedQuery<Today>(queryClient, queryKey, (day) =>
-        withDosesResolved(day, doseIds, resolution),
-      ).then(({ previous }) => ({ queryKey, previous })),
+  return {
+    medicines,
+    days: await Promise.all(
+      days.map(async ({ queryKey }) => ({
+        queryKey,
+        change: await changeCachedQuery<Today>(queryClient, queryKey, (day) =>
+          withDosesResolved(day, doseIds, resolution),
+        ),
+      })),
     ),
-  );
+  };
 }
 
-export function restoreCachedDoses(
-  queryClient: QueryClient,
-  snapshots: readonly { queryKey: readonly unknown[]; previous?: Today }[] | undefined,
-) {
-  for (const { queryKey, previous } of snapshots ?? []) {
-    if (previous !== undefined) queryClient.setQueryData(queryKey, previous);
+export function restoreCachedDoses(queryClient: QueryClient, resolved: ResolvedDoses | undefined) {
+  for (const { queryKey, change } of resolved?.days ?? []) {
+    restoreCachedQuery(queryClient, queryKey, change);
   }
 }
 
-export function placeDoseChanges(queryClient: QueryClient, changes: DoseChanges) {
-  placeMedicines(queryClient, changes.medicines);
+export function placeDoseChanges(
+  queryClient: QueryClient,
+  before: MedicinesBeforeChange | undefined,
+  changes: DoseChanges,
+) {
+  placeMedicines(queryClient, before, changes.medicines);
 }
 
 export function refreshAfterDoseChange(queryClient: QueryClient) {

@@ -198,3 +198,22 @@ test("when the server says nobody is signed in, Today and the doses still waitin
   await vi.waitFor(() => expectNothingOfTheAccountSaved(storage));
   stop();
 });
+
+test("a Take refused because the session ended leaves no day or medicines on the phone", async () => {
+  const { morning } = await medicineWithTwoDoses();
+  await queryClient.fetchQuery(medicinesQueryOptions(client));
+  const storage = memoryOfflineStorage();
+  const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+  await client.signOut();
+  await expect(
+    run(takeDosesMutationOptions(client), {
+      doses: [{ id: morning.id, version: morning.version }],
+      takenAt: clock.now,
+    }),
+  ).rejects.toMatchObject({ status: 401, body: { error: "not_signed_in" } });
+  expect(queryClient.getQueryData(sessionQueryOptions(client).queryKey)).toBeNull();
+  expect(queryClient.getQueryData(dayQueryOptions(client, today).queryKey)).toBeUndefined();
+  expect(queryClient.getQueryData(medicinesQueryOptions(client).queryKey)).toBeUndefined();
+  await vi.waitFor(() => expectNothingOfTheAccountSaved(storage));
+  stop();
+});

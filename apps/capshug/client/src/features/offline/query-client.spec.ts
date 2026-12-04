@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { CapshugApiError } from "../../errors.ts";
 import { createLocalCapshugClient } from "../medicines/adapters/local.ts";
+import { medicinesQueryOptions } from "../medicines/medicines.ts";
 import { createCapshugQueryClient } from "./query-client.ts";
 import { resendVerificationMutationOptions } from "../account/resend-verification.ts";
 import { sessionQueryOptions } from "../account/session.ts";
@@ -11,7 +12,7 @@ test("when the server says nobody is signed in, the phone forgets the session an
   const client = createLocalCapshugClient({ newId });
   const queryClient = createCapshugQueryClient(client);
   await queryClient.fetchQuery(sessionQueryOptions(client));
-  queryClient.setQueryData(["capshug", "medicines"], ["Losartan"]);
+  await queryClient.fetchQuery(medicinesQueryOptions(client));
 
   client.failNext("resendVerification", new CapshugApiError(401, { error: "not_signed_in" }));
   await expect(
@@ -22,7 +23,7 @@ test("when the server says nobody is signed in, the phone forgets the session an
   ).rejects.toBeInstanceOf(CapshugApiError);
 
   expect(queryClient.getQueryData(sessionQueryOptions(client).queryKey)).toBeNull();
-  expect(queryClient.getQueryData(["capshug", "medicines"])).toBeUndefined();
+  expect(queryClient.getQueryData(medicinesQueryOptions(client).queryKey)).toBeUndefined();
   queryClient.clear();
 });
 
