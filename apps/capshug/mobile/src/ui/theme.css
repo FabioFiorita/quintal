@@ -19,6 +19,17 @@
       --destructive: #c8283a;
       --border: #e6e1ef;
       --input: #ddd6ea;
+      --running-low: #b45309;
+      --medicine-red: #ef4444;
+      --medicine-orange: #f97316;
+      --medicine-amber: #f59e0b;
+      --medicine-green: #22c55e;
+      --medicine-teal: #14b8a6;
+      --medicine-sky: #0ea5e9;
+      --medicine-blue: #3b82f6;
+      --medicine-violet: #8b5cf6;
+      --medicine-pink: #ec4899;
+      --medicine-stone: #78716c;
     }
 
     @variant dark {
@@ -33,6 +44,17 @@
       --destructive: #ff5c72;
       --border: #2e2645;
       --input: #3a3154;
+      --running-low: #fbbf24;
+      --medicine-red: #f87171;
+      --medicine-orange: #fb923c;
+      --medicine-amber: #fbbf24;
+      --medicine-green: #4ade80;
+      --medicine-teal: #2dd4bf;
+      --medicine-sky: #38bdf8;
+      --medicine-blue: #60a5fa;
+      --medicine-violet: #a78bfa;
+      --medicine-pink: #f472b6;
+      --medicine-stone: #a8a29e;
     }
   }
 }
@@ -50,6 +72,17 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-running-low: var(--running-low);
+  --color-medicine-red: var(--medicine-red);
+  --color-medicine-orange: var(--medicine-orange);
+  --color-medicine-amber: var(--medicine-amber);
+  --color-medicine-green: var(--medicine-green);
+  --color-medicine-teal: var(--medicine-teal);
+  --color-medicine-sky: var(--medicine-sky);
+  --color-medicine-blue: var(--medicine-blue);
+  --color-medicine-violet: var(--medicine-violet);
+  --color-medicine-pink: var(--medicine-pink);
+  --color-medicine-stone: var(--medicine-stone);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-4xl: calc(var(--radius) * 2.6);
 }

@@ -1,7 +1,7 @@
 import { locales } from "@capshug/i18n/locales";
 import { z } from "zod";
 
-export const screens = ["sign-in", "account"] as const;
+export const screens = ["sign-in", "medicines", "refill", "correct-stock", "account"] as const;
 export type ScreenName = (typeof screens)[number];
 
 export const eventSchemas = {

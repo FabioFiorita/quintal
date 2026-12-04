@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import AccountRoute from "../../app/index.tsx";
+import AccountRoute from "../../app/account.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 describe("Capshug's account route", () => {

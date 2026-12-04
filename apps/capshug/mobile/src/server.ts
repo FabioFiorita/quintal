@@ -13,22 +13,31 @@ const secureSessionStore: SessionStore = {
 };
 
 export function deviceTimeZone() {
-  return getCalendars()[0]?.timeZone ?? "UTC";
+  const timeZone = getCalendars()[0]?.timeZone;
+  if (!timeZone) {
+    throw new Error(
+      "The phone didn't report its time zone, so Capshug can't place doses on its clock.",
+    );
+  }
+  return timeZone;
 }
 
-export function startClient(): CapshugClient {
+export function startClient(): { client: CapshugClient; keepsData: boolean } {
   const server = process.env.EXPO_PUBLIC_CAPSHUG_SERVER?.trim();
   if (__DEV__ && !server) {
     const development = require("./development.ts") as typeof import("./development.ts");
-    return development.developmentClient();
+    return { client: development.developmentClient(), keepsData: false };
   }
   if (!server) {
     throw new Error("Set EXPO_PUBLIC_CAPSHUG_SERVER when building the Capshug app for release.");
   }
-  return createCapshugClient(server, {
-    session: secureSessionStore,
-    appOrigin: createURL(""),
-    newId: randomUUID,
-    timeZone: deviceTimeZone,
-  });
+  return {
+    client: createCapshugClient(server, {
+      session: secureSessionStore,
+      appOrigin: createURL(""),
+      newId: randomUUID,
+      timeZone: deviceTimeZone,
+    }),
+    keepsData: true,
+  };
 }

@@ -3,7 +3,11 @@ import {
   createLocalErrorReporting,
 } from "@quintal/integrations/mobile/local";
 import { CapshugClientProvider, createCapshugQueryClient } from "@capshug/client";
-import { createLocalCapshugClient, type LocalCapshugClientOptions } from "@capshug/client/local";
+import {
+  createLocalCapshugClient,
+  type LocalCapshugClient,
+  type LocalCapshugClientOptions,
+} from "@capshug/client/local";
 import type { Locale } from "@capshug/i18n";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -19,14 +23,17 @@ export function useTestScreen() {
     screen: ReactNode,
     {
       locale = "en",
+      before,
       ...options
     }: Partial<LocalCapshugClientOptions> & {
       locale?: Locale;
+      before?: (client: LocalCapshugClient) => Promise<unknown>;
     } = {},
   ) {
     let made = 0;
     const newId = () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`;
     const client = createLocalCapshugClient({ newId, ...options });
+    await before?.(client);
     const analytics = createLocalAnalytics(createAnalytics);
     const integrations = {
       analytics: analytics.analytics,

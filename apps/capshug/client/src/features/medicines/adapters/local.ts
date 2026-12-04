@@ -70,7 +70,14 @@ interface Pause {
 interface StoredMedicine {
   readonly medicine: Omit<
     Medicine,
-    "pause" | "stock" | "finished" | "nextDoseAt" | "schedules" | "personId"
+    | "pause"
+    | "stock"
+    | "packSize"
+    | "lastPrice"
+    | "finished"
+    | "nextDoseAt"
+    | "schedules"
+    | "personId"
   >;
   readonly countsStock: boolean;
   readonly schedules: readonly Revision[];
