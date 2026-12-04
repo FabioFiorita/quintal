@@ -34,7 +34,9 @@ export function useTestScreen() {
       <LanguageProvider locale={locale}>
         <IntegrationsProvider integrations={integrations}>
           <CapshugClientProvider client={client}>
-            <QueryClientProvider client={createCapshugQueryClient()}>{screen}</QueryClientProvider>
+            <QueryClientProvider client={createCapshugQueryClient(client)}>
+              {screen}
+            </QueryClientProvider>
           </CapshugClientProvider>
         </IntegrationsProvider>
       </LanguageProvider>,

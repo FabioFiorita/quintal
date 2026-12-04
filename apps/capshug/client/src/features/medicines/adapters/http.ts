@@ -1,0 +1,113 @@
+import {
+  apiErrorSchema,
+  doseChangesSchema,
+  medicineSchema,
+  medicinesSchema,
+  timeZoneHeader,
+  todaySchema,
+  type CourseEnd,
+  type CreateMedicine,
+  type DoseVersions,
+  type PauseMedicine,
+  type StockMovementInput,
+  type TakeAsNeeded,
+  type TakeDoses,
+  type UpdateMedicine,
+} from "@capshug/contracts";
+import type { CapshugApp } from "@capshug/server";
+import { responseReader } from "@quintal/api/client";
+import { accountFetch, httpAccount, type SessionStore } from "@quintal/auth/client";
+import { hc } from "hono/client";
+import type { CapshugClient } from "../../../client.ts";
+import { CapshugApiError, CapshugContractError } from "../../../errors.ts";
+import { capshugAccount } from "../../account/setup.ts";
+
+const { read, empty } = responseReader({
+  errorSchema: apiErrorSchema,
+  refused: (status, body) => new CapshugApiError(status, body),
+  malformed: (status, cause) => new CapshugContractError(status, cause),
+});
+
+export interface CapshugClientOptions {
+  readonly fetch?: typeof fetch;
+  readonly session?: SessionStore;
+  readonly appOrigin?: string;
+  readonly newId: () => string;
+  readonly timeZone: () => string;
+}
+
+export function createCapshugClient(baseUrl: string, options: CapshugClientOptions): CapshugClient {
+  const request = accountFetch({
+    fetch: options.fetch,
+    session: options.session,
+    appOrigin: options.appOrigin,
+  });
+  const api = hc<CapshugApp>(baseUrl, { fetch: request }).api;
+  const { medicines, doses } = api;
+  const medicine = medicines[":medicineId"];
+  const param = (medicineId: string) => ({ param: { medicineId } });
+  return {
+    ...httpAccount({ baseUrl, fetch: request, session: options.session, product: capshugAccount }),
+    newId: options.newId,
+    async listMedicines(signal?: AbortSignal) {
+      return read(await medicines.$get(undefined, { init: { signal } }), medicinesSchema);
+    },
+    async createMedicine(input: CreateMedicine) {
+      return read(
+        await medicines.$post({ json: input, header: { [timeZoneHeader]: options.timeZone() } }),
+        medicineSchema,
+      );
+    },
+    async updateMedicine(medicineId: string, input: UpdateMedicine) {
+      return read(await medicine.$patch({ ...param(medicineId), json: input }), medicineSchema);
+    },
+    async deleteMedicine(medicineId: string) {
+      await empty(await medicine.$delete(param(medicineId)));
+    },
+    async pauseMedicine(medicineId: string, input: PauseMedicine) {
+      return read(
+        await medicine.pause.$post({ ...param(medicineId), json: input }),
+        medicineSchema,
+      );
+    },
+    async resumeMedicine(medicineId: string) {
+      return read(await medicine.resume.$post(param(medicineId)), medicineSchema);
+    },
+    async archiveMedicine(medicineId: string) {
+      return read(await medicine.archive.$post(param(medicineId)), medicineSchema);
+    },
+    async restoreMedicine(medicineId: string) {
+      return read(await medicine.restore.$post(param(medicineId)), medicineSchema);
+    },
+    async setCourseEnd(medicineId: string, input: CourseEnd) {
+      return read(
+        await medicine["course-end"].$put({ ...param(medicineId), json: input }),
+        medicineSchema,
+      );
+    },
+    async recordStock(medicineId: string, input: StockMovementInput) {
+      return read(
+        await medicine.stock.$post({ ...param(medicineId), json: input }),
+        medicineSchema,
+      );
+    },
+    async day(date: string, signal?: AbortSignal) {
+      return read(await api.today.$get({ query: { date } }, { init: { signal } }), todaySchema);
+    },
+    async takeDoses(input: TakeDoses) {
+      return read(await doses.take.$post({ json: input }), doseChangesSchema);
+    },
+    async skipDoses(input: DoseVersions) {
+      return read(await doses.skip.$post({ json: input }), doseChangesSchema);
+    },
+    async undoDoses(input: DoseVersions) {
+      return read(await doses.undo.$post({ json: input }), doseChangesSchema);
+    },
+    async takeAsNeeded(medicineId: string, input: TakeAsNeeded) {
+      return read(
+        await medicine.doses.$post({ ...param(medicineId), json: input }),
+        doseChangesSchema,
+      );
+    },
+  };
+}

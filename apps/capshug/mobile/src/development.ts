@@ -5,7 +5,9 @@ import {
 } from "@quintal/integrations/mobile/local";
 import type { CapshugClient } from "@capshug/client";
 import { createLocalCapshugClient } from "@capshug/client/local";
+import { randomUUID } from "expo-crypto";
 import type { Integrations } from "./integrations/startup.ts";
+import { deviceTimeZone } from "./server.ts";
 
 export function developmentIntegrations(): Integrations {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
@@ -19,6 +21,8 @@ export function developmentIntegrations(): Integrations {
 
 export function developmentClient(): CapshugClient {
   return createLocalCapshugClient({
+    newId: randomUUID,
+    timeZone: deviceTimeZone,
     deliverEmail: (mail) => console.info(`CAPSHUG_ACCOUNT_EMAIL ${JSON.stringify(mail)}`),
   });
 }

@@ -3,7 +3,7 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["*.ts", "src/**/*.spec.ts", "src/features/account/adapters/testing.ts"],
+  "include": ["*.ts", "src/**/*.spec.ts", "src/features/*/adapters/testing.ts"],
   "exclude": [],
   "files": ["../server/.wrangler/worker.d.ts"]
 }

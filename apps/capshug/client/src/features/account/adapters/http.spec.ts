@@ -5,7 +5,7 @@ import { createTestApp } from "@capshug/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import type { CapshugClient } from "../../../client.ts";
 import { CapshugApiError } from "../../../errors.ts";
-import { createCapshugClient } from "./http.ts";
+import { createCapshugClient } from "../../medicines/adapters/http.ts";
 import { rejectsWith, testCapshugAccount } from "./testing.ts";
 
 const url = "http://capshug.test";
@@ -25,7 +25,13 @@ afterAll(async () => server?.dispose());
 
 function device() {
   const session = memorySessionStore();
-  const client = createCapshugClient(url, { fetch: server.fetch, session, appOrigin: phoneOrigin });
+  const client = createCapshugClient(url, {
+    fetch: server.fetch,
+    session,
+    appOrigin: phoneOrigin,
+    newId: () => crypto.randomUUID(),
+    timeZone: () => "UTC",
+  });
   sessions.set(client, session);
   return client;
 }
@@ -56,7 +62,13 @@ testCapshugAccount("HTTP account with local D1", async (next) => {
 test("the phone keeps its session token and forgets it on sign-out", async () => {
   await server.reset();
   const session = memorySessionStore();
-  const client = createCapshugClient(url, { fetch: server.fetch, session, appOrigin: phoneOrigin });
+  const client = createCapshugClient(url, {
+    fetch: server.fetch,
+    session,
+    appOrigin: phoneOrigin,
+    newId: () => crypto.randomUUID(),
+    timeZone: () => "UTC",
+  });
   await client.signUp(ana);
   expect(await session.get()).toEqual(expect.any(String));
   await client.signOut();

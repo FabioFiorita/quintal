@@ -1,6 +1,9 @@
 import { localAuthenticatorCode, localPassword } from "@quintal/auth/client/local";
 import { expect, test } from "vitest";
-import { createLocalCapshugClient, type LocalCapshugClient } from "./local.ts";
+import {
+  createLocalCapshugClient,
+  type LocalCapshugClient,
+} from "../../medicines/adapters/local.ts";
 import { testCapshugAccount } from "./testing.ts";
 
 testCapshugAccount<LocalCapshugClient>("in-memory account", (mailbox) => {

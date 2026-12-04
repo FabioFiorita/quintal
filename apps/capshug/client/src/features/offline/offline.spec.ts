@@ -1,0 +1,151 @@
+import { createTestApp } from "@capshug/server/testing";
+import { memorySessionStore } from "@quintal/auth/client";
+import { onlineManager, type MutationOptions, type QueryClient } from "@tanstack/react-query";
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import type { CapshugClient } from "../../client.ts";
+import { CapshugApiError, CapshugOfflineError } from "../../errors.ts";
+import { sessionQueryOptions } from "../account/session.ts";
+import { dayQueryOptions } from "../doses/day.ts";
+import { skipDosesMutationOptions } from "../doses/skip-doses.ts";
+import { takeDosesMutationOptions } from "../doses/take-doses.ts";
+import { undoDosesMutationOptions } from "../doses/undo-doses.ts";
+import { createCapshugClient } from "../medicines/adapters/http.ts";
+import { daily } from "../medicines/adapters/testing.ts";
+import { medicinesQueryOptions } from "../medicines/medicines.ts";
+import { updateMedicineMutationOptions } from "../medicines/update-medicine.ts";
+import { keepOffline } from "./persist.ts";
+import { createCapshugQueryClient } from "./query-client.ts";
+import { memoryOfflineStorage } from "./testing.ts";
+
+const today = "2026-12-04";
+const clock = { now: "2026-12-04T10:00:00.000Z" };
+let server: Awaited<ReturnType<typeof createTestApp>>;
+let client: CapshugClient;
+let queryClient: QueryClient;
+
+beforeAll(async () => {
+  server = await createTestApp({ now: () => clock.now });
+});
+
+afterAll(async () => server?.dispose());
+
+beforeEach(async () => {
+  clock.now = "2026-12-04T10:00:00.000Z";
+  await server.reset();
+  client = createCapshugClient("http://capshug.test", {
+    fetch: server.fetch,
+    session: memorySessionStore(),
+    newId: () => crypto.randomUUID(),
+    timeZone: () => "America/Sao_Paulo",
+  });
+  await client.signUp({ email: "ana@example.com", password: "correct horse battery" });
+  queryClient = createCapshugQueryClient(client);
+});
+
+afterEach(() => {
+  onlineManager.setOnline(true);
+  queryClient.clear();
+});
+
+function run<Data, Variables, Context>(
+  options: MutationOptions<Data, Error, Variables, Context>,
+  variables: Variables,
+) {
+  return queryClient.getMutationCache().build(queryClient, options).execute(variables);
+}
+
+async function medicineWithTwoDoses() {
+  const made = await client.createMedicine({
+    id: client.newId(),
+    name: "Losartana",
+    form: "pill",
+    stock: 10,
+    schedules: [daily(client.newId(), ["08:00", "20:00"])],
+  });
+  await queryClient.fetchQuery(sessionQueryOptions(client));
+  const day = await queryClient.fetchQuery(dayQueryOptions(client, today));
+  const [morning, evening] = day.groups.flatMap(({ doses }) => doses);
+  return { made, morning: morning!, evening: evening! };
+}
+
+test("PLT-14: a dose taken offline shows as taken, waits on the phone, and is sent at the time it was taken", async () => {
+  const { made, morning } = await medicineWithTwoDoses();
+  const storage = memoryOfflineStorage();
+  const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+  onlineManager.setOnline(false);
+  const takenAt = "2026-12-04T11:03:00.000Z";
+  void run(takeDosesMutationOptions(client), {
+    doses: [{ id: morning.id, version: morning.version }],
+    takenAt,
+  }).catch(() => undefined);
+
+  await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(1));
+  const shown = queryClient.getQueryData(dayQueryOptions(client, today).queryKey);
+  expect(shown?.done).toMatchObject([
+    { id: morning.id, status: "taken", takenAt, timing: "on_time" },
+  ]);
+  expect(shown?.left).toBe(1);
+  stop();
+  queryClient.clear();
+
+  clock.now = "2026-12-04T13:00:00.000Z";
+  onlineManager.setOnline(true);
+  const reopened = createCapshugQueryClient(client);
+  const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
+  await vi.waitFor(() => expect(reopened.isMutating()).toBe(0));
+  stopReopened();
+  reopened.clear();
+  expect((await client.day(today)).done).toMatchObject([
+    { id: morning.id, status: "taken", takenAt },
+  ]);
+  expect((await client.listMedicines()).find(({ id }) => id === made.id)?.stock).toBe(9);
+});
+
+test("a skip waits offline too, but Undo needs a connection and changes nothing", async () => {
+  const { morning, evening } = await medicineWithTwoDoses();
+  onlineManager.setOnline(false);
+  const before = queryClient.getQueryData(dayQueryOptions(client, today).queryKey);
+  await expect(
+    run(undoDosesMutationOptions(client), { doses: [{ id: morning.id, version: 1 }] }),
+  ).rejects.toBeInstanceOf(CapshugOfflineError);
+  expect(queryClient.getQueryData(dayQueryOptions(client, today).queryKey)).toEqual(before);
+
+  const skip = run(skipDosesMutationOptions(client), {
+    doses: [{ id: evening.id, version: evening.version }],
+  });
+  await vi.waitFor(() => expect(queryClient.isMutating()).toBe(1));
+  onlineManager.setOnline(true);
+  expect((await skip).doses).toMatchObject([{ id: evening.id, status: "skipped" }]);
+});
+
+test("a dose changed on another device puts Today back and marks it to load the other device's answer", async () => {
+  const { morning } = await medicineWithTwoDoses();
+  await client.skipDoses({ doses: [{ id: morning.id, version: morning.version }] });
+  const taking = run(takeDosesMutationOptions(client), {
+    doses: [{ id: morning.id, version: morning.version }],
+    takenAt: clock.now,
+  });
+  await expect(taking).rejects.toMatchObject({ status: 409, body: { error: "dose_changed" } });
+  const { queryKey } = dayQueryOptions(client, today);
+  expect(queryClient.getQueryData(queryKey)?.done).toEqual([]);
+  expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true);
+  const reloaded = await queryClient.fetchQuery(dayQueryOptions(client, today));
+  expect(reloaded.done).toMatchObject([{ id: morning.id, status: "skipped" }]);
+});
+
+test("an edit made on an old version answers medicine_changed and marks the medicines to load again", async () => {
+  const { made } = await medicineWithTwoDoses();
+  await queryClient.fetchQuery(medicinesQueryOptions(client));
+  await client.updateMedicine(made.id, { version: made.version, name: "Losartana potássica" });
+  const editing = run(updateMedicineMutationOptions(client), {
+    medicineId: made.id,
+    changes: { version: made.version, name: "Lost edit" },
+  });
+  await expect(editing).rejects.toBeInstanceOf(CapshugApiError);
+  await expect(editing).rejects.toMatchObject({ status: 409, body: { error: "medicine_changed" } });
+  const { queryKey } = medicinesQueryOptions(client);
+  expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true);
+  expect(await queryClient.fetchQuery(medicinesQueryOptions(client))).toMatchObject([
+    { id: made.id, name: "Losartana potássica", version: 2 },
+  ]);
+});
