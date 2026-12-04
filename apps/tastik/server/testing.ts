@@ -6,6 +6,10 @@ import { accountStore, createAuth, type AccountEmail } from "@quintal/auth/serve
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
 import { listStore } from "./src/features/lists/store.ts";
+import type { InvitationEmail } from "./src/features/sharing/domain.ts";
+import { invitationEmails } from "./src/features/sharing/email.ts";
+import { sharingStore } from "./src/features/sharing/store.ts";
+import type { Email } from "@quintal/email";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 
 export const testOrigin = "http://tastik.test";
@@ -24,6 +28,11 @@ export async function createTestApp(
     const store = createLocalRevenueCat();
     store.subscribeEveryone = true;
     const lists = listStore(db);
+    const invitations: (Email & Pick<InvitationEmail, "locale">)[] = [];
+    const sendInvitation = (message: InvitationEmail) =>
+      invitationEmails(async (email) => {
+        invitations.push({ ...email, locale: message.locale });
+      }, testOrigin)(message);
     const auth = createAuth({
       issuer: "Tastik",
       database: accountStore(db),
@@ -38,6 +47,8 @@ export async function createTestApp(
       auth,
       allowAuthAttempt: rateLimits.allowAuthAttempt,
       lists,
+      sharing: sharingStore(db),
+      sendInvitation,
       now: overrides.now ?? (() => new Date().toISOString()),
       accountId: auth.accountId,
       allowChange: rateLimits.allowChange,
@@ -52,6 +63,7 @@ export async function createTestApp(
       blocked: rateLimits.blocked,
       store,
       lastEmail: emails.last,
+      invitationsTo: (email: string) => invitations.filter((message) => message.to === email),
       async rowsIn(
         table:
           | "lists"
@@ -60,12 +72,15 @@ export async function createTestApp(
           | "account_preferences"
           | "session"
           | "user"
-          | "subscriptions",
+          | "subscriptions"
+          | "list_members"
+          | "list_invitations",
       ) {
         return database.rowsIn(table);
       },
       async reset() {
         emails.clear();
+        invitations.length = 0;
         rateLimits.reset();
         store.reset();
         store.subscribeEveryone = true;

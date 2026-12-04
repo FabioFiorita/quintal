@@ -6,10 +6,29 @@ import { listQueryOptions } from "../list.ts";
 import { moveItemMutationOptions } from "../move-item.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
 import { TastikApiError } from "../../../errors.ts";
-import { createLocalTastikClient } from "./local.ts";
+import { localPassword } from "@quintal/auth/client/local";
+import { createLocalTastikClient, createLocalTastikWorld } from "./local.ts";
+import { testTastikSharing } from "./sharing-testing.ts";
 import { testTastikClient } from "./testing.ts";
 
 testTastikClient("in-memory client", createLocalTastikClient);
+
+testTastikSharing("in-memory clients sharing one world", (sources) => {
+  const world = createLocalTastikWorld();
+  return {
+    async person(account, name) {
+      return createLocalTastikClient({ ...sources, world, account, name });
+    },
+    async unverified(email) {
+      const client = createLocalTastikClient({ ...sources, world, account: null });
+      await client.signUp({ email, password: localPassword });
+      return {
+        client,
+        verify: async () => client.openLink(client.lastEmail(email, "verify_email")?.link ?? ""),
+      };
+    },
+  };
+});
 
 const queryClient = new QueryClient();
 afterEach(() => queryClient.clear());

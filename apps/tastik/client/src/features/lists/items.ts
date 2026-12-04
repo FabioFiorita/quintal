@@ -65,6 +65,7 @@ export interface ItemRecord {
   readonly notes: string;
   readonly url: string | null;
   readonly tagId: string | null;
+  readonly addedBy: string | null;
   readonly version: number;
   readonly done: boolean | null;
   readonly count: number | null;
@@ -76,8 +77,8 @@ export interface ItemRecord {
 }
 
 export function itemOf(record: ItemRecord): Item {
-  const { id, listId, name, notes, url, tagId, version, createdAt, updatedAt } = record;
-  const base = { id, listId, name, notes, url, tagId, version, createdAt, updatedAt };
+  const { id, listId, name, notes, url, tagId, addedBy, version, createdAt, updatedAt } = record;
+  const base = { id, listId, name, notes, url, tagId, addedBy, version, createdAt, updatedAt };
   const done = record.done ?? false;
   switch (record.kind) {
     case "simple":
@@ -104,7 +105,8 @@ export function itemOf(record: ItemRecord): Item {
 
 export function recordOf(item: Item, previous?: ItemRecord): ItemRecord {
   const kept = previous ?? { done: null, count: null, step: null, amount: null, stage: null };
-  const { id, listId, kind, name, notes, url, tagId, version, createdAt, updatedAt } = item;
+  const { id, listId, kind, name, notes, url, tagId, addedBy, version, createdAt, updatedAt } =
+    item;
   const base = {
     ...kept,
     id,
@@ -114,6 +116,7 @@ export function recordOf(item: Item, previous?: ItemRecord): ItemRecord {
     notes,
     url,
     tagId,
+    addedBy,
     version,
     createdAt,
     updatedAt,
@@ -199,6 +202,7 @@ export function newItem(
   list: Pick<List, "id" | "kind">,
   input: CreateItem,
   createdAt: string,
+  addedBy: string | null,
 ): Item {
   const { id, kind: requested, name, ...fields } = input;
   const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
@@ -209,6 +213,7 @@ export function newItem(
     notes: "",
     url: null,
     tagId: null,
+    addedBy,
     version: 1,
     createdAt,
     updatedAt: createdAt,

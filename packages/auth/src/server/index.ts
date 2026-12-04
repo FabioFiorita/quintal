@@ -1,7 +1,9 @@
 export { createAuth, type Auth, type AuthOptions } from "./auth.ts";
 export {
   accountEmails,
+  localeFrom,
   type AccountEmail,
+  type AccountEmailLocale,
   type AccountEmailWording,
   type SendAccountEmail,
   type TranslateAccountEmail,

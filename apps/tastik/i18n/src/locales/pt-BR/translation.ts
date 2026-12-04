@@ -391,6 +391,9 @@ export default {
   "verifyEmail.subject": "Confirme seu e-mail no Tastik",
   "verifyEmail.body":
     "Abra este link para confirmar o seu e-mail no Tastik:\n\n{{link}}\n\nSe você não criou uma conta no Tastik, pode ignorar este e-mail.",
+  "invitationEmail.subject": '{{from}} compartilhou "{{list}}" com você no Tastik',
+  "invitationEmail.body":
+    '{{from}} convidou você para a lista "{{list}}" no Tastik. Para aceitar, entre ou crie uma conta com este e-mail:\n\n{{link}}\n\nSe você não conhece {{from}}, pode ignorar este e-mail.',
   "resetEmail.subject": "Redefina sua senha do Tastik",
   "resetEmail.body":
     "Abra este link para criar uma senha nova no Tastik. Ele vale uma vez, por 1 hora:\n\n{{link}}\n\nSe você não pediu, pode ignorar este e-mail. Sua senha continua a mesma.",

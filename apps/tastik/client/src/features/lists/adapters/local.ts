@@ -11,10 +11,14 @@ import {
   tagSchema,
   duplicateItemSchema,
   duplicateListSchema,
+  invitationSchema,
+  invitationsSchema,
+  inviteSchema,
   listPreferencesSchema,
   newAccountPreferences,
   newListDefaults,
   newListPreferences,
+  receivedInvitationsSchema,
   updateAccountPreferencesSchema,
   updateListPreferencesSchema,
   itemSchema,
@@ -35,7 +39,10 @@ import {
   type Tag,
   type DuplicateItem,
   type DuplicateList,
+  type Invitation,
+  type Invite,
   type ListPreferences,
+  type Member,
   type UpdateAccountPreferences,
   type UpdateListPreferences,
   type Item,
@@ -77,6 +84,7 @@ export interface TastikClientSources {
     itemsPerList: number;
     tagsPerList: number;
     searchResults: number;
+    collaboratorsPerList: number;
   };
 }
 
@@ -84,17 +92,47 @@ export interface ListSeed extends Omit<CreateList, "id"> {
   readonly items?: readonly Omit<CreateItem, "id">[];
 }
 
+interface Person {
+  readonly id: string;
+  readonly email: string;
+  readonly name: string;
+  readonly emailVerified: boolean;
+}
+
+type StoredList = Omit<
+  ListDetail,
+  "itemCount" | "doneCount" | "items" | "tags" | "preferences" | "members" | "role" | "shared"
+> & {
+  readonly owner: string;
+  readonly editors: readonly { readonly id: string; readonly joinedAt: string }[];
+  readonly invitations: readonly Invitation[];
+  readonly records: readonly ItemRecord[];
+  readonly tags: readonly Tag[];
+  readonly preferences: Readonly<Record<string, ListPreferences>>;
+};
+
+export interface LocalTastikWorld {
+  lists: StoredList[];
+  readonly people: Map<string, Person>;
+  readonly newAccountId: () => string;
+}
+
+export function createLocalTastikWorld(): LocalTastikWorld {
+  let accounts = 0;
+  return {
+    lists: [],
+    people: new Map(),
+    newAccountId: () => `local-${(accounts += 1)}`,
+  };
+}
+
 export interface LocalTastikClientOptions
   extends Partial<TastikClientSources>, LocalAccountOptions, LocalSubscriptionOptions {
   readonly lists?: readonly ListSeed[];
+  readonly world?: LocalTastikWorld;
 }
 
 type Operation = keyof TastikClient;
-type StoredList = Omit<ListDetail, "itemCount" | "doneCount" | "items" | "tags" | "preferences"> & {
-  readonly records: readonly ItemRecord[];
-  readonly tags: readonly Tag[];
-  readonly preferences?: ListPreferences;
-};
 
 function fail(status: number, error: ApiErrorCode): never {
   throw new TastikApiError(status, { error });
@@ -122,14 +160,23 @@ function localId() {
   );
 }
 
+function emailKey(email: string) {
+  return email.trim().toLowerCase();
+}
+
+function canOpen(list: StoredList, accountId: string) {
+  return list.owner === accountId || list.editors.some((editor) => editor.id === accountId);
+}
+
 export function createLocalTastikClient(options: LocalTastikClientOptions = {}) {
   const now = () => options.now?.() ?? new Date().toISOString();
   const newId = () => options.newId?.() ?? localId();
   const { listsPerAccount, itemsPerList } = options.limits ?? limits;
   const tagsPerList = options.limits?.tagsPerList ?? limits.tagsPerList;
   const searchResults = options.limits?.searchResults ?? limits.searchResults;
-  let lists: StoredList[] = [];
-  let preferences: AccountPreferences = newAccountPreferences;
+  const collaboratorsPerList = options.limits?.collaboratorsPerList ?? limits.collaboratorsPerList;
+  const world = options.world ?? createLocalTastikWorld();
+  const preferencesByAccount = new Map<string, AccountPreferences>();
   const nextCall = new Map<Operation, () => Promise<void>>();
 
   function setNext(operation: Operation, action: () => Promise<void>) {
@@ -144,20 +191,43 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   }
 
   const account = localAccount(
-    options,
+    { ...options, newAccountId: options.newAccountId ?? world.newAccountId },
     { ...tastikAccount, origin: "http://tastik.local" },
     runNext,
   );
   const subscription = localSubscription(options, runNext, () => account.requireAccount());
 
-  async function begin(operation: Operation) {
-    await runNext(operation);
-    account.requireAccount();
-    subscription.requireSubscription();
+  function signedIn(): Person {
+    const person = account.signedInAccount();
+    world.people.set(person.id, person);
+    return person;
   }
 
-  function findList(listId: string) {
-    return lists.find((list) => list.id === listId) ?? fail(404, "list_not_found");
+  async function begin(operation: Operation) {
+    await runNext(operation);
+    const person = signedIn();
+    subscription.requireSubscription();
+    return person;
+  }
+
+  function personOf(accountId: string): Person {
+    return (
+      world.people.get(accountId) ?? { id: accountId, email: "", name: "", emailVerified: false }
+    );
+  }
+
+  function visibleTo(me: Person) {
+    return world.lists.filter((list) => canOpen(list, me.id));
+  }
+
+  function findList(me: Person, listId: string) {
+    const list = world.lists.find((entry) => entry.id === listId);
+    return list && canOpen(list, me.id) ? list : fail(404, "list_not_found");
+  }
+
+  function ownersList(me: Person, listId: string) {
+    const list = findList(me, listId);
+    return list.owner === me.id ? list : fail(403, "forbidden");
   }
 
   function findItem(list: StoredList, itemId: string) {
@@ -165,21 +235,42 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     return record ? itemOf(record) : fail(404, "item_not_found");
   }
 
-  function detail({ records, tags, preferences: chosen, ...list }: StoredList): ListDetail {
+  function members(list: StoredList): Member[] {
+    const member = (id: string, role: Member["role"]) => {
+      const { email, name } = personOf(id);
+      return { id, email, name, role };
+    };
+    return [
+      member(list.owner, "owner"),
+      ...list.editors.map((editor) => member(editor.id, "editor")),
+    ];
+  }
+
+  function detail(me: Person, list: StoredList): ListDetail {
+    const { records, tags, preferences: chosen, owner, editors, invitations, ...settings } = list;
     return counted({
-      ...list,
+      ...settings,
+      role: owner === me.id ? "owner" : "editor",
+      shared: editors.length > 0 || invitations.length > 0,
       items: records.map(itemOf),
       tags: [...tags].sort((a, b) =>
         a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase()),
       ),
-      preferences: chosen ?? newListPreferences,
+      preferences: chosen[me.id] ?? newListPreferences,
+      members: members(list),
       itemCount: 0,
       doneCount: 0,
     });
   }
 
-  function summary(list: StoredList): List {
-    const { items: _items, tags: _tags, preferences: _preferences, ...rest } = detail(list);
+  function summary(me: Person, list: StoredList): List {
+    const {
+      items: _items,
+      tags: _tags,
+      preferences: _preferences,
+      members: _members,
+      ...rest
+    } = detail(me, list);
     return rest;
   }
 
@@ -193,13 +284,17 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   }
 
   function replaceList(next: StoredList) {
-    lists = lists.map((list) => (list.id === next.id ? next : list));
+    world.lists = world.lists.map((list) => (list.id === next.id ? next : list));
   }
 
-  function createList(input: CreateList): List {
+  function ownedCount(me: Person) {
+    return world.lists.filter((list) => list.owner === me.id).length;
+  }
+
+  function createList(me: Person, input: CreateList): List {
     const { id, name, kind, showTotal, ...settings } = parse(createListSchema, input);
-    if (lists.length >= listsPerAccount) fail(409, "list_limit_reached");
-    if (lists.some((list) => list.id === id)) fail(409, "id_taken");
+    if (ownedCount(me) >= listsPerAccount) fail(409, "list_limit_reached");
+    if (world.lists.some((list) => list.id === id)) fail(409, "id_taken");
     const createdAt = now();
     const list: StoredList = {
       id,
@@ -210,11 +305,15 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       showTotal: showTotal ?? kind === "calculator",
       createdAt,
       updatedAt: createdAt,
+      owner: me.id,
+      editors: [],
+      invitations: [],
       records: [],
       tags: [],
+      preferences: {},
     };
-    lists = [list, ...lists];
-    return checked(listSchema, summary(list));
+    world.lists = [list, ...world.lists];
+    return checked(listSchema, summary(me, list));
   }
 
   function requireTag(list: StoredList, tagId: string | null | undefined) {
@@ -227,14 +326,14 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   }
 
   function replayedAdd(list: StoredList, itemId: string) {
-    const owner = lists.find((entry) => entry.records.some((record) => record.id === itemId));
+    const owner = world.lists.find((entry) => entry.records.some((record) => record.id === itemId));
     if (!owner) return undefined;
     if (owner.id !== list.id) fail(409, "id_taken");
     return findItem(list, itemId);
   }
 
-  function createItem(listId: string, input: CreateItem): Item {
-    const list = findList(listId);
+  function createItem(me: Person, listId: string, input: CreateItem): Item {
+    const list = findList(me, listId);
     const { id, kind: requested, name, ...fields } = parse(createItemSchema, input);
     const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
     if (list.kind !== "multi" && kind !== list.kind) fail(400, "item_kind_not_allowed");
@@ -244,28 +343,72 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     if (replayed) return checked(itemSchema, replayed);
     if (list.records.length >= itemsPerList) fail(409, "item_limit_reached");
     const createdAt = now();
-    const created = newItem(list, { id, kind, name, ...fields }, createdAt);
+    const created = newItem(list, { id, kind, name, ...fields }, createdAt, me.id);
     replaceList({ ...list, updatedAt: createdAt, records: [...list.records, recordOf(created)] });
     return checked(itemSchema, created);
   }
 
-  for (const seed of [...(options.lists ?? [])].reverse()) {
-    const { items = [], ...input } = seed;
-    const list = createList({ id: newId(), ...input });
-    for (const item of items) createItem(list.id, { id: newId(), ...item });
+  function invitationFor(me: Person, invitationId: string) {
+    const list = world.lists.find((entry) =>
+      entry.invitations.some(
+        (invitation) => invitation.id === invitationId && invitation.email === emailKey(me.email),
+      ),
+    );
+    return list ?? fail(404, "invitation_not_found");
+  }
+
+  function withoutInvitation(list: StoredList, invitationId: string): StoredList {
+    return {
+      ...list,
+      invitations: list.invitations.filter((invitation) => invitation.id !== invitationId),
+    };
+  }
+
+  function withoutEditors(list: StoredList, leaving: (accountId: string) => boolean) {
+    const preferences = Object.fromEntries(
+      Object.entries(list.preferences).filter(([accountId]) => !leaving(accountId)),
+    );
+    return { ...list, editors: list.editors.filter((editor) => !leaving(editor.id)), preferences };
+  }
+
+  const seedOwner = account.accountFor(options.account ?? "you@example.com");
+  if (seedOwner) world.people.set(seedOwner.id, seedOwner);
+  if (seedOwner && options.lists?.length) {
+    const owner = seedOwner;
+    for (const seed of [...options.lists].reverse()) {
+      const { items = [], ...input } = seed;
+      const list = createList(owner, { id: newId(), ...input });
+      for (const item of items) createItem(owner, list.id, { id: newId(), ...item });
+    }
   }
 
   return {
     newId,
     ...account.methods,
     ...subscription.methods,
+    async changeName(input: Parameters<TastikClient["changeName"]>[0]) {
+      const session = await account.methods.changeName(input);
+      signedIn();
+      return session;
+    },
     async deleteAccount() {
+      const me = signedIn();
       await account.methods.deleteAccount();
-      lists = [];
-      preferences = newAccountPreferences;
+      world.lists = world.lists
+        .filter((list) => list.owner !== me.id)
+        .map((list) => ({
+          ...withoutEditors(list, (accountId) => accountId === me.id),
+          records: list.records.map((record) =>
+            record.addedBy === me.id ? { ...record, addedBy: null } : record,
+          ),
+        }));
+      world.people.delete(me.id);
+      preferencesByAccount.delete(me.id);
     },
     lastEmail: account.lastEmail,
-    openLink: account.openLink,
+    openLink: async (link: string) => {
+      await account.openLink(link);
+    },
     subscribe: subscription.subscribe,
     holdNext(operation: Operation) {
       let resolve = () => {};
@@ -280,24 +423,27 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     async listLists(signal?: AbortSignal) {
       stopIfAborted(signal);
-      await begin("listLists");
+      const me = await begin("listLists");
       stopIfAborted(signal);
-      const newest = [...lists].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      return checked(listsSchema, newest.map(summary));
+      const newest = visibleTo(me).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      return checked(
+        listsSchema,
+        newest.map((list) => summary(me, list)),
+      );
     },
     async getList(listId: string, signal?: AbortSignal) {
       stopIfAborted(signal);
-      await begin("getList");
+      const me = await begin("getList");
       stopIfAborted(signal);
-      return checked(listDetailSchema, detail(findList(listId)));
+      return checked(listDetailSchema, detail(me, findList(me, listId)));
     },
     async createList(input: CreateList) {
-      await begin("createList");
-      return createList(input);
+      const me = await begin("createList");
+      return createList(me, input);
     },
     async updateList(listId: string, input: UpdateList) {
-      await begin("updateList");
-      const list = findList(listId);
+      const me = await begin("updateList");
+      const list = ownersList(me, listId);
       const changes = parse(updateListSchema, input);
       const updatedAt = now();
       const kind = changes.kind ?? list.kind;
@@ -312,63 +458,76 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       );
       const next = { ...list, ...defined, kind, records, updatedAt };
       replaceList(next);
-      return checked(listSchema, summary(next));
+      return checked(listSchema, summary(me, next));
     },
     async duplicateList(listId: string, input: DuplicateList) {
-      await begin("duplicateList");
-      const source = findList(listId);
+      const me = await begin("duplicateList");
+      const source = findList(me, listId);
       const { id, name } = parse(duplicateListSchema, input);
-      if (lists.length >= listsPerAccount) fail(409, "list_limit_reached");
-      if (lists.some((list) => list.id === id)) fail(409, "id_taken");
+      if (ownedCount(me) >= listsPerAccount) fail(409, "list_limit_reached");
+      if (world.lists.some((list) => list.id === id)) fail(409, "id_taken");
       const createdAt = now();
       const tagIds = new Map(source.tags.map((tag) => [tag.id, newId()]));
+      const chosen = source.preferences[me.id];
       const copy: StoredList = {
         ...source,
         id,
         name,
         createdAt,
         updatedAt: createdAt,
+        owner: me.id,
+        editors: [],
+        invitations: [],
+        preferences: chosen ? { [me.id]: chosen } : {},
         tags: source.tags.map((tag) => ({ ...tag, id: tagIds.get(tag.id)! })),
         records: source.records.map((record) => ({
           ...record,
           id: newId(),
           listId: id,
+          addedBy: null,
           tagId: record.tagId === null ? null : (tagIds.get(record.tagId) ?? null),
         })),
       };
-      lists = [copy, ...lists];
-      return checked(listSchema, summary(copy));
+      world.lists = [copy, ...world.lists];
+      return checked(listSchema, summary(me, copy));
     },
     async updateListPreferences(listId: string, input: UpdateListPreferences) {
-      await begin("updateListPreferences");
-      const list = findList(listId);
+      const me = await begin("updateListPreferences");
+      const list = findList(me, listId);
       const changes = parse(updateListPreferencesSchema, input);
-      const next = { ...(list.preferences ?? newListPreferences), ...changes };
-      replaceList({ ...list, preferences: next });
+      const next = { ...(list.preferences[me.id] ?? newListPreferences), ...changes };
+      replaceList({ ...list, preferences: { ...list.preferences, [me.id]: next } });
       return checked(listPreferencesSchema, next);
     },
     async preferences(signal?: AbortSignal) {
       stopIfAborted(signal);
-      await begin("preferences");
-      return checked(accountPreferencesSchema, preferences);
+      const me = await begin("preferences");
+      return checked(
+        accountPreferencesSchema,
+        preferencesByAccount.get(me.id) ?? newAccountPreferences,
+      );
     },
     async updatePreferences(input: UpdateAccountPreferences) {
-      await begin("updatePreferences");
-      preferences = { ...preferences, ...parse(updateAccountPreferencesSchema, input) };
-      return checked(accountPreferencesSchema, preferences);
+      const me = await begin("updatePreferences");
+      const next = {
+        ...(preferencesByAccount.get(me.id) ?? newAccountPreferences),
+        ...parse(updateAccountPreferencesSchema, input),
+      };
+      preferencesByAccount.set(me.id, next);
+      return checked(accountPreferencesSchema, next);
     },
     async deleteList(listId: string) {
-      await begin("deleteList");
-      findList(listId);
-      lists = lists.filter((list) => list.id !== listId);
+      const me = await begin("deleteList");
+      ownersList(me, listId);
+      world.lists = world.lists.filter((list) => list.id !== listId);
     },
     async createItem(listId: string, input: CreateItem) {
-      await begin("createItem");
-      return createItem(listId, input);
+      const me = await begin("createItem");
+      return createItem(me, listId, input);
     },
     async updateItem(listId: string, itemId: string, input: UpdateItem) {
-      await begin("updateItem");
-      const list = findList(listId);
+      const me = await begin("updateItem");
+      const list = findList(me, listId);
       const record = list.records.find((entry) => entry.id === itemId);
       if (!record) fail(404, "item_not_found");
       const changes = parse(updateItemSchema, input);
@@ -393,24 +552,24 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(itemSchema, converted);
     },
     async moveItem(listId: string, itemId: string, input: MoveItem) {
-      await begin("moveItem");
-      const list = findList(listId);
+      const me = await begin("moveItem");
+      const list = findList(me, listId);
       const item = findItem(list, itemId);
       const move = parse(moveItemSchema, input);
       if (move.stage !== undefined && item.kind !== "kanban") fail(400, "invalid_input");
       if (move.before === itemId) fail(400, "invalid_input");
       if (move.before !== null) findItem(list, move.before);
       const updatedAt = now();
-      const items = moved(detail(list).items, itemId, move).map((entry) =>
+      const items = moved(detail(me, list).items, itemId, move).map((entry) =>
         entry.id === itemId ? { ...entry, updatedAt } : entry,
       );
       const next = withItems(list, items, updatedAt);
       replaceList(next);
-      return checked(listDetailSchema, detail(next));
+      return checked(listDetailSchema, detail(me, next));
     },
     async duplicateItem(listId: string, itemId: string, input: DuplicateItem) {
-      await begin("duplicateItem");
-      const list = findList(listId);
+      const me = await begin("duplicateItem");
+      const list = findList(me, listId);
       const index = list.records.findIndex((record) => record.id === itemId);
       const record = list.records[index];
       if (!record) fail(404, "item_not_found");
@@ -423,6 +582,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       const copy = {
         ...(source.kind === "kanban" ? source : { ...source, done: false }),
         id,
+        addedBy: me.id,
         version: 1,
         createdAt,
         updatedAt: createdAt,
@@ -433,22 +593,28 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(itemSchema, copy);
     },
     async bulkItems(listId: string, input: BulkItems) {
-      await begin("bulkItems");
-      const list = findList(listId);
+      const me = await begin("bulkItems");
+      const list = findList(me, listId);
       const change = parse(bulkItemsSchema, input);
       if (change.action === "tag") requireTag(list, change.tagId);
       const updatedAt = now();
-      const next = withItems(list, bulkChanged(detail(list).items, change, updatedAt), updatedAt);
+      const next = withItems(
+        list,
+        bulkChanged(detail(me, list).items, change, updatedAt),
+        updatedAt,
+      );
       replaceList(next);
-      return checked(listDetailSchema, detail(next));
+      return checked(listDetailSchema, detail(me, next));
     },
     async createTag(listId: string, input: CreateTag) {
-      await begin("createTag");
-      const list = findList(listId);
+      const me = await begin("createTag");
+      const list = findList(me, listId);
       const { id, name } = parse(createTagSchema, input);
       const replayed = list.tags.find((tag) => tag.id === id);
       if (replayed) return checked(tagSchema, replayed);
-      if (lists.some((entry) => entry.tags.some((tag) => tag.id === id))) fail(409, "id_taken");
+      if (world.lists.some((entry) => entry.tags.some((tag) => tag.id === id))) {
+        fail(409, "id_taken");
+      }
       if (list.tags.some((tag) => sameName(tag.name, name))) fail(409, "tag_name_taken");
       if (list.tags.length >= tagsPerList) fail(409, "tag_limit_reached");
       const tag = { id, name };
@@ -456,8 +622,8 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(tagSchema, tag);
     },
     async renameTag(listId: string, tagId: string, input: RenameTag) {
-      await begin("renameTag");
-      const list = findList(listId);
+      const me = await begin("renameTag");
+      const list = findList(me, listId);
       const { name } = parse(renameTagSchema, input);
       requireTag(list, tagId);
       if (list.tags.some((tag) => tag.id !== tagId && sameName(tag.name, name))) {
@@ -472,8 +638,8 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(tagSchema, tag);
     },
     async deleteTag(listId: string, tagId: string) {
-      await begin("deleteTag");
-      const list = findList(listId);
+      const me = await begin("deleteTag");
+      const list = findList(me, listId);
       requireTag(list, tagId);
       const updatedAt = now();
       replaceList({
@@ -487,7 +653,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     async search(text: string, signal?: AbortSignal) {
       stopIfAborted(signal);
-      await begin("search");
+      const me = await begin("search");
       const { q } = parse(searchQuerySchema, { q: text });
       const needle = q.toLocaleLowerCase();
       const has = (value: string) => value.toLocaleLowerCase().includes(needle);
@@ -500,6 +666,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       });
       const byName = (a: { name: string }, b: { name: string }) =>
         a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase());
+      const lists = visibleTo(me);
       const all: SearchResult[] = [
         ...[...lists]
           .filter((list) => has(list.name))
@@ -524,14 +691,101 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       });
     },
     async deleteItem(listId: string, itemId: string) {
-      await begin("deleteItem");
-      const list = findList(listId);
+      const me = await begin("deleteItem");
+      const list = findList(me, listId);
       findItem(list, itemId);
       replaceList({
         ...list,
         updatedAt: now(),
         records: list.records.filter((record) => record.id !== itemId),
       });
+    },
+    async receivedInvitations(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      const me = await begin("receivedInvitations");
+      if (!me.emailVerified) return [];
+      const email = emailKey(me.email);
+      const received = world.lists.flatMap((list) =>
+        list.invitations
+          .filter((invitation) => invitation.email === email)
+          .map((invitation) => {
+            const owner = personOf(list.owner);
+            const { id, name, kind, icon, color } = list;
+            return {
+              id: invitation.id,
+              createdAt: invitation.createdAt,
+              list: { id, name, kind, icon, color },
+              from: { name: owner.name, email: owner.email },
+            };
+          }),
+      );
+      return checked(
+        receivedInvitationsSchema,
+        received.sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+      );
+    },
+    async acceptInvitation(invitationId: string) {
+      const me = await begin("acceptInvitation");
+      const list = invitationFor(me, invitationId);
+      if (!me.emailVerified) fail(403, "email_not_verified");
+      const joined = canOpen(list, me.id)
+        ? list.editors
+        : [...list.editors, { id: me.id, joinedAt: now() }];
+      const next = { ...withoutInvitation(list, invitationId), editors: joined };
+      replaceList(next);
+      return checked(listSchema, summary(me, next));
+    },
+    async declineInvitation(invitationId: string) {
+      const me = await begin("declineInvitation");
+      replaceList(withoutInvitation(invitationFor(me, invitationId), invitationId));
+    },
+    async invite(listId: string, input: Invite) {
+      const me = await begin("invite");
+      const list = ownersList(me, listId);
+      if (!me.emailVerified) fail(403, "email_not_verified");
+      const email = emailKey(parse(inviteSchema, input).email);
+      const onList = members(list).some((member) => emailKey(member.email) === email);
+      if (onList) fail(409, "already_on_list");
+      const existing = list.invitations.find((invitation) => invitation.email === email);
+      if (existing) return checked(invitationSchema, existing);
+      if (list.editors.length + list.invitations.length >= collaboratorsPerList) {
+        fail(409, "collaborator_limit_reached");
+      }
+      const invitation = { id: newId(), email, createdAt: now() };
+      replaceList({ ...list, invitations: [...list.invitations, invitation] });
+      return checked(invitationSchema, invitation);
+    },
+    async pendingInvitations(listId: string, signal?: AbortSignal) {
+      stopIfAborted(signal);
+      const me = await begin("pendingInvitations");
+      return checked(invitationsSchema, ownersList(me, listId).invitations);
+    },
+    async cancelInvitation(listId: string, invitationId: string) {
+      const me = await begin("cancelInvitation");
+      const list = ownersList(me, listId);
+      if (!list.invitations.some((invitation) => invitation.id === invitationId)) {
+        fail(404, "invitation_not_found");
+      }
+      replaceList(withoutInvitation(list, invitationId));
+    },
+    async removeCollaborator(listId: string, accountId: string) {
+      const me = await begin("removeCollaborator");
+      const list = ownersList(me, listId);
+      if (!list.editors.some((editor) => editor.id === accountId)) {
+        fail(404, "collaborator_not_found");
+      }
+      replaceList(withoutEditors(list, (editor) => editor === accountId));
+    },
+    async leaveList(listId: string) {
+      const me = await begin("leaveList");
+      const list = findList(me, listId);
+      if (list.owner === me.id) fail(403, "forbidden");
+      replaceList(withoutEditors(list, (editor) => editor === me.id));
+    },
+    async stopSharing(listId: string) {
+      const me = await begin("stopSharing");
+      const list = ownersList(me, listId);
+      replaceList({ ...withoutEditors(list, (accountId) => accountId !== me.id), invitations: [] });
     },
   } satisfies TastikClient & {
     holdNext(operation: Operation): () => void;

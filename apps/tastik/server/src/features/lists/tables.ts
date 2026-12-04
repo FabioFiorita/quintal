@@ -58,6 +58,7 @@ export const items = sqliteTable(
     url: text(),
     version: integer().notNull().default(1),
     tagId: text("tag_id"),
+    addedBy: text("added_by"),
   },
   (table) => [
     index("items_list_position").on(table.listId, table.position, table.sequence),

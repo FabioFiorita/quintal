@@ -31,6 +31,7 @@ export type ListColor =
   | "violet"
   | "pink";
 export type ItemSort = "manual" | ListSort;
+export type Role = "owner" | "editor";
 
 export interface List {
   id: string;
@@ -60,9 +61,21 @@ export interface AccountPreferences {
   lastListId: string | null;
 }
 
-export interface ListSummary extends List {
+export interface ListAccess extends List {
+  role: Role;
+  shared: boolean;
+}
+
+export interface ListSummary extends ListAccess {
   itemCount: number;
   doneCount: number;
+}
+
+export interface Member {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
 }
 
 interface ItemBase {
@@ -72,6 +85,7 @@ interface ItemBase {
   notes: string;
   url: string | null;
   tagId: string | null;
+  addedBy: string | null;
   version: number;
   createdAt: string;
   updatedAt: string;
@@ -92,6 +106,7 @@ export interface ListDetail extends ListSummary {
   items: Item[];
   tags: Tag[];
   preferences: ListPreferences;
+  members: Member[];
 }
 
 export interface ItemRecord {
@@ -102,6 +117,7 @@ export interface ItemRecord {
   notes: string;
   url: string | null;
   tagId: string | null;
+  addedBy: string | null;
   version: number;
   done: boolean | null;
   count: number | null;
@@ -137,7 +153,13 @@ export type ListsErrorCode =
   | "item_changed"
   | "tag_not_found"
   | "tag_name_taken"
-  | "tag_limit_reached";
+  | "tag_limit_reached"
+  | "forbidden"
+  | "email_not_verified"
+  | "invitation_not_found"
+  | "collaborator_not_found"
+  | "already_on_list"
+  | "collaborator_limit_reached";
 
 export class ListsError extends Error {
   readonly code: ListsErrorCode;
@@ -155,6 +177,7 @@ export interface ListRules {
     itemsPerList: number;
     tagsPerList: number;
     searchResults: number;
+    collaboratorsPerList: number;
   };
   newListDefaults: ListSettings;
   newListPreferences: ListPreferences;
@@ -170,8 +193,9 @@ export interface ListRules {
 }
 
 export interface ListStore {
-  lists(ownerId: string): Promise<ListSummary[]>;
-  list(ownerId: string, listId: string): Promise<List | undefined>;
+  lists(accountId: string): Promise<ListSummary[]>;
+  list(accountId: string, listId: string): Promise<ListAccess | undefined>;
+  members(listId: string): Promise<Member[]>;
   items(listId: string): Promise<Item[]>;
   countLists(ownerId: string): Promise<number>;
   countItems(listId: string): Promise<number>;
@@ -205,7 +229,7 @@ export interface ListStore {
   insertTag(listId: string, tag: Tag, updatedAt: string): Promise<void>;
   renameTag(listId: string, tag: Tag, updatedAt: string): Promise<void>;
   deleteTag(listId: string, tagId: string, updatedAt: string): Promise<void>;
-  search(ownerId: string, text: string, limit: number): Promise<SearchMatches>;
+  search(accountId: string, text: string, limit: number): Promise<SearchMatches>;
   applyItemChanges(
     listId: string,
     changes: { updated: ItemRecord[]; deleted: string[]; updatedAt: string },
@@ -217,7 +241,7 @@ export interface ListStore {
 export interface ListsContext {
   store: ListStore;
   rules: ListRules;
-  ownerId: string;
+  accountId: string;
   now(): string;
   newId(): string;
 }
@@ -241,7 +265,8 @@ export function itemOf(record: ItemRecord): Item {
 }
 
 export function recordOf(item: Item, previous: ItemRecord): ItemRecord {
-  const { id, listId, kind, name, notes, url, tagId, version, createdAt, updatedAt } = item;
+  const { id, listId, kind, name, notes, url, tagId, addedBy, version, createdAt, updatedAt } =
+    item;
   const base = {
     ...previous,
     id,
@@ -251,6 +276,7 @@ export function recordOf(item: Item, previous: ItemRecord): ItemRecord {
     notes,
     url,
     tagId,
+    addedBy,
     version,
     createdAt,
     updatedAt,
@@ -306,21 +332,27 @@ function refuseFieldsOutside(rules: ListRules, kind: ItemKind, changes: ItemChan
   if (outside) throw new ListsError("invalid_input");
 }
 
-async function ownedList({ store, ownerId }: ListsContext, listId: string) {
-  const list = await store.list(ownerId, listId);
+export async function accessibleList({ store, accountId }: ListsContext, listId: string) {
+  const list = await store.list(accountId, listId);
   if (!list) throw new ListsError("list_not_found");
   return list;
 }
 
+export async function ownersList(context: ListsContext, listId: string) {
+  const list = await accessibleList(context, listId);
+  if (list.role !== "owner") throw new ListsError("forbidden");
+  return list;
+}
+
 async function ownedItem(context: ListsContext, listId: string, itemId: string) {
-  await ownedList(context, listId);
+  await accessibleList(context, listId);
   const item = (await context.store.items(listId)).find((entry) => entry.id === itemId);
   if (!item) throw new ListsError("item_not_found");
   return item;
 }
 
 async function ownedRecords(context: ListsContext, listId: string, itemId: string) {
-  const list = await ownedList(context, listId);
+  const list = await accessibleList(context, listId);
   const records = await context.store.itemRecords(listId);
   const index = records.findIndex((entry) => entry.id === itemId);
   const record = records[index];
@@ -335,15 +367,15 @@ async function replayedAdd(context: ListsContext, listId: string, itemId: string
   return ownedItem(context, listId, itemId);
 }
 
-export function listLists({ store, ownerId }: ListsContext) {
-  return store.lists(ownerId);
+export function listLists({ store, accountId }: ListsContext) {
+  return store.lists(accountId);
 }
 
 export async function getList(context: ListsContext, listId: string): Promise<ListDetail> {
-  const list = await ownedList(context, listId);
+  const list = await accessibleList(context, listId);
   const items = await context.store.items(listId);
   const preferences =
-    (await context.store.listPreferences(context.ownerId, listId)) ??
+    (await context.store.listPreferences(context.accountId, listId)) ??
     context.rules.newListPreferences;
   return {
     ...list,
@@ -352,6 +384,7 @@ export async function getList(context: ListsContext, listId: string): Promise<Li
     items,
     tags: await context.store.tags(listId),
     preferences,
+    members: await context.store.members(listId),
   };
 }
 
@@ -359,18 +392,23 @@ function summaryOf({
   items: _items,
   tags: _tags,
   preferences: _preferences,
+  members: _members,
   ...summary
-}: ListDetail) {
+}: ListDetail): ListSummary {
   return summary;
+}
+
+export async function listSummary(context: ListsContext, listId: string) {
+  return summaryOf(await getList(context, listId));
 }
 
 export async function createList(
   context: ListsContext,
   input: { id: string; name: string; kind: ListKind; showTotal?: boolean } & Partial<ListSettings>,
 ): Promise<ListSummary> {
-  const { store, rules, ownerId } = context;
+  const { store, rules, accountId } = context;
   if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
-  if ((await store.countLists(ownerId)) >= rules.limits.listsPerAccount) {
+  if ((await store.countLists(accountId)) >= rules.limits.listsPerAccount) {
     throw new ListsError("list_limit_reached");
   }
   const createdAt = context.now();
@@ -385,8 +423,8 @@ export async function createList(
     createdAt,
     updatedAt: createdAt,
   };
-  await store.insertList(ownerId, list);
-  return { ...list, itemCount: 0, doneCount: 0 };
+  await store.insertList(accountId, list);
+  return { ...list, role: "owner", shared: false, itemCount: 0, doneCount: 0 };
 }
 
 export async function updateList(
@@ -394,7 +432,7 @@ export async function updateList(
   listId: string,
   changes: { name?: string; kind?: ListKind; showTotal?: boolean } & Partial<ListSettings>,
 ): Promise<ListSummary> {
-  const list = await ownedList(context, listId);
+  const { role: _role, shared: _shared, ...list } = await ownersList(context, listId);
   const updatedAt = context.now();
   const next: List = {
     ...list,
@@ -419,7 +457,7 @@ export async function updateList(
             .map((record) => ({ ...convertedRecord(context.rules, record, kind), updatedAt }));
     await context.store.changeListKind(next, converted);
   }
-  return summaryOf(await getList(context, listId));
+  return listSummary(context, listId);
 }
 
 export function convertedRecord(rules: ListRules, record: ItemRecord, kind: ItemKind): ItemRecord {
@@ -443,10 +481,10 @@ export async function duplicateList(
   listId: string,
   input: { id: string; name: string },
 ): Promise<ListSummary> {
-  const { store, rules, ownerId } = context;
-  const source = await ownedList(context, listId);
+  const { store, rules, accountId } = context;
+  const { role: _role, shared: _shared, ...source } = await accessibleList(context, listId);
   if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
-  if ((await store.countLists(ownerId)) >= rules.limits.listsPerAccount) {
+  if ((await store.countLists(accountId)) >= rules.limits.listsPerAccount) {
     throw new ListsError("list_limit_reached");
   }
   const createdAt = context.now();
@@ -458,15 +496,16 @@ export async function duplicateList(
     id: context.newId(),
     listId: copy.id,
     tagId: record.tagId === null ? null : (tagIds.get(record.tagId) ?? null),
+    addedBy: null,
   }));
   await store.insertListCopy(
-    ownerId,
+    accountId,
     copy,
     tags,
     records,
-    await store.listPreferences(ownerId, listId),
+    await store.listPreferences(accountId, listId),
   );
-  return summaryOf(await getList(context, copy.id));
+  return listSummary(context, copy.id);
 }
 
 export async function updateListPreferences(
@@ -476,13 +515,14 @@ export async function updateListPreferences(
 ): Promise<ListPreferences> {
   const { preferences } = await getList(context, listId);
   const next = { ...preferences, ...changes };
-  await context.store.saveListPreferences(context.ownerId, listId, next);
+  await context.store.saveListPreferences(context.accountId, listId, next);
   return next;
 }
 
 export async function accountPreferences(context: ListsContext): Promise<AccountPreferences> {
   return (
-    (await context.store.accountPreferences(context.ownerId)) ?? context.rules.newAccountPreferences
+    (await context.store.accountPreferences(context.accountId)) ??
+    context.rules.newAccountPreferences
   );
 }
 
@@ -491,12 +531,12 @@ export async function updateAccountPreferences(
   changes: Partial<AccountPreferences>,
 ): Promise<AccountPreferences> {
   const next = { ...(await accountPreferences(context)), ...changes };
-  await context.store.saveAccountPreferences(context.ownerId, next);
+  await context.store.saveAccountPreferences(context.accountId, next);
   return next;
 }
 
 export async function deleteList(context: ListsContext, listId: string) {
-  await ownedList(context, listId);
+  await ownersList(context, listId);
   await context.store.deleteList(listId);
 }
 
@@ -506,7 +546,7 @@ export async function createItem(
   input: ItemChanges & { id: string; name: string; kind?: ItemKind },
 ): Promise<Item> {
   const { store, rules } = context;
-  const list = await ownedList(context, listId);
+  const list = await accessibleList(context, listId);
   const { id, kind: requested, name, ...fields } = input;
   const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
   if (list.kind !== "multi" && kind !== list.kind) throw new ListsError("item_kind_not_allowed");
@@ -525,6 +565,7 @@ export async function createItem(
     notes: "",
     url: null,
     tagId: null,
+    addedBy: context.accountId,
     version: 1,
     createdAt,
     updatedAt: createdAt,
@@ -551,6 +592,7 @@ export async function duplicateItem(
   const copy = {
     ...(source.kind === "kanban" ? source : { ...source, done: false }),
     id: input.id,
+    addedBy: context.accountId,
     version: 1,
     createdAt,
     updatedAt: createdAt,
@@ -633,7 +675,7 @@ export async function bulkChangeItems(
   listId: string,
   change: BulkItems,
 ): Promise<ListDetail> {
-  await ownedList(context, listId);
+  await accessibleList(context, listId);
   if (change.action === "tag") await requireTag(context, listId, change.tagId);
   const records = await context.store.itemRecords(listId);
   const updatedAt = context.now();
@@ -694,7 +736,7 @@ export async function createTag(
   listId: string,
   input: { id: string; name: string },
 ): Promise<Tag> {
-  await ownedList(context, listId);
+  await accessibleList(context, listId);
   const tags = await context.store.tags(listId);
   const replayed = tags.find((tag) => tag.id === input.id);
   if (replayed) return replayed;
@@ -712,7 +754,7 @@ export async function renameTag(
   tagId: string,
   input: { name: string },
 ): Promise<Tag> {
-  await ownedList(context, listId);
+  await accessibleList(context, listId);
   const tags = await context.store.tags(listId);
   if (!tags.some((tag) => tag.id === tagId)) throw new ListsError("tag_not_found");
   if (tags.some((tag) => tag.id !== tagId && sameName(tag.name, input.name))) {
@@ -724,7 +766,7 @@ export async function renameTag(
 }
 
 export async function deleteTag(context: ListsContext, listId: string, tagId: string) {
-  await ownedList(context, listId);
+  await accessibleList(context, listId);
   await requireTag(context, listId, tagId);
   await context.store.deleteTag(listId, tagId, context.now());
 }
@@ -747,7 +789,7 @@ export async function search(
   text: string,
 ): Promise<{ results: SearchResult[]; more: boolean }> {
   const limit = context.rules.limits.searchResults;
-  const found = await context.store.search(context.ownerId, text, limit + 1);
+  const found = await context.store.search(context.accountId, text, limit + 1);
   const all: SearchResult[] = [
     ...found.lists.map((list) => ({ match: "list" as const, list })),
     ...found.tags.map(({ list, tag }) => ({ match: "tag" as const, list, tag })),

@@ -6,6 +6,8 @@ import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/serv
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import { resendAccountEmails } from "./features/accounts/email.ts";
 import { listStore } from "./features/lists/store.ts";
+import { resendInvitationEmails } from "./features/sharing/email.ts";
+import { sharingStore } from "./features/sharing/store.ts";
 
 const app = createApp();
 
@@ -34,6 +36,8 @@ export default {
       auth,
       ...rateLimits(env),
       lists,
+      sharing: sharingStore(env.DB),
+      sendInvitation: resendInvitationEmails(env.RESEND_API_KEY, origin),
       now: () => new Date().toISOString(),
       accountId: auth.accountId,
       limits,

@@ -8,6 +8,8 @@ const list = (id: string): List => ({
   kind: "simple",
   ...newListDefaults,
   showTotal: false,
+  role: "owner",
+  shared: false,
   itemCount: 0,
   doneCount: 0,
   createdAt: "2026-12-01T10:00:00.000Z",
