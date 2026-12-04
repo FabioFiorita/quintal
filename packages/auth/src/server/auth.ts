@@ -1,7 +1,8 @@
 import { expo } from "@better-auth/expo";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
+import { APIError } from "better-auth/api";
 import { bearer, twoFactor } from "better-auth/plugins";
-import { passwordLength } from "../contracts/schemas.ts";
+import { displayNameLength, displayNameSchema, passwordLength } from "../contracts/schemas.ts";
 import { localeFrom, type SendAccountEmail } from "./email.ts";
 
 export interface AuthOptions {
@@ -59,6 +60,23 @@ export function createAuth({
           link: url,
           locale: locale(request),
         }),
+    },
+    databaseHooks: {
+      user: {
+        update: {
+          before: async (changes) => {
+            if (changes.name === undefined) return { data: changes };
+            const name = displayNameSchema.safeParse(changes.name);
+            if (!name.success) {
+              throw new APIError("BAD_REQUEST", {
+                code: "INVALID_NAME",
+                message: `The name must have ${displayNameLength.min} to ${displayNameLength.max} characters.`,
+              });
+            }
+            return { data: { ...changes, name: name.data } };
+          },
+        },
+      },
     },
     user: {
       deleteUser: {

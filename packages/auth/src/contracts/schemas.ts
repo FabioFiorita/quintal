@@ -16,6 +16,7 @@ export const accountErrorCodes = [
   "wrong_code",
   "sign_in_expired",
   "too_many_requests",
+  "invalid_name",
 ] as const;
 
 export type AccountErrorCode = (typeof accountErrorCodes)[number];
@@ -25,6 +26,16 @@ export const emailErrorCodes: readonly AccountErrorCode[] = ["invalid_email", "e
 export const emailSchema = z.email().max(254);
 export const passwordSchema = z.string().min(passwordLength.min).max(passwordLength.max);
 
+export const displayNameLength = { min: 1, max: 60 } as const;
+
+export const displayNameSchema = z
+  .string()
+  .overwrite((value) => value.trim().replace(/\s+/g, " "))
+  .min(displayNameLength.min)
+  .max(displayNameLength.max);
+
+export const changeNameSchema = z.object({ name: displayNameSchema });
+
 export const credentialsSchema = z.object({ email: emailSchema, password: passwordSchema });
 export const requestPasswordResetSchema = z.object({ email: emailSchema });
 export const resetPasswordSchema = z.object({ token: z.string().min(1), password: passwordSchema });
@@ -33,6 +44,7 @@ export const sessionSchema = z.object({
   account: z.object({
     id: z.string(),
     email: z.string(),
+    name: z.string().default("").describe("The display name; empty until the person gives one."),
     emailVerified: z.boolean(),
     twoFactorEnabled: z.boolean(),
   }),
@@ -53,6 +65,7 @@ export const twoFactorSetupSchema = z.object({
   backupCodes: z.array(z.string()).min(1),
 });
 
+export type ChangeName = z.input<typeof changeNameSchema>;
 export type Credentials = z.input<typeof credentialsSchema>;
 export type RequestPasswordReset = z.input<typeof requestPasswordResetSchema>;
 export type ResetPassword = z.input<typeof resetPasswordSchema>;

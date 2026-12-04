@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   appOriginHeader,
+  changeNameSchema,
   credentialsSchema,
   emailSchema,
   passwordCheckSchema,
@@ -9,6 +10,7 @@ import {
   tokenSessionHeader,
   twoFactorCodeSchema,
   twoFactorCookieHeader,
+  type ChangeName,
   type Credentials,
   type PasswordCheck,
   type RequestPasswordReset,
@@ -25,6 +27,7 @@ const betterAuthError = z.object({ code: z.string().optional() });
 const betterAuthUser = z.object({
   id: z.string(),
   email: z.string(),
+  name: z.string().nullish(),
   emailVerified: z.boolean(),
   twoFactorEnabled: z.boolean().nullish(),
 });
@@ -47,6 +50,7 @@ const accountErrors: Record<string, AccountFailureCode> = {
   TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: "too_many_requests",
   ACCOUNT_TEMPORARILY_LOCKED: "too_many_requests",
   INVALID_TWO_FACTOR_COOKIE: "sign_in_expired",
+  INVALID_NAME: "invalid_name",
 };
 
 function asSession(user: z.infer<typeof betterAuthUser>): Session {
@@ -54,6 +58,7 @@ function asSession(user: z.infer<typeof betterAuthUser>): Session {
     account: {
       id: user.id,
       email: user.email,
+      name: user.name ?? "",
       emailVerified: user.emailVerified,
       twoFactorEnabled: user.twoFactorEnabled ?? false,
     },
@@ -242,6 +247,15 @@ export function httpAccount({
         callbackURL: afterVerificationPath,
       });
       if (!response.ok) await refuse(response, "not_signed_in");
+    },
+    async changeName(input: ChangeName) {
+      const parsed = changeNameSchema.safeParse(input);
+      if (!parsed.success) fail(400, "invalid_name");
+      const response = await post("/update-user", { name: parsed.data.name });
+      if (!response.ok) await refuse(response, "not_signed_in");
+      const current = await session();
+      if (!current) fail(401, "not_signed_in");
+      return current;
     },
     async signOut() {
       try {

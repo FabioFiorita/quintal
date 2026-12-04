@@ -141,6 +141,7 @@ test("a session for another account clears the previous account's lists", async 
     account: {
       id: "someone-else",
       email: "someone@example.com",
+      name: "",
       emailVerified: true,
       twoFactorEnabled: false,
     },
