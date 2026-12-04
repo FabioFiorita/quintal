@@ -24,7 +24,7 @@ function BoardCard({ card }: { card: Card }) {
           </Text>
         </View>
         <Pill
-          label={`${t(`try.stage.${next}`)} →`}
+          label={t("try.moveNext", { next: t(`try.stage.${next}`) })}
           accessibilityLabel={t("try.moveTo", {
             name: card.name,
             stage: t(`try.stage.${card.stage}`),
