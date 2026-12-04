@@ -4,7 +4,7 @@ import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import MedicinesRoute from "../../app/index.tsx";
+import MedicinesRoute from "../../app/(tabs)/(medicines)/medicines.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const today = "2026-12-04";
