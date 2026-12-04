@@ -35,6 +35,11 @@ const rejected = {
   ],
   "mobile/src/features/list/rows.tsx": ['import "expo-haptics";', "haptics/expo.ts"],
   "mobile/src/integrations/haptics/local.ts": ['import "expo-haptics";', "haptics/expo.ts"],
+  "mobile/src/features/lists/screen.tsx": ['import "expo-network";', "src/offline.ts"],
+  "mobile/src/app/_layout.tsx": [
+    'import "@react-native-async-storage/async-storage";',
+    "src/offline.ts",
+  ],
   "mobile/src/integrations/purchases/local.ts": [
     'import "react-native-purchases";',
     "purchases/revenuecat.ts",
@@ -142,6 +147,7 @@ const accepted = {
   "web/src/integrations/purchases/revenuecat.ts": 'import "@revenuecat/purchases-js";',
   "mobile/src/integrations/purchases/revenuecat.ts": 'import "react-native-purchases";',
   "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
+  "mobile/src/offline.ts": 'import "expo-network";',
   "i18n/src/index.ts": 'import "i18next";',
   "server/db/tables.ts": 'import "drizzle-orm/sqlite-core";',
   "server/db/store.ts": 'import "drizzle-orm/d1";',

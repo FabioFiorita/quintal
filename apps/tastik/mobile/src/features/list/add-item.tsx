@@ -4,7 +4,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { Button, Choice, IconButton, TextField, useLanguage } from "../../ui/index.ts";
-import { parseAmount, problemMessage, validName } from "../lists/problems.ts";
+import { parseAmount, validName } from "../lists/problems.ts";
 
 export function AddItem({
   listId,
@@ -37,25 +37,18 @@ export function AddItem({
       return;
     }
     setProblem(undefined);
-    createItem.mutate(
-      {
-        listId,
-        item: {
-          id: newId(),
-          name: valid,
-          kind: itemKind,
-          ...(tagId === undefined ? {} : { tagId }),
-          ...(value === undefined ? {} : { amount: value }),
-        },
+    setName("");
+    setAmount("");
+    createItem.mutate({
+      listId,
+      item: {
+        id: newId(),
+        name: valid,
+        kind: itemKind,
+        ...(tagId === undefined ? {} : { tagId }),
+        ...(value === undefined ? {} : { amount: value }),
       },
-      {
-        onSuccess: () => {
-          setName("");
-          setAmount("");
-        },
-        onError: (error) => setProblem(problemMessage(t, error, "lists.saveFailure")),
-      },
-    );
+    });
   }
 
   return (
@@ -105,7 +98,7 @@ export function AddItem({
             setName("");
           }}
         />
-        <Button label={t("try.add")} onPress={add} disabled={createItem.isPending} />
+        <Button label={t("try.add")} onPress={add} />
       </View>
     </View>
   );

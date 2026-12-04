@@ -15,6 +15,7 @@
   "dependencies": {
     "@better-auth/expo": "catalog:",
     "@expo-google-fonts/schibsted-grotesk": "catalog:",
+    "@react-native-async-storage/async-storage": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tastik/client": "workspace:*",
     "@tastik/contracts": "workspace:*",
