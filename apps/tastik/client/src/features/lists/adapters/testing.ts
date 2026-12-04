@@ -3,6 +3,7 @@ import { onlineManager, QueryClient } from "@tanstack/react-query";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import { TastikApiError } from "../../../errors.ts";
+import { sessionQueryOptions } from "../../account/session.ts";
 import { keepOffline } from "../../offline/persist.ts";
 import { createTastikQueryClient } from "../../offline/query-client.ts";
 import { memoryOfflineStorage } from "../../offline/testing.ts";
@@ -920,6 +921,7 @@ export function testTastikClient(
       const list = await listOf("simple");
       const detail = listQueryOptions(client, list.id);
       const before = createTastikQueryClient(client);
+      await before.fetchQuery(sessionQueryOptions(client));
       await before.fetchQuery(detail);
       const stopBefore = await keepOffline(before, storage, { throttleTime: 0 });
       onlineManager.setOnline(false);

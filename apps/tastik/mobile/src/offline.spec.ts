@@ -1,5 +1,5 @@
 import { createLocalTastikClient } from "@tastik/client/local";
-import { createTastikQueryClient } from "@tastik/client";
+import { createTastikQueryClient, sessionQueryOptions } from "@tastik/client";
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import { followNetwork, restoreOffline } from "./offline.ts";
@@ -58,6 +58,7 @@ test("keeps an opened list on the phone for the next launch", async () => {
   const client = createLocalTastikClient();
   const list = await client.createList({ id: crypto.randomUUID(), name: "Trip", kind: "simple" });
   const first = createTastikQueryClient(client);
+  await first.fetchQuery(sessionQueryOptions(client));
   await restored(first, true);
   first.setQueryData(["tastik", "lists", list.id], await client.getList(list.id));
   await vi.waitFor(() => expect([...network.stored.values()].join()).toContain("Trip"), {

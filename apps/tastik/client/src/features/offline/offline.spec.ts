@@ -57,6 +57,7 @@ test("refuses an edit or a delete made offline and leaves the list as it was", a
 
 test("keeps a tick that was still sending when the app closed, and sends it again", async () => {
   const storage = memoryOfflineStorage();
+  await queryClient.fetchQuery(sessionQueryOptions(client));
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
   client.holdNext("updateItem");
   void run(updateItemMutationOptions(client), { listId, itemId, changes: { done: true } }).catch(
@@ -147,4 +148,87 @@ test("a session for another account clears the previous account's lists", async 
   await queryClient.fetchQuery(sessionQueryOptions(client));
   expect(queryClient.getQueryData(listsQueryOptions(client).queryKey)).toBeUndefined();
   expect(queryClient.getQueryData(listQueryOptions(client, listId).queryKey)).toBeUndefined();
+});
+
+type TestStorage = ReturnType<typeof memoryOfflineStorage>;
+
+async function savedWithLists(storage: TestStorage, throttleTime = 0) {
+  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await queryClient.fetchQuery(listsQueryOptions(client));
+  const stop = await keepOffline(queryClient, storage, { throttleTime });
+  await queryClient.refetchQueries();
+  await vi.waitFor(() => expect(storage.saved()?.clientState.queries).toHaveLength(3), {
+    timeout: 3000,
+  });
+  return stop;
+}
+
+function savedNames(storage: TestStorage) {
+  return storage.saved()?.clientState.queries.map((query) => query.queryKey[1]) ?? [];
+}
+
+test("signing out wipes the copy on the device at once, before the next save", async () => {
+  const storage = memoryOfflineStorage();
+  const stop = await savedWithLists(storage, 1000);
+  await run(signOutMutationOptions(client), undefined);
+  expect(savedNames(storage)).not.toContain("lists");
+  stop();
+});
+
+test("when the server says nobody is signed in, the lists and the copy on the device go", async () => {
+  const storage = memoryOfflineStorage();
+  const stop = await savedWithLists(storage, 1000);
+  await client.signOut();
+  await expect(
+    queryClient.fetchQuery({ ...listsQueryOptions(client), staleTime: 0 }),
+  ).rejects.toThrow();
+  expect(queryClient.getQueryData(sessionKey)).toBeNull();
+  expect(queryClient.getQueryData(listQueryOptions(client, listId).queryKey)).toBeUndefined();
+  expect(savedNames(storage)).not.toContain("lists");
+  stop();
+});
+
+test("a copy saved for someone the server no longer has signed in opens no lists", async () => {
+  const storage = memoryOfflineStorage();
+  const stop = await savedWithLists(storage);
+  stop();
+  await client.signOut();
+
+  const reopened = createTastikQueryClient(client);
+  const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
+  expect(reopened.getQueryData(sessionKey)).toBeNull();
+  expect(reopened.getQueryData(listsQueryOptions(client).queryKey)).toBeUndefined();
+  expect(reopened.getQueryData(listQueryOptions(client, listId).queryKey)).toBeUndefined();
+  await vi.waitFor(() => expect(savedNames(storage)).toEqual(["session"]));
+  stopReopened();
+  reopened.clear();
+});
+
+test("a copy saved with nobody signed in restores no lists, even offline", async () => {
+  const storage = memoryOfflineStorage();
+  const stop = await savedWithLists(storage);
+  stop();
+  const saved = storage.saved()!;
+  storage.save({
+    ...saved,
+    clientState: {
+      ...saved.clientState,
+      queries: saved.clientState.queries.map((query) =>
+        query.queryKey[1] === sessionKey[1]
+          ? { ...query, state: { ...query.state, data: null } }
+          : query,
+      ),
+    },
+  });
+  onlineManager.setOnline(false);
+  const reopened = createTastikQueryClient(client);
+  const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
+  stopReopened();
+  expect(
+    reopened
+      .getQueryCache()
+      .getAll()
+      .map((query) => query.queryKey),
+  ).toEqual([sessionKey]);
+  reopened.clear();
 });

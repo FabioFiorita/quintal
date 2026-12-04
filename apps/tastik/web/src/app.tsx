@@ -5,7 +5,7 @@ import {
   type TastikClient,
 } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
-import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
+import { hashKey, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createRouter, RouterProvider, type RouterHistory } from "@tanstack/react-router";
 import { IntegrationsProvider } from "./integrations/index.tsx";
 import type { Integrations } from "./integrations/startup.ts";
@@ -65,16 +65,16 @@ export function createTastikRouter(
       analytics.screenViewed({ screen: current, locale });
     }
   });
+  function sessionEnded() {
+    if (isSignedOutScreen(screen())) return;
+    void router.navigate({
+      to: "/sign-in",
+      search: { next: router.state.location.href, ended: true },
+    });
+  }
   function redirectFor(error: unknown) {
     const code = errorCode(error);
-    if (code === "not_signed_in") {
-      context.queryClient.setQueryData(sessionQueryOptions(context.client).queryKey, null);
-      if (isSignedOutScreen(screen())) return;
-      void router.navigate({
-        to: "/sign-in",
-        search: { next: router.state.location.href, ended: true },
-      });
-    }
+    if (code === "not_signed_in") sessionEnded();
     if (
       code === "subscription_required" &&
       screen() !== "paywall" &&
@@ -83,8 +83,15 @@ export function createTastikRouter(
       void router.navigate({ to: "/subscribe", search: { next: router.state.location.href } });
     }
   }
+  const session = sessionQueryOptions(context.client).queryKey;
+  let signedIn = context.queryClient.getQueryData(session) != null;
   context.queryClient.getQueryCache().subscribe((event) => {
-    if (event.type === "updated" && event.action.type === "error") redirectFor(event.action.error);
+    if (event.type !== "updated") return;
+    if (event.action.type === "error") redirectFor(event.action.error);
+    if (event.query.queryHash !== hashKey(session) || event.action.type !== "success") return;
+    const wasSignedIn = signedIn;
+    signedIn = event.action.data != null;
+    if (wasSignedIn && !signedIn && !event.action.manual) sessionEnded();
   });
   context.queryClient.getMutationCache().subscribe((event) => {
     if (event.type === "updated" && event.action.type === "error") redirectFor(event.action.error);

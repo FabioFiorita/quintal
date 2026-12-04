@@ -9,10 +9,18 @@ import {
 } from "@tastik/contracts";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { persistQueryClient, type PersistedClient } from "@tanstack/query-persist-client-core";
-import { hashKey, type MutationKey, type QueryClient, type QueryKey } from "@tanstack/react-query";
+import {
+  hashKey,
+  onlineManager,
+  type MutationKey,
+  type QueryClient,
+  type QueryKey,
+} from "@tanstack/react-query";
 import { z } from "zod";
+import { sessionKey } from "../account/session.ts";
 import { addItemChange, updateItemChange } from "../lists/keys.ts";
 import { keptOfflineFor, queuesOffline } from "./query-client.ts";
+import { checkSession, rememberStoredCopy } from "./stored-copy.ts";
 
 export interface OfflineStorage {
   getItem(key: string): string | null | Promise<string | null>;
@@ -60,15 +68,21 @@ function stored(client: PersistedClient) {
   });
 }
 
+function isSession(queryKey: QueryKey) {
+  return hashKey(queryKey) === hashKey(sessionKey);
+}
+
 export function restoredCache(text: string): PersistedClient {
   const client = JSON.parse(text) as PersistedClient;
-  const { queries, mutations } = client.clientState;
+  const queries = client.clientState.queries.filter(
+    (query) => keptQuerySchema(query.queryKey)?.safeParse(query.state.data).success === true,
+  );
+  const signedIn = queries.some((query) => isSession(query.queryKey) && query.state.data !== null);
+  const mutations = signedIn ? client.clientState.mutations : [];
   return {
     ...client,
     clientState: {
-      queries: queries.filter(
-        (query) => keptQuerySchema(query.queryKey)?.safeParse(query.state.data).success === true,
-      ),
+      queries: signedIn ? queries : queries.filter((query) => isSession(query.queryKey)),
       mutations: mutations
         .filter(
           (mutation) =>
@@ -104,7 +118,11 @@ export async function keepOffline(
         isQueuedChange(mutation.options.mutationKey, mutation.state.variables),
     },
   });
+  rememberStoredCopy(queryClient, () => void storage.removeItem(offlineStorageKey));
   await restoring;
+  if (onlineManager.isOnline() && queryClient.getQueryData(sessionKey)) {
+    await checkSession(queryClient)?.catch(() => undefined);
+  }
   void queryClient.resumePausedMutations();
   return stop;
 }
