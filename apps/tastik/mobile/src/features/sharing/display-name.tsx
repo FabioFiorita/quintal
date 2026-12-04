@@ -57,7 +57,7 @@ export function NameRow() {
 
   return (
     <View className="gap-2">
-      <Text variant="label">{t("displayName.title")}</Text>
+      <Text variant="heading">{t("displayName.title")}</Text>
       <Text variant={name ? "body" : "quiet"}>{name || t("displayName.none")}</Text>
       <Button
         kind="secondary"
