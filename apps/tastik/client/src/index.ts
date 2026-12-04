@@ -151,6 +151,7 @@ export {
   type RemoveCollaboratorVariables,
 } from "./features/sharing/remove-collaborator.ts";
 export { stopSharingMutationOptions, useStopSharing } from "./features/sharing/stop-sharing.ts";
+export { addedByName, listsInView, listViews, type ListView } from "./features/sharing/shown.ts";
 export { TastikClientProvider, useNewId, useTastikClient } from "./provider.ts";
 export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
 export {

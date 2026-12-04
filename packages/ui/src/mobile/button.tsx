@@ -17,8 +17,10 @@ export function Button({
   onPress,
   kind = "primary",
   disabled = false,
+  accessibilityLabel,
 }: {
   label: string;
+  accessibilityLabel?: string;
   onPress: () => void;
   kind?: keyof typeof kinds;
   disabled?: boolean;
@@ -26,7 +28,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

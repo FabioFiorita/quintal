@@ -1,4 +1,5 @@
 import {
+  addedByName,
   TastikApiError,
   listTotal,
   taggedWith,
@@ -29,7 +30,6 @@ import { ListActions } from "./list-actions.tsx";
 import { ListTitle } from "./list-title.tsx";
 import { ListView } from "./list-view.tsx";
 import { ManualRows } from "./manual-rows.tsx";
-import { addedByName } from "../sharing/added-by.tsx";
 import { SelectableRow, SelectionBar } from "./selection.tsx";
 
 const route = getRouteApi("/_signedIn/lists/$listId");

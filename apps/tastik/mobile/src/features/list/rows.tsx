@@ -27,11 +27,13 @@ export function ItemRow({
   last,
   hideCheckbox,
   draggable = false,
+  addedBy,
 }: {
   item: Item;
   last: boolean;
   hideCheckbox: boolean;
   draggable?: boolean;
+  addedBy?: string;
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
@@ -73,6 +75,11 @@ export function ItemRow({
         {firstNote ? (
           <Text variant="quiet" lines={1}>
             {firstNote}
+          </Text>
+        ) : null}
+        {addedBy ? (
+          <Text variant="quiet" lines={1}>
+            {t("sharing.addedBy", { name: addedBy })}
           </Text>
         ) : null}
         {item.url ? (

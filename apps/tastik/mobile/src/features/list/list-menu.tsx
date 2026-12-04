@@ -51,12 +51,21 @@ export function ListMenu({
         />
       ))}
       <SheetOption
-        label={t("editList.title")}
+        label={t(detail.role === "owner" ? "sharing.share" : "sharing.members")}
         onPress={() => {
           onClose();
-          router.push(`/lists/${detail.id}/edit`);
+          router.push(`/lists/${detail.id}/members`);
         }}
       />
+      {detail.role === "owner" ? (
+        <SheetOption
+          label={t("editList.title")}
+          onPress={() => {
+            onClose();
+            router.push(`/lists/${detail.id}/edit`);
+          }}
+        />
+      ) : null}
     </Sheet>
   );
 }

@@ -15,6 +15,7 @@ export function routerNavigations(): readonly string[] {
 export function useRouter() {
   return {
     push: (path: string) => navigations.push(path),
+    dismissTo: (path: string) => navigations.push(path),
     back: () => navigations.push("back"),
   };
 }
