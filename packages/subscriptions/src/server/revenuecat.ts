@@ -24,6 +24,7 @@ const customerSubscriptions = z.object({
       store: z.string(),
       gives_access: z.boolean(),
       auto_renewal_status: z.string(),
+      status: z.string(),
       management_url: z.string().nullable().optional(),
     }),
   ),
@@ -84,6 +85,7 @@ export function createRevenueCat(
         store: stores[item.store] ?? "other",
         givesAccess: item.gives_access,
         renews: item.auto_renewal_status === "will_renew",
+        trialing: item.status === "trialing",
         managementUrl: item.management_url ?? null,
       }));
     },
