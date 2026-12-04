@@ -311,7 +311,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-7 Duplicate an item
 
-- Does: Copies every field. A ticked item's copy starts unticked; Done cards stay Done.
+- Does: Copies every field except attachments, which stay with the original. A ticked item's copy starts unticked; Done cards stay Done.
 - Surfaces: web, ios, desktop, server
 - Check: duplicate a ticked item → a new unticked row with the same fields.
 
