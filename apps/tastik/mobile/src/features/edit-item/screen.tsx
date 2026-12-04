@@ -1,4 +1,11 @@
-import { useCreateItem, useDeleteItem, useList, useNewId, useUpdateItem } from "@tastik/client";
+import {
+  TastikApiError,
+  useCreateItem,
+  useDeleteItem,
+  useList,
+  useNewId,
+  useUpdateItem,
+} from "@tastik/client";
 import { itemKinds, stages, type Item, type ListKind, type Tag } from "@tastik/contracts";
 import type { Translate } from "@tastik/i18n";
 import { Stack, useRouter } from "expo-router";
@@ -192,6 +199,8 @@ function EditItemForm({
   const updateItem = useUpdateItem();
   const deleteItem = useDeleteItem();
   const [draft, setDraft] = useState(() => draftOf(item, item.kind));
+  const [startedOn] = useState(item.version);
+  const [toldChangedElsewhere, setToldChangedElsewhere] = useState(false);
   const [problem, setProblem] = useState<Problem>();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -210,10 +219,18 @@ function EditItemForm({
         changes: {
           ...rest,
           ...(listKind === "multi" ? { kind } : {}),
-          version: item.version,
+          version: toldChangedElsewhere ? item.version : startedOn,
         },
       },
-      { onSuccess: () => router.back(), onError: (error) => setProblem(saveProblem(t, error)) },
+      {
+        onSuccess: () => router.back(),
+        onError: (error) => {
+          if (error instanceof TastikApiError && error.body.error === "item_changed") {
+            setToldChangedElsewhere(true);
+          }
+          setProblem(saveProblem(t, error));
+        },
+      },
     );
   }
 

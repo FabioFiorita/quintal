@@ -32,4 +32,45 @@ describe("editing an item on the phone", () => {
       save.element().compareDocumentPosition(problem.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
+
+  test("says the item changed elsewhere after it refreshed behind the editor, then saves over it", async () => {
+    const ids = { list: "", item: "" };
+    function Screen() {
+      return <EditItemScreen listId={ids.list} itemId={ids.item} />;
+    }
+    const { client } = await show(<Screen />, {
+      lists: [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }] }],
+      before: async (local) => {
+        const [list] = await local.listLists();
+        ids.list = list?.id ?? "";
+        ids.item = (await local.getList(ids.list)).items[0]?.id ?? "";
+      },
+    });
+    const name = async () => (await client.getList(ids.list)).items[0]?.name;
+    const field = page.getByRole("textbox", { name: "Item name" });
+    await field.fill("Washing up");
+    const [dishes] = (await client.getList(ids.list)).items;
+    const refreshed = { done: false };
+    const getList = client.getList.bind(client);
+    Object.assign(client, {
+      getList: async (listId: string) => {
+        const list = await getList(listId);
+        if (list.items[0]?.name === "Wash the dishes") refreshed.done = true;
+        return list;
+      },
+    });
+    await client.updateItem(ids.list, ids.item, {
+      name: "Wash the dishes",
+      version: dishes?.version,
+    });
+    window.dispatchEvent(new Event("visibilitychange"));
+    await expect.poll(() => refreshed.done).toBe(true);
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect
+      .element(page.getByText("This item changed elsewhere. Review it and save again."))
+      .toBeVisible();
+    expect(await name()).toBe("Wash the dishes");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect.poll(name).toBe("Washing up");
+  });
 });
