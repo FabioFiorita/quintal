@@ -63,3 +63,9 @@ prices, the analytics events and the error report fields. Check each one at
 page width equal to the viewport width. Islands hydrate when they scroll into
 view, so `hydrated` grows as you scroll. Check `v console` and `v errors` before
 stopping the run.
+
+## Before the pull request
+
+Run the [ui-review skill](../ui-review/SKILL.md) on every screen the change touches, as
+the final pass: it renders each one with the commands above, across its states, and
+cuts what people do not need.

@@ -76,3 +76,9 @@ by root with mode 4755.
 
 `pnpm --filter @tastik/desktop package -- --mac` builds unsigned macOS zips for
 Apple silicon and Intel on Linux. Signing and Gatekeeper need a Mac.
+
+## Before the pull request
+
+Run the [ui-review skill](../ui-review/SKILL.md) on every screen the change touches, as
+the final pass: it renders each one with the commands above, across its states, and
+cuts what people do not need.

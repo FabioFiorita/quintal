@@ -1,0 +1,51 @@
+import type { Node, Rule } from "./ast.ts";
+import {
+  classProblems,
+  hasAiVocabulary,
+  hasDash,
+  hasTrailingArrow,
+  isGenericLabel,
+  uiMessages,
+  type UiProblem,
+} from "./ui-patterns.ts";
+
+function isObjectKey(node: Node) {
+  const parent = (node as { parent?: Node }).parent;
+  return parent?.type === "Property" && parent.key === node;
+}
+
+function textOf(node: Node): string | undefined {
+  if (node.type === "Literal") return typeof node.value === "string" ? node.value : undefined;
+  if (node.type === "TemplateElement") return node.value.cooked ?? node.value.raw;
+  if (node.type === "JSXText") return node.value;
+}
+
+function textRule(test: (text: string) => boolean, problem: UiProblem): Rule {
+  return {
+    create(context) {
+      const check = (node: Node) => {
+        const text = textOf(node);
+        if (text === undefined || isObjectKey(node) || !test(text)) return;
+        context.report({ node, message: uiMessages[problem] });
+      };
+      return { Literal: check, TemplateElement: check, JSXText: check };
+    },
+  };
+}
+
+function classRule(problem: UiProblem): Rule {
+  return textRule((text) => classProblems(text).includes(problem), problem);
+}
+
+export default {
+  meta: { name: "ui-rules" },
+  rules: {
+    "no-dashes": textRule(hasDash, "dashes"),
+    "no-generic-labels": textRule(isGenericLabel, "genericLabels"),
+    "no-ai-vocabulary": textRule(hasAiVocabulary, "aiVocabulary"),
+    "no-label-arrows": textRule(hasTrailingArrow, "labelArrows"),
+    "no-eyebrows": classRule("eyebrows"),
+    "no-pulse": classRule("pulse"),
+    "no-edge-stripes": classRule("edgeStripes"),
+  },
+};

@@ -6,6 +6,7 @@ import {
   webStyleMessage,
   webStyleProblems,
 } from "./web-styles.ts";
+import { uiMessages } from "./ui-patterns.ts";
 
 const entry = `@layer ui-sdk;
 
@@ -134,6 +135,45 @@ const color = "#0f5f43";
         `---\nconst theme = "#0f5f43";\n---\n<meta name="theme-color" content={theme} />\n<a href="#content" class="bg-accent text-on-accent">Skip</a>\n<svg><path fill="currentColor" stroke="none" /></svg>\n<p class="text-red-team-name gray-500">Hi</p>\n`,
       ),
     ).toEqual([]);
+  });
+
+  test("reject an entry that defines animations without turning them off for reduced motion", () => {
+    const withoutReducedMotion = entry.replace(
+      /\n  @media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n  \}\n/,
+      "\n",
+    );
+    expect(withoutReducedMotion).not.toContain("prefers-reduced-motion");
+    expect(stylesheetProblems("apps/tastik/web/src/styles.css", withoutReducedMotion)).toEqual([
+      { path: "apps/tastik/web/src/styles.css", line: 25, message: uiMessages.reducedMotion },
+    ]);
+    const withBaseRule = withoutReducedMotion.replace(
+      "@apply bg-ground font-sans;",
+      "@apply bg-ground font-sans;\n  }\n\n  * {\n    @apply motion-reduce:animate-none! motion-reduce:transition-none!;",
+    );
+    expect(stylesheetProblems("apps/tastik/web/src/styles.css", withBaseRule)).toEqual([]);
+  });
+
+  test("reject eyebrows, pulsing dots, edge stripes and trailing arrows in Astro templates", () => {
+    const problems = templateProblems(
+      "apps/tastik/site/src/components/home.astro",
+      `---
+const eyebrow = "uppercase tracking-widest";
+---
+<p class="text-xs uppercase tracking-widest">Pricing</p>
+<span class="size-2 animate-pulse rounded-full bg-primary"></span>
+<div class="rounded-lg border-l-4 border-primary">Yearly</div>
+<a href="/pricing">See pricing →</a>
+<h2 class="font-bold tracking-[-0.03em]">One subscription</h2>
+<a href="/">← Your lists</a>
+<div class="border-b-2">Tab</div>
+`,
+    );
+    expect(problems.map(({ line, message }) => [line, message])).toEqual([
+      [4, uiMessages.eyebrows],
+      [5, uiMessages.pulse],
+      [6, uiMessages.edgeStripes],
+      [7, uiMessages.labelArrows],
+    ]);
   });
 
   test("check every stylesheet and Astro template in a web app's src, at any depth", () => {

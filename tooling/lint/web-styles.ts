@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { browserParts, webUiParts } from "./app-parts.ts";
+import { classProblems, hasMarkupArrow, uiMessages } from "./ui-patterns.ts";
 
 export interface Problem {
   readonly path: string;
@@ -123,12 +124,23 @@ function importsTailwind(nodes: Node[]) {
   );
 }
 
+function reducedMotionProblems(path: string, source: string): Problem[] {
+  const animation = /--animate-[\w-]+\s*:|@keyframes\s/.exec(source);
+  if (!animation) return [];
+  if (/motion-reduce:animate-none|prefers-reduced-motion:\s*reduce/.test(source)) return [];
+  const line = source.slice(0, animation.index).split("\n").length;
+  return [{ path, line, message: uiMessages.reducedMotion }];
+}
+
 export function stylesheetProblems(path: string, source: string): Problem[] {
   const nodes = parseStylesheet(source);
   if (!importsTailwind(nodes)) return [{ path, line: 1, message: webStyleMessage }];
-  return nodes
-    .filter((node) => !allowedEntryNode(node))
-    .map((node) => ({ path, line: node.line, message: webStyleMessage }));
+  return [
+    ...nodes
+      .filter((node) => !allowedEntryNode(node))
+      .map((node) => ({ path, line: node.line, message: webStyleMessage })),
+    ...reducedMotionProblems(path, source),
+  ];
 }
 
 const rawColorClass = /-\[(?:#|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\()/;
@@ -142,17 +154,20 @@ export function templateProblems(path: string, source: string): Problem[] {
   const template = source.replace(/^---\n[\s\S]*?\n---\n/, (frontmatter) =>
     "\n".repeat(frontmatter.split("\n").length - 1),
   );
-  return template
-    .split("\n")
-    .flatMap((text, index) =>
+  return template.split("\n").flatMap((text, index) => {
+    const line = index + 1;
+    const style =
       /<style[\s>]/.test(text) ||
       /\sstyle=/.test(text) ||
       rawColorClass.test(text) ||
       paletteColor.test(text) ||
-      colorAttribute.test(text)
-        ? [{ path, line: index + 1, message: webStyleMessage }]
-        : [],
-    );
+      colorAttribute.test(text);
+    return [
+      ...(style ? [{ path, line, message: webStyleMessage }] : []),
+      ...classProblems(text).map((problem) => ({ path, line, message: uiMessages[problem] })),
+      ...(hasMarkupArrow(text) ? [{ path, line, message: uiMessages.labelArrows }] : []),
+    ];
+  });
 }
 
 export function webStyleProblems(files: readonly { path: string; source: string }[]): Problem[] {
