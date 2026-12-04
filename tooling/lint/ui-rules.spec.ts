@@ -8,7 +8,7 @@ function diagnostics(stdout: string, rule: string) {
   return stdout.split("\n").filter((line) => line.includes(`ui-rules(${rule})`));
 }
 
-test("interface copy in translations fails on dashes, generic labels, AI words and trailing arrows", () => {
+test("interface copy in translations fails on dashes, semicolons, generic labels, AI words and trailing arrows", () => {
   const result = lintAppSnippets({
     "i18n/src/locales/en/translation.ts": translations({
       "hero.lead": "Lists for everything — groceries, trips and projects.",
@@ -20,6 +20,7 @@ test("interface copy in translations fails on dashes, generic labels, AI words a
       "hero.vocabulary": "A seamless way to elevate your lists.",
       "site.pricing": "See pricing →",
       "site.next": "Next ->",
+      "privacy.joined": "Signing out deletes it; otherwise it stops working.",
     }),
     "i18n/src/locales/pt-BR/translation.ts": translations({
       "form.submit": "Enviar",
@@ -29,11 +30,13 @@ test("interface copy in translations fails on dashes, generic labels, AI words a
   });
   expect(result.status, result.stdout).toBe(1);
   expect(diagnostics(result.stdout, "no-dashes"), result.stdout).toHaveLength(3);
+  expect(diagnostics(result.stdout, "no-semicolons"), result.stdout).toHaveLength(1);
   expect(diagnostics(result.stdout, "no-generic-labels"), result.stdout).toHaveLength(5);
   expect(diagnostics(result.stdout, "no-ai-vocabulary"), result.stdout).toHaveLength(2);
   expect(diagnostics(result.stdout, "no-label-arrows"), result.stdout).toHaveLength(3);
   expect(result.stdout).toMatch(/unslop 13\): .*End the sentence or use a comma/);
   expect(result.stdout).toMatch(/U22\): .*Name the destination or the result/);
+  expect(result.stdout).toMatch(/unslop 28\): .*End the first sentence with a period/);
 });
 
 test("interface copy passes when it names the result and writes plain sentences", () => {
@@ -49,6 +52,7 @@ test("interface copy passes when it names the result and writes plain sentences"
       "dialog.ok": "Done",
       "site.back": "← Your lists",
       "site.pricing": "See pricing",
+      "privacy.split": "Signing out deletes it. Otherwise, it stops working.",
     }),
     "i18n/src/locales/pt-BR/translation.ts": translations({
       "account.resend": "Enviar o link de novo",

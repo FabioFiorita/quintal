@@ -106,6 +106,7 @@ const planted: Record<string, Planted> = {
   },
   "shadcn/no-arbitrary-values": jsx('<p className="text-[#ff0000]">Lists</p>'),
   "ui-rules/no-dashes": { source: 'export default { lead: "Lists — and more" };' },
+  "ui-rules/no-semicolons": { source: 'export default { lead: "It saves; it syncs" };' },
   "ui-rules/no-generic-labels": { source: 'export default { submit: "Submit" };' },
   "ui-rules/no-ai-vocabulary": { source: 'export default { lead: "A seamless list" };' },
   "ui-rules/no-label-arrows": { source: 'export default { pricing: "See pricing →" };' },

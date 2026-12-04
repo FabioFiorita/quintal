@@ -1,6 +1,8 @@
 export const uiMessages = {
   dashes:
     "Interface copy has no em dashes and no spaced hyphens or en dashes used as dashes (ui-review, unslop 13): they read as machine-written. End the sentence or use a comma. A lone — for an empty value and an unspaced range such as 1–3 are fine.",
+  semicolons:
+    "Interface copy keeps one idea per sentence (ui-review, unslop 28): a semicolon joins two sentences into one that people have to untangle. End the first sentence with a period and start the second on its own.",
   genericLabels:
     'A link or button says where it goes or what it does (ui-review, U22): "Learn more", "Submit" and "OK" make people read around them, and a screen reader lists links by their names alone. Name the destination or the result, such as "Read the privacy policy" or "Save password".',
   aiVocabulary:
@@ -24,6 +26,10 @@ const loneDash = /^\s*—\s*$/;
 
 export function hasDash(text: string): boolean {
   return dash.test(text) && !loneDash.test(text);
+}
+
+export function hasSemicolon(text: string): boolean {
+  return /;\s/.test(text);
 }
 
 const genericLabels = new Set([

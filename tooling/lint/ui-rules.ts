@@ -3,6 +3,7 @@ import {
   classProblems,
   hasAiVocabulary,
   hasDash,
+  hasSemicolon,
   hasTrailingArrow,
   isGenericLabel,
   uiMessages,
@@ -41,6 +42,7 @@ export default {
   meta: { name: "ui-rules" },
   rules: {
     "no-dashes": textRule(hasDash, "dashes"),
+    "no-semicolons": textRule(hasSemicolon, "semicolons"),
     "no-generic-labels": textRule(isGenericLabel, "genericLabels"),
     "no-ai-vocabulary": textRule(hasAiVocabulary, "aiVocabulary"),
     "no-label-arrows": textRule(hasTrailingArrow, "labelArrows"),

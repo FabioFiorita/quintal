@@ -86,7 +86,9 @@ export function TryAList({ locale }: { locale: Locale }) {
         className={`group flex min-h-14 animate-arrive items-center gap-3 border-b py-1.5 last:border-b-0 ${entry.id === fresh ? "" : rowDelays[Math.min(index, rowDelays.length - 1)]}`}
         data-done={entry.type !== "kanban" && entry.done ? "" : undefined}
       >
-        {entry.type === "kanban" ? null : (
+        {entry.type === "kanban" ? (
+          <span className="size-5 shrink-0" />
+        ) : (
           <Checkbox
             className="size-5"
             checked={entry.done}
@@ -125,7 +127,7 @@ export function TryAList({ locale }: { locale: Locale }) {
             })}
           >
             <span key={entry.stage} className="inline-block animate-settle">
-              {t(`try.stage.${entry.stage}`)}
+              {t("try.moveNext", { next: t(`try.stage.${nextStage}`) })}
             </span>
           </Button>
         ) : null}
@@ -146,7 +148,7 @@ export function TryAList({ locale }: { locale: Locale }) {
         }}
       />
 
-      <Card className="min-h-100">
+      <Card className="min-h-112">
         <CardContent className="flex flex-1 flex-col gap-3">
           <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 className="font-heading text-xl font-semibold tracking-tight">{list.name}</h2>
