@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Alert } from "react-native";
 import { Button, FormScreen, Text, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
+import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { TwoStepSignIn } from "./two-step.tsx";
 
 export function AccountScreen() {
@@ -18,6 +19,7 @@ export function AccountScreen() {
   const signOutEverywhere = useSignOutEverywhere();
   const deleteAccount = useDeleteAccount();
   const resend = useResendVerification();
+  const subscription = useManageSubscription();
   const [problem, setProblem] = useState<string>();
   const email = session.data?.account.email ?? "";
   const verified = session.data?.account.emailVerified ?? false;
@@ -45,17 +47,25 @@ export function AccountScreen() {
   }
 
   function confirmDelete() {
-    Alert.alert(t("deleteAccount.confirm"), t("deleteAccount.detail", { email }), [
-      { text: t("list.cancel"), style: "cancel" },
-      {
-        text: t("deleteAccount.action"),
-        style: "destructive",
-        onPress: () => {
-          setProblem(undefined);
-          deleteAccount.mutate(undefined, { onError });
+    const detail = t("deleteAccount.detail", { email });
+    Alert.alert(
+      t("deleteAccount.confirm"),
+      [detail, subscription.renewal].filter(Boolean).join("\n\n"),
+      [
+        { text: t("list.cancel"), style: "cancel" },
+        ...(subscription.offerBeforeDeleting && subscription.open
+          ? [{ text: subscription.label, onPress: subscription.open }]
+          : []),
+        {
+          text: t("deleteAccount.action"),
+          style: "destructive",
+          onPress: () => {
+            setProblem(undefined);
+            deleteAccount.mutate(undefined, { onError });
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
   const busy = signOut.isPending || signOutEverywhere.isPending || deleteAccount.isPending;
@@ -77,6 +87,9 @@ export function AccountScreen() {
       {resend.isSuccess ? <Text>{t("account.resent")}</Text> : null}
       <Text variant="heading">{t("twoStep.title")}</Text>
       <TwoStepSignIn />
+      {subscription.open ? (
+        <Button kind="secondary" label={subscription.label} onPress={subscription.open} />
+      ) : null}
       <Button kind="secondary" label={t("app.signOut")} onPress={confirmSignOut} disabled={busy} />
       <Button
         kind="secondary"

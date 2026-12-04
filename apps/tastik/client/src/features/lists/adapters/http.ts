@@ -1,5 +1,5 @@
 import { appOriginHeader } from "@quintal/auth/contracts";
-import { subscriptionSchema } from "@quintal/subscriptions/contracts";
+import { subscriptionManagementSchema, subscriptionSchema } from "@quintal/subscriptions/contracts";
 import {
   accountPreferencesSchema,
   apiErrorSchema,
@@ -89,6 +89,12 @@ export function createTastikClient(
       return readResponse(
         await subscription.$get(undefined, { init: { signal } }),
         subscriptionSchema,
+      );
+    },
+    async subscriptionManagement(signal?: AbortSignal) {
+      return readResponse(
+        await subscription.management.$get(undefined, { init: { signal } }),
+        subscriptionManagementSchema,
       );
     },
     async listLists(signal?: AbortSignal) {

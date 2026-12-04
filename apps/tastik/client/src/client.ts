@@ -8,7 +8,7 @@ import type {
   TwoFactorCode,
   TwoFactorSetup,
 } from "@quintal/auth/contracts";
-import type { Subscription } from "@quintal/subscriptions/contracts";
+import type { Subscription, SubscriptionManagement } from "@quintal/subscriptions/contracts";
 import type {
   CreateItem,
   CreateList,
@@ -67,4 +67,5 @@ export interface TastikClient {
   deleteAccount(): Promise<void>;
   session(signal?: AbortSignal): Promise<Session | null>;
   subscription(signal?: AbortSignal): Promise<Subscription>;
+  subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
 }

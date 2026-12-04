@@ -145,7 +145,7 @@ export default {
   "privacy.rights.1":
     "Pela LGPD e pelo GDPR europeu, você pode perguntar quais dados seus existem, pedir uma cópia ou pedir que sejam corrigidos ou apagados. Escreva para {{email}}.",
   "privacy.rights.2":
-    "Para apagar a sua conta, escolha Apagar conta na página Conta do app, ou escreva do endereço com que você entra. A conta e todas as listas dela são apagadas.",
+    "Para apagar a sua conta, escolha Apagar conta na página Conta do app, ou escreva do endereço com que você entra. A conta, todas as listas dela e o registro das suas compras no RevenueCat são apagados.",
   "privacy.changes.title": "Mudanças",
   "privacy.changes.1": "Quando esta página mudar, a data no topo muda também.",
   "terms.title": "Termos",
@@ -359,7 +359,10 @@ export default {
   "deleteAccount.action": "Apagar conta",
   "deleteAccount.confirm": "Apagar sua conta?",
   "deleteAccount.detail":
-    "O Tastik apaga a conta {{email}} e todas as listas dela. Não dá para desfazer. Apagar a conta não cancela uma assinatura. Cancele onde você assinou.",
+    "O Tastik apaga a conta {{email}} e todas as listas dela. Não dá para desfazer.",
+  "deleteAccount.keepsRenewing": "Sua assinatura continua sendo renovada até você cancelar.",
+  "deleteAccount.cancelsWeb": "Apagar a conta também cancela sua assinatura.",
+  "subscription.manage": "Gerenciar assinatura",
   "signIn.password": "Senha",
   "signIn.forgot": "Esqueceu a senha?",
   "signIn.toSignUp": "Ainda não usa o Tastik? Crie uma conta",

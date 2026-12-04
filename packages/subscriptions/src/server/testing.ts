@@ -1,28 +1,37 @@
 import { describe, expect, test } from "vitest";
-import type { RevenueCat } from "./domain.ts";
+import type { Store } from "../contracts/codes.pure.ts";
+import { subscriptionManagement, type RevenueCat } from "./domain.ts";
 
 export interface RevenueCatSetup {
   revenueCat: RevenueCat;
-  subscribe: (accountId: string, expiresAt: string | null) => void;
+  subscribe: (accountId: string, expiresAt: string | null, store?: Store) => void;
   breakDown: () => void;
 }
+
+const nextYear = "2027-12-03T05:23:42.069Z";
 
 export function testRevenueCat(name: string, setup: () => RevenueCatSetup) {
   describe(name, () => {
     test("an account RevenueCat has never seen has no subscription", async () => {
       const { revenueCat } = setup();
+      expect(await subscriptionManagement(revenueCat, "never-seen")).toEqual({
+        store: null,
+        renews: false,
+        url: null,
+      });
       expect(await revenueCat.entitlement("never-seen")).toEqual({
         active: false,
         expiresAt: null,
       });
+      expect(await revenueCat.subscriptions("never-seen")).toEqual([]);
     });
 
     test("a subscription is active until its period ends", async () => {
       const { revenueCat, subscribe } = setup();
-      subscribe("account-1", "2026-12-03T05:23:42.069Z");
+      subscribe("account-1", nextYear);
       expect(await revenueCat.entitlement("account-1")).toEqual({
         active: true,
-        expiresAt: "2026-12-03T05:23:42.069Z",
+        expiresAt: nextYear,
       });
     });
 
@@ -35,13 +44,58 @@ export function testRevenueCat(name: string, setup: () => RevenueCatSetup) {
       });
     });
 
+    test("an App Store subscription is managed in the App Store", async () => {
+      const { revenueCat, subscribe } = setup();
+      subscribe("account-1", nextYear, "app_store");
+      expect(await revenueCat.subscriptions("account-1")).toMatchObject([
+        { store: "app_store", givesAccess: true, renews: true },
+      ]);
+      expect(await subscriptionManagement(revenueCat, "account-1")).toEqual({
+        store: "app_store",
+        renews: true,
+        url: "https://apps.apple.com/account/subscriptions",
+      });
+    });
+
+    test("a web subscription opens RevenueCat's portal and can stop renewing", async () => {
+      const { revenueCat, subscribe } = setup();
+      subscribe("account-1", nextYear, "web");
+      const [web] = await revenueCat.subscriptions("account-1");
+      expect(web).toMatchObject({ store: "web", givesAccess: true, renews: true });
+      expect(await subscriptionManagement(revenueCat, "account-1")).toMatchObject({
+        store: "web",
+        renews: true,
+        url: expect.stringMatching(/^https:\/\//),
+      });
+      await revenueCat.cancel(web?.id ?? "");
+      expect(await revenueCat.subscriptions("account-1")).toMatchObject([
+        { store: "web", givesAccess: true, renews: false },
+      ]);
+    });
+
+    test("deleting a customer forgets their purchases, and an unknown one is already gone", async () => {
+      const { revenueCat, subscribe } = setup();
+      subscribe("account-1", nextYear, "web");
+      await revenueCat.deleteCustomer("account-1");
+      expect(await revenueCat.entitlement("account-1")).toEqual({
+        active: false,
+        expiresAt: null,
+      });
+      expect(await revenueCat.subscriptions("account-1")).toEqual([]);
+      await revenueCat.deleteCustomer("never-seen");
+    });
+
     test("an outage is a failed check, never a missing subscription", async () => {
       const { revenueCat, subscribe, breakDown } = setup();
       subscribe("account-1", null);
       breakDown();
-      await expect(revenueCat.entitlement("account-1")).rejects.toMatchObject({
-        code: "subscription_check_failed",
-      });
+      for (const call of [
+        () => revenueCat.entitlement("account-1"),
+        () => revenueCat.subscriptions("account-1"),
+        () => revenueCat.deleteCustomer("account-1"),
+      ]) {
+        await expect(call()).rejects.toMatchObject({ code: "subscription_check_failed" });
+      }
     });
   });
 }

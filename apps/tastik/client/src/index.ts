@@ -122,7 +122,9 @@ export { TastikClientProvider, useNewId, useTastikClient } from "./provider.ts";
 export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
 export {
   refreshSubscriptionMutationOptions,
+  subscriptionManagementQueryOptions,
   subscriptionQueryOptions,
   useRefreshSubscription,
   useSubscription,
+  useSubscriptionManagement,
 } from "./features/subscription/subscription.ts";

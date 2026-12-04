@@ -3,13 +3,14 @@ import {
   useResendVerification,
   useSession,
   useSignOutEverywhere,
+  useSubscriptionManagement,
 } from "@tastik/client";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppPage } from "../../app-page.tsx";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { Button } from "../../ui/shadcn/button.tsx";
+import { Button, buttonVariants } from "../../ui/shadcn/button.tsx";
 import { Card, CardContent } from "../../ui/shadcn/card.tsx";
 import { accountFailure } from "../sign-in/failure.ts";
 import { TwoStepSignIn } from "./two-step.tsx";
@@ -22,6 +23,17 @@ export function AccountScreen() {
   const signOutEverywhere = useSignOutEverywhere();
   const resending = useResendVerification();
   const [failed, setFailed] = useState(false);
+  const management = useSubscriptionManagement().data;
+  const manageUrl = management?.url ?? null;
+  const renewal = management?.renews
+    ? t(management.store === "web" ? "deleteAccount.cancelsWeb" : "deleteAccount.keepsRenewing")
+    : null;
+  const manage = (variant: "ghost" | "outline") =>
+    manageUrl ? (
+      <a href={manageUrl} target="_blank" rel="noreferrer" className={buttonVariants({ variant })}>
+        {t("subscription.manage")}
+      </a>
+    ) : null;
   const email = session.data?.account.email ?? "";
   const verified = session.data?.account.emailVerified ?? false;
 
@@ -68,6 +80,7 @@ export function AccountScreen() {
       </Card>
       <TwoStepSignIn />
       <div className="-ml-3 flex flex-wrap gap-1">
+        {manage("ghost")}
         <Confirm
           trigger={t("signOutEverywhere.action")}
           title={t("signOutEverywhere.confirm")}
@@ -80,6 +93,14 @@ export function AccountScreen() {
           trigger={t("deleteAccount.action")}
           title={t("deleteAccount.confirm")}
           description={t("deleteAccount.detail", { email })}
+          aside={
+            renewal ? (
+              <div className="grid justify-items-start gap-2">
+                <p className="font-medium">{renewal}</p>
+                {management?.store === "web" ? null : manage("outline")}
+              </div>
+            ) : undefined
+          }
           confirm={t("deleteAccount.action")}
           cancel={t("list.cancel")}
           onConfirm={() => leave(() => deletion.mutateAsync())}

@@ -42,12 +42,14 @@ export function useTestApp(width: number) {
       lists,
       signedOut = false,
       subscribed = true,
+      subscribedThrough,
       before,
     }: {
       locale?: Locale;
       lists?: LocalTastikClientOptions["lists"];
       signedOut?: boolean;
       subscribed?: boolean;
+      subscribedThrough?: LocalTastikClientOptions["subscribedThrough"];
       before?: (client: ReturnType<typeof createLocalTastikClient>) => void;
     } = {},
   ) {
@@ -55,6 +57,7 @@ export function useTestApp(width: number) {
       lists,
       signedIn: !signedOut,
       subscribed,
+      subscribedThrough,
     });
     before?.(state.client);
     state.purchases = createLocalPurchases({ locale, onBought: state.client.subscribe });

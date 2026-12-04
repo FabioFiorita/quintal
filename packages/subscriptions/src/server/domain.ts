@@ -1,4 +1,4 @@
-import type { SubscriptionErrorCode } from "../contracts/codes.pure.ts";
+import type { Store, SubscriptionErrorCode } from "../contracts/codes.pure.ts";
 
 export class SubscriptionsError extends Error {
   readonly code: SubscriptionErrorCode;
@@ -24,8 +24,20 @@ export interface SubscriptionStore {
   save(accountId: string, subscription: StoredSubscription): Promise<void>;
 }
 
+export interface StoreSubscription {
+  id: string;
+  store: Store;
+  givesAccess: boolean;
+  renews: boolean;
+  managementUrl: string | null;
+}
+
 export interface RevenueCat {
   entitlement: (accountId: string) => Promise<Entitlement>;
+  subscriptions: (accountId: string) => Promise<StoreSubscription[]>;
+  portalLink: (subscriptionId: string) => Promise<string>;
+  cancel: (subscriptionId: string) => Promise<void>;
+  deleteCustomer: (accountId: string) => Promise<void>;
 }
 
 export interface SubscriptionsContext {
@@ -64,4 +76,35 @@ export async function requireSubscription(context: SubscriptionsContext, account
   const recentlyChecked = stored && now - Date.parse(stored.checkedAt) < recheckInactiveAfterMs;
   const entitlement = recentlyChecked ? stored : await checkStore(context, accountId);
   if (!stillActive(entitlement, now)) throw new SubscriptionsError("subscription_required");
+}
+
+export const appStoreSubscriptionsUrl = "https://apps.apple.com/account/subscriptions";
+
+async function managementUrl(revenueCat: RevenueCat, subscription: StoreSubscription) {
+  if (subscription.store === "web") return revenueCat.portalLink(subscription.id);
+  if (subscription.store === "app_store") {
+    return subscription.managementUrl ?? appStoreSubscriptionsUrl;
+  }
+  return subscription.managementUrl;
+}
+
+export async function subscriptionManagement(revenueCat: RevenueCat, accountId: string) {
+  const subscriptions = await revenueCat.subscriptions(accountId);
+  const current = subscriptions.find((subscription) => subscription.givesAccess);
+  if (!current) return { store: null, renews: false, url: null };
+  return {
+    store: current.store,
+    renews: current.renews,
+    url: await managementUrl(revenueCat, current),
+  };
+}
+
+export async function forgetCustomer(revenueCat: RevenueCat, accountId: string) {
+  const subscriptions = await revenueCat.subscriptions(accountId);
+  for (const subscription of subscriptions) {
+    if (subscription.store === "web" && subscription.renews) {
+      await revenueCat.cancel(subscription.id);
+    }
+  }
+  await revenueCat.deleteCustomer(accountId);
 }
