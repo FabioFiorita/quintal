@@ -121,6 +121,7 @@ function Paywall({ header }: { header: ReactNode }) {
           <Card key={plan.id}>
             <Text variant="heading">{t(planLine(plan), { price: plan.price })}</Text>
             <Button
+              kind={plan.period === "yearly" ? "primary" : "secondary"}
               label={t(
                 plan.period === "yearly" ? "paywall.subscribeYearly" : "paywall.subscribeWeekly",
               )}
