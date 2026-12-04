@@ -117,19 +117,24 @@ export function ItemEditor({
   onClose: () => void;
 }) {
   const { t } = useLanguage();
+  const update = useUpdateItem();
   const [revision, setRevision] = useState(0);
   const [changedElsewhere, setChangedElsewhere] = useState(false);
   const [another, setAnother] = useState(false);
   const item = list.items.find((entry) => entry.id === editing?.itemId);
   const missing = editing?.itemId !== undefined && item === undefined;
 
+  function close() {
+    setChangedElsewhere(false);
+    update.reset();
+    onClose();
+  }
+
   return (
     <Dialog
       open={editing !== null}
       onOpenChange={(open) => {
-        if (open) return;
-        setChangedElsewhere(false);
-        onClose();
+        if (!open) close();
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>
@@ -143,6 +148,7 @@ export function ItemEditor({
         ) : editing === null ? null : (
           <ItemForm
             key={`${editing.itemId ?? "new"}-${revision}-${changedElsewhere ? item?.version : ""}`}
+            update={update}
             list={list}
             item={item}
             tagId={editing.itemId === undefined ? editing.tagId : undefined}
@@ -157,10 +163,7 @@ export function ItemEditor({
               setChangedElsewhere(false);
               setRevision((current) => current + 1);
             }}
-            onClose={() => {
-              setChangedElsewhere(false);
-              onClose();
-            }}
+            onClose={close}
           />
         )}
       </DialogContent>
@@ -169,6 +172,7 @@ export function ItemEditor({
 }
 
 function ItemForm({
+  update,
   list,
   item,
   tagId,
@@ -179,6 +183,7 @@ function ItemForm({
   onSaved,
   onClose,
 }: {
+  update: ReturnType<typeof useUpdateItem>;
   list: ListDetail;
   item: Item | undefined;
   tagId: string | undefined;
@@ -190,7 +195,6 @@ function ItemForm({
   onClose: () => void;
 }) {
   const { t, locale } = useLanguage();
-  const update = useUpdateItem();
   const creation = useCreateItem();
   const removal = useDeleteItem();
   const newId = useNewId();
