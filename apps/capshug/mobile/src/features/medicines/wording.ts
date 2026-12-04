@@ -6,7 +6,7 @@ import { formatDay, type CourseEnd } from "./course.ts";
 import type { RunsOut } from "./supply.ts";
 
 function unitWord(t: Translate, unit: Exclude<Medicine["unit"], "count">, amount: number) {
-  if (amount === 1 && (unit === "puff" || unit === "drop" || unit === "spray")) {
+  if (amount === 1 && (unit === "puff" || unit === "drop" || unit === "spray" || unit === "iu")) {
     return t(`unit.${unit}One`);
   }
   return t(`unit.${unit}`);

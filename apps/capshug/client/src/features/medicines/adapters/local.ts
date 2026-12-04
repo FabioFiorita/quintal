@@ -17,6 +17,7 @@ import {
   timeZoneSchema,
   todayQuerySchema,
   todaySchema,
+  unitFits,
   unitForForm,
   updateMedicineSchema,
   type ApiErrorCode,
@@ -447,6 +448,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     doses: doseStore,
     rules: {
       limits: { medicinesPerAccount: limits.medicinesPerAccount },
+      unitFits,
       unitForForm,
       newMedicineDefaults,
       doseWindows,

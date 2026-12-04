@@ -31,6 +31,17 @@ function daily(client: LocalCapshugClient, times: string[]): ScheduleInput {
   };
 }
 
+function insulin(client: LocalCapshugClient, amount: number): ScheduleInput {
+  return {
+    id: client.newId(),
+    kind: "times",
+    startsOn: today,
+    times: [{ time: "08:00", amount }],
+    every: 1,
+    unit: "day",
+  };
+}
+
 function add(
   client: LocalCapshugClient,
   name: string,
@@ -169,6 +180,26 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByRole("button", { name: "Take Metformina" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Took all" })).not.toBeInTheDocument();
     await expect.poll(() => stockOf(client, "Losartana")).toBe(9);
+  });
+
+  test("ADD-8: an insulin dose reads in units, and taking it uses them from the stock", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Lantus", [], {
+          form: "injection",
+          unit: "iu",
+          stock: 300,
+          schedules: [insulin(client, 10)],
+        });
+        await add(client, "Ozempic", ["08:00"], { form: "injection" });
+        vi.setSystemTime(at(8));
+      },
+    });
+    await expect.element(page.getByText(`Due at ${clock(8)} · 10 units`)).toBeVisible();
+    await expect.element(page.getByText(`Due at ${clock(8)}`, { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Take Lantus" }).click();
+    await expect.poll(() => stockOf(client, "Lantus")).toBe(290);
   });
 
   test("TOD-3: a missed dose stays under due now with Took it and Skip", async () => {
@@ -533,6 +564,23 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText("Tomado às 08:00")).toBeVisible();
     await expect.element(page.getByText("Metformina tomado")).toBeVisible();
     await expect.element(page.getByText("Faltam 2 doses hoje")).toBeVisible();
+  });
+
+  test("ADD-8: in Portuguese, an insulin dose reads in UI", async () => {
+    setUses24hourClock(true);
+    await show(<TodayRoute />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Lantus", [], {
+          form: "injection",
+          unit: "iu",
+          schedules: [insulin(client, 1)],
+        });
+        vi.setSystemTime(at(8));
+      },
+    });
+    await expect.element(page.getByText("Às 08:00 · 1 UI")).toBeVisible();
   });
 
   test("TOD-15: after adding a medicine, Today counts its doses", async () => {

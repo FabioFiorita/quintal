@@ -15,24 +15,32 @@ export const medicineForms = [
   "cream",
   "powder",
 ] as const;
-export const doseUnits = ["count", "ml", "puff", "drop", "spray", "g"] as const;
+export const doseUnits = ["count", "ml", "puff", "drop", "spray", "g", "iu"] as const;
 
 export type MedicineForm = (typeof medicineForms)[number];
 export type DoseUnit = (typeof doseUnits)[number];
 
-export const unitForForm = {
-  capsule: "count",
-  pill: "count",
-  liquid: "ml",
-  injection: "count",
-  inhaler: "puff",
-  patch: "count",
-  suppository: "count",
-  drops: "drop",
-  spray: "spray",
-  cream: "g",
-  powder: "g",
-} as const satisfies Record<MedicineForm, DoseUnit>;
+export const unitsForForm = {
+  capsule: ["count"],
+  pill: ["count"],
+  liquid: ["ml"],
+  injection: ["count", "iu"],
+  inhaler: ["puff"],
+  patch: ["count"],
+  suppository: ["count"],
+  drops: ["drop"],
+  spray: ["spray"],
+  cream: ["g"],
+  powder: ["g"],
+} as const satisfies Record<MedicineForm, readonly [DoseUnit, ...DoseUnit[]]>;
+
+export function unitFits(form: MedicineForm, unit: DoseUnit) {
+  return (unitsForForm[form] as readonly DoseUnit[]).includes(unit);
+}
+
+export function unitForForm(form: MedicineForm, kept?: DoseUnit): DoseUnit {
+  return kept !== undefined && unitFits(form, kept) ? kept : unitsForForm[form][0];
+}
 
 export const medicineColors = [
   "red",
@@ -276,10 +284,11 @@ const medicineFields = {
   name: text(limits.nameLength),
   activeIngredient: optionalText(limits.ingredientLength),
   strength: optionalText(limits.strengthLength).describe('As written on the box, such as "50 mg".'),
-  form: z
-    .enum(medicineForms)
+  form: z.enum(medicineForms),
+  unit: z
+    .enum(doseUnits)
     .describe(
-      "Sets the unit: mL for liquids, puffs, drops, sprays, g for creams and powders, a count for the rest.",
+      "Each form allows its own units, the first being the default: mL for liquids, puffs, drops, sprays, g for creams and powders, a count or insulin units (iu) for injections, a count for the rest. A unit the form doesn't allow answers 400.",
     ),
   color: z.enum(medicineColors),
   notes: z.string().max(limits.notesLength),
@@ -292,6 +301,9 @@ const medicineFields = {
   catalogCode: optionalText(limits.catalogCodeLength),
 };
 
+const unitFitsForm = ({ form, unit }: { form?: MedicineForm; unit?: DoseUnit }) =>
+  form === undefined || unit === undefined || unitFits(form, unit);
+
 const courseEnd = {
   courseEndsAt: timestamp
     .nullable()
@@ -303,43 +315,53 @@ const courseEnd = {
     .describe("The course ends when the stock comes down to this; needs a counted stock."),
 };
 
-export const createMedicineSchema = z.object({
-  id: deviceIdSchema.describe("Sending the same create twice returns the medicine made first."),
-  ...medicineFields,
-  color: medicineFields.color.optional(),
-  notes: medicineFields.notes.optional(),
-  alert: medicineFields.alert.optional(),
-  lowStockDays: medicineFields.lowStockDays.optional(),
-  stock: stockCount
-    .nullable()
-    .optional()
-    .describe(
-      "How many there are now. Left out or null means the stock isn't counted, rather than 0.",
-    ),
-  ...courseEnd,
-  createdVia: z.enum(createdVia).optional(),
-  schedules,
-});
+export const createMedicineSchema = z
+  .object({
+    id: deviceIdSchema.describe("Sending the same create twice returns the medicine made first."),
+    ...medicineFields,
+    unit: medicineFields.unit.optional(),
+    color: medicineFields.color.optional(),
+    notes: medicineFields.notes.optional(),
+    alert: medicineFields.alert.optional(),
+    lowStockDays: medicineFields.lowStockDays.optional(),
+    stock: stockCount
+      .nullable()
+      .optional()
+      .describe(
+        "How many there are now. Left out or null means the stock isn't counted, rather than 0.",
+      ),
+    ...courseEnd,
+    createdVia: z.enum(createdVia).optional(),
+    schedules,
+  })
+  .refine(unitFitsForm);
 
-export const updateMedicineSchema = z.object({
-  version: versionSchema.describe(
-    "The version the edit was made on; a stale one answers 409 medicine_changed.",
-  ),
-  name: medicineFields.name.optional(),
-  activeIngredient: medicineFields.activeIngredient,
-  strength: medicineFields.strength,
-  form: medicineFields.form.optional(),
-  color: medicineFields.color.optional(),
-  notes: medicineFields.notes.optional(),
-  alert: medicineFields.alert.optional(),
-  lowStockDays: medicineFields.lowStockDays.optional(),
-  catalogCode: medicineFields.catalogCode,
-  schedules: schedules
-    .optional()
-    .describe(
-      "The whole set. A schedule left out ends now; a changed time, repeat or amount starts a new revision; a new id starts a new schedule.",
+export const updateMedicineSchema = z
+  .object({
+    version: versionSchema.describe(
+      "The version the edit was made on; a stale one answers 409 medicine_changed.",
     ),
-});
+    name: medicineFields.name.optional(),
+    activeIngredient: medicineFields.activeIngredient,
+    strength: medicineFields.strength,
+    form: medicineFields.form.optional(),
+    unit: medicineFields.unit
+      .optional()
+      .describe(
+        "Left out, the unit stays when the form still allows it and becomes the form's default otherwise. Checked against the stored form when the form is left out.",
+      ),
+    color: medicineFields.color.optional(),
+    notes: medicineFields.notes.optional(),
+    alert: medicineFields.alert.optional(),
+    lowStockDays: medicineFields.lowStockDays.optional(),
+    catalogCode: medicineFields.catalogCode,
+    schedules: schedules
+      .optional()
+      .describe(
+        "The whole set. A schedule left out ends now; a changed time, repeat or amount starts a new revision; a new id starts a new schedule.",
+      ),
+  })
+  .refine(unitFitsForm);
 
 export const courseEndSchema = z.object({
   courseEndsAt: timestamp.nullable(),

@@ -6,6 +6,7 @@ import {
   medicineSchema,
   newMedicineDefaults,
   scheduleErrorCodes,
+  unitFits,
   unitForForm,
   type ApiErrorCode,
 } from "@capshug/contracts";
@@ -59,6 +60,7 @@ export async function medicinesContext(context: Context<MedicinesEnv>): Promise<
     doses,
     rules: {
       limits: { medicinesPerAccount: limits.medicinesPerAccount },
+      unitFits,
       unitForForm,
       newMedicineDefaults,
       doseWindows,

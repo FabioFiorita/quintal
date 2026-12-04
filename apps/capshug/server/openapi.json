@@ -79,7 +79,7 @@
                       },
                       "unit": {
                         "type": "string",
-                        "enum": ["count", "ml", "puff", "drop", "spray", "g"]
+                        "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"]
                       },
                       "color": {
                         "type": "string",
@@ -571,8 +571,12 @@
                       "spray",
                       "cream",
                       "powder"
-                    ],
-                    "description": "Sets the unit: mL for liquids, puffs, drops, sprays, g for creams and powders, a count for the rest."
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"],
+                    "description": "Each form allows its own units, the first being the default: mL for liquids, puffs, drops, sprays, g for creams and powders, a count or insulin units (iu) for injections, a count for the rest. A unit the form doesn't allow answers 400."
                   },
                   "color": {
                     "type": "string",
@@ -896,7 +900,7 @@
                     },
                     "unit": {
                       "type": "string",
-                      "enum": ["count", "ml", "puff", "drop", "spray", "g"]
+                      "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"]
                     },
                     "color": {
                       "type": "string",
@@ -1535,8 +1539,12 @@
                       "spray",
                       "cream",
                       "powder"
-                    ],
-                    "description": "Sets the unit: mL for liquids, puffs, drops, sprays, g for creams and powders, a count for the rest."
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"],
+                    "description": "Left out, the unit stays when the form still allows it and becomes the form's default otherwise. Checked against the stored form when the form is left out."
                   },
                   "color": {
                     "type": "string",
@@ -1839,7 +1847,7 @@
                     },
                     "unit": {
                       "type": "string",
-                      "enum": ["count", "ml", "puff", "drop", "spray", "g"]
+                      "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"]
                     },
                     "color": {
                       "type": "string",
@@ -2765,7 +2773,7 @@
                     },
                     "unit": {
                       "type": "string",
-                      "enum": ["count", "ml", "puff", "drop", "spray", "g"]
+                      "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"]
                     },
                     "color": {
                       "type": "string",
@@ -3455,7 +3463,7 @@
                     },
                     "unit": {
                       "type": "string",
-                      "enum": ["count", "ml", "puff", "drop", "spray", "g"]
+                      "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"]
                     },
                     "color": {
                       "type": "string",
@@ -4145,7 +4153,7 @@
                     },
                     "unit": {
                       "type": "string",
-                      "enum": ["count", "ml", "puff", "drop", "spray", "g"]
+                      "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"]
                     },
                     "color": {
                       "type": "string",
@@ -4785,7 +4793,7 @@
                     },
                     "unit": {
                       "type": "string",
-                      "enum": ["count", "ml", "puff", "drop", "spray", "g"]
+                      "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"]
                     },
                     "color": {
                       "type": "string",
@@ -5448,7 +5456,7 @@
                     },
                     "unit": {
                       "type": "string",
-                      "enum": ["count", "ml", "puff", "drop", "spray", "g"]
+                      "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"]
                     },
                     "color": {
                       "type": "string",
@@ -6160,7 +6168,7 @@
                     },
                     "unit": {
                       "type": "string",
-                      "enum": ["count", "ml", "puff", "drop", "spray", "g"]
+                      "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"]
                     },
                     "color": {
                       "type": "string",
@@ -7394,7 +7402,7 @@
                           },
                           "unit": {
                             "type": "string",
-                            "enum": ["count", "ml", "puff", "drop", "spray", "g"]
+                            "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"]
                           },
                           "color": {
                             "type": "string",
@@ -8203,7 +8211,7 @@
                           },
                           "unit": {
                             "type": "string",
-                            "enum": ["count", "ml", "puff", "drop", "spray", "g"]
+                            "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"]
                           },
                           "color": {
                             "type": "string",
@@ -9012,7 +9020,7 @@
                           },
                           "unit": {
                             "type": "string",
-                            "enum": ["count", "ml", "puff", "drop", "spray", "g"]
+                            "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"]
                           },
                           "color": {
                             "type": "string",
@@ -9827,7 +9835,7 @@
                           },
                           "unit": {
                             "type": "string",
-                            "enum": ["count", "ml", "puff", "drop", "spray", "g"]
+                            "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"]
                           },
                           "color": {
                             "type": "string",
