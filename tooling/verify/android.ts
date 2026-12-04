@@ -4,11 +4,6 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout } from "node:timers/promises";
 
-export const mobileDirectory = resolve(import.meta.dirname, "..");
-const androidDirectory = join(mobileDirectory, "android");
-const apk = join(androidDirectory, "app/build/outputs/apk/debug/app-debug.apk");
-const fingerprint = join(mobileDirectory, ".verify/android-fingerprint");
-
 export function metroEnvironment(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const watching = Object.entries(environment).filter(([name]) => name !== "CI");
   return { ...Object.fromEntries(watching), EXPO_NO_TELEMETRY: "1", EXPO_OFFLINE: "1" };
@@ -26,8 +21,7 @@ export const androidLimits = {
 };
 
 async function oneMinuteLoad() {
-  if (process.platform !== "linux")
-    throw new Error("Tastik mobile verification is Android on Linux.");
+  if (process.platform !== "linux") throw new Error("Phone verification runs Android on Linux.");
   const [oneMinute] = (await readFile("/proc/loadavg", "utf8")).split(" ");
   const load = Number(oneMinute);
   if (!Number.isFinite(load))
@@ -103,7 +97,7 @@ function run(file: string, args: string[], cwd: string) {
     throw new Error(`${file} failed with ${result.signal ?? result.status}.`);
 }
 
-function nativeFingerprint() {
+function nativeFingerprint(mobileDirectory: string) {
   const result = spawnSync(
     join(mobileDirectory, "node_modules/.bin/expo-updates"),
     ["fingerprint:generate", "--platform", "android"],
@@ -114,9 +108,12 @@ function nativeFingerprint() {
   return (JSON.parse(result.stdout) as { hash: string }).hash;
 }
 
-export async function buildAndroid() {
+export async function buildAndroid(mobileDirectory: string) {
+  const androidDirectory = join(mobileDirectory, "android");
+  const apk = join(androidDirectory, "app/build/outputs/apk/debug/app-debug.apk");
+  const fingerprint = join(mobileDirectory, ".verify/android-fingerprint");
   const abi = process.arch === "arm64" ? "arm64-v8a" : "x86_64";
-  const digest = `${abi}:${nativeFingerprint()}`;
+  const digest = `${abi}:${nativeFingerprint(mobileDirectory)}`;
   if ((await readFile(fingerprint, "utf8").catch(() => "")) === digest) {
     const found = await access(apk).then(
       () => true,
@@ -164,5 +161,5 @@ export async function buildAndroid() {
 
 if (import.meta.main) {
   await androidDependencies();
-  console.log(await buildAndroid());
+  console.log(await buildAndroid(resolve(process.argv[2] ?? ".")));
 }

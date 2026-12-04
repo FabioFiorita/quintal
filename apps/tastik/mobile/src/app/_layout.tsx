@@ -15,13 +15,14 @@ import { reportUncaughtErrors, startIntegrations } from "../integrations/startup
 import { problemMessage } from "../features/lists/problems.ts";
 import { followNetwork, restoreOffline } from "../offline.ts";
 import { startClient } from "../server.ts";
-import { refetchWhenAppReturns } from "../ui/app-focus.ts";
+import { fontFamily } from "../ui/font.ts";
 import {
   AppRoot,
   ErrorState,
   LanguageProvider,
   Loading,
   pickLocale,
+  refetchWhenAppReturns,
   useLanguage,
   useReportOnce,
   useStackOptions,
@@ -53,7 +54,7 @@ function Navigator() {
   const session = useSession();
   const signedIn = session.data != null;
   const subscribed = useQuery({ ...subscription, enabled: signedIn });
-  const screenOptions = useStackOptions();
+  const screenOptions = useStackOptions({ headingFont: fontFamily });
   if (session.isPending) return <Loading label={t("app.title")} />;
   if (session.isError) {
     return (
