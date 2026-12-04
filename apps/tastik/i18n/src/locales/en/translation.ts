@@ -387,6 +387,8 @@ export default {
   "account.unverified": "Confirm your email with the link Tastik sent you.",
   "account.resend": "Send the link again",
   "account.resent": "A new link is on its way.",
+  "account.cancel": "Cancel",
+  "account.signOut": "Sign out",
   "signOutEverywhere.action": "Sign out everywhere",
   "signOutEverywhere.confirm": "Sign out on every device?",
   "signOutEverywhere.detail":

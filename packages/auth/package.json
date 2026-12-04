@@ -7,24 +7,39 @@
     "./contracts": "./src/contracts/index.ts",
     "./client": "./src/client/index.ts",
     "./client/local": "./src/client/adapters/local.ts",
+    "./mobile": "./src/mobile/index.ts",
     "./server": "./src/server/index.ts",
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc",
-    "test": "vitest run"
+    "typecheck": "tsc && tsc -p tsconfig.mobile.json",
+    "test": "vitest run && vitest run -c vitest.browser.config.ts"
   },
   "dependencies": {
     "@better-auth/expo": "catalog:",
     "@hono/zod-openapi": "catalog:",
     "@quintal/email": "workspace:*",
+    "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@quintal/mobile-testing": "workspace:*",
+    "@rolldown/plugin-babel": "catalog:",
+    "@types/react": "catalog:",
+    "expo": "catalog:",
+    "expo-router": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "expo-router": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:"
   }
 }

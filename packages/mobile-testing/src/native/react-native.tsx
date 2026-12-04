@@ -160,3 +160,35 @@ export const AppState = {
   currentState: "active",
   addEventListener: () => ({ remove: () => {} }),
 };
+
+interface AlertButton {
+  text: string;
+  style?: "default" | "cancel" | "destructive";
+  onPress?: () => void;
+}
+
+export const Alert = {
+  alert(title: string, message?: string, buttons: AlertButton[] = [{ text: "OK" }]) {
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "alertdialog");
+    dialog.setAttribute("aria-label", title);
+    const detail = document.createElement("p");
+    detail.textContent = message ?? "";
+    dialog.append(detail);
+    for (const { text, onPress } of buttons) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = text;
+      button.addEventListener("click", () => {
+        dialog.remove();
+        onPress?.();
+      });
+      dialog.append(button);
+    }
+    document.body.append(dialog);
+  },
+};
+
+export const Linking = {
+  openURL: async (url: string) => url,
+};

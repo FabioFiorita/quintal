@@ -2,6 +2,7 @@ import type { Node, Rule } from "./ast.ts";
 import {
   classProblems,
   hasAiVocabulary,
+  hasRawColor,
   hasDash,
   hasSemicolon,
   hasTrailingArrow,
@@ -34,6 +35,24 @@ function textRule(test: (text: string) => boolean, problem: UiProblem): Rule {
   };
 }
 
+const colorProp = /colou?r$/i;
+
+const noRawColors: Rule = {
+  create(context) {
+    const text = textRule(hasRawColor, "rawColors").create?.(context) ?? {};
+    return {
+      ...text,
+      JSXAttribute(node) {
+        const name = node.name.type === "JSXIdentifier" ? node.name.name : undefined;
+        const value = node.value?.type === "Literal" ? node.value.value : undefined;
+        if (!name || !colorProp.test(name) || typeof value !== "string" || hasRawColor(value))
+          return;
+        context.report({ node, message: uiMessages.rawColors });
+      },
+    };
+  },
+};
+
 function classRule(problem: UiProblem): Rule {
   return textRule((text) => classProblems(text).includes(problem), problem);
 }
@@ -49,5 +68,6 @@ export default {
     "no-eyebrows": classRule("eyebrows"),
     "no-pulse": classRule("pulse"),
     "no-edge-stripes": classRule("edgeStripes"),
+    "no-raw-colors": noRawColors,
   },
 };

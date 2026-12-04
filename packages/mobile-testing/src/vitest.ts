@@ -5,6 +5,7 @@ import { defineConfig } from "vitest/config";
 
 const native = (file: string) => new URL(`./native/${file}`, import.meta.url).pathname;
 const sharedSetup = new URL("./", import.meta.url).pathname;
+const themeCheck = new URL("./theme-check.ts", import.meta.url).pathname;
 const escaped = (path: string) => path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const nativeStandIns = {
@@ -25,13 +26,14 @@ export function phoneScreenTests({ babel }: { babel: typeof appBabel }) {
       react(),
       babel({
         include: /\/src\/.*\.[jt]sx?$/,
-        exclude: [/\/src\/testing\//, new RegExp(`^${escaped(sharedSetup)}`)],
+        exclude: [/\/src\/(?:[^/]+\/)*testing\//, new RegExp(`^${escaped(sharedSetup)}`)],
         presets: [reactCompilerPreset({ panicThreshold: "all_errors" })],
       }),
     ],
     resolve: { alias: nativeStandIns },
     test: {
       include: ["src/**/*.spec.tsx"],
+      globalSetup: [themeCheck],
       browser: {
         enabled: true,
         headless: true,

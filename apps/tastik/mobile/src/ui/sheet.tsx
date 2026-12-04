@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Modal, Pressable, ScrollView, Text as NativeText, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "./icon.tsx";
-import { Text } from "./text.tsx";
+import { Text } from "@quintal/ui/mobile";
 
 export function Sheet({
   open,

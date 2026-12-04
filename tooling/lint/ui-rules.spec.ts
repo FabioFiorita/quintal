@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { lintAppSnippets } from "./lint-snippet.ts";
+import { lintAppSnippets, lintPackageSnippets } from "./lint-snippet.ts";
 
 const translations = (entries: Record<string, string>) =>
   `export default ${JSON.stringify(entries, null, 2)} as const;\n`;
@@ -105,6 +105,56 @@ test("web UI passes with headings, tight tracking, tab underlines, borders all r
       '    <a href="https://example.com">Example ↗</a>',
       "  </section>",
       ");",
+    ].join("\n"),
+  });
+  expect(result.status, result.stdout).toBe(0);
+});
+
+test("shared phone code fails on colors written into it", () => {
+  const result = lintPackageSnippets({
+    "src/mobile/badge.tsx": [
+      'import { Text, TextInput, View } from "react-native";',
+      "export const tint = 'oklch(0.5 0.1 20)';",
+      "export const Badge = () => (",
+      '  <View className="bg-black/40">',
+      '    <Text className="text-white">New</Text>',
+      '    <TextInput placeholderTextColor="#999999" selectionColor="red" />',
+      "  </View>",
+      ");",
+    ].join("\n"),
+    "src/mobile/colors.ts":
+      'export const accent = "#ff6600";\nexport const shade = `rgba(0, 0, 0, ${0.5})`;',
+  });
+  expect(result.status, result.stdout).toBe(1);
+  const lines = diagnostics(result.stdout, "no-raw-colors")
+    .map((line) => line.split("/src/mobile/")[1]?.split(":").slice(0, 2).join(":"))
+    .sort();
+  expect(lines).toEqual([
+    "badge.tsx:2",
+    "badge.tsx:4",
+    "badge.tsx:5",
+    "badge.tsx:6",
+    "badge.tsx:6",
+    "colors.ts:1",
+    "colors.ts:2",
+  ]);
+  expect(result.stdout).toMatch(/each product shows the same screen in its own colors/);
+});
+
+test("shared phone code passes when it takes colors from the theme tokens", () => {
+  const result = lintPackageSnippets({
+    "src/mobile/badge.tsx": [
+      'import { Text, TextInput, View } from "react-native";',
+      'import { useCSSVariable } from "uniwind";',
+      "export const Badge = () => {",
+      '  const quiet = useCSSVariable("--color-muted-foreground");',
+      "  return (",
+      '    <View className="bg-primary/10 border border-border">',
+      '      <Text className="text-primary-foreground">#1 on the list</Text>',
+      '      <TextInput placeholderTextColor={typeof quiet === "string" ? quiet : undefined} />',
+      "    </View>",
+      "  );",
+      "};",
     ].join("\n"),
   });
   expect(result.status, result.stdout).toBe(0);

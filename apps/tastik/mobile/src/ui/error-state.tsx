@@ -1,6 +1,5 @@
 import { View } from "react-native";
-import { Button } from "./button.tsx";
-import { Text } from "./text.tsx";
+import { Button, Text } from "@quintal/ui/mobile";
 
 export function ErrorState({
   title,

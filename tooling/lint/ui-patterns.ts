@@ -17,6 +17,8 @@ export const uiMessages = {
     "An app that defines its own animations turns them off for people who ask their system to reduce motion (ui-review, motion): motion can make them feel sick. Keep the base rule that applies motion-reduce:animate-none! and motion-reduce:transition-none! to every element in the Tailwind entry.",
   edgeStripes:
     "No accent stripe on one side of a card, row or panel (ui-review, U24): it looks like it means something and encodes nothing, and its straight edge fights the preset's rounded corners. Use the container's own border, a neutral background, or an alert component when it marks a real state.",
+  rawColors:
+    'Shared phone screens take every color from the product\'s theme tokens, so each product shows the same screen in its own colors. A color written in shared code would show in every product. Use a token class such as text-primary or bg-destructive, or read a token with useCSSVariable("--color-muted-foreground") inside @quintal/ui/mobile.',
 } as const;
 
 export type UiProblem = keyof typeof uiMessages;
@@ -93,4 +95,17 @@ export function classProblems(text: string): UiProblem[] {
   )
     problems.push("edgeStripes");
   return problems;
+}
+
+const hexColor = /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b/i;
+const colorFunction = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
+const blackOrWhiteClass =
+  /^(?:bg|text|border|ring|fill|stroke|outline|decoration|divide|placeholder|shadow|accent|caret)-(?:white|black)(?:\/\d+)?$/;
+
+export function hasRawColor(text: string): boolean {
+  return (
+    hexColor.test(text) ||
+    colorFunction.test(text) ||
+    classTokens(text).some((token) => blackOrWhiteClass.test(token ?? ""))
+  );
 }

@@ -113,6 +113,7 @@ const planted: Record<string, Planted> = {
   "ui-rules/no-eyebrows": jsx('<p className="text-xs uppercase tracking-widest">Lists</p>'),
   "ui-rules/no-pulse": jsx('<span className="size-2 animate-pulse rounded-full" />'),
   "ui-rules/no-edge-stripes": jsx('<div className="border-l-4 border-primary">Lists</div>'),
+  "ui-rules/no-raw-colors": { source: 'export const accent = "#ff6600";' },
 };
 
 const entryLists: Record<string, (options: Record<string, unknown>) => string[]> = {

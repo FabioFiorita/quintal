@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { Text } from "./text.tsx";
+import { Text } from "@quintal/ui/mobile";
 
 export function EmptyState({
   title,

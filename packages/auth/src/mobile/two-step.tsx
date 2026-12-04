@@ -1,14 +1,13 @@
-import {
-  useConfirmTwoFactor,
-  useSession,
-  useSetUpTwoFactor,
-  useTurnOffTwoFactor,
-} from "@tastik/client";
-import type { TwoFactorSetup } from "@quintal/auth/contracts";
+import { Button, Text, TextField } from "@quintal/ui/mobile";
 import { useState } from "react";
 import { Linking } from "react-native";
-import { Button, Text, TextField, useLanguage } from "../../ui/index.ts";
-import { problemMessage } from "../lists/problems.ts";
+import type {
+  PasswordCheck,
+  Session,
+  TwoFactorCode,
+  TwoFactorSetup,
+} from "../contracts/schemas.ts";
+import { wordsFor, type AccountMutation, type AccountScreenProduct } from "./wording.ts";
 
 type Step = "idle" | "password" | "add" | "backup";
 
@@ -16,19 +15,26 @@ function authenticatorKey(link: string) {
   return decodeURIComponent(/[?&]secret=([^&]+)/.exec(link)?.[1] ?? "");
 }
 
-export function TwoStepSignIn() {
-  const { t } = useLanguage();
-  const session = useSession();
-  const enabled = session.data?.account.twoFactorEnabled ?? false;
-  const setUp = useSetUpTwoFactor();
-  const confirm = useConfirmTwoFactor();
-  const turnOff = useTurnOffTwoFactor();
+export function TwoStepSignIn({
+  product,
+  enabled,
+  setUp,
+  confirm,
+  turnOff,
+}: {
+  product: AccountScreenProduct;
+  enabled: boolean;
+  setUp: AccountMutation<PasswordCheck, TwoFactorSetup>;
+  confirm: AccountMutation<TwoFactorCode, Session>;
+  turnOff: AccountMutation<PasswordCheck>;
+}) {
+  const t = wordsFor(product);
   const [step, setStep] = useState<Step>("idle");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [setup, setSetup] = useState<TwoFactorSetup>();
   const [problem, setProblem] = useState<string>();
-  const onError = (error: unknown) => setProblem(problemMessage(t, error));
+  const onError = (error: unknown) => setProblem(product.failure(error).message);
   const busy = setUp.isPending || confirm.isPending || turnOff.isPending;
 
   function reset() {
@@ -81,7 +87,7 @@ export function TwoStepSignIn() {
           onPress={submitPassword}
           disabled={busy}
         />
-        <Button kind="secondary" label={t("list.cancel")} onPress={reset} />
+        <Button kind="secondary" label={t("account.cancel")} onPress={reset} />
       </>
     );
   }
@@ -107,7 +113,7 @@ export function TwoStepSignIn() {
           error={problem}
         />
         <Button label={t("twoStep.confirm")} onPress={submitCode} disabled={busy} />
-        <Button kind="secondary" label={t("list.cancel")} onPress={reset} />
+        <Button kind="secondary" label={t("account.cancel")} onPress={reset} />
       </>
     );
   }
