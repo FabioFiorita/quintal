@@ -1,12 +1,15 @@
+import {
+  createLocalAnalytics,
+  createLocalErrorReporting,
+} from "@quintal/integrations/mobile/local";
 import { CapshugClientProvider, createCapshugQueryClient } from "@capshug/client";
 import { createLocalCapshugClient, type LocalCapshugClientOptions } from "@capshug/client/local";
 import type { Locale } from "@capshug/i18n";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { createLocalAnalytics } from "../integrations/analytics/local.ts";
-import { createLocalErrorReporting } from "../integrations/error-reporting/local.ts";
-import { IntegrationsProvider } from "../integrations/provider.tsx";
+import { createAnalytics } from "../integrations/analytics/events.ts";
+import { IntegrationsProvider } from "../integrations/provider.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
 export function useTestScreen() {
@@ -22,7 +25,7 @@ export function useTestScreen() {
     } = {},
   ) {
     const client = createLocalCapshugClient(options);
-    const analytics = createLocalAnalytics();
+    const analytics = createLocalAnalytics(createAnalytics);
     const integrations = {
       analytics: analytics.analytics,
       reporting: createLocalErrorReporting().reporting,

@@ -1,11 +1,14 @@
+import { createAnalytics } from "./integrations/analytics/events.ts";
+import {
+  createLocalAnalytics,
+  createLocalErrorReporting,
+} from "@quintal/integrations/mobile/local";
 import type { CapshugClient } from "@capshug/client";
 import { createLocalCapshugClient } from "@capshug/client/local";
-import { createLocalAnalytics } from "./integrations/analytics/local.ts";
-import { createLocalErrorReporting } from "./integrations/error-reporting/local.ts";
 import type { Integrations } from "./integrations/startup.ts";
 
 export function developmentIntegrations(): Integrations {
-  const { analytics } = createLocalAnalytics((entry) =>
+  const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`CAPSHUG_ANALYTICS ${JSON.stringify(entry)}`),
   );
   const { reporting } = createLocalErrorReporting(({ error, where, fatal }) =>

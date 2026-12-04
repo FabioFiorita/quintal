@@ -1,12 +1,13 @@
 import "../ui/theme.css";
+import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import { CapshugClientProvider, createCapshugQueryClient, useSession } from "@capshug/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import type { ReactNode } from "react";
 import { problemMessage } from "../features/account/problems.ts";
-import { IntegrationsProvider, useIntegrations } from "../integrations/provider.tsx";
-import { reportUncaughtErrors, startIntegrations } from "../integrations/startup.ts";
+import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
+import { startIntegrations } from "../integrations/startup.ts";
 import { startClient } from "../server.ts";
 import {
   AppRoot,

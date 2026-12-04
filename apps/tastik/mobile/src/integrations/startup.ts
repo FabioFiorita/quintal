@@ -1,8 +1,8 @@
 import type { Locale } from "@tastik/i18n";
-import type { Analytics } from "./analytics/events.ts";
+import type { ErrorReporting } from "@quintal/integrations/mobile";
+import { createAnalytics, type Analytics } from "./analytics/events.ts";
 import { createPostHogAnalytics } from "./analytics/posthog.ts";
 import { createPostHogErrorReporting } from "./error-reporting/posthog.ts";
-import type { ErrorReporting } from "./error-reporting/reports.ts";
 import { createExpoHaptics } from "./haptics/expo.ts";
 import type { Haptics } from "./haptics/haptics.ts";
 import type { Purchases } from "./purchases/plans.ts";
@@ -36,12 +36,10 @@ function keptOnDevice(key: string | undefined): Pick<Integrations, "analytics" |
       "Development builds send no analytics or error reports, so leave EXPO_PUBLIC_POSTHOG_KEY unset. To test the PostHog integration, build without EXPO_PUBLIC_TASTIK_INTEGRATIONS=development and delete the test events afterwards.",
     );
   }
-  const { createLocalAnalytics } =
-    require("./analytics/local.ts") as typeof import("./analytics/local.ts");
-  const { createLocalErrorReporting } =
-    require("./error-reporting/local.ts") as typeof import("./error-reporting/local.ts");
+  const { createLocalAnalytics, createLocalErrorReporting } =
+    require("@quintal/integrations/mobile/local") as typeof import("@quintal/integrations/mobile/local");
   return {
-    analytics: createLocalAnalytics().analytics,
+    analytics: createLocalAnalytics(createAnalytics).analytics,
     reporting: createLocalErrorReporting().reporting,
   };
 }
@@ -67,12 +65,4 @@ export function startIntegrations(locale: Locale): Integrations {
     haptics: createExpoHaptics(),
     purchases: startPurchases(locale),
   };
-}
-
-export function reportUncaughtErrors(reporting: ErrorReporting) {
-  const previous = ErrorUtils.getGlobalHandler();
-  ErrorUtils.setGlobalHandler((error, fatal) => {
-    reporting.report(error, { where: "app", fatal: fatal ?? false });
-    previous(error, fatal);
-  });
 }

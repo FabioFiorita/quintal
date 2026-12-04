@@ -1,6 +1,6 @@
 import { locales, translator } from "@capshug/i18n";
 import { eventSchemas, screens } from "./src/integrations/analytics/events.ts";
-import { errorContextSchema } from "./src/integrations/error-reporting/reports.ts";
+import { errorContextSchema } from "@quintal/integrations/mobile";
 
 export function features() {
   return {

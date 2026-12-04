@@ -8,7 +8,8 @@
     "./theme": "./src/mobile/theme.ts"
   },
   "scripts": {
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@tanstack/react-query": "catalog:",
@@ -20,7 +21,8 @@
     "react-native": "catalog:",
     "react-native-gesture-handler": "catalog:",
     "typescript": "catalog:",
-    "uniwind": "catalog:"
+    "uniwind": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "@tanstack/react-query": "catalog:",

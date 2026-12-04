@@ -1,7 +1,7 @@
 import { StorePaywall, type PaywallText } from "@quintal/subscriptions/mobile";
 import { purchasesUserId, useRefreshSubscription, useSession } from "@tastik/client";
 import { Stack, useRouter } from "expo-router";
-import { useIntegrations } from "../../integrations/provider.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import type { PlanChoice } from "../../integrations/purchases/plans.ts";
 import { ErrorState, IconButton, Loading, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";

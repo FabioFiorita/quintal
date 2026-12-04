@@ -4,7 +4,7 @@ import { limits, stages, type Item, type Stage } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
-import { useIntegrations } from "../../integrations/provider.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Checkbox,
   DragHandle,
