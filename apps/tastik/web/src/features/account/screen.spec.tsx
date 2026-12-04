@@ -83,4 +83,47 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       .element(page.getByRole("alertdialog").getByText("Apagar sua conta?"))
       .toBeVisible();
   });
+
+  test("an App Store subscriber manages it in the App Store, and hears it keeps renewing before deleting", async () => {
+    open("/account");
+    const manage = page.getByRole("main").getByRole("link", { name: "Manage subscription" });
+    await expect
+      .element(manage)
+      .toHaveAttribute("href", "https://apps.apple.com/account/subscriptions");
+    await deleteAccount().click();
+    const dialog = page.getByRole("alertdialog");
+    await expect
+      .element(dialog.getByText("Your subscription keeps renewing until you cancel it."))
+      .toBeVisible();
+    await expect
+      .element(dialog.getByRole("link", { name: "Manage subscription" }))
+      .toHaveAttribute("href", "https://apps.apple.com/account/subscriptions");
+  });
+
+  test("a web subscriber manages it in the billing portal, and deleting cancels it", async () => {
+    open("/account", { subscribedThrough: "web" });
+    await expect
+      .element(page.getByRole("main").getByRole("link", { name: "Manage subscription" }))
+      .toHaveAttribute("href", "https://portal.revenuecat.local/subscription");
+    await deleteAccount().click();
+    const dialog = page.getByRole("alertdialog");
+    await expect
+      .element(dialog.getByText("Deleting also cancels your subscription."))
+      .toBeVisible();
+    await expect
+      .element(dialog.getByRole("link", { name: "Manage subscription" }))
+      .not.toBeInTheDocument();
+  });
+
+  test("without a subscription there is nothing to manage", async () => {
+    open("/account", { subscribed: false });
+    await expect.element(page.getByText("Signed in as you@example.com")).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Manage subscription" }))
+      .not.toBeInTheDocument();
+    await deleteAccount().click();
+    await expect
+      .element(page.getByText("Your subscription keeps renewing until you cancel it."))
+      .not.toBeInTheDocument();
+  });
 });

@@ -3,6 +3,7 @@ import { cors } from "hono/cors";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { authRoute, type AuthDependencies } from "@quintal/auth/server";
 import {
+  getSubscriptionManagementRoute,
   getSubscriptionRoute,
   SubscriptionsError,
   subscriptionStatus,
@@ -72,6 +73,7 @@ export function createApp() {
     .openapi(health, (context) => context.json({ status: "ok" as const }, 200))
     .route("/", authRoute)
     .route("/", getSubscriptionRoute)
+    .route("/", getSubscriptionManagementRoute)
     .route("/", listListsRoute)
     .route("/", createListRoute)
     .route("/", getListRoute)

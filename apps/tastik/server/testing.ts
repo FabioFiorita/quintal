@@ -5,6 +5,7 @@ import { readMigrations } from "../../../tooling/migrations/read.ts";
 import { createApp, desktopOrigin } from "./src/app.ts";
 import { accountStore, createAuth, type AccountEmail } from "@quintal/auth/server";
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
+import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
 import { listStore } from "./src/features/lists/store.ts";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 
@@ -43,7 +44,7 @@ export async function createTestApp(
         sent.push(message);
         overrides.onAccountEmail?.(message);
       },
-      deleteAccountData: (accountId) => lists.deleteOwnedBy(accountId),
+      deleteAccountData: deleteAccountData(lists, store.revenueCat),
     });
     const app = createApp();
     const dependencies = {

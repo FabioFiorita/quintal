@@ -102,6 +102,82 @@
         }
       }
     },
+    "/api/subscription/management": {
+      "get": {
+        "description": "Where the current subscription was bought, whether it renews, and where to manage or cancel it. A web subscription's link opens RevenueCat's billing portal once, within five minutes, so ask when the person opens the account screen.",
+        "responses": {
+          "200": {
+            "description": "The current subscription's store, renewal and management link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "store": {
+                      "type": ["string", "null"],
+                      "enum": ["app_store", "web", "other", null],
+                      "description": "Where the current subscription was bought; null without one."
+                    },
+                    "renews": {
+                      "type": "boolean",
+                      "description": "The current subscription renews unless the person cancels it."
+                    },
+                    "url": {
+                      "type": ["string", "null"],
+                      "format": "uri",
+                      "description": "Where the person manages or cancels it: the App Store, or RevenueCat's billing portal for a web subscription (a single-use link). Null when there is nothing to manage."
+                    }
+                  },
+                  "required": ["store", "renews", "url"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/lists": {
       "get": {
         "responses": {

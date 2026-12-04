@@ -1,40 +1,106 @@
 import { expect, test } from "vitest";
-import { createRevenueCat } from "./revenuecat.ts";
+import type { Store } from "../contracts/codes.pure.ts";
+import { forgetCustomer } from "./domain.ts";
 import { createLocalRevenueCat } from "./local.ts";
+import { createRevenueCat } from "./revenuecat.ts";
 import { testRevenueCat } from "./testing.ts";
 
 const project = { apiKey: "sk_test", projectId: "proj1", entitlementId: "entl_pro" };
 
+interface Customer {
+  entitlements: { entitlement_id: string; expires_at: number | null }[];
+  subscriptions: {
+    id: string;
+    store: string;
+    gives_access: boolean;
+    auto_renewal_status: string;
+    management_url: string | null;
+  }[];
+}
+
+const rawStores: Record<Store, string> = {
+  app_store: "app_store",
+  web: "rc_billing",
+  other: "test_store",
+};
+
 function revenueCatApi() {
-  const customers = new Map<string, { entitlement_id: string; expires_at: number | null }[]>();
+  const customers = new Map<string, Customer>();
   const requests: Request[] = [];
   const state = { down: false };
+  const notFound = () =>
+    Response.json({ type: "resource_missing", object: "error" }, { status: 404 });
+
   const request: typeof fetch = async (input, init) => {
     const incoming = new Request(input, init);
     requests.push(incoming);
     if (state.down) return Response.json({ type: "server_error" }, { status: 500 });
-    const path = new URL(incoming.url).pathname;
-    const match = /^\/v2\/projects\/proj1\/customers\/([^/]+)\/active_entitlements$/.exec(path);
-    const items = match ? customers.get(decodeURIComponent(match[1] ?? "")) : undefined;
-    if (!items)
-      return Response.json({ type: "resource_missing", object: "error" }, { status: 404 });
-    return Response.json({ items, object: "list" });
+    const path = decodeURIComponent(new URL(incoming.url).pathname);
+    const [, customerId, resource] =
+      /^\/v2\/projects\/proj1\/customers\/([^/]+)(?:\/(\w+))?$/.exec(path) ?? [];
+    if (customerId !== undefined) {
+      const customer = customers.get(customerId);
+      if (!customer) return notFound();
+      if (incoming.method === "DELETE" && !resource) {
+        customers.delete(customerId);
+        return Response.json({ object: "customer", id: customerId, deleted_at: 1 });
+      }
+      if (resource === "active_entitlements")
+        return Response.json({ items: customer.entitlements });
+      if (resource === "subscriptions") return Response.json({ items: customer.subscriptions });
+      return notFound();
+    }
+    const [, subscriptionId, action] =
+      /^\/v2\/projects\/proj1\/subscriptions\/([^/]+)\/(authenticated_management_url|actions\/cancel)$/.exec(
+        path,
+      ) ?? [];
+    const subscription = [...customers.values()]
+      .flatMap((customer) => customer.subscriptions)
+      .find((candidate) => candidate.id === subscriptionId);
+    if (!subscription) return notFound();
+    if (subscription.store !== "rc_billing") {
+      return Response.json({ type: "invalid_request" }, { status: 422 });
+    }
+    if (action === "actions/cancel" && incoming.method === "POST") {
+      subscription.auto_renewal_status = "will_not_renew";
+      return Response.json(subscription);
+    }
+    return Response.json({
+      object: "authenticated_management_url",
+      management_url: `https://billing.revenuecat.example/portal/${subscription.id}`,
+    });
   };
-  return { customers, requests, state, revenueCat: createRevenueCat(project, request) };
+
+  function subscribe(accountId: string, expiresAt: string | null, store: Store = "app_store") {
+    customers.set(accountId, {
+      entitlements: [
+        { entitlement_id: "entl_other", expires_at: null },
+        {
+          entitlement_id: "entl_pro",
+          expires_at: expiresAt === null ? null : Date.parse(expiresAt),
+        },
+      ],
+      subscriptions: [
+        {
+          id: `sub-${accountId}`,
+          store: rawStores[store],
+          gives_access: true,
+          auto_renewal_status: expiresAt === null ? "will_not_renew" : "will_renew",
+          management_url:
+            store === "app_store" ? "https://apps.apple.com/account/subscriptions" : null,
+        },
+      ],
+    });
+  }
+
+  return { customers, requests, state, subscribe, revenueCat: createRevenueCat(project, request) };
 }
 
 testRevenueCat("RevenueCat's REST API", () => {
   const api = revenueCatApi();
   return {
     revenueCat: api.revenueCat,
-    subscribe: (accountId, expiresAt) =>
-      api.customers.set(accountId, [
-        { entitlement_id: "entl_other", expires_at: null },
-        {
-          entitlement_id: "entl_pro",
-          expires_at: expiresAt === null ? null : Date.parse(expiresAt),
-        },
-      ]),
+    subscribe: api.subscribe,
     breakDown: () => void (api.state.down = true),
   };
 });
@@ -59,7 +125,10 @@ test("asks RevenueCat for the account's active entitlements with the secret key"
 
 test("another entitlement alone is not a subscription", async () => {
   const api = revenueCatApi();
-  api.customers.set("a", [{ entitlement_id: "entl_other", expires_at: null }]);
+  api.customers.set("a", {
+    entitlements: [{ entitlement_id: "entl_other", expires_at: null }],
+    subscriptions: [],
+  });
   expect(await api.revenueCat.entitlement("a")).toEqual({ active: false, expiresAt: null });
 });
 
@@ -74,4 +143,23 @@ test("an unexpected answer or no connection is a failed check", async () => {
   await expect(offline.entitlement("a")).rejects.toMatchObject({
     code: "subscription_check_failed",
   });
+});
+
+test("forgetting a customer cancels a renewing web subscription, then deletes the customer", async () => {
+  const api = revenueCatApi();
+  api.subscribe("web-buyer", "2027-01-01T00:00:00.000Z", "web");
+  await forgetCustomer(api.revenueCat, "web-buyer");
+  expect(api.requests.map(({ method, url }) => `${method} ${new URL(url).pathname}`)).toEqual([
+    "GET /v2/projects/proj1/customers/web-buyer/subscriptions",
+    "POST /v2/projects/proj1/subscriptions/sub-web-buyer/actions/cancel",
+    "DELETE /v2/projects/proj1/customers/web-buyer",
+  ]);
+});
+
+test("forgetting a customer leaves App Store subscriptions to the App Store", async () => {
+  const local = createLocalRevenueCat();
+  local.subscribe("phone-buyer", "2027-01-01T00:00:00.000Z", "app_store");
+  await forgetCustomer(local.revenueCat, "phone-buyer");
+  expect(local.cancelled.size).toBe(0);
+  expect(local.deleted).toEqual(["phone-buyer"]);
 });

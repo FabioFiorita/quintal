@@ -140,7 +140,7 @@ export default {
   "privacy.rights.1":
     "Under Brazil's LGPD and Europe's GDPR, you can ask what data about you exists, get a copy, or have it corrected or deleted. Write to {{email}}.",
   "privacy.rights.2":
-    "To delete your account, choose Delete account on the Account page in the app, or write from the address you sign in with. Your account and every list in it are deleted.",
+    "To delete your account, choose Delete account on the Account page in the app, or write from the address you sign in with. Your account, every list in it and RevenueCat's record of your purchases are deleted.",
   "privacy.changes.title": "Changes",
   "privacy.changes.1": "When this page changes, the date at the top changes too.",
   "terms.title": "Terms",
@@ -349,8 +349,10 @@ export default {
   "account.signedInAs": "Signed in as {{email}}",
   "deleteAccount.action": "Delete account",
   "deleteAccount.confirm": "Delete your account?",
-  "deleteAccount.detail":
-    "Tastik deletes {{email}} and every list in it. This can't be undone. Deleting doesn't cancel a subscription. Cancel it where you subscribed.",
+  "deleteAccount.detail": "Tastik deletes {{email}} and every list in it. This can't be undone.",
+  "deleteAccount.keepsRenewing": "Your subscription keeps renewing until you cancel it.",
+  "deleteAccount.cancelsWeb": "Deleting also cancels your subscription.",
+  "subscription.manage": "Manage subscription",
   "signIn.password": "Password",
   "signIn.forgot": "Forgot password?",
   "signIn.toSignUp": "New to Tastik? Create an account",

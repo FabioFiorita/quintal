@@ -1,5 +1,6 @@
 import {
   refreshSubscriptionMutationOptions as refreshOptions,
+  subscriptionManagementQueryOptions as managementOptions,
   subscriptionQueryOptions as queryOptions,
 } from "@quintal/subscriptions/client";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -14,6 +15,14 @@ export function subscriptionQueryOptions(client: TastikClient) {
 
 export function refreshSubscriptionMutationOptions(client: TastikClient) {
   return refreshOptions(() => client.subscription(), prefix);
+}
+
+export function subscriptionManagementQueryOptions(client: TastikClient) {
+  return managementOptions((signal) => client.subscriptionManagement(signal), prefix);
+}
+
+export function useSubscriptionManagement() {
+  return useQuery(subscriptionManagementQueryOptions(useTastikClient()));
 }
 
 export function useSubscription() {

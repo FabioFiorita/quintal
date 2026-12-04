@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { subscriptionErrorCodes } from "./codes.pure.ts";
+import { stores, subscriptionErrorCodes } from "./codes.pure.ts";
 
 export const subscriptionSchema = z.object({
   active: z.boolean(),
@@ -10,6 +10,22 @@ export const subscriptionSchema = z.object({
 });
 
 export type Subscription = z.infer<typeof subscriptionSchema>;
+
+export const subscriptionManagementSchema = z.object({
+  store: z
+    .enum(stores)
+    .nullable()
+    .describe("Where the current subscription was bought; null without one."),
+  renews: z.boolean().describe("The current subscription renews unless the person cancels it."),
+  url: z
+    .url()
+    .nullable()
+    .describe(
+      "Where the person manages or cancels it: the App Store, or RevenueCat's billing portal for a web subscription (a single-use link). Null when there is nothing to manage.",
+    ),
+});
+
+export type SubscriptionManagement = z.infer<typeof subscriptionManagementSchema>;
 
 export const subscriptionCheckErrorSchema = z.object({
   error: z.enum(["not_signed_in", ...subscriptionErrorCodes]),

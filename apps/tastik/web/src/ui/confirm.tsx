@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -16,6 +17,7 @@ export function Confirm({
   onOpenChange,
   title,
   description,
+  aside,
   confirm,
   cancel,
   destructive,
@@ -26,6 +28,7 @@ export function Confirm({
   onOpenChange?: (open: boolean) => void;
   title: string;
   description: string;
+  aside?: ReactNode;
   confirm: string;
   cancel: string;
   destructive?: boolean;
@@ -41,6 +44,7 @@ export function Confirm({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {aside}
         <AlertDialogFooter>
           <AlertDialogCancel>{cancel}</AlertDialogCancel>
           <AlertDialogCancel

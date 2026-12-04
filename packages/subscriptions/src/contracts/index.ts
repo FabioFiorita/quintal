@@ -1,2 +1,13 @@
-export { subscriptionErrorCodes, type SubscriptionErrorCode } from "./codes.pure.ts";
-export { subscriptionCheckErrorSchema, subscriptionSchema, type Subscription } from "./schemas.ts";
+export {
+  stores,
+  subscriptionErrorCodes,
+  type Store,
+  type SubscriptionErrorCode,
+} from "./codes.pure.ts";
+export {
+  subscriptionCheckErrorSchema,
+  subscriptionManagementSchema,
+  subscriptionSchema,
+  type SubscriptionManagement,
+  type Subscription,
+} from "./schemas.ts";

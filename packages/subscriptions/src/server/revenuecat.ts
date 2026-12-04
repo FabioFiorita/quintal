@@ -1,5 +1,11 @@
+import type { Store } from "../contracts/codes.pure.ts";
 import { z } from "zod";
-import { SubscriptionsError, type Entitlement, type RevenueCat } from "./domain.ts";
+import {
+  SubscriptionsError,
+  type Entitlement,
+  type RevenueCat,
+  type StoreSubscription,
+} from "./domain.ts";
 
 export interface RevenueCatProject {
   apiKey: string;
@@ -11,36 +17,89 @@ const activeEntitlements = z.object({
   items: z.array(z.object({ entitlement_id: z.string(), expires_at: z.number().nullable() })),
 });
 
+const customerSubscriptions = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      store: z.string(),
+      gives_access: z.boolean(),
+      auto_renewal_status: z.string(),
+      management_url: z.string().nullable().optional(),
+    }),
+  ),
+});
+
+const portal = z.object({ management_url: z.string() });
+
+const stores: Record<string, Store> = {
+  app_store: "app_store",
+  mac_app_store: "app_store",
+  rc_billing: "web",
+};
+
 const inactive: Entitlement = { active: false, expiresAt: null };
+
+function failed(): never {
+  throw new SubscriptionsError("subscription_check_failed");
+}
 
 export function createRevenueCat(
   { apiKey, projectId, entitlementId }: RevenueCatProject,
   request: typeof fetch = fetch,
 ): RevenueCat {
-  const customer = (accountId: string) =>
-    `https://api.revenuecat.com/v2/projects/${projectId}/customers/${encodeURIComponent(accountId)}`;
+  const project = `https://api.revenuecat.com/v2/projects/${projectId}`;
+  const customer = (accountId: string) => `${project}/customers/${encodeURIComponent(accountId)}`;
+  const subscription = (id: string) => `${project}/subscriptions/${encodeURIComponent(id)}`;
 
   async function call(url: string, init: RequestInit = {}) {
     const headers = new Headers(init.headers);
     headers.set("authorization", `Bearer ${apiKey}`);
-    return request(url, { ...init, headers }).catch(() => {
-      throw new SubscriptionsError("subscription_check_failed");
-    });
+    return request(url, { ...init, headers }).catch(failed);
+  }
+
+  async function read<Schema extends z.ZodType>(response: Response, schema: Schema) {
+    if (!response.ok) failed();
+    const body = schema.safeParse(await response.json().catch(failed));
+    return body.success ? body.data : failed();
   }
 
   return {
     async entitlement(accountId) {
       const response = await call(`${customer(accountId)}/active_entitlements`);
       if (response.status === 404) return inactive;
-      if (!response.ok) throw new SubscriptionsError("subscription_check_failed");
-      const body = activeEntitlements.safeParse(await response.json());
-      if (!body.success) throw new SubscriptionsError("subscription_check_failed");
-      const match = body.data.items.find((item) => item.entitlement_id === entitlementId);
+      const { items } = await read(response, activeEntitlements);
+      const match = items.find((item) => item.entitlement_id === entitlementId);
       if (!match) return inactive;
       return {
         active: true,
         expiresAt: match.expires_at === null ? null : new Date(match.expires_at).toISOString(),
       };
+    },
+    async subscriptions(accountId) {
+      const response = await call(`${customer(accountId)}/subscriptions`);
+      if (response.status === 404) return [];
+      const { items } = await read(response, customerSubscriptions);
+      return items.map((item): StoreSubscription => ({
+        id: item.id,
+        store: stores[item.store] ?? "other",
+        givesAccess: item.gives_access,
+        renews: item.auto_renewal_status === "will_renew",
+        managementUrl: item.management_url ?? null,
+      }));
+    },
+    async portalLink(subscriptionId) {
+      const response = await call(`${subscription(subscriptionId)}/authenticated_management_url`);
+      return (await read(response, portal)).management_url;
+    },
+    async cancel(subscriptionId) {
+      const response = await call(`${subscription(subscriptionId)}/actions/cancel`, {
+        method: "POST",
+      });
+      if (!response.ok) failed();
+    },
+    async deleteCustomer(accountId) {
+      const response = await call(customer(accountId), { method: "DELETE" });
+      if (!response.ok && response.status !== 404) failed();
     },
   };
 }
