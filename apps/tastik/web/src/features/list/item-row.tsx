@@ -1,7 +1,7 @@
 import { useDeleteItem, useUpdateItem } from "@tastik/client";
 import { limits, stages, type Item } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { XIcon } from "../../ui/icons.ts";
+import { ArrowRightIcon, XIcon } from "../../ui/icons.ts";
 import { useLanguage } from "../../language.tsx";
 import { AmountInput } from "../../ui/amount-input.tsx";
 import { Button } from "../../ui/shadcn/button.tsx";
@@ -43,7 +43,7 @@ export function ItemRow({
           aria-label={item.name}
         />
       )}
-      <div className="grid min-w-24 flex-1">
+      <div className="grid min-w-20 flex-1">
         <button
           type="button"
           onClick={onEdit}
@@ -103,8 +103,9 @@ export function ItemRow({
             next: t(`try.stage.${nextStage}`),
           })}
         >
+          <ArrowRightIcon aria-hidden="true" />
           <span key={item.stage} className="inline-block animate-settle">
-            {t(`try.stage.${item.stage}`)}
+            {t(`try.stage.${nextStage}`)}
           </span>
         </Button>
       ) : null}

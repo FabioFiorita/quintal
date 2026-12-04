@@ -38,25 +38,30 @@ export function SelectionBar({
   const act = (change: Parameters<typeof bulk.mutate>[0]["change"]) =>
     bulk.mutate({ listId: list.id, change });
 
+  const selectAll = (
+    <Button
+      variant="ghost"
+      size="sm"
+      type="button"
+      onClick={() => onSelectedChange(pool.map((item) => item.id))}
+    >
+      {t("bulk.selectAll")}
+    </Button>
+  );
+
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <p aria-live="polite" className="font-medium">
           {t("bulk.count", { selected: count })}
         </p>
-        <Button
-          variant="ghost"
-          size="sm"
-          type="button"
-          onClick={() => onSelectedChange(pool.map((item) => item.id))}
-        >
-          {t("bulk.selectAll")}
-        </Button>
+        <div className="hidden sm:contents">{selectAll}</div>
         <Button size="sm" type="button" className="ml-auto" onClick={onFinish}>
           {t("bulk.finish")}
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        <div className="contents sm:hidden">{selectAll}</div>
         <Button
           variant="outline"
           size="sm"

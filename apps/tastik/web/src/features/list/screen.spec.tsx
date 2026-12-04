@@ -93,14 +93,16 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await add("Deposit");
     await page.getByRole("radio", { name: "Kanban" }).click();
     await add("Pack the books");
-    await page.getByRole("button", { name: "Pack the books: To Do. Move to Doing" }).click();
+    const move = page.getByRole("button", { name: "Pack the books: To Do. Move to Doing" });
+    await expect.element(move).toHaveTextContent("Doing");
+    await move.click();
     await expect.element(page.getByRole("button", { name: "Deposit, amount" })).toBeVisible();
     await expect
       .poll(async () => (await client.getList(listId)).items.map((item) => item.kind))
       .toEqual(["calculator", "kanban"]);
     await expect
       .element(page.getByRole("button", { name: "Pack the books: Doing. Move to Done" }))
-      .toBeVisible();
+      .toHaveTextContent("Done");
   });
 
   test("deletes an item", async () => {
