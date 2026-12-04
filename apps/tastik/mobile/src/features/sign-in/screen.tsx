@@ -1,5 +1,11 @@
-import { useRequestPasswordReset, useSignIn, useSignUp, useVerifyTwoFactor } from "@tastik/client";
-import { emailSchema, passwordLength } from "@quintal/auth/contracts";
+import {
+  TastikApiError,
+  useRequestPasswordReset,
+  useSignIn,
+  useSignUp,
+  useVerifyTwoFactor,
+} from "@tastik/client";
+import { emailErrorCodes, emailSchema, passwordLength } from "@quintal/auth/contracts";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.tsx";
@@ -20,6 +26,7 @@ export function SignInScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string>();
+  const [emailProblem, setEmailProblem] = useState<string>();
   const [resetSentTo, setResetSentTo] = useState<string>();
   const busy =
     signIn.isPending || signUp.isPending || requestReset.isPending || verifying.isPending;
@@ -27,12 +34,13 @@ export function SignInScreen() {
   function switchTo(next: Mode) {
     setMode(next);
     setProblem(undefined);
+    setEmailProblem(undefined);
     setResetSentTo(undefined);
   }
 
   function validEmail() {
     const valid = emailSchema.safeParse(email.trim());
-    if (!valid.success) setProblem(t("signIn.error.invalid_email"));
+    setEmailProblem(valid.success ? undefined : t("signIn.error.invalid_email"));
     return valid.success ? valid.data : undefined;
   }
 
@@ -49,10 +57,16 @@ export function SignInScreen() {
   }
 
   function submit() {
-    const address = validEmail();
-    if (address === undefined || busy) return;
+    if (busy) return;
     setProblem(undefined);
-    const onError = (error: unknown) => setProblem(problemMessage(t, error));
+    const address = validEmail();
+    if (address === undefined) return;
+    const onError = (error: unknown) => {
+      const aboutEmail =
+        error instanceof TastikApiError &&
+        emailErrorCodes.some((code) => code === error.body.error);
+      (aboutEmail ? setEmailProblem : setProblem)(problemMessage(t, error));
+    };
     if (mode === "forgot") {
       requestReset.mutate(
         { email: address },
@@ -110,7 +124,7 @@ export function SignInScreen() {
           placeholder={t("signIn.emailPlaceholder")}
           keyboard="email"
           onSubmit={submit}
-          error={problem}
+          error={emailProblem ?? problem}
           autoFocus
         />
         {resetSentTo ? <Text>{t("forgot.sent", { email: resetSentTo })}</Text> : null}
@@ -124,13 +138,14 @@ export function SignInScreen() {
   return (
     <FormScreen>
       <Stack.Screen options={{ title: signingUp ? t("signUp.title") : t("signIn.title") }} />
-      <Text variant="quiet">{signingUp ? t("signUp.lead") : t("signIn.lead")}</Text>
+      {signingUp ? <Text variant="quiet">{t("signUp.lead")}</Text> : null}
       <TextField
         label={t("signIn.email")}
         value={email}
         onChange={setEmail}
         placeholder={t("signIn.emailPlaceholder")}
         keyboard="email"
+        error={emailProblem}
         autoFocus
       />
       <TextField

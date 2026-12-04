@@ -190,7 +190,6 @@ export default {
     "This address doesn't lead to a list. It may have been deleted, or the link has a typo.",
   "app.signOut": "Sign out",
   "signIn.title": "Sign in",
-  "signIn.lead": "Sign in with your email and password.",
   "signIn.email": "Email",
   "signIn.emailPlaceholder": "you@example.com",
   "signIn.submit": "Sign in",
@@ -350,7 +349,7 @@ export default {
   "deleteAccount.action": "Delete account",
   "deleteAccount.confirm": "Delete your account?",
   "deleteAccount.detail":
-    "Tastik deletes {{email}} and every list in it. This can't be undone. Deleting doesn't cancel a subscription; cancel it where you subscribed.",
+    "Tastik deletes {{email}} and every list in it. This can't be undone. Deleting doesn't cancel a subscription. Cancel it where you subscribed.",
   "signIn.password": "Password",
   "signIn.forgot": "Forgot password?",
   "signIn.toSignUp": "New to Tastik? Create an account",

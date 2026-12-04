@@ -196,7 +196,6 @@ export default {
     "Este endereço não leva a nenhuma lista. Ela pode ter sido apagada, ou o link tem um erro de digitação.",
   "app.signOut": "Sair",
   "signIn.title": "Entrar",
-  "signIn.lead": "Entre com o seu e-mail e a sua senha.",
   "signIn.email": "E-mail",
   "signIn.emailPlaceholder": "voce@exemplo.com",
   "signIn.submit": "Entrar",
@@ -360,7 +359,7 @@ export default {
   "deleteAccount.action": "Apagar conta",
   "deleteAccount.confirm": "Apagar sua conta?",
   "deleteAccount.detail":
-    "O Tastik apaga a conta {{email}} e todas as listas dela. Não dá para desfazer. Apagar a conta não cancela uma assinatura; cancele onde você assinou.",
+    "O Tastik apaga a conta {{email}} e todas as listas dela. Não dá para desfazer. Apagar a conta não cancela uma assinatura. Cancele onde você assinou.",
   "signIn.password": "Senha",
   "signIn.forgot": "Esqueceu a senha?",
   "signIn.toSignUp": "Ainda não usa o Tastik? Crie uma conta",

@@ -53,6 +53,19 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
       .toHaveTextContent("That email address doesn't look right.");
   });
 
+  test("marks the email, not the password, when the email doesn't look right", async () => {
+    open("/", { signedOut: true });
+    await signInAs("you@", localPassword);
+    const problem = page.getByRole("alert");
+    await expect.element(problem).toHaveTextContent("That email address doesn't look right.");
+    await expect.element(email()).toHaveAttribute("aria-invalid", "true");
+    await expect.element(password()).not.toHaveAttribute("aria-invalid");
+    expect(
+      problem.element().compareDocumentPosition(password().element()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   test("says when there were too many tries or the connection failed", async () => {
     const client = open("/", { signedOut: true });
     client.failNext("signIn", new TastikApiError(429, { error: "too_many_requests" }));
