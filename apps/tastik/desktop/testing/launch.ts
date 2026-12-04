@@ -11,6 +11,8 @@ export const stateRoot = resolve(desktopDirectory, "../../../.verify");
 
 export type SandboxMode = "sandboxed" | "unsandboxed";
 
+const testPasswordStore = "--password-store=basic";
+
 export async function ensureElectron() {
   if (process.platform !== "linux") throw new Error("Tastik desktop verification is Linux-only.");
   try {
@@ -44,6 +46,7 @@ export async function launchDesktop(
     args: [
       ...(display === "headless" ? ["--ozone-platform=headless"] : []),
       ...(sandbox === "unsandboxed" ? ["--no-sandbox"] : []),
+      testPasswordStore,
       `--user-data-dir=${userData}`,
       ...args,
       app,
