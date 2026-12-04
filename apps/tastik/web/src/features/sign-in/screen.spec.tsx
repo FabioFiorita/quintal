@@ -140,7 +140,7 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     expect(signOut.element().getBoundingClientRect().height).toBeLessThanOrEqual(48);
     expect(document.documentElement.scrollWidth).toBe(width);
     await page.getByRole("link", { name: "Account", exact: true }).click();
-    await expect.element(page.getByRole("main").getByText(`Signed in as ${address}`)).toBeVisible();
+    await expect.element(page.getByRole("main").getByText(address, { exact: true })).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
   });
 

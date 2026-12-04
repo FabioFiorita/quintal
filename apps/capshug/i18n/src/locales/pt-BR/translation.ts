@@ -15,7 +15,7 @@ export default {
   "account.cancel": "Cancelar",
   "account.resend": "Enviar o link de novo",
   "account.resent": "Outro link está a caminho.",
-  "account.signedInAs": "Você entrou como {{email}}",
+  "account.signedInAs": "Você entrou como",
   "account.signOut": "Sair",
   "account.unverified": "Confirme seu e-mail com o link que o Capshug enviou.",
   "account.verified": "Seu e-mail está confirmado.",

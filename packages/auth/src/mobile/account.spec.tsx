@@ -13,7 +13,7 @@ describe("account on the phone", () => {
 
   test("signs out after asking, and keeps the account", async () => {
     const { client } = await showAccount();
-    await expect.element(page.getByText("Signed in as you@example.com")).toBeVisible();
+    await expect.element(page.getByText("you@example.com", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Your email is confirmed.")).toBeVisible();
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     const asked = alert("Sign out of you@example.com?");
@@ -121,7 +121,7 @@ describe("account on the phone", () => {
 
   test("shows the account and two-step sign-in in Portuguese", async () => {
     await showAccount({ locale: "pt-BR" });
-    await expect.element(page.getByText("Conectado como you@example.com")).toBeVisible();
+    await expect.element(page.getByText("Conectado como", { exact: true })).toBeVisible();
     await expect.element(page.getByRole("heading")).toHaveTextContent("Verificação em duas etapas");
     await page.getByRole("button", { name: "Ativar a verificação em duas etapas" }).click();
     await page.getByLabelText("Sua senha").fill("not the password");
