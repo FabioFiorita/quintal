@@ -53,7 +53,10 @@ export function AccountScreen() {
     <AppPage title={t("account.title")}>
       <Card>
         <CardContent className="grid justify-items-start gap-2">
-          <p className="max-w-full break-words">{t("account.signedInAs", { email })}</p>
+          <div className="max-w-full">
+            <p className="text-muted-foreground">{t("account.signedInAs")}</p>
+            <p className="break-words">{email}</p>
+          </div>
           <p className="text-muted-foreground">
             {verified ? t("account.verified") : t("account.unverified")}
           </p>

@@ -14,7 +14,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     await page.getByRole("link", { name: "Account", exact: true }).click();
     await expect.element(heading()).toHaveTextContent("Account");
     await expect
-      .element(page.getByRole("main").getByText("Signed in as you@example.com"))
+      .element(page.getByRole("main").getByText("you@example.com", { exact: true }))
       .toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
     await deleteAccount().click();
@@ -103,7 +103,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     open("/account", { locale: "pt-BR" });
     await expect.element(heading()).toHaveTextContent("Conta");
     await expect
-      .element(page.getByRole("main").getByText("Você entrou como you@example.com"))
+      .element(page.getByRole("main").getByText("Você entrou como", { exact: true }))
       .toBeVisible();
     await page.getByRole("button", { name: "Apagar conta" }).click();
     await expect
@@ -144,7 +144,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
 
   test("without a subscription there is nothing to manage", async () => {
     open("/account", { subscribed: false });
-    await expect.element(page.getByText("Signed in as you@example.com")).toBeVisible();
+    await expect.element(page.getByText("you@example.com", { exact: true })).toBeVisible();
     await expect
       .element(page.getByRole("link", { name: "Manage subscription" }))
       .not.toBeInTheDocument();

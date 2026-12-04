@@ -1,6 +1,6 @@
 import { Button, FormScreen, Text } from "@quintal/ui/mobile";
 import { useState, type ReactNode } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
 import type {
   PasswordCheck,
   Session,
@@ -87,7 +87,10 @@ export function AccountScreen({
   const busy = signOut.isPending || signOutEverywhere.isPending || deleteAccount.isPending;
   return (
     <FormScreen>
-      <Text variant="quiet">{t("account.signedInAs", { email })}</Text>
+      <View>
+        <Text variant="quiet">{t("account.signedInAs")}</Text>
+        <Text selectable>{email}</Text>
+      </View>
       <Text variant="quiet">{verified ? t("account.verified") : t("account.unverified")}</Text>
       {verified ? null : (
         <Button

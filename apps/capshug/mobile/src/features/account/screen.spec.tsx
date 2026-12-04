@@ -8,7 +8,7 @@ describe("Capshug's account route", () => {
 
   test("deletes the account after saying what goes with it, and offers nothing about a subscription", async () => {
     const { client } = await show(<AccountRoute />);
-    await expect.element(page.getByText("Signed in as you@example.com")).toBeVisible();
+    await expect.element(page.getByText("you@example.com", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Delete account" }).click();
     const asked = page.getByRole("alertdialog", { name: "Delete your account?" });
     await expect

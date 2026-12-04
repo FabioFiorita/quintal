@@ -13,7 +13,7 @@ export default {
   "account.cancel": "Cancel",
   "account.resend": "Send the link again",
   "account.resent": "A new link is on its way.",
-  "account.signedInAs": "Signed in as {{email}}",
+  "account.signedInAs": "Signed in as",
   "account.signOut": "Sign out",
   "account.unverified": "Confirm your email with the link Capshug sent you.",
   "account.verified": "Your email is confirmed.",
