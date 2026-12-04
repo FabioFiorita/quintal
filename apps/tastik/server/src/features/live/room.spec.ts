@@ -7,12 +7,7 @@ let origin: URL;
 
 beforeAll(async () => {
   worker = await unstable_startWorker({
-    entrypoint: new URL("./testing-worker.ts", import.meta.url).pathname,
-    compatibilityDate: "2026-11-29",
-    bindings: {
-      LIST_ROOMS: { type: "durable_object_namespace", class_name: "ListRoom" },
-    },
-    migrations: [{ tag: "list-rooms", new_sqlite_classes: ["ListRoom"] }],
+    config: new URL("./testing-wrangler.jsonc", import.meta.url).pathname,
     dev: { server: { hostname: "127.0.0.1", port: 0 }, inspector: false, persist: false },
   });
   await worker.ready;
