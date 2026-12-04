@@ -1,4 +1,4 @@
-import { localAuthenticatorCode, localPassword } from "@tastik/client/local";
+import { localAuthenticatorCode, localPassword } from "@quintal/auth/client/local";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";

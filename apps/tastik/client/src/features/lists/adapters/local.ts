@@ -51,7 +51,6 @@ import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { localAccount, type LocalAccountOptions } from "@quintal/auth/client/local";
 import { tastikAccount } from "../../account/setup.ts";
 
-export { localAuthenticatorCode, localPassword } from "@quintal/auth/client/local";
 import {
   localSubscription,
   type LocalSubscriptionOptions,
