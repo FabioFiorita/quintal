@@ -64,6 +64,8 @@ function FieldButton({
       className={`min-h-12 flex-1 justify-center rounded-4xl border bg-input/30 px-4 active:bg-muted ${error ? "border-destructive" : "border-input"}`}
     >
       <NativeText
+        numberOfLines={1}
+        adjustsFontSizeToFit
         className={`font-sans text-[17px] ${empty ? "text-muted-foreground" : "text-foreground"}`}
       >
         {text}
@@ -133,9 +135,11 @@ function PickerField({
       {hideLabel ? null : <Text variant="label">{picker.label}</Text>}
       <View className="flex-row items-center gap-2">
         <Picker {...picker} />
-        {onClear && picker.value !== null ? (
+        {onClear === undefined ? null : picker.value === null ? (
+          <View className="w-10" />
+        ) : (
           <IconButton icon="close" label={t("picker.clearDate")} onPress={onClear} />
-        ) : null}
+        )}
       </View>
       {picker.error ? <Text variant="error">{picker.error}</Text> : null}
     </View>

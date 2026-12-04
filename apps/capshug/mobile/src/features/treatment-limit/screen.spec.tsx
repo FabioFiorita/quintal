@@ -86,7 +86,7 @@ describe("a medicine's treatment limit", () => {
     await pick(lastDay, "2026-12-01");
     await expect.element(lastDay).toHaveAttribute("aria-valuetext", "1 de dez. de 2026");
     await page.getByRole("button", { name: "Salvar fim" }).click();
-    await expect.element(page.getByText("Escolha hoje ou um dia depois.")).toBeVisible();
+    await expect.element(page.getByText("Escolha hoje ou uma data futura.")).toBeVisible();
     await page.getByRole("button", { name: "Limpar data" }).click();
     await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Escolher data");
   });

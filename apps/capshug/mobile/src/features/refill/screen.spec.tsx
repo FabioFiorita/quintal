@@ -148,7 +148,7 @@ describe("Capshug's Refill screen", () => {
     await page.getByRole("textbox", { name: "Quantos você comprou?" }).fill("30");
     await pick(date, "2026-12-06");
     await page.getByRole("button", { name: "Adicionar ao estoque" }).click();
-    await expect.element(page.getByText("Escolha hoje ou um dia anterior.")).toBeVisible();
+    await expect.element(page.getByText("Escolha hoje ou uma data passada.")).toBeVisible();
     expect(recorded).not.toHaveBeenCalled();
   });
 });

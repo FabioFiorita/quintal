@@ -57,7 +57,7 @@ describe("pausing a medicine until a date", () => {
       .toHaveAttribute("aria-valuetext", "5 de dez. de 2026");
     await pick(pickerField("Retomar em"), "2026-12-01");
     await page.getByRole("button", { name: "Pausar", exact: true }).click();
-    await expect.element(page.getByText("Escolha hoje ou um dia depois.")).toBeVisible();
+    await expect.element(page.getByText("Escolha hoje ou uma data futura.")).toBeVisible();
     expect(routerNavigations()).toEqual([]);
   });
 });
