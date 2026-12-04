@@ -23,6 +23,7 @@
     "@hono/zod-openapi": "catalog:",
     "@quintal/auth": "workspace:*",
     "@quintal/email": "workspace:*",
+    "drizzle-orm": "catalog:",
     "hono": "catalog:",
     "zod": "catalog:"
   },
