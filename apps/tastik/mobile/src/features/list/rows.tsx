@@ -108,7 +108,7 @@ export function ItemRow({
       ) : null}
       {item.kind === "kanban" ? (
         <Pill
-          label={t(`try.stage.${item.stage}`)}
+          label={t("try.moveNext", { next: t(`try.stage.${nextStage(item.stage)}`) })}
           accessibilityLabel={t("try.moveTo", {
             name: item.name,
             stage: t(`try.stage.${item.stage}`),

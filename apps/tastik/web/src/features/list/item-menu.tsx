@@ -49,7 +49,7 @@ export function ItemMenu({ item, onEdit }: { item: Item; onEdit: () => void }) {
           {t("item.duplicate")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => copy(item.name)}>{t("item.copyTitle")}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => copy(item.name)}>{t("item.copyName")}</DropdownMenuItem>
         {item.notes === "" ? null : (
           <DropdownMenuItem onSelect={() => copy(item.notes)}>
             {t("item.copyNotes")}
