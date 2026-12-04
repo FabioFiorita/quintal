@@ -5,8 +5,10 @@ import { createCapshugQueryClient } from "./query-client.ts";
 import { resendVerificationMutationOptions } from "../account/resend-verification.ts";
 import { sessionQueryOptions } from "../account/session.ts";
 
+const newId = () => crypto.randomUUID();
+
 test("when the server says nobody is signed in, the phone forgets the session and the account's data", async () => {
-  const client = createLocalCapshugClient();
+  const client = createLocalCapshugClient({ newId });
   const queryClient = createCapshugQueryClient(client);
   await queryClient.fetchQuery(sessionQueryOptions(client));
   queryClient.setQueryData(["capshug", "medicines"], ["Losartan"]);
@@ -25,7 +27,7 @@ test("when the server says nobody is signed in, the phone forgets the session an
 });
 
 test("any other failure keeps the session", async () => {
-  const client = createLocalCapshugClient();
+  const client = createLocalCapshugClient({ newId });
   const queryClient = createCapshugQueryClient(client);
   await queryClient.fetchQuery(sessionQueryOptions(client));
 

@@ -42,7 +42,10 @@ export interface CapshugClientSources {
 }
 
 export interface LocalCapshugClientOptions
-  extends Partial<CapshugClientSources>, LocalAccountOptions {}
+  extends
+    Partial<Omit<CapshugClientSources, "newId">>,
+    Pick<CapshugClientSources, "newId">,
+    LocalAccountOptions {}
 
 type Operation = keyof CapshugClient;
 type ScheduleInput = z.output<typeof createMedicineSchema>["schedules"][number];
@@ -91,12 +94,6 @@ function parse<Schema extends z.ZodType>(schema: Schema, input: unknown): z.outp
 
 function checked<Schema extends z.ZodType>(schema: Schema, value: unknown): z.output<Schema> {
   return checkedOutput(schema, value, (cause) => new CapshugContractError(200, cause));
-}
-
-function localId() {
-  return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (digit) =>
-    (Number(digit) ^ (Math.floor(Math.random() * 16) >> (Number(digit) / 4))).toString(16),
-  );
 }
 
 function ruleOf(input: ScheduleInput): Rule {
@@ -165,9 +162,9 @@ function inListOrder(medicines: Medicine[]) {
 
 const noDosePlanning = "The in-memory Capshug client doesn't plan or record doses yet.";
 
-export function createLocalCapshugClient(options: LocalCapshugClientOptions = {}) {
+export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
   const now = () => options.now?.() ?? new Date().toISOString();
-  const newId = () => options.newId?.() ?? localId();
+  const newId = () => options.newId();
   const controls = localControls<Operation>();
   const account = localAccount(
     options,
@@ -304,7 +301,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions = {}
 
   async function noDoses(operation: Operation): Promise<never> {
     await begin(operation);
-    throw new Error(noDosePlanning);
+    throw new CapshugContractError(501, new Error(noDosePlanning));
   }
 
   return {

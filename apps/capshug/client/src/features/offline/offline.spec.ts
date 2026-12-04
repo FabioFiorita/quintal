@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vi
 import type { CapshugClient } from "../../client.ts";
 import { CapshugApiError, CapshugOfflineError } from "../../errors.ts";
 import { sessionQueryOptions } from "../account/session.ts";
+import { signOutMutationOptions } from "../account/sign-out.ts";
 import { dayQueryOptions } from "../doses/day.ts";
 import { skipDosesMutationOptions } from "../doses/skip-doses.ts";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
@@ -148,4 +149,52 @@ test("an edit made on an old version answers medicine_changed and marks the medi
   expect(await queryClient.fetchQuery(medicinesQueryOptions(client))).toMatchObject([
     { id: made.id, name: "Losartana potássica", version: 2 },
   ]);
+});
+
+type TestStorage = ReturnType<typeof memoryOfflineStorage>;
+
+async function takeWaitingOnThePhone(storage: TestStorage) {
+  const { morning } = await medicineWithTwoDoses();
+  await queryClient.fetchQuery(medicinesQueryOptions(client));
+  const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+  onlineManager.setOnline(false);
+  void run(takeDosesMutationOptions(client), {
+    doses: [{ id: morning.id, version: morning.version }],
+    takenAt: clock.now,
+  }).catch(() => undefined);
+  await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(1));
+  return stop;
+}
+
+function expectNothingOfTheAccountSaved(storage: TestStorage) {
+  const saved = storage.saved()?.clientState;
+  expect(saved?.mutations).toEqual([]);
+  expect(saved?.queries.map(({ queryKey }) => queryKey[1])).not.toContain("day");
+  expect(saved?.queries.map(({ queryKey }) => queryKey[1])).not.toContain("medicines");
+}
+
+test("signing out forgets Today, the medicines and the doses still waiting on the phone", async () => {
+  const storage = memoryOfflineStorage();
+  const stop = await takeWaitingOnThePhone(storage);
+  await expect(run(signOutMutationOptions(client), undefined)).rejects.toBeInstanceOf(
+    CapshugOfflineError,
+  );
+  await vi.waitFor(() => expectNothingOfTheAccountSaved(storage));
+  stop();
+});
+
+test("when the server says nobody is signed in, Today and the doses still waiting on the phone go", async () => {
+  const storage = memoryOfflineStorage();
+  const stop = await takeWaitingOnThePhone(storage);
+  await client.signOut();
+  await expect(
+    queryClient.fetchQuery({
+      ...medicinesQueryOptions(client),
+      staleTime: 0,
+      networkMode: "always",
+    }),
+  ).rejects.toMatchObject({ status: 401, body: { error: "not_signed_in" } });
+  expect(queryClient.getQueryData(sessionQueryOptions(client).queryKey)).toBeNull();
+  await vi.waitFor(() => expectNothingOfTheAccountSaved(storage));
+  stop();
 });
