@@ -44,7 +44,7 @@ v press ArrowRight
 v press ArrowRight
 v press Space
 v board
-v click link '← Your lists'
+v click link 'Your lists'
 v open /app/nowhere
 v inspect
 v click link 'Back to your lists'

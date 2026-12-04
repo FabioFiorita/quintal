@@ -32,7 +32,7 @@ export function ListSettings({ list }: { list: ListDetail }) {
 
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="ghost" />}>{t("list.options")}</DialogTrigger>
+      <DialogTrigger render={<Button variant="ghost" />}>{t("editList.title")}</DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("editList.title")}</DialogTitle>

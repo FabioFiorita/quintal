@@ -59,11 +59,11 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     await page.getByRole("button", { name: "More for Lisbon trip" }).click();
     await page.getByRole("menuitem", { name: "Duplicate" }).click();
     await expect
-      .element(row("Lisbon trip Copy"))
+      .element(row("Lisbon trip copy"))
       .toHaveAccessibleDescription("Simple · 1 of 1 done");
     expect((await client.listLists()).map((list) => list.name).sort()).toEqual([
       "Lisbon trip",
-      "Lisbon trip Copy",
+      "Lisbon trip copy",
     ]);
   });
 
@@ -87,7 +87,7 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     await client.updatePreferences({ lastListId: packing?.id ?? null });
     release();
     await expect.element(heading()).toHaveTextContent("Packing");
-    await page.getByRole("link", { name: "← Your lists" }).click();
+    await page.getByRole("link", { name: "Your lists", exact: true }).click();
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
@@ -153,7 +153,10 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     await page.getByRole("radio", { name: "Kanban" }).click();
     await create().click();
     await expect.element(heading()).toHaveTextContent("Kitchen");
-    await expect.element(page.getByText("Kanban · 0 of 0 done")).toBeVisible();
+    await expect.element(page.getByText("0 of 0 done")).not.toBeInTheDocument();
+    await page.getByRole("textbox", { name: "New item" }).fill("Order the sink");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect.element(page.getByRole("heading", { name: "Doing", level: 3 })).toBeVisible();
     expect(state.analytics.read()).toEqual([
       { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
       { event: "list_created", properties: { kind: "kanban" } },

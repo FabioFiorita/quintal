@@ -48,7 +48,7 @@ export function ListScreen() {
   const [filterId, setFilterId] = useState<string>();
   const back = (
     <Link to="/" className={buttonVariants({ variant: "ghost", className: "-ml-3 w-fit" })}>
-      ← {t("list.back")}
+      <span aria-hidden="true">←</span> {t("list.back")}
     </Link>
   );
 
@@ -118,11 +118,12 @@ export function ListScreen() {
           <section aria-label={detail.name} className="flex flex-col gap-3">
             <div className="flex min-h-8 items-center justify-between gap-2">
               <p className="text-sm text-muted-foreground" aria-live="polite">
-                {t(`try.kind.${detail.kind}`)} ·{" "}
-                {t("try.progress", {
-                  done: number(detail.doneCount),
-                  total: number(detail.itemCount),
-                })}
+                {detail.itemCount === 0
+                  ? null
+                  : t("try.progress", {
+                      done: number(detail.doneCount),
+                      total: number(detail.itemCount),
+                    })}
               </p>
               {detail.items.length === 0 || selected !== null ? null : (
                 <ListActions list={detail} onSelect={() => setSelection([])} />

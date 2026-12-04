@@ -261,7 +261,7 @@ export default {
   "sort.newestFirst": "Newest first",
   "sort.aToZ": "A to Z",
   "sort.zToA": "Z to A",
-  "lists.copyName": "{{name}} Copy",
+  "lists.copyName": "{{name}} copy",
   "editList.icon": "Icon",
   "editList.color": "Colour",
   "editList.hideCheckboxes": "Hide checkboxes",
@@ -332,7 +332,6 @@ export default {
   "search.more": "Refine your search to see more matches.",
   "search.list": "List",
   "search.tagIn": "Tag in {{list}}",
-  "list.options": "List options",
   "list.editItem": "Edit {{name}}",
   "editList.title": "Edit list",
   "editList.showTotal": "Show the total",
@@ -397,9 +396,8 @@ export default {
   "twoStep.code": "Code",
   "twoStep.continue": "Continue",
   "twoStep.off":
-    "Two-step sign-in is off. Turn it on to also ask for a code from an authenticator app when you sign in.",
-  "twoStep.on":
-    "Two-step sign-in is on. Tastik asks for a code from your authenticator app after your password.",
+    "It's off. Turn it on to also ask for a code from an authenticator app when you sign in.",
+  "twoStep.on": "It's on. Tastik asks for a code from your authenticator app after your password.",
   "twoStep.turnOn": "Turn on two-step sign-in",
   "twoStep.turnOff": "Turn off two-step sign-in",
   "twoStep.password": "Your password",
@@ -413,7 +411,7 @@ export default {
   "twoStep.confirm": "Turn on",
   "twoStep.backupTitle": "Save your backup codes",
   "twoStep.backupLead":
-    "Each code signs you in once if you lose your authenticator app. Keep them somewhere safe: Tastik won't show them again.",
+    "Each code signs you in once if you lose your authenticator app. Keep them somewhere safe. Tastik won't show them again.",
   "twoStep.done": "Done",
   "sort.topFirst": "Top first",
   "sort.bottomFirst": "Bottom first",

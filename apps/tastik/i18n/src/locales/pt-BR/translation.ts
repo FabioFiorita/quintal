@@ -342,7 +342,6 @@ export default {
   "search.more": "Refine a busca para ver mais resultados.",
   "search.list": "Lista",
   "search.tagIn": "Etiqueta em {{list}}",
-  "list.options": "Opções da lista",
   "list.editItem": "Editar {{name}}",
   "editList.title": "Editar lista",
   "editList.showTotal": "Mostrar o total",
@@ -407,9 +406,8 @@ export default {
   "twoStep.code": "Código",
   "twoStep.continue": "Continuar",
   "twoStep.off":
-    "A verificação em duas etapas está desligada. Ative para pedir também um código de um app autenticador quando você entrar.",
-  "twoStep.on":
-    "A verificação em duas etapas está ligada. O Tastik pede um código do seu app autenticador depois da senha.",
+    "Está desligada. Ative para pedir também um código de um app autenticador quando você entrar.",
+  "twoStep.on": "Está ligada. O Tastik pede um código do seu app autenticador depois da senha.",
   "twoStep.turnOn": "Ativar a verificação em duas etapas",
   "twoStep.turnOff": "Desativar a verificação em duas etapas",
   "twoStep.password": "Sua senha",
@@ -423,7 +421,7 @@ export default {
   "twoStep.confirm": "Ativar",
   "twoStep.backupTitle": "Guarde seus códigos de backup",
   "twoStep.backupLead":
-    "Cada código entra na sua conta uma vez se você perder o app autenticador. Guarde-os em um lugar seguro: o Tastik não vai mostrá-los de novo.",
+    "Cada código entra na sua conta uma vez se você perder o app autenticador. Guarde-os em um lugar seguro. O Tastik não vai mostrá-los de novo.",
   "twoStep.done": "Pronto",
   "sort.topFirst": "De cima para baixo",
   "sort.bottomFirst": "De baixo para cima",
