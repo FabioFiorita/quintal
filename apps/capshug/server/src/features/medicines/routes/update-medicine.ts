@@ -1,9 +1,9 @@
 import { updateMedicineSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { updateMedicine } from "../domain.ts";
 import {
   errorResponses,
-  json,
   medicineParams,
   medicineResponse,
   medicineRoutes,
@@ -13,7 +13,7 @@ import {
 const route = createRoute({
   method: "patch",
   path: "/medicines/{medicineId}",
-  request: { params: medicineParams, body: json(updateMedicineSchema) },
+  request: { params: medicineParams, body: jsonBody(updateMedicineSchema) },
   responses: {
     200: medicineResponse("Medicine changed; past schedule revisions are kept"),
     400: errorResponses[400],

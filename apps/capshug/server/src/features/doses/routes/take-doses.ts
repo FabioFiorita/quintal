@@ -1,13 +1,14 @@
 import { takeDosesSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { takeDoses } from "../domain.ts";
-import { errorResponses, json, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { doseChangesResponse, dosesContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
   path: "/doses/take",
-  request: { body: json(takeDosesSchema) },
+  request: { body: jsonBody(takeDosesSchema) },
   responses: {
     200: doseChangesResponse(
       "One dose or every dose of a time group taken, each with a stock movement. Stock stops at 0; a dose taken early is accepted.",

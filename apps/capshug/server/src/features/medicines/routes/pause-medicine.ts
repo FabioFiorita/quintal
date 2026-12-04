@@ -1,9 +1,9 @@
 import { pauseMedicineSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { pauseMedicine } from "../domain.ts";
 import {
   errorResponses,
-  json,
   medicineParams,
   medicineResponse,
   medicineRoutes,
@@ -13,7 +13,7 @@ import {
 const route = createRoute({
   method: "post",
   path: "/medicines/{medicineId}/pause",
-  request: { params: medicineParams, body: json(pauseMedicineSchema) },
+  request: { params: medicineParams, body: jsonBody(pauseMedicineSchema) },
   responses: {
     200: medicineResponse("Medicine paused; pausing a paused medicine changes when it resumes"),
     400: errorResponses[400],

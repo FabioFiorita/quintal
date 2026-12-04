@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { deviceIdSchema, spacedTextSchema, versionSchema } from "@quintal/api/contracts";
 import { accountErrorCodes } from "@quintal/auth/contracts";
 
 export const medicineForms = [
@@ -151,15 +152,7 @@ export const timeZoneSchema = z
   })
   .describe("An IANA time zone, such as America/Sao_Paulo.");
 
-export const newId = z
-  .uuid()
-  .describe("Made by the device, so the thing exists before the server has seen it.");
-const text = (max: number) =>
-  z
-    .string()
-    .overwrite((value) => value.trim().replace(/\s+/g, " "))
-    .min(1)
-    .max(max);
+const text = (max: number) => spacedTextSchema.min(1).max(max);
 const optionalText = (max: number) => text(max).nullable().optional();
 export const instant = z.iso.datetime();
 export const timestamp = z.iso
@@ -179,7 +172,7 @@ const stockAdded = z.number().overwrite(toThousandths).positive().max(limits.sto
 export const doseTimeSchema = z.object({ time: wallTime, amount });
 
 const scheduleBase = {
-  id: newId.describe(
+  id: deviceIdSchema.describe(
     "Stays the same through edits. An edit to the timing or amounts closes the current revision and starts a new one, so past doses keep theirs.",
   ),
   startsOn: localDate.describe("The first day, and the anchor every repeat counts from."),
@@ -311,7 +304,7 @@ const courseEnd = {
 };
 
 export const createMedicineSchema = z.object({
-  id: newId.describe("Sending the same create twice returns the medicine made first."),
+  id: deviceIdSchema.describe("Sending the same create twice returns the medicine made first."),
   ...medicineFields,
   color: medicineFields.color.optional(),
   notes: medicineFields.notes.optional(),
@@ -329,10 +322,9 @@ export const createMedicineSchema = z.object({
 });
 
 export const updateMedicineSchema = z.object({
-  version: z
-    .int()
-    .min(1)
-    .describe("The version the edit was made on; a stale one answers 409 medicine_changed."),
+  version: versionSchema.describe(
+    "The version the edit was made on; a stale one answers 409 medicine_changed.",
+  ),
   name: medicineFields.name.optional(),
   activeIngredient: medicineFields.activeIngredient,
   strength: medicineFields.strength,
@@ -363,7 +355,7 @@ export const pauseMedicineSchema = z.object({
 export const stockMovementInputSchema = z.discriminatedUnion("kind", [
   z
     .object({
-      id: newId.describe("Sending the same refill twice records it once."),
+      id: deviceIdSchema.describe("Sending the same refill twice records it once."),
       kind: z.literal("refill"),
       quantity: stockAdded,
       priceCents: z.int().min(0).max(limits.priceCents).nullable().optional(),
@@ -377,7 +369,7 @@ export const stockMovementInputSchema = z.discriminatedUnion("kind", [
     })
     .refine((refill) => (refill.priceCents == null) === (refill.currency == null)),
   z.object({
-    id: newId.describe("Sending the same correction twice records it once."),
+    id: deviceIdSchema.describe("Sending the same correction twice records it once."),
     kind: z.literal("adjust"),
     count: stockCount.describe("How many there actually are; the server records the difference."),
     occurredAt: timestamp.optional(),
@@ -421,7 +413,7 @@ export const medicineSchema = z.object({
     .describe("The next scheduled dose; null when paused, finished, archived or only as needed."),
   catalogCode: z.string().nullable(),
   createdVia: z.enum(createdVia),
-  version: z.int().min(1).describe("Goes up with each edit; pauses, archiving and stock leave it."),
+  version: versionSchema.describe("Goes up with each edit; pauses, archiving and stock leave it."),
   schedules: z
     .array(scheduleSchema)
     .max(limits.schedulesPerMedicine)

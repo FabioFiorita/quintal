@@ -1,13 +1,14 @@
 import { doseVersionsSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { skipDoses } from "../domain.ts";
-import { errorResponses, json, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { doseChangesResponse, dosesContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
   path: "/doses/skip",
-  request: { body: json(doseVersionsSchema) },
+  request: { body: jsonBody(doseVersionsSchema) },
   responses: {
     200: doseChangesResponse("The doses skipped; stock is left as it was."),
     400: errorResponses[400],

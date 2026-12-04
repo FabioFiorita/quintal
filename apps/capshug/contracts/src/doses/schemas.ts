@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { deviceIdSchema, versionSchema } from "@quintal/api/contracts";
 import {
   amount,
   doseSources,
@@ -6,7 +7,6 @@ import {
   limits,
   localDate,
   medicineSchema,
-  newId,
   timestamp,
 } from "../medicines/schemas.ts";
 
@@ -54,10 +54,9 @@ export const doseSchema = z.object({
     ),
   snoozedUntil: instant.nullable(),
   source: z.enum(doseSources),
-  version: z
-    .int()
-    .min(1)
-    .describe("Goes up each time the dose is taken, skipped or undone; turning missed leaves it."),
+  version: versionSchema.describe(
+    "Goes up each time the dose is taken, skipped or undone; turning missed leaves it.",
+  ),
 });
 
 export const todayQuerySchema = z.object({
@@ -92,7 +91,7 @@ export const todaySchema = z.object({
 });
 
 const doseVersions = z
-  .array(z.object({ id: z.uuid(), version: z.int().min(1) }))
+  .array(z.object({ id: z.uuid(), version: versionSchema }))
   .min(1)
   .max(limits.dosesPerAction)
   .refine((doses) => new Set(doses.map(({ id }) => id)).size === doses.length)
@@ -112,7 +111,7 @@ export const takeDosesSchema = z.object({
 export const doseVersionsSchema = z.object({ doses: doseVersions });
 
 export const takeAsNeededSchema = z.object({
-  id: newId.describe("Sending the same dose twice records it once."),
+  id: deviceIdSchema.describe("Sending the same dose twice records it once."),
   amount,
   takenAt: timestamp
     .optional()

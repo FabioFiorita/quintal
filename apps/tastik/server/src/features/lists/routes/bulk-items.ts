@@ -1,12 +1,13 @@
 import { bulkItemsSchema, listDetailSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { bulkChangeItems } from "../domain.ts";
-import { errorResponses, json, listParams, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listParams, listRoutes, listsContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
   path: "/lists/{listId}/items/bulk",
-  request: { params: listParams, body: json(bulkItemsSchema) },
+  request: { params: listParams, body: jsonBody(bulkItemsSchema) },
   responses: {
     200: {
       description: "The list after completing, reopening or deleting items, or reversing signs",

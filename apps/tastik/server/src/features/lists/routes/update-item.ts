@@ -1,12 +1,13 @@
 import { itemSchema, updateItemSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { updateItem } from "../domain.ts";
-import { errorResponses, itemParams, json, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, itemParams, listRoutes, listsContext } from "./shared.ts";
 
 const route = createRoute({
   method: "patch",
   path: "/lists/{listId}/items/{itemId}",
-  request: { params: itemParams, body: json(updateItemSchema) },
+  request: { params: itemParams, body: jsonBody(updateItemSchema) },
   responses: {
     200: { description: "Item changed", content: { "application/json": { schema: itemSchema } } },
     400: errorResponses[400],

@@ -1,9 +1,9 @@
 import { stockMovementInputSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { recordStock } from "../domain.ts";
 import {
   errorResponses,
-  json,
   medicineParams,
   medicineResponse,
   medicineRoutes,
@@ -13,7 +13,7 @@ import {
 const route = createRoute({
   method: "post",
   path: "/medicines/{medicineId}/stock",
-  request: { params: medicineParams, body: json(stockMovementInputSchema) },
+  request: { params: medicineParams, body: jsonBody(stockMovementInputSchema) },
   responses: {
     200: medicineResponse(
       "Refill or correction added to the stock record; an uncounted medicine starts counting",

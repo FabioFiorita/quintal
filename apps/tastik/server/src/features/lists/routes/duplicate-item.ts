@@ -1,12 +1,13 @@
 import { duplicateItemSchema, itemSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { duplicateItem } from "../domain.ts";
-import { errorResponses, itemParams, json, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, itemParams, listRoutes, listsContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
   path: "/lists/{listId}/items/{itemId}/duplicate",
-  request: { params: itemParams, body: json(duplicateItemSchema) },
+  request: { params: itemParams, body: jsonBody(duplicateItemSchema) },
   responses: {
     201: {
       description: "A copy right after the item, unticked; a kanban card keeps its stage",

@@ -1,9 +1,9 @@
 import { courseEndSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { setCourseEnd } from "../domain.ts";
 import {
   errorResponses,
-  json,
   medicineParams,
   medicineResponse,
   medicineRoutes,
@@ -13,7 +13,7 @@ import {
 const route = createRoute({
   method: "put",
   path: "/medicines/{medicineId}/course-end",
-  request: { params: medicineParams, body: json(courseEndSchema) },
+  request: { params: medicineParams, body: jsonBody(courseEndSchema) },
   responses: {
     200: medicineResponse("Treatment end set; null clears either end"),
     400: errorResponses[400],

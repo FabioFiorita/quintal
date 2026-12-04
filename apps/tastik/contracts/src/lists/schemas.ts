@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { deviceIdSchema, spacedTextSchema, versionSchema } from "@quintal/api/contracts";
 import { accountErrorCodes } from "@quintal/auth/contracts";
 import { subscriptionErrorCodes } from "@quintal/subscriptions/contracts";
 
@@ -109,9 +110,7 @@ export type ApiErrorCode =
 export const invalidNameCode = "invalid_name";
 export const invalidUrlCode = "invalid_url";
 
-const name = z
-  .string()
-  .overwrite((value) => value.trim().replace(/\s+/g, " "))
+const name = spacedTextSchema
   .refine((value) => value.length >= 1 && value.length <= limits.nameLength, {
     message: invalidNameCode,
   })
@@ -141,10 +140,9 @@ const itemBase = {
   notes: z.string(),
   url: z.string().nullable(),
   tagId: z.uuid().nullable().describe("The list's tag this item has, if any."),
-  version: z
-    .int()
-    .min(1)
-    .describe("Goes up with each edit; ticks, steps and moves leave it unchanged."),
+  version: versionSchema.describe(
+    "Goes up with each edit; ticks, steps and moves leave it unchanged.",
+  ),
   createdAt: timestamp,
   updatedAt: timestamp,
 };
@@ -209,9 +207,9 @@ export const listDetailSchema = listSchema.extend({
   preferences: listPreferencesSchema.describe("How this account sorts and filters the list."),
 });
 
-const newId = z
-  .uuid()
-  .describe("Made by the device, so a list or item exists before the server has seen it.");
+const newId = deviceIdSchema.describe(
+  "Made by the device, so a list or item exists before the server has seen it.",
+);
 
 export const createListSchema = z.object({
   id: newId,
@@ -269,9 +267,7 @@ export const updateItemSchema = z.object({
   notes: notes.optional(),
   url: url.optional(),
   kind: z.enum(itemKinds).optional().describe("Only in a multi list; converts the item's state."),
-  version: z
-    .int()
-    .min(1)
+  version: versionSchema
     .optional()
     .describe(
       "The version the edit was made on. Required when changing anything but done, count or stage; a stale one answers 409 item_changed.",

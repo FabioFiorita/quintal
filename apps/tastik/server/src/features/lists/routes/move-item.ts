@@ -1,12 +1,13 @@
 import { listDetailSchema, moveItemSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
 import { moveItem } from "../domain.ts";
-import { errorResponses, itemParams, json, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, itemParams, listRoutes, listsContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
   path: "/lists/{listId}/items/{itemId}/move",
-  request: { params: itemParams, body: json(moveItemSchema) },
+  request: { params: itemParams, body: jsonBody(moveItemSchema) },
   responses: {
     200: {
       description: "The list in its new order",
