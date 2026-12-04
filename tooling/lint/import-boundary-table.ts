@@ -76,9 +76,17 @@ export const importBoundaries: readonly Boundary[] = [
     files: "**/*",
     unless: { files: "apps/*/mobile/src/offline.ts" },
     mode: "deny",
-    modules: /^(?:@react-native-async-storage\/async-storage|expo-network)(?:\/|$)/,
+    modules: /^expo-network(?:\/|$)/,
     message:
-      "Only mobile src/offline.ts imports AsyncStorage or expo-network. It keeps the query cache on the device and tells TanStack Query when the phone goes offline; screens read useIsOffline from the product client.",
+      "Only mobile src/offline.ts imports expo-network. It tells TanStack Query when the phone goes offline; screens read useIsOffline from the product client.",
+  },
+  {
+    files: "**/*",
+    unless: { files: "apps/*/mobile/src/{offline,integrations/startup}.ts" },
+    mode: "deny",
+    modules: /^@react-native-async-storage\/async-storage(?:\/|$)/,
+    message:
+      "Only mobile src/offline.ts and src/integrations/startup.ts import AsyncStorage. offline.ts keeps the query cache on the device, and startup.ts hands the storage to PostHog analytics so the phone keeps one anonymous ID; screens read useIsOffline from the product client.",
   },
   {
     files: "**/*",

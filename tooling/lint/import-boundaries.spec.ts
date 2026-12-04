@@ -246,6 +246,7 @@ const accepted = {
   "mobile/src/integrations/purchases/revenuecat.ts": 'import "react-native-purchases";',
   "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
   "mobile/src/offline.ts": 'import "expo-network";',
+  "mobile/src/integrations/startup.ts": 'import "@react-native-async-storage/async-storage";',
   "i18n/src/index.ts": 'import "i18next";',
   "server/db/tables.ts": 'import "drizzle-orm/sqlite-core";',
   "server/db/store.ts": 'import "drizzle-orm/d1";',

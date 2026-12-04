@@ -25,6 +25,7 @@ export function stubReactNative() {
 }
 
 export interface SentEvent {
+  distinct_id: string;
   event: string;
   properties: Record<string, unknown>;
 }
