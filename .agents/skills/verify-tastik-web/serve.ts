@@ -3,11 +3,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import {
-  authenticatorCode,
-  createTestApp,
-  testOrigin,
-} from "../../../apps/tastik/server/testing.ts";
+import { createTestApp, testOrigin } from "../../../apps/tastik/server/testing.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const web = join(root, "apps/tastik/web");
@@ -16,6 +12,12 @@ const port = Number(values.port);
 
 const vitePath = createRequire(join(web, "package.json")).resolve("vite");
 const { createServer } = (await import(pathToFileURL(vitePath).href)) as typeof import("vite");
+const authTestingPath = createRequire(join(root, "apps/tastik/server/package.json")).resolve(
+  "@quintal/auth/testing",
+);
+const { authenticatorCode } = (await import(
+  pathToFileURL(authTestingPath).href
+)) as typeof import("@quintal/auth/testing");
 const server = await createTestApp();
 server.store.subscribeEveryone = false;
 let twoFactorSetup: { totpURI: string; backupCodes: string[] } | undefined;

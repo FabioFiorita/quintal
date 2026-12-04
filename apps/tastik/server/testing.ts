@@ -9,8 +9,6 @@ import { listStore } from "./src/features/lists/store.ts";
 import { SubscriptionsError } from "./src/features/subscriptions/domain.ts";
 import { subscriptionStore } from "./src/features/subscriptions/store.ts";
 
-export { authenticatorCode } from "@quintal/auth/testing";
-
 export const testOrigin = "http://tastik.test";
 
 export async function createTestApp(
