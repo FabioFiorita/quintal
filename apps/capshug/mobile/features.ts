@@ -20,6 +20,9 @@ export function features() {
             medicines: {
               title: t("medicines.title"),
               empty: t("medicines.empty"),
+              add: t("medicines.add"),
+              edit: t("medicines.edit"),
+              treatmentLimit: t("medicines.treatmentLimit"),
               offline: t("medicines.offline"),
               refill: t("medicines.refill"),
               correctStock: t("medicines.correctStock"),
@@ -30,6 +33,14 @@ export function features() {
               notCounting: t("medicines.notCounting"),
               ranOut: t("medicines.ranOut"),
             },
+            addMedicine: { title: t("medicineForm.newTitle"), save: t("medicineForm.create") },
+            editMedicine: {
+              title: t("medicineForm.editTitle"),
+              save: t("medicineForm.save"),
+              delete: t("medicineForm.delete"),
+            },
+            treatmentLimit: { title: t("courseEnd.title"), save: t("courseEnd.save") },
+            pauseUntil: { title: t("pause.title"), save: t("pause.save") },
             refill: { title: t("refill.title"), save: t("refill.save") },
             correctStock: { title: t("correctStock.title"), save: t("correctStock.save") },
             account: {

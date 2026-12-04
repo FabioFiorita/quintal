@@ -66,6 +66,36 @@ function Navigator() {
           listeners={{ focus: () => analytics.screenViewed({ screen: "medicines", locale }) }}
         />
         <Stack.Screen
+          name="medicines/new"
+          options={{
+            title: t("medicineForm.newTitle"),
+            presentation: "modal",
+            headerLargeTitle: false,
+          }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "add-medicine", locale }) }}
+        />
+        <Stack.Screen
+          name="medicines/[medicineId]/edit"
+          options={{
+            title: t("medicineForm.editTitle"),
+            presentation: "modal",
+            headerLargeTitle: false,
+          }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "edit-medicine", locale }) }}
+        />
+        <Stack.Screen
+          name="medicines/[medicineId]/treatment-limit"
+          options={{ title: t("courseEnd.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{
+            focus: () => analytics.screenViewed({ screen: "treatment-limit", locale }),
+          }}
+        />
+        <Stack.Screen
+          name="medicines/[medicineId]/pause"
+          options={{ title: t("pause.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "pause-until", locale }) }}
+        />
+        <Stack.Screen
           name="medicines/[medicineId]/refill"
           options={{ title: t("refill.title"), presentation: "modal", headerLargeTitle: false }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "refill", locale }) }}

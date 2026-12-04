@@ -1,0 +1,380 @@
+import {
+  limits,
+  newMedicineDefaults,
+  unitForForm,
+  type AlertKind,
+  type CourseEnd,
+  type CreateMedicine,
+  type Medicine,
+  type MedicineColor,
+  type MedicineForm,
+  type RepeatUnit,
+  type Schedule,
+  type ScheduleErrorCode,
+  type ScheduleInput,
+  type ScheduleKind,
+  type UpdateMedicine,
+} from "@capshug/contracts";
+import { addDays, atWallClock } from "../../ui/dates.ts";
+import { unreadable, type Typed } from "../../ui/typed.ts";
+import { amountField, readAmount } from "../medicines/amounts.ts";
+import { localDate } from "../medicines/course.ts";
+
+export interface DoseTimeDraft {
+  readonly key: string;
+  readonly time: Typed<string>;
+  readonly amount: string;
+}
+
+export interface ScheduleDraft {
+  readonly id: string;
+  readonly kind: ScheduleKind;
+  readonly startsOn: Typed<string>;
+  readonly label: string;
+  readonly times: readonly DoseTimeDraft[];
+  readonly every: string;
+  readonly unit: RepeatUnit;
+  readonly weekdays: readonly number[];
+  readonly breaks: boolean;
+  readonly daysOn: string;
+  readonly daysOff: string;
+  readonly everyHours: string;
+}
+
+export interface MedicineDraft {
+  readonly name: string;
+  readonly form: MedicineForm;
+  readonly strength: string;
+  readonly color: MedicineColor;
+  readonly alert: AlertKind;
+  readonly notes: string;
+  readonly schedules: readonly ScheduleDraft[];
+}
+
+export interface CourseEndDraft {
+  readonly lastDay: Typed<string>;
+  readonly stopAt: string;
+}
+
+export interface NewMedicineDraft extends MedicineDraft {
+  readonly stock: string;
+  readonly courseEnd: CourseEndDraft;
+}
+
+export type FieldProblem =
+  | { readonly kind: "missingName" }
+  | { readonly kind: "tooLong"; readonly max: number }
+  | { readonly kind: "stock" }
+  | { readonly kind: "dose" }
+  | { readonly kind: "time" }
+  | { readonly kind: "date" }
+  | { readonly kind: "whole"; readonly max: number }
+  | { readonly kind: "lastDay" }
+  | { readonly kind: "stopAt" }
+  | { readonly kind: "needsStock" }
+  | { readonly kind: "schedule"; readonly code: ScheduleErrorCode };
+
+export type Problems = Readonly<Record<string, FieldProblem>>;
+
+export const fieldOf = {
+  schedule: (index: number, field: string) => `schedules.${index}.${field}`,
+  time: (index: number, row: number) => `schedules.${index}.times.${row}.time`,
+  dose: (index: number, row: number) => `schedules.${index}.times.${row}.amount`,
+};
+
+export function newSchedule(id: string, timeKey: string, today: string): ScheduleDraft {
+  return {
+    id,
+    kind: "times",
+    startsOn: today,
+    label: "",
+    times: [{ key: timeKey, time: "08:00", amount: "1" }],
+    every: "1",
+    unit: "day",
+    weekdays: [],
+    breaks: false,
+    daysOn: "21",
+    daysOff: "7",
+    everyHours: "8",
+  };
+}
+
+export function newMedicineDraft(
+  scheduleId: string,
+  timeKey: string,
+  today: string,
+): NewMedicineDraft {
+  return {
+    name: "",
+    form: "pill",
+    strength: "",
+    color: newMedicineDefaults.color,
+    alert: newMedicineDefaults.alert,
+    notes: "",
+    schedules: [newSchedule(scheduleId, timeKey, today)],
+    stock: "",
+    courseEnd: { lastDay: null, stopAt: "" },
+  };
+}
+
+function scheduleDraftOf(schedule: Schedule, locale: string): ScheduleDraft {
+  const base = newSchedule(schedule.id, `${schedule.id}-0`, schedule.startsOn);
+  const doses = (times: readonly { time: string; amount: number }[]) =>
+    times.map(({ time, amount }, row) => ({
+      key: `${schedule.id}-${row}`,
+      time,
+      amount: amountField(amount, locale),
+    }));
+  const common = { ...base, kind: schedule.kind, label: schedule.label ?? "" };
+  switch (schedule.kind) {
+    case "times":
+      return {
+        ...common,
+        times: doses(schedule.times),
+        every: String(schedule.every),
+        unit: schedule.unit,
+        weekdays: schedule.weekdays ?? [],
+        breaks: schedule.cycle !== null,
+        daysOn: String(schedule.cycle?.onDays ?? base.daysOn),
+        daysOff: String(schedule.cycle?.offDays ?? base.daysOff),
+      };
+    case "interval":
+    case "after_last":
+      return { ...common, times: doses([schedule.first]), everyHours: String(schedule.everyHours) };
+    case "as_needed":
+      return common;
+  }
+}
+
+export function medicineDraftOf(medicine: Medicine, locale: string): MedicineDraft {
+  return {
+    name: medicine.name,
+    form: medicine.form,
+    strength: medicine.strength ?? "",
+    color: medicine.color,
+    alert: medicine.alert,
+    notes: medicine.notes,
+    schedules: medicine.schedules.map((schedule) => scheduleDraftOf(schedule, locale)),
+  };
+}
+
+export function courseEndDraftOf(medicine: Medicine, locale: string): CourseEndDraft {
+  return {
+    lastDay:
+      medicine.courseEndsAt === null ? null : localDate(Date.parse(medicine.courseEndsAt) - 1),
+    stopAt:
+      medicine.courseEndsAtStock === null ? "" : amountField(medicine.courseEndsAtStock, locale),
+  };
+}
+
+class Checker {
+  readonly problems: Record<string, FieldProblem> = {};
+
+  flag(field: string, problem: FieldProblem) {
+    if (!(field in this.problems)) this.problems[field] = problem;
+  }
+
+  text(field: string, value: string, max: number, required: boolean) {
+    const text = value.trim();
+    if (required && text === "") this.flag(field, { kind: "missingName" });
+    if (text.length > max) this.flag(field, { kind: "tooLong", max });
+    return text === "" ? null : text;
+  }
+
+  whole(field: string, value: string, max: number) {
+    const number = Number(value.trim());
+    const valid = /^\d+$/.test(value.trim()) && number >= 1 && number <= max;
+    if (!valid) this.flag(field, { kind: "whole", max });
+    return valid ? number : 1;
+  }
+
+  dose(field: string, value: string) {
+    const amount = readAmount(value);
+    const valid = amount !== null && amount > 0 && amount <= limits.amount;
+    if (!valid) this.flag(field, { kind: "dose" });
+    return valid ? amount : 1;
+  }
+
+  day(field: string, value: Typed<string>) {
+    if (value === null || value === unreadable) {
+      this.flag(field, { kind: "date" });
+      return "";
+    }
+    return value;
+  }
+
+  time(field: string, value: Typed<string>) {
+    if (value === null || value === unreadable) {
+      this.flag(field, { kind: "time" });
+      return "00:00";
+    }
+    return value;
+  }
+
+  get valid() {
+    return Object.keys(this.problems).length === 0;
+  }
+}
+
+function scheduleInput(check: Checker, schedule: ScheduleDraft, index: number): ScheduleInput {
+  const field = (name: string) => fieldOf.schedule(index, name);
+  const label = check.text(field("label"), schedule.label, limits.labelLength, false);
+  const base = {
+    id: schedule.id,
+    startsOn: check.day(field("startsOn"), schedule.startsOn),
+    label,
+  };
+  const used =
+    schedule.kind === "times"
+      ? schedule.times
+      : schedule.kind === "as_needed"
+        ? []
+        : schedule.times.slice(0, 1);
+  const doses = used.map((dose, row) => ({
+    time: check.time(fieldOf.time(index, row), dose.time),
+    amount: check.dose(fieldOf.dose(index, row), dose.amount),
+  }));
+  switch (schedule.kind) {
+    case "times": {
+      const clock = doses.map(({ time }) => time);
+      if (new Set(clock).size !== clock.length) {
+        check.flag(field("times"), { kind: "schedule", code: "schedule_times_repeat" });
+      }
+      const every = check.whole(field("every"), schedule.every, limits.every[schedule.unit]);
+      const daily = schedule.unit === "day" && every === 1;
+      return {
+        ...base,
+        kind: "times",
+        times: doses,
+        every,
+        unit: schedule.unit,
+        weekdays:
+          schedule.unit === "week" && schedule.weekdays.length > 0
+            ? [...schedule.weekdays].sort((a, b) => a - b)
+            : null,
+        cycle:
+          daily && schedule.breaks
+            ? {
+                onDays: check.whole(field("daysOn"), schedule.daysOn, limits.cycleDays),
+                offDays: check.whole(field("daysOff"), schedule.daysOff, limits.cycleDays),
+              }
+            : null,
+      };
+    }
+    case "interval":
+    case "after_last":
+      return {
+        ...base,
+        kind: schedule.kind,
+        everyHours: check.whole(field("everyHours"), schedule.everyHours, limits.everyHours),
+        first: doses[0] ?? { time: "08:00", amount: 1 },
+      };
+    case "as_needed":
+      return { ...base, kind: "as_needed" };
+  }
+}
+
+function medicineFields(check: Checker, draft: MedicineDraft) {
+  return {
+    name: check.text("name", draft.name, limits.nameLength, true) ?? "",
+    form: draft.form,
+    strength: check.text("strength", draft.strength, limits.strengthLength, false),
+    color: draft.color,
+    alert: draft.alert,
+    notes: check.text("notes", draft.notes, limits.notesLength, false) ?? "",
+    schedules: draft.schedules.map((schedule, index) => scheduleInput(check, schedule, index)),
+  };
+}
+
+function stockOf(check: Checker, field: string, value: string, problem: FieldProblem) {
+  if (value.trim() === "") return null;
+  const amount = readAmount(value);
+  if (amount === null || amount > limits.stock) {
+    check.flag(field, problem);
+    return null;
+  }
+  return amount;
+}
+
+function courseEndOf(
+  check: Checker,
+  draft: CourseEndDraft,
+  today: string,
+  counting: boolean,
+): CourseEnd {
+  const { lastDay } = draft;
+  if (lastDay === unreadable || (lastDay !== null && lastDay < today)) {
+    check.flag("lastDay", { kind: "lastDay" });
+  }
+  const stopAt = stockOf(check, "stopAt", draft.stopAt, { kind: "stopAt" });
+  if (stopAt !== null && !counting) check.flag("stopAt", { kind: "needsStock" });
+  return {
+    courseEndsAt:
+      lastDay === null || lastDay === unreadable ? null : atWallClock(addDays(lastDay, 1)),
+    courseEndsAtStock: stopAt,
+  };
+}
+
+function refuseStartsAfterEnd(
+  check: Checker,
+  schedules: readonly { readonly startsOn: string }[],
+  end: CourseEnd,
+  field: (index: number) => string,
+) {
+  if (end.courseEndsAt == null) return;
+  const lastDay = localDate(Date.parse(end.courseEndsAt) - 1);
+  schedules.forEach((schedule, index) => {
+    if (schedule.startsOn > lastDay) {
+      check.flag(field(index), { kind: "schedule", code: "schedule_starts_after_course_end" });
+    }
+  });
+}
+
+const startsOnField = (index: number) => fieldOf.schedule(index, "startsOn");
+
+export type Checked<Input> =
+  | { readonly ok: true; readonly input: Input }
+  | { readonly ok: false; readonly problems: Problems };
+
+function result<Input>(check: Checker, input: Input): Checked<Input> {
+  return check.valid ? { ok: true, input } : { ok: false, problems: check.problems };
+}
+
+export function createInput(
+  draft: NewMedicineDraft,
+  id: string,
+  today: string,
+): Checked<CreateMedicine> {
+  const check = new Checker();
+  const fields = medicineFields(check, draft);
+  const stock = stockOf(check, "stock", draft.stock, { kind: "stock" });
+  const end = courseEndOf(check, draft.courseEnd, today, stock !== null);
+  refuseStartsAfterEnd(check, fields.schedules, end, startsOnField);
+  return result(check, { id, ...fields, stock, ...end });
+}
+
+export function updateInput(
+  draft: MedicineDraft,
+  medicine: Medicine,
+  version: number,
+): Checked<UpdateMedicine> {
+  const check = new Checker();
+  const fields = medicineFields(check, draft);
+  refuseStartsAfterEnd(check, fields.schedules, medicine, startsOnField);
+  return result(check, { version, ...fields });
+}
+
+export function courseEndInput(
+  draft: CourseEndDraft,
+  medicine: Medicine,
+  today: string,
+): Checked<CourseEnd> {
+  const check = new Checker();
+  const end = courseEndOf(check, draft, today, medicine.stock !== null);
+  refuseStartsAfterEnd(check, medicine.schedules, end, () => "lastDay");
+  return result(check, end);
+}
+
+export function unitOf(form: MedicineForm) {
+  return unitForForm[form];
+}

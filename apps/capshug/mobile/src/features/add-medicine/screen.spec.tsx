@@ -1,0 +1,177 @@
+import { CapshugApiError } from "@capshug/client";
+import { scheduleErrorCodes } from "@capshug/contracts";
+import { navigation } from "@quintal/mobile-testing/screen";
+import { onlineManager } from "@tanstack/react-query";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import AddMedicineRoute from "../../app/medicines/new.tsx";
+import { useTestScreen } from "../../testing/screen.tsx";
+
+const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
+const button = (name: string) => page.getByRole("button", { name, exact: true });
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-04T15:00:00.000Z"));
+});
+
+afterEach(() => {
+  onlineManager.setOnline(true);
+  vi.useRealTimers();
+});
+
+describe("adding a medicine by hand on the phone", () => {
+  const { show } = useTestScreen();
+
+  test("ADD-7 and SCH-2: three daily times in one block and a 7-day course, then it closes", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Amoxicilina");
+    await button("Capsule").click();
+    await textbox("Strength (optional)").fill("500 mg");
+    await textbox("How many do you have? (optional)").fill("21");
+    await button("Add a time").click();
+    await button("Add a time").click();
+    await textbox("Time 2").fill("14:00");
+    await textbox("Time 3").fill("8:00 PM");
+    await textbox("Last day of treatment (optional)").fill("12/10/2026");
+    await button("Add medicine").click();
+    await expect.poll(() => navigation.backs).toBe(1);
+    const [made] = await client.listMedicines();
+    expect(made).toMatchObject({
+      name: "Amoxicilina",
+      form: "capsule",
+      strength: "500 mg",
+      stock: 21,
+      schedules: [
+        {
+          kind: "times",
+          startsOn: "2026-12-04",
+          every: 1,
+          unit: "day",
+          times: [
+            { time: "08:00", amount: 1 },
+            { time: "14:00", amount: 1 },
+            { time: "20:00", amount: 1 },
+          ],
+        },
+      ],
+    });
+    expect(new Date(made?.courseEndsAt ?? "").toLocaleDateString("en-CA")).toBe("2026-12-11");
+  });
+
+  test("ADD-8: choosing Liquid asks for the dose and the stock in mL", async () => {
+    await show(<AddMedicineRoute />);
+    await expect.element(page.getByText("Dose", { exact: true })).toBeVisible();
+    await button("Liquid").click();
+    await expect.element(page.getByText("Dose in mL", { exact: true })).toBeVisible();
+    await expect.element(textbox("How much do you have, in mL? (optional)")).toBeInTheDocument();
+  });
+
+  test("ADD-9 and STK-7: a chosen color, and an empty stock that isn't counted", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Dipirona");
+    await page.getByRole("button", { name: "Red", exact: true }).click();
+    await button("As needed").click();
+    await button("Add medicine").click();
+    await expect.poll(() => navigation.backs).toBe(1);
+    expect(await client.listMedicines()).toMatchObject([
+      { name: "Dipirona", color: "red", stock: null, schedules: [{ kind: "as_needed" }] },
+    ]);
+  });
+
+  test("SCH-8, SCH-12 and SCH-13: Monday, Wednesday and Friday plus a labelled schedule that starts tomorrow", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Metotrexato");
+    await button("week").click();
+    for (const day of ["Mon", "Wed", "Fri"]) await button(day).click();
+    await textbox("Time 1").fill("9:00 AM");
+    await button("Add another schedule").click();
+    await button("As needed").nth(1).click();
+    await page.getByRole("textbox", { name: "Starts on" }).nth(1).fill("12/05/2026");
+    await page.getByRole("textbox", { name: "Label (optional)" }).nth(1).fill("with breakfast");
+    await button("Add medicine").click();
+    await expect.poll(() => navigation.backs).toBe(1);
+    expect((await client.listMedicines())[0]?.schedules).toMatchObject([
+      { kind: "times", unit: "week", weekdays: [1, 3, 5], times: [{ time: "09:00" }] },
+      { kind: "as_needed", startsOn: "2026-12-05", label: "with breakfast" },
+    ]);
+  });
+
+  test("SCH-4 and SCH-3: every 8 hours from 06:00, two at a time", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Ibuprofeno");
+    await button("Every few hours").click();
+    await textbox("First dose at").fill("6:00 AM");
+    await textbox("Dose").fill("2");
+    await button("Add medicine").click();
+    await expect.poll(() => navigation.backs).toBe(1);
+    expect((await client.listMedicines())[0]?.schedules).toMatchObject([
+      { kind: "interval", everyHours: 8, first: { time: "06:00", amount: 2 } },
+    ]);
+  });
+
+  test("says what to fix next to each field, and sends nothing", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    const created = vi.spyOn(client, "createMedicine");
+    await button("Add a time").click();
+    await textbox("Time 2").fill("8:00 AM");
+    await textbox("Dose at time 1").fill("lots");
+    await button("Add medicine").click();
+    await expect.element(page.getByText("Enter the medicine's name.")).toBeVisible();
+    await expect.element(page.getByText("Enter the dose as a number, up to 1,000.")).toBeVisible();
+    await expect
+      .element(page.getByText("Two doses are at the same time. Change one or remove it."))
+      .toBeVisible();
+    await textbox("Time 2").fill("soon");
+    await button("Add medicine").click();
+    await expect.element(page.getByText("Enter a time like 8:00 AM.")).toBeVisible();
+    expect(created).not.toHaveBeenCalled();
+    expect(navigation.backs).toBe(0);
+  });
+
+  test.each(scheduleErrorCodes)("words the server's %s plainly", async (code) => {
+    const { client } = await show(<AddMedicineRoute />, {
+      before: async (local) =>
+        local.failNext("createMedicine", new CapshugApiError(400, { error: code })),
+    });
+    await textbox("Name").fill("Losartana");
+    await button("Add medicine").click();
+    const message = page.getByRole("alert").last();
+    await expect.element(message).toBeVisible();
+    expect(message.element().textContent).not.toBe("Something went wrong.");
+    expect(message.element().textContent?.length).toBeGreaterThan(20);
+    expect(await client.listMedicines()).toEqual([]);
+    expect(navigation.backs).toBe(0);
+  });
+
+  test("offline, says saving needs a connection and keeps what was typed", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    onlineManager.setOnline(false);
+    await expect
+      .element(page.getByText("You're offline. Saving a medicine needs a connection."))
+      .toBeVisible();
+    await textbox("Name").fill("Losartana");
+    await button("Add medicine").click();
+    await expect
+      .element(page.getByText("This change needs a connection. Try again when you're back online."))
+      .toBeVisible();
+    await expect.element(textbox("Name")).toHaveValue("Losartana");
+    expect(await client.listMedicines()).toEqual([]);
+  });
+
+  test("in Portuguese, with a 24-hour time and a decimal comma", async () => {
+    const { client } = await show(<AddMedicineRoute />, { locale: "pt-BR" });
+    await textbox("Nome").fill("Xarope");
+    await button("Líquido").click();
+    await expect.element(page.getByText("Dose em mL", { exact: true })).toBeVisible();
+    await textbox("Horário 1").fill("20h");
+    await textbox("Dose do horário 1").fill("7,5");
+    await button("Adicionar remédio").click();
+    await expect.poll(() => navigation.backs).toBe(1);
+    expect((await client.listMedicines())[0]).toMatchObject({
+      form: "liquid",
+      unit: "ml",
+      schedules: [{ times: [{ time: "20:00", amount: 7.5 }] }],
+    });
+  });
+});

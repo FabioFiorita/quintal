@@ -1,5 +1,6 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
+import { navigation } from "@quintal/mobile-testing/screen";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -26,6 +27,7 @@ function asNeeded(client: LocalCapshugClient): ScheduleInput {
 function add(
   client: LocalCapshugClient,
   medicine: Omit<CreateMedicine, "id" | "schedules"> & {
+    id?: string;
     schedules?: CreateMedicine["schedules"];
   },
 ) {
@@ -152,8 +154,12 @@ describe("Capshug's Medicines screen", () => {
         .elements()
         .map((button) => button.textContent)
         .filter(Boolean),
-    ).toEqual(["Refill", "Correct stock", "Pause", "Archive", "Delete"]);
+    ).toEqual(["Edit", "Refill", "Correct stock", "Treatment limit", "Pause", "Archive", "Delete"]);
     await sheet.getByRole("button", { name: "Pause" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Pause Clonazepam?" })
+      .getByRole("button", { name: "Until I resume" })
+      .click();
     await expect.element(page.getByText("Paused", { exact: true })).toBeVisible();
     await expect.element(page.getByText("20 left", { exact: true })).toBeVisible();
 
@@ -186,15 +192,47 @@ describe("Capshug's Medicines screen", () => {
     expect(await client.listMedicines()).toEqual([]);
   });
 
-  test("shows the empty state without an action that goes nowhere", async () => {
+  test("the empty state and the header both open the form to add a medicine", async () => {
     await show(<MedicinesRoute />);
     await expect.element(page.getByText("No medicines yet")).toBeVisible();
-    expect(
-      page
-        .getByRole("button")
-        .elements()
-        .map((button) => button.ariaLabel),
-    ).toEqual(["Account"]);
+    const add = page.getByRole("button", { name: "Add medicine" });
+    expect(add.elements()).toHaveLength(2);
+    await add.first().click();
+    await add.last().click();
+    expect(navigation.pushed).toEqual(["/medicines/new", "/medicines/new"]);
+  });
+
+  test("MED-6: Edit and Treatment limit open their screens, and Pause offers a date", async () => {
+    await show(<MedicinesRoute />, {
+      before: (client) =>
+        add(client, {
+          id: "00000000-0000-4000-8000-0000000000aa",
+          name: "Losartana",
+          form: "pill",
+        }),
+    });
+    for (const action of ["Edit", "Treatment limit", "Pause"]) {
+      await card("Losartana").click();
+      await page.getByRole("dialog").getByRole("button", { name: action, exact: true }).click();
+    }
+    await page
+      .getByRole("alertdialog", { name: "Pause Losartana?" })
+      .getByRole("button", { name: "Until a date" })
+      .click();
+    const at = "/medicines/00000000-0000-4000-8000-0000000000aa";
+    expect(navigation.pushed).toEqual([`${at}/edit`, `${at}/treatment-limit`, `${at}/pause`]);
+  });
+
+  test("a swipe's Pause asks the same, in Portuguese", async () => {
+    await show(<MedicinesRoute />, {
+      locale: "pt-BR",
+      before: (client) => add(client, { name: "Clonazepam", form: "pill" }),
+    });
+    await page.getByRole("button", { name: "Pausar", exact: true }).click();
+    const asked = page.getByRole("alertdialog", { name: "Pausar Clonazepam?" });
+    await expect.element(asked.getByRole("button", { name: "Até uma data" })).toBeVisible();
+    await asked.getByRole("button", { name: "Até eu retomar" }).click();
+    await expect.element(page.getByText("Pausado", { exact: true })).toBeVisible();
   });
 
   test("a list that fails to load offers Try again", async () => {

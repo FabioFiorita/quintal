@@ -1,0 +1,497 @@
+import {
+  alertKinds,
+  limits,
+  medicineColors,
+  medicineForms,
+  repeatUnits,
+  scheduleKinds,
+  type DoseUnit,
+} from "@capshug/contracts";
+import type { ReactNode } from "react";
+import { View } from "react-native";
+import {
+  Button,
+  Choice,
+  ColorDot,
+  DateField,
+  IconButton,
+  MultiChoice,
+  SwatchPicker,
+  SwitchRow,
+  Text,
+  TextField,
+  TimeField,
+  useLanguage,
+} from "../../ui/index.ts";
+import { doseLabel, howMuchLabel } from "../medicines/wording.ts";
+import {
+  fieldOf,
+  newSchedule,
+  unitOf,
+  type CourseEndDraft,
+  type DoseTimeDraft,
+  type MedicineDraft,
+  type ScheduleDraft,
+} from "./draft.ts";
+
+export type ProblemText = (field: string) => string | undefined;
+
+const weekdays = ["1", "2", "3", "4", "5", "6", "7"] as const;
+
+function weekdayName(day: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(
+    Date.UTC(2024, 0, Number(day)),
+  );
+}
+
+function DoseRows({
+  number,
+  times,
+  unit,
+  problem,
+  onChange,
+  newKey,
+}: {
+  number: number;
+  times: readonly DoseTimeDraft[];
+  unit: DoseUnit;
+  problem: ProblemText;
+  onChange: (times: DoseTimeDraft[]) => void;
+  newKey: () => string;
+}) {
+  const { t } = useLanguage();
+  const index = number - 1;
+  const change = (row: number, changes: Partial<DoseTimeDraft>) =>
+    onChange(times.map((dose, at) => (at === row ? { ...dose, ...changes } : dose)));
+  const last = times.at(-1);
+  return (
+    <View className="gap-2">
+      <View className="flex-row gap-3">
+        <View className="flex-1">
+          <Text variant="label">{t("schedule.time")}</Text>
+        </View>
+        <View className="flex-1">
+          <Text variant="label">{doseLabel(t, unit)}</Text>
+        </View>
+        {times.length > 1 ? <View className="w-10" /> : null}
+      </View>
+      {times.map((dose, row) => (
+        <View key={dose.key} className="gap-1">
+          <View className="flex-row items-start gap-3">
+            <View className="flex-1">
+              <TimeField
+                label={t("schedule.timeNumber", { number: row + 1 })}
+                hideLabel
+                value={dose.time}
+                onChange={(time) => change(row, { time })}
+                error={problem(fieldOf.time(index, row))}
+              />
+            </View>
+            <View className="flex-1">
+              <TextField
+                label={t("schedule.doseNumber", { number: row + 1 })}
+                hideLabel
+                value={dose.amount}
+                onChange={(amount) => change(row, { amount })}
+                keyboard="decimal"
+                error={problem(fieldOf.dose(index, row))}
+              />
+            </View>
+            {times.length > 1 ? (
+              <View className="min-h-12 justify-center">
+                <IconButton
+                  icon="close"
+                  label={t("schedule.removeTime", { number: row + 1 })}
+                  onPress={() => onChange(times.filter((_, at) => at !== row))}
+                />
+              </View>
+            ) : null}
+          </View>
+        </View>
+      ))}
+      {problem(fieldOf.schedule(index, "times")) ? (
+        <Text variant="error">{problem(fieldOf.schedule(index, "times"))}</Text>
+      ) : null}
+      {times.length < limits.timesPerSchedule ? (
+        <Button
+          kind="secondary"
+          label={t("schedule.addTime")}
+          onPress={() =>
+            onChange([...times, { key: newKey(), time: null, amount: last?.amount ?? "1" }])
+          }
+        />
+      ) : null}
+    </View>
+  );
+}
+
+function Repeat({
+  number,
+  schedule,
+  problem,
+  onChange,
+}: {
+  number: number;
+  schedule: ScheduleDraft;
+  problem: ProblemText;
+  onChange: (changes: Partial<ScheduleDraft>) => void;
+}) {
+  const { t, locale } = useLanguage();
+  const field = (name: string) => fieldOf.schedule(number - 1, name);
+  const plural = schedule.every.trim() !== "1";
+  const unitWords = {
+    day: plural ? t("schedule.days") : t("schedule.day"),
+    week: plural ? t("schedule.weeks") : t("schedule.week"),
+    month: plural ? t("schedule.months") : t("schedule.month"),
+    year: plural ? t("schedule.years") : t("schedule.year"),
+  };
+  const daily = schedule.unit === "day" && schedule.every.trim() === "1";
+  return (
+    <View className="gap-3">
+      <Text variant="label">{t("schedule.every")}</Text>
+      <View className="flex-row items-start gap-3">
+        <View className="w-20">
+          <TextField
+            label={t("schedule.every")}
+            hideLabel
+            value={schedule.every}
+            onChange={(every) => onChange({ every })}
+            keyboard="number"
+          />
+        </View>
+        <View className="flex-1 pt-1">
+          <Choice
+            label={t("schedule.every")}
+            value={schedule.unit}
+            onChange={(unit) => onChange({ unit })}
+            options={repeatUnits.map((unit) => ({ value: unit, label: unitWords[unit] }))}
+          />
+        </View>
+      </View>
+      {problem(field("every")) ? <Text variant="error">{problem(field("every"))}</Text> : null}
+      {schedule.unit === "week" ? (
+        <View className="gap-1.5">
+          <Text variant="label">{t("schedule.weekdays")}</Text>
+          <MultiChoice
+            label={t("schedule.weekdays")}
+            value={schedule.weekdays.map(String)}
+            onChange={(days) => onChange({ weekdays: days.map(Number) })}
+            options={weekdays.map((day) => ({ value: day, label: weekdayName(day, locale) }))}
+          />
+          {schedule.weekdays.length === 0 ? (
+            <Text variant="quiet">{t("schedule.weekdaysHint")}</Text>
+          ) : null}
+        </View>
+      ) : null}
+      {daily ? (
+        <>
+          <SwitchRow
+            label={t("schedule.breaks")}
+            value={schedule.breaks}
+            onChange={(breaks) => onChange({ breaks })}
+          />
+          {schedule.breaks ? (
+            <View className="flex-row gap-3">
+              <View className="flex-1">
+                <TextField
+                  label={t("schedule.daysOn")}
+                  value={schedule.daysOn}
+                  onChange={(daysOn) => onChange({ daysOn })}
+                  keyboard="number"
+                  error={problem(field("daysOn"))}
+                />
+              </View>
+              <View className="flex-1">
+                <TextField
+                  label={t("schedule.daysOff")}
+                  value={schedule.daysOff}
+                  onChange={(daysOff) => onChange({ daysOff })}
+                  keyboard="number"
+                  error={problem(field("daysOff"))}
+                />
+              </View>
+            </View>
+          ) : null}
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+function ScheduleBlock({
+  number,
+  schedule,
+  unit,
+  problem,
+  onChange,
+  onRemove,
+  newKey,
+}: {
+  number: number;
+  schedule: ScheduleDraft;
+  unit: DoseUnit;
+  problem: ProblemText;
+  onChange: (schedule: ScheduleDraft) => void;
+  onRemove?: () => void;
+  newKey: () => string;
+}) {
+  const { t } = useLanguage();
+  const field = (name: string) => fieldOf.schedule(number - 1, name);
+  const set = (changes: Partial<ScheduleDraft>) => onChange({ ...schedule, ...changes });
+  const first = schedule.times[0];
+  return (
+    <View className="gap-4 rounded-2xl border border-border bg-card p-4">
+      {onRemove ? (
+        <View className="flex-row items-center justify-between">
+          <Text variant="label">{t("schedule.title", { number })}</Text>
+          <IconButton icon="close" label={t("schedule.remove", { number })} onPress={onRemove} />
+        </View>
+      ) : null}
+      <Choice
+        label={t("schedule.kind")}
+        value={schedule.kind}
+        onChange={(kind) => set({ kind })}
+        options={scheduleKinds.map((kind) => ({ value: kind, label: t(`schedule.kind.${kind}`) }))}
+      />
+      {schedule.kind === "times" ? (
+        <>
+          <DoseRows
+            number={number}
+            times={schedule.times}
+            unit={unit}
+            problem={problem}
+            onChange={(times) => set({ times })}
+            newKey={newKey}
+          />
+          <Repeat number={number} schedule={schedule} problem={problem} onChange={set} />
+        </>
+      ) : null}
+      {schedule.kind === "interval" || schedule.kind === "after_last" ? (
+        <>
+          <TextField
+            label={
+              schedule.kind === "interval" ? t("schedule.everyHours") : t("schedule.hoursAfter")
+            }
+            value={schedule.everyHours}
+            onChange={(everyHours) => set({ everyHours })}
+            keyboard="number"
+            error={problem(field("everyHours"))}
+          />
+          {first ? (
+            <View className="flex-row items-start gap-3">
+              <View className="flex-1">
+                <TimeField
+                  label={t("schedule.firstDose")}
+                  value={first.time}
+                  onChange={(time) =>
+                    set({ times: [{ ...first, time }, ...schedule.times.slice(1)] })
+                  }
+                  error={problem(fieldOf.time(number - 1, 0))}
+                />
+              </View>
+              <View className="flex-1">
+                <TextField
+                  label={doseLabel(t, unit)}
+                  value={first.amount}
+                  onChange={(amount) =>
+                    set({ times: [{ ...first, amount }, ...schedule.times.slice(1)] })
+                  }
+                  keyboard="decimal"
+                  error={problem(fieldOf.dose(number - 1, 0))}
+                />
+              </View>
+            </View>
+          ) : null}
+        </>
+      ) : null}
+      {schedule.kind === "as_needed" ? (
+        <Text variant="quiet">{t("schedule.asNeededHint")}</Text>
+      ) : null}
+      <DateField
+        label={t("schedule.startsOn")}
+        value={schedule.startsOn}
+        onChange={(startsOn) => set({ startsOn })}
+        error={problem(field("startsOn"))}
+      />
+      <TextField
+        label={t("schedule.label")}
+        value={schedule.label}
+        onChange={(label) => set({ label })}
+        placeholder={t("schedule.labelExample")}
+        error={problem(field("label"))}
+      />
+    </View>
+  );
+}
+
+export function StockField({
+  value,
+  unit,
+  problem,
+  onChange,
+}: {
+  value: string;
+  unit: DoseUnit;
+  problem: ProblemText;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <View className="gap-1.5">
+      <TextField
+        label={howMuchLabel(t, unit, {
+          many: "medicineForm.stockHowMany",
+          much: "medicineForm.stockHowMuch",
+        })}
+        value={value}
+        onChange={onChange}
+        keyboard="decimal"
+        error={problem("stock")}
+      />
+      <Text variant="quiet">{t("medicineForm.stockHint")}</Text>
+    </View>
+  );
+}
+
+export function CourseEndFields({
+  draft,
+  unit,
+  counting,
+  problem,
+  onChange,
+}: {
+  draft: CourseEndDraft;
+  unit: DoseUnit;
+  counting: boolean;
+  problem: ProblemText;
+  onChange: (draft: CourseEndDraft) => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <>
+      <DateField
+        label={t("courseEnd.lastDay")}
+        value={draft.lastDay}
+        onChange={(lastDay) => onChange({ ...draft, lastDay })}
+        error={problem("lastDay")}
+      />
+      {counting ? (
+        <TextField
+          label={howMuchLabel(t, unit, {
+            many: "courseEnd.stopAtMany",
+            much: "courseEnd.stopAtMuch",
+          })}
+          value={draft.stopAt}
+          onChange={(stopAt) => onChange({ ...draft, stopAt })}
+          keyboard="decimal"
+          error={problem("stopAt")}
+        />
+      ) : null}
+    </>
+  );
+}
+
+export function MedicineFields({
+  draft,
+  problem,
+  onChange,
+  newId,
+  today,
+  autoFocus = false,
+  afterForm,
+  afterSchedules,
+}: {
+  draft: MedicineDraft;
+  problem: ProblemText;
+  onChange: (draft: MedicineDraft) => void;
+  newId: () => string;
+  today: string;
+  autoFocus?: boolean;
+  afterForm?: ReactNode;
+  afterSchedules?: ReactNode;
+}) {
+  const { t } = useLanguage();
+  const set = (changes: Partial<MedicineDraft>) => onChange({ ...draft, ...changes });
+  const unit = unitOf(draft.form);
+  const { schedules } = draft;
+  return (
+    <>
+      <TextField
+        label={t("medicineForm.name")}
+        value={draft.name}
+        onChange={(name) => set({ name })}
+        error={problem("name")}
+        autoFocus={autoFocus}
+      />
+      <View className="gap-1.5">
+        <Text variant="label">{t("medicineForm.form")}</Text>
+        <Choice
+          label={t("medicineForm.form")}
+          value={draft.form}
+          onChange={(form) => set({ form })}
+          options={medicineForms.map((form) => ({ value: form, label: t(`form.${form}`) }))}
+        />
+      </View>
+      <TextField
+        label={t("medicineForm.strength")}
+        value={draft.strength}
+        onChange={(strength) => set({ strength })}
+        placeholder={t("medicineForm.strengthExample")}
+        error={problem("strength")}
+      />
+      {afterForm}
+      <SwatchPicker
+        label={t("medicineForm.color")}
+        options={medicineColors}
+        value={draft.color}
+        optionLabel={(color) => t(`color.${color}`)}
+        onChange={(color) => set({ color })}
+      >
+        {(color) => <ColorDot color={color} />}
+      </SwatchPicker>
+      <Text variant="heading">{t("medicineForm.schedules")}</Text>
+      {schedules.map((schedule, index) => (
+        <ScheduleBlock
+          key={schedule.id}
+          number={index + 1}
+          schedule={schedule}
+          unit={unit}
+          problem={problem}
+          newKey={newId}
+          onChange={(changed) =>
+            set({ schedules: schedules.map((entry, at) => (at === index ? changed : entry)) })
+          }
+          onRemove={
+            schedules.length > 1
+              ? () => set({ schedules: schedules.filter((_, at) => at !== index) })
+              : undefined
+          }
+        />
+      ))}
+      {schedules.length < limits.schedulesPerMedicine ? (
+        <Button
+          kind="secondary"
+          label={t("medicineForm.addSchedule")}
+          onPress={() => set({ schedules: [...schedules, newSchedule(newId(), newId(), today)] })}
+        />
+      ) : null}
+      <View className="gap-1.5">
+        <Text variant="label">{t("medicineForm.alert")}</Text>
+        <Choice
+          label={t("medicineForm.alert")}
+          value={draft.alert}
+          onChange={(alert) => set({ alert })}
+          options={alertKinds.map((alert) => ({ value: alert, label: t(`alert.${alert}`) }))}
+        />
+      </View>
+      {afterSchedules}
+      <TextField
+        label={t("medicineForm.notes")}
+        value={draft.notes}
+        onChange={(notes) => set({ notes })}
+        multiline
+        error={problem("notes")}
+      />
+    </>
+  );
+}

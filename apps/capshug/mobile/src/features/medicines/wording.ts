@@ -48,9 +48,23 @@ export function howMuchLabel(
   t: Translate,
   unit: Medicine["unit"],
   keys: {
-    many: "refill.howMany" | "correctStock.howMany";
-    much: "refill.howMuch" | "correctStock.howMuch";
+    many:
+      | "refill.howMany"
+      | "correctStock.howMany"
+      | "medicineForm.stockHowMany"
+      | "courseEnd.stopAtMany";
+    much:
+      | "refill.howMuch"
+      | "correctStock.howMuch"
+      | "medicineForm.stockHowMuch"
+      | "courseEnd.stopAtMuch";
   },
 ) {
   return unit === "count" ? t(keys.many) : t(keys.much, { unit: t(`unit.${unit}`) });
+}
+
+export function doseLabel(t: Translate, unit: Medicine["unit"]) {
+  return unit === "count"
+    ? t("schedule.dose")
+    : t("schedule.doseIn", { unit: unitWord(t, unit, 2) });
 }
