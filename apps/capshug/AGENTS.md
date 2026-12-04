@@ -2,7 +2,7 @@
 
 Capshug reminds people to take their medicines and keeps track of what they took. It reads a box, a prescription or a spoken sentence to add a medicine, shows each one as a blister pack that empties as doses are taken, and keeps stock, history and reports.
 
-Capshug has no verification skill yet. The server is checked with its specs.
+Capshug has no verification skill yet. The server is checked with its specs. When Capshug gets its verify skills, each ends with the [ui-review skill](../../.agents/skills/ui-review/SKILL.md), as Tastik's do.
 
 ## What Capshug is
 
@@ -11,6 +11,7 @@ Capshug has no verification skill yet. The server is checked with its specs.
   - The iPhone and iPad app, on iOS 27 or later.
   - The server under `/api`, on a Cloudflare Worker.
   - Android doesn't ship, but the Android emulator is the everyday check for the phone app during work.
+- **UI style.** Capshug's own identity: violet with warm coral, the two-capsule heart, Outfit for headings and the system font for medicine names and doses. It becomes tokens in the phone app's theme. Where craft or unslop-ui (the references behind `ui-review`) disagree with it, the identity wins. Design each screen from its states (empty, loading, error, offline, long names, many medicines), each with a way out.
 - **Done.** [checklist.md](checklist.md) lists every first-release feature with the scripted check that proves it. The release is done when every check passes on every surface its entry lists. Then the checklist is deleted.
 
 The decisions that shape the code:
