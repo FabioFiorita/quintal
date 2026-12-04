@@ -93,6 +93,14 @@ const rejected = {
     'import "@example/server/testing";',
     "server/testing entry is for specs",
   ],
+  "client/src/features/doses/relative.ts": [
+    'import { readToday } from "../../../../server/domain.ts";',
+    "only types from the server package",
+  ],
+  "client/src/features/account/adapters/local.ts": [
+    'import { createTestApp } from "../../../../../server/testing.ts";',
+    "only types from the server package",
+  ],
   "server/domain.ts": [
     'export { medicineStore } from "./src/features/medicines/store.ts";',
     "other domain.ts files and .pure.ts helpers",

@@ -130,9 +130,9 @@ export const importBoundaries: readonly Boundary[] = [
     files: `${client}/**/${source}`,
     unless: { files: `${client}/**/*.spec.{ts,tsx}`, modules: /^@[^/]+\/server\/testing$/i },
     mode: "types-only",
-    modules: /^@[^/]+\/server(?:$|\/(?!domain$))/i,
+    modules: /^@[^/]+\/server(?:$|\/(?!domain$))|^(?:\.\.\/)+server(?:\/|$)/i,
     message:
-      "Client code may import only types from the server package. Use the product's contracts for values. The server/testing entry is for specs.",
+      "Client code may import only types from the server package, by its name (@<product>/server). Use the product's contracts for values. The server/testing entry is for specs.",
   },
   {
     files: `${client}/**/${source}`,

@@ -18,10 +18,13 @@ checkPhoneRelease({
     "mobile/src/development.ts",
     "integrations/src/mobile/local.ts",
     "client/src/features/medicines/adapters/local.ts",
+    "server/domain.ts",
+    "server/src/features/doses/domain.ts",
+    "server/src/features/medicines/domain.ts",
     "api/src/client/local.ts",
     "auth/src/client/adapters/local.ts",
   ],
 });
 console.log(
-  "Verified the Android release bundle includes PostHog and the server client and excludes the local adapters.",
+  "Verified the Android release bundle includes PostHog and the server client and excludes the local adapters and the server's domain code.",
 );

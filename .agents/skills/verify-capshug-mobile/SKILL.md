@@ -86,7 +86,8 @@ Check each entry in English and Brazilian Portuguese, light and dark.
 | Sign in → Forgot password?                                     | Says a link is on its way and logs the reset email. The page that sets the new password isn't built yet, so the link itself can't be checked.                                                                                                                                                                                            |
 | Sign in with two-step on                                       | Asks for the code after the password; a wrong code says so; `123456` opens Medicines.                                                                                                                                                                                                                                                    |
 
-The date and time fields are typed, in each language's order, until a picker is chosen. Today and the paywall aren't built yet. The local client plans and records doses with
+The date and time fields are typed, in each language's order, until a picker is chosen.
+Today and the paywall aren't built yet. The local client plans and records doses with
 the server's own rules, so "Take on Today → a popped bubble" waits only for the Today
 screen; Correct stock down shows popped bubbles meanwhile.
 
