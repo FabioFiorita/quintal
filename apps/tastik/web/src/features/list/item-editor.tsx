@@ -36,7 +36,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../../ui/shadcn/dialog.tsx";
+} from "../../ui/dialog.tsx";
 import { Field, FieldError, FieldLabel } from "../../ui/shadcn/field.tsx";
 import { Input } from "../../ui/shadcn/input.tsx";
 import { Textarea } from "../../ui/shadcn/textarea.tsx";
@@ -132,7 +132,7 @@ export function ItemEditor({
         onClose();
       }}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>
         <DialogHeader>
           <DialogTitle>{t(editing?.itemId ? "editItem.title" : "editItem.newTitle")}</DialogTitle>
         </DialogHeader>

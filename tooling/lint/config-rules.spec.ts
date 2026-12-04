@@ -58,6 +58,10 @@ const planted: Record<string, Planted> = {
   "no-restricted-imports:timers/promises": {
     source: 'import { setImmediate } from "timers/promises";\nsetImmediate;',
   },
+  "no-restricted-imports:**/ui/shadcn/dialog.tsx": {
+    source:
+      'import { DialogContent } from "./ui/shadcn/dialog.tsx";\nexport const Sample = DialogContent;',
+  },
   "no-restricted-properties:Date.now": { source: "export const at = Date.now();" },
   "no-restricted-properties:performance.now": { source: "export const at = performance.now();" },
   "no-restricted-properties:toSorted": { source: "export const sorted = [2, 1].toSorted();" },
@@ -119,8 +123,10 @@ const planted: Record<string, Planted> = {
 const entryLists: Record<string, (options: Record<string, unknown>) => string[]> = {
   "no-restricted-globals": (options) =>
     (options["globals"] as { name: string }[]).map(({ name }) => name),
-  "no-restricted-imports": (options) =>
-    (options["paths"] as { name: string }[]).map(({ name }) => name),
+  "no-restricted-imports": (options) => [
+    ...((options["paths"] ?? []) as { name: string }[]).map(({ name }) => name),
+    ...((options["patterns"] ?? []) as { group: string[] }[]).flatMap(({ group }) => group),
+  ],
 };
 
 function entries(rule: string, setting: unknown): string[] {

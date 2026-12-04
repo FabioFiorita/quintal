@@ -1,4 +1,5 @@
 export {
+  ArrowRightIcon,
   ArrowUpDownIcon,
   ChevronRightIcon,
   EllipsisIcon,

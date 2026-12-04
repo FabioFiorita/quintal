@@ -36,6 +36,22 @@
       }
     },
     {
+      "files": ["apps/*/web/src/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/ui/shadcn/dialog.tsx"],
+                "message": "Import dialogs from src/ui/dialog.tsx. Its DialogContent takes the close button's name in the reader's language, while shadcn's names it \"Close\" in English for everyone."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["**/*.spec.ts", "**/*.spec.tsx"],
       "plugins": ["oxc", "typescript", "unicorn", "vitest"],
       "jsPlugins": ["./tooling/lint/test-rules.ts"],
