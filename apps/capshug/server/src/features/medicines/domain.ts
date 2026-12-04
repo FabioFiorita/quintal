@@ -1,0 +1,658 @@
+import {
+  dayNumber,
+  localDay,
+  nextOccurrence,
+  type DoseTime,
+  type RepeatUnit,
+  type ScheduleRule,
+} from "./occurrences.pure.ts";
+
+export type MedicineForm =
+  | "capsule"
+  | "pill"
+  | "liquid"
+  | "injection"
+  | "inhaler"
+  | "patch"
+  | "suppository"
+  | "drops"
+  | "spray"
+  | "cream"
+  | "powder";
+export type DoseUnit = "count" | "ml" | "puff" | "drop" | "spray" | "g";
+export type MedicineColor =
+  | "red"
+  | "orange"
+  | "amber"
+  | "green"
+  | "teal"
+  | "sky"
+  | "blue"
+  | "violet"
+  | "pink"
+  | "stone";
+export type MedicineStatus = "active" | "paused" | "archived";
+export type AlertKind = "notification" | "critical" | "alarm";
+export type CreatedVia = "manual" | "photo" | "text";
+
+export interface Person {
+  id: string;
+  accountId: string;
+  timeZone: string;
+}
+
+export interface MedicineRecord {
+  id: string;
+  personId: string;
+  name: string;
+  activeIngredient: string | null;
+  strength: string | null;
+  form: MedicineForm;
+  unit: DoseUnit;
+  color: MedicineColor;
+  notes: string;
+  status: MedicineStatus;
+  alert: AlertKind;
+  lowStockDays: number;
+  countsStock: boolean;
+  courseEndsAt: string | null;
+  courseEndsAtStock: number | null;
+  catalogCode: string | null;
+  createdVia: CreatedVia;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ScheduleInput =
+  | {
+      id: string;
+      kind: "times";
+      startsOn: string;
+      label?: string | null;
+      times: DoseTime[];
+      every: number;
+      unit: RepeatUnit;
+      weekdays?: number[] | null;
+      cycle?: { onDays: number; offDays: number } | null;
+    }
+  | {
+      id: string;
+      kind: "interval" | "after_last";
+      startsOn: string;
+      label?: string | null;
+      everyHours: number;
+      first: DoseTime;
+    }
+  | { id: string; kind: "as_needed"; startsOn: string; label?: string | null };
+
+export interface ScheduleRevision {
+  id: string;
+  seriesId: string;
+  rule: ScheduleRule;
+  label: string | null;
+  effectiveFrom: string;
+  effectiveUntil: string | null;
+}
+
+export interface Pause {
+  id: string;
+  startsAt: string;
+  endsAt: string | null;
+}
+
+export interface MedicineState {
+  medicine: MedicineRecord;
+  timeZone: string;
+  schedules: ScheduleRevision[];
+  stockTotal: number;
+  latestPause: Pause | null;
+}
+
+export interface StockMovement {
+  id: string;
+  kind: "refill" | "adjust";
+  quantity: number;
+  priceCents: number | null;
+  currency: string | null;
+  occurredAt: string;
+}
+
+export type StockInput =
+  | {
+      id: string;
+      kind: "refill";
+      quantity: number;
+      priceCents?: number | null;
+      currency?: string | null;
+      occurredAt?: string;
+    }
+  | { id: string; kind: "adjust"; count: number; occurredAt?: string };
+
+export interface CourseEnd {
+  courseEndsAt: string | null;
+  courseEndsAtStock: number | null;
+}
+
+export type ScheduleView = (
+  | (Extract<ScheduleRule, { kind: "times" }> & {
+      weekdays: number[] | null;
+      cycle: { onDays: number; offDays: number } | null;
+    })
+  | Exclude<ScheduleRule, { kind: "times" }>
+) & { id: string; label: string | null; effectiveFrom: string };
+
+export interface Medicine extends Omit<MedicineRecord, "countsStock"> {
+  pause: { startsAt: string; endsAt: string | null } | null;
+  stock: number | null;
+  finished: boolean;
+  nextDoseAt: string | null;
+  schedules: ScheduleView[];
+}
+
+export type MedicinesErrorCode =
+  | "not_signed_in"
+  | "invalid_input"
+  | "too_many_changes"
+  | "time_zone_required"
+  | "medicine_not_found"
+  | "medicine_limit_reached"
+  | "medicine_changed"
+  | "medicine_archived"
+  | "id_taken"
+  | "course_end_needs_stock"
+  | "pause_end_passed"
+  | "schedule_starts_after_course_end";
+
+export class MedicinesError extends Error {
+  readonly code: MedicinesErrorCode;
+
+  constructor(code: MedicinesErrorCode) {
+    super(code);
+    this.name = "MedicinesError";
+    this.code = code;
+  }
+}
+
+export interface MedicineRules {
+  limits: { medicinesPerAccount: number };
+  unitForForm: Record<MedicineForm, DoseUnit>;
+  newMedicineDefaults: {
+    color: MedicineColor;
+    alert: AlertKind;
+    lowStockDays: number;
+    createdVia: CreatedVia;
+  };
+}
+
+export interface RevisionChanges {
+  ended: string[];
+  relabeled: { id: string; label: string | null }[];
+  started: ScheduleRevision[];
+}
+
+export interface MedicineStore {
+  selfPerson(accountId: string): Promise<Person | undefined>;
+  insertSelfPerson(person: Person, createdAt: string): Promise<void>;
+  medicines(accountId: string): Promise<MedicineState[]>;
+  medicine(accountId: string, medicineId: string): Promise<MedicineState | undefined>;
+  medicineAccount(medicineId: string): Promise<string | undefined>;
+  seriesMedicines(seriesIds: string[]): Promise<Map<string, string>>;
+  movementMedicine(movementId: string): Promise<string | undefined>;
+  countMedicines(accountId: string): Promise<number>;
+  insertMedicine(
+    medicine: MedicineRecord,
+    schedules: ScheduleRevision[],
+    firstStock: StockMovement | null,
+  ): Promise<void>;
+  updateMedicine(medicine: MedicineRecord, changes: RevisionChanges, at: string): Promise<void>;
+  savePause(medicineId: string, pause: Pause, updatedAt: string): Promise<void>;
+  changeStatus(
+    medicineId: string,
+    status: MedicineStatus,
+    updatedAt: string,
+    endPauseAt: string | null,
+  ): Promise<void>;
+  setCourseEnd(medicineId: string, end: CourseEnd, updatedAt: string): Promise<void>;
+  insertMovement(medicineId: string, movement: StockMovement, updatedAt: string): Promise<void>;
+  deleteMedicine(medicineId: string): Promise<void>;
+  deleteOwnedBy(accountId: string): Promise<void>;
+}
+
+export interface MedicinesContext {
+  store: MedicineStore;
+  rules: MedicineRules;
+  accountId: string;
+  now(): string;
+  newId(): string;
+}
+
+export function ruleOf(input: ScheduleInput): ScheduleRule {
+  switch (input.kind) {
+    case "times":
+      return {
+        kind: "times",
+        startsOn: input.startsOn,
+        times: [...input.times].sort((a, b) => a.time.localeCompare(b.time)),
+        every: input.every,
+        unit: input.unit,
+        weekdays: input.weekdays ? [...new Set(input.weekdays)].sort((a, b) => a - b) : null,
+        cycle: input.cycle ?? null,
+      };
+    case "interval":
+    case "after_last":
+      return {
+        kind: input.kind,
+        startsOn: input.startsOn,
+        everyHours: input.everyHours,
+        first: input.first,
+      };
+    case "as_needed":
+      return { kind: "as_needed", startsOn: input.startsOn };
+  }
+}
+
+function sameTiming(a: ScheduleRule, b: ScheduleRule) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+export function reviseSchedules(
+  current: ScheduleRevision[],
+  wanted: ScheduleInput[],
+  at: string,
+  newId: () => string,
+): RevisionChanges {
+  const changes: RevisionChanges = { ended: [], relabeled: [], started: [] };
+  const wantedIds = new Set(wanted.map(({ id }) => id));
+  for (const revision of current) {
+    if (!wantedIds.has(revision.seriesId)) changes.ended.push(revision.id);
+  }
+  for (const input of wanted) {
+    const rule = ruleOf(input);
+    const label = input.label ?? null;
+    const revision = current.find(({ seriesId }) => seriesId === input.id);
+    if (revision && sameTiming(revision.rule, rule)) {
+      if (revision.label !== label) changes.relabeled.push({ id: revision.id, label });
+      continue;
+    }
+    if (revision) changes.ended.push(revision.id);
+    changes.started.push({
+      id: newId(),
+      seriesId: input.id,
+      rule,
+      label,
+      effectiveFrom: at,
+      effectiveUntil: null,
+    });
+  }
+  return changes;
+}
+
+export function pauseInForce(pause: Pause | null, now: string) {
+  if (!pause || pause.startsAt > now) return null;
+  return pause.endsAt === null || pause.endsAt > now ? pause : null;
+}
+
+export function stockOf(state: Pick<MedicineState, "medicine" | "stockTotal">) {
+  return state.medicine.countsStock ? Math.round(state.stockTotal * 1000) / 1000 : null;
+}
+
+export function adjustment(stock: number | null, count: number) {
+  return count - (stock ?? 0);
+}
+
+export function isFinished(state: MedicineState, now: string) {
+  const { courseEndsAt, courseEndsAtStock } = state.medicine;
+  if (courseEndsAt !== null && courseEndsAt <= now) return true;
+  const stock = stockOf(state);
+  return courseEndsAtStock !== null && stock !== null && stock <= courseEndsAtStock;
+}
+
+export function nextDoseAt(state: MedicineState, now: string) {
+  const { medicine } = state;
+  if (medicine.status === "archived" || isFinished(state, now)) return null;
+  const pause = pauseInForce(state.latestPause, now);
+  if (pause && pause.endsAt === null) return null;
+  const after = pause?.endsAt ?? now;
+  const next = state.schedules
+    .map((revision) =>
+      nextOccurrence(
+        revision.rule,
+        state.timeZone,
+        after > revision.effectiveFrom ? after : revision.effectiveFrom,
+      ),
+    )
+    .map((occurrence) => occurrence?.at ?? null)
+    .filter((at): at is string => at !== null)
+    .sort()[0];
+  if (next === undefined) return null;
+  if (medicine.courseEndsAt !== null && next > medicine.courseEndsAt) return null;
+  return next;
+}
+
+function scheduleView({ seriesId, rule, label, effectiveFrom }: ScheduleRevision): ScheduleView {
+  return { ...rule, id: seriesId, label, effectiveFrom };
+}
+
+export function medicineOf(state: MedicineState, now: string): Medicine {
+  const { countsStock: _countsStock, ...medicine } = state.medicine;
+  const pause = pauseInForce(state.latestPause, now);
+  return {
+    ...medicine,
+    status: medicine.status === "paused" && !pause ? "active" : medicine.status,
+    pause: pause ? { startsAt: pause.startsAt, endsAt: pause.endsAt } : null,
+    stock: stockOf(state),
+    finished: isFinished(state, now),
+    nextDoseAt: nextDoseAt(state, now),
+    schedules: state.schedules.map(scheduleView),
+  };
+}
+
+function laterGroup(medicine: Medicine) {
+  if (medicine.status === "archived") return 4;
+  if (medicine.nextDoseAt !== null) return 0;
+  if (medicine.finished) return 3;
+  if (medicine.status === "paused") return 2;
+  return 1;
+}
+
+export function inListOrder(medicines: Medicine[]) {
+  return [...medicines].sort(
+    (a, b) =>
+      laterGroup(a) - laterGroup(b) ||
+      (a.nextDoseAt ?? "").localeCompare(b.nextDoseAt ?? "") ||
+      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
+      a.id.localeCompare(b.id),
+  );
+}
+
+function refuseSchedulesAfterEnd(
+  timeZone: string,
+  schedules: { startsOn: string }[],
+  courseEndsAt: string | null,
+) {
+  if (courseEndsAt === null) return;
+  const lastDay = localDay(courseEndsAt, timeZone);
+  if (schedules.some(({ startsOn }) => dayNumber(startsOn) > lastDay)) {
+    throw new MedicinesError("schedule_starts_after_course_end");
+  }
+}
+
+async function refuseSeriesOfOtherMedicines(
+  context: MedicinesContext,
+  medicineId: string,
+  seriesIds: string[],
+) {
+  const owners = await context.store.seriesMedicines(seriesIds);
+  if ([...owners.values()].some((owner) => owner !== medicineId)) {
+    throw new MedicinesError("id_taken");
+  }
+}
+
+async function ownedMedicine(context: MedicinesContext, medicineId: string) {
+  const state = await context.store.medicine(context.accountId, medicineId);
+  if (!state) throw new MedicinesError("medicine_not_found");
+  return state;
+}
+
+async function answer(context: MedicinesContext, medicineId: string) {
+  return medicineOf(await ownedMedicine(context, medicineId), context.now());
+}
+
+async function selfPerson(context: MedicinesContext, timeZone: string | undefined) {
+  const { store, accountId } = context;
+  const existing = await store.selfPerson(accountId);
+  if (existing) return existing;
+  if (timeZone === undefined) throw new MedicinesError("time_zone_required");
+  await store.insertSelfPerson({ id: context.newId(), accountId, timeZone }, context.now());
+  const made = await store.selfPerson(accountId);
+  if (!made) throw new MedicinesError("time_zone_required");
+  return made;
+}
+
+export async function listMedicines(context: MedicinesContext) {
+  const now = context.now();
+  const states = await context.store.medicines(context.accountId);
+  return inListOrder(states.map((state) => medicineOf(state, now)));
+}
+
+export interface CreateMedicineInput {
+  id: string;
+  name: string;
+  activeIngredient?: string | null;
+  strength?: string | null;
+  form: MedicineForm;
+  color?: MedicineColor;
+  notes?: string;
+  alert?: AlertKind;
+  lowStockDays?: number;
+  stock?: number | null;
+  courseEndsAt?: string | null;
+  courseEndsAtStock?: number | null;
+  catalogCode?: string | null;
+  createdVia?: CreatedVia;
+  schedules: ScheduleInput[];
+}
+
+export async function createMedicine(
+  context: MedicinesContext,
+  input: CreateMedicineInput,
+  timeZone: string | undefined,
+): Promise<Medicine> {
+  const { store, rules, accountId } = context;
+  const owner = await store.medicineAccount(input.id);
+  if (owner === accountId) return answer(context, input.id);
+  if (owner !== undefined) throw new MedicinesError("id_taken");
+  await refuseSeriesOfOtherMedicines(
+    context,
+    input.id,
+    input.schedules.map(({ id }) => id),
+  );
+  const person = await selfPerson(context, timeZone);
+  if ((await store.countMedicines(accountId)) >= rules.limits.medicinesPerAccount) {
+    throw new MedicinesError("medicine_limit_reached");
+  }
+  const stock = input.stock ?? null;
+  const courseEndsAt = input.courseEndsAt ?? null;
+  const courseEndsAtStock = input.courseEndsAtStock ?? null;
+  if (courseEndsAtStock !== null && stock === null) {
+    throw new MedicinesError("course_end_needs_stock");
+  }
+  refuseSchedulesAfterEnd(person.timeZone, input.schedules, courseEndsAt);
+  const now = context.now();
+  const defaults = rules.newMedicineDefaults;
+  const medicine: MedicineRecord = {
+    id: input.id,
+    personId: person.id,
+    name: input.name,
+    activeIngredient: input.activeIngredient ?? null,
+    strength: input.strength ?? null,
+    form: input.form,
+    unit: rules.unitForForm[input.form],
+    color: input.color ?? defaults.color,
+    notes: input.notes ?? "",
+    status: "active",
+    alert: input.alert ?? defaults.alert,
+    lowStockDays: input.lowStockDays ?? defaults.lowStockDays,
+    countsStock: stock !== null,
+    courseEndsAt,
+    courseEndsAtStock,
+    catalogCode: input.catalogCode ?? null,
+    createdVia: input.createdVia ?? defaults.createdVia,
+    version: 1,
+    createdAt: now,
+    updatedAt: now,
+  };
+  const { started } = reviseSchedules([], input.schedules, now, () => context.newId());
+  const firstStock =
+    stock !== null && stock > 0
+      ? {
+          id: context.newId(),
+          kind: "adjust" as const,
+          quantity: stock,
+          priceCents: null,
+          currency: null,
+          occurredAt: now,
+        }
+      : null;
+  await store.insertMedicine(medicine, started, firstStock);
+  return medicineOf(
+    {
+      medicine,
+      timeZone: person.timeZone,
+      schedules: started,
+      stockTotal: stock ?? 0,
+      latestPause: null,
+    },
+    now,
+  );
+}
+
+export interface MedicineChanges {
+  version: number;
+  name?: string;
+  activeIngredient?: string | null;
+  strength?: string | null;
+  form?: MedicineForm;
+  color?: MedicineColor;
+  notes?: string;
+  alert?: AlertKind;
+  lowStockDays?: number;
+  catalogCode?: string | null;
+  schedules?: ScheduleInput[];
+}
+
+export async function updateMedicine(
+  context: MedicinesContext,
+  medicineId: string,
+  changes: MedicineChanges,
+): Promise<Medicine> {
+  const state = await ownedMedicine(context, medicineId);
+  const { medicine } = state;
+  if (changes.version !== medicine.version) throw new MedicinesError("medicine_changed");
+  const now = context.now();
+  const revisions = changes.schedules
+    ? reviseSchedules(state.schedules, changes.schedules, now, () => context.newId())
+    : { ended: [], relabeled: [], started: [] };
+  if (changes.schedules) {
+    await refuseSeriesOfOtherMedicines(
+      context,
+      medicineId,
+      changes.schedules.map(({ id }) => id),
+    );
+    refuseSchedulesAfterEnd(state.timeZone, changes.schedules, medicine.courseEndsAt);
+  }
+  const form = changes.form ?? medicine.form;
+  const next: MedicineRecord = {
+    ...medicine,
+    name: changes.name ?? medicine.name,
+    activeIngredient:
+      changes.activeIngredient === undefined ? medicine.activeIngredient : changes.activeIngredient,
+    strength: changes.strength === undefined ? medicine.strength : changes.strength,
+    form,
+    unit: context.rules.unitForForm[form],
+    color: changes.color ?? medicine.color,
+    notes: changes.notes ?? medicine.notes,
+    alert: changes.alert ?? medicine.alert,
+    lowStockDays: changes.lowStockDays ?? medicine.lowStockDays,
+    catalogCode: changes.catalogCode === undefined ? medicine.catalogCode : changes.catalogCode,
+    version: medicine.version + 1,
+    updatedAt: now,
+  };
+  await context.store.updateMedicine(next, revisions, now);
+  return answer(context, medicineId);
+}
+
+export async function pauseMedicine(
+  context: MedicinesContext,
+  medicineId: string,
+  until: string | null,
+): Promise<Medicine> {
+  const state = await ownedMedicine(context, medicineId);
+  if (state.medicine.status === "archived") throw new MedicinesError("medicine_archived");
+  const now = context.now();
+  if (until !== null && until <= now) throw new MedicinesError("pause_end_passed");
+  const current = pauseInForce(state.latestPause, now);
+  const pause = current
+    ? { ...current, endsAt: until }
+    : { id: context.newId(), startsAt: now, endsAt: until };
+  await context.store.savePause(medicineId, pause, now);
+  return answer(context, medicineId);
+}
+
+export async function resumeMedicine(context: MedicinesContext, medicineId: string) {
+  const state = await ownedMedicine(context, medicineId);
+  if (state.medicine.status === "archived") throw new MedicinesError("medicine_archived");
+  const now = context.now();
+  await context.store.changeStatus(medicineId, "active", now, now);
+  return answer(context, medicineId);
+}
+
+export async function archiveMedicine(context: MedicinesContext, medicineId: string) {
+  await ownedMedicine(context, medicineId);
+  const now = context.now();
+  await context.store.changeStatus(medicineId, "archived", now, now);
+  return answer(context, medicineId);
+}
+
+export async function restoreMedicine(context: MedicinesContext, medicineId: string) {
+  const state = await ownedMedicine(context, medicineId);
+  if (state.medicine.status !== "archived") return medicineOf(state, context.now());
+  await context.store.changeStatus(medicineId, "active", context.now(), null);
+  return answer(context, medicineId);
+}
+
+export async function setCourseEnd(
+  context: MedicinesContext,
+  medicineId: string,
+  end: CourseEnd,
+): Promise<Medicine> {
+  const state = await ownedMedicine(context, medicineId);
+  if (end.courseEndsAtStock !== null && !state.medicine.countsStock) {
+    throw new MedicinesError("course_end_needs_stock");
+  }
+  refuseSchedulesAfterEnd(
+    state.timeZone,
+    state.schedules.map(({ rule }) => rule),
+    end.courseEndsAt,
+  );
+  await context.store.setCourseEnd(medicineId, end, context.now());
+  return answer(context, medicineId);
+}
+
+export async function recordStock(
+  context: MedicinesContext,
+  medicineId: string,
+  input: StockInput,
+): Promise<Medicine> {
+  const state = await ownedMedicine(context, medicineId);
+  const recordedOn = await context.store.movementMedicine(input.id);
+  if (recordedOn === medicineId) return medicineOf(state, context.now());
+  if (recordedOn !== undefined) throw new MedicinesError("id_taken");
+  const now = context.now();
+  const movement: StockMovement =
+    input.kind === "refill"
+      ? {
+          id: input.id,
+          kind: "refill",
+          quantity: input.quantity,
+          priceCents: input.priceCents ?? null,
+          currency: input.currency ?? null,
+          occurredAt: input.occurredAt ?? now,
+        }
+      : {
+          id: input.id,
+          kind: "adjust",
+          quantity: adjustment(stockOf(state), input.count),
+          priceCents: null,
+          currency: null,
+          occurredAt: input.occurredAt ?? now,
+        };
+  await context.store.insertMovement(medicineId, movement, now);
+  return answer(context, medicineId);
+}
+
+export async function deleteMedicine(context: MedicinesContext, medicineId: string) {
+  await ownedMedicine(context, medicineId);
+  await context.store.deleteMedicine(medicineId);
+}

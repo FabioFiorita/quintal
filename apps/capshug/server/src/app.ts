@@ -1,8 +1,20 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
-import { healthSchema } from "@capshug/contracts";
+import { healthSchema, type ApiError } from "@capshug/contracts";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { authRoute, type AuthDependencies } from "@quintal/auth/server";
+import { MedicinesError } from "./features/medicines/domain.ts";
+import { archiveMedicineRoute } from "./features/medicines/routes/archive-medicine.ts";
+import { createMedicineRoute } from "./features/medicines/routes/create-medicine.ts";
+import { deleteMedicineRoute } from "./features/medicines/routes/delete-medicine.ts";
+import { listMedicinesRoute } from "./features/medicines/routes/list-medicines.ts";
+import { pauseMedicineRoute } from "./features/medicines/routes/pause-medicine.ts";
+import { recordStockRoute } from "./features/medicines/routes/record-stock.ts";
+import { restoreMedicineRoute } from "./features/medicines/routes/restore-medicine.ts";
+import { resumeMedicineRoute } from "./features/medicines/routes/resume-medicine.ts";
+import { setCourseEndRoute } from "./features/medicines/routes/set-course-end.ts";
+import { statusFor, type MedicinesDependencies } from "./features/medicines/routes/shared.ts";
+import { updateMedicineRoute } from "./features/medicines/routes/update-medicine.ts";
 
 const health = createRoute({
   method: "get",
@@ -16,19 +28,37 @@ const health = createRoute({
 });
 
 export function createApp() {
-  const app = new OpenAPIHono<{ Bindings: AuthDependencies }>().basePath("/api");
+  const app = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>().basePath(
+    "/api",
+  );
   app.use(
     cors({
       origin: [],
-      allowMethods: ["GET", "POST", "PATCH", "DELETE"],
+      allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
       allowHeaders: ["authorization", "content-type", tokenSessionHeader, twoFactorCookieHeader],
       exposeHeaders: ["set-auth-token", twoFactorCookieHeader],
       maxAge: 600,
     }),
   );
   return app
+    .onError((error, context) => {
+      if (error instanceof MedicinesError) {
+        return context.json({ error: error.code } satisfies ApiError, statusFor[error.code]);
+      }
+      throw error;
+    })
     .openapi(health, (context) => context.json({ status: "ok" as const }, 200))
-    .route("/", authRoute);
+    .route("/", authRoute)
+    .route("/", listMedicinesRoute)
+    .route("/", createMedicineRoute)
+    .route("/", updateMedicineRoute)
+    .route("/", deleteMedicineRoute)
+    .route("/", pauseMedicineRoute)
+    .route("/", resumeMedicineRoute)
+    .route("/", archiveMedicineRoute)
+    .route("/", restoreMedicineRoute)
+    .route("/", setCourseEndRoute)
+    .route("/", recordStockRoute);
 }
 
 export function openApiDocument() {

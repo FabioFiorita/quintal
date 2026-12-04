@@ -469,6 +469,9 @@ importers:
 
   apps/capshug/contracts:
     dependencies:
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -507,6 +510,9 @@ importers:
       '@quintal/email':
         specifier: workspace:*
         version: link:../../../packages/email
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.45.4(kysely@0.29.9)
       hono:
         specifier: 'catalog:'
         version: 4.13.23

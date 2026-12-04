@@ -5,7 +5,10 @@ export function capshugAuth({
   secret,
   origin,
   sendAccountEmail,
-}: Pick<AuthOptions, "database" | "secret" | "sendAccountEmail"> & { origin: string }) {
+  deleteAccountData,
+}: Pick<AuthOptions, "database" | "secret" | "sendAccountEmail" | "deleteAccountData"> & {
+  origin: string;
+}) {
   return createAuth({
     issuer: "Capshug",
     database,
@@ -13,6 +16,6 @@ export function capshugAuth({
     baseURL: origin,
     trustedOrigins: [origin],
     sendAccountEmail,
-    deleteAccountData: async () => {},
+    deleteAccountData,
   });
 }

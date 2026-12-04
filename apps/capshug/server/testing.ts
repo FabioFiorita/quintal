@@ -4,10 +4,12 @@ import { getPlatformProxy } from "wrangler";
 import { readMigrations } from "../../../tooling/migrations/read.ts";
 import { createApp } from "./src/app.ts";
 import { capshugAuth } from "./src/features/accounts/auth.ts";
+import type { MedicinesDependencies } from "./src/features/medicines/routes/shared.ts";
+import { medicineStore } from "./src/features/medicines/store.ts";
 
 export const testOrigin = "http://capshug.test";
 
-export async function createTestApp() {
+export async function createTestApp(overrides: Partial<Pick<MedicinesDependencies, "now">> = {}) {
   const platform = await getPlatformProxy<Env>({
     configPath: fileURLToPath(new NodeURL("./wrangler.jsonc", import.meta.url)),
     persist: false,
@@ -21,18 +23,25 @@ export async function createTestApp() {
     }
 
     const sent: AccountEmail[] = [];
-    const blocked = { authAttempts: false };
+    const blocked = { authAttempts: false, changes: false };
     const app = createApp();
+    const medicines = medicineStore(db);
+    const auth = capshugAuth({
+      database: accountStore(db),
+      secret: "a-test-secret-that-is-long-enough-for-better-auth",
+      origin: testOrigin,
+      sendAccountEmail: async (message) => {
+        sent.push(message);
+      },
+      deleteAccountData: (accountId) => medicines.deleteOwnedBy(accountId),
+    });
     const dependencies = {
-      auth: capshugAuth({
-        database: accountStore(db),
-        secret: "a-test-secret-that-is-long-enough-for-better-auth",
-        origin: testOrigin,
-        sendAccountEmail: async (message) => {
-          sent.push(message);
-        },
-      }),
+      auth,
       allowAuthAttempt: async () => !blocked.authAttempts,
+      medicines,
+      now: overrides.now ?? (() => new Date().toISOString()),
+      accountId: auth.accountId,
+      allowChange: async () => !blocked.changes,
     };
     return {
       app,
@@ -40,15 +49,61 @@ export async function createTestApp() {
       lastEmail(email: string, kind: AccountEmail["kind"]) {
         return sent.findLast((message) => message.email === email && message.kind === kind);
       },
-      async rowsIn(table: "user" | "session" | "account" | "two_factor") {
+      async rowsIn(
+        table:
+          | "user"
+          | "session"
+          | "account"
+          | "two_factor"
+          | "people"
+          | "medicines"
+          | "schedules"
+          | "pauses"
+          | "stock_movements",
+      ) {
         const row = await db
           .prepare(`SELECT count(*) AS rows FROM "${table}"`)
           .first<{ rows: number }>();
         return row?.rows ?? 0;
       },
+      async people() {
+        const { results } = await db
+          .prepare("SELECT is_self AS isSelf, time_zone AS timeZone FROM people ORDER BY sequence")
+          .all<{ isSelf: number; timeZone: string }>();
+        return results.map(({ isSelf, timeZone }) => ({ isSelf: isSelf === 1, timeZone }));
+      },
+      async stockRecord(medicineId: string) {
+        const { results } = await db
+          .prepare(
+            "SELECT kind, quantity, price_cents AS priceCents, currency FROM stock_movements WHERE medicine_id = ? ORDER BY sequence",
+          )
+          .bind(medicineId)
+          .all<{
+            kind: string;
+            quantity: number;
+            priceCents: number | null;
+            currency: string | null;
+          }>();
+        return results;
+      },
+      async scheduleRevisions(medicineId: string) {
+        const { results } = await db
+          .prepare(
+            "SELECT series_id AS seriesId, times, label, effective_until AS effectiveUntil FROM schedules WHERE medicine_id = ? ORDER BY sequence",
+          )
+          .bind(medicineId)
+          .all<{
+            seriesId: string;
+            times: string;
+            label: string | null;
+            effectiveUntil: string | null;
+          }>();
+        return results.map((row) => ({ ...row, times: JSON.parse(row.times) as unknown }));
+      },
       async reset() {
         sent.length = 0;
         blocked.authAttempts = false;
+        blocked.changes = false;
         const { results } = await db
           .prepare("PRAGMA table_list")
           .all<{ schema: string; name: string; type: string }>();
