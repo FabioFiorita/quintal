@@ -116,19 +116,19 @@ export function ListScreen() {
       <Card>
         <CardContent>
           <section aria-label={detail.name} className="flex flex-col gap-3">
-            <div className="flex min-h-8 items-center justify-between gap-2">
-              <p className="text-sm text-muted-foreground" aria-live="polite">
-                {detail.itemCount === 0
-                  ? null
-                  : t("try.progress", {
-                      done: number(detail.doneCount),
-                      total: number(detail.itemCount),
-                    })}
-              </p>
-              {detail.items.length === 0 || selected !== null ? null : (
-                <ListActions list={detail} onSelect={() => setSelection([])} />
-              )}
-            </div>
+            {detail.itemCount === 0 ? null : (
+              <div className="flex min-h-8 items-center justify-between gap-2">
+                <p className="text-sm text-muted-foreground" aria-live="polite">
+                  {t("try.progress", {
+                    done: number(detail.doneCount),
+                    total: number(detail.itemCount),
+                  })}
+                </p>
+                {detail.items.length === 0 || selected !== null ? null : (
+                  <ListActions list={detail} onSelect={() => setSelection([])} />
+                )}
+              </div>
+            )}
             {selected !== null ? (
               <SelectionBar
                 list={detail}
