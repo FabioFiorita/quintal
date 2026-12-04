@@ -378,12 +378,12 @@ export function browserImageProblems(
   const image = /mcr\.microsoft\.com\/playwright:\S+/.exec(workflow)?.[0];
   if (image !== expected) {
     problems.push(
-      `${checkWorkflowFile} runs the check job in ${image ?? "no Playwright image"}, but the catalog in ${catalogFile} pins playwright to ${playwright}. The job runs in Playwright's own image so WebKit's system libraries and the browsers come preinstalled, and each image carries only the browsers its Playwright version expects. Set the job's container to ${expected}.`,
+      `${checkWorkflowFile} runs the shard job in ${image ?? "no Playwright image"}, but the catalog in ${catalogFile} pins playwright to ${playwright}. The job runs in Playwright's own image so WebKit's system libraries and the browsers come preinstalled, and each image carries only the browsers its Playwright version expects. Set the shard job's container to ${expected}.`,
     );
   }
   if (image && !/^\s*options:.*--init\b/m.test(workflow)) {
     problems.push(
-      `${checkWorkflowFile} runs the check job's container without --init. GitHub starts the container with a process that never reaps exited children, so the verify tools' stop waits for processes that already ended. Add --init to the container's options.`,
+      `${checkWorkflowFile} runs the shard job's container without --init. GitHub starts the container with a process that never reaps exited children, so the verify tools' stop waits for processes that already ended. Add --init to the container's options.`,
     );
   }
   return problems;
