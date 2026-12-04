@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@types/react": "catalog:",
+    "expo": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
     "typescript": "catalog:",
