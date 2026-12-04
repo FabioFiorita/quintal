@@ -33,3 +33,9 @@ export function isTransient(error: unknown) {
   if (error instanceof TastikApiError) return error.status === 429 || error.status >= 500;
   return !(error instanceof TastikContractError || error instanceof TastikOfflineError);
 }
+
+export function endsSession(error: unknown) {
+  return (
+    error instanceof TastikApiError && error.status === 401 && error.body.error === "not_signed_in"
+  );
+}

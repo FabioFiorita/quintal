@@ -87,6 +87,23 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
       .toBeVisible();
   });
 
+  test("goes back to sign-in, hiding the lists, when the session ends somewhere else", async () => {
+    const client = open("/", {
+      before: (client) =>
+        void client.createList({ id: crypto.randomUUID(), name: "Pharmacy", kind: "simple" }),
+    });
+    await expect.element(page.getByText("Pharmacy")).toBeVisible();
+    await client.signOut();
+    await state.router.router.options.context.queryClient.refetchQueries({
+      queryKey: ["tastik", "session"],
+    });
+    await expect.element(heading()).toHaveTextContent("Sign in");
+    await expect
+      .element(page.getByText("You were signed out. Sign in again to see your lists."))
+      .toBeVisible();
+    expect(page.getByText("Pharmacy").elements()).toEqual([]);
+  });
+
   test("signs out from the header", async () => {
     const client = open("/");
     await expect.element(heading()).toHaveTextContent("Your lists");

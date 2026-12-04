@@ -7,10 +7,12 @@ import {
   type MutationKey,
 } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { TastikOfflineError } from "../../errors.ts";
+import { endsSession, TastikOfflineError } from "../../errors.ts";
+import { sessionQueryOptions, switchAccount } from "../account/session.ts";
 import { createItemMutationOptions } from "../lists/create-item.ts";
 import { isEdit } from "../lists/items.ts";
 import { addItemChange, updateItemChange } from "../lists/keys.ts";
+import { rememberSessionCheck } from "./stored-copy.ts";
 import { updateItemMutationOptions, type UpdateItemVariables } from "../lists/update-item.ts";
 
 export const keptOfflineFor = 7 * 24 * 60 * 60 * 1000;
@@ -31,9 +33,13 @@ export function createTastikQueryClient(
   client: TastikClient,
   { onError }: TastikQueryClientOptions = {},
 ) {
-  const queryClient = new QueryClient({
+  function failed(error: unknown) {
+    if (endsSession(error)) switchAccount(queryClient, null);
+    onError?.(error);
+  }
+  const queryClient: QueryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: keptOfflineFor } },
-    queryCache: new QueryCache({ onError: (error) => onError?.(error) }),
+    queryCache: new QueryCache({ onError: failed }),
     mutationCache: new MutationCache({
       onMutate: (variables, mutation) => {
         if (onlineManager.isOnline() || queuesOffline(mutation.options.mutationKey, variables)) {
@@ -41,9 +47,12 @@ export function createTastikQueryClient(
         }
         throw new TastikOfflineError();
       },
-      onError: (error) => onError?.(error),
+      onError: failed,
     }),
   });
+  rememberSessionCheck(queryClient, () =>
+    queryClient.fetchQuery({ ...sessionQueryOptions(client), staleTime: 0 }),
+  );
   queryClient.setMutationDefaults(addItemChange.mutationKey, createItemMutationOptions(client));
   queryClient.setMutationDefaults(updateItemChange.mutationKey, updateItemMutationOptions(client));
   return queryClient;
