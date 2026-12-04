@@ -14,16 +14,35 @@ declare global {
     __tastik?: {
       analytics: () => unknown[];
       errors: () => unknown[];
-      purchases: () => unknown[];
-      nextPurchase: (outcome: "bought" | "cancelled" | "failed") => void;
+      purchases?: () => unknown[];
+      nextPurchase?: (outcome: "bought" | "cancelled" | "failed") => void;
     };
   }
+}
+
+async function analyticsAndErrorsInThePage() {
+  const [{ createLocalAnalytics }, { createLocalErrorReporting }] = await Promise.all([
+    import("./analytics/local.ts"),
+    import("./error-reporting/local.ts"),
+  ]);
+  const analytics = createLocalAnalytics();
+  const errors = createLocalErrorReporting();
+  return {
+    analytics: analytics.analytics,
+    reporting: errors.reporting,
+    read: { analytics: analytics.read, errors: errors.read },
+  };
 }
 
 async function revenueCatOr(key: string, local: () => Purchases) {
   if (key === "") return local();
   const { createRevenueCatPurchases } = await import("./purchases/revenuecat.ts");
   return createRevenueCatPurchases(key);
+}
+
+function requiredRevenueCatKey(key: string) {
+  if (key === "") throw new Error("Set VITE_REVENUECAT_KEY when building the web app for release.");
+  return key;
 }
 
 export async function startIntegrations({
@@ -35,34 +54,28 @@ export async function startIntegrations({
 }): Promise<Integrations> {
   const key = import.meta.env.VITE_POSTHOG_KEY?.trim() ?? "";
   const revenueCatKey = import.meta.env.VITE_REVENUECAT_KEY?.trim() ?? "";
-  const local =
-    import.meta.env.VITE_TASTIK_INTEGRATIONS === "local" || (import.meta.env.DEV && key === "");
-  if (local) {
-    const [{ createLocalAnalytics }, { createLocalErrorReporting }, { createLocalPurchases }] =
-      await Promise.all([
-        import("./analytics/local.ts"),
-        import("./error-reporting/local.ts"),
-        import("./purchases/local.ts"),
-      ]);
-    const analytics = createLocalAnalytics();
-    const errors = createLocalErrorReporting();
+  const integrations = import.meta.env.VITE_TASTIK_INTEGRATIONS;
+  if (integrations === "local" || (import.meta.env.DEV && key === "")) {
+    const [{ read, ...inThePage }, { createLocalPurchases }] = await Promise.all([
+      analyticsAndErrorsInThePage(),
+      import("./purchases/local.ts"),
+    ]);
     const local = createLocalPurchases({ locale, onBought: onLocalPurchase });
-    window.__tastik = {
-      analytics: analytics.read,
-      errors: errors.read,
-      purchases: local.read,
-      nextPurchase: local.nextPurchase,
-    };
+    window.__tastik = { ...read, purchases: local.read, nextPurchase: local.nextPurchase };
+    return { ...inThePage, purchases: await revenueCatOr(revenueCatKey, () => local.purchases) };
+  }
+  if (integrations === "development") {
+    const [{ read, ...inThePage }, { createRevenueCatPurchases }] = await Promise.all([
+      analyticsAndErrorsInThePage(),
+      import("./purchases/revenuecat.ts"),
+    ]);
+    window.__tastik = read;
     return {
-      analytics: analytics.analytics,
-      reporting: errors.reporting,
-      purchases: await revenueCatOr(revenueCatKey, () => local.purchases),
+      ...inThePage,
+      purchases: createRevenueCatPurchases(requiredRevenueCatKey(revenueCatKey)),
     };
   }
   if (key === "") throw new Error("Set VITE_POSTHOG_KEY when building the web app for release.");
-  if (revenueCatKey === "") {
-    throw new Error("Set VITE_REVENUECAT_KEY when building the web app for release.");
-  }
   const [
     { createPostHogAnalytics },
     { createPostHogErrorReporting },
@@ -75,6 +88,6 @@ export async function startIntegrations({
   return {
     analytics: createPostHogAnalytics(key),
     reporting: createPostHogErrorReporting(key),
-    purchases: createRevenueCatPurchases(revenueCatKey),
+    purchases: createRevenueCatPurchases(requiredRevenueCatKey(revenueCatKey)),
   };
 }

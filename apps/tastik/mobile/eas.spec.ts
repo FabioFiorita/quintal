@@ -47,7 +47,7 @@ function refusedEngines(node: string, engines: readonly Engine[]): string[] {
 
 const root = join(import.meta.dirname, "../../..");
 const eas = JSON.parse(readFileSync(join(import.meta.dirname, "eas.json"), "utf8")) as {
-  build: Record<string, { node?: string }>;
+  build: Record<string, { node?: string; env?: Record<string, string> }>;
 };
 const engines = enginesFromLockfile(readFileSync(join(root, "pnpm-lock.yaml"), "utf8"));
 
@@ -61,6 +61,19 @@ test.each(Object.entries(eas.build))(
     ).toEqual([]);
   },
 );
+
+test.each(
+  Object.entries(eas.build).filter(
+    ([, profile]) =>
+      profile.env?.["EXPO_PUBLIC_TASTIK_SERVER"] === "https://dev.tastik.fabiofiorita.com",
+  ),
+)("the %s profile builds for the development server and sends nothing to PostHog", (_, profile) => {
+  expect(
+    profile.env,
+    'Builds that talk to the development server keep analytics and error reports on the device. Set "EXPO_PUBLIC_TASTIK_INTEGRATIONS": "development" and leave out EXPO_PUBLIC_POSTHOG_KEY; to test PostHog, build for production on purpose and delete the test events afterwards.',
+  ).toMatchObject({ EXPO_PUBLIC_TASTIK_INTEGRATIONS: "development" });
+  expect(profile.env).not.toHaveProperty("EXPO_PUBLIC_POSTHOG_KEY");
+});
 
 test("reads engines from the lockfile and skips packages no EAS machine installs", () => {
   const lockfile = `---

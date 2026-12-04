@@ -30,10 +30,33 @@ function startPurchases(locale: Locale): Purchases {
   throw new Error("Set EXPO_PUBLIC_REVENUECAT_KEY when building the Tastik app for release.");
 }
 
+function keptOnDevice(key: string | undefined): Pick<Integrations, "analytics" | "reporting"> {
+  if (key) {
+    throw new Error(
+      "Development builds send no analytics or error reports, so leave EXPO_PUBLIC_POSTHOG_KEY unset. To test the PostHog integration, build without EXPO_PUBLIC_TASTIK_INTEGRATIONS=development and delete the test events afterwards.",
+    );
+  }
+  const { createLocalAnalytics } =
+    require("./analytics/local.ts") as typeof import("./analytics/local.ts");
+  const { createLocalErrorReporting } =
+    require("./error-reporting/local.ts") as typeof import("./error-reporting/local.ts");
+  return {
+    analytics: createLocalAnalytics().analytics,
+    reporting: createLocalErrorReporting().reporting,
+  };
+}
+
 export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
   if (__DEV__ && !key) {
     return { ...development().developmentIntegrations(), purchases: startPurchases(locale) };
+  }
+  if (process.env.EXPO_PUBLIC_TASTIK_INTEGRATIONS === "development") {
+    return {
+      ...keptOnDevice(key),
+      haptics: createExpoHaptics(),
+      purchases: startPurchases(locale),
+    };
   }
   if (!key) {
     throw new Error("Set EXPO_PUBLIC_POSTHOG_KEY when building the Tastik app for release.");

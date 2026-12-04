@@ -27,7 +27,7 @@ export async function buildDesktop(directory: string, server: DesktopServer) {
         ...process.env,
         NODE_ENV: "production",
         TASTIK_WEB_BASE: "/",
-        VITE_TASTIK_INTEGRATIONS: origin ? "posthog" : "local",
+        VITE_TASTIK_INTEGRATIONS: server === "production" ? "" : server,
         VITE_TASTIK_API: origin ?? "local",
       },
     },

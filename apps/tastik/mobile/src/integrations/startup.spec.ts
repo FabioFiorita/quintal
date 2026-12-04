@@ -1,5 +1,5 @@
 import { afterAll, afterEach, expect, test, vi } from "vitest";
-import { stubReactNative } from "./posthog-transport.ts";
+import { recordPostHogBatches, stubReactNative } from "./posthog-transport.ts";
 
 const hook = stubReactNative();
 
@@ -32,4 +32,32 @@ test("refuses to start a release build that can't sell the subscription", async 
   vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", " ");
   const { startIntegrations } = await import("./startup.ts");
   expect(() => startIntegrations("en")).toThrow("Set EXPO_PUBLIC_REVENUECAT_KEY");
+});
+
+test("a development build keeps analytics and error reports on the device", async () => {
+  vi.stubGlobal("__DEV__", false);
+  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
+  const { batches } = recordPostHogBatches();
+  const { startIntegrations } = await import("./startup.ts");
+
+  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "development");
+  const development = startIntegrations("en");
+  development.analytics.listCreated("kanban");
+  development.reporting.report(new Error("development"), { where: "app", fatal: false });
+
+  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "");
+  vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
+  startIntegrations("en").analytics.listCreated("simple");
+
+  await expect.poll(() => batches.map(({ event }) => event)).toContain("list_created");
+  expect(batches.map(({ properties }) => properties["kind"])).toEqual(["simple"]);
+});
+
+test("refuses a PostHog key in a development build", async () => {
+  vi.stubGlobal("__DEV__", false);
+  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "development");
+  vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
+  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
+  const { startIntegrations } = await import("./startup.ts");
+  expect(() => startIntegrations("en")).toThrow("Development builds send no analytics");
 });
