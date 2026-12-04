@@ -16,6 +16,7 @@ beforeEach(async () => {
     profile,
   });
   page = await desktop.firstWindow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
 });
 
 afterEach(() => desktop.close());
