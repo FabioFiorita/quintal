@@ -18,8 +18,6 @@ const route = createRoute({
       content: { "application/octet-stream": { schema: z.string().openapi({ format: "binary" }) } },
     },
     401: errorResponses[401],
-    402: errorResponses[402],
-    503: errorResponses[503],
     404: errorResponses[404],
   },
 });
@@ -46,7 +44,7 @@ export function downloadHeaders(attachment: { name: string; type: string; size: 
 export const attachmentFileRoute = listRoutes().openapi(route, async (context) => {
   const { listId, itemId, attachmentId } = context.req.valid("param");
   const { attachment, file } = await attachmentFile(
-    await attachmentsContext(context),
+    await attachmentsContext(context, "read"),
     listId,
     itemId,
     attachmentId,

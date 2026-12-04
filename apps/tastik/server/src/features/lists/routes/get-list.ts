@@ -13,13 +13,11 @@ const route = createRoute({
       content: { "application/json": { schema: listDetailSchema } },
     },
     401: errorResponses[401],
-    402: errorResponses[402],
-    503: errorResponses[503],
     404: errorResponses[404],
   },
 });
 
 export const getListRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
-  return context.json(await getList(await listsContext(context), listId), 200);
+  return context.json(await getList(await listsContext(context, "read"), listId), 200);
 });

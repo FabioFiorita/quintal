@@ -100,14 +100,19 @@ function storageContext(context: Context<ListsEnv>): StorageContext {
   };
 }
 
-export async function listsContext(context: Context<ListsEnv>): Promise<ListsContext> {
+export type ListsAccess = "read" | "personal" | "change";
+
+export async function listsContext(
+  context: Context<ListsEnv>,
+  access: ListsAccess,
+): Promise<ListsContext> {
   const { lists, now, limits } = context.env;
   const ownerId = await signedInAccount(
     context.env,
     context.req.raw,
     (code) => new ListsError(code),
   );
-  await requireSubscription(subscriptionsContext(context.env), ownerId);
+  if (access === "change") await requireSubscription(subscriptionsContext(context.env), ownerId);
   return {
     store: lists,
     rules: {
@@ -126,8 +131,11 @@ export async function listsContext(context: Context<ListsEnv>): Promise<ListsCon
   };
 }
 
-export async function attachmentsContext(context: Context<ListsEnv>): Promise<AttachmentsContext> {
-  const { ownerId } = await listsContext(context);
+export async function attachmentsContext(
+  context: Context<ListsEnv>,
+  access: Exclude<ListsAccess, "personal">,
+): Promise<AttachmentsContext> {
+  const { ownerId } = await listsContext(context, access);
   return {
     ...storageContext(context),
     files: context.env.files,

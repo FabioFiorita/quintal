@@ -66,7 +66,7 @@ export function PaywallScreen() {
         : undefined;
 
   return (
-    <AppPage title={t("paywall.title")}>
+    <AppPage title={t("paywall.title")} hideReadOnlyNote>
       <p className="text-muted-foreground">{t("price.title")}</p>
       {plans.isPending ? (
         <Alert role="status">

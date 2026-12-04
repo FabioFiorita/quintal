@@ -66,7 +66,7 @@ export const addAttachmentRoute = listRoutes().openapi(route, async (context) =>
   };
   const body = context.req.raw.body ?? new ArrayBuffer(0);
   return context.json(
-    await addAttachment(await attachmentsContext(context), listId, itemId, input, body),
+    await addAttachment(await attachmentsContext(context, "change"), listId, itemId, input, body),
     201,
   );
 });
