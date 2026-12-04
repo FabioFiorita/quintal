@@ -61,6 +61,7 @@ export function testTastikSharing(
       ]);
       expect(await bea.listLists()).toEqual([]);
       expect((await ana.listLists())[0]).toMatchObject({ role: "owner", shared: true });
+      expect(await ana.getList(list.id)).toMatchObject({ role: "owner", shared: true });
 
       const accepted = await bea.acceptInvitation(invitation.id);
       expect(accepted).toMatchObject({ id: list.id, role: "editor", shared: true, itemCount: 1 });

@@ -87,10 +87,17 @@ export function listStore(binding: D1Database): ListStore {
       role: sql<
         "owner" | "editor"
       >`case when ${lists.ownerId} = ${accountId} then 'owner' else 'editor' end`,
-      shared:
-        sql<boolean>`(exists (select 1 from ${listMembers} where ${listMembers.listId} = ${lists.id}) or exists (select 1 from ${listInvitations} where ${listInvitations.listId} = ${lists.id}))`.mapWith(
-          Boolean,
-        ),
+      shared: sql<boolean>`(${exists(
+        db
+          .select({ listId: listMembers.listId })
+          .from(listMembers)
+          .where(eq(listMembers.listId, lists.id)),
+      )} or ${exists(
+        db
+          .select({ listId: listInvitations.listId })
+          .from(listInvitations)
+          .where(eq(listInvitations.listId, lists.id)),
+      )})`.mapWith(Boolean),
     };
   }
 
