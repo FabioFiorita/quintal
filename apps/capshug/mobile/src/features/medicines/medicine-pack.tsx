@@ -95,7 +95,7 @@ export function MedicinePack({
         <View className="flex-row items-start gap-2">
           <Pressable onLongPress={onActions} className="flex-1 gap-3">
             <View className="gap-0.5">
-              <Text variant="heading" lines={2}>
+              <Text variant="name" lines={2}>
                 {medicine.name}
               </Text>
               {medicine.strength ? <Text variant="quiet">{medicine.strength}</Text> : null}

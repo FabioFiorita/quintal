@@ -17,7 +17,13 @@ export function ActionsSheet({
     action(medicine);
   };
   return (
-    <Sheet open title={medicine.name} closeLabel={t("medicines.close")} onClose={onClose}>
+    <Sheet
+      open
+      title={medicine.name}
+      titleVariant="name"
+      closeLabel={t("medicines.close")}
+      onClose={onClose}
+    >
       <SheetOption label={t("medicines.edit")} onPress={act(actions.edit)} />
       <SheetOption label={t("medicines.refill")} onPress={act(actions.refill)} />
       <SheetOption label={t("medicines.correctStock")} onPress={act(actions.correctStock)} />

@@ -10,12 +10,14 @@ const Panel = withUniwind(SafeAreaView);
 export function Sheet({
   open,
   title,
+  titleVariant = "heading",
   closeLabel,
   onClose,
   children,
 }: {
   open: boolean;
   title: string;
+  titleVariant?: "heading" | "name";
   closeLabel: string;
   onClose: () => void;
   children: ReactNode;
@@ -35,7 +37,7 @@ export function Sheet({
           className="max-h-[85%] rounded-t-4xl border border-border bg-card px-4 pt-4 pb-3"
         >
           <View className="flex-row items-center justify-between pb-2 pl-2">
-            <Text variant="heading">{title}</Text>
+            <Text variant={titleVariant}>{title}</Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={closeLabel}

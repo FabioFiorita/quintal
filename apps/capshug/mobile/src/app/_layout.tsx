@@ -15,6 +15,7 @@ import { problemMessage } from "../features/account/problems.ts";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { startClient } from "../server.ts";
+import { headingFont } from "../ui/font.ts";
 import {
   AppRoot,
   ErrorState,
@@ -43,7 +44,7 @@ function Navigator() {
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
   const session = useSession();
-  const screenOptions = useStackOptions();
+  const screenOptions = useStackOptions({ headingFont });
   if (session.isPending) return <Loading label={t("app.title")} />;
   if (session.isError) {
     return (

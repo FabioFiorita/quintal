@@ -1,9 +1,33 @@
+import { readFileSync } from "node:fs";
 import { phoneSchemes } from "@capshug/contracts";
 import { expect, test } from "vitest";
-import { variants } from "./app.config.ts";
+import { familyName } from "../../../tooling/checks/font-names.ts";
+import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
+import config, { headingFontFiles, variants } from "./app.config.ts";
+import { headingFont } from "./src/ui/font.ts";
+
+function pluginOptions(name: string) {
+  const plugin = config.plugins?.find((entry) => Array.isArray(entry) && entry[0] === name);
+  if (!Array.isArray(plugin)) throw new Error(`app.config.ts has no ${name} plugin.`);
+  return plugin[1] as Record<string, unknown>;
+}
 
 test("the server trusts every phone build's scheme, so sign-in works from each of them", () => {
   for (const { scheme } of Object.values(variants)) {
     expect(phoneSchemes, `Add "${scheme}" to phoneSchemes in @capshug/contracts`).toContain(scheme);
+  }
+});
+
+test("the phone draws headings in the theme's heading font, embedded under that family name", () => {
+  const theme = readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8");
+  expect(themeFont(theme, "--font-heading")?.value).toBe(headingFont);
+  const { android, ios } = pluginOptions("expo-font") as {
+    android: { fonts: unknown[] };
+    ios: { fonts: string[] };
+  };
+  expect(android.fonts).toContainEqual(expect.objectContaining({ fontFamily: headingFont }));
+  expect(ios.fonts).toEqual(headingFontFiles);
+  for (const file of headingFontFiles) {
+    expect(familyName(new URL(file, import.meta.url)), file).toBe(headingFont);
   }
 });

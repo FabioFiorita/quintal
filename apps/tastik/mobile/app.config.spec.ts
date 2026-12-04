@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { phoneSchemes } from "@tastik/contracts";
 import { expect, test } from "vitest";
-import { sansFamily } from "../../../tooling/lint/mobile-tokens.ts";
+import { fontName, fontNameIds } from "../../../tooling/checks/font-names.ts";
+import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
 import config, { backgrounds, revenueCatPaywallFonts, variants } from "./app.config.ts";
 import { fontFamily } from "./src/ui/font.ts";
 
@@ -27,33 +28,10 @@ test("the splash and launch background are the theme's background, so launching 
   });
 });
 
-const familyName = 1;
-const postScriptName = 6;
-
-function fontName(file: string, id: number) {
-  const font = readFileSync(new URL(file, import.meta.url));
-  const tables = font.readUInt16BE(4);
-  for (let table = 0; table < tables; table += 1) {
-    const entry = 12 + table * 16;
-    if (font.toString("latin1", entry, entry + 4) !== "name") continue;
-    const start = font.readUInt32BE(entry + 8);
-    const strings = start + font.readUInt16BE(start + 4);
-    for (let record = 0; record < font.readUInt16BE(start + 2); record += 1) {
-      const at = start + 6 + record * 12;
-      if (font.readUInt16BE(at + 6) !== id) continue;
-      const offset = strings + font.readUInt16BE(at + 10);
-      const text = Buffer.from(font.subarray(offset, offset + font.readUInt16BE(at + 8)));
-      return font.readUInt16BE(at) === 1
-        ? text.toString("latin1")
-        : text.swap16().toString("utf16le");
-    }
-  }
-  throw new Error(`${file} has no name ${id}.`);
-}
-
-test("the phone draws text in the theme's font, embedded under that family name", () => {
+test("the phone draws body text and headings in the theme's font, embedded under that family name", () => {
   const theme = readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8");
-  expect(sansFamily(theme)?.value).toBe(fontFamily);
+  expect(themeFont(theme, "--font-sans")?.value).toBe(fontFamily);
+  expect(themeFont(theme, "--font-heading")?.value).toBe(fontFamily);
   const android = pluginOptions("expo-font").android as { fonts: unknown[] };
   expect(android.fonts).toContainEqual(expect.objectContaining({ fontFamily }));
 });
@@ -62,9 +40,10 @@ test("RevenueCat's paywall finds its fonts in the Android app, so the first payw
   const android = pluginOptions("expo-font").android as { fonts: unknown[] };
   for (const file of revenueCatPaywallFonts) {
     expect(android.fonts).toContain(file);
-    expect(fontName(file, familyName)).toBe(fontFamily);
+    const url = new URL(file, import.meta.url);
+    expect(fontName(url, fontNameIds.family)).toBe(fontFamily);
     expect(basename(file, ".ttf"), `${file} must be named after its PostScript name`).toBe(
-      fontName(file, postScriptName),
+      fontName(url, fontNameIds.postScript),
     );
   }
 });

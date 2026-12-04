@@ -88,7 +88,7 @@ function TookItForm({
 
   return (
     <FormScreen>
-      <Text variant="heading">{medicine.name}</Text>
+      <Text variant="name">{medicine.name}</Text>
       <Text variant="quiet">
         {doseDetail(t, locale, dose, medicine, t("today.missedAt", { time: dueTime(clock, dose) }))}
       </Text>

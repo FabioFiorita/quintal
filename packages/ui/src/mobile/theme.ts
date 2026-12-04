@@ -12,4 +12,5 @@ export const themeTokens = [
   "--radius-2xl",
   "--radius-4xl",
   "--font-sans",
+  "--font-heading",
 ] as const;
