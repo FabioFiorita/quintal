@@ -466,4 +466,5 @@ export default {
   "list.announce.move": "{{position}} of {{total}}.",
   "list.announce.drop": "Dropped {{name}}, {{position}} of {{total}}.",
   "list.announce.cancel": "Put {{name}} back.",
+  "search.failure": "Search didn't work. Try again.",
 } as const;

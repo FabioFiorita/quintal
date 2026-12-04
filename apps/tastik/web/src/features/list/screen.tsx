@@ -37,6 +37,8 @@ export function ListScreen() {
   const { t, locale } = useLanguage();
   const offline = useIsOffline();
   const { listId } = route.useParams();
+  const { item: foundItem } = route.useSearch();
+  const navigate = route.useNavigate();
   const list = useList(listId);
   const itemFailure = useItemChangeFailure(listId);
   const listFailure = useListChangeFailure(listId);
@@ -231,7 +233,14 @@ export function ListScreen() {
               tagId={filter}
               onDetails={() => setEditing({ tagId: filter })}
             />
-            <ItemEditor list={detail} editing={editing} onClose={() => setEditing(null)} />
+            <ItemEditor
+              list={detail}
+              editing={editing ?? (foundItem === undefined ? null : { itemId: foundItem })}
+              onClose={() => {
+                setEditing(null);
+                if (foundItem !== undefined) void navigate({ search: {}, replace: true });
+              }}
+            />
             {itemFailure ? (
               <p role="alert" className="text-sm text-destructive">
                 {t(saveFailure(itemFailure))}

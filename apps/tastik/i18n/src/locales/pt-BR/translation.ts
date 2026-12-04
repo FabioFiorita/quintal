@@ -478,4 +478,5 @@ export default {
   "list.announce.move": "{{position}} de {{total}}.",
   "list.announce.drop": "{{name}} solto, {{position}} de {{total}}.",
   "list.announce.cancel": "{{name}} voltou para o lugar.",
+  "search.failure": "A busca não funcionou. Tente de novo.",
 } as const satisfies Record<keyof typeof en, string>;

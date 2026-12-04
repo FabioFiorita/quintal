@@ -1,8 +1,9 @@
 import { useCreateItem, useNewId } from "@tastik/client";
 import { createItemSchema, itemKinds, type ItemKind, type ListKind } from "@tastik/contracts";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
+import { useShortcut } from "../../ui/shortcuts.ts";
 import { Button } from "../../ui/shadcn/button.tsx";
 import { Input } from "../../ui/shadcn/input.tsx";
 import { saveFailure } from "../saving.ts";
@@ -22,6 +23,8 @@ export function AddItemForm({
   const creation = useCreateItem();
   const newId = useNewId();
   const [name, setName] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  useShortcut("n", () => field.current?.focus());
   const [kind, setKind] = useState<ItemKind>("simple");
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -49,6 +52,8 @@ export function AddItemForm({
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Input
+          ref={field}
+          aria-keyshortcuts="N"
           className="min-w-48 flex-1"
           value={name}
           onChange={(event) => setName(event.currentTarget.value)}

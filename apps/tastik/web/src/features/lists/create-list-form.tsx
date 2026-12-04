@@ -1,10 +1,11 @@
 import { useCreateList, useNewId } from "@tastik/client";
 import { createListSchema, invalidNameCode, listKinds, type ListKind } from "@tastik/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
+import { useShortcut } from "../../ui/shortcuts.ts";
 import { Button } from "../../ui/shadcn/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "../../ui/shadcn/card.tsx";
 import { Input } from "../../ui/shadcn/input.tsx";
@@ -17,6 +18,8 @@ export function CreateListForm() {
   const creation = useCreateList();
   const newId = useNewId();
   const [name, setName] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  useShortcut("n", () => field.current?.focus());
   const [kind, setKind] = useState<ListKind>("simple");
   const [invalid, setInvalid] = useState(false);
 
@@ -48,6 +51,8 @@ export function CreateListForm() {
       <CardContent>
         <form noValidate onSubmit={submit} aria-labelledby="new-list" className="grid gap-4">
           <Input
+            ref={field}
+            aria-keyshortcuts="N"
             value={name}
             onChange={(event) => {
               setName(event.currentTarget.value);

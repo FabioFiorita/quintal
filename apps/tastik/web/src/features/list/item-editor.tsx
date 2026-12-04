@@ -21,13 +21,14 @@ import {
   type Stage,
   type UpdateItem,
 } from "@tastik/contracts";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
 import { NewTagField } from "./new-tag-field.tsx";
 import { MenuSelect } from "../../ui/menu-select.tsx";
 import { NumberField } from "../../ui/number-field.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
+import { useShortcut } from "../../ui/shortcuts.ts";
 import { Button } from "../../ui/shadcn/button.tsx";
 import {
   Dialog,
@@ -193,6 +194,8 @@ function ItemForm({
   const creation = useCreateItem();
   const removal = useDeleteItem();
   const newId = useNewId();
+  const form = useRef<HTMLFormElement>(null);
+  useShortcut("mod+s", () => form.current?.requestSubmit(), { layer: form });
   const [before] = useState(() => draftOf(item, list, tagId));
   const [draft, setDraft] = useState(before);
   const [problems, setProblems] = useState<{ name?: boolean; url?: boolean; number?: boolean }>({});
@@ -244,7 +247,7 @@ function ItemForm({
   }
 
   return (
-    <form noValidate onSubmit={save} className="grid gap-5">
+    <form ref={form} noValidate onSubmit={save} className="grid gap-5">
       {changedElsewhere ? (
         <p role="alert" className="text-sm text-destructive">
           {t("list.itemChanged")}
