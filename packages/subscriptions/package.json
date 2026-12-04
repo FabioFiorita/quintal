@@ -16,17 +16,18 @@
   "dependencies": {
     "@hono/zod-openapi": "catalog:",
     "@quintal/auth": "workspace:*",
+    "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "drizzle-orm": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
-    "uniwind": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@quintal/mobile-testing": "workspace:*",
     "@rolldown/plugin-babel": "catalog:",
     "@types/react": "catalog:",
+    "expo": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

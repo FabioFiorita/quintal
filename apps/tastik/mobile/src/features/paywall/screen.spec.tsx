@@ -44,7 +44,7 @@ describe("the paywall on the phone", () => {
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("The purchase didn't go through. Try again.");
-    await page.getByRole("button", { name: "Already subscribed? Check again" }).click();
+    await page.getByRole("link", { name: "Already subscribed? Check again" }).click();
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent(
@@ -62,7 +62,7 @@ describe("the paywall on the phone", () => {
       .element(page.getByRole("button", { name: "R$ 129,90 por ano, primeira semana grátis" }))
       .toBeVisible();
     await expect
-      .element(page.getByRole("button", { name: "Já assinou? Verificar de novo" }))
+      .element(page.getByRole("link", { name: "Já assinou? Verificar de novo" }))
       .toBeVisible();
   });
 });
