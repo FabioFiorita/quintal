@@ -4,8 +4,9 @@ import {
   twoFactorCookieHeader,
 } from "@quintal/auth/contracts";
 import { phoneOrigins } from "@tastik/contracts";
+import { authenticatorCode } from "@quintal/auth/testing";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
-import { authenticatorCode, createTestApp, testOrigin } from "../../../testing.ts";
+import { createTestApp, testOrigin } from "../../../testing.ts";
 import { desktopOrigin } from "../../app.ts";
 
 const ada = { email: "ada@example.com", password: "correct horse battery" };

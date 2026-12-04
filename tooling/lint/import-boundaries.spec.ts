@@ -73,6 +73,14 @@ const rejected = {
     'import "@example/server/testing";',
     "server/testing entry is for specs",
   ],
+  "server/src/features/accounts/codes.ts": [
+    'import { authenticatorCode } from "@quintal/auth/testing";',
+    "is for specs and testing.ts files",
+  ],
+  "client/src/features/account/adapters/codes.ts": [
+    'export { authenticatorCode } from "@quintal/auth/testing";',
+    "is for specs and testing.ts files",
+  ],
   "jobs/rpc.ts": ['export * from "hono/client";', "apps/*/client"],
   "web/routes/transport.ts": ['import "hono";', "@<product>/client"],
   "mobile/routes/transport.ts": ['import "@hono/zod-openapi";', "@<product>/client"],
@@ -181,6 +189,9 @@ const accepted = {
   "client/server-reexport.ts": 'export type { App } from "@example/server";',
   "client/server-reexport-inline.ts": 'export { type App } from "@example/server";',
   "client/testing.spec.ts": 'import "@example/server/testing";',
+  "server/src/features/accounts/two-step.spec.ts":
+    'export { authenticatorCode } from "@quintal/auth/testing";',
+  "server/testing.ts": 'export { authenticatorCode } from "@quintal/auth/testing";',
   "client/rpc.ts": 'import "hono/client";',
   "web/routes/client.ts": 'import "@example/client";',
   "mobile/routes/client.ts": 'import "@example/client";',
