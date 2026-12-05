@@ -51,6 +51,7 @@ const config: ExpoConfig = {
   backgroundColor: backgrounds.light,
   ios: {
     bundleIdentifier: identity.id,
+    appStoreUrl: "https://apps.apple.com/app/id6459197048",
     supportsTablet: true,
     config: { usesNonExemptEncryption: false },
   },

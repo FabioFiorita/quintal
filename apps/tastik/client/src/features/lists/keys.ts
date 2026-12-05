@@ -53,8 +53,21 @@ export const updateItemChange = {
   retry: retryTransient,
 } as const;
 
+export const moveItemChange = {
+  mutationKey: [...itemChange.mutationKey, "move"],
+  scope: itemChange.scope,
+} as const;
+
+export const smartAddChange = {
+  mutationKey: ["tastik", "smart-add"],
+} as const;
+
 export const listChange = {
   mutationKey: ["tastik", "list-change"],
+} as const;
+
+export const newListChange = {
+  mutationKey: ["tastik", "new-list"],
 } as const;
 
 export function refreshAfterItemChange(queryClient: QueryClient) {

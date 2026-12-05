@@ -25,6 +25,7 @@ export { Card, Row, Rows } from "./card.tsx";
 export { Checkbox } from "./checkbox.tsx";
 export { copyText } from "./clipboard.ts";
 export { useCacheFailures } from "./hooks/use-cache-failures.ts";
+export { useSavedChanges } from "./hooks/use-saved-changes.ts";
 export { useWhenReady } from "./hooks/use-when-ready.ts";
 export { LanguageProvider, useLanguage } from "./language.ts";
 export { ColorDot, ListMark, type ListMarkColor, type ListMarkIcon } from "./list-mark.tsx";
