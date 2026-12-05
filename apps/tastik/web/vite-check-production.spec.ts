@@ -13,6 +13,7 @@ const postHogAnalytics = integration("analytics/posthog.ts");
 const postHogErrors = integration("error-reporting/posthog.ts");
 const localClient = fileURLToPath(import.meta.resolve("@tastik/client/local"));
 const localAccount = fileURLToPath(import.meta.resolve("@quintal/auth/client/local"));
+const localSpeech = fileURLToPath(import.meta.resolve("@quintal/integrations/speech/local"));
 
 function chunk(...modules: string[]) {
   return {
@@ -81,6 +82,16 @@ describe("the release build check", () => {
       misplacedModulesIn(chunk(localAnalytics, postHogAnalytics, postHogErrors), development),
     ).toEqual([postHogAnalytics, postHogErrors]);
     expect(misplacedModulesIn(chunk(localPurchases), development)).toEqual([localPurchases]);
+  });
+
+  it("finds the scripted speech recognizer in a production or development bundle", () => {
+    expect(misplacedModulesIn(chunk(localSpeech), {})).toEqual([localSpeech]);
+    expect(
+      misplacedModulesIn(chunk(localSpeech), { VITE_TASTIK_INTEGRATIONS: "development" }),
+    ).toEqual([localSpeech]);
+    expect(misplacedModulesIn(chunk(localSpeech), { VITE_TASTIK_INTEGRATIONS: "local" })).toEqual(
+      [],
+    );
   });
 
   it("passes a bundle where the local integration was left out", () => {

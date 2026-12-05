@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Locale } from "@tastik/i18n";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
+import type { SpeechRecognition } from "@quintal/integrations/speech";
+import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import {
   createPostHogAnalytics,
   createPostHogErrorReporting,
@@ -21,6 +23,7 @@ export interface Integrations {
   haptics: Haptics;
   files: DeviceFiles;
   purchases: Purchases;
+  speech: SpeechRecognition;
 }
 
 function development() {
@@ -69,6 +72,7 @@ export function startIntegrations(locale: Locale): Integrations {
       haptics: createExpoHaptics(),
       files: createExpoFiles(),
       purchases: startPurchases(locale),
+      speech: createExpoSpeech(),
     };
   }
   if (!key) {
@@ -85,5 +89,6 @@ export function startIntegrations(locale: Locale): Integrations {
     haptics: createExpoHaptics(),
     files: createExpoFiles(),
     purchases: startPurchases(locale),
+    speech: createExpoSpeech(),
   };
 }

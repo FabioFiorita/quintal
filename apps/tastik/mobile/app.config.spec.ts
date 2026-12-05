@@ -4,7 +4,12 @@ import { phoneSchemes } from "@tastik/contracts";
 import { expect, test } from "vitest";
 import { fontName, fontNameIds } from "../../../tooling/checks/font-names.ts";
 import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
-import config, { backgrounds, revenueCatPaywallFonts, variants } from "./app.config.ts";
+import config, {
+  backgrounds,
+  dictationPermissions,
+  revenueCatPaywallFonts,
+  variants,
+} from "./app.config.ts";
 import { fontFamily } from "./src/ui/font.ts";
 
 function pluginOptions(name: string) {
@@ -46,4 +51,12 @@ test("RevenueCat's paywall finds its fonts in the Android app, so the first payw
       fontName(url, fontNameIds.postScript),
     );
   }
+});
+
+test("dictation can ask for the microphone and speech recognition on both phones", () => {
+  expect(pluginOptions("expo-speech-recognition")).toEqual(dictationPermissions);
+  expect(
+    pluginOptions("expo-image-picker").microphonePermission,
+    "microphonePermission: false on expo-image-picker removes RECORD_AUDIO from the Android manifest and the microphone reason from iOS, which turns dictation off",
+  ).toBe(dictationPermissions.microphonePermission);
 });

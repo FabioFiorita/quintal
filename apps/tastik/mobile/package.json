@@ -42,6 +42,7 @@
     "expo-router": "catalog:",
     "expo-secure-store": "catalog:",
     "expo-sharing": "catalog:",
+    "expo-speech-recognition": "catalog:",
     "expo-splash-screen": "catalog:",
     "expo-status-bar": "catalog:",
     "expo-system-ui": "catalog:",

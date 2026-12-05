@@ -19,6 +19,12 @@ function variant(name = "development") {
   );
 }
 
+export const dictationPermissions = {
+  microphonePermission: "Tastik listens while you dictate an item.",
+  speechRecognitionPermission:
+    "Tastik turns what you dictate into text on your iPhone or iPad when it can.",
+};
+
 const identity = variant(process.env.APP_VARIANT);
 const projectId = "4a325180-d8c3-4541-b7f8-a92f1ab8d3ae";
 const font = (weight: string) =>
@@ -67,9 +73,10 @@ const config: ExpoConfig = {
       {
         photosPermission: "Tastik attaches the photos you choose to your list items.",
         cameraPermission: "Tastik attaches the photos you take to your list items.",
-        microphonePermission: false,
+        microphonePermission: dictationPermissions.microphonePermission,
       },
     ],
+    ["expo-speech-recognition", dictationPermissions],
     [
       "expo-font",
       {
