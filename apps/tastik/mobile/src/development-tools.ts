@@ -8,7 +8,7 @@ function useSubscriptionState(): DevSubscriptionState | undefined {
   const lists = useLists().data?.length;
   if (active === undefined || lists === undefined) return undefined;
   if (active) return "subscribed";
-  return lists === 0 ? "unsubscribed" : "lapsed";
+  return lists === 0 ? "new-account" : "lapsed";
 }
 
 export function tastikDevTools(

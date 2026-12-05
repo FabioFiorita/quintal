@@ -86,3 +86,16 @@ test("development and release builds dictate with the phone's own speech recogni
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
   expect(startIntegrations("en").speech.isSupported()).toBe(true);
 });
+
+test("preview and release builds have no Developer section", async () => {
+  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
+  vi.stubGlobal("__DEV__", false);
+  const { startIntegrations } = await import("./startup.ts");
+
+  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "development");
+  expect(startIntegrations("en").devTools).toBeUndefined();
+
+  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "");
+  vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
+  expect(startIntegrations("en").devTools).toBeUndefined();
+});

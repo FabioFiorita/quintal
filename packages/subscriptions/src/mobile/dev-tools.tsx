@@ -3,7 +3,7 @@ import type { ComponentType } from "react";
 import { DevSettings, View } from "react-native";
 import { Button, Choice, Text } from "@quintal/ui/mobile";
 
-export type DevSubscriptionState = "subscribed" | "unsubscribed" | "lapsed";
+export type DevSubscriptionState = "subscribed" | "new-account" | "lapsed";
 
 export interface LocalAccount {
   subscribe(): void;
@@ -18,13 +18,13 @@ export interface DevTools {
 
 const states = [
   { value: "subscribed", label: "Subscribed" },
-  { value: "unsubscribed", label: "Unsubscribed" },
+  { value: "new-account", label: "New account" },
   { value: "lapsed", label: "Lapsed" },
 ] as const;
 
 async function becomes(account: LocalAccount, state: DevSubscriptionState) {
   account.subscribe();
-  if (state === "unsubscribed") await account.deleteEverything();
+  if (state === "new-account") await account.deleteEverything();
   if (state !== "subscribed") account.lapse();
 }
 

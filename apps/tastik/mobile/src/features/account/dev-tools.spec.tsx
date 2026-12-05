@@ -41,10 +41,10 @@ describe("the Developer section in a development build", () => {
     expect((await client.subscription()).active).toBe(true);
   });
 
-  test("Unsubscribed deletes the lists and ends the subscription, like a new account", async () => {
+  test("New account deletes the lists and ends the subscription, like a new account", async () => {
     const { client } = await show(<AccountRoute />, { devTools: true, lists: [packing] });
-    await state("Unsubscribed").click();
-    await expect.element(state("Unsubscribed")).toHaveAttribute("aria-selected", "true");
+    await state("New account").click();
+    await expect.element(state("New account")).toHaveAttribute("aria-selected", "true");
     expect(await client.listLists()).toEqual([]);
     expect((await client.subscription()).active).toBe(false);
   });
@@ -58,7 +58,7 @@ describe("the Developer section in a development build", () => {
     expect(await onboarding.finished()).toBe(false);
   });
 
-  test("a release build shows no Developer section", async () => {
+  test("without devTools, as in preview and release builds, Account has no Developer section", async () => {
     await show(<AccountRoute />);
     await expect.element(page.getByRole("button", { name: "Delete account" })).toBeVisible();
     await expect.element(page.getByRole("heading", { name: "Developer" })).not.toBeInTheDocument();

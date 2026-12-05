@@ -8,7 +8,7 @@ function useSubscriptionState(): DevSubscriptionState | undefined {
   const medicines = useMedicines().data?.length;
   if (active === undefined || medicines === undefined) return undefined;
   if (active) return "subscribed";
-  return medicines === 0 ? "unsubscribed" : "lapsed";
+  return medicines === 0 ? "new-account" : "lapsed";
 }
 
 export function capshugDevTools(client: () => LocalCapshugClient | undefined, firstRun: FirstRun) {

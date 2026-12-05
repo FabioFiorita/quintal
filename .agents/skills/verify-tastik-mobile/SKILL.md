@@ -59,12 +59,12 @@ client's state at once, with no rebuild and no Metro restart:
   lists are read-only until you subscribe." with Subscribe, which opens the paywall.
   Adding or checking off an item opens the paywall instead of saving, while sorting and
   Show completed still work.
-- **Subscription → Unsubscribed**: deletes every list and ends the subscription, like a
+- **Subscription → New account**: deletes every list and ends the subscription, like a
   new account. The app opens the first-run onboarding if this device hasn't finished it,
   otherwise the paywall. Buying a plan on the paywall (the local one charges nothing)
   opens the empty Lists.
 - **Reset onboarding**: forgets that this device finished onboarding and restarts the
-  app, which brings back the sample lists and the subscription. Choose Unsubscribed after
+  app, which brings back the sample lists and the subscription. Choose New account after
   it to walk onboarding again.
 
 ```sh
