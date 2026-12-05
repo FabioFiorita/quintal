@@ -351,6 +351,7 @@ export default {
   "signOut.confirm": "Sign out of {{email}}?",
   "signOut.detail": "Your lists stay in your account.",
   "account.title": "Account",
+  "account.signedInAs": "Signed in as",
   "deleteAccount.action": "Delete account",
   "deleteAccount.confirm": "Delete your account?",
   "deleteAccount.detail": "Tastik deletes {{email}} and every list in it. This can't be undone.",
