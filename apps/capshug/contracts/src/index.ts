@@ -153,11 +153,8 @@ export {
 export {
   achievementsSchema,
   achievementTargets,
-  achievementTracks,
   badges,
   badgeTargets,
-  earnedBadgeSchema,
-  trackProgressSchema,
   type AchievementTrack,
   type Achievements,
   type Badge,
