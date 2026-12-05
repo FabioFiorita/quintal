@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { androidDependencies, androidTool, buildAndroid, metroEnvironment } from "./android.ts";
-import { VerifyCli, type VerifyRun } from "./verify-cli.ts";
+import { featuresCommand, VerifyCli, type VerifyRun } from "./verify-cli.ts";
 
 export interface PhoneApp {
   /** The product name people see, like "Tastik". */
@@ -17,11 +17,7 @@ export interface PhoneApp {
   readonly scheme: string;
   /** The environment variable that picks one emulator when several are booted. */
   readonly serialVariable: string;
-  /**
-   * The app's features.ts, whose `features()` returns what its code defines: screens, each
-   * language's titles, events. It's loaded when `features` runs, so each app's own tsconfig
-   * typechecks it and the products' translation types never meet in one program.
-   */
+  /** The app's features.ts; see `featuresCommand`. */
   readonly features: URL;
   /** Log line prefixes the local integrations write, by the name `integrations` prints. */
   readonly logs: Readonly<Record<string, string>>;
@@ -149,13 +145,7 @@ export class VerifyPhone extends VerifyCli {
       },
     });
     return {
-      features: {
-        usage: "features",
-        run: async () => {
-          const module = (await import(features.href)) as { features: () => unknown };
-          return module.features();
-        },
-      },
+      features: featuresCommand(features),
       bind: command("bind <argv.json>", async ([path], run) => {
         const args = JSON.parse(await readFile(resolve(path!), "utf8")) as unknown;
         if (!Array.isArray(args) || !args.length || !args.every((arg) => typeof arg === "string")) {
