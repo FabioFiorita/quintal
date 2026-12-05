@@ -259,7 +259,10 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
         count={steps}
         label={copy.position(journey.position + 1, steps)}
       />
-      <div key={journey.position} className="flex flex-1 flex-col gap-8">
+      <div
+        key={journey.position}
+        className="flex flex-1 flex-col gap-8 transition-[opacity,translate] duration-200 ease-out starting:translate-x-2 starting:opacity-0"
+      >
         <header className="grid gap-3">
           <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
             {words.title}

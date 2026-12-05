@@ -24,7 +24,7 @@ export function WorkspacePage({
   const offline = useIsOffline();
   const { toggleSidebar } = useSidebar();
   return (
-    <div className="flex min-h-svh w-full">
+    <div className="relative flex min-h-svh w-full overflow-x-clip">
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4">
           <IconButton

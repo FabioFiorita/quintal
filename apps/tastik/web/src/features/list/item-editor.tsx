@@ -39,6 +39,7 @@ import { useShortcut } from "../../ui/shortcuts.ts";
 import { Confirm } from "../../ui/confirm.tsx";
 import { CopyIcon, Trash2Icon, XIcon } from "../../ui/icons.ts";
 import { IconButton } from "@quintal/ui/web";
+import { SidePanel } from "../../ui/motion.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
 import {
   Dialog,
@@ -172,10 +173,10 @@ export function ItemEditor({
   );
 
   if (docked) {
-    if (editing === null) return null;
     return (
-      <aside
-        aria-label={title}
+      <SidePanel
+        open={editing !== null}
+        label={title}
         className="sticky top-0 flex h-svh w-[380px] shrink-0 flex-col border-l bg-background"
       >
         <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
@@ -194,7 +195,7 @@ export function ItemEditor({
           {addedBy}
           {body}
         </div>
-      </aside>
+      </SidePanel>
     );
   }
 

@@ -19,6 +19,7 @@ import { IntegrationsProvider } from "./integrations/index.tsx";
 import type { Integrations } from "./integrations/startup.ts";
 import { LanguageProvider } from "./language.tsx";
 import { routeTree } from "./routeTree.gen.ts";
+import { MotionRoot } from "./ui/motion.tsx";
 import { isSignedOutScreen, type Screen } from "./screens.ts";
 import "./theme.css";
 
@@ -133,7 +134,9 @@ export function TastikWeb({
       <IntegrationsProvider integrations={integrations}>
         <TastikClientProvider client={client}>
           <QueryClientProvider client={queryClient}>
-            <RouterProvider router={router.router} />
+            <MotionRoot>
+              <RouterProvider router={router.router} />
+            </MotionRoot>
           </QueryClientProvider>
         </TastikClientProvider>
       </IntegrationsProvider>
