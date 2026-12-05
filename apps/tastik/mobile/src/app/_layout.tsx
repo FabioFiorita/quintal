@@ -5,7 +5,6 @@ import {
   createTastikQueryClient,
   keepOffline,
   listsQueryOptions,
-  opensOnOnboarding,
   subscriptionQueryOptions,
   TastikApiError,
   TastikClientProvider,
@@ -19,6 +18,7 @@ import { IntegrationsProvider, useIntegrations } from "../integrations/provider.
 import { startIntegrations } from "../integrations/startup.ts";
 import { problemMessage } from "../features/lists/problems.ts";
 import { useOnboardedOnDevice } from "../features/onboarding/device.ts";
+import { entry } from "../features/paywall/entry.ts";
 import { startClient } from "../server.ts";
 import { fontFamily } from "../ui/font.ts";
 import {
@@ -52,20 +52,35 @@ function recheckSubscription(error: unknown) {
 const queryClient = createTastikQueryClient(client, { onError: recheckSubscription });
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 
+function useEntry(signedIn: boolean) {
+  const subscribed = useQuery({ ...subscription, enabled: signedIn });
+  const unsubscribed = signedIn && subscribed.data?.active === false;
+  const lists = useQuery({ ...listsQueryOptions(client), enabled: unsubscribed });
+  const onboarded = useOnboardedOnDevice();
+  const checking =
+    (subscribed.isPending && subscribed.fetchStatus === "fetching") ||
+    (unsubscribed &&
+      (onboarded.isPending || (lists.isPending && lists.fetchStatus === "fetching")));
+  return {
+    checking,
+    ...entry({
+      signedIn,
+      subscription: subscribed.data,
+      lists: lists.data,
+      onboarded: onboarded.data,
+    }),
+  };
+}
+
 function Navigator() {
   use(restored);
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
   const session = useSession();
   const signedIn = session.data != null;
-  const subscribed = useQuery({ ...subscription, enabled: signedIn });
-  const unsubscribed = signedIn && subscribed.data?.active === false;
-  const lists = useQuery({ ...listsQueryOptions(client), enabled: unsubscribed });
-  const onboarded = useOnboardedOnDevice();
+  const { checking, reads, welcomes, paywall, firstScreen } = useEntry(signedIn);
   const screenOptions = useStackOptions({ headingFont: fontFamily });
-  const choosingFirstScreen =
-    unsubscribed && (onboarded.isPending || (lists.isPending && lists.fetchStatus === "fetching"));
-  if (session.isPending || choosingFirstScreen) return <Loading label={t("app.title")} />;
+  if (session.isPending || checking) return <Loading label={t("app.title")} />;
   if (session.isError) {
     return (
       <ErrorState
@@ -75,41 +90,30 @@ function Navigator() {
       />
     );
   }
-  const unlocked = signedIn && subscribed.data?.active === true;
-  const onboards =
-    unsubscribed &&
-    subscribed.data !== undefined &&
-    lists.data !== undefined &&
-    onboarded.data !== undefined &&
-    opensOnOnboarding(subscribed.data, lists.data, onboarded.data);
-  const locked = onboards ? "/welcome" : "/subscribe";
   return (
     <Stack screenOptions={screenOptions}>
-      <Stack.Protected guard={!signedIn} redirectTo={unlocked ? "/" : locked}>
+      <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
         <Stack.Screen
           name="sign-in"
           options={{ title: t("signIn.title") }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
         />
       </Stack.Protected>
-      <Stack.Protected guard={onboards} redirectTo={signedIn ? "/subscribe" : "/sign-in"}>
+      <Stack.Protected guard={welcomes} redirectTo={firstScreen}>
         <Stack.Screen
           name="welcome"
           options={{ title: "", headerLargeTitle: false }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "onboarding", locale }) }}
         />
       </Stack.Protected>
-      <Stack.Protected
-        guard={signedIn && !unlocked && !onboards}
-        redirectTo={signedIn ? (onboards ? "/welcome" : "/") : "/sign-in"}
-      >
+      <Stack.Protected guard={paywall} redirectTo={firstScreen}>
         <Stack.Screen
           name="subscribe"
           options={{ title: "", headerLargeTitle: false }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
         />
       </Stack.Protected>
-      <Stack.Protected guard={unlocked} redirectTo={signedIn ? locked : "/sign-in"}>
+      <Stack.Protected guard={reads} redirectTo={firstScreen}>
         <Stack.Screen
           name="index"
           options={{ title: t("lists.title") }}
