@@ -514,6 +514,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/subscriptions':
+        specifier: workspace:*
+        version: link:../../../packages/subscriptions
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -551,6 +554,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/subscriptions':
+        specifier: workspace:*
+        version: link:../../../packages/subscriptions
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -734,6 +740,9 @@ importers:
       '@quintal/email':
         specifier: workspace:*
         version: link:../../../packages/email
+      '@quintal/subscriptions':
+        specifier: workspace:*
+        version: link:../../../packages/subscriptions
       drizzle-orm:
         specifier: 'catalog:'
         version: 0.45.4(kysely@0.29.9)

@@ -5,6 +5,12 @@ import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import { healthRoute } from "@quintal/api/server";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { authRoute, type AuthDependencies } from "@quintal/auth/server";
+import {
+  getSubscriptionManagementRoute,
+  getSubscriptionRoute,
+  SubscriptionsError,
+  subscriptionStatus,
+} from "@quintal/subscriptions/server";
 import { deleteDosesRoute } from "./features/doses/routes/delete-doses.ts";
 import { editDoseRoute } from "./features/doses/routes/edit-dose.ts";
 import { readHistoryRoute } from "./features/doses/routes/read-history.ts";
@@ -49,6 +55,12 @@ export function createApp() {
       if (error instanceof MedicinesError) {
         return context.json({ error: error.code } satisfies ApiError, statusFor[error.code]);
       }
+      if (error instanceof SubscriptionsError) {
+        return context.json(
+          { error: error.code } satisfies ApiError,
+          subscriptionStatus[error.code],
+        );
+      }
       if (error instanceof AiError) {
         return context.json(aiErrorBody(error) satisfies ApiError, aiErrorStatus[error.code]);
       }
@@ -56,6 +68,8 @@ export function createApp() {
     })
     .route("/", healthRoute)
     .route("/", authRoute)
+    .route("/", getSubscriptionRoute)
+    .route("/", getSubscriptionManagementRoute)
     .route("/", listMedicinesRoute)
     .route("/", createMedicineRoute)
     .route("/", draftMedicinesRoute)

@@ -18,13 +18,18 @@ const route = createRoute({
     200: medicineResponse("Treatment end set; null clears either end"),
     400: errorResponses[400],
     401: errorResponses[401],
+    402: errorResponses[402],
     404: errorResponses[404],
     429: errorResponses[429],
+    503: errorResponses[503],
   },
 });
 
 export const setCourseEndRoute = medicineRoutes().openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   const end = context.req.valid("json");
-  return context.json(await setCourseEnd(await medicinesContext(context), medicineId, end), 200);
+  return context.json(
+    await setCourseEnd(await medicinesContext(context, "change"), medicineId, end),
+    200,
+  );
 });

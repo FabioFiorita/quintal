@@ -3,8 +3,10 @@ import { aiUsageStore, createLocalAiModel, type AiContext } from "@quintal/ai/se
 import { accountStore, type AccountEmail } from "@quintal/auth/server";
 import { testDatabase, testRateLimits } from "@quintal/api/testing";
 import { testAccountEmails } from "@quintal/auth/testing";
+import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { createApp } from "./src/app.ts";
 import { capshugAuth } from "./src/features/accounts/auth.ts";
+import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
 import { doseStore } from "./src/features/doses/store.ts";
 import type { MedicinesDependencies } from "./src/features/medicines/routes/shared.ts";
 import { medicineStore } from "./src/features/medicines/store.ts";
@@ -23,6 +25,8 @@ export async function createTestApp(
     const emails = testAccountEmails(overrides.onAccountEmail);
     const rateLimits = testRateLimits();
     const app = createApp();
+    const store = createLocalRevenueCat();
+    store.subscribeEveryone = true;
     const medicines = medicineStore(db);
     const doses = doseStore(db);
     const auth = capshugAuth({
@@ -30,7 +34,7 @@ export async function createTestApp(
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
       origin: testOrigin,
       sendAccountEmail: emails.send,
-      deleteAccountData: (accountId) => medicines.deleteOwnedBy(accountId),
+      deleteAccountData: deleteAccountData(medicines, store.revenueCat),
     });
     const now = overrides.now ?? (() => new Date().toISOString());
     const ai = createLocalAiModel();
@@ -49,9 +53,12 @@ export async function createTestApp(
       ai: aiAllowance,
       accountId: auth.accountId,
       allowChange: rateLimits.allowChange,
+      subscriptions: subscriptionStore(db),
+      revenueCat: store.revenueCat,
     };
     return {
       app,
+      store,
       ai,
       limitAiTo(monthlyLimit: number) {
         aiAllowance.monthlyLimit = monthlyLimit;
@@ -70,7 +77,8 @@ export async function createTestApp(
           | "pauses"
           | "stock_movements"
           | "doses"
-          | "ai_usage",
+          | "ai_usage"
+          | "subscriptions",
       ) {
         return database.rowsIn(table);
       },
@@ -210,6 +218,8 @@ export async function createTestApp(
         emails.clear();
         rateLimits.reset();
         ai.reset();
+        store.reset();
+        store.subscribeEveryone = true;
         aiAllowance.monthlyLimit = limits.aiDraftsPerMonth;
         await database.clear();
       },
