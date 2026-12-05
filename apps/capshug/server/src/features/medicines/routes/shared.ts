@@ -12,6 +12,7 @@ import {
 } from "@capshug/contracts";
 import { z } from "@hono/zod-openapi";
 import type { Context } from "hono";
+import type { AiContext } from "@quintal/ai/server";
 import {
   describeErrors,
   signedInAccount,
@@ -25,6 +26,7 @@ export interface MedicinesDependencies extends SignedInDependencies {
   medicines: MedicineStore;
   doses: DoseStore;
   now: () => string;
+  ai: AiContext;
 }
 
 export type MedicinesEnv = { Bindings: MedicinesDependencies };

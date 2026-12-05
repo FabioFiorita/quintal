@@ -5,12 +5,16 @@ import {
   doseTiming,
   doseVersionsSchema,
   doseWindows,
+  draftMedicinesSchema,
+  draftsFromReading,
   editDoseSchema,
   editRefillSchema,
   historyQuerySchema,
   historySchema,
   limits,
   medicineSchema,
+  medicineDraftsSchema,
+  medicineReadingSchema,
   medicinesSchema,
   newMedicineDefaults,
   pauseMedicineSchema,
@@ -28,6 +32,7 @@ import {
   type CourseEnd,
   type CreateMedicine,
   type DoseVersions,
+  type DraftMedicines,
   type EditDose,
   type EditRefill,
   type PauseMedicine,
@@ -77,6 +82,12 @@ import type { z } from "zod";
 import type { CapshugClient } from "../../../client.ts";
 import { CapshugApiError, CapshugContractError } from "../../../errors.ts";
 import { capshugAccount } from "../../account/setup.ts";
+
+export interface DraftModelControls {
+  answer(...readings: unknown[]): void;
+  limitTo(monthlyLimit: number): void;
+  breakDown(broken: boolean): void;
+}
 
 export interface CapshugClientSources {
   now(): string;
@@ -515,6 +526,47 @@ function inMemoryDatabase(newId: () => string) {
   return { medicineStore, doseStore };
 }
 
+function startOfNextMonth(now: string) {
+  const today = new Date(now);
+  return new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1)).toISOString();
+}
+
+function localDraftModel(now: () => string) {
+  const answers: unknown[] = [];
+  const usedByMonth = new Map<string, number>();
+  let monthlyLimit: number = limits.aiDraftsPerMonth;
+  let broken = false;
+  return {
+    controls: {
+      answer: (...readings: unknown[]) => {
+        answers.push(...readings);
+      },
+      limitTo: (limit: number) => {
+        monthlyLimit = limit;
+      },
+      breakDown: (isBroken: boolean) => {
+        broken = isBroken;
+      },
+    },
+    draft() {
+      const at = now();
+      const month = at.slice(0, 7);
+      const used = usedByMonth.get(month) ?? 0;
+      if (used >= monthlyLimit) {
+        throw new CapshugApiError(429, {
+          error: "ai_limit_reached",
+          resetsAt: startOfNextMonth(at),
+        });
+      }
+      if (broken || answers.length === 0) fail(503, "ai_failed");
+      const reading = medicineReadingSchema.safeParse(answers.shift());
+      if (!reading.success) fail(503, "ai_failed");
+      usedByMonth.set(month, used + 1);
+      return draftsFromReading(reading.data);
+    },
+  };
+}
+
 export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
   const now = () => options.now?.() ?? new Date().toISOString();
   const newId = () => options.newId();
@@ -525,6 +577,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     controls.runNext,
   );
   const { medicineStore, doseStore } = inMemoryDatabase(newId);
+  const drafts = localDraftModel(now);
   const context = createDosesContext({
     store: medicineStore,
     doses: doseStore,
@@ -558,6 +611,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     requireAccount: () => account.requireAccount(),
     holdNext: controls.holdNext,
     failNext: controls.failNext,
+    ai: drafts.controls,
     async listMedicines(signal?: AbortSignal) {
       stopIfAborted(signal);
       await begin("listMedicines");
@@ -573,6 +627,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
         medicineSchema,
         await refusing(() => createMedicine(context, parsed, timeZone)),
       );
+    },
+    async draftMedicines(input: DraftMedicines) {
+      await begin("draftMedicines");
+      parse(draftMedicinesSchema, input);
+      return checked(medicineDraftsSchema, drafts.draft());
     },
     async updateMedicine(medicineId: string, input: UpdateMedicine) {
       await begin("updateMedicine");
@@ -676,6 +735,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
   } satisfies CapshugClient & {
     holdNext(operation: Operation): () => void;
     failNext(operation: Operation, error: Error): void;
+    ai: DraftModelControls;
     requireAccount(): unknown;
     lastEmail: typeof account.lastEmail;
     openLink: (link: string) => Promise<void>;

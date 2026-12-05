@@ -1,3 +1,5 @@
+import { limits } from "@capshug/contracts";
+import { AiError, aiUsageStore, type AiModel } from "@quintal/ai/server";
 import { rateLimits } from "@quintal/api/server";
 import { accountStore } from "@quintal/auth/server";
 import { createApp } from "./app.ts";
@@ -9,6 +11,10 @@ import { medicineStore } from "./features/medicines/store.ts";
 
 const app = createApp();
 
+const noModelChosen: AiModel = {
+  generate: () => Promise.reject(new AiError("ai_failed")),
+};
+
 export default {
   fetch(request, env) {
     const medicines = medicineStore(env.DB);
@@ -19,12 +25,19 @@ export default {
       sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
       deleteAccountData: (accountId) => medicines.deleteOwnedBy(accountId),
     });
+    const now = () => new Date().toISOString();
     return app.fetch(request, {
       auth,
       ...rateLimits(env),
       medicines,
       doses: doseStore(env.DB),
-      now: () => new Date().toISOString(),
+      now,
+      ai: {
+        model: noModelChosen,
+        usage: aiUsageStore(env.DB),
+        monthlyLimit: limits.aiDraftsPerMonth,
+        now,
+      },
       accountId: auth.accountId,
     });
   },

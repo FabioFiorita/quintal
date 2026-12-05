@@ -3,11 +3,13 @@ import type {
   CourseEnd,
   CreateMedicine,
   DoseChanges,
+  DraftMedicines,
   DoseVersions,
   EditDose,
   EditRefill,
   History,
   Medicine,
+  MedicineDrafts,
   Medicines,
   PauseMedicine,
   StockMovementInput,
@@ -21,6 +23,7 @@ export interface CapshugClient extends AccountClient {
   readonly newId: () => string;
   listMedicines(signal?: AbortSignal): Promise<Medicines>;
   createMedicine(input: CreateMedicine): Promise<Medicine>;
+  draftMedicines(input: DraftMedicines): Promise<MedicineDrafts>;
   updateMedicine(medicineId: string, input: UpdateMedicine): Promise<Medicine>;
   deleteMedicine(medicineId: string): Promise<void>;
   pauseMedicine(medicineId: string, input: PauseMedicine): Promise<Medicine>;

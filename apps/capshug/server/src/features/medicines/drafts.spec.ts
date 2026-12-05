@@ -1,0 +1,254 @@
+import { medicineDraftsSchema, type MedicineReading } from "@capshug/contracts";
+import { tokenSessionHeader } from "@quintal/auth/contracts";
+import { afterAll, beforeEach, expect, test } from "vitest";
+import { createTestApp, testOrigin } from "../../../testing.ts";
+import { draftInstructions, draftPhotoPrompt } from "./routes/draft-medicines.ts";
+
+const clock = { now: "2026-12-04T10:00:00.000Z" };
+const server = await createTestApp({ now: () => clock.now });
+afterAll(() => server.dispose());
+beforeEach(async () => {
+  clock.now = "2026-12-04T10:00:00.000Z";
+  await server.reset();
+});
+
+const sentence = "Losartana 50 mg, 1 comprimido às 8h e às 20h";
+const boxPhoto = { mimeType: "image/jpeg", data: "/9j/4AAQSkZJRg==" } as const;
+
+type Read = MedicineReading["medicines"][number];
+
+function read(overrides: Partial<Read> = {}): Read {
+  return {
+    name: "Losartana",
+    strength: "50 mg",
+    form: "pill",
+    unit: "count",
+    amount: 1,
+    times: ["08:00", "20:00"],
+    everyHours: null,
+    courseDays: null,
+    notes: null,
+    ...overrides,
+  };
+}
+
+async function signUp(email = "ana@example.com") {
+  const response = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
+    method: "POST",
+    headers: { "content-type": "application/json", [tokenSessionHeader]: "true" },
+    body: JSON.stringify({ email, password: "correct horse battery", name: "" }),
+  });
+  expect(response.status).toBe(200);
+  return response.headers.get("set-auth-token") ?? "";
+}
+
+function draft(token: string | null, body: unknown) {
+  return server.fetch(`${testOrigin}/api/medicines/drafts`, {
+    method: "POST",
+    headers: {
+      ...(token === null ? {} : { authorization: `Bearer ${token}` }),
+      "content-type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+async function draftsOf(response: Response) {
+  expect(response.status).toBe(200);
+  return medicineDraftsSchema.parse(await response.json()).drafts;
+}
+
+async function errorOf(response: Response) {
+  return { status: response.status, ...((await response.json()) as object) };
+}
+
+test("a signed-out request gets 401 and never reaches the model", async () => {
+  server.ai.answer({ medicines: [read()] });
+  expect(await errorOf(await draft(null, { text: sentence }))).toEqual({
+    status: 401,
+    error: "not_signed_in",
+  });
+  expect(server.ai.requests).toEqual([]);
+});
+
+test("ADD-2: a typed sentence answers the expected draft", async () => {
+  const token = await signUp();
+  server.ai.answer({ medicines: [read({ times: ["20:00", "08:00"] })] });
+  expect(await draftsOf(await draft(token, { text: ` ${sentence} ` }))).toEqual([
+    {
+      name: "Losartana",
+      strength: "50 mg",
+      form: "pill",
+      unit: "count",
+      amount: 1,
+      times: ["08:00", "20:00"],
+      everyHours: null,
+      courseDays: null,
+      notes: null,
+    },
+  ]);
+  expect(server.ai.requests).toMatchObject([{ instructions: draftInstructions, prompt: sentence }]);
+  expect(server.ai.requests[0]?.images).toBeUndefined();
+});
+
+test("ADD-1: a photo of the box answers a draft that passes the contract", async () => {
+  const token = await signUp();
+  server.ai.answer({ medicines: [read({ times: [] })] });
+  const [only] = await draftsOf(await draft(token, { photo: boxPhoto }));
+  expect(only).toMatchObject({ name: "Losartana", strength: "50 mg", form: "pill", times: [] });
+  expect(server.ai.requests).toMatchObject([{ prompt: draftPhotoPrompt, images: [boxPhoto] }]);
+});
+
+test("ADD-4: a prescription that names three medicines answers three drafts", async () => {
+  const token = await signUp();
+  server.ai.answer({
+    medicines: [
+      read(),
+      read({ name: "Metformina", strength: "850 mg", times: ["07:00", "19:00"] }),
+      read({ name: "Sinvastatina", strength: "20 mg", times: ["22:00"] }),
+    ],
+  });
+  const drafts = await draftsOf(await draft(token, { photo: boxPhoto }));
+  expect(drafts.map(({ name, times }) => ({ name, times }))).toEqual([
+    { name: "Losartana", times: ["08:00", "20:00"] },
+    { name: "Metformina", times: ["07:00", "19:00"] },
+    { name: "Sinvastatina", times: ["22:00"] },
+  ]);
+});
+
+test("ADD-5: fields the AI couldn't read come back empty, and nothing is saved", async () => {
+  const token = await signUp();
+  server.ai.answer({
+    medicines: [
+      read({ strength: null, amount: null, times: [] }),
+      read({ name: null, form: null, unit: null, strength: null, amount: null, times: [] }),
+    ],
+  });
+  expect(await draftsOf(await draft(token, { text: "Losartana" }))).toEqual([
+    {
+      name: "Losartana",
+      strength: null,
+      form: "pill",
+      unit: "count",
+      amount: null,
+      times: [],
+      everyHours: null,
+      courseDays: null,
+      notes: null,
+    },
+  ]);
+  expect(await server.rowsIn("medicines")).toBe(0);
+  expect(await server.rowsIn("people")).toBe(0);
+});
+
+test("ADD-8: a unit the form doesn't allow becomes the form's unit, and insulin keeps its units", async () => {
+  const token = await signUp();
+  server.ai.answer({
+    medicines: [
+      read({ name: "Ozempic", form: "injection", unit: "ml", amount: 1 }),
+      read({ name: "Lantus", form: "Injection", unit: "IU", amount: 10, times: ["22:00"] }),
+      read({
+        name: "Novalgina",
+        form: "tablet",
+        unit: "ml",
+        times: ["8h00", "08:00", "25:00", "noon"],
+      }),
+    ],
+  });
+  const drafts = await draftsOf(await draft(token, { text: "Ozempic, Lantus e Novalgina" }));
+  expect(drafts.map(({ form, unit, times }) => ({ form, unit, times }))).toEqual([
+    { form: "injection", unit: "count", times: ["08:00", "20:00"] },
+    { form: "injection", unit: "iu", times: ["22:00"] },
+    { form: null, unit: "ml", times: ["08:00"] },
+  ]);
+});
+
+test("ADD-6: past the monthly limit the next draft answers 429 with the reset date", async () => {
+  const token = await signUp();
+  server.limitAiTo(2);
+  server.ai.answer({ medicines: [read()] }, { medicines: [read()] }, { medicines: [read()] });
+  expect((await draft(token, { text: sentence })).status).toBe(200);
+  expect((await draft(token, { text: sentence })).status).toBe(200);
+  expect(await errorOf(await draft(token, { text: sentence }))).toEqual({
+    status: 429,
+    error: "ai_limit_reached",
+    resetsAt: "2027-01-01T00:00:00.000Z",
+  });
+  expect(server.ai.requests).toHaveLength(2);
+
+  const other = await signUp("bia@example.com");
+  expect((await draft(other, { text: sentence })).status).toBe(200);
+
+  clock.now = "2027-01-01T00:00:00.000Z";
+  server.ai.answer({ medicines: [read()] });
+  expect((await draft(token, { text: sentence })).status).toBe(200);
+});
+
+test("a model failure answers 503 ai_failed and doesn't use up the allowance", async () => {
+  const token = await signUp();
+  server.limitAiTo(1);
+  server.ai.unreachable = true;
+  expect(await errorOf(await draft(token, { text: sentence }))).toEqual({
+    status: 503,
+    error: "ai_failed",
+  });
+  server.ai.unreachable = false;
+  server.ai.answer({ medicines: [{ name: 1 }] });
+  expect(await errorOf(await draft(token, { text: sentence }))).toEqual({
+    status: 503,
+    error: "ai_failed",
+  });
+  server.ai.answer({ medicines: [read()] });
+  expect((await draft(token, { text: sentence })).status).toBe(200);
+});
+
+test("asks for a sentence or a photo, not both, and refuses an oversized photo", async () => {
+  const token = await signUp();
+  const tooBig = { mimeType: "image/jpeg", data: "A".repeat(6_666_672) };
+  for (const body of [
+    {},
+    { text: "   " },
+    { text: sentence, photo: boxPhoto },
+    { photo: { mimeType: "image/gif", data: boxPhoto.data } },
+    { photo: tooBig },
+  ]) {
+    expect(await errorOf(await draft(token, body))).toEqual({
+      status: 400,
+      error: "invalid_input",
+    });
+  }
+  expect(server.ai.requests).toEqual([]);
+  expect(await server.rowsIn("ai_usage")).toBe(0);
+});
+
+test("too many changes in a minute answer 429 too_many_changes before the model runs", async () => {
+  const token = await signUp();
+  server.blocked.changes = true;
+  expect(await errorOf(await draft(token, { text: sentence }))).toEqual({
+    status: 429,
+    error: "too_many_changes",
+  });
+  server.blocked.changes = false;
+  expect(server.ai.requests).toEqual([]);
+});
+
+test("ACC-6: deleting the account deletes its AI usage", async () => {
+  const token = await signUp();
+  const kept = await signUp("bia@example.com");
+  server.ai.answer({ medicines: [read()] }, { medicines: [read()] });
+  await draft(token, { text: sentence });
+  await draft(kept, { text: sentence });
+  expect(await server.rowsIn("ai_usage")).toBe(2);
+
+  const deleted = await server.fetch(`${testOrigin}/api/auth/delete-user`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${token}`,
+      "content-type": "application/json",
+      origin: testOrigin,
+    },
+    body: "{}",
+  });
+  expect(deleted.status).toBe(200);
+  expect(await server.rowsIn("ai_usage")).toBe(1);
+});
