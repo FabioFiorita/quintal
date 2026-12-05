@@ -22,6 +22,8 @@ checkPhoneRelease({
   ],
   excludes: [
     "mobile/src/development.ts",
+    "mobile/src/development-tools.ts",
+    "subscriptions/src/mobile/dev-tools.tsx",
     "integrations/src/mobile/local.ts",
     "integrations/src/error-reporting/local.ts",
     "mobile/src/integrations/share/local.ts",

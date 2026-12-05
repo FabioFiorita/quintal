@@ -10,6 +10,9 @@ function memoryStorage(): DeviceStorage & { saved: Map<string, string> } {
     setItem: async (key, value) => {
       saved.set(key, value);
     },
+    removeItem: async (key) => {
+      saved.delete(key);
+    },
   };
 }
 

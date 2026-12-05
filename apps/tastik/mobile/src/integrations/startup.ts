@@ -4,6 +4,7 @@ import { tastikOnboarding } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
+import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import {
   createPostHogAnalytics,
@@ -27,6 +28,7 @@ export interface Integrations {
   purchases: Purchases;
   speech: SpeechRecognition;
   onboarding: OnboardingOnDevice;
+  devTools?: DevTools;
 }
 
 function development() {
@@ -63,11 +65,13 @@ function keptOnDevice(key: string | undefined): Pick<Integrations, "analytics" |
 export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
   if (__DEV__ && !key) {
+    const onboarding = onboardingOnDevice(AsyncStorage, tastikOnboarding);
     return {
       ...development().developmentIntegrations(),
       files: createExpoFiles(),
       purchases: startPurchases(locale),
-      onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
+      onboarding,
+      devTools: development().developmentDevTools(onboarding),
     };
   }
   if (process.env.EXPO_PUBLIC_TASTIK_INTEGRATIONS === "development") {

@@ -266,6 +266,10 @@ export const Alert = {
   },
 };
 
+export const DevSettings = {
+  reload: () => {},
+};
+
 export const Linking = {
   openURL: async (url: string) => url,
 };

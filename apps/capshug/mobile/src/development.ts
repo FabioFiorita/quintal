@@ -9,6 +9,8 @@ import type { Locale } from "@capshug/i18n";
 import { randomUUID } from "expo-crypto";
 import { sampleBoxPhoto, sampleReadings, sampleSentence } from "./development-drafts.ts";
 import { addSampleMedicines } from "./development-medicines.ts";
+import { capshugDevTools } from "./development-tools.ts";
+import type { FirstRun } from "./integrations/first-run/first-run.ts";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.tsx";
 import type { Integrations } from "./integrations/startup.ts";
@@ -18,6 +20,10 @@ let localClient: LocalCapshugClient | undefined;
 
 export function developmentPurchases(locale: Locale) {
   return createLocalPurchases({ locale, onBought: () => localClient?.subscribe() }).purchases;
+}
+
+export function developmentDevTools(firstRun: FirstRun) {
+  return capshugDevTools(() => localClient, firstRun);
 }
 
 export function developmentIntegrations(): Omit<

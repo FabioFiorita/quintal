@@ -11,12 +11,14 @@ import {
 } from "@tastik/client";
 import { Button } from "../../ui/index.ts";
 import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { NameRow } from "../sharing/display-name.tsx";
 import { useAccountScreenProduct } from "./product.ts";
 
 export function AccountScreen() {
   const subscription = useManageSubscription();
+  const { devTools } = useIntegrations();
   return (
     <SharedAccountScreen
       product={useAccountScreenProduct()}
@@ -37,6 +39,7 @@ export function AccountScreen() {
           <ConnectedAssistants />
         </>
       }
+      footer={devTools ? <devTools.Section /> : null}
       deleteNotice={subscription.renewal}
       deleteAlternative={
         subscription.offerBeforeDeleting && subscription.open

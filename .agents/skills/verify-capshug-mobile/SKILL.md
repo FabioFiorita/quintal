@@ -54,6 +54,35 @@ and early doses whatever time the check runs. `integrations` prints the analytic
 error reports it recorded, read from the app's log. Account emails, such as the reset
 link, are written to the log with the `CAPSHUG_ACCOUNT_EMAIL` prefix.
 
+The local client keeps one set of medicines and one subscription for every account, so
+an account created in the app also shows the samples and starts subscribed. To see what
+a new account sees, use the Developer section below.
+
+## Subscription and onboarding states
+
+Development builds end Account with a Developer section; release builds don't have it.
+Open it with `v open account`. It switches the local client's state at once, with no
+rebuild and no Metro restart:
+
+- **Subscription → Subscribed**: the state the app starts in.
+- **Subscription → Lapsed**: keeps the medicines and ends the subscription, so Today,
+  Medicines and History read but every change opens the paywall.
+- **Subscription → New account**: deletes every medicine and ends the subscription, like
+  a new account. The app opens onboarding, or the paywall when this device had already
+  seen onboarding when the app started.
+- **Reset onboarding**: forgets that this device saw onboarding and restarts the app,
+  which brings back the samples and the subscription. Choose New account after it to walk
+  onboarding.
+
+The app holds the samples in memory, so restarting it, as Reset onboarding does, brings
+them back.
+
+```sh
+v open account
+v tap Lapsed
+v snapshot
+```
+
 ## Feature map
 
 Check each entry in English and Brazilian Portuguese, light and dark.
@@ -70,7 +99,10 @@ Check each entry in English and Brazilian Portuguese, light and dark.
 | Today → Skip                                                   | Asks first, then shows Skipped in Done; the pack keeps its stock.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | Today → Undo                                                   | Shows after Take, Took all and Skip, and not when the change is refused. It goes by itself about 10 seconds after it shows while Today stays open, when you scroll the list or take or skip another dose, and when Today shows again more than 10 seconds later, such as after leaving the app and coming back. Tapping it after 10 seconds only closes the bar. Undo returns the doses to pending and their stock to the pack.                                                                                                                                                            |
 | Today offline                                                  | Turn off the emulator's network: a note says doses you take are saved and sent later; Take shows the dose taken; Undo says it needs a connection. Back online, the dose is recorded at the time it was tapped.                                                                                                                                                                                                                                                                                                                                                                             |
-| Today, new account                                             | Create an account: Today says No medicines yet with Add medicine, which opens the AI add screen. After adding one with times later today, Today counts those doses, such as "3 doses left today".                                                                                                                                                                                                                                                                                                                                                                                          |
+| Today, new account                                             | Developer → New account, then buy a plan on the paywall: Today says No medicines yet with Add medicine, which opens the AI add screen. After adding one with times later today, Today counts those doses, such as "3 doses left today".                                                                                                                                                                                                                                                                                                                                                    |
+| Onboarding                                                     | Reset onboarding, then Developer → New account: the app opens onboarding, and its last step is the paywall. Buying a plan there opens Today.                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Paywall                                                        | Developer → Lapsed, then Subscribe on Today: the paywall offers the yearly plan with its free trial and the weekly plan. Buying either brings every change back, and analytics records `purchase_started` then `purchase_completed`.                                                                                                                                                                                                                                                                                                                                                       |
+| Lapsed                                                         | Developer → Lapsed: Today says Reminders stopped, and Take, Skip and Subscribe open the paywall without changing the dose. On Medicines, adding or editing opens the paywall. Account says You don't have a subscription. Subscribed brings every change back.                                                                                                                                                                                                                                                                                                                             |
 | Medicines (second tab)                                         | Each sample medicine is a pack. Losartana shows 24 full and 6 popped bubbles. Vitamina D (90), the syrup (mL), the cream (g) and Aerolin (puffs) show a level.                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Medicines, running low                                         | Metformina (9 left, twice a day) has an amber border, "Stock runs out in 4 days" and Refill. Omeprazol says "Out of stock" with Refill.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Medicines, states                                              | Dipirona says "Not counting". Clonazepam says "Paused" with a faded pack. Prednisona says "Treatment finished". Amoxicilina says "Treatment ends" with its last day and the days left.                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -105,8 +137,7 @@ Check each entry in English and Brazilian Portuguese, light and dark.
 | Sign in → Forgot password?                                     | Says a link is on its way and logs the reset email. The page that sets the new password isn't built yet, so the link itself can't be checked.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Sign in with two-step on                                       | Asks for the code after the password; a wrong code says so; `123456` opens Today.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
-The paywall, History and snooze aren't built yet, so a skipped dose can't be checked in
-History.
+Snooze isn't built yet.
 
 Keep screenshots and recordings outside the run directory, and attach them to the PR
 with `gh pr create --attach`; never commit them.
