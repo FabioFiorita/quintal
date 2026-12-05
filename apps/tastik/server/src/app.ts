@@ -11,6 +11,23 @@ import {
   subscriptionStatus,
 } from "@quintal/subscriptions/server";
 import type { ApiError } from "@tastik/contracts";
+import { AssistantsError, OAuthError } from "./features/assistants/domain.ts";
+import { approveConsentRoute } from "./features/assistants/routes/approve-consent.ts";
+import { authorizationServerMetadataRoute } from "./features/assistants/routes/authorization-server-metadata.ts";
+import { denyConsentRoute } from "./features/assistants/routes/deny-consent.ts";
+import { disconnectAssistantRoute } from "./features/assistants/routes/disconnect-assistant.ts";
+import { issueTokenRoute } from "./features/assistants/routes/issue-token.ts";
+import { listAssistantsRoute } from "./features/assistants/routes/list-assistants.ts";
+import { mcpRoute } from "./features/assistants/routes/mcp.ts";
+import { oauthConsentRoute } from "./features/assistants/routes/oauth-consent.ts";
+import { protectedResourceMetadataRoute } from "./features/assistants/routes/protected-resource-metadata.ts";
+import { registerClientRoute } from "./features/assistants/routes/register-client.ts";
+import {
+  assistantsStatus,
+  oauthStatus,
+  type AssistantsDependencies,
+} from "./features/assistants/routes/shared.ts";
+import { uploadFileRoute } from "./features/assistants/routes/upload-file.ts";
 import { addAttachmentRoute } from "./features/attachments/routes/add-attachment.ts";
 import { attachmentFileRoute } from "./features/attachments/routes/attachment-file.ts";
 import { attachmentThumbnailRoute } from "./features/attachments/routes/attachment-thumbnail.ts";
@@ -56,10 +73,16 @@ export const desktopOrigin = "tastik://app";
 
 const listWrites = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
+type TastikBindings = ListsDependencies &
+  ImportsDependencies &
+  AuthDependencies &
+  AssistantsDependencies;
+
 export function createApp() {
-  const app = new OpenAPIHono<{
-    Bindings: ListsDependencies & ImportsDependencies & AuthDependencies;
-  }>().basePath("/api");
+  const site = new OpenAPIHono<{ Bindings: TastikBindings }>()
+    .route("/", protectedResourceMetadataRoute)
+    .route("/", authorizationServerMetadataRoute);
+  const app = site.basePath("/api");
   app.use(
     cors({
       origin: [desktopOrigin],
@@ -85,6 +108,16 @@ export function createApp() {
         return context.json(
           { error: error.code } satisfies ApiError,
           subscriptionStatus[error.code],
+        );
+      }
+      if (error instanceof AssistantsError) {
+        return context.json({ error: error.code } satisfies ApiError, assistantsStatus[error.code]);
+      }
+      if (error instanceof OAuthError) {
+        return context.json(
+          { error: error.code, error_description: error.message },
+          oauthStatus[error.code],
+          { "cache-control": "no-store" },
         );
       }
       if (error instanceof AiError) {
@@ -132,7 +165,16 @@ export function createApp() {
     .route("/", attachmentThumbnailRoute)
     .route("/", deleteAttachmentRoute)
     .route("/", getV4ImportRoute)
-    .route("/", importV4Route);
+    .route("/", importV4Route)
+    .route("/", registerClientRoute)
+    .route("/", oauthConsentRoute)
+    .route("/", approveConsentRoute)
+    .route("/", denyConsentRoute)
+    .route("/", issueTokenRoute)
+    .route("/", listAssistantsRoute)
+    .route("/", disconnectAssistantRoute)
+    .route("/", mcpRoute)
+    .route("/", uploadFileRoute);
 }
 
 export function openApiDocument() {

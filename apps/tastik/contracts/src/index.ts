@@ -121,3 +121,33 @@ export {
   type V4ImportResult,
   type V4ImportStatus,
 } from "./imports/schemas.ts";
+export {
+  approveOAuthConsentSchema,
+  assistantConsentRoute,
+  assistantErrorCodes,
+  assistantScopes,
+  assistantScopeSchema,
+  connectedAssistantSchema,
+  connectedAssistantsSchema,
+  denyOAuthConsentSchema,
+  oauthAuthorizeRequestSchema,
+  oauthConsentSchema,
+  oauthDecisionSchema,
+  redirectHost,
+  requestedScope,
+  type AssistantScope,
+  type ConnectedAssistant,
+  type OAuthAuthorizeRequest,
+  type OAuthConsent,
+  type OAuthDecision,
+} from "./assistants/schemas.ts";
+export {
+  addItemsToolSchema,
+  createListToolSchema,
+  createUploadLinkToolSchema,
+  getListToolSchema,
+  listListsToolSchema,
+  searchToolSchema,
+  toggleItemToolSchema,
+  updateItemToolSchema,
+} from "./assistants/tools.ts";

@@ -113,12 +113,19 @@ export const statusFor: Record<ListsErrorCode, 400 | 401 | 403 | 404 | 409 | 413
   storage_limit_exceeded: 409,
 };
 
+export function declaredSize(contentLength: string | undefined) {
+  const size = Number(contentLength);
+  if (contentLength === undefined || !Number.isSafeInteger(size) || size < 0) {
+    throw new ListsError("invalid_input");
+  }
+  return size;
+}
+
 export function listRoutes() {
   return validatedRoutes<ListsEnv, ApiErrorCode>();
 }
 
-function storageContext(context: Context<ListsEnv>): StorageContext {
-  const { attachments, limits, revenueCat } = context.env;
+function storageContext({ attachments, limits, revenueCat }: ListsDependencies): StorageContext {
   return {
     store: attachments,
     rules: limits,
@@ -133,21 +140,11 @@ export function aiContext(context: Context<ListsEnv>): AiContext {
 
 export type ListsAccess = "read" | "personal" | "change";
 
-export async function listsContext(
-  context: Context<ListsEnv>,
-  access: ListsAccess,
-): Promise<ListsContext> {
-  const { lists, now, limits } = context.env;
-  const accountId = await signedInAccount(
-    context.env,
-    context.req.raw,
-    (code) => new ListsError(code),
-  );
-  if (access === "change") await requireSubscription(subscriptionsContext(context.env), accountId);
+export function accountListsContext(env: ListsDependencies, accountId: string): ListsContext {
   return {
-    store: lists,
+    store: env.lists,
     rules: {
-      limits,
+      limits: env.limits,
       itemFields,
       versionedItemFields,
       newItemDefaults,
@@ -156,9 +153,36 @@ export async function listsContext(
       newAccountPreferences,
     },
     accountId,
-    now,
+    now: env.now,
     newId: () => crypto.randomUUID(),
-    ensureRoom: (ownerId, bytes) => ensureRoom(storageContext(context), ownerId, bytes),
+    ensureRoom: (ownerId, bytes) => ensureRoom(storageContext(env), ownerId, bytes),
+  };
+}
+
+export async function listsContext(
+  context: Context<ListsEnv>,
+  access: ListsAccess,
+): Promise<ListsContext> {
+  const accountId = await signedInAccount(
+    context.env,
+    context.req.raw,
+    (code) => new ListsError(code),
+  );
+  if (access === "change") await requireSubscription(subscriptionsContext(context.env), accountId);
+  return accountListsContext(context.env, accountId);
+}
+
+export function accountAttachmentsContext(
+  env: ListsDependencies,
+  accountId: string,
+): AttachmentsContext {
+  return {
+    ...storageContext(env),
+    files: env.files,
+    thumbnails: env.thumbnails,
+    hasThumbnail: (attachment) => hasThumbnail(attachment, env.limits.thumbnailBytes),
+    accountId,
+    now: env.now,
   };
 }
 
@@ -167,14 +191,7 @@ export async function attachmentsContext(
   access: Exclude<ListsAccess, "personal">,
 ): Promise<AttachmentsContext> {
   const { accountId } = await listsContext(context, access);
-  return {
-    ...storageContext(context),
-    files: context.env.files,
-    thumbnails: context.env.thumbnails,
-    hasThumbnail: (attachment) => hasThumbnail(attachment, context.env.limits.thumbnailBytes),
-    accountId,
-    now: context.env.now,
-  };
+  return accountAttachmentsContext(context.env, accountId);
 }
 
 export async function sharingContext(context: Context<ListsEnv>): Promise<SharingContext> {

@@ -205,3 +205,21 @@ export {
   useV4ImportReceipt,
   v4ImportReceiptQueryOptions,
 } from "./features/imports/v4-import-receipt.ts";
+export {
+  approveOAuthConsentMutationOptions,
+  useApproveOAuthConsent,
+  type ApproveOAuthConsentVariables,
+} from "./features/assistants/approve-oauth-consent.ts";
+export {
+  connectedAssistantsQueryOptions,
+  useConnectedAssistants,
+} from "./features/assistants/connected-assistants.ts";
+export {
+  denyOAuthConsentMutationOptions,
+  useDenyOAuthConsent,
+} from "./features/assistants/deny-oauth-consent.ts";
+export {
+  disconnectAssistantMutationOptions,
+  useDisconnectAssistant,
+} from "./features/assistants/disconnect-assistant.ts";
+export { oauthConsentQueryOptions, useOAuthConsent } from "./features/assistants/oauth-consent.ts";

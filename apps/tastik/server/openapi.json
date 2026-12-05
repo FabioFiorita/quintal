@@ -334,7 +334,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -565,7 +568,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -617,7 +623,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -669,7 +678,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -721,7 +733,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -773,7 +788,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -825,7 +843,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -1410,7 +1431,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -1462,7 +1486,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -1514,7 +1541,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -1566,7 +1596,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -1621,6 +1654,9 @@
                             "invalid_name",
                             "subscription_required",
                             "subscription_check_failed",
+                            "assistant_not_found",
+                            "oauth_request_invalid",
+                            "upload_link_expired",
                             "ai_failed"
                           ]
                         }
@@ -1694,6 +1730,9 @@
                             "invalid_name",
                             "subscription_required",
                             "subscription_check_failed",
+                            "assistant_not_found",
+                            "oauth_request_invalid",
+                            "upload_link_expired",
                             "ai_failed"
                           ]
                         }
@@ -2283,7 +2322,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -2335,7 +2377,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -2570,7 +2615,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -2622,7 +2670,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -2674,7 +2725,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -2726,7 +2780,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -2778,7 +2835,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -2830,7 +2890,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -2882,7 +2945,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -2951,7 +3017,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3003,7 +3072,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3055,7 +3127,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3107,7 +3182,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3159,7 +3237,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3211,7 +3292,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3301,7 +3385,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3353,7 +3440,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3549,7 +3639,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3601,7 +3694,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3653,7 +3749,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3705,7 +3804,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3757,7 +3859,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3809,7 +3914,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3861,7 +3969,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -3986,7 +4097,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -4038,7 +4152,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -4090,7 +4207,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -4142,7 +4262,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -4231,7 +4354,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -4348,7 +4474,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -4400,7 +4529,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -4452,7 +4584,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -4872,7 +5007,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -4924,7 +5062,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -4976,7 +5117,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -5028,7 +5172,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -5080,7 +5227,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -5132,7 +5282,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -5184,7 +5337,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -5611,7 +5767,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -5663,7 +5822,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -5715,7 +5877,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -5767,7 +5932,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -5819,7 +5987,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -5871,7 +6042,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -5923,7 +6097,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -6000,7 +6177,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -6052,7 +6232,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -6104,7 +6287,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -6156,7 +6342,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -6208,7 +6397,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -6810,7 +7002,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -6862,7 +7057,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -6914,7 +7112,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -6966,7 +7167,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -7018,7 +7222,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -7070,7 +7277,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -7454,7 +7664,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -7506,7 +7719,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -7558,7 +7774,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -7610,7 +7829,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -7662,7 +7884,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -7714,7 +7939,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -7766,7 +7994,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -8455,7 +8686,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -8507,7 +8741,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -8559,7 +8796,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -8611,7 +8851,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -8663,7 +8906,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -8715,7 +8961,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -9108,7 +9357,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -9160,7 +9412,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -9212,7 +9467,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -9264,7 +9522,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -9316,7 +9577,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -9371,6 +9635,9 @@
                             "invalid_name",
                             "subscription_required",
                             "subscription_check_failed",
+                            "assistant_not_found",
+                            "oauth_request_invalid",
+                            "upload_link_expired",
                             "ai_failed"
                           ]
                         }
@@ -9441,7 +9708,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10023,7 +10293,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10075,7 +10348,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10185,7 +10461,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10237,7 +10516,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10289,7 +10571,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10341,7 +10626,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10393,7 +10681,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10445,7 +10736,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10497,7 +10791,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10610,7 +10907,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10662,7 +10962,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10714,7 +11017,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10766,7 +11072,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10818,7 +11127,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10870,7 +11182,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10922,7 +11237,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -10999,7 +11317,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11051,7 +11372,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11103,7 +11427,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11155,7 +11482,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11207,7 +11537,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11355,7 +11688,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11407,7 +11743,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11459,7 +11798,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11633,7 +11975,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11685,7 +12030,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11737,7 +12085,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11789,7 +12140,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11841,7 +12195,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11893,7 +12250,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -11964,7 +12324,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12016,7 +12379,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12068,7 +12434,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12120,7 +12489,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12172,7 +12544,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12283,7 +12658,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12335,7 +12713,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12387,7 +12768,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12439,7 +12823,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12491,7 +12878,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12543,7 +12933,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12595,7 +12988,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12647,7 +13043,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12741,7 +13140,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12793,7 +13195,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12845,7 +13250,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12897,7 +13305,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -12949,7 +13360,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13028,7 +13442,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13080,7 +13497,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13132,7 +13552,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13184,7 +13607,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13236,7 +13662,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13288,7 +13717,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13367,7 +13799,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13419,7 +13854,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13471,7 +13909,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13523,7 +13964,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13575,7 +14019,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13627,7 +14074,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13698,7 +14148,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13750,7 +14203,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13802,7 +14258,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13854,7 +14313,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13906,7 +14368,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -13958,7 +14423,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14029,7 +14497,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14081,7 +14552,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14133,7 +14607,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14185,7 +14662,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14237,7 +14717,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14289,7 +14772,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14442,7 +14928,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14494,7 +14983,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14546,7 +15038,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14598,7 +15093,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14650,7 +15148,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14702,7 +15203,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14754,7 +15258,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14806,7 +15313,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14891,7 +15401,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14943,7 +15456,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -14995,7 +15511,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -15047,7 +15566,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -15099,7 +15621,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -15194,7 +15719,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -15246,7 +15774,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -15341,7 +15872,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -15393,7 +15927,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -15498,7 +16035,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -15982,7 +16522,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -16034,7 +16577,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -16086,7 +16632,10 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },
@@ -16138,7 +16687,1787 @@
                         "too_many_requests",
                         "invalid_name",
                         "subscription_required",
-                        "subscription_check_failed"
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/oauth/register": {
+      "post": {
+        "description": "OAuth dynamic client registration (RFC 7591) for AI assistants. Every client is public and proves itself with PKCE.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "redirect_uris": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2000
+                    },
+                    "minItems": 1,
+                    "maxItems": 10
+                  },
+                  "client_name": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "required": ["redirect_uris"],
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The assistant is registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "client_id": {
+                      "type": "string"
+                    },
+                    "client_id_issued_at": {
+                      "type": "integer"
+                    },
+                    "client_name": {
+                      "type": "string"
+                    },
+                    "redirect_uris": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "grant_types": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "response_types": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "token_endpoint_auth_method": {
+                      "type": "string",
+                      "enum": ["none"]
+                    }
+                  },
+                  "required": [
+                    "client_id",
+                    "client_id_issued_at",
+                    "redirect_uris",
+                    "grant_types",
+                    "response_types",
+                    "token_endpoint_auth_method"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request breaks the OAuth rules; error names which one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "error_description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts from this address in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "error_description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/oauth/authorize": {
+      "get": {
+        "description": "What the consent screen shows for an assistant's authorization request: who asks, where the answer goes and what it asked for.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["code"]
+            },
+            "required": true,
+            "name": "response_type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "client_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "required": true,
+            "name": "redirect_uri",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{43,128}$"
+            },
+            "required": true,
+            "name": "code_challenge",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["S256"]
+            },
+            "required": true,
+            "name": "code_challenge_method",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "scope",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "required": false,
+            "name": "resource",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request is valid and waits for the person's choice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "clientName": {
+                      "type": ["string", "null"],
+                      "description": "What the assistant calls itself; null when it gave no name."
+                    },
+                    "redirectHost": {
+                      "type": "string",
+                      "description": "Where the browser returns after the choice."
+                    },
+                    "requestedScope": {
+                      "type": "string",
+                      "enum": ["read", "read write"],
+                      "description": "read lets the assistant read lists; read write also lets it change them."
+                    }
+                  },
+                  "required": ["clientName", "redirectHost", "requestedScope"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the authorization request doesn't match a registered assistant (oauth_request_invalid)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/oauth/authorize/approve": {
+      "post": {
+        "description": "Connects the assistant with the access the person chose. Works without a subscription, so a lapsed subscriber can still connect one to read.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "request": {
+                    "type": "object",
+                    "properties": {
+                      "response_type": {
+                        "type": "string",
+                        "enum": ["code"]
+                      },
+                      "client_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "redirect_uri": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      },
+                      "code_challenge": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9._~-]{43,128}$"
+                      },
+                      "code_challenge_method": {
+                        "type": "string",
+                        "enum": ["S256"]
+                      },
+                      "scope": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "state": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "resource": {
+                        "type": "string",
+                        "maxLength": 2000
+                      }
+                    },
+                    "required": [
+                      "response_type",
+                      "client_id",
+                      "redirect_uri",
+                      "code_challenge",
+                      "code_challenge_method"
+                    ]
+                  },
+                  "scope": {
+                    "type": "string",
+                    "enum": ["read", "read write"],
+                    "description": "read lets the assistant read lists; read write also lets it change them."
+                  }
+                },
+                "required": ["request", "scope"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Where to send the browser, with a single-use code that expires in 5 minutes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "redirectTo": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Open this address to hand the answer back to the assistant."
+                    }
+                  },
+                  "required": ["redirectTo"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the authorization request doesn't match a registered assistant (oauth_request_invalid)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/oauth/authorize/deny": {
+      "post": {
+        "description": "Tells the assistant the person said no.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "request": {
+                    "type": "object",
+                    "properties": {
+                      "response_type": {
+                        "type": "string",
+                        "enum": ["code"]
+                      },
+                      "client_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "redirect_uri": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      },
+                      "code_challenge": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9._~-]{43,128}$"
+                      },
+                      "code_challenge_method": {
+                        "type": "string",
+                        "enum": ["S256"]
+                      },
+                      "scope": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "state": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "resource": {
+                        "type": "string",
+                        "maxLength": 2000
+                      }
+                    },
+                    "required": [
+                      "response_type",
+                      "client_id",
+                      "redirect_uri",
+                      "code_challenge",
+                      "code_challenge_method"
+                    ]
+                  }
+                },
+                "required": ["request"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Where to send the browser, with error=access_denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "redirectTo": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Open this address to hand the answer back to the assistant."
+                    }
+                  },
+                  "required": ["redirectTo"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the authorization request doesn't match a registered assistant (oauth_request_invalid)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/oauth/token": {
+      "post": {
+        "description": "Trades an authorization code and its PKCE verifier, or a refresh token, for a new access token and refresh token. A refresh token works once.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "grant_type": {
+                        "type": "string",
+                        "enum": ["authorization_code"]
+                      },
+                      "code": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "code_verifier": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "redirect_uri": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "client_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "resource": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["grant_type", "code", "code_verifier", "redirect_uri", "client_id"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "grant_type": {
+                        "type": "string",
+                        "enum": ["refresh_token"]
+                      },
+                      "refresh_token": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "client_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "resource": {
+                        "type": "string"
+                      },
+                      "scope": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["grant_type", "refresh_token", "client_id"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "New tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "access_token": {
+                      "type": "string"
+                    },
+                    "token_type": {
+                      "type": "string",
+                      "enum": ["Bearer"]
+                    },
+                    "expires_in": {
+                      "type": "integer"
+                    },
+                    "refresh_token": {
+                      "type": "string"
+                    },
+                    "scope": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["access_token", "token_type", "expires_in", "refresh_token", "scope"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request breaks the OAuth rules; error names which one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "error_description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts from this address in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "error_description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/assistants": {
+      "get": {
+        "description": "The AI assistants connected to the account, newest first. Open without a subscription.",
+        "responses": {
+          "200": {
+            "description": "Connected assistants",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "clientName": {
+                        "type": ["string", "null"]
+                      },
+                      "scope": {
+                        "type": "string",
+                        "enum": ["read", "read write"],
+                        "description": "read lets the assistant read lists; read write also lets it change them."
+                      },
+                      "connectedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "lastUsedAt": {
+                        "type": ["string", "null"],
+                        "format": "date-time"
+                      }
+                    },
+                    "required": ["id", "clientName", "scope", "connectedAt", "lastUsedAt"]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/assistants/{assistantId}": {
+      "delete": {
+        "description": "Disconnects the assistant: its tokens and upload links stop working at once. Open without a subscription.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "assistantId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Disconnected"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The assistant isn't connected to this account, or the list or item doesn't exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/uploads/{token}": {
+      "put": {
+        "description": "Where an assistant sends a file it was given a link for. The link carries the permission, works once and expires 10 minutes after it was made.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The file's bytes, with the Content-Type and size the link was made for.",
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The file is stored on the item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "itemId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "The file's media type, such as image/png."
+                    },
+                    "size": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 26214400,
+                      "description": "In bytes."
+                    },
+                    "addedBy": {
+                      "type": "string",
+                      "description": "The account that added the file to this list."
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": ["id", "itemId", "name", "type", "size", "addedBy", "createdAt"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the authorization request doesn't match a registered assistant (oauth_request_invalid)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The assistant isn't connected to this account, or the list or item doesn't exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The storage cap was reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The upload link was used already or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is larger than 25 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
                       ]
                     }
                   },

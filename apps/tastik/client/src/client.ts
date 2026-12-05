@@ -31,6 +31,11 @@ import type {
   V4ImportPayload,
   V4ImportReceipt,
   V4ImportResult,
+  ConnectedAssistant,
+  OAuthAuthorizeRequest,
+  OAuthConsent,
+  OAuthDecision,
+  AssistantScope,
 } from "@tastik/contracts";
 
 export interface NewAttachment {
@@ -95,4 +100,12 @@ export interface TastikClient extends AccountClient {
   subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
   v4ImportReceipt(signal?: AbortSignal): Promise<V4ImportReceipt | null>;
   importV4Data(input: V4ImportPayload): Promise<V4ImportResult>;
+  oauthConsentDetails(request: OAuthAuthorizeRequest, signal?: AbortSignal): Promise<OAuthConsent>;
+  approveOAuthConsent(
+    request: OAuthAuthorizeRequest,
+    scope: AssistantScope,
+  ): Promise<OAuthDecision>;
+  denyOAuthConsent(request: OAuthAuthorizeRequest): Promise<OAuthDecision>;
+  listAssistants(signal?: AbortSignal): Promise<ConnectedAssistant[]>;
+  disconnectAssistant(assistantId: string): Promise<void>;
 }
