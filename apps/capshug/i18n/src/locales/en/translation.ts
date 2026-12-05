@@ -447,4 +447,10 @@ export default {
   "reminders.courseEndBody": "Tomorrow is the last day of this course.",
   "reminders.stopped": "Reminders stopped",
   "reminders.stoppedBody": "Your subscription ended. Subscribe again to get your reminders back.",
+  "archived.title": "Archived medicines",
+  "archived.titleWithNumber": "Archived medicines ({{number}})",
+  "archived.empty": "No archived medicines",
+  "archived.restore": "Restore",
+  "archived.restoreName": "Restore {{name}}",
+  "archived.offline": "You're offline. Restoring a medicine needs a connection.",
 } as const;

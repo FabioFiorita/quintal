@@ -458,4 +458,10 @@ export default {
   "reminders.stopped": "Lembretes parados",
   "reminders.stoppedBody":
     "Sua assinatura terminou. Assine de novo para voltar a receber os lembretes.",
+  "archived.title": "Remédios arquivados",
+  "archived.titleWithNumber": "Remédios arquivados ({{number}})",
+  "archived.empty": "Nenhum remédio arquivado",
+  "archived.restore": "Restaurar",
+  "archived.restoreName": "Restaurar {{name}}",
+  "archived.offline": "Você está offline. Restaurar um remédio precisa de conexão.",
 } as const satisfies Record<keyof typeof en, string>;
