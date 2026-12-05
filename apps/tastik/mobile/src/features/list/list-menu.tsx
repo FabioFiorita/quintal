@@ -1,8 +1,10 @@
-import { useBulkItems } from "@tastik/client";
+import { listAsMarkdown, useBulkItems } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
+import { numbers } from "@tastik/i18n";
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { Alert } from "react-native";
-import { Sheet, SheetOption, useLanguage } from "../../ui/index.ts";
+import { Sheet, SheetOption, copyText, useLanguage } from "../../ui/index.ts";
 import { listActionChanges, listActions, type ListAction } from "./list-actions.ts";
 
 export function ListMenu({
@@ -16,11 +18,31 @@ export function ListMenu({
   onClose: () => void;
   onSelect: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const router = useRouter();
   const bulkItems = useBulkItems();
-  function confirm(action: ListAction) {
+  const [copied, setCopied] = useState(false);
+  function close() {
+    setCopied(false);
     onClose();
+  }
+  function copyMarkdown() {
+    const markdown = listAsMarkdown(detail, {
+      stages: {
+        todo: t("try.stage.todo"),
+        doing: t("try.stage.doing"),
+        done: t("try.stage.done"),
+      },
+      tag: t("copyList.tag"),
+      total: t("try.total"),
+      number: numbers(locale),
+    });
+    copyText(markdown)
+      .then(() => setCopied(true))
+      .catch(() => undefined);
+  }
+  function confirm(action: ListAction) {
+    close();
     Alert.alert(t(`bulk.${action}Title`, { name: detail.name }), t(`bulk.${action}Detail`), [
       { text: t("list.cancel"), style: "cancel" },
       {
@@ -32,16 +54,20 @@ export function ListMenu({
   }
 
   return (
-    <Sheet open={open} title={t("bulk.menu")} closeLabel={t("app.close")} onClose={onClose}>
+    <Sheet open={open} title={t("bulk.menu")} closeLabel={t("app.close")} onClose={close}>
       {detail.items.length > 0 ? (
         <SheetOption
           label={t("bulk.select")}
           onPress={() => {
-            onClose();
+            close();
             onSelect();
           }}
         />
       ) : null}
+      <SheetOption
+        label={t(copied ? "copyList.copied" : "copyList.markdown")}
+        onPress={copyMarkdown}
+      />
       {listActions(detail.items).map((action) => (
         <SheetOption
           key={action}
@@ -53,7 +79,7 @@ export function ListMenu({
       <SheetOption
         label={t(detail.role === "owner" ? "sharing.share" : "sharing.members")}
         onPress={() => {
-          onClose();
+          close();
           router.push(`/lists/${detail.id}/members`);
         }}
       />
@@ -61,7 +87,7 @@ export function ListMenu({
         <SheetOption
           label={t("editList.title")}
           onPress={() => {
-            onClose();
+            close();
             router.push(`/lists/${detail.id}/edit`);
           }}
         />
