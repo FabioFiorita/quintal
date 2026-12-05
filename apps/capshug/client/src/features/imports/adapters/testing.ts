@@ -190,7 +190,11 @@ export function testLegacyImport(
       await client.importLegacyData(legacySeed);
       const before = await client.listMedicines();
       clock.now = "2026-12-05T10:00:00.000Z";
-      const other = { ...legacySeed, sourceVersion: "4.x", medicines: [] } as const;
+      const other = {
+        ...legacySeed,
+        sourceVersion: "4.x",
+        medicines: [],
+      } satisfies LegacyImportPayload;
       expect(await client.importLegacyData(other)).toEqual({ ...receipt, alreadyImported: true });
       expect(await client.importLegacyData(legacySeed)).toEqual({
         ...receipt,

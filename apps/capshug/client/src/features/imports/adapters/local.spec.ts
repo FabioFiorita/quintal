@@ -22,9 +22,11 @@ test("importing refreshes the cached receipt, medicines and badges", async () =>
   const receipt = legacyImportReceiptQueryOptions(client);
   const medicines = medicinesQueryOptions(client);
   const achievements = achievementsQueryOptions(client);
-  const watching = [receipt, medicines, achievements].map((options) =>
-    new QueryObserver(queryClient, options).subscribe(() => {}),
-  );
+  const watching = [
+    new QueryObserver(queryClient, receipt).subscribe(() => {}),
+    new QueryObserver(queryClient, medicines).subscribe(() => {}),
+    new QueryObserver(queryClient, achievements).subscribe(() => {}),
+  ];
   await vi.waitFor(() => {
     expect(queryClient.getQueryState(receipt.queryKey)?.status).toBe("success");
     expect(queryClient.getQueryData(medicines.queryKey)).toEqual([]);
