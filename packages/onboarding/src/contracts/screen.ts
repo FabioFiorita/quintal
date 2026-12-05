@@ -51,10 +51,11 @@ type Has<Of extends Flow, Kind extends string> = [Extract<StepIn<Of>, { kind: Ki
 
 type Slots<Of extends Flow> = { Paywall: ComponentType<PaywallProps<Of>> } & (Has<
   Of,
-  "demo"
+  "promise"
 > extends true
-  ? { Demo: ComponentType }
+  ? { Promise?: ComponentType }
   : unknown) &
+  (Has<Of, "demo"> extends true ? { Demo: ComponentType } : unknown) &
   (Has<Of, "reveal"> extends true ? { Reveal: ComponentType<RevealProps<Of>> } : unknown);
 
 export type OnboardingFlowProps<Of extends Flow> = {
@@ -80,6 +81,7 @@ export interface Copy {
 
 export interface AnySlots {
   Paywall: ComponentType<{ answers: Answers; complete: () => void }>;
+  Promise?: ComponentType;
   Demo?: ComponentType;
   Reveal?: ComponentType<{ answers: Answers }>;
 }

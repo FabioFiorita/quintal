@@ -1,3 +1,4 @@
+import { localPassword } from "@quintal/auth/client/local";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
@@ -68,5 +69,24 @@ describe.each([1280, 320])("search and keyboard shortcuts at %i pixels", (width)
     await expect.element(dialog().getByText("Digite pelo menos 3 caracteres.")).toBeVisible();
     await dialog().getByRole("searchbox").fill("merc");
     await expect.element(dialog().getByRole("link", { name: "Mercado Lista" })).toBeVisible();
+  });
+
+  test.each(["/sign-in", "/sign-up", "/forgot-password", "/reset-password?token=abc", "/nowhere"])(
+    "offers no search on %s while signed out, and Ctrl+F opens nothing",
+    async (path) => {
+      open(path, { signedOut: true });
+      await expect.element(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await userEvent.keyboard("{Control>}f{/Control}");
+      await expect.element(page.getByRole("button", { name: "Search" })).not.toBeInTheDocument();
+      await expect.element(dialog()).not.toBeInTheDocument();
+    },
+  );
+
+  test("offers search once signed in", async () => {
+    open("/sign-in", { signedOut: true });
+    await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
+    await page.getByLabelText("Password").fill(localPassword);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect.element(page.getByRole("button", { name: "Search" })).toBeVisible();
   });
 });

@@ -1,5 +1,6 @@
+import { sitePages, sitePath } from "@tastik/i18n/site";
 import { locales, translator, pricing } from "@tastik/i18n";
-import { pagePath, pages, supportEmail } from "../../site.ts";
+import { supportEmail } from "../../site.ts";
 import { listTypes } from "../try-a-list/list.ts";
 import { markdownPath } from "./pages.ts";
 
@@ -24,11 +25,11 @@ export function llmsText(site: URL): string {
     "",
     ...locales.map(
       (locale) =>
-        `- [${translator(locale)("meta.title")}](${new URL(markdownPath(locale), site).href}): the home page in ${languageNames[locale]}, also at ${new URL(pagePath(locale, "home"), site).href}`,
+        `- [${translator(locale)("meta.title")}](${new URL(markdownPath(locale), site).href}): the home page in ${languageNames[locale]}, also at ${new URL(sitePath(locale, "home"), site).href}`,
     ),
-    `- [Privacy](${new URL(pagePath("en", "privacy"), site).href}): what the site collects; in Portuguese at ${new URL(pagePath("pt-BR", "privacy"), site).href}`,
-    `- [Terms](${new URL(pagePath("en", "terms"), site).href}): the terms for this site; in Portuguese at ${new URL(pagePath("pt-BR", "terms"), site).href}`,
-    `- [Support](${new URL(pagePath("en", "support"), site).href}): write to ${supportEmail}; in Portuguese at ${new URL(pagePath("pt-BR", "support"), site).href}`,
+    `- [Privacy](${new URL(sitePath("en", "privacy"), site).href}): what the site collects; in Portuguese at ${new URL(sitePath("pt-BR", "privacy"), site).href}`,
+    `- [Terms](${new URL(sitePath("en", "terms"), site).href}): the terms for this site; in Portuguese at ${new URL(sitePath("pt-BR", "terms"), site).href}`,
+    `- [Support](${new URL(sitePath("en", "support"), site).href}): write to ${supportEmail}; in Portuguese at ${new URL(sitePath("pt-BR", "support"), site).href}`,
     "",
   ].join("\n");
 }
@@ -44,15 +45,15 @@ export function robotsText(site: URL): string {
 }
 
 export function sitemapXml(site: URL): string {
-  const urls = pages.flatMap((page) => {
+  const urls = sitePages.flatMap((page) => {
     const alternates = locales.map(
       (locale) =>
-        `    <xhtml:link rel="alternate" hreflang="${locale}" href="${new URL(pagePath(locale, page), site).href}"/>`,
+        `    <xhtml:link rel="alternate" hreflang="${locale}" href="${new URL(sitePath(locale, page), site).href}"/>`,
     );
     return locales.map((locale) =>
       [
         "  <url>",
-        `    <loc>${new URL(pagePath(locale, page), site).href}</loc>`,
+        `    <loc>${new URL(sitePath(locale, page), site).href}</loc>`,
         ...alternates,
         "  </url>",
       ].join("\n"),
