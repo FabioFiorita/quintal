@@ -468,27 +468,24 @@ describe("a seeded account", () => {
 test("MPG-3: the streak counts back past the period's start", async () => {
   await server.reset();
   const cai = await signUp("cai@example.com");
-  const made = await create(cai, "2026-11-20T10:00:00.000Z", {
+  const made = await create(cai, "2026-11-25T10:00:00.000Z", {
     name: "Losartana",
-    schedules: [daily(["08:00"], "2026-11-20")],
+    schedules: [daily(["08:00"], "2026-11-25")],
   });
-  for (const at of [
-    "2026-11-24T10:00:00.000Z",
-    "2026-11-28T10:00:00.000Z",
-    "2026-12-02T10:00:00.000Z",
-  ]) {
+  for (const at of ["2026-11-28T10:00:00.000Z", "2026-12-01T10:00:00.000Z"]) {
     clock.now = at;
     expect((await call(cai, "GET", `/today?date=${at.slice(0, 10)}`)).status).toBe(200);
   }
   clock.now = evening;
-  for (let day = 20; day <= 34; day += 1) {
+  for (let day = 25; day <= 34; day += 1) {
     const date = new Date(Date.UTC(2026, 10, day)).toISOString().slice(0, 10);
-    if (date === "2026-11-21") continue;
+    if (date === "2026-11-26") continue;
     await settle(cai, made.id, `${date}T08:00`, { status: "taken", at: `${date}T08:05` });
   }
   const week = await json<Report>(await report(cai, "period=week"));
+  expect(week.fromDate).toBe("2026-11-28");
   expect(week.outcomes).toEqual(outcomes(7, 0, 0, 0));
-  expect(week.streakDays).toBe(13);
+  expect(week.streakDays).toBe(8);
 });
 
 test("an account with no medicines gets an empty report and a PDF that says so", async () => {

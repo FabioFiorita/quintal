@@ -311,7 +311,7 @@ export interface MedicinesContext {
   accountId: string;
   now(): string;
   newId(): string;
-  syncDoses(medicineIds: string[]): Promise<void>;
+  syncDoses(medicineIds: string[]): Promise<MedicineState[]>;
 }
 
 const recentDoseHours = 48;
@@ -571,8 +571,9 @@ async function answer(context: MedicinesContext, medicineId: string) {
 }
 
 async function synced(context: MedicinesContext, medicineId: string) {
-  await context.syncDoses([medicineId]);
-  return answer(context, medicineId);
+  const [state] = await context.syncDoses([medicineId]);
+  if (!state) throw new MedicinesError("medicine_not_found");
+  return medicineOf(state, context.now());
 }
 
 export interface SelfPersonContext {
