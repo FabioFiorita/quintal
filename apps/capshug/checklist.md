@@ -169,7 +169,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: Each account has a monthly limit on adds that go to the server. Adds that run on Apple's model on the phone don't count. After the limit, the manual form still works, and a message says when the limit resets.
 - Surfaces: ios, server
-- Check: server: set the local limit to 2 → the third request answers 429 with `code: "ai_limit_reached"` and the reset date.
+- Check: server: set the local limit to 2 → the third request answers 429 with `error: "ai_limit_reached"` and the reset date in `resetsAt`.
   - phone: the message shows, and Add manually opens the form.
 
 ### ADD-7 Manual form

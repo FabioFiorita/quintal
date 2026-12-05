@@ -505,8 +505,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -1324,8 +1331,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -1375,8 +1389,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -1426,8 +1447,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -1477,8 +1505,402 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/medicines/drafts": {
+      "post": {
+        "description": "Reads a sentence or a photo with AI and answers one draft per medicine found. Nothing is saved; the phone creates each medicine after the person confirms it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000,
+                        "description": "A typed or spoken sentence, such as \"Losartana 50 mg, 1 comprimido às 8h e às 20h\"."
+                      }
+                    },
+                    "required": ["text"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "photo": {
+                        "type": "object",
+                        "properties": {
+                          "mimeType": {
+                            "type": "string",
+                            "enum": ["image/jpeg", "image/png", "image/webp"]
+                          },
+                          "data": {
+                            "type": "string",
+                            "maxLength": 6666668,
+                            "description": "The image's bytes, base64-encoded."
+                          }
+                        },
+                        "required": ["mimeType", "data"],
+                        "description": "A photo of a medicine box or a prescription, up to 5 MB."
+                      }
+                    },
+                    "required": ["photo"],
+                    "additionalProperties": false
+                  }
+                ],
+                "description": "A sentence or a photo, not both. Each request counts against the account's monthly AI allowance unless the model fails."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What the AI read, one draft per medicine",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "drafts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": ["string", "null"],
+                            "maxLength": 120,
+                            "description": "Null when the AI couldn't read it; the person fills it in before saving."
+                          },
+                          "strength": {
+                            "type": ["string", "null"],
+                            "maxLength": 60,
+                            "description": "Null when the AI couldn't read it; the person fills it in before saving."
+                          },
+                          "form": {
+                            "type": ["string", "null"],
+                            "enum": [
+                              "capsule",
+                              "pill",
+                              "liquid",
+                              "injection",
+                              "inhaler",
+                              "patch",
+                              "suppository",
+                              "drops",
+                              "spray",
+                              "cream",
+                              "powder",
+                              null
+                            ],
+                            "description": "Null when the AI couldn't read it; the person fills it in before saving."
+                          },
+                          "unit": {
+                            "type": ["string", "null"],
+                            "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu", null],
+                            "description": "Always one the form allows. Null only when neither the form nor the unit was read."
+                          },
+                          "amount": {
+                            "type": ["number", "null"],
+                            "exclusiveMinimum": 0,
+                            "maximum": 1000,
+                            "description": "Per dose, in the unit. Null when the AI couldn't read it; the person fills it in before saving."
+                          },
+                          "times": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                              "description": "A time on the person's wall clock, HH:MM, kept through daylight-saving changes."
+                            },
+                            "maxItems": 24,
+                            "description": "Sorted, without repeats. Empty when the AI read no times."
+                          },
+                          "everyHours": {
+                            "type": ["integer", "null"],
+                            "minimum": 1,
+                            "maximum": 168,
+                            "description": "Hours between doses for \"every N hours\" without clock times."
+                          },
+                          "courseDays": {
+                            "type": ["integer", "null"],
+                            "minimum": 1,
+                            "maximum": 365,
+                            "description": "How many days the course lasts; null for no end."
+                          },
+                          "notes": {
+                            "type": ["string", "null"],
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "strength",
+                          "form",
+                          "unit",
+                          "amount",
+                          "times",
+                          "everyHours",
+                          "courseDays",
+                          "notes"
+                        ],
+                        "description": "What the AI read for one medicine. Nothing is saved until the person creates it."
+                      },
+                      "maxItems": 10,
+                      "description": "One per medicine the AI found; empty when it found none."
+                    }
+                  },
+                  "required": ["drafts"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute (too_many_changes), or the account used its monthly AI requests (ai_limit_reached, with resetsAt)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The AI failed (ai_failed); the request doesn't count against the monthly limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -2275,8 +2697,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -2326,8 +2755,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -2377,8 +2813,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -2428,8 +2871,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -2479,8 +2929,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -2548,8 +3005,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -2599,8 +3063,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -2650,8 +3121,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -2701,8 +3179,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -3210,8 +3695,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -3261,8 +3753,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -3312,8 +3811,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -3363,8 +3869,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -3414,8 +3927,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -3905,8 +4425,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -3956,8 +4483,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -4007,8 +4541,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -4058,8 +4599,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -4109,8 +4657,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -4600,8 +5155,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -4651,8 +5213,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -4702,8 +5271,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -4753,8 +5329,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -5244,8 +5827,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -5295,8 +5885,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -5346,8 +5943,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -5397,8 +6001,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -5911,8 +6522,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -5962,8 +6580,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -6013,8 +6638,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -6064,8 +6696,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -6627,8 +7266,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -6678,8 +7324,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -6729,8 +7382,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -6780,8 +7440,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -6831,8 +7498,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -7355,8 +8029,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -7406,8 +8087,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -7457,8 +8145,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -7508,8 +8203,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -7997,8 +8699,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -8048,8 +8757,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -8099,8 +8815,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -8475,8 +9198,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -8526,8 +9256,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -9141,8 +9878,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -9192,8 +9936,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -9243,8 +9994,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -9294,8 +10052,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -9345,8 +10110,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -9955,8 +10727,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -10006,8 +10785,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -10057,8 +10843,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -10108,8 +10901,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -10159,8 +10959,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -10769,8 +11576,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -10820,8 +11634,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -10871,8 +11692,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -10922,8 +11750,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -10973,8 +11808,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -11589,8 +12431,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -11640,8 +12489,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -11691,8 +12547,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -11742,8 +12605,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -11793,8 +12663,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -12011,8 +12888,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -12062,8 +12946,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -12683,8 +13574,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -12734,8 +13632,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -12785,8 +13690,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -12836,8 +13748,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -12887,8 +13806,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -13497,8 +14423,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -13548,8 +14481,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -13599,8 +14539,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -13650,8 +14597,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]
@@ -13701,8 +14655,15 @@
                         "wrong_code",
                         "sign_in_expired",
                         "too_many_requests",
-                        "invalid_name"
+                        "invalid_name",
+                        "ai_limit_reached",
+                        "ai_failed"
                       ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
                     }
                   },
                   "required": ["error"]

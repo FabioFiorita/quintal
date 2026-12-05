@@ -1,3 +1,5 @@
+import { limits } from "@capshug/contracts";
+import { aiUsageStore, createLocalAiModel, type AiContext } from "@quintal/ai/server";
 import { accountStore, type AccountEmail } from "@quintal/auth/server";
 import { testDatabase, testRateLimits } from "@quintal/api/testing";
 import { testAccountEmails } from "@quintal/auth/testing";
@@ -30,17 +32,30 @@ export async function createTestApp(
       sendAccountEmail: emails.send,
       deleteAccountData: (accountId) => medicines.deleteOwnedBy(accountId),
     });
+    const now = overrides.now ?? (() => new Date().toISOString());
+    const ai = createLocalAiModel();
+    const aiAllowance: AiContext = {
+      model: ai.model,
+      usage: aiUsageStore(db),
+      monthlyLimit: limits.aiDraftsPerMonth,
+      now,
+    };
     const dependencies = {
       auth,
       allowAuthAttempt: rateLimits.allowAuthAttempt,
       medicines,
       doses,
-      now: overrides.now ?? (() => new Date().toISOString()),
+      now,
+      ai: aiAllowance,
       accountId: auth.accountId,
       allowChange: rateLimits.allowChange,
     };
     return {
       app,
+      ai,
+      limitAiTo(monthlyLimit: number) {
+        aiAllowance.monthlyLimit = monthlyLimit;
+      },
       blocked: rateLimits.blocked,
       lastEmail: emails.last,
       async rowsIn(
@@ -54,7 +69,8 @@ export async function createTestApp(
           | "schedules"
           | "pauses"
           | "stock_movements"
-          | "doses",
+          | "doses"
+          | "ai_usage",
       ) {
         return database.rowsIn(table);
       },
@@ -193,6 +209,8 @@ export async function createTestApp(
       async reset() {
         emails.clear();
         rateLimits.reset();
+        ai.reset();
+        aiAllowance.monthlyLimit = limits.aiDraftsPerMonth;
         await database.clear();
       },
       fetch: async (input: RequestInfo | URL, init?: RequestInit) =>

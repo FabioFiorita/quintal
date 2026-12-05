@@ -3,6 +3,7 @@ import { createTestApp } from "@capshug/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { CapshugApiError } from "../../../errors.ts";
 import { testCapshugDoses } from "../../doses/adapters/testing.ts";
+import { testCapshugDrafts } from "../../drafts/adapters/testing.ts";
 import { testCapshugHistory } from "../../history/adapters/testing.ts";
 import { createCapshugClient } from "./http.ts";
 import type { CapshugClientSources } from "./local.ts";
@@ -38,6 +39,16 @@ async function fresh(next: CapshugClientSources) {
 testCapshugMedicines("HTTP client with local D1", fresh);
 testCapshugDoses("HTTP client with local D1", fresh);
 testCapshugHistory("HTTP client with local D1", fresh);
+testCapshugDrafts("HTTP client with local D1", async (next) => ({
+  client: await fresh(next),
+  ai: {
+    answer: (...readings) => server.ai.answer(...readings),
+    limitTo: (monthlyLimit) => server.limitAiTo(monthlyLimit),
+    breakDown: (broken) => {
+      server.ai.unreachable = broken;
+    },
+  },
+}));
 
 function realSources(): CapshugClientSources {
   return {

@@ -1,6 +1,7 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import type { ApiError } from "@capshug/contracts";
+import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import { healthRoute } from "@quintal/api/server";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { authRoute, type AuthDependencies } from "@quintal/auth/server";
@@ -16,6 +17,7 @@ import { MedicinesError, statusFor } from "./features/medicines/domain.ts";
 import { archiveMedicineRoute } from "./features/medicines/routes/archive-medicine.ts";
 import { createMedicineRoute } from "./features/medicines/routes/create-medicine.ts";
 import { deleteMedicineRoute } from "./features/medicines/routes/delete-medicine.ts";
+import { draftMedicinesRoute } from "./features/medicines/routes/draft-medicines.ts";
 import { deleteRefillRoute } from "./features/medicines/routes/delete-refill.ts";
 import { editRefillRoute } from "./features/medicines/routes/edit-refill.ts";
 import { listMedicinesRoute } from "./features/medicines/routes/list-medicines.ts";
@@ -45,12 +47,16 @@ export function createApp() {
       if (error instanceof MedicinesError) {
         return context.json({ error: error.code } satisfies ApiError, statusFor[error.code]);
       }
+      if (error instanceof AiError) {
+        return context.json(aiErrorBody(error) satisfies ApiError, aiErrorStatus[error.code]);
+      }
       throw error;
     })
     .route("/", healthRoute)
     .route("/", authRoute)
     .route("/", listMedicinesRoute)
     .route("/", createMedicineRoute)
+    .route("/", draftMedicinesRoute)
     .route("/", updateMedicineRoute)
     .route("/", deleteMedicineRoute)
     .route("/", pauseMedicineRoute)

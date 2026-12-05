@@ -2,6 +2,7 @@ import {
   apiErrorSchema,
   doseChangesSchema,
   historySchema,
+  medicineDraftsSchema,
   medicineSchema,
   medicinesSchema,
   timeZoneHeader,
@@ -9,6 +10,7 @@ import {
   type CourseEnd,
   type CreateMedicine,
   type DoseVersions,
+  type DraftMedicines,
   type EditDose,
   type EditRefill,
   type PauseMedicine,
@@ -61,6 +63,9 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
         await medicines.$post({ json: input, header: { [timeZoneHeader]: options.timeZone() } }),
         medicineSchema,
       );
+    },
+    async draftMedicines(input: DraftMedicines) {
+      return read(await medicines.drafts.$post({ json: input }), medicineDraftsSchema);
     },
     async updateMedicine(medicineId: string, input: UpdateMedicine) {
       return read(await medicine.$patch({ ...param(medicineId), json: input }), medicineSchema);

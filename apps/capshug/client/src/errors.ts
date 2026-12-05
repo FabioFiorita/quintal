@@ -2,9 +2,12 @@ import { MalformedResponseError, OfflineChangeError, RefusedError } from "@quint
 import type { ApiError, ApiErrorCode } from "@capshug/contracts";
 
 export class CapshugApiError extends RefusedError<ApiErrorCode> {
+  readonly resetsAt: string | null;
+
   constructor(status: number, body: ApiError) {
     super("Capshug", status, body);
     this.name = "CapshugApiError";
+    this.resetsAt = body.resetsAt ?? null;
   }
 }
 

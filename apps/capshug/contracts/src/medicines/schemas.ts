@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { deviceIdSchema, spacedTextSchema, versionSchema } from "@quintal/api/contracts";
+import { aiErrorCodes, aiResetsAtSchema } from "@quintal/ai/contracts";
 import { accountErrorCodes } from "@quintal/auth/contracts";
 
 export const medicineForms = [
@@ -91,6 +92,11 @@ export const limits = {
   cycleDays: 365,
   priceCents: 100_000_000,
   dosesPerAction: 50,
+  courseDays: 365,
+  draftTextLength: 1_000,
+  draftPhotoBytes: 5_000_000,
+  draftsPerRequest: 10,
+  aiDraftsPerMonth: 30,
 } as const;
 
 export const newMedicineDefaults = {
@@ -140,10 +146,16 @@ export const medicineErrorCodes = [
 ] as const;
 
 export type MedicineErrorCode = (typeof medicineErrorCodes)[number];
-export type ApiErrorCode = MedicineErrorCode | (typeof accountErrorCodes)[number];
+export type ApiErrorCode =
+  | MedicineErrorCode
+  | (typeof accountErrorCodes)[number]
+  | (typeof aiErrorCodes)[number];
 
 export const apiErrorSchema = z.object({
-  error: z.enum([...medicineErrorCodes, ...accountErrorCodes]),
+  error: z.enum([...medicineErrorCodes, ...accountErrorCodes, ...aiErrorCodes]),
+  resetsAt: aiResetsAtSchema
+    .optional()
+    .describe("Sent with ai_limit_reached: when the monthly AI allowance starts over."),
 });
 
 export type ApiError = z.infer<typeof apiErrorSchema>;
@@ -169,7 +181,7 @@ export const timestamp = z.iso
   .overwrite((value) => (Number.isNaN(Date.parse(value)) ? value : new Date(value).toISOString()))
   .describe("Any offset; stored and answered in UTC.");
 export const localDate = z.iso.date().describe("A day on the person's wall calendar, YYYY-MM-DD.");
-const wallTime = z
+export const wallTime = z
   .string()
   .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/)
   .describe("A time on the person's wall clock, HH:MM, kept through daylight-saving changes.");
