@@ -14,6 +14,7 @@ import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/
 import type { Locale } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { tastikDevTools } from "../development-tools.ts";
 import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
 import { createAnalytics } from "../integrations/analytics/events.ts";
 import { createLocalFiles } from "../integrations/files/local.ts";
@@ -34,9 +35,11 @@ export function useTestScreen() {
       signedOut = false,
       before,
       speech: speechOptions = {},
+      devTools = false,
       ...options
     }: Omit<LocalTastikClientOptions, "signedIn"> & {
       locale?: Locale;
+      devTools?: boolean;
       signedOut?: boolean;
       speech?: LocalSpeechOptions;
       before?: (client: LocalClient) => Promise<void>;
@@ -58,6 +61,7 @@ export function useTestScreen() {
       haptics: createLocalHaptics().haptics,
       files: files.files,
       purchases: purchases.purchases,
+      devTools: devTools ? tastikDevTools(() => client, onboarding) : undefined,
     };
     render(
       <LanguageProvider locale={locale}>

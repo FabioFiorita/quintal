@@ -7,6 +7,9 @@ export function createLocalFirstRun({ onboarded = false }: { onboarded?: boolean
     markOnboarded: async () => {
       seen = true;
     },
+    forget: async () => {
+      seen = false;
+    },
   };
   return { firstRun, onboarded: () => seen };
 }

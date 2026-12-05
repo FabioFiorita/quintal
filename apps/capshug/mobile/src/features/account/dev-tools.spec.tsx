@@ -1,0 +1,96 @@
+import type { LocalCapshugClient } from "@capshug/client/local";
+import { DevSettings } from "react-native";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
+import AccountRoute from "../../app/account.tsx";
+import { useTestScreen } from "../../testing/screen.tsx";
+
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+async function addLosartana(client: LocalCapshugClient) {
+  await client.createMedicine({
+    id: client.newId(),
+    name: "Losartana",
+    form: "pill",
+    stock: 10,
+    schedules: [
+      {
+        id: client.newId(),
+        kind: "times",
+        startsOn: "2026-12-04",
+        times: [{ time: "08:00", amount: 1 }],
+        every: 1,
+        unit: "day",
+      },
+    ],
+  });
+  vi.setSystemTime(new Date(2026, 11, 4, 8, 5));
+}
+
+const state = (name: string) => page.getByRole("button", { name, exact: true });
+const remindersStopped = () => page.getByText("Reminders stopped");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 11, 4, 0, 30));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe("the Developer section in a development build", () => {
+  const { show } = useTestScreen();
+
+  test("Lapsed keeps the medicines and makes Today read-only, and Subscribed brings it back", async () => {
+    const { client } = await show(
+      <>
+        <AccountRoute />
+        <TodayRoute />
+      </>,
+      { devTools: true, timeZone: () => timeZone, before: addLosartana },
+    );
+    await expect.element(page.getByRole("heading", { name: "Developer" })).toBeVisible();
+    await expect.element(state("Subscribed")).toHaveAttribute("aria-selected", "true");
+    await expect.element(remindersStopped()).not.toBeInTheDocument();
+
+    await state("Lapsed").click();
+    await expect.element(state("Lapsed")).toHaveAttribute("aria-selected", "true");
+    await expect.element(page.getByText("You don't have a subscription.")).toBeVisible();
+    await expect.element(remindersStopped()).toBeVisible();
+    expect((await client.subscription()).active).toBe(false);
+    expect(await client.listMedicines()).toHaveLength(1);
+
+    await state("Subscribed").click();
+    await expect.element(state("Subscribed")).toHaveAttribute("aria-selected", "true");
+    await expect.element(remindersStopped()).not.toBeInTheDocument();
+    expect((await client.subscription()).active).toBe(true);
+  });
+
+  test("Unsubscribed deletes the medicines and ends the subscription, like a new account", async () => {
+    const { client } = await show(<AccountRoute />, { devTools: true, before: addLosartana });
+    await state("Unsubscribed").click();
+    await expect.element(state("Unsubscribed")).toHaveAttribute("aria-selected", "true");
+    expect(await client.listMedicines()).toEqual([]);
+    expect((await client.subscription()).active).toBe(false);
+  });
+
+  test("Reset onboarding forgets that this device saw it and restarts the app", async () => {
+    const reload = vi.spyOn(DevSettings, "reload");
+    const { firstRun } = await show(<AccountRoute />, { devTools: true });
+    await page.getByRole("button", { name: "Reset onboarding" }).click();
+    await expect.poll(() => reload.mock.calls.length).toBe(1);
+    expect(firstRun.onboarded()).toBe(false);
+  });
+
+  test("a release build shows no Developer section", async () => {
+    await show(<AccountRoute />);
+    await expect.element(page.getByRole("button", { name: "Delete account" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Developer" })).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "Reset onboarding" }))
+      .not.toBeInTheDocument();
+  });
+});

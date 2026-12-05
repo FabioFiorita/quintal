@@ -12,6 +12,7 @@ import type { Locale } from "@capshug/i18n";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { capshugDevTools } from "../development-tools.ts";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { createAnalytics } from "../integrations/analytics/events.ts";
 import { createLocalFirstRun } from "../integrations/first-run/local.ts";
@@ -31,10 +32,12 @@ export function useTestScreen() {
       before,
       speech: speechOptions,
       onboarded = true,
+      devTools = false,
       ...options
     }: Partial<LocalCapshugClientOptions> & {
       locale?: Locale;
       onboarded?: boolean;
+      devTools?: boolean;
       before?: (client: LocalCapshugClient) => Promise<unknown>;
       speech?: LocalSpeechOptions;
     } = {},
@@ -57,6 +60,7 @@ export function useTestScreen() {
       sharing: sharing.sharing,
       purchases: purchases.purchases,
       firstRun: firstRun.firstRun,
+      devTools: devTools ? capshugDevTools(() => client, firstRun.firstRun) : undefined,
     };
     render(
       <LanguageProvider locale={locale}>

@@ -6,6 +6,7 @@ import {
   createPostHogErrorReporting,
 } from "@quintal/integrations/mobile/posthog";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
+import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
 import { createDeviceFirstRun } from "./first-run/device.ts";
@@ -27,6 +28,7 @@ export interface Integrations {
   sharing: FileSharing;
   purchases: Purchases;
   firstRun: FirstRun;
+  devTools?: DevTools;
 }
 
 function development() {
@@ -69,6 +71,7 @@ export function startIntegrations(locale: Locale): Integrations {
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
       firstRun,
+      devTools: development().developmentDevTools(firstRun),
     };
   }
   if (process.env.EXPO_PUBLIC_CAPSHUG_INTEGRATIONS === "development") {

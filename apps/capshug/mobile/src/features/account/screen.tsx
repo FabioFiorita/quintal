@@ -13,6 +13,7 @@ import {
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { Button, Text, useLanguage } from "../../ui/index.ts";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useAccountScreenProduct } from "./product.ts";
 
@@ -48,6 +49,7 @@ function SubscriptionRow({
 
 export function AccountScreen() {
   const subscription = useManageSubscription();
+  const { devTools } = useIntegrations();
   return (
     <SharedAccountScreen
       product={useAccountScreenProduct()}
@@ -65,6 +67,7 @@ export function AccountScreen() {
           <ArchivedMedicinesRow />
         </>
       }
+      footer={devTools ? <devTools.Section /> : null}
       deleteNotice={subscription.renewal}
       deleteAlternative={
         subscription.offerBeforeDeleting && subscription.open

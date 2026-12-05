@@ -9,4 +9,11 @@ export function testFirstRun(create: () => FirstRun) {
     await firstRun.markOnboarded();
     await expect(firstRun.onboarded()).resolves.toBe(true);
   });
+
+  test("forgets onboarding, so the device shows it again", async () => {
+    const firstRun = create();
+    await firstRun.markOnboarded();
+    await firstRun.forget();
+    await expect(firstRun.onboarded()).resolves.toBe(false);
+  });
 }
