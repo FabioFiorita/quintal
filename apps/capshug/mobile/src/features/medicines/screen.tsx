@@ -2,7 +2,15 @@ import { useIsOffline, useMedicines } from "@capshug/client";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { FlatList, View } from "react-native";
-import { EmptyState, ErrorState, IconButton, Loading, Text, useLanguage } from "../../ui/index.ts";
+import {
+  Button,
+  EmptyState,
+  ErrorState,
+  IconButton,
+  Loading,
+  OfflineNote,
+  useLanguage,
+} from "../../ui/index.ts";
 import { ActionsSheet } from "./actions-sheet.tsx";
 import { useMedicineActions } from "./actions.ts";
 import { MedicinePack } from "./medicine-pack.tsx";
@@ -17,17 +25,21 @@ export function MedicinesScreen() {
   const [actingOn, setActingOn] = useState<string>();
   const listed = medicines.data?.filter(({ status }) => status !== "archived");
   const acting = listed?.find(({ id }) => id === actingOn);
+  const addMedicine = () => router.push("/medicines/new");
 
   return (
     <>
       <Stack.Screen
         options={{
           headerRight: () => (
-            <IconButton
-              icon="account"
-              label={t("account.title")}
-              onPress={() => router.push("/account")}
-            />
+            <View className="flex-row gap-1">
+              <IconButton icon="plus" label={t("medicines.add")} onPress={addMedicine} />
+              <IconButton
+                icon="account"
+                label={t("account.title")}
+                onPress={() => router.push("/account")}
+              />
+            </View>
           ),
         }}
       />
@@ -56,15 +68,18 @@ export function MedicinesScreen() {
           )}
           ListHeaderComponent={
             offline ? (
-              <View
-                accessibilityRole="alert"
-                className="mb-3 rounded-2xl border border-border bg-card px-4 py-3"
-              >
-                <Text variant="quiet">{t("medicines.offline")}</Text>
+              <View className="mb-3">
+                <OfflineNote>{t("medicines.offline")}</OfflineNote>
               </View>
             ) : undefined
           }
-          ListEmptyComponent={<EmptyState title={t("medicines.empty")} />}
+          ListEmptyComponent={
+            <EmptyState title={t("medicines.empty")}>
+              <View className="mt-2 self-stretch">
+                <Button label={t("medicines.add")} onPress={addMedicine} />
+              </View>
+            </EmptyState>
+          }
           ItemSeparatorComponent={() => <View className="h-2.5" />}
           contentContainerClassName="px-4 pt-3 pb-8"
           contentInsetAdjustmentBehavior="automatic"

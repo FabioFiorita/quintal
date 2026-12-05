@@ -11,15 +11,44 @@ import type { InvitationEmail } from "./src/features/sharing/domain.ts";
 import { invitationEmails } from "./src/features/sharing/email.ts";
 import { sharingStore } from "./src/features/sharing/store.ts";
 import type { Email } from "@quintal/email";
+import { r2Files } from "./src/features/attachments/files.ts";
+import { attachmentStore } from "./src/features/attachments/store.ts";
+import { removeDeletedFiles } from "./src/features/attachments/job.ts";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 
 export const testOrigin = "http://tastik.test";
+
+function bucketInNode(bucket: R2Bucket): R2Bucket {
+  return new Proxy(bucket, {
+    get(target, property) {
+      if (property !== "put") {
+        const value: unknown = Reflect.get(target, property);
+        return typeof value === "function" ? value.bind(target) : value;
+      }
+      return async (key: string, value: unknown, options?: R2PutOptions) =>
+        target.put(
+          key,
+          value instanceof ReadableStream
+            ? await new Response(value).arrayBuffer()
+            : (value as ArrayBuffer),
+          options,
+        );
+    },
+  });
+}
+
+function withContentLength(init: RequestInit | undefined): RequestInit | undefined {
+  if (!(init?.body instanceof Blob)) return init;
+  const headers = new Headers(init.headers);
+  if (!headers.has("content-length")) headers.set("content-length", String(init.body.size));
+  return { ...init, headers };
+}
 
 export const testSecret = "a-test-secret-that-is-long-enough-for-better-auth";
 
 export async function createTestApp(
   overrides: Partial<Pick<ListsDependencies, "now">> & {
-    limits?: () => ListsDependencies["limits"] | undefined;
+    limits?: () => Partial<ListsDependencies["limits"]> | undefined;
     onAccountEmail?: (message: AccountEmail) => void;
   } = {},
 ) {
@@ -54,11 +83,13 @@ export async function createTestApp(
       lists,
       sharing: sharingStore(db),
       sendInvitation,
-      now,
+      attachments: attachmentStore(db),
+      files: r2Files(bucketInNode(database.env.FILES)),
+            now,
       accountId: auth.accountId,
       allowChange: rateLimits.allowChange,
       get limits() {
-        return overrides.limits?.() ?? limits;
+        return { ...limits, ...overrides.limits?.() };
       },
       subscriptions: subscriptionStore(db),
       revenueCat: store.revenueCat,
@@ -84,13 +115,27 @@ export async function createTestApp(
           | "user"
           | "subscriptions"
           | "list_members"
-          | "list_invitations",
+          | "list_invitations"
+          | "attachments",
       ) {
         return database.rowsIn(table);
       },
+      async storedFiles() {
+        const listed = await database.env.FILES.list();
+        return listed.objects.map((object) => object.key).sort();
+      },
+      removeDeletedFiles: (options: { perRound?: number } = {}) =>
+        removeDeletedFiles({
+          store: dependencies.attachments,
+          files: dependencies.files,
+          ...options,
+        }),
+      storageUsed: (accountId: string) => dependencies.attachments.storageUsed(accountId),
       async reset() {
         emails.clear();
         invitations.length = 0;
+        const stored = await database.env.FILES.list();
+        await database.env.FILES.delete(stored.objects.map((object) => object.key));
         live.events.length = 0;
         live.clear();
         rateLimits.reset();
@@ -99,7 +144,7 @@ export async function createTestApp(
         await database.clear();
       },
       fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
-        app.request(input, init, dependencies),
+        app.request(input, withContentLength(init), dependencies),
       dispose: database.dispose,
     };
   } catch (error) {

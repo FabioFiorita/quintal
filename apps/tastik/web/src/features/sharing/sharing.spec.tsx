@@ -1,6 +1,6 @@
 import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("sharing a list at %i pixels", (width) => {
@@ -143,6 +143,51 @@ describe.each([1280, 320])("sharing a list at %i pixels", (width) => {
       .element(dialog().getByRole("button", { name: "Stop sharing" }))
       .not.toBeInTheDocument();
     expect(await bea.receivedInvitations()).toEqual([]);
+  });
+
+  test("a lapsed subscriber reads their own and shared lists without the paywall or an error", async () => {
+    const { world, ana, invitation } = await sharedByAna();
+    let releaseSubscription = () => {};
+    const bea = open("/", {
+      world,
+      account: "bea@example.com",
+      name: "Bea",
+      before: (client) => {
+        releaseSubscription = client.holdNext("subscription");
+      },
+    });
+    await bea.acceptInvitation(invitation.id);
+    const camping = await bea.createList({ id: bea.newId(), name: "Camping", kind: "simple" });
+    await bea.invite(camping.id, { email: "cy@example.com" });
+    const party = await ana.createList({ id: ana.newId(), name: "Party", kind: "simple" });
+    await ana.invite(party.id, { email: "bea@example.com" });
+    bea.lapse();
+    releaseSubscription();
+
+    const heading = page.getByRole("heading", { level: 1 });
+    await expect
+      .element(page.getByText("Your lists are read-only until you subscribe."))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Groceries", exact: true }))
+      .toHaveAccessibleDescription("Simple · Shared · 0 of 1 done");
+    await expect.element(heading).toHaveTextContent("Your lists");
+    await expect
+      .element(page.getByRole("heading", { name: "Invitations" }))
+      .not.toBeInTheDocument();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+
+    await page.getByRole("link", { name: "Groceries", exact: true }).click();
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await page.getByRole("button", { name: "Members" }).click();
+    await expect.element(dialog().getByText("ana@example.com · Owner")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    await state.router.router.navigate({ to: "/lists/$listId", params: { listId: camping.id } });
+    await page.getByRole("button", { name: "Share" }).click();
+    await expect.element(dialog().getByText("Bea (you)", { exact: true })).toBeVisible();
+    await expect.element(heading).toHaveTextContent("Camping");
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
   });
 
   test("Shared with me and Shared by me show the right lists", async () => {

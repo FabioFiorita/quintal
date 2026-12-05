@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, exists, gt, inArray, max, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, gt, inArray, isNull, max, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { user } from "@quintal/auth/server";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
@@ -10,6 +10,8 @@ import {
   type ListPreferences,
   type ListStore,
 } from "./domain.ts";
+import { attachmentColumns, itemOfAttachment } from "../attachments/store.ts";
+import { attachments } from "../attachments/tables.ts";
 import { listInvitations, listMembers } from "../sharing/tables.ts";
 import { accountPreferences, items, listPreferences, lists, tags } from "./tables.ts";
 
@@ -110,6 +112,82 @@ export function listStore(binding: D1Database): ListStore {
     return db.update(lists).set({ updatedAt }).where(eq(lists.id, listId));
   }
 
+  function listQuery(accountId: string, listId: string) {
+    return db
+      .select({ ...listColumns, ...accessColumns(accountId) })
+      .from(lists)
+      .where(and(eq(lists.id, listId), accessibleBy(accountId)));
+  }
+
+  function itemsQuery(listId: string) {
+    return db
+      .select()
+      .from(items)
+      .where(eq(items.listId, listId))
+      .orderBy(asc(items.position), asc(items.sequence));
+  }
+
+  function itemsOf(rows: ItemRow[]) {
+    return rows.map((row) => itemOf(toRecord(row)));
+  }
+
+  function tagsQuery(listId: string) {
+    return db
+      .select({ id: tags.id, name: tags.name })
+      .from(tags)
+      .where(eq(tags.listId, listId))
+      .orderBy(asc(tags.nameKey), asc(tags.sequence));
+  }
+
+  function attachmentsQuery(listId: string) {
+    return db
+      .select({
+        ...attachmentColumns,
+        listId: attachments.listId,
+        ownerId: attachments.ownerId,
+        fileKey: attachments.fileKey,
+      })
+      .from(attachments)
+      .innerJoin(items, itemOfAttachment)
+      .where(and(eq(attachments.listId, listId), isNull(attachments.deletedAt)))
+      .orderBy(asc(attachments.createdAt), asc(attachments.sequence));
+  }
+
+  function preferencesQuery(accountId: string, listId: string) {
+    return db
+      .select()
+      .from(listPreferences)
+      .where(and(eq(listPreferences.accountId, accountId), eq(listPreferences.listId, listId)));
+  }
+
+  function preferencesOf(row: typeof listPreferences.$inferSelect | undefined) {
+    return (
+      row && {
+        showCompleted: row.showCompleted,
+        itemSort: { by: row.itemSort, ascending: row.itemSortAscending },
+      }
+    );
+  }
+
+  const person = { id: user.id, name: user.name, email: user.email };
+
+  function ownerQuery(listId: string) {
+    return db
+      .select(person)
+      .from(lists)
+      .innerJoin(user, eq(user.id, lists.ownerId))
+      .where(eq(lists.id, listId));
+  }
+
+  function editorsQuery(listId: string) {
+    return db
+      .select(person)
+      .from(listMembers)
+      .innerJoin(user, eq(user.id, listMembers.accountId))
+      .where(eq(listMembers.listId, listId))
+      .orderBy(asc(listMembers.joinedAt), asc(user.email));
+  }
+
   async function position(listId: string, before: string | null) {
     const [last] = await db
       .select({ position: max(items.position) })
@@ -143,37 +221,35 @@ export function listStore(binding: D1Database): ListStore {
         .orderBy(desc(lists.createdAt), desc(lists.sequence));
     },
     async list(accountId, listId) {
-      const [list] = await db
-        .select({ ...listColumns, ...accessColumns(accountId) })
-        .from(lists)
-        .where(and(eq(lists.id, listId), accessibleBy(accountId)));
+      const [list] = await listQuery(accountId, listId);
       return list;
     },
-    async members(listId) {
-      const person = { id: user.id, name: user.name, email: user.email };
-      const [owner] = await db
-        .select(person)
-        .from(lists)
-        .innerJoin(user, eq(user.id, lists.ownerId))
-        .where(eq(lists.id, listId));
-      const editors = await db
-        .select(person)
-        .from(listMembers)
-        .innerJoin(user, eq(user.id, listMembers.accountId))
-        .where(eq(listMembers.listId, listId))
-        .orderBy(asc(listMembers.joinedAt), asc(user.email));
-      return [
-        ...(owner ? [{ ...owner, role: "owner" as const }] : []),
-        ...editors.map((editor) => ({ ...editor, role: "editor" as const })),
-      ];
+    async listDetail(accountId, listId) {
+      const [[list], itemRows, tagRows, attachmentRows, [preferences], [owner], editors] =
+        await db.batch([
+          listQuery(accountId, listId),
+          itemsQuery(listId),
+          tagsQuery(listId),
+          attachmentsQuery(listId),
+          preferencesQuery(accountId, listId),
+          ownerQuery(listId),
+          editorsQuery(listId),
+        ]);
+      if (!list) return undefined;
+      return {
+        list,
+        items: itemsOf(itemRows),
+        tags: tagRows,
+        attachments: attachmentRows,
+        preferences: preferencesOf(preferences),
+        members: [
+          ...(owner ? [{ ...owner, role: "owner" as const }] : []),
+          ...editors.map((editor) => ({ ...editor, role: "editor" as const })),
+        ],
+      };
     },
     async items(listId) {
-      const rows = await db
-        .select()
-        .from(items)
-        .where(eq(items.listId, listId))
-        .orderBy(asc(items.position), asc(items.sequence));
-      return rows.map((row) => itemOf(toRecord(row)));
+      return itemsOf(await itemsQuery(listId));
     },
     async countLists(ownerId) {
       const [row] = await db
@@ -217,7 +293,10 @@ export function listStore(binding: D1Database): ListStore {
         ...records.map(({ id, ...record }) => db.update(items).set(record).where(eq(items.id, id))),
       ]);
     },
-    async insertListCopy(ownerId, list, copiedTags, records, preferences) {
+    async attachments(listId) {
+      return attachmentsQuery(listId);
+    },
+    async insertListCopy(ownerId, list, copiedTags, records, preferences, files) {
       await db.batch([
         db.insert(lists).values({ ...list, ownerId }),
         ...copiedTags.map((tag) =>
@@ -229,19 +308,12 @@ export function listStore(binding: D1Database): ListStore {
         ...(preferences
           ? [db.insert(listPreferences).values(listPreferenceValues(ownerId, list.id, preferences))]
           : []),
+        ...files.map((file) => db.insert(attachments).values(file)),
       ]);
     },
     async listPreferences(accountId, listId) {
-      const [row] = await db
-        .select()
-        .from(listPreferences)
-        .where(and(eq(listPreferences.accountId, accountId), eq(listPreferences.listId, listId)));
-      return (
-        row && {
-          showCompleted: row.showCompleted,
-          itemSort: { by: row.itemSort, ascending: row.itemSortAscending },
-        }
-      );
+      const [row] = await preferencesQuery(accountId, listId);
+      return preferencesOf(row);
     },
     async saveListPreferences(accountId, listId, preferences) {
       const values = listPreferenceValues(accountId, listId, preferences);
@@ -278,11 +350,7 @@ export function listStore(binding: D1Database): ListStore {
         .onConflictDoUpdate({ target: accountPreferences.accountId, set: values });
     },
     async tags(listId) {
-      return db
-        .select({ id: tags.id, name: tags.name })
-        .from(tags)
-        .where(eq(tags.listId, listId))
-        .orderBy(asc(tags.nameKey), asc(tags.sequence));
+      return tagsQuery(listId);
     },
     async tagListId(tagId) {
       const [row] = await db.select({ listId: tags.listId }).from(tags).where(eq(tags.id, tagId));

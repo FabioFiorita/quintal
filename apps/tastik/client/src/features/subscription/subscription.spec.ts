@@ -4,7 +4,7 @@ import { createLocalTastikClient } from "../lists/adapters/local.ts";
 import { listsQueryOptions } from "../lists/lists.ts";
 import { refreshSubscriptionMutationOptions, subscriptionQueryOptions } from "./subscription.ts";
 
-test("after a purchase, refreshing the subscription reopens the lists behind the paywall", async () => {
+test("after a purchase, refreshing the subscription marks the account subscribed and reloads the lists", async () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const client = createLocalTastikClient({
     subscribed: false,
@@ -13,11 +13,8 @@ test("after a purchase, refreshing the subscription reopens the lists behind the
   const lists = listsQueryOptions(client);
   const screen = new QueryObserver(queryClient, lists);
   const stop = screen.subscribe(() => {});
-  await vi.waitFor(() =>
-    expect(screen.getCurrentResult().error).toMatchObject({
-      body: { error: "subscription_required" },
-    }),
-  );
+  await vi.waitFor(() => expect(screen.getCurrentResult().data).toHaveLength(1));
+  const loads = queryClient.getQueryState(lists.queryKey)?.dataUpdateCount ?? 0;
 
   client.subscribe();
   await queryClient
@@ -29,7 +26,9 @@ test("after a purchase, refreshing the subscription reopens the lists behind the
     active: true,
     expiresAt: null,
   });
-  await vi.waitFor(() => expect(screen.getCurrentResult().data).toHaveLength(1));
+  await vi.waitFor(() =>
+    expect(queryClient.getQueryState(lists.queryKey)?.dataUpdateCount).toBe(loads + 1),
+  );
   stop();
   queryClient.clear();
 });

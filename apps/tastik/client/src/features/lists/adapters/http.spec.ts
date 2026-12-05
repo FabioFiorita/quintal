@@ -5,6 +5,7 @@ import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { createTastikClient } from "./http.ts";
 import type { TastikClientSources } from "./local.ts";
 import { testTastikSharing } from "./sharing-testing.ts";
+import { testAttachments } from "./attachments-testing.ts";
 import { testTastikClient } from "./testing.ts";
 
 const url = "http://tastik.test";
@@ -55,6 +56,14 @@ testTastikSharing("HTTP clients sharing through local D1", async (nextSources) =
     async unverified(email) {
       return { client: await signedIn(email), verify: () => verify(email) };
     },
+    async lapse(person, stillSubscribed) {
+      server.store.subscribeEveryone = false;
+      for (const client of stillSubscribed) {
+        const session = await client.session();
+        server.store.subscribe(session!.account.id);
+      }
+      await person.subscription();
+    },
   };
 });
 
@@ -89,6 +98,12 @@ test("an invitation emails the invitee once, in the inviter's language, with the
   expect(server.invitationsTo("cora@example.com")).toEqual([
     expect.objectContaining({ locale: "en", subject: 'Ana shared "Feira" with you on Tastik' }),
   ]);
+});
+
+testAttachments("HTTP attachments with local D1 and R2", async (nextSources) => {
+  sources = nextSources;
+  await server.reset();
+  return signedIn("owner@example.com");
 });
 
 test("each account sees only its own lists", async () => {

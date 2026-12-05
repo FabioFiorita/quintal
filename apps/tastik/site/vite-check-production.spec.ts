@@ -4,6 +4,9 @@ import { describe, expect, it } from "vitest";
 import { localModulesIn, releaseProblem } from "./vite-check-production.ts";
 
 const local = fileURLToPath(new URL("./src/integrations/analytics/local.ts", import.meta.url));
+const localErrors = fileURLToPath(
+  import.meta.resolve("@quintal/integrations/error-reporting/local"),
+);
 const posthog = fileURLToPath(new URL("./src/integrations/analytics/posthog.ts", import.meta.url));
 
 describe("the release build check", () => {
@@ -23,6 +26,16 @@ describe("the release build check", () => {
       "site.css": { type: "asset" as const },
     };
     expect(localModulesIn(bundle)).toEqual([local]);
+  });
+
+  it("finds the shared local error reporting in the bundle", () => {
+    const bundle = {
+      "island.js": {
+        type: "chunk" as const,
+        modules: { [localErrors]: { renderedLength: 120 }, [posthog]: { renderedLength: 900 } },
+      },
+    };
+    expect(localModulesIn(bundle)).toEqual([localErrors]);
   });
 
   it("passes a bundle where the local integration was left out", () => {

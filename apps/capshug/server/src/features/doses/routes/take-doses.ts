@@ -2,8 +2,8 @@ import { takeDosesSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { takeDoses } from "../domain.ts";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
-import { doseChangesResponse, dosesContext } from "./shared.ts";
+import { errorResponses, medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
+import { doseChangesResponse } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -23,5 +23,5 @@ const route = createRoute({
 
 export const takeDosesRoute = medicineRoutes().openapi(route, async (context) => {
   const { doses, takenAt } = context.req.valid("json");
-  return context.json(await takeDoses(await dosesContext(context), doses, takenAt), 200);
+  return context.json(await takeDoses(await medicinesContext(context), doses, takenAt), 200);
 });

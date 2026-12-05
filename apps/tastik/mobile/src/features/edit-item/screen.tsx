@@ -2,6 +2,7 @@ import {
   TastikApiError,
   useCreateItem,
   useDeleteItem,
+  useEditConflict,
   useList,
   useNewId,
   useUpdateItem,
@@ -23,6 +24,7 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { ItemMenu } from "../list/item-menu.tsx";
+import { ItemAttachments } from "./attachments.tsx";
 import { TagField } from "../tags/tag-field.tsx";
 import { problemMessage } from "../lists/problems.ts";
 import { draftFields, draftOf, nextDraft, type DraftProblem, type ItemDraft } from "./draft.ts";
@@ -195,20 +197,16 @@ function EditItemForm({
   tags: readonly Tag[];
 }) {
   const updateItem = useUpdateItem();
-  const [changedElsewhere, setChangedElsewhere] = useState(false);
-  const [revision, setRevision] = useState(0);
+  const conflict = useEditConflict();
   return (
     <ItemEditor
-      key={`${revision}-${changedElsewhere ? item.version : ""}`}
+      key={conflict.formKey(item.version)}
       updateItem={updateItem}
       item={item}
       listKind={listKind}
       tags={tags}
-      changedElsewhere={changedElsewhere}
-      onChangedElsewhere={() => {
-        setChangedElsewhere(true);
-        setRevision((current) => current + 1);
-      }}
+      changedElsewhere={conflict.changedElsewhere}
+      onChangedElsewhere={conflict.reload}
     />
   );
 }
@@ -305,6 +303,7 @@ function ItemEditor({
           onChange={setDraft}
           onSubmit={save}
         />
+        <ItemAttachments listId={item.listId} itemId={item.id} />
         <Button label={t("list.save")} onPress={save} disabled={updateItem.isPending} />
         <SaveProblem problem={problem} />
         <Button

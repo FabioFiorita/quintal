@@ -7,19 +7,20 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { createTastikRouter, TastikWeb } from "./app.tsx";
 import { createLocalAnalytics } from "./integrations/analytics/local.ts";
-import { createLocalErrorReporting } from "./integrations/error-reporting/local.ts";
+import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import { errorContextSchema } from "./integrations/error-reporting/reports.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.ts";
 
 describe.each([1280, 320])("the app shell at %i pixels", (width) => {
   let analytics: ReturnType<typeof createLocalAnalytics>;
-  let errors: ReturnType<typeof createLocalErrorReporting>;
+  let errors: ReturnType<typeof createLocalErrorReporting<typeof errorContextSchema>>;
   let root: Root;
   let container: HTMLDivElement;
 
   beforeEach(async () => {
     await page.viewport(width, 760);
     analytics = createLocalAnalytics();
-    errors = createLocalErrorReporting();
+    errors = createLocalErrorReporting(errorContextSchema);
     container = document.createElement("div");
     document.body.append(container);
     root = createRoot(container);

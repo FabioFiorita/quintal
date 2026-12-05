@@ -190,6 +190,49 @@ export function testCapshugMedicines(
       expect(await client.listMedicines()).toEqual([edited]);
     });
 
+    test("ADD-8: an injection counts injections by default or insulin units when chosen, and keeps its unit through edits", async () => {
+      const counted = await client.createMedicine(medicine({ name: "Ozempic", form: "injection" }));
+      expect(counted).toMatchObject({ form: "injection", unit: "count" });
+      const insulin = await client.createMedicine(
+        medicine({ name: "Lantus", form: "injection", unit: "iu" }),
+      );
+      expect(insulin).toMatchObject({ form: "injection", unit: "iu" });
+
+      const renamed = await client.updateMedicine(insulin.id, {
+        version: 1,
+        name: "Lantus Solostar",
+      });
+      expect(renamed).toMatchObject({ name: "Lantus Solostar", unit: "iu" });
+      const sameForm = await client.updateMedicine(insulin.id, { version: 2, form: "injection" });
+      expect(sameForm).toMatchObject({ unit: "iu" });
+      const toCount = await client.updateMedicine(insulin.id, { version: 3, unit: "count" });
+      expect(toCount).toMatchObject({ form: "injection", unit: "count" });
+      const toUnits = await client.updateMedicine(insulin.id, { version: 4, unit: "iu" });
+      expect(toUnits).toMatchObject({ unit: "iu" });
+      const toLiquid = await client.updateMedicine(insulin.id, { version: 5, form: "liquid" });
+      expect(toLiquid).toMatchObject({ form: "liquid", unit: "ml" });
+    });
+
+    test("ADD-8: a unit the form doesn't allow is invalid input, and nothing changes", async () => {
+      await rejectsWith(
+        client.createMedicine(medicine({ form: "pill", unit: "iu" })),
+        400,
+        "invalid_input",
+      );
+      const injection = await client.createMedicine(medicine({ form: "injection" }));
+      await rejectsWith(
+        client.updateMedicine(injection.id, { version: 1, form: "pill", unit: "iu" }),
+        400,
+        "invalid_input",
+      );
+      await rejectsWith(
+        client.updateMedicine(injection.id, { version: 1, unit: "ml" }),
+        400,
+        "invalid_input",
+      );
+      expect(await client.listMedicines()).toEqual([injection]);
+    });
+
     test("a changed time starts a new revision of the schedule; a new label keeps it", async () => {
       const series = client.newId();
       const made = await client.createMedicine(medicine({ schedules: [daily(series, ["08:00"])] }));

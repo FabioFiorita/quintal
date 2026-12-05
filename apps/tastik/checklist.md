@@ -311,7 +311,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-7 Duplicate an item
 
-- Does: Copies every field. A ticked item's copy starts unticked; Done cards stay Done.
+- Does: Copies every field except attachments, which stay with the original. A ticked item's copy starts unticked; Done cards stay Done.
 - Surfaces: web, ios, desktop, server
 - Check: duplicate a ticked item → a new unticked row with the same fields.
 
@@ -544,7 +544,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ATT-3 See an item's attachments
 
-- Does: Name, type, size and who added it.
+- Does: Name, size and who added it. The type shows as an image or file icon and the name's extension.
 - Surfaces: web, ios, desktop, server
 - Check: an item with 2 files → both are listed with their sizes and who added them.
 

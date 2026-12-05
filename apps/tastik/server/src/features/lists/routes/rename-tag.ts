@@ -23,5 +23,8 @@ const route = createRoute({
 export const renameTagRoute = listRoutes().openapi(route, async (context) => {
   const { listId, tagId } = context.req.valid("param");
   const input = context.req.valid("json");
-  return context.json(await renameTag(await listsContext(context), listId, tagId, input), 200);
+  return context.json(
+    await renameTag(await listsContext(context, "change"), listId, tagId, input),
+    200,
+  );
 });

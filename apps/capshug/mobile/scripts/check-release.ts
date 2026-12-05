@@ -7,21 +7,25 @@ checkPhoneRelease({
     EXPO_PUBLIC_CAPSHUG_SERVER: "https://capshug.invalid",
   },
   includes: [
-    "mobile/src/integrations/analytics/posthog.ts",
-    "mobile/src/integrations/error-reporting/posthog.ts",
+    "integrations/src/mobile/posthog.ts",
     "node_modules/posthog-react-native/dist/posthog-rn.js",
     "integrations/src/mobile/error-reporting.ts",
+    "integrations/src/error-reporting/reports.ts",
     "client/src/features/medicines/adapters/http.ts",
     "auth/src/client/adapters/http.ts",
   ],
   excludes: [
     "mobile/src/development.ts",
     "integrations/src/mobile/local.ts",
+    "integrations/src/error-reporting/local.ts",
     "client/src/features/medicines/adapters/local.ts",
+    "server/domain.ts",
+    "server/src/features/doses/domain.ts",
+    "server/src/features/medicines/domain.ts",
     "api/src/client/local.ts",
     "auth/src/client/adapters/local.ts",
   ],
 });
 console.log(
-  "Verified the Android release bundle includes PostHog and the server client and excludes the local adapters.",
+  "Verified the Android release bundle includes PostHog and the server client and excludes the local adapters and the server's domain code.",
 );

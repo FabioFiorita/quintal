@@ -1,6 +1,5 @@
 import type { PurchasesUserId } from "@tastik/client";
-
-export type PlanPeriod = "yearly" | "weekly";
+import type { PlanPeriod } from "./periods.ts";
 
 export interface Plan {
   id: string;

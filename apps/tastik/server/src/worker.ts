@@ -10,6 +10,9 @@ import { durableListRooms } from "./features/live/room.ts";
 import { openLiveSocket } from "./features/live/socket.ts";
 import { resendInvitationEmails } from "./features/sharing/email.ts";
 import { sharingStore } from "./features/sharing/store.ts";
+import { r2Files } from "./features/attachments/files.ts";
+import { attachmentStore } from "./features/attachments/store.ts";
+import { removeDeletedFiles } from "./features/attachments/job.ts";
 
 export { ListRoom } from "./features/live/room.ts";
 
@@ -53,7 +56,9 @@ export default {
       lists,
       sharing: sharingStore(env.DB),
       sendInvitation: resendInvitationEmails(env.RESEND_API_KEY, origin),
-      now,
+      attachments: attachmentStore(env.DB),
+      files: r2Files(env.FILES),
+            now,
       rooms,
       liveSecret: env.BETTER_AUTH_SECRET,
       accountId: auth.accountId,
@@ -61,5 +66,8 @@ export default {
       subscriptions: subscriptionStore(env.DB),
       revenueCat,
     });
+  },
+  async scheduled(_controller, env) {
+    await removeDeletedFiles({ store: attachmentStore(env.DB), files: r2Files(env.FILES) });
   },
 } satisfies ExportedHandler<Env>;

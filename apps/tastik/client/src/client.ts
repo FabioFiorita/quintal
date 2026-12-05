@@ -1,6 +1,7 @@
 import type { AccountClient } from "@quintal/auth/client";
 import type { Subscription, SubscriptionManagement } from "@quintal/subscriptions/contracts";
 import type {
+  Attachment,
   CreateItem,
   CreateList,
   Item,
@@ -25,6 +26,12 @@ import type {
   Invite,
   ReceivedInvitation,
 } from "@tastik/contracts";
+
+export interface NewAttachment {
+  id: string;
+  name: string;
+  file: Blob;
+}
 
 export interface ListWatch {
   changed(): void;
@@ -62,6 +69,14 @@ export interface TastikClient extends AccountClient {
   removeCollaborator(listId: string, accountId: string): Promise<void>;
   leaveList(listId: string): Promise<void>;
   stopSharing(listId: string): Promise<void>;
+  addAttachment(listId: string, itemId: string, input: NewAttachment): Promise<Attachment>;
+  attachmentFile(
+    listId: string,
+    itemId: string,
+    attachmentId: string,
+    signal?: AbortSignal,
+  ): Promise<Blob>;
+  deleteAttachment(listId: string, itemId: string, attachmentId: string): Promise<void>;
   subscription(signal?: AbortSignal): Promise<Subscription>;
   subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
 }

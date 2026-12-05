@@ -13,6 +13,8 @@ import { listsQueryOptions } from "../lists.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
 import type { TastikClientSources } from "./local.ts";
 
+export { testFileTransport, type FileServer } from "./file-transport-testing.ts";
+
 export const testLimits = {
   listsPerAccount: 5,
   itemsPerList: 5,
@@ -79,6 +81,7 @@ export function testTastikClient(
         ...list,
         items: [],
         tags: [],
+        attachments: [],
         preferences: { showCompleted: true, itemSort: { by: "manual", ascending: true } },
         members: [
           {

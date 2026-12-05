@@ -13,7 +13,6 @@ const route = createRoute({
       content: { "application/json": { schema: liveTicketSchema } },
     },
     401: errorResponses[401],
-    402: errorResponses[402],
     404: errorResponses[404],
     503: errorResponses[503],
   },
@@ -22,7 +21,7 @@ const route = createRoute({
 export const liveTicketRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const ticket = await liveTicket(
-    { ...(await listsContext(context)), liveSecret: context.env.liveSecret },
+    { ...(await listsContext(context, "read")), liveSecret: context.env.liveSecret },
     listId,
   );
   context.header("cache-control", "no-store");

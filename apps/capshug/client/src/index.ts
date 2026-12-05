@@ -15,7 +15,7 @@ export {
   type CapshugQueryClientOptions,
 } from "./features/offline/query-client.ts";
 export { keepOffline, type OfflineStorage } from "./features/offline/persist.ts";
-export { changesSending, useIsOffline } from "@quintal/api/client";
+export { changesSending, useEditConflict, useIsOffline } from "@quintal/api/client";
 export {
   archiveMedicineMutationOptions,
   restoreMedicineMutationOptions,
