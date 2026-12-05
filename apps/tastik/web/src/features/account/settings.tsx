@@ -9,7 +9,6 @@ import {
 } from "@tastik/client";
 import { siteLegalLinks, siteOrigin } from "@tastik/i18n/site";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { cn } from "cn";
 import { useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
@@ -79,10 +78,9 @@ export function AccountTabs({ orientation }: { orientation: "vertical" | "horizo
   const vertical = orientation === "vertical";
   return (
     <TabsList
-      className={cn(
-        "w-full rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto",
-        vertical ? "items-stretch gap-1" : "flex gap-0.5 border-b pb-2 md:gap-1",
-      )}
+      className={`w-full rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto ${
+        vertical ? "items-stretch gap-1" : "flex gap-0.5 border-b pb-2 md:gap-1"
+      }`}
     >
       {accountSections.map((section) => {
         const Icon = sectionIcons[section];
@@ -90,12 +88,11 @@ export function AccountTabs({ orientation }: { orientation: "vertical" | "horizo
           <TabsTrigger
             key={section}
             value={section}
-            className={cn(
-              "rounded-md text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground data-[selected]:bg-sidebar-accent data-[selected]:text-sidebar-accent-foreground dark:text-muted-foreground dark:data-[selected]:border-transparent dark:data-[selected]:bg-sidebar-accent",
+            className={`rounded-md text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground data-[selected]:bg-sidebar-accent data-[selected]:text-sidebar-accent-foreground dark:text-muted-foreground dark:data-[selected]:border-transparent dark:data-[selected]:bg-sidebar-accent ${
               vertical
                 ? "h-9 justify-start gap-2.5 px-2.5"
-                : "h-auto min-w-0 flex-auto flex-col gap-1 px-1 py-2 text-xs md:flex-row md:gap-2 md:px-2 md:text-sm",
-            )}
+                : "h-auto min-w-0 flex-auto flex-col gap-1 px-1 py-2 text-xs md:flex-row md:gap-2 md:px-2 md:text-sm"
+            }`}
           >
             <Icon aria-hidden="true" />
             <span className="max-w-full truncate">{t(sectionLabels[section])}</span>
@@ -132,7 +129,7 @@ export function AccountPanels() {
 export function LegalLinks({ className }: { className?: string }) {
   const { t, locale } = useLanguage();
   return (
-    <nav aria-label={t("account.legal")} className={cn("flex flex-wrap gap-x-4", className)}>
+    <nav aria-label={t("account.legal")} className={`flex flex-wrap gap-x-4 ${className ?? ""}`}>
       {siteLegalLinks(locale).map(({ label, path }) => (
         <a
           key={path}
