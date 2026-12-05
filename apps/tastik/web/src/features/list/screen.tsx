@@ -159,7 +159,7 @@ function ListCanvas({ listId }: { listId: string }) {
           </p>
         ) : null}
         {selected !== null ? (
-          <div className="px-4 pt-3 pb-2">
+          <div className="px-4 pt-3 pb-3">
             <SelectionBar
               list={detail}
               pool={pool}
@@ -260,7 +260,7 @@ function ListCanvas({ listId }: { listId: string }) {
           </div>
         )}
         {showTotal ? (
-          <p className="mx-4 mt-2 flex items-baseline justify-between border-t pt-3 font-heading text-xl font-semibold">
+          <p className="mx-4 flex items-baseline justify-between pt-4 font-heading text-xl font-semibold">
             <span>{t("try.total")}</span>
             <RollingNumber value={total} text={number(total)} className="text-primary" />
           </p>

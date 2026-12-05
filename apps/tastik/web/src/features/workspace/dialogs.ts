@@ -1,7 +1,9 @@
 import type { ListView } from "@tastik/client";
 import { createContext, useContext } from "react";
 
-export type AccountSection = "account" | "assistants";
+export const accountSections = ["profile", "security", "assistants", "subscription"] as const;
+
+export type AccountSection = (typeof accountSections)[number];
 
 export interface WorkspaceDialogs {
   readonly openSearch: () => void;

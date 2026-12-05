@@ -50,91 +50,93 @@ export function SelectionBar({
         ),
     );
 
-  const selectAll = (
+  const actions = [
     <Button
-      variant="ghost"
+      key="complete"
+      variant="outline"
       size="sm"
       type="button"
-      onClick={() => onSelectedChange(pool.map((item) => item.id))}
+      disabled={none}
+      onClick={() => act({ action: "complete", itemIds })}
     >
-      {t("bulk.selectAll")}
-    </Button>
-  );
+      {t("bulk.complete")}
+    </Button>,
+    <Button
+      key="reopen"
+      variant="outline"
+      size="sm"
+      type="button"
+      disabled={none}
+      onClick={() => act({ action: "reopen", itemIds })}
+    >
+      {t("bulk.reopen")}
+    </Button>,
+    <Button
+      key="duplicate"
+      variant="outline"
+      size="sm"
+      type="button"
+      disabled={none}
+      onClick={() => (hasFiles ? setLeavingFiles(true) : void duplicate())}
+    >
+      {t("item.duplicate")}
+    </Button>,
+    list.tags.length === 0 ? null : (
+      <DropdownMenu key="tag">
+        <DropdownMenuTrigger
+          disabled={none}
+          render={<Button variant="outline" size="sm" type="button" />}
+        >
+          {t("editItem.tag")}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-auto">
+          {list.tags.map((tag) => (
+            <DropdownMenuItem
+              key={tag.id}
+              onSelect={() => act({ action: "tag", itemIds, tagId: tag.id })}
+            >
+              {tag.name}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => act({ action: "tag", itemIds, tagId: null })}>
+            {t("bulk.clearTag")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ),
+    <Button
+      key="delete"
+      variant="destructive"
+      size="sm"
+      type="button"
+      disabled={none}
+      className={list.tags.length === 0 ? "md:ml-auto" : "col-span-2 md:col-span-1 md:ml-auto"}
+      onClick={() => setDeleting(true)}
+    >
+      {t("item.delete")}
+    </Button>,
+  ];
 
   return (
-    <div className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <p aria-live="polite" className="font-medium">
+    <div className="grid gap-3">
+      <div className="flex min-h-8 items-center gap-2">
+        <p aria-live="polite" className="mr-auto truncate font-medium tabular-nums">
           {t("bulk.count", { selected: count })}
         </p>
-        <div className="hidden sm:contents">{selectAll}</div>
-        <Button size="sm" type="button" className="ml-auto" onClick={onFinish}>
+        <Button
+          variant="ghost"
+          size="sm"
+          type="button"
+          onClick={() => onSelectedChange(pool.map((item) => item.id))}
+        >
+          {t("bulk.selectAll")}
+        </Button>
+        <Button size="sm" type="button" onClick={onFinish}>
           {t("bulk.finish")}
         </Button>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="contents sm:hidden">{selectAll}</div>
-        <Button
-          variant="outline"
-          size="sm"
-          type="button"
-          disabled={none}
-          onClick={() => act({ action: "complete", itemIds })}
-        >
-          {t("bulk.complete")}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          type="button"
-          disabled={none}
-          onClick={() => act({ action: "reopen", itemIds })}
-        >
-          {t("bulk.reopen")}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          type="button"
-          disabled={none}
-          onClick={() => (hasFiles ? setLeavingFiles(true) : void duplicate())}
-        >
-          {t("item.duplicate")}
-        </Button>
-        {list.tags.length === 0 ? null : (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              disabled={none}
-              render={<Button variant="outline" size="sm" type="button" />}
-            >
-              {t("editItem.tag")}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-auto">
-              {list.tags.map((tag) => (
-                <DropdownMenuItem
-                  key={tag.id}
-                  onSelect={() => act({ action: "tag", itemIds, tagId: tag.id })}
-                >
-                  {tag.name}
-                </DropdownMenuItem>
-              ))}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => act({ action: "tag", itemIds, tagId: null })}>
-                {t("bulk.clearTag")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-        <Button
-          variant="destructive"
-          size="sm"
-          type="button"
-          disabled={none}
-          onClick={() => setDeleting(true)}
-        >
-          {t("item.delete")}
-        </Button>
-      </div>
+      <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center">{actions}</div>
       <Confirm
         open={deleting}
         onOpenChange={setDeleting}
@@ -176,8 +178,8 @@ export function SelectableRow({
   const done = item.kind === "kanban" ? item.stage === "done" : item.done;
 
   return (
-    <li className="border-b last:border-b-0">
-      <label className="flex min-h-14 cursor-pointer items-center gap-3 py-1.5">
+    <li className="border-b">
+      <label className="flex min-h-12 cursor-pointer items-center gap-3 px-4 py-1.5 transition-colors hover:bg-muted/50">
         <Checkbox
           className="size-5"
           checked={selected}

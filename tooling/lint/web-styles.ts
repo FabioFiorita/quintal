@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, relative } from "node:path/posix";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { dirname, join, relative } from "node:path/posix";
 import { browserParts, webUiParts } from "./app-parts.ts";
 import { classProblems, hasMarkupArrow, uiMessages } from "./ui-patterns.ts";
 
@@ -154,7 +154,101 @@ function sharedSourceProblems(path: string, nodes: Node[]): Problem[] {
   return covered ? [] : [{ path, line: 1, message: sharedSourceMessage(source) }];
 }
 
-export function stylesheetProblems(path: string, source: string): Problem[] {
+export function keyframesCollisionMessage(name: string, specifier: string) {
+  return `@keyframes ${name} replaces the @keyframes ${name} that "${specifier}" defines, because the stylesheet's own definition comes later, so every class from "${specifier}" that plays it plays this animation instead. tw-animate-css's animate-in, for example, plays enter on dialog backdrops, menus and tooltips. Give this animation a name of its own, such as rise, and rename its --animate-* token and the classes that use it.`;
+}
+
+function keyframesBlocks(nodes: readonly Node[]): { name: string; line: number }[] {
+  return nodes.flatMap((node) => {
+    if (node.kind === "statement") return [];
+    const name = /^@keyframes\s+(\S+)$/.exec(node.prelude)?.[1];
+    return name === undefined
+      ? keyframesBlocks(node.children)
+      : [{ name, line: node.line }, ...keyframesBlocks(node.children)];
+  });
+}
+
+function importSpecifiers(nodes: readonly Node[]): string[] {
+  return nodes.flatMap((node) => {
+    if (node.kind !== "statement") return [];
+    const specifier = /^@import\s+["']([^"']+)["']/.exec(node.text)?.[1];
+    return specifier === undefined ? [] : [specifier];
+  });
+}
+
+function styleExport(entry: unknown): string | undefined {
+  if (typeof entry === "string") return entry.endsWith(".css") ? entry : undefined;
+  if (typeof entry !== "object" || entry === null) return undefined;
+  const conditions = entry as Record<string, unknown>;
+  return styleExport(conditions["style"]) ?? styleExport(conditions["default"]);
+}
+
+export function resolveStylesheet(from: string, specifier: string): string | undefined {
+  if (specifier.startsWith(".")) {
+    const path = join(dirname(from), specifier);
+    return existsSync(path) ? realpathSync(path) : undefined;
+  }
+  const parts = specifier.split("/");
+  const name = specifier.startsWith("@") ? parts.slice(0, 2).join("/") : (parts[0] ?? "");
+  const subpath = `.${specifier.slice(name.length)}`;
+  for (let directory = dirname(from); ; directory = dirname(directory)) {
+    const root = join(directory, "node_modules", name);
+    const manifestPath = join(root, "package.json");
+    if (existsSync(manifestPath)) {
+      const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
+        exports?: Record<string, unknown>;
+        style?: string;
+      };
+      const target =
+        styleExport(manifest.exports?.[subpath]) ??
+        (subpath === "." ? manifest.style : subpath.endsWith(".css") ? subpath : undefined);
+      const path = target === undefined ? undefined : join(root, target);
+      return path !== undefined && existsSync(path) ? realpathSync(path) : undefined;
+    }
+    if (directory === "/" || directory === "." || directory === "") return undefined;
+  }
+}
+
+export function importedKeyframes(
+  path: string,
+  source: string,
+  resolve: (from: string, specifier: string) => string | undefined = resolveStylesheet,
+): Map<string, string> {
+  const names = new Map<string, string>();
+  const visited = new Set<string>();
+  const visit = (from: string, nodes: readonly Node[], specifier: string | undefined) => {
+    for (const next of importSpecifiers(nodes)) {
+      const file = resolve(from, next);
+      if (file === undefined || visited.has(file)) continue;
+      visited.add(file);
+      const imported = parseStylesheet(readFileSync(file, "utf8"));
+      for (const { name } of keyframesBlocks(imported))
+        if (!names.has(name)) names.set(name, specifier ?? next);
+      visit(file, imported, specifier ?? next);
+    }
+  };
+  visit(path, parseStylesheet(source), undefined);
+  return names;
+}
+
+function keyframesCollisionProblems(
+  path: string,
+  nodes: readonly Node[],
+  imported: ReadonlyMap<string, string>,
+): Problem[] {
+  return keyframesBlocks(nodes).flatMap(({ name, line }) => {
+    const specifier = imported.get(name);
+    return specifier === undefined
+      ? []
+      : [{ path, line, message: keyframesCollisionMessage(name, specifier) }];
+  });
+}
+
+export function stylesheetProblems(
+  path: string,
+  source: string,
+  imported: ReadonlyMap<string, string> = new Map(),
+): Problem[] {
   const nodes = parseStylesheet(source);
   if (!importsTailwind(path, nodes)) return [{ path, line: 1, message: webStyleMessage }];
   return [
@@ -163,6 +257,7 @@ export function stylesheetProblems(path: string, source: string): Problem[] {
       .filter((node) => !allowedEntryNode(node))
       .map((node) => ({ path, line: node.line, message: webStyleMessage })),
     ...reducedMotionProblems(path, source),
+    ...keyframesCollisionProblems(path, nodes, imported),
   ];
 }
 
@@ -193,16 +288,18 @@ export function templateProblems(path: string, source: string): Problem[] {
   });
 }
 
-export function webStyleProblems(files: readonly { path: string; source: string }[]): Problem[] {
+export function webStyleProblems(
+  files: readonly { path: string; source: string; imported?: ReadonlyMap<string, string> }[],
+): Problem[] {
   const problems: Problem[] = [];
   const entries = new Map<string, string>();
-  for (const { path, source } of files) {
+  for (const { path, source, imported } of files) {
     if (path.endsWith(".astro")) {
       problems.push(...templateProblems(path, source));
       continue;
     }
     const app = path.split("/").slice(0, 3).join("/");
-    const found = stylesheetProblems(path, source);
+    const found = stylesheetProblems(path, source, imported);
     const entry = entries.get(app);
     if (found.length === 0 && entry !== undefined && entry !== path) {
       problems.push({
@@ -228,7 +325,12 @@ if (import.meta.main) {
     .filter((path) => isWebStylePath(path) && existsSync(path))
     .sort();
   const problems = webStyleProblems(
-    paths.map((path) => ({ path, source: readFileSync(path, "utf8") })),
+    paths.map((path) => {
+      const source = readFileSync(path, "utf8");
+      return path.endsWith(".css")
+        ? { path, source, imported: importedKeyframes(path, source) }
+        : { path, source };
+    }),
   );
   for (const problem of problems)
     console.error(`${problem.path}:${problem.line}: ${problem.message}`);

@@ -1,6 +1,11 @@
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import {
+  importedKeyframes,
   isWebStylePath,
+  keyframesCollisionMessage,
   sharedSourceMessage,
   stylesheetProblems,
   templateProblems,
@@ -208,6 +213,80 @@ const eyebrow = "uppercase tracking-widest";
       [6, uiMessages.edgeStripes],
       [7, uiMessages.labelArrows],
     ]);
+  });
+
+  test("reject keyframes that replace ones an imported stylesheet defines, such as tw-animate-css's enter", () => {
+    const theme = "apps/tastik/web/src/theme.css";
+    const imported = new Map([
+      ["enter", "tw-animate-css"],
+      ["exit", "tw-animate-css"],
+      ["spin", "tailwindcss"],
+    ]);
+    const planted = webEntry.replace(
+      "  @keyframes arrive {",
+      "  @keyframes enter {\n    from { opacity: 0; }\n  }\n\n  @keyframes arrive {",
+    );
+    expect(stylesheetProblems(theme, planted, imported)).toEqual([
+      { path: theme, line: 27, message: keyframesCollisionMessage("enter", "tw-animate-css") },
+    ]);
+    expect(keyframesCollisionMessage("enter", "tw-animate-css")).toMatch(/such as rise/);
+    const renamed = planted.replace("@keyframes enter {", "@keyframes rise {");
+    expect(stylesheetProblems(theme, renamed, imported)).toEqual([]);
+  });
+
+  test("find the keyframes an entry imports, through packages and the product theme", () => {
+    const root = mkdtempSync(join(tmpdir(), "quintal-web-styles-"));
+    try {
+      const write = (path: string, source: string) => {
+        mkdirSync(join(root, path, ".."), { recursive: true });
+        writeFileSync(join(root, path), source);
+      };
+      write(
+        "node_modules/tw-animate-css/package.json",
+        JSON.stringify({ exports: { ".": { style: "./dist/tw-animate.css" } } }),
+      );
+      write(
+        "node_modules/tw-animate-css/dist/tw-animate.css",
+        "@theme inline {\n  @keyframes enter {\n    from { opacity: 0; }\n  }\n}\n@keyframes exit {\n  to { opacity: 0; }\n}\n",
+      );
+      write("node_modules/tailwindcss/package.json", JSON.stringify({ style: "index.css" }));
+      write(
+        "node_modules/tailwindcss/index.css",
+        "@keyframes spin {\n  to { rotate: 1turn; }\n}\n",
+      );
+      write(
+        "apps/tastik/web/package.json",
+        JSON.stringify({ exports: { "./theme.css": "./src/theme.css" } }),
+      );
+      const themeSource = '@import "tailwindcss";\n@import "tw-animate-css";\n';
+      write("apps/tastik/web/src/theme.css", themeSource);
+      mkdirSync(join(root, "apps/tastik/site/node_modules/@tastik"), { recursive: true });
+      symlinkSync(
+        join(root, "apps/tastik/web"),
+        join(root, "apps/tastik/site/node_modules/@tastik/web"),
+      );
+      expect(importedKeyframes(join(root, "apps/tastik/web/src/theme.css"), themeSource)).toEqual(
+        new Map([
+          ["spin", "tailwindcss"],
+          ["enter", "tw-animate-css"],
+          ["exit", "tw-animate-css"],
+        ]),
+      );
+      expect(
+        importedKeyframes(
+          join(root, "apps/tastik/site/src/styles/site.css"),
+          '@import "@tastik/web/theme.css";\n',
+        ),
+      ).toEqual(
+        new Map([
+          ["spin", "@tastik/web/theme.css"],
+          ["enter", "@tastik/web/theme.css"],
+          ["exit", "@tastik/web/theme.css"],
+        ]),
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   test("check every stylesheet and Astro template in a web app's src, at any depth", () => {

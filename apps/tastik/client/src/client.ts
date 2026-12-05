@@ -51,6 +51,7 @@ export interface ListWatch {
 
 export interface TastikClient extends AccountClient {
   readonly newId: () => string;
+  readonly mcpUrl: string;
   listLists(signal?: AbortSignal): Promise<Lists>;
   getList(listId: string, signal?: AbortSignal): Promise<ListDetail>;
   watchList(listId: string, watch: ListWatch): () => void;

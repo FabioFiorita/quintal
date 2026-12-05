@@ -245,6 +245,7 @@ function canOpen(list: StoredList, accountId: string) {
 }
 
 const localOrigin = "http://tastik.local";
+const mcpUrl = `${localOrigin}/api/mcp`;
 
 export function createLocalTastikClient(options: LocalTastikClientOptions = {}) {
   const now = () => options.now?.() ?? new Date().toISOString();
@@ -306,7 +307,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   function assistantRequest(input: OAuthAuthorizeRequest) {
     const request = parse(oauthAuthorizeRequestSchema, input);
     const client = assistantClients.get(request.client_id);
-    const resource = `${localOrigin}/api/mcp`;
+    const resource = mcpUrl;
     if (
       client?.redirectUri !== request.redirect_uri ||
       (request.resource !== undefined && request.resource !== resource)
@@ -586,6 +587,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
 
   return {
     newId,
+    mcpUrl,
     ai: world.ai,
     ...account.methods,
     ...subscription.methods,

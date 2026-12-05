@@ -54,7 +54,7 @@ export function testConnectedAssistants(
         code_challenge_method: "S256",
         scope,
         state: "state-1",
-        resource: `${setup.origin}/api/mcp`,
+        resource: client.mcpUrl,
       } satisfies OAuthAuthorizeRequest;
       return { request, verifier };
     }
@@ -65,6 +65,10 @@ export function testConnectedAssistants(
       await setup.finishConnecting(request, verifier, redirectTo);
       return redirectTo;
     }
+
+    test("names the address assistants connect to, the one the server accepts", () => {
+      expect(client.mcpUrl).toBe(`${setup.origin}/api/mcp`);
+    });
 
     test("the consent screen sees who asks, where the answer goes and what it asked for", async () => {
       const { request } = await requestFor("Claude", "read write");
