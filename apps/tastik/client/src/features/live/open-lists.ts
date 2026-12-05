@@ -1,4 +1,3 @@
-import { changesSending } from "@quintal/api/client";
 import {
   focusManager,
   onlineManager,
@@ -6,7 +5,7 @@ import {
   type QueryKey,
 } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { itemChange, listKey, listsKey } from "../lists/keys.ts";
+import { listChangesSending, listsKey, refreshListLater, refreshListNow } from "../lists/keys.ts";
 
 interface OpenList {
   stop(): void;
@@ -23,9 +22,8 @@ export function watchOpenLists(queryClient: QueryClient, client: TastikClient) {
   const open = new Map<string, OpenList>();
 
   function refresh(listId: string) {
-    if (changesSending(queryClient, itemChange.mutationKey) > 0) return;
-    void queryClient.invalidateQueries({ queryKey: listKey(listId) });
-    void queryClient.invalidateQueries({ queryKey: listsKey, exact: true });
+    if (listChangesSending(queryClient, listId) > 0) refreshListLater(queryClient, listId);
+    else refreshListNow(queryClient, listId);
   }
 
   function watch(listId: string) {

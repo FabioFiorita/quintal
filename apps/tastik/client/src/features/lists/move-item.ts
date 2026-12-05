@@ -5,9 +5,10 @@ import { useTastikClient } from "../../provider.ts";
 import { counted, moved } from "./items.ts";
 import {
   changeCachedList,
+  isLastChangeTo,
   moveItemChange,
-  refreshAfterItemChange,
-  restoreCachedList,
+  settleListChange,
+  undoListChange,
 } from "./keys.ts";
 
 export interface MoveItemVariables {
@@ -25,10 +26,13 @@ export function moveItemMutationOptions(client: TastikClient) {
       changeCachedList(queryClient, listId, (detail) =>
         counted({ ...detail, items: moved(detail.items, itemId, move) }),
       ),
-    onError: (_error, { listId }, snapshot, { client: queryClient }) =>
-      restoreCachedList(queryClient, listId, snapshot),
-    onSettled: async (_detail, _error, _variables, _snapshot, { client: queryClient }) =>
-      refreshAfterItemChange(queryClient),
+    onError: (_error, { listId }, before, { client: queryClient }) =>
+      undoListChange(queryClient, listId, before),
+    onSuccess: (detail, { listId }, before, { client: queryClient }) => {
+      if (isLastChangeTo(queryClient, listId)) {
+        settleListChange(queryClient, listId, before, () => detail);
+      }
+    },
   });
 }
 

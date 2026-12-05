@@ -2,11 +2,12 @@ import type { UpdateItem } from "@tastik/contracts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
-import { counted, withChanges } from "./items.ts";
+import { counted, withChanges, withSavedItem } from "./items.ts";
 import {
   changeCachedList,
-  refreshAfterItemChange,
-  restoreCachedList,
+  isLastChangeToItem,
+  settleListChange,
+  undoListChange,
   updateItemChange,
 } from "./keys.ts";
 
@@ -30,10 +31,13 @@ export function updateItemMutationOptions(client: TastikClient) {
           ),
         }),
       ),
-    onError: (_error, { listId }, snapshot, { client: queryClient }) =>
-      restoreCachedList(queryClient, listId, snapshot),
-    onSettled: async (_item, _error, _variables, _snapshot, { client: queryClient }) =>
-      refreshAfterItemChange(queryClient),
+    onError: (_error, { listId }, before, { client: queryClient }) =>
+      undoListChange(queryClient, listId, before),
+    onSuccess: (saved, { listId, itemId }, before, { client: queryClient }) => {
+      if (isLastChangeToItem(queryClient, listId, itemId)) {
+        settleListChange(queryClient, listId, before, (detail) => withSavedItem(detail, saved));
+      }
+    },
   });
 }
 

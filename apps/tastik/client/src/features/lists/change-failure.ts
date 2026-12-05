@@ -1,16 +1,8 @@
 import { useMutationState, type MutationState } from "@tanstack/react-query";
 import { useState } from "react";
-import { itemChange, listChange } from "./keys.ts";
+import { changedListId, itemChange, listChange } from "./keys.ts";
 
 type ChangeState = Pick<MutationState, "status" | "error" | "submittedAt" | "variables">;
-
-function changedListId(variables: unknown) {
-  if (typeof variables === "string") return variables;
-  if (typeof variables === "object" && variables !== null && "listId" in variables) {
-    return variables.listId;
-  }
-  return undefined;
-}
 
 export function latestChangeFailure(
   changes: readonly ChangeState[],

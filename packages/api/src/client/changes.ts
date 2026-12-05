@@ -31,7 +31,7 @@ export async function changeCachedQuery<Data>(
   queryKey: QueryKey,
   change: (data: Data) => Data,
 ): Promise<CachedChange<Data>> {
-  await queryClient.cancelQueries({ queryKey });
+  await queryClient.cancelQueries({ queryKey, exact: true });
   const started = startCachedChange(queryClient);
   const previous = queryClient.getQueryData<Data>(queryKey);
   if (previous !== undefined) queryClient.setQueryData(queryKey, change(previous));
