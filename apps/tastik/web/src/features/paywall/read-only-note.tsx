@@ -5,7 +5,7 @@ import { useLanguage } from "../../language.tsx";
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
 
-export function ReadOnlyNote() {
+export function ReadOnlyNote({ className }: { className?: string }) {
   const { t } = useLanguage();
   const signedIn = useSession().data != null;
   const subscription = useQuery({
@@ -15,7 +15,7 @@ export function ReadOnlyNote() {
   const here = useLocation({ select: (location) => location.href });
   if (subscription.data?.active !== false) return null;
   return (
-    <Alert role="status">
+    <Alert role="status" className={className}>
       <AlertDescription>{t("paywall.readOnly")}</AlertDescription>
       <AlertAction>
         <Link to="/subscribe" search={{ next: here }} className={buttonVariants({ size: "sm" })}>

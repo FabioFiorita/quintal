@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { rememberOpenList } from "../../features/lists/last-list.ts";
-import { ListScreen } from "../../features/list/screen.tsx";
+import { rememberOpenList } from "../../../features/lists/last-list.ts";
+import { ListScreen } from "../../../features/list/screen.tsx";
 
-export const Route = createFileRoute("/_signedIn/lists/$listId")({
+export const Route = createFileRoute("/_signedIn/_workspace/lists/$listId")({
   validateSearch: z.object({ item: z.string().optional().catch(undefined) }),
   onEnter: ({ context, params }) => rememberOpenList(context, params.listId),
   component: ListScreen,

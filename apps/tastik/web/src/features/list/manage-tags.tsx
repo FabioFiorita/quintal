@@ -12,18 +12,24 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "../../ui/dialog.tsx";
 import { Input } from "@quintal/ui/shadcn/input";
 import { saveFailure } from "../saving.ts";
 import { NewTagField } from "./new-tag-field.tsx";
 
-export function ManageTags({ list }: { list: ListDetail }) {
+export function ManageTags({
+  list,
+  open,
+  onOpenChange,
+}: {
+  list: ListDetail;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const { t } = useLanguage();
 
   return (
-    <Dialog>
-      <DialogTrigger render={<Button variant="ghost" />}>{t("tags.manage")}</DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>
         <DialogHeader>
           <DialogTitle>{t("tags.title")}</DialogTitle>

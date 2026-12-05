@@ -3,7 +3,7 @@ import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import { Field, FieldContent, FieldLabel, FieldTitle } from "@quintal/ui/shadcn/field";
 import { RadioGroup, RadioGroupItem } from "@quintal/ui/shadcn/radio-group";
 import { useRenderAgainAt, useReportOnce } from "@quintal/ui/web";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, ChevronLeftIcon } from "lucide-react";
 import { useId, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts";
 import {
@@ -193,10 +193,12 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
           <Button
             type="button"
             variant="ghost"
-            size="lg"
+            size="icon-lg"
+            aria-label={copy.back}
+            title={copy.back}
             onClick={() => apply(back(flow, journey, Date.now()))}
           >
-            {copy.back}
+            <ChevronLeftIcon aria-hidden="true" />
           </Button>
         ) : null}
         {ready ? (

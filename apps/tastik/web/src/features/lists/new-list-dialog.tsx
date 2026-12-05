@@ -12,9 +12,14 @@ import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { BusyLabel } from "../../ui/busy-label.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
-import { useShortcut } from "../../ui/shortcuts.ts";
 import { Button } from "@quintal/ui/shadcn/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@quintal/ui/shadcn/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../ui/dialog.tsx";
 import { Input } from "@quintal/ui/shadcn/input";
 import { ToggleGroup, ToggleGroupItem } from "@quintal/ui/shadcn/toggle-group";
 import { aiFailure, saveFailure } from "../saving.ts";
@@ -22,7 +27,13 @@ import { aiFailure, saveFailure } from "../saving.ts";
 const ways = ["name", "describe"] as const;
 type Way = (typeof ways)[number];
 
-export function CreateListForm() {
+export function NewListDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const { t, locale } = useLanguage();
   const { analytics } = useIntegrations();
   const navigate = useNavigate();
@@ -33,12 +44,12 @@ export function CreateListForm() {
   const [name, setName] = useState("");
   const [described, setDescribed] = useState("");
   const field = useRef<HTMLInputElement>(null);
-  useShortcut("n", () => field.current?.focus());
   const [kind, setKind] = useState<ListKind>("simple");
   const [invalid, setInvalid] = useState(false);
   const pending = creation.isPending || description.isPending;
 
-  function open(list: { id: string; kind: ListKind }) {
+  function show(list: { id: string; kind: ListKind }) {
+    onOpenChange(false);
     analytics.listCreated(list.kind);
     void navigate({ to: "/lists/$listId", params: { listId: list.id } });
   }
@@ -52,7 +63,7 @@ export function CreateListForm() {
       description.mutate(parsed.data, {
         onSuccess: (list) => {
           setDescribed("");
-          open(list);
+          show(list);
         },
       });
       return;
@@ -66,7 +77,7 @@ export function CreateListForm() {
     creation.mutate(parsed.data, {
       onSuccess: (list) => {
         setName("");
-        open(list);
+        show(list);
       },
     });
   }
@@ -81,27 +92,29 @@ export function CreateListForm() {
         : undefined;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2 id="new-list">{t("lists.new")}</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-md"
+        closeLabel={t("app.close")}
+        initialFocus={() => field.current}
+      >
+        <DialogHeader>
+          <DialogTitle id="new-list">{t("lists.new")}</DialogTitle>
+        </DialogHeader>
         <form noValidate onSubmit={submit} aria-labelledby="new-list" className="grid gap-4">
           <ToggleGroup
             aria-label={t("lists.new")}
             value={[way]}
             deselectable={false}
             variant="outline"
-            className="w-full sm:w-fit"
+            className="w-full"
             onValueChange={(next) => {
               const chosen = ways.find((option) => option === next[0]);
               if (chosen) setWay(chosen);
             }}
           >
             {ways.map((option) => (
-              <ToggleGroupItem key={option} value={option} className="flex-1 sm:flex-none">
+              <ToggleGroupItem key={option} value={option} className="flex-1">
                 {t(option === "name" ? "lists.nameIt" : "lists.describeIt")}
               </ToggleGroupItem>
             ))}
@@ -109,7 +122,6 @@ export function CreateListForm() {
           {way === "describe" ? (
             <Input
               ref={field}
-              aria-keyshortcuts="N"
               value={described}
               readOnly={description.isPending}
               onChange={(event) => {
@@ -124,7 +136,6 @@ export function CreateListForm() {
             <>
               <Input
                 ref={field}
-                aria-keyshortcuts="N"
                 value={name}
                 onChange={(event) => {
                   setName(event.currentTarget.value);
@@ -154,13 +165,13 @@ export function CreateListForm() {
               {problem}
             </p>
           )}
-          <div>
-            <Button size="lg" type="submit" disabled={pending} aria-busy={pending || undefined}>
+          <DialogFooter>
+            <Button type="submit" disabled={pending} aria-busy={pending || undefined}>
               <BusyLabel busy={description.isPending}>{t("lists.create")}</BusyLabel>
             </Button>
-          </div>
+          </DialogFooter>
         </form>
-      </CardContent>
-    </Card>
+      </DialogContent>
+    </Dialog>
   );
 }

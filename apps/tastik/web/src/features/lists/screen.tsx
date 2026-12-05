@@ -1,105 +1,115 @@
-import {
-  listsInView,
-  listViews,
-  sortedLists,
-  type ListView,
-  useIsOffline,
-  useLists,
-  usePreferences,
-  useUpdatePreferences,
-} from "@tastik/client";
-import { listSorts, newAccountPreferences } from "@tastik/contracts";
-import { useState } from "react";
+import { listsInView, sortedLists, useIsOffline, useLists, usePreferences } from "@tastik/client";
+import { newAccountPreferences } from "@tastik/contracts";
+import { Navigate } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
 import { loadFailure } from "../saving.ts";
-import { sortWording } from "../sorting.ts";
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Button } from "@quintal/ui/shadcn/button";
-import { Empty, EmptyDescription } from "@quintal/ui/shadcn/empty";
-import { MenuSelect } from "../../ui/menu-select.tsx";
-import { SortMenu } from "../../ui/sort-menu.tsx";
-import { AppPage } from "../../app-page.tsx";
-import { CreateListForm } from "./create-list-form.tsx";
-import { ListRow } from "./list-row.tsx";
+import { Empty, EmptyContent, EmptyDescription } from "@quintal/ui/shadcn/empty";
+import { useMinWidth, workspaceWidths } from "../../ui/hooks/media-query.ts";
+import { PlusIcon } from "../../ui/icons.ts";
+import { useShortcut } from "../../ui/shortcuts.ts";
 import { Invitations } from "../sharing/invitations.tsx";
+import { useWorkspace } from "../workspace/dialogs.ts";
+import { WorkspacePage } from "../workspace/page.tsx";
+import { ListRow } from "./list-row.tsx";
+import { SortLists } from "./sort-lists.tsx";
 
 export function ListsScreen() {
   const { t } = useLanguage();
   const offline = useIsOffline();
+  const wide = useMinWidth(workspaceWidths.sidebar);
   const lists = useLists();
   const preferences = usePreferences();
-  const updatePreferences = useUpdatePreferences();
+  const { listView, openNewList } = useWorkspace();
+  useShortcut("n", openNewList);
   const sort = (preferences.data ?? newAccountPreferences).listSort;
-  const wording = sortWording(t, sort);
-  const [view, setView] = useState<ListView>("all");
-  const anyShared = lists.data?.some((list) => list.shared) ?? false;
-  const { shown, lists: visible } = listsInView(lists.data ?? [], view);
+  const { shown, lists: visible } = listsInView(lists.data ?? [], listView);
+  const first =
+    lists.data?.find((list) => list.id === preferences.data?.lastListId) ??
+    sortedLists(lists.data ?? [], sort)[0];
+
+  if (wide && !preferences.isPending && first !== undefined) {
+    return <Navigate to="/lists/$listId" params={{ listId: first.id }} replace />;
+  }
+
+  const newList = (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      className="text-muted-foreground"
+      aria-label={t("lists.new")}
+      title={t("lists.new")}
+      onClick={openNewList}
+    >
+      <PlusIcon />
+    </Button>
+  );
 
   return (
-    <AppPage title={t("lists.title")}>
-      <Invitations />
-      <section aria-labelledby="your-lists" className="grid gap-2">
-        <h2 id="your-lists" hidden>
-          {t("lists.title")}
-        </h2>
-        {lists.isPending ? (
-          <Alert role="status">
-            <AlertDescription>{t(offline ? "offline.notSaved" : "lists.loading")}</AlertDescription>
-          </Alert>
-        ) : lists.data === undefined ? (
-          <Alert variant="destructive">
-            <AlertDescription>{t(loadFailure(lists.error, "lists.loadFailure"))}</AlertDescription>
-            <AlertAction>
-              <Button size="sm" type="button" onClick={() => void lists.refetch()}>
-                {t("app.retry")}
-              </Button>
-            </AlertAction>
-          </Alert>
-        ) : lists.data.length === 0 ? (
-          <Empty role="status" className="border">
-            <EmptyDescription>{t("lists.empty")}</EmptyDescription>
-          </Empty>
-        ) : (
+    <WorkspacePage
+      title={t("lists.title")}
+      actions={
+        wide || !lists.data?.length ? undefined : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              {anyShared ? (
-                <MenuSelect
-                  label={t("sharing.view")}
-                  value={shown}
-                  options={listViews.map((value) => ({ value, label: t(`sharing.view.${value}`) }))}
-                  onValueChange={setView}
-                />
-              ) : null}
-              <div className="ml-auto">
-                <SortMenu
-                  label={t("lists.sort")}
-                  summary={wording.summary}
-                  byLabel={t("sort.by")}
-                  orderLabel={t("sort.order")}
-                  sort={sort}
-                  options={listSorts.map((value) => ({ value, label: t(`sort.${value}`) }))}
-                  orders={wording.orders}
-                  onSortChange={(listSort) => updatePreferences.mutate({ listSort })}
-                />
-              </div>
-            </div>
-            {visible.length === 0 ? (
-              <Empty role="status" className="border">
-                <EmptyDescription>
-                  {t(shown === "withMe" ? "sharing.view.emptyWithMe" : "sharing.view.emptyByMe")}
-                </EmptyDescription>
-              </Empty>
-            ) : (
-              <ul className="grid gap-2">
-                {sortedLists(visible, sort).map((list) => (
-                  <ListRow key={list.id} list={list} />
-                ))}
-              </ul>
-            )}
+            <SortLists />
+            {newList}
           </>
+        )
+      }
+    >
+      <div className="grid content-start gap-4 py-4">
+        {wide ? null : (
+          <div className="px-4 empty:hidden">
+            <Invitations />
+          </div>
         )}
-      </section>
-      <CreateListForm />
-    </AppPage>
+        <section aria-labelledby="your-lists" className="grid">
+          <h2 id="your-lists" hidden>
+            {t("lists.title")}
+          </h2>
+          {lists.isPending ? (
+            <Alert role="status" className="mx-4 w-auto">
+              <AlertDescription>
+                {t(offline ? "offline.notSaved" : "lists.loading")}
+              </AlertDescription>
+            </Alert>
+          ) : lists.data === undefined ? (
+            <Alert variant="destructive" className="mx-4 w-auto">
+              <AlertDescription>
+                {t(loadFailure(lists.error, "lists.loadFailure"))}
+              </AlertDescription>
+              <AlertAction>
+                <Button size="sm" type="button" onClick={() => void lists.refetch()}>
+                  {t("app.retry")}
+                </Button>
+              </AlertAction>
+            </Alert>
+          ) : lists.data.length === 0 ? (
+            <Empty role="status" className="mx-4 min-h-72 border border-dashed">
+              <EmptyDescription>{t("lists.empty")}</EmptyDescription>
+              <EmptyContent>
+                <Button onClick={openNewList}>
+                  <PlusIcon data-icon="inline-start" />
+                  {t("lists.new")}
+                </Button>
+              </EmptyContent>
+            </Empty>
+          ) : visible.length === 0 ? (
+            <Empty role="status" className="mx-4 border border-dashed">
+              <EmptyDescription>
+                {t(shown === "withMe" ? "sharing.view.emptyWithMe" : "sharing.view.emptyByMe")}
+              </EmptyDescription>
+            </Empty>
+          ) : (
+            <ul className="grid border-y">
+              {sortedLists(visible, sort).map((list) => (
+                <ListRow key={list.id} list={list} />
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </WorkspacePage>
   );
 }

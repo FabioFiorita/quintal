@@ -23,7 +23,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@quintal/ui/shadcn/dropdown-menu";
+} from "../../ui/menu.tsx";
 import {
   Item,
   ItemActions,
@@ -70,11 +70,10 @@ export function ListRow({ list }: { list: List }) {
   }
 
   return (
-    <li className="animate-arrive">
+    <li className="animate-arrive border-b last:border-b-0">
       <div className="relative">
         <Item
-          variant="outline"
-          className="pr-3"
+          className="rounded-none px-4 py-3 hover:bg-muted/50"
           render={
             <Link
               to="/lists/$listId"
@@ -85,7 +84,7 @@ export function ListRow({ list }: { list: List }) {
           }
         >
           <ItemMedia>
-            <ListBadge glyph={list.icon} tone={list.color} />
+            <ListBadge glyph={list.icon} tone={list.color} className="size-9 rounded-lg" />
           </ItemMedia>
           <ItemContent className="mr-10">
             <ItemTitle className="text-base">{list.name}</ItemTitle>
@@ -104,13 +103,14 @@ export function ListRow({ list }: { list: List }) {
             <ChevronRightIcon aria-hidden="true" className="size-4" />
           </ItemActions>
         </Item>
-        <div className="absolute inset-y-0 right-9 flex items-center">
+        <div className="absolute inset-y-0 right-10 flex items-center">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
                 <Button
                   variant="ghost"
                   size="icon-sm"
+                  className="text-muted-foreground"
                   aria-label={t("lists.more", { name: list.name })}
                 />
               }
@@ -135,7 +135,7 @@ export function ListRow({ list }: { list: List }) {
         </div>
       </div>
       {failure ? (
-        <p role="alert" className="px-1 pt-1 text-sm text-destructive">
+        <p role="alert" className="px-4 pb-2 text-sm text-destructive">
           {t(saveFailure(failure))}
         </p>
       ) : null}

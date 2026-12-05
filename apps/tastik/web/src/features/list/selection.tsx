@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@quintal/ui/shadcn/dropdown-menu";
+} from "../../ui/menu.tsx";
 
 export function SelectionBar({
   list,

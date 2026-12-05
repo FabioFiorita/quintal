@@ -135,7 +135,7 @@ export function ReorderHandle({
       type="button"
       aria-label={label}
       aria-describedby={hint}
-      className="-ml-2 flex size-8 flex-none cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="relative z-10 -ml-2 flex size-8 flex-none cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <GripVerticalIcon className="size-4" />
     </Parts.Handle>

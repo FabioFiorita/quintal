@@ -22,21 +22,25 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "../../ui/dialog.tsx";
 import { XIcon } from "../../ui/icons.ts";
 import { Button } from "@quintal/ui/shadcn/button";
 import { TextField } from "@quintal/ui/web";
 
-export function Members({ list }: { list: ListDetail }) {
+export function Members({
+  list,
+  open,
+  onOpenChange,
+}: {
+  list: ListDetail;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const { t } = useLanguage();
   const owner = list.role === "owner";
 
   return (
-    <Dialog>
-      <DialogTrigger render={<Button variant="ghost" />}>
-        {t(owner ? "sharing.share" : "sharing.members")}
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>
         <DialogHeader>
           <DialogTitle>{t("sharing.title")}</DialogTitle>

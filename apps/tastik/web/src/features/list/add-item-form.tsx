@@ -10,9 +10,8 @@ import { useDictation } from "@quintal/integrations/speech/dictation";
 import { useRef, useState, type FormEvent } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
-import { BusyLabel } from "../../ui/busy-label.tsx";
-import { MicIcon, SquareIcon } from "../../ui/icons.ts";
-import { RadioChoice } from "../../ui/radio-choice.tsx";
+import { LoaderCircleIcon, MicIcon, PlusIcon, SparklesIcon, SquareIcon } from "../../ui/icons.ts";
+import { MenuSelect } from "../../ui/menu-select.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { Button } from "@quintal/ui/shadcn/button";
 import { Input } from "@quintal/ui/shadcn/input";
@@ -27,7 +26,7 @@ export function AddItemForm({
   listId: string;
   listKind: ListKind;
   tagId: string | undefined;
-  onDetails: () => void;
+  onDetails: (name: string) => void;
 }) {
   const { t, locale } = useLanguage();
   const { speech } = useIntegrations();
@@ -105,26 +104,39 @@ export function AddItemForm({
           ? t(`dictation.error.${dictation.problem}`)
           : undefined;
 
+  const quiet = "text-muted-foreground hover:text-foreground";
+
   return (
-    <form noValidate onSubmit={submit} className="grid gap-3 pt-1">
-      {listKind === "multi" ? (
-        <RadioChoice
-          label={t("list.itemKind")}
-          value={kind}
-          options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
-          onValueChange={setKind}
-        />
-      ) : null}
-      <div className="flex flex-wrap gap-2">
-        <div className="relative basis-full">
+    <form noValidate onSubmit={submit} className="grid gap-2 px-4 pt-3 pb-2">
+      <div className="flex items-center gap-2">
+        {listKind === "multi" ? (
+          <MenuSelect
+            label={t("list.itemKind")}
+            value={kind}
+            options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
+            onValueChange={setKind}
+          />
+        ) : null}
+        <div className="relative min-w-0 flex-1">
+          <PlusIcon
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          />
           <Input
             ref={field}
-            aria-keyshortcuts="N"
-            className={dictation.supported ? "pr-10" : undefined}
+            aria-keyshortcuts="N Shift+Enter"
+            className="h-10 rounded-xl border-transparent bg-muted/60 pr-20 pl-9 shadow-none focus-visible:border-ring focus-visible:bg-background dark:bg-muted/40"
             value={name}
             readOnly={smartAdd.isPending}
             onChange={(event) => rename(event.currentTarget.value)}
             onKeyDown={(event) => {
+              if (event.key === "Enter" && event.shiftKey) {
+                event.preventDefault();
+                dictation.cancel();
+                onDetails(name.trim());
+                setName("");
+                return;
+              }
               if (event.key !== "Escape" || !dictation.listening) return;
               event.preventDefault();
               dictation.cancel();
@@ -132,42 +144,47 @@ export function AddItemForm({
             }}
             placeholder={t(dictation.listening ? "dictation.listening" : "try.addPlaceholder")}
             aria-label={t("try.newItem")}
+            title={t("list.addHint")}
             autoComplete="off"
           />
-          {dictation.supported ? (
+          <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center">
+            {dictation.supported ? (
+              <Button
+                type="button"
+                size="icon-sm"
+                variant={dictation.listening ? "default" : "ghost"}
+                className={dictation.listening ? undefined : quiet}
+                aria-label={t(dictation.listening ? "dictation.stop" : "dictation.start")}
+                title={t(dictation.listening ? "dictation.stop" : "dictation.start")}
+                disabled={smartAdd.isPending}
+                onClick={dictate}
+              >
+                {dictation.listening ? (
+                  <SquareIcon aria-hidden="true" className="fill-current" />
+                ) : (
+                  <MicIcon aria-hidden="true" />
+                )}
+              </Button>
+            ) : null}
             <Button
               type="button"
               size="icon-sm"
-              variant={dictation.listening ? "default" : "ghost"}
-              className="absolute top-1/2 right-0.5 -translate-y-1/2"
-              aria-label={t(dictation.listening ? "dictation.stop" : "dictation.start")}
-              title={t(dictation.listening ? "dictation.stop" : "dictation.start")}
+              variant="ghost"
+              className={quiet}
               disabled={smartAdd.isPending}
-              onClick={dictate}
+              aria-busy={smartAdd.isPending || undefined}
+              aria-label={t("smartAdd.action")}
+              title={t("smartAdd.hint")}
+              onClick={addSmartly}
             >
-              {dictation.listening ? (
-                <SquareIcon aria-hidden="true" className="fill-current" />
+              {smartAdd.isPending ? (
+                <LoaderCircleIcon aria-hidden="true" className="animate-spin" />
               ) : (
-                <MicIcon aria-hidden="true" />
+                <SparklesIcon aria-hidden="true" />
               )}
             </Button>
-          ) : null}
+          </div>
         </div>
-        <Button type="submit" disabled={smartAdd.isPending}>
-          {t("try.add")}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={smartAdd.isPending}
-          aria-busy={smartAdd.isPending || undefined}
-          onClick={addSmartly}
-        >
-          <BusyLabel busy={smartAdd.isPending}>{t("smartAdd.action")}</BusyLabel>
-        </Button>
-        <Button type="button" variant="outline" onClick={onDetails}>
-          {t("list.addDetails")}
-        </Button>
       </div>
       {problem === undefined ? null : (
         <p role="alert" className="text-sm text-destructive">

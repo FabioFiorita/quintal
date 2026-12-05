@@ -1,0 +1,48 @@
+import type { ListView } from "@tastik/client";
+import { Outlet } from "@tanstack/react-router";
+import { useState } from "react";
+import { AccountDialog } from "../account/dialog.tsx";
+import { NewListDialog } from "../lists/new-list-dialog.tsx";
+import { SearchDialog } from "../search/search-dialog.tsx";
+import { useShortcut } from "../../ui/shortcuts.ts";
+import { SidebarInset, SidebarProvider } from "@quintal/ui/shadcn/sidebar";
+import { WorkspaceDialogsContext, type AccountSection } from "./dialogs.ts";
+import { WorkspaceSidebar } from "./sidebar.tsx";
+
+export function Workspace() {
+  const [searching, setSearching] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [account, setAccount] = useState<{ open: boolean; section: AccountSection }>({
+    open: false,
+    section: "account",
+  });
+  const [listView, setListView] = useState<ListView>("all");
+  useShortcut("mod+k", () => setSearching(true));
+  useShortcut("mod+f", () => setSearching(true));
+
+  return (
+    <WorkspaceDialogsContext
+      value={{
+        openSearch: () => setSearching(true),
+        openNewList: () => setCreating(true),
+        openAccount: (section) => setAccount({ open: true, section }),
+        listView,
+        setListView,
+      }}
+    >
+      <SidebarProvider>
+        <WorkspaceSidebar />
+        <SidebarInset className="min-w-0">
+          <Outlet />
+        </SidebarInset>
+      </SidebarProvider>
+      <SearchDialog open={searching} onOpenChange={setSearching} />
+      <NewListDialog open={creating} onOpenChange={setCreating} />
+      <AccountDialog
+        open={account.open}
+        section={account.section}
+        onOpenChange={(open) => setAccount({ ...account, open })}
+      />
+    </WorkspaceDialogsContext>
+  );
+}

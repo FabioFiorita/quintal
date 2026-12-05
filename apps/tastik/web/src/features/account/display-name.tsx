@@ -1,8 +1,9 @@
 import { useChangeName, useSession } from "@tastik/client";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@quintal/ui/shadcn/card";
+import { UserIcon } from "../../ui/icons.ts";
+import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
 import { TextField } from "@quintal/ui/web";
 import { accountFailure } from "../sign-in/failure.ts";
 
@@ -68,33 +69,27 @@ export function DisplayName() {
   const { t } = useLanguage();
   const name = useSession().data?.account.name ?? "";
   const [editing, setEditing] = useState(false);
-  let content: ReactNode;
   if (editing) {
-    content = (
-      <DisplayNameForm
-        submit={t("displayName.save")}
-        onSaved={() => setEditing(false)}
-        onCancel={() => setEditing(false)}
-      />
-    );
-  } else {
-    content = (
-      <>
-        <p className={name ? "max-w-full break-words" : "text-muted-foreground"}>
-          {name || t("displayName.none")}
-        </p>
-        <Button variant="outline" type="button" onClick={() => setEditing(true)}>
-          {name ? t("displayName.change") : t("displayName.add")}
-        </Button>
-      </>
+    return (
+      <SettingsBlock>
+        <DisplayNameForm
+          submit={t("displayName.save")}
+          onSaved={() => setEditing(false)}
+          onCancel={() => setEditing(false)}
+        />
+      </SettingsBlock>
     );
   }
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("displayName.title")}</CardTitle>
-      </CardHeader>
-      <CardContent className="grid justify-items-start gap-2">{content}</CardContent>
-    </Card>
+    <SettingsRow
+      icon={<UserIcon />}
+      title={t("displayName.title")}
+      description={name || t("displayName.none")}
+      action={
+        <Button variant="outline" type="button" onClick={() => setEditing(true)}>
+          {name ? t("displayName.change") : t("displayName.add")}
+        </Button>
+      }
+    />
   );
 }

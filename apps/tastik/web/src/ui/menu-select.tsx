@@ -6,7 +6,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@quintal/ui/shadcn/dropdown-menu";
+} from "./menu.tsx";
 
 export function MenuSelect<Value extends string>({
   label,

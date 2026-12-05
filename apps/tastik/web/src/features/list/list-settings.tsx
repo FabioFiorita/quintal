@@ -20,19 +20,25 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "../../ui/dialog.tsx";
 import { FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
 import { SwitchField } from "../../ui/switch-field.tsx";
 
-export function ListSettings({ list }: { list: ListDetail }) {
+export function ListSettings({
+  list,
+  open,
+  onOpenChange,
+}: {
+  list: ListDetail;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const { t } = useLanguage();
   const update = useUpdateList();
   const change = (changes: UpdateList) => update.mutate({ listId: list.id, changes });
 
   return (
-    <Dialog>
-      <DialogTrigger render={<Button variant="ghost" />}>{t("editList.title")}</DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>
         <DialogHeader>
           <DialogTitle>{t("editList.title")}</DialogTitle>
