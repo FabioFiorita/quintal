@@ -1,0 +1,232 @@
+import type { LegacyImportPayload } from "@capshug/contracts";
+import { beforeEach, describe, expect, test } from "vitest";
+import type { CapshugClient } from "../../../client.ts";
+import type { CapshugClientSources } from "../../medicines/adapters/local.ts";
+import {
+  rejectsWith,
+  saoPaulo,
+  sequentialIds,
+  type SuiteClock,
+} from "../../medicines/adapters/testing.ts";
+
+export interface LegacyImportSetup {
+  client: CapshugClient;
+  subscribe: () => void | Promise<void>;
+}
+
+const evening = "2026-12-04T22:00:00.000Z";
+const losartanaSchedule = "20000000-0000-4000-8000-000000000001";
+const dipironaSchedule = "20000000-0000-4000-8000-000000000002";
+
+export const legacySeed = {
+  sourceVersion: "5.x",
+  timeZone: saoPaulo,
+  medicines: [
+    {
+      name: "Losartana",
+      strength: "50 mg",
+      form: "pill",
+      status: "active",
+      stock: 40,
+      schedules: [
+        {
+          id: losartanaSchedule,
+          kind: "times",
+          startsOn: "2026-11-01",
+          times: [
+            { time: "08:00", amount: 1 },
+            { time: "20:00", amount: 1 },
+          ],
+          every: 1,
+          unit: "day",
+        },
+      ],
+      doses: [
+        {
+          scheduleId: losartanaSchedule,
+          dueAt: "2026-12-03T11:00:00.000Z",
+          amount: 1,
+          status: "taken",
+          takenAt: "2026-12-03T11:10:00.000Z",
+        },
+        {
+          scheduleId: losartanaSchedule,
+          dueAt: "2026-12-03T23:00:00.000Z",
+          amount: 1,
+          status: "taken",
+          takenAt: "2026-12-04T01:00:00.000Z",
+        },
+        {
+          scheduleId: losartanaSchedule,
+          dueAt: "2026-12-04T11:00:00.000Z",
+          amount: 1,
+          status: "skipped",
+        },
+      ],
+      refills: [
+        {
+          quantity: 30,
+          priceCents: 2590,
+          currency: "BRL",
+          occurredAt: "2026-12-01T15:00:00.000Z",
+        },
+      ],
+      createdAt: "2026-11-01T12:00:00.000Z",
+    },
+    {
+      name: "Dipirona",
+      form: "pill",
+      status: "paused",
+      pausedUntil: null,
+      schedules: [{ id: dipironaSchedule, kind: "as_needed", startsOn: "2026-11-01" }],
+      doses: [
+        {
+          scheduleId: null,
+          dueAt: "2026-12-02T18:00:00.000Z",
+          amount: 2,
+          status: "taken",
+        },
+      ],
+      refills: [],
+      createdAt: "2026-11-01T12:00:00.000Z",
+    },
+  ],
+  badges: [{ badge: "takenTotal10", earnedAt: "2026-11-20T12:00:00.000Z" }],
+} satisfies LegacyImportPayload;
+
+export function testLegacyImport(
+  name: string,
+  signedInWithoutSubscription: (sources: CapshugClientSources) => Promise<LegacyImportSetup>,
+) {
+  describe(name, () => {
+    const clock: SuiteClock = { now: evening };
+    let setup: LegacyImportSetup;
+    let client: CapshugClient;
+
+    beforeEach(async () => {
+      clock.now = evening;
+      setup = await signedInWithoutSubscription({
+        now: () => clock.now,
+        newId: sequentialIds(),
+        timeZone: () => saoPaulo,
+      });
+      client = setup.client;
+    });
+
+    const receipt = {
+      importedAt: evening,
+      sourceVersion: "5.x",
+      medicinesCount: 2,
+      schedulesCount: 2,
+      dosesCount: 4,
+      refillsCount: 1,
+      badgesCount: 1,
+    };
+
+    test("IMP-2: brings in medicines, doses, refills and badges before subscribing", async () => {
+      expect(await client.legacyImportReceipt()).toBeNull();
+      expect(await client.importLegacyData(legacySeed)).toEqual({
+        ...receipt,
+        alreadyImported: false,
+      });
+      expect(await client.legacyImportReceipt()).toEqual(receipt);
+
+      const medicines = await client.listMedicines();
+      expect(
+        medicines.map(({ name, status, stock, packSize, lastPrice }) => ({
+          name,
+          status,
+          stock,
+          packSize,
+          lastPrice,
+        })),
+      ).toEqual([
+        {
+          name: "Losartana",
+          status: "active",
+          stock: 40,
+          packSize: 42,
+          lastPrice: { priceCents: 2590, currency: "BRL" },
+        },
+        { name: "Dipirona", status: "paused", stock: null, packSize: null, lastPrice: null },
+      ]);
+      const [losartana, dipirona] = medicines;
+      expect(losartana!.schedules[0]!.id).not.toBe(losartanaSchedule);
+
+      const december3 = await client.history("2026-12-03");
+      expect(
+        december3.doses.map(({ localDue, status, timing }) => [localDue, status, timing]),
+      ).toEqual([
+        ["2026-12-03T08:00", "taken", "on_time"],
+        ["2026-12-03T20:00", "taken", "late"],
+      ]);
+      expect((await client.history("2026-12-02")).doses).toMatchObject([
+        { medicineId: dipirona!.id, source: "as_needed", amount: 2, localDue: "2026-12-02T15:00" },
+      ]);
+      expect((await client.history("2026-12-01")).refills).toMatchObject([
+        { medicineId: losartana!.id, quantity: 30, priceCents: 2590, currency: "BRL" },
+      ]);
+
+      const today = await client.day("2026-12-04");
+      expect(today.done.map(({ localDue, status }) => [localDue, status])).toEqual([
+        ["2026-12-04T08:00", "skipped"],
+      ]);
+      expect(today.groups.flatMap(({ doses }) => doses.map(({ localDue }) => localDue))).toEqual([
+        "2026-12-04T20:00",
+      ]);
+
+      expect((await client.report({ period: "week" })).outcomes).toMatchObject({
+        onTime: 1,
+        late: 1,
+        skipped: 1,
+        asNeeded: 1,
+      });
+      expect((await client.achievements()).earned).toEqual([
+        { badge: "takenTotal10", earnedAt: "2026-11-20T12:00:00.000Z" },
+      ]);
+    });
+
+    test("a second try adds nothing and answers the first receipt", async () => {
+      await client.importLegacyData(legacySeed);
+      const before = await client.listMedicines();
+      clock.now = "2026-12-05T10:00:00.000Z";
+      const other = { ...legacySeed, sourceVersion: "4.x", medicines: [] } as const;
+      expect(await client.importLegacyData(other)).toEqual({ ...receipt, alreadyImported: true });
+      expect(await client.importLegacyData(legacySeed)).toEqual({
+        ...receipt,
+        alreadyImported: true,
+      });
+      clock.now = evening;
+      expect(await client.listMedicines()).toEqual(before);
+    });
+
+    test("SUB-1: imported medicines read without a subscription, and changing them asks for one", async () => {
+      await client.importLegacyData(legacySeed);
+      const [losartana] = await client.listMedicines();
+      const [taken] = (await client.history("2026-12-03")).doses;
+      for (const change of [
+        () => client.updateMedicine(losartana!.id, { version: losartana!.version, name: "Losar" }),
+        () => client.recordStock(losartana!.id, { id: client.newId(), kind: "adjust", count: 5 }),
+        () => client.editDose(taken!.id, { version: taken!.version, status: "skipped" }),
+      ]) {
+        await rejectsWith(change(), 402, "subscription_required");
+      }
+      await setup.subscribe();
+      expect(
+        await client.recordStock(losartana!.id, { id: client.newId(), kind: "adjust", count: 5 }),
+      ).toMatchObject({ stock: 5 });
+    });
+
+    test("needs the phone's time zone when the account has no medicines yet", async () => {
+      const { timeZone: _timeZone, ...withoutTimeZone } = legacySeed;
+      await rejectsWith(client.importLegacyData(withoutTimeZone), 400, "time_zone_required");
+      expect(await client.legacyImportReceipt()).toBeNull();
+    });
+
+    test("asks for a sign-in", async () => {
+      await client.signOut();
+      await rejectsWith(client.legacyImportReceipt(), 401, "not_signed_in");
+      await rejectsWith(client.importLegacyData(legacySeed), 401, "not_signed_in");
+    });
+  });
+}

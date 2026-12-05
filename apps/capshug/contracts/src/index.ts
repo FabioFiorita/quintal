@@ -161,3 +161,22 @@ export {
   type EarnedBadge,
   type TrackProgress,
 } from "./achievements/schemas.ts";
+export {
+  legacyDoseStatuses,
+  legacyImportPayloadSchema,
+  legacyImportReceiptSchema,
+  legacyImportResultSchema,
+  legacyImportStatusSchema,
+  legacySourceVersions,
+  normalizeLegacyImport,
+  type LegacyDose,
+  type LegacyDoseStatus,
+  type LegacyImportPayload,
+  type LegacyImportPlan,
+  type LegacyImportReceipt,
+  type LegacyImportResult,
+  type LegacyImportStatus,
+  type LegacyMedicine,
+  type LegacyRefill,
+  type LegacySourceVersion,
+} from "./imports/schemas.ts";

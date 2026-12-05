@@ -11,6 +11,9 @@ import type {
   EditDose,
   EditRefill,
   History,
+  LegacyImportPayload,
+  LegacyImportReceipt,
+  LegacyImportResult,
   Medicine,
   MedicineDrafts,
   Medicines,
@@ -58,6 +61,8 @@ export interface CapshugClient extends AccountClient {
   report(query: ReportQuery, signal?: AbortSignal): Promise<Report>;
   reportPdf(query: ReportPdfQuery, signal?: AbortSignal): Promise<Uint8Array>;
   achievements(signal?: AbortSignal): Promise<Achievements>;
+  legacyImportReceipt(signal?: AbortSignal): Promise<LegacyImportReceipt | null>;
+  importLegacyData(input: LegacyImportPayload): Promise<LegacyImportResult>;
   listDevices(signal?: AbortSignal): Promise<Devices>;
   registerDevice(input: RegisterDevice): Promise<Device>;
   removeDevice(deviceId: string): Promise<void>;

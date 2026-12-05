@@ -21,6 +21,8 @@ import { snoozeDosesRoute } from "./features/doses/routes/snooze-doses.ts";
 import { takeAsNeededRoute } from "./features/doses/routes/take-as-needed.ts";
 import { takeDosesRoute } from "./features/doses/routes/take-doses.ts";
 import { undoDosesRoute } from "./features/doses/routes/undo-doses.ts";
+import { getLegacyImportRoute } from "./features/imports/routes/get-legacy-import.ts";
+import { importLegacyRoute } from "./features/imports/routes/import-legacy.ts";
 import { MedicinesError, statusFor } from "./features/medicines/domain.ts";
 import { archiveMedicineRoute } from "./features/medicines/routes/archive-medicine.ts";
 import { createMedicineRoute } from "./features/medicines/routes/create-medicine.ts";
@@ -104,7 +106,9 @@ export function createApp() {
     .route("/", reportAlarmsRoute)
     .route("/", getReportRoute)
     .route("/", getReportPdfRoute)
-    .route("/", listAchievementsRoute);
+    .route("/", listAchievementsRoute)
+    .route("/", getLegacyImportRoute)
+    .route("/", importLegacyRoute);
 }
 
 export function openApiDocument() {

@@ -64,3 +64,9 @@ export {
   type AchievementStore,
 } from "./src/features/achievements/domain.ts";
 export type { EarnedBadge } from "./src/features/achievements/achievements.pure.ts";
+export {
+  importLegacy,
+  legacyImportReceipt,
+  type ImportStore,
+  type LegacyImportReceipt,
+} from "./src/features/imports/domain.ts";
