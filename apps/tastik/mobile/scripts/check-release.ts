@@ -22,7 +22,7 @@ checkPhoneRelease({
     "mobile/src/development.ts",
     "integrations/src/mobile/local.ts",
     "integrations/src/error-reporting/local.ts",
-    "mobile/src/integrations/purchases/local.ts",
+    "mobile/src/integrations/purchases/local.tsx",
     "mobile/src/integrations/haptics/local.ts",
     "integrations/src/speech/local.ts",
     "client/src/features/lists/adapters/local.ts",

@@ -573,7 +573,14 @@ async function synced(context: MedicinesContext, medicineId: string) {
   return answer(context, medicineId);
 }
 
-async function selfPerson(context: MedicinesContext, timeZone: string | undefined) {
+export interface SelfPersonContext {
+  store: Pick<MedicineStore, "selfPerson" | "insertSelfPerson">;
+  accountId: string;
+  now(): string;
+  newId(): string;
+}
+
+export async function selfPerson(context: SelfPersonContext, timeZone: string | undefined) {
   const { store, accountId } = context;
   const existing = await store.selfPerson(accountId);
   if (existing) return existing;

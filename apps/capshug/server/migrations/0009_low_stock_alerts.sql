@@ -1,0 +1,1 @@
+ALTER TABLE `people` ADD `low_stock_alerts` integer DEFAULT true NOT NULL;

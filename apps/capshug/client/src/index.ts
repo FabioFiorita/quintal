@@ -87,7 +87,15 @@ export {
 export { snoozeDosesMutationOptions, useSnoozeDoses } from "./features/doses/snooze-doses.ts";
 export { undoDosesMutationOptions, useUndoDoses } from "./features/doses/undo-doses.ts";
 export { devicesQueryOptions, useDevices } from "./features/reminders/devices.ts";
-export { devicesKey } from "./features/reminders/keys.ts";
+export { devicesKey, reminderPreferencesKey } from "./features/reminders/keys.ts";
+export {
+  reminderPreferencesQueryOptions,
+  useReminderPreferences,
+} from "./features/reminders/reminder-preferences.ts";
+export {
+  updateReminderPreferencesMutationOptions,
+  useUpdateReminderPreferences,
+} from "./features/reminders/update-reminder-preferences.ts";
 export {
   registerDeviceMutationOptions,
   useRegisterDevice,
@@ -120,6 +128,15 @@ export { reportQueryOptions, useReport } from "./features/reports/report.ts";
 export { reportPdfMutationOptions, useReportPdf } from "./features/reports/report-pdf.ts";
 export { achievementsKey } from "./features/achievements/keys.ts";
 export { achievementsQueryOptions, useAchievements } from "./features/achievements/achievements.ts";
+export {
+  importLegacyDataMutationOptions,
+  useImportLegacyData,
+} from "./features/imports/import-legacy-data.ts";
+export { legacyImportKey } from "./features/imports/keys.ts";
+export {
+  legacyImportReceiptQueryOptions,
+  useLegacyImportReceipt,
+} from "./features/imports/legacy-import-receipt.ts";
 export {
   deleteAccountMutationOptions,
   useDeleteAccount,
