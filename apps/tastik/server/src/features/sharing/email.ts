@@ -1,16 +1,25 @@
-import { resendEmail, type SendEmail } from "@quintal/email";
+import { actionEmail, resendEmail, type SendEmail } from "@quintal/email";
 import { translator } from "@tastik/i18n";
+import { tastikEmail } from "../accounts/email.ts";
 import type { InvitationEmail } from "./domain.ts";
 
 export function invitationEmails(send: SendEmail, origin: string) {
   return async ({ to, locale, listName, from }: InvitationEmail) => {
     const t = translator(locale);
-    const values = { list: listName, from, link: `${origin}/app/` };
+    const values = { list: listName, from };
     try {
       await send({
         to,
-        subject: t("invitationEmail.subject", values),
-        text: t("invitationEmail.body", values),
+        ...actionEmail(tastikEmail.brand, {
+          locale,
+          subject: t("invitationEmail.subject", values),
+          preheader: t("invitationEmail.preheader"),
+          heading: t("invitationEmail.heading", values),
+          intro: t("invitationEmail.intro"),
+          action: { label: t("invitationEmail.action"), url: `${origin}/app/` },
+          fallback: t("email.fallback"),
+          ignore: t("invitationEmail.ignore", { from }),
+        }),
       });
     } catch (error) {
       console.error(
@@ -26,8 +35,5 @@ export function resendInvitationEmails(
   origin: string,
   request: typeof fetch = fetch,
 ) {
-  return invitationEmails(
-    resendEmail({ apiKey, from: "Tastik <account@tastik.fabiofiorita.com>" }, request),
-    origin,
-  );
+  return invitationEmails(resendEmail({ apiKey, from: tastikEmail.from }, request), origin);
 }

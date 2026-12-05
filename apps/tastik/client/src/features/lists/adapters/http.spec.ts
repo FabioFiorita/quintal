@@ -119,6 +119,7 @@ test("an invitation emails the invitee once, in the inviter's language, with the
       to: "bea@example.com",
       locale: "pt-BR",
       subject: 'Ana compartilhou "Feira" com você no Tastik',
+      html: expect.stringContaining(`<a href="${url}/app/"`),
       text: expect.stringContaining(`${url}/app/`),
     },
   ]);

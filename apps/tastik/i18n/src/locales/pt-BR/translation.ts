@@ -395,14 +395,26 @@ export default {
   "reset.submit": "Salvar senha",
   "reset.done": "Sua senha nova está salva. Entre com ela.",
   "verifyEmail.subject": "Confirme seu e-mail no Tastik",
-  "verifyEmail.body":
-    "Abra este link para confirmar o seu e-mail no Tastik:\n\n{{link}}\n\nSe você não criou uma conta no Tastik, pode ignorar este e-mail.",
+  "verifyEmail.preheader": "Falta só um passo para terminar sua conta no Tastik.",
+  "verifyEmail.heading": "Confirme seu e-mail",
+  "verifyEmail.intro": "Confirme que este e-mail é seu e sua conta no Tastik fica pronta.",
+  "verifyEmail.action": "Confirmar e-mail",
+  "verifyEmail.ignore": "Se você não criou uma conta no Tastik, pode ignorar este e-mail.",
   "invitationEmail.subject": '{{from}} compartilhou "{{list}}" com você no Tastik',
-  "invitationEmail.body":
-    '{{from}} convidou você para a lista "{{list}}" no Tastik. Para aceitar, entre ou crie uma conta com este e-mail:\n\n{{link}}\n\nSe você não conhece {{from}}, pode ignorar este e-mail.',
+  "invitationEmail.preheader": "Entre com este e-mail para ver a lista.",
+  "invitationEmail.heading": '{{from}} compartilhou "{{list}}" com você',
+  "invitationEmail.intro":
+    "Para aceitar, entre no Tastik ou crie uma conta com este e-mail. O convite estará esperando lá.",
+  "invitationEmail.action": "Abrir o Tastik",
+  "invitationEmail.ignore": "Se você não conhece {{from}}, pode ignorar este e-mail.",
   "resetEmail.subject": "Redefina sua senha do Tastik",
-  "resetEmail.body":
-    "Abra este link para criar uma senha nova no Tastik. Ele vale uma vez, por 1 hora:\n\n{{link}}\n\nSe você não pediu, pode ignorar este e-mail. Sua senha continua a mesma.",
+  "resetEmail.preheader": "Escolha uma senha nova para sua conta no Tastik.",
+  "resetEmail.heading": "Redefina sua senha",
+  "resetEmail.intro":
+    "Use o botão abaixo para escolher uma senha nova. O link vale uma vez, por 1 hora.",
+  "resetEmail.action": "Redefinir senha",
+  "resetEmail.ignore": "Se você não pediu, pode ignorar este e-mail. Sua senha continua a mesma.",
+  "email.fallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
   "account.verified": "Seu e-mail está confirmado.",
   "account.unverified": "Confirme seu e-mail com o link que o Tastik enviou.",
   "account.resend": "Enviar o link de novo",

@@ -1,4 +1,4 @@
-import type { SendEmail } from "@quintal/email";
+import { actionEmail, type EmailBrand, type SendEmail } from "@quintal/email";
 
 export type AccountEmailKind = "verify_email" | "reset_password";
 
@@ -18,31 +18,57 @@ export function localeFrom(acceptLanguage: string | null | undefined): AccountEm
 }
 
 const wording = {
-  verify_email: { subject: "verifyEmail.subject", body: "verifyEmail.body" },
-  reset_password: { subject: "resetEmail.subject", body: "resetEmail.body" },
+  verify_email: {
+    subject: "verifyEmail.subject",
+    preheader: "verifyEmail.preheader",
+    heading: "verifyEmail.heading",
+    intro: "verifyEmail.intro",
+    action: "verifyEmail.action",
+    ignore: "verifyEmail.ignore",
+  },
+  reset_password: {
+    subject: "resetEmail.subject",
+    preheader: "resetEmail.preheader",
+    heading: "resetEmail.heading",
+    intro: "resetEmail.intro",
+    action: "resetEmail.action",
+    ignore: "resetEmail.ignore",
+  },
 } as const;
 
 export type AccountEmailWording =
-  (typeof wording)[AccountEmailKind][keyof typeof wording.verify_email];
+  | (typeof wording)[AccountEmailKind][keyof typeof wording.verify_email]
+  | "email.fallback";
 
 export type TranslateAccountEmail = (
   locale: AccountEmailLocale,
   key: AccountEmailWording,
-  values: { link: string },
 ) => string;
 
 export function accountEmails({
   send,
   translate,
+  brand,
 }: {
   send: SendEmail;
   translate: TranslateAccountEmail;
+  brand: EmailBrand;
 }): SendAccountEmail {
   return async ({ kind, email, link, locale }) => {
+    const words = wording[kind];
+    const t = (key: AccountEmailWording) => translate(locale, key);
     await send({
       to: email,
-      subject: translate(locale, wording[kind].subject, { link }),
-      text: translate(locale, wording[kind].body, { link }),
+      ...actionEmail(brand, {
+        locale,
+        subject: t(words.subject),
+        preheader: t(words.preheader),
+        heading: t(words.heading),
+        intro: t(words.intro),
+        action: { label: t(words.action), url: link },
+        fallback: t("email.fallback"),
+        ignore: t(words.ignore),
+      }),
     });
   };
 }
