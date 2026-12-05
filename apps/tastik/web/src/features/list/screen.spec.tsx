@@ -93,7 +93,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await add("Deposit");
     await page.getByRole("radio", { name: "Kanban" }).click();
     await add("Pack the books");
-    const move = page.getByRole("button", { name: "Pack the books: To Do. Move to Doing" });
+    const move = page.getByRole("button", { name: "Pack the books: To do. Move to Doing" });
     await expect.element(move).toHaveTextContent("Doing");
     await move.click();
     await expect.element(page.getByRole("button", { name: "Deposit, amount" })).toBeVisible();

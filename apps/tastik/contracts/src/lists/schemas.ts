@@ -372,7 +372,7 @@ export const bulkItemsSchema = z.discriminatedUnion("action", [
     action: z.literal("reopen"),
     itemIds: chosenItems
       .optional()
-      .describe("Every item when left out. Done kanban cards move back to To Do."),
+      .describe("Every item when left out. Done kanban cards move back to To do."),
   }),
   z.object({ action: z.literal("delete"), itemIds: chosenItems }),
   z.object({
