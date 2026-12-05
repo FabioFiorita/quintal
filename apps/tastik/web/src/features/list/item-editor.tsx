@@ -37,7 +37,7 @@ import { NumberField } from "../../ui/number-field.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { Confirm } from "../../ui/confirm.tsx";
-import { CopyIcon, PlusIcon, Trash2Icon, XIcon } from "../../ui/icons.ts";
+import { CopyIcon, Trash2Icon, XIcon } from "../../ui/icons.ts";
 import { IconButton } from "../../ui/icon-button.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
 import {
@@ -262,7 +262,6 @@ function ItemForm({
           .mutateAsync({ listId: list.id, itemId: item.id, copy: { id: newId() } })
           .then(onClose, () => undefined);
   const [draft, setDraft] = useState(before);
-  const [addingTag, setAddingTag] = useState(false);
   const [problems, setProblems] = useState<{ name?: boolean; url?: boolean; number?: boolean }>({});
   const edit = (changes: Partial<Draft>) => {
     setProblems({});
@@ -360,14 +359,9 @@ function ItemForm({
       </Field>
       <div className="grid gap-2">
         <span className="text-sm font-medium">{t("editItem.tag")}</span>
-        {addingTag ? (
-          <NewTagField
-            listId={list.id}
-            onCreated={(tagId) => edit({ tagId })}
-            onCancel={() => setAddingTag(false)}
-          />
-        ) : (
-          <div className="flex items-center gap-1">
+        <NewTagField
+          listId={list.id}
+          picker={
             <MenuSelect
               label={t("editItem.tag")}
               value={draft.tagId ?? noTag}
@@ -377,15 +371,14 @@ function ItemForm({
               ]}
               onValueChange={(tagId) => edit({ tagId: tagId === noTag ? null : tagId })}
             />
-            <IconButton
-              label={t("tags.new")}
-              className="text-muted-foreground"
-              onClick={() => setAddingTag(true)}
-            >
-              <PlusIcon />
-            </IconButton>
-          </div>
-        )}
+          }
+          onCreated={(tagId) => edit({ tagId })}
+          onFailed={(tagId) =>
+            setDraft((current) =>
+              current.tagId === tagId ? { ...current, tagId: before.tagId } : current,
+            )
+          }
+        />
       </div>
       {list.kind === "multi" ? (
         <RadioChoice

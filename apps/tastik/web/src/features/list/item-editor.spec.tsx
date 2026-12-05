@@ -167,6 +167,24 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
     expect((await items())[0]?.tagId).toBe(home?.id);
   });
 
+  test("keeps a refused new tag open with its reason and leaves the tag as it was", async () => {
+    const { client, listId, items } = await openList([
+      { name: "Chores", kind: "simple", items: [{ name: "Dishes" }] },
+    ]);
+    await client.createTag(listId, { id: crypto.randomUUID(), name: "Home" });
+    await page.getByRole("button", { name: "Edit Dishes" }).click();
+    await dialog().getByRole("button", { name: "New tag" }).click();
+    await field("New tag").fill("home");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(dialog().getByText("A tag already uses this name.")).toBeVisible();
+    await expect.element(field("New tag")).toHaveValue("home");
+    await dialog().getByRole("button", { name: "Cancel new tag" }).click();
+    await expect.element(dialog().getByRole("button", { name: "New tag" })).toHaveFocus();
+    await expect.element(dialog().getByRole("button", { name: "Tag: No tag" })).toBeVisible();
+    await save();
+    expect((await items())[0]?.tagId).toBeNull();
+  });
+
   test("changes an item's kind in a multi list", async () => {
     const { items } = await openList([
       { name: "Moving", kind: "multi", items: [{ name: "Deposit" }] },
