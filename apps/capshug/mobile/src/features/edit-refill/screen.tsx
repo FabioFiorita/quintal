@@ -179,7 +179,7 @@ function EditRefillForm({
   return (
     <FormScreen failedSaves={failedSaves}>
       {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
-      <Text variant="heading">{medicine.name}</Text>
+      <Text variant="name">{medicine.name}</Text>
       <TextField
         label={howMuchLabel(t, medicine.unit, { many: "refill.howMany", much: "refill.howMuch" })}
         value={quantity}

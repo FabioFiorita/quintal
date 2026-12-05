@@ -193,7 +193,7 @@ function EditDoseForm({
     <FormScreen failedSaves={failedSaves}>
       {changedElsewhere ? <Text variant="error">{t("today.doseChanged")}</Text> : null}
       {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
-      <Text variant="heading">{medicine.name}</Text>
+      <Text variant="name">{medicine.name}</Text>
       <Text variant="quiet">
         {doseDetail(
           t,
