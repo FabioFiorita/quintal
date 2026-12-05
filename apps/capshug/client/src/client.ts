@@ -1,4 +1,5 @@
 import type { AccountClient } from "@quintal/auth/client";
+import type { Subscription, SubscriptionManagement } from "@quintal/subscriptions/contracts";
 import type {
   CourseEnd,
   CreateMedicine,
@@ -24,6 +25,8 @@ import type {
 
 export interface CapshugClient extends AccountClient {
   readonly newId: () => string;
+  subscription(signal?: AbortSignal): Promise<Subscription>;
+  subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
   listMedicines(signal?: AbortSignal): Promise<Medicines>;
   createMedicine(input: CreateMedicine): Promise<Medicine>;
   draftMedicines(input: DraftMedicines): Promise<MedicineDrafts>;

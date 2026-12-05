@@ -6,6 +6,7 @@ export default defineConfig({
     "./src/features/**/tables.ts",
     "../../../packages/auth/src/server/tables.ts",
     "../../../packages/ai/src/server/tables.ts",
+    "../../../packages/subscriptions/src/server/tables.ts",
   ],
   out: "./migrations",
 });

@@ -7,9 +7,8 @@ import {
 } from "@capshug/contracts";
 import { createRoute, type z } from "@hono/zod-openapi";
 import { generateForAccount } from "@quintal/ai/server";
-import { describeErrors, jsonBody, signedInAccount } from "@quintal/api/server";
-import { MedicinesError } from "../domain.ts";
-import { medicineRoutes } from "./shared.ts";
+import { describeErrors, jsonBody } from "@quintal/api/server";
+import { medicineRoutes, signedInAccess } from "./shared.ts";
 
 export const draftInstructions = `You read medicines for Capshug, an app that reminds people to take their medicines.
 The person sends a sentence they typed or spoke, or a photo of a medicine box or a prescription, in English or Brazilian Portuguese.
@@ -52,18 +51,15 @@ const route = createRoute({
     ...describeErrors(apiErrorSchema, {
       400: "The input is invalid",
       401: "Not signed in",
+      402: "The account has no active subscription",
       429: "Too many changes in the last minute (too_many_changes), or the account used its monthly AI requests (ai_limit_reached, with resetsAt)",
-      503: "The AI failed (ai_failed); the request doesn't count against the monthly limit",
+      503: "The subscription couldn't be checked (subscription_check_failed), or the AI failed (ai_failed); a failed request doesn't count against the monthly limit",
     }),
   },
 });
 
 export const draftMedicinesRoute = medicineRoutes().openapi(route, async (context) => {
-  const accountId = await signedInAccount(
-    context.env,
-    context.req.raw,
-    (code) => new MedicinesError(code),
-  );
+  const accountId = await signedInAccess(context, "change");
   const reading = await generateForAccount(context.env.ai, accountId, {
     schema: medicineReadingSchema,
     instructions: draftInstructions,

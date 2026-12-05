@@ -2,8 +2,14 @@ import { limits } from "@capshug/contracts";
 import { AiError, aiUsageStore, type AiModel } from "@quintal/ai/server";
 import { rateLimits } from "@quintal/api/server";
 import { accountStore } from "@quintal/auth/server";
+import {
+  SubscriptionsError,
+  subscriptionStore,
+  type RevenueCat,
+} from "@quintal/subscriptions/server";
 import { createApp } from "./app.ts";
 import { capshugAuth } from "./features/accounts/auth.ts";
+import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import { resendAccountEmails } from "./features/accounts/email.ts";
 import { runDoseJob } from "./features/doses/job.ts";
 import { doseStore } from "./features/doses/store.ts";
@@ -15,6 +21,18 @@ const noModelChosen: AiModel = {
   generate: () => Promise.reject(new AiError("ai_failed")),
 };
 
+const noRevenueCatProjectYet: RevenueCat = {
+  entitlement: notProvisioned,
+  subscriptions: notProvisioned,
+  portalLink: notProvisioned,
+  cancel: notProvisioned,
+  deleteCustomer: notProvisioned,
+};
+
+function notProvisioned(): Promise<never> {
+  return Promise.reject(new SubscriptionsError("subscription_check_failed"));
+}
+
 export default {
   fetch(request, env) {
     const medicines = medicineStore(env.DB);
@@ -23,7 +41,7 @@ export default {
       secret: env.BETTER_AUTH_SECRET,
       origin: env.ORIGIN,
       sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
-      deleteAccountData: (accountId) => medicines.deleteOwnedBy(accountId),
+      deleteAccountData: deleteAccountData(medicines, noRevenueCatProjectYet),
     });
     const now = () => new Date().toISOString();
     return app.fetch(request, {
@@ -39,6 +57,8 @@ export default {
         now,
       },
       accountId: auth.accountId,
+      subscriptions: subscriptionStore(env.DB),
+      revenueCat: noRevenueCatProjectYet,
     });
   },
   async scheduled(controller, env) {

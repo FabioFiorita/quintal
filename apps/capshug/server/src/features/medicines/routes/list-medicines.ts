@@ -16,5 +16,5 @@ const route = createRoute({
 });
 
 export const listMedicinesRoute = medicineRoutes().openapi(route, async (context) =>
-  context.json(await listMedicines(await medicinesContext(context)), 200),
+  context.json(await listMedicines(await medicinesContext(context, "read")), 200),
 );

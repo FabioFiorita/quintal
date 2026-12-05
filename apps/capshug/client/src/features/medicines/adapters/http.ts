@@ -25,6 +25,7 @@ import {
 import type { CapshugApp } from "@capshug/server";
 import { responseReader } from "@quintal/api/client";
 import { accountFetch, httpAccount, type SessionStore } from "@quintal/auth/client";
+import { subscriptionManagementSchema, subscriptionSchema } from "@quintal/subscriptions/contracts";
 import { hc } from "hono/client";
 import type { CapshugClient } from "../../../client.ts";
 import { CapshugApiError, CapshugContractError } from "../../../errors.ts";
@@ -51,13 +52,22 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     appOrigin: options.appOrigin,
   });
   const api = hc<CapshugApp>(baseUrl, { fetch: request }).api;
-  const { medicines, doses } = api;
+  const { medicines, doses, subscription } = api;
   const medicine = medicines[":medicineId"];
   const refill = api.refills[":refillId"];
   const param = (medicineId: string) => ({ param: { medicineId } });
   return {
     ...httpAccount({ baseUrl, fetch: request, session: options.session, product: capshugAccount }),
     newId: options.newId,
+    async subscription(signal?: AbortSignal) {
+      return read(await subscription.$get(undefined, { init: { signal } }), subscriptionSchema);
+    },
+    async subscriptionManagement(signal?: AbortSignal) {
+      return read(
+        await subscription.management.$get(undefined, { init: { signal } }),
+        subscriptionManagementSchema,
+      );
+    },
     async listMedicines(signal?: AbortSignal) {
       return read(await medicines.$get(undefined, { init: { signal } }), medicinesSchema);
     },

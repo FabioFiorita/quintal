@@ -76,7 +76,7 @@ import { tastikAccount } from "../../account/setup.ts";
 import {
   localSubscription,
   type LocalSubscriptionOptions,
-} from "../../subscription/adapters/local.ts";
+} from "@quintal/subscriptions/client/local";
 import {
   bulkChanged,
   convertedRecord,
@@ -258,7 +258,11 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     { ...tastikAccount, origin: "http://tastik.local" },
     runNext,
   );
-  const subscription = localSubscription(options, runNext, () => account.requireAccount());
+  const subscription = localSubscription(options, {
+    refused: (status, error) => new TastikApiError(status, { error }),
+    runNext,
+    requireAccount: () => account.requireAccount(),
+  });
 
   function signedIn(): Person {
     const person = account.signedInAccount();

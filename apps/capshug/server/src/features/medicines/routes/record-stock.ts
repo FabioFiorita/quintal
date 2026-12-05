@@ -20,14 +20,19 @@ const route = createRoute({
     ),
     400: errorResponses[400],
     401: errorResponses[401],
+    402: errorResponses[402],
     404: errorResponses[404],
     409: errorResponses[409],
     429: errorResponses[429],
+    503: errorResponses[503],
   },
 });
 
 export const recordStockRoute = medicineRoutes().openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   const input = context.req.valid("json");
-  return context.json(await recordStock(await medicinesContext(context), medicineId, input), 200);
+  return context.json(
+    await recordStock(await medicinesContext(context, "change"), medicineId, input),
+    200,
+  );
 });
