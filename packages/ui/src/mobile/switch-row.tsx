@@ -1,4 +1,4 @@
-import { Switch, View } from "react-native";
+import { Platform, Switch, View } from "react-native";
 import { useCSSVariable } from "uniwind";
 import { Text } from "./text.tsx";
 
@@ -19,6 +19,7 @@ export function SwitchRow({
     "--color-input",
     "--color-muted-foreground",
   ]).map(color);
+  const androidThumb = value ? primaryForeground : mutedForeground;
   return (
     <View className="min-h-12 flex-row items-center justify-between gap-3">
       <Text>{label}</Text>
@@ -28,7 +29,7 @@ export function SwitchRow({
         onValueChange={onChange}
         trackColor={{ true: primary, false: input }}
         ios_backgroundColor={input}
-        thumbColor={value ? primaryForeground : mutedForeground}
+        thumbColor={Platform.OS === "android" ? androidThumb : undefined}
       />
     </View>
   );
