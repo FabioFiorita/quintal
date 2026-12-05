@@ -1,0 +1,50 @@
+import { translator } from "@capshug/i18n";
+import { describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import PrivacyRoute from "../../app/privacy.tsx";
+import { useTestScreen } from "../../testing/screen.tsx";
+
+const mentions = {
+  en: {
+    server: "stored on Capshug's server at capshug.fabiofiorita.com",
+    ai: "sends that photo or text to its AI provider",
+    photos: "The photo is deleted right after it's read",
+    analytics: "through PostHog",
+    noHealthData: "never carry medicine names, doses",
+    lgpd: "LGPD",
+    deletion: "choose Delete account in Account",
+    contact: "support@capshug.fabiofiorita.com",
+    signIn: "a sign-in record with its IP address",
+  },
+  "pt-BR": {
+    server: "ficam no servidor do Capshug, em capshug.fabiofiorita.com",
+    ai: "envia essa foto ou texto ao provedor de IA",
+    photos: "A foto é apagada logo depois da leitura",
+    analytics: "pelo PostHog",
+    noHealthData: "nunca levam nomes de remédios, doses",
+    lgpd: "LGPD",
+    deletion: "escolha Apagar conta em Conta",
+    contact: "support@capshug.fabiofiorita.com",
+    signIn: "um registro de acesso com o endereço IP",
+  },
+} as const;
+
+describe.each(["en", "pt-BR"] as const)("Capshug's privacy policy (%s)", (locale) => {
+  const { show } = useTestScreen();
+  const t = translator(locale);
+
+  test("SET-6: describes the server, the AI provider and analytics, and how to delete everything", async () => {
+    await show(<PrivacyRoute />, { locale });
+    for (const heading of [
+      t("privacy.server.title"),
+      t("privacy.ai.title"),
+      t("privacy.analytics.title"),
+      t("privacy.rights.title"),
+    ]) {
+      await expect.element(page.getByRole("heading", { name: heading })).toBeVisible();
+    }
+    for (const words of Object.values(mentions[locale])) {
+      await expect.element(page.getByText(words, { exact: false }).first()).toBeVisible();
+    }
+  });
+});

@@ -2,7 +2,7 @@
 
 Tastik keeps the lists people keep: what to buy, what to pack, what a trip cost, what's left to do. Lists have no dates, and each one takes one of five kinds: simple, stepper, calculator, kanban or multi.
 
-Verify marketing-site changes with the [verify-tastik-site skill](../../.agents/skills/verify-tastik-site/SKILL.md), web app changes with the [verify-tastik-web skill](../../.agents/skills/verify-tastik-web/SKILL.md), desktop changes with the [verify-tastik-desktop skill](../../.agents/skills/verify-tastik-desktop/SKILL.md), and mobile app changes on the Android emulator with the [verify-tastik-mobile skill](../../.agents/skills/verify-tastik-mobile/SKILL.md). Before a UI pull request, run the [ui-review skill](../../.agents/skills/ui-review/SKILL.md) on each changed screen as the final pass.
+Verify with `--app tastik`: marketing-site changes with the [verify-site skill](../../.agents/skills/verify-site/SKILL.md), web app changes with the [verify-web skill](../../.agents/skills/verify-web/SKILL.md), desktop changes with the [verify-desktop skill](../../.agents/skills/verify-desktop/SKILL.md), and mobile app changes on the Android emulator with the [verify-mobile skill](../../.agents/skills/verify-mobile/SKILL.md). Before a UI pull request, run the [ui-review skill](../../.agents/skills/ui-review/SKILL.md) on each changed screen as the final pass.
 
 Phone screens get a `screen.spec.tsx` beside them that renders the screen with `useTestScreen` from `mobile/src/testing/screen.tsx` and the local client. `vitest.browser.config.ts` uses `phoneScreenTests` from `@quintal/mobile-testing/vitest`, which swaps React Native, Expo Router and Uniwind for the DOM stand-ins in `packages/mobile-testing/src/native/`, so a new stand-in or export goes there.
 

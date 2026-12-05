@@ -203,6 +203,16 @@ function Navigator() {
           }}
         />
       </Stack.Protected>
+      <Stack.Screen
+        name="privacy"
+        options={{ title: t("privacy.title"), presentation: "modal", headerLargeTitle: false }}
+        listeners={{ focus: () => analytics.screenViewed({ screen: "privacy", locale }) }}
+      />
+      <Stack.Screen
+        name="terms"
+        options={{ title: t("terms.title"), presentation: "modal", headerLargeTitle: false }}
+        listeners={{ focus: () => analytics.screenViewed({ screen: "terms", locale }) }}
+      />
     </Stack>
   );
 }

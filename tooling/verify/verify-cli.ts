@@ -16,7 +16,7 @@ interface RunningTarget extends VerifyRun {
   pid: number;
 }
 
-interface Launch {
+export interface Launch {
   file: string;
   args: string[];
   cwd: string;
@@ -26,6 +26,21 @@ interface Launch {
 export interface VerifyCommand {
   usage: string;
   run(args: string[], runId: string): Promise<unknown>;
+}
+
+/**
+ * Runs `features()` from an app's features.ts, which returns what its code defines: screens,
+ * each language's titles, events. It's imported by URL when `features` runs, so each app's own
+ * tsconfig typechecks it and two products' translation types never meet in one program.
+ */
+export function featuresCommand(features: URL): VerifyCommand {
+  return {
+    usage: "features",
+    run: async () => {
+      const module = (await import(features.href)) as { features: () => unknown };
+      return module.features();
+    },
+  };
 }
 
 async function reservePort() {

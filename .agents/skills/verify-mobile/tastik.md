@@ -1,0 +1,36 @@
+# Verify Tastik mobile
+
+Use `--app tastik` with the [verify-mobile skill](SKILL.md). The app opens on Lists.
+`integrations` prints the analytics events, error reports, haptic taps and review
+prompts the local integrations recorded.
+
+## Subscription and onboarding states
+
+Development builds start subscribed with the sample lists in
+`apps/tastik/mobile/src/development.ts`. The Developer section in Account switches:
+
+- **Subscription → Subscribed**: the state the app starts in.
+- **Subscription → Lapsed**: keeps the lists and ends the subscription. Lists says "Your
+  lists are read-only until you subscribe." with Subscribe, which opens the paywall.
+  Adding or checking off an item opens the paywall instead of saving, while sorting and
+  Show completed still work.
+- **Subscription → New account**: deletes every list and ends the subscription, like a
+  new account. The app opens the first-run onboarding if this device hasn't finished it,
+  otherwise the paywall. Buying a plan on the paywall (the local one charges nothing)
+  opens the empty Lists.
+- **Reset onboarding**: forgets that this device finished onboarding and restarts the
+  app, which brings back the sample lists and the subscription. Choose New account after
+  it to walk onboarding again.
+
+## Preview builds and updates
+
+The iPhone preview is an EAS build with internal distribution (`eas.json` profile
+`preview`) under the same bundle ID as every build, `com.fabiofiorita.Tastik`.
+JavaScript-only changes ship as an over-the-air update to the `preview` channel; a
+change to native modules or `app.config.ts` needs a new build. Run both from `apps/tastik/mobile` through the
+`secret` skill:
+
+```sh
+secret expo -- eas build --platform ios --profile preview --non-interactive --no-wait
+secret expo -- pnpm update:preview --message "What changed"
+```

@@ -1,19 +1,31 @@
 import { access, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildDesktop, desktopDirectory } from "../../../apps/tastik/desktop/scripts/build.ts";
-import {
-  ensureElectron,
-  handOverLink,
-  sandboxMode,
-} from "../../../apps/tastik/desktop/testing/launch.ts";
-import { features } from "../../../apps/tastik/web/features.ts";
-import { BrowserDriver } from "../../../tooling/verify/browser.ts";
-import { VerifyCli, type VerifyRun } from "../../../tooling/verify/verify-cli.ts";
+import { BrowserDriver, type ReadRun } from "./browser.ts";
+import { featuresCommand, VerifyCli, type VerifyCommand, type VerifyRun } from "./verify-cli.ts";
 
-const root = fileURLToPath(new URL("../../../", import.meta.url));
-const electron = join(desktopDirectory, "node_modules/electron/dist/electron");
-const packaged = join(desktopDirectory, "dist/packages/Tastik-0.1.0.AppImage");
+export interface DesktopApp {
+  /** The Electron app's folder, like apps/tastik/desktop. */
+  readonly directory: string;
+  /** The link scheme the window loads the app from, as in tastik://app/. */
+  readonly scheme: string;
+  /** The packaged AppImage that `start --packaged` runs. */
+  readonly packaged: string;
+  /** The command that builds the packaged AppImage. */
+  readonly packageCommand: string;
+  /** The features.ts of the web app inside the window; see `featuresCommand`. */
+  readonly features: URL;
+  ensureElectron(): Promise<void>;
+  /** Builds a development bundle with the local integrations into the folder. */
+  build(directory: string): Promise<void>;
+  sandboxMode(app: string): Promise<{ mode: "sandboxed" | "unsandboxed" }>;
+  /** Launches the app a second time with a link, the way the operating system hands one over. */
+  handOverLink(app: string, options: { profile: string; link: string }): Promise<void>;
+  /** Commands only this app needs, such as reading its local integrations. */
+  commands(browser: BrowserDriver, readRun: ReadRun): Record<string, VerifyCommand>;
+}
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
 const browser = new BrowserDriver({ connectOverCdp: true });
 const offlinePostHog =
   "--host-resolver-rules=MAP us.i.posthog.com ~NOTFOUND, MAP *.posthog.com ~NOTFOUND";
@@ -22,12 +34,25 @@ function profileOf(directory: string) {
   return join(dirname(directory), "profiles", basename(directory));
 }
 
-class VerifyTastikDesktop extends VerifyCli {
-  private readonly build: "development" | "packaged";
+export class VerifyDesktop extends VerifyCli {
+  readonly #app: DesktopApp;
+  readonly #build: "development" | "packaged";
 
-  constructor(build: "development" | "packaged") {
-    super(join(root, ".verify/tastik-desktop"));
-    this.build = build;
+  constructor(name: string, app: DesktopApp, build: "development" | "packaged") {
+    super(join(root, ".verify", `${name}-desktop`));
+    this.#app = app;
+    this.#build = build;
+  }
+
+  static async cli(name: string, app: DesktopApp, args: string[]) {
+    const isPackaged = args.includes("--packaged");
+    if (isPackaged && args[0] !== "start") {
+      console.error("Use --packaged only with start.");
+      return 1;
+    }
+    return new VerifyDesktop(name, app, isPackaged ? "packaged" : "development").run(
+      args.filter((arg) => arg !== "--packaged"),
+    );
   }
 
   protected override get startUsage() {
@@ -35,11 +60,11 @@ class VerifyTastikDesktop extends VerifyCli {
   }
 
   protected async checkDependencies() {
-    await ensureElectron();
+    await this.#app.ensureElectron();
     await browser.check();
-    if (this.build === "packaged") {
-      await access(packaged).catch(() => {
-        throw new Error("Run pnpm --filter @tastik/desktop package before start --packaged.");
+    if (this.#build === "packaged") {
+      await access(this.#app.packaged).catch(() => {
+        throw new Error(`Run ${this.#app.packageCommand} before start --packaged.`);
       });
     }
   }
@@ -52,24 +77,24 @@ class VerifyTastikDesktop extends VerifyCli {
       `--user-data-dir=${profileOf(run.directory)}`,
       "--password-store=gnome-libsecret",
     ];
-    if (this.build === "packaged") {
+    if (this.#build === "packaged") {
       await writeFile(join(run.directory, "desktop.json"), JSON.stringify({ build: "packaged" }));
       return {
-        file: packaged,
+        file: this.#app.packaged,
         args: [...debugging, offlinePostHog],
         cwd: run.directory,
         env: { ...process.env, APPIMAGE_EXTRACT_AND_RUN: "1", TMPDIR: run.directory },
       };
     }
     const app = join(run.directory, "app");
-    await buildDesktop(app, "local");
-    const { mode } = await sandboxMode(app);
+    await this.#app.build(app);
+    const { mode } = await this.#app.sandboxMode(app);
     await writeFile(
       join(run.directory, "desktop.json"),
       JSON.stringify({ build: "development", sandbox: mode }),
     );
     return {
-      file: electron,
+      file: join(this.#app.directory, "node_modules/electron/dist/electron"),
       args: [...debugging, ...(mode === "unsandboxed" ? ["--no-sandbox"] : []), app],
       cwd: run.directory,
     };
@@ -88,7 +113,7 @@ class VerifyTastikDesktop extends VerifyCli {
       if (!response.ok) return false;
       const targets = (await response.json()) as { type: string; url: string }[];
       return targets.some(
-        (target) => target.type === "page" && target.url.startsWith("tastik://app/"),
+        (target) => target.type === "page" && target.url.startsWith(`${this.#app.scheme}://app/`),
       );
     } catch {
       return false;
@@ -100,20 +125,21 @@ class VerifyTastikDesktop extends VerifyCli {
   }
 
   protected override targetCommands() {
+    const { scheme } = this.#app;
     const readRun = (id: string) => this.readRun(id);
     const command = browser.command.bind(browser, readRun);
     return {
-      features: { usage: "features", run: async () => features() },
+      features: featuresCommand(this.#app.features),
       "deep-link": {
         usage: "deep-link <url>",
         run: async ([link]: string[], id: string) => {
           const run = await readRun(id);
-          if (!run || !link) throw new Error("Start a run, then pass a tastik:// link.");
+          if (!run || !link) throw new Error(`Start a run, then pass a ${scheme}:// link.`);
           const details = await this.runDetails(run.directory);
           if (details.build !== "development") {
             throw new Error("deep-link delivers links to development runs only.");
           }
-          await handOverLink(join(run.directory, "app"), {
+          await this.#app.handOverLink(join(run.directory, "app"), {
             profile: profileOf(run.directory),
             link,
           });
@@ -123,20 +149,8 @@ class VerifyTastikDesktop extends VerifyCli {
       ...browser.commands(readRun),
       open: command("open <path>", 1, ([path]) => {
         if (!path?.startsWith("/")) throw new Error("Open an app path starting with /.");
-        return ["eval", `(location.assign(${JSON.stringify(`tastik://app${path}`)}), "opened")`];
+        return ["eval", `(location.assign(${JSON.stringify(`${scheme}://app${path}`)}), "opened")`];
       }),
-      inspect: command("inspect", 0, () => [
-        "eval",
-        `({
-          url: location.href,
-          language: document.documentElement.lang,
-          title: document.title,
-          heading: document.querySelector("h1")?.textContent ?? null,
-          integrations: window.__tastik ? "local" : "posthog",
-          viewportWidth: innerWidth,
-          pageWidth: document.documentElement.scrollWidth,
-        })`,
-      ]),
       "attempt-outside-navigation": command("attempt-outside-navigation", 0, () => [
         "eval",
         '(location.assign("https://outside.invalid/"), window.open("https://outside.invalid/"), location.href)',
@@ -145,21 +159,7 @@ class VerifyTastikDesktop extends VerifyCli {
         "eval",
         `performance.getEntriesByType("resource").filter((entry) => entry.name.includes("posthog")).map((entry) => ({ url: entry.name.split("?")[0], status: entry.responseStatus }))`,
       ]),
-      integrations: command("integrations", 0, () => [
-        "eval",
-        `({ analytics: window.__tastik?.analytics() ?? null, errors: window.__tastik?.errors() ?? null })`,
-      ]),
+      ...this.#app.commands(browser, readRun),
     };
   }
-}
-
-const args = process.argv.slice(2);
-const isPackaged = args.includes("--packaged");
-if (isPackaged && args[0] !== "start") {
-  console.error("Use --packaged only with start.");
-  process.exitCode = 1;
-} else {
-  process.exitCode = await new VerifyTastikDesktop(isPackaged ? "packaged" : "development").run(
-    args.filter((arg) => arg !== "--packaged"),
-  );
 }

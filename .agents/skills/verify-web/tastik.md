@@ -1,18 +1,13 @@
----
-name: verify-tastik-web
-description: Verify the Tastik web app on a disposable local Vite server with agent-browser, in both languages, light and dark, at desktop and phone widths, with the local analytics and error reporting.
----
-
 # Verify Tastik web
 
-Run from the repository root after `pnpm install --frozen-lockfile`. If no Chromium
-binary is available, run `pnpm --filter @quintal/tooling exec agent-browser install`.
+Use `--app tastik` with the [verify-web skill](SKILL.md). This walk signs up, signs in,
+builds a kanban list and checks the not-found page:
 
 ```sh
-cli=.agents/skills/verify-tastik-web/cli.ts
+cli=.agents/skills/verify-web/cli.ts
 run=web-review
 e=".verify/evidence/$run"
-v() { node "$cli" "$@" --run "$run"; }
+v() { node "$cli" --app tastik "$@" --run "$run"; }
 v doctor
 v features
 v start
@@ -66,12 +61,9 @@ v errors
 v stop
 ```
 
-The app lives under `/app/`, as it does on tastik.fabiofiorita.com. It picks its
-language from the browser; add `?verify-locale=pt-BR` (or `en`) to an address to
-choose one. The run uses the local analytics and error reporting: `integrations`
-prints what they recorded, and `throw` raises an uncaught error on the page.
-`scheme` switches between light and dark, `offline on` / `offline off` cuts and restores the page's connection, and `record <path>` / `record stop`
-captures a video of a flow. `drag` moves a kanban card into a column (`todo`,
+The app lives under `/app/`, as it does on tastik.fabiofiorita.com. The run uses the
+local analytics and error reporting: `integrations` prints what they recorded from
+`window.__tastik`. `drag` moves a kanban card into a column (`todo`,
 `doing` or `done`) the way a mouse does, `card` focuses one for the keyboard
 path, and `board` prints each column's cards. `drag-row <item> <onto>` drags a row by its
 handle onto another row when the list is in My order.
@@ -86,24 +78,16 @@ adapter, which listens until you press Stop dictating; `speech <transcript>` mak
 the next dictation hear that text, and `speech-error <permission_denied|no_speech|failed>`
 makes it fail. The desktop app has no mic button.
 
-Attachments: `upload <label> <path>` picks a file through the file input with that
-`aria-label` (`'Add files'`), at any size. `paste-file <path> <type>` pastes a file into
-the focused field, and `drop-file <path> <type>` drops one onto the middle of the
-open dialog; both take files up to 48 KiB. `download <label> <path>` clicks the
-control with that `aria-label` (`'Download notes.txt'`) and saves what it downloads,
-so `sha256sum` can compare it with the original.
+Attachments: the file input is `upload 'Add files' <path>`, and a download control is
+named like `download 'Download notes.txt' <path>`.
 
 The run starts signed in as you@example.com, password `a-local-password`, with
 no lists: the app uses the client's local adapter, which keeps accounts and
-lists in memory until the page reloads. `fill-label <label> <value>` fills a
-password field, which has no textbox role. `email-link <email> <verify_email|reset_password>`
+lists in memory until the page reloads. `email-link <email> <verify_email|reset_password>`
 prints the link the adapter "emailed"; with `--server` it is a real link to
 `open`, which confirms the address or leads to the reset page. Real email
-through Resend runs only on dev.tastik.fabiofiorita.com. agent-browser refuses to click
-the controls whose touch area is widened with `::after` (radios, checkboxes, the
-stepper's − and +, a kanban item's stage pill): `choose <label>` picks a radio by
-clicking its label, and the others are pressed through the browser tests, or
-focused and pressed with Enter or Space.
+through Resend runs only on dev.tastik.fabiofiorita.com. The stepper's − and + and a
+kanban item's stage pill widen their touch area, so focus them and press Enter or Space.
 
 ## With main's server and the Test Store
 
@@ -174,21 +158,3 @@ client the code is `123456` and the backup codes are `local-backup-1` to
 `local-backup-10`. With `--server`, `authenticator-code` prints the current code
 for the key the server last handed out, and `backup-code` prints the first of
 its backup codes, which works once.
-
-`features` prints what the app's code defines: each screen with its address and
-heading in each language, the analytics events and the error report fields.
-Open each screen at 1280 px and at 390 or 320 px, in light and dark, and check
-that `inspect` shows the page width equal to the viewport width. Check
-`v console` and `v errors` before stopping the run.
-
-The browser here is Chromium. The app's browser tests (`pnpm --filter
-@tastik/web test`) also run in WebKit, Safari's engine.
-
-Use a distinct run ID for concurrent reviews; `stop` removes the run's state.
-Use `status` and `logs` to diagnose startup failures.
-
-## Before the pull request
-
-Run the [ui-review skill](../ui-review/SKILL.md) on every screen the change touches, as
-the final pass: it renders each one with the commands above, across its states, and
-cuts what people do not need.

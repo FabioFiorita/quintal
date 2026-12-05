@@ -26,6 +26,7 @@ export {
   SwitchRow,
 } from "@quintal/ui/mobile";
 export { addDays, atWallClock } from "./dates.ts";
+export { DocumentSection } from "./document-section.tsx";
 export { DateField, OptionalDateField, TimeField } from "./date-time-fields.tsx";
 export { useClock } from "./hooks/use-clock.ts";
 export { Bubbles, ColorDot, Level, type PackColor } from "./blister.tsx";

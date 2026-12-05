@@ -33,6 +33,12 @@ export default {
   "account.unverified": "Confirme seu e-mail com o link que o Capshug enviou.",
   "account.verified": "Seu e-mail está confirmado.",
   "account.rate": "Avaliar o Capshug",
+  "account.help": "Ajuda e opinião",
+  "account.contactSupport": "Falar com o suporte",
+  "account.share": "Compartilhar o Capshug",
+  "account.shareMessage": "O Capshug me lembra de tomar meus remédios. Experimente: {{url}}",
+  "account.privacy": "Privacidade",
+  "account.systemSettings": "Ajustes do sistema",
   "deleteAccount.action": "Apagar conta",
   "deleteAccount.confirm": "Apagar sua conta?",
   "deleteAccount.detail":
@@ -606,4 +612,82 @@ export default {
   "archived.restore": "Restaurar",
   "archived.restoreName": "Restaurar {{name}}",
   "archived.offline": "Você está offline. Restaurar um remédio precisa de conexão.",
+  "aiNotice.title": "Antes de o Capshug ler",
+  "aiNotice.detail":
+    "O Capshug envia sua foto ou texto ao provedor de IA só para preencher os dados do remédio. A foto é apagada logo depois da leitura e nunca é usada para treinar IA.",
+  "aiNotice.privacy": "Política de Privacidade",
+  "aiNotice.continue": "Continuar",
+  "privacy.title": "Política de Privacidade",
+  "privacy.updated": "Atualizada em 5 de dezembro de 2026",
+  "privacy.intro":
+    "Esta política explica o que o Capshug guarda sobre você, por quê, e o que você pode fazer a respeito. Ela segue a Lei Geral de Proteção de Dados (LGPD).",
+  "privacy.who.title": "Quem é o responsável",
+  "privacy.who.1":
+    "Fábio Fiorita faz o Capshug e é o responsável pelos seus dados. Escreva para {{email}} sobre qualquer ponto desta política.",
+  "privacy.server.title": "O que fica no servidor",
+  "privacy.server.1":
+    "Seus remédios, horários, histórico de doses, reposições e sua conta ficam no servidor do Capshug, em {{server}}, para sincronizar entre seus aparelhos e para os lembretes chegarem na hora.",
+  "privacy.server.2":
+    "Sua conta é seu e-mail e uma senha. O servidor guarda a senha só de forma embaralhada, que não pode ser revertida. Se você ativar a verificação em duas etapas, ele também guarda essa chave e seus códigos reserva, criptografados.",
+  "privacy.server.3":
+    "Remédios e doses são informações de saúde, que a LGPD trata como dados sensíveis. O Capshug usa esses dados só para lembrar você, mostrar seu histórico e relatórios e acompanhar seu estoque. Eles nunca são vendidos nem usados para publicidade.",
+  "privacy.server.4":
+    "Para cada celular em que você entra, o servidor guarda um registro de acesso com o endereço IP e o sistema, para proteger sua conta, além do endereço de notificações e do fuso horário do celular, para os lembretes chegarem na hora certa. Sair da conta apaga esses dados.",
+  "privacy.reminders.title": "Lembretes",
+  "privacy.reminders.1":
+    "O servidor envia os lembretes pelo serviço de notificações da Expo e da Apple. Cada lembrete traz o nome do remédio, para você saber o que tomar.",
+  "privacy.ai.title": "Adicionar remédios com IA",
+  "privacy.ai.1":
+    "Quando você adiciona um remédio por foto, falando ou descrevendo, o Capshug envia essa foto ou texto ao provedor de IA só para preencher os dados do remédio para você conferir.",
+  "privacy.ai.2":
+    "A foto é apagada logo depois da leitura. Fotos e textos não são guardados nem usados para treinar IA.",
+  "privacy.ai.3":
+    "Quando você fala, o reconhecimento de voz do próprio celular transforma a fala em texto antes de o Capshug receber.",
+  "privacy.analytics.title": "Estatísticas de uso e relatórios de erro",
+  "privacy.analytics.1":
+    "O Capshug conta quais telas são abertas e registra erros pelo PostHog, para melhorar o app. Esses registros ficam ligados só a um número aleatório no seu celular, nunca à sua conta ou ao seu e-mail.",
+  "privacy.analytics.2":
+    "Eles nunca levam nomes de remédios, doses, suas respostas do início ou outras informações de saúde. Eles registram qual tela ou etapa você abriu, o idioma e o plano escolhido. Um erro registra a mensagem do erro e o sistema do seu celular.",
+  "privacy.analytics.3": "Nenhum perfil seu é montado para publicidade.",
+  "privacy.services.title": "Serviços que tratam dados",
+  "privacy.services.1":
+    "A Cloudflare roda o servidor e guarda sua conta e seus remédios. O Resend envia os e-mails da conta e recebe os e-mails de suporte. A Expo e a Apple entregam os lembretes. O PostHog guarda as estatísticas e os relatórios de erro, nos Estados Unidos. O RevenueCat acompanha sua assinatura com o identificador da sua conta e o que você comprou, nunca seus remédios. A App Store cuida do pagamento.",
+  "privacy.rights.title": "Seus direitos",
+  "privacy.rights.1":
+    "Pela LGPD, você pode perguntar quais dados seus existem, pedir uma cópia, corrigir ou pedir que sejam apagados. Escreva para {{email}}.",
+  "privacy.rights.2":
+    "Para apagar sua conta a qualquer momento, escolha Apagar conta em Conta. Sua conta e todos os remédios, doses e reposições dela são apagados.",
+  "privacy.changes.title": "Mudanças",
+  "privacy.changes.1": "Quando esta política mudar, a data no topo também muda.",
+  "terms.title": "Termos de Uso",
+  "terms.updated": "Atualizados em 5 de dezembro de 2026",
+  "terms.intro": "Estes termos valem para o uso do Capshug no seu celular e no servidor dele.",
+  "terms.what.title": "O que é o Capshug",
+  "terms.what.1":
+    "O Capshug lembra você de tomar seus remédios e acompanha o que você tomou. Recursos e preços podem mudar.",
+  "terms.medical.title": "Não é orientação médica",
+  "terms.medical.1":
+    "O Capshug não dá orientação médica. Siga as instruções do seu médico ou farmacêutico e confira cada dado que a IA preencher antes de salvar um remédio.",
+  "terms.medical.2":
+    "Um lembrete pode atrasar ou não chegar, por exemplo com o celular desligado ou sem internet. Não dependa só do Capshug para uma dose que você não pode perder.",
+  "terms.data.title": "Seus dados",
+  "terms.data.1":
+    "A Política de Privacidade explica o que o Capshug guarda no servidor, o que envia ao provedor de IA quando você adiciona um remédio com IA e o que as estatísticas de uso registram.",
+  "terms.account.title": "Sua conta",
+  "terms.account.1":
+    "Não compartilhe sua senha e mantenha seu e-mail seguro. Quem tiver qualquer um dos dois consegue entrar na sua conta. Seus remédios são seus, e o Capshug só os guarda para lembrar você e mostrá-los.",
+  "terms.subscription.title": "Assinatura",
+  "terms.subscription.1":
+    "O Capshug precisa de uma assinatura. A App Store define o preço final onde você mora e cuida do pagamento, da renovação, do teste grátis e dos reembolsos. Você pode cancelar a qualquer momento nos ajustes de assinatura da App Store.",
+  "terms.fair.title": "Uso justo",
+  "terms.fair.1":
+    "Cada conta pode ler com IA um número limitado de fotos e descrições por mês. Depois disso, o Capshug pede para você esperar ou adicionar os remédios à mão. Não tente quebrar nem sobrecarregar o Capshug. Uma conta que fizer isso pode ser encerrada.",
+  "terms.warranty.title": "Sem garantia",
+  "terms.warranty.1":
+    "O Capshug é oferecido como está. Fábio Fiorita não responde por perdas causadas pelo uso, exceto onde a lei não permite esse limite.",
+  "terms.law.title": "Lei aplicável",
+  "terms.law.1":
+    "Estes termos seguem as leis do Brasil. Se você mora em outro país, as proteções ao consumidor de lá continuam valendo.",
+  "terms.contact.title": "Contato",
+  "terms.contact.1": "Dúvidas sobre estes termos: {{email}}.",
 } as const satisfies Record<keyof typeof en, string>;
