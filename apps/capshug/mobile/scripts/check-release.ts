@@ -5,6 +5,7 @@ checkPhoneRelease({
   env: {
     EXPO_PUBLIC_POSTHOG_KEY: "phc_bundle_contract_test",
     EXPO_PUBLIC_CAPSHUG_SERVER: "https://capshug.invalid",
+    EXPO_PUBLIC_REVENUECAT_KEY: "test_bundle_contract",
   },
   includes: [
     "integrations/src/mobile/posthog.ts",
@@ -16,6 +17,8 @@ checkPhoneRelease({
     "auth/src/client/adapters/http.ts",
     "integrations/src/speech/mobile.ts",
     "mobile/src/integrations/photo-picker/expo.ts",
+    "mobile/src/integrations/purchases/revenuecat.ts",
+    "mobile/src/integrations/first-run/device.ts",
   ],
   excludes: [
     "mobile/src/development.ts",
@@ -31,8 +34,10 @@ checkPhoneRelease({
     "integrations/src/speech/local.ts",
     "mobile/src/integrations/photo-picker/local.ts",
     "mobile/src/development-drafts.ts",
+    "mobile/src/integrations/purchases/local.tsx",
+    "mobile/src/integrations/first-run/local.ts",
   ],
 });
 console.log(
-  "Verified the Android release bundle includes PostHog, the phone's speech recognizer, photo picker and file sharing, and the server client, and excludes the local adapters and the server's domain code.",
+  "Verified the Android release bundle includes PostHog, RevenueCat, the phone's speech recognizer, photo picker, file sharing and first-run memory, and the server client, and excludes the local adapters and the server's domain code.",
 );

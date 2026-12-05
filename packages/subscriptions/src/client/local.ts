@@ -4,6 +4,7 @@ import type { Subscription, SubscriptionManagement } from "../contracts/schemas.
 export interface LocalSubscriptionOptions {
   readonly subscribed?: boolean;
   readonly subscribedThrough?: Store;
+  readonly subscribedUntil?: string | null;
 }
 
 export interface LocalSubscriptionProduct {
@@ -36,7 +37,7 @@ export function localSubscription(
         signal?.throwIfAborted();
         await product.runNext("subscription");
         product.requireAccount();
-        return { active, expiresAt: null };
+        return { active, expiresAt: active ? (options.subscribedUntil ?? null) : null };
       },
       async subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement> {
         signal?.throwIfAborted();
