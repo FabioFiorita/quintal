@@ -101,6 +101,12 @@ export function startOfDay(date: string, timeZone: string) {
   return new Date(instantAt(dayNumber(date) * day, timeZone)).toISOString();
 }
 
+export function wallTimeOn(date: string, time: string, timeZone: string) {
+  return new Date(
+    instantAt(dayNumber(date) * day + minutesOf(time) * minute, timeZone),
+  ).toISOString();
+}
+
 export function sameTimeNextDay(instant: string, timeZone: string) {
   return new Date(
     instantAt(wallClock(Date.parse(instant), timeZone) + day, timeZone),

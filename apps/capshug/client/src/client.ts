@@ -1,6 +1,7 @@
 import type { AccountClient } from "@quintal/auth/client";
 import type { Subscription, SubscriptionManagement } from "@quintal/subscriptions/contracts";
 import type {
+  AlarmCoverage,
   CourseEnd,
   CreateMedicine,
   DoseChanges,
@@ -13,6 +14,10 @@ import type {
   MedicineDrafts,
   Medicines,
   PauseMedicine,
+  Device,
+  Devices,
+  RegisterDevice,
+  SnoozeDoses,
   Report,
   ReportPdfQuery,
   ReportQuery,
@@ -42,6 +47,7 @@ export interface CapshugClient extends AccountClient {
   takeDoses(input: TakeDoses): Promise<DoseChanges>;
   skipDoses(input: DoseVersions): Promise<DoseChanges>;
   undoDoses(input: DoseVersions): Promise<DoseChanges>;
+  snoozeDoses(input: SnoozeDoses): Promise<DoseChanges>;
   takeAsNeeded(medicineId: string, input: TakeAsNeeded): Promise<DoseChanges>;
   history(date: string, signal?: AbortSignal): Promise<History>;
   editDose(doseId: string, input: EditDose): Promise<DoseChanges>;
@@ -50,4 +56,8 @@ export interface CapshugClient extends AccountClient {
   deleteRefill(refillId: string): Promise<Medicine>;
   report(query: ReportQuery, signal?: AbortSignal): Promise<Report>;
   reportPdf(query: ReportPdfQuery, signal?: AbortSignal): Promise<Uint8Array>;
+  listDevices(signal?: AbortSignal): Promise<Devices>;
+  registerDevice(input: RegisterDevice): Promise<Device>;
+  removeDevice(deviceId: string): Promise<void>;
+  reportAlarmCoverage(deviceId: string, input: AlarmCoverage): Promise<void>;
 }

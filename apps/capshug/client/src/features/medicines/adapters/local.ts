@@ -1,4 +1,5 @@
 import {
+  alarmCoverageSchema,
   courseEndSchema,
   createMedicineSchema,
   doseChangesSchema,
@@ -21,7 +22,11 @@ import {
   reportPdfQuerySchema,
   reportQuerySchema,
   reportSchema,
+  registerDeviceSchema,
+  deviceSchema,
+  devicesSchema,
   scheduleErrorCodes,
+  snoozeDosesSchema,
   stockMovementInputSchema,
   takeAsNeededSchema,
   takeDosesSchema,
@@ -32,6 +37,7 @@ import {
   unitForForm,
   updateMedicineSchema,
   type ApiErrorCode,
+  type AlarmCoverage,
   type CourseEnd,
   type CreateMedicine,
   type DoseVersions,
@@ -39,8 +45,10 @@ import {
   type EditDose,
   type EditRefill,
   type PauseMedicine,
+  type RegisterDevice,
   type ReportPdfQuery,
   type ReportQuery,
+  type SnoozeDoses,
   type StockMovementInput,
   type TakeAsNeeded,
   type TakeDoses,
@@ -56,6 +64,7 @@ import {
   editDose,
   editRefill,
   isMissedBy,
+  listDevices,
   listMedicines,
   MedicinesError,
   pauseMedicine,
@@ -64,10 +73,14 @@ import {
   readReportPdf,
   readToday,
   recordStock,
+  registerDevice,
+  removeDevice,
+  reportAlarms,
   restoreMedicine,
   resumeMedicine,
   setCourseEnd,
   skipDoses,
+  snoozeDoses,
   statusFor,
   takeAsNeeded,
   takeDoses,
@@ -75,11 +88,13 @@ import {
   updateMedicine,
   type DoseRecord,
   type DoseStore,
+  type DeviceStore,
   type MedicineRecord,
   type MedicineState,
   type MedicineStore,
   type Pause,
   type Person,
+  type ReminderDevice,
   type ScheduleRevision,
   type StockMark,
 } from "@capshug/server/domain";
@@ -483,6 +498,15 @@ function inMemoryDatabase(newId: () => string) {
           case "skip":
             changeDose(dose, ["pending", "missed"], { status: "skipped", snoozedUntil: null });
             break;
+          case "snooze":
+            doses = doses.map((stored) =>
+              stored.id === dose.id &&
+              stored.version === dose.version &&
+              (stored.status === "pending" || stored.status === "missed")
+                ? { ...stored, snoozedUntil: write.until }
+                : stored,
+            );
+            break;
           case "undo":
             changeDose(dose, ["taken", "skipped"], { status: "pending", takenAt: null });
             if (doses.some(({ id, status }) => id === dose.id && status === "pending")) {
@@ -536,7 +560,43 @@ function inMemoryDatabase(newId: () => string) {
     },
   };
 
-  return { medicineStore, doseStore };
+  let devices: ReminderDevice[] = [];
+  let alarms: { deviceId: string; doseId: string }[] = [];
+
+  const deviceStore: DeviceStore = {
+    devices: async () => devices,
+    async saveDevice(device) {
+      const others = devices.filter(({ pushToken }) => pushToken !== device.pushToken);
+      devices = others.some(({ id }) => id === device.id)
+        ? others.map((stored) => (stored.id === device.id ? device : stored))
+        : [...others.filter(({ id }) => id !== device.id), device];
+    },
+    async removeDevice(_accountId, deviceId) {
+      devices = devices.filter(({ id }) => id !== deviceId);
+      alarms = alarms.filter((alarm) => alarm.deviceId !== deviceId);
+    },
+    async coverAlarms(_accountId, deviceId, doseIds) {
+      if (!devices.some(({ id }) => id === deviceId)) return false;
+      const known = new Set(doses.map(({ id }) => id));
+      alarms = [
+        ...alarms.filter((alarm) => alarm.deviceId !== deviceId),
+        ...doseIds.filter((doseId) => known.has(doseId)).map((doseId) => ({ deviceId, doseId })),
+      ];
+      return true;
+    },
+  };
+
+  return {
+    medicineStore,
+    doseStore,
+    deviceStore,
+    alarmsOf: (deviceId: string) =>
+      alarms.filter((alarm) => alarm.deviceId === deviceId).map(({ doseId }) => doseId),
+    forgetDevices: () => {
+      devices = [];
+      alarms = [];
+    },
+  };
 }
 
 function startOfNextMonth(now: string) {
@@ -594,7 +654,9 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     runNext: controls.runNext,
     requireAccount: () => account.requireAccount(),
   });
-  const { medicineStore, doseStore } = inMemoryDatabase(newId);
+  const { medicineStore, doseStore, deviceStore, alarmsOf, forgetDevices } =
+    inMemoryDatabase(newId);
+  const devicesContext = { reminders: deviceStore, accountId: localAccountId, now };
   const drafts = localDraftModel(now);
   const context = createDosesContext({
     store: medicineStore,
@@ -629,7 +691,9 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     async deleteAccount() {
       await account.methods.deleteAccount();
       await medicineStore.deleteOwnedBy(localAccountId);
+      forgetDevices();
     },
+    alarmsOf,
     lastEmail: account.lastEmail,
     openLink: account.openLink,
     requireAccount: () => account.requireAccount(),
@@ -725,6 +789,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       const { doses } = parse(doseVersionsSchema, input);
       return checked(doseChangesSchema, await refusing(() => undoDoses(context, doses)));
     },
+    async snoozeDoses(input: SnoozeDoses) {
+      await beginChange("snoozeDoses");
+      const { doses, minutes } = parse(snoozeDosesSchema, input);
+      return checked(doseChangesSchema, await refusing(() => snoozeDoses(context, doses, minutes)));
+    },
     async takeAsNeeded(medicineId: string, input: TakeAsNeeded) {
       await beginChange("takeAsNeeded");
       const dose = parse(takeAsNeededSchema, input);
@@ -773,6 +842,25 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       );
       return pdf.bytes;
     },
+    async listDevices(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("listDevices");
+      return checked(devicesSchema, await listDevices(devicesContext));
+    },
+    async registerDevice(input: RegisterDevice) {
+      await begin("registerDevice");
+      const device = parse(registerDeviceSchema, input);
+      return checked(deviceSchema, await refusing(() => registerDevice(devicesContext, device)));
+    },
+    async removeDevice(deviceId: string) {
+      await begin("removeDevice");
+      await removeDevice(devicesContext, deviceId);
+    },
+    async reportAlarmCoverage(deviceId: string, input: AlarmCoverage) {
+      await begin("reportAlarmCoverage");
+      const { doseIds } = parse(alarmCoverageSchema, input);
+      await refusing(() => reportAlarms(devicesContext, deviceId, doseIds));
+    },
   } satisfies CapshugClient & {
     holdNext(operation: Operation): () => void;
     failNext(operation: Operation, error: Error): void;
@@ -782,6 +870,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     openLink: (link: string) => Promise<void>;
     subscribe(): void;
     lapse(): void;
+    alarmsOf(deviceId: string): string[];
   };
 }
 

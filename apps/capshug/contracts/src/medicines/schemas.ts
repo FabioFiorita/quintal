@@ -98,6 +98,7 @@ export const limits = {
   draftPhotoBytes: 5_000_000,
   draftsPerRequest: 10,
   aiDraftsPerMonth: 30,
+  alarmsPerDevice: 500,
 } as const;
 
 export const newMedicineDefaults = {
@@ -143,6 +144,7 @@ export const medicineErrorCodes = [
   "dose_not_found",
   "dose_changed",
   "refill_not_found",
+  "device_not_found",
   ...scheduleErrorCodes,
 ] as const;
 

@@ -409,4 +409,16 @@ export default {
   "reportPdf.intervalMany": "A cada {{hours}} horas a partir das {{first}}",
   "reportPdf.afterLastOne": "1 hora após a última dose",
   "reportPdf.afterLastMany": "{{hours}} horas após a última dose",
+  "reminders.list": "{{rest}} e {{last}}",
+  "reminders.dueOne": "Hora de tomar {{name}}",
+  "reminders.dueMany": "Hora de tomar seus remédios",
+  "reminders.followUpOne": "Você tomou {{name}}?",
+  "reminders.followUpMany": "Você tomou seus remédios?",
+  "reminders.lowStockOne": "Hora de comprar mais {{name}}",
+  "reminders.lowStockMany": "Seus remédios estão acabando",
+  "reminders.courseEnd": "{{name}} termina amanhã",
+  "reminders.courseEndBody": "Amanhã é o último dia deste tratamento.",
+  "reminders.stopped": "Lembretes parados",
+  "reminders.stoppedBody":
+    "Sua assinatura terminou. Assine de novo para voltar a receber os lembretes.",
 } as const satisfies Record<keyof typeof en, string>;

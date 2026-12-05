@@ -16,6 +16,7 @@ import { editDoseRoute } from "./features/doses/routes/edit-dose.ts";
 import { readHistoryRoute } from "./features/doses/routes/read-history.ts";
 import { readTodayRoute } from "./features/doses/routes/read-today.ts";
 import { skipDosesRoute } from "./features/doses/routes/skip-doses.ts";
+import { snoozeDosesRoute } from "./features/doses/routes/snooze-doses.ts";
 import { takeAsNeededRoute } from "./features/doses/routes/take-as-needed.ts";
 import { takeDosesRoute } from "./features/doses/routes/take-doses.ts";
 import { undoDosesRoute } from "./features/doses/routes/undo-doses.ts";
@@ -34,6 +35,10 @@ import { resumeMedicineRoute } from "./features/medicines/routes/resume-medicine
 import { setCourseEndRoute } from "./features/medicines/routes/set-course-end.ts";
 import type { MedicinesDependencies } from "./features/medicines/routes/shared.ts";
 import { updateMedicineRoute } from "./features/medicines/routes/update-medicine.ts";
+import { listDevicesRoute } from "./features/reminders/routes/list-devices.ts";
+import { registerDeviceRoute } from "./features/reminders/routes/register-device.ts";
+import { removeDeviceRoute } from "./features/reminders/routes/remove-device.ts";
+import { reportAlarmsRoute } from "./features/reminders/routes/report-alarms.ts";
 import { getReportPdfRoute } from "./features/reports/routes/get-report-pdf.ts";
 import { getReportRoute } from "./features/reports/routes/get-report.ts";
 
@@ -86,11 +91,16 @@ export function createApp() {
     .route("/", readTodayRoute)
     .route("/", takeDosesRoute)
     .route("/", skipDosesRoute)
+    .route("/", snoozeDosesRoute)
     .route("/", undoDosesRoute)
     .route("/", takeAsNeededRoute)
     .route("/", readHistoryRoute)
     .route("/", editDoseRoute)
     .route("/", deleteDosesRoute)
+    .route("/", listDevicesRoute)
+    .route("/", registerDeviceRoute)
+    .route("/", removeDeviceRoute)
+    .route("/", reportAlarmsRoute)
     .route("/", getReportRoute)
     .route("/", getReportPdfRoute);
 }

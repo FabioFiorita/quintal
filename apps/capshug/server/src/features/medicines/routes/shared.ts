@@ -24,12 +24,16 @@ import {
   subscriptionsContext,
   type SubscriptionsDependencies,
 } from "@quintal/subscriptions/server";
+import type { PushSender } from "../../../integrations/push/messages.ts";
 import { createDosesContext, type DoseStore, type DosesContext } from "../../doses/domain.ts";
+import type { ReminderStore } from "../../reminders/domain.ts";
 import { MedicinesError, type MedicineStore } from "../domain.ts";
 
 export interface MedicinesDependencies extends SubscriptionsDependencies, SignedInDependencies {
   medicines: MedicineStore;
   doses: DoseStore;
+  reminders: ReminderStore;
+  push: PushSender;
   now: () => string;
   ai: AiContext;
 }
@@ -43,7 +47,7 @@ export const errorResponses = describeErrors(apiErrorSchema, {
   400: "The input is invalid, a schedule can't be followed (its stable code says why), a dose can't take the asked status, or the first medicine needs the time zone",
   401: "Not signed in",
   402: "The account has no active subscription",
-  404: "The medicine, dose or refill doesn't exist for this account",
+  404: "The medicine, dose, refill or device doesn't exist for this account",
   409: "The fair-use limit was reached, an id is already used, the medicine or dose changed since the device saw it, or the medicine is paused, archived or finished",
   429: "Too many changes in the last minute",
   503: "The subscription couldn't be checked; try again",
