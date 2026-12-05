@@ -1,3 +1,4 @@
+import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -44,7 +45,7 @@ describe("Capshug's onboarding on the phone", () => {
     await expect.element(heading()).toHaveTextContent("Tap Take and watch the pack empty");
     await expect.element(page.getByText("Time to take Losartana")).toBeVisible();
     await button("Take").click();
-    await expect.element(page.getByText("Taken at 8:00")).toBeVisible();
+    await expect.element(page.getByText(/^Taken at 8:00\sAM$/)).toBeVisible();
     await expect.element(page.getByLabelText("Blister pack with 9 of 10 left")).toBeInTheDocument();
     await expect.element(page.getByText("Time to take Losartana")).not.toBeInTheDocument();
     await button("Continue").click();
@@ -74,7 +75,11 @@ describe("Capshug's onboarding on the phone", () => {
       )
       .toBeVisible();
     await expect
-      .element(page.getByText("Add their medicines and you'll both know what was taken."))
+      .element(
+        page.getByText(
+          "Add their medicines to your account and keep track of every dose for them.",
+        ),
+      )
       .toBeVisible();
     expect(await firstRun.firstRun.onboarded()).toBe(false);
     await button("Continue").click();
@@ -131,14 +136,15 @@ describe("Capshug's onboarding on the phone", () => {
     expect(routerNavigations()).toEqual(["/account"]);
   });
 
-  test("speaks Portuguese", async () => {
+  test("speaks Portuguese, on a 24-hour phone", async () => {
+    setUses24hourClock(true);
     await show(<OnboardingRoute />, { subscribed: false, onboarded: false, locale: "pt-BR" });
     await expect
       .element(heading())
       .toHaveTextContent("Nunca mais fique na dúvida se já tomou seu remédio");
     await button("Continuar").click();
     await button("Tomar").click();
-    await expect.element(page.getByText("Tomado às 8:00")).toBeVisible();
+    await expect.element(page.getByText("Tomado às 08:00")).toBeVisible();
     await button("Continuar").click();
     await expect
       .element(page.getByRole("progressbar"))

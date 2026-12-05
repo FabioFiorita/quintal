@@ -520,8 +520,6 @@ export default {
   "onboarding.demoLead": "Cada remédio é uma cartela, com uma bolha por dose.",
   "onboarding.demoReminder": "Hora de tomar Losartana",
   "onboarding.demoMedicine": "Losartana 50 mg",
-  "onboarding.demoDue": "Às 8:00",
-  "onboarding.demoTaken": "Tomado às 8:00",
   "onboarding.demoPack": "Cartela com {{left}} de 10 restantes",
   "onboarding.demoTake": "Tomar",
   "onboarding.medicines": "Quantos remédios diários você acompanha?",
@@ -551,7 +549,7 @@ export default {
   "onboarding.revealReminders": "Lembretes",
   "onboarding.revealRemindersDetail": "Um aviso em cada aparelho em que você entrar.",
   "onboarding.revealCaregiver":
-    "Adicione os remédios da pessoa e vocês dois vão saber o que foi tomado.",
+    "Adicione os remédios da pessoa na sua conta e acompanhe cada dose por ela.",
   "archived.title": "Remédios arquivados",
   "archived.titleWithNumber": "Remédios arquivados ({{number}})",
   "archived.empty": "Nenhum remédio arquivado",

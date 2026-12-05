@@ -507,8 +507,6 @@ export default {
   "onboarding.demoLead": "Each medicine is a blister pack, with one bubble per dose.",
   "onboarding.demoReminder": "Time to take Losartana",
   "onboarding.demoMedicine": "Losartana 50 mg",
-  "onboarding.demoDue": "Due at 8:00",
-  "onboarding.demoTaken": "Taken at 8:00",
   "onboarding.demoPack": "Blister pack with {{left}} of 10 left",
   "onboarding.demoTake": "Take",
   "onboarding.medicines": "How many daily medicines do you track?",
@@ -537,7 +535,8 @@ export default {
   "onboarding.revealPacksDetail": "How many doses are left in each medicine.",
   "onboarding.revealReminders": "Reminders",
   "onboarding.revealRemindersDetail": "A nudge on every device you sign in on.",
-  "onboarding.revealCaregiver": "Add their medicines and you'll both know what was taken.",
+  "onboarding.revealCaregiver":
+    "Add their medicines to your account and keep track of every dose for them.",
   "archived.title": "Archived medicines",
   "archived.titleWithNumber": "Archived medicines ({{number}})",
   "archived.empty": "No archived medicines",
