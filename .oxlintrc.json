@@ -139,7 +139,8 @@
     {
       "files": [
         "apps/*/{web,site,mobile}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
-        "packages/*/src/mobile/**/*.{ts,tsx}"
+        "packages/*/src/mobile/**/*.{ts,tsx}",
+        "packages/*/src/speech/**/*.{ts,tsx}"
       ],
       "rules": {
         "no-restricted-globals": [
@@ -234,7 +235,8 @@
         "packages/*/src/contracts/**/*.{ts,tsx}",
         "packages/*/src/client/**/*.{ts,tsx}",
         "packages/*/src/error-reporting/**/*.{ts,tsx}",
-        "packages/*/src/mobile/**/*.{ts,tsx}"
+        "packages/*/src/mobile/**/*.{ts,tsx}",
+        "packages/*/src/speech/**/*.{ts,tsx}"
       ],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "**/testing.ts"],
       "rules": {
