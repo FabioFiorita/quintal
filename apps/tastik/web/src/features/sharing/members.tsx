@@ -53,7 +53,7 @@ export function Members({
           ))}
           {owner ? <PendingInvitations listId={list.id} /> : null}
         </ul>
-        <DialogFooter>
+        <DialogFooter className="empty:hidden">
           {owner ? <StopSharing list={list} /> : <LeaveList list={list} />}
         </DialogFooter>
       </DialogContent>

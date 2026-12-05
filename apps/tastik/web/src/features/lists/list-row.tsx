@@ -10,7 +10,7 @@ import { limits, type List } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Fragment, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
 import { LeaveList } from "../sharing/members.tsx";
@@ -95,16 +95,18 @@ export function ListRow({ list }: { list: List }) {
           </ItemMedia>
           <ItemContent className="mr-10">
             <ItemTitle className="text-base">{list.name}</ItemTitle>
-            <ItemDescription id={progress}>
-              {details.map((detail, index) => (
-                <Fragment key={detail}>
-                  {index === 0 ? null : " "}
-                  <span className="whitespace-nowrap">
+            <ItemDescription className="line-clamp-none overflow-hidden">
+              <span id={progress} className="sr-only">
+                {details.join(" · ")}
+              </span>
+              <span aria-hidden="true" className="-ml-3 flex flex-wrap">
+                {details.map((detail) => (
+                  <span key={detail} className="whitespace-nowrap">
+                    <span className="inline-block w-3 text-center">·</span>
                     {detail}
-                    {index === details.length - 1 ? null : " ·"}
                   </span>
-                </Fragment>
-              ))}
+                ))}
+              </span>
             </ItemDescription>
           </ItemContent>
           <ItemActions>

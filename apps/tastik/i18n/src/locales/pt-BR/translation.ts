@@ -450,7 +450,7 @@ export default {
   "account.deleteDetail": "Apaga sua conta e todas as listas dela para sempre.",
   "list.addHint": "Enter adiciona o item. Shift+Enter abre com mais detalhes.",
   "smartAdd.hint": "A adição inteligente transforma o que você digitar em itens",
-  "smartAdd.placeholder": "Descreva itens para adicionar…",
+  "smartAdd.placeholder": "Descreva os itens…",
   "list.addShortcut": "Adicionar (Enter)",
   "account.devices": "Aparelhos conectados",
   "account.everything": "Sua conta e suas listas",

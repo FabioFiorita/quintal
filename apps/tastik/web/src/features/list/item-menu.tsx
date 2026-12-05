@@ -4,7 +4,7 @@ import { numbers } from "@tastik/i18n";
 import { Fragment, useState, type ComponentProps, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { useFinePointer } from "../../ui/hooks/media-query.ts";
+import { useCoarsePointer } from "../../ui/hooks/media-query.ts";
 import {
   ClipboardCopyIcon,
   CopyIcon,
@@ -171,10 +171,10 @@ export function ItemContextMenu({
   row: ComponentProps<typeof ContextMenuTrigger>["render"];
   children?: ReactNode;
 }) {
-  const finePointer = useFinePointer();
+  const coarsePointer = useCoarsePointer();
   return (
     <ContextMenu>
-      <ContextMenuTrigger render={row} disabled={!finePointer}>
+      <ContextMenuTrigger render={row} disabled={coarsePointer}>
         {children}
       </ContextMenuTrigger>
       <ContextMenuContent className="w-auto min-w-44">

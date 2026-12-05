@@ -17,6 +17,6 @@ export function useMinWidth(pixels: number) {
   return useMediaQuery(`(min-width: ${pixels}px)`);
 }
 
-export function useFinePointer() {
-  return useMediaQuery("(pointer: fine)");
+export function useCoarsePointer() {
+  return useMediaQuery("(pointer: coarse)");
 }

@@ -115,7 +115,7 @@ export function AddItemForm({
 
   return (
     <form noValidate onSubmit={submit} className="grid gap-2 px-4 pt-3 pb-2">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {listKind === "multi" ? (
           <MenuSelect
             label={t("list.itemKind")}
@@ -124,7 +124,7 @@ export function AddItemForm({
             onValueChange={setKind}
           />
         ) : null}
-        <div className="relative min-w-0 flex-1">
+        <div className="relative min-w-56 flex-1">
           <Input
             ref={field}
             aria-keyshortcuts="N Shift+Enter"
@@ -176,7 +176,7 @@ export function AddItemForm({
               aria-pressed={smart}
               className={
                 smart
-                  ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:bg-primary/20"
+                  ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:bg-primary/40 dark:text-primary-foreground dark:hover:bg-primary/50 dark:hover:text-primary-foreground"
                   : quiet
               }
               disabled={smartAdd.isPending}

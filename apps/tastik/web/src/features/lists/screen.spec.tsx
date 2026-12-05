@@ -84,8 +84,9 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
         row("Contador de visitas").element().getAttribute("aria-describedby") ?? "",
       )!;
     await expect.poll(() => details()?.textContent).toContain("Compartilhada");
-    const box = details().getBoundingClientRect();
-    const walker = document.createTreeWalker(details(), NodeFilter.SHOW_TEXT);
+    const box = details().parentElement!.getBoundingClientRect();
+    const shown = details().parentElement!.querySelector('[aria-hidden="true"]')!;
+    const walker = document.createTreeWalker(shown, NodeFilter.SHOW_TEXT);
     const dots: DOMRect[] = [];
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const text = node.textContent ?? "";
@@ -96,8 +97,16 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
         dots.push(range.getBoundingClientRect());
       }
     }
-    expect(dots).toHaveLength(2);
-    for (const dot of dots) expect(dot.left - box.left).toBeGreaterThan(4);
+    const visible = dots.filter((dot) => dot.right > box.left);
+    expect(visible.length).toBeGreaterThan(0);
+    for (const dot of visible) expect(dot.left - box.left).toBeGreaterThan(4);
+    const lines = new Set(
+      [...shown.children].map((segment) => Math.round(segment.getBoundingClientRect().top)),
+    );
+    expect(visible).toHaveLength(3 - lines.size);
+    await expect
+      .element(row("Contador de visitas"))
+      .toHaveAccessibleDescription("Contador · Compartilhada · 0 de 6 feitos");
   });
 
   test("sorts the lists and remembers the order for the account", async () => {

@@ -132,9 +132,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     await expect.element(field("New item")).toHaveAttribute("placeholder", "Add an item");
     await toggle.click();
     await expect.element(toggle).toHaveAttribute("aria-pressed", "true");
-    await expect
-      .element(field("New item"))
-      .toHaveAttribute("placeholder", "Describe items to add…");
+    await expect.element(field("New item")).toHaveAttribute("placeholder", "Describe your items…");
     await field("New item").fill("milk and eggs");
     await userEvent.keyboard("{Enter}");
     await expect.element(page.getByText("Eggs", { exact: true })).toBeVisible();
@@ -172,9 +170,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     await openGroceries("pt-BR");
     await expect.element(field("Novo item")).toHaveAttribute("placeholder", "Adicione um item");
     await page.getByRole("button", { name: "Adição inteligente" }).click();
-    await expect
-      .element(field("Novo item"))
-      .toHaveAttribute("placeholder", "Descreva itens para adicionar…");
+    await expect.element(field("Novo item")).toHaveAttribute("placeholder", "Descreva os itens…");
     await expect
       .element(page.getByRole("button", { name: "Adicionar", exact: true }))
       .toBeVisible();

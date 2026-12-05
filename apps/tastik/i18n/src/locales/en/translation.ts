@@ -440,7 +440,7 @@ export default {
   "account.deleteDetail": "Deletes your account and every list in it for good.",
   "list.addHint": "Enter adds the item. Shift+Enter opens it with more details.",
   "smartAdd.hint": "Smart Add turns what you type into items",
-  "smartAdd.placeholder": "Describe items to add…",
+  "smartAdd.placeholder": "Describe your items…",
   "list.addShortcut": "Add (Enter)",
   "account.devices": "Signed-in devices",
   "account.everything": "Your account and lists",
