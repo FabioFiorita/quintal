@@ -3,6 +3,7 @@ import { Stack } from "expo-router";
 import type { ReactNode } from "react";
 import { useCSSVariable } from "uniwind";
 import { headingFont } from "./font.ts";
+import { tabColors } from "./tab-colors.ts";
 
 export function TabStack({
   screen,
@@ -24,15 +25,16 @@ export function TabStack({
 }
 
 export function useTabColors() {
-  const [primary, quiet, card] = useCSSVariable([
-    "--color-primary",
-    "--color-muted-foreground",
-    "--color-card",
+  const [selected, unselected, bar] = useCSSVariable([
+    tabColors.selected,
+    tabColors.unselected,
+    tabColors.bar,
   ]).map((value) => (typeof value === "string" ? value : undefined));
   return {
-    tintColor: primary,
-    backgroundColor: card,
-    labelStyle: { default: { color: quiet }, selected: { color: primary } },
+    tintColor: selected,
+    backgroundColor: bar,
+    iconColor: { default: unselected, selected },
+    labelStyle: { default: { color: unselected }, selected: { color: selected } },
     disableIndicator: true,
   };
 }
