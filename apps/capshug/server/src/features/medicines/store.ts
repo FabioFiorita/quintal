@@ -461,6 +461,14 @@ export function medicineStore(binding: D1Database): MedicineStore {
         );
       return row;
     },
+    async recentRefills(medicineId, limit) {
+      return db
+        .select(refillColumns)
+        .from(stockMovements)
+        .where(and(eq(stockMovements.medicineId, medicineId), eq(stockMovements.kind, "refill")))
+        .orderBy(desc(stockMovements.occurredAt), desc(stockMovements.sequence))
+        .limit(limit);
+    },
     async updateRefill({ id, medicineId, quantity, priceCents, currency, occurredAt }) {
       await db
         .update(stockMovements)

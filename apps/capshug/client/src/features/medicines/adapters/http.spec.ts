@@ -79,6 +79,7 @@ test("each account sees only its own medicines", async () => {
   expect(await bia.listMedicines()).toEqual([]);
   await rejectsWith(bia.archiveMedicine(made.id), 404, "medicine_not_found");
   await rejectsWith(bia.medicineInfo(made.id), 404, "medicine_not_found");
+  await rejectsWith(bia.medicineActivity(made.id), 404, "medicine_not_found");
   await rejectsWith(bia.createMedicine(input), 409, "id_taken");
   expect(await ana.listMedicines()).toEqual([made]);
 });

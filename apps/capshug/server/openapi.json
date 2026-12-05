@@ -2033,6 +2033,348 @@
         }
       }
     },
+    "/api/medicines/{medicineId}/activity": {
+      "get": {
+        "description": "The medicine's latest doses and refills, for any medicine of the account, archived ones included. Works without a subscription.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "medicineId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to seven of the latest doses taken, skipped or missed, and seven refills",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "doses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "medicineId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "scheduleId": {
+                            "type": ["string", "null"],
+                            "format": "uuid",
+                            "description": "The schedule this dose comes from; null for an as-needed dose."
+                          },
+                          "label": {
+                            "type": ["string", "null"],
+                            "description": "The schedule's label when the dose was planned."
+                          },
+                          "localDue": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
+                            "description": "The due date and time on the person's wall clock, YYYY-MM-DDTHH:MM."
+                          },
+                          "dueAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "The due moment in UTC; for an as-needed dose, when it was taken."
+                          },
+                          "amount": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": ["pending", "late", "missed", "taken", "skipped"],
+                            "description": "Pending up to 30 minutes after the time, then late, then missed once the next dose of its schedule arrives."
+                          },
+                          "missedAt": {
+                            "type": ["string", "null"],
+                            "format": "date-time",
+                            "description": "When a dose not taken or skipped counts as missed: the next dose of its schedule, at most a day later. Null for as-needed doses."
+                          },
+                          "takenAt": {
+                            "type": ["string", "null"],
+                            "format": "date-time"
+                          },
+                          "timing": {
+                            "type": ["string", "null"],
+                            "enum": ["early", "on_time", "late", null],
+                            "description": "For a taken scheduled dose: more than 30 minutes before the time is early, up to 30 minutes after is on time, later is late."
+                          },
+                          "snoozedUntil": {
+                            "type": ["string", "null"],
+                            "format": "date-time"
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": ["schedule", "as_needed"]
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Goes up each time the dose is taken, skipped or undone; turning missed leaves it."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "medicineId",
+                          "scheduleId",
+                          "label",
+                          "localDue",
+                          "dueAt",
+                          "amount",
+                          "status",
+                          "missedAt",
+                          "takenAt",
+                          "timing",
+                          "snoozedUntil",
+                          "source",
+                          "version"
+                        ]
+                      },
+                      "maxItems": 7,
+                      "description": "The latest doses taken, skipped or missed, newest due first. Doses still to come or not yet missed are left out."
+                    },
+                    "refills": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "medicineId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "quantity": {
+                            "type": "number"
+                          },
+                          "priceCents": {
+                            "type": ["integer", "null"]
+                          },
+                          "currency": {
+                            "type": ["string", "null"]
+                          },
+                          "occurredAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "The purchase date."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "medicineId",
+                          "quantity",
+                          "priceCents",
+                          "currency",
+                          "occurredAt"
+                        ]
+                      },
+                      "maxItems": 7,
+                      "description": "The latest refills, newest purchase first. Opening counts, corrections and doses taken are left out."
+                    }
+                  },
+                  "required": ["doses", "refills"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, a schedule can't be followed (its stable code says why), a dose can't take the asked status, or the first medicine needs the time zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/medicines/drafts": {
       "post": {
         "description": "Reads a sentence or a photo with AI and answers one draft per medicine found, each matched against the medicine catalog by its name and strength. Nothing is saved; the phone creates each medicine after the person confirms it.",

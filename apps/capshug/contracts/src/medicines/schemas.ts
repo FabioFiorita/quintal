@@ -102,6 +102,7 @@ export const limits = {
   draftsPerRequest: 10,
   aiDraftsPerMonth: 30,
   alarmsPerDevice: 500,
+  recentActivity: 7,
 } as const;
 
 export const newMedicineDefaults = {

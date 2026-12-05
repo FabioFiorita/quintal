@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lt, lte, ne, or, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
 import { medicines, people, schedules, stockMovements } from "../medicines/tables.ts";
@@ -127,6 +127,21 @@ export function doseStore(binding: D1Database): DoseStore {
           ),
         )
         .orderBy(asc(doses.dueAt), asc(doses.sequence));
+      return rows.map(doseRecordOf);
+    },
+    async recentDoses(medicineId, now, limit) {
+      const rows = await db
+        .select(doseColumns)
+        .from(doses)
+        .leftJoin(schedules, eq(schedules.id, doses.scheduleId))
+        .where(
+          and(
+            eq(doses.medicineId, medicineId),
+            or(ne(doses.status, "pending"), lte(doses.missedAfter, now)),
+          ),
+        )
+        .orderBy(desc(doses.dueAt), desc(doses.sequence))
+        .limit(limit);
       return rows.map(doseRecordOf);
     },
     async movementOf(doseId) {

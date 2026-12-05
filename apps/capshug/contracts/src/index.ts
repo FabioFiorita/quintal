@@ -91,9 +91,11 @@ export {
   editedDoseStatuses,
   historyQuerySchema,
   historySchema,
+  medicineActivitySchema,
   type EditDose,
   type EditedDoseStatus,
   type History,
+  type MedicineActivity,
 } from "./history/schemas.ts";
 export {
   draftMedicinesSchema,

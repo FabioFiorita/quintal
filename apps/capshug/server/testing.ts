@@ -257,6 +257,15 @@ export async function createTestApp(
       },
       fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
         app.request(input, init, dependencies),
+      async queryPlansOf(input: RequestInfo | URL, init?: RequestInit) {
+        const recording = recordStatements(db);
+        const response = await app.request(input, init, {
+          ...dependencies,
+          medicines: medicineStore(recording.db),
+          doses: doseStore(recording.db),
+        });
+        return { response, plans: await recording.plans() };
+      },
       dispose: database.dispose,
     };
   } catch (error) {
