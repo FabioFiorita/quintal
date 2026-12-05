@@ -20,6 +20,11 @@
       --border: #e6e1ef;
       --input: #ddd6ea;
       --running-low: #b45309;
+      --foil: #e4e2eb;
+      --foil-edge: #c4bfd3;
+      --cavity: #bab3cc;
+      --gloss: #ffffff;
+      --shade: #140f21;
       --medicine-red: #ef4444;
       --medicine-orange: #f97316;
       --medicine-amber: #f59e0b;
@@ -45,6 +50,11 @@
       --border: #2e2645;
       --input: #3a3154;
       --running-low: #fbbf24;
+      --foil: #3a3550;
+      --foil-edge: #57506f;
+      --cavity: #1b1629;
+      --gloss: #ffffff;
+      --shade: #05030a;
       --medicine-red: #f87171;
       --medicine-orange: #fb923c;
       --medicine-amber: #fbbf24;
@@ -73,6 +83,11 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-running-low: var(--running-low);
+  --color-foil: var(--foil);
+  --color-foil-edge: var(--foil-edge);
+  --color-cavity: var(--cavity);
+  --color-gloss: var(--gloss);
+  --color-shade: var(--shade);
   --color-medicine-red: var(--medicine-red);
   --color-medicine-orange: var(--medicine-orange);
   --color-medicine-amber: var(--medicine-amber);
