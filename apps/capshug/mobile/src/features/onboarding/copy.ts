@@ -6,7 +6,7 @@ export function onboardingCopy(t: Translate): OnboardingCopy<FirstRunFlow> {
   return {
     continue: t("onboarding.continue"),
     back: t("onboarding.back"),
-    position: (position, count) => t("onboarding.position", { position, count }),
+    position: (position, count) => t("onboarding.position", { position, total: count }),
     problem: (problem) =>
       problem === "missing" ? t("onboarding.pickOne") : t("onboarding.pickFromList"),
     steps: {

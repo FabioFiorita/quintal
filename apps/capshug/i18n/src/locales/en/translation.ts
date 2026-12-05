@@ -498,7 +498,7 @@ export default {
   "deleteAccount.cancelsWeb": "Deleting also cancels your subscription.",
   "onboarding.continue": "Continue",
   "onboarding.back": "Back",
-  "onboarding.position": "Step {{position}} of {{count}}",
+  "onboarding.position": "Step {{position}} of {{total}}",
   "onboarding.pickOne": "Pick one to go on.",
   "onboarding.pickFromList": "Pick from the list.",
   "onboarding.promise": "Never wonder if you already took your medicine",

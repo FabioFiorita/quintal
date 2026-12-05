@@ -511,7 +511,7 @@ export default {
   "deleteAccount.cancelsWeb": "Apagar a conta também cancela sua assinatura.",
   "onboarding.continue": "Continuar",
   "onboarding.back": "Voltar",
-  "onboarding.position": "Etapa {{position}} de {{count}}",
+  "onboarding.position": "Etapa {{position}} de {{total}}",
   "onboarding.pickOne": "Escolha uma opção para continuar.",
   "onboarding.pickFromList": "Escolha uma opção da lista.",
   "onboarding.promise": "Nunca mais fique na dúvida se já tomou seu remédio",
