@@ -12,6 +12,7 @@ import { openLiveSocket } from "./features/live/socket.ts";
 import { resendInvitationEmails } from "./features/sharing/email.ts";
 import { sharingStore } from "./features/sharing/store.ts";
 import { r2Files } from "./features/attachments/files.ts";
+import { cloudflareThumbnails } from "./features/attachments/thumbnails.ts";
 import { attachmentStore } from "./features/attachments/store.ts";
 import { removeDeletedFiles } from "./features/attachments/job.ts";
 
@@ -62,6 +63,7 @@ export default {
       sharing: sharingStore(env.DB),
       sendInvitation: resendInvitationEmails(env.RESEND_API_KEY, origin),
       attachments: attachmentStore(env.DB),
+      thumbnails: cloudflareThumbnails(env.IMAGES),
       files: r2Files(env.FILES),
       now,
       rooms,

@@ -1,6 +1,7 @@
 import {
   apiErrorSchema,
   apiErrorWithAiSchema,
+  hasThumbnail,
   itemFields,
   newAccountPreferences,
   newItemDefaults,
@@ -39,6 +40,7 @@ import {
   type FileStore,
   type StorageContext,
   type StorageRules,
+  type Thumbnailer,
 } from "../../attachments/domain.ts";
 import type { ListRooms } from "../../live/domain.ts";
 import type { InvitationEmail, SharingContext, SharingStore } from "../../sharing/domain.ts";
@@ -49,8 +51,10 @@ export interface ListsDependencies extends SubscriptionsDependencies, SignedInDe
   sendInvitation: (email: InvitationEmail) => Promise<void>;
   attachments: AttachmentStore;
   files: FileStore;
+  thumbnails: Thumbnailer;
   now: () => string;
-  limits: ListRules["limits"] & StorageRules & { aiRequestsPerMonth: number };
+  limits: ListRules["limits"] &
+    StorageRules & { thumbnailBytes: number; aiRequestsPerMonth: number };
   rooms: ListRooms;
   liveSecret: string;
   ai: Pick<AiContext, "model" | "usage">;
@@ -166,6 +170,8 @@ export async function attachmentsContext(
   return {
     ...storageContext(context),
     files: context.env.files,
+    thumbnails: context.env.thumbnails,
+    hasThumbnail: (attachment) => hasThumbnail(attachment, context.env.limits.thumbnailBytes),
     accountId,
     now: context.env.now,
   };

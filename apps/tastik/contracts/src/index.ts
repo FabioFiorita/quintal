@@ -21,6 +21,8 @@ export {
   attachmentSchema,
   attachmentTypeSchema,
   type Attachment,
+  hasThumbnail,
+  isImage,
   bulkItemsSchema,
   describedListAnswerSchema,
   describeListSchema,

@@ -12,6 +12,7 @@ import { invitationEmails } from "./src/features/sharing/email.ts";
 import { sharingStore } from "./src/features/sharing/store.ts";
 import type { Email } from "@quintal/email";
 import { r2Files } from "./src/features/attachments/files.ts";
+import { cloudflareThumbnails } from "./src/features/attachments/thumbnails.ts";
 import { attachmentStore } from "./src/features/attachments/store.ts";
 import { removeDeletedFiles } from "./src/features/attachments/job.ts";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
@@ -86,6 +87,7 @@ export async function createTestApp(
       sharing: sharingStore(db),
       sendInvitation,
       attachments: attachmentStore(db),
+      thumbnails: cloudflareThumbnails(database.env.IMAGES),
       files: r2Files(bucketInNode(database.env.FILES)),
       now,
       accountId: auth.accountId,

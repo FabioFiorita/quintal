@@ -1,4 +1,5 @@
 import {
+  hasThumbnail,
   attachmentNameSchema,
   attachmentSchema,
   attachmentTypeSchema,
@@ -1083,6 +1084,20 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       stopIfAborted(signal);
       const { fileKey } = findAttachment(findList(me, listId), itemId, attachmentId);
       return world.files.get(fileKey) ?? fail(404, "attachment_not_found");
+    },
+    async attachmentThumbnail(
+      listId: string,
+      itemId: string,
+      attachmentId: string,
+      signal?: AbortSignal,
+    ) {
+      stopIfAborted(signal);
+      const me = await begin("attachmentThumbnail");
+      stopIfAborted(signal);
+      const attachment = findAttachment(findList(me, listId), itemId, attachmentId);
+      const file = world.files.get(attachment.fileKey);
+      if (!hasThumbnail(attachment) || file === undefined) fail(404, "attachment_not_found");
+      return file;
     },
     async deleteAttachment(listId: string, itemId: string, attachmentId: string) {
       const me = await beginListChange("deleteAttachment");
