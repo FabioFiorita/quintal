@@ -156,6 +156,13 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
     expect(alerts()).toEqual([]);
   });
 
+  test("a paywall pushed over the lists shows Back while the router still holds only the lists", async () => {
+    setRouterHistory({ canGoBack: false, headerBack: true });
+    await show(<PaywallScreen />, { subscribed: false, lists: [packing] });
+    await expect.element(page.getByRole("button", { name: "$0.99 a week" })).toBeVisible();
+    expect(page.getByRole("button", { name: "Account" }).elements()).toEqual([]);
+  });
+
   test("subscribing from the first screen opens the lists", async () => {
     await show(<PaywallScreen />, { subscribed: false });
     await expect.element(page.getByRole("button", { name: "Account" })).toBeVisible();

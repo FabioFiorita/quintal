@@ -25,21 +25,21 @@ export function PaywallScreen() {
   const session = useSession().data;
   const check = useRefreshSubscription();
   const subscribed = useSubscription().data?.active === true;
-  const overLists = router.canGoBack();
   useWhenReady(subscribed ? "subscribed" : undefined, () => {
     if (router.canGoBack()) router.back();
     else router.replace("/");
   });
-  const header = overLists ? null : (
+  const header = (
     <Stack.Screen
       options={{
-        headerLeft: () => (
-          <IconButton
-            icon="account"
-            label={t("account.title")}
-            onPress={() => router.push("/account")}
-          />
-        ),
+        headerLeft: ({ canGoBack }) =>
+          canGoBack ? null : (
+            <IconButton
+              icon="account"
+              label={t("account.title")}
+              onPress={() => router.push("/account")}
+            />
+          ),
       }}
     />
   );

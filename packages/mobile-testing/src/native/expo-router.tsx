@@ -3,12 +3,16 @@ import type { ReactNode } from "react";
 function Screen({
   options,
 }: {
-  options?: { title?: string; headerLeft?: () => ReactNode; headerRight?: () => ReactNode };
+  options?: {
+    title?: string;
+    headerLeft?: (props: { canGoBack: boolean }) => ReactNode;
+    headerRight?: () => ReactNode;
+  };
 }) {
   return (
     <>
       {options?.title ? <h1>{options.title}</h1> : null}
-      {options?.headerLeft?.()}
+      {options?.headerLeft?.({ canGoBack: history.headerBack ?? history.canGoBack })}
       {options?.headerRight?.()}
     </>
   );
@@ -19,7 +23,13 @@ export const Stack = { Screen };
 export function usePreventRemove() {}
 
 const navigations: string[] = [];
-let history = { canGoBack: false, pathname: "/" };
+interface RouterHistory {
+  canGoBack: boolean;
+  pathname: string;
+  headerBack?: boolean;
+}
+
+let history: RouterHistory = { canGoBack: false, pathname: "/" };
 
 export function routerNavigations(): readonly string[] {
   return [...navigations];
@@ -30,7 +40,7 @@ export function forgetRouterNavigations() {
   history = { canGoBack: false, pathname: "/" };
 }
 
-export function setRouterHistory(next: Partial<typeof history>) {
+export function setRouterHistory(next: Partial<RouterHistory>) {
   history = { ...history, ...next };
 }
 
