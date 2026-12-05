@@ -24,6 +24,28 @@ export function testTastikSubscription(
       );
     });
 
+    test("a change asks for sign-in, then a subscription, before saying whether the list exists", async () => {
+      const { client } = await signedInWithoutSubscription();
+      const missing = "00000000-0000-4000-8000-999999999999";
+      await rejectsWith(
+        client.createItem(missing, { id: client.newId(), name: "Passport" }),
+        402,
+        "subscription_required",
+      );
+      await rejectsWith(
+        client.updateItem(missing, missing, { done: true }),
+        402,
+        "subscription_required",
+      );
+      await client.signOut();
+      await rejectsWith(
+        client.createItem(missing, { id: client.newId(), name: "Passport" }),
+        401,
+        "not_signed_in",
+      );
+      await rejectsWith(client.updateItem(missing, missing, { done: true }), 401, "not_signed_in");
+    });
+
     test("after a subscription lapses, the lists still read and every change asks for a subscription", async () => {
       const { client, subscribe, lapse } = await signedInWithoutSubscription();
       await subscribe();
