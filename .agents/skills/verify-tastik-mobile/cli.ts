@@ -15,6 +15,7 @@ if (import.meta.main) {
       analytics: "TASTIK_ANALYTICS ",
       errors: "TASTIK_ERROR ",
       haptics: "TASTIK_HAPTICS ",
+      reviewPrompts: "TASTIK_REVIEW_REQUESTED ",
     },
   }).run(process.argv.slice(2));
 }

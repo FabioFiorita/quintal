@@ -52,6 +52,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.useRealTimers();
+  device.clear();
+  storeReview.requests = 0;
 });
 afterAll(() => hook.deregister());
 
@@ -110,24 +112,28 @@ test("development and release builds dictate with the phone's own speech recogni
   expect(startIntegrations("en").speech.isSupported()).toBe(true);
 });
 
-test("only a release build asks the store for a review, after 10 changes on 7 different days", async () => {
+test("only a release build asks the store for a review, once there are 10 changes on 7 different days", async () => {
   vi.stubGlobal("__DEV__", false);
   vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
   vi.useFakeTimers({ toFake: ["Date"] });
   const { startIntegrations } = await import("./startup.ts");
-  const useOnDays = async (build: Integrations, firstDay: number) => {
-    for (const day of [0, 0, 0, 0, 1, 2, 3, 4, 5, 6]) {
-      vi.setSystemTime(new Date(2026, 0, firstDay + day, 9));
+  const useOnDays = async (build: Integrations, days: readonly number[]) => {
+    for (const day of days) {
+      vi.setSystemTime(new Date(2026, 0, 5 + day, 9));
       await build.reviewPrompt.recordAction();
     }
   };
 
   vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "development");
-  await useOnDays(startIntegrations("en"), 1);
+  await useOnDays(startIntegrations("en"), [0, 0, 0, 0, 1, 2, 3, 4, 5, 6]);
   expect(storeReview.requests).toBe(0);
 
+  device.clear();
   vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "");
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
-  await useOnDays(startIntegrations("en"), 200);
+  const release = startIntegrations("en");
+  await useOnDays(release, [0, 0, 0, 0, 0, 1, 2, 3, 4, 5]);
+  expect(storeReview.requests).toBe(0);
+  await useOnDays(release, [6]);
   expect(storeReview.requests).toBe(1);
 });
