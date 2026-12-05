@@ -253,6 +253,7 @@ export interface MedicineRules {
     createdVia: CreatedVia;
   };
   doseWindows: DoseWindows;
+  inListOrder: (medicines: Medicine[]) => Medicine[];
   doseTiming: (
     dose: Pick<DoseRecord, "source" | "dueAt">,
     takenAt: string | null,
@@ -515,24 +516,6 @@ export function medicineOf(state: MedicineState, now: string): Medicine {
   };
 }
 
-function laterGroup(medicine: Medicine) {
-  if (medicine.status === "archived") return 4;
-  if (medicine.nextDoseAt !== null) return 0;
-  if (medicine.finished) return 3;
-  if (medicine.status === "paused") return 2;
-  return 1;
-}
-
-export function inListOrder(medicines: Medicine[]) {
-  return [...medicines].sort(
-    (a, b) =>
-      laterGroup(a) - laterGroup(b) ||
-      (a.nextDoseAt ?? "").localeCompare(b.nextDoseAt ?? "") ||
-      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
-      a.id.localeCompare(b.id),
-  );
-}
-
 function refuseSchedulesAfterEnd(
   timeZone: string,
   schedules: { startsOn: string }[],
@@ -597,7 +580,7 @@ export async function selfPerson(context: SelfPersonContext, timeZone: string | 
 export async function listMedicines(context: MedicinesContext) {
   const now = context.now();
   const states = await context.store.medicines(context.accountId, dosesSince(now));
-  return inListOrder(states.map((state) => medicineOf(state, now)));
+  return context.rules.inListOrder(states.map((state) => medicineOf(state, now)));
 }
 
 function unitFor(rules: MedicineRules, form: MedicineForm, sent?: DoseUnit, kept?: DoseUnit) {

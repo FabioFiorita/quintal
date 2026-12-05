@@ -1,7 +1,7 @@
+import { inListOrder } from "@capshug/contracts";
 import { expect, test } from "vitest";
 import {
   adjustment,
-  inListOrder,
   isFinished,
   pauseInForce,
   reviseSchedules,

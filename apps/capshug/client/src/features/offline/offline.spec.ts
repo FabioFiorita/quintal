@@ -95,6 +95,7 @@ test("PLT-14: a dose taken offline shows as taken, waits on the phone, and is se
   const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
   await vi.waitFor(() => expect(reopened.isMutating()).toBe(0));
   stopReopened();
+  expect(reopened.getQueryState(dayQueryOptions(client, today).queryKey)?.isInvalidated).toBe(true);
   reopened.clear();
   expect((await client.day(today)).done).toMatchObject([
     { id: morning.id, status: "taken", takenAt },

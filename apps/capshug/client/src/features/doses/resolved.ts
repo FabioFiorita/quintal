@@ -7,14 +7,13 @@ import {
 } from "@capshug/contracts";
 import {
   changeCachedQuery,
-  refreshAfterLastChange,
   restoreCachedQuery,
   startCachedChange,
   type CachedChange,
 } from "@quintal/api/client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
-import { placeMedicines, refreshMedicinesAndDays } from "../medicines/keys.ts";
-import { daysKey, doseChange } from "./keys.ts";
+import { placeMedicines, undoMedicinesChange } from "../medicines/keys.ts";
+import { daysKey } from "./keys.ts";
 
 export type Resolution = { status: "taken"; takenAt: string } | { status: "skipped" };
 
@@ -45,7 +44,9 @@ export function withDosesResolved(
     ...day,
     groups,
     missed: day.missed.filter(({ id }) => !ids.has(id)),
-    done: [...day.done, ...changed].sort((a, b) => a.dueAt.localeCompare(b.dueAt)),
+    done: [...day.done, ...changed.filter(({ localDue }) => localDue.startsWith(day.date))].sort(
+      (a, b) => a.dueAt.localeCompare(b.dueAt),
+    ),
     left: groups.reduce((count, { doses }) => count + doses.length, 0),
   };
 }
@@ -79,6 +80,7 @@ export function restoreCachedDoses(queryClient: QueryClient, resolved: ResolvedD
   for (const { queryKey, change } of resolved?.days ?? []) {
     restoreCachedQuery(queryClient, queryKey, change);
   }
+  undoMedicinesChange(queryClient, resolved?.medicines);
 }
 
 export function placeDoseChanges(
@@ -87,10 +89,4 @@ export function placeDoseChanges(
   changes: DoseChanges,
 ) {
   placeMedicines(queryClient, before, changes.medicines);
-}
-
-export function refreshAfterDoseChange(queryClient: QueryClient) {
-  return refreshAfterLastChange(queryClient, doseChange.mutationKey, () =>
-    refreshMedicinesAndDays(queryClient),
-  );
 }
