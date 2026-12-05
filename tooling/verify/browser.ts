@@ -11,7 +11,7 @@ const browser = join(root, "tooling/node_modules/.bin/agent-browser");
 const exec = promisify(execFile);
 const session = "agent";
 
-type ReadRun = (id: string) => Promise<VerifyRun | undefined>;
+export type ReadRun = (id: string) => Promise<VerifyRun | undefined>;
 
 function browserDirectory(directory: string) {
   return join(directory, "browser");
@@ -198,5 +198,49 @@ export class BrowserDriver {
       console: command("console", 0, () => ["console"]),
       errors: command("errors", 0, () => ["errors"]),
     };
+  }
+
+  pageCommands(readRun: ReadRun) {
+    const command = this.command.bind(this, readRun);
+    return {
+      scheme: command("scheme <light|dark>", 1, ([scheme]) => {
+        if (scheme !== "light" && scheme !== "dark")
+          throw new Error("Use scheme light or scheme dark.");
+        return ["set", "media", scheme];
+      }),
+      record: command("record <path|stop>", 1, async ([path]) => {
+        if (path === "stop") return ["record", "stop"];
+        const output = resolve(path);
+        await mkdir(dirname(output), { recursive: true });
+        return ["record", "start", output];
+      }),
+      throw: command("throw <message>", 1, ([message]) => [
+        "eval",
+        `(setTimeout(() => { throw new Error(${JSON.stringify(message)}); }), "thrown")`,
+      ]),
+    };
+  }
+
+  async drag(readRun: ReadRun, id: string, pointsScript: string) {
+    const run = await readRun(id);
+    if (!run) throw new Error(`Run start --run ${id} before driving the browser.`);
+    const drive = (args: string[]) => this.drive(run.directory, args);
+    const points = JSON.parse(await drive(["eval", pointsScript])) as string;
+    const at = JSON.parse(points) as { x: number; y: number; tx: number; ty: number } | null;
+    if (at === null) return false;
+    await drive(["mouse", "move", String(at.x), String(at.y)]);
+    await drive(["mouse", "down"]);
+    await drive([
+      "mouse",
+      "move",
+      String(at.tx),
+      String(at.ty),
+      "--steps",
+      "24",
+      "--duration",
+      "900",
+    ]);
+    await drive(["mouse", "up"]);
+    return true;
   }
 }

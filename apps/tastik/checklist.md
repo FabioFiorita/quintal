@@ -734,13 +734,13 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 - Surfaces: web, ios, desktop
 - Check: web: `web/src/features/onboarding/screen.spec.tsx` at 1280 and 320 pixels, in English and Portuguese: walk from the promise through the demo, both questions (with a missing answer and Back), the progress step and the starter list into the paywall → the onboarding events arrive in order, none carries an answer, and opening the app again goes straight to the paywall.
   - phone: `mobile/src/features/onboarding/screen.spec.tsx` in English and Portuguese: the same walk hands over to `/subscribe` and the device remembers it.
-  - verify-tastik-web: walk `/app/welcome` in both languages, light and dark, at desktop and phone widths.
+  - verify-web --app tastik: walk `/app/welcome` in both languages, light and dark, at desktop and phone widths.
 
 ### ONB-5 Try a list on the site (site promises this)
 
 - Does: One demo per kind. You can tick, step, edit amounts, add and drag. "Try it. Nothing here is saved."
 - Surfaces: site
-- Check: verify-tastik-site: drag a kanban card, step Eggs +6 → the progress and total update; reload → reset.
+- Check: verify-site --app tastik: drag a kanban card, step Eggs +6 → the progress and total update; reload → reset.
 
 ## Platform
 
@@ -760,7 +760,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 - Does: Electron wraps the web app on macOS. The session is encrypted on disk, and links open in the browser.
 - Surfaces: desktop
-- Check: verify-tastik-desktop: sign in; the session survives a restart; an external link opens in the browser.
+- Check: verify-desktop --app tastik: sign in; the session survives a restart; an external link opens in the browser.
 
 ### PLT-6 Lists on every device (site promises this)
 
@@ -796,7 +796,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 - Does: Home, privacy, terms and support in en and pt-BR, `/llms.txt`, and a sitemap with hreflang. The copy matches what ships: sign-in with Apple, Google or a password, no emailed codes.
 - Surfaces: site
-- Check: verify-tastik-site: `/`, `/pt-BR`, `/privacy`, `/terms` and `/support` load in both themes and at both widths; privacy and terms describe password, Apple and Google sign-in.
+- Check: verify-site --app tastik: `/`, `/pt-BR`, `/privacy`, `/terms` and `/support` load in both themes and at both widths; privacy and terms describe password, Apple and Google sign-in.
 
 ### PLT-13 Support by email
 

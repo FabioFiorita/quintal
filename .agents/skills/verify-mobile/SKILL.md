@@ -1,0 +1,86 @@
+---
+name: verify-mobile
+description: Verify a product's phone app (Tastik or Capshug, chosen with --app) on an Android emulator with a development build, Metro and a bound agent-device command, in both languages and light and dark.
+---
+
+# Verify mobile
+
+The phone apps ship on iPhone and iPad. Android doesn't ship, but the Android emulator on
+Linux is the everyday check for what the phone app shares across platforms. Every command
+names the app with `--app <tastik|capshug>`; each app keeps its own runs under
+`.verify/<app>-mobile`.
+
+Open an emulator in T3's Device panel first (`device_list`, then `device_open`); it boots
+the emulator and returns an agent-device command bound to it. With more than one emulator
+booted, set `TASTIK_MOBILE_SERIAL` or `CAPSHUG_MOBILE_SERIAL` to the one you opened. One
+run uses the emulator at a time: if another app's run holds it, wait for it.
+
+`start` builds the development APK (the native build is skipped when the lockfile,
+`app.config.ts` and `package.json` are unchanged), installs it, forwards Metro's port
+and starts Metro. The build refuses to start above a one-minute load of 10.
+
+```sh
+cli=.agents/skills/verify-mobile/cli.ts
+app=capshug
+run=$app-review
+e=".verify/evidence/$run"
+v() { node "$cli" --app "$app" "$@" --run "$run"; }
+v doctor
+v features
+v start
+printf '["%s"]' "<agent-device path from device_open>" > ".verify/$run-driver.json"
+v bind ".verify/$run-driver.json"
+v open
+v snapshot
+v screenshot "$e/home-en-light.png"
+v integrations
+v language pt-BR
+v open
+v scheme dark
+v screenshot "$e/home-pt-br-dark.png"
+v scheme light
+v language en
+v close
+v stop
+```
+
+If Expo opens its development menu on first launch, use `v tap Close`. `open <path>`
+opens a screen through the app's link scheme, such as `v open account`. `tap <label>`,
+`type <label> <text>` and `wait <text>` drive the screen through the bound command.
+
+`features` prints what the app's code defines: its screens, each language's titles, the
+analytics events and the error report fields. Check each screen in English and Brazilian
+Portuguese, light and dark. In development the app uses the local client and
+integrations, and `integrations` prints what they recorded, read from the app's log.
+
+## Developer section
+
+Development builds end Account with a Developer section; release builds don't have it.
+Open it with `v open account`. It switches the local client's state at once, with no
+rebuild and no Metro restart: Subscribed (the state the app starts in), Lapsed, New
+account, and Reset onboarding. Each app's page says what each one shows.
+
+```sh
+v open account
+v tap Lapsed
+v snapshot
+```
+
+## Apps
+
+- [Tastik](tastik.md): the sample lists, the subscription states, preview builds and
+  updates.
+- [Capshug](capshug.md): the sample medicines, the subscription states and the feature
+  map.
+
+A new phone app adds `<app>.ts` beside `tastik.ts`, lists it in `cli.ts`, and adds its
+page here.
+
+Keep screenshots and recordings outside the run directory, and attach them to the PR
+with `gh pr create --attach`; never commit them.
+
+## Before the pull request
+
+Run the [ui-review skill](../ui-review/SKILL.md) on every screen the change touches, as
+the final pass: it renders each one with the commands above, across its states, and
+cuts what people do not need.

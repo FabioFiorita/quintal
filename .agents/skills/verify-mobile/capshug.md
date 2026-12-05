@@ -1,50 +1,8 @@
----
-name: verify-capshug-mobile
-description: Verify the Capshug phone app on an Android emulator with a development build, Metro and a bound agent-device command, in both languages and light and dark.
----
-
 # Verify Capshug mobile
 
-Capshug ships on iPhone and iPad. Android doesn't ship, but the Android emulator on
-Linux is the everyday check for what the phone app shares across platforms. Open an
-emulator in T3's Device panel first (`device_list`, then `device_open`); it boots the
-emulator and returns an agent-device command bound to it. With more than one emulator
-booted, set `CAPSHUG_MOBILE_SERIAL` to the one you opened. One run uses the emulator at a
-time: if another product's run holds it, wait for it.
+Use `--app capshug` with the [verify-mobile skill](SKILL.md). The app opens on Today.
 
-`start` builds the development APK (the native build is skipped when the lockfile,
-`app.config.ts` and `package.json` are unchanged), installs it, forwards Metro's port
-and starts Metro. The build refuses to start above a one-minute load of 10.
-
-```sh
-cli=.agents/skills/verify-capshug-mobile/cli.ts
-run=capshug-review
-e=".verify/evidence/$run"
-v() { node "$cli" "$@" --run "$run"; }
-v doctor
-v features
-v start
-printf '["%s"]' "<agent-device path from device_open>" > ".verify/$run-driver.json"
-v bind ".verify/$run-driver.json"
-v open
-v snapshot
-v screenshot "$e/today-en-light.png"
-v integrations
-v language pt-BR
-v open
-v scheme dark
-v screenshot "$e/today-pt-br-dark.png"
-v scheme light
-v language en
-v close
-v stop
-```
-
-If Expo opens its development menu on first launch, use `v tap Close`.
-
-`features` prints what the app's code defines: its screens, each language's titles,
-the analytics events and the error report fields. In development the app uses the
-local client and integrations: it starts signed in as `you@example.com`, whose
+In development the app uses the local client and integrations: it starts signed in as `you@example.com`, whose
 password is `a-local-password`, with the sample medicines in
 `apps/capshug/mobile/src/development-medicines.ts`, one for each state the Medicines
 screen shows. The samples are added on a clock 12 hours back, so the day's earlier doses
@@ -60,9 +18,7 @@ a new account sees, use the Developer section below.
 
 ## Subscription and onboarding states
 
-Development builds end Account with a Developer section; release builds don't have it.
-Open it with `v open account`. It switches the local client's state at once, with no
-rebuild and no Metro restart:
+The Developer section in Account switches:
 
 - **Subscription → Subscribed**: the state the app starts in.
 - **Subscription → Lapsed**: keeps the medicines and ends the subscription, so Today,
@@ -76,12 +32,6 @@ rebuild and no Metro restart:
 
 The app holds the samples in memory, so restarting it, as Reset onboarding does, brings
 them back.
-
-```sh
-v open account
-v tap Lapsed
-v snapshot
-```
 
 ## Feature map
 
@@ -138,12 +88,3 @@ Check each entry in English and Brazilian Portuguese, light and dark.
 | Sign in with two-step on                                       | Asks for the code after the password; a wrong code says so; `123456` opens Today.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 Snooze isn't built yet.
-
-Keep screenshots and recordings outside the run directory, and attach them to the PR
-with `gh pr create --attach`; never commit them.
-
-## Before the pull request
-
-Run the [ui-review skill](../ui-review/SKILL.md) on every screen the change touches, as
-the final pass: it renders each one with the commands above, across its states, and
-cuts what people do not need.

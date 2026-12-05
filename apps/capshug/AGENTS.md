@@ -2,7 +2,7 @@
 
 Capshug reminds people to take their medicines and keeps track of what they took. It reads a box, a prescription or a spoken sentence to add a medicine, shows each one as a blister pack that empties as doses are taken, and keeps stock, history and reports.
 
-Verify phone app changes on the Android emulator with the [verify-capshug-mobile skill](../../.agents/skills/verify-capshug-mobile/SKILL.md). The server is checked with its specs. Before a UI pull request, run the [ui-review skill](../../.agents/skills/ui-review/SKILL.md) on each changed screen as the final pass.
+Verify phone app changes on the Android emulator with the [verify-mobile skill](../../.agents/skills/verify-mobile/SKILL.md) and `--app capshug`. The server is checked with its specs. Before a UI pull request, run the [ui-review skill](../../.agents/skills/ui-review/SKILL.md) on each changed screen as the final pass.
 
 ## What Capshug is
 

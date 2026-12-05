@@ -7,7 +7,7 @@ description: Review a product screen as people see it and cut what they don't ne
 
 Agents put too much on the screen and explain what is already visible. A good screen is
 used, not read: keep the words a person needs to act, and cut the rest. Run this pass on
-every screen a UI pull request changes, after the product's verify skill shows it works.
+every screen a UI pull request changes, after the verify skill for its surface shows it works.
 
 ## Calibration
 
@@ -29,8 +29,9 @@ report and don't flag it.
 
 ## Procedure
 
-1. **Render first.** Use the product's verify skill (agent-browser for web, site and
-   desktop; agent-device for the phone). Look at each screen in each language, light and
+1. **Render first.** Use the verify skill for the screen's surface with `--app <product>`
+   (`verify-web`, `verify-site` and `verify-desktop` drive agent-browser; `verify-mobile`
+   drives agent-device). Look at each screen in each language, light and
    dark, at a desktop width and at 390 or 320 px. If you can't render, say so at the top
    and mark which findings need a render to confirm.
 2. **Walk the states.** List the states the screen can be in from the catalogue below,
