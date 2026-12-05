@@ -591,7 +591,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### LIF-4 Restore from the archive
 
-- Does: Settings → Archived medicines → Restore.
+- Does: Account → Archived medicines → Restore.
 - Surfaces: ios, server
 - Check: phone: restore → back in Medicines with its schedules.
 

@@ -105,6 +105,12 @@ export function features() {
               twoStep: t("twoStep.turnOn"),
               deleteAccount: t("deleteAccount.action"),
             },
+            archivedMedicines: {
+              title: t("archived.title"),
+              restore: t("archived.restore"),
+              empty: t("archived.empty"),
+              offline: t("archived.offline"),
+            },
             error: { title: t("app.unexpectedError"), retry: t("app.retry") },
           },
         ];

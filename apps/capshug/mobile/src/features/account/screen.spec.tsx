@@ -1,7 +1,19 @@
+import type { LocalCapshugClient } from "@capshug/client/local";
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import AccountRoute from "../../app/account.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
+
+async function archive(client: LocalCapshugClient, name: string) {
+  const made = await client.createMedicine({
+    id: client.newId(),
+    name,
+    form: "pill",
+    schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
+  });
+  return client.archiveMedicine(made.id);
+}
 
 describe("Capshug's account route", () => {
   const { show } = useTestScreen();
@@ -35,5 +47,22 @@ describe("Capshug's account route", () => {
       .toHaveTextContent("Seus remédios continuam na sua conta.");
     await asked.getByRole("button", { name: "Sair" }).click();
     await expect.poll(() => client.session()).toBeNull();
+  });
+
+  test("LIF-4: opens Archived medicines and counts what's in it", async () => {
+    await show(<AccountRoute />, {
+      before: async (client) => {
+        await archive(client, "Losartana");
+        await archive(client, "Aspirina");
+      },
+    });
+    await page.getByRole("button", { name: "Archived medicines (2)" }).click();
+    expect(routerNavigations()).toEqual(["/archived-medicines"]);
+  });
+
+  test("opens Remédios arquivados without a count when nothing is archived", async () => {
+    await show(<AccountRoute />, { locale: "pt-BR" });
+    await page.getByRole("button", { name: "Remédios arquivados", exact: true }).click();
+    expect(routerNavigations()).toEqual(["/archived-medicines"]);
   });
 });
