@@ -5,6 +5,10 @@ import {
   doseTiming,
   doseVersionsSchema,
   doseWindows,
+  editDoseSchema,
+  editRefillSchema,
+  historyQuerySchema,
+  historySchema,
   limits,
   medicineSchema,
   medicinesSchema,
@@ -24,6 +28,8 @@ import {
   type CourseEnd,
   type CreateMedicine,
   type DoseVersions,
+  type EditDose,
+  type EditRefill,
   type PauseMedicine,
   type StockMovementInput,
   type TakeAsNeeded,
@@ -34,11 +40,16 @@ import {
   archiveMedicine,
   createDosesContext,
   createMedicine,
+  deleteDoses,
   deleteMedicine,
+  deleteRefill,
+  editDose,
+  editRefill,
   isMissedBy,
   listMedicines,
   MedicinesError,
   pauseMedicine,
+  readHistory,
   readToday,
   recordStock,
   restoreMedicine,
@@ -99,6 +110,7 @@ interface StoredMovement {
   readonly priceCents: number | null;
   readonly currency: string | null;
   readonly doseId: string | null;
+  readonly occurredAt: string;
 }
 
 type StoredDose = Omit<DoseRecord, "label">;
@@ -236,7 +248,10 @@ function inMemoryDatabase(newId: () => string) {
     const dose = doses.find(
       (stored) => stored.id === doseId && stored.status === "taken" && stored.version === version,
     );
-    if (!dose || movements.some((movement) => movement.id === id || movement.doseId === doseId)) {
+    if (
+      !dose?.takenAt ||
+      movements.some((movement) => movement.id === id || movement.doseId === doseId)
+    ) {
       return;
     }
     movements = [
@@ -249,8 +264,24 @@ function inMemoryDatabase(newId: () => string) {
         priceCents: null,
         currency: null,
         doseId,
+        occurredAt: dose.takenAt,
       },
     ];
+  }
+
+  function isRefill(refillId: string) {
+    return (movement: StoredMovement) => movement.id === refillId && movement.kind === "refill";
+  }
+
+  function refillOf({
+    id,
+    medicineId,
+    quantity,
+    priceCents,
+    currency,
+    occurredAt,
+  }: StoredMovement) {
+    return { id, medicineId, quantity, priceCents, currency, occurredAt };
   }
 
   function removeDoseMovement(doseId: string) {
@@ -287,8 +318,7 @@ function inMemoryDatabase(newId: () => string) {
         ...revisions.map((revision) => ({ ...revision, medicineId: medicine.id })),
       ];
       if (firstStock) {
-        const { occurredAt: _occurredAt, ...movement } = firstStock;
-        movements = [...movements, { ...movement, medicineId: medicine.id, doseId: null }];
+        movements = [...movements, { ...firstStock, medicineId: medicine.id, doseId: null }];
       }
     },
     async updateMedicine({ createdAt: _createdAt, ...medicine }, changes, at) {
@@ -327,9 +357,28 @@ function inMemoryDatabase(newId: () => string) {
     async setCourseEnd(medicineId, end, updatedAt) {
       changeMedicine(medicineId, { ...end, updatedAt });
     },
-    async insertMovement(medicineId, { occurredAt: _occurredAt, ...movement }, updatedAt) {
+    async insertMovement(medicineId, movement, updatedAt) {
       movements = [...movements, { ...movement, medicineId, doseId: null }];
       changeMedicine(medicineId, { countsStock: true, updatedAt });
+    },
+    refills: async (_accountId, from, until) =>
+      movements
+        .filter(
+          ({ kind, occurredAt }) => kind === "refill" && occurredAt >= from && occurredAt < until,
+        )
+        .toSorted((a, b) => a.occurredAt.localeCompare(b.occurredAt))
+        .map(refillOf),
+    async refill(_accountId, refillId) {
+      const found = movements.find(isRefill(refillId));
+      return found && refillOf(found);
+    },
+    async updateRefill(refill) {
+      movements = movements.map((movement) =>
+        isRefill(refill.id)(movement) ? { ...movement, ...refill } : movement,
+      );
+    },
+    async deleteRefill(refill) {
+      movements = movements.filter((movement) => !isRefill(refill.id)(movement));
     },
     async deleteMedicine(medicineId) {
       const other = (row: { medicineId: string }) => row.medicineId !== medicineId;
@@ -386,6 +435,13 @@ function inMemoryDatabase(newId: () => string) {
         .filter(({ id }) => ids.includes(id))
         .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
         .map(withLabel),
+    dosesDue: async (_accountId, from, until) =>
+      doses
+        .filter(({ dueAt }) => dueAt >= from && dueAt < until)
+        .toSorted((a, b) => a.dueAt.localeCompare(b.dueAt))
+        .map(withLabel),
+    movementOf: async (doseId) =>
+      movements.find((movement) => movement.doseId === doseId)?.quantity,
     doseAccount: async (doseId) =>
       doses.some(({ id }) => id === doseId) ? localAccountId : undefined,
     async resolve(writes) {
@@ -409,6 +465,32 @@ function inMemoryDatabase(newId: () => string) {
               removeDoseMovement(dose.id);
             }
             break;
+          case "edit": {
+            const before = doses.find(({ id }) => id === dose.id);
+            changeDose(dose, ["pending", "taken", "skipped", "missed"], {
+              status: write.status,
+              takenAt: write.takenAt,
+              amount: write.amount,
+              dueAt: write.dueAt,
+              localDue: write.localDue,
+              ...(write.status === "pending" ? {} : { snoozedUntil: null }),
+            });
+            const edited = doses.find(({ id }) => id === dose.id);
+            if (edited === before || !edited) break;
+            const { takenAt } = edited;
+            if (takenAt === null) {
+              removeDoseMovement(dose.id);
+            } else if (movements.some((movement) => movement.doseId === dose.id)) {
+              movements = movements.map((movement) =>
+                movement.doseId === dose.id
+                  ? { ...movement, quantity: write.quantity, occurredAt: takenAt }
+                  : movement,
+              );
+            } else {
+              recordDoseMovement(dose.id, write.movementId, write.quantity, dose.version + 1);
+            }
+            break;
+          }
           case "remove": {
             const current = ({ id, version }: StoredDose) =>
               id === dose.id && version === dose.version;
@@ -565,6 +647,31 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
         doseChangesSchema,
         await refusing(() => takeAsNeeded(context, medicineId, dose)),
       );
+    },
+    async history(date: string, signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("history");
+      const query = parse(historyQuerySchema, { date });
+      return checked(historySchema, await refusing(() => readHistory(context, query.date)));
+    },
+    async editDose(doseId: string, input: EditDose) {
+      await begin("editDose");
+      const edit = parse(editDoseSchema, input);
+      return checked(doseChangesSchema, await refusing(() => editDose(context, doseId, edit)));
+    },
+    async deleteDoses(input: DoseVersions) {
+      await begin("deleteDoses");
+      const { doses } = parse(doseVersionsSchema, input);
+      return checked(doseChangesSchema, await refusing(() => deleteDoses(context, doses)));
+    },
+    async editRefill(refillId: string, input: EditRefill) {
+      await begin("editRefill");
+      const changes = parse(editRefillSchema, input);
+      return checked(medicineSchema, await refusing(() => editRefill(context, refillId, changes)));
+    },
+    async deleteRefill(refillId: string) {
+      await begin("deleteRefill");
+      return checked(medicineSchema, await refusing(() => deleteRefill(context, refillId)));
     },
   } satisfies CapshugClient & {
     holdNext(operation: Operation): () => void;

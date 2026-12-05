@@ -4,6 +4,9 @@ import type {
   CreateMedicine,
   DoseChanges,
   DoseVersions,
+  EditDose,
+  EditRefill,
+  History,
   Medicine,
   Medicines,
   PauseMedicine,
@@ -31,4 +34,9 @@ export interface CapshugClient extends AccountClient {
   skipDoses(input: DoseVersions): Promise<DoseChanges>;
   undoDoses(input: DoseVersions): Promise<DoseChanges>;
   takeAsNeeded(medicineId: string, input: TakeAsNeeded): Promise<DoseChanges>;
+  history(date: string, signal?: AbortSignal): Promise<History>;
+  editDose(doseId: string, input: EditDose): Promise<DoseChanges>;
+  deleteDoses(input: DoseVersions): Promise<DoseChanges>;
+  editRefill(refillId: string, input: EditRefill): Promise<Medicine>;
+  deleteRefill(refillId: string): Promise<Medicine>;
 }
