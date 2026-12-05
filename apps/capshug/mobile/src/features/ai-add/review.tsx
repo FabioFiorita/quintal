@@ -9,6 +9,7 @@ import { createInput, type NewMedicineDraft, type ScheduleDraft } from "../medic
 import { NewMedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { problemMessage } from "../medicines/problems.ts";
+import { useAskForReminders } from "../reminders/permission.ts";
 import type { Review, ReviewedMedicine } from "./drafts.ts";
 
 async function saveInOrder(
@@ -137,6 +138,7 @@ export function DraftReview({
   const router = useRouter();
   const today = useToday();
   const createMedicine = useCreateMedicine();
+  const askForReminders = useAskForReminders();
   const [saving, setSaving] = useState(false);
   const [saveProblem, setSaveProblem] = useState<string>();
   const { medicines, via } = review;
@@ -160,6 +162,9 @@ export function DraftReview({
     if (error !== undefined) setSaveProblem(problemMessage(t, error));
     if (saved.length === medicines.length) router.back();
     else if (saved.length > 0) onRemove(saved);
+    void askForReminders(
+      chosen.filter(({ key }) => saved.includes(key)).flatMap(({ input }) => input.schedules),
+    );
   }
 
   return (

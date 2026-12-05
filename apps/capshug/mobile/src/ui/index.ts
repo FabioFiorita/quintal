@@ -18,6 +18,7 @@ export {
   useRenderAgainAt,
   useReportOnce,
   useStackOptions,
+  useWhenReady,
   Choice,
   MultiChoice,
   SwatchPicker,

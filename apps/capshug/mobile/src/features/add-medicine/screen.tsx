@@ -6,6 +6,7 @@ import { createInput, newMedicineDraft, type Problems } from "../medicine-form/d
 import { NewMedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { problemMessage } from "../medicines/problems.ts";
+import { useAskForReminders } from "../reminders/permission.ts";
 
 export function AddMedicineScreen() {
   const { t, locale } = useLanguage();
@@ -14,6 +15,7 @@ export function AddMedicineScreen() {
   const today = useToday();
   const offline = useIsOffline();
   const createMedicine = useCreateMedicine();
+  const askForReminders = useAskForReminders();
   const [medicineId] = useState(newId);
   const [draft, setDraft] = useState(() => newMedicineDraft(newId(), newId(), today));
   const [problems, setProblems] = useState<Problems>({});
@@ -32,7 +34,10 @@ export function AddMedicineScreen() {
     }
     setProblems({});
     createMedicine.mutate(checked.input, {
-      onSuccess: () => router.back(),
+      onSuccess: () => {
+        router.back();
+        void askForReminders(checked.input.schedules);
+      },
       onError: (error) => setSaveProblem(problemMessage(t, error)),
     });
   }

@@ -7,10 +7,13 @@ import {
 } from "@quintal/integrations/mobile/posthog";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
+import { randomUUID } from "expo-crypto";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
 import { createDeviceFirstRun } from "./first-run/device.ts";
 import type { FirstRun } from "./first-run/first-run.ts";
+import { createExpoNotifications } from "./notifications/expo.ts";
+import type { Notifications } from "./notifications/notifications.ts";
 import { createExpoPhotos } from "./photo-picker/expo.ts";
 import type { PhotoPicker } from "./photo-picker/photos.ts";
 import type { Purchases } from "./purchases/plans.ts";
@@ -28,6 +31,7 @@ export interface Integrations {
   sharing: FileSharing;
   purchases: Purchases;
   firstRun: FirstRun;
+  notifications: Notifications;
   devTools?: DevTools;
 }
 
@@ -44,6 +48,10 @@ function startPurchases(locale: Locale): Purchases {
   }
   if (__DEV__) return development().developmentPurchases(locale);
   throw new Error("Set EXPO_PUBLIC_REVENUECAT_KEY when building the Capshug app for release.");
+}
+
+function phoneNotifications() {
+  return createExpoNotifications({ storage: AsyncStorage, newId: randomUUID });
 }
 
 function keptOnDevice(key: string | undefined): Pick<Integrations, "analytics" | "reporting"> {
@@ -82,6 +90,7 @@ export function startIntegrations(locale: Locale): Integrations {
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
       firstRun,
+      notifications: phoneNotifications(),
     };
   }
   if (!key) {
@@ -100,5 +109,6 @@ export function startIntegrations(locale: Locale): Integrations {
     sharing: createExpoSharing(),
     purchases: startPurchases(locale),
     firstRun,
+    notifications: phoneNotifications(),
   };
 }

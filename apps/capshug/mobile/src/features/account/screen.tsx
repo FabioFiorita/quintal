@@ -6,8 +6,6 @@ import {
   useResendVerification,
   useSession,
   useSetUpTwoFactor,
-  useSignOut,
-  useSignOutEverywhere,
   useTurnOffTwoFactor,
 } from "@capshug/client";
 import { useRouter } from "expo-router";
@@ -15,6 +13,8 @@ import { View } from "react-native";
 import { Button, Text, useLanguage } from "../../ui/index.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
+import { useSignOutEverywhereHere, useSignOutHere } from "../reminders/device.ts";
+import { RemindersSection } from "../reminders/settings.tsx";
 import { useAccountScreenProduct } from "./product.ts";
 
 function ArchivedMedicinesRow() {
@@ -55,8 +55,8 @@ export function AccountScreen() {
       product={useAccountScreenProduct()}
       session={useSession().data}
       resendVerification={useResendVerification()}
-      signOut={useSignOut()}
-      signOutEverywhere={useSignOutEverywhere()}
+      signOut={useSignOutHere()}
+      signOutEverywhere={useSignOutEverywhereHere()}
       deleteAccount={useDeleteAccount()}
       setUpTwoFactor={useSetUpTwoFactor()}
       confirmTwoFactor={useConfirmTwoFactor()}
@@ -65,6 +65,7 @@ export function AccountScreen() {
         <>
           <SubscriptionRow subscription={subscription} />
           <ArchivedMedicinesRow />
+          <RemindersSection />
         </>
       }
       footer={devTools ? <devTools.Section /> : null}

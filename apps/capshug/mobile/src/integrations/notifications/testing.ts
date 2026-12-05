@@ -1,0 +1,116 @@
+import type { PushData } from "@capshug/contracts";
+import { expect, test } from "vitest";
+import type { ActionResponse, CategoryAction, Notifications } from "./notifications.ts";
+
+export interface NotificationsPhone {
+  notifications: Notifications;
+  deliver(data: PushData): void;
+  respond(actionId: string, data: PushData): Promise<void>;
+  silentPush(data: PushData): Promise<void>;
+  delivered(): readonly unknown[];
+  categories(): readonly CategoryAction[];
+  settingsOpened(): number;
+}
+
+const doses = {
+  morning: "6f1c8a4e-2a8b-4a57-9d0c-1f2e3d4c5b6a",
+  vitamin: "7a2d9b5f-3b9c-4b68-8e1d-2a3f4e5d6c7b",
+  evening: "8b3eac60-4cad-4c79-9f2e-3b4a5f6e7d8c",
+};
+
+const dueAtEight: PushData = {
+  kind: "doses_due",
+  dueAt: "2026-12-04T11:00:00.000Z",
+  doses: [
+    { id: doses.morning, version: 1 },
+    { id: doses.vitamin, version: 2 },
+  ],
+};
+
+const followUp: PushData = { ...dueAtEight, kind: "doses_follow_up" };
+
+const dueAtNine: PushData = {
+  kind: "doses_due",
+  dueAt: "2026-12-04T12:00:00.000Z",
+  doses: [{ id: doses.evening, version: 1 }],
+};
+
+const labels = {
+  channel: "Reminders",
+  take: "Mark as taken",
+  snooze: { 5: "Snooze 5 min", 15: "Snooze 15 min" },
+};
+
+export function testNotifications(
+  create: (answer: "granted" | "denied") => NotificationsPhone | Promise<NotificationsPhone>,
+) {
+  test("asks once, and gives a push token only after reminders are allowed", async () => {
+    const { notifications } = await create("granted");
+    await expect(notifications.permission()).resolves.toBe("undetermined");
+    await expect(notifications.getPushToken()).resolves.toBeNull();
+    await expect(notifications.requestPermission()).resolves.toBe("granted");
+    await expect(notifications.permission()).resolves.toBe("granted");
+    await expect(notifications.getPushToken()).resolves.toMatch(/^ExponentPushToken\[.+\]$/);
+  });
+
+  test("a refusal stays refused, and the phone's settings open to change it", async () => {
+    const phone = await create("denied");
+    await expect(phone.notifications.requestPermission()).resolves.toBe("denied");
+    await expect(phone.notifications.permission()).resolves.toBe("denied");
+    await expect(phone.notifications.getPushToken()).resolves.toBeNull();
+    await phone.notifications.openSystemSettings();
+    expect(phone.settingsOpened()).toBe(1);
+  });
+
+  test("keeps one device id for this phone", async () => {
+    const { notifications } = await create("granted");
+    const first = await notifications.deviceId();
+    expect(first).toMatch(/^[0-9a-f-]{36}$/i);
+    await expect(notifications.deviceId()).resolves.toBe(first);
+  });
+
+  test("REM-5: a dose reminder offers Mark as taken and both snoozes", async () => {
+    const phone = await create("granted");
+    await phone.notifications.registerCategories(labels);
+    expect(phone.categories()).toEqual([
+      { id: "take", label: "Mark as taken" },
+      { id: "snooze-5", label: "Snooze 5 min" },
+      { id: "snooze-15", label: "Snooze 15 min" },
+    ]);
+  });
+
+  test("REM-5: each action reaches the app with the reminder's doses", async () => {
+    const phone = await create("granted");
+    const heard: ActionResponse[] = [];
+    const stop = phone.notifications.onActionResponse((response) => {
+      heard.push(response);
+    });
+    await phone.respond("take", dueAtEight);
+    await phone.respond("snooze-5", dueAtEight);
+    await phone.respond("snooze-15", followUp);
+    await phone.respond("expo.modules.notifications.actions.DEFAULT", dueAtNine);
+    await phone.respond("take", { kind: "low_stock", medicineIds: [doses.morning] });
+    stop();
+    await phone.respond("take", dueAtNine);
+    expect(heard).toEqual([
+      { action: { kind: "take" }, reminder: dueAtEight },
+      { action: { kind: "snooze", minutes: 5 }, reminder: dueAtEight },
+      { action: { kind: "snooze", minutes: 15 }, reminder: followUp },
+    ]);
+  });
+
+  test("REM-6: a silent push names the doses taken elsewhere, and only reminders listing one go away", async () => {
+    const phone = await create("granted");
+    const cleared: (readonly string[])[] = [];
+    phone.notifications.onSilentClear((doseIds) => {
+      cleared.push(doseIds);
+    });
+    phone.deliver(dueAtEight);
+    phone.deliver(dueAtNine);
+    await phone.silentPush({ kind: "doses_resolved", doseIds: [doses.vitamin] });
+    await phone.silentPush({ kind: "reminders_stopped" });
+    expect(cleared).toEqual([[doses.vitamin]]);
+    await phone.notifications.dismissNotifications([doses.vitamin]);
+    expect(phone.delivered()).toEqual([dueAtNine]);
+  });
+}

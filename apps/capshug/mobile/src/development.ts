@@ -11,6 +11,7 @@ import { sampleBoxPhoto, sampleReadings, sampleSentence } from "./development-dr
 import { addSampleMedicines } from "./development-medicines.ts";
 import { capshugDevTools } from "./development-tools.ts";
 import type { FirstRun } from "./integrations/first-run/first-run.ts";
+import { createLocalNotifications } from "./integrations/notifications/local.ts";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.tsx";
 import type { Integrations } from "./integrations/startup.ts";
@@ -41,7 +42,8 @@ export function developmentIntegrations(): Omit<
   const samplePhotos = Array.from({ length: 50 }, () => ({ base64: sampleBoxPhoto }));
   photos.willPick("camera", ...samplePhotos);
   photos.willPick("library", ...samplePhotos);
-  return { analytics, reporting, speech, photos: photos.photos };
+  const { notifications } = createLocalNotifications();
+  return { analytics, reporting, speech, photos: photos.photos, notifications };
 }
 
 const samplesStartedHoursAgo = 12;

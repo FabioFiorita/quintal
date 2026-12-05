@@ -123,6 +123,14 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
+    unless: { files: "apps/*/mobile/src/integrations/notifications/expo.ts" },
+    mode: "deny",
+    modules: /^expo-(?:notifications|task-manager)(?:\/|$)/,
+    message:
+      "Only a phone app's src/integrations/notifications/expo.ts imports expo-notifications or expo-task-manager. Screens read permission and act on reminders through notifications from useIntegrations, so the local adapter stands in for the phone's notifications in development builds and tests, and one module owns the background task that clears reminders.",
+  },
+  {
+    files: "**/*",
     unless: { files: "apps/*/mobile/src/integrations/{files,photo-picker}/expo.ts" },
     mode: "deny",
     modules: /^expo-image-picker(?:\/|$)/,
@@ -153,7 +161,7 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^@react-native-async-storage\/async-storage(?:\/|$)/,
     message:
-      "Only packages/api/src/mobile/offline.ts and a phone app's src/integrations/startup.ts import AsyncStorage. offline.ts keeps the query cache on the device, and startup.ts hands the storage to PostHog analytics so the phone keeps one anonymous ID, and to onboardingOnDevice from @quintal/onboarding/client so the phone remembers a finished first run. A phone app calls restoreOffline from @quintal/api/mobile; screens read useIsOffline from the product client.",
+      "Only packages/api/src/mobile/offline.ts and a phone app's src/integrations/startup.ts import AsyncStorage. offline.ts keeps the query cache on the device, and startup.ts hands the storage to PostHog analytics so the phone keeps one anonymous ID, to onboardingOnDevice from @quintal/onboarding/client so the phone remembers a finished first run, and to the notifications integration so the phone keeps one device ID for reminders. A phone app calls restoreOffline from @quintal/api/mobile; screens read useIsOffline from the product client.",
   },
   {
     files: "**/*",

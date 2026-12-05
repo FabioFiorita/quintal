@@ -20,6 +20,15 @@ vi.mock("expo-file-system", () => ({
   Paths: { cache: "file:///cache" },
 }));
 vi.mock("expo-sharing", () => ({}));
+vi.mock("expo-crypto", () => ({ randomUUID: () => "00000000-0000-4000-8000-000000000001" }));
+vi.mock("expo-task-manager", () => ({ defineTask: () => {} }));
+vi.mock("react-native", () => ({ Linking: {}, Platform: { OS: "ios" } }));
+vi.mock("expo-notifications", () => ({
+  setNotificationHandler: () => {},
+  addNotificationReceivedListener: () => ({ remove: () => {} }),
+  addNotificationResponseReceivedListener: () => ({ remove: () => {} }),
+  registerTaskAsync: async () => null,
+}));
 
 afterEach(() => {
   vi.unstubAllGlobals();

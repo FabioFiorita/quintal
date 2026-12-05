@@ -50,6 +50,8 @@ export function features() {
               useNext: t("today.useNext"),
               offline: t("today.offline"),
               remindersStopped: t("reminders.stopped"),
+              remindersOff: t("reminders.off"),
+              openSettings: t("reminders.openSettings"),
             },
             tookIt: { title: t("tookIt.title"), when: t("tookIt.when") },
             medicines: {
@@ -154,6 +156,15 @@ export function features() {
               twoStep: t("twoStep.turnOn"),
               deleteAccount: t("deleteAccount.action"),
               manageSubscription: t("subscription.manage"),
+              reminders: t("reminders.title"),
+              notifications: t("reminders.notifications"),
+              turnOnNotifications: t("reminders.turnOn"),
+              lowStockAlerts: t("reminders.lowStockAlerts"),
+            },
+            reminderActions: {
+              take: t("reminders.take"),
+              snooze5: t("reminders.snooze5"),
+              snooze15: t("reminders.snooze15"),
             },
             archivedMedicines: {
               title: t("archived.title"),

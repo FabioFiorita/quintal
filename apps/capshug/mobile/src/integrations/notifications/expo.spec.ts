@@ -1,0 +1,268 @@
+import type { PushData } from "@capshug/contracts";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { backgroundTask, createExpoNotifications } from "./expo.ts";
+import type { ActionResponse } from "./notifications.ts";
+import { testNotifications } from "./testing.ts";
+
+interface Shown {
+  identifier: string;
+  data: unknown;
+}
+
+const phone = vi.hoisted(() => ({
+  os: "ios",
+  status: "undetermined",
+  answer: "granted",
+  projectId: "capshug-project" as string | null,
+  shown: [] as Shown[],
+  categories: new Map<string, unknown[]>(),
+  channels: new Map<string, unknown>(),
+  tasks: new Map<string, (body: { data: unknown }) => Promise<unknown>>(),
+  registeredTasks: [] as string[],
+  onResponse: [] as ((response: unknown) => void)[],
+  onReceived: [] as ((notification: unknown) => void)[],
+  handler: null as null | {
+    handleNotification: (notification: unknown) => Promise<Record<string, boolean>>;
+  },
+  last: null as unknown,
+  settingsOpened: 0,
+  sent: 0,
+}));
+
+function notification(identifier: string, data: unknown) {
+  return { date: 0, request: { identifier, content: { data } } };
+}
+
+vi.mock("expo-notifications", () => ({
+  AndroidImportance: { HIGH: 4 },
+  setNotificationHandler: (handler: typeof phone.handler) => {
+    phone.handler = handler;
+  },
+  addNotificationReceivedListener: (listener: (notification: unknown) => void) => {
+    phone.onReceived.push(listener);
+    return { remove: () => {} };
+  },
+  addNotificationResponseReceivedListener: (listener: (response: unknown) => void) => {
+    phone.onResponse.push(listener);
+    return { remove: () => {} };
+  },
+  getLastNotificationResponse: () => phone.last,
+  clearLastNotificationResponse: () => {
+    phone.last = null;
+  },
+  registerTaskAsync: async (name: string) => {
+    phone.registeredTasks.push(name);
+    return null;
+  },
+  getPermissionsAsync: async () => ({ status: phone.status }),
+  requestPermissionsAsync: async () => {
+    if (phone.status === "undetermined") phone.status = phone.answer;
+    return { status: phone.status };
+  },
+  getExpoPushTokenAsync: async () => {
+    if (!phone.projectId) {
+      throw Object.assign(new Error('No "projectId" found.'), {
+        code: "ERR_NOTIFICATIONS_NO_EXPERIENCE_ID",
+      });
+    }
+    return { type: "expo", data: `ExponentPushToken[${phone.projectId}]` };
+  },
+  setNotificationChannelAsync: async (id: string, channel: unknown) => {
+    phone.channels.set(id, channel);
+    return channel;
+  },
+  setNotificationCategoryAsync: async (id: string, actions: unknown[]) => {
+    phone.categories.set(id, actions);
+    return { identifier: id, actions };
+  },
+  getPresentedNotificationsAsync: async () =>
+    phone.shown.map(({ identifier, data }) => notification(identifier, data)),
+  dismissNotificationAsync: async (identifier: string) => {
+    phone.shown = phone.shown.filter((shown) => shown.identifier !== identifier);
+  },
+}));
+
+vi.mock("expo-task-manager", () => ({
+  defineTask: (name: string, task: (body: { data: unknown }) => Promise<unknown>) => {
+    phone.tasks.set(name, task);
+  },
+}));
+
+vi.mock("react-native", () => ({
+  Platform: {
+    get OS() {
+      return phone.os;
+    },
+  },
+  Linking: {
+    openSettings: async () => {
+      phone.settingsOpened += 1;
+    },
+  },
+}));
+
+function memoryStorage() {
+  const saved = new Map<string, string>();
+  return {
+    getItem: async (key: string) => saved.get(key) ?? null,
+    setItem: async (key: string, value: string) => {
+      saved.set(key, value);
+    },
+  };
+}
+
+let made = 0;
+const newId = () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`;
+
+function deliver(data: PushData) {
+  phone.sent += 1;
+  const identifier = `notification-${phone.sent}`;
+  phone.shown.push({ identifier, data });
+  return identifier;
+}
+
+function tapResponse(actionIdentifier: string, data: PushData) {
+  return { actionIdentifier, notification: notification(deliver(data), data) };
+}
+
+async function runBackgroundTask(data: unknown) {
+  const task = phone.tasks.get(backgroundTask);
+  if (!task) throw new Error("The background notification task isn't defined.");
+  await task({ data });
+}
+
+const due: PushData = {
+  kind: "doses_due",
+  dueAt: "2026-12-04T11:00:00.000Z",
+  doses: [{ id: "6f1c8a4e-2a8b-4a57-9d0c-1f2e3d4c5b6a", version: 1 }],
+};
+
+describe("expo notifications", () => {
+  beforeEach(() => {
+    Object.assign(phone, {
+      os: "ios",
+      status: "undetermined",
+      answer: "granted",
+      projectId: "capshug-project",
+      shown: [],
+      registeredTasks: [],
+      onResponse: [],
+      onReceived: [],
+      handler: null,
+      last: null,
+      settingsOpened: 0,
+    });
+    phone.categories.clear();
+    phone.channels.clear();
+    phone.tasks.clear();
+  });
+
+  testNotifications((answer) => {
+    phone.answer = answer;
+    const notifications = createExpoNotifications({ storage: memoryStorage(), newId });
+    return {
+      notifications,
+      deliver,
+      async respond(actionId, data) {
+        for (const listener of phone.onResponse) listener(tapResponse(actionId, data));
+        await Promise.resolve();
+      },
+      silentPush: (data) =>
+        runBackgroundTask({ notification: null, data: { dataString: JSON.stringify(data) } }),
+      delivered: () => phone.shown.map(({ data }) => data),
+      categories: () =>
+        ((phone.categories.get("dose") ?? []) as { identifier: string; buttonTitle: string }[]).map(
+          ({ identifier, buttonTitle }) => ({ id: identifier, label: buttonTitle }),
+        ),
+      settingsOpened: () => phone.settingsOpened,
+    };
+  });
+
+  test("the reminder's buttons act from the lock screen without opening the app", async () => {
+    await createExpoNotifications({ storage: memoryStorage(), newId }).registerCategories({
+      channel: "Reminders",
+      take: "Mark as taken",
+      snooze: { 5: "Snooze 5 min", 15: "Snooze 15 min" },
+    });
+    expect(phone.categories.get("dose")).toEqual(
+      ["take", "snooze-5", "snooze-15"].map((identifier) =>
+        expect.objectContaining({ identifier, options: { opensAppToForeground: false } }),
+      ),
+    );
+    expect(phone.channels).toEqual(new Map());
+  });
+
+  test("Android gets the reminder channel before anything asks for permission", async () => {
+    phone.os = "android";
+    await createExpoNotifications({ storage: memoryStorage(), newId }).registerCategories({
+      channel: "Lembretes",
+      take: "Marcar como tomado",
+      snooze: { 5: "Adiar 5 min", 15: "Adiar 15 min" },
+    });
+    expect(phone.channels.get("default")).toEqual({ name: "Lembretes", importance: 4 });
+  });
+
+  test("a button tapped while the app is in the background reaches the app through the task", async () => {
+    const notifications = createExpoNotifications({ storage: memoryStorage(), newId });
+    expect(phone.registeredTasks).toEqual([backgroundTask]);
+    const heard: ActionResponse[] = [];
+    notifications.onActionResponse((response) => {
+      heard.push(response);
+    });
+    await runBackgroundTask(tapResponse("snooze-15", due));
+    expect(heard).toEqual([{ action: { kind: "snooze", minutes: 15 }, reminder: due }]);
+  });
+
+  test("the button that started the app is handled once", async () => {
+    const response = tapResponse("take", due);
+    phone.last = response;
+    const notifications = createExpoNotifications({ storage: memoryStorage(), newId });
+    const heard: ActionResponse[] = [];
+    notifications.onActionResponse((answer) => {
+      heard.push(answer);
+    });
+    for (const listener of phone.onResponse) listener(response);
+    await Promise.resolve();
+    expect(heard).toEqual([{ action: { kind: "take" }, reminder: due }]);
+    expect(phone.last).toBeNull();
+  });
+
+  test("a silent push that arrives while the app is open clears without showing anything", async () => {
+    const notifications = createExpoNotifications({ storage: memoryStorage(), newId });
+    const cleared: (readonly string[])[] = [];
+    notifications.onSilentClear((doseIds) => {
+      cleared.push(doseIds);
+    });
+    const resolved: PushData = { kind: "doses_resolved", doseIds: [due.doses[0]!.id] };
+    for (const listener of phone.onReceived) listener(notification("silent", resolved));
+    await Promise.resolve();
+    expect(cleared).toEqual([resolved.doseIds]);
+    await expect(
+      phone.handler?.handleNotification(notification("silent", resolved)),
+    ).resolves.toMatchObject({
+      shouldShowBanner: false,
+      shouldShowList: false,
+      shouldPlaySound: false,
+    });
+    await expect(
+      phone.handler?.handleNotification(notification("due", due)),
+    ).resolves.toMatchObject({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+    });
+  });
+
+  test("gives no push token, instead of failing, while the app has no Expo project", async () => {
+    phone.status = "granted";
+    phone.projectId = null;
+    const notifications = createExpoNotifications({ storage: memoryStorage(), newId });
+    await expect(notifications.getPushToken()).resolves.toBeNull();
+  });
+
+  test("keeps the device id across launches", async () => {
+    const storage = memoryStorage();
+    const first = await createExpoNotifications({ storage, newId }).deviceId();
+    await expect(createExpoNotifications({ storage, newId }).deviceId()).resolves.toBe(first);
+  });
+});

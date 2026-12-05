@@ -8,6 +8,7 @@ import {
   subscriptionQueryOptions,
   useSession,
 } from "@capshug/client";
+import { translator } from "@capshug/i18n";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
@@ -15,6 +16,7 @@ import { Suspense, use, type ReactNode } from "react";
 import { problemMessage } from "../features/account/problems.ts";
 import { entry } from "../features/paywall/entry.ts";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
+import { listenForReminders } from "../features/reminders/listen.ts";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { startClient } from "../server.ts";
@@ -42,6 +44,14 @@ const { client, keepsData } = startClient();
 const queryClient = createAppQueryClient(client);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 const onboardedAtLaunch = integrations.firstRun.onboarded().catch(() => false);
+listenForReminders({
+  notifications: integrations.notifications,
+  client,
+  queryClient,
+  t: translator(locale),
+  ready: restored,
+  reporting: integrations.reporting,
+});
 
 function useEntry(signedIn: boolean, onboarded: boolean) {
   const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: signedIn });

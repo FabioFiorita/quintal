@@ -54,6 +54,7 @@ const config: ExpoConfig = {
     "expo-localization",
     "expo-secure-store",
     "expo-dev-client",
+    ["expo-notifications", { enableBackgroundRemoteNotifications: true }],
     [
       "expo-image-picker",
       {
