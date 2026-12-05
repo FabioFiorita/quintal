@@ -297,21 +297,31 @@ test("ACH-4: awarding the same badge twice keeps one row with the first time it 
   expect(await server.rowsIn("achievements")).toBe(2);
 });
 
-test("reading badges needs an account but no subscription", async () => {
+test("reading badges needs an account, and still works after the subscription lapses", async () => {
   expect(await json(await call("", "GET", "/achievements"), 401)).toEqual({
     error: "not_signed_in",
   });
 
   server.store.subscribeEveryone = false;
   const ana = await signUp();
-  expect(await achievements(ana.token)).toEqual({
-    earned: [],
-    progress: {
-      onTimeTotal: { current: 0, next: { badge: "onTimeTotal10", target: 10 } },
-      onTimeStreak: { current: 0, next: { badge: "onTimeStreak3", target: 3 } },
-      takenTotal: { current: 0, next: { badge: "takenTotal10", target: 10 } },
-    },
-  });
+  server.store.subscribe(ana.accountId, "2026-12-04T22:10:00.000Z");
+  const medicine = await create(ana.token, today, daily(today, fiveMinutesApart(10)));
+  await takeTogether(ana.token, await dosesOn(ana.token, medicine.id, today), "08:30");
+  server.store.subscribers.delete(ana.accountId);
+  clock.now = "2026-12-04T22:20:00.000Z";
+
+  const lapsed = await achievements(ana.token);
+  expect(badgesOf(lapsed)).toEqual(["onTimeTotal10", "takenTotal10"]);
+  expect(lapsed.progress.takenTotal.current).toBe(10);
+  const [dose] = await dosesOn(ana.token, medicine.id, today);
+  expect(
+    await json(
+      await call(ana.token, "POST", "/doses/undo", {
+        doses: [{ id: dose?.id, version: dose?.version }],
+      }),
+      402,
+    ),
+  ).toEqual({ error: "subscription_required" });
 });
 
 test("ACC-6: deleting the account deletes its badges and keeps everyone else's", async () => {

@@ -2,13 +2,14 @@ import { QueryClient, type MutationOptions } from "@tanstack/react-query";
 import { expect, test } from "vitest";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
 import { undoDosesMutationOptions } from "../doses/undo-doses.ts";
+import { deleteDosesMutationOptions } from "../history/delete-doses.ts";
 import { editDoseMutationOptions } from "../history/edit-dose.ts";
 import { createLocalCapshugClient } from "../medicines/adapters/local.ts";
 import { daily, saoPaulo, start } from "../medicines/adapters/testing.ts";
 import { achievementsQueryOptions } from "./achievements.ts";
 import { achievementsKey } from "./keys.ts";
 
-test("taking, undoing or editing a dose refreshes the cached badges", async () => {
+test("taking, undoing, editing or deleting a dose refreshes the cached badges", async () => {
   const client = createLocalCapshugClient({
     newId: () => crypto.randomUUID(),
     now: () => start,
@@ -48,10 +49,18 @@ test("taking, undoing or editing a dose refreshes the cached badges", async () =
   expect(invalidated()).toBe(true);
   expect(await taken()).toBe(0);
 
-  await run(editDoseMutationOptions(client), {
-    doseId: undone!.id,
-    edit: { version: undone!.version, status: "taken", takenAt: start },
-  });
+  const [edited] = (
+    await run(editDoseMutationOptions(client), {
+      doseId: undone!.id,
+      edit: { version: undone!.version, status: "taken", takenAt: start },
+    })
+  ).doses;
   expect(invalidated()).toBe(true);
   expect(await taken()).toBe(1);
+
+  await run(deleteDosesMutationOptions(client), {
+    doses: [{ id: edited!.id, version: edited!.version }],
+  });
+  expect(invalidated()).toBe(true);
+  expect(await taken()).toBe(0);
 });

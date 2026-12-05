@@ -1,7 +1,6 @@
 import type { DoseChanges, DosesContext } from "../doses/domain.ts";
-import type { DoseRecord } from "../doses/plan.pure.ts";
 import { localDateOf } from "../medicines/occurrences.pure.ts";
-import { streakDays } from "../reports/domain.ts";
+import { streakDays, takenOutcome, type TakenDose } from "../reports/domain.ts";
 import {
   achievementsOf,
   badgesReached,
@@ -10,8 +9,6 @@ import {
   type BadgeTarget,
   type EarnedBadge,
 } from "./achievements.pure.ts";
-
-export type TakenDose = Pick<DoseRecord, "source" | "dueAt"> & { takenAt: string };
 
 export interface AchievementStore<Badge extends string> {
   takenDoses(accountId: string): Promise<TakenDose[]>;
@@ -35,9 +32,7 @@ async function countsOf<Badge extends string>(
     context.achievements.takenDoses(context.accountId),
     streakDays(context, scope, localDateOf(now, person.timeZone)),
   ]);
-  const onTime = taken.filter(
-    (dose) => dose.source === "schedule" && context.rules.doseTiming(dose, dose.takenAt) !== "late",
-  );
+  const onTime = taken.filter((dose) => takenOutcome(context, dose) === "onTime");
   return { onTimeTotal: onTime.length, onTimeStreak, takenTotal: taken.length };
 }
 

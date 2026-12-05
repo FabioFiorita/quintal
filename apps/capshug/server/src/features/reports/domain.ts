@@ -38,12 +38,19 @@ export interface ReportPdfQuery extends ReportQuery {
 
 const utc = "UTC";
 
+export type TakenDose = Pick<DoseRecord, "source" | "dueAt"> & { takenAt: string };
+
+export function takenOutcome(context: DosesContext, dose: TakenDose) {
+  if (dose.source === "as_needed") return "asNeeded";
+  return context.rules.doseTiming(dose, dose.takenAt) === "late" ? "late" : "onTime";
+}
+
 function outcomeOf(context: DosesContext, record: DoseRecord, now: string): Outcome | null {
-  if (record.source === "as_needed") return record.status === "taken" ? "asNeeded" : null;
-  const state = doseState(record, now, context.rules.doseWindows);
-  if (state === "taken") {
-    return context.rules.doseTiming(record, record.takenAt) === "late" ? "late" : "onTime";
+  if (record.status === "taken" && record.takenAt !== null) {
+    return takenOutcome(context, { ...record, takenAt: record.takenAt });
   }
+  if (record.source === "as_needed") return null;
+  const state = doseState(record, now, context.rules.doseWindows);
   return state === "missed" || state === "skipped" ? state : null;
 }
 
