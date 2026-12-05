@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Button, Choice, FormScreen, Text, TextField, useLanguage } from "../../ui/index.ts";
-import { aiProblemMessage, problemMessage, validName } from "../lists/problems.ts";
+import { aiProblemMessage, changeProblem, validName } from "../lists/problems.ts";
 
 const ways = ["name", "describe"] as const;
 type Way = (typeof ways)[number];
@@ -48,7 +48,10 @@ export function NewListScreen() {
     setProblem(undefined);
     createList.mutate(
       { id: newId(), name: valid, kind },
-      { onSuccess: open, onError: (error) => setProblem(problemMessage(t, error)) },
+      {
+        onSuccess: open,
+        onError: (error) => setProblem(changeProblem(t, error, "app.unexpectedError")),
+      },
     );
   }
 

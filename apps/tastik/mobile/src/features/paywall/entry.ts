@@ -1,5 +1,5 @@
 import type { Subscription } from "@quintal/subscriptions/contracts";
-import { opensOnOnboarding } from "@tastik/client";
+import { opensOnOnboarding, opensOnPaywall } from "@tastik/client";
 import type { Lists } from "@tastik/contracts";
 
 export interface EntryFacts {
@@ -10,14 +10,10 @@ export interface EntryFacts {
 }
 
 export function entry({ signedIn, subscription, lists, onboarded }: EntryFacts) {
-  const lapsed = signedIn && subscription?.active === false;
+  const decided = signedIn && subscription !== undefined && lists !== undefined;
   const welcomes =
-    signedIn &&
-    subscription !== undefined &&
-    lists !== undefined &&
-    onboarded !== undefined &&
-    opensOnOnboarding(subscription, lists, onboarded);
-  const paywall = lapsed && !welcomes;
+    decided && onboarded !== undefined && opensOnOnboarding(subscription, lists, onboarded);
+  const paywall = decided && !welcomes && opensOnPaywall(subscription, lists);
   const firstScreen = !signedIn ? "/sign-in" : welcomes ? "/welcome" : paywall ? "/subscribe" : "/";
-  return { reads: signedIn && !lapsed, welcomes, paywall, firstScreen } as const;
+  return { reads: signedIn && !welcomes && !paywall, welcomes, firstScreen } as const;
 }

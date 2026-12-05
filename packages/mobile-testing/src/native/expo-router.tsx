@@ -19,6 +19,7 @@ export const Stack = { Screen };
 export function usePreventRemove() {}
 
 const navigations: string[] = [];
+let history = { canGoBack: false, pathname: "/" };
 
 export function routerNavigations(): readonly string[] {
   return [...navigations];
@@ -26,6 +27,15 @@ export function routerNavigations(): readonly string[] {
 
 export function forgetRouterNavigations() {
   navigations.length = 0;
+  history = { canGoBack: false, pathname: "/" };
+}
+
+export function setRouterHistory(next: Partial<typeof history>) {
+  history = { ...history, ...next };
+}
+
+export function usePathname() {
+  return history.pathname;
 }
 
 export function useRouter() {
@@ -34,5 +44,6 @@ export function useRouter() {
     replace: (path: string) => navigations.push(path),
     dismissTo: (path: string) => navigations.push(path),
     back: () => navigations.push("back"),
+    canGoBack: () => history.canGoBack,
   };
 }
