@@ -4,8 +4,6 @@ export {
   aiErrorStatus,
   AiLimitReached,
   aiUsageThisMonth,
-  monthlyResetAt,
-  usageMonth,
   withinMonthlyLimit,
   type AiAllowance,
   type AiUsageStore,

@@ -1,5 +1,6 @@
 import {
   apiErrorSchema,
+  apiErrorWithAiSchema,
   itemFields,
   newAccountPreferences,
   newItemDefaults,
@@ -10,6 +11,7 @@ import {
 } from "@tastik/contracts";
 import { localeFrom } from "@quintal/auth/server";
 import { z } from "@hono/zod-openapi";
+import type { AiContext } from "@quintal/ai/server";
 import type { Context } from "hono";
 import {
   describeErrors,
@@ -48,9 +50,10 @@ export interface ListsDependencies extends SubscriptionsDependencies, SignedInDe
   attachments: AttachmentStore;
   files: FileStore;
   now: () => string;
-  limits: ListRules["limits"] & StorageRules;
+  limits: ListRules["limits"] & StorageRules & { aiRequestsPerMonth: number };
   rooms: ListRooms;
   liveSecret: string;
+  ai: Pick<AiContext, "model" | "usage">;
 }
 
 export type ListsEnv = { Bindings: ListsDependencies };
@@ -74,6 +77,11 @@ export const errorResponses = describeErrors(apiErrorSchema, {
   413: "The file is larger than 25 MiB",
   429: "Too many changes in the last minute",
   503: "The subscription couldn't be checked; try again",
+});
+
+export const aiErrorResponses = describeErrors(apiErrorWithAiSchema, {
+  429: "Too many changes in the last minute, or the account used this month's AI requests (ai_limit_reached, with resetsAt)",
+  503: "The subscription couldn't be checked, or the model failed (ai_failed); try again",
 });
 
 export const statusFor: Record<ListsErrorCode, 400 | 401 | 403 | 404 | 409 | 413 | 429> = {
@@ -112,6 +120,11 @@ function storageContext(context: Context<ListsEnv>): StorageContext {
     rules: limits,
     inFreeTrial: (accountId) => inFreeTrial(revenueCat, accountId),
   };
+}
+
+export function aiContext(context: Context<ListsEnv>): AiContext {
+  const { ai, limits, now } = context.env;
+  return { ...ai, monthlyLimit: limits.aiRequestsPerMonth, now };
 }
 
 export type ListsAccess = "read" | "personal" | "change";

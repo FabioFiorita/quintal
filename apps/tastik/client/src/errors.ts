@@ -1,7 +1,7 @@
 import { MalformedResponseError, OfflineChangeError, RefusedError } from "@quintal/api/client";
 import type { ApiError, ApiErrorCode } from "@tastik/contracts";
 
-export class TastikApiError extends RefusedError<ApiErrorCode> {
+export class TastikApiError extends RefusedError<ApiErrorCode, ApiError> {
   constructor(status: number, body: ApiError) {
     super("Tastik", status, body);
     this.name = "TastikApiError";

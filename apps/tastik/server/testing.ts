@@ -15,6 +15,7 @@ import { r2Files } from "./src/features/attachments/files.ts";
 import { attachmentStore } from "./src/features/attachments/store.ts";
 import { removeDeletedFiles } from "./src/features/attachments/job.ts";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
+import { aiUsageStore, createLocalAiModel } from "@quintal/ai/server";
 
 export const testOrigin = "http://tastik.test";
 
@@ -62,6 +63,7 @@ export async function createTestApp(
     const lists = listStore(db);
     const now = overrides.now ?? (() => new Date().toISOString());
     const live = localListRooms({ store: lists, liveSecret: testSecret, now });
+    const ai = createLocalAiModel();
     const invitations: (Email & Pick<InvitationEmail, "locale">)[] = [];
     const sendInvitation = (message: InvitationEmail) =>
       invitationEmails(async (email) => {
@@ -95,12 +97,14 @@ export async function createTestApp(
       revenueCat: store.revenueCat,
       rooms: live.rooms,
       liveSecret: testSecret,
+      ai: { model: ai.model, usage: aiUsageStore(db) },
     };
     return {
       app,
       blocked: rateLimits.blocked,
       store,
       lists,
+      ai,
       roomEvents: live.events,
       openLiveSocket: live.open,
       lastEmail: emails.last,
@@ -116,7 +120,8 @@ export async function createTestApp(
           | "subscriptions"
           | "list_members"
           | "list_invitations"
-          | "attachments",
+          | "attachments"
+          | "ai_usage",
       ) {
         return database.rowsIn(table);
       },
@@ -141,6 +146,7 @@ export async function createTestApp(
         rateLimits.reset();
         store.reset();
         store.subscribeEveryone = true;
+        ai.reset();
         await database.clear();
       },
       fetch: async (input: RequestInfo | URL, init?: RequestInit) =>

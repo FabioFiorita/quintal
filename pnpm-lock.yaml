@@ -738,6 +738,9 @@ importers:
 
   apps/tastik/client:
     dependencies:
+      '@quintal/ai':
+        specifier: workspace:*
+        version: link:../../../packages/ai
       '@quintal/api':
         specifier: workspace:*
         version: link:../../../packages/api
@@ -781,6 +784,9 @@ importers:
 
   apps/tastik/contracts:
     dependencies:
+      '@quintal/ai':
+        specifier: workspace:*
+        version: link:../../../packages/ai
       '@quintal/api':
         specifier: workspace:*
         version: link:../../../packages/api
@@ -1028,6 +1034,9 @@ importers:
       '@hono/zod-openapi':
         specifier: 'catalog:'
         version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+      '@quintal/ai':
+        specifier: workspace:*
+        version: link:../../../packages/ai
       '@quintal/api':
         specifier: workspace:*
         version: link:../../../packages/api

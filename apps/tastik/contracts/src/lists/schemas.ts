@@ -2,6 +2,7 @@ import { z } from "zod";
 import { deviceIdSchema, spacedTextSchema, versionSchema } from "@quintal/api/contracts";
 import { accountErrorCodes, emailSchema } from "@quintal/auth/contracts";
 import { subscriptionErrorCodes } from "@quintal/subscriptions/contracts";
+import { aiFailedCode, aiLimitReachedErrorSchema, type AiErrorCode } from "@quintal/ai/contracts";
 
 export const listKinds = ["simple", "stepper", "calculator", "kanban", "multi"] as const;
 export const itemKinds = ["simple", "stepper", "calculator", "kanban"] as const;
@@ -67,6 +68,11 @@ export const limits = {
   attachmentNameLength: 255,
   storageBytes: 5_000_000_000,
   trialStorageBytes: 500_000_000,
+  aiRequestsPerMonth: 50,
+  smartAddNoteLength: 1_000,
+  smartAddItems: 50,
+  descriptionLength: 500,
+  describedItems: { min: 4, max: 12 },
 } as const;
 
 export const itemFields = {
@@ -121,7 +127,8 @@ export const versionedItemFields = [
 export type ApiErrorCode =
   | (typeof apiErrorCodes)[number]
   | (typeof accountErrorCodes)[number]
-  | (typeof subscriptionErrorCodes)[number];
+  | (typeof subscriptionErrorCodes)[number]
+  | AiErrorCode;
 
 export const invalidNameCode = "invalid_name";
 export const invalidUrlCode = "invalid_url";
@@ -398,9 +405,110 @@ export const moveItemSchema = z.object({
   stage: stage.optional().describe("The kanban column the item moves to."),
 });
 
-export const apiErrorSchema = z.object({
-  error: z.enum([...apiErrorCodes, ...accountErrorCodes, ...subscriptionErrorCodes]),
+export const smartAddSchema = z.object({
+  note: z
+    .string()
+    .trim()
+    .min(1)
+    .max(limits.smartAddNoteLength)
+    .describe('What the person typed or pasted, such as "milk, a dozen eggs, 2 coffee 8.90".'),
 });
+
+export const smartAddResultSchema = z.object({
+  items: z
+    .array(itemSchema)
+    .min(1)
+    .max(limits.smartAddItems)
+    .describe("The items added at the end of the list, in the note's order."),
+  fallback: z
+    .boolean()
+    .describe("The model couldn't read the note, so the note became one item as written."),
+});
+
+export const describeListSchema = z.object({
+  id: newId.describe(
+    "Sending the same description twice with this id returns the list made first.",
+  ),
+  description: z
+    .string()
+    .trim()
+    .min(1)
+    .max(limits.descriptionLength)
+    .describe('The list the person wants, such as "Packing for a beach weekend".'),
+});
+
+const itemDraftSchema = z.object({
+  name: nameSchema.describe(
+    "The item's name in the note's language, without the count or amount held in other fields.",
+  ),
+  kind: z
+    .enum(itemKinds)
+    .nullable()
+    .describe("Only in a multi list: the kind that fits this item. null elsewhere."),
+  count: count
+    .nullable()
+    .describe("Stepper items: how many, such as 12 for a dozen eggs. null when none is given."),
+  amount: amount
+    .nullable()
+    .describe(
+      "Calculator items: the price or amount, negative for money back. null when none is given.",
+    ),
+  stage: stage.nullable().describe("Kanban items: the column the item belongs in. null for To do."),
+});
+
+export const smartAddAnswerSchema = z.object({
+  items: z.array(itemDraftSchema).min(1).max(limits.smartAddItems),
+});
+
+export const describedListAnswerSchema = z.object({
+  name: nameSchema.describe("A short name for the list, in the description's language."),
+  kind: z.enum(listKinds),
+  icon: z.enum(listIcons),
+  items: z.array(itemDraftSchema).min(limits.describedItems.min).max(limits.describedItems.max),
+});
+
+export type ItemDraft = z.infer<typeof itemDraftSchema>;
+export type NewItem = Omit<z.output<typeof createItemSchema>, "id">;
+
+function draftKind(listKind: ListKind, draft: ItemDraft): ItemKind {
+  if (listKind !== "multi") return listKind;
+  if (draft.kind !== null) return draft.kind;
+  if (draft.amount !== null) return "calculator";
+  if (draft.count !== null) return "stepper";
+  if (draft.stage !== null) return "kanban";
+  return "simple";
+}
+
+export function itemFromDraft(listKind: ListKind, draft: ItemDraft): NewItem {
+  const kind = draftKind(listKind, draft);
+  const { name } = draft;
+  switch (kind) {
+    case "simple":
+      return { name, kind };
+    case "stepper":
+      return draft.count === null ? { name, kind } : { name, kind, count: draft.count };
+    case "calculator":
+      return draft.amount === null ? { name, kind } : { name, kind, amount: draft.amount };
+    case "kanban":
+      return draft.stage === null ? { name, kind } : { name, kind, stage: draft.stage };
+  }
+}
+
+export function noteAsItem(listKind: ListKind, note: string): NewItem {
+  const kind = listKind === "multi" ? "simple" : listKind;
+  const written = note.trim().replace(/\s+/g, " ");
+  if (written.length <= limits.nameLength) return { name: written, kind };
+  const name = `${written.slice(0, limits.nameLength - 1).trimEnd()}…`;
+  return { name, kind, notes: note.trim() };
+}
+
+const refusalCodes = [...apiErrorCodes, ...accountErrorCodes, ...subscriptionErrorCodes] as const;
+
+export const apiErrorSchema = z.object({ error: z.enum(refusalCodes) });
+
+export const apiErrorWithAiSchema = z
+  .union([z.object({ error: z.enum([...refusalCodes, aiFailedCode]) }), aiLimitReachedErrorSchema])
+  .describe("Smart Add and Describe a list may also refuse with ai_limit_reached or ai_failed.");
 
 export const inviteSchema = z.object({
   email: emailSchema.describe("The person can accept after signing in with this address."),
@@ -453,7 +561,7 @@ export type UpdateList = z.input<typeof updateListSchema>;
 export type CreateItem = z.input<typeof createItemSchema>;
 export type UpdateItem = z.input<typeof updateItemSchema>;
 export type MoveItem = z.input<typeof moveItemSchema>;
-export type ApiError = z.infer<typeof apiErrorSchema>;
+export type ApiError = z.infer<typeof apiErrorWithAiSchema>;
 export type ListPreferences = z.infer<typeof listPreferencesSchema>;
 export type UpdateListPreferences = z.input<typeof updateListPreferencesSchema>;
 export type AccountPreferences = z.infer<typeof accountPreferencesSchema>;
@@ -461,6 +569,9 @@ export type UpdateAccountPreferences = z.input<typeof updateAccountPreferencesSc
 export type DuplicateList = z.input<typeof duplicateListSchema>;
 export type DuplicateItem = z.input<typeof duplicateItemSchema>;
 export type BulkItems = z.input<typeof bulkItemsSchema>;
+export type SmartAdd = z.input<typeof smartAddSchema>;
+export type SmartAddResult = z.infer<typeof smartAddResultSchema>;
+export type DescribeList = z.input<typeof describeListSchema>;
 export type Tag = z.infer<typeof tagSchema>;
 export type Attachment = z.infer<typeof attachmentSchema>;
 export type CreateTag = z.input<typeof createTagSchema>;

@@ -483,6 +483,22 @@ export function listStore(binding: D1Database): ListStore {
         touchList(item.listId, item.updatedAt),
       ]);
     },
+    async insertItems(listId, added, updatedAt) {
+      await db.batch([
+        touchList(listId, updatedAt),
+        ...added.map((item) =>
+          db.insert(items).values({
+            ...ownKindValues(item),
+            id: item.id,
+            listId,
+            kind: item.kind,
+            addedBy: item.addedBy,
+            position: endOf(listId),
+            createdAt: item.createdAt,
+          }),
+        ),
+      ]);
+    },
     async updateItem({ id, ...record }) {
       await db.batch([
         db.update(items).set(record).where(eq(items.id, id)),

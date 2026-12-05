@@ -5,6 +5,10 @@ import { searchable, searchQueryOptions } from "../search.ts";
 import { listQueryOptions } from "../list.ts";
 import { moveItemMutationOptions } from "../move-item.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
+import { smartAddMutationOptions } from "../smart-add.ts";
+import { describeListMutationOptions } from "../describe-list.ts";
+import { listsQueryOptions } from "../lists.ts";
+import { endCachedChanges } from "@quintal/api/client";
 import { TastikApiError } from "../../../errors.ts";
 import { localPassword } from "@quintal/auth/client/local";
 import {
@@ -15,6 +19,7 @@ import {
 import { testTastikSharing } from "./sharing-testing.ts";
 import { testAttachments } from "./attachments-testing.ts";
 import { testTastikClient } from "./testing.ts";
+import { testSmartLists } from "./ai-testing.ts";
 
 testTastikClient("in-memory client", createLocalTastikClient);
 testAttachments("in-memory attachments", createLocalTastikClient);
@@ -38,6 +43,30 @@ testTastikSharing("in-memory clients sharing one world", (sources) => {
         client,
         verify: async () => client.openLink(client.lastEmail(email, "verify_email")?.link ?? ""),
       };
+    },
+  };
+});
+
+testSmartLists("in-memory Smart Add and Describe a list", (sources) => {
+  const world = createLocalTastikWorld();
+  const people: LocalTastikClient[] = [];
+  return {
+    async person(account, name) {
+      const client = createLocalTastikClient({ ...sources, world, account, name });
+      people.push(client);
+      return client;
+    },
+    async lapse(person) {
+      people.find((client) => client === person)?.lapse();
+    },
+    model: {
+      answer: (...outputs) => world.ai.answer(...outputs),
+      breakDown: () => {
+        world.ai.unreachable = true;
+      },
+      repair: () => {
+        world.ai.unreachable = false;
+      },
     },
   };
 });
@@ -110,6 +139,63 @@ test("shows an item change in the cached list before the server answers", async 
   release();
   await update;
   expect((await client.getList(list.id)).items[0]).toMatchObject({ done: true, count: 3 });
+});
+
+test("Smart Add puts its items into the cached list and marks the lists for a refresh", async () => {
+  const { client, list, detail } = await cachedList();
+  const lists = listsQueryOptions(client);
+  await queryClient.fetchQuery(lists);
+  client.ai.answer({
+    items: [{ name: "Coffee", kind: null, count: 2, amount: null, stage: null }],
+  });
+  const mutation = queryClient
+    .getMutationCache()
+    .build(queryClient, smartAddMutationOptions(client));
+  const { items } = await mutation.execute({ listId: list.id, note: "2 coffee" });
+  expect(queryClient.getQueryData(detail.queryKey)).toMatchObject({
+    itemCount: 3,
+    items: [{ name: "Lemons" }, { name: "Eggs" }, items[0]],
+  });
+  expect(queryClient.getQueryState(lists.queryKey)?.isInvalidated).toBe(true);
+});
+
+test("a list made from a description opens from the cache", async () => {
+  const client = createLocalTastikClient();
+  client.ai.answer({
+    name: "Beach weekend",
+    kind: "simple",
+    icon: "luggage",
+    items: ["Towels", "Hats", "Book", "Sunscreen"].map((name) => ({
+      name,
+      kind: null,
+      count: null,
+      amount: null,
+      stage: null,
+    })),
+  });
+  const mutation = queryClient
+    .getMutationCache()
+    .build(queryClient, describeListMutationOptions(client));
+  const created = await mutation.execute({ id: client.newId(), description: "Beach weekend" });
+  expect(queryClient.getQueryData(listQueryOptions(client, created.id).queryKey)).toEqual(created);
+});
+
+test("an AI answer that arrives after signing out stays out of the cache", async () => {
+  const { client, list, detail } = await cachedList();
+  const before = queryClient.getQueryData(detail.queryKey);
+  client.ai.answer({
+    items: [{ name: "Coffee", kind: null, count: null, amount: null, stage: null }],
+  });
+  const release = client.holdNext("smartAddItems");
+  const mutation = queryClient
+    .getMutationCache()
+    .build(queryClient, smartAddMutationOptions(client));
+  const adding = mutation.execute({ listId: list.id, note: "coffee" });
+  await expect.poll(() => mutation.state.status).toBe("pending");
+  endCachedChanges(queryClient);
+  release();
+  await adding;
+  expect(queryClient.getQueryData(detail.queryKey)).toEqual(before);
 });
 
 test("puts the cached list back when an item change fails", async () => {

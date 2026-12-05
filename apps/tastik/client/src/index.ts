@@ -77,6 +77,7 @@ export {
   type BulkItemsVariables,
 } from "./features/lists/bulk-items.ts";
 export { deleteListMutationOptions, useDeleteList } from "./features/lists/delete-list.ts";
+export { describeListMutationOptions, useDescribeList } from "./features/lists/describe-list.ts";
 export {
   duplicateItemMutationOptions,
   useDuplicateItem,
@@ -137,6 +138,11 @@ export {
   type UpdateListVariables,
 } from "./features/lists/update-list.ts";
 export { searchable, searchQueryOptions, useSearch } from "./features/lists/search.ts";
+export {
+  smartAddMutationOptions,
+  useSmartAddItems,
+  type SmartAddVariables,
+} from "./features/lists/smart-add.ts";
 export {
   acceptInvitationMutationOptions,
   useAcceptInvitation,

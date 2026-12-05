@@ -10,7 +10,7 @@ export interface LocalSubscriptionOptions {
 export const localPortalUrl = "https://portal.revenuecat.local/subscription";
 const appStoreUrl = "https://apps.apple.com/account/subscriptions";
 
-function fail(status: number, error: ApiErrorCode): never {
+function fail(status: number, error: Exclude<ApiErrorCode, "ai_limit_reached">): never {
   throw new TastikApiError(status, { error });
 }
 
