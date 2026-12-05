@@ -150,3 +150,17 @@ export {
   type SnoozeDoses,
   type SnoozeMinutes,
 } from "./reminders/schemas.ts";
+export {
+  achievementsSchema,
+  achievementTargets,
+  achievementTracks,
+  badges,
+  badgeTargets,
+  earnedBadgeSchema,
+  trackProgressSchema,
+  type AchievementTrack,
+  type Achievements,
+  type Badge,
+  type EarnedBadge,
+  type TrackProgress,
+} from "./achievements/schemas.ts";

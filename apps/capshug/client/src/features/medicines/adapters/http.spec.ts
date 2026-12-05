@@ -2,6 +2,7 @@ import { memorySessionStore } from "@quintal/auth/client";
 import { createTestApp } from "@capshug/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { CapshugApiError } from "../../../errors.ts";
+import { testCapshugAchievements } from "../../achievements/adapters/testing.ts";
 import { testCapshugDoses } from "../../doses/adapters/testing.ts";
 import { testCapshugDrafts } from "../../drafts/adapters/testing.ts";
 import { testCapshugHistory } from "../../history/adapters/testing.ts";
@@ -52,6 +53,7 @@ testCapshugDrafts("HTTP client with local D1", async (next) => ({
   },
 }));
 testCapshugReports("HTTP client with local D1", fresh);
+testCapshugAchievements("HTTP client with local D1", fresh);
 testCapshugReminders("HTTP client with local D1", fresh);
 
 function realSources(): CapshugClientSources {

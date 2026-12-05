@@ -1,6 +1,8 @@
 import { takeAsNeededSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
+import { awardAchievements } from "../../achievements/domain.ts";
+import { achievementsContext } from "../../achievements/routes/shared.ts";
 import { takeAsNeeded } from "../domain.ts";
 import {
   errorResponses,
@@ -16,7 +18,7 @@ const route = createRoute({
   request: { params: medicineParams, body: jsonBody(takeAsNeededSchema) },
   responses: {
     201: doseChangesResponse(
-      "An as-needed dose taken with its amount, and its stock movement. Sending the same id again returns the dose recorded first.",
+      "An as-needed dose taken with its amount, and its stock movement. Badges the account reached are earned. Sending the same id again returns the dose recorded first.",
     ),
     400: errorResponses[400],
     401: errorResponses[401],
@@ -31,8 +33,8 @@ const route = createRoute({
 export const takeAsNeededRoute = medicineRoutes().openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   const input = context.req.valid("json");
-  return context.json(
-    await takeAsNeeded(await medicinesContext(context, "change"), medicineId, input),
-    201,
-  );
+  const doseContext = await medicinesContext(context, "change");
+  const changes = await takeAsNeeded(doseContext, medicineId, input);
+  await awardAchievements(achievementsContext(context, doseContext), changes);
+  return context.json(changes, 201);
 });

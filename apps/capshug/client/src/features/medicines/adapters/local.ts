@@ -1,5 +1,7 @@
 import {
+  achievementsSchema,
   alarmCoverageSchema,
+  badgeTargets,
   courseEndSchema,
   createMedicineSchema,
   doseChangesSchema,
@@ -38,6 +40,7 @@ import {
   updateMedicineSchema,
   type ApiErrorCode,
   type AlarmCoverage,
+  type Badge,
   type CourseEnd,
   type CreateMedicine,
   type DoseVersions,
@@ -56,6 +59,7 @@ import {
 } from "@capshug/contracts";
 import {
   archiveMedicine,
+  awardAchievements,
   createDosesContext,
   createMedicine,
   deleteDoses,
@@ -68,6 +72,7 @@ import {
   listMedicines,
   MedicinesError,
   pauseMedicine,
+  readAchievements,
   readHistory,
   readReport,
   readReportPdf,
@@ -86,9 +91,12 @@ import {
   takeDoses,
   undoDoses,
   updateMedicine,
+  type AchievementStore,
+  type DoseChanges,
   type DoseRecord,
   type DoseStore,
   type DeviceStore,
+  type EarnedBadge,
   type MedicineRecord,
   type MedicineState,
   type MedicineStore,
@@ -586,10 +594,31 @@ function inMemoryDatabase(newId: () => string) {
     },
   };
 
+  let earned: EarnedBadge<Badge>[] = [];
+
+  const achievementStore: AchievementStore<Badge> = {
+    takenDoses: async () =>
+      doses.flatMap(({ source, dueAt, takenAt }) =>
+        takenAt === null ? [] : [{ source, dueAt, takenAt }],
+      ),
+    earned: async () => earned,
+    async award(_accountId, badges, earnedAt) {
+      const known = new Set(earned.map(({ badge }) => badge));
+      earned = [
+        ...earned,
+        ...badges.filter((badge) => !known.has(badge)).map((badge) => ({ badge, earnedAt })),
+      ];
+    },
+  };
+
   return {
     medicineStore,
     doseStore,
     deviceStore,
+    achievementStore,
+    forgetAchievements: () => {
+      earned = [];
+    },
     alarmsOf: (deviceId: string) =>
       alarms.filter((alarm) => alarm.deviceId === deviceId).map(({ doseId }) => doseId),
     forgetDevices: () => {
@@ -654,8 +683,15 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     runNext: controls.runNext,
     requireAccount: () => account.requireAccount(),
   });
-  const { medicineStore, doseStore, deviceStore, alarmsOf, forgetDevices } =
-    inMemoryDatabase(newId);
+  const {
+    medicineStore,
+    doseStore,
+    deviceStore,
+    achievementStore,
+    alarmsOf,
+    forgetDevices,
+    forgetAchievements,
+  } = inMemoryDatabase(newId);
   const devicesContext = { reminders: deviceStore, accountId: localAccountId, now };
   const drafts = localDraftModel(now);
   const context = createDosesContext({
@@ -673,6 +709,12 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     now,
     newId,
   });
+  const achievementsContext = { ...context, achievements: achievementStore, badgeTargets };
+
+  async function awarding(changes: DoseChanges) {
+    await awardAchievements(achievementsContext, changes);
+    return changes;
+  }
 
   async function begin(operation: Operation) {
     await controls.runNext(operation);
@@ -692,6 +734,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await account.methods.deleteAccount();
       await medicineStore.deleteOwnedBy(localAccountId);
       forgetDevices();
+      forgetAchievements();
     },
     alarmsOf,
     lastEmail: account.lastEmail,
@@ -777,7 +820,10 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     async takeDoses(input: TakeDoses) {
       await beginChange("takeDoses");
       const { doses, takenAt } = parse(takeDosesSchema, input);
-      return checked(doseChangesSchema, await refusing(() => takeDoses(context, doses, takenAt)));
+      return checked(
+        doseChangesSchema,
+        await refusing(async () => awarding(await takeDoses(context, doses, takenAt))),
+      );
     },
     async skipDoses(input: DoseVersions) {
       await beginChange("skipDoses");
@@ -799,7 +845,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       const dose = parse(takeAsNeededSchema, input);
       return checked(
         doseChangesSchema,
-        await refusing(() => takeAsNeeded(context, medicineId, dose)),
+        await refusing(async () => awarding(await takeAsNeeded(context, medicineId, dose))),
       );
     },
     async history(date: string, signal?: AbortSignal) {
@@ -811,7 +857,10 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     async editDose(doseId: string, input: EditDose) {
       await beginChange("editDose");
       const edit = parse(editDoseSchema, input);
-      return checked(doseChangesSchema, await refusing(() => editDose(context, doseId, edit)));
+      return checked(
+        doseChangesSchema,
+        await refusing(async () => awarding(await editDose(context, doseId, edit))),
+      );
     },
     async deleteDoses(input: DoseVersions) {
       await beginChange("deleteDoses");
@@ -841,6 +890,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
         readReportPdf(context, parsed, (key, values) => translator(parsed.language)(key, values)),
       );
       return pdf.bytes;
+    },
+    async achievements(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("achievements");
+      return checked(achievementsSchema, await readAchievements(achievementsContext));
     },
     async listDevices(signal?: AbortSignal) {
       stopIfAborted(signal);

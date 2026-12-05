@@ -9,6 +9,7 @@ export {
   takeAsNeeded,
   takeDoses,
   undoDoses,
+  type DoseChanges,
   type DoseStore,
   type DosesContext,
 } from "./src/features/doses/domain.ts";
@@ -57,3 +58,9 @@ export {
 } from "./src/features/reports/domain.ts";
 export type { Report } from "./src/features/reports/report.pure.ts";
 export type { ReportPdf } from "./src/features/reports/report-pdf.pure.ts";
+export {
+  awardAchievements,
+  readAchievements,
+  type AchievementStore,
+} from "./src/features/achievements/domain.ts";
+export type { EarnedBadge } from "./src/features/achievements/achievements.pure.ts";

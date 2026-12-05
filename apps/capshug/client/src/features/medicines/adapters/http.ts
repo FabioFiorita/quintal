@@ -1,4 +1,5 @@
 import {
+  achievementsSchema,
   apiErrorSchema,
   deviceSchema,
   devicesSchema,
@@ -169,6 +170,9 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
         throw new CapshugContractError(response.status, new Error(`Expected a PDF, got ${type}`));
       }
       return new Uint8Array(await response.arrayBuffer());
+    },
+    async achievements(signal?: AbortSignal) {
+      return read(await api.achievements.$get(undefined, { init: { signal } }), achievementsSchema);
     },
     async listDevices(signal?: AbortSignal) {
       return read(await devices.$get(undefined, { init: { signal } }), devicesSchema);

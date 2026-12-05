@@ -6,6 +6,7 @@ import { testAccountEmails } from "@quintal/auth/testing";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { createApp } from "./src/app.ts";
 import { capshugAuth } from "./src/features/accounts/auth.ts";
+import { achievementStore } from "./src/features/achievements/store.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
 import { doseStore } from "./src/features/doses/store.ts";
 import { reminderStore } from "./src/features/reminders/store.ts";
@@ -53,6 +54,7 @@ export async function createTestApp(
       medicines,
       doses,
       reminders: reminderStore(db),
+      achievements: achievementStore(db),
       push: push.push,
       now,
       ai: aiAllowance,
@@ -69,6 +71,7 @@ export async function createTestApp(
       limitAiTo(monthlyLimit: number) {
         aiAllowance.monthlyLimit = monthlyLimit;
       },
+      achievements: dependencies.achievements,
       blocked: rateLimits.blocked,
       lastEmail: emails.last,
       async rowsIn(
@@ -87,7 +90,8 @@ export async function createTestApp(
           | "subscriptions"
           | "devices"
           | "deliveries"
-          | "alarm_coverage",
+          | "alarm_coverage"
+          | "achievements",
       ) {
         return database.rowsIn(table);
       },

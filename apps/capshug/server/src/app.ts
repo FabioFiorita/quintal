@@ -11,6 +11,7 @@ import {
   SubscriptionsError,
   subscriptionStatus,
 } from "@quintal/subscriptions/server";
+import { listAchievementsRoute } from "./features/achievements/routes/list-achievements.ts";
 import { deleteDosesRoute } from "./features/doses/routes/delete-doses.ts";
 import { editDoseRoute } from "./features/doses/routes/edit-dose.ts";
 import { readHistoryRoute } from "./features/doses/routes/read-history.ts";
@@ -102,7 +103,8 @@ export function createApp() {
     .route("/", removeDeviceRoute)
     .route("/", reportAlarmsRoute)
     .route("/", getReportRoute)
-    .route("/", getReportPdfRoute);
+    .route("/", getReportPdfRoute)
+    .route("/", listAchievementsRoute);
 }
 
 export function openApiDocument() {
