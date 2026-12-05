@@ -38,6 +38,7 @@ export interface StoredFile {
 }
 
 export const thumbnailType = "image/webp";
+export const thumbnailSide = 256;
 
 export interface Thumbnailer {
   thumbnail(image: ReadableStream<Uint8Array>): Promise<ArrayBuffer>;

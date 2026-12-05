@@ -6,8 +6,7 @@ import {
   errorResponses,
   listRoutes,
 } from "../../lists/routes/shared.ts";
-import { attachmentThumbnail, thumbnailType } from "../domain.ts";
-import { thumbnailSide } from "../thumbnails.ts";
+import { attachmentThumbnail, thumbnailSide, thumbnailType } from "../domain.ts";
 
 const thumbnailMiB = limits.thumbnailBytes / 1024 / 1024;
 

@@ -1,6 +1,4 @@
-import { thumbnailType, type Thumbnailer } from "./domain.ts";
-
-export const thumbnailSide = 256;
+import { thumbnailSide, thumbnailType, type Thumbnailer } from "./domain.ts";
 
 export function cloudflareThumbnails(images: ImagesBinding): Thumbnailer {
   return {
