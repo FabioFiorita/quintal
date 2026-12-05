@@ -7,7 +7,8 @@ import type {
   TwoFactorCode,
   TwoFactorSetup,
 } from "../contracts/schemas.ts";
-import { wordsFor, type AccountMutation, type AccountScreenProduct } from "./wording.ts";
+import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { AccountScreenProduct } from "./wording.ts";
 
 type Step = "idle" | "password" | "add" | "backup";
 

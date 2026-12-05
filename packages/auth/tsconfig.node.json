@@ -4,5 +4,5 @@
     "types": ["node"]
   },
   "include": ["src/**/*.spec.ts", "src/server/testing.ts"],
-  "exclude": ["src/mobile"]
+  "exclude": ["src/mobile", "src/web"]
 }

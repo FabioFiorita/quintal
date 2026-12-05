@@ -290,6 +290,22 @@ const rejected = {
     'import "@quintal/ui/mobile";',
     "only phone apps (apps/*/mobile)",
   ],
+  "mobile/src/features/sign-in/web-screen.tsx": [
+    'import { SignInScreen } from "@quintal/auth/web";',
+    "only web apps and sites (apps/*/web, apps/*/site)",
+  ],
+  "server/src/features/accounts/fields.ts": [
+    'import "@quintal/ui/web";',
+    "only web apps and sites (apps/*/web, apps/*/site)",
+  ],
+  "client/src/features/account/web-screens.ts": [
+    'export type { WebAccountScreenProduct } from "@quintal/auth/web";',
+    "only web apps and sites (apps/*/web, apps/*/site)",
+  ],
+  "desktop/src/sign-in.tsx": [
+    'export const load = () => import("@quintal/auth/web");',
+    "only web apps and sites (apps/*/web, apps/*/site)",
+  ],
   "mobile/src/features/lists/empty.tsx": [
     'import { Button } from "@quintal/ui/mobile";',
     "re-exports the shared parts from @quintal/ui/mobile",
@@ -370,6 +386,9 @@ const accepted = {
   "server/src/worker-auth.ts": 'export { createAuth } from "@quintal/auth/server";',
   "mobile/src/features/sign-in/screen.tsx": 'export { SignInScreen } from "@quintal/auth/mobile";',
   "mobile/src/ui/index.ts": 'export { Button } from "@quintal/ui/mobile";',
+  "web/src/features/sign-in/screen.tsx": 'export { SignInScreen } from "@quintal/auth/web";',
+  "web/src/features/account/display-name.tsx": 'export { TextField } from "@quintal/ui/web";',
+  "site/src/features/sign-in.tsx": 'export type { AccountPages } from "@quintal/auth/web";',
 };
 
 test("the import boundary table rejects each forbidden import", () => {
@@ -500,6 +519,38 @@ const rejectedInPackages = {
     'export { createWebSpeech } from "@quintal/integrations/speech/web";',
     "only web apps (apps/*/web",
   ],
+  "src/web/sign-in.tsx": [
+    'import { wordsFor } from "../mobile/wording.ts";',
+    "imports neither React Native, Expo nor the package's src/mobile",
+  ],
+  "src/web/testing/screen.tsx": [
+    'import { SignInScreen } from "../../mobile/sign-in.tsx";',
+    "imports neither React Native, Expo nor the package's src/mobile",
+  ],
+  "src/web/field.tsx": [
+    'import { View } from "react-native";',
+    "imports neither React Native, Expo nor the package's src/mobile",
+  ],
+  "src/web/back.tsx": [
+    'import { router } from "expo-router";',
+    "imports neither React Native, Expo nor the package's src/mobile",
+  ],
+  "src/web/session.tsx": [
+    'import { createAuth } from "../server/auth.ts";',
+    "can't reach server code",
+  ],
+  "src/mobile/web-screen.tsx": [
+    'export { SignInScreen } from "../web/sign-in.tsx";',
+    "never import the package's src/web",
+  ],
+  "src/client/web-wording.ts": [
+    'export type { WebAccountScreenKey } from "../web/wording.ts";',
+    "never import the package's src/web",
+  ],
+  "src/mobile/fields.tsx": [
+    'export { TextField } from "@quintal/ui/web";',
+    "only web apps and sites (apps/*/web, apps/*/site)",
+  ],
   "src/server/tanstack.ts": ['import "@tanstack/ai";', "packages/ai/src/server/tanstack.ts"],
   "src/server/generate.ts": [
     'import type { AnyTextAdapter } from "@tanstack/ai";',
@@ -526,6 +577,11 @@ const acceptedInPackages = {
   "src/client/index.ts": 'import "@quintal/auth/contracts";',
   "src/mobile/sign-in.tsx": 'import "../contracts/schemas.ts";',
   "src/mobile/account.tsx": 'export { Button } from "@quintal/ui/mobile";',
+  "src/web/sign-in.tsx": 'export { Button } from "@quintal/ui/shadcn/button";',
+  "src/web/sign-up.tsx": 'export { TextField } from "@quintal/ui/web";',
+  "src/web/problem.tsx": 'export { emailErrorCodes } from "../contracts/schemas.ts";',
+  "src/web/social.tsx": 'export { wordsFor } from "../client/screen-product.ts";',
+  "src/mobile/two-step.tsx": 'export { wordsFor } from "../client/screen-product.ts";',
   "src/error-reporting/reports.ts": 'export { z } from "zod";',
   "src/error-reporting/local.ts": 'export { asError } from "./reports.ts";',
   "src/error-reporting/local.spec.ts": 'export { test } from "vitest";',

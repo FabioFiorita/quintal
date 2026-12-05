@@ -140,7 +140,8 @@
       "files": [
         "apps/*/{web,site,mobile}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
         "packages/*/src/mobile/**/*.{ts,tsx}",
-        "packages/*/src/speech/**/*.{ts,tsx}"
+        "packages/*/src/speech/**/*.{ts,tsx}",
+        "packages/*/src/web/**/*.{ts,tsx}"
       ],
       "rules": {
         "no-restricted-globals": [

@@ -8,7 +8,8 @@ import type {
   TwoFactorSetup,
 } from "../contracts/schemas.ts";
 import { TwoStepSignIn } from "./two-step.tsx";
-import { wordsFor, type AccountMutation, type AccountScreenProduct } from "./wording.ts";
+import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { AccountScreenProduct } from "./wording.ts";
 
 export interface AccountScreenProps {
   product: AccountScreenProduct;

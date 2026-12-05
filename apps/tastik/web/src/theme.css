@@ -6,6 +6,7 @@
 @import "@fontsource-variable/figtree";
 
 @source "../../../../packages/ui/src/ui/shadcn";
+@source "../../../../packages/*/src/web/**/*.tsx";
 
 @custom-variant dark (&:is(.dark *));
 
