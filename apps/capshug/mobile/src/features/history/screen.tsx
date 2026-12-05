@@ -1,0 +1,146 @@
+import { useHistory, useIsOffline, useMedicines } from "@capshug/client";
+import type { History, Medicine } from "@capshug/contracts";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Pressable, ScrollView, View } from "react-native";
+import {
+  ColorDot,
+  EmptyState,
+  ErrorState,
+  Icon,
+  Loading,
+  OfflineNote,
+  Text,
+  useClock,
+  useLanguage,
+  useToday,
+} from "../../ui/index.ts";
+import { Section } from "../today/dose-line.tsx";
+import { DayBar } from "./day-bar.tsx";
+import { loadProblem } from "./problems.ts";
+import { historyDoseText, refillText } from "./wording.ts";
+
+export function HistoryScreen() {
+  const today = useToday();
+  const [picked, setPicked] = useState<string | null>(null);
+  const date = picked !== null && picked < today ? picked : today;
+  return (
+    <View className="flex-1 bg-background">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="gap-3 px-4 pt-3 pb-10"
+        contentInsetAdjustmentBehavior="automatic"
+      >
+        <DayBar date={date} today={today} onChange={(day) => setPicked(day < today ? day : null)} />
+        <HistoryDay date={date} />
+      </ScrollView>
+    </View>
+  );
+}
+
+function HistoryDay({ date }: { date: string }) {
+  const { t } = useLanguage();
+  const history = useHistory(date);
+  const medicines = useMedicines();
+  const offline = useIsOffline();
+  if ((history.isPending || medicines.isPending) && offline) {
+    return <EmptyState title={t("history.notSaved")} />;
+  }
+  if (history.isPending || medicines.isPending) return <Loading label={t("history.title")} />;
+  if (!history.data || !medicines.data) {
+    return (
+      <ErrorState
+        title={loadProblem(t, history.error ?? medicines.error)}
+        retryLabel={t("app.retry")}
+        onRetry={() => {
+          if (history.isError) void history.refetch();
+          if (medicines.isError) void medicines.refetch();
+        }}
+      />
+    );
+  }
+  return <DayRecords history={history.data} medicines={medicines.data} offline={offline} />;
+}
+
+function DayRecords({
+  history,
+  medicines,
+  offline,
+}: {
+  history: History;
+  medicines: readonly Medicine[];
+  offline: boolean;
+}) {
+  const { t, locale } = useLanguage();
+  const clock = useClock();
+  const router = useRouter();
+  const byId = new Map(medicines.map((medicine) => [medicine.id, medicine]));
+  const doses = history.doses.flatMap((dose) => {
+    const medicine = byId.get(dose.medicineId);
+    return medicine ? [{ dose, medicine }] : [];
+  });
+  const refills = history.refills.flatMap((refill) => {
+    const medicine = byId.get(refill.medicineId);
+    return medicine ? [{ refill, medicine }] : [];
+  });
+  return (
+    <>
+      {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
+      {doses.length === 0 && refills.length === 0 ? (
+        <EmptyState title={t("history.empty")} />
+      ) : null}
+      {doses.length > 0 ? (
+        <Section title={t("history.doses")}>
+          {doses.map(({ dose, medicine }) => (
+            <RecordLine
+              key={dose.id}
+              medicine={medicine}
+              detail={historyDoseText(t, locale, clock, dose, medicine)}
+              onPress={() => router.push(`/history/${history.date}/doses/${dose.id}`)}
+            />
+          ))}
+        </Section>
+      ) : null}
+      {refills.length > 0 ? (
+        <Section title={t("history.refills")}>
+          {refills.map(({ refill, medicine }) => (
+            <RecordLine
+              key={refill.id}
+              medicine={medicine}
+              detail={refillText(t, locale, refill, medicine)}
+              onPress={() => router.push(`/history/${history.date}/refills/${refill.id}`)}
+            />
+          ))}
+        </Section>
+      ) : null}
+    </>
+  );
+}
+
+function RecordLine({
+  medicine,
+  detail,
+  onPress,
+}: {
+  medicine: Medicine;
+  detail: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${medicine.name}, ${detail}`}
+      onPress={onPress}
+      className="min-h-14 flex-row items-center gap-3 py-1.5 active:opacity-70"
+    >
+      <ColorDot color={medicine.color} />
+      <View className="flex-1 gap-0.5">
+        <Text variant="label" lines={2}>
+          {medicine.name}
+        </Text>
+        <Text variant="quiet">{detail}</Text>
+      </View>
+      <Icon name="next" tone="quiet" />
+    </Pressable>
+  );
+}

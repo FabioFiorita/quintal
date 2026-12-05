@@ -1,0 +1,246 @@
+import {
+  CapshugApiError,
+  useDeleteDoses,
+  useEditConflict,
+  useEditDose,
+  useHistory,
+  useIsOffline,
+  useMedicines,
+} from "@capshug/client";
+import { limits, type Dose, type Medicine } from "@capshug/contracts";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Alert } from "react-native";
+import {
+  Button,
+  Choice,
+  DateField,
+  ErrorState,
+  FormScreen,
+  Loading,
+  OfflineNote,
+  Text,
+  TextField,
+  TimeField,
+  useClock,
+  useLanguage,
+  useNow,
+  useToday,
+} from "../../ui/index.ts";
+import { writeDay } from "../../ui/dates.ts";
+import { loadProblem, problemMessage } from "../history/problems.ts";
+import { amountField, readAmount } from "../medicines/amounts.ts";
+import { doseLabel } from "../medicines/wording.ts";
+import { doseDetail, dueTime } from "../today/wording.ts";
+import {
+  doseEdit,
+  draftOf,
+  statusChoices,
+  takenAtOf,
+  type DoseDraft,
+  type StatusChoice,
+} from "./dose-edit.ts";
+
+const isChanged = (error: unknown) =>
+  error instanceof CapshugApiError && error.body.error === "dose_changed";
+
+export function EditDoseScreen({ date, doseId }: { date: string; doseId: string }) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const history = useHistory(date);
+  const medicines = useMedicines();
+  const conflict = useEditConflict();
+  const [closing, setClosing] = useState(false);
+  const close = () => {
+    setClosing(true);
+    router.back();
+  };
+  if (closing || history.isPending || medicines.isPending) {
+    return <Loading label={t("editDose.title")} />;
+  }
+  if (!history.data || !medicines.data) {
+    return (
+      <ErrorState
+        title={loadProblem(t, history.error ?? medicines.error)}
+        retryLabel={t("app.retry")}
+        onRetry={() => {
+          if (history.isError) void history.refetch();
+          if (medicines.isError) void medicines.refetch();
+        }}
+      />
+    );
+  }
+  const dose = history.data.doses.find(({ id }) => id === doseId);
+  const medicine = medicines.data.find(({ id }) => id === dose?.medicineId);
+  if (!dose || !medicine) {
+    return (
+      <ErrorState
+        title={t("history.doseGone")}
+        retryLabel={t("medicines.close")}
+        onRetry={() => router.back()}
+      />
+    );
+  }
+  return (
+    <EditDoseForm
+      key={conflict.formKey(dose.version)}
+      dose={dose}
+      medicine={medicine}
+      changedElsewhere={conflict.changedElsewhere}
+      onChangedElsewhere={conflict.reload}
+      onDone={close}
+    />
+  );
+}
+
+interface Problems {
+  time?: string;
+  amount?: string;
+  saving?: string;
+}
+
+function EditDoseForm({
+  dose,
+  medicine,
+  changedElsewhere,
+  onChangedElsewhere,
+  onDone,
+}: {
+  dose: Dose;
+  medicine: Medicine;
+  changedElsewhere: boolean;
+  onChangedElsewhere: () => void;
+  onDone: () => void;
+}) {
+  const { t, locale } = useLanguage();
+  const clock = useClock();
+  const now = useNow();
+  const today = useToday();
+  const offline = useIsOffline();
+  const edit = useEditDose();
+  const remove = useDeleteDoses();
+  const [started] = useState(() => draftOf(dose));
+  const [status, setStatus] = useState<StatusChoice>(started.status);
+  const [date, setDate] = useState(started.date);
+  const [time, setTime] = useState(started.time);
+  const [amount, setAmount] = useState(() => amountField(dose.amount, locale));
+  const [problems, setProblems] = useState<Problems>({});
+  const [failedSaves, setFailedSaves] = useState(0);
+  const choices = statusChoices(dose, now);
+  const scheduled = dose.source === "schedule";
+  const failed = (error: unknown) => {
+    if (isChanged(error)) onChangedElsewhere();
+    else setProblems({ saving: problemMessage(t, error) });
+  };
+
+  function save() {
+    const typed = readAmount(amount);
+    const taken = status === "taken";
+    const draft: DoseDraft = { status, date, time, amount: typed ?? dose.amount };
+    const takenAt = takenAtOf(dose, draft);
+    const found: Problems = {
+      time:
+        takenAt !== null && Date.parse(takenAt) > Date.parse(now)
+          ? t("tookIt.afterNow")
+          : undefined,
+      amount:
+        taken && (typed === null || typed <= 0 || typed > limits.amount)
+          ? t("schedule.invalidDose", { max: limits.amount })
+          : undefined,
+    };
+    setProblems(found);
+    if (found.time || found.amount) {
+      setFailedSaves(failedSaves + 1);
+      return;
+    }
+    const change = doseEdit(dose, draft);
+    if (change === null) {
+      onDone();
+      return;
+    }
+    edit.mutate({ doseId: dose.id, edit: change }, { onSuccess: onDone, onError: failed });
+  }
+
+  function confirmDelete() {
+    const reopens = scheduled && dose.localDue.slice(0, 10) >= today;
+    const givesStock = dose.status === "taken" && medicine.stock !== null;
+    Alert.alert(
+      t("editDose.deleteConfirm", { name: medicine.name }),
+      [
+        t(reopens ? "editDose.deleteReopens" : "editDose.deleteGone"),
+        givesStock ? t("editDose.deleteStock") : null,
+        t("history.cannotUndo"),
+      ]
+        .filter(Boolean)
+        .join(" "),
+      [
+        { text: t("medicines.cancel"), style: "cancel" },
+        {
+          text: t("medicines.delete"),
+          style: "destructive",
+          onPress: () =>
+            remove.mutate(
+              { doses: [{ id: dose.id, version: dose.version }] },
+              { onSuccess: onDone, onError: failed },
+            ),
+        },
+      ],
+    );
+  }
+
+  return (
+    <FormScreen failedSaves={failedSaves}>
+      {changedElsewhere ? <Text variant="error">{t("today.doseChanged")}</Text> : null}
+      {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
+      <Text variant="heading">{medicine.name}</Text>
+      <Text variant="quiet">
+        {doseDetail(
+          t,
+          locale,
+          dose,
+          medicine,
+          scheduled
+            ? t("editDose.dueOn", {
+                day: writeDay(dose.localDue.slice(0, 10), locale),
+                time: dueTime(clock, dose),
+              })
+            : null,
+        )}
+      </Text>
+      {choices.length > 0 ? (
+        <Choice
+          label={t("editDose.status")}
+          options={choices.map((value) => ({ value, label: t(`editDose.status.${value}`) }))}
+          value={status}
+          onChange={setStatus}
+        />
+      ) : null}
+      {status === "taken" ? (
+        <>
+          <DateField label={t("editDose.takenOn")} value={date} onChange={setDate} />
+          <TimeField
+            label={t("tookIt.when")}
+            value={time}
+            onChange={setTime}
+            error={problems.time}
+          />
+          <TextField
+            label={doseLabel(t, medicine.unit)}
+            value={amount}
+            onChange={setAmount}
+            keyboard="decimal"
+            error={problems.amount}
+          />
+        </>
+      ) : null}
+      {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
+      <Button label={t("editDose.save")} disabled={edit.isPending} onPress={save} />
+      <Button
+        kind="danger"
+        label={t("editDose.delete")}
+        disabled={remove.isPending}
+        onPress={confirmDelete}
+      />
+    </FormScreen>
+  );
+}

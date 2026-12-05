@@ -1,0 +1,266 @@
+import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { CapshugApiError } from "@capshug/client";
+import type { LocalCapshugClient } from "@capshug/client/local";
+import type { Dose } from "@capshug/contracts";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import { pick, pickerField } from "../../testing/pickers.ts";
+import { useTestScreen } from "../../testing/screen.tsx";
+import { EditDoseScreen } from "./screen.tsx";
+
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const day = "2026-12-04";
+
+function at(date: number, hours: number, minutes = 0) {
+  return new Date(2026, 11, date, hours, minutes);
+}
+
+function clock(hours: number, minutes = 0) {
+  return new Intl.DateTimeFormat("en", { timeStyle: "short" }).format(at(4, hours, minutes));
+}
+
+async function addLosartana(client: LocalCapshugClient, schedule: "daily" | "as_needed" = "daily") {
+  vi.setSystemTime(at(4, 7));
+  return client.createMedicine({
+    id: client.newId(),
+    name: "Losartana",
+    form: "pill",
+    stock: 10,
+    schedules: [
+      schedule === "daily"
+        ? {
+            id: client.newId(),
+            kind: "times",
+            startsOn: day,
+            times: [
+              { time: "08:00", amount: 1 },
+              { time: "20:00", amount: 1 },
+            ],
+            every: 1,
+            unit: "day",
+          }
+        : { id: client.newId(), kind: "as_needed", startsOn: day },
+    ],
+  });
+}
+
+async function morningOf(client: LocalCapshugClient) {
+  return (await client.history(day)).doses.find(({ localDue }) => localDue.endsWith("08:00"));
+}
+
+async function stock(client: LocalCapshugClient) {
+  return (await client.listMedicines())[0]?.stock;
+}
+
+async function takenAtEight(client: LocalCapshugClient) {
+  await addLosartana(client);
+  vi.setSystemTime(at(4, 8));
+  const morning = await morningOf(client);
+  await client.takeDoses({
+    doses: [{ id: morning!.id, version: morning!.version }],
+    takenAt: at(4, 8).toISOString(),
+  });
+  vi.setSystemTime(at(5, 10));
+  return morning!;
+}
+
+async function missedYesterday(client: LocalCapshugClient) {
+  await addLosartana(client);
+  vi.setSystemTime(at(5, 10));
+  return (await morningOf(client))!;
+}
+
+const button = (name: string) => page.getByRole("button", { name, exact: true });
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(at(4, 7));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("Capshug's Edit dose screen", () => {
+  const { show } = useTestScreen();
+
+  async function showDose(
+    seed: (client: LocalCapshugClient) => Promise<Dose>,
+    locale: "en" | "pt-BR" = "en",
+  ) {
+    let doseId = "";
+    return show(<DoseOnDay doseId={() => doseId} />, {
+      locale,
+      timeZone: () => timeZone,
+      before: async (client) => {
+        doseId = (await seed(client)).id;
+      },
+    });
+  }
+
+  test("HIS-2: 08:00 moved to 08:45 and two at once counts late, and stock follows", async () => {
+    const { client } = await showDose(takenAtEight);
+    await expect.element(button("Taken")).toHaveAttribute("aria-selected", "true");
+    await expect.element(button("Missed")).toBeVisible();
+    await expect.element(page.getByText(`Due Dec 4, 2026 at ${clock(8)}`)).toBeVisible();
+    const time = pickerField("What time did you take it?");
+    await expect.element(time).toHaveValue("08:00");
+    await expect.element(pickerField("Taken on")).toHaveValue(day);
+    await pick(time, "08:45");
+    await page.getByRole("textbox", { name: "Dose" }).fill("2");
+    await button("Save dose").click();
+    await expect.poll(() => routerNavigations().at(-1)).toBe("back");
+    await expect
+      .poll(() => morningOf(client))
+      .toMatchObject({
+        status: "taken",
+        takenAt: at(4, 8, 45).toISOString(),
+        timing: "late",
+        amount: 2,
+      });
+    expect(await stock(client)).toBe(8);
+  });
+
+  test("HIS-2: Delete dose asks first, then gives its stock back", async () => {
+    const { client } = await showDose(takenAtEight);
+    expect(await stock(client)).toBe(9);
+    await button("Delete dose").click();
+    const asked = page.getByRole("alertdialog", { name: "Delete this dose of Losartana?" });
+    await expect
+      .element(
+        asked.getByText(
+          "It comes off your history. What it used goes back to stock. This can't be undone.",
+        ),
+      )
+      .toBeVisible();
+    await asked.getByRole("button", { name: "Delete" }).click();
+    await expect.poll(() => routerNavigations().at(-1)).toBe("back");
+    await expect.poll(() => stock(client)).toBe(10);
+    expect((await client.history(day)).doses.map(({ localDue }) => localDue)).toEqual([
+      `${day}T20:00`,
+    ]);
+  });
+
+  test("deleting a dose taken today puts it back to take", async () => {
+    const { client } = await showDose(async (client) => {
+      const dose = await takenAtEight(client);
+      vi.setSystemTime(at(4, 10));
+      return dose;
+    });
+    await button("Delete dose").click();
+    const asked = page.getByRole("alertdialog", { name: "Delete this dose of Losartana?" });
+    await expect
+      .element(
+        asked.getByText(
+          "It goes back to not taken. What it used goes back to stock. This can't be undone.",
+        ),
+      )
+      .toBeVisible();
+    await asked.getByRole("button", { name: "Delete" }).click();
+    await expect.poll(() => morningOf(client)).toMatchObject({ status: "late", takenAt: null });
+    expect(await stock(client)).toBe(10);
+  });
+
+  test("HIS-3: in Portuguese on a 24-hour phone, a missed dose is corrected to taken at 09:10", async () => {
+    setUses24hourClock(true);
+    const { client } = await showDose(missedYesterday, "pt-BR");
+    await expect.element(button("Não tomado")).toHaveAttribute("aria-selected", "true");
+    await expect.element(page.getByText("Era para 4 de dez. de 2026 às 08:00")).toBeVisible();
+    await expect.element(pickerField("Que horas você tomou?")).not.toBeInTheDocument();
+    await button("Tomado").click();
+    const time = pickerField("Que horas você tomou?");
+    await expect.element(time).toHaveValue("08:00");
+    await pick(time, "09:10");
+    await button("Salvar dose").click();
+    await expect.poll(() => routerNavigations().at(-1)).toBe("back");
+    await expect
+      .poll(() => morningOf(client))
+      .toMatchObject({ status: "taken", takenAt: at(4, 9, 10).toISOString(), timing: "late" });
+    expect(await stock(client)).toBe(9);
+  });
+
+  test("HIS-3: a missed dose can be marked skipped, and stock stays", async () => {
+    const { client } = await showDose(missedYesterday);
+    await button("Skipped").click();
+    await expect.element(pickerField("What time did you take it?")).not.toBeInTheDocument();
+    await button("Save dose").click();
+    await expect.poll(() => morningOf(client)).toMatchObject({ status: "skipped" });
+    expect(await stock(client)).toBe(10);
+  });
+
+  test("a time after now says to choose an earlier one and saves nothing", async () => {
+    const { client } = await showDose(takenAtEight);
+    const edited = vi.spyOn(client, "editDose");
+    await pick(pickerField("Taken on"), "2026-12-05");
+    await pick(pickerField("What time did you take it?"), "23:00");
+    await button("Save dose").click();
+    await expect.element(page.getByText("Choose a time no later than now.")).toBeVisible();
+    expect(edited).not.toHaveBeenCalled();
+  });
+
+  test("taken after midnight, it saves on the next day without moving back", async () => {
+    const { client } = await showDose(missedYesterday);
+    await button("Taken").click();
+    await pick(pickerField("Taken on"), "2026-12-05");
+    await pick(pickerField("What time did you take it?"), "00:30");
+    await button("Save dose").click();
+    await expect
+      .poll(() => morningOf(client))
+      .toMatchObject({ status: "taken", takenAt: at(5, 0, 30).toISOString() });
+  });
+
+  test("a dose changed on another device says so and reloads it", async () => {
+    const { client } = await showDose(async (client) => {
+      const dose = await takenAtEight(client);
+      client.failNext("editDose", new CapshugApiError(409, { error: "dose_changed" }));
+      return dose;
+    });
+    const time = pickerField("What time did you take it?");
+    await pick(time, "08:45");
+    await button("Save dose").click();
+    await expect
+      .element(page.getByText("This dose changed on another device. Check it and try again."))
+      .toBeVisible();
+    await expect.element(time).toHaveValue("08:00");
+    expect(routerNavigations()).not.toContain("back");
+    expect(await morningOf(client)).toMatchObject({ takenAt: at(4, 8).toISOString() });
+  });
+
+  test("an as-needed dose has no status to choose, only its time and amount", async () => {
+    await showDose(async (client) => {
+      const medicine = await addLosartana(client, "as_needed");
+      vi.setSystemTime(at(4, 9));
+      const { doses } = await client.takeAsNeeded(medicine.id, { id: client.newId(), amount: 1 });
+      vi.setSystemTime(at(5, 10));
+      return doses[0]!;
+    });
+    await expect.element(button("Taken")).not.toBeInTheDocument();
+    await expect.element(pickerField("What time did you take it?")).toHaveValue("09:00");
+    await button("Delete dose").click();
+    await expect
+      .element(
+        page
+          .getByRole("alertdialog", { name: "Delete this dose of Losartana?" })
+          .getByText(
+            "It comes off your history. What it used goes back to stock. This can't be undone.",
+          ),
+      )
+      .toBeVisible();
+  });
+
+  test("a dose deleted on another device says so and closes", async () => {
+    await showDose(async (client) => {
+      const dose = await takenAtEight(client);
+      await client.deleteDoses({ doses: [{ id: dose.id, version: dose.version + 1 }] });
+      return dose;
+    });
+    await expect.element(page.getByText("This dose was deleted on another device.")).toBeVisible();
+    await button("Close").click();
+    expect(routerNavigations().at(-1)).toBe("back");
+  });
+});
+
+function DoseOnDay({ doseId }: { doseId: () => string }) {
+  return <EditDoseScreen date={day} doseId={doseId()} />;
+}
