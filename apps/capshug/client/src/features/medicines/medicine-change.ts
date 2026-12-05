@@ -1,18 +1,36 @@
 import type { Medicine } from "@capshug/contracts";
 import { startCachedChange } from "@quintal/api/client";
 import { mutationOptions } from "@tanstack/react-query";
-import { medicineChange, placeMedicines, refreshAfterMedicineChange } from "./keys.ts";
+import {
+  changeCachedMedicine,
+  medicineChange,
+  placeMedicines,
+  refreshAfterChanges,
+  undoMedicinesChange,
+} from "./keys.ts";
+
+export interface ForeseenChange {
+  readonly medicineId: string;
+  readonly change: (medicine: Medicine) => Medicine;
+}
 
 export function medicineChangeOptions<Variables>(
   send: (variables: Variables) => Promise<Medicine>,
+  foresee?: (variables: Variables) => ForeseenChange,
 ) {
   return mutationOptions({
     ...medicineChange,
     mutationFn: send,
-    onMutate: (_variables: Variables, { client: queryClient }) => startCachedChange(queryClient),
+    onMutate: (variables: Variables, { client: queryClient }) => {
+      if (!foresee) return startCachedChange(queryClient);
+      const { medicineId, change } = foresee(variables);
+      return changeCachedMedicine(queryClient, medicineId, change);
+    },
     onSuccess: (medicine: Medicine, _variables: Variables, before, { client: queryClient }) =>
       placeMedicines(queryClient, before, [medicine]),
-    onSettled: async (_medicine, _error, _variables, _result, { client: queryClient }) =>
-      refreshAfterMedicineChange(queryClient),
+    onError: (_error, _variables: Variables, before, { client: queryClient }) =>
+      undoMedicinesChange(queryClient, before),
+    onSettled: async (_medicine, _error, _variables, _before, { client: queryClient }) =>
+      refreshAfterChanges(queryClient),
   });
 }

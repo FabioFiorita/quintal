@@ -40,14 +40,11 @@ function LowStockAlertsRow() {
   const preferences = useReminderPreferences();
   const update = useUpdateReminderPreferences();
   if (!preferences.data) return null;
-  const on = update.isPending
-    ? (update.variables.lowStockAlerts ?? preferences.data.lowStockAlerts)
-    : preferences.data.lowStockAlerts;
   return (
     <>
       <SwitchRow
         label={t("reminders.lowStockAlerts")}
-        value={on}
+        value={preferences.data.lowStockAlerts}
         onChange={(lowStockAlerts) => update.mutate({ lowStockAlerts })}
       />
       {update.isError ? <Text variant="error">{t("reminders.lowStockAlertsFailed")}</Text> : null}

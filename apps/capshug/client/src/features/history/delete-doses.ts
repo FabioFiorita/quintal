@@ -4,7 +4,8 @@ import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
 import { doseChange } from "../doses/keys.ts";
-import { placeDoseChanges, refreshAfterDoseChange } from "../doses/resolved.ts";
+import { placeDoseChanges } from "../doses/resolved.ts";
+import { refreshAfterChanges, undoMedicinesChange } from "../medicines/keys.ts";
 
 export function deleteDosesMutationOptions(client: CapshugClient) {
   return mutationOptions({
@@ -14,8 +15,10 @@ export function deleteDosesMutationOptions(client: CapshugClient) {
     onMutate: (_variables, { client: queryClient }) => startCachedChange(queryClient),
     onSuccess: (changes, _variables, before, { client: queryClient }) =>
       placeDoseChanges(queryClient, before, changes),
+    onError: (_error, _variables, before, { client: queryClient }) =>
+      undoMedicinesChange(queryClient, before),
     onSettled: async (_changes, _error, _variables, _before, { client: queryClient }) =>
-      refreshAfterDoseChange(queryClient),
+      refreshAfterChanges(queryClient),
   });
 }
 

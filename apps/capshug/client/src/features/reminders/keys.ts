@@ -17,7 +17,3 @@ export const reminderPreferencesChange = {
   mutationKey: ["capshug", "reminder-preferences-change"],
   scope: { id: "capshug-reminder-preferences-change" },
 } as const;
-
-export function refreshReminderPreferences(queryClient: QueryClient) {
-  return queryClient.invalidateQueries({ queryKey: reminderPreferencesKey });
-}

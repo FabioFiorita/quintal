@@ -1,0 +1,276 @@
+import type { Medicines, ReminderPreferences, Today } from "@capshug/contracts";
+import { QueryClient, QueryObserver, type MutationOptions } from "@tanstack/react-query";
+import { afterEach, expect, test, vi } from "vitest";
+import { CapshugApiError } from "../../errors.ts";
+import { dayQueryOptions } from "../doses/day.ts";
+import { takeDosesMutationOptions } from "../doses/take-doses.ts";
+import { reminderPreferencesQueryOptions } from "../reminders/reminder-preferences.ts";
+import { updateReminderPreferencesMutationOptions } from "../reminders/update-reminder-preferences.ts";
+import { createLocalCapshugClient, type LocalCapshugClient } from "./adapters/local.ts";
+import { daily, saoPaulo } from "./adapters/testing.ts";
+import { archiveMedicineMutationOptions } from "./archive-medicine.ts";
+import { createMedicineMutationOptions } from "./create-medicine.ts";
+import { deleteMedicineMutationOptions } from "./delete-medicine.ts";
+import { medicinesQueryOptions } from "./medicines.ts";
+import { pauseMedicineMutationOptions, resumeMedicineMutationOptions } from "./pause-medicine.ts";
+import { recordStockMutationOptions } from "./record-stock.ts";
+
+const today = "2026-12-04";
+const cleanups: (() => void)[] = [];
+
+afterEach(() => {
+  for (const cleanup of cleanups.splice(0)) cleanup();
+});
+
+async function openToday() {
+  const client = createLocalCapshugClient({
+    newId: () => crypto.randomUUID(),
+    now: () => "2026-12-04T10:00:00.000Z",
+    timeZone: () => saoPaulo,
+  });
+  const losartana = await client.createMedicine({
+    id: client.newId(),
+    name: "Losartana",
+    form: "pill",
+    stock: 30,
+    schedules: [daily(client.newId(), ["08:00", "20:00"])],
+  });
+  const vitamin = await client.createMedicine({
+    id: client.newId(),
+    name: "Vitamina D",
+    form: "pill",
+    stock: 10,
+    schedules: [daily(client.newId(), ["09:00"])],
+  });
+  const queryClient = new QueryClient();
+  cleanups.push(
+    new QueryObserver(queryClient, medicinesQueryOptions(client)).subscribe(() => undefined),
+    new QueryObserver(queryClient, dayQueryOptions(client, today)).subscribe(() => undefined),
+    new QueryObserver(queryClient, reminderPreferencesQueryOptions(client)).subscribe(
+      () => undefined,
+    ),
+    () => queryClient.clear(),
+  );
+  await vi.waitFor(() => {
+    expect(queryClient.getQueryData(medicinesQueryOptions(client).queryKey)).toBeDefined();
+    expect(queryClient.getQueryData(dayQueryOptions(client, today).queryKey)).toBeDefined();
+    expect(
+      queryClient.getQueryData(reminderPreferencesQueryOptions(client).queryKey),
+    ).toBeDefined();
+  });
+  await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+  const loads = {
+    medicines: vi.spyOn(client, "listMedicines"),
+    day: vi.spyOn(client, "day"),
+    preferences: vi.spyOn(client, "reminderPreferences"),
+  };
+  return {
+    client,
+    queryClient,
+    losartana,
+    vitamin,
+    loads,
+    medicines: () => queryClient.getQueryData<Medicines>(medicinesQueryOptions(client).queryKey)!,
+    day: () => queryClient.getQueryData<Today>(dayQueryOptions(client, today).queryKey)!,
+    preferences: () =>
+      queryClient.getQueryData<ReminderPreferences>(
+        reminderPreferencesQueryOptions(client).queryKey,
+      )!,
+  };
+}
+
+function send<Data, Variables, Context>(
+  queryClient: QueryClient,
+  options: MutationOptions<Data, Error, Variables, Context>,
+  variables: Variables,
+) {
+  return queryClient.getMutationCache().build(queryClient, options).execute(variables);
+}
+
+const named = (medicines: Medicines) => medicines.map(({ name, status }) => `${name} ${status}`);
+
+async function settled(queryClient: QueryClient) {
+  await vi.waitFor(() => {
+    expect(queryClient.isMutating()).toBe(0);
+    expect(queryClient.isFetching()).toBe(0);
+  });
+}
+
+async function serverCopy(client: LocalCapshugClient) {
+  const [medicines, day] = await Promise.all([client.listMedicines(), client.day(today)]);
+  return { medicines, day };
+}
+
+test("a taken dose shows as done at once, and the medicines take the server's stock without loading again", async () => {
+  const { client, queryClient, losartana, loads, medicines, day } = await openToday();
+  const [morning] = day().groups.flatMap(({ doses }) => doses);
+  const answer = client.holdNext("takeDoses");
+  const taking = send(queryClient, takeDosesMutationOptions(client), {
+    doses: [{ id: morning!.id, version: morning!.version }],
+    takenAt: "2026-12-04T10:00:00.000Z",
+  });
+
+  await vi.waitFor(() => expect(day().done).toMatchObject([{ id: morning!.id, status: "taken" }]));
+  expect(queryClient.isMutating()).toBe(1);
+  expect(medicines().find(({ id }) => id === losartana.id)?.stock).toBe(30);
+
+  answer();
+  await taking;
+  expect(medicines().find(({ id }) => id === losartana.id)?.stock).toBe(29);
+  await settled(queryClient);
+  expect(loads.medicines).not.toHaveBeenCalled();
+  expect(loads.day).toHaveBeenCalledOnce();
+  expect({ medicines: medicines(), day: day() }).toEqual(await serverCopy(client));
+});
+
+test("a take refused for a lapsed subscription or a conflict puts Today and the medicines back", async () => {
+  const { client, queryClient, medicines, day } = await openToday();
+  const before = { medicines: medicines(), day: day() };
+  const [morning] = before.day.groups.flatMap(({ doses }) => doses);
+  const take = () =>
+    send(queryClient, takeDosesMutationOptions(client), {
+      doses: [{ id: morning!.id, version: morning!.version }],
+      takenAt: "2026-12-04T10:00:00.000Z",
+    });
+
+  client.lapse();
+  const answer = client.holdNext("takeDoses");
+  const refused = take();
+  await vi.waitFor(() => expect(day().done).toHaveLength(1));
+  answer();
+  await expect(refused).rejects.toMatchObject({ status: 402 });
+  await settled(queryClient);
+  expect({ medicines: medicines(), day: day() }).toEqual(before);
+
+  client.subscribe();
+  const conflict = new CapshugApiError(409, { error: "dose_changed" });
+  client.failNext("takeDoses", conflict);
+  await expect(take()).rejects.toBe(conflict);
+  await settled(queryClient);
+  expect({ medicines: medicines(), day: day() }).toEqual(before);
+});
+
+test("pausing and archiving move the medicine at once and keep the server's answer without loading again", async () => {
+  const { client, queryClient, losartana, vitamin, loads, medicines } = await openToday();
+  expect(named(medicines())).toEqual(["Losartana active", "Vitamina D active"]);
+
+  const answer = client.holdNext("pauseMedicine");
+  const pausing = send(queryClient, pauseMedicineMutationOptions(client), {
+    medicineId: losartana.id,
+    until: null,
+  });
+  await vi.waitFor(() =>
+    expect(named(medicines())).toEqual(["Vitamina D active", "Losartana paused"]),
+  );
+  answer();
+  await pausing;
+
+  await send(queryClient, archiveMedicineMutationOptions(client), vitamin.id);
+  expect(named(medicines())).toEqual(["Losartana paused", "Vitamina D archived"]);
+  await settled(queryClient);
+  expect(loads.medicines).not.toHaveBeenCalled();
+  expect(medicines()).toEqual(await client.listMedicines());
+});
+
+test("a resume stays on screen while the earlier pause's answer arrives", async () => {
+  const { client, queryClient, losartana, loads, medicines } = await openToday();
+  const status = () => medicines().find(({ id }) => id === losartana.id)?.status;
+  const pauseAnswer = client.holdNext("pauseMedicine");
+  const pausing = send(queryClient, pauseMedicineMutationOptions(client), {
+    medicineId: losartana.id,
+    until: null,
+  });
+  await vi.waitFor(() => expect(status()).toBe("paused"));
+  const resumeAnswer = client.holdNext("resumeMedicine");
+  const resuming = send(queryClient, resumeMedicineMutationOptions(client), losartana.id);
+  await vi.waitFor(() => expect(status()).toBe("active"));
+
+  pauseAnswer();
+  await pausing;
+  expect(status()).toBe("active");
+
+  resumeAnswer();
+  await resuming;
+  await settled(queryClient);
+  expect(loads.medicines).toHaveBeenCalledOnce();
+  expect(medicines()).toEqual(await client.listMedicines());
+});
+
+test("a medicine change refused for a lapsed subscription or a failure puts the medicines back", async () => {
+  const { client, queryClient, vitamin, losartana, medicines } = await openToday();
+  const before = medicines();
+
+  client.lapse();
+  const answer = client.holdNext("archiveMedicine");
+  const refused = send(queryClient, archiveMedicineMutationOptions(client), vitamin.id);
+  await vi.waitFor(() => expect(named(medicines())).toContain("Vitamina D archived"));
+  answer();
+  await expect(refused).rejects.toEqual(
+    new CapshugApiError(402, { error: "subscription_required" }),
+  );
+  await settled(queryClient);
+  expect(medicines()).toEqual(before);
+
+  client.subscribe();
+  client.failNext("pauseMedicine", new Error("The connection dropped."));
+  await expect(
+    send(queryClient, pauseMedicineMutationOptions(client), {
+      medicineId: losartana.id,
+      until: null,
+    }),
+  ).rejects.toThrow("The connection dropped.");
+  await settled(queryClient);
+  expect(medicines()).toEqual(before);
+});
+
+test("a new, refilled or deleted medicine changes the medicines in list order without loading them again", async () => {
+  const { client, queryClient, vitamin, loads, medicines } = await openToday();
+
+  const made = await send(queryClient, createMedicineMutationOptions(client), {
+    id: client.newId(),
+    name: "Amoxicilina",
+    form: "pill",
+    stock: 21,
+    schedules: [daily(client.newId(), ["07:30"])],
+  });
+  expect(named(medicines())).toEqual([
+    "Amoxicilina active",
+    "Losartana active",
+    "Vitamina D active",
+  ]);
+
+  await send(queryClient, recordStockMutationOptions(client), {
+    medicineId: vitamin.id,
+    movement: { id: client.newId(), kind: "refill", quantity: 30 },
+  });
+  expect(medicines().find(({ id }) => id === vitamin.id)?.stock).toBe(40);
+
+  await send(queryClient, deleteMedicineMutationOptions(client), made.id);
+  expect(named(medicines())).toEqual(["Losartana active", "Vitamina D active"]);
+
+  await settled(queryClient);
+  expect(loads.medicines).not.toHaveBeenCalled();
+  expect(medicines()).toEqual(await client.listMedicines());
+});
+
+test("the low-stock switch shows at once, keeps the server's answer without loading again, and goes back on a failure", async () => {
+  const { client, queryClient, loads, preferences } = await openToday();
+  expect(preferences()).toEqual({ lowStockAlerts: true });
+
+  const answer = client.holdNext("updateReminderPreferences");
+  const turningOff = send(queryClient, updateReminderPreferencesMutationOptions(client), {
+    lowStockAlerts: false,
+  });
+  await vi.waitFor(() => expect(preferences()).toEqual({ lowStockAlerts: false }));
+  answer();
+  await turningOff;
+  await settled(queryClient);
+  expect(loads.preferences).not.toHaveBeenCalled();
+  expect(preferences()).toEqual(await client.reminderPreferences());
+
+  client.failNext("updateReminderPreferences", new Error("The connection dropped."));
+  await expect(
+    send(queryClient, updateReminderPreferencesMutationOptions(client), { lowStockAlerts: true }),
+  ).rejects.toThrow("The connection dropped.");
+  expect(preferences()).toEqual({ lowStockAlerts: false });
+});

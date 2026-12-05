@@ -517,6 +517,29 @@ export const medicinesSchema = z
     "By next dose; then as-needed, paused and finished medicines, each by name; archived ones last, by name.",
   );
 
+type ListedMedicine = Pick<
+  z.infer<typeof medicineSchema>,
+  "id" | "name" | "status" | "finished" | "nextDoseAt"
+>;
+
+function listGroup(medicine: ListedMedicine) {
+  if (medicine.status === "archived") return 4;
+  if (medicine.nextDoseAt !== null) return 0;
+  if (medicine.finished) return 3;
+  if (medicine.status === "paused") return 2;
+  return 1;
+}
+
+export function inListOrder<Listed extends ListedMedicine>(medicines: readonly Listed[]): Listed[] {
+  return [...medicines].sort(
+    (a, b) =>
+      listGroup(a) - listGroup(b) ||
+      (a.nextDoseAt ?? "").localeCompare(b.nextDoseAt ?? "") ||
+      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
+      a.id.localeCompare(b.id),
+  );
+}
+
 export const medicineInfoSchema = z
   .object({
     activeIngredient: z.string().nullable(),

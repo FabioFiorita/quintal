@@ -17,6 +17,7 @@ export {
   medicineSchema,
   medicineInfoSchema,
   medicinesSchema,
+  inListOrder,
   medicineStatuses,
   newMedicineDefaults,
   pauseMedicineSchema,
