@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
 import { medicines, people, schedules, stockMovements } from "../medicines/tables.ts";
@@ -114,6 +114,28 @@ export function doseStore(binding: D1Database): DoseStore {
       );
       return found.flat().map(doseRecordOf);
     },
+    async dosesDue(accountId, from, until) {
+      const rows = await db
+        .select(doseColumns)
+        .from(doses)
+        .leftJoin(schedules, eq(schedules.id, doses.scheduleId))
+        .where(
+          and(
+            inArray(doses.medicineId, ownedBy(accountId)),
+            gte(doses.dueAt, from),
+            lt(doses.dueAt, until),
+          ),
+        )
+        .orderBy(asc(doses.dueAt), asc(doses.sequence));
+      return rows.map(doseRecordOf);
+    },
+    async movementOf(doseId) {
+      const [row] = await db
+        .select({ quantity: stockMovements.quantity })
+        .from(stockMovements)
+        .where(eq(stockMovements.doseId, doseId));
+      return row?.quantity;
+    },
     async doseAccount(doseId) {
       const [row] = await db
         .select({ accountId: people.accountId })
@@ -196,6 +218,44 @@ export function doseStore(binding: D1Database): DoseStore {
                 ),
               db.delete(doses).where(current),
             ];
+          case "edit": {
+            const version = dose.version + 1;
+            const settled = write.status !== "pending";
+            const edited = and(
+              eq(stockMovements.doseId, dose.id),
+              inArray(
+                stockMovements.doseId,
+                db
+                  .select({ id: doses.id })
+                  .from(doses)
+                  .where(and(eq(doses.id, dose.id), eq(doses.version, version))),
+              ),
+            );
+            return [
+              db
+                .update(doses)
+                .set({
+                  status: write.status,
+                  takenAt: write.takenAt,
+                  amount: write.amount,
+                  dueAt: write.dueAt,
+                  localDue: write.localDue,
+                  ...(settled ? { nextNotifyAt: null, snoozedUntil: null } : {}),
+                  version,
+                  updatedAt: now,
+                })
+                .where(current),
+              write.takenAt === null
+                ? db.delete(stockMovements).where(edited)
+                : db
+                    .update(stockMovements)
+                    .set({ quantity: write.quantity, occurredAt: write.takenAt })
+                    .where(edited),
+              ...(write.takenAt === null
+                ? []
+                : [movementFor(dose.id, write.movementId, write.quantity, version)]),
+            ];
+          }
         }
       });
       const [first, ...rest] = statements;

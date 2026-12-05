@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { testCapshugDoses } from "../../doses/adapters/testing.ts";
+import { testCapshugHistory } from "../../history/adapters/testing.ts";
 import { createLocalCapshugClient } from "./local.ts";
 import { asNeeded, testCapshugMedicines } from "./testing.ts";
 
@@ -7,6 +8,7 @@ const newId = () => crypto.randomUUID();
 
 testCapshugMedicines("in-memory client", createLocalCapshugClient);
 testCapshugDoses("in-memory client", createLocalCapshugClient);
+testCapshugHistory("in-memory client", createLocalCapshugClient);
 
 test("a held call has no effect until released", async () => {
   const client = createLocalCapshugClient({ newId });

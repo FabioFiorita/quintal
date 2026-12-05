@@ -135,6 +135,7 @@ export const medicineErrorCodes = [
   "medicine_not_as_needed",
   "dose_not_found",
   "dose_changed",
+  "refill_not_found",
   ...scheduleErrorCodes,
 ] as const;
 
@@ -374,22 +375,29 @@ export const pauseMedicineSchema = z.object({
     .describe("When the medicine resumes on its own; null pauses until Resume."),
 });
 
+const refillPrice = {
+  priceCents: z.int().min(0).max(limits.priceCents).nullable().optional(),
+  currency: z
+    .string()
+    .regex(/^[A-Z]{3}$/)
+    .nullable()
+    .optional()
+    .describe("ISO 4217, such as BRL; required with a price."),
+};
+
+const pricePaired = (refill: { priceCents?: number | null; currency?: string | null }) =>
+  (refill.priceCents == null) === (refill.currency == null);
+
 export const stockMovementInputSchema = z.discriminatedUnion("kind", [
   z
     .object({
       id: deviceIdSchema.describe("Sending the same refill twice records it once."),
       kind: z.literal("refill"),
       quantity: stockAdded,
-      priceCents: z.int().min(0).max(limits.priceCents).nullable().optional(),
-      currency: z
-        .string()
-        .regex(/^[A-Z]{3}$/)
-        .nullable()
-        .optional()
-        .describe("ISO 4217, such as BRL; required with a price."),
+      ...refillPrice,
       occurredAt: timestamp.optional().describe("The purchase date; defaults to now."),
     })
-    .refine((refill) => (refill.priceCents == null) === (refill.currency == null)),
+    .refine(pricePaired),
   z.object({
     id: deviceIdSchema.describe("Sending the same correction twice records it once."),
     kind: z.literal("adjust"),
@@ -397,6 +405,29 @@ export const stockMovementInputSchema = z.discriminatedUnion("kind", [
     occurredAt: timestamp.optional(),
   }),
 ]);
+
+export const refillSchema = z.object({
+  id: z.uuid(),
+  medicineId: z.uuid(),
+  quantity: z.number(),
+  priceCents: z.int().nullable(),
+  currency: z.string().nullable(),
+  occurredAt: instant.describe("The purchase date."),
+});
+
+export const editRefillSchema = z
+  .object({
+    quantity: stockAdded.optional(),
+    ...refillPrice,
+    occurredAt: timestamp.optional(),
+  })
+  .refine(
+    (refill) =>
+      (refill.priceCents === undefined) === (refill.currency === undefined) && pricePaired(refill),
+  )
+  .describe(
+    "Only the fields sent change. A price and its currency are sent together; null for both clears the price.",
+  );
 
 export const scheduleSchema = z.discriminatedUnion("kind", [
   timesSchedule.extend({
@@ -469,3 +500,5 @@ export type UpdateMedicine = z.input<typeof updateMedicineSchema>;
 export type CourseEnd = z.input<typeof courseEndSchema>;
 export type PauseMedicine = z.input<typeof pauseMedicineSchema>;
 export type StockMovementInput = z.input<typeof stockMovementInputSchema>;
+export type Refill = z.infer<typeof refillSchema>;
+export type EditRefill = z.input<typeof editRefillSchema>;

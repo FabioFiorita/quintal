@@ -138,6 +138,22 @@ export interface StockMovement {
   occurredAt: string;
 }
 
+export interface Refill {
+  id: string;
+  medicineId: string;
+  quantity: number;
+  priceCents: number | null;
+  currency: string | null;
+  occurredAt: string;
+}
+
+export interface RefillChanges {
+  quantity?: number;
+  priceCents?: number | null;
+  currency?: string | null;
+  occurredAt?: string;
+}
+
 export type StockInput =
   | {
       id: string;
@@ -189,6 +205,7 @@ export type MedicinesErrorCode =
   | "medicine_not_as_needed"
   | "dose_not_found"
   | "dose_changed"
+  | "refill_not_found"
   | "schedule_starts_after_course_end";
 
 export class MedicinesError extends Error {
@@ -218,6 +235,7 @@ export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> 
   medicine_not_as_needed: 409,
   dose_not_found: 404,
   dose_changed: 409,
+  refill_not_found: 404,
   schedule_starts_after_course_end: 400,
 };
 
@@ -275,6 +293,10 @@ export interface MedicineStore {
   archive(medicineId: string, span: Pause, updatedAt: string): Promise<void>;
   setCourseEnd(medicineId: string, end: CourseEnd, updatedAt: string): Promise<void>;
   insertMovement(medicineId: string, movement: StockMovement, updatedAt: string): Promise<void>;
+  refills(accountId: string, from: string, until: string): Promise<Refill[]>;
+  refill(accountId: string, refillId: string): Promise<Refill | undefined>;
+  updateRefill(refill: Refill): Promise<void>;
+  deleteRefill(refill: Refill): Promise<void>;
   deleteMedicine(medicineId: string): Promise<void>;
   deleteOwnedBy(accountId: string): Promise<void>;
 }
@@ -800,6 +822,34 @@ export async function recordStock(
         };
   await context.store.insertMovement(medicineId, movement, now);
   return synced(context, medicineId);
+}
+
+async function ownedRefill(context: MedicinesContext, refillId: string) {
+  const refill = await context.store.refill(context.accountId, refillId);
+  if (!refill) throw new MedicinesError("refill_not_found");
+  return refill;
+}
+
+export async function editRefill(
+  context: MedicinesContext,
+  refillId: string,
+  changes: RefillChanges,
+): Promise<Medicine> {
+  const refill = await ownedRefill(context, refillId);
+  await context.store.updateRefill({
+    ...refill,
+    quantity: changes.quantity ?? refill.quantity,
+    priceCents: changes.priceCents === undefined ? refill.priceCents : changes.priceCents,
+    currency: changes.currency === undefined ? refill.currency : changes.currency,
+    occurredAt: changes.occurredAt ?? refill.occurredAt,
+  });
+  return synced(context, refill.medicineId);
+}
+
+export async function deleteRefill(context: MedicinesContext, refillId: string) {
+  const refill = await ownedRefill(context, refillId);
+  await context.store.deleteRefill(refill);
+  return synced(context, refill.medicineId);
 }
 
 export async function deleteMedicine(context: MedicinesContext, medicineId: string) {

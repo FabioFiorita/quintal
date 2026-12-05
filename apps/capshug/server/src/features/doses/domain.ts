@@ -9,8 +9,9 @@ import {
   type Medicine,
   type MedicinesContext,
   type MedicineState,
+  type Refill,
 } from "../medicines/domain.ts";
-import { localDateOf, localDueOf, startOfDay } from "../medicines/occurrences.pure.ts";
+import { addDays, localDateOf, localDueOf, startOfDay } from "../medicines/occurrences.pure.ts";
 import type { DoseRecord, PlannedDose } from "./plan.pure.ts";
 import { doseState, isMissedBy, type DoseState, type DoseTiming } from "./status.pure.ts";
 
@@ -18,7 +19,18 @@ export type DoseWrite =
   | { kind: "take"; dose: DoseRecord; takenAt: string; movementId: string; quantity: number }
   | { kind: "skip"; dose: DoseRecord }
   | { kind: "undo"; dose: DoseRecord; nextNotifyAt: string | null }
-  | { kind: "remove"; dose: DoseRecord };
+  | { kind: "remove"; dose: DoseRecord }
+  | {
+      kind: "edit";
+      dose: DoseRecord;
+      status: DoseRecord["status"];
+      takenAt: string | null;
+      amount: number;
+      dueAt: string;
+      localDue: string;
+      movementId: string;
+      quantity: number;
+    };
 
 export interface PlanChanges {
   medicineId: string;
@@ -29,6 +41,8 @@ export interface PlanChanges {
 export interface DoseStore {
   applyPlan(changes: PlanChanges[], now: string): Promise<void>;
   dosesById(accountId: string, ids: string[]): Promise<DoseRecord[]>;
+  dosesDue(accountId: string, from: string, until: string): Promise<DoseRecord[]>;
+  movementOf(doseId: string): Promise<number | undefined>;
   doseAccount(doseId: string): Promise<string | undefined>;
   resolve(writes: DoseWrite[], now: string): Promise<void>;
   insertAsNeeded(
@@ -68,6 +82,13 @@ export interface Today {
   missed: Dose[];
   done: Dose[];
   left: number;
+}
+
+export interface History {
+  date: string;
+  timeZone: string | null;
+  doses: Dose[];
+  refills: Refill[];
 }
 
 export interface DoseChanges {
@@ -216,6 +237,33 @@ export async function readToday(context: DosesContext, date: string): Promise<To
   };
 }
 
+export async function readHistory(context: DosesContext, date: string): Promise<History> {
+  const person = await context.store.selfPerson(context.accountId);
+  if (!person) return { date, timeZone: null, doses: [], refills: [] };
+  const { timeZone } = person;
+  const now = context.now();
+  const [records, refills] = await Promise.all([
+    context.doses.dosesDue(
+      context.accountId,
+      startOfDay(addDays(date, -1), timeZone),
+      startOfDay(addDays(date, 2), timeZone),
+    ),
+    context.store.refills(
+      context.accountId,
+      startOfDay(date, timeZone),
+      startOfDay(addDays(date, 1), timeZone),
+    ),
+  ]);
+  return {
+    date,
+    timeZone,
+    doses: records
+      .filter(({ localDue }) => localDue.startsWith(date))
+      .map((record) => doseOf(record, context, now)),
+    refills,
+  };
+}
+
 async function changesFor(
   context: DosesContext,
   doseIds: string[],
@@ -336,6 +384,72 @@ export async function undoDoses(context: DosesContext, asked: DoseVersion[]) {
         : { kind: "undo", dose, nextNotifyAt: dose.dueAt > now ? dose.dueAt : null },
     );
   }
+  return finish(
+    context,
+    writes,
+    asked.map(({ id }) => id),
+    medicineIds,
+  );
+}
+
+export interface DoseEdit {
+  version: number;
+  status?: "taken" | "skipped" | "missed";
+  takenAt?: string;
+  amount?: number;
+}
+
+function editedStatus(dose: DoseRecord, edit: DoseEdit, now: string) {
+  const status = edit.status ?? dose.status;
+  const fits =
+    dose.source === "as_needed"
+      ? status === "taken"
+      : status !== "missed" || (dose.missedAfter !== null && dose.missedAfter <= now);
+  if (!fits || (edit.takenAt !== undefined && status !== "taken")) {
+    throw new MedicinesError("invalid_input");
+  }
+  return status;
+}
+
+export async function editDose(
+  context: DosesContext,
+  doseId: string,
+  edit: DoseEdit,
+): Promise<DoseChanges> {
+  const { now, doses, medicineIds } = await loadAction(context, [
+    { id: doseId, version: edit.version },
+  ]);
+  const [found] = doses;
+  if (!found) throw new MedicinesError("dose_not_found");
+  const { dose, state } = found;
+  if (dose.version !== edit.version) throw new MedicinesError("dose_changed");
+  const status = editedStatus(dose, edit, now);
+  const amount = edit.amount ?? dose.amount;
+  const asked = edit.takenAt ?? dose.takenAt ?? dose.dueAt;
+  const takenAt = status === "taken" ? (asked < now ? asked : now) : null;
+  const movesDue = dose.source === "as_needed" && takenAt !== null;
+  const stock = stockOf(state);
+  const ownMovement = stock === null ? 0 : ((await context.doses.movementOf(dose.id)) ?? 0);
+  const write: DoseWrite = {
+    kind: "edit",
+    dose,
+    status,
+    takenAt,
+    amount,
+    dueAt: movesDue ? takenAt : dose.dueAt,
+    localDue: movesDue ? localDueOf(takenAt, state.timeZone) : dose.localDue,
+    movementId: context.newId(),
+    quantity: doseMovement(stock === null ? null : stock - ownMovement, amount),
+  };
+  return finish(context, [write], [doseId], medicineIds);
+}
+
+export async function deleteDoses(context: DosesContext, asked: DoseVersion[]) {
+  const { doses, medicineIds } = await loadAction(context, asked);
+  const writes = doses.map(({ dose, version }): DoseWrite => {
+    if (dose.version !== version) throw new MedicinesError("dose_changed");
+    return { kind: "remove", dose };
+  });
   return finish(
     context,
     writes,

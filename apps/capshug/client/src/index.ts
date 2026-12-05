@@ -72,6 +72,20 @@ export {
   type TakeDosesVariables,
 } from "./features/doses/take-doses.ts";
 export { undoDosesMutationOptions, useUndoDoses } from "./features/doses/undo-doses.ts";
+export { deleteDosesMutationOptions, useDeleteDoses } from "./features/history/delete-doses.ts";
+export { deleteRefillMutationOptions, useDeleteRefill } from "./features/history/delete-refill.ts";
+export {
+  editDoseMutationOptions,
+  useEditDose,
+  type EditDoseVariables,
+} from "./features/history/edit-dose.ts";
+export {
+  editRefillMutationOptions,
+  useEditRefill,
+  type EditRefillVariables,
+} from "./features/history/edit-refill.ts";
+export { historyQueryOptions, useHistory } from "./features/history/history.ts";
+export { historyKey } from "./features/history/keys.ts";
 export {
   deleteAccountMutationOptions,
   useDeleteAccount,
