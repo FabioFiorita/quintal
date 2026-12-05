@@ -144,6 +144,14 @@ export const importBoundaries: readonly Boundary[] = [
       "A shared package's mobile entry, like @quintal/auth/mobile, holds React Native screens and parts, so only phone apps (apps/*/mobile) and other shared phone code use it. Web and desktop use their own screens, and servers and clients stay free of React Native.",
   },
   {
+    files: `{apps/*/mobile,packages/*/src/mobile}/**/${source}`,
+    mode: "deny",
+    modules:
+      /^(?:@quintal\/ui\/shadcn|@ui-sdk\/[^/]+|react-dom)(?:\/|$)|(?:^|\/)ui\/shadcn(?:\/|$)/,
+    message:
+      "The shadcn components in @quintal/ui/shadcn and their DOM libraries (@ui-sdk, react-dom) are for web apps and sites. Phone apps run React Native on Hermes, where they don't render and would bloat the bundle. Use the phone parts from @quintal/ui/mobile.",
+  },
+  {
     files: `${client}/**/${source}`,
     unless: { files: `${client}/**/*.spec.{ts,tsx}`, modules: /^@[^/]+\/server\/testing$/i },
     mode: "types-only",

@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 import { normalizePath, type Plugin } from "vite";
 import { backgroundColors, webTokens } from "../../../tooling/lint/mobile-tokens.ts";
 
-const styles = new URL("./src/styles.css", import.meta.url);
+const styles = new URL("./src/theme.css", import.meta.url);
 export const serviceWorkerFile = "sw.js";
 export const manifestFile = "manifest.webmanifest";
 const cachePrefix = "tastik-shell-";
@@ -16,7 +16,7 @@ export const icons = [
 ] as const;
 
 export function presetBackgrounds(source = readFileSync(styles, "utf8")) {
-  return backgroundColors(webTokens(source), "src/styles.css");
+  return backgroundColors(webTokens(source), "src/theme.css");
 }
 
 export function webManifest(base: string, backgrounds: { light: string }) {

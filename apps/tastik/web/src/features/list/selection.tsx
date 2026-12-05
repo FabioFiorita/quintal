@@ -4,15 +4,15 @@ import { numbers } from "@tastik/i18n";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { Button } from "../../ui/shadcn/button.tsx";
-import { Checkbox } from "../../ui/shadcn/checkbox.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
+import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "../../ui/shadcn/dropdown-menu.tsx";
+} from "@quintal/ui/shadcn/dropdown-menu";
 
 export function SelectionBar({
   list,

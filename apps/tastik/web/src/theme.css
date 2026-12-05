@@ -5,6 +5,8 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/figtree";
 
+@source "../../../../packages/ui/src/ui/shadcn";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

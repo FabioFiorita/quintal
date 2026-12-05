@@ -5,7 +5,12 @@
     "module": "ESNext",
     "jsx": "react-jsx",
     "types": ["react-native"],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": {
+      "@quintal/ui/shadcn/*": ["./src/ui/shadcn/*"],
+      "@quintal/ui/hooks": ["./src/ui/hooks"],
+      "@quintal/ui/lib": ["./src/lib"]
+    }
   },
   "include": ["src"]
 }

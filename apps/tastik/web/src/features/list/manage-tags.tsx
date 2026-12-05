@@ -3,7 +3,7 @@ import { renameTagSchema, type ListDetail, type Tag } from "@tastik/contracts";
 import { useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { Button } from "../../ui/shadcn/button.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
 import {
   Dialog,
   DialogClose,
@@ -14,7 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../ui/dialog.tsx";
-import { Input } from "../../ui/shadcn/input.tsx";
+import { Input } from "@quintal/ui/shadcn/input";
 import { saveFailure } from "../saving.ts";
 import { NewTagField } from "./new-tag-field.tsx";
 

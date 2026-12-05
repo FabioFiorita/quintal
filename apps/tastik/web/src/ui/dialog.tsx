@@ -1,11 +1,11 @@
 import type { ComponentProps } from "react";
 import { XIcon } from "./icons.ts";
-import { Button } from "./shadcn/button.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
 import {
   DialogClose,
   DialogContent as ShadcnDialogContent,
   DialogFooter as ShadcnDialogFooter,
-} from "./shadcn/dialog.tsx";
+} from "@quintal/ui/shadcn/dialog";
 
 export {
   Dialog,
@@ -14,7 +14,7 @@ export {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "./shadcn/dialog.tsx";
+} from "@quintal/ui/shadcn/dialog";
 
 export function DialogContent({
   closeLabel,

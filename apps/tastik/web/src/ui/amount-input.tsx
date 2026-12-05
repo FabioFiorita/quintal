@@ -1,6 +1,6 @@
 import { NumberInput, NumberInputControl } from "@ui-sdk/react/number-input";
 import { useState } from "react";
-import { buttonVariants } from "./shadcn/button.tsx";
+import { buttonVariants } from "@quintal/ui/shadcn/button";
 
 export function AmountInput({
   value,

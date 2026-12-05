@@ -1,6 +1,6 @@
 import { useId } from "react";
-import { Field, FieldLabel } from "./shadcn/field.tsx";
-import { RadioGroup, RadioGroupItem } from "./shadcn/radio-group.tsx";
+import { Field, FieldLabel } from "@quintal/ui/shadcn/field";
+import { RadioGroup, RadioGroupItem } from "@quintal/ui/shadcn/radio-group";
 
 export function RadioChoice<Value extends string>({
   label,

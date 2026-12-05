@@ -3,7 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { hashOf, shadcnMessage, shadcnProblems } from "./shadcn-generated.ts";
+import {
+  hashOf,
+  shadcnMessage,
+  shadcnPlacementMessage,
+  shadcnProblems,
+} from "./shadcn-generated.ts";
 
 const repository = fileURLToPath(new URL("../..", import.meta.url));
 const button = 'export function Button() {\n  return <button type="button" />;\n}\n';
@@ -15,12 +20,12 @@ function write(path: string, source: string) {
 }
 
 function record(files: Record<string, string>) {
-  write("apps/demo/web/shadcn.lock.json", JSON.stringify(files));
+  write("packages/ui/shadcn.lock.json", JSON.stringify(files));
 }
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "quintal-shadcn-"));
-  write("apps/demo/web/src/ui/shadcn/button.tsx", button);
+  write("packages/ui/src/ui/shadcn/button.tsx", button);
   record({ "button.tsx": hashOf(button) });
 });
 
@@ -31,41 +36,51 @@ test("files the shadcn CLI wrote and the record lists pass", () => {
 });
 
 test("a hand-written component in the shadcn folder fails", () => {
-  write("apps/demo/web/src/ui/shadcn/board.tsx", "export function Board() {}\n");
+  write("packages/ui/src/ui/shadcn/board.tsx", "export function Board() {}\n");
   expect(shadcnProblems(root)).toEqual([
-    `apps/demo/web/src/ui/shadcn/board.tsx isn't in apps/demo/web/shadcn.lock.json. ${shadcnMessage}`,
+    `packages/ui/src/ui/shadcn/board.tsx isn't in packages/ui/shadcn.lock.json. ${shadcnMessage}`,
   ]);
 });
 
 test("a hand edit to a generated component fails", () => {
-  write("apps/demo/web/src/ui/shadcn/button.tsx", button.replace("button", "button data-x"));
+  write("packages/ui/src/ui/shadcn/button.tsx", button.replace("button", "button data-x"));
   expect(shadcnProblems(root)).toEqual([
     expect.stringMatching(
-      /^apps\/demo\/web\/src\/ui\/shadcn\/button\.tsx differs from what the shadcn CLI wrote/,
+      /^packages\/ui\/src\/ui\/shadcn\/button\.tsx differs from what the shadcn CLI wrote/,
     ),
   ]);
 });
 
 test("folders and files other than .tsx in the shadcn folder fail", () => {
-  write("apps/demo/web/src/ui/shadcn/parts/board.tsx", "export function Board() {}\n");
-  write("apps/demo/web/src/ui/shadcn/board.css", ".board {}\n");
+  write("packages/ui/src/ui/shadcn/parts/board.tsx", "export function Board() {}\n");
+  write("packages/ui/src/ui/shadcn/board.css", ".board {}\n");
   expect(shadcnProblems(root)).toEqual([
     expect.stringMatching(/shadcn\/board\.css isn't a \.tsx file\./),
     expect.stringMatching(/shadcn\/parts is a folder\. src\/ui\/shadcn holds only files/),
   ]);
 });
 
-test("a shadcn folder in a shared package needs a record too", () => {
-  write("packages/ui/src/ui/shadcn/button.tsx", button);
+test("a shadcn folder or record in an app fails, so no app keeps its own copy", () => {
+  write("apps/tastik/web/src/ui/shadcn/fake.tsx", button);
+  write("apps/tastik/site/shadcn.lock.json", JSON.stringify({ "button.tsx": hashOf(button) }));
   expect(shadcnProblems(root)).toEqual([
-    `packages/ui/src/ui/shadcn/button.tsx isn't in packages/ui/shadcn.lock.json. ${shadcnMessage}`,
+    `apps/tastik/site/shadcn.lock.json is outside packages/ui. ${shadcnPlacementMessage}`,
+    `apps/tastik/web/src/ui/shadcn is outside packages/ui. ${shadcnPlacementMessage}`,
+  ]);
+  expect(shadcnPlacementMessage).toContain("pnpm shadcn:add <component>");
+});
+
+test("a shadcn folder in another shared package fails", () => {
+  write("packages/auth/src/ui/shadcn/button.tsx", button);
+  expect(shadcnProblems(root)).toEqual([
+    `packages/auth/src/ui/shadcn is outside packages/ui. ${shadcnPlacementMessage}`,
   ]);
 });
 
 test("a record entry for a removed component fails", () => {
   record({ "button.tsx": hashOf(button), "card.tsx": hashOf("") });
   expect(shadcnProblems(root)).toEqual([
-    "apps/demo/web/shadcn.lock.json lists card.tsx, which isn't in apps/demo/web/src/ui/shadcn. Remove its entry when you remove a shadcn component.",
+    "packages/ui/shadcn.lock.json lists card.tsx, which isn't in packages/ui/src/ui/shadcn. Remove its entry when you remove a shadcn component.",
   ]);
 });
 

@@ -1,6 +1,6 @@
 import { NumberInput, NumberInputControl } from "@ui-sdk/react/number-input";
 import { useId } from "react";
-import { Field, FieldLabel } from "./shadcn/field.tsx";
+import { Field, FieldLabel } from "@quintal/ui/shadcn/field";
 
 export function NumberField({
   label,

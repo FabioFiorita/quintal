@@ -3,10 +3,10 @@
 import { translator, type Locale, numbers } from "@tastik/i18n";
 import { useState, type FormEvent } from "react";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
-import { Button } from "../../ui/shadcn/button.tsx";
-import { Card, CardContent } from "../../ui/shadcn/card.tsx";
-import { Checkbox } from "../../ui/shadcn/checkbox.tsx";
-import { Input } from "../../ui/shadcn/input.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
+import { Card, CardContent } from "@quintal/ui/shadcn/card";
+import { Checkbox } from "@quintal/ui/shadcn/checkbox";
+import { Input } from "@quintal/ui/shadcn/input";
 import { Stepper } from "../../ui/stepper.tsx";
 import { RollingNumber } from "../../ui/rolling-number.tsx";
 import { around } from "../../text.ts";

@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import * as MenuPrimitive from "@ui-sdk/react/menu";
 import { cn } from "cn";

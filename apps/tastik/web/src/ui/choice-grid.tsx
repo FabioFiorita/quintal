@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ToggleGroup, ToggleGroupItem } from "./shadcn/toggle-group.tsx";
+import { ToggleGroup, ToggleGroupItem } from "@quintal/ui/shadcn/toggle-group";
 
 export function ChoiceGrid<Value extends string>({
   label,

@@ -3,7 +3,7 @@ import { mergeProps, renderElement, type RenderProp } from "@ui-sdk/react/primit
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
-import { Separator } from "@/ui/shadcn/separator";
+import { Separator } from "@quintal/ui/shadcn/separator";
 
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (

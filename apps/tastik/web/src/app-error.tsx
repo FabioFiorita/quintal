@@ -1,6 +1,6 @@
 import { useLanguage } from "./language.tsx";
-import { Alert, AlertAction, AlertDescription } from "./ui/shadcn/alert.tsx";
-import { Button } from "./ui/shadcn/button.tsx";
+import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
+import { Button } from "@quintal/ui/shadcn/button";
 import { AppPage } from "./app-page.tsx";
 
 export function AppError({ reset }: { reset: () => void }) {

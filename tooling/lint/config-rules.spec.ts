@@ -62,9 +62,9 @@ const planted: Record<string, Planted> = {
   "no-restricted-imports:timers/promises": {
     source: 'import { setImmediate } from "timers/promises";\nsetImmediate;',
   },
-  "no-restricted-imports:**/ui/shadcn/dialog.tsx": {
+  "no-restricted-imports:@quintal/ui/shadcn/dialog": {
     source:
-      'import { DialogContent } from "./ui/shadcn/dialog.tsx";\nexport const Sample = DialogContent;',
+      'import { DialogContent } from "@quintal/ui/shadcn/dialog";\nexport const Sample = DialogContent;',
   },
   "no-restricted-properties:Date.now": { source: "export const at = Date.now();" },
   "no-restricted-properties:performance.now": { source: "export const at = performance.now();" },
@@ -321,7 +321,12 @@ test("the Hermes rule covers every workspace package the mobile apps bundle", ()
           readFileSync(join(root, directory, "package.json"), "utf8"),
         ) as { exports: Record<string, string> };
         return Object.entries(exports)
-          .filter(([entry]) => !entry.endsWith("/server") && !entry.endsWith("/testing"))
+          .filter(
+            ([entry]) =>
+              !entry.endsWith("/server") &&
+              !entry.endsWith("/testing") &&
+              !entry.startsWith("./shadcn/"),
+          )
           .map(([, target]) => join(directory, dirname(target), "sample.ts"));
       });
     const clientManifest = join(root, "apps", product, "client/package.json");

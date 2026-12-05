@@ -13,11 +13,12 @@
   },
   "dependencies": {
     "@astrojs/react": "catalog:",
-    "@fontsource-variable/figtree": "catalog:",
     "@quintal/integrations": "workspace:*",
+    "@quintal/ui": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@tastik/contracts": "workspace:*",
     "@tastik/i18n": "workspace:*",
+    "@tastik/web": "workspace:*",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/react": "catalog:",
     "astro": "catalog:",
@@ -27,9 +28,7 @@
     "posthog-js": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "shadcn": "catalog:",
     "tailwindcss": "catalog:",
-    "tw-animate-css": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -38,6 +37,7 @@
     "@types/react-dom": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "playwright": "catalog:",
+    "shadcn": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",

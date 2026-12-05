@@ -19,6 +19,10 @@ const rejected = {
     "src/ui",
   ],
   "mobile/src/features/styles.ts": ['export { StyleSheet } from "react-native";', "src/ui"],
+  "mobile/src/ui/button.tsx": [
+    'export { Button } from "@quintal/ui/shadcn/button";',
+    "Use the phone parts from @quintal/ui/mobile",
+  ],
   "web/src/features/posthog.ts": ['import "posthog-js/no-external";', "analytics/posthog.ts"],
   "site/src/integrations/startup.ts": [
     'import "posthog-js/no-external";',
@@ -433,6 +437,11 @@ const rejectedInPackages = {
     "packages/integrations/src/mobile/posthog.ts",
   ],
   "src/mobile/offline.ts": ['import "expo-network";', "packages/api/src/mobile/offline.ts"],
+  "src/mobile/sheet.tsx": [
+    'import "@ui-sdk/react/dialog";',
+    "Use the phone parts from @quintal/ui/mobile",
+  ],
+  "src/mobile/portal.tsx": ['import "react-dom";', "Use the phone parts from @quintal/ui/mobile"],
   "src/server/tanstack.ts": ['import "@tanstack/ai";', "packages/ai/src/server/tanstack.ts"],
   "src/server/generate.ts": [
     'import type { AnyTextAdapter } from "@tanstack/ai";',

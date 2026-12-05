@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import {
   ToggleGroup as ToggleGroupPrimitive,
@@ -8,7 +6,7 @@ import {
 import { type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
-import { toggleVariants } from "@/ui/shadcn/toggle";
+import { toggleVariants } from "@quintal/ui/shadcn/toggle";
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {

@@ -3,6 +3,9 @@
   "private": true,
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
+  "exports": {
+    "./theme.css": "./src/theme.css"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -16,6 +19,7 @@
     "@fontsource-variable/figtree": "catalog:",
     "@quintal/auth": "workspace:*",
     "@quintal/integrations": "workspace:*",
+    "@quintal/ui": "workspace:*",
     "@revenuecat/purchases-js": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
