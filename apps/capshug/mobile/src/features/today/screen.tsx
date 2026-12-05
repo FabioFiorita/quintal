@@ -247,15 +247,32 @@ function TodayList({
         ))}
         {done.length > 0 ? (
           <Section title={t("today.done")}>
-            {done.map((row) => (
-              <DoseLine
-                key={row.dose.id}
-                row={row}
-                detail={doseDetail(t, locale, row.dose, row.medicine, doneText(t, clock, row.dose))}
-              >
-                {row.dose.status === "taken" ? <Icon name="check" tone="brand" /> : null}
-              </DoseLine>
-            ))}
+            {done.map((row) => {
+              const detail = doseDetail(
+                t,
+                locale,
+                row.dose,
+                row.medicine,
+                doneText(t, clock, row.dose),
+              );
+              const date = row.dose.localDue.slice(0, 10);
+              return (
+                <Pressable
+                  key={row.dose.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${row.medicine.name}, ${detail}`}
+                  onPress={whenSubscribed(() =>
+                    router.push(`/history/${date}/doses/${row.dose.id}`),
+                  )}
+                  className="active:opacity-70"
+                >
+                  <DoseLine row={row} detail={detail}>
+                    {row.dose.status === "taken" ? <Icon name="check" tone="brand" /> : null}
+                    <Icon name="next" tone="quiet" />
+                  </DoseLine>
+                </Pressable>
+              );
+            })}
           </Section>
         ) : null}
       </ScrollView>

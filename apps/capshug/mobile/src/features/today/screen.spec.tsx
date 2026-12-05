@@ -1,4 +1,4 @@
-import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { CapshugApiError, useCapshugClient, useCreateMedicine } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
@@ -75,6 +75,19 @@ async function stockOf(client: LocalCapshugClient, name: string) {
 }
 
 const morning = ["Losartana", "Metformina", "Atenolol", "Sinvastatina"];
+
+async function takeLosartanaAndSkipMetformina(client: LocalCapshugClient) {
+  await add(client, "Losartana", ["08:00"]);
+  await add(client, "Metformina", ["08:00"]);
+  vi.setSystemTime(at(8));
+  const [losartana, metformina] = (await client.day(today)).groups.flatMap(({ doses }) => doses);
+  const versions = (dose: typeof losartana) => ({
+    doses: [{ id: dose!.id, version: dose!.version }],
+  });
+  await client.takeDoses(versions(losartana));
+  await client.skipDoses(versions(metformina));
+  return { taken: losartana!.id, skipped: metformina!.id };
+}
 
 function AddLosartana() {
   const client = useCapshugClient();
@@ -439,6 +452,43 @@ describe("Capshug's Today screen", () => {
     expect(await stockOf(client, "Losartana")).toBe(10);
   });
 
+  test("a taken or skipped dose under Done opens Edit dose for that day", async () => {
+    let recorded = { taken: "", skipped: "" };
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        recorded = await takeLosartanaAndSkipMetformina(client);
+      },
+    });
+    await expect.element(page.getByRole("heading", { name: "Done" })).toBeVisible();
+    forgetRouterNavigations();
+    await page
+      .getByRole("button", { name: `Losartana, Taken at ${clock(8)}`, exact: true })
+      .click();
+    await page.getByRole("button", { name: "Metformina, Skipped", exact: true }).click();
+    expect(routerNavigations()).toEqual([
+      `/history/${today}/doses/${recorded.taken}`,
+      `/history/${today}/doses/${recorded.skipped}`,
+    ]);
+  });
+
+  test("SUB-12: after the subscription ends, a dose under Done opens the paywall", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await takeLosartanaAndSkipMetformina(client);
+        client.lapse();
+      },
+    });
+    await expect.element(page.getByRole("heading", { name: "Done" })).toBeVisible();
+    forgetRouterNavigations();
+    await page
+      .getByRole("button", { name: `Losartana, Taken at ${clock(8)}`, exact: true })
+      .click();
+    await page.getByRole("button", { name: "Metformina, Skipped", exact: true }).click();
+    expect(routerNavigations()).toEqual(["/subscribe", "/subscribe"]);
+  });
+
   test("TOD-14: a dose with no stock left is still taken, and stock stays at 0", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,
@@ -766,6 +816,26 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText("O dia de hoje não carregou.")).toBeVisible();
     await page.getByRole("button", { name: "Tentar de novo" }).click();
     await expect.element(page.getByText("Nada para tomar hoje")).toBeVisible();
+  });
+
+  test("in Portuguese, a taken or skipped dose under Feitas opens Edit dose for that day", async () => {
+    setUses24hourClock(true);
+    let recorded = { taken: "", skipped: "" };
+    await show(<TodayRoute />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: async (client) => {
+        recorded = await takeLosartanaAndSkipMetformina(client);
+      },
+    });
+    await expect.element(page.getByRole("heading", { name: "Feitas" })).toBeVisible();
+    forgetRouterNavigations();
+    await page.getByRole("button", { name: "Losartana, Tomado às 08:00", exact: true }).click();
+    await page.getByRole("button", { name: "Metformina, Pulado", exact: true }).click();
+    expect(routerNavigations()).toEqual([
+      `/history/${today}/doses/${recorded.taken}`,
+      `/history/${today}/doses/${recorded.skipped}`,
+    ]);
   });
 
   test("in Portuguese, a new account offers Add medicine", async () => {
