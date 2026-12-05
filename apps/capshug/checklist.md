@@ -631,7 +631,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: Mark a missed dose as taken (with the time) or skipped.
 - Surfaces: ios, server
-- Check: phone: a missed dose → Correct → Taken at 09:10 → it shows taken, and stock drops.
+- Check: phone: a missed dose → Taken, 09:10 → Save dose → it shows taken, and stock drops.
 
 ### HIS-4 Refills on the day
 

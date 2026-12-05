@@ -1,0 +1,40 @@
+import type { Dose, Medicine, Refill } from "@capshug/contracts";
+import type { Locale, Translate } from "@capshug/i18n";
+import { formatPrice } from "../medicines/amounts.ts";
+import { quantityText } from "../medicines/wording.ts";
+import { doneText, doseDetail, dueTime, type Clock } from "../today/wording.ts";
+
+function doseStatusText(t: Translate, clock: Clock, dose: Dose) {
+  const time = dueTime(clock, dose);
+  switch (dose.status) {
+    case "pending":
+      return t("today.dueAt", { time });
+    case "late":
+      return t("today.lateSince", { time });
+    case "missed":
+      return t("history.missedAt", { time });
+    case "skipped":
+      return t("history.skippedAt", { time });
+    case "taken":
+      return doneText(t, clock, dose);
+  }
+}
+
+export function historyDoseText(
+  t: Translate,
+  locale: Locale,
+  clock: Clock,
+  dose: Dose,
+  medicine: Medicine,
+) {
+  return doseDetail(t, locale, dose, medicine, doseStatusText(t, clock, dose));
+}
+
+export function refillText(t: Translate, locale: Locale, refill: Refill, medicine: Medicine) {
+  const bought = t("history.bought", {
+    amount: quantityText(t, locale, refill.quantity, medicine.unit),
+  });
+  return refill.priceCents === null || refill.currency === null
+    ? bought
+    : `${bought} · ${formatPrice(refill.priceCents, refill.currency, locale)}`;
+}

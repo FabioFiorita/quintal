@@ -15,6 +15,10 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon sf={{ default: "pills", selected: "pills.fill" }} />
         <NativeTabs.Trigger.Label>{t("medicines.title")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="(history)">
+        <NativeTabs.Trigger.Icon sf="calendar" />
+        <NativeTabs.Trigger.Label>{t("history.title")}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

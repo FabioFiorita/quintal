@@ -117,6 +117,16 @@ function Navigator() {
           listeners={{ focus: () => analytics.screenViewed({ screen: "correct-stock", locale }) }}
         />
         <Stack.Screen
+          name="history/[date]/doses/[doseId]"
+          options={{ title: t("editDose.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "edit-dose", locale }) }}
+        />
+        <Stack.Screen
+          name="history/[date]/refills/[refillId]"
+          options={{ title: t("editRefill.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "edit-refill", locale }) }}
+        />
+        <Stack.Screen
           name="account"
           options={{ title: t("account.title"), presentation: "modal", headerLargeTitle: false }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "account", locale }) }}

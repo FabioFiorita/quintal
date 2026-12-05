@@ -1,0 +1,63 @@
+import { Pressable, View } from "react-native";
+import { addDays, Button, DateField, Icon, useLanguage } from "../../ui/index.ts";
+
+function DayStep({
+  label,
+  earlier,
+  onPress,
+}: {
+  label: string;
+  earlier: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={10}
+      onPress={onPress}
+      className="size-10 items-center justify-center rounded-full active:bg-muted"
+    >
+      <View className={earlier ? "rotate-180" : ""}>
+        <Icon name="next" size={22} />
+      </View>
+    </Pressable>
+  );
+}
+
+export function DayBar({
+  date,
+  today,
+  onChange,
+}: {
+  date: string;
+  today: string;
+  onChange: (date: string) => void;
+}) {
+  const { t } = useLanguage();
+  const past = date < today;
+  return (
+    <View className="flex-row items-center gap-2">
+      <DayStep
+        label={t("history.previousDay")}
+        earlier
+        onPress={() => onChange(addDays(date, -1))}
+      />
+      <View className="flex-1">
+        <DateField label={t("history.day")} hideLabel value={date} onChange={onChange} />
+      </View>
+      <View
+        aria-hidden={!past}
+        pointerEvents={past ? "auto" : "none"}
+        className={`flex-row items-center gap-2 ${past ? "" : "opacity-0"}`}
+      >
+        <DayStep
+          label={t("history.nextDay")}
+          earlier={false}
+          onPress={() => onChange(addDays(date, 1))}
+        />
+        <Button kind="secondary" label={t("history.today")} onPress={() => onChange(today)} />
+      </View>
+    </View>
+  );
+}

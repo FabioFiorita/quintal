@@ -1,0 +1,215 @@
+import {
+  useDeleteRefill,
+  useEditRefill,
+  useHistory,
+  useIsOffline,
+  useMedicines,
+} from "@capshug/client";
+import type { EditRefill, Medicine, Refill } from "@capshug/contracts";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Alert } from "react-native";
+import {
+  atWallClock,
+  Button,
+  DateField,
+  ErrorState,
+  FormScreen,
+  Loading,
+  OfflineNote,
+  Text,
+  TextField,
+  useLanguage,
+  useNow,
+  useToday,
+} from "../../ui/index.ts";
+import { localDate } from "../../ui/dates.ts";
+import { loadProblem, problemMessage } from "../history/problems.ts";
+import { amountField, priceField, readAmount, readPriceCents } from "../medicines/amounts.ts";
+import { howMuchLabel, quantityText } from "../medicines/wording.ts";
+import { deviceCurrency } from "../refill/currency.ts";
+
+export function EditRefillScreen({ date, refillId }: { date: string; refillId: string }) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const history = useHistory(date);
+  const medicines = useMedicines();
+  const [closing, setClosing] = useState(false);
+  if (closing || history.isPending || medicines.isPending) {
+    return <Loading label={t("editRefill.title")} />;
+  }
+  if (!history.data || !medicines.data) {
+    return (
+      <ErrorState
+        title={loadProblem(t, history.error ?? medicines.error)}
+        retryLabel={t("app.retry")}
+        onRetry={() => {
+          if (history.isError) void history.refetch();
+          if (medicines.isError) void medicines.refetch();
+        }}
+      />
+    );
+  }
+  const refill = history.data.refills.find(({ id }) => id === refillId);
+  const medicine = medicines.data.find(({ id }) => id === refill?.medicineId);
+  if (!refill || !medicine) {
+    return (
+      <ErrorState
+        title={t("history.refillGone")}
+        retryLabel={t("medicines.close")}
+        onRetry={() => router.back()}
+      />
+    );
+  }
+  return (
+    <EditRefillForm
+      refill={refill}
+      medicine={medicine}
+      timeZone={history.data.timeZone}
+      onDone={() => {
+        setClosing(true);
+        router.back();
+      }}
+    />
+  );
+}
+
+interface Problems {
+  quantity?: string;
+  date?: string;
+  price?: string;
+  saving?: string;
+}
+
+function priceChange(refill: Refill, cents: number | undefined, currency: string | null) {
+  if (cents === undefined) {
+    return refill.priceCents === null ? {} : { priceCents: null, currency: null };
+  }
+  if (currency === null) return {};
+  return cents === refill.priceCents && currency === refill.currency
+    ? {}
+    : { priceCents: cents, currency };
+}
+
+function EditRefillForm({
+  refill,
+  medicine,
+  timeZone,
+  onDone,
+}: {
+  refill: Refill;
+  medicine: Medicine;
+  timeZone: string | null;
+  onDone: () => void;
+}) {
+  const { t, locale } = useLanguage();
+  const today = useToday();
+  const now = useNow();
+  const offline = useIsOffline();
+  const edit = useEditRefill();
+  const remove = useDeleteRefill();
+  const [boughtBefore] = useState(() =>
+    localDate(Date.parse(refill.occurredAt), timeZone ?? undefined),
+  );
+  const [quantity, setQuantity] = useState(() => amountField(refill.quantity, locale));
+  const [boughtOn, setBoughtOn] = useState(boughtBefore);
+  const [price, setPrice] = useState(() =>
+    refill.priceCents === null ? "" : priceField(refill.priceCents, locale),
+  );
+  const [problems, setProblems] = useState<Problems>({});
+  const [failedSaves, setFailedSaves] = useState(0);
+  const currency = refill.currency ?? medicine.lastPrice?.currency ?? deviceCurrency();
+  const failed = (error: unknown) => setProblems({ saving: problemMessage(t, error) });
+
+  function save() {
+    const amount = readAmount(quantity);
+    const cents = price.trim() === "" ? undefined : readPriceCents(price);
+    const futureDate = boughtOn > today;
+    const found: Problems = {
+      quantity: amount === null || amount <= 0 ? t("refill.invalidQuantity") : undefined,
+      date: futureDate ? t("refill.invalidDate") : undefined,
+      price:
+        cents === null
+          ? t("refill.invalidPrice", { example: priceField(2490, locale) })
+          : undefined,
+    };
+    setProblems(found);
+    if (amount === null || amount <= 0 || cents === null || futureDate) {
+      setFailedSaves(failedSaves + 1);
+      return;
+    }
+    const changes: EditRefill = {
+      ...(amount === refill.quantity ? {} : { quantity: amount }),
+      ...(boughtOn === boughtBefore
+        ? {}
+        : { occurredAt: boughtOn === today ? now : atWallClock(boughtOn, "12:00") }),
+      ...priceChange(refill, cents, currency),
+    };
+    if (Object.keys(changes).length === 0) {
+      onDone();
+      return;
+    }
+    edit.mutate({ refillId: refill.id, changes }, { onSuccess: onDone, onError: failed });
+  }
+
+  function confirmDelete() {
+    Alert.alert(
+      t("editRefill.deleteConfirm", { name: medicine.name }),
+      [
+        medicine.stock === null
+          ? null
+          : t("editRefill.deleteStock", {
+              amount: quantityText(t, locale, refill.quantity, medicine.unit),
+            }),
+        t("history.cannotUndo"),
+      ]
+        .filter(Boolean)
+        .join(" "),
+      [
+        { text: t("medicines.cancel"), style: "cancel" },
+        {
+          text: t("medicines.delete"),
+          style: "destructive",
+          onPress: () => remove.mutate(refill.id, { onSuccess: onDone, onError: failed }),
+        },
+      ],
+    );
+  }
+
+  return (
+    <FormScreen failedSaves={failedSaves}>
+      {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
+      <Text variant="name">{medicine.name}</Text>
+      <TextField
+        label={howMuchLabel(t, medicine.unit, { many: "refill.howMany", much: "refill.howMuch" })}
+        value={quantity}
+        onChange={setQuantity}
+        keyboard="decimal"
+        error={problems.quantity}
+      />
+      <DateField
+        label={t("refill.boughtOn")}
+        value={boughtOn}
+        onChange={setBoughtOn}
+        error={problems.date}
+      />
+      {currency === null ? null : (
+        <TextField
+          label={t("refill.price", { currency })}
+          value={price}
+          onChange={setPrice}
+          keyboard="decimal"
+          error={problems.price}
+        />
+      )}
+      {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
+      <Button label={t("editRefill.save")} disabled={edit.isPending} onPress={save} />
+      <Button
+        kind="danger"
+        label={t("editRefill.delete")}
+        disabled={remove.isPending}
+        onPress={confirmDelete}
+      />
+    </FormScreen>
+  );
+}

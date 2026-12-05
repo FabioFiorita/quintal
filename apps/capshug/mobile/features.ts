@@ -66,6 +66,24 @@ export function features() {
             pauseUntil: { title: t("pause.title"), save: t("pause.save") },
             refill: { title: t("refill.title"), save: t("refill.save") },
             correctStock: { title: t("correctStock.title"), save: t("correctStock.save") },
+            history: {
+              title: t("history.title"),
+              previousDay: t("history.previousDay"),
+              nextDay: t("history.nextDay"),
+              today: t("history.today"),
+              empty: t("history.empty"),
+              offline: t("history.offline"),
+            },
+            editDose: {
+              title: t("editDose.title"),
+              save: t("editDose.save"),
+              delete: t("editDose.delete"),
+            },
+            editRefill: {
+              title: t("editRefill.title"),
+              save: t("editRefill.save"),
+              delete: t("editRefill.delete"),
+            },
             account: {
               title: t("account.title"),
               signOut: t("account.signOut"),

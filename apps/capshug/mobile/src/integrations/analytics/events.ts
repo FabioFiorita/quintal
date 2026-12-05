@@ -12,6 +12,9 @@ export const screens = [
   "correct-stock",
   "treatment-limit",
   "pause-until",
+  "history",
+  "edit-dose",
+  "edit-refill",
   "account",
 ] as const;
 export type ScreenName = (typeof screens)[number];
