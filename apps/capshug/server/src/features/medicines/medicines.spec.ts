@@ -172,7 +172,11 @@ test("ADD-7: one request saves the medicine, all of a day's times in one block, 
   ]);
 });
 
-test("ADD-8: a medicine is stored with each unit its form allows, the first by default", async () => {
+async function storedUnits(token: string) {
+  return (await list(token)).map(({ name, form, unit }) => ({ name, form, unit }));
+}
+
+test("ADD-8: a medicine is stored with each unit its form allows", async () => {
   const token = await signUp();
   const choices = medicineForms.flatMap((form) =>
     unitsForForm[form].map((unit) => ({ form, unit })),
@@ -180,19 +184,30 @@ test("ADD-8: a medicine is stored with each unit its form allows, the first by d
   for (const { form, unit } of choices) {
     await create(token, medicine({ name: `${form} ${unit}`, form, unit }));
   }
-  for (const form of medicineForms) await create(token, medicine({ name: form, form }));
-  const stored = (await list(token)).map(({ name, form, unit }) => ({ name, form, unit }));
+  const stored = await storedUnits(token);
   expect(stored).toEqual(
-    expect.arrayContaining([
-      ...choices.map(({ form, unit }) => ({ name: `${form} ${unit}`, form, unit })),
-      ...medicineForms.map((form) => ({ name: form, form, unit: unitsForForm[form][0] })),
-    ]),
+    expect.arrayContaining(
+      choices.map(({ form, unit }) => ({ name: `${form} ${unit}`, form, unit })),
+    ),
   );
   expect(new Set(stored.map(({ unit }) => unit))).toEqual(new Set(doseUnits));
   expect(stored).toEqual(
+    expect.arrayContaining([{ name: "injection iu", form: "injection", unit: "iu" }]),
+  );
+});
+
+test("ADD-8: a medicine sent without a unit gets its form's first unit", async () => {
+  const token = await signUp();
+  for (const form of medicineForms) await create(token, medicine({ name: form, form }));
+  const stored = await storedUnits(token);
+  expect(stored).toEqual(
+    expect.arrayContaining(
+      medicineForms.map((form) => ({ name: form, form, unit: unitsForForm[form][0] })),
+    ),
+  );
+  expect(stored).toEqual(
     expect.arrayContaining([
       { name: "injection", form: "injection", unit: "count" },
-      { name: "injection iu", form: "injection", unit: "iu" },
       { name: "liquid", form: "liquid", unit: "ml" },
     ]),
   );
