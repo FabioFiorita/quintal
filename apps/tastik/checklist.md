@@ -209,7 +209,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Converts every item. Kanban Done becomes ticked and back, the stage survives a round trip, and Multi keeps each item's old kind.
 - Surfaces: web, ios, desktop, server
-- Check: a Kanban list with 1 Done and 1 To Do → change to Simple → 1 ticked and 1 not; change back → the original stages.
+- Check: a Kanban list with 1 Done and 1 To do → change to Simple → 1 ticked and 1 not; change back → the original stages.
 
 ### LST-6 List icon
 
@@ -275,7 +275,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-1 Quick add
 
-- Does: Type and press Add or Return. The field stays ready for the next item. Kanban items start in To Do; in a Multi list it asks for the kind.
+- Does: Type and press Add or Return. The field stays ready for the next item. Kanban items start in To do; in a Multi list it asks for the kind.
 - Surfaces: web, ios, desktop, server
 - Check: add 3 items in a row without leaving the field → 3 rows in order.
 
@@ -329,7 +329,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-10 Complete all and reopen all
 
-- Does: List-wide, with a confirmation. Kanban cards move to Done or back to To Do.
+- Does: List-wide, with a confirmation. Kanban cards move to Done or back to To do.
 - Surfaces: web, ios, desktop, server
 - Check: Complete all on a 3-item list → 3 of 3 done; Reopen all → 0 of 3.
 
@@ -409,9 +409,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### KND-5 Kanban (site promises this)
 
-- Does: Stages To Do, Doing and Done. Web: drag between columns, or Space and the arrow keys with spoken announcements. Phone: a stage pill moves a card to the next stage.
+- Does: Stages To do, Doing and Done. Web: drag between columns, or Space and the arrow keys with spoken announcements. Phone: a stage pill moves a card to the next stage.
 - Surfaces: web, ios, desktop, server
-- Check: web: drag a card from To Do to Doing → it stays after a reload; keyboard: Space, →, Space → the card moves and is announced. Phone: tap the pill → the card moves.
+- Check: web: drag a card from To do to Doing → it stays after a reload; keyboard: Space, →, Space → the card moves and is announced. Phone: tap the pill → the card moves.
 
 ### KND-6 Multi (site promises this)
 

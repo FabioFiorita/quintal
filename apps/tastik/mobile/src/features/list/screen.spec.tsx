@@ -13,7 +13,7 @@ describe("a list on the phone", () => {
       ],
     });
     await expect
-      .element(page.getByRole("button", { name: "Pack the books: To Do. Move to Doing" }))
+      .element(page.getByRole("button", { name: "Pack the books: To do. Move to Doing" }))
       .toHaveTextContent("Move to Doing");
   });
 

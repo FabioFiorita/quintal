@@ -6944,7 +6944,7 @@
                         },
                         "minItems": 1,
                         "maxItems": 5000,
-                        "description": "Every item when left out. Done kanban cards move back to To Do."
+                        "description": "Every item when left out. Done kanban cards move back to To do."
                       }
                     },
                     "required": ["action"]

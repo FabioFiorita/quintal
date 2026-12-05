@@ -164,7 +164,7 @@ export function testTastikClient(
       expect(stages).toEqual(["done", "todo", "doing"]);
     });
 
-    test("a ticked item becomes a Done card, and an unticked Done card goes back to To Do", async () => {
+    test("a ticked item becomes a Done card, and an unticked Done card goes back to To do", async () => {
       const list = await listOf("kanban");
       const card = await client.createItem(list.id, {
         id: client.newId(),
