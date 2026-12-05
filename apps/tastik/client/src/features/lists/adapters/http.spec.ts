@@ -7,6 +7,8 @@ import type { TastikClientSources } from "./local.ts";
 import { testTastikSharing } from "./sharing-testing.ts";
 import { testAttachments } from "./attachments-testing.ts";
 import { testTastikClient } from "./testing.ts";
+import { testSmartLists } from "./ai-testing.ts";
+import type { TastikClient } from "../../../client.ts";
 
 const url = "http://tastik.test";
 let server: Awaited<ReturnType<typeof createTestApp>>;
@@ -39,33 +41,58 @@ testTastikClient("HTTP client with local D1", async (nextSources) => {
   return signedIn("owner@example.com");
 });
 
+async function verify(email: string) {
+  const response = await server.fetch(server.lastEmail(email, "verify_email")?.link ?? "");
+  expect(response.status).toBeLessThan(400);
+}
+
+const people = {
+  async person(email: string, name: string) {
+    const client = await signedIn(email);
+    await verify(email);
+    await client.changeName({ name });
+    return client;
+  },
+  async lapse(person: TastikClient, stillSubscribed: TastikClient[]) {
+    server.store.subscribeEveryone = false;
+    for (const client of stillSubscribed) {
+      const session = await client.session();
+      server.store.subscribe(session!.account.id);
+    }
+    await person.subscription();
+  },
+};
+
 testTastikSharing("HTTP clients sharing through local D1", async (nextSources) => {
   sources = nextSources;
   await server.reset();
-  async function verify(email: string) {
-    const response = await server.fetch(server.lastEmail(email, "verify_email")?.link ?? "");
-    expect(response.status).toBeLessThan(400);
-  }
   return {
-    async person(email, name) {
-      const client = await signedIn(email);
-      await verify(email);
-      await client.changeName({ name });
-      return client;
-    },
+    ...people,
     async unverified(email) {
       return { client: await signedIn(email), verify: () => verify(email) };
     },
-    async lapse(person, stillSubscribed) {
-      server.store.subscribeEveryone = false;
-      for (const client of stillSubscribed) {
-        const session = await client.session();
-        server.store.subscribe(session!.account.id);
-      }
-      await person.subscription();
-    },
   };
 });
+
+testSmartLists(
+  "Smart Add and Describe a list through local D1 and the local model",
+  async (nextSources) => {
+    sources = nextSources;
+    await server.reset();
+    return {
+      ...people,
+      model: {
+        answer: (...outputs) => server.ai.answer(...outputs),
+        breakDown: () => {
+          server.ai.unreachable = true;
+        },
+        repair: () => {
+          server.ai.unreachable = false;
+        },
+      },
+    };
+  },
+);
 
 test("an invitation emails the invitee once, in the inviter's language, with the list and the owner's name", async () => {
   sources = { now: () => "2026-01-01T00:00:00.000Z", newId: () => crypto.randomUUID() };
@@ -180,4 +207,61 @@ test("a client holding its own session never sends the server's cookie", async (
   await client.signOut();
   expect(sent.length).toBeGreaterThanOrEqual(4);
   expect(new Set(sent)).toEqual(new Set(["omit"]));
+});
+
+test("Smart Add asks the model with the list's name and kind, and tells the list's room", async () => {
+  sources = { now: () => "2026-01-15T10:00:00.000Z", newId: () => crypto.randomUUID() };
+  await server.reset();
+  const client = await signedIn("ada@example.com");
+  const list = await client.createList({
+    id: client.newId(),
+    name: "Trip costs",
+    kind: "calculator",
+  });
+  server.roomEvents.length = 0;
+  server.ai.answer({
+    items: [{ name: "Coffee", kind: null, count: null, amount: 8.9, stage: null }],
+  });
+  await client.smartAddItems(list.id, { note: "coffee 8.90" });
+  expect(server.ai.requests).toEqual([
+    expect.objectContaining({ prompt: 'List: "Trip costs", kind: calculator\nNote:\ncoffee 8.90' }),
+  ]);
+  expect(server.roomEvents).toEqual([{ changed: list.id }]);
+});
+
+test("Describe a list sends the description and tells no list's room", async () => {
+  sources = { now: () => "2026-01-15T10:00:00.000Z", newId: () => crypto.randomUUID() };
+  await server.reset();
+  const client = await signedIn("ada@example.com");
+  server.ai.answer({
+    name: "Beach weekend",
+    kind: "simple",
+    icon: "luggage",
+    items: ["Towels", "Hats", "Book", "Sunscreen"].map((name) => ({
+      name,
+      kind: null,
+      count: null,
+      amount: null,
+      stage: null,
+    })),
+  });
+  await client.describeList({ id: client.newId(), description: "Packing for a beach weekend" });
+  expect(server.ai.requests.map((request) => request.prompt)).toEqual([
+    "Packing for a beach weekend",
+  ]);
+  expect(server.roomEvents).toEqual([]);
+});
+
+test("deleting an account deletes its AI usage", async () => {
+  sources = { now: () => "2026-01-15T10:00:00.000Z", newId: () => crypto.randomUUID() };
+  await server.reset();
+  const client = await signedIn("ada@example.com");
+  const list = await client.createList({ id: client.newId(), name: "Groceries", kind: "simple" });
+  server.ai.answer({
+    items: [{ name: "Milk", kind: null, count: null, amount: null, stage: null }],
+  });
+  await client.smartAddItems(list.id, { note: "milk" });
+  expect(await server.rowsIn("ai_usage")).toBe(1);
+  await client.deleteAccount();
+  expect(await server.rowsIn("ai_usage")).toBe(0);
 });

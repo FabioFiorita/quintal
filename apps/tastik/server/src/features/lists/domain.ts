@@ -240,6 +240,7 @@ export interface ListStore {
   deleteList(listId: string): Promise<void>;
   deleteOwnedBy(ownerId: string): Promise<void>;
   insertItem(item: Item, before: string | null): Promise<void>;
+  insertItems(listId: string, items: Item[], updatedAt: string): Promise<void>;
   itemListId(itemId: string): Promise<string | undefined>;
   itemRecords(listId: string): Promise<ItemRecord[]>;
   changeListKind(list: List, records: ItemRecord[]): Promise<void>;
@@ -458,9 +459,7 @@ export async function createList(
 ): Promise<ListSummary> {
   const { store, rules, accountId } = context;
   if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
-  if ((await store.countLists(accountId)) >= rules.limits.listsPerAccount) {
-    throw new ListsError("list_limit_reached");
-  }
+  await ensureRoomForList(context);
   const createdAt = context.now();
   const list: List = {
     id: input.id,
@@ -531,12 +530,10 @@ export async function duplicateList(
   listId: string,
   input: { id: string; name: string },
 ): Promise<ListSummary> {
-  const { store, rules, accountId } = context;
+  const { store, accountId } = context;
   const { role: _role, shared: _shared, ...source } = await accessibleList(context, listId);
   if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
-  if ((await store.countLists(accountId)) >= rules.limits.listsPerAccount) {
-    throw new ListsError("list_limit_reached");
-  }
+  await ensureRoomForList(context);
   const createdAt = context.now();
   const copy: List = { ...source, id: input.id, name: input.name, createdAt, updatedAt: createdAt };
   const tagIds = new Map((await store.tags(listId)).map((tag) => [tag.id, context.newId()]));
@@ -620,18 +617,41 @@ export async function createItem(
   const found = await store.itemAddition(context.accountId, listId, id, tagId);
   if (!found) throw new ListsError("list_not_found");
   const { list, itemListId, itemCount, tagListId } = found;
-  const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
-  if (list.kind !== "multi" && kind !== list.kind) throw new ListsError("item_kind_not_allowed");
-  refuseFieldsOutside(rules, kind, fields);
+  const kind = kindIn(rules, list.kind, requested, fields);
   if (tagId !== null && tagListId !== listId) throw new ListsError("tag_not_found");
   const replayed = await replayedAdd(context, listId, id, itemListId);
   if (replayed) return replayed;
   if (itemCount >= rules.limits.itemsPerList) throw new ListsError("item_limit_reached");
-  const createdAt = context.now();
+  const item = freshItem(context, { id, listId, kind, name }, fields, context.now());
+  await store.insertItem(item, null);
+  return item;
+}
+
+export interface NewItem extends ItemChanges {
+  name: string;
+  kind?: ItemKind;
+}
+
+function kindIn(
+  rules: ListRules,
+  listKind: ListKind,
+  requested: ItemKind | undefined,
+  fields: ItemChanges,
+): ItemKind {
+  const kind = requested ?? (listKind === "multi" ? "simple" : listKind);
+  if (listKind !== "multi" && kind !== listKind) throw new ListsError("item_kind_not_allowed");
+  refuseFieldsOutside(rules, kind, fields);
+  return kind;
+}
+
+function freshItem(
+  context: ListsContext,
+  identity: { id: string; listId: string; kind: ItemKind; name: string },
+  fields: ItemChanges,
+  createdAt: string,
+): Item {
   const base = {
-    id,
-    listId,
-    name,
+    ...identity,
     notes: "",
     url: null,
     tagId: null,
@@ -640,9 +660,87 @@ export async function createItem(
     createdAt,
     updatedAt: createdAt,
   };
-  const item = withChanges({ ...base, kind, ...rules.newItemDefaults[kind] } as Item, fields);
-  await store.insertItem(item, null);
-  return item;
+  return withChanges({ ...base, ...context.rules.newItemDefaults[identity.kind] } as Item, fields);
+}
+
+function freshItems(context: ListsContext, list: List, items: NewItem[], createdAt: string) {
+  return items.map(({ kind: requested, name, ...fields }) =>
+    freshItem(
+      context,
+      {
+        id: context.newId(),
+        listId: list.id,
+        kind: kindIn(context.rules, list.kind, requested, fields),
+        name,
+      },
+      fields,
+      createdAt,
+    ),
+  );
+}
+
+export async function listWithRoomForItems(context: ListsContext, listId: string) {
+  const list = await accessibleList(context, listId);
+  if ((await context.store.countItems(listId)) >= context.rules.limits.itemsPerList) {
+    throw new ListsError("item_limit_reached");
+  }
+  return list;
+}
+
+export async function addItems(
+  context: ListsContext,
+  listId: string,
+  newItems: NewItem[],
+): Promise<Item[]> {
+  const list = await accessibleList(context, listId);
+  const createdAt = context.now();
+  const items = freshItems(context, list, newItems, createdAt);
+  const count = await context.store.countItems(listId);
+  if (count + items.length > context.rules.limits.itemsPerList) {
+    throw new ListsError("item_limit_reached");
+  }
+  await context.store.insertItems(listId, items, createdAt);
+  return items;
+}
+
+export async function existingListFrom(
+  context: ListsContext,
+  listId: string,
+): Promise<ListDetail | undefined> {
+  if (!(await context.store.listIdTaken(listId))) return undefined;
+  const list = await context.store.list(context.accountId, listId);
+  if (list?.role !== "owner") throw new ListsError("id_taken");
+  return getList(context, listId);
+}
+
+export async function ensureRoomForList({ store, rules, accountId }: ListsContext) {
+  if ((await store.countLists(accountId)) >= rules.limits.listsPerAccount) {
+    throw new ListsError("list_limit_reached");
+  }
+}
+
+export async function createListWithItems(
+  context: ListsContext,
+  input: { id: string; name: string; kind: ListKind; icon: ListIcon },
+  newItems: NewItem[],
+): Promise<ListDetail> {
+  const { store, rules, accountId } = context;
+  if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
+  await ensureRoomForList(context);
+  const createdAt = context.now();
+  const list: List = {
+    ...input,
+    color: rules.newListDefaults.color,
+    hideCheckboxes: rules.newListDefaults.hideCheckboxes,
+    showTotal: input.kind === "calculator",
+    createdAt,
+    updatedAt: createdAt,
+  };
+  const records = freshItems(context, list, newItems, createdAt).map((item) =>
+    recordOf(item, { ...item, done: null, count: null, step: null, amount: null, stage: null }),
+  );
+  await store.insertListCopy(accountId, list, [], records, undefined, []);
+  return getList(context, list.id);
 }
 
 export async function duplicateItem(

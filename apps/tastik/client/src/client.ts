@@ -25,6 +25,9 @@ import type {
   Invitation,
   Invite,
   ReceivedInvitation,
+  DescribeList,
+  SmartAdd,
+  SmartAddResult,
 } from "@tastik/contracts";
 
 export interface NewAttachment {
@@ -56,6 +59,8 @@ export interface TastikClient extends AccountClient {
   deleteItem(listId: string, itemId: string): Promise<void>;
   duplicateItem(listId: string, itemId: string, input: DuplicateItem): Promise<Item>;
   bulkItems(listId: string, input: BulkItems): Promise<ListDetail>;
+  smartAddItems(listId: string, input: SmartAdd): Promise<SmartAddResult>;
+  describeList(input: DescribeList): Promise<ListDetail>;
   search(text: string, signal?: AbortSignal): Promise<SearchResults>;
   createTag(listId: string, input: CreateTag): Promise<Tag>;
   renameTag(listId: string, tagId: string, input: RenameTag): Promise<Tag>;

@@ -9,6 +9,35 @@ export interface SharingPeople {
   lapse(person: TastikClient, stillSubscribed: TastikClient[]): Promise<void>;
 }
 
+export function watch(client: TastikClient, listId: string) {
+  let heard = 0;
+  const waiting = new Set<{ count: number; resolve: () => void }>();
+  let ended = false;
+  const stop = client.watchList(listId, {
+    changed() {
+      heard += 1;
+      for (const entry of waiting) {
+        if (heard < entry.count) continue;
+        waiting.delete(entry);
+        entry.resolve();
+      }
+    },
+    ended() {
+      ended = true;
+    },
+  });
+  return {
+    stop,
+    heard: () => heard,
+    ended: () => ended,
+    until: (count: number) =>
+      new Promise<void>((resolve) => {
+        if (heard >= count) resolve();
+        else waiting.add({ count, resolve });
+      }),
+  };
+}
+
 export function testTastikSharing(
   name: string,
   freshPeople: (sources: TastikClientSources) => SharingPeople | Promise<SharingPeople>,
@@ -36,35 +65,6 @@ export function testTastikSharing(
       await ana.createItem(list.id, { id: ana.newId(), name: "Lemons" });
       const invitation = await ana.invite(list.id, { email: "bea@example.com" });
       return { list, invitation };
-    }
-
-    function watch(client: TastikClient, listId: string) {
-      let heard = 0;
-      const waiting = new Set<{ count: number; resolve: () => void }>();
-      let ended = false;
-      const stop = client.watchList(listId, {
-        changed() {
-          heard += 1;
-          for (const entry of waiting) {
-            if (heard < entry.count) continue;
-            waiting.delete(entry);
-            entry.resolve();
-          }
-        },
-        ended() {
-          ended = true;
-        },
-      });
-      return {
-        stop,
-        heard: () => heard,
-        ended: () => ended,
-        until: (count: number) =>
-          new Promise<void>((resolve) => {
-            if (heard >= count) resolve();
-            else waiting.add({ count, resolve });
-          }),
-      };
     }
 
     async function idOf(client: TastikClient) {

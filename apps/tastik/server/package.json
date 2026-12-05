@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@hono/zod-openapi": "catalog:",
+    "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/email": "workspace:*",

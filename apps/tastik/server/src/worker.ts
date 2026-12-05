@@ -1,3 +1,4 @@
+import { AiError, aiUsageStore, type AiModel } from "@quintal/ai/server";
 import { rateLimits } from "@quintal/api/server";
 import { limits, liveSocket, phoneOrigins } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
@@ -17,6 +18,10 @@ import { removeDeletedFiles } from "./features/attachments/job.ts";
 export { ListRoom } from "./features/live/room.ts";
 
 const app = createApp();
+
+const noModelChosenYet: AiModel = {
+  generate: () => Promise.reject(new AiError("ai_failed")),
+};
 
 export default {
   fetch(request, env, ctx) {
@@ -65,6 +70,7 @@ export default {
       limits,
       subscriptions: subscriptionStore(env.DB),
       revenueCat,
+      ai: { model: noModelChosenYet, usage: aiUsageStore(env.DB) },
     });
   },
   async scheduled(_controller, env) {

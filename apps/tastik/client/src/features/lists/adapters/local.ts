@@ -6,6 +6,16 @@ import {
   accountPreferencesSchema,
   createItemSchema,
   createListSchema,
+  describedListAnswerSchema,
+  describeListSchema,
+  itemFromDraft,
+  noteAsItem,
+  smartAddAnswerSchema,
+  smartAddResultSchema,
+  smartAddSchema,
+  type DescribeList,
+  type NewItem,
+  type SmartAdd,
   bulkItemsSchema,
   searchQuerySchema,
   searchResultsSchema,
@@ -57,6 +67,7 @@ import {
   type UpdateList,
 } from "@tastik/contracts";
 import type { z } from "zod";
+import { monthlyResetAt, usageMonth } from "@quintal/ai/contracts";
 import type { ListWatch, NewAttachment, TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { localAccount, type LocalAccountOptions } from "@quintal/auth/client/local";
@@ -91,6 +102,7 @@ export interface TastikClientSources {
     collaboratorsPerList?: number;
     attachmentBytes?: number;
     storageBytes?: number;
+    aiRequestsPerMonth?: number;
   };
 }
 
@@ -134,8 +146,28 @@ interface ListWatcher {
   readonly watch: ListWatch;
 }
 
+export interface LocalTastikAi {
+  answer(...outputs: unknown[]): void;
+  unreachable: boolean;
+  readonly answers: unknown[];
+  readonly used: Map<string, number>;
+}
+
+function createLocalTastikAi(): LocalTastikAi {
+  const answers: unknown[] = [];
+  return {
+    answers,
+    unreachable: false,
+    used: new Map(),
+    answer: (...outputs) => {
+      answers.push(...outputs);
+    },
+  };
+}
+
 export interface LocalTastikWorld {
   lists: StoredList[];
+  readonly ai: LocalTastikAi;
   readonly people: Map<string, Person>;
   readonly files: Map<string, Blob>;
   readonly watchers: Set<ListWatcher>;
@@ -146,6 +178,7 @@ export function createLocalTastikWorld(): LocalTastikWorld {
   let accounts = 0;
   return {
     lists: [],
+    ai: createLocalTastikAi(),
     people: new Map(),
     files: new Map(),
     watchers: new Set(),
@@ -161,7 +194,7 @@ export interface LocalTastikClientOptions
 
 type Operation = keyof TastikClient;
 
-function fail(status: number, error: ApiErrorCode): never {
+function fail(status: number, error: Exclude<ApiErrorCode, "ai_limit_reached">): never {
   throw new TastikApiError(status, { error });
 }
 
@@ -204,6 +237,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   const collaboratorsPerList = options.limits?.collaboratorsPerList ?? limits.collaboratorsPerList;
   const attachmentBytes = options.limits?.attachmentBytes ?? limits.attachmentBytes;
   const storageBytes = options.limits?.storageBytes ?? limits.storageBytes;
+  const aiRequestsPerMonth = options.limits?.aiRequestsPerMonth ?? limits.aiRequestsPerMonth;
   const world = options.world ?? createLocalTastikWorld();
   const preferencesByAccount = new Map<string, AccountPreferences>();
   const nextCall = new Map<Operation, () => Promise<void>>();
@@ -444,6 +478,32 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     return checked(itemSchema, created);
   }
 
+  function generate<Output>(me: Person, schema: z.ZodType<Output>): Output | undefined {
+    const today = now();
+    const usage = JSON.stringify([me.id, usageMonth(today)]);
+    const used = world.ai.used.get(usage) ?? 0;
+    if (used >= aiRequestsPerMonth) {
+      throw new TastikApiError(429, { error: "ai_limit_reached", resetsAt: monthlyResetAt(today) });
+    }
+    if (world.ai.unreachable || world.ai.answers.length === 0) return undefined;
+    const answer = schema.safeParse(world.ai.answers.shift());
+    if (!answer.success) return undefined;
+    world.ai.used.set(usage, used + 1);
+    return answer.data;
+  }
+
+  function withNewItems(me: Person, list: StoredList, items: readonly NewItem[]) {
+    if (list.records.length + items.length > itemsPerList) fail(409, "item_limit_reached");
+    const createdAt = now();
+    const created = items.map((item) => newItem(list, { id: newId(), ...item }, createdAt, me.id));
+    const next = {
+      ...list,
+      updatedAt: createdAt,
+      records: [...list.records, ...created.map((item) => recordOf(item))],
+    };
+    return { next, created };
+  }
+
   function invitationFor(me: Person, invitationId: string) {
     const list = world.lists.find((entry) =>
       entry.invitations.some(
@@ -480,6 +540,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
 
   return {
     newId,
+    ai: world.ai,
     ...account.methods,
     ...subscription.methods,
     async changeName(input: Parameters<TastikClient["changeName"]>[0]) {
@@ -507,6 +568,9 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       }
       world.people.delete(me.id);
       preferencesByAccount.delete(me.id);
+      for (const usage of world.ai.used.keys()) {
+        if (usage.startsWith(JSON.stringify([me.id]).slice(0, -1))) world.ai.used.delete(usage);
+      }
     },
     lastEmail: account.lastEmail,
     openLink: async (link: string) => {
@@ -839,6 +903,44 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
         records: list.records.filter((record) => record.id !== itemId),
       });
     },
+    async smartAddItems(listId: string, input: SmartAdd) {
+      const me = await beginListChange("smartAddItems");
+      const list = findList(me, listId);
+      const { note } = parse(smartAddSchema, input);
+      if (list.records.length >= itemsPerList) fail(409, "item_limit_reached");
+      const answer = generate(me, smartAddAnswerSchema);
+      const { next, created } = withNewItems(
+        me,
+        list,
+        answer
+          ? answer.items.map((draft) => itemFromDraft(list.kind, draft))
+          : [noteAsItem(list.kind, note)],
+      );
+      replaceList(next);
+      return checked(smartAddResultSchema, { items: created, fallback: answer === undefined });
+    },
+    async describeList(input: DescribeList) {
+      const me = await beginListChange("describeList");
+      const { id, description: _description } = parse(describeListSchema, input);
+      const existing = world.lists.find((list) => list.id === id);
+      if (existing) {
+        return existing.owner === me.id
+          ? checked(listDetailSchema, detail(me, existing))
+          : fail(409, "id_taken");
+      }
+      if (ownedCount(me) >= listsPerAccount) fail(409, "list_limit_reached");
+      const answer = generate(me, describedListAnswerSchema) ?? fail(503, "ai_failed");
+      const { items, ...settings } = answer;
+      createList(me, { id, ...settings });
+      const list = findList(me, id);
+      const { next } = withNewItems(
+        me,
+        list,
+        items.map((draft) => itemFromDraft(list.kind, draft)),
+      );
+      replaceList(next);
+      return checked(listDetailSchema, detail(me, next));
+    },
     async receivedInvitations(signal?: AbortSignal) {
       stopIfAborted(signal);
       const me = await beginListChange("receivedInvitations");
@@ -989,6 +1091,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       });
     },
   } satisfies TastikClient & {
+    ai: LocalTastikAi;
     holdNext(operation: Operation): () => void;
     failNext(operation: Operation, error: Error): void;
     lastEmail: typeof account.lastEmail;

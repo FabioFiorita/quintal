@@ -1,8 +1,11 @@
-export class RefusedError<Code extends string = string> extends Error {
+export class RefusedError<
+  Code extends string = string,
+  Body extends { readonly error: Code } = { readonly error: Code },
+> extends Error {
   readonly status: number;
-  readonly body: { readonly error: Code };
+  readonly body: Body;
 
-  constructor(product: string, status: number, body: { readonly error: Code }) {
+  constructor(product: string, status: number, body: Body) {
     super(`${product} API returned HTTP ${status}: ${body.error}`);
     this.status = status;
     this.body = body;

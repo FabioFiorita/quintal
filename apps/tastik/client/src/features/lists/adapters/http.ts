@@ -3,7 +3,7 @@ import { accountFetch, accountRequest, httpAccount, type SessionStore } from "@q
 import { subscriptionManagementSchema, subscriptionSchema } from "@quintal/subscriptions/contracts";
 import {
   accountPreferencesSchema,
-  apiErrorSchema,
+  apiErrorWithAiSchema,
   invitationSchema,
   invitationsSchema,
   liveTicketSchema,
@@ -17,7 +17,10 @@ import {
   listDetailSchema,
   listSchema,
   listsSchema,
+  smartAddResultSchema,
   type CreateItem,
+  type DescribeList,
+  type SmartAdd,
   type CreateList,
   type BulkItems,
   type CreateTag,
@@ -44,7 +47,7 @@ import {
 } from "../../live/socket.ts";
 
 const { read: readResponse, empty: readEmpty } = responseReader({
-  errorSchema: apiErrorSchema,
+  errorSchema: apiErrorWithAiSchema,
   refused: (status, body) => new TastikApiError(status, body),
   malformed: (status, cause) => new TastikContractError(status, cause),
 });
@@ -158,6 +161,15 @@ export function createTastikClient(
         await list.items.bulk.$post({ param: { listId }, json: input }),
         listDetailSchema,
       );
+    },
+    async smartAddItems(listId: string, input: SmartAdd) {
+      return readResponse(
+        await list.items["smart-add"].$post({ param: { listId }, json: input }),
+        smartAddResultSchema,
+      );
+    },
+    async describeList(input: DescribeList) {
+      return readResponse(await lists.describe.$post({ json: input }), listDetailSchema);
     },
     async createTag(listId: string, input: CreateTag) {
       return readResponse(await list.tags.$post({ param: { listId }, json: input }), tagSchema);

@@ -1,5 +1,6 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
+import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import { healthRoute } from "@quintal/api/server";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { authRoute, type AuthDependencies } from "@quintal/auth/server";
@@ -17,6 +18,8 @@ import { ListsError } from "./features/lists/domain.ts";
 import { liveTicketRoute } from "./features/live/routes/live-ticket.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
+import { describeListRoute } from "./features/lists/routes/describe-list.ts";
+import { smartAddRoute } from "./features/lists/routes/smart-add.ts";
 import { bulkItemsRoute } from "./features/lists/routes/bulk-items.ts";
 import { searchRoute } from "./features/lists/routes/search.ts";
 import { createTagRoute } from "./features/lists/routes/create-tag.ts";
@@ -64,8 +67,9 @@ export function createApp() {
   );
   app.use("/lists/:listId/*", async (context, next) => {
     await next();
-    if (listWrites.has(context.req.method) && context.res.ok) {
-      context.env.rooms.changed(context.req.param("listId"));
+    const listId: string | undefined = context.req.param("listId");
+    if (listId !== undefined && listWrites.has(context.req.method) && context.res.ok) {
+      context.env.rooms.changed(listId);
     }
   });
   return app
@@ -79,6 +83,9 @@ export function createApp() {
           subscriptionStatus[error.code],
         );
       }
+      if (error instanceof AiError) {
+        return context.json(aiErrorBody(error) satisfies ApiError, aiErrorStatus[error.code]);
+      }
       throw error;
     })
     .route("/", healthRoute)
@@ -87,6 +94,7 @@ export function createApp() {
     .route("/", getSubscriptionManagementRoute)
     .route("/", listListsRoute)
     .route("/", createListRoute)
+    .route("/", describeListRoute)
     .route("/", getListRoute)
     .route("/", liveTicketRoute)
     .route("/", updateListRoute)
@@ -100,6 +108,7 @@ export function createApp() {
     .route("/", moveItemRoute)
     .route("/", duplicateItemRoute)
     .route("/", bulkItemsRoute)
+    .route("/", smartAddRoute)
     .route("/", searchRoute)
     .route("/", createTagRoute)
     .route("/", renameTagRoute)
