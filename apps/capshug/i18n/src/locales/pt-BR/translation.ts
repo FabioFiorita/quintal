@@ -146,7 +146,6 @@ export default {
   "today.skipNamed": "Pular {{name}}",
   "today.tookItNamed": "Tomei {{name}}",
   "today.dueAt": "Às {{time}}",
-  "today.late": "Atrasado",
   "today.lateSince": "Atrasado, era às {{time}}",
   "today.missedAt": "Era às {{time}}",
   "today.laterOne": "{{time}} · 1 remédio",

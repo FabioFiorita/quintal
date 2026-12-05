@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { LateTag, MedicineMark, Text } from "../../ui/index.ts";
+import { LateTime, MedicineMark, Text } from "../../ui/index.ts";
 import type { DoseRow } from "./actions.ts";
 
 export function DoseLine({
@@ -11,7 +11,7 @@ export function DoseLine({
 }: {
   row: DoseRow;
   detail: string;
-  late?: string;
+  late?: { label: string; time: string };
   children?: ReactNode;
 }) {
   return (
@@ -21,11 +21,10 @@ export function DoseLine({
         <Text variant="label" lines={2}>
           {row.medicine.name}
         </Text>
-        {late || detail ? (
-          <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-1">
-            {late ? <LateTag label={late} /> : null}
-            {detail ? <Text variant="quiet">{detail}</Text> : null}
-          </View>
+        {late ? (
+          <LateTime label={late.label} time={late.time} detail={detail} />
+        ) : detail ? (
+          <Text variant="quiet">{detail}</Text>
         ) : null}
       </View>
       {children ? <View className="flex-row items-center gap-1">{children}</View> : null}

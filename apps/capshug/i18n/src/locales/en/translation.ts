@@ -142,7 +142,6 @@ export default {
   "today.skipNamed": "Skip {{name}}",
   "today.tookItNamed": "Took {{name}}",
   "today.dueAt": "Due at {{time}}",
-  "today.late": "Late",
   "today.lateSince": "Late, due at {{time}}",
   "today.missedAt": "Was due at {{time}}",
   "today.laterOne": "{{time}} · 1 medicine",

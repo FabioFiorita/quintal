@@ -10,7 +10,7 @@ import {
   TubeLotion,
   Wind,
 } from "lucide-react-native";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { withUniwind } from "uniwind";
 import type { PackColor } from "./blister.tsx";
 
@@ -48,16 +48,6 @@ export function MedicineMark({ form, color }: { form: MarkForm; color: PackColor
   return (
     <View className={`size-10 items-center justify-center rounded-xl ${tints[color].chip}`}>
       <Glyph size={20} strokeWidth={2} colorClassName={tints[color].glyph} />
-    </View>
-  );
-}
-
-export function LateTag({ label }: { label: string }) {
-  return (
-    <View className="rounded-full bg-running-low/15 px-2 py-0.5">
-      <Text className="font-sans text-[13px] leading-[18px] font-semibold text-running-low">
-        {label}
-      </Text>
     </View>
   );
 }

@@ -185,16 +185,20 @@ function TodayList({
         ) : null}
         {dueNow.length > 0 ? (
           <Section title={t("today.dueNow")}>
-            {dueNow.map((row) => (
-              <DoseLine
-                key={row.dose.id}
-                row={row}
-                late={isLateBy(row.dose, now) ? t("today.late") : undefined}
-                detail={doseDetail(t, locale, row.dose, row.medicine, dueTime(clock, row.dose))}
-              >
-                <OpenDoseButtons row={row} actions={actions} take="primary" />
-              </DoseLine>
-            ))}
+            {dueNow.map((row) => {
+              const time = dueTime(clock, row.dose);
+              const late = isLateBy(row.dose, now);
+              return (
+                <DoseLine
+                  key={row.dose.id}
+                  row={row}
+                  late={late ? { label: t("today.lateSince", { time }), time } : undefined}
+                  detail={doseDetail(t, locale, row.dose, row.medicine, late ? null : time)}
+                >
+                  <OpenDoseButtons row={row} actions={actions} take="primary" />
+                </DoseLine>
+              );
+            })}
             {dueNow.length > 1 ? (
               <View className="pt-2">
                 <Button
