@@ -2,6 +2,7 @@ import { createAnalytics } from "./integrations/analytics/events.ts";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
+import { createLocalSpeech } from "@quintal/integrations/speech/local";
 import type { TastikClient } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import { createLocalTastikClient } from "@tastik/client/local";
@@ -9,6 +10,8 @@ import { randomUUID } from "expo-crypto";
 import { createLocalHaptics } from "./integrations/haptics/local.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.tsx";
 import type { Integrations } from "./integrations/startup.ts";
+
+const developmentDictation = "Oat milk";
 
 let localClient: ReturnType<typeof createLocalTastikClient> | undefined;
 
@@ -26,7 +29,8 @@ export function developmentIntegrations(): Omit<Integrations, "purchases" | "fil
   const { haptics } = createLocalHaptics((event) =>
     console.info(`TASTIK_HAPTICS ${JSON.stringify({ event, style: "light" })}`),
   );
-  return { analytics, reporting, haptics };
+  const { speech } = createLocalSpeech({ reply: { transcript: developmentDictation } });
+  return { analytics, reporting, haptics, speech };
 }
 
 export function developmentClient(): TastikClient {

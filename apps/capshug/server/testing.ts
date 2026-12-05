@@ -3,12 +3,16 @@ import { aiUsageStore, createLocalAiModel, type AiContext } from "@quintal/ai/se
 import { accountStore, type AccountEmail } from "@quintal/auth/server";
 import { testDatabase, testRateLimits } from "@quintal/api/testing";
 import { testAccountEmails } from "@quintal/auth/testing";
+import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { createApp } from "./src/app.ts";
 import { capshugAuth } from "./src/features/accounts/auth.ts";
+import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
 import { doseStore } from "./src/features/doses/store.ts";
+import { reminderStore } from "./src/features/reminders/store.ts";
+import { createLocalPush } from "./src/integrations/push/local.ts";
+import { runScheduledJobs } from "./src/jobs.ts";
 import type { MedicinesDependencies } from "./src/features/medicines/routes/shared.ts";
 import { medicineStore } from "./src/features/medicines/store.ts";
-import worker from "./src/worker.ts";
 
 export const testOrigin = "http://capshug.test";
 
@@ -23,14 +27,17 @@ export async function createTestApp(
     const emails = testAccountEmails(overrides.onAccountEmail);
     const rateLimits = testRateLimits();
     const app = createApp();
+    const store = createLocalRevenueCat();
+    store.subscribeEveryone = true;
     const medicines = medicineStore(db);
     const doses = doseStore(db);
+    const push = createLocalPush();
     const auth = capshugAuth({
       database: accountStore(db),
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
       origin: testOrigin,
       sendAccountEmail: emails.send,
-      deleteAccountData: (accountId) => medicines.deleteOwnedBy(accountId),
+      deleteAccountData: deleteAccountData(medicines, store.revenueCat),
     });
     const now = overrides.now ?? (() => new Date().toISOString());
     const ai = createLocalAiModel();
@@ -45,13 +52,19 @@ export async function createTestApp(
       allowAuthAttempt: rateLimits.allowAuthAttempt,
       medicines,
       doses,
+      reminders: reminderStore(db),
+      push: push.push,
       now,
       ai: aiAllowance,
       accountId: auth.accountId,
       allowChange: rateLimits.allowChange,
+      subscriptions: subscriptionStore(db),
+      revenueCat: store.revenueCat,
     };
     return {
       app,
+      store,
+      push,
       ai,
       limitAiTo(monthlyLimit: number) {
         aiAllowance.monthlyLimit = monthlyLimit;
@@ -70,7 +83,11 @@ export async function createTestApp(
           | "pauses"
           | "stock_movements"
           | "doses"
-          | "ai_usage",
+          | "ai_usage"
+          | "subscriptions"
+          | "devices"
+          | "deliveries"
+          | "alarm_coverage",
       ) {
         return database.rowsIn(table);
       },
@@ -108,13 +125,8 @@ export async function createTestApp(
           }>();
         return results.map((row) => ({ ...row, times: JSON.parse(row.times) as unknown }));
       },
-      async runJob(at = dependencies.now(), env = database.env) {
-        const controller: ScheduledController = {
-          scheduledTime: Date.parse(at),
-          cron: "* * * * *",
-          noRetry() {},
-        };
-        await worker.scheduled(controller, env);
+      async runJob(at = dependencies.now(), binding: D1Database = db) {
+        await runScheduledJobs({ db: binding, push: push.push, revenueCat: store.revenueCat }, at);
       },
       async jobQueryPlans(at = dependencies.now()) {
         const statements: { sql: string; params: unknown[] }[] = [];
@@ -154,7 +166,7 @@ export async function createTestApp(
             return Reflect.get(target, key, target);
           },
         });
-        await this.runJob(at, { ...database.env, DB: recording });
+        await this.runJob(at, recording);
         return Promise.all(
           statements.map(async ({ sql, params }) => {
             const { results } = await db
@@ -210,6 +222,9 @@ export async function createTestApp(
         emails.clear();
         rateLimits.reset();
         ai.reset();
+        push.reset();
+        store.reset();
+        store.subscribeEveryone = true;
         aiAllowance.monthlyLimit = limits.aiDraftsPerMonth;
         await database.clear();
       },

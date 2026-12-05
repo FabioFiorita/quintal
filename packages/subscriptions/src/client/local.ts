@@ -1,29 +1,29 @@
-import type { Store, Subscription, SubscriptionManagement } from "@quintal/subscriptions/contracts";
-import type { ApiErrorCode } from "@tastik/contracts";
-import { TastikApiError } from "../../../errors.ts";
+import type { Store, SubscriptionErrorCode } from "../contracts/codes.pure.ts";
+import type { Subscription, SubscriptionManagement } from "../contracts/schemas.ts";
 
 export interface LocalSubscriptionOptions {
   readonly subscribed?: boolean;
   readonly subscribedThrough?: Store;
 }
 
+export interface LocalSubscriptionProduct {
+  refused(status: 402, code: Extract<SubscriptionErrorCode, "subscription_required">): Error;
+  runNext(operation: "subscription" | "subscriptionManagement"): Promise<void>;
+  requireAccount(): void;
+}
+
 export const localPortalUrl = "https://portal.revenuecat.local/subscription";
 const appStoreUrl = "https://apps.apple.com/account/subscriptions";
 
-function fail(status: number, error: Exclude<ApiErrorCode, "ai_limit_reached">): never {
-  throw new TastikApiError(status, { error });
-}
-
 export function localSubscription(
   options: LocalSubscriptionOptions,
-  runNext: (operation: "subscription" | "subscriptionManagement") => Promise<void>,
-  requireAccount: () => void,
+  product: LocalSubscriptionProduct,
 ) {
   let active = options.subscribed ?? true;
 
   return {
     requireSubscription() {
-      if (!active) fail(402, "subscription_required");
+      if (!active) throw product.refused(402, "subscription_required");
     },
     subscribe: () => {
       active = true;
@@ -34,14 +34,14 @@ export function localSubscription(
     methods: {
       async subscription(signal?: AbortSignal): Promise<Subscription> {
         signal?.throwIfAborted();
-        await runNext("subscription");
-        requireAccount();
+        await product.runNext("subscription");
+        product.requireAccount();
         return { active, expiresAt: null };
       },
       async subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement> {
         signal?.throwIfAborted();
-        await runNext("subscriptionManagement");
-        requireAccount();
+        await product.runNext("subscriptionManagement");
+        product.requireAccount();
         if (!active) return { store: null, renews: false, url: null };
         const store = options.subscribedThrough ?? "app_store";
         return { store, renews: true, url: store === "web" ? localPortalUrl : appStoreUrl };

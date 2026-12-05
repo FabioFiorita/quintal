@@ -9,11 +9,12 @@
     "./client/local": "./src/client/adapters/local.ts",
     "./mobile": "./src/mobile/index.ts",
     "./server": "./src/server/index.ts",
-    "./testing": "./src/testing/index.ts"
+    "./testing": "./src/testing/index.ts",
+    "./web": "./src/web/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc && tsc -p tsconfig.node.json && tsc -p tsconfig.mobile.json",
-    "test": "vitest run && vitest run -c vitest.browser.config.ts"
+    "typecheck": "tsc && tsc -p tsconfig.node.json && tsc -p tsconfig.mobile.json && tsc -p tsconfig.web.json",
+    "test": "vitest run && vitest run -c vitest.browser.config.ts && vitest run -c vitest.web.config.ts"
   },
   "dependencies": {
     "@better-auth/expo": "catalog:",
@@ -31,9 +32,16 @@
     "@rolldown/plugin-babel": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/react": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "babel-plugin-react-compiler": "catalog:",
     "drizzle-kit": "catalog:",
     "expo": "catalog:",
     "expo-router": "catalog:",
+    "playwright": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-native": "catalog:",
@@ -42,8 +50,18 @@
     "wrangler": "catalog:"
   },
   "peerDependencies": {
+    "@ui-sdk/react": "catalog:",
     "expo-router": "catalog:",
     "react": "catalog:",
+    "react-dom": "catalog:",
     "react-native": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@ui-sdk/react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   }
 }

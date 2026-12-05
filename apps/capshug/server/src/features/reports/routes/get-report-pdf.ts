@@ -23,7 +23,7 @@ const route = createRoute({
 export const getReportPdfRoute = medicineRoutes().openapi(route, async (context) => {
   const query = context.req.valid("query");
   const { fileName, bytes } = await readReportPdf(
-    await medicinesContext(context),
+    await medicinesContext(context, "read"),
     query,
     (key, values) => translator(query.language)(key, values),
   );

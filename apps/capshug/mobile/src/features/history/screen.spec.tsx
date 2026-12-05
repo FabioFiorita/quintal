@@ -6,6 +6,7 @@ import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import HistoryRoute from "../../app/(tabs)/(history)/history.tsx";
+import TabsLayout from "../../app/(tabs)/_layout.tsx";
 import { pick, pickerField } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
@@ -179,6 +180,23 @@ describe("Capshug's History screen", () => {
     await expect.element(page.getByText("This day didn't load.")).toBeVisible();
     await button("Try again").click();
     await expect.element(button(`Losartana, Due at ${clock(20)}`)).toBeVisible();
+  });
+
+  test("REP-7: reports are a second view of History, not a tab of their own", async () => {
+    await show(<TabsLayout />);
+    await expect.element(page.getByRole("tab", { name: "History" })).toBeVisible();
+    await expect.element(page.getByRole("tab", { name: "Reports" })).not.toBeInTheDocument();
+
+    await show(<HistoryRoute />, { timeZone: () => timeZone, before: yesterdayTaken });
+    await button("Reports").click();
+    await expect
+      .element(
+        page.getByRole("img", { name: "1 on time, 0 late, 1 missed, 0 skipped. 50% on time" }),
+      )
+      .toBeVisible();
+    await expect.element(dayField()).not.toBeInTheDocument();
+    await button("Days").click();
+    await expect.element(dayField()).toHaveValue(today);
   });
 
   test("a day with nothing on it says so", async () => {

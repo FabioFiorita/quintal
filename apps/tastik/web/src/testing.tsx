@@ -8,6 +8,8 @@ import { page } from "vitest/browser";
 import { createTastikRouter, TastikWeb } from "./app.tsx";
 import { createLocalAnalytics } from "./integrations/analytics/local.ts";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import type { SpeechRecognition } from "@quintal/integrations/speech";
+import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
 import { errorContextSchema } from "./integrations/error-reporting/reports.ts";
 import { checkoutInBrowser } from "./integrations/purchases/checkout-in-browser.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.ts";
@@ -20,6 +22,7 @@ export function useTestApp(width: number) {
     errors: ReturnType<typeof createLocalErrorReporting<typeof errorContextSchema>>;
     client: ReturnType<typeof createLocalTastikClient>;
     purchases: ReturnType<typeof createLocalPurchases>;
+    speech: ReturnType<typeof createLocalSpeech>;
     router: ReturnType<typeof createTastikRouter>;
     opened: string[];
   };
@@ -51,6 +54,7 @@ export function useTestApp(width: number) {
       world,
       account,
       name,
+      speech = {},
     }: {
       locale?: Locale;
       lists?: LocalTastikClientOptions["lists"];
@@ -61,6 +65,7 @@ export function useTestApp(width: number) {
       subscribed?: boolean;
       subscribedThrough?: LocalTastikClientOptions["subscribedThrough"];
       checkout?: string;
+      speech?: LocalSpeechOptions | SpeechRecognition;
       before?: (client: ReturnType<typeof createLocalTastikClient>) => void;
     } = {},
   ) {
@@ -76,7 +81,9 @@ export function useTestApp(width: number) {
     before?.(state.client);
     state.purchases = createLocalPurchases({ locale, onBought: state.client.subscribe });
     state.opened = [];
+    state.speech = createLocalSpeech("listen" in speech ? {} : speech);
     const integrations = {
+      speech: "listen" in speech ? speech : state.speech.speech,
       analytics: state.analytics.analytics,
       reporting: state.errors.reporting,
       purchases:

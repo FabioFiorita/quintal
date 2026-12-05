@@ -5,6 +5,7 @@ export {
   readHistory,
   readToday,
   skipDoses,
+  snoozeDoses,
   takeAsNeeded,
   takeDoses,
   undoDoses,
@@ -12,6 +13,16 @@ export {
   type DosesContext,
 } from "./src/features/doses/domain.ts";
 export type { DoseRecord } from "./src/features/doses/plan.pure.ts";
+export {
+  listDevices,
+  registerDevice,
+  removeDevice,
+  reportAlarms,
+  type DevicesContext,
+  type DeviceStore,
+  type ReminderStore,
+} from "./src/features/reminders/domain.ts";
+export type { ReminderDevice } from "./src/features/reminders/notices.pure.ts";
 export { isMissedBy } from "./src/features/doses/status.pure.ts";
 export {
   archiveMedicine,

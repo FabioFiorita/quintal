@@ -21,5 +21,5 @@ const route = createRoute({
 
 export const getReportRoute = medicineRoutes().openapi(route, async (context) => {
   const query = context.req.valid("query");
-  return context.json(await readReport(await medicinesContext(context), query), 200);
+  return context.json(await readReport(await medicinesContext(context, "read"), query), 200);
 });

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { deviceIdSchema, spacedTextSchema, versionSchema } from "@quintal/api/contracts";
 import { aiErrorCodes, aiResetsAtSchema } from "@quintal/ai/contracts";
 import { accountErrorCodes } from "@quintal/auth/contracts";
+import { subscriptionErrorCodes } from "@quintal/subscriptions/contracts";
 
 export const medicineForms = [
   "capsule",
@@ -97,6 +98,7 @@ export const limits = {
   draftPhotoBytes: 5_000_000,
   draftsPerRequest: 10,
   aiDraftsPerMonth: 30,
+  alarmsPerDevice: 500,
 } as const;
 
 export const newMedicineDefaults = {
@@ -142,6 +144,7 @@ export const medicineErrorCodes = [
   "dose_not_found",
   "dose_changed",
   "refill_not_found",
+  "device_not_found",
   ...scheduleErrorCodes,
 ] as const;
 
@@ -149,10 +152,16 @@ export type MedicineErrorCode = (typeof medicineErrorCodes)[number];
 export type ApiErrorCode =
   | MedicineErrorCode
   | (typeof accountErrorCodes)[number]
+  | (typeof subscriptionErrorCodes)[number]
   | (typeof aiErrorCodes)[number];
 
 export const apiErrorSchema = z.object({
-  error: z.enum([...medicineErrorCodes, ...accountErrorCodes, ...aiErrorCodes]),
+  error: z.enum([
+    ...medicineErrorCodes,
+    ...accountErrorCodes,
+    ...subscriptionErrorCodes,
+    ...aiErrorCodes,
+  ]),
   resetsAt: aiResetsAtSchema
     .optional()
     .describe("Sent with ai_limit_reached: when the monthly AI allowance starts over."),

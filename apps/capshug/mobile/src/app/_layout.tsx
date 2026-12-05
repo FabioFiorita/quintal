@@ -140,6 +140,13 @@ function Navigator() {
           options={{ title: t("account.title"), presentation: "modal", headerLargeTitle: false }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "account", locale }) }}
         />
+        <Stack.Screen
+          name="archived-medicines"
+          options={{ title: t("archived.title"), presentation: "modal", headerLargeTitle: false }}
+          listeners={{
+            focus: () => analytics.screenViewed({ screen: "archived-medicines", locale }),
+          }}
+        />
       </Stack.Protected>
     </Stack>
   );

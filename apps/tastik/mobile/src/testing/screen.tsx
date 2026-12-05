@@ -1,6 +1,7 @@
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
+import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { createTastikQueryClient, TastikClientProvider, useLists } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
@@ -25,10 +26,12 @@ export function useTestScreen() {
       locale = "en",
       signedOut = false,
       before,
+      speech: speechOptions = {},
       ...options
     }: Omit<LocalTastikClientOptions, "signedIn"> & {
       locale?: Locale;
       signedOut?: boolean;
+      speech?: LocalSpeechOptions;
       before?: (client: LocalClient) => Promise<void>;
     } = {},
   ) {
@@ -38,7 +41,9 @@ export function useTestScreen() {
     const analytics = createLocalAnalytics(createAnalytics);
     const purchases = createLocalPurchases({ locale, onBought: client.subscribe });
     const files = createLocalFiles();
+    const speech = createLocalSpeech(speechOptions);
     const integrations = {
+      speech: speech.speech,
       analytics: analytics.analytics,
       reporting: createLocalErrorReporting(errorContextSchema).reporting,
       haptics: createLocalHaptics().haptics,
@@ -56,7 +61,7 @@ export function useTestScreen() {
         </IntegrationsProvider>
       </LanguageProvider>,
     );
-    return { client, analytics, purchases, files };
+    return { client, analytics, purchases, files, speech };
   }
 
   return { show };

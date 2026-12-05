@@ -5,6 +5,7 @@ import { createTastikClient, type TastikClient } from "@tastik/client";
 declare global {
   interface Window {
     __tastikLastEmail?: (email: string, kind: AccountEmailKind) => string | undefined;
+    __tastikAi?: (...answers: unknown[]) => void;
     tastikDesktop?: { session: SessionStore; onOpen: (listener: (path: string) => void) => void };
   }
 }
@@ -20,6 +21,7 @@ export async function startClient(): Promise<{
     const { createLocalTastikClient } = await import("@tastik/client/local");
     const client = createLocalTastikClient();
     window.__tastikLastEmail = (email, kind) => client.lastEmail(email, kind)?.link;
+    window.__tastikAi = (...answers) => client.ai.answer(...answers);
     return { client, subscribe: client.subscribe, keepsData: false };
   }
   const desktop = window.tastikDesktop;

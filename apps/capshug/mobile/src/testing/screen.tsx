@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { createAnalytics } from "../integrations/analytics/events.ts";
 import { createLocalPhotos } from "../integrations/photo-picker/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
+import { createLocalSharing } from "../integrations/share/local.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
 export function useTestScreen() {
@@ -40,11 +41,13 @@ export function useTestScreen() {
     const analytics = createLocalAnalytics(createAnalytics);
     const speech = createLocalSpeech(speechOptions);
     const photos = createLocalPhotos();
+    const sharing = createLocalSharing();
     const integrations = {
       analytics: analytics.analytics,
       reporting: createLocalErrorReporting(errorContextSchema).reporting,
       speech: speech.speech,
       photos: photos.photos,
+      sharing: sharing.sharing,
     };
     render(
       <LanguageProvider locale={locale}>
@@ -57,7 +60,7 @@ export function useTestScreen() {
         </IntegrationsProvider>
       </LanguageProvider>,
     );
-    return { client, analytics, speech, photos };
+    return { client, analytics, speech, photos, shared: sharing.shared };
   }
 
   return { show, leave: () => render(null) };

@@ -1,4 +1,5 @@
 import {
+  hasThumbnail,
   attachmentNameSchema,
   attachmentSchema,
   attachmentTypeSchema,
@@ -65,6 +66,12 @@ import {
   type MoveItem,
   type UpdateItem,
   type UpdateList,
+  normalizeV4Import,
+  v4ImportPayloadSchema,
+  v4ImportReceiptSchema,
+  v4ImportResultSchema,
+  type V4ImportPayload,
+  type V4ImportReceipt,
 } from "@tastik/contracts";
 import type { z } from "zod";
 import { monthlyResetAt, usageMonth } from "@quintal/ai/contracts";
@@ -76,7 +83,7 @@ import { tastikAccount } from "../../account/setup.ts";
 import {
   localSubscription,
   type LocalSubscriptionOptions,
-} from "../../subscription/adapters/local.ts";
+} from "@quintal/subscriptions/client/local";
 import {
   bulkChanged,
   convertedRecord,
@@ -240,6 +247,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   const aiRequestsPerMonth = options.limits?.aiRequestsPerMonth ?? limits.aiRequestsPerMonth;
   const world = options.world ?? createLocalTastikWorld();
   const preferencesByAccount = new Map<string, AccountPreferences>();
+  const v4Imports = new Map<string, V4ImportReceipt>();
   const nextCall = new Map<Operation, () => Promise<void>>();
 
   function setNext(operation: Operation, action: () => Promise<void>) {
@@ -258,7 +266,11 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     { ...tastikAccount, origin: "http://tastik.local" },
     runNext,
   );
-  const subscription = localSubscription(options, runNext, () => account.requireAccount());
+  const subscription = localSubscription(options, {
+    refused: (status, error) => new TastikApiError(status, { error }),
+    runNext,
+    requireAccount: () => account.requireAccount(),
+  });
 
   function signedIn(): Person {
     const person = account.signedInAccount();
@@ -568,6 +580,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       }
       world.people.delete(me.id);
       preferencesByAccount.delete(me.id);
+      v4Imports.delete(me.id);
       for (const usage of world.ai.used.keys()) {
         if (usage.startsWith(JSON.stringify([me.id]).slice(0, -1))) world.ai.used.delete(usage);
       }
@@ -588,6 +601,50 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     failNext(operation: Operation, error: Error) {
       setNext(operation, () => Promise.reject(error));
+    },
+    async v4ImportReceipt(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      const me = await begin("v4ImportReceipt");
+      stopIfAborted(signal);
+      const receipt = v4Imports.get(me.id);
+      return receipt ? checked(v4ImportReceiptSchema, receipt) : null;
+    },
+    async importV4Data(input: V4ImportPayload) {
+      const me = await begin("importV4Data");
+      const plan = normalizeV4Import(parse(v4ImportPayloadSchema, input));
+      const first = v4Imports.get(me.id);
+      if (first) return checked(v4ImportResultSchema, { ...first, alreadyImported: true });
+      if (ownedCount(me) + plan.lists.length > listsPerAccount) fail(409, "list_limit_reached");
+      const imported = plan.lists.map(({ preferences, tags: names, items, ...settings }) => {
+        const id = newId();
+        const tags = names.map((name) => ({ id: newId(), name }));
+        const records = items.map(({ tag, ...item }) =>
+          recordOf({
+            ...item,
+            id: newId(),
+            listId: id,
+            tagId: tag === null ? null : (tags[tag]?.id ?? null),
+            addedBy: me.id,
+            version: 1,
+          }),
+        );
+        const list: StoredList = {
+          ...settings,
+          id,
+          owner: me.id,
+          editors: [],
+          invitations: [],
+          attachments: [],
+          preferences: { [me.id]: preferences },
+          tags,
+          records,
+        };
+        return list;
+      });
+      const receipt = { importedAt: now(), ...plan.counts };
+      world.lists = [...imported.reverse(), ...world.lists];
+      v4Imports.set(me.id, receipt);
+      return checked(v4ImportResultSchema, { ...receipt, alreadyImported: false });
     },
     async listLists(signal?: AbortSignal) {
       stopIfAborted(signal);
@@ -1079,6 +1136,20 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       stopIfAborted(signal);
       const { fileKey } = findAttachment(findList(me, listId), itemId, attachmentId);
       return world.files.get(fileKey) ?? fail(404, "attachment_not_found");
+    },
+    async attachmentThumbnail(
+      listId: string,
+      itemId: string,
+      attachmentId: string,
+      signal?: AbortSignal,
+    ) {
+      stopIfAborted(signal);
+      const me = await begin("attachmentThumbnail");
+      stopIfAborted(signal);
+      const attachment = findAttachment(findList(me, listId), itemId, attachmentId);
+      const file = world.files.get(attachment.fileKey);
+      if (!hasThumbnail(attachment) || file === undefined) fail(404, "attachment_not_found");
+      return file;
     },
     async deleteAttachment(listId: string, itemId: string, attachmentId: string) {
       const me = await beginListChange("deleteAttachment");

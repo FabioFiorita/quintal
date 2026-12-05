@@ -26,7 +26,7 @@ import {
 } from "../../ui/dialog.tsx";
 import { XIcon } from "../../ui/icons.ts";
 import { Button } from "@quintal/ui/shadcn/button";
-import { TextField } from "../../ui/text-field.tsx";
+import { TextField } from "@quintal/ui/web";
 
 export function Members({ list }: { list: ListDetail }) {
   const { t } = useLanguage();

@@ -5,6 +5,7 @@ import { createApp, desktopOrigin } from "./src/app.ts";
 import { accountStore, createAuth, type AccountEmail } from "@quintal/auth/server";
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
+import { importStore } from "./src/features/imports/store.ts";
 import { listStore } from "./src/features/lists/store.ts";
 import { localListRooms } from "./src/features/live/local-rooms.ts";
 import type { InvitationEmail } from "./src/features/sharing/domain.ts";
@@ -12,6 +13,7 @@ import { invitationEmails } from "./src/features/sharing/email.ts";
 import { sharingStore } from "./src/features/sharing/store.ts";
 import type { Email } from "@quintal/email";
 import { r2Files } from "./src/features/attachments/files.ts";
+import { cloudflareThumbnails } from "./src/features/attachments/thumbnails.ts";
 import { attachmentStore } from "./src/features/attachments/store.ts";
 import { removeDeletedFiles } from "./src/features/attachments/job.ts";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
@@ -83,9 +85,11 @@ export async function createTestApp(
       auth,
       allowAuthAttempt: rateLimits.allowAuthAttempt,
       lists,
+      imports: importStore(db),
       sharing: sharingStore(db),
       sendInvitation,
       attachments: attachmentStore(db),
+      thumbnails: cloudflareThumbnails(database.env.IMAGES),
       files: r2Files(bucketInNode(database.env.FILES)),
       now,
       accountId: auth.accountId,
@@ -104,6 +108,7 @@ export async function createTestApp(
       blocked: rateLimits.blocked,
       store,
       lists,
+      imports: dependencies.imports,
       ai,
       roomEvents: live.events,
       openLiveSocket: live.open,
@@ -121,7 +126,8 @@ export async function createTestApp(
           | "list_members"
           | "list_invitations"
           | "attachments"
-          | "ai_usage",
+          | "ai_usage"
+          | "v4_imports",
       ) {
         return database.rowsIn(table);
       },

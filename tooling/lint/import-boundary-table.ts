@@ -115,6 +115,14 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
+    unless: { files: "apps/*/mobile/src/integrations/{files,share}/expo.ts" },
+    mode: "deny",
+    modules: /^expo-(?:file-system|sharing)(?:\/|$)/,
+    message:
+      "Only a phone app's src/integrations/files/expo.ts or src/integrations/share/expo.ts imports expo-file-system or expo-sharing. Screens share a file through the integrations (files.share or sharing.share), so the local adapter records what was shared in tests and the app clears its cached copies on start.",
+  },
+  {
+    files: "**/*",
     unless: { files: "packages/api/src/mobile/offline.ts" },
     mode: "deny",
     modules: /^expo-network(?:\/|$)/,
@@ -171,11 +179,11 @@ export const importBoundaries: readonly Boundary[] = [
       "A shared package's server entry runs only in apps/*/server, like the product's own server. Import its contracts entry, like @quintal/auth/contracts, and call the server through the product's client.",
   },
   {
-    files: `packages/*/src/{contracts,client,mobile}/**/${source}`,
+    files: `packages/*/src/{contracts,client,mobile,web}/**/${source}`,
     mode: "deny",
     modules: /^(?:\.\.\/)+server(?:\/|$)|^@quintal\/[^/]+\/server(?:\/|$)/,
     message:
-      "Apps import the contracts, client and mobile entries, so they can't reach server code, which would ship server secrets and Node-only modules to phones and browsers. Keep what both sides need in src/contracts and import it from src/server, src/client and src/mobile.",
+      "Apps import the contracts, client, mobile and web entries, so they can't reach server code, which would ship server secrets and Node-only modules to phones and browsers. Keep what both sides need in src/contracts and import it from src/server, src/client, src/mobile and src/web.",
   },
   {
     files: "**/*",
@@ -183,7 +191,29 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^@quintal\/[^/]+\/mobile(?:\/|$)/,
     message:
-      "A shared package's mobile entry, like @quintal/auth/mobile, holds React Native screens and parts, so only phone apps (apps/*/mobile) and other shared phone code use it. Web and desktop use their own screens, and servers and clients stay free of React Native.",
+      "A shared package's mobile entry, like @quintal/auth/mobile, holds React Native screens and parts, so only phone apps (apps/*/mobile) and other shared phone code use it. Web apps use the package's web entry, like @quintal/auth/web, and servers and clients stay free of React Native.",
+  },
+  {
+    files: "**/*",
+    unless: { files: `{${browser},packages/*/src/web}/**` },
+    mode: "deny",
+    modules: /^@quintal\/[^/]+\/web(?:\/|$)/,
+    message:
+      "A shared package's web entry, like @quintal/auth/web or @quintal/ui/web, holds DOM screens and parts built on @quintal/ui/shadcn, so only web apps and sites (apps/*/web, apps/*/site) and other shared web code use it. Phone apps use the package's mobile entry, and servers, clients and contracts stay free of the DOM.",
+  },
+  {
+    files: `packages/*/src/web/**/${source}`,
+    mode: "deny",
+    modules: /^(?:\.\.\/)+mobile(?:\/|$)|^(?:react-native|expo)(?:-[^/]+)?(?:\/|$)|^@expo\//,
+    message:
+      "A shared package's src/web runs in browsers, so it imports neither React Native, Expo nor the package's src/mobile. Put what both platforms need, like the wording and mutation types in src/client/screen-product.ts, in src/client or src/contracts and import it from both.",
+  },
+  {
+    files: `packages/*/src/{contracts,client,mobile}/**/${source}`,
+    mode: "deny",
+    modules: /^(?:\.\.\/)+web(?:\/|$)/,
+    message:
+      "A shared package's src/contracts, src/client and src/mobile run on phones, so they never import the package's src/web, which holds DOM screens. Put what both platforms need in src/client or src/contracts and import it from both.",
   },
   {
     files: `{apps/*/mobile,packages/*/src/mobile}/**/${source}`,
@@ -251,7 +281,7 @@ export const importBoundaries: readonly Boundary[] = [
     unless: { files: "apps/*/mobile/{src/ui/**,metro.config.cjs}" },
     mode: "deny",
     modules:
-      /^(?:@expo\/ui|@quintal\/ui|@react-native-community\/datetimepicker|nativewind|uniwind|react-native-reorderable-list|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
+      /^(?:@expo\/ui|@quintal\/ui|@react-native-community\/datetimepicker|nativewind|uniwind|react-native-reorderable-list|react-native-svg|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
     message:
       "Import the mobile app's components from src/ui, which re-exports the shared parts from @quintal/ui/mobile. Only src/ui may import UI vendors.",
   },

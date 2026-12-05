@@ -7,6 +7,13 @@ vi.mock("expo-image-picker", () => ({}));
 vi.mock("expo-speech-recognition", () => ({
   ExpoSpeechRecognitionModule: { isRecognitionAvailable: () => true },
 }));
+vi.mock("expo-file-system", () => ({
+  Directory: class {
+    exists = false;
+  },
+  Paths: { cache: "file:///cache" },
+}));
+vi.mock("expo-sharing", () => ({}));
 
 afterEach(() => {
   vi.unstubAllGlobals();

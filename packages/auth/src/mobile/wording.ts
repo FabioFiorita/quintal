@@ -1,4 +1,4 @@
-import type { UseMutationResult } from "@tanstack/react-query";
+import type { AccountScreenValues, ScreenProduct } from "../client/screen-product.ts";
 
 export type AccountScreenKey =
   | "account.cancel"
@@ -55,29 +55,6 @@ export type AccountScreenKey =
   | "twoStep.turnOff"
   | "twoStep.turnOn";
 
-export type AccountScreenValues = {
-  email: string;
-  key: string;
-};
-
 export type TranslateAccountScreen = (key: AccountScreenKey, values: AccountScreenValues) => string;
 
-export interface AccountFailure {
-  code: string | undefined;
-  message: string;
-}
-
-export interface AccountScreenProduct {
-  translate: TranslateAccountScreen;
-  failure: (error: unknown) => AccountFailure;
-}
-
-export type AccountMutation<Input, Output = unknown> = Pick<
-  UseMutationResult<Output, Error, Input>,
-  "mutate" | "isPending" | "isSuccess"
->;
-
-export function wordsFor({ translate }: AccountScreenProduct) {
-  return (key: AccountScreenKey, values: Partial<AccountScreenValues> = {}) =>
-    translate(key, { email: "", key: "", ...values });
-}
+export type AccountScreenProduct = ScreenProduct<AccountScreenKey>;

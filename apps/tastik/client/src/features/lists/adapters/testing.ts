@@ -15,6 +15,13 @@ import type { TastikClientSources } from "./local.ts";
 
 export { testFileTransport, type FileServer } from "./file-transport-testing.ts";
 
+export const onePixelPng = Uint8Array.from(
+  atob(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+  ),
+  (character) => character.charCodeAt(0),
+);
+
 export const testLimits = {
   listsPerAccount: 5,
   itemsPerList: 5,

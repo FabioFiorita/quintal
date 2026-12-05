@@ -1,5 +1,6 @@
 import { useDraftMedicines, useIsOffline, useNewId } from "@capshug/client";
 import type { DraftMedicines } from "@capshug/contracts";
+import { useDictation } from "@quintal/integrations/speech/dictation";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
@@ -12,7 +13,6 @@ import {
   OfflineNote,
   Text,
   TextField,
-  useDictation,
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
@@ -67,7 +67,7 @@ export function AiAddScreen() {
   function listen() {
     setNotice(undefined);
     draftMedicines.reset();
-    void dictation.start(setSentence);
+    dictation.start(setSentence);
   }
 
   if (review !== null) {
@@ -136,7 +136,7 @@ export function AiAddScreen() {
               {dictation.listening ? (
                 <IconButton icon="stop" label={t("aiAdd.stopListening")} onPress={dictation.stop} />
               ) : (
-                <IconButton icon="microphone" label={t("aiAdd.speak")} onPress={listen} />
+                <IconButton icon="mic" label={t("aiAdd.speak")} onPress={listen} />
               )}
             </View>
           ) : null}

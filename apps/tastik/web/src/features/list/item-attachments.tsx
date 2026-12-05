@@ -1,16 +1,16 @@
 import {
   attachmentFileQueryOptions,
   attachmentsOf,
-  isImage,
   TastikOfflineError,
   useAttachmentFile,
+  useAttachmentThumbnail,
   useAttachFiles,
   useDeleteAttachment,
   useSession,
   type AttachProblem,
   useTastikClient,
 } from "@tastik/client";
-import type { Attachment, ListDetail } from "@tastik/contracts";
+import { isImage, type Attachment, type ListDetail } from "@tastik/contracts";
 import { fileSizes, type Translate } from "@tastik/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
@@ -135,13 +135,13 @@ export function ItemAttachments({
             return (
               <li
                 key={attachment.id}
-                className="flex min-h-12 animate-arrive items-center gap-2 rounded-md border py-1 pr-1 pl-2.5"
+                className="flex min-h-12 animate-arrive items-center gap-2.5 rounded-md border p-1"
               >
-                {image ? (
-                  <ImageIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                ) : (
-                  <FileIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                )}
+                <AttachmentPreview
+                  listId={list.id}
+                  attachment={attachment}
+                  onOpen={() => setViewing(attachment)}
+                />
                 <div className="grid min-w-0 flex-1">
                   {image ? (
                     <button
@@ -155,7 +155,7 @@ export function ItemAttachments({
                   ) : (
                     <span className="truncate text-sm">{attachment.name}</span>
                   )}
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span className="text-xs text-pretty text-muted-foreground">
                     {details.join(" · ")}
                   </span>
                 </div>
@@ -183,9 +183,11 @@ export function ItemAttachments({
           {files.adding.map((entry) => (
             <li
               key={entry.id}
-              className="flex min-h-12 items-center gap-2 rounded-md border border-dashed py-1 pr-1 pl-2.5 text-sm text-muted-foreground"
+              className="flex min-h-12 items-center gap-2.5 rounded-md border border-dashed p-1 text-sm text-muted-foreground"
             >
-              <LoaderCircleIcon className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+              <span className={previewFrame}>
+                <LoaderCircleIcon className="size-4 animate-spin" aria-hidden="true" />
+              </span>
               <span className="truncate">{t("attachments.adding", { name: entry.name })}</span>
             </li>
           ))}
@@ -208,6 +210,49 @@ export function ItemAttachments({
         />
       )}
     </section>
+  );
+}
+
+const previewFrame =
+  "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-muted text-muted-foreground";
+
+function AttachmentPreview({
+  listId,
+  attachment,
+  onOpen,
+}: {
+  listId: string;
+  attachment: Attachment;
+  onOpen: () => void;
+}) {
+  const thumbnail = useAttachmentThumbnail(listId, attachment);
+  const url = useObjectUrl(thumbnail.data);
+  const [broken, setBroken] = useState(false);
+  const image = isImage(attachment);
+  const Icon = image ? ImageIcon : FileIcon;
+  const preview =
+    url === undefined || broken ? (
+      <Icon className="size-4" aria-hidden="true" />
+    ) : (
+      <img
+        src={url}
+        alt=""
+        draggable={false}
+        onError={() => setBroken(true)}
+        className="size-full object-cover"
+      />
+    );
+  if (!image) return <span className={previewFrame}>{preview}</span>;
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-hidden="true"
+      onClick={onOpen}
+      className={`${previewFrame} cursor-zoom-in`}
+    >
+      {preview}
+    </button>
   );
 }
 

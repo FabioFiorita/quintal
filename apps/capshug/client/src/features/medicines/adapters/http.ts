@@ -1,5 +1,7 @@
 import {
   apiErrorSchema,
+  deviceSchema,
+  devicesSchema,
   doseChangesSchema,
   historySchema,
   medicineDraftsSchema,
@@ -10,13 +12,16 @@ import {
   todaySchema,
   type CourseEnd,
   type CreateMedicine,
+  type AlarmCoverage,
   type DoseVersions,
   type DraftMedicines,
   type EditDose,
   type EditRefill,
   type PauseMedicine,
+  type RegisterDevice,
   type ReportPdfQuery,
   type ReportQuery,
+  type SnoozeDoses,
   type StockMovementInput,
   type TakeAsNeeded,
   type TakeDoses,
@@ -25,6 +30,7 @@ import {
 import type { CapshugApp } from "@capshug/server";
 import { responseReader } from "@quintal/api/client";
 import { accountFetch, httpAccount, type SessionStore } from "@quintal/auth/client";
+import { subscriptionManagementSchema, subscriptionSchema } from "@quintal/subscriptions/contracts";
 import { hc } from "hono/client";
 import type { CapshugClient } from "../../../client.ts";
 import { CapshugApiError, CapshugContractError } from "../../../errors.ts";
@@ -51,13 +57,23 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     appOrigin: options.appOrigin,
   });
   const api = hc<CapshugApp>(baseUrl, { fetch: request }).api;
-  const { medicines, doses } = api;
+  const { medicines, doses, subscription, devices } = api;
+  const device = devices[":deviceId"];
   const medicine = medicines[":medicineId"];
   const refill = api.refills[":refillId"];
   const param = (medicineId: string) => ({ param: { medicineId } });
   return {
     ...httpAccount({ baseUrl, fetch: request, session: options.session, product: capshugAccount }),
     newId: options.newId,
+    async subscription(signal?: AbortSignal) {
+      return read(await subscription.$get(undefined, { init: { signal } }), subscriptionSchema);
+    },
+    async subscriptionManagement(signal?: AbortSignal) {
+      return read(
+        await subscription.management.$get(undefined, { init: { signal } }),
+        subscriptionManagementSchema,
+      );
+    },
     async listMedicines(signal?: AbortSignal) {
       return read(await medicines.$get(undefined, { init: { signal } }), medicinesSchema);
     },
@@ -115,6 +131,9 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     async undoDoses(input: DoseVersions) {
       return read(await doses.undo.$post({ json: input }), doseChangesSchema);
     },
+    async snoozeDoses(input: SnoozeDoses) {
+      return read(await doses.snooze.$post({ json: input }), doseChangesSchema);
+    },
     async takeAsNeeded(medicineId: string, input: TakeAsNeeded) {
       return read(
         await medicine.doses.$post({ ...param(medicineId), json: input }),
@@ -150,6 +169,18 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
         throw new CapshugContractError(response.status, new Error(`Expected a PDF, got ${type}`));
       }
       return new Uint8Array(await response.arrayBuffer());
+    },
+    async listDevices(signal?: AbortSignal) {
+      return read(await devices.$get(undefined, { init: { signal } }), devicesSchema);
+    },
+    async registerDevice(input: RegisterDevice) {
+      return read(await devices.$post({ json: input }), deviceSchema);
+    },
+    async removeDevice(deviceId: string) {
+      await empty(await device.$delete({ param: { deviceId } }));
+    },
+    async reportAlarmCoverage(deviceId: string, input: AlarmCoverage) {
+      await empty(await device.alarms.$put({ param: { deviceId }, json: input }));
     },
   };
 }

@@ -16,12 +16,17 @@ const route = createRoute({
     200: medicineResponse("Medicine back from the archive with its schedules"),
     400: errorResponses[400],
     401: errorResponses[401],
+    402: errorResponses[402],
     404: errorResponses[404],
     429: errorResponses[429],
+    503: errorResponses[503],
   },
 });
 
 export const restoreMedicineRoute = medicineRoutes().openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
-  return context.json(await restoreMedicine(await medicinesContext(context), medicineId), 200);
+  return context.json(
+    await restoreMedicine(await medicinesContext(context, "change"), medicineId),
+    200,
+  );
 });

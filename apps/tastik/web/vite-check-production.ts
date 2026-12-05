@@ -10,6 +10,7 @@ const analyticsAndErrorsInThePage = [
   ...resolveEntries(["@quintal/integrations/error-reporting/local"]),
 ];
 const localPurchases = resolveAll(["./src/integrations/purchases/local.ts"]);
+const localSpeech = resolveEntries(["@quintal/integrations/speech/local"]);
 const postHog = resolveAll([
   "./src/integrations/analytics/posthog.ts",
   "./src/integrations/error-reporting/posthog.ts",
@@ -37,9 +38,9 @@ function refusedIntegrations(env: Record<string, string | undefined>): string[] 
     case "local":
       return [];
     case "development":
-      return [...postHog, ...localPurchases];
+      return [...postHog, ...localPurchases, ...localSpeech];
     default:
-      return [...analyticsAndErrorsInThePage, ...localPurchases];
+      return [...analyticsAndErrorsInThePage, ...localPurchases, ...localSpeech];
   }
 }
 
@@ -84,7 +85,7 @@ export function checkProductionBuild(): Plugin {
     generateBundle(_options, bundle) {
       for (const path of misplacedModulesIn(bundle as Record<string, RenderedChunk>, env)) {
         this.error(
-          `The build contains ${path}, which doesn't belong in it. Production builds send analytics and errors to PostHog, development builds (VITE_TASTIK_INTEGRATIONS=development) keep them in the page, and both sell through RevenueCat and keep lists on the server; build with VITE_TASTIK_INTEGRATIONS=local or VITE_TASTIK_API=local only to verify locally.`,
+          `The build contains ${path}, which doesn't belong in it. Production builds send analytics and errors to PostHog, development builds (VITE_TASTIK_INTEGRATIONS=development) keep them in the page, and both sell through RevenueCat, dictate with the browser's speech recognition and keep lists on the server; build with VITE_TASTIK_INTEGRATIONS=local or VITE_TASTIK_API=local only to verify locally.`,
         );
       }
     },

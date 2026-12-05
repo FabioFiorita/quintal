@@ -1,6 +1,6 @@
 import { TastikApiError, TastikOfflineError } from "@tastik/client";
 import { limits, nameSchema } from "@tastik/contracts";
-import type { Translate } from "@tastik/i18n";
+import { resetDays, type Locale, type Translate } from "@tastik/i18n";
 
 export function problemMessage(
   t: Translate,
@@ -67,6 +67,20 @@ export function problemMessage(
     default:
       return t(fallback);
   }
+}
+
+export function aiProblemMessage(
+  t: Translate,
+  locale: Locale,
+  error: unknown,
+  modelFailed: "lists.describeFailed" | "lists.saveFailure" = "lists.saveFailure",
+): string {
+  const body = error instanceof TastikApiError ? error.body : undefined;
+  if (body?.error === "ai_limit_reached") {
+    return t("ai.limitReached", { date: resetDays(locale)(body.resetsAt) });
+  }
+  if (body?.error === "ai_failed") return t(modelFailed);
+  return problemMessage(t, error, "lists.saveFailure");
 }
 
 export function validName(value: string): string | undefined {

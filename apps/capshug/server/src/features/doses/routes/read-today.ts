@@ -20,5 +20,5 @@ const route = createRoute({
 
 export const readTodayRoute = medicineRoutes().openapi(route, async (context) => {
   const { date } = context.req.valid("query");
-  return context.json(await readToday(await medicinesContext(context), date), 200);
+  return context.json(await readToday(await medicinesContext(context, "read"), date), 200);
 });

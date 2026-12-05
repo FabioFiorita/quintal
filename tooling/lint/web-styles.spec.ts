@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   isWebStylePath,
+  sharedSourceMessage,
   stylesheetProblems,
   templateProblems,
   webStyleMessage,
@@ -52,6 +53,10 @@ const entry = `@layer ui-sdk;
 }
 `;
 
+const webEntry = `${entry}
+@source "../../../../packages/*/src/web/**/*.tsx";
+`;
+
 describe("web styles", () => {
   test("accept the Tailwind entry with tokens, fonts and @apply base rules", () => {
     expect(stylesheetProblems("apps/tastik/site/src/styles/site.css", entry)).toEqual([]);
@@ -82,6 +87,27 @@ describe("web styles", () => {
     expect(webStyleMessage).toMatch(/Tailwind classes and theme tokens/);
   });
 
+  test("require a web app's entry to scan the shared web screens in packages", () => {
+    const source = "../../../../packages/*/src/web/**/*.tsx";
+    expect(stylesheetProblems("apps/tastik/web/src/theme.css", webEntry)).toEqual([]);
+    expect(stylesheetProblems("apps/tastik/web/src/theme.css", entry)).toEqual([
+      { path: "apps/tastik/web/src/theme.css", line: 1, message: sharedSourceMessage(source) },
+    ]);
+    const folderOnly = entry.replace(
+      '@import "tailwindcss";',
+      '@import "tailwindcss";\n@source "../../../../packages/*/src/web";',
+    );
+    expect(stylesheetProblems("apps/tastik/web/src/theme.css", folderOnly)).toHaveLength(1);
+    expect(stylesheetProblems("apps/capshug/web/src/styles/app.css", webEntry)).toEqual([
+      {
+        path: "apps/capshug/web/src/styles/app.css",
+        line: 1,
+        message: sharedSourceMessage("../../../../../packages/*/src/web/**/*.tsx"),
+      },
+    ]);
+    expect(stylesheetProblems("apps/tastik/site/src/styles/site.css", entry)).toEqual([]);
+  });
+
   test("reject a stylesheet that does not import Tailwind, such as plain CSS for a page", () => {
     expect(
       stylesheetProblems(
@@ -103,7 +129,7 @@ describe("web styles", () => {
     const problems = webStyleProblems([
       { path: "apps/tastik/site/src/styles/site.css", source: entry },
       { path: "apps/tastik/site/src/styles/extra.css", source: entry },
-      { path: "apps/hello/web/src/styles.css", source: entry },
+      { path: "apps/hello/site/src/styles.css", source: entry },
     ]);
     expect(problems.map((problem) => problem.path)).toEqual([
       "apps/tastik/site/src/styles/extra.css",
@@ -146,7 +172,7 @@ const color = "#0f5f43";
   });
 
   test("reject an entry that defines animations without turning them off for reduced motion", () => {
-    const withoutReducedMotion = entry.replace(
+    const withoutReducedMotion = webEntry.replace(
       /\n  @media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n  \}\n/,
       "\n",
     );

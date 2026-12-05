@@ -1,12 +1,16 @@
+import type { SpeechRecognition } from "@quintal/integrations/speech";
+import type { LocalSpeechReply } from "@quintal/integrations/speech/local";
 import type { Locale } from "@tastik/i18n";
 import type { Analytics } from "./analytics/events.ts";
 import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
 import type { Purchases } from "./purchases/plans.ts";
+import { browserSpeech } from "./speech.ts";
 
 export interface Integrations {
   analytics: Analytics;
   reporting: ErrorReporting;
   purchases: Purchases;
+  speech: SpeechRecognition;
 }
 
 declare global {
@@ -16,6 +20,7 @@ declare global {
       errors: () => unknown[];
       purchases?: () => unknown[];
       nextPurchase?: (outcome: "bought" | "cancelled" | "failed") => void;
+      nextSpeech?: (reply: LocalSpeechReply) => void;
     };
   }
 }
@@ -77,13 +82,25 @@ async function integrationsFor({
   const revenueCatKey = import.meta.env.VITE_REVENUECAT_KEY?.trim() ?? "";
   const integrations = import.meta.env.VITE_TASTIK_INTEGRATIONS;
   if (integrations === "local" || (import.meta.env.DEV && key === "")) {
-    const [{ read, ...inThePage }, { createLocalPurchases }] = await Promise.all([
-      analyticsAndErrorsInThePage(),
-      import("./purchases/local.ts"),
-    ]);
+    const [{ read, ...inThePage }, { createLocalPurchases }, { createLocalSpeech }] =
+      await Promise.all([
+        analyticsAndErrorsInThePage(),
+        import("./purchases/local.ts"),
+        import("@quintal/integrations/speech/local"),
+      ]);
     const local = createLocalPurchases({ locale, onBought: onLocalPurchase });
-    window.__tastik = { ...read, purchases: local.read, nextPurchase: local.nextPurchase };
-    return { ...inThePage, purchases: await revenueCatOr(revenueCatKey, () => local.purchases) };
+    const speech = createLocalSpeech({ supported: window.tastikDesktop === undefined });
+    window.__tastik = {
+      ...read,
+      purchases: local.read,
+      nextPurchase: local.nextPurchase,
+      nextSpeech: (reply) => speech.setReply(reply),
+    };
+    return {
+      ...inThePage,
+      purchases: await revenueCatOr(revenueCatKey, () => local.purchases),
+      speech: speech.speech,
+    };
   }
   if (integrations === "development") {
     const [{ read, ...inThePage }, { createRevenueCatPurchases }] = await Promise.all([
@@ -94,6 +111,7 @@ async function integrationsFor({
     return {
       ...inThePage,
       purchases: createRevenueCatPurchases(requiredRevenueCatKey(revenueCatKey)),
+      speech: browserSpeech(window),
     };
   }
   if (key === "") throw new Error("Set VITE_POSTHOG_KEY when building the web app for release.");
@@ -110,5 +128,6 @@ async function integrationsFor({
     analytics: createPostHogAnalytics(key),
     reporting: createPostHogErrorReporting(key),
     purchases: createRevenueCatPurchases(requiredRevenueCatKey(revenueCatKey)),
+    speech: browserSpeech(window),
   };
 }

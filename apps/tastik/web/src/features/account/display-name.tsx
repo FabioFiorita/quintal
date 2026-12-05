@@ -3,7 +3,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@quintal/ui/shadcn/card";
-import { TextField } from "../../ui/text-field.tsx";
+import { TextField } from "@quintal/ui/web";
 import { accountFailure } from "../sign-in/failure.ts";
 
 export function DisplayNameForm({

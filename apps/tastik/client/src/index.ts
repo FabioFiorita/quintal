@@ -4,11 +4,12 @@ export {
   attachmentBadge,
   attachmentFileQueryOptions,
   attachmentsOf,
+  attachmentThumbnailQueryOptions,
   deleteAttachmentMutationOptions,
-  isImage,
   useAddAttachment,
   useAttachFiles,
   useAttachmentFile,
+  useAttachmentThumbnail,
   useDeleteAttachment,
   type AddAttachmentVariables,
   type AttachProblem,
@@ -98,6 +99,7 @@ export {
   type TagSection,
 } from "./features/lists/items.ts";
 export { placement, type Placement } from "./features/lists/manual-order.ts";
+export { listAsMarkdown, type MarkdownWording } from "./features/lists/markdown.ts";
 export {
   createTagMutationOptions,
   deleteTagMutationOptions,
@@ -188,3 +190,8 @@ export {
   useSubscription,
   useSubscriptionManagement,
 } from "./features/subscription/subscription.ts";
+export { importV4DataMutationOptions, useImportV4Data } from "./features/imports/import-v4-data.ts";
+export {
+  useV4ImportReceipt,
+  v4ImportReceiptQueryOptions,
+} from "./features/imports/v4-import-receipt.ts";

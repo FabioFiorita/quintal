@@ -1,17 +1,11 @@
 import { limits } from "@tastik/contracts";
+import { onePixelPng } from "@tastik/client/testing";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
 import { EditItemScreen } from "./screen.tsx";
-
-const onePixelPng = Uint8Array.from(
-  atob(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
-  ),
-  (character) => character.charCodeAt(0),
-);
 
 const png = () => new Blob([onePixelPng], { type: "image/png" });
 
@@ -112,6 +106,25 @@ describe("files on an item on the phone", () => {
       onePixelPng,
     );
     expect(await text?.file?.text()).toBe("total");
+  });
+
+  test("ATT-5: an image shows its thumbnail, and other files and unreadable images keep their icon", async () => {
+    const { client, ids } = await editItem();
+    for (const [name, file] of [
+      ["dot.png", png()],
+      ["broken.png", new Blob([new Uint8Array(8)], { type: "image/png" })],
+      ["notes.txt", new Blob(["total"], { type: "text/plain" })],
+    ] as const) {
+      await client.addAttachment(ids.list, ids.item, { id: client.newId(), name, file });
+    }
+    const row = (name: string) => page.getByRole("button", { name: `Open ${name}` }).element();
+    const thumbnail = () => row("dot.png").querySelector("img");
+    await expect.poll(() => thumbnail()?.naturalWidth).toBe(1);
+    expect(thumbnail()?.alt).toBe("");
+    await expect.poll(() => row("broken.png").querySelector("img")).toBeNull();
+    expect(row("broken.png").querySelector("svg")).not.toBeNull();
+    expect(row("notes.txt").querySelector("img")).toBeNull();
+    expect(row("notes.txt").querySelector("svg")).not.toBeNull();
   });
 
   test("ATT-7: deletes a file", async () => {

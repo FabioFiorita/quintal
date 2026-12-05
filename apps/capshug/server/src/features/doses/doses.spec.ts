@@ -246,7 +246,7 @@ test("TOD-11: the scheduled job saves a dose past its window as missed, without 
     rows.slice(0, 2).map(({ localDue, status, nextNotifyAt }) => [localDue, status, nextNotifyAt]),
   ).toEqual([
     ["2026-12-04T08:00", "missed", null],
-    ["2026-12-04T20:00", "pending", "2026-12-04T23:00:00.000Z"],
+    ["2026-12-04T20:00", "pending", "2026-12-04T23:30:00.000Z"],
   ]);
 });
 

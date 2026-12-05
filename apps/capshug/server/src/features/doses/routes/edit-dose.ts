@@ -15,14 +15,16 @@ const route = createRoute({
     ),
     400: errorResponses[400],
     401: errorResponses[401],
+    402: errorResponses[402],
     404: errorResponses[404],
     409: errorResponses[409],
     429: errorResponses[429],
+    503: errorResponses[503],
   },
 });
 
 export const editDoseRoute = medicineRoutes().openapi(route, async (context) => {
   const { doseId } = context.req.valid("param");
   const edit = context.req.valid("json");
-  return context.json(await editDose(await medicinesContext(context), doseId, edit), 200);
+  return context.json(await editDose(await medicinesContext(context, "change"), doseId, edit), 200);
 });

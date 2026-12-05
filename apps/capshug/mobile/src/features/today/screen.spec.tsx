@@ -677,7 +677,7 @@ describe("Capshug's Today screen", () => {
         vi.setSystemTime(at(8, 15));
       },
     });
-    await expect.element(page.getByRole("heading", { name: "Doses perdidas" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Não tomados" })).toBeVisible();
     await expect.element(page.getByText("Era às 06:00")).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Tomei Losartana" })).toBeVisible();
 

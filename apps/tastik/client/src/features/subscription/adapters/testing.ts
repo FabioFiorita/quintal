@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
-import { rejectsWith } from "../../lists/adapters/testing.ts";
+import { onePixelPng, rejectsWith } from "../../lists/adapters/testing.ts";
 
 export interface SubscriptionSetup {
   client: TastikClient;
@@ -80,7 +80,7 @@ export function testTastikSubscription(
       expect((await client.getList(list.id)).items).toMatchObject([{ name: "Socks", done: false }]);
     });
 
-    test("after a subscription lapses, attachments still download but can't be added or deleted", async () => {
+    test("after a subscription lapses, attachments and their previews still download but can't be added or deleted", async () => {
       const { client, subscribe, lapse } = await signedInWithoutSubscription();
       await subscribe();
       const list = await client.createList({ id: client.newId(), name: "Trip", kind: "simple" });
@@ -90,10 +90,18 @@ export function testTastikSubscription(
         name: "ticket.png",
         file: new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
       });
+      const photo = await client.addAttachment(list.id, item.id, {
+        id: client.newId(),
+        name: "photo.png",
+        file: new Blob([onePixelPng], { type: "image/png" }),
+      });
       await lapse();
 
       const file = await client.attachmentFile(list.id, item.id, ticket.id);
       expect([...new Uint8Array(await file.arrayBuffer())]).toEqual([1, 2, 3]);
+      expect((await client.attachmentThumbnail(list.id, item.id, photo.id)).size).toBeGreaterThan(
+        0,
+      );
       await rejectsWith(
         client.addAttachment(list.id, item.id, {
           id: client.newId(),
@@ -108,7 +116,7 @@ export function testTastikSubscription(
         402,
         "subscription_required",
       );
-      expect((await client.getList(list.id)).attachments).toEqual([ticket]);
+      expect((await client.getList(list.id)).attachments).toEqual([ticket, photo]);
     });
 
     test("subscribing lets changes through as soon as the subscription is checked again", async () => {

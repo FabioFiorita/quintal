@@ -14,6 +14,7 @@ const rejected = {
   "mobile/src/features/design.ts": ['import "@expo/ui";', "src/ui"],
   "mobile/src/features/theme.ts": ['import "uniwind";', "src/ui"],
   "mobile/src/features/list/drag.tsx": ['import "react-native-reorderable-list";', "src/ui"],
+  "mobile/src/features/history/charts.tsx": ['import "react-native-svg";', "src/ui"],
   "mobile/src/features/refill/date.tsx": [
     'import "@react-native-community/datetimepicker";',
     "src/ui",
@@ -118,6 +119,8 @@ const rejected = {
     'import "expo-image-picker";',
     "src/integrations/photo-picker/expo.ts",
   ],
+  "mobile/src/features/history/reports.tsx": ['import "expo-sharing";', "share/expo.ts"],
+  "mobile/src/integrations/share/local.ts": ['import "expo-file-system";', "share/expo.ts"],
   "mobile/src/features/lists/screen.tsx": [
     'import "expo-network";',
     "packages/api/src/mobile/offline.ts",
@@ -298,6 +301,22 @@ const rejected = {
     'import "@quintal/ui/mobile";',
     "only phone apps (apps/*/mobile)",
   ],
+  "mobile/src/features/sign-in/web-screen.tsx": [
+    'import { SignInScreen } from "@quintal/auth/web";',
+    "only web apps and sites (apps/*/web, apps/*/site)",
+  ],
+  "server/src/features/accounts/fields.ts": [
+    'import "@quintal/ui/web";',
+    "only web apps and sites (apps/*/web, apps/*/site)",
+  ],
+  "client/src/features/account/web-screens.ts": [
+    'export type { WebAccountScreenProduct } from "@quintal/auth/web";',
+    "only web apps and sites (apps/*/web, apps/*/site)",
+  ],
+  "desktop/src/sign-in.tsx": [
+    'export const load = () => import("@quintal/auth/web");',
+    "only web apps and sites (apps/*/web, apps/*/site)",
+  ],
   "mobile/src/features/lists/empty.tsx": [
     'import { Button } from "@quintal/ui/mobile";',
     "re-exports the shared parts from @quintal/ui/mobile",
@@ -310,6 +329,7 @@ const accepted = {
   "mobile/src/ui/button.ts": 'import "@expo/ui";',
   "mobile/metro.config.cjs": 'require("uniwind/metro");',
   "mobile/src/ui/drag.tsx": 'import "react-native-reorderable-list";',
+  "mobile/src/ui/charts.tsx": 'import "react-native-svg";',
   "mobile/src/ui/date-time-fields.tsx": 'import "@react-native-community/datetimepicker";',
   "web/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',
   "site/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',
@@ -318,7 +338,8 @@ const accepted = {
   "mobile/src/integrations/purchases/revenuecat.ts": 'import "react-native-purchases";',
   "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
   "mobile/src/integrations/photo-picker/expo.ts": 'import "expo-image-picker";',
-  "mobile/src/integrations/files/expo.ts": 'import "expo-image-picker";',
+  "mobile/src/integrations/share/expo.ts": 'import "expo-sharing";',
+  "mobile/src/integrations/files/expo.ts": 'import "expo-file-system"; import "expo-image-picker";',
   "mobile/src/integrations/speech.ts":
     'export { createExpoSpeech } from "@quintal/integrations/speech/mobile";',
   "web/src/integrations/speech.ts":
@@ -380,6 +401,9 @@ const accepted = {
   "server/src/worker-auth.ts": 'export { createAuth } from "@quintal/auth/server";',
   "mobile/src/features/sign-in/screen.tsx": 'export { SignInScreen } from "@quintal/auth/mobile";',
   "mobile/src/ui/index.ts": 'export { Button } from "@quintal/ui/mobile";',
+  "web/src/features/sign-in/screen.tsx": 'export { SignInScreen } from "@quintal/auth/web";',
+  "web/src/features/account/display-name.tsx": 'export { TextField } from "@quintal/ui/web";',
+  "site/src/features/sign-in.tsx": 'export type { AccountPages } from "@quintal/auth/web";',
 };
 
 test("the import boundary table rejects each forbidden import", () => {
@@ -510,6 +534,38 @@ const rejectedInPackages = {
     'export { createWebSpeech } from "@quintal/integrations/speech/web";',
     "only web apps (apps/*/web",
   ],
+  "src/web/sign-in.tsx": [
+    'import { wordsFor } from "../mobile/wording.ts";',
+    "imports neither React Native, Expo nor the package's src/mobile",
+  ],
+  "src/web/testing/screen.tsx": [
+    'import { SignInScreen } from "../../mobile/sign-in.tsx";',
+    "imports neither React Native, Expo nor the package's src/mobile",
+  ],
+  "src/web/field.tsx": [
+    'import { View } from "react-native";',
+    "imports neither React Native, Expo nor the package's src/mobile",
+  ],
+  "src/web/back.tsx": [
+    'import { router } from "expo-router";',
+    "imports neither React Native, Expo nor the package's src/mobile",
+  ],
+  "src/web/session.tsx": [
+    'import { createAuth } from "../server/auth.ts";',
+    "can't reach server code",
+  ],
+  "src/mobile/web-screen.tsx": [
+    'export { SignInScreen } from "../web/sign-in.tsx";',
+    "never import the package's src/web",
+  ],
+  "src/client/web-wording.ts": [
+    'export type { WebAccountScreenKey } from "../web/wording.ts";',
+    "never import the package's src/web",
+  ],
+  "src/mobile/fields.tsx": [
+    'export { TextField } from "@quintal/ui/web";',
+    "only web apps and sites (apps/*/web, apps/*/site)",
+  ],
   "src/server/tanstack.ts": ['import "@tanstack/ai";', "packages/ai/src/server/tanstack.ts"],
   "src/server/generate.ts": [
     'import type { AnyTextAdapter } from "@tanstack/ai";',
@@ -536,6 +592,11 @@ const acceptedInPackages = {
   "src/client/index.ts": 'import "@quintal/auth/contracts";',
   "src/mobile/sign-in.tsx": 'import "../contracts/schemas.ts";',
   "src/mobile/account.tsx": 'export { Button } from "@quintal/ui/mobile";',
+  "src/web/sign-in.tsx": 'export { Button } from "@quintal/ui/shadcn/button";',
+  "src/web/sign-up.tsx": 'export { TextField } from "@quintal/ui/web";',
+  "src/web/problem.tsx": 'export { emailErrorCodes } from "../contracts/schemas.ts";',
+  "src/web/social.tsx": 'export { wordsFor } from "../client/screen-product.ts";',
+  "src/mobile/two-step.tsx": 'export { wordsFor } from "../client/screen-product.ts";',
   "src/error-reporting/reports.ts": 'export { z } from "zod";',
   "src/error-reporting/local.ts": 'export { asError } from "./reports.ts";',
   "src/error-reporting/local.spec.ts": 'export { test } from "vitest";',

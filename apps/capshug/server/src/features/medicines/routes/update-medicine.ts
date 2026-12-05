@@ -18,9 +18,11 @@ const route = createRoute({
     200: medicineResponse("Medicine changed; past schedule revisions are kept"),
     400: errorResponses[400],
     401: errorResponses[401],
+    402: errorResponses[402],
     404: errorResponses[404],
     409: errorResponses[409],
     429: errorResponses[429],
+    503: errorResponses[503],
   },
 });
 
@@ -28,7 +30,7 @@ export const updateMedicineRoute = medicineRoutes().openapi(route, async (contex
   const { medicineId } = context.req.valid("param");
   const changes = context.req.valid("json");
   return context.json(
-    await updateMedicine(await medicinesContext(context), medicineId, changes),
+    await updateMedicine(await medicinesContext(context, "change"), medicineId, changes),
     200,
   );
 });

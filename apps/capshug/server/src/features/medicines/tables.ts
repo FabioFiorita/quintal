@@ -37,10 +37,12 @@ export const people = sqliteTable(
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
     nextPlanAt: text("next_plan_at").notNull().default(planNow),
+    nextDailyNoticeAt: text("next_daily_notice_at").notNull().default(planNow),
   },
   (table) => [
     index("people_account").on(table.accountId),
     index("people_next_plan").on(table.nextPlanAt),
+    index("people_next_daily_notice").on(table.nextDailyNoticeAt),
     uniqueIndex("people_one_self")
       .on(table.accountId)
       .where(sql`${table.isSelf} = 1`),

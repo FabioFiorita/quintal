@@ -7,6 +7,7 @@
     "./contracts": "./src/contracts/index.ts",
     "./server": "./src/server/index.ts",
     "./client": "./src/client/index.ts",
+    "./client/local": "./src/client/local.ts",
     "./mobile": "./src/mobile/index.ts"
   },
   "scripts": {

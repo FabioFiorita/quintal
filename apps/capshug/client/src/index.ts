@@ -6,6 +6,15 @@ export {
   endsSession,
 } from "./errors.ts";
 export { CapshugClientProvider, useCapshugClient, useNewId } from "./provider.ts";
+export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
+export {
+  refreshSubscriptionMutationOptions,
+  subscriptionManagementQueryOptions,
+  subscriptionQueryOptions,
+  useRefreshSubscription,
+  useSubscription,
+  useSubscriptionManagement,
+} from "./features/subscription/subscription.ts";
 export {
   createCapshugClient,
   type CapshugClientOptions,
@@ -75,7 +84,23 @@ export {
   useTakeDoses,
   type TakeDosesVariables,
 } from "./features/doses/take-doses.ts";
+export { snoozeDosesMutationOptions, useSnoozeDoses } from "./features/doses/snooze-doses.ts";
 export { undoDosesMutationOptions, useUndoDoses } from "./features/doses/undo-doses.ts";
+export { devicesQueryOptions, useDevices } from "./features/reminders/devices.ts";
+export { devicesKey } from "./features/reminders/keys.ts";
+export {
+  registerDeviceMutationOptions,
+  useRegisterDevice,
+} from "./features/reminders/register-device.ts";
+export {
+  removeDeviceMutationOptions,
+  useRemoveDevice,
+} from "./features/reminders/remove-device.ts";
+export {
+  reportAlarmCoverageMutationOptions,
+  useReportAlarmCoverage,
+  type ReportAlarmCoverageVariables,
+} from "./features/reminders/report-alarm-coverage.ts";
 export { deleteDosesMutationOptions, useDeleteDoses } from "./features/history/delete-doses.ts";
 export { deleteRefillMutationOptions, useDeleteRefill } from "./features/history/delete-refill.ts";
 export {
@@ -92,6 +117,7 @@ export { historyQueryOptions, useHistory } from "./features/history/history.ts";
 export { historyKey } from "./features/history/keys.ts";
 export { reportKey, reportsKey } from "./features/reports/keys.ts";
 export { reportQueryOptions, useReport } from "./features/reports/report.ts";
+export { reportPdfMutationOptions, useReportPdf } from "./features/reports/report-pdf.ts";
 export {
   deleteAccountMutationOptions,
   useDeleteAccount,

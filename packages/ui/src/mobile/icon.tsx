@@ -15,6 +15,7 @@ import {
   Plus,
   Search,
   Share,
+  Sparkles,
   Square,
   X,
 } from "lucide-react-native";
@@ -32,11 +33,12 @@ const icons = {
   image: withUniwind(Image),
   more: withUniwind(Ellipsis),
   grip: withUniwind(GripVertical),
-  microphone: withUniwind(Mic),
+  mic: withUniwind(Mic),
   minus: withUniwind(Minus),
   plus: withUniwind(Plus),
   search: withUniwind(Search),
   share: withUniwind(Share),
+  smartAdd: withUniwind(Sparkles),
   sort: withUniwind(ArrowUpDown),
   stop: withUniwind(Square),
 } as const;

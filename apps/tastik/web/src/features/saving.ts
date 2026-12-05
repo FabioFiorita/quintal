@@ -1,4 +1,5 @@
 import { TastikApiError, TastikOfflineError } from "@tastik/client";
+import { resetDays, type Locale, type Translate } from "@tastik/i18n";
 
 type SaveFailure =
   | "lists.limitReached"
@@ -51,4 +52,18 @@ export function loadFailure<Fallback extends "lists.loadFailure" | "list.loadFai
 ): Fallback | "subscription.checkFailed" {
   const code = error instanceof TastikApiError ? error.body.error : undefined;
   return code === "subscription_check_failed" ? "subscription.checkFailed" : fallback;
+}
+
+export function aiFailure(
+  t: Translate,
+  locale: Locale,
+  error: unknown,
+  modelFailed: "lists.describeFailed" | "lists.saveFailure" = "lists.saveFailure",
+): string {
+  const body = error instanceof TastikApiError ? error.body : undefined;
+  if (body?.error === "ai_limit_reached") {
+    return t("ai.limitReached", { date: resetDays(locale)(body.resetsAt) });
+  }
+  if (body?.error === "ai_failed") return t(modelFailed);
+  return t(saveFailure(error));
 }

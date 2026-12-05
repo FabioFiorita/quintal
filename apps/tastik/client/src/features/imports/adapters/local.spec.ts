@@ -1,0 +1,38 @@
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
+import { expect, test, vi } from "vitest";
+import { listsQueryOptions } from "../../lists/lists.ts";
+import { createLocalTastikClient } from "../../lists/adapters/local.ts";
+import { importV4DataMutationOptions } from "../import-v4-data.ts";
+import { v4ImportReceiptQueryOptions } from "../v4-import-receipt.ts";
+import { testV4Import, v4Seed } from "./testing.ts";
+
+testV4Import("in-memory v4 import", async (sources) => {
+  const client = createLocalTastikClient({ ...sources, subscribed: false });
+  return { client, subscribe: client.subscribe };
+});
+
+test("importing refreshes the cached receipt and lists", async () => {
+  const client = createLocalTastikClient({ subscribed: false });
+  const queryClient = new QueryClient();
+  const receipt = v4ImportReceiptQueryOptions(client);
+  const lists = listsQueryOptions(client);
+  const watching = [
+    new QueryObserver(queryClient, receipt).subscribe(() => {}),
+    new QueryObserver(queryClient, lists).subscribe(() => {}),
+  ];
+  await vi.waitFor(() => {
+    expect(queryClient.getQueryState(receipt.queryKey)?.status).toBe("success");
+    expect(queryClient.getQueryData(lists.queryKey)).toEqual([]);
+  });
+  expect(queryClient.getQueryData(receipt.queryKey)).toBeNull();
+
+  await queryClient
+    .getMutationCache()
+    .build(queryClient, importV4DataMutationOptions(client))
+    .execute(v4Seed);
+
+  expect(queryClient.getQueryData(receipt.queryKey)).toMatchObject({ listsCount: 4 });
+  expect(queryClient.getQueryData(lists.queryKey)).toHaveLength(4);
+  for (const stop of watching) stop();
+  queryClient.clear();
+});

@@ -1,5 +1,6 @@
-import { useBulkItems } from "@tastik/client";
+import { listAsMarkdown, useBulkItems } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
+import { numbers } from "@tastik/i18n";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
@@ -35,8 +36,9 @@ const wording = {
 } as const;
 
 export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: () => void }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const bulk = useBulkItems();
+  const [copied, setCopied] = useState(false);
   const [asking, setAsking] = useState<{ action: ListWide; open: boolean }>({
     action: "complete",
     open: false,
@@ -44,10 +46,26 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
   const ask = (action: ListWide) => setAsking({ action, open: true });
   const hasAmounts = list.items.some((item) => item.kind === "calculator");
   const shown = asking.action;
+  const copyMarkdown = () => {
+    const markdown = listAsMarkdown(list, {
+      stages: {
+        todo: t("try.stage.todo"),
+        doing: t("try.stage.doing"),
+        done: t("try.stage.done"),
+      },
+      tag: t("copyList.tag"),
+      total: t("try.total"),
+      number: numbers(locale),
+    });
+    navigator.clipboard
+      .writeText(markdown)
+      .then(() => setCopied(true))
+      .catch(() => undefined);
+  };
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu onOpenChange={(open) => (open ? setCopied(false) : undefined)}>
         <DropdownMenuTrigger
           render={<Button variant="ghost" size="icon-sm" aria-label={t("bulk.menu")} />}
         >
@@ -55,6 +73,19 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto">
           <DropdownMenuItem onSelect={onSelect}>{t("bulk.select")}</DropdownMenuItem>
+          <DropdownMenuItem closeOnSelect={false} onSelect={copyMarkdown}>
+            <span className="grid">
+              <span className={`col-start-1 row-start-1 ${copied ? "invisible" : ""}`}>
+                {t("copyList.markdown")}
+              </span>
+              <span
+                aria-live="polite"
+                className={`col-start-1 row-start-1 ${copied ? "" : "invisible"}`}
+              >
+                {t("copyList.copied")}
+              </span>
+            </span>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             disabled={list.doneCount === list.itemCount}

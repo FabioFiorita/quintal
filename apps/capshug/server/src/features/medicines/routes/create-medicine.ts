@@ -21,13 +21,18 @@ const route = createRoute({
     201: medicineResponse("Medicine created with its schedules"),
     400: errorResponses[400],
     401: errorResponses[401],
+    402: errorResponses[402],
     409: errorResponses[409],
     429: errorResponses[429],
+    503: errorResponses[503],
   },
 });
 
 export const createMedicineRoute = medicineRoutes().openapi(route, async (context) => {
   const input = context.req.valid("json");
   const timeZone = context.req.valid("header")[timeZoneHeader];
-  return context.json(await createMedicine(await medicinesContext(context), input, timeZone), 201);
+  return context.json(
+    await createMedicine(await medicinesContext(context, "change"), input, timeZone),
+    201,
+  );
 });

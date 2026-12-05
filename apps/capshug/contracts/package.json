@@ -13,6 +13,7 @@
     "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
+    "@quintal/subscriptions": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
