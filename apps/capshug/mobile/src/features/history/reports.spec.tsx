@@ -141,6 +141,8 @@ describe("Capshug's reports in History", () => {
       .element(chart("Dec 1: 0 on time, 2 late, 0 missed, 0 skipped"))
       .toBeInTheDocument();
     expect(columns()).toHaveLength(7);
+    expect(page.getByText("Nov 28", { exact: true }).elements()).toHaveLength(3);
+    expect(page.getByText("Dec 4", { exact: true }).elements()).toHaveLength(3);
     await expect.element(total(price("en", 5000))).toBeVisible();
     await expect.element(chart(`Losartana: ${price("en", 5000)}`)).toBeInTheDocument();
     await expect.element(total(price("en", 1000, "USD"))).toBeVisible();
@@ -166,6 +168,7 @@ describe("Capshug's reports in History", () => {
       .element(chart("Nov 21 to Nov 27: 2 on time, 0 late, 0 missed, 0 skipped"))
       .toBeInTheDocument();
     expect(columns()).toHaveLength(26);
+    expect(page.getByText("Dec 4", { exact: true }).elements()).toHaveLength(3);
     await button("Year").click();
     await expect
       .element(chart("November 2026: 6 on time, 0 late, 1 missed, 0 skipped"))
@@ -213,9 +216,9 @@ describe("Capshug's reports in History", () => {
   test("HIS-5 and REP-3 in Portuguese: the report reads in Portuguese and shares the Portuguese PDF", async () => {
     const { shared } = await openReports(show, { locale: "pt-BR" });
     await expect
-      .element(chart("10 no horário, 2 com atraso, 1 não tomados, 0 pulados. 77% no horário"))
+      .element(chart("10 no horário, 2 com atraso, 1 não tomadas, 0 puladas. 77% no horário"))
       .toBeVisible();
-    await expect.element(page.getByText("Não tomados", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Não tomadas", { exact: true })).toBeVisible();
     await expect.element(total(price("pt-BR", 5000))).toBeVisible();
     await button("Compartilhar relatório").click();
     await expect.poll(() => shared().map(({ name }) => name)).toEqual(["capshug-relatorio.pdf"]);
@@ -243,6 +246,8 @@ describe("Capshug's reports in History", () => {
     await expect.element(page.getByText("No doses in this period")).toBeVisible();
     await expect.element(button("Year")).toBeVisible();
     await expect.element(button("Share report")).not.toBeInTheDocument();
+    await expect.element(chart("10 doses on time: 0 of 10")).toBeInTheDocument();
+    await expect.element(page.getByText("Next", { exact: true })).not.toBeInTheDocument();
   });
 
   test("a report that fails to load offers Try again", async () => {
@@ -269,5 +274,56 @@ describe("Capshug's reports in History", () => {
       )
       .toBeVisible();
     await expect.element(button("Month")).toBeVisible();
+    await expect
+      .element(page.getByText("Your badges show up when you're back online."))
+      .toBeVisible();
+  });
+
+  test("ACH-5: the earned badges show with the reports, with the next ones and their progress", async () => {
+    await openReports(show);
+    await expect.element(page.getByRole("heading", { name: "Achievements" })).toBeVisible();
+    for (const badge of ["10 doses on time", "3 days in a row on time", "10 doses taken"]) {
+      await expect.element(page.getByText(badge, { exact: true })).toBeVisible();
+    }
+    expect(page.getByText("Earned Dec 4, 2026", { exact: true }).elements()).toHaveLength(3);
+    await expect.element(page.getByText("Next", { exact: true })).toBeVisible();
+    await expect.element(chart("25 doses on time: 12 of 25")).toBeInTheDocument();
+    await expect.element(chart("7 days in a row on time: 3 of 7")).toBeInTheDocument();
+    await expect.element(chart("25 doses taken: 14 of 25")).toBeInTheDocument();
+  });
+
+  test("ACH-5 in Portuguese: the badges read in Portuguese", async () => {
+    await openReports(show, { locale: "pt-BR" });
+    await expect.element(page.getByRole("heading", { name: "Conquistas" })).toBeVisible();
+    await expect.element(page.getByText("10 doses tomadas", { exact: true })).toBeVisible();
+    expect(
+      page.getByText("Conquistada em 4 de dez. de 2026", { exact: true }).elements(),
+    ).toHaveLength(3);
+    await expect.element(chart("7 dias seguidos no horário: 3 de 7")).toBeInTheDocument();
+  });
+
+  test("ACH-5: after the subscription ends, the reports and badges still read", async () => {
+    await openReports(show, {
+      before: async (client) => {
+        await seededDoses(client);
+        client.lapse();
+      },
+    });
+    await expect
+      .element(chart("10 on time, 2 late, 1 missed, 0 skipped. 77% on time"))
+      .toBeVisible();
+    await expect.element(chart("25 doses on time: 12 of 25")).toBeInTheDocument();
+  });
+
+  test("badges that fail to load offer Try again", async () => {
+    await openReports(show, {
+      before: async (client) => {
+        await seededDoses(client);
+        client.failNext("achievements", new Error("connection reset"));
+      },
+    });
+    await expect.element(page.getByText("Your badges didn't load.")).toBeVisible();
+    await button("Try again").click();
+    await expect.element(chart("25 doses on time: 12 of 25")).toBeInTheDocument();
   });
 });

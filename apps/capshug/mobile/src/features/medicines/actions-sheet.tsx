@@ -6,15 +6,17 @@ export function ActionsSheet({
   medicine,
   actions,
   onClose,
+  onGone,
 }: {
   medicine: Medicine;
   actions: MedicineActions;
   onClose: () => void;
+  onGone?: () => void;
 }) {
   const { t } = useLanguage();
-  const act = (action: (medicine: Medicine) => void) => () => {
+  const act = (action: (medicine: Medicine, onGone?: () => void) => void) => () => {
     onClose();
-    action(medicine);
+    action(medicine, onGone);
   };
   return (
     <Sheet

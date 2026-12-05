@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Text } from "@quintal/ui/mobile";
 import { View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
@@ -142,41 +143,55 @@ export interface Column {
   readonly parts: readonly ChartPart[];
 }
 
-export function Columns({ columns }: { columns: readonly Column[] }) {
+export function Columns({
+  columns,
+  firstLabel,
+  lastLabel,
+}: {
+  columns: readonly Column[];
+  firstLabel: string;
+  lastLabel: string;
+}) {
   const highest = Math.max(1, ...columns.map((column) => totalOf(column.parts)));
   return (
-    <View className="h-32 flex-row items-end gap-0.5">
-      {columns.map((column) => {
-        const total = totalOf(column.parts);
-        return (
-          <View
-            key={column.key}
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel={column.label}
-            className="h-full flex-1 justify-end"
-          >
-            {total === 0 ? (
-              <View className="h-0.5 rounded-full bg-muted" />
-            ) : (
-              <View
-                className="w-full flex-col-reverse gap-px overflow-hidden rounded-t-md"
-                style={{ height: `${Math.max((total / highest) * 100, 3)}%` }}
-              >
-                {column.parts
-                  .filter((part) => part.value > 0)
-                  .map((part) => (
-                    <View
-                      key={part.tone}
-                      className={tones[part.tone].fill}
-                      style={{ flex: part.value }}
-                    />
-                  ))}
-              </View>
-            )}
-          </View>
-        );
-      })}
+    <View className="gap-1.5">
+      <View className="h-32 flex-row items-end gap-0.5">
+        {columns.map((column) => {
+          const total = totalOf(column.parts);
+          return (
+            <View
+              key={column.key}
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={column.label}
+              className="h-full flex-1 justify-end"
+            >
+              {total === 0 ? (
+                <View className="h-0.5 rounded-full bg-muted" />
+              ) : (
+                <View
+                  className="w-full flex-col-reverse gap-px overflow-hidden rounded-t-md"
+                  style={{ height: `${Math.max((total / highest) * 100, 3)}%` }}
+                >
+                  {column.parts
+                    .filter((part) => part.value > 0)
+                    .map((part) => (
+                      <View
+                        key={part.tone}
+                        className={tones[part.tone].fill}
+                        style={{ flex: part.value }}
+                      />
+                    ))}
+                </View>
+              )}
+            </View>
+          );
+        })}
+      </View>
+      <View aria-hidden className="flex-row justify-between gap-3">
+        <Text variant="quiet">{firstLabel}</Text>
+        <Text variant="quiet">{lastLabel}</Text>
+      </View>
     </View>
   );
 }

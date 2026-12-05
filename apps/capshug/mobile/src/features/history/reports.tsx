@@ -28,10 +28,12 @@ import {
 } from "../../ui/index.ts";
 import { formatPrice } from "../medicines/amounts.ts";
 import { Section } from "../today/dose-line.tsx";
+import { Achievements } from "./achievements.tsx";
 import {
   asNeededText,
   bucketText,
   dosesText,
+  edgeText,
   outcomeKinds,
   outcomeParts,
   outcomesText,
@@ -65,6 +67,7 @@ export function Reports() {
         />
       ) : null}
       <ReportBody query={query} />
+      <Achievements />
     </>
   );
 }
@@ -198,7 +201,7 @@ function ShareReport({ query, offline }: { query: ReportQuery; offline: boolean 
   );
 }
 
-function Outcomes({ report }: { report: Report }) {
+export function Outcomes({ report }: { report: Report }) {
   const { t } = useLanguage();
   const { outcomes } = report;
   if (outcomes.total === 0 && outcomes.asNeeded === 0) return null;
@@ -274,7 +277,7 @@ function ByMedicine({ report }: { report: Report }) {
   );
 }
 
-function OverTime({ report }: { report: Report }) {
+export function OverTime({ report }: { report: Report }) {
   const { t, locale } = useLanguage();
   if (report.outcomes.total === 0) return null;
   return (
@@ -290,13 +293,14 @@ function OverTime({ report }: { report: Report }) {
             }),
             parts: outcomeParts(bucket),
           }))}
+          {...edgeText(locale, report.period, report.timeline)}
         />
       </View>
     </Section>
   );
 }
 
-function Spending({ report }: { report: Report }) {
+export function Spending({ report }: { report: Report }) {
   const { t, locale } = useLanguage();
   if (report.spending.length === 0) return null;
   const names = new Map(report.byMedicine.map((entry) => [entry.medicineId, entry.name]));
@@ -305,10 +309,11 @@ function Spending({ report }: { report: Report }) {
       {report.spending.map((money) => {
         const price = (cents: number) => formatPrice(cents, money.currency, locale);
         const most = Math.max(...money.byMedicine.map((entry) => entry.totalCents));
+        const byMedicine = report.medicineId === null ? money.byMedicine : [];
         return (
           <View key={money.currency} className="gap-3 py-2">
             <Text variant="title">{price(money.totalCents)}</Text>
-            {money.byMedicine.map((entry) => {
+            {byMedicine.map((entry) => {
               const name = names.get(entry.medicineId) ?? "";
               return (
                 <View key={entry.medicineId} className="gap-1.5">
@@ -338,6 +343,7 @@ function Spending({ report }: { report: Report }) {
                   }),
                   parts: [{ value: bucket.totalCents, tone: "primary" }],
                 }))}
+                {...edgeText(locale, report.period, money.timeline)}
               />
             </View>
           </View>

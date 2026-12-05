@@ -54,8 +54,8 @@ export function useMedicineActions() {
             },
           ]),
     ),
-    archive: whenSubscribed((medicine: Medicine) =>
-      archive.mutate(medicine.id, { onError: failed }),
+    archive: whenSubscribed((medicine: Medicine, onArchived?: () => void) =>
+      archive.mutate(medicine.id, { onSuccess: onArchived, onError: failed }),
     ),
     remove: whenSubscribed((medicine: Medicine, onDeleted?: () => void) =>
       Alert.alert(
