@@ -45,7 +45,7 @@ function CorrectStockForm({ medicine }: { medicine: Medicine }) {
 
   return (
     <FormScreen>
-      <Text variant="heading">{medicine.name}</Text>
+      <Text variant="name">{medicine.name}</Text>
       <TextField
         label={howMuchLabel(t, medicine.unit, {
           many: "correctStock.howMany",

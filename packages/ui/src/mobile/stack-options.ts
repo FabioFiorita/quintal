@@ -3,7 +3,9 @@ import { useCSSVariable } from "uniwind";
 
 export function useStackOptions({
   headingFont,
-}: { headingFont?: string } = {}): NativeStackNavigationOptions {
+}: {
+  headingFont: string;
+}): NativeStackNavigationOptions {
   const [background, foreground] = useCSSVariable(["--color-background", "--color-foreground"]);
   const color = (value: string | number | undefined) =>
     typeof value === "string" ? value : undefined;

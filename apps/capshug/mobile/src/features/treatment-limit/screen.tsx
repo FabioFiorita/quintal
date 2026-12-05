@@ -48,7 +48,7 @@ function TreatmentLimitForm({ medicine }: { medicine: Medicine }) {
   return (
     <FormScreen>
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
-      <Text variant="heading">{medicine.name}</Text>
+      <Text variant="name">{medicine.name}</Text>
       <CourseEndFields
         draft={draft}
         unit={medicine.unit}

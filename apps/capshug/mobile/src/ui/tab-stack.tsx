@@ -1,6 +1,7 @@
 import { useStackOptions } from "@quintal/ui/mobile";
 import { Stack } from "expo-router";
 import { useCSSVariable } from "uniwind";
+import { headingFont } from "./font.ts";
 
 export function TabStack({
   screen,
@@ -12,7 +13,7 @@ export function TabStack({
   onFocus: () => void;
 }) {
   return (
-    <Stack screenOptions={useStackOptions()}>
+    <Stack screenOptions={useStackOptions({ headingFont })}>
       <Stack.Screen name={screen} options={{ title }} listeners={{ focus: onFocus }} />
     </Stack>
   );

@@ -3,18 +3,20 @@ import { Text as NativeText } from "react-native";
 import { useProblemSpot } from "./form-problems.ts";
 
 const variants = {
-  title: "text-[32px] leading-[38px] font-bold text-foreground",
-  heading: "text-[20px] leading-[26px] font-semibold text-foreground",
-  body: "text-[17px] leading-[24px] text-foreground",
-  quiet: "text-[15px] leading-[21px] text-muted-foreground",
-  label: "text-[15px] leading-[20px] font-semibold text-foreground",
-  error: "text-[15px] leading-[20px] text-destructive",
-  amount: "text-[17px] leading-[24px] font-semibold text-foreground tabular-nums",
+  title: "font-heading text-[32px] leading-[38px] font-bold text-foreground",
+  heading: "font-heading text-[20px] leading-[26px] font-semibold text-foreground",
+  name: "font-sans text-[20px] leading-[26px] font-semibold text-foreground",
+  body: "font-sans text-[17px] leading-[24px] text-foreground",
+  quiet: "font-sans text-[15px] leading-[21px] text-muted-foreground",
+  label: "font-sans text-[15px] leading-[20px] font-semibold text-foreground",
+  error: "font-sans text-[15px] leading-[20px] text-destructive",
+  amount: "font-sans text-[17px] leading-[24px] font-semibold text-foreground tabular-nums",
 } as const;
 
 const roles: Partial<Record<keyof typeof variants, "header" | "alert">> = {
   title: "header",
   heading: "header",
+  name: "header",
   error: "alert",
 };
 
@@ -42,7 +44,7 @@ export function Text({
       selectable={selectable}
       textBreakStrategy="balanced"
       lineBreakStrategyIOS="push-out"
-      className={`font-sans ${variants[variant]} ${center ? "text-center" : ""} ${struck ? "text-muted-foreground line-through" : ""}`}
+      className={`${variants[variant]} ${center ? "text-center" : ""} ${struck ? "text-muted-foreground line-through" : ""}`}
       accessibilityRole={roles[variant]}
       accessibilityLiveRegion={variant === "error" ? "polite" : undefined}
     >

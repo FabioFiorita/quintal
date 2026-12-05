@@ -1,4 +1,5 @@
 import type { ExpoConfig } from "expo/config";
+import { headingFont } from "./src/ui/font.ts";
 
 export const variants = {
   development: { name: "Capshug Dev", id: "com.fabiofiorita.capshug.dev", scheme: "capshug-dev" },
@@ -18,6 +19,10 @@ const identity = variant(process.env.APP_VARIANT);
 const paper = "#fbf8ff";
 const night = "#140f21";
 const violet = "#6d3be6";
+const font = (weight: string) =>
+  `node_modules/@expo-google-fonts/outfit/${weight}/Outfit_${weight}.ttf`;
+const weights = ["400Regular", "500Medium", "600SemiBold", "700Bold"];
+export const headingFontFiles = weights.map(font);
 
 const config: ExpoConfig = {
   name: identity.name,
@@ -48,6 +53,23 @@ const config: ExpoConfig = {
     "expo-localization",
     "expo-secure-store",
     "expo-dev-client",
+    [
+      "expo-font",
+      {
+        android: {
+          fonts: [
+            {
+              fontFamily: headingFont,
+              fontDefinitions: weights.map((weight) => ({
+                path: font(weight),
+                weight: Number(weight.slice(0, 3)),
+              })),
+            },
+          ],
+        },
+        ios: { fonts: headingFontFiles },
+      },
+    ],
     [
       "expo-splash-screen",
       {
