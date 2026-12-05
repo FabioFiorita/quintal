@@ -54,6 +54,24 @@ export const signInResultSchema = z.union([
   z.object({ twoFactorRequired: z.literal(true) }),
 ]);
 
+export const socialProviders = ["apple", "google"] as const;
+export const socialProviderSchema = z.enum(socialProviders);
+
+export const idTokenSignInSchema = z.object({
+  provider: socialProviderSchema,
+  idToken: z.string().min(1),
+  nonce: z.string().min(1).optional(),
+  name: z
+    .object({ given: z.string().optional(), family: z.string().optional() })
+    .optional()
+    .describe("The name Apple hands the app on the first sign-in only, outside the token."),
+});
+
+export const socialSignInLinkSchema = z.object({
+  provider: socialProviderSchema,
+  returnTo: z.string().min(1),
+});
+
 export const twoFactorCodeSchema = z.object({ code: z.string().trim().min(1).max(32) });
 export const passwordCheckSchema = z.object({
   password: z.string().min(1).max(passwordLength.max),
@@ -70,6 +88,9 @@ export type RequestPasswordReset = z.input<typeof requestPasswordResetSchema>;
 export type ResetPassword = z.input<typeof resetPasswordSchema>;
 export type Session = z.infer<typeof sessionSchema>;
 export type SignInResult = z.infer<typeof signInResultSchema>;
+export type SocialProvider = z.infer<typeof socialProviderSchema>;
+export type IdTokenSignIn = z.input<typeof idTokenSignInSchema>;
+export type SocialSignInLink = z.input<typeof socialSignInLinkSchema>;
 export type TwoFactorCode = z.input<typeof twoFactorCodeSchema>;
 export type PasswordCheck = z.input<typeof passwordCheckSchema>;
 export type TwoFactorSetup = z.infer<typeof twoFactorSetupSchema>;

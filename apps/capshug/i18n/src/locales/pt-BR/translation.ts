@@ -40,6 +40,8 @@ export default {
   "signIn.submit": "Entrar",
   "signIn.forgot": "Esqueceu a senha?",
   "signIn.toSignUp": "Ainda não usa o Capshug? Crie uma conta",
+  "signIn.withApple": "Continuar com a Apple",
+  "signIn.withGoogle": "Continuar com o Google",
   "signIn.error.invalid_email": "Esse endereço de e-mail não parece certo.",
   "signIn.error.invalid_password": "Use pelo menos 8 caracteres na senha.",
   "signIn.error.email_taken": "Já existe uma conta com esse e-mail. Entre com ela.",

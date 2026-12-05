@@ -1,51 +1,37 @@
-import { expect } from "vitest";
-import { testAccountClient, type RejectsWith } from "../../testing/account-client.ts";
-import type { AccountFailureCode, AccountProduct } from "../account.ts";
-import { localAccount, localAuthenticatorCode, type LocalAccountOptions } from "./local.ts";
-
-class Refused extends Error {
-  readonly status: number;
-  readonly code: AccountFailureCode;
-
-  constructor(status: number, code: AccountFailureCode) {
-    super(`Refused with HTTP ${status}: ${code}`);
-    this.status = status;
-    this.code = code;
-  }
-}
-
-const product: AccountProduct & { origin: string } = {
-  name: "Example",
-  origin: "http://example.local",
-  resetPasswordPath: "/reset-password",
-  afterVerificationPath: "/",
-  failures: {
-    refused: (status, code) => new Refused(status, code),
-    malformed: (status, cause) => new Error(`Malformed HTTP ${status}`, { cause }),
-  },
-};
-
-const rejectsWith: RejectsWith = async (promise, status, code) => {
-  await expect(promise).rejects.toBeInstanceOf(Refused);
-  await expect(promise).rejects.toMatchObject({ status, code });
-};
+import { testAccountClient } from "../../testing/account-client.ts";
+import { testSocialSignIn } from "../../testing/social-sign-in.ts";
+import {
+  localAccount,
+  localAuthenticatorCode,
+  localIdToken,
+  type LocalAccountOptions,
+} from "./local.ts";
+import { exampleProduct as product, rejectsWith } from "./testing.ts";
 
 function device(options: LocalAccountOptions) {
   const account = localAccount(options, product, async () => {});
   return { ...account.methods, account };
 }
 
-testAccountClient<ReturnType<typeof device>>(
-  "in-memory account",
-  (mailbox) => {
-    const client = device({ deliverEmail: mailbox.deliver });
-    return {
-      client,
-      freshDevice: () => client,
-      openLink: client.account.openLink,
-      authenticatorCode: async () => localAuthenticatorCode,
-      signedInOnly: async (signedIn) => signedIn.account.requireAccount(),
-    };
-  },
+function harness(mailbox: Parameters<Parameters<typeof testAccountClient>[1]>[0]) {
+  const client = device({ deliverEmail: mailbox.deliver });
+  return {
+    client,
+    freshDevice: () => client,
+    openLink: client.account.openLink,
+    authenticatorCode: async () => localAuthenticatorCode,
+    signedInOnly: async (signedIn: typeof client) => signedIn.account.requireAccount(),
+  };
+}
+
+testAccountClient<ReturnType<typeof device>>("in-memory account", harness, rejectsWith);
+
+testSocialSignIn<ReturnType<typeof device>>(
+  "in-memory social sign-in",
+  (mailbox) => ({
+    ...harness(mailbox),
+    idToken: async (provider, identity) => localIdToken(provider, identity),
+    callbackUrl: (provider) => `${product.origin}/api/auth/callback/${provider}`,
+  }),
   rejectsWith,
 );

@@ -29,6 +29,7 @@ export {
 } from "./session.ts";
 export { memorySessionStore, type SessionStore } from "./session-store.ts";
 export { signInMutationOptions } from "./sign-in.ts";
+export { signInWithIdTokenMutationOptions } from "./social-sign-in.ts";
 export { signOutEverywhereMutationOptions } from "./sign-out-everywhere.ts";
 export { signOutMutationOptions } from "./sign-out.ts";
 export { signUpMutationOptions } from "./sign-up.ts";

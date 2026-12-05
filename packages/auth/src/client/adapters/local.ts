@@ -1,18 +1,24 @@
 import {
   changeNameSchema,
   credentialsSchema,
+  displayNameSchema,
   emailSchema,
+  idTokenSignInSchema,
   passwordCheckSchema,
   requestPasswordResetSchema,
   resetPasswordSchema,
+  socialSignInLinkSchema,
   twoFactorCodeSchema,
   type ChangeName,
   type Credentials,
   type PasswordCheck,
   type RequestPasswordReset,
+  type IdTokenSignIn,
   type ResetPassword,
   type Session,
   type SignInResult,
+  type SocialProvider,
+  type SocialSignInLink,
   type TwoFactorCode,
   type TwoFactorSetup,
 } from "../../contracts/schemas.ts";
@@ -46,7 +52,8 @@ export interface LocalAccountProduct extends AccountProduct {
 interface LocalAccount {
   id: string;
   name: string;
-  password: string;
+  password: string | null;
+  identities: string[];
   verified: boolean;
   sessions: number;
   twoFactor: "off" | "pending" | "on";
@@ -55,6 +62,91 @@ interface LocalAccount {
 
 export const localPassword = "a-local-password";
 export const localAuthenticatorCode = "123456";
+
+export interface SocialIdentity {
+  subject: string;
+  email: string;
+  emailVerified?: boolean;
+  privateEmail?: boolean;
+  name?: string;
+}
+
+const issuers: Record<SocialProvider, string> = {
+  apple: "https://appleid.apple.com",
+  google: "https://accounts.google.com",
+};
+
+export function idTokenClaims(
+  provider: SocialProvider,
+  { subject, email, emailVerified = true, privateEmail = false, name }: SocialIdentity,
+  audience: string,
+) {
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const times = { iat: issuedAt, exp: issuedAt + 600 };
+  if (provider === "apple") {
+    return {
+      iss: issuers.apple,
+      aud: audience,
+      sub: subject,
+      email,
+      email_verified: String(emailVerified),
+      ...(privateEmail ? { is_private_email: "true" } : {}),
+      ...times,
+    };
+  }
+  return {
+    iss: issuers.google,
+    aud: audience,
+    sub: subject,
+    email,
+    email_verified: emailVerified,
+    ...(name === undefined ? {} : { name }),
+    ...times,
+  };
+}
+
+const base64url = (text: string) =>
+  btoa(String.fromCodePoint(...new TextEncoder().encode(text)))
+    .replace(/=+$/, "")
+    .replaceAll("+", "-")
+    .replaceAll("/", "_");
+
+const fromBase64url = (text: string) =>
+  new TextDecoder().decode(
+    Uint8Array.from(atob(text.replaceAll("-", "+").replaceAll("_", "/")), (letter) =>
+      letter.codePointAt(0)!,
+    ),
+  );
+
+export function localIdToken(provider: SocialProvider, identity: SocialIdentity) {
+  const header = base64url(JSON.stringify({ alg: "none", typ: "JWT" }));
+  const claims = base64url(JSON.stringify(idTokenClaims(provider, identity, "local")));
+  return `${header}.${claims}.`;
+}
+
+function localIdTokenClaims(provider: SocialProvider, token: string) {
+  try {
+    const claims: unknown = JSON.parse(fromBase64url(token.split(".")[1] ?? ""));
+    if (typeof claims !== "object" || claims === null) return null;
+    const { iss, sub, email, email_verified, name } = claims as Record<string, unknown>;
+    if (iss !== issuers[provider] || typeof sub !== "string" || typeof email !== "string") {
+      return null;
+    }
+    return {
+      subject: sub,
+      email: email.toLowerCase(),
+      emailVerified: email_verified === true || email_verified === "true",
+      name: typeof name === "string" ? name : "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+function tidyName(name: string) {
+  const parsed = displayNameSchema.safeParse(name);
+  return parsed.success ? parsed.data : "";
+}
 
 export function localAccount(
   options: LocalAccountOptions,
@@ -89,12 +181,13 @@ export function localAccount(
     return parsed.data;
   }
 
-  const open = (email: string, verified = false) => {
+  const open = (email: string, password: string | null, verified = false) => {
     created += 1;
     const account: LocalAccount = {
       id: options.newAccountId?.() ?? `local-${created}`,
       name: "",
-      password: localPassword,
+      password,
+      identities: [],
       verified,
       sessions: 0,
       twoFactor: "off",
@@ -136,7 +229,7 @@ export function localAccount(
 
   const first = options.account === undefined ? "you@example.com" : options.account;
   if (first !== null) {
-    open(first, true).name = options.name ?? "";
+    open(first, localPassword, true).name = options.name ?? "";
     if (options.signedIn !== false) start(first);
   }
 
@@ -145,7 +238,7 @@ export function localAccount(
       await runNext("signUp");
       const { email, password } = credentials(input);
       if (accounts.has(email)) fail(422, "email_taken");
-      open(email).password = password;
+      open(email, password);
       start(email);
       sendVerification(email);
       return session(current()!);
@@ -154,7 +247,7 @@ export function localAccount(
       await runNext("signIn");
       const { email, password } = credentials(input);
       const account = accounts.get(email);
-      if (account?.password !== password) fail(401, "wrong_email_or_password");
+      if (!account || account.password !== password) fail(401, "wrong_email_or_password");
       if (account.twoFactor === "on") {
         signedIn = null;
         challenged = email;
@@ -162,6 +255,43 @@ export function localAccount(
       }
       start(email);
       return session(current()!);
+    },
+    async signInWithIdToken(input: IdTokenSignIn) {
+      await runNext("signInWithIdToken");
+      const parsed = idTokenSignInSchema.safeParse(input);
+      if (!parsed.success) fail(400, "sign_in_expired");
+      const { provider, idToken, name } = parsed.data;
+      const claims = localIdTokenClaims(provider, idToken);
+      if (!claims) fail(401, "sign_in_expired");
+      const identity = `${provider}:${claims.subject}`;
+      const linked = [...accounts].find(([, account]) => account.identities.includes(identity));
+      if (linked) {
+        start(linked[0]);
+        return session(current()!);
+      }
+      const existing = accounts.get(claims.email);
+      if (existing && !(existing.verified && claims.emailVerified)) fail(401, "email_taken");
+      const account = existing ?? open(claims.email, null, claims.emailVerified);
+      if (!existing) {
+        const given = [name?.given, name?.family].filter(Boolean).join(" ");
+        account.name = tidyName(given || claims.name);
+        if (!claims.emailVerified) sendVerification(claims.email);
+      }
+      account.identities.push(identity);
+      start(claims.email);
+      return session(current()!);
+    },
+    async socialSignInLink(input: SocialSignInLink) {
+      await runNext("socialSignInLink");
+      const parsed = socialSignInLinkSchema.safeParse(input);
+      if (!parsed.success) fail(400, "sign_in_expired");
+      const link = new URL(`${product.origin}/local-sign-in/${parsed.data.provider}`);
+      link.searchParams.set("state", newToken());
+      link.searchParams.set(
+        "redirect_uri",
+        `${product.origin}/api/auth/callback/${parsed.data.provider}`,
+      );
+      return link.href;
     },
     async verifyTwoFactor(input: TwoFactorCode) {
       await runNext("verifyTwoFactor");

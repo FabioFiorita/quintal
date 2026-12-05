@@ -11,6 +11,7 @@ import {
   sessionQueryOptions,
   setUpTwoFactorMutationOptions,
   signInMutationOptions,
+  signInWithIdTokenMutationOptions,
   signOutEverywhereMutationOptions,
   signOutMutationOptions,
   signUpMutationOptions,
@@ -18,7 +19,7 @@ import {
   verifyTwoFactorMutationOptions,
 } from "../../client/index.ts";
 import { AccountScreen, type AccountScreenProps } from "../account.tsx";
-import { SignInScreen, type SignInScreenProps } from "../sign-in.tsx";
+import { SignInScreen, type SignInScreenProps, type SocialSignIn } from "../sign-in.tsx";
 import type { AccountScreenKey, AccountScreenProduct } from "../wording.ts";
 
 type Locale = "en" | "pt-BR";
@@ -49,6 +50,8 @@ const wording: Record<Locale, Record<AccountScreenKey, string>> = {
     "signIn.submit": "Sign in",
     "signIn.title": "Sign in",
     "signIn.toSignUp": "New to Example? Create an account",
+    "signIn.withApple": "Continue with Apple",
+    "signIn.withGoogle": "Continue with Google",
     "signOut.confirm": "Sign out of {{email}}?",
     "signOut.detail": "Your things stay in your account.",
     "signOutEverywhere.action": "Sign out everywhere",
@@ -102,6 +105,8 @@ const wording: Record<Locale, Record<AccountScreenKey, string>> = {
     "signIn.submit": "Entrar",
     "signIn.title": "Entrar",
     "signIn.toSignUp": "Novo no Example? Crie uma conta",
+    "signIn.withApple": "Continuar com a Apple",
+    "signIn.withGoogle": "Continuar com o Google",
     "signOut.confirm": "Sair de {{email}}?",
     "signOut.detail": "Suas coisas continuam na sua conta.",
     "signOutEverywhere.action": "Sair de todos os aparelhos",
@@ -137,6 +142,7 @@ const failures: Record<Locale, Partial<Record<AccountFailureCode, string>> & { o
   en: {
     email_taken: "There's already an account with that email. Sign in instead.",
     invalid_email: "That email address doesn't look right.",
+    sign_in_expired: "That took too long. Sign in again.",
     wrong_code: "That code isn't right. Check the app and try again.",
     wrong_email_or_password: "That email and password don't match.",
     wrong_password: "That password isn't right.",
@@ -145,6 +151,7 @@ const failures: Record<Locale, Partial<Record<AccountFailureCode, string>> & { o
   "pt-BR": {
     email_taken: "Já existe uma conta com esse e-mail. Entre nela.",
     invalid_email: "Esse endereço de e-mail não parece certo.",
+    sign_in_expired: "Demorou demais. Entre de novo.",
     wrong_code: "Esse código não está certo. Confira o app e tente de novo.",
     wrong_email_or_password: "Esse e-mail e essa senha não combinam.",
     wrong_password: "Essa senha não está certa.",
@@ -190,17 +197,22 @@ function exampleProduct(locale: Locale): AccountScreenProduct {
 
 type LocalClient = ReturnType<typeof localAccount>["methods"];
 
+type SocialProviders = Omit<SocialSignIn, "signIn">;
+
 function ExampleSignIn({
   client,
   locale,
   onSignedIn,
   brand,
+  social,
 }: {
   client: LocalClient;
   locale: Locale;
   onSignedIn: () => void;
   brand?: SignInScreenProps["brand"];
+  social?: SocialProviders;
 }) {
+  const socialSignIn = useMutation(signInWithIdTokenMutationOptions(client, scope));
   return (
     <SignInScreen
       product={exampleProduct(locale)}
@@ -210,6 +222,7 @@ function ExampleSignIn({
       verifyTwoFactor={useMutation(verifyTwoFactorMutationOptions(client, scope))}
       onSignedIn={onSignedIn}
       brand={brand}
+      social={social && { ...social, signIn: socialSignIn }}
     />
   );
 }
@@ -256,8 +269,10 @@ export function useAccountTestScreen() {
     return { account, client: account.methods, locale: locale ?? "en", show };
   }
 
-  async function showSignIn(options: ShowOptions & { brand?: SignInScreenProps["brand"] } = {}) {
-    const { brand, ...rest } = options;
+  async function showSignIn(
+    options: ShowOptions & { brand?: SignInScreenProps["brand"]; social?: SocialProviders } = {},
+  ) {
+    const { brand, social, ...rest } = options;
     const { client, locale, show } = await start(rest, true);
     const signedIn: string[] = [];
     show(
@@ -266,6 +281,7 @@ export function useAccountTestScreen() {
         locale={locale}
         onSignedIn={() => signedIn.push("signed_in")}
         brand={brand}
+        social={social}
       />,
     );
     return { client, signedIn };

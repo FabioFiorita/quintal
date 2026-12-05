@@ -12,7 +12,7 @@
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc && tsc -p tsconfig.mobile.json",
+    "typecheck": "tsc && tsc -p tsconfig.node.json && tsc -p tsconfig.mobile.json",
     "test": "vitest run && vitest run -c vitest.browser.config.ts"
   },
   "dependencies": {
@@ -29,14 +29,17 @@
   "devDependencies": {
     "@quintal/mobile-testing": "workspace:*",
     "@rolldown/plugin-babel": "catalog:",
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "drizzle-kit": "catalog:",
     "expo": "catalog:",
     "expo-router": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-native": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
   },
   "peerDependencies": {
     "expo-router": "catalog:",

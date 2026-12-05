@@ -5,6 +5,22 @@ import { bearer, twoFactor } from "better-auth/plugins";
 import { displayNameLength, displayNameSchema, passwordLength } from "../contracts/schemas.ts";
 import { localeFrom, type SendAccountEmail } from "./email.ts";
 
+export interface AppleSignInOptions {
+  clientId: string;
+  clientSecret: string;
+  appBundleIdentifier?: string;
+}
+
+export interface GoogleSignInOptions {
+  clientId: string;
+  clientSecret: string;
+}
+
+export interface SocialSignInOptions {
+  apple?: AppleSignInOptions;
+  google?: GoogleSignInOptions;
+}
+
 export interface AuthOptions {
   issuer: string;
   database: BetterAuthOptions["database"];
@@ -13,9 +29,39 @@ export interface AuthOptions {
   trustedOrigins: string[];
   sendAccountEmail: SendAccountEmail;
   deleteAccountData: (accountId: string) => Promise<void>;
+  socialSignIn?: SocialSignInOptions;
 }
 
 const resetLinkLifetime = 60 * 60;
+const appleOrigin = "https://appleid.apple.com";
+
+function displayName(name: unknown) {
+  const parsed = displayNameSchema.safeParse(typeof name === "string" ? name : "");
+  return parsed.success ? parsed.data : "";
+}
+
+const providerProfile = (profile: { name?: unknown }) => ({ name: displayName(profile.name) });
+
+function socialProviders({ apple, google }: SocialSignInOptions) {
+  return {
+    ...(apple && {
+      apple: {
+        clientId: apple.clientId,
+        clientSecret: apple.clientSecret,
+        appBundleIdentifier: apple.appBundleIdentifier,
+        audience: [apple.appBundleIdentifier, apple.clientId].filter((id) => id !== undefined),
+        mapProfileToUser: providerProfile,
+      },
+    }),
+    ...(google && {
+      google: {
+        clientId: google.clientId,
+        clientSecret: google.clientSecret,
+        mapProfileToUser: providerProfile,
+      },
+    }),
+  } satisfies BetterAuthOptions["socialProviders"];
+}
 
 export function createAuth({
   issuer,
@@ -25,6 +71,7 @@ export function createAuth({
   trustedOrigins,
   sendAccountEmail,
   deleteAccountData,
+  socialSignIn = {},
 }: AuthOptions) {
   const locale = (request: Request | undefined) =>
     localeFrom(request?.headers.get("accept-language"));
@@ -33,7 +80,8 @@ export function createAuth({
     secret,
     baseURL,
     basePath: "/api/auth",
-    trustedOrigins,
+    trustedOrigins: socialSignIn.apple ? [...trustedOrigins, appleOrigin] : trustedOrigins,
+    socialProviders: socialProviders(socialSignIn),
     advanced: { disableOriginCheck: false },
     session: { freshAge: 0 },
     emailAndPassword: {

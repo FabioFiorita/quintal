@@ -373,6 +373,8 @@ export default {
   "signIn.password": "Senha",
   "signIn.forgot": "Esqueceu a senha?",
   "signIn.toSignUp": "Ainda não usa o Tastik? Crie uma conta",
+  "signIn.withApple": "Continuar com a Apple",
+  "signIn.withGoogle": "Continuar com o Google",
   "signIn.error.invalid_password": "Use pelo menos 8 caracteres na senha.",
   "signIn.error.email_taken": "Já existe uma conta com esse e-mail. Entre com ela.",
   "signIn.error.wrong_email_or_password": "Esse e-mail e essa senha não combinam.",
