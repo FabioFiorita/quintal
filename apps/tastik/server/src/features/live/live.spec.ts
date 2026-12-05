@@ -3,7 +3,7 @@ import { liveTicketSchema, phoneOrigins } from "@tastik/contracts";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { createTestApp, testOrigin, testSecret } from "../../../testing.ts";
 import { openLiveSocket, type LiveRooms } from "./socket.ts";
-import type { LiveAccess } from "./ticket.pure.ts";
+import type { LiveAccess } from "./domain.ts";
 
 const [phoneOrigin = ""] = phoneOrigins;
 let server: Awaited<ReturnType<typeof createTestApp>>;

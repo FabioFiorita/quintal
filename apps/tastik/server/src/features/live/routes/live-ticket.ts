@@ -1,6 +1,7 @@
 import { liveTicketSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { liveTicket } from "../domain.ts";
+import { liveTickets } from "../ticket.ts";
 import { errorResponses, listParams, listRoutes, listsContext } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
@@ -14,14 +15,13 @@ const route = createRoute({
     },
     401: errorResponses[401],
     404: errorResponses[404],
-    503: errorResponses[503],
   },
 });
 
 export const liveTicketRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const ticket = await liveTicket(
-    { ...(await listsContext(context, "read")), liveSecret: context.env.liveSecret },
+    { ...(await listsContext(context, "read")), tickets: liveTickets(context.env.liveSecret) },
     listId,
   );
   context.header("cache-control", "no-store");

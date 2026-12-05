@@ -1,8 +1,7 @@
 import { liveSocket } from "@tastik/contracts";
 import type { ListStore } from "../lists/domain.ts";
-import type { ListRooms } from "./domain.ts";
+import type { ListRooms, LiveAccess } from "./domain.ts";
 import { openLiveSocket } from "./socket.ts";
-import type { LiveAccess } from "./ticket.pure.ts";
 
 export type RoomEvent = { changed: string } | { removed: string; accountIds: readonly string[] };
 

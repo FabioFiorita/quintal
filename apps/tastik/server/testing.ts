@@ -85,7 +85,7 @@ export async function createTestApp(
       sendInvitation,
       attachments: attachmentStore(db),
       files: r2Files(bucketInNode(database.env.FILES)),
-            now,
+      now,
       accountId: auth.accountId,
       allowChange: rateLimits.allowChange,
       get limits() {

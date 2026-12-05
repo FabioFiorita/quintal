@@ -1,11 +1,4 @@
-export interface LiveAccess {
-  listId: string;
-  accountId: string;
-}
-
-export interface SignedLiveAccess extends LiveAccess {
-  expiresAt: string;
-}
+import type { LiveAccess, LiveTickets, SignedLiveAccess } from "./domain.ts";
 
 const purpose = "tastik live ticket";
 const encoder = new TextEncoder();
@@ -31,7 +24,7 @@ function signingKey(secret: string) {
   );
 }
 
-export async function signTicket(secret: string, access: SignedLiveAccess) {
+async function signTicket(secret: string, access: SignedLiveAccess) {
   const payload = base64Url(
     encoder.encode(JSON.stringify([access.listId, access.accountId, access.expiresAt])),
   );
@@ -52,7 +45,7 @@ function accessIn(payload: string): SignedLiveAccess | undefined {
   return { listId, accountId, expiresAt };
 }
 
-export async function readTicket(
+async function readTicket(
   secret: string,
   ticket: string,
   now: string,
@@ -73,4 +66,11 @@ export async function readTicket(
   } catch {
     return undefined;
   }
+}
+
+export function liveTickets(secret: string): LiveTickets {
+  return {
+    sign: (access) => signTicket(secret, access),
+    read: (ticket, now) => readTicket(secret, ticket, now),
+  };
 }

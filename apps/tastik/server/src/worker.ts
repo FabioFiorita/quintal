@@ -58,7 +58,7 @@ export default {
       sendInvitation: resendInvitationEmails(env.RESEND_API_KEY, origin),
       attachments: attachmentStore(env.DB),
       files: r2Files(env.FILES),
-            now,
+      now,
       rooms,
       liveSecret: env.BETTER_AUTH_SECRET,
       accountId: auth.accountId,
