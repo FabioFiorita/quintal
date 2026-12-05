@@ -1,5 +1,5 @@
+import { sitePages } from "@tastik/i18n/site";
 import { locales } from "@tastik/i18n/locales";
-import { pages } from "../site.ts";
 import type { Analytics } from "./analytics/events.ts";
 import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
 
@@ -52,7 +52,7 @@ export const errorReporting: ErrorReporting = {
 };
 
 export function watchPage() {
-  const page = pages.find((name) => name === document.body.dataset["page"]);
+  const page = sitePages.find((name) => name === document.body.dataset["page"]);
   const locale = locales.find((name) => name === document.documentElement.lang);
   if (!page) return;
   window.addEventListener("error", (event) =>

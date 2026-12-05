@@ -53,7 +53,7 @@ export const starterItems = {
 >;
 export type StarterItem = keyof typeof starterItems;
 
-const starterLists = {
+export const starterLists = {
   groceries: {
     kind: "simple",
     icon: "cart",

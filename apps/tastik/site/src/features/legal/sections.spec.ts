@@ -1,17 +1,10 @@
 import { locales, translator } from "@tastik/i18n";
 import { describe, expect, it } from "vitest";
-import { pagePath, supportEmail } from "../../site.ts";
+import { supportEmail } from "../../site.ts";
 import { around } from "../../text.ts";
 import { legalPages, legalText } from "./sections.ts";
 
 describe("the privacy, terms and support pages", () => {
-  it("live at the same path in each language", () => {
-    expect(pagePath("en", "privacy")).toBe("/privacy");
-    expect(pagePath("pt-BR", "privacy")).toBe("/pt-BR/privacy");
-    expect(pagePath("en", "home")).toBe("/");
-    expect(pagePath("pt-BR", "home")).toBe("/pt-BR");
-  });
-
   it("have every line in both languages, with the support address filled in", () => {
     for (const locale of locales) {
       const t = translator(locale);

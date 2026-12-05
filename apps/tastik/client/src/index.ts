@@ -185,6 +185,7 @@ export { opensOnOnboarding, opensOnPaywall } from "./features/subscription/entry
 export { onboardingCopy, starterListWords } from "./features/onboarding/copy.ts";
 export {
   starterList,
+  starterLists,
   tastikOnboarding,
   type SharedWith,
   type StarterList,

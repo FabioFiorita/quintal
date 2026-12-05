@@ -47,13 +47,16 @@ test("keeps the window inside the app and hands web links to the browser", async
     };
     Object.assign(globalThis, { openedInBrowser: opened });
   });
+  await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click();
   await page.evaluate(() => location.assign("https://outside.invalid/"));
   await page.evaluate(() => window.open("https://outside.invalid/"));
   expect(page.url()).toBe("tastik://app/");
   expect(desktop.windows()).toHaveLength(1);
-  expect(
-    await desktop.evaluate(() => (globalThis as { openedInBrowser?: string[] }).openedInBrowser),
-  ).toEqual(["https://outside.invalid/"]);
+  await expect
+    .poll(() =>
+      desktop.evaluate(() => (globalThis as { openedInBrowser?: string[] }).openedInBrowser),
+    )
+    .toEqual(["https://tastik.fabiofiorita.com/privacy", "https://outside.invalid/"]);
   expect(await page.evaluate("window.__tastik.errors()")).toEqual([]);
 });
 

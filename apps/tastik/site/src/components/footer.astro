@@ -1,6 +1,6 @@
 ---
+import { siteFooterLinks } from "@tastik/i18n/site";
 import { translator, type Locale } from "@tastik/i18n";
-import { pagePath } from "../site.ts";
 
 interface Props {
   locale: Locale;
@@ -16,9 +16,12 @@ const link = "inline-flex min-h-11 items-center hover:text-foreground";
 >
   <span>{t("footer.publisher")}</span>
   <nav class="flex flex-wrap gap-x-5">
-    <a class={link} href={pagePath(locale, "privacy")}>{t("nav.privacy")}</a>
-    <a class={link} href={pagePath(locale, "terms")}>{t("nav.terms")}</a>
-    <a class={link} href={pagePath(locale, "support")}>{t("nav.support")}</a>
-    <a class={link} href="/llms.txt">{t("footer.assistants")}</a>
+    {
+      siteFooterLinks(locale).map(({ label, path }) => (
+        <a class={link} href={path}>
+          {t(label)}
+        </a>
+      ))
+    }
   </nav>
 </footer>

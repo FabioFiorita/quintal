@@ -1,0 +1,45 @@
+import { describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { useTestApp } from "./testing.tsx";
+
+const links = {
+  en: [
+    ["Privacy", "https://tastik.fabiofiorita.com/privacy"],
+    ["Terms", "https://tastik.fabiofiorita.com/terms"],
+    ["Support", "https://tastik.fabiofiorita.com/support"],
+    ["For AI assistants", "https://tastik.fabiofiorita.com/llms.txt"],
+  ],
+  "pt-BR": [
+    ["Privacidade", "https://tastik.fabiofiorita.com/pt-BR/privacy"],
+    ["Termos", "https://tastik.fabiofiorita.com/pt-BR/terms"],
+    ["Suporte", "https://tastik.fabiofiorita.com/pt-BR/support"],
+    ["Para assistentes de IA", "https://tastik.fabiofiorita.com/llms.txt"],
+  ],
+} as const;
+
+describe.each([1280, 320])("the footer at %i pixels", (width) => {
+  const { open } = useTestApp(width);
+  const footer = () => page.getByRole("contentinfo");
+
+  test.each(["en", "pt-BR"] as const)(
+    "in %s, links to the site's pages in a new tab, signed in or out",
+    async (locale) => {
+      for (const signedOut of [true, false]) {
+        open("/", { locale, signedOut });
+        await expect.element(page.getByRole("heading", { level: 1 })).toBeVisible();
+        for (const [name, href] of links[locale]) {
+          const link = footer().getByRole("link", { name, exact: true });
+          await expect.element(link).toHaveAttribute("href", href);
+          await expect.element(link).toHaveAttribute("target", "_blank");
+        }
+        expect(document.documentElement.scrollWidth).toBe(width);
+      }
+    },
+  );
+
+  test("sits at the bottom of the window on a short screen", async () => {
+    open("/sign-in", { signedOut: true });
+    await expect.element(footer()).toBeVisible();
+    expect(footer().element().getBoundingClientRect().bottom).toBe(window.innerHeight);
+  });
+});
