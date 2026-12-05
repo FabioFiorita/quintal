@@ -1,0 +1,348 @@
+import { useIsOffline, useMedicines, useReport, useReportPdf } from "@capshug/client";
+import {
+  reportPeriods,
+  type Report,
+  type ReportPeriod,
+  type ReportQuery,
+} from "@capshug/contracts";
+import { useState } from "react";
+import { Pressable, View } from "react-native";
+import { useIntegrations } from "../../integrations/provider.ts";
+import {
+  Button,
+  Choice,
+  ColorDot,
+  Columns,
+  Donut,
+  EmptyState,
+  ErrorState,
+  Icon,
+  Loading,
+  OfflineNote,
+  Sheet,
+  SheetOption,
+  StackedBar,
+  Swatch,
+  Text,
+  useLanguage,
+} from "../../ui/index.ts";
+import { formatPrice } from "../medicines/amounts.ts";
+import { Section } from "../today/dose-line.tsx";
+import {
+  asNeededText,
+  bucketText,
+  dosesText,
+  outcomeKinds,
+  outcomeParts,
+  outcomesText,
+  periodLabels,
+  rangeText,
+} from "./report-wording.ts";
+
+export function Reports() {
+  const { t } = useLanguage();
+  const medicines = useMedicines();
+  const [period, setPeriod] = useState<ReportPeriod>("week");
+  const [chosen, setChosen] = useState<string | null>(null);
+  const choices = (medicines.data ?? []).filter((medicine) => medicine.status !== "archived");
+  const medicine = choices.find((entry) => entry.id === chosen);
+  const query: ReportQuery = medicine ? { period, medicineId: medicine.id } : { period };
+  return (
+    <>
+      <Choice
+        label={t("reports.period")}
+        fill
+        options={reportPeriods.map((value) => ({ value, label: t(periodLabels[value]) }))}
+        value={period}
+        onChange={setPeriod}
+      />
+      {choices.length > 1 ? (
+        <MedicineFilter
+          choices={choices}
+          chosen={medicine?.id ?? null}
+          chosenName={medicine?.name ?? null}
+          onChange={setChosen}
+        />
+      ) : null}
+      <ReportBody query={query} />
+    </>
+  );
+}
+
+function MedicineFilter({
+  choices,
+  chosen,
+  chosenName,
+  onChange,
+}: {
+  choices: readonly { id: string; name: string }[];
+  chosen: string | null;
+  chosenName: string | null;
+  onChange: (medicineId: string | null) => void;
+}) {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const shown = chosenName ?? t("reports.allMedicines");
+  function choose(medicineId: string | null) {
+    setOpen(false);
+    onChange(medicineId);
+  }
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t("reports.medicine")}, ${shown}`}
+        onPress={() => setOpen(true)}
+        className="min-h-12 flex-row items-center gap-3 rounded-2xl border border-border bg-input/30 px-4 active:bg-muted"
+      >
+        <View className="flex-1">
+          <Text variant="label" lines={1}>
+            {shown}
+          </Text>
+        </View>
+        <Icon name="next" tone="quiet" />
+      </Pressable>
+      <Sheet
+        open={open}
+        title={t("reports.medicine")}
+        closeLabel={t("medicines.close")}
+        onClose={() => setOpen(false)}
+      >
+        <SheetOption
+          label={t("reports.allMedicines")}
+          selected={chosen === null}
+          onPress={() => choose(null)}
+        />
+        {choices.map((choice) => (
+          <SheetOption
+            key={choice.id}
+            label={choice.name}
+            selected={chosen === choice.id}
+            onPress={() => choose(choice.id)}
+          />
+        ))}
+      </Sheet>
+    </>
+  );
+}
+
+function ReportBody({ query }: { query: ReportQuery }) {
+  const { t } = useLanguage();
+  const report = useReport(query);
+  const offline = useIsOffline();
+  if (report.isPending && offline) return <EmptyState title={t("reports.notSaved")} />;
+  if (report.isPending) return <Loading label={t("history.reports")} />;
+  if (!report.data) {
+    return (
+      <ErrorState
+        title={t("reports.didntLoad")}
+        retryLabel={t("app.retry")}
+        onRetry={() => void report.refetch()}
+      />
+    );
+  }
+  const { outcomes, spending } = report.data;
+  const empty = outcomes.total === 0 && outcomes.asNeeded === 0 && spending.length === 0;
+  return (
+    <>
+      {offline ? <OfflineNote>{t("reports.offline")}</OfflineNote> : null}
+      {empty ? (
+        <EmptyState title={t("reports.empty")} />
+      ) : (
+        <>
+          <ShareReport query={query} offline={offline} />
+          <Outcomes report={report.data} />
+          <ByMedicine report={report.data} />
+          <OverTime report={report.data} />
+          <Spending report={report.data} />
+        </>
+      )}
+    </>
+  );
+}
+
+function ShareReport({ query, offline }: { query: ReportQuery; offline: boolean }) {
+  const { t, locale } = useLanguage();
+  const { sharing, analytics } = useIntegrations();
+  const pdf = useReportPdf();
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function share() {
+    setProblem(null);
+    if (offline) {
+      setProblem(t("reports.shareOffline"));
+      return;
+    }
+    try {
+      const bytes = await pdf.mutateAsync({ ...query, language: locale });
+      await sharing.share({
+        name: `${t("reportPdf.fileName")}.pdf`,
+        type: "application/pdf",
+        bytes,
+      });
+      analytics.reportShared({ period: query.period, narrowed: query.medicineId !== undefined });
+    } catch {
+      setProblem(t("reports.shareFailed"));
+    }
+  }
+
+  return (
+    <View className="gap-2">
+      <Button
+        label={pdf.isPending ? t("reports.preparing") : t("reports.share")}
+        disabled={pdf.isPending}
+        onPress={() => void share()}
+      />
+      {problem === null ? null : <Text variant="error">{problem}</Text>}
+    </View>
+  );
+}
+
+function Outcomes({ report }: { report: Report }) {
+  const { t } = useLanguage();
+  const { outcomes } = report;
+  if (outcomes.total === 0 && outcomes.asNeeded === 0) return null;
+  return (
+    <Section title={t("reports.doses")}>
+      {outcomes.total > 0 ? (
+        <View className="flex-row items-center gap-5 py-2">
+          <Donut
+            parts={outcomeParts(outcomes)}
+            label={`${outcomesText(t, outcomes)}. ${t("reports.onTimePercent", { percent: outcomes.onTimePercent ?? 0 })}`}
+          >
+            <Text variant="title">{`${outcomes.onTimePercent ?? 0}%`}</Text>
+            <Text variant="quiet">{t("reports.onTimeShare")}</Text>
+          </Donut>
+          <View className="flex-1 gap-2">
+            {outcomeKinds.map((kind) => (
+              <View key={kind.key} className="flex-row items-center gap-2">
+                <Swatch tone={kind.tone} />
+                <View className="flex-1">
+                  <Text variant="quiet">{t(kind.label)}</Text>
+                </View>
+                <Text variant="amount">{outcomes[kind.key]}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
+      {outcomes.asNeeded > 0 ? (
+        <Text variant="quiet">{asNeededText(t, outcomes.asNeeded)}</Text>
+      ) : null}
+    </Section>
+  );
+}
+
+function ByMedicine({ report }: { report: Report }) {
+  const { t } = useLanguage();
+  const taken = report.byMedicine.filter((entry) => entry.total + entry.asNeeded > 0);
+  if (taken.length === 0) return null;
+  const most = Math.max(...taken.map((entry) => entry.total));
+  return (
+    <Section title={t("reports.byMedicine")}>
+      {taken.map((entry) => (
+        <View key={entry.medicineId} className="gap-1.5 py-2">
+          <View className="flex-row items-center gap-2">
+            <ColorDot color={entry.color} />
+            <View className="flex-1">
+              <Text variant="name" lines={2}>
+                {entry.name}
+              </Text>
+            </View>
+          </View>
+          <Text variant="quiet">
+            {[
+              dosesText(t, entry.total),
+              entry.onTimePercent === null
+                ? null
+                : t("reports.onTimePercent", { percent: entry.onTimePercent }),
+              entry.asNeeded > 0 ? asNeededText(t, entry.asNeeded) : null,
+            ]
+              .filter((part) => part !== null)
+              .join(" · ")}
+          </Text>
+          {entry.total > 0 ? (
+            <StackedBar
+              parts={outcomeParts(entry)}
+              of={most}
+              label={`${entry.name}: ${outcomesText(t, entry)}`}
+            />
+          ) : null}
+        </View>
+      ))}
+    </Section>
+  );
+}
+
+function OverTime({ report }: { report: Report }) {
+  const { t, locale } = useLanguage();
+  if (report.outcomes.total === 0) return null;
+  return (
+    <Section title={t("reports.overTime")}>
+      <Text variant="quiet">{rangeText(t, locale, report.fromDate, report.toDate)}</Text>
+      <View className="pt-2">
+        <Columns
+          columns={report.timeline.map((bucket) => ({
+            key: bucket.startDate,
+            label: t("reports.when", {
+              when: bucketText(t, locale, report.period, bucket),
+              what: outcomesText(t, bucket),
+            }),
+            parts: outcomeParts(bucket),
+          }))}
+        />
+      </View>
+    </Section>
+  );
+}
+
+function Spending({ report }: { report: Report }) {
+  const { t, locale } = useLanguage();
+  if (report.spending.length === 0) return null;
+  const names = new Map(report.byMedicine.map((entry) => [entry.medicineId, entry.name]));
+  return (
+    <Section title={t("reports.spending")}>
+      {report.spending.map((money) => {
+        const price = (cents: number) => formatPrice(cents, money.currency, locale);
+        const most = Math.max(...money.byMedicine.map((entry) => entry.totalCents));
+        return (
+          <View key={money.currency} className="gap-3 py-2">
+            <Text variant="title">{price(money.totalCents)}</Text>
+            {money.byMedicine.map((entry) => {
+              const name = names.get(entry.medicineId) ?? "";
+              return (
+                <View key={entry.medicineId} className="gap-1.5">
+                  <View className="flex-row items-center gap-3">
+                    <View className="flex-1">
+                      <Text variant="label" lines={2}>
+                        {name}
+                      </Text>
+                    </View>
+                    <Text variant="amount">{price(entry.totalCents)}</Text>
+                  </View>
+                  <StackedBar
+                    parts={[{ value: entry.totalCents, tone: "primary" }]}
+                    of={most}
+                    label={`${name}: ${price(entry.totalCents)}`}
+                  />
+                </View>
+              );
+            })}
+            <View className="pt-2">
+              <Columns
+                columns={money.timeline.map((bucket) => ({
+                  key: bucket.startDate,
+                  label: t("reports.when", {
+                    when: bucketText(t, locale, report.period, bucket),
+                    what: price(bucket.totalCents),
+                  }),
+                  parts: [{ value: bucket.totalCents, tone: "primary" }],
+                }))}
+              />
+            </View>
+          </View>
+        );
+      })}
+    </Section>
+  );
+}

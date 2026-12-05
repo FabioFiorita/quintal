@@ -13,6 +13,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { createAnalytics } from "../integrations/analytics/events.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
+import { createLocalSharing } from "../integrations/share/local.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
 export function useTestScreen() {
@@ -34,9 +35,11 @@ export function useTestScreen() {
     const client = createLocalCapshugClient({ newId, ...options });
     await before?.(client);
     const analytics = createLocalAnalytics(createAnalytics);
+    const sharing = createLocalSharing();
     const integrations = {
       analytics: analytics.analytics,
       reporting: createLocalErrorReporting(errorContextSchema).reporting,
+      sharing: sharing.sharing,
     };
     render(
       <LanguageProvider locale={locale}>
@@ -49,7 +52,7 @@ export function useTestScreen() {
         </IntegrationsProvider>
       </LanguageProvider>,
     );
-    return { client, analytics };
+    return { client, analytics, shared: sharing.shared };
   }
 
   return { show };

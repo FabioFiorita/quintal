@@ -3,6 +3,14 @@ import { recordPostHogBatches, stubReactNative } from "@quintal/mobile-testing/p
 
 const hook = stubReactNative();
 
+vi.mock("expo-file-system", () => ({
+  Directory: class {
+    exists = false;
+  },
+  Paths: { cache: "file:///cache" },
+}));
+vi.mock("expo-sharing", () => ({}));
+
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();

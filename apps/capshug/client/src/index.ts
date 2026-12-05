@@ -101,6 +101,7 @@ export { historyQueryOptions, useHistory } from "./features/history/history.ts";
 export { historyKey } from "./features/history/keys.ts";
 export { reportKey, reportsKey } from "./features/reports/keys.ts";
 export { reportQueryOptions, useReport } from "./features/reports/report.ts";
+export { reportPdfMutationOptions, useReportPdf } from "./features/reports/report-pdf.ts";
 export {
   deleteAccountMutationOptions,
   useDeleteAccount,

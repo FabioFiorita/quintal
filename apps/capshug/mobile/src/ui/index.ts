@@ -33,3 +33,4 @@ export { StockText } from "./stock-text.tsx";
 export { SwipeRow, type SwipeAction } from "./swipe-row.tsx";
 export { TabStack, useTabColors } from "./tab-stack.tsx";
 export { FloatingBar } from "./floating-bar.tsx";
+export { Columns, Donut, StackedBar, Swatch, type ChartPart, type Column } from "./charts.tsx";

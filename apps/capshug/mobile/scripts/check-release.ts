@@ -11,6 +11,7 @@ checkPhoneRelease({
     "node_modules/posthog-react-native/dist/posthog-rn.js",
     "integrations/src/mobile/error-reporting.ts",
     "integrations/src/error-reporting/reports.ts",
+    "mobile/src/integrations/share/expo.ts",
     "client/src/features/medicines/adapters/http.ts",
     "auth/src/client/adapters/http.ts",
   ],
@@ -18,6 +19,7 @@ checkPhoneRelease({
     "mobile/src/development.ts",
     "integrations/src/mobile/local.ts",
     "integrations/src/error-reporting/local.ts",
+    "mobile/src/integrations/share/local.ts",
     "client/src/features/medicines/adapters/local.ts",
     "server/domain.ts",
     "server/src/features/doses/domain.ts",
@@ -27,5 +29,5 @@ checkPhoneRelease({
   ],
 });
 console.log(
-  "Verified the Android release bundle includes PostHog and the server client and excludes the local adapters and the server's domain code.",
+  "Verified the Android release bundle includes PostHog, file sharing and the server client and excludes the local adapters and the server's domain code.",
 );
