@@ -15,6 +15,9 @@ import { addAttachmentRoute } from "./features/attachments/routes/add-attachment
 import { attachmentFileRoute } from "./features/attachments/routes/attachment-file.ts";
 import { attachmentThumbnailRoute } from "./features/attachments/routes/attachment-thumbnail.ts";
 import { deleteAttachmentRoute } from "./features/attachments/routes/delete-attachment.ts";
+import { getV4ImportRoute } from "./features/imports/routes/get-v4-import.ts";
+import { importV4Route } from "./features/imports/routes/import-v4.ts";
+import type { ImportsDependencies } from "./features/imports/routes/shared.ts";
 import { ListsError } from "./features/lists/domain.ts";
 import { liveTicketRoute } from "./features/live/routes/live-ticket.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
@@ -54,9 +57,9 @@ export const desktopOrigin = "tastik://app";
 const listWrites = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 export function createApp() {
-  const app = new OpenAPIHono<{ Bindings: ListsDependencies & AuthDependencies }>().basePath(
-    "/api",
-  );
+  const app = new OpenAPIHono<{
+    Bindings: ListsDependencies & ImportsDependencies & AuthDependencies;
+  }>().basePath("/api");
   app.use(
     cors({
       origin: [desktopOrigin],
@@ -127,7 +130,9 @@ export function createApp() {
     .route("/", addAttachmentRoute)
     .route("/", attachmentFileRoute)
     .route("/", attachmentThumbnailRoute)
-    .route("/", deleteAttachmentRoute);
+    .route("/", deleteAttachmentRoute)
+    .route("/", getV4ImportRoute)
+    .route("/", importV4Route);
 }
 
 export function openApiDocument() {

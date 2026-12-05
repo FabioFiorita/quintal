@@ -6,6 +6,7 @@ import { accountStore, createAuth } from "@quintal/auth/server";
 import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import { resendAccountEmails } from "./features/accounts/email.ts";
+import { importStore } from "./features/imports/store.ts";
 import { listStore } from "./features/lists/store.ts";
 import { durableListRooms } from "./features/live/room.ts";
 import { openLiveSocket } from "./features/live/socket.ts";
@@ -60,6 +61,7 @@ export default {
       auth,
       ...rateLimits(env),
       lists,
+      imports: importStore(env.DB),
       sharing: sharingStore(env.DB),
       sendInvitation: resendInvitationEmails(env.RESEND_API_KEY, origin),
       attachments: attachmentStore(env.DB),

@@ -5,6 +5,7 @@ import { createApp, desktopOrigin } from "./src/app.ts";
 import { accountStore, createAuth, type AccountEmail } from "@quintal/auth/server";
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
+import { importStore } from "./src/features/imports/store.ts";
 import { listStore } from "./src/features/lists/store.ts";
 import { localListRooms } from "./src/features/live/local-rooms.ts";
 import type { InvitationEmail } from "./src/features/sharing/domain.ts";
@@ -84,6 +85,7 @@ export async function createTestApp(
       auth,
       allowAuthAttempt: rateLimits.allowAuthAttempt,
       lists,
+      imports: importStore(db),
       sharing: sharingStore(db),
       sendInvitation,
       attachments: attachmentStore(db),
@@ -106,6 +108,7 @@ export async function createTestApp(
       blocked: rateLimits.blocked,
       store,
       lists,
+      imports: dependencies.imports,
       ai,
       roomEvents: live.events,
       openLiveSocket: live.open,
@@ -123,7 +126,8 @@ export async function createTestApp(
           | "list_members"
           | "list_invitations"
           | "attachments"
-          | "ai_usage",
+          | "ai_usage"
+          | "v4_imports",
       ) {
         return database.rowsIn(table);
       },
