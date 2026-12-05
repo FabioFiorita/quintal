@@ -107,6 +107,14 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
+    unless: { files: "apps/*/mobile/src/integrations/{files,share}/expo.ts" },
+    mode: "deny",
+    modules: /^expo-(?:file-system|sharing)(?:\/|$)/,
+    message:
+      "Only a phone app's src/integrations/files/expo.ts or src/integrations/share/expo.ts imports expo-file-system or expo-sharing. Screens share a file through the integrations (files.share or sharing.share), so the local adapter records what was shared in tests and the app clears its cached copies on start.",
+  },
+  {
+    files: "**/*",
     unless: { files: "packages/api/src/mobile/offline.ts" },
     mode: "deny",
     modules: /^expo-network(?:\/|$)/,
@@ -265,7 +273,7 @@ export const importBoundaries: readonly Boundary[] = [
     unless: { files: "apps/*/mobile/{src/ui/**,metro.config.cjs}" },
     mode: "deny",
     modules:
-      /^(?:@expo\/ui|@quintal\/ui|@react-native-community\/datetimepicker|nativewind|uniwind|react-native-reorderable-list|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
+      /^(?:@expo\/ui|@quintal\/ui|@react-native-community\/datetimepicker|nativewind|uniwind|react-native-reorderable-list|react-native-svg|cn|class-variance-authority|tailwind-merge|clsx)(?:\/|$)/,
     message:
       "Import the mobile app's components from src/ui, which re-exports the shared parts from @quintal/ui/mobile. Only src/ui may import UI vendors.",
   },

@@ -9,7 +9,7 @@ import { addSampleMedicines } from "./development-medicines.ts";
 import type { Integrations } from "./integrations/startup.ts";
 import { deviceTimeZone } from "./server.ts";
 
-export function developmentIntegrations(): Integrations {
+export function developmentIntegrations(): Omit<Integrations, "sharing"> {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`CAPSHUG_ANALYTICS ${JSON.stringify(entry)}`),
   );
