@@ -8,11 +8,14 @@ import {
   File,
   GripVertical,
   Image,
+  Mic,
   Minus,
   Paperclip,
   Plus,
   Search,
   Share,
+  Sparkles,
+  Square,
   X,
 } from "lucide-react-native";
 import { withUniwind } from "uniwind";
@@ -28,11 +31,14 @@ const icons = {
   image: withUniwind(Image),
   more: withUniwind(Ellipsis),
   grip: withUniwind(GripVertical),
+  mic: withUniwind(Mic),
   minus: withUniwind(Minus),
   plus: withUniwind(Plus),
   search: withUniwind(Search),
   share: withUniwind(Share),
+  smartAdd: withUniwind(Sparkles),
   sort: withUniwind(ArrowUpDown),
+  stop: withUniwind(Square),
 } as const;
 
 export type IconName = keyof typeof icons;

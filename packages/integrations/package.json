@@ -10,6 +10,7 @@
     "./mobile/local": "./src/mobile/local.ts",
     "./mobile/posthog": "./src/mobile/posthog.ts",
     "./speech": "./src/speech/speech.ts",
+    "./speech/dictation": "./src/ui/hooks/use-dictation.ts",
     "./speech/local": "./src/speech/local.ts",
     "./speech/mobile": "./src/speech/mobile.ts",
     "./speech/web": "./src/speech/web.ts",

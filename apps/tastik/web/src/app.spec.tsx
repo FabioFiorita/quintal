@@ -8,6 +8,7 @@ import { page } from "vitest/browser";
 import { createTastikRouter, TastikWeb } from "./app.tsx";
 import { createLocalAnalytics } from "./integrations/analytics/local.ts";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import { createLocalSpeech } from "@quintal/integrations/speech/local";
 import { errorContextSchema } from "./integrations/error-reporting/reports.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.ts";
 
@@ -36,6 +37,7 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
       analytics: analytics.analytics,
       reporting: errors.reporting,
       purchases: createLocalPurchases({ locale }).purchases,
+      speech: createLocalSpeech().speech,
     };
     const client = createLocalTastikClient();
     const queryClient = createTastikQueryClient(client);

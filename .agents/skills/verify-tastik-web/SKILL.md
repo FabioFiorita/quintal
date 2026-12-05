@@ -71,6 +71,16 @@ captures a video of a flow. `drag` moves a kanban card into a column (`todo`,
 path, and `board` prints each column's cards. `drag-row <item> <onto>` drags a row by its
 handle onto another row when the list is in My order.
 
+Smart Add and Describe a list ask the local client's model, which has no answer
+until the run queues one, so Smart Add keeps the note as one item and Describe a
+list says it couldn't make the list. `ai-answer <json>` queues the model's next
+answer: `{"items":[{"name":"Milk","kind":null,"count":null,"amount":null,"stage":null}]}`
+for Smart Add, or `{"name":"Beach weekend","kind":"simple","icon":"luggage","items":[…]}`
+with 4 to 12 items for Describe a list. The mic in quick add uses the local speech
+adapter, which listens until you press Stop dictating; `speech <transcript>` makes
+the next dictation hear that text, and `speech-error <permission_denied|no_speech|failed>`
+makes it fail. The desktop app has no mic button.
+
 Attachments: `upload <label> <path>` picks a file through the file input with that
 `aria-label` (`'Add files'`), at any size. `paste-file <path> <type>` pastes a file into
 the focused field, and `drop-file <path> <type>` drops one onto the middle of the

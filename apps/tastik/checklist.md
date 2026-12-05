@@ -651,18 +651,21 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 - Does: A messy note ("milk, a dozen eggs, 2 coffee 8.90") becomes typed items with values. If the model fails, it becomes one plain item. Each account has a monthly cap.
 - Surfaces: web, ios, desktop, server
 - Check: server: the local model returns 3 typed items → 3 items with their values; a model error → one plain item; past the cap → `ai_limit_reached`.
+  - web and phone: the same three cases from quick add, the last naming the day the cap resets and keeping the note.
 
 ### AI-8 Describe a list
 
 - Does: "Packing for a beach weekend" becomes a ready list: name, kind, icon and 4–12 items.
 - Surfaces: web, ios, desktop, server
 - Check: the local model returns a list → it opens with its items.
+  - web and phone: a model error → Try again; past the cap → the day the cap resets.
 
 ### AI-9 Dictation in the add field
 
 - Does: A mic button fills quick add. The phone uses its own speech recognition, so audio never reaches the server. Web and desktop use the browser's speech recognition and hide the button where there is none.
 - Surfaces: web, ios, desktop
 - Check: phone and web: the local speech adapter returns "milk" → quick add holds "milk"; with no speech support → no mic button.
+  - desktop: Electron's browser has no speech service, so the desktop app shows no mic button.
 
 ## Widget, Siri and Shortcuts
 

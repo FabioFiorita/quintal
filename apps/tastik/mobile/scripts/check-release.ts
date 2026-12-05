@@ -14,6 +14,7 @@ checkPhoneRelease({
     "integrations/src/error-reporting/reports.ts",
     "mobile/src/integrations/purchases/revenuecat.ts",
     "mobile/src/integrations/haptics/expo.ts",
+    "integrations/src/speech/mobile.ts",
     "client/src/features/lists/adapters/http.ts",
     "auth/src/client/adapters/http.ts",
   ],
@@ -23,10 +24,11 @@ checkPhoneRelease({
     "integrations/src/error-reporting/local.ts",
     "mobile/src/integrations/purchases/local.ts",
     "mobile/src/integrations/haptics/local.ts",
+    "integrations/src/speech/local.ts",
     "client/src/features/lists/adapters/local.ts",
     "auth/src/client/adapters/local.ts",
   ],
 });
 console.log(
-  "Verified the Android release bundle includes PostHog, RevenueCat and the server client and excludes the local adapters.",
+  "Verified the Android release bundle includes PostHog, RevenueCat, the phone's speech recognition and the server client and excludes the local adapters.",
 );

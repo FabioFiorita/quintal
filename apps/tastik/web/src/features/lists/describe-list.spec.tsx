@@ -1,0 +1,95 @@
+import { TastikApiError } from "@tastik/client";
+import type { ItemDraft } from "@tastik/contracts";
+import { describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { useTestApp } from "../../testing.tsx";
+
+function draft(name: string): ItemDraft {
+  return { name, kind: null, count: null, amount: null, stage: null };
+}
+
+const beachWeekend = {
+  name: "Beach weekend",
+  kind: "simple",
+  icon: "luggage",
+  items: ["Sunscreen", "Towels", "Swimsuit", "Flip-flops"].map(draft),
+};
+
+describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
+  const { state, open } = useTestApp(width);
+  const heading = () => page.getByRole("heading", { level: 1 });
+
+  async function describeList(description: string, labels = english) {
+    await page.getByRole("button", { name: labels.describe }).click();
+    await page.getByRole("textbox", { name: labels.description }).fill(description);
+    await page.getByRole("button", { name: labels.create }).click();
+  }
+
+  test("opens the list the description made, with its items", async () => {
+    const client = open("/", { before: (local) => local.ai.answer(beachWeekend) });
+    await describeList("Packing for a beach weekend");
+    await expect.element(heading()).toHaveTextContent("Beach weekend");
+    await expect.element(page.getByText("Flip-flops", { exact: true })).toBeVisible();
+    const [list] = await client.listLists();
+    expect(list).toMatchObject({ name: "Beach weekend", kind: "simple", icon: "luggage" });
+    expect(state.analytics.read()).toContainEqual({
+      event: "list_created",
+      properties: { kind: "simple" },
+    });
+    expect(document.documentElement.scrollWidth).toBe(width);
+  });
+
+  test("says Tastik couldn't make the list when the model fails, and keeps the description", async () => {
+    const client = open("/");
+    await describeList("Packing for a beach weekend");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Tastik couldn't make that list. Try again.");
+    await expect
+      .element(page.getByRole("textbox", { name: "Description" }))
+      .toHaveValue("Packing for a beach weekend");
+    expect(await client.listLists()).toEqual([]);
+  });
+
+  test("names the day the monthly limit resets", async () => {
+    open("/", {
+      before: (local) =>
+        local.failNext(
+          "describeList",
+          new TastikApiError(429, {
+            error: "ai_limit_reached",
+            resetsAt: "2027-01-01T00:00:00.000Z",
+          }),
+        ),
+    });
+    await describeList("Packing for a beach weekend");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("You've reached this month's limit. It resets on January 1.");
+  });
+
+  test("still names a list by hand", async () => {
+    open("/");
+    await page.getByRole("button", { name: "Describe a list" }).click();
+    await page.getByRole("button", { name: "Name a list" }).click();
+    await page.getByRole("textbox", { name: "List name" }).fill("Kitchen");
+    await page.getByRole("button", { name: "Create list" }).click();
+    await expect.element(heading()).toHaveTextContent("Kitchen");
+  });
+
+  test("speaks Brazilian Portuguese", async () => {
+    open("/", { locale: "pt-BR" });
+    await describeList("Mala para a praia", portuguese);
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("O Tastik não conseguiu criar essa lista. Tente de novo.");
+    expect(document.documentElement.scrollWidth).toBe(width);
+  });
+});
+
+const english = { describe: "Describe a list", description: "Description", create: "Create list" };
+const portuguese = {
+  describe: "Descrever uma lista",
+  description: "Descrição",
+  create: "Criar lista",
+};

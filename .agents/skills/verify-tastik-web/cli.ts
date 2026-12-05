@@ -262,6 +262,25 @@ class VerifyTastikWeb extends VerifyCli {
           (column) => [column.dataset.column, Array.from(column.querySelectorAll('[data-slot="board-card"]'),
             (card) => card.querySelector("span")?.textContent)]))`,
       ]),
+      "ai-answer": command("ai-answer <json>", 1, ([json]) => {
+        JSON.parse(json ?? "");
+        return [
+          "eval",
+          `window.__tastikAi ? (window.__tastikAi(${json}), "The model's next answer is queued.") : "Only the local client takes model answers; start without --server."`,
+        ];
+      }),
+      speech: command("speech <transcript>", 1, ([transcript]) => [
+        "eval",
+        `window.__tastik?.nextSpeech ? (window.__tastik.nextSpeech({ transcript: ${JSON.stringify(transcript)} }), "Dictation hears the transcript next.") : "Only the local integrations script dictation."`,
+      ]),
+      "speech-error": command("speech-error <permission_denied|no_speech|failed>", 1, ([error]) => {
+        if (error !== "permission_denied" && error !== "no_speech" && error !== "failed")
+          throw new Error("Use speech-error <permission_denied|no_speech|failed>.");
+        return [
+          "eval",
+          `window.__tastik?.nextSpeech ? (window.__tastik.nextSpeech({ error: "${error}" }), "Dictation fails next.") : "Only the local integrations script dictation."`,
+        ];
+      }),
       throw: command("throw <message>", 1, ([message]) => [
         "eval",
         `(setTimeout(() => { throw new Error(${JSON.stringify(message)}); }), "thrown")`,

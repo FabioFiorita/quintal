@@ -8,7 +8,9 @@ export {
   GripVerticalIcon,
   ImageIcon,
   LoaderCircleIcon,
+  MicIcon,
   PaperclipIcon,
   SearchIcon,
+  SquareIcon,
   XIcon,
 } from "lucide-react";
