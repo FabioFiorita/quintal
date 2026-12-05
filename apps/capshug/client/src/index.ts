@@ -48,7 +48,16 @@ export {
   deleteMedicineMutationOptions,
   useDeleteMedicine,
 } from "./features/medicines/delete-medicine.ts";
-export { medicineChange, medicineInfoKey, medicinesKey } from "./features/medicines/keys.ts";
+export {
+  medicineActivityKey,
+  medicineChange,
+  medicineInfoKey,
+  medicinesKey,
+} from "./features/medicines/keys.ts";
+export {
+  medicineActivityQueryOptions,
+  useMedicineActivity,
+} from "./features/medicines/medicine-activity.ts";
 export { medicineInfoQueryOptions, useMedicineInfo } from "./features/medicines/medicine-info.ts";
 export {
   medicinesQueryOptions,

@@ -243,7 +243,7 @@ export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> 
 };
 
 export interface MedicineRules {
-  limits: { medicinesPerAccount: number };
+  limits: { medicinesPerAccount: number; recentActivity: number };
   unitFits: (form: MedicineForm, unit: DoseUnit) => boolean;
   unitForForm: (form: MedicineForm, kept?: DoseUnit) => DoseUnit;
   newMedicineDefaults: {
@@ -298,6 +298,7 @@ export interface MedicineStore {
   insertMovement(medicineId: string, movement: StockMovement, updatedAt: string): Promise<void>;
   refills(accountId: string, from: string, until: string): Promise<Refill[]>;
   refill(accountId: string, refillId: string): Promise<Refill | undefined>;
+  recentRefills(medicineId: string, limit: number): Promise<Refill[]>;
   updateRefill(refill: Refill): Promise<void>;
   deleteRefill(refill: Refill): Promise<void>;
   deleteMedicine(medicineId: string): Promise<void>;

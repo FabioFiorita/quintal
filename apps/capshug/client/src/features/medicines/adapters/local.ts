@@ -18,6 +18,7 @@ import {
   legacyImportResultSchema,
   legacyImportStatusSchema,
   limits,
+  medicineActivitySchema,
   medicineSchema,
   medicineDraftsSchema,
   medicineInfoSchema,
@@ -87,6 +88,7 @@ import {
   pauseMedicine,
   readAchievements,
   readHistory,
+  readMedicineActivity,
   readMedicineInfo,
   readReport,
   readReportPdf,
@@ -439,6 +441,13 @@ function inMemoryDatabase(newId: () => string) {
       const found = movements.find(isRefill(refillId));
       return found && refillOf(found);
     },
+    recentRefills: async (medicineId, limit) =>
+      movements
+        .filter((movement) => movement.kind === "refill" && movement.medicineId === medicineId)
+        .toReversed()
+        .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
+        .slice(0, limit)
+        .map(refillOf),
     async updateRefill(refill) {
       movements = movements.map((movement) =>
         isRefill(refill.id)(movement) ? { ...movement, ...refill } : movement,
@@ -508,6 +517,14 @@ function inMemoryDatabase(newId: () => string) {
         .filter(({ dueAt }) => dueAt >= from && dueAt < until)
         .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
         .map(withLabel),
+    recentDoses: async (medicineId, now, limit) =>
+      doses
+        .filter((dose) => dose.medicineId === medicineId)
+        .map(withLabel)
+        .filter((dose) => dose.status !== "pending" || isMissedBy(dose, now))
+        .toReversed()
+        .sort((a, b) => b.dueAt.localeCompare(a.dueAt))
+        .slice(0, limit),
     movementOf: async (doseId) =>
       movements.find((movement) => movement.doseId === doseId)?.quantity,
     doseAccount: async (doseId) =>
@@ -767,7 +784,10 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     store: medicineStore,
     doses: doseStore,
     rules: {
-      limits: { medicinesPerAccount: limits.medicinesPerAccount },
+      limits: {
+        medicinesPerAccount: limits.medicinesPerAccount,
+        recentActivity: limits.recentActivity,
+      },
       unitFits,
       unitForForm,
       newMedicineDefaults,
@@ -831,6 +851,15 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       return checked(
         medicineInfoSchema,
         await refusing(() => readMedicineInfo(context, catalog.catalog, medicineId)),
+      );
+    },
+    async medicineActivity(medicineId: string, signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("medicineActivity");
+      stopIfAborted(signal);
+      return checked(
+        medicineActivitySchema,
+        await refusing(() => readMedicineActivity(context, medicineId)),
       );
     },
     async createMedicine(input: CreateMedicine) {

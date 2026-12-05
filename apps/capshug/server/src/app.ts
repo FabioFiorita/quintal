@@ -32,6 +32,7 @@ import { deleteRefillRoute } from "./features/medicines/routes/delete-refill.ts"
 import { editRefillRoute } from "./features/medicines/routes/edit-refill.ts";
 import { listMedicinesRoute } from "./features/medicines/routes/list-medicines.ts";
 import { pauseMedicineRoute } from "./features/medicines/routes/pause-medicine.ts";
+import { readMedicineActivityRoute } from "./features/medicines/routes/read-medicine-activity.ts";
 import { readMedicineInfoRoute } from "./features/medicines/routes/read-medicine-info.ts";
 import { recordStockRoute } from "./features/medicines/routes/record-stock.ts";
 import { restoreMedicineRoute } from "./features/medicines/routes/restore-medicine.ts";
@@ -83,6 +84,7 @@ export function createApp() {
     .route("/", getSubscriptionManagementRoute)
     .route("/", listMedicinesRoute)
     .route("/", readMedicineInfoRoute)
+    .route("/", readMedicineActivityRoute)
     .route("/", createMedicineRoute)
     .route("/", draftMedicinesRoute)
     .route("/", updateMedicineRoute)

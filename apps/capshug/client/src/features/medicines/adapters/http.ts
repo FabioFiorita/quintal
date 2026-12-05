@@ -7,6 +7,7 @@ import {
   historySchema,
   legacyImportResultSchema,
   legacyImportStatusSchema,
+  medicineActivitySchema,
   medicineDraftsSchema,
   medicineInfoSchema,
   medicineSchema,
@@ -88,6 +89,12 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
       return read(
         await medicine.info.$get(param(medicineId), { init: { signal } }),
         medicineInfoSchema,
+      );
+    },
+    async medicineActivity(medicineId: string, signal?: AbortSignal) {
+      return read(
+        await medicine.activity.$get(param(medicineId), { init: { signal } }),
+        medicineActivitySchema,
       );
     },
     async createMedicine(input: CreateMedicine) {

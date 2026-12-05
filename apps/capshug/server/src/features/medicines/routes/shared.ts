@@ -91,7 +91,10 @@ export async function medicinesContext(
     store: medicines,
     doses,
     rules: {
-      limits: { medicinesPerAccount: limits.medicinesPerAccount },
+      limits: {
+        medicinesPerAccount: limits.medicinesPerAccount,
+        recentActivity: limits.recentActivity,
+      },
       unitFits,
       unitForForm,
       newMedicineDefaults,

@@ -429,6 +429,102 @@ export function testCapshugMedicines(
       await rejectsWith(client.medicineInfo(made.id), 401, "not_signed_in");
     });
 
+    test("MPG-1: a medicine's latest 7 doses and refills come newest first, archived ones included", async () => {
+      const made = await client.createMedicine(
+        medicine({
+          name: "Losartana",
+          stock: 30,
+          schedules: [
+            daily(client.newId(), [
+              "08:00",
+              "09:00",
+              "10:00",
+              "11:00",
+              "12:00",
+              "13:00",
+              "14:00",
+              "15:00",
+              "16:00",
+            ]),
+          ],
+        }),
+      );
+      const other = await client.createMedicine(medicine());
+      expect(await client.medicineActivity(made.id)).toEqual({ doses: [], refills: [] });
+
+      clock.now = "2026-12-04T19:30:00.000Z";
+      const due = (time: string) =>
+        client
+          .history("2026-12-04")
+          .then(({ doses }) => doses.find(({ localDue }) => localDue === `2026-12-04T${time}`)!);
+      const fifteen = await due("15:00");
+      const fourteen = await due("14:00");
+      await client.takeDoses({ doses: [{ id: fifteen.id, version: fifteen.version }] });
+      await client.skipDoses({ doses: [{ id: fourteen.id, version: fourteen.version }] });
+      await client.takeAsNeeded(other.id, { id: client.newId(), amount: 1 });
+      await client.recordStock(made.id, { id: client.newId(), kind: "adjust", count: 50 });
+      const refill = async (medicineId: string, occurredAt: string) => {
+        const id = client.newId();
+        await client.recordStock(medicineId, { id, kind: "refill", quantity: 30, occurredAt });
+        return id;
+      };
+      await refill(other.id, "2026-12-04T15:00:00.000Z");
+      const bought = [];
+      for (const occurredAt of [
+        "2026-12-01T12:00:00.000Z",
+        "2026-12-02T12:00:00.000Z",
+        "2026-12-03T09:00:00.000Z",
+        "2026-12-03T09:00:00.000Z",
+        "2026-12-04T12:00:00.000Z",
+        "2026-12-04T13:00:00.000Z",
+        "2026-12-04T14:00:00.000Z",
+      ]) {
+        bought.push(await refill(made.id, occurredAt));
+      }
+      await refill(made.id, "2026-11-20T12:00:00.000Z");
+
+      const read = await client.medicineActivity(made.id);
+      expect(read.doses.map(({ localDue, status }) => [localDue.slice(11), status])).toEqual([
+        ["15:00", "taken"],
+        ["14:00", "skipped"],
+        ["13:00", "missed"],
+        ["12:00", "missed"],
+        ["11:00", "missed"],
+        ["10:00", "missed"],
+        ["09:00", "missed"],
+      ]);
+      expect(read.doses[0]).toMatchObject({ id: fifteen.id, takenAt: clock.now, version: 2 });
+      expect(read.refills.map(({ id }) => id)).toEqual(bought.toReversed());
+      expect(read.refills[0]).toEqual({
+        id: bought.at(-1),
+        medicineId: made.id,
+        quantity: 30,
+        priceCents: null,
+        currency: null,
+        occurredAt: "2026-12-04T14:00:00.000Z",
+      });
+
+      clock.now = "2026-12-05T11:30:00.000Z";
+      await client.archiveMedicine(made.id);
+      const archived = await client.medicineActivity(made.id);
+      expect(archived.doses.map(({ localDue }) => localDue.slice(5))).toEqual([
+        "12-04T16:00",
+        "12-04T15:00",
+        "12-04T14:00",
+        "12-04T13:00",
+        "12-04T12:00",
+        "12-04T11:00",
+        "12-04T10:00",
+      ]);
+      expect(archived.refills).toEqual(read.refills);
+      expect((await client.medicineActivity(other.id)).doses).toMatchObject([
+        { source: "as_needed", status: "taken" },
+      ]);
+      await rejectsWith(client.medicineActivity(client.newId()), 404, "medicine_not_found");
+      await client.signOut();
+      await rejectsWith(client.medicineActivity(made.id), 401, "not_signed_in");
+    });
+
     test("a new account's day is empty with no time zone, and the first medicine sets it", async () => {
       expect(await client.day("2026-12-04")).toEqual({
         date: "2026-12-04",

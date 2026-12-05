@@ -3,6 +3,7 @@ export {
   deleteDoses,
   editDose,
   readHistory,
+  readMedicineActivity,
   readToday,
   skipDoses,
   snoozeDoses,
