@@ -107,12 +107,6 @@ async function dosesOn(token: string, medicineId: string, date: string) {
   return day.doses.filter((found) => found.medicineId === medicineId);
 }
 
-async function doseOn(token: string, medicineId: string, date: string) {
-  const [dose] = await dosesOn(token, medicineId, date);
-  if (!dose) throw new Error(`No dose of ${medicineId} on ${date}`);
-  return dose;
-}
-
 async function takeAt(token: string, medicineId: string, date: string, ...times: string[]) {
   const doses = await dosesOn(token, medicineId, date);
   expect(doses).toHaveLength(times.length);
