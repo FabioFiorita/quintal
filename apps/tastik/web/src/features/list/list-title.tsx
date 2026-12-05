@@ -45,7 +45,7 @@ function RenameForm({ list, onDone }: { list: ListDetail; onDone: () => void }) 
         }}
         aria-label={t("lists.name")}
         autoComplete="off"
-        className="h-8 min-w-0 flex-1 rounded-lg font-heading text-base font-semibold"
+        className="h-8 min-w-0 flex-1 rounded-sm font-heading text-base font-semibold"
       />
       <Button size="sm" type="submit" disabled={rename.isPending}>
         {t("list.save")}

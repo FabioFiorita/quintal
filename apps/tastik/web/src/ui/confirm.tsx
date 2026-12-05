@@ -43,7 +43,7 @@ export function Confirm({
           {trigger}
         </AlertDialogTrigger>
       )}
-      <AlertDialogContent className="rounded-xl">
+      <AlertDialogContent className="rounded-lg">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>

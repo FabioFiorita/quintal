@@ -144,7 +144,7 @@ export function ItemEditor({
     onClose();
   }
 
-  useShortcut(docked && editing !== null ? "escape" : null, close);
+  useShortcut(docked && editing !== null ? "escape" : null, close, { allowInInput: true });
   const title = t(editing?.itemId ? "editItem.title" : "editItem.newTitle");
   const addedBy = item ? (
     <AddedBy name={addedByName(list, item, me)} className="text-sm text-muted-foreground" />

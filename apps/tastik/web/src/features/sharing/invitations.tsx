@@ -68,7 +68,7 @@ function InvitationRow({
       <Item
         variant="outline"
         size={compact ? "sm" : "default"}
-        className={compact ? "flex-wrap rounded-lg bg-background" : "flex-wrap"}
+        className={compact ? "flex-wrap rounded-md bg-background" : "flex-wrap"}
       >
         {compact ? null : (
           <ItemMedia>

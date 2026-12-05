@@ -44,7 +44,7 @@ export function ItemRow({
     <>
       {item.kind === "kanban" || hideCheckbox ? null : (
         <Checkbox
-          className="relative z-10 size-5"
+          className="size-5"
           checked={item.done}
           onCheckedChange={(checked) => change({ done: checked === true })}
           aria-label={item.name}
@@ -56,7 +56,7 @@ export function ItemRow({
           onClick={onEdit}
           aria-label={t("list.editItem", { name: item.name })}
           aria-current={selected || undefined}
-          className="truncate rounded-md text-left outline-none after:absolute after:inset-0 after:rounded-none focus-visible:after:ring-2 focus-visible:after:ring-ring/50 focus-visible:after:ring-inset"
+          className="flex min-h-9 w-full items-center truncate rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <span className="bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle) group-data-done:bg-size-[100%_1.5px] group-data-done:text-muted-foreground">
             {item.name}
@@ -72,7 +72,7 @@ export function ItemRow({
             target="_blank"
             rel="noreferrer noopener"
             aria-label={t("item.openLink", { host })}
-            className="relative z-10 w-fit truncate text-sm text-primary underline-offset-4 hover:underline"
+            className="w-fit truncate text-sm text-primary underline-offset-4 hover:underline"
           >
             {host}
           </a>
@@ -80,37 +80,32 @@ export function ItemRow({
       </div>
       <AttachmentBadge badge={attachments} />
       {item.kind === "stepper" ? (
-        <div className="relative z-10">
-          <Stepper
-            value={item.count}
-            step={item.step}
-            locale={locale}
-            label={item.name}
-            fewer={t("try.fewer", { name: item.name })}
-            more={t("try.more", { name: item.name })}
-            onValueChange={(count) => change({ count: Math.min(count, limits.count) })}
-          />
-        </div>
+        <Stepper
+          value={item.count}
+          step={item.step}
+          locale={locale}
+          label={item.name}
+          fewer={t("try.fewer", { name: item.name })}
+          more={t("try.more", { name: item.name })}
+          onValueChange={(count) => change({ count: Math.min(count, limits.count) })}
+        />
       ) : null}
       {item.kind === "calculator" ? (
-        <div className="relative z-10">
-          <AmountInput
-            value={item.amount}
-            text={number(item.amount)}
-            locale={locale}
-            label={t("list.amount", { name: item.name })}
-            min={-limits.amount}
-            max={limits.amount}
-            onCommit={(amount) => change({ amount, version: item.version })}
-          />
-        </div>
+        <AmountInput
+          value={item.amount}
+          text={number(item.amount)}
+          locale={locale}
+          label={t("list.amount", { name: item.name })}
+          min={-limits.amount}
+          max={limits.amount}
+          onCommit={(amount) => change({ amount, version: item.version })}
+        />
       ) : null}
       {item.kind === "kanban" && nextStage !== undefined ? (
         <Button
           variant="outline"
           size="sm"
           type="button"
-          className="relative z-10"
           onClick={() => change({ stage: nextStage })}
           aria-label={t("try.moveTo", {
             name: item.name,
@@ -127,7 +122,7 @@ export function ItemRow({
       <ItemMenu item={item} hasFiles={attachments !== undefined} onEdit={onEdit} />
     </>
   );
-  const className = `group relative flex min-h-12 animate-arrive flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-1.5 transition-colors ${selected ? "bg-accent" : "bg-background hover:bg-muted/50"}`;
+  const className = `group flex min-h-12 animate-arrive flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-1.5 transition-colors ${selected ? "bg-accent" : "bg-background hover:bg-muted/50"}`;
 
   return reorderHint === undefined ? (
     <li className={className} data-done={done ? "" : undefined}>

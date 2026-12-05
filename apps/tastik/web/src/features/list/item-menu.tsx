@@ -47,7 +47,7 @@ export function ItemMenu({
             <Button
               variant="ghost"
               size="icon-sm"
-              className="relative z-10 text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
+              className="text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
               aria-label={t("item.menuFor", { name: item.name })}
             />
           }

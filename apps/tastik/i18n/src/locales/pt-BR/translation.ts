@@ -439,6 +439,8 @@ export default {
   "account.deleteDetail": "Apaga sua conta e todas as listas dela para sempre.",
   "list.addHint": "Enter adiciona o item. Shift+Enter abre com mais detalhes.",
   "smartAdd.hint": "A adição inteligente transforma o que você digitou em itens",
+  "account.devices": "Aparelhos conectados",
+  "account.everything": "Sua conta e suas listas",
   "account.signOut": "Sair",
   "signOutEverywhere.action": "Sair em todos os aparelhos",
   "signOutEverywhere.confirm": "Sair em todos os aparelhos?",

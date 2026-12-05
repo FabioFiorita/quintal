@@ -96,7 +96,7 @@ export function AccountSettings({ focus }: { focus?: AccountSection }) {
         <TwoStepSignIn />
         <SettingsRow
           icon={<LogOutIcon />}
-          title={t("signOutEverywhere.action")}
+          title={t("account.devices")}
           description={t("account.signOutEverywhereDetail")}
           action={
             <Confirm
@@ -144,7 +144,7 @@ export function AccountSettings({ focus }: { focus?: AccountSection }) {
       <SettingsSection title={t("account.danger")} danger>
         <SettingsRow
           icon={<Trash2Icon />}
-          title={t("deleteAccount.action")}
+          title={t("account.everything")}
           description={t("account.deleteDetail")}
           action={
             <Confirm

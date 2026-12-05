@@ -64,7 +64,7 @@
               },
               {
                 "group": ["@quintal/ui/shadcn/dropdown-menu"],
-                "message": "Import menus from src/ui/menu.tsx. It gives every menu the app's calm rounded-xl panel and rounded-lg rows, while the preset's rounded-2xl menus look puffy next to the workspace's crisp sidebar and rows."
+                "message": "Import menus from src/ui/menu.tsx. It gives every menu the workspace's crisp panel and row corners, while the preset's rounded-2xl menus look puffy next to the sidebar and list rows."
               }
             ]
           }

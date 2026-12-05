@@ -73,7 +73,7 @@ export function SearchDialog({
                       params={{ listId: result.list.id }}
                       search={result.match === "item" ? { item: result.item.id } : {}}
                       onClick={() => setOpen(false)}
-                      className="flex min-h-12 items-center gap-3 rounded-lg px-2 py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                      className="flex min-h-12 items-center gap-3 rounded-sm px-2 py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
                       <ListBadge glyph={result.list.icon} tone={result.list.color} />
                       <span className="grid min-w-0">

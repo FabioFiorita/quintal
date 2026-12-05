@@ -86,21 +86,25 @@ export function ListsScreen() {
               </AlertAction>
             </Alert>
           ) : lists.data.length === 0 ? (
-            <Empty role="status" className="mx-4 min-h-72 border border-dashed">
-              <EmptyDescription>{t("lists.empty")}</EmptyDescription>
-              <EmptyContent>
-                <Button onClick={openNewList}>
-                  <PlusIcon data-icon="inline-start" />
-                  {t("lists.new")}
-                </Button>
-              </EmptyContent>
-            </Empty>
+            <div className="px-4">
+              <Empty role="status" className="min-h-72 border border-dashed">
+                <EmptyDescription>{t("lists.empty")}</EmptyDescription>
+                <EmptyContent>
+                  <Button onClick={openNewList}>
+                    <PlusIcon data-icon="inline-start" />
+                    {t("lists.new")}
+                  </Button>
+                </EmptyContent>
+              </Empty>
+            </div>
           ) : visible.length === 0 ? (
-            <Empty role="status" className="mx-4 border border-dashed">
-              <EmptyDescription>
-                {t(shown === "withMe" ? "sharing.view.emptyWithMe" : "sharing.view.emptyByMe")}
-              </EmptyDescription>
-            </Empty>
+            <div className="px-4">
+              <Empty role="status" className="border border-dashed">
+                <EmptyDescription>
+                  {t(shown === "withMe" ? "sharing.view.emptyWithMe" : "sharing.view.emptyByMe")}
+                </EmptyDescription>
+              </Empty>
+            </div>
           ) : (
             <ul className="grid border-y">
               {sortedLists(visible, sort).map((list) => (

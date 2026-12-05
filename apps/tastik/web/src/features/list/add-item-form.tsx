@@ -125,7 +125,7 @@ export function AddItemForm({
           <Input
             ref={field}
             aria-keyshortcuts="N Shift+Enter"
-            className="h-10 rounded-xl border-transparent bg-muted/60 pr-20 pl-9 shadow-none focus-visible:border-ring focus-visible:bg-background dark:bg-muted/40"
+            className="h-10 rounded-md border-transparent bg-muted/60 pr-20 pl-9 shadow-none focus-visible:border-ring focus-visible:bg-background dark:bg-muted/40"
             value={name}
             readOnly={smartAdd.isPending}
             onChange={(event) => rename(event.currentTarget.value)}

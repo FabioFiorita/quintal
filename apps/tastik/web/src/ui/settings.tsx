@@ -26,7 +26,7 @@ export function SettingsSection({
       </h2>
       <div
         className={cn(
-          "divide-y rounded-xl border",
+          "divide-y rounded-lg border",
           danger ? "border-destructive/30 bg-destructive/5" : "bg-card",
         )}
       >
@@ -50,7 +50,7 @@ export function SettingsRow({
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3.5">
       {icon === undefined ? null : (
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground [&_svg]:size-4">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-muted text-muted-foreground [&_svg]:size-4">
           {icon}
         </span>
       )}

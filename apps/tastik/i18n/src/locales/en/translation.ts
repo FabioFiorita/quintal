@@ -429,6 +429,8 @@ export default {
   "account.deleteDetail": "Deletes your account and every list in it for good.",
   "list.addHint": "Enter adds the item. Shift+Enter opens it with more details.",
   "smartAdd.hint": "Smart Add turns what you typed into items",
+  "account.devices": "Signed-in devices",
+  "account.everything": "Your account and lists",
   "account.signOut": "Sign out",
   "signOutEverywhere.action": "Sign out everywhere",
   "signOutEverywhere.confirm": "Sign out on every device?",

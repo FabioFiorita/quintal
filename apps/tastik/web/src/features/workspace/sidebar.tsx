@@ -61,7 +61,7 @@ export function WorkspaceSidebar() {
           to="/"
           onClick={closeOnPhone}
           aria-label={t("app.home")}
-          className="inline-flex min-w-0 items-center gap-2 rounded-lg px-1 py-1 font-heading text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          className="inline-flex min-w-0 items-center gap-2 rounded-sm px-1 py-1 font-heading text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           <img
             className="size-7 rounded-lg"
@@ -137,7 +137,7 @@ function SidebarLists({ onOpen }: { onOpen: () => void }) {
         <SidebarMenuItem key={list.id}>
           <SidebarMenuButton
             isActive={list.id === openId}
-            className="h-9 pr-9"
+            className="h-9 rounded-sm pr-9"
             render={
               <Link
                 to="/lists/$listId"
@@ -191,13 +191,13 @@ function AccountMenu() {
             render={
               <SidebarMenuButton
                 size="lg"
-                className="h-12 aria-expanded:bg-sidebar-accent"
+                className="h-12 rounded-sm aria-expanded:bg-sidebar-accent"
                 aria-label={t("account.menu", { name: shown })}
               />
             }
           >
-            <Avatar className="size-8 rounded-lg after:rounded-lg">
-              <AvatarFallback className="rounded-lg bg-sidebar-primary text-sm font-medium text-sidebar-primary-foreground">
+            <Avatar className="size-8 rounded-sm after:rounded-sm">
+              <AvatarFallback className="rounded-sm bg-sidebar-primary text-sm font-medium text-sidebar-primary-foreground">
                 {initial}
               </AvatarFallback>
             </Avatar>
