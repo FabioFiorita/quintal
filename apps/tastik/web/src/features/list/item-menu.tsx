@@ -1,9 +1,10 @@
 import { useDeleteItem, useDuplicateItem, useNewId } from "@tastik/client";
 import type { Item } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { useState } from "react";
+import { Fragment, useState, type ComponentProps, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
+import { useFinePointer } from "../../ui/hooks/media-query.ts";
 import {
   ClipboardCopyIcon,
   CopyIcon,
@@ -13,6 +14,11 @@ import {
 } from "../../ui/icons.ts";
 import { IconButton } from "@quintal/ui/web";
 import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -20,13 +26,27 @@ import {
   DropdownMenuTrigger,
 } from "../../ui/menu.tsx";
 
+interface ItemAction {
+  readonly key: string;
+  readonly label: string;
+  readonly icon?: ReactNode;
+  readonly destructive?: boolean;
+  readonly onSelect: () => void;
+}
+
+export interface ItemActions {
+  readonly item: Item;
+  readonly groups: readonly (readonly ItemAction[])[];
+  readonly dialogs: ReactNode;
+}
+
 function valueOf(item: Item) {
   if (item.kind === "stepper") return item.count;
   if (item.kind === "calculator") return item.amount;
   return undefined;
 }
 
-export function ItemMenu({
+export function useItemActions({
   item,
   hasFiles,
   onEdit,
@@ -34,7 +54,7 @@ export function ItemMenu({
   item: Item;
   hasFiles: boolean;
   onEdit: () => void;
-}) {
+}): ItemActions {
   const { t, locale } = useLanguage();
   const duplication = useDuplicateItem();
   const removal = useDeleteItem();
@@ -45,62 +65,54 @@ export function ItemMenu({
   const duplicate = () =>
     duplication.mutateAsync({ listId: item.listId, itemId: item.id, copy: { id: newId() } });
 
-  return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <IconButton
-              label={t("item.menuFor", { name: item.name })}
-              className="text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
-            />
-          }
-        >
-          <EllipsisIcon />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-auto min-w-44">
-          <DropdownMenuItem onSelect={onEdit}>
-            <PencilIcon />
-            {t("item.edit")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() =>
-              hasFiles ? setLeavingFiles(true) : void duplicate().catch(() => undefined)
-            }
-          >
-            <CopyIcon />
-            {t("item.duplicate")}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => copy(item.name)}>
-            <ClipboardCopyIcon />
-            {t("item.copyName")}
-          </DropdownMenuItem>
-          {item.notes === "" ? null : (
-            <DropdownMenuItem onSelect={() => copy(item.notes)}>
-              {t("item.copyNotes")}
-            </DropdownMenuItem>
-          )}
-          {item.url === null ? null : (
-            <DropdownMenuItem onSelect={() => copy(item.url ?? "")}>
-              {t("item.copyLink")}
-            </DropdownMenuItem>
-          )}
-          {value === undefined ? null : (
-            <DropdownMenuItem onSelect={() => copy(numbers(locale)(value))}>
-              {t("item.copyValue")}
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant="destructive"
-            onSelect={() => removal.mutate({ listId: item.listId, itemId: item.id })}
-          >
-            <Trash2Icon />
-            {t("item.delete")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+  const copies: ItemAction[] = [
+    {
+      key: "copyName",
+      label: t("item.copyName"),
+      icon: <ClipboardCopyIcon />,
+      onSelect: () => copy(item.name),
+    },
+  ];
+  if (item.notes !== "") {
+    copies.push({ key: "copyNotes", label: t("item.copyNotes"), onSelect: () => copy(item.notes) });
+  }
+  if (item.url !== null) {
+    const url = item.url;
+    copies.push({ key: "copyLink", label: t("item.copyLink"), onSelect: () => copy(url) });
+  }
+  if (value !== undefined) {
+    copies.push({
+      key: "copyValue",
+      label: t("item.copyValue"),
+      onSelect: () => copy(numbers(locale)(value)),
+    });
+  }
+
+  return {
+    item,
+    groups: [
+      [
+        { key: "edit", label: t("item.edit"), icon: <PencilIcon />, onSelect: onEdit },
+        {
+          key: "duplicate",
+          label: t("item.duplicate"),
+          icon: <CopyIcon />,
+          onSelect: () =>
+            hasFiles ? setLeavingFiles(true) : void duplicate().catch(() => undefined),
+        },
+      ],
+      copies,
+      [
+        {
+          key: "delete",
+          label: t("item.delete"),
+          icon: <Trash2Icon />,
+          destructive: true,
+          onSelect: () => removal.mutate({ listId: item.listId, itemId: item.id }),
+        },
+      ],
+    ],
+    dialogs: (
       <Confirm
         open={leavingFiles}
         onOpenChange={setLeavingFiles}
@@ -111,6 +123,77 @@ export function ItemMenu({
         destructive={false}
         onConfirm={() => duplicate().catch(() => undefined)}
       />
-    </>
+    ),
+  };
+}
+
+export function ItemMenu({ actions }: { actions: ItemActions }) {
+  const { t } = useLanguage();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <IconButton
+            label={t("item.menuFor", { name: actions.item.name })}
+            className="text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
+          />
+        }
+      >
+        <EllipsisIcon />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-44">
+        {actions.groups.map((group, index) => (
+          <Fragment key={group[0]?.key}>
+            {index === 0 ? null : <DropdownMenuSeparator />}
+            {group.map((action) => (
+              <DropdownMenuItem
+                key={action.key}
+                variant={action.destructive ? "destructive" : "default"}
+                onSelect={action.onSelect}
+              >
+                {action.icon}
+                {action.label}
+              </DropdownMenuItem>
+            ))}
+          </Fragment>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function ItemContextMenu({
+  actions,
+  row,
+  children,
+}: {
+  actions: ItemActions;
+  row: ComponentProps<typeof ContextMenuTrigger>["render"];
+  children?: ReactNode;
+}) {
+  const finePointer = useFinePointer();
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger render={row} disabled={!finePointer}>
+        {children}
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-auto min-w-44">
+        {actions.groups.map((group, index) => (
+          <Fragment key={group[0]?.key}>
+            {index === 0 ? null : <ContextMenuSeparator />}
+            {group.map((action) => (
+              <ContextMenuItem
+                key={action.key}
+                variant={action.destructive ? "destructive" : "default"}
+                onSelect={action.onSelect}
+              >
+                {action.icon}
+                {action.label}
+              </ContextMenuItem>
+            ))}
+          </Fragment>
+        ))}
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }

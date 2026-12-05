@@ -10,7 +10,7 @@ import {
   type BoardMessage,
 } from "../../ui/board.tsx";
 import { AttachmentBadge } from "./attachment-badge.tsx";
-import { ItemMenu } from "./item-menu.tsx";
+import { ItemContextMenu, ItemMenu, useItemActions } from "./item-menu.tsx";
 import { boardColumns, movedCard } from "./kanban.ts";
 
 export function KanbanBoard({
@@ -27,7 +27,6 @@ export function KanbanBoard({
   const { t } = useLanguage();
   const hint = useId();
   const move = useMoveItem();
-  const names = new Map(items.map((item) => [item.id, item.name]));
   const cards = new Map(items.map((item) => [item.id, item]));
   const columns = boardColumns(items);
   const label = (stage: string) =>
@@ -65,31 +64,56 @@ export function KanbanBoard({
               title={label(stage)}
               titleId={`${hint}-${stage}`}
             >
-              {(lists[stage] ?? []).map((id) => (
-                <BoardCard
-                  key={id}
-                  value={id}
-                  label={names.get(id) ?? ""}
-                  hint={hint}
-                  open={{
-                    label: t("list.editItem", { name: names.get(id) ?? "" }),
-                    onOpen: () => onEdit(id),
-                  }}
-                >
-                  <AttachmentBadge badge={attachmentBadge(attachments, id)} />
-                  {cards.get(id) === undefined ? null : (
-                    <ItemMenu
-                      item={cards.get(id) as Item}
-                      hasFiles={attachmentBadge(attachments, id) !== undefined}
-                      onEdit={() => onEdit(id)}
-                    />
-                  )}
-                </BoardCard>
-              ))}
+              {(lists[stage] ?? []).map((id) => {
+                const item = cards.get(id);
+                return item === undefined ? null : (
+                  <KanbanCard
+                    key={id}
+                    item={item}
+                    attachments={attachments}
+                    hint={hint}
+                    onEdit={() => onEdit(id)}
+                  />
+                );
+              })}
             </BoardColumn>
           ))
         }
       </Board>
     </>
+  );
+}
+
+function KanbanCard({
+  item,
+  attachments,
+  hint,
+  onEdit,
+}: {
+  item: Item;
+  attachments: readonly Attachment[];
+  hint: string;
+  onEdit: () => void;
+}) {
+  const { t } = useLanguage();
+  const badge = attachmentBadge(attachments, item.id);
+  const actions = useItemActions({ item, hasFiles: badge !== undefined, onEdit });
+  return (
+    <ItemContextMenu
+      actions={actions}
+      row={({ children: _children, ...props }) => (
+        <BoardCard
+          {...props}
+          value={item.id}
+          label={item.name}
+          hint={hint}
+          open={{ label: t("list.editItem", { name: item.name }), onOpen: onEdit }}
+        >
+          <AttachmentBadge badge={badge} />
+          <ItemMenu actions={actions} />
+          {actions.dialogs}
+        </BoardCard>
+      )}
+    />
   );
 }

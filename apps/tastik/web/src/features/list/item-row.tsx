@@ -9,7 +9,7 @@ import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import { ReorderHandle, ReorderItem } from "../../ui/reorder-list.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
 import { AttachmentBadge } from "./attachment-badge.tsx";
-import { ItemMenu } from "./item-menu.tsx";
+import { ItemContextMenu, ItemMenu, useItemActions } from "./item-menu.tsx";
 import { AddedBy } from "../sharing/added-by.tsx";
 
 export function ItemRow({
@@ -37,6 +37,7 @@ export function ItemRow({
   const done = item.kind !== "kanban" && item.done;
   const firstLine = item.notes.split("\n", 1)[0]?.trim() ?? "";
   const host = item.url === null ? undefined : URL.parse(item.url)?.host;
+  const actions = useItemActions({ item, hasFiles: attachments !== undefined, onEdit });
   const nextStage =
     item.kind === "kanban" ? stages[(stages.indexOf(item.stage) + 1) % stages.length] : undefined;
 
@@ -119,23 +120,30 @@ export function ItemRow({
           </span>
         </Button>
       ) : null}
-      <ItemMenu item={item} hasFiles={attachments !== undefined} onEdit={onEdit} />
+      <ItemMenu actions={actions} />
+      {actions.dialogs}
     </>
   );
   const className = `group flex min-h-12 animate-arrive flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-1.5 transition-colors ${selected ? "bg-accent" : "bg-background hover:bg-muted/50"}`;
 
   return reorderHint === undefined ? (
-    <li className={className} data-done={done ? "" : undefined}>
+    <ItemContextMenu
+      actions={actions}
+      row={<li className={className} data-done={done ? "" : undefined} />}
+    >
       {content}
-    </li>
+    </ItemContextMenu>
   ) : (
-    <ReorderItem value={item.id} className={className} data-done={done ? "" : undefined}>
+    <ItemContextMenu
+      actions={actions}
+      row={<ReorderItem value={item.id} className={className} data-done={done ? "" : undefined} />}
+    >
       <ReorderHandle
         value={item.id}
         label={t("list.reorder", { name: item.name })}
         hint={reorderHint}
       />
       {content}
-    </ReorderItem>
+    </ItemContextMenu>
   );
 }
