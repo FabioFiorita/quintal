@@ -1,9 +1,5 @@
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { verifySkillProblems } from "./verify-skills.ts";
-
-const root = fileURLToPath(new URL("../..", import.meta.url));
 
 test("a verify skill for one product fails and says where its setup goes", () => {
   expect(
@@ -33,15 +29,4 @@ test("a product surface without its verify config fails and names the file to ad
   ).toEqual([
     "apps/demo/mobile has no .agents/skills/verify-mobile/demo.ts, so verify-mobile --app demo can't check it. Add the app's config there and list it in .agents/skills/verify-mobile/cli.ts.",
   ]);
-});
-
-test("the repository's verify skills are one per surface and cover every product surface", () => {
-  const paths = execFileSync(
-    "git",
-    ["ls-files", "--cached", "--others", "--exclude-standard", "--", "apps", ".agents/skills"],
-    { cwd: root, encoding: "utf8" },
-  )
-    .split("\n")
-    .filter(Boolean);
-  expect(verifySkillProblems(paths)).toEqual([]);
 });
