@@ -12,6 +12,7 @@ import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
+import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
 import { accountFailure } from "../sign-in/failure.ts";
 import { DisplayName } from "./display-name.tsx";
 import { TwoStepSignIn } from "./two-step.tsx";
@@ -84,6 +85,7 @@ export function AccountScreen() {
       </Card>
       <DisplayName />
       <TwoStepSignIn />
+      <ConnectedAssistants />
       <div className="-ml-3 flex flex-wrap gap-1">
         {manage("ghost")}
         <Confirm

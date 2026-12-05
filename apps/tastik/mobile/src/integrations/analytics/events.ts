@@ -29,6 +29,7 @@ export const eventSchemas = {
   purchase_completed: z.object({ period: z.enum(planPeriods), free_trial: z.boolean() }),
   purchases_restored: z.object({}),
   subscription_checked: z.object({ active: z.boolean() }),
+  assistant_disconnected: z.object({}),
   ...onboardingEventSchemas,
 };
 
@@ -47,6 +48,7 @@ export interface Analytics {
   purchaseCompleted(properties: Events["purchase_completed"]): void;
   purchasesRestored(): void;
   subscriptionChecked(properties: Events["subscription_checked"]): void;
+  assistantDisconnected(): void;
   onboarding(event: OnboardingEvent): void;
 }
 
@@ -63,6 +65,7 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
     purchaseCompleted: (properties) => emit("purchase_completed", properties),
     purchasesRestored: () => emit("purchases_restored", {}),
     subscriptionChecked: (properties) => emit("subscription_checked", properties),
+    assistantDisconnected: () => emit("assistant_disconnected", {}),
     onboarding: ({ event, properties }) => emit(event, properties as never),
   };
 }

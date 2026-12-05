@@ -24,6 +24,11 @@ export function features() {
               signOutEverywhere: t("signOutEverywhere.action"),
               deleteAccount: t("deleteAccount.action"),
             },
+            connectedAssistants: {
+              title: t("assistants.title"),
+              empty: t("assistants.empty"),
+              disconnect: t("assistants.disconnect"),
+            },
             onboarding: {
               promise: t("onboarding.promise.title"),
               continue: t("onboarding.continue"),

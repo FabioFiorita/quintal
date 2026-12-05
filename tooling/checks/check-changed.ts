@@ -29,34 +29,59 @@ export function affectedPackages(paths: readonly string[], workspace: readonly W
   return workspace.filter(({ name }) => selected.has(name)).map(({ name }) => name);
 }
 
-export const shards = ["repo", "shared", "tastik-web", "tastik", "capshug"] as const;
+export const shards = [
+  "repo",
+  "shared",
+  "tastik-web",
+  "tastik-web-webkit",
+  "tastik",
+  "capshug",
+] as const;
 export type Shard = (typeof shards)[number];
+type PackageShard = Exclude<Shard, "repo">;
 
 function isShard(name: string): name is Shard {
   return (shards as readonly string[]).includes(name);
 }
 
-const packageShards: readonly {
-  shard: Exclude<Shard, "repo">;
-  owns: (directory: string) => boolean;
-}[] = [
-  {
-    shard: "shared",
-    owns: (directory) => directory === "tooling" || directory.startsWith("packages/"),
-  },
-  { shard: "tastik-web", owns: (directory) => directory === "apps/tastik/web" },
-  { shard: "tastik", owns: (directory) => directory.startsWith("apps/tastik/") },
-  { shard: "capshug", owns: (directory) => directory.startsWith("apps/capshug/") },
-];
+const typecheckAndTest = ["typecheck", "test"] as const;
 
-export function shardOf({ name, directory }: WorkspacePackage) {
-  const owner = packageShards.find(({ owns }) => owns(directory));
-  if (!owner) {
+const packageShards: Record<
+  PackageShard,
+  { owns: (directory: string) => boolean; scripts: readonly string[] }
+> = {
+  shared: {
+    owns: (directory) => directory === "tooling" || directory.startsWith("packages/"),
+    scripts: typecheckAndTest,
+  },
+  "tastik-web": {
+    owns: (directory) => directory === "apps/tastik/web",
+    scripts: ["typecheck", "test:without-webkit"],
+  },
+  "tastik-web-webkit": {
+    owns: (directory) => directory === "apps/tastik/web",
+    scripts: ["test:webkit"],
+  },
+  tastik: {
+    owns: (directory) => directory.startsWith("apps/tastik/") && directory !== "apps/tastik/web",
+    scripts: typecheckAndTest,
+  },
+  capshug: {
+    owns: (directory) => directory.startsWith("apps/capshug/"),
+    scripts: typecheckAndTest,
+  },
+};
+
+export function shardsOf({ name, directory }: WorkspacePackage) {
+  const owners = shards
+    .filter((shard): shard is PackageShard => shard !== "repo")
+    .filter((shard) => packageShards[shard].owns(directory));
+  if (!owners.length) {
     throw new Error(
       `${name} (${directory}) has no CI shard, so CI would never typecheck or test it. Add a rule for its directory to packageShards in tooling/checks/check-changed.ts; give a new product its own shard.`,
     );
   }
-  return owner.shard;
+  return owners.map((shard) => ({ shard, scripts: packageShards[shard].scripts }));
 }
 
 export function planShards(
@@ -69,7 +94,9 @@ export function planShards(
   return shards
     .map((shard) => ({
       shard,
-      packages: packages.filter((pkg) => shardOf(pkg) === shard).map(({ name }) => name),
+      packages: packages
+        .filter((pkg) => shardsOf(pkg).some((owner) => owner.shard === shard))
+        .map(({ name }) => name),
     }))
     .filter(({ shard, packages }) => shard === "repo" || packages.length > 0);
 }
@@ -175,11 +202,10 @@ function select(workspace: readonly WorkspacePackage[], baseRef: string, full: b
   };
 }
 
-function typecheckAndTest(packages: readonly string[]) {
+function runScripts(packages: readonly string[], scripts: readonly string[]) {
   if (!packages.length) return;
   const filters = packages.flatMap((name) => ["--filter", name]);
-  runPnpm("-r", ...filters, "--if-present", "run", "typecheck");
-  runPnpm("-r", ...filters, "--if-present", "run", "test");
+  for (const script of scripts) runPnpm("-r", ...filters, "--if-present", "run", script);
 }
 
 export function checkChanged(baseRef = "origin/main") {
@@ -192,7 +218,7 @@ export function checkChanged(baseRef = "origin/main") {
   }
   runPnpm("lint");
   runPnpm("format:check");
-  typecheckAndTest(packages);
+  runScripts(packages, typecheckAndTest);
 }
 
 export function planCi(full: boolean, baseRef = "origin/main") {
@@ -216,8 +242,9 @@ export function checkShard(shard: Shard, full: boolean, baseRef = "origin/main")
     console.log(`Nothing in the ${shard} shard is affected.`);
     return;
   }
-  console.log(`Checking the ${shard} shard: ${work.packages.join(", ")}`);
-  typecheckAndTest(work.packages);
+  const { scripts } = packageShards[shard];
+  console.log(`Checking the ${shard} shard (${scripts.join(", ")}): ${work.packages.join(", ")}`);
+  runScripts(work.packages, scripts);
 }
 
 if (import.meta.main) {

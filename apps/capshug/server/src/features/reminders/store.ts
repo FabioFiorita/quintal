@@ -225,6 +225,7 @@ export function reminderStore(binding: D1Database): ReminderStore {
           personId: people.id,
           accountId: people.accountId,
           timeZone: people.timeZone,
+          lowStockAlerts: people.lowStockAlerts,
           hasDevices: exists(
             db
               .select({ id: devices.id })
@@ -250,6 +251,19 @@ export function reminderStore(binding: D1Database): ReminderStore {
           ),
         ),
       );
+    },
+    async lowStockAlerts(accountId) {
+      const [person] = await db
+        .select({ lowStockAlerts: people.lowStockAlerts })
+        .from(people)
+        .where(and(eq(people.accountId, accountId), eq(people.isSelf, true)));
+      return person?.lowStockAlerts;
+    },
+    async setLowStockAlerts(accountId, on) {
+      await db
+        .update(people)
+        .set({ lowStockAlerts: on })
+        .where(and(eq(people.accountId, accountId), eq(people.isSelf, true)));
     },
   };
 }

@@ -13,6 +13,7 @@ test("records the screens people open, signing in and the kinds of list they cre
   analytics.purchaseCompleted({ period: "yearly", free_trial: true });
   analytics.purchasesRestored();
   analytics.subscriptionChecked({ active: true });
+  analytics.assistantDisconnected();
 
   await expect.poll(read).toEqual([
     { event: "screen_viewed", properties: { screen: "sign-in", locale: "pt-BR" } },
@@ -24,6 +25,7 @@ test("records the screens people open, signing in and the kinds of list they cre
     { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
     { event: "purchases_restored", properties: {} },
     { event: "subscription_checked", properties: { active: true } },
+    { event: "assistant_disconnected", properties: {} },
   ]);
 });
 

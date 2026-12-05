@@ -137,8 +137,10 @@ export {
   pushKinds,
   pushTokenSchema,
   registerDeviceSchema,
+  reminderPreferencesSchema,
   snoozeDosesSchema,
   snoozeMinutes,
+  updateReminderPreferencesSchema,
   type AlarmCoverage,
   type Device,
   type DeviceLanguage,
@@ -147,8 +149,10 @@ export {
   type PushData,
   type PushKind,
   type RegisterDevice,
+  type ReminderPreferences,
   type SnoozeDoses,
   type SnoozeMinutes,
+  type UpdateReminderPreferences,
 } from "./reminders/schemas.ts";
 export {
   achievementsSchema,

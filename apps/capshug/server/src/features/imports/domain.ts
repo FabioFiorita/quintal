@@ -3,6 +3,7 @@ import { missedAfter, type DoseRecord } from "../doses/plan.pure.ts";
 import {
   MedicinesError,
   reviseSchedules,
+  selfPerson,
   type AlertKind,
   type DoseUnit,
   type MedicineColor,
@@ -278,17 +279,6 @@ function importedMedicine(
     doses,
     movements: stockMovements(context, planned, doses, now),
   };
-}
-
-async function selfPerson(context: DosesContext, timeZone: string | undefined) {
-  const { store, accountId } = context;
-  const existing = await store.selfPerson(accountId);
-  if (existing) return existing;
-  if (timeZone === undefined) throw new MedicinesError("time_zone_required");
-  await store.insertSelfPerson({ id: context.newId(), accountId, timeZone }, context.now());
-  const made = await store.selfPerson(accountId);
-  if (!made) throw new MedicinesError("time_zone_required");
-  return made;
 }
 
 export async function legacyImportReceipt<Badge extends string>(context: ImportsContext<Badge>) {

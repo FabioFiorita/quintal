@@ -26,6 +26,7 @@ export function useTestApp(width: number) {
     speech: ReturnType<typeof createLocalSpeech>;
     router: ReturnType<typeof createTastikRouter>;
     opened: string[];
+    left: string[];
     onboarding: ReturnType<typeof onboardingOnDevice>;
   };
 
@@ -46,7 +47,7 @@ export function useTestApp(width: number) {
   });
 
   function open(
-    path: string,
+    path: string | ((client: ReturnType<typeof createLocalTastikClient>) => string),
     {
       locale = "en",
       lists,
@@ -58,6 +59,7 @@ export function useTestApp(width: number) {
       world,
       account,
       name,
+      now,
       speech = {},
       firstRunOnThisDevice = false,
     }: {
@@ -66,6 +68,7 @@ export function useTestApp(width: number) {
       world?: LocalTastikClientOptions["world"];
       account?: LocalTastikClientOptions["account"];
       name?: LocalTastikClientOptions["name"];
+      now?: LocalTastikClientOptions["now"];
       signedOut?: boolean;
       subscribed?: boolean;
       subscribedThrough?: LocalTastikClientOptions["subscribedThrough"];
@@ -88,10 +91,12 @@ export function useTestApp(width: number) {
       world,
       account,
       name,
+      now,
     });
     before?.(state.client);
     state.purchases = createLocalPurchases({ locale, onBought: state.client.subscribe });
     state.opened = [];
+    state.left = [];
     state.speech = createLocalSpeech("listen" in speech ? {} : speech);
     const integrations = {
       speech: "listen" in speech ? speech : state.speech.speech,
@@ -113,8 +118,15 @@ export function useTestApp(width: number) {
     state.router = createTastikRouter(
       integrations,
       locale,
-      { client: state.client, queryClient, onboarding: state.onboarding },
-      createMemoryHistory({ initialEntries: [path] }),
+      {
+        client: state.client,
+        queryClient,
+        onboarding: state.onboarding,
+        leave: (address) => state.left.push(address),
+      },
+      createMemoryHistory({
+        initialEntries: [typeof path === "string" ? path : path(state.client)],
+      }),
     );
     state.root.render(
       <TastikWeb

@@ -18,7 +18,12 @@ const integrations = await startIntegrations({ locale, onLocalPurchase: subscrib
 const queryClient = createTastikQueryClient(client);
 if (keepsData) await keepOffline(queryClient, localStorage);
 const onboarding = onboardingOnDevice(localStorage, tastikOnboarding);
-const router = createTastikRouter(integrations, locale, { client, queryClient, onboarding });
+const router = createTastikRouter(integrations, locale, {
+  client,
+  queryClient,
+  onboarding,
+  leave: (address) => window.location.assign(address),
+});
 
 window.tastikDesktop?.onOpen((path) => void router.router.navigate({ href: path }));
 

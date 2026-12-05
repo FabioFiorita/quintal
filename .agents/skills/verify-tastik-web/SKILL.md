@@ -150,6 +150,20 @@ subscription with this command.
 The server remembers an active answer, so use a new address to see the paywall
 again. The step from the server to RevenueCat is checked only on production.
 
+AI assistants (the consent screen at `/app/connect` and Connected assistants in
+Account) need a registered assistant, so use `--server`. Register one with
+`curl -X POST <run url>/api/oauth/register -H 'content-type: application/json' -d
+'{"redirect_uris":["http://127.0.0.1:<port>/callback"],"client_name":"Claude"}'`,
+then open `/app/connect?response_type=code&client_id=<id>&redirect_uri=<encoded
+callback>&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=<any>&resource=http%3A%2F%2Ftastik.test%2Fapi%2Fmcp`.
+The test app answers as `http://tastik.test`, so `resource` names that origin.
+Allow sends the browser to the callback, so listen on that port with a small HTTP
+server to read the `code`. Account lists the assistant only after the code is
+exchanged at `<run url>/api/oauth/token` (`grant_type=authorization_code`,
+`code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk`, the same
+`redirect_uri`, `client_id` and `resource`). Its access token then answers on
+`/api/mcp` until Disconnect, after which it gets `401`.
+
 Two-step sign-in asks for a code from an authenticator app. With the local
 client the code is `123456` and the backup codes are `local-backup-1` to
 `local-backup-10`. With `--server`, `authenticator-code` prints the current code
