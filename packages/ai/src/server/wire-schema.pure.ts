@@ -16,11 +16,17 @@ const boundKeywords = new Set([
 const subschemaKeywords = new Set([
   "items",
   "prefixItems",
+  "additionalItems",
+  "contains",
   "additionalProperties",
+  "propertyNames",
   "anyOf",
   "oneOf",
   "allOf",
   "not",
+  "if",
+  "then",
+  "else",
 ]);
 
 const subschemaMapKeywords = new Set(["properties", "patternProperties", "$defs", "definitions"]);
