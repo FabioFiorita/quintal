@@ -499,6 +499,9 @@ importers:
       '@capshug/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@capshug/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@capshug/server':
         specifier: workspace:*
         version: link:../server

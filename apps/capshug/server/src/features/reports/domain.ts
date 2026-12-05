@@ -8,7 +8,12 @@ import {
   type MedicineState,
 } from "../medicines/domain.ts";
 import { addDays, localDateOf, startOfDay } from "../medicines/occurrences.pure.ts";
-import { reportPdf, type ReportLanguage, type ReportPdf } from "./report-pdf.pure.ts";
+import {
+  reportPdf,
+  type ReportLanguage,
+  type ReportPdf,
+  type TranslateReportPdf,
+} from "./report-pdf.pure.ts";
 import {
   buildReport,
   reportBuckets,
@@ -144,6 +149,7 @@ export async function readReport(context: DosesContext, query: ReportQuery): Pro
 export async function readReportPdf(
   context: DosesContext,
   query: ReportPdfQuery,
+  translate: TranslateReportPdf,
 ): Promise<ReportPdf> {
-  return reportPdf(await readReport(context, query), query.language);
+  return reportPdf(await readReport(context, query), query.language, translate);
 }

@@ -410,7 +410,7 @@ describe("a seeded account", () => {
     expect(lines).toEqual(
       expect.arrayContaining([
         "Medicine report",
-        "Last 30 days: Nov 5, 2026 – Dec 4, 2026",
+        "Last 30 days: Nov 5, 2026 to Dec 4, 2026",
         "Taken on time: 50% (6 of 12 doses)",
         "On time 6 · Late 2 · Missed 3 · Skipped 1 · Taken as needed 1",
         "Dipirona 500 mg | 1 | 1 | 2 | 0 | 25%",
@@ -436,7 +436,7 @@ describe("a seeded account", () => {
     expect(lines).toEqual(
       expect.arrayContaining([
         "Relatório de medicamentos",
-        "Últimos 30 dias: 05/11/2026 – 04/12/2026",
+        "Últimos 30 dias: de 05/11/2026 a 04/12/2026",
         "Tomadas no horário: 50% (6 de 12 doses)",
         "No horário 6 · Com atraso 2 · Não tomadas 3 · Puladas 1 · Quando precisou 1",
         "Losartana Potássica 50 mg | 5 | 1 | 1 | 1 | 63%",

@@ -1,8 +1,9 @@
+import { translator, type Locale } from "@capshug/i18n";
 import { extractText, getDocumentProxy } from "unpdf";
 import { expect, test } from "vitest";
 import { winAnsi } from "./pdf.pure.ts";
 import { reportPdf } from "./report-pdf.pure.ts";
-import { buildReport, type ReportMedicineFacts } from "./report.pure.ts";
+import { buildReport, type Report, type ReportMedicineFacts } from "./report.pure.ts";
 
 function medicine(index: number, name = `Remédio ${index}`): ReportMedicineFacts {
   return {
@@ -32,6 +33,10 @@ async function pagesOf(bytes: Uint8Array) {
   return (await extractText(document)).text;
 }
 
+function pdfIn(language: Locale, report: Report) {
+  return reportPdf(report, language, (key, values) => translator(language)(key, values)).bytes;
+}
+
 function reportWith(medicines: ReportMedicineFacts[]) {
   return buildReport({
     period: "week",
@@ -47,7 +52,7 @@ function reportWith(medicines: ReportMedicineFacts[]) {
 
 test("many medicines flow onto more pages, each with the table header and its number", async () => {
   const many = Array.from({ length: 60 }, (_, index) => medicine(index + 1));
-  const pages = await pagesOf(reportPdf(reportWith(many), "pt-BR").bytes);
+  const pages = await pagesOf(pdfIn("pt-BR", reportWith(many)));
   expect(pages.length).toBeGreaterThan(1);
   pages.forEach((page, index) => {
     expect(page).toContain(`Página ${index + 1} de ${pages.length}`);
@@ -61,7 +66,7 @@ test("letters the PDF's font lacks lose their accent, and anything else becomes 
   expect(winAnsi("Ação — 💊 ő")).toEqual([
     0x41, 0xe7, 0xe3, 0x6f, 0x20, 0x97, 0x20, 0x3f, 0x20, 0x6f,
   ]);
-  const [page] = await pagesOf(reportPdf(reportWith([medicine(1, "Vitamina 💊 Ő")]), "en").bytes);
+  const [page] = await pagesOf(pdfIn("en", reportWith([medicine(1, "Vitamina 💊 Ő")])));
   expect(page).toContain("Vitamina ? O");
   expect(page).toContain("Every 8 hours from 06:00 (2.5 mL)");
 });

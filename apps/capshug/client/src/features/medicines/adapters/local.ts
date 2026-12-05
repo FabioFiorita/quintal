@@ -83,6 +83,7 @@ import {
   type ScheduleRevision,
   type StockMark,
 } from "@capshug/server/domain";
+import { translator } from "@capshug/i18n";
 import { checkedOutput, localControls, stopIfAborted } from "@quintal/api/client/local";
 import { localAccount, type LocalAccountOptions } from "@quintal/auth/client/local";
 import type { z } from "zod";
@@ -749,7 +750,10 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       stopIfAborted(signal);
       await begin("reportPdf");
       const parsed = parse(reportPdfQuerySchema, query);
-      return (await refusing(() => readReportPdf(context, parsed))).bytes;
+      const pdf = await refusing(() =>
+        readReportPdf(context, parsed, (key, values) => translator(parsed.language)(key, values)),
+      );
+      return pdf.bytes;
     },
   } satisfies CapshugClient & {
     holdNext(operation: Operation): () => void;
