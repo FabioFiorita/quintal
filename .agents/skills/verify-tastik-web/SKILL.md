@@ -20,7 +20,8 @@ v open /app/
 v viewport 1280 900
 v inspect
 v screenshot "$e/lists-en-1280.png"
-v click button 'Sign out'
+v click button 'Your account: you@example.com'
+v click menuitem 'Sign out'
 v click link 'New to Tastik? Create an account'
 v fill textbox Email ana@example.com
 v fill-label Password 'correct horse battery'
@@ -30,13 +31,14 @@ v click button 'Sign out'
 v fill textbox Email you@example.com
 v fill-label Password a-local-password
 v click button 'Sign in'
+v click button 'New list'
 v fill textbox 'List name' Kitchen
 v choose Kanban
 v click button 'Create list'
 v fill textbox 'New item' 'Order the sink'
-v click button Add
+v press Enter
 v fill textbox 'New item' 'Pick the tiles'
-v click button Add
+v press Enter
 v drag 'Order the sink' doing
 v card 'Pick the tiles'
 v press Space
@@ -44,7 +46,9 @@ v press ArrowRight
 v press ArrowRight
 v press Space
 v board
-v click link 'Your lists'
+v click button 'Edit Pick the tiles'
+v screenshot "$e/inspector-en-1280.png"
+v press Escape
 v open /app/nowhere
 v inspect
 v click link 'Back to your lists'

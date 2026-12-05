@@ -3,7 +3,7 @@ import { limits } from "@tastik/contracts";
 import { onePixelPng } from "@tastik/client/testing";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
 function png(name: string) {
@@ -18,7 +18,8 @@ function carrying(...files: File[]) {
 
 describe.each([1280, 320])("attachments in the item editor at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
-  const dialog = () => page.getByRole("dialog");
+  const dialog = () =>
+    width >= 1024 ? page.getByRole("complementary", { name: /item$/i }) : page.getByRole("dialog");
 
   afterEach(() => onlineManager.setOnline(true));
 
@@ -88,7 +89,7 @@ describe.each([1280, 320])("attachments in the item editor at %i pixels", (width
     await expect.element(dialog().getByRole("button", { name: "Open one.png" })).toBeVisible();
     await expect.element(dialog().getByRole("button", { name: "Open two.png" })).toBeVisible();
     await expect.poll(async () => (await files()).length).toBe(2);
-    await page.getByRole("button", { name: "Close" }).click();
+    await dialog().getByRole("button", { name: "Close" }).click();
     await expect
       .element(page.getByRole("img", { name: "Files: 2, including an image" }))
       .toBeVisible();
@@ -110,7 +111,7 @@ describe.each([1280, 320])("attachments in the item editor at %i pixels", (width
     await expect.element(dialog().getByText("notes.txt")).toBeVisible();
     await expect.element(dialog().getByText("9 bytes · Added by you")).toBeVisible();
     await expect.poll(files).toMatchObject([{ name: "notes.txt", type: "text/plain" }]);
-    await page.getByRole("button", { name: "Close" }).click();
+    await dialog().getByRole("button", { name: "Close" }).click();
     await expect.element(page.getByRole("img", { name: "Files: 1", exact: true })).toBeVisible();
   });
 
@@ -220,7 +221,8 @@ describe.each([1280, 320])("attachments in the item editor at %i pixels", (width
 
   test("a new item has no files section until it exists", async () => {
     await editItem();
-    await page.getByRole("button", { name: "More details" }).click();
+    await page.getByRole("textbox", { name: "New item" }).click();
+    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
     await expect.element(dialog().getByRole("heading", { name: "New item" })).toBeVisible();
     await expect.element(dialog().getByRole("heading", { name: "Files" })).not.toBeInTheDocument();
   });

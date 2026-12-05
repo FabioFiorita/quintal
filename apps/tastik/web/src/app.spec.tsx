@@ -67,7 +67,13 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
   test("opens on the lists screen and records the view", async () => {
     open("/");
     await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Your lists");
-    await expect.element(page.getByRole("link", { name: "Tastik, your lists" })).toBeVisible();
+    await expect
+      .element(
+        width >= 768
+          ? page.getByRole("link", { name: "Tastik, your lists" })
+          : page.getByRole("button", { name: "Show or hide your lists" }),
+      )
+      .toBeVisible();
     await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
     expect(analytics.read()).toEqual([
       { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },

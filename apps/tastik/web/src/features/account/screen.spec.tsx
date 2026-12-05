@@ -1,23 +1,23 @@
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { useTestApp } from "../../testing.tsx";
+import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("the account page at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const heading = () => page.getByRole("heading", { level: 1 });
   const deleteAccount = () => page.getByRole("button", { name: "Delete account" });
+  const sidebar = width >= 768;
 
-  test("opens from the header and deletes the account and its lists after confirming", async () => {
+  test("opens from the account menu and deletes the account and its lists after confirming", async () => {
     const client = open("/", { lists: [{ name: "Packing", kind: "simple" }] });
-    await expect.element(heading()).toHaveTextContent("Your lists");
+    await expect.element(heading()).toHaveTextContent(sidebar ? "Packing" : "Your lists");
     expect(document.documentElement.scrollWidth).toBe(width);
-    await page.getByRole("link", { name: "Account", exact: true }).click();
-    await expect.element(heading()).toHaveTextContent("Account");
-    await expect
-      .element(page.getByRole("main").getByText("you@example.com", { exact: true }))
-      .toBeVisible();
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Account" }).click();
+    const account = page.getByRole("dialog", { name: "Account" });
+    await expect.element(account.getByText("you@example.com", { exact: true })).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
-    await deleteAccount().click();
+    await account.getByRole("button", { name: "Delete account" }).click();
     const dialog = page.getByRole("alertdialog");
     await expect.element(dialog.getByText("Delete your account?")).toBeVisible();
     await expect
@@ -28,6 +28,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     expect(await client.session()).toBeNull();
     expect(state.analytics.read().map((entry) => entry.properties)).toEqual([
       { screen: "lists", locale: "en" },
+      ...(sidebar ? [{ screen: "list", locale: "en" }] : []),
       { screen: "account", locale: "en" },
       { screen: "sign_in", locale: "en" },
     ]);
@@ -71,13 +72,17 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       .toHaveTextContent("Use a name with 1 to 60 characters.");
     await name.fill("  Ana   Souza ");
     await page.getByRole("button", { name: "Save name" }).click();
-    await expect.element(page.getByText("Ana Souza", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("main").getByText("Ana Souza", { exact: true }))
+      .toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
     expect((await client.session())?.account.name).toBe("Ana Souza");
     await page.getByRole("button", { name: "Change name" }).click();
     await expect.element(name).toHaveValue("Ana Souza");
     await page.getByRole("button", { name: "Cancel" }).click();
-    await expect.element(page.getByText("Ana Souza", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("main").getByText("Ana Souza", { exact: true }))
+      .toBeVisible();
   });
 
   test("keeps the account when the confirmation is cancelled", async () => {
@@ -102,9 +107,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
   test("speaks Portuguese", async () => {
     open("/account", { locale: "pt-BR" });
     await expect.element(heading()).toHaveTextContent("Conta");
-    await expect
-      .element(page.getByRole("main").getByText("Você entrou como", { exact: true }))
-      .toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Zona de perigo" })).toBeVisible();
     await page.getByRole("button", { name: "Apagar conta" }).click();
     await expect
       .element(page.getByRole("alertdialog").getByText("Apagar sua conta?"))
@@ -144,7 +147,9 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
 
   test("without a subscription there is nothing to manage", async () => {
     open("/account", { subscribed: false });
-    await expect.element(page.getByText("you@example.com", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("main").getByText("you@example.com", { exact: true }))
+      .toBeVisible();
     await expect
       .element(page.getByRole("link", { name: "Manage subscription" }))
       .not.toBeInTheDocument();

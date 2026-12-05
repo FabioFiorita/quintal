@@ -7,7 +7,8 @@ const nextPaint = () => new Promise(requestAnimationFrame);
 
 describe.each([1280, 320])("the item editor at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
-  const dialog = () => page.getByRole("dialog");
+  const dialog = () =>
+    width >= 1024 ? page.getByRole("complementary", { name: /item$/i }) : page.getByRole("dialog");
   const field = (name: string) => dialog().getByRole("textbox", { name, exact: true });
   const save = () => dialog().getByRole("button", { name: "Save" }).click();
 
@@ -126,7 +127,8 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
 
   test("keeps the editor open and empty with Create another", async () => {
     const { items } = await openList([{ name: "Packing", kind: "simple" }]);
-    await page.getByRole("button", { name: "More details" }).click();
+    await page.getByRole("textbox", { name: "New item" }).click();
+    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
     await dialog().getByText("Create another").click();
     await field("Item name").fill("Passport");
     await dialog().getByRole("button", { name: "Add item" }).click();

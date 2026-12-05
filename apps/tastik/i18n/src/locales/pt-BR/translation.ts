@@ -361,7 +361,6 @@ export default {
   "signOut.confirm": "Sair de {{email}}?",
   "signOut.detail": "Suas listas continuam na sua conta.",
   "account.title": "Conta",
-  "account.signedInAs": "Você entrou como",
   "deleteAccount.action": "Apagar conta",
   "deleteAccount.confirm": "Apagar sua conta?",
   "deleteAccount.detail":

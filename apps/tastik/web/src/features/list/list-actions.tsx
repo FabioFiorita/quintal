@@ -10,7 +10,6 @@ import { numbers } from "@tastik/i18n";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
-import { saveFailure } from "../saving.ts";
 import { LeaveList, Members } from "../sharing/members.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import {
@@ -156,7 +155,6 @@ export function ListActions({
                 .mutateAsync({ listId: list.id, change: { action: shown } })
                 .catch(() => undefined),
           };
-  const failure = duplication.error ?? removal.error;
 
   return (
     <>
@@ -285,11 +283,6 @@ export function ListActions({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-      {failure ? (
-        <p role="alert" className="sr-only">
-          {t(saveFailure(failure))}
-        </p>
-      ) : null}
       <Confirm
         open={asking.open}
         onOpenChange={(open) => setAsking({ action: shown, open })}

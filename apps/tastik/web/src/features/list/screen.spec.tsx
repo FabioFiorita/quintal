@@ -23,8 +23,18 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
 
   async function add(name: string) {
     await page.getByRole("textbox", { name: "New item" }).fill(name);
-    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await userEvent.keyboard("{Enter}");
     await expect.element(page.getByText(name, { exact: true })).toBeVisible();
+  }
+
+  async function fromListMenu(action: string) {
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("menuitem", { name: action }).click();
+  }
+
+  async function showCompleted() {
+    await page.getByRole("button", { name: /^Sort and show:/ }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Show completed items" }).click();
   }
 
   test("ticks simple items and counts what's done", async () => {
@@ -89,9 +99,11 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
 
   test("mixes kinds of item in a multi list", async () => {
     const { client, listId } = await openList([{ name: "Moving house", kind: "multi" }]);
-    await page.getByRole("radio", { name: "Calculator" }).click();
+    await page.getByRole("button", { name: "Kind of item: Simple" }).click();
+    await page.getByRole("menuitemradio", { name: "Calculator" }).click();
     await add("Deposit");
-    await page.getByRole("radio", { name: "Kanban" }).click();
+    await page.getByRole("button", { name: "Kind of item: Calculator" }).click();
+    await page.getByRole("menuitemradio", { name: "Kanban" }).click();
     await add("Pack the books");
     const move = page.getByRole("button", { name: "Pack the books: To do. Move to Doing" });
     await expect.element(move).toHaveTextContent("Doing");
@@ -109,7 +121,8 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     const { client, listId } = await openList([
       { name: "Lisbon trip", kind: "simple", items: [{ name: "Passport" }, { name: "Charger" }] },
     ]);
-    await page.getByRole("button", { name: "Delete Charger" }).click();
+    await page.getByRole("button", { name: "Options for Charger" }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
     await expect.element(page.getByText("Charger", { exact: true })).not.toBeInTheDocument();
     expect((await client.getList(listId)).items.map((item) => item.name)).toEqual(["Passport"]);
   });
@@ -121,7 +134,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
 
   test("picks the list's icon and colour", async () => {
     const { client, listId } = await openList([{ name: "Groceries", kind: "simple" }]);
-    await page.getByRole("button", { name: "Edit list" }).click();
+    await fromListMenu("Edit list");
     await page.getByRole("button", { name: "Cart" }).click();
     await page.getByRole("button", { name: "Green" }).click();
     await expect
@@ -143,7 +156,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
         items: [{ name: "Order the sink", stage: "done" }, { name: "Paint the ceiling" }],
       },
     ]);
-    await page.getByRole("button", { name: "Edit list" }).click();
+    await fromListMenu("Edit list");
     await page.getByRole("radio", { name: "Simple" }).click();
     await expect.element(page.getByText("1 of 2 done", { exact: true })).toBeVisible();
     await page.getByRole("radio", { name: "Kanban" }).click();
@@ -160,7 +173,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     ]);
     await expect.element(page.getByRole("checkbox", { name: "Flat" })).toBeVisible();
     await expect.element(page.getByText("Total")).toBeVisible();
-    await page.getByRole("button", { name: "Edit list" }).click();
+    await fromListMenu("Edit list");
     await page.getByRole("switch", { name: "Hide checkboxes" }).click();
     await page.getByRole("switch", { name: "Show the total" }).click();
     await page.getByRole("button", { name: "Close", exact: true }).first().click();
@@ -182,9 +195,8 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
         items: [{ name: "Apples" }, { name: "Milk", done: true }, { name: "Bread" }],
       },
     ]);
-    await page.getByRole("switch", { name: "Show completed items" }).click();
+    await showCompleted();
     await expect.poll(rowNames).toEqual(["Apples", "Bread"]);
-    await page.getByRole("button", { name: "Sort items: My order · Top first" }).click();
     await page.getByRole("menuitemradio", { name: "Name" }).click();
     await page.getByRole("menuitemradio", { name: "Z to A" }).click();
     await userEvent.keyboard("{Escape}");
@@ -196,7 +208,8 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
 
   test("says so when every item is done and completed items are hidden", async () => {
     await openList([{ name: "Errands", kind: "simple", items: [{ name: "Post", done: true }] }]);
-    await page.getByRole("switch", { name: "Show completed items" }).click();
+    await showCompleted();
+    await userEvent.keyboard("{Escape}");
     await expect
       .element(page.getByText("Everything here is done. Completed items are hidden."))
       .toBeVisible();
@@ -204,7 +217,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
 
   test("renames the list", async () => {
     const { client, listId } = await openList([{ name: "Lisbon", kind: "simple" }]);
-    await page.getByRole("button", { name: "Rename" }).click();
+    await fromListMenu("Rename");
     await page.getByRole("textbox", { name: "List name" }).fill("Lisbon, May");
     await page.getByRole("button", { name: "Save" }).click();
     await expect.element(heading()).toHaveTextContent("Lisbon, May");
@@ -213,7 +226,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
 
   test("deletes the list after asking, and returns to the lists", async () => {
     const { client } = await openList([{ name: "Old list", kind: "simple" }]);
-    await page.getByRole("button", { name: "Delete list" }).click();
+    await fromListMenu("Delete list");
     await expect.element(page.getByRole("alertdialog", { name: "Delete Old list?" })).toBeVisible();
     await page.getByRole("button", { name: "Delete", exact: true }).click();
     await expect.element(heading()).toHaveTextContent("Your lists");
@@ -277,7 +290,8 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     const [sink] = (await client.getList(listId)).items;
     expect(sink?.kind === "kanban" && sink.stage).toBe("todo");
     client.failNext("deleteItem", tooMany());
-    await page.getByRole("button", { name: "Delete Order the sink" }).click();
+    await page.getByRole("button", { name: "Options for Order the sink" }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
     await expect.element(saveMessage(tooFast)).toBeVisible();
     await expect.element(page.getByText("Order the sink", { exact: true })).toBeVisible();
   });
@@ -285,13 +299,13 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
   test("says when renaming or deleting the list didn't work", async () => {
     const { client, listId } = await openList([{ name: "Lisbon", kind: "simple" }]);
     client.failNext("updateList", new Error("The connection dropped."));
-    await page.getByRole("button", { name: "Rename" }).click();
+    await fromListMenu("Rename");
     await page.getByRole("textbox", { name: "List name" }).fill("Lisbon, May");
     await page.getByRole("button", { name: "Save" }).click();
     await expect.element(saveMessage(didntSave)).toBeVisible();
     await page.getByRole("button", { name: "Cancel" }).click();
     client.failNext("deleteList", new Error("The connection dropped."));
-    await page.getByRole("button", { name: "Delete list" }).click();
+    await fromListMenu("Delete list");
     await page.getByRole("button", { name: "Delete", exact: true }).click();
     await expect.element(saveMessage(didntSave)).toBeVisible();
     await expect.element(heading()).toHaveTextContent("Lisbon");
@@ -307,6 +321,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await expect
       .element(page.getByRole("button", { name: "Reembolso, valor" }))
       .toHaveTextContent("−18,5");
-    await expect.element(page.getByRole("button", { name: "Apagar lista" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Mais ações" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: /^Ordenar e mostrar:/ })).toBeVisible();
   });
 });

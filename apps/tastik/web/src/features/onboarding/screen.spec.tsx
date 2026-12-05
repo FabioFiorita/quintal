@@ -214,7 +214,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       firstRunOnThisDevice: true,
       lists: [{ name: "Packing", kind: "simple" }],
     });
-    await expect.element(heading()).toHaveTextContent("Your lists");
+    await expect.element(heading()).toHaveTextContent(width >= 768 ? "Packing" : "Your lists");
     open("/welcome", { firstRunOnThisDevice: true });
     await expect.element(heading()).toHaveTextContent("Your lists");
     expect(state.analytics.read()).not.toContainEqual(

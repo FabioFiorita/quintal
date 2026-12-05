@@ -239,7 +239,7 @@ function AttachmentPreview({
         alt=""
         draggable={false}
         onError={() => setBroken(true)}
-        className="size-full object-cover"
+        className="size-full rounded-sm object-cover outline -outline-offset-1 outline-black/10 dark:outline-white/10"
       />
     );
   if (!image) return <span className={previewFrame}>{preview}</span>;
@@ -296,7 +296,7 @@ function ImageViewer({
             src={url}
             alt={attachment.name}
             onError={() => setBroken(true)}
-            className="mx-auto max-h-[70dvh] max-w-full rounded-md dark:bg-foreground"
+            className="mx-auto max-h-[70dvh] max-w-full rounded-md outline -outline-offset-1 outline-black/10 dark:bg-foreground dark:outline-white/10"
           />
         )}
         <DialogFooter>

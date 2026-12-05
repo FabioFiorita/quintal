@@ -1,11 +1,20 @@
 import type { ListSeed } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("tags at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const dialog = () => page.getByRole("dialog");
+  const fromListMenu = async (menu: string, action: string) => {
+    await page.getByRole("button", { name: menu }).click();
+    await page.getByRole("menuitem", { name: action }).click();
+  };
+  const filterBy = async (tag: string) => {
+    await page.getByRole("button", { name: /^Sort and show:/ }).click();
+    await page.getByRole("menuitemradio", { name: tag }).click();
+    await userEvent.keyboard("{Escape}");
+  };
 
   async function openList(lists: ListSeed[], tagged: Record<string, string> = {}) {
     const client = open("/", { lists });
@@ -35,7 +44,7 @@ describe.each([1280, 320])("tags at %i pixels", (width) => {
       to: "/lists/$listId",
       params: { listId: summary?.id ?? "" },
     });
-    await page.getByRole("button", { name: "Gerenciar etiquetas" }).click();
+    await fromListMenu("Mais ações", "Gerenciar etiquetas");
     await expect.element(dialog().getByRole("button", { name: "Fechar" }).first()).toBeVisible();
     expect(
       dialog()
@@ -50,7 +59,7 @@ describe.each([1280, 320])("tags at %i pixels", (width) => {
       [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }] }],
       { Dishes: "Home" },
     );
-    await page.getByRole("button", { name: "Manage tags" }).click();
+    await fromListMenu("More actions", "Manage tags");
     await dialog().getByRole("textbox", { name: "New tag" }).fill("home");
     await dialog().getByRole("button", { name: "Add tag" }).click();
     await expect.element(dialog().getByText("A tag already uses this name.")).toBeVisible();
@@ -99,18 +108,19 @@ describe.each([1280, 320])("tags at %i pixels", (width) => {
       [{ name: "Week", kind: "simple", items: [{ name: "Mow" }, { name: "Call" }] }],
       { Mow: "Yard" },
     );
-    await page.getByRole("button", { name: "Filter by tag: All items" }).click();
-    await page.getByRole("menuitemradio", { name: "Yard" }).click();
+    await filterBy("Yard");
     await expect.element(page.getByRole("button", { name: "Edit Call" })).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Edit Mow" })).toBeVisible();
     await page.getByRole("textbox", { name: "New item" }).fill("Rake");
-    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await userEvent.keyboard("{Enter}");
     const yard = (await detail()).tags[0]?.id;
     await expect
       .poll(async () => (await detail()).items.find((item) => item.name === "Rake")?.tagId)
       .toBe(yard);
-    await page.getByRole("button", { name: "Filter by tag: Yard" }).click();
-    await page.getByRole("menuitemradio", { name: "All items" }).click();
+    await expect
+      .element(page.getByRole("button", { name: /^Sort and show:/ }))
+      .toHaveAccessibleName(/Yard$/);
+    await filterBy("All items");
     await expect.element(page.getByRole("button", { name: "Edit Call" })).toBeVisible();
   });
 
@@ -119,8 +129,8 @@ describe.each([1280, 320])("tags at %i pixels", (width) => {
       [{ name: "Week", kind: "simple", items: [{ name: "Mow", done: true }, { name: "Call" }] }],
       { Mow: "Yard" },
     );
-    await page.getByText("Show completed items").click();
-    await page.getByRole("button", { name: "Filter by tag: All items" }).click();
+    await page.getByRole("button", { name: /^Sort and show:/ }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Show completed items" }).click();
     await page.getByRole("menuitemradio", { name: "Yard" }).click();
     await expect.element(page.getByText("No items with this tag.")).toBeVisible();
   });
@@ -131,7 +141,7 @@ describe.each([1280, 320])("tags at %i pixels", (width) => {
       lists: [{ name: "Mercado", kind: "simple", items: [{ name: "Leite" }] }],
     });
     await page.getByRole("link", { name: "Mercado" }).click();
-    await page.getByRole("button", { name: "Gerenciar etiquetas" }).click();
+    await fromListMenu("Mais ações", "Gerenciar etiquetas");
     await expect
       .element(
         dialog().getByText(
@@ -145,8 +155,8 @@ describe.each([1280, 320])("tags at %i pixels", (width) => {
       .element(dialog().getByRole("button", { name: "Renomear Laticínios" }))
       .toBeVisible();
     await dialog().getByRole("button", { name: "Fechar" }).first().click();
-    await expect
-      .element(page.getByRole("button", { name: "Filtrar por etiqueta: Todos os itens" }))
-      .toBeVisible();
+    await page.getByRole("button", { name: /^Ordenar e mostrar:/ }).click();
+    await expect.element(page.getByText("Filtrar por etiqueta")).toBeVisible();
+    await expect.element(page.getByRole("menuitemradio", { name: "Laticínios" })).toBeVisible();
   });
 });

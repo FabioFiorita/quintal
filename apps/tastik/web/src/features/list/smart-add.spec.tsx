@@ -2,7 +2,7 @@ import { TastikApiError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
 import type { ItemDraft } from "@tastik/contracts";
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
 function draft(fields: Partial<ItemDraft> & Pick<ItemDraft, "name">): ItemDraft {
@@ -103,8 +103,9 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
       });
     });
     await expect.poll(() => tag.id).not.toBe("");
-    await page.getByRole("button", { name: "Filter by tag: All items" }).click();
+    await page.getByRole("button", { name: /^Sort and show:/ }).click();
     await page.getByRole("menuitemradio", { name: "Garden" }).click();
+    await userEvent.keyboard("{Escape}");
     await field("New item").fill("basil and mint");
     await page.getByRole("button", { name: "Smart Add" }).click();
     await expect.element(page.getByText("Mint", { exact: true })).toBeVisible();

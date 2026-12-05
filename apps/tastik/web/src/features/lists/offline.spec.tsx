@@ -5,13 +5,14 @@ import { useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("offline at %i pixels", (width) => {
   const { open } = useTestApp(width);
+  const home = width >= 768 ? "/account" : "/";
 
   afterEach(() => {
     onlineManager.setOnline(true);
   });
 
   test("says it's offline, and waits calmly for a list this device never opened", async () => {
-    open("/", { lists: [{ name: "Trip", kind: "simple", items: [{ name: "Passport" }] }] });
+    open(home, { lists: [{ name: "Trip", kind: "simple", items: [{ name: "Passport" }] }] });
     await expect.element(page.getByRole("link", { name: "Trip" })).toBeVisible();
     onlineManager.setOnline(false);
     await expect
@@ -35,11 +36,12 @@ describe.each([1280, 320])("offline at %i pixels", (width) => {
   });
 
   test("says a change that can't wait needs a connection", async () => {
-    const client = open("/", { lists: [{ name: "Trip", kind: "simple" }] });
+    const client = open(home, { lists: [{ name: "Trip", kind: "simple" }] });
     await page.getByRole("link", { name: "Trip" }).click();
     await expect.element(page.getByText("Nothing here yet", { exact: false })).toBeVisible();
     onlineManager.setOnline(false);
-    await page.getByRole("button", { name: "Rename" }).click();
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("menuitem", { name: "Rename" }).click();
     await page.getByRole("textbox", { name: "List name" }).fill("Holiday");
     await page.getByRole("button", { name: "Save" }).click();
     await expect.element(page.getByText("This change needs a connection.")).toBeVisible();
@@ -47,7 +49,7 @@ describe.each([1280, 320])("offline at %i pixels", (width) => {
   });
 
   test("speaks Brazilian Portuguese", async () => {
-    open("/", { locale: "pt-BR", lists: [{ name: "Viagem", kind: "simple" }] });
+    open(home, { locale: "pt-BR", lists: [{ name: "Viagem", kind: "simple" }] });
     await expect.element(page.getByRole("link", { name: "Viagem" })).toBeVisible();
     onlineManager.setOnline(false);
     await expect.element(page.getByText("Você está offline.", { exact: false })).toBeVisible();

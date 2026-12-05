@@ -23,12 +23,17 @@ afterEach(() => desktop.close());
 
 const heading = () => page.getByRole("heading", { level: 1 });
 
+async function newList(name: string) {
+  await page.getByRole("button", { name: "New list" }).first().click();
+  await page.getByRole("textbox", { name: "List name" }).fill(name);
+  await page.getByRole("button", { name: "Create list" }).click();
+  await expect.poll(() => heading().textContent()).toBe(name);
+}
+
 test("opens the lists in a Tastik window and makes a list there", async () => {
   await expect.poll(() => heading().textContent()).toBe("Your lists");
   expect(await page.title()).toBe("Tastik");
-  await page.getByRole("textbox", { name: "List name" }).fill("Groceries");
-  await page.getByRole("button", { name: "Create list" }).click();
-  await expect.poll(() => heading().textContent()).toBe("Groceries");
+  await newList("Groceries");
   expect(page.url()).toMatch(/^tastik:\/\/app\/lists\/[\w-]+$/);
 });
 
@@ -47,7 +52,9 @@ test("keeps the window inside the app and hands web links to the browser", async
     };
     Object.assign(globalThis, { openedInBrowser: opened });
   });
-  await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click();
+  await page.getByRole("button", { name: /^Your account:/ }).click();
+  await page.getByRole("menuitem", { name: "Account" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Privacy" }).click();
   await page.evaluate(() => location.assign("https://outside.invalid/"));
   await page.evaluate(() => window.open("https://outside.invalid/"));
   expect(page.url()).toBe("tastik://app/");
@@ -62,12 +69,9 @@ test("keeps the window inside the app and hands web links to the browser", async
 
 test("opens a list from a tastik link while the app is running", async () => {
   await expect.poll(() => heading().textContent()).toBe("Your lists");
-  await page.getByRole("textbox", { name: "List name" }).fill("Groceries");
-  await page.getByRole("button", { name: "Create list" }).click();
-  await expect.poll(() => heading().textContent()).toBe("Groceries");
+  await newList("Groceries");
   const id = page.url().split("/").at(-1);
-  await page.getByRole("link", { name: "Tastik, your lists" }).click();
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  await newList("Packing");
   await handOverLink(inject("desktopApp"), {
     profile,
     link: `tastik://lists/${id}`,
@@ -131,10 +135,9 @@ test("shows an attached image and saves an attached file with the same bytes", a
     "base64",
   );
   await expect.poll(() => heading().textContent()).toBe("Your lists");
-  await page.getByRole("textbox", { name: "List name" }).fill("Side project");
-  await page.getByRole("button", { name: "Create list" }).click();
+  await newList("Side project");
   await page.getByRole("textbox", { name: "New item" }).fill("Landing page");
-  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("textbox", { name: "New item" }).press("Enter");
   await page.getByRole("button", { name: "Edit Landing page" }).click();
   await page
     .locator("input[type=file]")

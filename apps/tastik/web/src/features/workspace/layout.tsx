@@ -1,6 +1,8 @@
 import type { ListView } from "@tastik/client";
 import { Outlet } from "@tanstack/react-router";
 import { useState } from "react";
+import { useIntegrations } from "../../integrations/index.tsx";
+import { useLanguage } from "../../language.tsx";
 import { AccountDialog } from "../account/dialog.tsx";
 import { NewListDialog } from "../lists/new-list-dialog.tsx";
 import { SearchDialog } from "../search/search-dialog.tsx";
@@ -17,6 +19,8 @@ export function Workspace() {
     section: "account",
   });
   const [listView, setListView] = useState<ListView>("all");
+  const { analytics } = useIntegrations();
+  const { locale } = useLanguage();
   useShortcut("mod+k", () => setSearching(true));
   useShortcut("mod+f", () => setSearching(true));
 
@@ -25,7 +29,10 @@ export function Workspace() {
       value={{
         openSearch: () => setSearching(true),
         openNewList: () => setCreating(true),
-        openAccount: (section) => setAccount({ open: true, section }),
+        openAccount: (section) => {
+          setAccount({ open: true, section });
+          analytics.screenViewed({ screen: "account", locale });
+        },
         listView,
         setListView,
       }}

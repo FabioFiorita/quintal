@@ -18,22 +18,39 @@ const links = {
 } as const;
 
 describe.each([1280, 320])("the footer at %i pixels", (width) => {
-  const { open } = useTestApp(width);
+  const { state, open } = useTestApp(width);
   const footer = () => page.getByRole("contentinfo");
+  const heading = () => page.getByRole("heading", { level: 1 });
 
   test.each(["en", "pt-BR"] as const)(
-    "in %s, links to the site's pages in a new tab, signed in or out",
+    "in %s, links to the site's pages in a new tab while signed out",
     async (locale) => {
-      for (const signedOut of [true, false]) {
-        open("/", { locale, signedOut });
-        await expect.element(page.getByRole("heading", { level: 1 })).toBeVisible();
-        for (const [name, href] of links[locale]) {
-          const link = footer().getByRole("link", { name, exact: true });
-          await expect.element(link).toHaveAttribute("href", href);
-          await expect.element(link).toHaveAttribute("target", "_blank");
-        }
-        expect(document.documentElement.scrollWidth).toBe(width);
+      open("/", { locale, signedOut: true });
+      await expect.element(heading()).toBeVisible();
+      for (const [name, href] of links[locale]) {
+        const link = footer().getByRole("link", { name, exact: true });
+        await expect.element(link).toHaveAttribute("href", href);
+        await expect.element(link).toHaveAttribute("target", "_blank");
       }
+      expect(document.documentElement.scrollWidth).toBe(width);
+    },
+  );
+
+  test.each(["en", "pt-BR"] as const)(
+    "in %s, leaves the lists without a footer and links to the same pages from Account",
+    async (locale) => {
+      open("/", { locale });
+      await expect.element(heading()).toBeVisible();
+      expect(footer().query()).toBeNull();
+      await state.router.router.navigate({ to: "/account" });
+      await expect.element(heading()).toHaveTextContent(locale === "en" ? "Account" : "Conta");
+      expect(footer().query()).toBeNull();
+      for (const [name, href] of links[locale]) {
+        const link = page.getByRole("main").getByRole("link", { name, exact: true });
+        await expect.element(link).toHaveAttribute("href", href);
+        await expect.element(link).toHaveAttribute("target", "_blank");
+      }
+      expect(document.documentElement.scrollWidth).toBe(width);
     },
   );
 
