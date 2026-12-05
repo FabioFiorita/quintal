@@ -1,6 +1,7 @@
 import {
   apiErrorSchema,
   doseChangesSchema,
+  historySchema,
   medicineSchema,
   medicinesSchema,
   timeZoneHeader,
@@ -8,6 +9,8 @@ import {
   type CourseEnd,
   type CreateMedicine,
   type DoseVersions,
+  type EditDose,
+  type EditRefill,
   type PauseMedicine,
   type StockMovementInput,
   type TakeAsNeeded,
@@ -45,6 +48,7 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
   const api = hc<CapshugApp>(baseUrl, { fetch: request }).api;
   const { medicines, doses } = api;
   const medicine = medicines[":medicineId"];
+  const refill = api.refills[":refillId"];
   const param = (medicineId: string) => ({ param: { medicineId } });
   return {
     ...httpAccount({ baseUrl, fetch: request, session: options.session, product: capshugAccount }),
@@ -108,6 +112,24 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
         await medicine.doses.$post({ ...param(medicineId), json: input }),
         doseChangesSchema,
       );
+    },
+    async history(date: string, signal?: AbortSignal) {
+      return read(await api.history.$get({ query: { date } }, { init: { signal } }), historySchema);
+    },
+    async editDose(doseId: string, input: EditDose) {
+      return read(
+        await doses[":doseId"].$patch({ param: { doseId }, json: input }),
+        doseChangesSchema,
+      );
+    },
+    async deleteDoses(input: DoseVersions) {
+      return read(await doses.delete.$post({ json: input }), doseChangesSchema);
+    },
+    async editRefill(refillId: string, input: EditRefill) {
+      return read(await refill.$patch({ param: { refillId }, json: input }), medicineSchema);
+    },
+    async deleteRefill(refillId: string) {
+      return read(await refill.$delete({ param: { refillId } }), medicineSchema);
     },
   };
 }

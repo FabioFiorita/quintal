@@ -1,5 +1,6 @@
 import { numbers } from "@tastik/i18n";
 import {
+  addedByName,
   TastikApiError,
   listTotal,
   taggedWith,
@@ -10,6 +11,7 @@ import {
   placement,
   useMoveItem,
   usePreferences,
+  useSession,
   useUpdatePreferences,
   visibleItems,
 } from "@tastik/client";
@@ -45,6 +47,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   const { t, locale } = useLanguage();
   const router = useRouter();
   const list = useList(listId);
+  const me = useSession().data?.account.id;
   const changeFailure = useItemChangeFailure(listId);
   const offline = useIsOffline();
   const preferences = usePreferences();
@@ -207,6 +210,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
             last={index === items.length - 1}
             hideCheckbox={detail.hideCheckboxes}
             draggable
+            addedBy={addedByName(detail, item, me)}
           />
         )}
         header={header}
@@ -239,6 +243,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
                   item={item}
                   last={index === section.items.length - 1}
                   hideCheckbox={detail.hideCheckboxes}
+                  addedBy={addedByName(detail, item, me)}
                 />
               ),
             )}

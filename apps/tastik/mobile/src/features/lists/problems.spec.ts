@@ -30,6 +30,8 @@ test("words the codes the server sends, and falls back for ones it doesn't know"
   const problem = (error: string) => problemMessage(t, new TastikApiError(401, { error } as never));
   expect(problem("not_signed_in")).toBe("error.notSignedIn");
   expect(problem("item_not_found")).toBe("error.itemNotFound");
+  expect(problem("forbidden")).toBe("sharing.error.forbidden");
+  expect(problem("email_not_verified")).toBe("sharing.error.email_not_verified");
   expect(problem("some_future_code")).toBe("app.unexpectedError");
   expect(problemMessage(t, new Error("offline"))).toBe("app.unexpectedError");
 });

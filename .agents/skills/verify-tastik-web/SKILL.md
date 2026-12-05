@@ -115,6 +115,11 @@ v click button 'Already subscribed? Check again'
 account; `unreachable` makes it answer `503 subscription_check_failed`. These
 give access without a store purchase, so Account has nothing to manage.
 
+Live updates (SHR-13) can't be checked here: the server runs in Node behind Vite,
+which doesn't open the list's WebSocket, so an open list never hears another
+person's change and only refreshes on focus. Check live updates with two browsers
+on the development deployment.
+
 `subscription <app-store|web> <email>` gives one account a renewing store
 subscription in the server's local RevenueCat. Create the account or sign in to
 it on this run's server first. Account then shows Manage subscription: the

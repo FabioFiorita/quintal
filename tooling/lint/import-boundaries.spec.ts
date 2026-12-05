@@ -50,11 +50,15 @@ const rejected = {
   ],
   "mobile/src/features/list/rows.tsx": ['import "expo-haptics";', "haptics/expo.ts"],
   "mobile/src/integrations/haptics/local.ts": ['import "expo-haptics";', "haptics/expo.ts"],
-  "mobile/src/features/lists/screen.tsx": ['import "expo-network";', "src/offline.ts"],
+  "mobile/src/features/lists/screen.tsx": [
+    'import "expo-network";',
+    "packages/api/src/mobile/offline.ts",
+  ],
   "mobile/src/app/_layout.tsx": [
     'import "@react-native-async-storage/async-storage";',
-    "src/offline.ts",
+    "@quintal/api/mobile",
   ],
+  "mobile/src/offline.ts": ['import "expo-network";', "packages/api/src/mobile/offline.ts"],
   "mobile/src/integrations/purchases/local.ts": [
     'import "react-native-purchases";',
     "purchases/revenuecat.ts",
@@ -245,7 +249,6 @@ const accepted = {
   "web/src/integrations/purchases/revenuecat.ts": 'import "@revenuecat/purchases-js";',
   "mobile/src/integrations/purchases/revenuecat.ts": 'import "react-native-purchases";',
   "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
-  "mobile/src/offline.ts": 'import "expo-network";',
   "mobile/src/integrations/startup.ts": 'import "@react-native-async-storage/async-storage";',
   "i18n/src/index.ts": 'import "i18next";',
   "server/db/tables.ts": 'import "drizzle-orm/sqlite-core";',
@@ -317,6 +320,17 @@ test("each import boundary allows its permitted forms", () => {
   expect(result.status, result.stdout).toBe(0);
 });
 
+test("the shared phone network module may import AsyncStorage and expo-network", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [oxlint, "--format", "unix", "packages/api/src/mobile/offline.ts"],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
 test("the shared phone PostHog module may import the PostHog React Native SDK", () => {
   const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
   const result = spawnSync(
@@ -368,6 +382,7 @@ const rejectedInPackages = {
     'import "posthog-react-native";',
     "packages/integrations/src/mobile/posthog.ts",
   ],
+  "src/mobile/offline.ts": ['import "expo-network";', "packages/api/src/mobile/offline.ts"],
   "src/error-reporting/reports.ts": [
     'import { Platform } from "react-native"; export const os = Platform.OS;',
     "imports only zod and its own files",

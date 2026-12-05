@@ -24,7 +24,7 @@ export type MedicineForm =
   | "spray"
   | "cream"
   | "powder";
-export type DoseUnit = "count" | "ml" | "puff" | "drop" | "spray" | "g";
+export type DoseUnit = "count" | "ml" | "puff" | "drop" | "spray" | "g" | "iu";
 export type MedicineColor =
   | "red"
   | "orange"
@@ -138,6 +138,22 @@ export interface StockMovement {
   occurredAt: string;
 }
 
+export interface Refill {
+  id: string;
+  medicineId: string;
+  quantity: number;
+  priceCents: number | null;
+  currency: string | null;
+  occurredAt: string;
+}
+
+export interface RefillChanges {
+  quantity?: number;
+  priceCents?: number | null;
+  currency?: string | null;
+  occurredAt?: string;
+}
+
 export type StockInput =
   | {
       id: string;
@@ -189,6 +205,7 @@ export type MedicinesErrorCode =
   | "medicine_not_as_needed"
   | "dose_not_found"
   | "dose_changed"
+  | "refill_not_found"
   | "schedule_starts_after_course_end";
 
 export class MedicinesError extends Error {
@@ -218,12 +235,14 @@ export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> 
   medicine_not_as_needed: 409,
   dose_not_found: 404,
   dose_changed: 409,
+  refill_not_found: 404,
   schedule_starts_after_course_end: 400,
 };
 
 export interface MedicineRules {
   limits: { medicinesPerAccount: number };
-  unitForForm: Record<MedicineForm, DoseUnit>;
+  unitFits: (form: MedicineForm, unit: DoseUnit) => boolean;
+  unitForForm: (form: MedicineForm, kept?: DoseUnit) => DoseUnit;
   newMedicineDefaults: {
     color: MedicineColor;
     alert: AlertKind;
@@ -274,6 +293,10 @@ export interface MedicineStore {
   archive(medicineId: string, span: Pause, updatedAt: string): Promise<void>;
   setCourseEnd(medicineId: string, end: CourseEnd, updatedAt: string): Promise<void>;
   insertMovement(medicineId: string, movement: StockMovement, updatedAt: string): Promise<void>;
+  refills(accountId: string, from: string, until: string): Promise<Refill[]>;
+  refill(accountId: string, refillId: string): Promise<Refill | undefined>;
+  updateRefill(refill: Refill): Promise<void>;
+  deleteRefill(refill: Refill): Promise<void>;
   deleteMedicine(medicineId: string): Promise<void>;
   deleteOwnedBy(accountId: string): Promise<void>;
 }
@@ -560,12 +583,19 @@ export async function listMedicines(context: MedicinesContext) {
   return inListOrder(states.map((state) => medicineOf(state, now)));
 }
 
+function unitFor(rules: MedicineRules, form: MedicineForm, sent?: DoseUnit, kept?: DoseUnit) {
+  if (sent === undefined) return rules.unitForForm(form, kept);
+  if (!rules.unitFits(form, sent)) throw new MedicinesError("invalid_input");
+  return sent;
+}
+
 export interface CreateMedicineInput {
   id: string;
   name: string;
   activeIngredient?: string | null;
   strength?: string | null;
   form: MedicineForm;
+  unit?: DoseUnit;
   color?: MedicineColor;
   notes?: string;
   alert?: AlertKind;
@@ -612,7 +642,7 @@ export async function createMedicine(
     activeIngredient: input.activeIngredient ?? null,
     strength: input.strength ?? null,
     form: input.form,
-    unit: rules.unitForForm[input.form],
+    unit: unitFor(rules, input.form, input.unit),
     color: input.color ?? defaults.color,
     notes: input.notes ?? "",
     status: "active",
@@ -649,6 +679,7 @@ export interface MedicineChanges {
   activeIngredient?: string | null;
   strength?: string | null;
   form?: MedicineForm;
+  unit?: DoseUnit;
   color?: MedicineColor;
   notes?: string;
   alert?: AlertKind;
@@ -685,7 +716,7 @@ export async function updateMedicine(
       changes.activeIngredient === undefined ? medicine.activeIngredient : changes.activeIngredient,
     strength: changes.strength === undefined ? medicine.strength : changes.strength,
     form,
-    unit: context.rules.unitForForm[form],
+    unit: unitFor(context.rules, form, changes.unit, medicine.unit),
     color: changes.color ?? medicine.color,
     notes: changes.notes ?? medicine.notes,
     alert: changes.alert ?? medicine.alert,
@@ -791,6 +822,34 @@ export async function recordStock(
         };
   await context.store.insertMovement(medicineId, movement, now);
   return synced(context, medicineId);
+}
+
+async function ownedRefill(context: MedicinesContext, refillId: string) {
+  const refill = await context.store.refill(context.accountId, refillId);
+  if (!refill) throw new MedicinesError("refill_not_found");
+  return refill;
+}
+
+export async function editRefill(
+  context: MedicinesContext,
+  refillId: string,
+  changes: RefillChanges,
+): Promise<Medicine> {
+  const refill = await ownedRefill(context, refillId);
+  await context.store.updateRefill({
+    ...refill,
+    quantity: changes.quantity ?? refill.quantity,
+    priceCents: changes.priceCents === undefined ? refill.priceCents : changes.priceCents,
+    currency: changes.currency === undefined ? refill.currency : changes.currency,
+    occurredAt: changes.occurredAt ?? refill.occurredAt,
+  });
+  return synced(context, refill.medicineId);
+}
+
+export async function deleteRefill(context: MedicinesContext, refillId: string) {
+  const refill = await ownedRefill(context, refillId);
+  await context.store.deleteRefill(refill);
+  return synced(context, refill.medicineId);
 }
 
 export async function deleteMedicine(context: MedicinesContext, medicineId: string) {

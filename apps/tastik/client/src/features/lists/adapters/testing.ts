@@ -15,7 +15,13 @@ import type { TastikClientSources } from "./local.ts";
 
 export { testFileTransport, type FileServer } from "./file-transport-testing.ts";
 
-const testLimits = { listsPerAccount: 5, itemsPerList: 5, tagsPerList: 3, searchResults: 50 };
+export const testLimits = {
+  listsPerAccount: 5,
+  itemsPerList: 5,
+  tagsPerList: 3,
+  searchResults: 50,
+  collaboratorsPerList: 2,
+};
 
 export async function rejectsWith(promise: Promise<unknown>, status: number, error: ApiErrorCode) {
   await expect(promise).rejects.toBeInstanceOf(TastikApiError);
@@ -62,18 +68,29 @@ export function testTastikClient(
         color: "stone",
         hideCheckboxes: false,
         showTotal: false,
+        role: "owner",
+        shared: false,
         itemCount: 0,
         doneCount: 0,
         createdAt: start,
         updatedAt: start,
       });
       expect(await client.listLists()).toEqual([list]);
+      const session = await client.session();
       expect(await client.getList(list.id)).toEqual({
         ...list,
         items: [],
         tags: [],
         attachments: [],
         preferences: { showCompleted: true, itemSort: { by: "manual", ascending: true } },
+        members: [
+          {
+            id: session?.account.id,
+            name: session?.account.name,
+            email: session?.account.email,
+            role: "owner",
+          },
+        ],
       });
     });
 
@@ -218,9 +235,12 @@ export function testTastikClient(
       const original = await client.getList(list.id);
       const copied = await client.getList(copyId);
       expect(copied.preferences.showCompleted).toBe(false);
-      expect(copied.items.map(({ id: _id, listId: _listId, ...item }) => item)).toEqual(
-        original.items.map(({ id: _id, listId: _listId, ...item }) => item),
+      expect(
+        copied.items.map(({ id: _id, listId: _listId, addedBy: _addedBy, ...item }) => item),
+      ).toEqual(
+        original.items.map(({ id: _id, listId: _listId, addedBy: _addedBy, ...item }) => item),
       );
+      expect(copied.items.map((item) => item.addedBy)).toEqual([null, null]);
       expect(copied.items.every((item) => item.listId === copyId)).toBe(true);
       expect(new Set([...original.items, ...copied.items].map((item) => item.id)).size).toBe(4);
       await rejectsWith(
@@ -357,6 +377,7 @@ export function testTastikClient(
         calculator: { kind: "calculator", done: false, amount: 0 },
         kanban: { kind: "kanban", stage: "todo" },
       } as const;
+      const me = (await client.session())?.account.id;
       for (const kind of ["simple", "stepper", "calculator", "kanban"] as const) {
         const list = await listOf(kind);
         const first = await client.createItem(list.id, { id: client.newId(), name: " Lemons " });
@@ -368,6 +389,7 @@ export function testTastikClient(
           notes: "",
           url: null,
           tagId: null,
+          addedBy: me,
           version: 1,
           createdAt: start,
           updatedAt: start,
@@ -894,6 +916,67 @@ export function testTastikClient(
         "item_not_found",
       );
       await rejectsWith(client.deleteItem(list.id, missing), 404, "item_not_found");
+    });
+
+    test("checks an add in order: the list, the tag, the id, then the limit", async () => {
+      const full = await listOf("simple");
+      const other = await listOf("simple");
+      const elsewhere = await client.createItem(other.id, { id: client.newId(), name: "Passport" });
+      let last = elsewhere;
+      for (let index = 0; index < testLimits.itemsPerList; index++) {
+        last = await client.createItem(full.id, { id: client.newId(), name: `Item ${index}` });
+      }
+      await rejectsWith(
+        client.createItem(missing, { id: elsewhere.id, name: "X" }),
+        404,
+        "list_not_found",
+      );
+      await rejectsWith(
+        client.createItem(full.id, { id: elsewhere.id, name: "X", tagId: missing }),
+        404,
+        "tag_not_found",
+      );
+      await rejectsWith(
+        client.createItem(full.id, { id: elsewhere.id, name: "X" }),
+        409,
+        "id_taken",
+      );
+      expect(await client.createItem(full.id, { id: last.id, name: last.name })).toEqual(last);
+      await rejectsWith(
+        client.createItem(full.id, { id: client.newId(), name: "One more" }),
+        409,
+        "item_limit_reached",
+      );
+    });
+
+    test("checks an edit in order: the list, the item, the version, then the tag", async () => {
+      const list = await listOf("simple");
+      const item = await client.createItem(list.id, { id: client.newId(), name: "Milk" });
+      await rejectsWith(
+        client.updateItem(missing, item.id, { name: "X", version: item.version }),
+        404,
+        "list_not_found",
+      );
+      await rejectsWith(
+        client.updateItem(list.id, missing, { name: "X", version: item.version }),
+        404,
+        "item_not_found",
+      );
+      await rejectsWith(
+        client.updateItem(list.id, item.id, {
+          name: "X",
+          version: item.version + 1,
+          tagId: missing,
+        }),
+        409,
+        "item_changed",
+      );
+      await rejectsWith(
+        client.updateItem(list.id, item.id, { name: "X", version: item.version, tagId: missing }),
+        404,
+        "tag_not_found",
+      );
+      expect(await client.getList(list.id)).toMatchObject({ items: [item] });
     });
 
     test("stops at the item limit for a list", async () => {

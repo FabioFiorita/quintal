@@ -74,19 +74,21 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/src/offline.ts" },
+    unless: { files: "packages/api/src/mobile/offline.ts" },
     mode: "deny",
     modules: /^expo-network(?:\/|$)/,
     message:
-      "Only mobile src/offline.ts imports expo-network. It tells TanStack Query when the phone goes offline; screens read useIsOffline from the product client.",
+      "Only packages/api/src/mobile/offline.ts imports expo-network, so both phone apps follow the network the same way, including ignoring the no-network report Android sends while a picker covers the app. A phone app calls followNetwork and restoreOffline from @quintal/api/mobile; screens read useIsOffline from the product client.",
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/src/{offline,integrations/startup}.ts" },
+    unless: {
+      files: "{packages/api/src/mobile/offline,apps/*/mobile/src/integrations/startup}.ts",
+    },
     mode: "deny",
     modules: /^@react-native-async-storage\/async-storage(?:\/|$)/,
     message:
-      "Only mobile src/offline.ts and src/integrations/startup.ts import AsyncStorage. offline.ts keeps the query cache on the device, and startup.ts hands the storage to PostHog analytics so the phone keeps one anonymous ID; screens read useIsOffline from the product client.",
+      "Only packages/api/src/mobile/offline.ts and a phone app's src/integrations/startup.ts import AsyncStorage. offline.ts keeps the query cache on the device, and startup.ts hands the storage to PostHog analytics so the phone keeps one anonymous ID. A phone app calls restoreOffline from @quintal/api/mobile; screens read useIsOffline from the product client.",
   },
   {
     files: "**/*",

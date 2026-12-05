@@ -1,10 +1,11 @@
-import { onlineManager, type QueryClient } from "@tanstack/react-query";
+import { onlineManager, QueryObserver, type QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { TastikApiError, TastikOfflineError } from "../../errors.ts";
 import { changeNameMutationOptions } from "../account/change-name.ts";
 import { sessionKey, sessionQueryOptions } from "../account/session.ts";
 import { signOutMutationOptions } from "../account/sign-out.ts";
-import { createLocalTastikClient } from "../lists/adapters/local.ts";
+import { createLocalTastikClient, createLocalTastikWorld } from "../lists/adapters/local.ts";
+import { createItemMutationOptions } from "../lists/create-item.ts";
 import { deleteItemMutationOptions } from "../lists/delete-item.ts";
 import { listQueryOptions } from "../lists/list.ts";
 import { listsQueryOptions } from "../lists/lists.ts";
@@ -323,4 +324,88 @@ test("a server error is not taken for being signed out", async () => {
   await expect(queryClient.fetchQuery(listsQueryOptions(client))).rejects.toThrow();
   expect(queryClient.getQueryData(sessionKey)).not.toBeNull();
   expect(queryClient.getQueryData(listQueryOptions(client, listId).queryKey)).toBeDefined();
+});
+
+test("changes queued offline for a list the editor was removed from fail once, and the rest still send", async () => {
+  const world = createLocalTastikWorld();
+  const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+  const bea = createLocalTastikClient({
+    world,
+    account: "bea@example.com",
+    name: "Bea",
+    lists: [{ name: "Packing", kind: "simple", items: [{ name: "Socks" }] }],
+  });
+  const shared = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+  const lemons = await ana.createItem(shared.id, { id: ana.newId(), name: "Lemons" });
+  await bea.acceptInvitation((await ana.invite(shared.id, { email: "bea@example.com" })).id);
+  const beaId = (await bea.session())!.account.id;
+
+  const editor = createTastikQueryClient(bea);
+  editor.mount();
+  await editor.fetchQuery(sessionQueryOptions(bea));
+  const lists = new QueryObserver(editor, listsQueryOptions(bea));
+  const own = (await lists.refetch()).data!.find((list) => list.role === "owner")!;
+  const sharedScreen = new QueryObserver(editor, listQueryOptions(bea, shared.id));
+  const stopWatching = [lists.subscribe(() => {}), sharedScreen.subscribe(() => {})];
+  const socks = (await editor.fetchQuery(listQueryOptions(bea, own.id))).items[0]!;
+  await vi.waitFor(() => expect(sharedScreen.getCurrentResult().data).toBeDefined());
+
+  onlineManager.setOnline(false);
+  function queue<Variables>(options: object, variables: Variables) {
+    return editor
+      .getMutationCache()
+      .build(editor, options)
+      .execute(variables)
+      .then(
+        () => "saved",
+        (error: unknown) => error,
+      );
+  }
+  const results = Promise.all([
+    queue(updateItemMutationOptions(bea), {
+      listId: shared.id,
+      itemId: lemons.id,
+      changes: { done: true },
+    }),
+    queue(createItemMutationOptions(bea), {
+      listId: shared.id,
+      item: { id: bea.newId(), name: "Eggs" },
+    }),
+    queue(updateItemMutationOptions(bea), {
+      listId: own.id,
+      itemId: socks.id,
+      changes: { done: true },
+    }),
+  ]);
+  await vi.waitFor(() =>
+    expect(sharedScreen.getCurrentResult().data?.items).toMatchObject([
+      { name: "Lemons", done: true },
+      { name: "Eggs" },
+    ]),
+  );
+
+  await ana.removeCollaborator(shared.id, beaId);
+  onlineManager.setOnline(true);
+  const notFound = { status: 404, body: { error: "list_not_found" } };
+  expect(await results).toEqual([
+    expect.objectContaining(notFound),
+    expect.objectContaining(notFound),
+    "saved",
+  ]);
+  expect(
+    editor
+      .getMutationCache()
+      .getAll()
+      .map((mutation) => mutation.state.failureCount),
+  ).toEqual([1, 1, 0]);
+
+  expect((await ana.getList(shared.id)).items).toMatchObject([{ name: "Lemons", done: false }]);
+  expect((await bea.getList(own.id)).items).toMatchObject([{ name: "Socks", done: true }]);
+  await vi.waitFor(() => {
+    expect(lists.getCurrentResult().data?.map((list) => list.id)).toEqual([own.id]);
+    expect(sharedScreen.getCurrentResult().error).toMatchObject(notFound);
+  });
+  stopWatching.forEach((stop) => stop());
+  editor.unmount();
+  editor.clear();
 });

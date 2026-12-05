@@ -1,4 +1,4 @@
-import { attachmentBadge, placement, useMoveItem } from "@tastik/client";
+import { addedByName, attachmentBadge, placement, useMoveItem } from "@tastik/client";
 import type { Item, ListDetail } from "@tastik/contracts";
 import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -7,10 +7,12 @@ import { ItemRow } from "./item-row.tsx";
 
 export function ManualRows({
   list,
+  me,
   items,
   onEdit,
 }: {
   list: ListDetail;
+  me: string | undefined;
   items: readonly Item[];
   onEdit: (itemId: string) => void;
 }) {
@@ -56,6 +58,7 @@ export function ManualRows({
                 key={id}
                 item={item}
                 attachments={attachmentBadge(list.attachments, item.id)}
+                addedBy={addedByName(list, item, me)}
                 hideCheckbox={list.hideCheckboxes}
                 reorderHint={hint}
                 onEdit={() => onEdit(id)}

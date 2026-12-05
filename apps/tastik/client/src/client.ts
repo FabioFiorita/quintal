@@ -22,6 +22,9 @@ import type {
   ListPreferences,
   UpdateAccountPreferences,
   UpdateListPreferences,
+  Invitation,
+  Invite,
+  ReceivedInvitation,
 } from "@tastik/contracts";
 
 export interface NewAttachment {
@@ -30,10 +33,16 @@ export interface NewAttachment {
   file: Blob;
 }
 
+export interface ListWatch {
+  changed(): void;
+  ended(): void;
+}
+
 export interface TastikClient extends AccountClient {
   readonly newId: () => string;
   listLists(signal?: AbortSignal): Promise<Lists>;
   getList(listId: string, signal?: AbortSignal): Promise<ListDetail>;
+  watchList(listId: string, watch: ListWatch): () => void;
   createList(input: CreateList): Promise<List>;
   updateList(listId: string, input: UpdateList): Promise<List>;
   deleteList(listId: string): Promise<void>;
@@ -51,6 +60,15 @@ export interface TastikClient extends AccountClient {
   createTag(listId: string, input: CreateTag): Promise<Tag>;
   renameTag(listId: string, tagId: string, input: RenameTag): Promise<Tag>;
   deleteTag(listId: string, tagId: string): Promise<void>;
+  receivedInvitations(signal?: AbortSignal): Promise<ReceivedInvitation[]>;
+  acceptInvitation(invitationId: string): Promise<List>;
+  declineInvitation(invitationId: string): Promise<void>;
+  invite(listId: string, input: Invite): Promise<Invitation>;
+  pendingInvitations(listId: string, signal?: AbortSignal): Promise<Invitation[]>;
+  cancelInvitation(listId: string, invitationId: string): Promise<void>;
+  removeCollaborator(listId: string, accountId: string): Promise<void>;
+  leaveList(listId: string): Promise<void>;
+  stopSharing(listId: string): Promise<void>;
   addAttachment(listId: string, itemId: string, input: NewAttachment): Promise<Attachment>;
   attachmentFile(
     listId: string,

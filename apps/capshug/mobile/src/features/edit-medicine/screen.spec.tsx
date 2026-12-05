@@ -106,6 +106,63 @@ describe("editing a medicine on the phone", () => {
     await expect.poll(routerNavigations).toEqual(["back"]);
   });
 
+  test("ADD-8: an insulin opens counting units, and keeps them through a rename", async () => {
+    const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
+      before: (client) =>
+        client.createMedicine({
+          id: medicineId,
+          name: "Lantus",
+          form: "injection",
+          unit: "iu",
+          stock: 300,
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-01" }],
+        }),
+    });
+    await expect.element(button("Units")).toHaveAttribute("aria-selected", "true");
+    await textbox("Name").fill("Lantus Solostar");
+    await button("Save changes").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]).toMatchObject({
+      name: "Lantus Solostar",
+      unit: "iu",
+    });
+  });
+
+  test("ADD-8: switching an insulin to count injections saves the count", async () => {
+    const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
+      before: (client) =>
+        client.createMedicine({
+          id: medicineId,
+          name: "Lantus",
+          form: "injection",
+          unit: "iu",
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-01" }],
+        }),
+    });
+    await button("Injections").click();
+    await button("Save changes").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]).toMatchObject({ form: "injection", unit: "count" });
+  });
+
+  test("ADD-8: an insulin changed to a pill saves as a count", async () => {
+    const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
+      before: (client) =>
+        client.createMedicine({
+          id: medicineId,
+          name: "Lantus",
+          form: "injection",
+          unit: "iu",
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-01" }],
+        }),
+    });
+    await button("Pill").click();
+    await expect.element(button("Units")).not.toBeInTheDocument();
+    await button("Save changes").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]).toMatchObject({ form: "pill", unit: "count" });
+  });
+
   test("ADD-11: Delete medicine asks first, then deletes it and closes", async () => {
     const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
       before: addLosartana,

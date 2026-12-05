@@ -8,11 +8,12 @@
     "./client/local": "./src/client/local.ts",
     "./client/testing": "./src/client/testing.ts",
     "./contracts": "./src/contracts/index.ts",
+    "./mobile": "./src/mobile/index.ts",
     "./server": "./src/server/index.ts",
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p tsconfig.mobile.json",
     "test": "vitest run"
   },
   "dependencies": {
@@ -24,14 +25,21 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@react-native-async-storage/async-storage": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "expo": "catalog:",
+    "expo-network": "catalog:",
     "react": "catalog:",
+    "react-native": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "wrangler": "catalog:"
   },
   "peerDependencies": {
-    "react": "catalog:"
+    "@react-native-async-storage/async-storage": "catalog:",
+    "expo-network": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:"
   }
 }

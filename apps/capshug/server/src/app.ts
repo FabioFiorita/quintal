@@ -4,6 +4,9 @@ import type { ApiError } from "@capshug/contracts";
 import { healthRoute } from "@quintal/api/server";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { authRoute, type AuthDependencies } from "@quintal/auth/server";
+import { deleteDosesRoute } from "./features/doses/routes/delete-doses.ts";
+import { editDoseRoute } from "./features/doses/routes/edit-dose.ts";
+import { readHistoryRoute } from "./features/doses/routes/read-history.ts";
 import { readTodayRoute } from "./features/doses/routes/read-today.ts";
 import { skipDosesRoute } from "./features/doses/routes/skip-doses.ts";
 import { takeAsNeededRoute } from "./features/doses/routes/take-as-needed.ts";
@@ -13,6 +16,8 @@ import { MedicinesError, statusFor } from "./features/medicines/domain.ts";
 import { archiveMedicineRoute } from "./features/medicines/routes/archive-medicine.ts";
 import { createMedicineRoute } from "./features/medicines/routes/create-medicine.ts";
 import { deleteMedicineRoute } from "./features/medicines/routes/delete-medicine.ts";
+import { deleteRefillRoute } from "./features/medicines/routes/delete-refill.ts";
+import { editRefillRoute } from "./features/medicines/routes/edit-refill.ts";
 import { listMedicinesRoute } from "./features/medicines/routes/list-medicines.ts";
 import { pauseMedicineRoute } from "./features/medicines/routes/pause-medicine.ts";
 import { recordStockRoute } from "./features/medicines/routes/record-stock.ts";
@@ -54,11 +59,16 @@ export function createApp() {
     .route("/", restoreMedicineRoute)
     .route("/", setCourseEndRoute)
     .route("/", recordStockRoute)
+    .route("/", editRefillRoute)
+    .route("/", deleteRefillRoute)
     .route("/", readTodayRoute)
     .route("/", takeDosesRoute)
     .route("/", skipDosesRoute)
     .route("/", undoDosesRoute)
-    .route("/", takeAsNeededRoute);
+    .route("/", takeAsNeededRoute)
+    .route("/", readHistoryRoute)
+    .route("/", editDoseRoute)
+    .route("/", deleteDosesRoute);
 }
 
 export function openApiDocument() {

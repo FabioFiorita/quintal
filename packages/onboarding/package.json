@@ -1,0 +1,28 @@
+{
+  "name": "@quintal/onboarding",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "exports": {
+    "./contracts": "./src/contracts/index.ts",
+    "./mobile": "./src/mobile/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc && tsc -p tsconfig.mobile.json",
+    "test": "vitest run && vitest run -c vitest.browser.config.ts"
+  },
+  "dependencies": {
+    "@quintal/ui": "workspace:*",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@quintal/mobile-testing": "workspace:*",
+    "@rolldown/plugin-babel": "catalog:",
+    "@types/react": "catalog:",
+    "expo": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { deviceIdSchema, spacedTextSchema, versionSchema } from "@quintal/api/contracts";
-import { accountErrorCodes } from "@quintal/auth/contracts";
+import { accountErrorCodes, emailSchema } from "@quintal/auth/contracts";
 import { subscriptionErrorCodes } from "@quintal/subscriptions/contracts";
 
 export const listKinds = ["simple", "stepper", "calculator", "kanban", "multi"] as const;
@@ -39,6 +39,7 @@ export const listColors = [
 ] as const;
 export const listSorts = ["created", "updated", "name"] as const;
 export const itemSorts = ["manual", "created", "updated", "name"] as const;
+export const roles = ["owner", "editor"] as const;
 
 export type ListKind = (typeof listKinds)[number];
 export type ListIcon = (typeof listIcons)[number];
@@ -47,6 +48,7 @@ export type ListSort = (typeof listSorts)[number];
 export type ItemSort = (typeof itemSorts)[number];
 export type ItemKind = (typeof itemKinds)[number];
 export type Stage = (typeof stages)[number];
+export type Role = (typeof roles)[number];
 
 export const limits = {
   nameLength: 120,
@@ -60,6 +62,7 @@ export const limits = {
   searchLength: { min: 3, max: 100 },
   urlLength: 2_048,
   amount: 1_000_000_000,
+  collaboratorsPerList: 20,
   attachmentBytes: 25 * 1024 * 1024,
   attachmentNameLength: 255,
   storageBytes: 5_000_000_000,
@@ -94,6 +97,12 @@ export const apiErrorCodes = [
   "tag_not_found",
   "tag_name_taken",
   "tag_limit_reached",
+  "forbidden",
+  "email_not_verified",
+  "invitation_not_found",
+  "collaborator_not_found",
+  "already_on_list",
+  "collaborator_limit_reached",
   "attachment_not_found",
   "file_too_large",
   "storage_limit_exceeded",
@@ -147,6 +156,10 @@ const itemBase = {
   notes: z.string(),
   url: z.string().nullable(),
   tagId: z.uuid().nullable().describe("The list's tag this item has, if any."),
+  addedBy: z
+    .string()
+    .nullable()
+    .describe("The account that added the item; null when nobody on the list added it."),
   version: versionSchema.describe(
     "Goes up with each edit; ticks, steps and moves leave it unchanged.",
   ),
@@ -199,6 +212,12 @@ export const listSchema = z.object({
   color: z.enum(listColors),
   hideCheckboxes: z.boolean().describe("Rows show no tick circle; kanban lists ignore it."),
   showTotal: z.boolean(),
+  role: z
+    .enum(roles)
+    .describe("owner for the account's own lists, editor for lists shared with it."),
+  shared: z
+    .boolean()
+    .describe("The list has editors or pending invitations; always true for an editor."),
   itemCount: z.int().min(0),
   doneCount: z.int().min(0),
   createdAt: timestamp,
@@ -207,6 +226,13 @@ export const listSchema = z.object({
 
 export const listsSchema = z.array(listSchema).max(limits.listsPerAccount);
 export const tagSchema = z.object({ id: z.uuid(), name: z.string() });
+
+export const memberSchema = z.object({
+  id: z.string(),
+  name: z.string().describe("Empty until the person gives a name."),
+  email: z.string(),
+  role: z.enum(roles),
+});
 
 export const attachmentSchema = z.object({
   id: z.uuid(),
@@ -219,6 +245,10 @@ export const attachmentSchema = z.object({
 });
 
 export const listDetailSchema = listSchema.extend({
+  members: z
+    .array(memberSchema)
+    .max(limits.collaboratorsPerList + 1)
+    .describe("The owner first, then editors in the order they joined."),
   items: z.array(itemSchema).max(limits.itemsPerList),
   attachments: z
     .array(attachmentSchema)
@@ -372,7 +402,49 @@ export const apiErrorSchema = z.object({
   error: z.enum([...apiErrorCodes, ...accountErrorCodes, ...subscriptionErrorCodes]),
 });
 
+export const inviteSchema = z.object({
+  email: emailSchema.describe("The person can accept after signing in with this address."),
+});
+
+export const invitationSchema = z.object({
+  id: z.uuid(),
+  email: z.string(),
+  createdAt: timestamp,
+});
+
+export const invitationsSchema = z.array(invitationSchema).max(limits.collaboratorsPerList);
+
+export const receivedInvitationSchema = z.object({
+  id: z.uuid(),
+  list: listSchema.pick({ id: true, name: true, kind: true, icon: true, color: true }),
+  from: z.object({ name: z.string(), email: z.string() }).describe("The list's owner."),
+  createdAt: timestamp,
+});
+
+export const receivedInvitationsSchema = z.array(receivedInvitationSchema);
+
+export const liveSocket = {
+  path: "/api/live",
+  changed: "changed",
+  removed: "removed",
+  removedCode: 4403,
+} as const;
+
+export const liveTicketSchema = z.object({
+  ticket: z
+    .string()
+    .describe(
+      'Opens the list\'s live connection at /api/live?ticket=…, which sends "changed" whenever someone changes the list, and "removed" before it closes for someone who lost the list.',
+    ),
+  expiresAt: timestamp.describe("Open the connection before this time."),
+});
+
 export type Item = z.infer<typeof itemSchema>;
+export type Member = z.infer<typeof memberSchema>;
+export type Invite = z.input<typeof inviteSchema>;
+export type Invitation = z.infer<typeof invitationSchema>;
+export type ReceivedInvitation = z.infer<typeof receivedInvitationSchema>;
+export type LiveTicket = z.infer<typeof liveTicketSchema>;
 export type List = z.infer<typeof listSchema>;
 export type Lists = z.infer<typeof listsSchema>;
 export type ListDetail = z.infer<typeof listDetailSchema>;

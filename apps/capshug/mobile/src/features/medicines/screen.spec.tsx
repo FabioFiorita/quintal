@@ -109,6 +109,48 @@ describe("Capshug's Medicines screen", () => {
     }
   });
 
+  test("ADD-8: an insulin pen shows a level in units, and counted injections show a pack", async () => {
+    await show(<MedicinesRoute />, {
+      before: async (client) => {
+        await add(client, {
+          name: "Lantus",
+          form: "injection",
+          unit: "iu",
+          stock: 300,
+          schedules: [asNeeded(client)],
+        });
+        await add(client, {
+          name: "Ozempic",
+          form: "injection",
+          stock: 4,
+          schedules: [asNeeded(client)],
+        });
+      },
+    });
+    const pen = page.getByLabelText("300 units of 300 units left");
+    await expect.element(pen).toBeInTheDocument();
+    expect(pen.element().children).toHaveLength(1);
+    await expect.element(page.getByText("300 units left", { exact: true })).toBeVisible();
+    const pack = page.getByLabelText("4 of 4 left");
+    await expect.element(pack).toBeInTheDocument();
+    expect(pack.element().children).toHaveLength(4);
+  });
+
+  test("ADD-8: in Portuguese, an insulin pen counts in UI", async () => {
+    await show(<MedicinesRoute />, {
+      locale: "pt-BR",
+      before: (client) =>
+        add(client, {
+          name: "Lantus",
+          form: "injection",
+          unit: "iu",
+          stock: 300,
+          schedules: [asNeeded(client)],
+        }),
+    });
+    await expect.element(page.getByText("Estoque: 300 UI", { exact: true })).toBeVisible();
+  });
+
   test("STK-7: a medicine without stock says it isn't counting", async () => {
     await show(<MedicinesRoute />, {
       before: (client) =>

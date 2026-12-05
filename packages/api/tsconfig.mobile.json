@@ -1,0 +1,10 @@
+{
+  "extends": "../../tooling/tsconfig.base.json",
+  "compilerOptions": {
+    "moduleResolution": "Bundler",
+    "module": "ESNext",
+    "types": ["react-native"],
+    "skipLibCheck": true
+  },
+  "include": ["src/mobile"]
+}

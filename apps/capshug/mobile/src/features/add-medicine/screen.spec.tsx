@@ -201,6 +201,55 @@ describe("adding a medicine by hand on the phone", () => {
     });
   });
 
+  test("ADD-8: an injection counts injections by default", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await expect.element(button("Units")).not.toBeInTheDocument();
+    await textbox("Name").fill("Ozempic");
+    await button("Injection").click();
+    await expect.element(button("Injections")).toHaveAttribute("aria-selected", "true");
+    await expect.element(page.getByText("Dose", { exact: true })).toBeVisible();
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]).toMatchObject({ form: "injection", unit: "count" });
+  });
+
+  test("ADD-8: insulin asks for its dose and stock in units, and a form without that choice goes back to its own unit", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Lantus");
+    await button("Injection").click();
+    await button("Units").click();
+    await expect.element(button("Units")).toHaveAttribute("aria-selected", "true");
+    await expect.element(page.getByText("Dose in units", { exact: true })).toBeVisible();
+    await button("Pill").click();
+    await expect.element(button("Units")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Dose", { exact: true })).toBeVisible();
+    await button("Injection").click();
+    await button("Units").click();
+    await textbox("How much do you have, in units? (optional)").fill("300");
+    await textbox("Dose at time 1").fill("10");
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]).toMatchObject({
+      form: "injection",
+      unit: "iu",
+      stock: 300,
+      schedules: [{ times: [{ time: "08:00", amount: 10 }] }],
+    });
+  });
+
+  test("ADD-8: in Portuguese, insulin counts in UI", async () => {
+    const { client } = await show(<AddMedicineRoute />, { locale: "pt-BR" });
+    await textbox("Nome").fill("Lantus");
+    await button("Injeção").click();
+    await expect.element(button("Aplicações")).toHaveAttribute("aria-selected", "true");
+    await button("UI").click();
+    await expect.element(page.getByText("Dose em UI", { exact: true })).toBeVisible();
+    await textbox("Quanto você tem, em UI? (opcional)").fill("300");
+    await button("Adicionar remédio").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]).toMatchObject({ unit: "iu", stock: 300 });
+  });
+
   test("on iPhone, one tap on the last day of treatment sets nothing", async () => {
     const { client } = await show(<AddMedicineRoute />);
     await textbox("Name").fill("Losartana");

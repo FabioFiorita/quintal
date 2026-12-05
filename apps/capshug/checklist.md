@@ -180,10 +180,11 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ADD-8 Forms and units
 
-- Does: Capsule, pill, liquid (mL), injection, inhaler (puffs), patch, suppository, drops, spray, cream and powder (g). The unit follows the form.
+- Does: Capsule, pill, liquid (mL), injection, inhaler (puffs), patch, suppository, drops, spray, cream and powder (g). The unit follows the form, except an injection, which counts injections by default or units (UI in Portuguese) for insulin.
 - Surfaces: ios, server
-- Check: server: POST each form → stored with its unit.
+- Check: server: POST each form with each unit it allows → stored with that unit; a unit the form doesn't allow → 400.
   - phone: choose Liquid → the dose field says mL.
+  - phone: choose Injection, then Units → the dose and stock fields say units, and Today, the pack, Refill and Correct stock read in units.
 
 ### ADD-9 Color
 

@@ -7,6 +7,7 @@ const base = {
   notes: "",
   url: null,
   tagId: null,
+  addedBy: null,
   version: 1,
   createdAt: "2026-12-01T10:00:00.000Z",
   updatedAt: "2026-12-01T10:00:00.000Z",

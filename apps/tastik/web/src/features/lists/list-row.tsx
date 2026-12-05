@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
+import { LeaveList } from "../sharing/members.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import { ChevronRightIcon, EllipsisIcon } from "../../ui/icons.ts";
 import { ListBadge } from "../../ui/list-badge.tsx";
@@ -31,6 +32,7 @@ export function ListRow({ list }: { list: List }) {
   const removal = useDeleteList();
   const newId = useNewId();
   const [deleting, setDeleting] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const progress = useId();
 
   function duplicate() {
@@ -60,6 +62,7 @@ export function ListRow({ list }: { list: List }) {
             <ItemTitle className="text-base">{list.name}</ItemTitle>
             <ItemDescription id={progress}>
               {t(`try.kind.${list.kind}`)}
+              {list.shared ? ` · ${t("sharing.shared")}` : null}
               {list.itemCount === 0
                 ? null
                 : ` · ${t("try.progress", {
@@ -87,9 +90,15 @@ export function ListRow({ list }: { list: List }) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-auto">
               <DropdownMenuItem onSelect={duplicate}>{t("lists.duplicate")}</DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
-                {t("list.delete")}
-              </DropdownMenuItem>
+              {list.role === "owner" ? (
+                <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+                  {t("list.delete")}
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem variant="destructive" onSelect={() => setLeaving(true)}>
+                  {t("sharing.leave")}
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -108,6 +117,9 @@ export function ListRow({ list }: { list: List }) {
         cancel={t("list.cancel")}
         onConfirm={() => removal.mutateAsync(list.id).catch(() => undefined)}
       />
+      {list.role === "owner" ? null : (
+        <LeaveList list={list} open={leaving} onOpenChange={setLeaving} />
+      )}
     </li>
   );
 }

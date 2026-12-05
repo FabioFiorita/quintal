@@ -10,16 +10,19 @@ import { ReorderHandle, ReorderItem } from "../../ui/reorder-list.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
 import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemMenu } from "./item-menu.tsx";
+import { AddedBy } from "../sharing/added-by.tsx";
 
 export function ItemRow({
   item,
   attachments,
+  addedBy,
   hideCheckbox,
   reorderHint,
   onEdit,
 }: {
   item: Item;
   attachments: Badge | undefined;
+  addedBy: string | undefined;
   hideCheckbox: boolean;
   reorderHint?: string;
   onEdit: () => void;
@@ -60,6 +63,7 @@ export function ItemRow({
         {firstLine === "" ? null : (
           <span className="truncate text-sm text-muted-foreground">{firstLine}</span>
         )}
+        <AddedBy name={addedBy} className="truncate text-sm text-muted-foreground" />
         {host === undefined || item.url === null ? null : (
           <a
             href={item.url}

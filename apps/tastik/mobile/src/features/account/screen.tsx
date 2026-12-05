@@ -11,6 +11,7 @@ import {
 } from "@tastik/client";
 import { Button } from "../../ui/index.ts";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
+import { NameRow } from "../sharing/display-name.tsx";
 import { useAccountScreenProduct } from "./product.ts";
 
 export function AccountScreen() {
@@ -27,9 +28,12 @@ export function AccountScreen() {
       confirmTwoFactor={useConfirmTwoFactor()}
       turnOffTwoFactor={useTurnOffTwoFactor()}
       section={
-        subscription.open ? (
-          <Button kind="secondary" label={subscription.label} onPress={subscription.open} />
-        ) : null
+        <>
+          <NameRow />
+          {subscription.open ? (
+            <Button kind="secondary" label={subscription.label} onPress={subscription.open} />
+          ) : null}
+        </>
       }
       deleteNotice={subscription.renewal}
       deleteAlternative={

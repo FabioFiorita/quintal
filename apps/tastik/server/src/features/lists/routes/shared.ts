@@ -8,6 +8,7 @@ import {
   versionedItemFields,
   type ApiErrorCode,
 } from "@tastik/contracts";
+import { localeFrom } from "@quintal/auth/server";
 import { z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import {
@@ -37,13 +38,19 @@ import {
   type StorageContext,
   type StorageRules,
 } from "../../attachments/domain.ts";
+import type { ListRooms } from "../../live/domain.ts";
+import type { InvitationEmail, SharingContext, SharingStore } from "../../sharing/domain.ts";
 
 export interface ListsDependencies extends SubscriptionsDependencies, SignedInDependencies {
   lists: ListStore;
+  sharing: SharingStore;
+  sendInvitation: (email: InvitationEmail) => Promise<void>;
   attachments: AttachmentStore;
   files: FileStore;
   now: () => string;
   limits: ListRules["limits"] & StorageRules;
+  rooms: ListRooms;
+  liveSecret: string;
 }
 
 export type ListsEnv = { Bindings: ListsDependencies };
@@ -61,14 +68,15 @@ export const errorResponses = describeErrors(apiErrorSchema, {
   400: "The input is invalid, or the item's kind doesn't belong in the list",
   401: "Not signed in",
   402: "The account has no active subscription",
-  404: "The list, item, tag or attachment doesn't exist for this account",
-  409: "A fair-use limit or the storage cap was reached, the id is already used, or the item changed since the edit began",
+  403: "Only the list's owner can make this change, or the account's email isn't verified",
+  404: "The list, item, tag, attachment, invitation or collaborator doesn't exist for this account",
+  409: "A fair-use limit or the storage cap was reached, the id is already used, the item changed since the edit began, or the person is already on the list",
   413: "The file is larger than 25 MiB",
   429: "Too many changes in the last minute",
   503: "The subscription couldn't be checked; try again",
 });
 
-export const statusFor: Record<ListsErrorCode, 400 | 401 | 404 | 409 | 413 | 429> = {
+export const statusFor: Record<ListsErrorCode, 400 | 401 | 403 | 404 | 409 | 413 | 429> = {
   not_signed_in: 401,
   invalid_input: 400,
   item_kind_not_allowed: 400,
@@ -82,6 +90,12 @@ export const statusFor: Record<ListsErrorCode, 400 | 401 | 404 | 409 | 413 | 429
   tag_not_found: 404,
   tag_name_taken: 409,
   tag_limit_reached: 409,
+  forbidden: 403,
+  email_not_verified: 403,
+  invitation_not_found: 404,
+  collaborator_not_found: 404,
+  already_on_list: 409,
+  collaborator_limit_reached: 409,
   attachment_not_found: 404,
   file_too_large: 413,
   storage_limit_exceeded: 409,
@@ -107,12 +121,12 @@ export async function listsContext(
   access: ListsAccess,
 ): Promise<ListsContext> {
   const { lists, now, limits } = context.env;
-  const ownerId = await signedInAccount(
+  const accountId = await signedInAccount(
     context.env,
     context.req.raw,
     (code) => new ListsError(code),
   );
-  if (access === "change") await requireSubscription(subscriptionsContext(context.env), ownerId);
+  if (access === "change") await requireSubscription(subscriptionsContext(context.env), accountId);
   return {
     store: lists,
     rules: {
@@ -124,7 +138,7 @@ export async function listsContext(
       newListPreferences,
       newAccountPreferences,
     },
-    ownerId,
+    accountId,
     now,
     newId: () => crypto.randomUUID(),
     ensureRoom: (ownerId, bytes) => ensureRoom(storageContext(context), ownerId, bytes),
@@ -135,11 +149,21 @@ export async function attachmentsContext(
   context: Context<ListsEnv>,
   access: Exclude<ListsAccess, "personal">,
 ): Promise<AttachmentsContext> {
-  const { ownerId } = await listsContext(context, access);
+  const { accountId } = await listsContext(context, access);
   return {
     ...storageContext(context),
     files: context.env.files,
-    accountId: ownerId,
+    accountId,
     now: context.env.now,
+  };
+}
+
+export async function sharingContext(context: Context<ListsEnv>): Promise<SharingContext> {
+  return {
+    ...(await listsContext(context, "change")),
+    sharing: context.env.sharing,
+    locale: localeFrom(context.req.header("accept-language")),
+    sendInvitation: context.env.sendInvitation,
+    rooms: context.env.rooms,
   };
 }

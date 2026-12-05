@@ -1,4 +1,5 @@
 import {
+  addedByName,
   attachmentBadge,
   TastikApiError,
   listTotal,
@@ -8,6 +9,7 @@ import {
   useIsOffline,
   useItemChangeFailure,
   useList,
+  useSession,
   useListChangeFailure,
 } from "@tastik/client";
 import { getRouteApi, Link } from "@tanstack/react-router";
@@ -41,6 +43,7 @@ export function ListScreen() {
   const { item: foundItem } = route.useSearch();
   const navigate = route.useNavigate();
   const list = useList(listId);
+  const me = useSession().data?.account.id;
   const itemFailure = useItemChangeFailure(listId);
   const listFailure = useListChangeFailure(listId);
   const number = numbers(locale);
@@ -205,6 +208,7 @@ export function ListScreen() {
                     {detail.preferences.itemSort.by === "manual" ? (
                       <ManualRows
                         list={detail}
+                        me={me}
                         items={section.items}
                         onEdit={(itemId) => setEditing({ itemId })}
                       />
@@ -215,6 +219,7 @@ export function ListScreen() {
                             key={item.id}
                             item={item}
                             attachments={attachmentBadge(detail.attachments, item.id)}
+                            addedBy={addedByName(detail, item, me)}
                             hideCheckbox={detail.hideCheckboxes}
                             onEdit={() => setEditing({ itemId: item.id })}
                           />
@@ -239,6 +244,7 @@ export function ListScreen() {
             />
             <ItemEditor
               list={detail}
+              me={me}
               editing={editing ?? (foundItem === undefined ? null : { itemId: foundItem })}
               onClose={() => {
                 setEditing(null);

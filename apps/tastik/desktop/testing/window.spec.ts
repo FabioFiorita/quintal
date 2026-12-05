@@ -16,6 +16,7 @@ beforeEach(async () => {
     profile,
   });
   page = await desktop.firstWindow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
 });
 
 afterEach(() => desktop.close());
@@ -37,12 +38,22 @@ test("reopens any screen's address", async () => {
   await expect.poll(() => heading().textContent()).toBe("There's nothing here.");
 });
 
-test("keeps the window inside the app", async () => {
+test("keeps the window inside the app and hands web links to the browser", async () => {
   await expect.poll(() => heading().textContent()).toBe("Your lists");
+  await desktop.evaluate(({ shell }) => {
+    const opened: string[] = [];
+    shell.openExternal = async (url) => {
+      opened.push(url);
+    };
+    Object.assign(globalThis, { openedInBrowser: opened });
+  });
   await page.evaluate(() => location.assign("https://outside.invalid/"));
   await page.evaluate(() => window.open("https://outside.invalid/"));
   expect(page.url()).toBe("tastik://app/");
   expect(desktop.windows()).toHaveLength(1);
+  expect(
+    await desktop.evaluate(() => (globalThis as { openedInBrowser?: string[] }).openedInBrowser),
+  ).toEqual(["https://outside.invalid/"]);
   expect(await page.evaluate("window.__tastik.errors()")).toEqual([]);
 });
 

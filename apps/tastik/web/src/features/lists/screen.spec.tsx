@@ -73,7 +73,7 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     await page.getByRole("menuitem", { name: "Delete list" }).click();
     await expect.element(page.getByRole("alertdialog", { name: "Delete Old list?" })).toBeVisible();
     await page.getByRole("button", { name: "Delete", exact: true }).click();
-    await expect.element(page.getByText("No lists yet. Make your first one below.")).toBeVisible();
+    await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
     expect(await client.listLists()).toEqual([]);
   });
 
@@ -101,7 +101,7 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     await client.updatePreferences({ lastListId: packing?.id ?? null });
     await client.deleteList(packing?.id ?? "");
     release();
-    await expect.element(page.getByText("No lists yet. Make your first one below.")).toBeVisible();
+    await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
@@ -113,9 +113,9 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     await expect.poll(async () => (await client.preferences()).lastListId).toBe(packing?.id);
   });
 
-  test("says a missing list was deleted and leads back to your lists", async () => {
+  test("says a missing list is gone and leads back to your lists", async () => {
     open("/lists/0b5e4f7e-2b8f-4c38-9d1f-6f1f1d7f0c11");
-    await expect.element(heading()).toHaveTextContent("This list was deleted.");
+    await expect.element(heading()).toHaveTextContent("You don't have this list anymore.");
     await page.getByRole("link", { name: "Back to your lists" }).click();
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
@@ -125,14 +125,14 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     open("/", { before: (client) => (release = client.holdNext("listLists")) });
     await expect.element(page.getByText("Loading your lists…")).toBeVisible();
     release();
-    await expect.element(page.getByText("No lists yet. Make your first one below.")).toBeVisible();
+    await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
   });
 
   test("shows a load failure that recovers when retried", async () => {
     open("/", { before: (client) => client.failNext("listLists", new Error("Offline")) });
     await expect.element(page.getByText("Your lists didn't load.")).toBeVisible();
     await page.getByRole("button", { name: "Try again" }).click();
-    await expect.element(page.getByText("No lists yet. Make your first one below.")).toBeVisible();
+    await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
   });
 
   test("keeps the lists on screen when the connection drops while they refresh", async () => {

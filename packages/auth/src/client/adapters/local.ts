@@ -34,6 +34,8 @@ export interface AccountMail {
 export interface LocalAccountOptions {
   readonly account?: string | null;
   readonly signedIn?: boolean;
+  readonly name?: string;
+  readonly newAccountId?: () => string;
   deliverEmail?(mail: AccountMail): void;
 }
 
@@ -90,7 +92,7 @@ export function localAccount(
   const open = (email: string, verified = false) => {
     created += 1;
     const account: LocalAccount = {
-      id: `local-${created}`,
+      id: options.newAccountId?.() ?? `local-${created}`,
       name: "",
       password: localPassword,
       verified,
@@ -134,7 +136,7 @@ export function localAccount(
 
   const first = options.account === undefined ? "you@example.com" : options.account;
   if (first !== null) {
-    open(first, true);
+    open(first, true).name = options.name ?? "";
     if (options.signedIn !== false) start(first);
   }
 
@@ -282,6 +284,15 @@ export function localAccount(
   return {
     requireAccount() {
       if (current() === null) fail(401, "not_signed_in");
+    },
+    signedInAccount() {
+      const now = current();
+      if (now === null) fail(401, "not_signed_in");
+      return session(now).account;
+    },
+    accountFor(email: string) {
+      const found = accounts.get(email);
+      return found && session({ email, account: found }).account;
     },
     lastEmail: (email: string, kind: AccountEmailKind) =>
       mail.findLast((message) => message.email === email && message.kind === kind),

@@ -1,4 +1,5 @@
 import {
+  addedByName,
   TastikApiError,
   useAttachFiles,
   useCreateItem,
@@ -45,6 +46,7 @@ import { Field, FieldError, FieldLabel } from "../../ui/shadcn/field.tsx";
 import { Input } from "../../ui/shadcn/input.tsx";
 import { Textarea } from "../../ui/shadcn/textarea.tsx";
 import { SwitchField } from "../../ui/switch-field.tsx";
+import { AddedBy } from "../sharing/added-by.tsx";
 
 export type Editing = { itemId: string } | { itemId?: undefined; tagId?: string };
 
@@ -113,10 +115,12 @@ function changesFrom(item: Item, before: Draft, after: Draft): UpdateItem {
 
 export function ItemEditor({
   list,
+  me,
   editing,
   onClose,
 }: {
   list: ListDetail;
+  me: string | undefined;
   editing: Editing | null;
   onClose: () => void;
 }) {
@@ -144,6 +148,9 @@ export function ItemEditor({
       <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>
         <DialogHeader>
           <DialogTitle>{t(editing?.itemId ? "editItem.title" : "editItem.newTitle")}</DialogTitle>
+          {item ? (
+            <AddedBy name={addedByName(list, item, me)} className="text-sm text-muted-foreground" />
+          ) : null}
         </DialogHeader>
         {missing ? (
           <p role="alert" className="text-sm text-destructive">

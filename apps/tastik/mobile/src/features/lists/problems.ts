@@ -52,6 +52,18 @@ export function problemMessage(
       return t("paywall.title");
     case "subscription_check_failed":
       return t("subscription.checkFailed");
+    case "forbidden":
+      return t("sharing.error.forbidden");
+    case "email_not_verified":
+      return t("sharing.error.email_not_verified");
+    case "already_on_list":
+      return t("sharing.error.already_on_list");
+    case "collaborator_limit_reached":
+      return t("sharing.error.collaborator_limit_reached");
+    case "invitation_not_found":
+      return t("sharing.error.invitation_not_found");
+    case "collaborator_not_found":
+      return t("sharing.error.collaborator_not_found");
     default:
       return t(fallback);
   }

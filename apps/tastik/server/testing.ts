@@ -6,6 +6,11 @@ import { accountStore, createAuth, type AccountEmail } from "@quintal/auth/serve
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
 import { listStore } from "./src/features/lists/store.ts";
+import { localListRooms } from "./src/features/live/local-rooms.ts";
+import type { InvitationEmail } from "./src/features/sharing/domain.ts";
+import { invitationEmails } from "./src/features/sharing/email.ts";
+import { sharingStore } from "./src/features/sharing/store.ts";
+import type { Email } from "@quintal/email";
 import { r2Files } from "./src/features/attachments/files.ts";
 import { attachmentStore } from "./src/features/attachments/store.ts";
 import { removeDeletedFiles } from "./src/features/attachments/job.ts";
@@ -39,6 +44,8 @@ function withContentLength(init: RequestInit | undefined): RequestInit | undefin
   return { ...init, headers };
 }
 
+export const testSecret = "a-test-secret-that-is-long-enough-for-better-auth";
+
 export async function createTestApp(
   overrides: Partial<Pick<ListsDependencies, "now">> & {
     limits?: () => Partial<ListsDependencies["limits"]> | undefined;
@@ -53,10 +60,17 @@ export async function createTestApp(
     const store = createLocalRevenueCat();
     store.subscribeEveryone = true;
     const lists = listStore(db);
+    const now = overrides.now ?? (() => new Date().toISOString());
+    const live = localListRooms({ store: lists, liveSecret: testSecret, now });
+    const invitations: (Email & Pick<InvitationEmail, "locale">)[] = [];
+    const sendInvitation = (message: InvitationEmail) =>
+      invitationEmails(async (email) => {
+        invitations.push({ ...email, locale: message.locale });
+      }, testOrigin)(message);
     const auth = createAuth({
       issuer: "Tastik",
       database: accountStore(db),
-      secret: "a-test-secret-that-is-long-enough-for-better-auth",
+      secret: testSecret,
       baseURL: testOrigin,
       trustedOrigins: [testOrigin, desktopOrigin, ...phoneOrigins],
       sendAccountEmail: emails.send,
@@ -67,9 +81,11 @@ export async function createTestApp(
       auth,
       allowAuthAttempt: rateLimits.allowAuthAttempt,
       lists,
+      sharing: sharingStore(db),
+      sendInvitation,
       attachments: attachmentStore(db),
       files: r2Files(bucketInNode(database.env.FILES)),
-      now: overrides.now ?? (() => new Date().toISOString()),
+      now,
       accountId: auth.accountId,
       allowChange: rateLimits.allowChange,
       get limits() {
@@ -77,12 +93,18 @@ export async function createTestApp(
       },
       subscriptions: subscriptionStore(db),
       revenueCat: store.revenueCat,
+      rooms: live.rooms,
+      liveSecret: testSecret,
     };
     return {
       app,
       blocked: rateLimits.blocked,
       store,
+      lists,
+      roomEvents: live.events,
+      openLiveSocket: live.open,
       lastEmail: emails.last,
+      invitationsTo: (email: string) => invitations.filter((message) => message.to === email),
       async rowsIn(
         table:
           | "lists"
@@ -92,6 +114,8 @@ export async function createTestApp(
           | "session"
           | "user"
           | "subscriptions"
+          | "list_members"
+          | "list_invitations"
           | "attachments",
       ) {
         return database.rowsIn(table);
@@ -109,8 +133,11 @@ export async function createTestApp(
       storageUsed: (accountId: string) => dependencies.attachments.storageUsed(accountId),
       async reset() {
         emails.clear();
+        invitations.length = 0;
         const stored = await database.env.FILES.list();
         await database.env.FILES.delete(stored.objects.map((object) => object.key));
+        live.events.length = 0;
+        live.clear();
         rateLimits.reset();
         store.reset();
         store.subscribeEveryone = true;

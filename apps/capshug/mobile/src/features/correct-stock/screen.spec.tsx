@@ -45,4 +45,41 @@ describe("Capshug's Correct stock screen", () => {
     await page.getByRole("button", { name: "Salvar contagem" }).click();
     await expect.poll(async () => (await client.listMedicines())[0]).toMatchObject({ stock: 8 });
   });
+
+  test("ADD-8: in Portuguese, an insulin is counted in UI", async () => {
+    const { client } = await show(<CorrectStockScreen medicineId={medicineId} />, {
+      locale: "pt-BR",
+      before: (client) =>
+        client.createMedicine({
+          id: medicineId,
+          name: "Lantus",
+          form: "injection",
+          unit: "iu",
+          stock: 300,
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
+        }),
+    });
+    const count = page.getByRole("textbox", { name: "Quanto você tem agora, em UI?" });
+    await expect.element(count).toHaveValue("300");
+    await count.fill("240");
+    await page.getByRole("button", { name: "Salvar contagem" }).click();
+    await expect.poll(async () => (await client.listMedicines())[0]).toMatchObject({ stock: 240 });
+  });
+
+  test("ADD-8: in English, an insulin asks how much in units", async () => {
+    await show(<CorrectStockScreen medicineId={medicineId} />, {
+      before: (client) =>
+        client.createMedicine({
+          id: medicineId,
+          name: "Lantus",
+          form: "injection",
+          unit: "iu",
+          stock: 300,
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
+        }),
+    });
+    await expect
+      .element(page.getByRole("textbox", { name: "How much do you have now, in units?" }))
+      .toBeVisible();
+  });
 });

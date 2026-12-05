@@ -98,6 +98,42 @@ describe("Capshug's Refill screen", () => {
       .toBeVisible();
   });
 
+  test("ADD-8: insulin asks in units", async () => {
+    const insulin = (client: LocalCapshugClient) =>
+      client.createMedicine({
+        id: medicineId,
+        name: "Lantus",
+        form: "injection",
+        unit: "iu",
+        stock: 100,
+        schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
+      });
+    const { client } = await show(<RefillScreen medicineId={medicineId} />, { before: insulin });
+    await page.getByRole("textbox", { name: "How much did you buy, in units?" }).fill("300");
+    await page.getByRole("button", { name: "Add to stock" }).click();
+    await expect
+      .poll(async () => (await client.listMedicines())[0])
+      .toMatchObject({ unit: "iu", stock: 400 });
+  });
+
+  test("ADD-8: in Portuguese, insulin asks in UI", async () => {
+    await show(<RefillScreen medicineId={medicineId} />, {
+      locale: "pt-BR",
+      before: (client) =>
+        client.createMedicine({
+          id: medicineId,
+          name: "Lantus",
+          form: "injection",
+          unit: "iu",
+          stock: 100,
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
+        }),
+    });
+    await expect
+      .element(page.getByRole("textbox", { name: "Quanto você comprou, em UI?" }))
+      .toBeVisible();
+  });
+
   test("offline, says the refill needs a connection and keeps what was typed", async () => {
     const { client } = await show(<RefillScreen medicineId={medicineId} />, {
       before: (client) => addMetformina(client, medicineId),

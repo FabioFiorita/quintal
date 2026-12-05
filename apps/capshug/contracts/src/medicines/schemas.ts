@@ -15,24 +15,32 @@ export const medicineForms = [
   "cream",
   "powder",
 ] as const;
-export const doseUnits = ["count", "ml", "puff", "drop", "spray", "g"] as const;
+export const doseUnits = ["count", "ml", "puff", "drop", "spray", "g", "iu"] as const;
 
 export type MedicineForm = (typeof medicineForms)[number];
 export type DoseUnit = (typeof doseUnits)[number];
 
-export const unitForForm = {
-  capsule: "count",
-  pill: "count",
-  liquid: "ml",
-  injection: "count",
-  inhaler: "puff",
-  patch: "count",
-  suppository: "count",
-  drops: "drop",
-  spray: "spray",
-  cream: "g",
-  powder: "g",
-} as const satisfies Record<MedicineForm, DoseUnit>;
+export const unitsForForm = {
+  capsule: ["count"],
+  pill: ["count"],
+  liquid: ["ml"],
+  injection: ["count", "iu"],
+  inhaler: ["puff"],
+  patch: ["count"],
+  suppository: ["count"],
+  drops: ["drop"],
+  spray: ["spray"],
+  cream: ["g"],
+  powder: ["g"],
+} as const satisfies Record<MedicineForm, readonly [DoseUnit, ...DoseUnit[]]>;
+
+export function unitFits(form: MedicineForm, unit: DoseUnit) {
+  return (unitsForForm[form] as readonly DoseUnit[]).includes(unit);
+}
+
+export function unitForForm(form: MedicineForm, kept?: DoseUnit): DoseUnit {
+  return kept !== undefined && unitFits(form, kept) ? kept : unitsForForm[form][0];
+}
 
 export const medicineColors = [
   "red",
@@ -127,6 +135,7 @@ export const medicineErrorCodes = [
   "medicine_not_as_needed",
   "dose_not_found",
   "dose_changed",
+  "refill_not_found",
   ...scheduleErrorCodes,
 ] as const;
 
@@ -276,10 +285,11 @@ const medicineFields = {
   name: text(limits.nameLength),
   activeIngredient: optionalText(limits.ingredientLength),
   strength: optionalText(limits.strengthLength).describe('As written on the box, such as "50 mg".'),
-  form: z
-    .enum(medicineForms)
+  form: z.enum(medicineForms),
+  unit: z
+    .enum(doseUnits)
     .describe(
-      "Sets the unit: mL for liquids, puffs, drops, sprays, g for creams and powders, a count for the rest.",
+      "Each form allows its own units, the first being the default: mL for liquids, puffs, drops, sprays, g for creams and powders, a count or insulin units (iu) for injections, a count for the rest. A unit the form doesn't allow answers 400.",
     ),
   color: z.enum(medicineColors),
   notes: z.string().max(limits.notesLength),
@@ -292,6 +302,9 @@ const medicineFields = {
   catalogCode: optionalText(limits.catalogCodeLength),
 };
 
+const unitFitsForm = ({ form, unit }: { form?: MedicineForm; unit?: DoseUnit }) =>
+  form === undefined || unit === undefined || unitFits(form, unit);
+
 const courseEnd = {
   courseEndsAt: timestamp
     .nullable()
@@ -303,43 +316,53 @@ const courseEnd = {
     .describe("The course ends when the stock comes down to this; needs a counted stock."),
 };
 
-export const createMedicineSchema = z.object({
-  id: deviceIdSchema.describe("Sending the same create twice returns the medicine made first."),
-  ...medicineFields,
-  color: medicineFields.color.optional(),
-  notes: medicineFields.notes.optional(),
-  alert: medicineFields.alert.optional(),
-  lowStockDays: medicineFields.lowStockDays.optional(),
-  stock: stockCount
-    .nullable()
-    .optional()
-    .describe(
-      "How many there are now. Left out or null means the stock isn't counted, rather than 0.",
-    ),
-  ...courseEnd,
-  createdVia: z.enum(createdVia).optional(),
-  schedules,
-});
+export const createMedicineSchema = z
+  .object({
+    id: deviceIdSchema.describe("Sending the same create twice returns the medicine made first."),
+    ...medicineFields,
+    unit: medicineFields.unit.optional(),
+    color: medicineFields.color.optional(),
+    notes: medicineFields.notes.optional(),
+    alert: medicineFields.alert.optional(),
+    lowStockDays: medicineFields.lowStockDays.optional(),
+    stock: stockCount
+      .nullable()
+      .optional()
+      .describe(
+        "How many there are now. Left out or null means the stock isn't counted, rather than 0.",
+      ),
+    ...courseEnd,
+    createdVia: z.enum(createdVia).optional(),
+    schedules,
+  })
+  .refine(unitFitsForm);
 
-export const updateMedicineSchema = z.object({
-  version: versionSchema.describe(
-    "The version the edit was made on; a stale one answers 409 medicine_changed.",
-  ),
-  name: medicineFields.name.optional(),
-  activeIngredient: medicineFields.activeIngredient,
-  strength: medicineFields.strength,
-  form: medicineFields.form.optional(),
-  color: medicineFields.color.optional(),
-  notes: medicineFields.notes.optional(),
-  alert: medicineFields.alert.optional(),
-  lowStockDays: medicineFields.lowStockDays.optional(),
-  catalogCode: medicineFields.catalogCode,
-  schedules: schedules
-    .optional()
-    .describe(
-      "The whole set. A schedule left out ends now; a changed time, repeat or amount starts a new revision; a new id starts a new schedule.",
+export const updateMedicineSchema = z
+  .object({
+    version: versionSchema.describe(
+      "The version the edit was made on; a stale one answers 409 medicine_changed.",
     ),
-});
+    name: medicineFields.name.optional(),
+    activeIngredient: medicineFields.activeIngredient,
+    strength: medicineFields.strength,
+    form: medicineFields.form.optional(),
+    unit: medicineFields.unit
+      .optional()
+      .describe(
+        "Left out, the unit stays when the form still allows it and becomes the form's default otherwise. Checked against the stored form when the form is left out.",
+      ),
+    color: medicineFields.color.optional(),
+    notes: medicineFields.notes.optional(),
+    alert: medicineFields.alert.optional(),
+    lowStockDays: medicineFields.lowStockDays.optional(),
+    catalogCode: medicineFields.catalogCode,
+    schedules: schedules
+      .optional()
+      .describe(
+        "The whole set. A schedule left out ends now; a changed time, repeat or amount starts a new revision; a new id starts a new schedule.",
+      ),
+  })
+  .refine(unitFitsForm);
 
 export const courseEndSchema = z.object({
   courseEndsAt: timestamp.nullable(),
@@ -352,22 +375,29 @@ export const pauseMedicineSchema = z.object({
     .describe("When the medicine resumes on its own; null pauses until Resume."),
 });
 
+const refillPrice = {
+  priceCents: z.int().min(0).max(limits.priceCents).nullable().optional(),
+  currency: z
+    .string()
+    .regex(/^[A-Z]{3}$/)
+    .nullable()
+    .optional()
+    .describe("ISO 4217, such as BRL; required with a price."),
+};
+
+const pricePaired = (refill: { priceCents?: number | null; currency?: string | null }) =>
+  (refill.priceCents == null) === (refill.currency == null);
+
 export const stockMovementInputSchema = z.discriminatedUnion("kind", [
   z
     .object({
       id: deviceIdSchema.describe("Sending the same refill twice records it once."),
       kind: z.literal("refill"),
       quantity: stockAdded,
-      priceCents: z.int().min(0).max(limits.priceCents).nullable().optional(),
-      currency: z
-        .string()
-        .regex(/^[A-Z]{3}$/)
-        .nullable()
-        .optional()
-        .describe("ISO 4217, such as BRL; required with a price."),
+      ...refillPrice,
       occurredAt: timestamp.optional().describe("The purchase date; defaults to now."),
     })
-    .refine((refill) => (refill.priceCents == null) === (refill.currency == null)),
+    .refine(pricePaired),
   z.object({
     id: deviceIdSchema.describe("Sending the same correction twice records it once."),
     kind: z.literal("adjust"),
@@ -375,6 +405,29 @@ export const stockMovementInputSchema = z.discriminatedUnion("kind", [
     occurredAt: timestamp.optional(),
   }),
 ]);
+
+export const refillSchema = z.object({
+  id: z.uuid(),
+  medicineId: z.uuid(),
+  quantity: z.number(),
+  priceCents: z.int().nullable(),
+  currency: z.string().nullable(),
+  occurredAt: instant.describe("The purchase date."),
+});
+
+export const editRefillSchema = z
+  .object({
+    quantity: stockAdded.optional(),
+    ...refillPrice,
+    occurredAt: timestamp.optional(),
+  })
+  .refine(
+    (refill) =>
+      (refill.priceCents === undefined) === (refill.currency === undefined) && pricePaired(refill),
+  )
+  .describe(
+    "Only the fields sent change. A price and its currency are sent together; null for both clears the price.",
+  );
 
 export const scheduleSchema = z.discriminatedUnion("kind", [
   timesSchedule.extend({
@@ -447,3 +500,5 @@ export type UpdateMedicine = z.input<typeof updateMedicineSchema>;
 export type CourseEnd = z.input<typeof courseEndSchema>;
 export type PauseMedicine = z.input<typeof pauseMedicineSchema>;
 export type StockMovementInput = z.input<typeof stockMovementInputSchema>;
+export type Refill = z.infer<typeof refillSchema>;
+export type EditRefill = z.input<typeof editRefillSchema>;

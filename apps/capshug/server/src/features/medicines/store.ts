@@ -9,6 +9,7 @@ import {
   inArray,
   isNotNull,
   isNull,
+  lt,
   lte,
   ne,
   or,
@@ -97,6 +98,15 @@ function scheduleValues(medicineId: string, revision: ScheduleRevision): Schedul
       return { ...base, times: [] };
   }
 }
+
+const refillColumns = {
+  id: stockMovements.id,
+  medicineId: stockMovements.medicineId,
+  quantity: stockMovements.quantity,
+  priceCents: stockMovements.priceCents,
+  currency: stockMovements.currency,
+  occurredAt: stockMovements.occurredAt,
+};
 
 const medicineColumns = {
   id: medicines.id,
@@ -423,6 +433,56 @@ export function medicineStore(binding: D1Database): MedicineStore {
           .set({ countsStock: true, updatedAt })
           .where(eq(medicines.id, medicineId)),
       ]);
+    },
+    async refills(accountId, from, until) {
+      return db
+        .select(refillColumns)
+        .from(stockMovements)
+        .where(
+          and(
+            inArray(stockMovements.medicineId, ownedBy(accountId)),
+            eq(stockMovements.kind, "refill"),
+            gte(stockMovements.occurredAt, from),
+            lt(stockMovements.occurredAt, until),
+          ),
+        )
+        .orderBy(asc(stockMovements.occurredAt), asc(stockMovements.sequence));
+    },
+    async refill(accountId, refillId) {
+      const [row] = await db
+        .select(refillColumns)
+        .from(stockMovements)
+        .where(
+          and(
+            eq(stockMovements.id, refillId),
+            eq(stockMovements.kind, "refill"),
+            inArray(stockMovements.medicineId, ownedBy(accountId)),
+          ),
+        );
+      return row;
+    },
+    async updateRefill({ id, medicineId, quantity, priceCents, currency, occurredAt }) {
+      await db
+        .update(stockMovements)
+        .set({ quantity, priceCents, currency, occurredAt })
+        .where(
+          and(
+            eq(stockMovements.id, id),
+            eq(stockMovements.medicineId, medicineId),
+            eq(stockMovements.kind, "refill"),
+          ),
+        );
+    },
+    async deleteRefill({ id, medicineId }) {
+      await db
+        .delete(stockMovements)
+        .where(
+          and(
+            eq(stockMovements.id, id),
+            eq(stockMovements.medicineId, medicineId),
+            eq(stockMovements.kind, "refill"),
+          ),
+        );
     },
     async deleteMedicine(medicineId) {
       await db.batch([

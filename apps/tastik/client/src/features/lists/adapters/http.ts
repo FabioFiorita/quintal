@@ -4,6 +4,11 @@ import { subscriptionManagementSchema, subscriptionSchema } from "@quintal/subsc
 import {
   accountPreferencesSchema,
   apiErrorSchema,
+  invitationSchema,
+  invitationsSchema,
+  liveTicketSchema,
+  receivedInvitationsSchema,
+  type Invite,
   attachmentSchema,
   listPreferencesSchema,
   searchResultsSchema,
@@ -27,10 +32,16 @@ import {
 } from "@tastik/contracts";
 import type { TastikApp } from "@tastik/server";
 import { hc } from "hono/client";
-import type { NewAttachment, TastikClient } from "../../../client.ts";
+import type { ListWatch, NewAttachment, TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { tastikAccount } from "../../account/setup.ts";
 import { fetchFileTransport, RefusedDownload, type FileTransport } from "./file-transport.ts";
+import {
+  liveSocketUrl,
+  openWebSocket,
+  watchOverSocket,
+  type OpenLiveSocket,
+} from "../../live/socket.ts";
 
 const { read: readResponse, empty: readEmpty } = responseReader({
   errorSchema: apiErrorSchema,
@@ -46,6 +57,7 @@ export function createTastikClient(
     session?: SessionStore;
     appOrigin?: string;
     newId: () => string;
+    openLiveSocket?: OpenLiveSocket;
   },
 ): TastikClient {
   const account = { session: options.session, appOrigin: options.appOrigin };
@@ -53,7 +65,7 @@ export function createTastikClient(
   const authorize = accountRequest(account);
   const files = options.files ?? fetchFileTransport(options.fetch);
   const api = hc<TastikApp>(baseUrl, { fetch: request }).api;
-  const { lists, subscription, preferences } = api;
+  const { lists, subscription, preferences, invitations } = api;
   const list = lists[":listId"];
   const item = list.items[":itemId"];
   const attachment = item.attachments[":attachmentId"];
@@ -80,6 +92,15 @@ export function createTastikClient(
         await list.$get({ param: { listId } }, { init: { signal } }),
         listDetailSchema,
       );
+    },
+    watchList(listId: string, watch: ListWatch) {
+      return watchOverSocket({
+        ticket: async () =>
+          readResponse(await list.live.$get({ param: { listId } }), liveTicketSchema),
+        socketUrl: (ticket) => liveSocketUrl(baseUrl, ticket),
+        openSocket: options.openLiveSocket ?? openWebSocket,
+        watch,
+      });
     },
     async createList(input: CreateList) {
       return readResponse(await lists.$post({ json: input }), listSchema);
@@ -155,6 +176,49 @@ export function createTastikClient(
         await api.search.$get({ query: { q: text } }, { init: { signal } }),
         searchResultsSchema,
       );
+    },
+    async receivedInvitations(signal?: AbortSignal) {
+      return readResponse(
+        await invitations.$get(undefined, { init: { signal } }),
+        receivedInvitationsSchema,
+      );
+    },
+    async acceptInvitation(invitationId: string) {
+      return readResponse(
+        await invitations[":invitationId"].accept.$post({ param: { invitationId } }),
+        listSchema,
+      );
+    },
+    async declineInvitation(invitationId: string) {
+      await readEmpty(await invitations[":invitationId"].$delete({ param: { invitationId } }));
+    },
+    async invite(listId: string, input: Invite) {
+      return readResponse(
+        await list.invitations.$post({ param: { listId }, json: input }),
+        invitationSchema,
+      );
+    },
+    async pendingInvitations(listId: string, signal?: AbortSignal) {
+      return readResponse(
+        await list.invitations.$get({ param: { listId } }, { init: { signal } }),
+        invitationsSchema,
+      );
+    },
+    async cancelInvitation(listId: string, invitationId: string) {
+      await readEmpty(
+        await list.invitations[":invitationId"].$delete({ param: { listId, invitationId } }),
+      );
+    },
+    async removeCollaborator(listId: string, accountId: string) {
+      await readEmpty(
+        await list.collaborators[":accountId"].$delete({ param: { listId, accountId } }),
+      );
+    },
+    async leaveList(listId: string) {
+      await readEmpty(await list.leave.$post({ param: { listId } }));
+    },
+    async stopSharing(listId: string) {
+      await readEmpty(await list.sharing.$delete({ param: { listId } }));
     },
     async deleteItem(listId: string, itemId: string) {
       await readEmpty(await item.$delete({ param: { listId, itemId } }));

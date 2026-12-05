@@ -166,6 +166,21 @@ export async function createTestApp(
           }>();
         return results;
       },
+      async movementRows(medicineId: string) {
+        const { results } = await db
+          .prepare(
+            "SELECT id, kind, dose_id AS doseId, quantity, occurred_at AS occurredAt FROM stock_movements WHERE medicine_id = ? ORDER BY sequence",
+          )
+          .bind(medicineId)
+          .all<{
+            id: string;
+            kind: string;
+            doseId: string | null;
+            quantity: number;
+            occurredAt: string;
+          }>();
+        return results;
+      },
       async doseMovements(medicineId: string) {
         const { results } = await db
           .prepare(
