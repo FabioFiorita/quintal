@@ -45,11 +45,15 @@ describe.each([1280, 320])("the footer at %i pixels", (width) => {
       await state.router.router.navigate({ to: "/account" });
       await expect.element(heading()).toHaveTextContent(locale === "en" ? "Account" : "Conta");
       expect(footer().query()).toBeNull();
-      for (const [name, href] of links[locale]) {
+      const [privacy, terms, support, guide] = links[locale];
+      const linked = async ([name, href]: readonly [string, string]) => {
         const link = page.getByRole("main").getByRole("link", { name, exact: true });
         await expect.element(link).toHaveAttribute("href", href);
         await expect.element(link).toHaveAttribute("target", "_blank");
-      }
+      };
+      for (const link of [privacy, terms, support]) await linked(link);
+      await page.getByRole("tab", { name: locale === "en" ? "Assistants" : "Assistentes" }).click();
+      await linked(guide);
       expect(document.documentElement.scrollWidth).toBe(width);
     },
   );

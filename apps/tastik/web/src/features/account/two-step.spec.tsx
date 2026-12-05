@@ -7,6 +7,7 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
   const { open } = useTestApp(width);
   const heading = () => page.getByRole("heading", { level: 1 });
   const section = () => page.getByRole("form", { name: "Two-step sign-in" });
+  const security = (name = "Security") => page.getByRole("tab", { name }).click();
 
   async function turnOn() {
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
@@ -22,6 +23,7 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
 
   test("turns on with the password and an authenticator code, then shows the backup codes", async () => {
     const client = open("/account");
+    await security();
     await expect.element(page.getByText(/It's off\./)).toBeVisible();
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
     await section().getByLabelText("Your password").fill("not the password");
@@ -39,6 +41,7 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
 
   test("asks for the code after the password, and accepts a backup code once", async () => {
     open("/account");
+    await security();
     await turnOn();
     await page.getByRole("button", { name: "Done" }).click();
     await openAccountMenu();
@@ -60,6 +63,7 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
 
   test("turns off with the password", async () => {
     const client = open("/account");
+    await security();
     await turnOn();
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Turn off two-step sign-in" }).click();
@@ -71,6 +75,7 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
 
   test("speaks Portuguese", async () => {
     open("/account", { locale: "pt-BR" });
+    await security("Segurança");
     await expect.element(page.getByText(/Está desligada\./)).toBeVisible();
     await page.getByRole("button", { name: "Ativar a verificação em duas etapas" }).click();
     await expect

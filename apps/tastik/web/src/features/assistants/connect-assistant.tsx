@@ -27,11 +27,14 @@ export function ConnectAssistant() {
           </code>
           <Button variant="outline" type="button" onClick={copy}>
             <span className="grid">
-              <span className={`col-start-1 row-start-1 ${copied ? "invisible" : ""}`}>
+              <span
+                aria-hidden={copied}
+                className={`col-start-1 row-start-1 ${copied ? "invisible" : ""}`}
+              >
                 {t("assistants.copy")}
               </span>
               <span
-                aria-live="polite"
+                aria-hidden={!copied}
                 className={`col-start-1 row-start-1 ${copied ? "" : "invisible"}`}
               >
                 {t("assistants.copied")}

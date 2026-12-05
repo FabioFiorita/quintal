@@ -91,6 +91,52 @@ describe.each([1280, 320])("acting on several items at %i pixels", (width) => {
     );
   });
 
+  test.each([
+    { locale: "en", more: "More actions", select: "Select items", item: "Select Dishes" },
+    { locale: "pt-BR", more: "Mais ações", select: "Selecionar itens", item: "Selecionar Dishes" },
+  ] as const)(
+    "in $locale, lines the checkboxes up with the list's edge and keeps every action in the list",
+    async ({ locale, ...label }) => {
+      const client = open("/", {
+        locale,
+        lists: [
+          { name: "Chores", kind: "simple", items: [{ name: "Dishes" }, { name: "Laundry" }] },
+        ],
+      });
+      const [summary] = await client.listLists();
+      const listId = summary?.id ?? "";
+      await client.createTag(listId, { id: crypto.randomUUID(), name: "Home" });
+      await state.router.router.navigate({ to: "/lists/$listId", params: { listId } });
+      await page.getByRole("button", { name: label.more }).click();
+      await page.getByRole("menuitem", { name: label.select }).click();
+      const checkbox = page.getByRole("checkbox", { name: label.item, exact: true });
+      await expect.element(checkbox).toBeVisible();
+      const list = page.getByRole("region", { name: "Chores" }).element().getBoundingClientRect();
+      expect(checkbox.element().getBoundingClientRect().left - list.left).toBe(16);
+      const actions = [...document.querySelectorAll("main button")].filter((button) =>
+        [
+          "Complete",
+          "Reopen",
+          "Duplicate",
+          "Tag",
+          "Delete",
+          "Concluir",
+          "Reabrir",
+          "Duplicar",
+          "Etiqueta",
+          "Apagar",
+        ].includes(button.textContent ?? ""),
+      );
+      expect(actions).toHaveLength(5);
+      for (const action of actions) {
+        const box = action.getBoundingClientRect();
+        expect(box.left).toBeGreaterThanOrEqual(list.left + 16);
+        expect(box.right).toBeLessThanOrEqual(list.right - 16);
+      }
+      expect(document.documentElement.scrollWidth).toBe(width);
+    },
+  );
+
   test("duplicates and tags the selection, and clears the tag", async () => {
     const homeId = crypto.randomUUID();
     const { items } = await openList(

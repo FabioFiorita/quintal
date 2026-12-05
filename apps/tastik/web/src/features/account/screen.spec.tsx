@@ -6,6 +6,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const heading = () => page.getByRole("heading", { level: 1 });
   const deleteAccount = () => page.getByRole("button", { name: "Delete account" });
+  const tab = (name: string) => page.getByRole("tab", { name });
   const sidebar = width >= 768;
 
   test("opens from the account menu and deletes the account and its lists after confirming", async () => {
@@ -40,6 +41,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     await expect
       .element(page.getByRole("button", { name: "Send the link again" }))
       .not.toBeInTheDocument();
+    await tab("Security").click();
     await page.getByRole("button", { name: "Sign out everywhere" }).click();
     const dialog = page.getByRole("alertdialog");
     await expect
@@ -116,10 +118,13 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
 
   test("an App Store subscriber manages it in the App Store, and hears it keeps renewing before deleting", async () => {
     open("/account");
+    await tab("Subscription").click();
+    await expect.element(page.getByText("Your subscription is active.")).toBeVisible();
     const manage = page.getByRole("main").getByRole("link", { name: "Manage subscription" });
     await expect
       .element(manage)
       .toHaveAttribute("href", "https://apps.apple.com/account/subscriptions");
+    await tab("Profile").click();
     await deleteAccount().click();
     const dialog = page.getByRole("alertdialog");
     await expect
@@ -132,9 +137,11 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
 
   test("a web subscriber manages it in the billing portal, and deleting cancels it", async () => {
     open("/account", { subscribedThrough: "web" });
+    await tab("Subscription").click();
     await expect
       .element(page.getByRole("main").getByRole("link", { name: "Manage subscription" }))
       .toHaveAttribute("href", "https://portal.revenuecat.local/subscription");
+    await tab("Profile").click();
     await deleteAccount().click();
     const dialog = page.getByRole("alertdialog");
     await expect
@@ -145,17 +152,75 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       .not.toBeInTheDocument();
   });
 
-  test("without a subscription there is nothing to manage", async () => {
+  test("without a subscription there is nothing to manage, and Subscribe opens the plans", async () => {
     open("/account", { subscribed: false });
     await expect
       .element(page.getByRole("main").getByText("you@example.com", { exact: true }))
       .toBeVisible();
-    await expect
-      .element(page.getByRole("link", { name: "Manage subscription" }))
-      .not.toBeInTheDocument();
     await deleteAccount().click();
     await expect
       .element(page.getByText("Your subscription keeps renewing until you cancel it."))
       .not.toBeInTheDocument();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
+    await tab("Subscription").click();
+    await expect.element(page.getByText("You don't have a subscription.")).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Manage subscription" }))
+      .not.toBeInTheDocument();
+    await page.getByRole("tabpanel").getByRole("link", { name: "Subscribe" }).click();
+    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+  });
+
+  test("signs out from Profile", async () => {
+    const client = open("/account");
+    await expect.element(tab("Profile")).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("main").getByRole("button", { name: "Sign out", exact: true }).click();
+    await expect.element(heading()).toHaveTextContent("Sign in");
+    expect(await client.session()).toBeNull();
+  });
+
+  test("opens the dialog on the section the menu names, and on Profile from Account", async () => {
+    open("/", { lists: [{ name: "Packing", kind: "simple" }] });
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Connected assistants" }).click();
+    const account = page.getByRole("dialog", { name: "Account" });
+    await expect
+      .element(account.getByRole("tab", { name: "Assistants" }))
+      .toHaveAttribute("aria-selected", "true");
+    expect(account.getByRole("tablist").element().getAttribute("aria-orientation")).toBe(
+      width >= 640 ? "vertical" : null,
+    );
+    await expect.element(account.getByText("http://tastik.local/api/mcp")).toBeVisible();
+    await account.getByRole("button", { name: "Close" }).click();
+    await expect.element(account).not.toBeInTheDocument();
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Account" }).click();
+    await expect
+      .element(account.getByRole("tab", { name: "Profile" }))
+      .toHaveAttribute("aria-selected", "true");
+    await expect.element(account.getByText("you@example.com", { exact: true })).toBeVisible();
+  });
+
+  test("keeps every section of the dialog inside it in Portuguese", async () => {
+    open("/", { locale: "pt-BR", subscribed: false, lists: [{ name: "Mercado", kind: "simple" }] });
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Conta" }).click();
+    const account = page.getByRole("dialog", { name: "Conta" });
+    for (const name of ["Perfil", "Segurança", "Assistentes", "Assinatura"]) {
+      const section = account.getByRole("tab", { name });
+      await section.click();
+      await expect.element(section).toHaveAttribute("aria-selected", "true");
+      const label = section.element().querySelector("span");
+      expect(label?.scrollWidth).toBe(label?.clientWidth);
+      const overflowing = [account.element(), ...account.element().querySelectorAll("*")].filter(
+        (element) =>
+          element.scrollWidth > element.clientWidth + 1 &&
+          getComputedStyle(element).overflowX !== "visible",
+      );
+      expect(overflowing.map((element) => `${element.className} ${element.textContent}`)).toEqual(
+        [],
+      );
+    }
+    expect(document.documentElement.scrollWidth).toBe(width);
   });
 });
