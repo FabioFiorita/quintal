@@ -98,11 +98,8 @@ describe.each([1280, 320])("attachments in the item editor at %i pixels", (width
   test("ATT-2: the file picker attaches any file, and ATT-6's badge has no image marker for it", async () => {
     const { files } = await editItem();
     await openEditor();
-    const picker = dialog().getByLabelText("Add files", { exact: true }).element();
-    const input =
-      picker instanceof HTMLInputElement
-        ? picker
-        : document.querySelector<HTMLInputElement>("input[type=file]")!;
+    await expect.element(dialog().getByRole("button", { name: "Add files" })).toBeVisible();
+    const input = document.querySelector<HTMLInputElement>("input[type=file]")!;
     Object.defineProperty(input, "files", {
       value: carrying(new File(["total: 12"], "notes.txt", { type: "text/plain" })).files,
       configurable: true,

@@ -510,6 +510,7 @@ export default {
   "editItem.tag": "Etiqueta",
   "tags.new": "Nova etiqueta",
   "tags.add": "Adicionar etiqueta",
+  "tags.cancelNew": "Cancelar nova etiqueta",
   "tags.none": "Sem etiqueta",
   "item.menuFor": "Opções de {{name}}",
   "item.edit": "Editar",

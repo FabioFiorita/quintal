@@ -37,7 +37,8 @@ import { NumberField } from "../../ui/number-field.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { Confirm } from "../../ui/confirm.tsx";
-import { CopyIcon, Trash2Icon, XIcon } from "../../ui/icons.ts";
+import { CopyIcon, PlusIcon, Trash2Icon, XIcon } from "../../ui/icons.ts";
+import { IconButton } from "../../ui/icon-button.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
 import {
   Dialog,
@@ -261,6 +262,7 @@ function ItemForm({
           .mutateAsync({ listId: list.id, itemId: item.id, copy: { id: newId() } })
           .then(onClose, () => undefined);
   const [draft, setDraft] = useState(before);
+  const [addingTag, setAddingTag] = useState(false);
   const [problems, setProblems] = useState<{ name?: boolean; url?: boolean; number?: boolean }>({});
   const edit = (changes: Partial<Draft>) => {
     setProblems({});
@@ -358,18 +360,32 @@ function ItemForm({
       </Field>
       <div className="grid gap-2">
         <span className="text-sm font-medium">{t("editItem.tag")}</span>
-        <div className="flex flex-wrap gap-2">
-          <MenuSelect
-            label={t("editItem.tag")}
-            value={draft.tagId ?? noTag}
-            options={[
-              { value: noTag, label: t("tags.none") },
-              ...list.tags.map((tag) => ({ value: tag.id, label: tag.name })),
-            ]}
-            onValueChange={(tagId) => edit({ tagId: tagId === noTag ? null : tagId })}
+        {addingTag ? (
+          <NewTagField
+            listId={list.id}
+            onCreated={(tagId) => edit({ tagId })}
+            onCancel={() => setAddingTag(false)}
           />
-        </div>
-        <NewTagField listId={list.id} onCreated={(tagId) => edit({ tagId })} />
+        ) : (
+          <div className="flex items-center gap-1">
+            <MenuSelect
+              label={t("editItem.tag")}
+              value={draft.tagId ?? noTag}
+              options={[
+                { value: noTag, label: t("tags.none") },
+                ...list.tags.map((tag) => ({ value: tag.id, label: tag.name })),
+              ]}
+              onValueChange={(tagId) => edit({ tagId: tagId === noTag ? null : tagId })}
+            />
+            <IconButton
+              label={t("tags.new")}
+              className="text-muted-foreground"
+              onClick={() => setAddingTag(true)}
+            >
+              <PlusIcon />
+            </IconButton>
+          </div>
+        )}
       </div>
       {list.kind === "multi" ? (
         <RadioChoice
@@ -440,30 +456,28 @@ function ItemForm({
           {t(saveFailure(failure))}
         </p>
       ) : null}
-      <DialogFooter className="flex-row flex-wrap justify-between sm:justify-between">
+      <DialogFooter className="flex-row items-center justify-between sm:justify-between">
         {item === undefined ? (
           <span />
         ) : (
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="destructive"
+          <div className="flex gap-1">
+            <IconButton
+              label={t("item.duplicate")}
+              className="text-muted-foreground"
+              onClick={() => (hasFiles ? setLeavingFiles(true) : void duplicate())}
+            >
+              <CopyIcon />
+            </IconButton>
+            <IconButton
+              label={t("item.delete")}
+              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20"
               onClick={() => {
                 removal.mutate({ listId: list.id, itemId: item.id });
                 onClose();
               }}
             >
-              <Trash2Icon data-icon="inline-start" />
-              {t("item.delete")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => (hasFiles ? setLeavingFiles(true) : void duplicate())}
-            >
-              <CopyIcon data-icon="inline-start" />
-              {t("item.duplicate")}
-            </Button>
+              <Trash2Icon />
+            </IconButton>
             <Confirm
               open={leavingFiles}
               onOpenChange={setLeavingFiles}

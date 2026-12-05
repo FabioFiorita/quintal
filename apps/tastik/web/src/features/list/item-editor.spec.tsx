@@ -147,9 +147,18 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
       { name: "Chores", kind: "simple", items: [{ name: "Dishes" }] },
     ]);
     await page.getByRole("button", { name: "Edit Dishes" }).click();
+    await expect.element(field("New tag")).not.toBeInTheDocument();
+    await dialog().getByRole("button", { name: "New tag" }).click();
+    await expect.element(field("New tag")).toHaveFocus();
+    await field("New tag").fill("Errands");
+    await userEvent.keyboard("{Escape}");
+    await expect.element(field("New tag")).not.toBeInTheDocument();
+    await expect.element(dialog()).toBeVisible();
+    await dialog().getByRole("button", { name: "New tag" }).click();
     await field("New tag").fill("Home");
     await dialog().getByRole("button", { name: "Add tag" }).click();
     await expect.element(dialog().getByRole("button", { name: "Tag: Home" })).toBeVisible();
+    await expect.element(field("New tag")).not.toBeInTheDocument();
     await save();
     await expect
       .poll(async () => (await client.getList(listId)).tags.map((tag) => tag.name))

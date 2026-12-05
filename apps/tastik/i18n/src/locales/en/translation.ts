@@ -500,6 +500,7 @@ export default {
   "editItem.tag": "Tag",
   "tags.new": "New tag",
   "tags.add": "Add tag",
+  "tags.cancelNew": "Cancel new tag",
   "tags.none": "No tag",
   "item.menuFor": "Options for {{name}}",
   "item.edit": "Edit",
