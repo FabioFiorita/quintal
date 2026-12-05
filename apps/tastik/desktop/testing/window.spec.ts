@@ -26,8 +26,8 @@ const heading = () => page.getByRole("heading", { level: 1 });
 
 async function newList(name: string) {
   await page.getByRole("button", { name: "New list" }).first().click();
-  await page.getByRole("textbox", { name: "List name" }).fill(name);
-  await page.getByRole("button", { name: "Create list" }).click();
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
+  await page.getByRole("button", { name: "Create", exact: true }).click();
   await expect.poll(() => heading().textContent()).toBe(name);
 }
 

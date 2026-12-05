@@ -52,8 +52,8 @@ describe.each([1280, 320])("search and keyboard shortcuts at %i pixels", (width)
     const client = open("/");
     await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Your lists");
     await userEvent.keyboard("n");
-    await expect.element(page.getByRole("textbox", { name: "List name" })).toHaveFocus();
-    await expect.element(page.getByRole("textbox", { name: "List name" })).toHaveValue("");
+    await expect.element(page.getByRole("textbox", { name: "Name", exact: true })).toHaveFocus();
+    await expect.element(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("");
     await userEvent.keyboard("Trip{Enter}");
     await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Trip");
     await expect.element(dialog()).not.toBeInTheDocument();

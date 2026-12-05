@@ -162,6 +162,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await expect
       .element(page.getByRole("button", { name: "Cart" }))
       .toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect
       .poll(async () => {
         const { icon, color } = await client.getList(listId);
@@ -180,8 +181,11 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     ]);
     await fromListMenu("Edit list");
     await page.getByRole("radio", { name: "Simple" }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect.element(page.getByText("1 of 2 done", { exact: true })).toBeVisible();
+    await fromListMenu("Edit list");
     await page.getByRole("radio", { name: "Kanban" }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect
       .poll(async () =>
         (await client.getList(listId)).items.map((item) => item.kind === "kanban" && item.stage),
@@ -198,7 +202,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await fromListMenu("Edit list");
     await page.getByRole("switch", { name: "Hide checkboxes" }).click();
     await page.getByRole("switch", { name: "Show the total" }).click();
-    await page.getByRole("button", { name: "Close", exact: true }).first().click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect.element(page.getByRole("checkbox", { name: "Flat" })).not.toBeInTheDocument();
     await expect.element(page.getByText("Total")).not.toBeInTheDocument();
     await expect
@@ -283,10 +287,10 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       .toBeVisible();
   });
 
-  test("renames the list", async () => {
+  test("renames the list in Edit list", async () => {
     const { client, listId } = await openList([{ name: "Lisbon", kind: "simple" }]);
-    await fromListMenu("Rename");
-    await page.getByRole("textbox", { name: "List name" }).fill("Lisbon, May");
+    await fromListMenu("Edit list");
+    await page.getByRole("textbox", { name: "Name" }).fill("Lisbon, May");
     await page.getByRole("button", { name: "Save" }).click();
     await expect.element(heading()).toHaveTextContent("Lisbon, May");
     expect((await client.getList(listId)).name).toBe("Lisbon, May");
@@ -367,11 +371,10 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
   test("says when renaming or deleting the list didn't work", async () => {
     const { client, listId } = await openList([{ name: "Lisbon", kind: "simple" }]);
     client.failNext("updateList", new Error("The connection dropped."));
-    await fromListMenu("Rename");
-    await page.getByRole("textbox", { name: "List name" }).fill("Lisbon, May");
+    await fromListMenu("Edit list");
+    await page.getByRole("textbox", { name: "Name" }).fill("Lisbon, May");
     await page.getByRole("button", { name: "Save" }).click();
     await expect.element(saveMessage(didntSave)).toBeVisible();
-    await page.getByRole("button", { name: "Cancel" }).click();
     client.failNext("deleteList", new Error("The connection dropped."));
     await fromListMenu("Delete list");
     await page.getByRole("button", { name: "Delete", exact: true }).click();

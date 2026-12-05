@@ -28,9 +28,9 @@ v fill textbox Email you@example.com
 v fill-label Password a-local-password
 v click button 'Sign in'
 v click button 'New list'
-v fill textbox 'List name' Kitchen
+v fill textbox 'Name' Kitchen
 v choose Kanban
-v click button 'Create list'
+v click button 'Create'
 v fill textbox 'New item' 'Order the sink'
 v press Enter
 v fill textbox 'New item' 'Pick the tiles'
@@ -68,7 +68,8 @@ local analytics and error reporting: `integrations` prints what they recorded fr
 path, and `board` prints each column's cards. `drag-row <item> <onto>` drags a row by its
 handle onto another row when the list is in My order.
 
-Smart Add and Describe a list ask the local client's model, which has no answer
+Smart Add (the sparkles toggle in quick add, which sends the note on Enter or Add
+while it is on) and Describe a list ask the local client's model, which has no answer
 until the run queues one, so Smart Add keeps the note as one item and Describe a
 list says it couldn't make the list. `ai-answer <json>` queues the model's next
 answer: `{"items":[{"name":"Milk","kind":null,"count":null,"amount":null,"stage":null}]}`

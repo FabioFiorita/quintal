@@ -68,12 +68,12 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       .element(page.getByText("People you share lists with see this name."))
       .toBeVisible();
     await name.fill("   ");
-    await page.getByRole("button", { name: "Save name" }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("Use a name with 1 to 60 characters.");
     await name.fill("  Ana   Souza ");
-    await page.getByRole("button", { name: "Save name" }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect
       .element(page.getByRole("main").getByText("Ana Souza", { exact: true }))
       .toBeVisible();

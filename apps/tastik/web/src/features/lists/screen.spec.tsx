@@ -1,4 +1,5 @@
 import { TastikApiError } from "@tastik/client";
+import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { dropConnection, useTestApp } from "../../testing.tsx";
@@ -6,8 +7,8 @@ import { dropConnection, useTestApp } from "../../testing.tsx";
 describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const heading = () => page.getByRole("heading", { level: 1 });
-  const name = () => page.getByRole("textbox", { name: "List name" });
-  const create = () => page.getByRole("button", { name: "Create list" });
+  const name = () => page.getByRole("textbox", { name: "Name", exact: true });
+  const create = () => page.getByRole("button", { name: "Create", exact: true });
   const newList = () => page.getByRole("button", { name: "New list" });
   const goHome = async () => {
     await page.getByRole("button", { name: "Show or hide your lists" }).click();
@@ -32,6 +33,71 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
     await expect.element(row("Trip costs")).toHaveAccessibleDescription("Calculator");
     await expect.element(page.getByRole("link", { name: "Lisbon trip" })).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
+  });
+
+  const listOfLists = () =>
+    document.querySelector<HTMLElement>('section[aria-labelledby="your-lists"] > ul')!;
+  const headerBottom = () => document.querySelector("main header")!.getBoundingClientRect().bottom;
+
+  test("draws one line under the header above the first list", async () => {
+    open("/", { lists: [{ name: "Groceries", kind: "simple" }] });
+    await expect.element(row("Groceries")).toBeVisible();
+    expect(getComputedStyle(listOfLists()).borderTopWidth).toBe("0px");
+    await expect
+      .poll(() => listOfLists().getBoundingClientRect().top)
+      .toBeCloseTo(headerBottom(), 0);
+  });
+
+  test("separates the lists from the invitations above them with one line", async () => {
+    const world = createLocalTastikWorld();
+    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const party = await ana.createList({ id: ana.newId(), name: "Party", kind: "simple" });
+    await ana.invite(party.id, { email: "bea@example.com" });
+    const bea = open("/", { world, account: "bea@example.com", name: "Bea" });
+    await bea.createList({ id: bea.newId(), name: "Camping", kind: "simple" });
+    await expect.element(page.getByRole("heading", { name: "Invitations" })).toBeVisible();
+    await expect.element(row("Camping")).toBeVisible();
+    expect(getComputedStyle(listOfLists()).borderTopWidth).toBe("1px");
+    expect(listOfLists().getBoundingClientRect().top).toBeGreaterThan(
+      page.getByRole("heading", { name: "Invitations" }).element().getBoundingClientRect().bottom,
+    );
+  });
+
+  test("never starts a line of a list's details with a dot", async () => {
+    const world = createLocalTastikWorld();
+    const client = open("/", {
+      world,
+      locale: "pt-BR",
+      lists: [
+        {
+          name: "Contador de visitas",
+          kind: "stepper",
+          items: [1, 2, 3, 4, 5, 6].map((n) => ({ name: `Item ${n}` })),
+        },
+      ],
+    });
+    const [list] = await client.listLists();
+    await client.invite(list?.id ?? "", { email: "ana@example.com" });
+    await page.viewport(width, 800);
+    const details = () =>
+      document.getElementById(
+        row("Contador de visitas").element().getAttribute("aria-describedby") ?? "",
+      )!;
+    await expect.poll(() => details()?.textContent).toContain("Compartilhada");
+    const box = details().getBoundingClientRect();
+    const walker = document.createTreeWalker(details(), NodeFilter.SHOW_TEXT);
+    const dots: DOMRect[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent ?? "";
+      for (let at = text.indexOf("·"); at >= 0; at = text.indexOf("·", at + 1)) {
+        const range = document.createRange();
+        range.setStart(node, at);
+        range.setEnd(node, at + 1);
+        dots.push(range.getBoundingClientRect());
+      }
+    }
+    expect(dots).toHaveLength(2);
+    for (const dot of dots) expect(dot.left - box.left).toBeGreaterThan(4);
   });
 
   test("sorts the lists and remembers the order for the account", async () => {

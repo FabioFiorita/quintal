@@ -16,7 +16,6 @@ import { saveFailure } from "../saving.ts";
 import { Confirm } from "../../ui/confirm.tsx";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -56,7 +55,6 @@ export function Members({
         </ul>
         <DialogFooter>
           {owner ? <StopSharing list={list} /> : <LeaveList list={list} />}
-          <DialogClose render={<Button />}>{t("app.close")}</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

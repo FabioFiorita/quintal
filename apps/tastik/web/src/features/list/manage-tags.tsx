@@ -6,10 +6,8 @@ import { Confirm } from "../../ui/confirm.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "../../ui/dialog.tsx";
@@ -45,9 +43,6 @@ export function ManageTags({
             ))}
           </ul>
         )}
-        <DialogFooter>
-          <DialogClose render={<Button />}>{t("app.close")}</DialogClose>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
@@ -99,7 +94,7 @@ function TagRow({ listId, tag }: { listId: string; tag: Tag }) {
               aria-label={t("tags.deleteTag", { name: tag.name })}
               onClick={() => setDeleting(true)}
             >
-              {t("tags.delete")}
+              {t("list.deleteConfirm")}
             </Button>
           </div>
         </div>

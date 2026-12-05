@@ -1,4 +1,11 @@
-import { listsInView, sortedLists, useIsOffline, useLists, usePreferences } from "@tastik/client";
+import {
+  listsInView,
+  sortedLists,
+  useIsOffline,
+  useLists,
+  usePreferences,
+  useReceivedInvitations,
+} from "@tastik/client";
 import { newAccountPreferences } from "@tastik/contracts";
 import { Navigate } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
@@ -22,6 +29,8 @@ export function ListsScreen() {
   const wide = useMinWidth(workspaceWidths.sidebar);
   const lists = useLists();
   const preferences = usePreferences();
+  const invitations = useReceivedInvitations();
+  const invited = !wide && (invitations.data?.length ?? 0) > 0;
   const { listView, openNewList } = useWorkspace();
   useShortcut("n", openNewList);
   const sort = (preferences.data ?? newAccountPreferences).listSort;
@@ -52,9 +61,9 @@ export function ListsScreen() {
         )
       }
     >
-      <div className="grid content-start gap-4 py-4">
+      <div className="grid content-start pb-4">
         {wide ? null : (
-          <div className="px-4 empty:hidden">
+          <div className="px-4 pt-4 empty:hidden">
             <Invitations />
           </div>
         )}
@@ -63,13 +72,13 @@ export function ListsScreen() {
             {t("lists.title")}
           </h2>
           {lists.isPending ? (
-            <Alert role="status" className="mx-4 w-auto">
+            <Alert role="status" className="mx-4 mt-4 w-auto">
               <AlertDescription>
                 {t(offline ? "offline.notSaved" : "lists.loading")}
               </AlertDescription>
             </Alert>
           ) : lists.data === undefined ? (
-            <Alert variant="destructive" className="mx-4 w-auto">
+            <Alert variant="destructive" className="mx-4 mt-4 w-auto">
               <AlertDescription>
                 {t(loadFailure(lists.error, "lists.loadFailure"))}
               </AlertDescription>
@@ -80,7 +89,7 @@ export function ListsScreen() {
               </AlertAction>
             </Alert>
           ) : lists.data.length === 0 ? (
-            <div className="px-4">
+            <div className="px-4 pt-4">
               <Empty role="status" className="min-h-72 border border-dashed">
                 <EmptyDescription>{t("lists.empty")}</EmptyDescription>
                 <EmptyContent>
@@ -92,7 +101,7 @@ export function ListsScreen() {
               </Empty>
             </div>
           ) : visible.length === 0 ? (
-            <div className="px-4">
+            <div className="px-4 pt-4">
               <Empty role="status" className="border border-dashed">
                 <EmptyDescription>
                   {t(shown === "withMe" ? "sharing.view.emptyWithMe" : "sharing.view.emptyByMe")}
@@ -100,7 +109,7 @@ export function ListsScreen() {
               </Empty>
             </div>
           ) : (
-            <ul className="grid border-y">
+            <ul className={invited ? "mt-4 grid border-y" : "grid border-b"}>
               {sortedLists(visible, sort).map((list) => (
                 <ListRow key={list.id} list={list} />
               ))}

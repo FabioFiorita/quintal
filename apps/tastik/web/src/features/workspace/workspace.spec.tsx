@@ -45,9 +45,9 @@ describe("the workspace on a wide screen", () => {
     await expect.element(heading()).toHaveTextContent("Packing");
     await page.getByRole("button", { name: "New list" }).click();
     const dialog = page.getByRole("dialog", { name: "New list" });
-    await expect.element(dialog.getByRole("textbox", { name: "List name" })).toHaveFocus();
-    await dialog.getByRole("textbox", { name: "List name" }).fill("Kitchen");
-    await dialog.getByRole("button", { name: "Create list" }).click();
+    await expect.element(dialog.getByRole("textbox", { name: "Name", exact: true })).toHaveFocus();
+    await dialog.getByRole("textbox", { name: "Name", exact: true }).fill("Kitchen");
+    await dialog.getByRole("button", { name: "Create", exact: true }).click();
     await expect.element(heading()).toHaveTextContent("Kitchen");
     await expect.element(dialog).not.toBeInTheDocument();
     await expect.element(sidebarLists().getByRole("link", { name: "Kitchen" })).toBeVisible();

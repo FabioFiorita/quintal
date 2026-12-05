@@ -10,7 +10,7 @@ import { limits, type List } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
 import { LeaveList } from "../sharing/members.tsx";
@@ -48,6 +48,13 @@ export function ListRow({ list }: { list: List }) {
   const [readFailure, setReadFailure] = useState<unknown>();
   const progress = useId();
   const failure = readFailure ?? duplication.error ?? removal.error;
+  const details = [
+    t(`try.kind.${list.kind}`),
+    list.shared ? t("sharing.shared") : null,
+    list.itemCount === 0
+      ? null
+      : t("try.progress", { done: number(list.doneCount), total: number(list.itemCount) }),
+  ].filter((detail) => detail !== null);
 
   function copy() {
     const name = t("lists.copyName", { name: list.name }).slice(0, limits.nameLength);
@@ -89,14 +96,15 @@ export function ListRow({ list }: { list: List }) {
           <ItemContent className="mr-10">
             <ItemTitle className="text-base">{list.name}</ItemTitle>
             <ItemDescription id={progress}>
-              {t(`try.kind.${list.kind}`)}
-              {list.shared ? ` · ${t("sharing.shared")}` : null}
-              {list.itemCount === 0
-                ? null
-                : ` · ${t("try.progress", {
-                    done: number(list.doneCount),
-                    total: number(list.itemCount),
-                  })}`}
+              {details.map((detail, index) => (
+                <Fragment key={detail}>
+                  {index === 0 ? null : " "}
+                  <span className="whitespace-nowrap">
+                    {detail}
+                    {index === details.length - 1 ? null : " ·"}
+                  </span>
+                </Fragment>
+              ))}
             </ItemDescription>
           </ItemContent>
           <ItemActions>

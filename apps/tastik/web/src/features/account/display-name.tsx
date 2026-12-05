@@ -73,7 +73,7 @@ export function DisplayName() {
     return (
       <SettingsBlock>
         <DisplayNameForm
-          submit={t("displayName.save")}
+          submit={t("list.save")}
           onSaved={() => setEditing(false)}
           onCancel={() => setEditing(false)}
         />
@@ -86,8 +86,13 @@ export function DisplayName() {
       title={t("displayName.title")}
       description={name || t("displayName.none")}
       action={
-        <Button variant="outline" type="button" onClick={() => setEditing(true)}>
-          {name ? t("displayName.change") : t("displayName.add")}
+        <Button
+          variant="outline"
+          type="button"
+          aria-label={name ? t("displayName.change") : t("displayName.add")}
+          onClick={() => setEditing(true)}
+        >
+          {name ? t("account.change") : t("try.add")}
         </Button>
       }
     />

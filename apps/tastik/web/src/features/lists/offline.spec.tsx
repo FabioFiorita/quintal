@@ -41,8 +41,8 @@ describe.each([1280, 320])("offline at %i pixels", (width) => {
     await expect.element(page.getByText("Nothing here yet", { exact: false })).toBeVisible();
     onlineManager.setOnline(false);
     await page.getByRole("button", { name: "More actions" }).click();
-    await page.getByRole("menuitem", { name: "Rename" }).click();
-    await page.getByRole("textbox", { name: "List name" }).fill("Holiday");
+    await page.getByRole("menuitem", { name: "Edit list" }).click();
+    await page.getByRole("textbox", { name: "Name" }).fill("Holiday");
     await page.getByRole("button", { name: "Save" }).click();
     await expect.element(page.getByText("This change needs a connection.")).toBeVisible();
     expect((await client.listLists()).map((list) => list.name)).toEqual(["Trip"]);

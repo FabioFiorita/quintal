@@ -7,8 +7,8 @@ app at `tastik://app/<path>`; `open /lists/<id>` reopens a list, and
 ```sh
 v start
 v click button 'New list'
-v fill textbox 'List name' Groceries
-v click button 'Create list'
+v fill textbox 'Name' Groceries
+v click button 'Create'
 v wait 'Nothing here yet'
 v screenshot "$e/list.png"
 v stop

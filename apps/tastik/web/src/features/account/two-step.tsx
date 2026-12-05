@@ -79,8 +79,13 @@ export function TwoStepSignIn() {
         title={t("twoStep.title")}
         description={enabled ? t("twoStep.on") : t("twoStep.off")}
         action={
-          <Button variant="outline" type="button" onClick={() => setStep("password")}>
-            {enabled ? t("twoStep.turnOff") : t("twoStep.turnOn")}
+          <Button
+            variant="outline"
+            type="button"
+            aria-label={enabled ? t("twoStep.turnOff") : t("twoStep.turnOn")}
+            onClick={() => setStep("password")}
+          >
+            {enabled ? t("account.turnOff") : t("account.turnOn")}
           </Button>
         }
       />
@@ -112,8 +117,12 @@ export function TwoStepSignIn() {
           />
           {problem}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={setUp.isPending || turnOff.isPending}>
-              {enabled ? t("twoStep.turnOff") : t("twoStep.continue")}
+            <Button
+              type="submit"
+              aria-label={enabled ? t("twoStep.turnOff") : undefined}
+              disabled={setUp.isPending || turnOff.isPending}
+            >
+              {enabled ? t("account.turnOff") : t("twoStep.continue")}
             </Button>
             <Button variant="ghost" type="button" onClick={reset}>
               {t("list.cancel")}
