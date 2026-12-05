@@ -9,6 +9,10 @@
     "./mobile": "./src/mobile/index.ts",
     "./mobile/local": "./src/mobile/local.ts",
     "./mobile/posthog": "./src/mobile/posthog.ts",
+    "./speech": "./src/speech/speech.ts",
+    "./speech/local": "./src/speech/local.ts",
+    "./speech/mobile": "./src/speech/mobile.ts",
+    "./speech/web": "./src/speech/web.ts",
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {
@@ -22,6 +26,7 @@
     "@quintal/mobile-testing": "workspace:*",
     "@types/react": "catalog:",
     "expo": "catalog:",
+    "expo-speech-recognition": "catalog:",
     "posthog-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
@@ -29,8 +34,14 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "expo-speech-recognition": "catalog:",
     "posthog-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "expo-speech-recognition": {
+      "optional": true
+    }
   }
 }

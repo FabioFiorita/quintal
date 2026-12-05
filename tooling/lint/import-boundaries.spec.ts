@@ -84,6 +84,30 @@ const rejected = {
     'import "@ai-sdk/openai";',
     "packages/ai/src/server/tanstack.ts",
   ],
+  "mobile/src/features/quick-add/dictation.ts": [
+    'import { ExpoSpeechRecognitionModule } from "expo-speech-recognition";',
+    "packages/integrations/src/speech/mobile.ts",
+  ],
+  "mobile/src/integrations/speech/expo.ts": [
+    'import "expo-speech-recognition";',
+    "packages/integrations/src/speech/mobile.ts",
+  ],
+  "web/src/integrations/speech.ts": [
+    'export { createExpoSpeech } from "@quintal/integrations/speech/mobile";',
+    "only phone apps (apps/*/mobile) import it",
+  ],
+  "server/src/features/medicines/dictation.ts": [
+    'export const load = () => import("@quintal/integrations/speech/mobile");',
+    "only phone apps (apps/*/mobile) import it",
+  ],
+  "mobile/src/integrations/speech.ts": [
+    'export { createWebSpeech } from "@quintal/integrations/speech/web";',
+    "only web apps (apps/*/web",
+  ],
+  "client/src/features/dictation.ts": [
+    'import "@quintal/integrations/speech/web";',
+    "only web apps (apps/*/web",
+  ],
   "mobile/src/features/list/rows.tsx": ['import "expo-haptics";', "haptics/expo.ts"],
   "mobile/src/integrations/haptics/local.ts": ['import "expo-haptics";', "haptics/expo.ts"],
   "mobile/src/features/lists/screen.tsx": [
@@ -285,6 +309,14 @@ const accepted = {
   "web/src/integrations/purchases/revenuecat.ts": 'import "@revenuecat/purchases-js";',
   "mobile/src/integrations/purchases/revenuecat.ts": 'import "react-native-purchases";',
   "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
+  "mobile/src/integrations/speech.ts":
+    'export { createExpoSpeech } from "@quintal/integrations/speech/mobile";',
+  "web/src/integrations/speech.ts":
+    'export { createWebSpeech } from "@quintal/integrations/speech/web";',
+  "mobile/src/features/quick-add/dictation.ts":
+    'export type { SpeechRecognition } from "@quintal/integrations/speech";',
+  "client/src/features/dictation.ts":
+    'export type { SpeechErrorCode } from "@quintal/integrations/speech";',
   "mobile/src/integrations/startup.ts": 'import "@react-native-async-storage/async-storage";',
   "web/src/features/lists/query.ts": 'import "@tanstack/react-query";',
   "web/src/routes/index.tsx": 'import "@tanstack/react-router";',
@@ -369,6 +401,23 @@ test("the shared phone network module may import AsyncStorage and expo-network",
   expect(result.status, result.stdout).toBe(0);
 });
 
+test("only the shared phone speech module and its spec may import expo-speech-recognition", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [
+      oxlint,
+      "--format",
+      "unix",
+      "packages/integrations/src/speech/mobile.ts",
+      "packages/integrations/src/speech/mobile.spec.ts",
+    ],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
 test("only the shared TanStack AI module and its spec may import TanStack AI", () => {
   const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
   const result = spawnSync(
@@ -443,6 +492,14 @@ const rejectedInPackages = {
     "Use the phone parts from @quintal/ui/mobile",
   ],
   "src/mobile/portal.tsx": ['import "react-dom";', "Use the phone parts from @quintal/ui/mobile"],
+  "src/speech/web.ts": [
+    'import { ExpoSpeechRecognitionModule } from "expo-speech-recognition";',
+    "packages/integrations/src/speech/mobile.ts",
+  ],
+  "src/mobile/dictation.ts": [
+    'export { createWebSpeech } from "@quintal/integrations/speech/web";',
+    "only web apps (apps/*/web",
+  ],
   "src/server/tanstack.ts": ['import "@tanstack/ai";', "packages/ai/src/server/tanstack.ts"],
   "src/server/generate.ts": [
     'import type { AnyTextAdapter } from "@tanstack/ai";',
