@@ -3,4 +3,7 @@ import babel from "@rolldown/plugin-babel";
 import { mergeConfig } from "vitest/config";
 import shared from "../../tooling/vitest.shared.ts";
 
-export default mergeConfig(shared, phoneScreenTests({ babel }));
+const config = mergeConfig(shared, phoneScreenTests({ babel }));
+config.test = { ...config.test, include: ["src/mobile/**/*.spec.tsx"] };
+
+export default config;

@@ -25,4 +25,21 @@ export function testAnalytics(create: () => Recorder | Promise<Recorder>) {
       { event: "subscription_checked", properties: { active: false } },
     ]);
   });
+
+  test("records the onboarding funnel and drops anything beyond its declared properties", async () => {
+    const { analytics, read } = await create();
+    const flow = "tastik_first_run";
+    analytics.onboarding({ event: "onboarding_started", properties: { flow, step_count: 7 } });
+    analytics.onboarding({
+      event: "onboarding_question_answered",
+      properties: { flow, step: "lists_most", answer: ["groceries"] } as never,
+    });
+    analytics.onboarding({ event: "onboarding_completed", properties: { flow } });
+
+    await expect.poll(read).toEqual([
+      { event: "onboarding_started", properties: { flow, step_count: 7 } },
+      { event: "onboarding_question_answered", properties: { flow, step: "lists_most" } },
+      { event: "onboarding_completed", properties: { flow } },
+    ]);
+  });
 }

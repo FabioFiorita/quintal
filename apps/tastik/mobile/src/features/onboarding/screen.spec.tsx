@@ -1,0 +1,149 @@
+import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { tastikOnboarding } from "@tastik/client";
+import { beforeEach, describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { useTestScreen } from "../../testing/screen.tsx";
+import { OnboardingScreen } from "./screen.tsx";
+
+const flow = "tastik_first_run";
+const answers = tastikOnboarding.steps.flatMap((step) =>
+  step.kind === "question" ? step.options : [],
+);
+
+const words = {
+  en: {
+    promise: "Every list in one place",
+    demo: "Try it right here",
+    tick: "Sunscreen",
+    more: "Bottles of water, more",
+    move: "Book the hotel: To do. Move to Doing",
+    doing: "Doing",
+    listsMost: "What do you list most?",
+    expenses: "Shared expenses",
+    sharesWith: "Do you share your lists?",
+    family: "With a partner or family",
+    settingUp: "Setting up your first list",
+    lines: ["Picking the right kind of list", "Adding a few items to start"],
+    reveal: "Here's how your list could look",
+    starter: ["Calculator", "Dinner out", "Total", "186.5"],
+    shareLine: "Share it with your partner or family, and you both see every change.",
+    missing: "Pick one to go on.",
+    position: "Step 1 of 6",
+    continue: "Continue",
+    back: "Back",
+  },
+  "pt-BR": {
+    promise: "Todas as suas listas num só lugar",
+    demo: "Experimente aqui",
+    tick: "Protetor solar",
+    more: "Garrafas de água, mais",
+    move: "Reservar o hotel: A fazer. Mover para Fazendo",
+    doing: "Fazendo",
+    listsMost: "Que tipo de lista você mais usa?",
+    expenses: "Despesas divididas",
+    sharesWith: "Você divide suas listas?",
+    family: "Com parceiro ou família",
+    settingUp: "Preparando sua primeira lista",
+    lines: ["Escolhendo o tipo de lista certo", "Adicionando alguns itens para começar"],
+    reveal: "Assim pode ficar sua lista",
+    starter: ["Calculadora", "Jantar fora", "Total", "186,5"],
+    shareLine: "Divida com seu parceiro ou sua família, e vocês veem cada mudança.",
+    missing: "Escolha uma opção para continuar.",
+    position: "Etapa 1 de 6",
+    continue: "Continuar",
+    back: "Voltar",
+  },
+} as const;
+
+function viewed(step: string, kind: string, position: number) {
+  return {
+    event: "onboarding_step_viewed",
+    properties: { flow, step, kind, position, step_count: 7 },
+  };
+}
+
+function answered(step: string) {
+  return { event: "onboarding_question_answered", properties: { flow, step } };
+}
+
+describe("onboarding on the phone", () => {
+  const { show } = useTestScreen();
+  const heading = () => page.getByRole("heading").first();
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+
+  beforeEach(() => forgetRouterNavigations());
+
+  test.each(["en", "pt-BR"] as const)(
+    "in %s, walks from the promise into the paywall, remembers it on the device and never sends an answer",
+    async (locale) => {
+      const w = words[locale];
+      const { analytics, onboarding } = await show(<OnboardingScreen />, {
+        subscribed: false,
+        locale,
+      });
+
+      await expect.element(heading()).toHaveTextContent(w.promise);
+      await expect
+        .element(page.getByRole("progressbar"))
+        .toHaveAttribute("aria-valuetext", w.position);
+      await button(w.continue).click();
+
+      await expect.element(heading()).toHaveTextContent(w.demo);
+      await button(w.tick).click();
+      await expect.element(button(w.tick)).toHaveAttribute("aria-checked", "true");
+      await button(w.more).click();
+      await expect.element(page.getByText("3", { exact: true })).toBeVisible();
+      await button(w.move).click();
+      await expect.element(page.getByText(w.doing, { exact: true })).toBeVisible();
+      await button(w.continue).click();
+
+      await expect.element(heading()).toHaveTextContent(w.listsMost);
+      await button(w.continue).click();
+      await expect.element(page.getByRole("alert")).toHaveTextContent(w.missing);
+      await button(w.expenses).click();
+      await button(w.continue).click();
+
+      await expect.element(heading()).toHaveTextContent(w.sharesWith);
+      await page.getByRole("link", { name: w.back }).click();
+      await expect.element(button(w.expenses)).toHaveAttribute("aria-selected", "true");
+      await button(w.continue).click();
+      await button(w.family).click();
+      await button(w.continue).click();
+
+      await expect.element(heading()).toHaveTextContent(w.settingUp);
+      await expect.element(button(w.continue)).not.toBeInTheDocument();
+      for (const line of w.lines) await expect.element(page.getByText(line)).toBeVisible();
+      await button(w.continue).click();
+
+      await expect.element(heading()).toHaveTextContent(w.reveal);
+      for (const text of w.starter) {
+        await expect.element(page.getByText(text, { exact: true })).toBeVisible();
+      }
+      await expect.element(page.getByText(w.shareLine)).toBeVisible();
+      expect(await onboarding.finished()).toBe(false);
+      await button(w.continue).click();
+
+      await expect.poll(() => routerNavigations()).toEqual(["/subscribe"]);
+      expect(await onboarding.finished()).toBe(true);
+      const funnel = analytics.read();
+      expect(funnel).toEqual([
+        { event: "onboarding_started", properties: { flow, step_count: 7 } },
+        viewed("promise", "promise", 1),
+        viewed("demo", "demo", 2),
+        viewed("lists_most", "question", 3),
+        answered("lists_most"),
+        viewed("shares_with", "question", 4),
+        viewed("lists_most", "question", 3),
+        answered("lists_most"),
+        viewed("shares_with", "question", 4),
+        answered("shares_with"),
+        viewed("setting_up", "progress", 5),
+        viewed("starter_list", "reveal", 6),
+        viewed("paywall", "paywall", 7),
+        { event: "onboarding_completed", properties: { flow } },
+      ]);
+      const sent = JSON.stringify(funnel);
+      expect(answers.filter((answer) => sent.includes(answer))).toEqual([]);
+    },
+  );
+});

@@ -1,13 +1,18 @@
 import { listsQueryOptions, opensOnPaywall, subscriptionQueryOptions } from "@tastik/client";
 import type { TastikServices } from "../../app.tsx";
 
-export async function startsOnPaywall({ client, queryClient }: TastikServices) {
+export async function firstScreen({
+  client,
+  queryClient,
+  onboarding,
+}: TastikServices): Promise<"lists" | "paywall" | "onboarding"> {
   try {
     const subscription = await queryClient.ensureQueryData(subscriptionQueryOptions(client));
-    if (subscription.active) return false;
+    if (subscription.active) return "lists";
     const lists = await queryClient.ensureQueryData(listsQueryOptions(client));
-    return opensOnPaywall(subscription, lists);
+    if (!opensOnPaywall(subscription, lists)) return "lists";
+    return (await onboarding.finished()) ? "paywall" : "onboarding";
   } catch {
-    return false;
+    return "lists";
   }
 }

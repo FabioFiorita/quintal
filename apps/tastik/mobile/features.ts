@@ -24,6 +24,10 @@ export function features() {
               signOutEverywhere: t("signOutEverywhere.action"),
               deleteAccount: t("deleteAccount.action"),
             },
+            onboarding: {
+              promise: t("onboarding.promise.title"),
+              continue: t("onboarding.continue"),
+            },
             paywall: { title: t("paywall.title"), restore: t("paywall.restore") },
             error: { title: t("app.unexpectedError"), retry: t("app.retry") },
           },

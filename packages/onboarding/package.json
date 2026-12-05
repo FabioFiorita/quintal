@@ -4,25 +4,57 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
+    "./client": "./src/client/index.ts",
     "./contracts": "./src/contracts/index.ts",
-    "./mobile": "./src/mobile/index.ts"
+    "./mobile": "./src/mobile/index.ts",
+    "./web": "./src/web/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc && tsc -p tsconfig.mobile.json",
-    "test": "vitest run && vitest run -c vitest.browser.config.ts"
+    "typecheck": "tsc && tsc -p tsconfig.mobile.json && tsc -p tsconfig.web.json",
+    "test": "vitest run && vitest run -c vitest.browser.config.ts && vitest run -c vitest.web.config.ts"
   },
   "dependencies": {
     "@quintal/ui": "workspace:*",
-    "react": "catalog:",
-    "react-native": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@quintal/mobile-testing": "workspace:*",
     "@rolldown/plugin-babel": "catalog:",
     "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/react": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "babel-plugin-react-compiler": "catalog:",
     "expo": "catalog:",
+    "lucide-react": "catalog:",
+    "playwright": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@ui-sdk/react": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@ui-sdk/react": {
+      "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
   }
 }

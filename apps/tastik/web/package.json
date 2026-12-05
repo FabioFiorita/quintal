@@ -19,6 +19,7 @@
     "@fontsource-variable/figtree": "catalog:",
     "@quintal/auth": "workspace:*",
     "@quintal/integrations": "workspace:*",
+    "@quintal/onboarding": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@revenuecat/purchases-js": "catalog:",
     "@tanstack/react-query": "catalog:",

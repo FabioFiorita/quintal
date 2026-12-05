@@ -16,9 +16,11 @@
     "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
+    "@quintal/onboarding": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@tastik/contracts": "workspace:*",
+    "@tastik/i18n": "workspace:*",
     "hono": "catalog:",
     "zod": "catalog:"
   },
