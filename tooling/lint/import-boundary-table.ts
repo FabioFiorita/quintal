@@ -107,6 +107,14 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
+    unless: { files: "apps/*/mobile/src/integrations/{files,photo-picker}/expo.ts" },
+    mode: "deny",
+    modules: /^expo-image-picker(?:\/|$)/,
+    message:
+      "Only a phone app's src/integrations/files/expo.ts or src/integrations/photo-picker/expo.ts imports expo-image-picker. Screens pick photos through the integration from useIntegrations, so the local adapter stands in for the camera and the photo library in development builds and tests.",
+  },
+  {
+    files: "**/*",
     unless: { files: "apps/*/mobile/src/integrations/{files,share}/expo.ts" },
     mode: "deny",
     modules: /^expo-(?:file-system|sharing)(?:\/|$)/,

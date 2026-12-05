@@ -23,6 +23,7 @@ const font = (weight: string) =>
   `node_modules/@expo-google-fonts/outfit/${weight}/Outfit_${weight}.ttf`;
 const weights = ["400Regular", "500Medium", "600SemiBold", "700Bold"];
 export const headingFontFiles = weights.map(font);
+const microphoneReason = "Capshug listens when you tap the microphone to say your medicine.";
 
 const config: ExpoConfig = {
   name: identity.name,
@@ -53,6 +54,22 @@ const config: ExpoConfig = {
     "expo-localization",
     "expo-secure-store",
     "expo-dev-client",
+    [
+      "expo-image-picker",
+      {
+        photosPermission: "Capshug reads the medicine box or prescription in the photo you choose.",
+        cameraPermission: "Capshug reads the medicine box or prescription in the photo you take.",
+        microphonePermission: microphoneReason,
+      },
+    ],
+    [
+      "expo-speech-recognition",
+      {
+        microphonePermission: microphoneReason,
+        speechRecognitionPermission:
+          "Capshug turns what you say into text to fill in your medicine.",
+      },
+    ],
     [
       "expo-font",
       {

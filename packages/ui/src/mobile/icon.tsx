@@ -1,5 +1,6 @@
 import {
   ArrowUpDown,
+  Camera,
   Check,
   ChevronRight,
   CircleUser,
@@ -23,6 +24,7 @@ import { withUniwind } from "uniwind";
 const icons = {
   account: withUniwind(CircleUser),
   attachment: withUniwind(Paperclip),
+  camera: withUniwind(Camera),
   check: withUniwind(Check),
   close: withUniwind(X),
   next: withUniwind(ChevronRight),

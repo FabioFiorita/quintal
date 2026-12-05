@@ -34,6 +34,7 @@ import {
   type CourseEndDraft,
   type DoseTimeDraft,
   type MedicineDraft,
+  type NewMedicineDraft,
   type ScheduleDraft,
 } from "./draft.ts";
 
@@ -86,6 +87,7 @@ function DoseRows({
                 hideLabel
                 value={dose.time}
                 onChange={(time) => change(row, { time })}
+                error={problem(fieldOf.time(index, row))}
               />
             </View>
             <View className="flex-1">
@@ -113,7 +115,7 @@ function DoseRows({
       {problem(fieldOf.schedule(index, "times")) ? (
         <Text variant="error">{problem(fieldOf.schedule(index, "times"))}</Text>
       ) : null}
-      {times.length < limits.timesPerSchedule ? (
+      {times.length < limits.timesPerSchedule && times.every(({ time }) => time !== null) ? (
         <Button
           kind="secondary"
           label={t("schedule.addTime")}
@@ -278,6 +280,7 @@ function ScheduleBlock({
               <View className="flex-1">
                 <TimeField
                   label={t("schedule.firstDose")}
+                  error={problem(fieldOf.time(number - 1, 0))}
                   value={first.time}
                   onChange={(time) =>
                     set({ times: [{ ...first, time }, ...schedule.times.slice(1)] })
@@ -503,5 +506,49 @@ export function MedicineFields({
         error={problem("notes")}
       />
     </>
+  );
+}
+
+export function NewMedicineFields({
+  draft,
+  problem,
+  onChange,
+  newId,
+  today,
+  autoFocus = false,
+}: {
+  draft: NewMedicineDraft;
+  problem: ProblemText;
+  onChange: (draft: NewMedicineDraft) => void;
+  newId: () => string;
+  today: string;
+  autoFocus?: boolean;
+}) {
+  return (
+    <MedicineFields
+      draft={draft}
+      problem={problem}
+      onChange={(fields) => onChange({ ...draft, ...fields })}
+      newId={newId}
+      today={today}
+      autoFocus={autoFocus}
+      afterForm={
+        <StockField
+          value={draft.stock}
+          unit={draft.unit}
+          problem={problem}
+          onChange={(stock) => onChange({ ...draft, stock })}
+        />
+      }
+      afterSchedules={
+        <CourseEndFields
+          draft={draft.courseEnd}
+          unit={draft.unit}
+          counting={draft.stock.trim() !== ""}
+          problem={problem}
+          onChange={(courseEnd) => onChange({ ...draft, courseEnd })}
+        />
+      }
+    />
   );
 }

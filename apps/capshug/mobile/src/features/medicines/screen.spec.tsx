@@ -270,7 +270,7 @@ describe("Capshug's Medicines screen", () => {
     expect(add.elements()).toHaveLength(2);
     await add.first().click();
     await add.last().click();
-    expect(routerNavigations()).toEqual(["/medicines/new", "/medicines/new"]);
+    expect(routerNavigations()).toEqual(["/medicines/add", "/medicines/add"]);
   });
 
   test("MED-6: Edit and Treatment limit open their screens, and Pause offers a date", async () => {

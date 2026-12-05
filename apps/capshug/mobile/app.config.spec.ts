@@ -31,3 +31,16 @@ test("the phone draws headings in the theme's heading font, embedded under that 
     expect(familyName(new URL(file, import.meta.url)), file).toBe(headingFont);
   }
 });
+
+test("the phone asks for the camera, photos and microphone with Capshug's reasons", () => {
+  const microphone = pluginOptions("expo-speech-recognition")["microphonePermission"];
+  expect(microphone).toEqual(expect.stringContaining("microphone"));
+  expect(pluginOptions("expo-speech-recognition")["speechRecognitionPermission"]).toEqual(
+    expect.stringContaining("text"),
+  );
+  expect(pluginOptions("expo-image-picker")).toEqual({
+    photosPermission: expect.stringContaining("medicine box or prescription"),
+    cameraPermission: expect.stringContaining("medicine box or prescription"),
+    microphonePermission: microphone,
+  });
+});

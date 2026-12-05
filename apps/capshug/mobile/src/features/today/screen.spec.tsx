@@ -448,7 +448,7 @@ describe("Capshug's Today screen", () => {
     await show(<TodayRoute />);
     await expect.element(page.getByText("No medicines yet")).toBeVisible();
     await page.getByRole("button", { name: "Add medicine" }).click();
-    expect(routerNavigations().at(-1)).toBe("/medicines/new");
+    expect(routerNavigations().at(-1)).toBe("/medicines/add");
   });
 
   test("a day with only as-needed medicines has nothing to take", async () => {

@@ -3,6 +3,10 @@ import { recordPostHogBatches, stubReactNative } from "@quintal/mobile-testing/p
 
 const hook = stubReactNative();
 
+vi.mock("expo-image-picker", () => ({}));
+vi.mock("expo-speech-recognition", () => ({
+  ExpoSpeechRecognitionModule: { isRecognitionAvailable: () => true },
+}));
 vi.mock("expo-file-system", () => ({
   Directory: class {
     exists = false;

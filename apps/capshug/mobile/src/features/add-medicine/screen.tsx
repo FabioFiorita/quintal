@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, FormScreen, OfflineNote, Text, useLanguage, useToday } from "../../ui/index.ts";
 import { createInput, newMedicineDraft, type Problems } from "../medicine-form/draft.ts";
-import { CourseEndFields, MedicineFields, StockField } from "../medicine-form/fields.tsx";
+import { NewMedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { problemMessage } from "../medicines/problems.ts";
 
@@ -40,30 +40,13 @@ export function AddMedicineScreen() {
   return (
     <FormScreen failedSaves={failedSaves}>
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
-      <MedicineFields
+      <NewMedicineFields
         draft={draft}
         problem={problem}
-        onChange={(fields) => setDraft({ ...draft, ...fields })}
+        onChange={setDraft}
         newId={newId}
         today={today}
         autoFocus
-        afterForm={
-          <StockField
-            value={draft.stock}
-            unit={draft.unit}
-            problem={problem}
-            onChange={(stock) => setDraft({ ...draft, stock })}
-          />
-        }
-        afterSchedules={
-          <CourseEndFields
-            draft={draft.courseEnd}
-            unit={draft.unit}
-            counting={draft.stock.trim() !== ""}
-            problem={problem}
-            onChange={(courseEnd) => setDraft({ ...draft, courseEnd })}
-          />
-        }
       />
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
       <Button label={t("medicineForm.create")} disabled={createMedicine.isPending} onPress={save} />

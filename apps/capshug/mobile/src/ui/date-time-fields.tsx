@@ -38,7 +38,7 @@ function usePickerValue(mode: Mode, value: string | null) {
     read: (picked: Date) => (date ? localDate(picked.getTime()) : localTime(picked)),
     text:
       value === null
-        ? t("picker.chooseDate")
+        ? t(date ? "picker.chooseDate" : "picker.addTime")
         : date
           ? writeDay(value, locale)
           : clock.writeTime(value),
@@ -205,6 +205,6 @@ export function OptionalDateField(
   return <PickerField mode="date" {...props} />;
 }
 
-export function TimeField(props: FieldProps) {
+export function TimeField(props: Omit<FieldProps, "value"> & { value: string | null }) {
   return <PickerField mode="time" {...props} />;
 }

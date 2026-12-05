@@ -14,6 +14,8 @@ checkPhoneRelease({
     "mobile/src/integrations/share/expo.ts",
     "client/src/features/medicines/adapters/http.ts",
     "auth/src/client/adapters/http.ts",
+    "integrations/src/speech/mobile.ts",
+    "mobile/src/integrations/photo-picker/expo.ts",
   ],
   excludes: [
     "mobile/src/development.ts",
@@ -26,8 +28,11 @@ checkPhoneRelease({
     "server/src/features/medicines/domain.ts",
     "api/src/client/local.ts",
     "auth/src/client/adapters/local.ts",
+    "integrations/src/speech/local.ts",
+    "mobile/src/integrations/photo-picker/local.ts",
+    "mobile/src/development-drafts.ts",
   ],
 });
 console.log(
-  "Verified the Android release bundle includes PostHog, file sharing and the server client and excludes the local adapters and the server's domain code.",
+  "Verified the Android release bundle includes PostHog, the phone's speech recognizer, photo picker and file sharing, and the server client, and excludes the local adapters and the server's domain code.",
 );

@@ -227,6 +227,27 @@ describe("what the form refuses before it sends", () => {
     });
   });
 
+  test("ADD-5: a dose with no time yet, or a schedule with no times, is marked to add a time", () => {
+    const noTime = createInput(
+      draft({ schedules: [schedule({ times: [{ key: "t0", time: null, amount: "1" }] })] }),
+      id,
+      today,
+    );
+    const noRows = createInput(
+      draft({ schedules: [schedule({ kind: "interval", times: [] })] }),
+      id,
+      today,
+    );
+    expect(noTime).toEqual({
+      ok: false,
+      problems: { "schedules.0.times.0.time": { kind: "missingTime" } },
+    });
+    expect(noRows).toEqual({
+      ok: false,
+      problems: { "schedules.0.times": { kind: "missingTime" } },
+    });
+  });
+
   test("the same time twice in one schedule", () => {
     const checked = createInput(
       draft({ schedules: [schedule({ times: times(["08:00", "1"], ["08:00", "2"]) })] }),
