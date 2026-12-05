@@ -2,18 +2,7 @@ import { expect, test } from "vitest";
 import { createLocalCatalog, losartanaInCatalog } from "./local.pure.ts";
 import { testMedicineCatalog } from "./testing.ts";
 
-testMedicineCatalog("local catalog", () => ({
-  catalog: createLocalCatalog().catalog,
-  registered: losartanaInCatalog.catalogCode,
-}));
-
-test("matches a name with its strength, whatever its case and accents", async () => {
-  const { catalog } = createLocalCatalog();
-  const losartana = { activeIngredient: "losartana", catalogCode: losartanaInCatalog.catalogCode };
-  expect(await catalog.match("Losartana Potássica 50 mg")).toEqual(losartana);
-  expect(await catalog.match("  LOSARTANA   potassica ")).toEqual(losartana);
-  expect(await catalog.match("Losartanas 50 mg")).toBeNull();
-});
+testMedicineCatalog("local catalog", async (entries) => createLocalCatalog(entries).catalog);
 
 test("answers nothing while the catalog is unreachable", async () => {
   const local = createLocalCatalog();

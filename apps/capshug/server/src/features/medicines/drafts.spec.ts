@@ -86,8 +86,8 @@ test("ADD-2: a typed sentence answers the expected draft", async () => {
       everyHours: null,
       courseDays: null,
       notes: null,
-      activeIngredient: null,
-      catalogCode: null,
+      activeIngredient: losartanaInCatalog.activeIngredient,
+      catalogCode: losartanaInCatalog.catalogCode,
     },
   ]);
   expect(server.ai.requests).toMatchObject([{ instructions: draftInstructions, prompt: sentence }]);
@@ -184,8 +184,8 @@ test("ADD-5: fields the AI couldn't read come back empty, and nothing is saved",
       everyHours: null,
       courseDays: null,
       notes: null,
-      activeIngredient: null,
-      catalogCode: null,
+      activeIngredient: losartanaInCatalog.activeIngredient,
+      catalogCode: losartanaInCatalog.catalogCode,
     },
   ]);
   expect(await server.rowsIn("medicines")).toBe(0);

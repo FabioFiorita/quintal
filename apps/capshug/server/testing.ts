@@ -19,6 +19,64 @@ import { medicineStore } from "./src/features/medicines/store.ts";
 
 export const testOrigin = "http://capshug.test";
 
+export function recordStatements(db: D1Database) {
+  const statements: { sql: string; params: unknown[] }[] = [];
+  const real = new WeakMap<D1PreparedStatement, D1PreparedStatement>();
+  const recorded = (
+    statement: D1PreparedStatement,
+    seen: { sql: string; params: unknown[] },
+  ): D1PreparedStatement => {
+    const wrapped = new Proxy(statement, {
+      get(target, key) {
+        if (key === "bind") {
+          return (...params: unknown[]) => {
+            seen.params = params;
+            return recorded(target.bind(...params), seen);
+          };
+        }
+        const value: unknown = Reflect.get(target, key, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+    real.set(wrapped, statement);
+    return wrapped;
+  };
+  const recording = new Proxy(db, {
+    get(target, key) {
+      if (key === "prepare") {
+        return (query: string) => {
+          const seen = { sql: query, params: [] as unknown[] };
+          statements.push(seen);
+          return recorded(target.prepare(query), seen);
+        };
+      }
+      if (key === "batch") {
+        return (batch: D1PreparedStatement[]) =>
+          target.batch(batch.map((statement) => real.get(statement) ?? statement));
+      }
+      return Reflect.get(target, key, target);
+    },
+  });
+  return {
+    db: recording,
+    statements,
+    writes() {
+      return statements.filter(({ sql }) => /^\s*(?:insert|update|delete)\b/i.test(sql));
+    },
+    plans() {
+      return Promise.all(
+        statements.map(async ({ sql, params }) => {
+          const { results } = await db
+            .prepare(`EXPLAIN QUERY PLAN ${sql}`)
+            .bind(...params)
+            .all<{ detail: string }>();
+          return { sql, plan: results.map(({ detail }) => detail) };
+        }),
+      );
+    },
+  };
+}
+
 export async function createTestApp(
   overrides: Partial<Pick<MedicinesDependencies, "now">> & {
     onAccountEmail?: (message: AccountEmail) => void;
@@ -141,53 +199,9 @@ export async function createTestApp(
         await runScheduledJobs({ db: binding, push: push.push, revenueCat: store.revenueCat }, at);
       },
       async jobQueryPlans(at = dependencies.now()) {
-        const statements: { sql: string; params: unknown[] }[] = [];
-        const real = new WeakMap<D1PreparedStatement, D1PreparedStatement>();
-        const recorded = (
-          statement: D1PreparedStatement,
-          seen: { sql: string; params: unknown[] },
-        ): D1PreparedStatement => {
-          const wrapped = new Proxy(statement, {
-            get(target, key) {
-              if (key === "bind") {
-                return (...params: unknown[]) => {
-                  seen.params = params;
-                  return recorded(target.bind(...params), seen);
-                };
-              }
-              const value: unknown = Reflect.get(target, key, target);
-              return typeof value === "function" ? value.bind(target) : value;
-            },
-          });
-          real.set(wrapped, statement);
-          return wrapped;
-        };
-        const recording = new Proxy(db, {
-          get(target, key) {
-            if (key === "prepare") {
-              return (query: string) => {
-                const seen = { sql: query, params: [] as unknown[] };
-                statements.push(seen);
-                return recorded(target.prepare(query), seen);
-              };
-            }
-            if (key === "batch") {
-              return (batch: D1PreparedStatement[]) =>
-                target.batch(batch.map((statement) => real.get(statement) ?? statement));
-            }
-            return Reflect.get(target, key, target);
-          },
-        });
-        await this.runJob(at, recording);
-        return Promise.all(
-          statements.map(async ({ sql, params }) => {
-            const { results } = await db
-              .prepare(`EXPLAIN QUERY PLAN ${sql}`)
-              .bind(...params)
-              .all<{ detail: string }>();
-            return { sql, plan: results.map(({ detail }) => detail) };
-          }),
-        );
+        const recording = recordStatements(db);
+        await this.runJob(at, recording.db);
+        return recording.plans();
       },
       async doseRows(medicineId: string) {
         const { results } = await db

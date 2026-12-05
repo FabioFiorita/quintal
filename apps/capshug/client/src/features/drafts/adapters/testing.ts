@@ -67,8 +67,8 @@ export function testCapshugDrafts(
             everyHours: null,
             courseDays: null,
             notes: null,
-            activeIngredient: null,
-            catalogCode: null,
+            activeIngredient: "losartana",
+            catalogCode: expect.stringMatching(/^\d{9}$/),
           },
         ],
       });
