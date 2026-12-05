@@ -51,10 +51,10 @@ describe.each([1280, 320])("connected assistants in Account at %i pixels", (widt
     const rows = section().getByRole("listitem");
     await expect
       .element(rows.nth(0))
-      .toMatchTextContent("CursorRead and change · Connected on December 5, 2026");
+      .toMatchTextContent("CursorRead and changeConnected on December 5, 2026");
     await expect
       .element(rows.nth(1))
-      .toMatchTextContent("ClaudeRead only · Connected on December 5, 2026");
+      .toMatchTextContent("ClaudeRead onlyConnected on December 5, 2026");
     expect(document.documentElement.scrollWidth).toBe(width);
 
     await page.getByRole("button", { name: "Disconnect Claude" }).click();
@@ -120,7 +120,7 @@ describe.each([1280, 320])("connected assistants in Account at %i pixels", (widt
     const row = page.getByRole("list", { name: "Assistentes conectados" }).getByRole("listitem");
     await expect
       .element(row)
-      .toMatchTextContent("Assistente sem nomeLer e alterar · Conectado em 5 de dezembro de 2026");
+      .toMatchTextContent("Assistente sem nomeLer e alterarConectado em 5 de dezembro de 2026");
     await page.getByRole("button", { name: "Desconectar Assistente sem nome" }).click();
     await expect
       .element(page.getByRole("alertdialog").getByText("Desconectar Assistente sem nome?"))

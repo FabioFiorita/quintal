@@ -74,7 +74,8 @@ function AssistantRow({ assistant }: { assistant: ConnectedAssistant }) {
           <span className="break-words">{name}</span>
           <span className="text-sm text-muted-foreground">
             {t(`assistants.scope.${assistant.scope}`)}
-            {" · "}
+          </span>
+          <span className="text-sm text-muted-foreground">
             {t("assistants.connectedOn", { date: calendarDays(locale)(assistant.connectedAt) })}
           </span>
         </div>

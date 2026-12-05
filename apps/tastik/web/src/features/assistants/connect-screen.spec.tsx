@@ -157,7 +157,7 @@ describe.each([1280, 320])("connecting an assistant at %i pixels", (width) => {
     await page.getByText("Read only", { exact: true }).click();
     await expect
       .element(page.getByText("Until you subscribe, it can only read your lists."))
-      .not.toBeInTheDocument();
+      .toBeVisible();
     await allow().click();
     await expect.poll(() => state.left).toHaveLength(1);
     expect(await client.listAssistants()).toEqual([expect.objectContaining({ scope: "read" })]);

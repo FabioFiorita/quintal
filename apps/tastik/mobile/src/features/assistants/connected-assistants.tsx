@@ -68,10 +68,9 @@ function AssistantRow({ assistant, last }: { assistant: ConnectedAssistant; last
     <Row last={last}>
       <View className="flex-1 gap-0.5 py-2 pl-1">
         <Text>{name}</Text>
+        <Text variant="quiet">{t(`assistants.scope.${assistant.scope}`)}</Text>
         <Text variant="quiet">
-          {`${t(`assistants.scope.${assistant.scope}`)} · ${t("assistants.connectedOn", {
-            date: calendarDays(locale)(assistant.connectedAt),
-          })}`}
+          {t("assistants.connectedOn", { date: calendarDays(locale)(assistant.connectedAt) })}
         </Text>
         {disconnection.isError ? (
           <Text variant="error">{problemMessage(t, disconnection.error, "lists.saveFailure")}</Text>

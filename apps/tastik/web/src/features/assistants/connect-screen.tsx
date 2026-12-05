@@ -153,9 +153,9 @@ function ConsentForm({
           ]}
           onValueChange={setScope}
         />
-        {!subscribed && scope === "read write" ? (
+        {subscribed ? null : (
           <p className="text-sm text-muted-foreground">{t("connect.readOnlyNow")}</p>
-        ) : null}
+        )}
         {failure ? (
           <p role="alert" className="text-sm text-destructive">
             {t(

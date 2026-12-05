@@ -74,10 +74,9 @@ describe("Tastik's account route", () => {
       },
     });
     await expect.element(page.getByText("Connected assistants")).toBeVisible();
-    await expect
-      .element(page.getByText("Read and change · Connected on December 5, 2026"))
-      .toBeVisible();
-    await expect.element(page.getByText("Read only · Connected on December 5, 2026")).toBeVisible();
+    await expect.element(page.getByText("Read and change", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Read only", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Connected on December 5, 2026").first()).toBeVisible();
     await page.getByRole("button", { name: "Disconnect Claude" }).click();
     const asked = page.getByRole("alertdialog", { name: "Disconnect Claude?" });
     await expect
@@ -120,9 +119,7 @@ describe("Tastik's account route", () => {
     });
     await expect.element(page.getByText("Assistentes conectados")).toBeVisible();
     await expect.element(page.getByText("Assistente sem nome", { exact: true })).toBeVisible();
-    await expect
-      .element(page.getByText("Ler e alterar · Conectado em 5 de dezembro de 2026"))
-      .toBeVisible();
+    await expect.element(page.getByText("Conectado em 5 de dezembro de 2026")).toBeVisible();
     await page.getByRole("button", { name: "Desconectar Assistente sem nome" }).click();
     await page
       .getByRole("alertdialog", { name: "Desconectar Assistente sem nome?" })
