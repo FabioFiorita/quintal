@@ -4,7 +4,7 @@ import { confirmedLapsed, type SubscriptionsContext } from "@quintal/subscriptio
 import type { PushMessage } from "../../integrations/push/messages.ts";
 import type { DoseStore } from "../doses/domain.ts";
 import { dosesSince, medicineOf, type MedicineStore } from "../medicines/domain.ts";
-import type { ReminderStore } from "./domain.ts";
+import type { PersonForDailyNotice, ReminderStore } from "./domain.ts";
 import { courseEndNotice, doseNotice, lowStockNotice, stoppedNotice } from "./messages.ts";
 import { sendPushes, type PushContext } from "./push.ts";
 import {
@@ -165,14 +165,14 @@ export async function sendDoseNotices(context: ReminderJobContext, now: string) 
 
 async function dailyNotices(
   context: ReminderJobContext,
-  person: { accountId: string; timeZone: string },
+  person: Pick<PersonForDailyNotice, "accountId" | "timeZone" | "lowStockAlerts">,
   now: string,
 ): Promise<Outgoing[]> {
   const states = await context.medicines.medicines(person.accountId, dosesSince(now));
   const medicines = states
     .map((state) => medicineOf(state, now))
     .filter(({ status }) => status !== "archived");
-  const low = medicines.filter(isRunningLow);
+  const low = person.lowStockAlerts ? medicines.filter(isRunningLow) : [];
   const ending = medicines.filter(
     ({ courseEndsAt, finished, status }) =>
       courseEndsAt !== null &&

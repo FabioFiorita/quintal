@@ -21,6 +21,7 @@ import type {
   Device,
   Devices,
   RegisterDevice,
+  ReminderPreferences,
   SnoozeDoses,
   Report,
   ReportPdfQuery,
@@ -30,6 +31,7 @@ import type {
   TakeDoses,
   Today,
   UpdateMedicine,
+  UpdateReminderPreferences,
 } from "@capshug/contracts";
 
 export interface CapshugClient extends AccountClient {
@@ -67,4 +69,6 @@ export interface CapshugClient extends AccountClient {
   registerDevice(input: RegisterDevice): Promise<Device>;
   removeDevice(deviceId: string): Promise<void>;
   reportAlarmCoverage(deviceId: string, input: AlarmCoverage): Promise<void>;
+  reminderPreferences(signal?: AbortSignal): Promise<ReminderPreferences>;
+  updateReminderPreferences(input: UpdateReminderPreferences): Promise<ReminderPreferences>;
 }

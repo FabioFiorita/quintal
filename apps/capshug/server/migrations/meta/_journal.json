@@ -64,6 +64,13 @@
       "when": 1796457541788,
       "tag": "0008_legacy_import",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796460543507,
+      "tag": "0009_low_stock_alerts",
+      "breakpoints": true
     }
   ]
 }

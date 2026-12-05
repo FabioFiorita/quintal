@@ -38,10 +38,12 @@ import { resumeMedicineRoute } from "./features/medicines/routes/resume-medicine
 import { setCourseEndRoute } from "./features/medicines/routes/set-course-end.ts";
 import type { MedicinesDependencies } from "./features/medicines/routes/shared.ts";
 import { updateMedicineRoute } from "./features/medicines/routes/update-medicine.ts";
+import { getReminderPreferencesRoute } from "./features/reminders/routes/get-reminder-preferences.ts";
 import { listDevicesRoute } from "./features/reminders/routes/list-devices.ts";
 import { registerDeviceRoute } from "./features/reminders/routes/register-device.ts";
 import { removeDeviceRoute } from "./features/reminders/routes/remove-device.ts";
 import { reportAlarmsRoute } from "./features/reminders/routes/report-alarms.ts";
+import { updateReminderPreferencesRoute } from "./features/reminders/routes/update-reminder-preferences.ts";
 import { getReportPdfRoute } from "./features/reports/routes/get-report-pdf.ts";
 import { getReportRoute } from "./features/reports/routes/get-report.ts";
 
@@ -104,6 +106,8 @@ export function createApp() {
     .route("/", registerDeviceRoute)
     .route("/", removeDeviceRoute)
     .route("/", reportAlarmsRoute)
+    .route("/", getReminderPreferencesRoute)
+    .route("/", updateReminderPreferencesRoute)
     .route("/", getReportRoute)
     .route("/", getReportPdfRoute)
     .route("/", listAchievementsRoute)
