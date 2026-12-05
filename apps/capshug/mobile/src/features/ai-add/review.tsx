@@ -73,33 +73,36 @@ function ReviewedFields({
   const checked = createInput(medicine.draft, medicine.medicineId, today);
   const problem = problemText(t, locale, checked.ok ? {} : checked.problems);
   const title = titleOf(t, medicine.draft, number);
+  const heading =
+    several || !medicine.open ? (
+      <View className="flex-row items-center gap-2">
+        <View className="flex-1">
+          <Text variant="name">{title}</Text>
+        </View>
+        {several ? (
+          <IconButton icon="close" label={t("aiAdd.remove", { name: title })} onPress={onRemove} />
+        ) : null}
+      </View>
+    ) : null;
   return (
     <View className={`gap-5 ${number > 1 ? "border-t border-border pt-5" : ""}`}>
-      {several || !medicine.open ? (
-        <View className="flex-row items-center gap-2">
-          <View className="flex-1">
-            <Text variant="name">{title}</Text>
-          </View>
-          {several ? (
-            <IconButton
-              icon="close"
-              label={t("aiAdd.remove", { name: title })}
-              onPress={onRemove}
-            />
-          ) : null}
-        </View>
-      ) : null}
       {medicine.open ? (
-        <NewMedicineFields
-          draft={medicine.draft}
-          problem={problem}
-          onChange={(draft) => onChange({ ...medicine, draft })}
-          newId={newId}
-          today={today}
-        />
+        <>
+          {heading}
+          <NewMedicineFields
+            draft={medicine.draft}
+            problem={problem}
+            onChange={(draft) => onChange({ ...medicine, draft })}
+            newId={newId}
+            today={today}
+          />
+        </>
       ) : (
         <>
-          <Text variant="quiet">{summary(medicine.draft)}</Text>
+          <View className="gap-1">
+            {heading}
+            <Text variant="quiet">{summary(medicine.draft)}</Text>
+          </View>
           <Button
             kind="secondary"
             label={t("medicines.edit")}
@@ -110,6 +113,7 @@ function ReviewedFields({
       )}
       {several ? (
         <Button
+          kind="secondary"
           label={t("aiAdd.confirm")}
           accessibilityLabel={t("aiAdd.confirmName", { name: title })}
           disabled={!checked.ok || saving}

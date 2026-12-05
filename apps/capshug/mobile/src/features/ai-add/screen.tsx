@@ -108,6 +108,7 @@ export function AiAddScreen() {
       <View className="gap-3">
         <Text variant="heading">{t("aiAdd.photo")}</Text>
         <Button
+          kind={typed === "" && !blocked ? "primary" : "secondary"}
           label={t("aiAdd.takePhoto")}
           disabled={reading}
           onPress={() => void pickPhoto("camera")}
