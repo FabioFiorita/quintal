@@ -5,6 +5,8 @@ import {
   createPostHogAnalytics,
   createPostHogErrorReporting,
 } from "@quintal/integrations/mobile/posthog";
+import type { ReviewPrompt } from "@quintal/integrations/review";
+import { createExpoStoreReview } from "@quintal/integrations/review/mobile";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { randomUUID } from "expo-crypto";
@@ -18,6 +20,7 @@ import { createExpoPhotos } from "./photo-picker/expo.ts";
 import type { PhotoPicker } from "./photo-picker/photos.ts";
 import type { Purchases } from "./purchases/plans.ts";
 import { createRevenueCatPurchases } from "./purchases/revenuecat.ts";
+import { startReviewPrompt } from "./review/prompt.ts";
 import { createExpoSharing } from "./share/expo.ts";
 import type { FileSharing } from "./share/share.ts";
 
@@ -32,6 +35,7 @@ export interface Integrations {
   purchases: Purchases;
   firstRun: FirstRun;
   notifications: Notifications;
+  reviewPrompt: ReviewPrompt;
   devTools?: DevTools;
 }
 
@@ -54,7 +58,9 @@ function phoneNotifications() {
   return createExpoNotifications({ storage: AsyncStorage, newId: randomUUID });
 }
 
-function keptOnDevice(key: string | undefined): Pick<Integrations, "analytics" | "reporting"> {
+function keptOnDevice(
+  key: string | undefined,
+): Pick<Integrations, "analytics" | "reporting" | "reviewPrompt"> {
   if (key) {
     throw new Error(
       "Development builds send no analytics or error reports, so leave EXPO_PUBLIC_POSTHOG_KEY unset. To test the PostHog integration, build without EXPO_PUBLIC_CAPSHUG_INTEGRATIONS=development and delete the test events afterwards.",
@@ -64,9 +70,12 @@ function keptOnDevice(key: string | undefined): Pick<Integrations, "analytics" |
     require("@quintal/integrations/mobile/local") as typeof import("@quintal/integrations/mobile/local");
   const { createLocalErrorReporting } =
     require("@quintal/integrations/error-reporting/local") as typeof import("@quintal/integrations/error-reporting/local");
+  const { createLocalStoreReview } =
+    require("@quintal/integrations/review/local") as typeof import("@quintal/integrations/review/local");
   return {
     analytics: createLocalAnalytics(createAnalytics).analytics,
     reporting: createLocalErrorReporting(errorContextSchema).reporting,
+    reviewPrompt: startReviewPrompt(createLocalStoreReview().review, AsyncStorage),
   };
 }
 
@@ -79,6 +88,7 @@ export function startIntegrations(locale: Locale): Integrations {
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
       firstRun,
+      reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
       devTools: development().developmentDevTools(firstRun),
     };
   }
@@ -110,5 +120,6 @@ export function startIntegrations(locale: Locale): Integrations {
     purchases: startPurchases(locale),
     firstRun,
     notifications: phoneNotifications(),
+    reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
   };
 }

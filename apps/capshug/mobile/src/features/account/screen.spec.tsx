@@ -98,4 +98,17 @@ describe("Capshug's account route", () => {
     await page.getByRole("button", { name: "Remédios arquivados", exact: true }).click();
     expect(routerNavigations()).toEqual(["/archived-medicines"]);
   });
+
+  test("SET-5: Rate Capshug opens the App Store's review page, and Avaliar o Capshug does in Portuguese", async () => {
+    const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    await show(<AccountRoute />);
+    await page.getByRole("button", { name: "Rate Capshug", exact: true }).click();
+    await show(<AccountRoute />, { locale: "pt-BR" });
+    await page.getByRole("button", { name: "Avaliar o Capshug", exact: true }).click();
+    expect(openURL.mock.calls).toEqual([
+      ["https://apps.apple.com/app/id1580757092?action=write-review"],
+      ["https://apps.apple.com/app/id1580757092?action=write-review"],
+    ]);
+    openURL.mockRestore();
+  });
 });

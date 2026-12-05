@@ -32,6 +32,7 @@ export default {
   "account.signOut": "Sair",
   "account.unverified": "Confirme seu e-mail com o link que o Capshug enviou.",
   "account.verified": "Seu e-mail está confirmado.",
+  "account.rate": "Avaliar o Capshug",
   "deleteAccount.action": "Apagar conta",
   "deleteAccount.confirm": "Apagar sua conta?",
   "deleteAccount.detail":
@@ -247,6 +248,11 @@ export default {
   "medicinePage.lastDays": "Últimos 30 dias",
   "medicinePage.streakOne": "1 dia seguido no horário",
   "medicinePage.streakMany": "{{days}} dias seguidos no horário",
+  "medicinePage.recentDoses": "Doses recentes",
+  "medicinePage.recentRefills": "Reposições recentes",
+  "medicinePage.recentNotSaved":
+    "Suas doses e reposições recentes aparecem quando você voltar a ficar online.",
+  "medicinePage.recentDidntLoad": "As doses e reposições recentes não carregaram.",
   "achievements.title": "Conquistas",
   "achievements.onTimeTotal": "{{target}} doses no horário",
   "achievements.onTimeStreak": "{{target}} dias seguidos no horário",

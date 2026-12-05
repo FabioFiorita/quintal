@@ -31,6 +31,7 @@ export default {
   "account.signOut": "Sign out",
   "account.unverified": "Confirm your email with the link Capshug sent you.",
   "account.verified": "Your email is confirmed.",
+  "account.rate": "Rate Capshug",
   "deleteAccount.action": "Delete account",
   "deleteAccount.confirm": "Delete your account?",
   "deleteAccount.detail":
@@ -238,6 +239,10 @@ export default {
   "medicinePage.lastDays": "Last 30 days",
   "medicinePage.streakOne": "1 day in a row on time",
   "medicinePage.streakMany": "{{days}} days in a row on time",
+  "medicinePage.recentDoses": "Recent doses",
+  "medicinePage.recentRefills": "Recent refills",
+  "medicinePage.recentNotSaved": "Your recent doses and refills show up when you're back online.",
+  "medicinePage.recentDidntLoad": "Recent doses and refills didn't load.",
   "achievements.title": "Achievements",
   "achievements.onTimeTotal": "{{target}} doses on time",
   "achievements.onTimeStreak": "{{target}} days in a row on time",

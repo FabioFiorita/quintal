@@ -1,6 +1,7 @@
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
+import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
 import { CapshugClientProvider } from "@capshug/client";
 import {
@@ -10,11 +11,13 @@ import {
 } from "@capshug/client/local";
 import { translator, type Locale } from "@capshug/i18n";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
+import { memoryStorage } from "@quintal/onboarding/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { capshugDevTools } from "../development-tools.ts";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
+import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { createAnalytics } from "../integrations/analytics/events.ts";
 import { createLocalFirstRun } from "../integrations/first-run/local.ts";
 import {
@@ -24,6 +27,7 @@ import {
 import { createLocalPhotos } from "../integrations/photo-picker/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
 import { createLocalPurchases } from "../integrations/purchases/local.tsx";
+import { startReviewPrompt } from "../integrations/review/prompt.ts";
 import { createLocalSharing } from "../integrations/share/local.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
@@ -62,6 +66,10 @@ export function useTestScreen() {
     const notifications = createLocalNotifications(notificationOptions);
     const reporting = createLocalErrorReporting(errorContextSchema).reporting;
     const queryClient = createAppQueryClient(client);
+    const storeReview = createLocalStoreReview();
+    const clock = { today: new Date() };
+    const prompt = startReviewPrompt(storeReview.review, memoryStorage(), () => clock.today);
+    const review = { actions: 0, recorded: Promise.resolve() };
     const integrations = {
       analytics: analytics.analytics,
       reporting,
@@ -71,6 +79,13 @@ export function useTestScreen() {
       purchases: purchases.purchases,
       firstRun: firstRun.firstRun,
       notifications: notifications.notifications,
+      reviewPrompt: {
+        recordAction() {
+          review.actions += 1;
+          review.recorded = prompt.recordAction();
+          return review.recorded;
+        },
+      },
       devTools: devTools ? capshugDevTools(() => client, firstRun.firstRun) : undefined,
     };
     listenForReminders({
@@ -85,7 +100,10 @@ export function useTestScreen() {
       <LanguageProvider locale={locale}>
         <IntegrationsProvider integrations={integrations}>
           <CapshugClientProvider client={client}>
-            <QueryClientProvider client={queryClient}>{screen}</QueryClientProvider>
+            <QueryClientProvider client={queryClient}>
+              <AskForReview />
+              {screen}
+            </QueryClientProvider>
           </CapshugClientProvider>
         </IntegrationsProvider>
       </LanguageProvider>,
@@ -99,6 +117,12 @@ export function useTestScreen() {
       purchases,
       firstRun,
       notifications,
+      review: {
+        clock,
+        requests: storeReview.requests,
+        actions: () => review.actions,
+        recorded: () => review.recorded,
+      },
     };
   }
 

@@ -3,7 +3,7 @@ import { startCachedChange } from "@quintal/api/client";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
-import { doseChange } from "./keys.ts";
+import { takeAsNeededChange } from "./keys.ts";
 import { placeDoseChanges, refreshAfterDoseChange } from "./resolved.ts";
 
 export interface TakeAsNeededVariables {
@@ -13,8 +13,7 @@ export interface TakeAsNeededVariables {
 
 export function takeAsNeededMutationOptions(client: CapshugClient) {
   return mutationOptions({
-    ...doseChange,
-    mutationKey: [...doseChange.mutationKey, "as-needed"],
+    ...takeAsNeededChange,
     mutationFn: ({ medicineId, dose }: TakeAsNeededVariables) =>
       client.takeAsNeeded(medicineId, dose),
     onMutate: (_variables, { client: queryClient }) => startCachedChange(queryClient),

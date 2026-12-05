@@ -1,4 +1,5 @@
 import type { ExpoConfig } from "expo/config";
+import { appStoreUrl } from "./src/store-listing.ts";
 import { headingFont } from "./src/ui/font.ts";
 
 export const variants = {
@@ -37,6 +38,7 @@ const config: ExpoConfig = {
   backgroundColor: paper,
   ios: {
     bundleIdentifier: identity.id,
+    appStoreUrl,
     deploymentTarget: "27.0",
     supportsTablet: true,
     config: { usesNonExemptEncryption: false },

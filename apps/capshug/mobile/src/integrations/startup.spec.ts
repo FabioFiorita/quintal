@@ -1,5 +1,6 @@
 import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { recordPostHogBatches, stubReactNative } from "@quintal/mobile-testing/posthog";
+import type { Integrations } from "./startup.ts";
 
 const hook = stubReactNative();
 
@@ -30,9 +31,33 @@ vi.mock("expo-notifications", () => ({
   registerTaskAsync: async () => null,
 }));
 
+const device = vi.hoisted(() => new Map<string, string>());
+vi.mock("@react-native-async-storage/async-storage", () => ({
+  default: {
+    getItem: async (key: string) => device.get(key) ?? null,
+    setItem: async (key: string, value: string) => {
+      device.set(key, value);
+    },
+    removeItem: async (key: string) => {
+      device.delete(key);
+    },
+  },
+}));
+
+const storeReview = vi.hoisted(() => ({ requests: 0 }));
+vi.mock("expo-store-review", () => ({
+  isAvailableAsync: async () => true,
+  requestReview: async () => {
+    storeReview.requests += 1;
+  },
+}));
+
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.useRealTimers();
+  device.clear();
+  storeReview.requests = 0;
 });
 afterAll(() => hook.deregister());
 
@@ -78,6 +103,34 @@ test("refuses a PostHog key in a development build", async () => {
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
   const { startIntegrations } = await import("./startup.ts");
   expect(() => startIntegrations("en")).toThrow("Development builds send no analytics");
+});
+
+test("only a release build asks the store for a review, after 10 doses with the first 7 days back", async () => {
+  vi.stubGlobal("__DEV__", false);
+  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
+  vi.useFakeTimers({ toFake: ["Date"] });
+  const { startIntegrations } = await import("./startup.ts");
+  const takeOnDays = async (build: Integrations, days: readonly number[]) => {
+    for (const day of days) {
+      vi.setSystemTime(new Date(2026, 11, 4 + day, 9));
+      await build.reviewPrompt.recordAction();
+    }
+  };
+
+  vi.stubEnv("EXPO_PUBLIC_CAPSHUG_INTEGRATIONS", "development");
+  await takeOnDays(startIntegrations("en"), [0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7]);
+  expect(storeReview.requests).toBe(0);
+
+  device.clear();
+  vi.stubEnv("EXPO_PUBLIC_CAPSHUG_INTEGRATIONS", "");
+  vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
+  const release = startIntegrations("en");
+  await takeOnDays(release, [0, 0, 0, 0, 1, 2, 3, 4, 5, 6]);
+  expect(storeReview.requests).toBe(0);
+  await takeOnDays(release, [7]);
+  expect(storeReview.requests).toBe(1);
+  await takeOnDays(release, [8, 8, 8, 8, 8, 8, 8, 8, 8, 8]);
+  expect(storeReview.requests).toBe(1);
 });
 
 test("preview and release builds have no Developer section", async () => {

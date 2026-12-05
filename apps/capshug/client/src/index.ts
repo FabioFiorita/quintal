@@ -83,6 +83,7 @@ export {
 } from "./features/medicines/update-medicine.ts";
 export { dayQueryOptions, useDay } from "./features/doses/day.ts";
 export { dayKey, doseChange } from "./features/doses/keys.ts";
+export { isDoseTaken } from "./features/doses/dose-taken.ts";
 export { skipDosesMutationOptions, useSkipDoses } from "./features/doses/skip-doses.ts";
 export {
   takeAsNeededMutationOptions,

@@ -1,4 +1,4 @@
-import { useIsOffline, useMedicineInfo, useReport } from "@capshug/client";
+import { useIsOffline, useMedicineActivity, useMedicineInfo, useReport } from "@capshug/client";
 import { isRunningLow, type Medicine } from "@capshug/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
@@ -16,13 +16,18 @@ import {
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
+import { localDate } from "../../ui/dates.ts";
+import { useWhenSubscribed } from "../paywall/gate.ts";
 import { OverTime, Outcomes, Spending } from "../history/reports.tsx";
+import { doseStatusText, refillText } from "../history/wording.ts";
+import { formatDay } from "../medicines/course.ts";
 import { ActionsSheet } from "../medicines/actions-sheet.tsx";
 import { useMedicineActions, type MedicineActions } from "../medicines/actions.ts";
 import { PackPicture } from "../medicines/medicine-pack.tsx";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { scheduleText, statusText, stockText } from "../medicines/wording.ts";
 import { Section } from "../today/dose-line.tsx";
+import { amountText } from "../today/wording.ts";
 
 export function MedicinePageScreen({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
@@ -66,6 +71,7 @@ function MedicinePage({ medicine, actions }: { medicine: Medicine; actions: Medi
             <Text selectable>{notes}</Text>
           </Section>
         ) : null}
+        <RecentActivity medicine={medicine} />
         <Learn medicineId={medicine.id} />
         <Charts medicineId={medicine.id} />
       </ScrollView>
@@ -133,6 +139,94 @@ function Schedules({ medicine }: { medicine: Medicine }) {
       ))}
       <Text variant="quiet">{t("medicinePage.alert", { kind: t(`alert.${medicine.alert}`) })}</Text>
     </Section>
+  );
+}
+
+function RecentActivity({ medicine }: { medicine: Medicine }) {
+  const { t, locale } = useLanguage();
+  const clock = useClock();
+  const router = useRouter();
+  const whenSubscribed = useWhenSubscribed();
+  const activity = useMedicineActivity(medicine.id);
+  const offline = useIsOffline();
+  if (activity.isPending && offline) {
+    return <Text variant="quiet">{t("medicinePage.recentNotSaved")}</Text>;
+  }
+  if (activity.isPending) return null;
+  if (!activity.data) {
+    return (
+      <ErrorState
+        title={t("medicinePage.recentDidntLoad")}
+        retryLabel={t("app.retry")}
+        onRetry={() => void activity.refetch()}
+      />
+    );
+  }
+  const { doses, refills } = activity.data;
+  return (
+    <>
+      {doses.length > 0 ? (
+        <Section title={t("medicinePage.recentDoses")}>
+          {doses.map((dose) => {
+            const date = dose.localDue.slice(0, 10);
+            return (
+              <RecentLine
+                key={dose.id}
+                day={formatDay(date, locale)}
+                detail={[
+                  doseStatusText(t, clock, dose),
+                  amountText(t, locale, dose, medicine),
+                  dose.label,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                onPress={whenSubscribed(() => router.push(`/history/${date}/doses/${dose.id}`))}
+              />
+            );
+          })}
+        </Section>
+      ) : null}
+      {refills.length > 0 ? (
+        <Section title={t("medicinePage.recentRefills")}>
+          {refills.map((refill) => {
+            const date = localDate(Date.parse(refill.occurredAt));
+            return (
+              <RecentLine
+                key={refill.id}
+                day={formatDay(date, locale)}
+                detail={refillText(t, locale, refill, medicine)}
+                onPress={whenSubscribed(() => router.push(`/history/${date}/refills/${refill.id}`))}
+              />
+            );
+          })}
+        </Section>
+      ) : null}
+    </>
+  );
+}
+
+function RecentLine({
+  day,
+  detail,
+  onPress,
+}: {
+  day: string;
+  detail: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${day}, ${detail}`}
+      onPress={onPress}
+      className="min-h-12 flex-row items-center gap-3 py-1.5 active:opacity-70"
+    >
+      <View className="flex-1 gap-0.5">
+        <Text variant="label">{day}</Text>
+        <Text variant="quiet">{detail}</Text>
+      </View>
+      <Icon name="next" tone="quiet" />
+    </Pressable>
   );
 }
 
