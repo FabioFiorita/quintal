@@ -1,5 +1,5 @@
 import { numbers } from "@tastik/i18n";
-import { useDeleteItem, useDuplicateItem, useNewId } from "@tastik/client";
+import { attachmentsOf, useDeleteItem, useDuplicateItem, useList, useNewId } from "@tastik/client";
 import type { Item } from "@tastik/contracts";
 import { Alert } from "react-native";
 import { Sheet, SheetOption, copyText, useLanguage } from "../../ui/index.ts";
@@ -25,6 +25,8 @@ export function ItemMenu({
   const duplicateItem = useDuplicateItem();
   const deleteItem = useDeleteItem();
   const newId = useNewId();
+  const list = useList(item.listId);
+  const hasFiles = attachmentsOf(list.data?.attachments ?? [], item.id).length > 0;
   const value = itemValue(item, numbers(locale));
   const act = (action: () => void) => () => {
     onClose();
@@ -36,6 +38,25 @@ export function ItemMenu({
     { label: t("item.copyLink"), text: item.url ?? undefined },
     { label: t("item.copyValue"), text: value },
   ];
+
+  function copy() {
+    duplicateItem.mutate({ listId: item.listId, itemId: item.id, copy: { id: newId() } });
+  }
+
+  function duplicate() {
+    if (!hasFiles) {
+      copy();
+      return;
+    }
+    Alert.alert(
+      t("item.duplicateWithoutFilesTitle", { name: item.name }),
+      t("item.duplicateWithoutFilesDetail"),
+      [
+        { text: t("list.cancel"), style: "cancel" },
+        { text: t("item.duplicate"), onPress: copy },
+      ],
+    );
+  }
 
   function remove() {
     Alert.alert(t("list.deleteItemTitle", { name: item.name }), undefined, [
@@ -51,12 +72,7 @@ export function ItemMenu({
 
   return (
     <Sheet open={open} title={item.name} closeLabel={t("app.close")} onClose={onClose}>
-      <SheetOption
-        label={t("item.duplicate")}
-        onPress={act(() =>
-          duplicateItem.mutate({ listId: item.listId, itemId: item.id, copy: { id: newId() } }),
-        )}
-      />
+      <SheetOption label={t("item.duplicate")} onPress={act(duplicate)} />
       {copies.map(({ label, text }) =>
         text === undefined ? null : (
           <SheetOption key={label} label={label} onPress={act(() => void copyText(text))} />

@@ -43,4 +43,46 @@ describe("a list on the phone", () => {
     await expect.element(page.getByText("Lawn")).not.toBeInTheDocument();
     expect(page.getByText("Home", { exact: true }).elements()).toHaveLength(1);
   });
+
+  test("says the files stay with the originals before duplicating a selection that has some", async () => {
+    const ids = { list: "" };
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [
+          { name: "Side project", kind: "simple", items: [{ name: "Landing" }, { name: "Logo" }] },
+        ],
+        before: async (local) => {
+          const [list] = await local.listLists();
+          ids.list = list?.id ?? "";
+          const [landing] = (await local.getList(ids.list)).items;
+          await local.addAttachment(ids.list, landing?.id ?? "", {
+            id: local.newId(),
+            name: "brief.txt",
+            file: new Blob(["Hero copy"], { type: "text/plain" }),
+          });
+        },
+      },
+    );
+    const names = async () => (await client.getList(ids.list)).items.map(({ name }) => name);
+    const asking = page.getByRole("alertdialog", {
+      name: "Duplicate the selected items without their files?",
+    });
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("button", { name: "Select items" }).click();
+    await page.getByRole("button", { name: "Select Logo" }).first().click();
+    await page.getByRole("button", { name: "Duplicate" }).click();
+    await expect.poll(names).toEqual(["Landing", "Logo", "Logo"]);
+    expect(asking.query()).toBeNull();
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("button", { name: "Select items" }).click();
+    await page.getByRole("button", { name: "Select Landing" }).first().click();
+    await page.getByRole("button", { name: "Duplicate" }).click();
+    await expect.element(asking.getByText("Files stay with the original items.")).toBeVisible();
+    await asking.getByRole("button", { name: "Cancel" }).click();
+    expect(await names()).toEqual(["Landing", "Logo", "Logo"]);
+    await page.getByRole("button", { name: "Duplicate" }).click();
+    await asking.getByRole("button", { name: "Duplicate" }).click();
+    await expect.poll(names).toEqual(["Landing", "Landing", "Logo", "Logo"]);
+  });
 });

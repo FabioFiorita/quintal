@@ -68,13 +68,28 @@ function EditListForm({ list }: { list: ListDetail }) {
     );
   }
 
-  function duplicate() {
+  function copy() {
     duplicateList.mutate(
       { listId: list.id, copy: { id: newId(), name: copyName(t, list.name) } },
       {
-        onSuccess: (copy) => router.dismissTo(`/lists/${copy.id}`),
+        onSuccess: (copied) => router.dismissTo(`/lists/${copied.id}`),
         onError: (error) => setActionProblem(problemMessage(t, error)),
       },
+    );
+  }
+
+  function duplicate() {
+    if (list.attachments.length === 0) {
+      copy();
+      return;
+    }
+    Alert.alert(
+      t("lists.duplicateWithFilesTitle", { name: list.name }),
+      t("lists.duplicateWithFilesDetail"),
+      [
+        { text: t("list.cancel"), style: "cancel" },
+        { text: t("editList.duplicate"), onPress: copy },
+      ],
     );
   }
 

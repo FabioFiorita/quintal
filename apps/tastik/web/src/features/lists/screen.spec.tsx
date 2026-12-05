@@ -61,10 +61,50 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     await expect
       .element(row("Lisbon trip copy"))
       .toHaveAccessibleDescription("Simple · 1 of 1 done");
+    expect(page.getByRole("alertdialog").query()).toBeNull();
     expect((await client.listLists()).map((list) => list.name).sort()).toEqual([
       "Lisbon trip",
       "Lisbon trip copy",
     ]);
+  });
+
+  async function openListWithFile() {
+    const client = open("/", {
+      lists: [{ name: "Side project", kind: "simple", items: [{ name: "Landing page" }] }],
+    });
+    const [list] = await client.listLists();
+    const listId = list?.id ?? "";
+    const [item] = (await client.getList(listId)).items;
+    await client.addAttachment(listId, item?.id ?? "", {
+      id: client.newId(),
+      name: "brief.txt",
+      file: new File(["Hero copy"], "brief.txt", { type: "text/plain" }),
+    });
+    await page.getByRole("button", { name: "More for Side project" }).click();
+    await page.getByRole("menuitem", { name: "Duplicate" }).click();
+    const asking = page.getByRole("alertdialog", {
+      name: "Duplicate Side project with its files?",
+    });
+    await expect.element(asking.getByText("The copied files use your storage.")).toBeVisible();
+    const names = async () => (await client.listLists()).map(({ name }) => name).sort();
+    return { client, asking, names };
+  }
+
+  test("asks before duplicating a list with files, and Cancel keeps it as it was", async () => {
+    const { asking, names } = await openListWithFile();
+    await asking.getByRole("button", { name: "Cancel" }).click();
+    await expect.element(asking).not.toBeInTheDocument();
+    expect(await names()).toEqual(["Side project"]);
+  });
+
+  test("duplicates a list with its files once confirmed", async () => {
+    const { client, asking, names } = await openListWithFile();
+    await asking.getByRole("button", { name: "Duplicate list" }).click();
+    await expect.element(row("Side project copy")).toBeVisible();
+    expect(await names()).toEqual(["Side project", "Side project copy"]);
+    const copy = (await client.listLists()).find(({ name }) => name === "Side project copy");
+    const { attachments } = await client.getList(copy?.id ?? "");
+    expect(attachments.map(({ name }) => name)).toEqual(["brief.txt"]);
   });
 
   test("deletes a list from its menu after asking", async () => {

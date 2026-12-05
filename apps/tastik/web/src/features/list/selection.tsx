@@ -32,11 +32,23 @@ export function SelectionBar({
   const duplication = useDuplicateItem();
   const newId = useNewId();
   const [deleting, setDeleting] = useState(false);
+  const [leavingFiles, setLeavingFiles] = useState(false);
   const count = numbers(locale)(selected.length);
   const none = selected.length === 0;
   const itemIds = [...selected];
   const act = (change: Parameters<typeof bulk.mutate>[0]["change"]) =>
     bulk.mutate({ listId: list.id, change });
+  const hasFiles = list.attachments.some((attachment) => selected.includes(attachment.itemId));
+  const duplicate = () =>
+    Promise.all(
+      pool
+        .filter((item) => selected.includes(item.id))
+        .map((item) =>
+          duplication
+            .mutateAsync({ listId: list.id, itemId: item.id, copy: { id: newId() } })
+            .catch(() => undefined),
+        ),
+    );
 
   const selectAll = (
     <Button
@@ -85,13 +97,7 @@ export function SelectionBar({
           size="sm"
           type="button"
           disabled={none}
-          onClick={() =>
-            pool
-              .filter((item) => selected.includes(item.id))
-              .forEach((item) =>
-                duplication.mutate({ listId: list.id, itemId: item.id, copy: { id: newId() } }),
-              )
-          }
+          onClick={() => (hasFiles ? setLeavingFiles(true) : void duplicate())}
         >
           {t("item.duplicate")}
         </Button>
@@ -142,6 +148,16 @@ export function SelectionBar({
             .then(() => onSelectedChange([]))
             .catch(() => undefined)
         }
+      />
+      <Confirm
+        open={leavingFiles}
+        onOpenChange={setLeavingFiles}
+        title={t("bulk.duplicateWithoutFilesTitle")}
+        description={t("bulk.duplicateWithoutFilesDetail")}
+        confirm={t("item.duplicate")}
+        cancel={t("list.cancel")}
+        destructive={false}
+        onConfirm={duplicate}
       />
     </div>
   );

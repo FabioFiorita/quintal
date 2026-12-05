@@ -1,6 +1,14 @@
-import { useDeleteList, useDuplicateList, useNewId } from "@tastik/client";
+import {
+  listQueryOptions,
+  useDeleteList,
+  useDuplicateList,
+  useIsOffline,
+  useNewId,
+  useTastikClient,
+} from "@tastik/client";
 import { limits, type List } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -31,13 +39,34 @@ export function ListRow({ list }: { list: List }) {
   const duplication = useDuplicateList();
   const removal = useDeleteList();
   const newId = useNewId();
+  const client = useTastikClient();
+  const queryClient = useQueryClient();
+  const offline = useIsOffline();
   const [deleting, setDeleting] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [copyingFiles, setCopyingFiles] = useState(false);
+  const [readFailure, setReadFailure] = useState<unknown>();
   const progress = useId();
+  const failure = readFailure ?? duplication.error ?? removal.error;
 
-  function duplicate() {
+  function copy() {
     const name = t("lists.copyName", { name: list.name }).slice(0, limits.nameLength);
-    duplication.mutate({ listId: list.id, copy: { id: newId(), name } });
+    return duplication.mutateAsync({ listId: list.id, copy: { id: newId(), name } });
+  }
+
+  async function duplicate() {
+    setReadFailure(undefined);
+    if (offline) {
+      await copy().catch(() => undefined);
+      return;
+    }
+    try {
+      const detail = await queryClient.fetchQuery(listQueryOptions(client, list.id));
+      if (detail.attachments.length > 0) setCopyingFiles(true);
+      else await copy().catch(() => undefined);
+    } catch (error) {
+      setReadFailure(error);
+    }
   }
 
   return (
@@ -89,7 +118,9 @@ export function ListRow({ list }: { list: List }) {
               <EllipsisIcon />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-auto">
-              <DropdownMenuItem onSelect={duplicate}>{t("lists.duplicate")}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void duplicate()}>
+                {t("lists.duplicate")}
+              </DropdownMenuItem>
               {list.role === "owner" ? (
                 <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
                   {t("list.delete")}
@@ -103,11 +134,21 @@ export function ListRow({ list }: { list: List }) {
           </DropdownMenu>
         </div>
       </div>
-      {duplication.isError || removal.isError ? (
+      {failure ? (
         <p role="alert" className="px-1 pt-1 text-sm text-destructive">
-          {t(saveFailure(duplication.error ?? removal.error))}
+          {t(saveFailure(failure))}
         </p>
       ) : null}
+      <Confirm
+        open={copyingFiles}
+        onOpenChange={setCopyingFiles}
+        title={t("lists.duplicateWithFilesTitle", { name: list.name })}
+        description={t("lists.duplicateWithFilesDetail")}
+        confirm={t("editList.duplicate")}
+        cancel={t("list.cancel")}
+        destructive={false}
+        onConfirm={() => copy().catch(() => undefined)}
+      />
       <Confirm
         open={deleting}
         onOpenChange={setDeleting}
