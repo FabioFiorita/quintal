@@ -188,7 +188,10 @@ const fourSeed = {
           id: ids.losartana,
           kind: "times",
           startsOn: "2026-11-01",
-          times: [{ time: "07:00", amount: 1 }],
+          times: [
+            { time: "07:00", amount: 1 },
+            { time: "12:00", amount: 1 },
+          ],
           every: 1,
           unit: "day",
         },
@@ -382,6 +385,20 @@ test("IMP-3: a 4.x import brings in its medicine and doses with matching counts"
   const day = await json<History>(await call(ana.token, "GET", "/history?date=2026-12-04"));
   expect(day.doses.map(({ localDue, status }) => [localDue, status])).toEqual([
     ["2026-12-04T07:00", "skipped"],
+    ["2026-12-04T12:00", "late"],
+  ]);
+
+  const today = await json<Today>(await call(ana.token, "GET", "/today?date=2026-12-04"));
+  const [late] = today.groups.flatMap(({ doses }) => doses);
+  expect(today.groups.flatMap(({ doses }) => doses)).toEqual([late]);
+  expect(late).toMatchObject({ localDue: "2026-12-04T12:00", status: "late" });
+  await json(
+    await call(ana.token, "POST", "/doses/take", {
+      doses: [{ id: late!.id, version: late!.version }],
+    }),
+  );
+  expect(await json<Medicine[]>(await call(ana.token, "GET", "/medicines"))).toMatchObject([
+    { stock: 9 },
   ]);
 });
 
@@ -395,13 +412,7 @@ test("a second import adds nothing and answers the first receipt, whatever it se
       await json<LegacyImportResult>(await call(ana.token, "POST", "/imports/legacy", payload)),
     ).toEqual({ ...fiveReceipt, alreadyImported: true });
   }
-  expect(await rowCounts()).toMatchObject({
-    medicines: before.medicines,
-    schedules: before.schedules,
-    stock_movements: before.stock_movements,
-    achievements: before.achievements,
-    legacy_imports: 1,
-  });
+  expect(await rowCounts()).toEqual(before);
 });
 
 test("a save that loses a race with another import adds nothing", async () => {
