@@ -101,7 +101,7 @@ function nativeFingerprint(mobileDirectory: string) {
   const result = spawnSync(
     join(mobileDirectory, "node_modules/.bin/expo-updates"),
     ["fingerprint:generate", "--platform", "android"],
-    { cwd: mobileDirectory, encoding: "utf8", env: { ...process.env, APP_VARIANT: "development" } },
+    { cwd: mobileDirectory, encoding: "utf8" },
   );
   if (result.status !== 0)
     throw new Error(`Expo couldn't fingerprint the native app: ${result.stderr}`);

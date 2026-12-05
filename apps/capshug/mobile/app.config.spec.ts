@@ -3,7 +3,7 @@ import { phoneSchemes } from "@capshug/contracts";
 import { expect, test } from "vitest";
 import { familyName } from "../../../tooling/checks/font-names.ts";
 import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
-import config, { headingFontFiles, variants } from "./app.config.ts";
+import config, { headingFontFiles } from "./app.config.ts";
 import { headingFont } from "./src/ui/font.ts";
 
 function pluginOptions(name: string) {
@@ -12,10 +12,12 @@ function pluginOptions(name: string) {
   return plugin[1] as Record<string, unknown>;
 }
 
-test("the server trusts every phone build's scheme, so sign-in works from each of them", () => {
-  for (const { scheme } of Object.values(variants)) {
-    expect(phoneSchemes, `Add "${scheme}" to phoneSchemes in @capshug/contracts`).toContain(scheme);
-  }
+test("every phone build is the one store app, so sign-in, purchases and pushes need one setup", () => {
+  expect(config.ios?.bundleIdentifier).toBe("com.fabiofiorita.meuMedicamento");
+  expect(config.android?.package).toBe("com.fabiofiorita.meuMedicamento");
+  expect(phoneSchemes, "The server trusts the phone's scheme, so sign-in works from it").toEqual([
+    config.scheme,
+  ]);
 });
 
 test("the phone draws headings in the theme's heading font, embedded under that family name", () => {

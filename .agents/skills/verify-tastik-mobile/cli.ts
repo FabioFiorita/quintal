@@ -7,8 +7,8 @@ if (import.meta.main) {
   process.exitCode = await new VerifyPhone({
     name: "Tastik",
     mobileDirectory: fileURLToPath(mobile),
-    packageName: "com.fabiofiorita.tastik.dev",
-    scheme: "tastik-dev",
+    packageName: "com.fabiofiorita.Tastik",
+    scheme: "tastik",
     serialVariable: "TASTIK_MOBILE_SERIAL",
     features: new URL("features.ts", mobile),
     logs: {

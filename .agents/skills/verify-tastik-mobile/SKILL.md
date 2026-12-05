@@ -76,9 +76,9 @@ v snapshot
 ## Preview builds and updates
 
 The iPhone preview is an EAS build with internal distribution (`eas.json` profile
-`preview`, bundle ID `com.fabiofiorita.tastik.preview`). JavaScript-only changes ship
-as an over-the-air update to the `preview` channel; a change to native modules or
-`app.config.ts` needs a new build. Run both from `apps/tastik/mobile` through the
+`preview`) under the same bundle ID as every build, `com.fabiofiorita.Tastik`.
+JavaScript-only changes ship as an over-the-air update to the `preview` channel; a
+change to native modules or `app.config.ts` needs a new build. Run both from `apps/tastik/mobile` through the
 `secret` skill:
 
 ```sh

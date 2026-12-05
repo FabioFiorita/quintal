@@ -4,12 +4,7 @@ import { phoneSchemes } from "@tastik/contracts";
 import { expect, test } from "vitest";
 import { fontName, fontNameIds } from "../../../tooling/checks/font-names.ts";
 import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
-import config, {
-  backgrounds,
-  dictationPermissions,
-  revenueCatPaywallFonts,
-  variants,
-} from "./app.config.ts";
+import config, { backgrounds, dictationPermissions, revenueCatPaywallFonts } from "./app.config.ts";
 import { fontFamily } from "./src/ui/font.ts";
 
 function pluginOptions(name: string) {
@@ -18,10 +13,12 @@ function pluginOptions(name: string) {
   return plugin[1] as Record<string, unknown>;
 }
 
-test("the server trusts every phone build's scheme, so sign-in works from each of them", () => {
-  for (const { scheme } of Object.values(variants)) {
-    expect(phoneSchemes, `Add "${scheme}" to phoneSchemes in @tastik/contracts`).toContain(scheme);
-  }
+test("every phone build is the one store app, so sign-in, purchases and pushes need one setup", () => {
+  expect(config.ios?.bundleIdentifier).toBe("com.fabiofiorita.Tastik");
+  expect(config.android?.package).toBe("com.fabiofiorita.Tastik");
+  expect(phoneSchemes, "The server trusts the phone's scheme, so sign-in works from it").toEqual([
+    config.scheme,
+  ]);
 });
 
 test("the splash and launch background are the theme's background, so launching doesn't flash another colour", () => {

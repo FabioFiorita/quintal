@@ -21,5 +21,5 @@ The decisions that shape the code:
 - **AI behind TanStack AI.** Adding a medicine with AI goes through one integration built on TanStack AI. Apple's on-device model is a free provider behind it, used where the iPhone supports it. A vendor model on the server is the fallback, and only server adds count against each account's monthly limit. The vendor isn't chosen yet, so every check uses the local adapter.
 - **Old data comes along.** The first release imports the earlier app's data from the phone into the account. The update never deletes the old files, so the import can run again.
 - **Email.** Account email, such as password resets, comes from `Capshug <account@capshug.fabiofiorita.com>`. Support is `support@capshug.fabiofiorita.com`. Both go through Resend.
-- **Critical alerts.** The live app ID has Apple's permission for critical alerts. The preview build turns them off, so they are tested on the live app ID through TestFlight.
+- **Critical alerts.** The app ID, which every build shares, has Apple's permission for critical alerts. The preview build turns them off, so they are tested through TestFlight.
 - **Addresses.** Capshug lives at `capshug.fabiofiorita.com`, and development at `dev.capshug.fabiofiorita.com`.

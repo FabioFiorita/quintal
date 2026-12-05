@@ -102,7 +102,6 @@ export function checkPhoneRelease(release: PhoneRelease) {
         env: {
           ...process.env,
           NODE_ENV: "production",
-          APP_VARIANT: "preview",
           EXPO_NO_DOTENV: "1",
           EXPO_NO_TELEMETRY: "1",
           EXPO_OFFLINE: "1",
