@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, FormScreen, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
-import { WithMedicine } from "../medicines/medicine-form.tsx";
+import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../medicines/problems.ts";
 import { howMuchLabel } from "../medicines/wording.ts";
 

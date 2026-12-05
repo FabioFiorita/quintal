@@ -1,6 +1,7 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
+import { useSubscription } from "../subscription/subscription.ts";
 import { pendingInvitationsKey } from "./keys.ts";
 
 export function pendingInvitationsQueryOptions(client: TastikClient, listId: string) {
@@ -10,6 +11,10 @@ export function pendingInvitationsQueryOptions(client: TastikClient, listId: str
   });
 }
 
-export function usePendingInvitations(listId: string, enabled = true) {
-  return useQuery({ ...pendingInvitationsQueryOptions(useTastikClient(), listId), enabled });
+export function usePendingInvitations(listId: string) {
+  const subscribed = useSubscription().data?.active === true;
+  return useQuery({
+    ...pendingInvitationsQueryOptions(useTastikClient(), listId),
+    enabled: subscribed,
+  });
 }

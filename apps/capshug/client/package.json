@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@capshug/contracts": "workspace:*",
+    "@capshug/server": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@tanstack/react-query": "catalog:",
@@ -20,7 +21,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@capshug/server": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "react": "catalog:",

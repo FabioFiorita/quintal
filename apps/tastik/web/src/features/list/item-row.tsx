@@ -1,4 +1,4 @@
-import { useDeleteItem, useUpdateItem } from "@tastik/client";
+import { useDeleteItem, useUpdateItem, type AttachmentBadge as Badge } from "@tastik/client";
 import { limits, stages, type Item } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { ArrowRightIcon, XIcon } from "../../ui/icons.ts";
@@ -8,17 +8,20 @@ import { Button } from "../../ui/shadcn/button.tsx";
 import { Checkbox } from "../../ui/shadcn/checkbox.tsx";
 import { ReorderHandle, ReorderItem } from "../../ui/reorder-list.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
+import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemMenu } from "./item-menu.tsx";
 import { AddedBy } from "../sharing/added-by.tsx";
 
 export function ItemRow({
   item,
+  attachments,
   addedBy,
   hideCheckbox,
   reorderHint,
   onEdit,
 }: {
   item: Item;
+  attachments: Badge | undefined;
   addedBy: string | undefined;
   hideCheckbox: boolean;
   reorderHint?: string;
@@ -73,6 +76,7 @@ export function ItemRow({
           </a>
         )}
       </div>
+      <AttachmentBadge badge={attachments} />
       {item.kind === "stepper" ? (
         <Stepper
           value={item.count}

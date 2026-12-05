@@ -1,4 +1,8 @@
 import {
+  attachmentNameSchema,
+  attachmentSchema,
+  attachmentTypeSchema,
+  type Attachment,
   accountPreferencesSchema,
   createItemSchema,
   createListSchema,
@@ -53,7 +57,7 @@ import {
   type UpdateList,
 } from "@tastik/contracts";
 import type { z } from "zod";
-import type { TastikClient } from "../../../client.ts";
+import type { NewAttachment, TastikClient } from "../../../client.ts";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { localAccount, type LocalAccountOptions } from "@quintal/auth/client/local";
 import { tastikAccount } from "../../account/setup.ts";
@@ -84,7 +88,9 @@ export interface TastikClientSources {
     itemsPerList: number;
     tagsPerList: number;
     searchResults: number;
-    collaboratorsPerList: number;
+    collaboratorsPerList?: number;
+    attachmentBytes?: number;
+    storageBytes?: number;
   };
 }
 
@@ -99,21 +105,33 @@ interface Person {
   readonly emailVerified: boolean;
 }
 
+type StoredAttachment = Attachment & { readonly fileKey: string };
+
 type StoredList = Omit<
   ListDetail,
-  "itemCount" | "doneCount" | "items" | "tags" | "preferences" | "members" | "role" | "shared"
+  | "itemCount"
+  | "doneCount"
+  | "items"
+  | "tags"
+  | "attachments"
+  | "preferences"
+  | "members"
+  | "role"
+  | "shared"
 > & {
   readonly owner: string;
   readonly editors: readonly { readonly id: string; readonly joinedAt: string }[];
   readonly invitations: readonly Invitation[];
   readonly records: readonly ItemRecord[];
   readonly tags: readonly Tag[];
+  readonly attachments: readonly StoredAttachment[];
   readonly preferences: Readonly<Record<string, ListPreferences>>;
 };
 
 export interface LocalTastikWorld {
   lists: StoredList[];
   readonly people: Map<string, Person>;
+  readonly files: Map<string, Blob>;
   readonly newAccountId: () => string;
 }
 
@@ -122,6 +140,7 @@ export function createLocalTastikWorld(): LocalTastikWorld {
   return {
     lists: [],
     people: new Map(),
+    files: new Map(),
     newAccountId: () => `local-${(accounts += 1)}`,
   };
 }
@@ -175,6 +194,8 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   const tagsPerList = options.limits?.tagsPerList ?? limits.tagsPerList;
   const searchResults = options.limits?.searchResults ?? limits.searchResults;
   const collaboratorsPerList = options.limits?.collaboratorsPerList ?? limits.collaboratorsPerList;
+  const attachmentBytes = options.limits?.attachmentBytes ?? limits.attachmentBytes;
+  const storageBytes = options.limits?.storageBytes ?? limits.storageBytes;
   const world = options.world ?? createLocalTastikWorld();
   const preferencesByAccount = new Map<string, AccountPreferences>();
   const nextCall = new Map<Operation, () => Promise<void>>();
@@ -204,6 +225,11 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   }
 
   async function begin(operation: Operation) {
+    await runNext(operation);
+    return signedIn();
+  }
+
+  async function beginListChange(operation: Operation) {
     await runNext(operation);
     const person = signedIn();
     subscription.requireSubscription();
@@ -235,6 +261,38 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     return record ? itemOf(record) : fail(404, "item_not_found");
   }
 
+  function liveAttachments(list: StoredList) {
+    return list.attachments.filter(({ itemId }) =>
+      list.records.some((record) => record.id === itemId),
+    );
+  }
+
+  function storageUsed(ownerId: string) {
+    return world.lists
+      .filter((list) => list.owner === ownerId)
+      .flatMap(liveAttachments)
+      .reduce((total, { size }) => total + size, 0);
+  }
+
+  function ensureRoom(ownerId: string, bytes: number) {
+    if (bytes > 0 && storageUsed(ownerId) + bytes > storageBytes) {
+      fail(409, "storage_limit_exceeded");
+    }
+  }
+
+  function attachmentOf({ fileKey: _fileKey, ...attachment }: StoredAttachment): Attachment {
+    return attachment;
+  }
+
+  function findAttachment(list: StoredList, itemId: string, attachmentId: string) {
+    findItem(list, itemId);
+    return (
+      liveAttachments(list).find(
+        (attachment) => attachment.id === attachmentId && attachment.itemId === itemId,
+      ) ?? fail(404, "attachment_not_found")
+    );
+  }
+
   function members(list: StoredList): Member[] {
     const member = (id: string, role: Member["role"]) => {
       const { email, name } = personOf(id);
@@ -247,11 +305,21 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   }
 
   function detail(me: Person, list: StoredList): ListDetail {
-    const { records, tags, preferences: chosen, owner, editors, invitations, ...settings } = list;
+    const {
+      records,
+      tags,
+      attachments: _attachments,
+      preferences: chosen,
+      owner,
+      editors,
+      invitations,
+      ...settings
+    } = list;
     return counted({
       ...settings,
       role: owner === me.id ? "owner" : "editor",
       shared: editors.length > 0 || invitations.length > 0,
+      attachments: liveAttachments(list).map(attachmentOf),
       items: records.map(itemOf),
       tags: [...tags].sort((a, b) =>
         a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase()),
@@ -267,6 +335,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     const {
       items: _items,
       tags: _tags,
+      attachments: _attachments,
       preferences: _preferences,
       members: _members,
       ...rest
@@ -310,6 +379,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       invitations: [],
       records: [],
       tags: [],
+      attachments: [],
       preferences: {},
     };
     world.lists = [list, ...world.lists];
@@ -394,6 +464,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     async deleteAccount() {
       const me = signedIn();
       await account.methods.deleteAccount();
+      const deleted = world.lists.filter((list) => list.owner === me.id);
       world.lists = world.lists
         .filter((list) => list.owner !== me.id)
         .map((list) => ({
@@ -402,6 +473,12 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
             record.addedBy === me.id ? { ...record, addedBy: null } : record,
           ),
         }));
+      const kept = new Set(
+        world.lists.flatMap((list) => list.attachments.map(({ fileKey }) => fileKey)),
+      );
+      for (const { fileKey } of deleted.flatMap((list) => list.attachments)) {
+        if (!kept.has(fileKey)) world.files.delete(fileKey);
+      }
       world.people.delete(me.id);
       preferencesByAccount.delete(me.id);
     },
@@ -410,6 +487,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       await account.openLink(link);
     },
     subscribe: subscription.subscribe,
+    lapse: subscription.lapse,
     holdNext(operation: Operation) {
       let resolve = () => {};
       const promise = new Promise<void>((done) => {
@@ -438,11 +516,11 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(listDetailSchema, detail(me, findList(me, listId)));
     },
     async createList(input: CreateList) {
-      const me = await begin("createList");
+      const me = await beginListChange("createList");
       return createList(me, input);
     },
     async updateList(listId: string, input: UpdateList) {
-      const me = await begin("updateList");
+      const me = await beginListChange("updateList");
       const list = ownersList(me, listId);
       const changes = parse(updateListSchema, input);
       const updatedAt = now();
@@ -461,13 +539,19 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(listSchema, summary(me, next));
     },
     async duplicateList(listId: string, input: DuplicateList) {
-      const me = await begin("duplicateList");
+      const me = await beginListChange("duplicateList");
       const source = findList(me, listId);
       const { id, name } = parse(duplicateListSchema, input);
       if (ownedCount(me) >= listsPerAccount) fail(409, "list_limit_reached");
       if (world.lists.some((list) => list.id === id)) fail(409, "id_taken");
       const createdAt = now();
       const tagIds = new Map(source.tags.map((tag) => [tag.id, newId()]));
+      const itemIds = new Map(source.records.map((record) => [record.id, newId()]));
+      const copiedFiles = liveAttachments(source);
+      ensureRoom(
+        me.id,
+        copiedFiles.reduce((total, { size }) => total + size, 0),
+      );
       const chosen = source.preferences[me.id];
       const copy: StoredList = {
         ...source,
@@ -482,10 +566,17 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
         tags: source.tags.map((tag) => ({ ...tag, id: tagIds.get(tag.id)! })),
         records: source.records.map((record) => ({
           ...record,
-          id: newId(),
+          id: itemIds.get(record.id)!,
           listId: id,
           addedBy: null,
           tagId: record.tagId === null ? null : (tagIds.get(record.tagId) ?? null),
+        })),
+        attachments: copiedFiles.map((attachment) => ({
+          ...attachment,
+          id: newId(),
+          itemId: itemIds.get(attachment.itemId)!,
+          addedBy: me.id,
+          createdAt,
         })),
       };
       world.lists = [copy, ...world.lists];
@@ -517,16 +608,16 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(accountPreferencesSchema, next);
     },
     async deleteList(listId: string) {
-      const me = await begin("deleteList");
+      const me = await beginListChange("deleteList");
       ownersList(me, listId);
       world.lists = world.lists.filter((list) => list.id !== listId);
     },
     async createItem(listId: string, input: CreateItem) {
-      const me = await begin("createItem");
+      const me = await beginListChange("createItem");
       return createItem(me, listId, input);
     },
     async updateItem(listId: string, itemId: string, input: UpdateItem) {
-      const me = await begin("updateItem");
+      const me = await beginListChange("updateItem");
       const list = findList(me, listId);
       const record = list.records.find((entry) => entry.id === itemId);
       if (!record) fail(404, "item_not_found");
@@ -552,7 +643,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(itemSchema, converted);
     },
     async moveItem(listId: string, itemId: string, input: MoveItem) {
-      const me = await begin("moveItem");
+      const me = await beginListChange("moveItem");
       const list = findList(me, listId);
       const item = findItem(list, itemId);
       const move = parse(moveItemSchema, input);
@@ -568,7 +659,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(listDetailSchema, detail(me, next));
     },
     async duplicateItem(listId: string, itemId: string, input: DuplicateItem) {
-      const me = await begin("duplicateItem");
+      const me = await beginListChange("duplicateItem");
       const list = findList(me, listId);
       const index = list.records.findIndex((record) => record.id === itemId);
       const record = list.records[index];
@@ -593,7 +684,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(itemSchema, copy);
     },
     async bulkItems(listId: string, input: BulkItems) {
-      const me = await begin("bulkItems");
+      const me = await beginListChange("bulkItems");
       const list = findList(me, listId);
       const change = parse(bulkItemsSchema, input);
       if (change.action === "tag") requireTag(list, change.tagId);
@@ -607,7 +698,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(listDetailSchema, detail(me, next));
     },
     async createTag(listId: string, input: CreateTag) {
-      const me = await begin("createTag");
+      const me = await beginListChange("createTag");
       const list = findList(me, listId);
       const { id, name } = parse(createTagSchema, input);
       const replayed = list.tags.find((tag) => tag.id === id);
@@ -622,7 +713,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(tagSchema, tag);
     },
     async renameTag(listId: string, tagId: string, input: RenameTag) {
-      const me = await begin("renameTag");
+      const me = await beginListChange("renameTag");
       const list = findList(me, listId);
       const { name } = parse(renameTagSchema, input);
       requireTag(list, tagId);
@@ -638,7 +729,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(tagSchema, tag);
     },
     async deleteTag(listId: string, tagId: string) {
-      const me = await begin("deleteTag");
+      const me = await beginListChange("deleteTag");
       const list = findList(me, listId);
       requireTag(list, tagId);
       const updatedAt = now();
@@ -691,7 +782,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       });
     },
     async deleteItem(listId: string, itemId: string) {
-      const me = await begin("deleteItem");
+      const me = await beginListChange("deleteItem");
       const list = findList(me, listId);
       findItem(list, itemId);
       replaceList({
@@ -702,7 +793,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     async receivedInvitations(signal?: AbortSignal) {
       stopIfAborted(signal);
-      const me = await begin("receivedInvitations");
+      const me = await beginListChange("receivedInvitations");
       if (!me.emailVerified) return [];
       const email = emailKey(me.email);
       const received = world.lists.flatMap((list) =>
@@ -725,7 +816,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       );
     },
     async acceptInvitation(invitationId: string) {
-      const me = await begin("acceptInvitation");
+      const me = await beginListChange("acceptInvitation");
       const list = invitationFor(me, invitationId);
       if (!me.emailVerified) fail(403, "email_not_verified");
       const joined = canOpen(list, me.id)
@@ -736,11 +827,11 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(listSchema, summary(me, next));
     },
     async declineInvitation(invitationId: string) {
-      const me = await begin("declineInvitation");
+      const me = await beginListChange("declineInvitation");
       replaceList(withoutInvitation(invitationFor(me, invitationId), invitationId));
     },
     async invite(listId: string, input: Invite) {
-      const me = await begin("invite");
+      const me = await beginListChange("invite");
       const list = ownersList(me, listId);
       if (!me.emailVerified) fail(403, "email_not_verified");
       const email = emailKey(parse(inviteSchema, input).email);
@@ -757,11 +848,11 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     async pendingInvitations(listId: string, signal?: AbortSignal) {
       stopIfAborted(signal);
-      const me = await begin("pendingInvitations");
+      const me = await beginListChange("pendingInvitations");
       return checked(invitationsSchema, ownersList(me, listId).invitations);
     },
     async cancelInvitation(listId: string, invitationId: string) {
-      const me = await begin("cancelInvitation");
+      const me = await beginListChange("cancelInvitation");
       const list = ownersList(me, listId);
       if (!list.invitations.some((invitation) => invitation.id === invitationId)) {
         fail(404, "invitation_not_found");
@@ -769,7 +860,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       replaceList(withoutInvitation(list, invitationId));
     },
     async removeCollaborator(listId: string, accountId: string) {
-      const me = await begin("removeCollaborator");
+      const me = await beginListChange("removeCollaborator");
       const list = ownersList(me, listId);
       if (!list.editors.some((editor) => editor.id === accountId)) {
         fail(404, "collaborator_not_found");
@@ -777,15 +868,71 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       replaceList(withoutEditors(list, (editor) => editor === accountId));
     },
     async leaveList(listId: string) {
-      const me = await begin("leaveList");
+      const me = await beginListChange("leaveList");
       const list = findList(me, listId);
       if (list.owner === me.id) fail(403, "forbidden");
       replaceList(withoutEditors(list, (editor) => editor === me.id));
     },
     async stopSharing(listId: string) {
-      const me = await begin("stopSharing");
+      const me = await beginListChange("stopSharing");
       const list = ownersList(me, listId);
       replaceList({ ...withoutEditors(list, (accountId) => accountId !== me.id), invitations: [] });
+    },
+    async addAttachment(listId: string, itemId: string, input: NewAttachment) {
+      const me = await beginListChange("addAttachment");
+      const name = parse(attachmentNameSchema, input.name);
+      const type = attachmentTypeSchema.parse(input.file.type);
+      if (input.file.size > attachmentBytes) fail(413, "file_too_large");
+      const list = findList(me, listId);
+      findItem(list, itemId);
+      const existing = world.lists
+        .flatMap((entry) => entry.attachments)
+        .find((attachment) => attachment.id === input.id);
+      if (existing) {
+        if (existing.itemId !== itemId) fail(409, "id_taken");
+        return checked(attachmentSchema, attachmentOf(existing));
+      }
+      ensureRoom(list.owner, input.file.size);
+      const createdAt = now();
+      const attachment: StoredAttachment = {
+        id: input.id,
+        itemId,
+        name,
+        type,
+        size: input.file.size,
+        addedBy: me.id,
+        createdAt,
+        fileKey: input.id,
+      };
+      world.files.set(attachment.fileKey, new Blob([input.file], { type }));
+      replaceList({
+        ...list,
+        updatedAt: createdAt,
+        attachments: [...list.attachments, attachment],
+      });
+      return checked(attachmentSchema, attachmentOf(attachment));
+    },
+    async attachmentFile(
+      listId: string,
+      itemId: string,
+      attachmentId: string,
+      signal?: AbortSignal,
+    ) {
+      stopIfAborted(signal);
+      const me = await begin("attachmentFile");
+      stopIfAborted(signal);
+      const { fileKey } = findAttachment(findList(me, listId), itemId, attachmentId);
+      return world.files.get(fileKey) ?? fail(404, "attachment_not_found");
+    },
+    async deleteAttachment(listId: string, itemId: string, attachmentId: string) {
+      const me = await beginListChange("deleteAttachment");
+      const list = findList(me, listId);
+      findAttachment(list, itemId, attachmentId);
+      replaceList({
+        ...list,
+        updatedAt: now(),
+        attachments: list.attachments.filter((attachment) => attachment.id !== attachmentId),
+      });
     },
   } satisfies TastikClient & {
     holdNext(operation: Operation): () => void;
@@ -793,6 +940,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     lastEmail: typeof account.lastEmail;
     openLink: (link: string) => Promise<void>;
     subscribe(): void;
+    lapse(): void;
   };
 }
 

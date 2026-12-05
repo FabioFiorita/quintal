@@ -71,19 +71,26 @@ export interface AccountFetchOptions {
   readonly appOrigin?: string;
 }
 
-export function accountFetch({
-  fetch: send = fetch,
+export function accountRequest({
   session,
   appOrigin,
-}: AccountFetchOptions): typeof fetch {
-  if (!session) return (input, init) => send(input, init);
-  return async (input, init) => {
+}: Omit<AccountFetchOptions, "fetch">): (init: RequestInit) => Promise<RequestInit> {
+  if (!session) return async (init) => init;
+  return async (init) => {
     const token = await session.get();
-    const headers = new Headers(init?.headers);
+    const headers = new Headers(init.headers);
     if (token) headers.set("authorization", `Bearer ${token}`);
     if (appOrigin) headers.set(appOriginHeader, appOrigin);
-    return send(input, { ...init, headers, credentials: "omit" });
+    return { ...init, headers, credentials: "omit" };
   };
+}
+
+export function accountFetch({
+  fetch: send = fetch,
+  ...account
+}: AccountFetchOptions): typeof fetch {
+  const authorize = accountRequest(account);
+  return async (input, init) => send(input, await authorize(init ?? {}));
 }
 
 export interface HttpAccountOptions {

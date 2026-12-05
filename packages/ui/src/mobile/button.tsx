@@ -14,10 +14,10 @@ const kinds = {
 
 export function Button({
   label,
+  accessibilityLabel,
   onPress,
   kind = "primary",
   disabled = false,
-  accessibilityLabel,
 }: {
   label: string;
   accessibilityLabel?: string;

@@ -106,6 +106,24 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
     expect((await items())[0]?.name).toBe("Whole milk");
   });
 
+  test("forgets the change elsewhere once the editor closes", async () => {
+    const { client, listId, items } = await openList([
+      { name: "Groceries", kind: "simple", items: [{ name: "Milk" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Milk" }).click();
+    await field("Item name").fill("Oat milk");
+    const [milk] = await items();
+    await client.updateItem(listId, milk?.id ?? "", { name: "Whole milk", version: milk?.version });
+    await save();
+    const note = dialog().getByText("This item changed elsewhere. Review it and save again.");
+    await expect.element(note).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Edit Whole milk" }).click();
+    await expect.element(field("Item name")).toHaveValue("Whole milk");
+    await expect.element(note).not.toBeInTheDocument();
+  });
+
   test("keeps the editor open and empty with Create another", async () => {
     const { items } = await openList([{ name: "Packing", kind: "simple" }]);
     await page.getByRole("button", { name: "More details" }).click();

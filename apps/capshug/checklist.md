@@ -180,10 +180,11 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ADD-8 Forms and units
 
-- Does: Capsule, pill, liquid (mL), injection, inhaler (puffs), patch, suppository, drops, spray, cream and powder (g). The unit follows the form.
+- Does: Capsule, pill, liquid (mL), injection, inhaler (puffs), patch, suppository, drops, spray, cream and powder (g). The unit follows the form, except an injection, which counts injections by default or units (UI in Portuguese) for insulin.
 - Surfaces: ios, server
-- Check: server: POST each form → stored with its unit.
+- Check: server: POST each form with each unit it allows → stored with that unit; a unit the form doesn't allow → 400.
   - phone: choose Liquid → the dose field says mL.
+  - phone: choose Injection, then Units → the dose and stock fields say units, and Today, the pack, Refill and Correct stock read in units.
 
 ### ADD-9 Color
 
@@ -381,7 +382,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### TOD-7 Very late: take or use the next dose
 
-- Does: After 90% of the gap to the next dose, Take offers "Take anyway" or "Skip and use next dose".
+- Does: After 90% of the gap to the next dose, Take offers "Take anyway" or "Skip and use next dose". A dose whose next one is further away, such as a weekly dose the morning after, is taken straight away.
 - Surfaces: ios
 - Check: phone: every 8 hours, at 7 h 30 min late → both choices; "Skip and use next dose" → skipped.
 
@@ -411,9 +412,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### TOD-12 Undo
 
-- Does: After Take, Took all or Skip, an Undo button returns the doses to pending for a few seconds.
+- Does: After Take, Took all or Skip, an Undo button returns the doses to pending for about 10 seconds, then goes away by itself.
 - Surfaces: ios, server
-- Check: phone: Took all → Undo → all four pending again, and stock is restored.
+- Check: phone: Took all → Undo → all four pending again, and stock is restored; Take and wait on Today → the Undo bar goes after about 10 seconds.
 
 ### TOD-13 A dose taken anywhere shows everywhere
 

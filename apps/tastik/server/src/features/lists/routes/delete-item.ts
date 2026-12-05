@@ -18,6 +18,6 @@ const route = createRoute({
 
 export const deleteItemRoute = listRoutes().openapi(route, async (context) => {
   const { listId, itemId } = context.req.valid("param");
-  await deleteItem(await listsContext(context), listId, itemId);
+  await deleteItem(await listsContext(context, "change"), listId, itemId);
   return context.body(null, 204);
 });

@@ -5,6 +5,9 @@ import { misplacedModulesIn, releaseProblem } from "./vite-check-production.ts";
 const integration = (path: string) =>
   fileURLToPath(new URL(`./src/integrations/${path}`, import.meta.url));
 const localAnalytics = integration("analytics/local.ts");
+const localErrors = fileURLToPath(
+  import.meta.resolve("@quintal/integrations/error-reporting/local"),
+);
 const localPurchases = integration("purchases/local.ts");
 const postHogAnalytics = integration("analytics/posthog.ts");
 const postHogErrors = integration("error-reporting/posthog.ts");
@@ -65,6 +68,7 @@ describe("the release build check", () => {
     expect(misplacedModulesIn(chunk(localAnalytics, postHogAnalytics), {})).toEqual([
       localAnalytics,
     ]);
+    expect(misplacedModulesIn(chunk(localErrors, postHogErrors), {})).toEqual([localErrors]);
     expect(
       misplacedModulesIn(chunk(localAnalytics), { VITE_TASTIK_INTEGRATIONS: "local" }),
     ).toEqual([]);
@@ -72,7 +76,7 @@ describe("the release build check", () => {
 
   it("finds PostHog or the local purchases in a development bundle", () => {
     const development = { VITE_TASTIK_INTEGRATIONS: "development" };
-    expect(misplacedModulesIn(chunk(localAnalytics), development)).toEqual([]);
+    expect(misplacedModulesIn(chunk(localAnalytics, localErrors), development)).toEqual([]);
     expect(
       misplacedModulesIn(chunk(localAnalytics, postHogAnalytics, postHogErrors), development),
     ).toEqual([postHogAnalytics, postHogErrors]);

@@ -1,7 +1,8 @@
 import {
+  doseUnits,
   medicineForms,
   timeZoneHeader,
-  unitForForm,
+  unitsForForm,
   type CreateMedicine,
   type Medicine,
   type ScheduleInput,
@@ -171,12 +172,53 @@ test("ADD-7: one request saves the medicine, all of a day's times in one block, 
   ]);
 });
 
-test("ADD-8: each form is stored with its unit", async () => {
+test("ADD-8: a medicine is stored with each unit its form allows, the first by default", async () => {
   const token = await signUp();
+  const choices = medicineForms.flatMap((form) =>
+    unitsForForm[form].map((unit) => ({ form, unit })),
+  );
+  for (const { form, unit } of choices) {
+    await create(token, medicine({ name: `${form} ${unit}`, form, unit }));
+  }
   for (const form of medicineForms) await create(token, medicine({ name: form, form }));
-  const units = Object.fromEntries((await list(token)).map(({ form, unit }) => [form, unit]));
-  expect(units).toEqual(unitForForm);
-  expect(units).toMatchObject({ liquid: "ml", inhaler: "puff", cream: "g", powder: "g" });
+  const stored = (await list(token)).map(({ name, form, unit }) => ({ name, form, unit }));
+  expect(stored).toEqual(
+    expect.arrayContaining([
+      ...choices.map(({ form, unit }) => ({ name: `${form} ${unit}`, form, unit })),
+      ...medicineForms.map((form) => ({ name: form, form, unit: unitsForForm[form][0] })),
+    ]),
+  );
+  expect(new Set(stored.map(({ unit }) => unit))).toEqual(new Set(doseUnits));
+  expect(stored).toEqual(
+    expect.arrayContaining([
+      { name: "injection", form: "injection", unit: "count" },
+      { name: "injection iu", form: "injection", unit: "iu" },
+      { name: "liquid", form: "liquid", unit: "ml" },
+    ]),
+  );
+});
+
+test("ADD-8: a unit the form doesn't allow is refused, on create and on an edit of the unit alone", async () => {
+  const token = await signUp();
+  for (const input of [
+    medicine({ form: "pill", unit: "iu" }),
+    medicine({ form: "liquid", unit: "count" }),
+  ]) {
+    const refused = await call(token, "POST", "/medicines", input, { [timeZoneHeader]: saoPaulo });
+    expect(await errorOf(refused)).toEqual({ status: 400, error: "invalid_input" });
+  }
+  expect(await server.rowsIn("medicines")).toBe(0);
+
+  const pill = await create(token, medicine());
+  const unitOnly = await call(token, "PATCH", `/medicines/${pill.id}`, { version: 1, unit: "iu" });
+  expect(await errorOf(unitOnly)).toEqual({ status: 400, error: "invalid_input" });
+  const both = await call(token, "PATCH", `/medicines/${pill.id}`, {
+    version: 1,
+    form: "cream",
+    unit: "iu",
+  });
+  expect(await errorOf(both)).toEqual({ status: 400, error: "invalid_input" });
+  expect(await list(token)).toEqual([pill]);
 });
 
 test("sending the same create twice returns the medicine made first", async () => {

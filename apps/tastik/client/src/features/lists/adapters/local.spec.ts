@@ -7,17 +7,29 @@ import { moveItemMutationOptions } from "../move-item.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
 import { TastikApiError } from "../../../errors.ts";
 import { localPassword } from "@quintal/auth/client/local";
-import { createLocalTastikClient, createLocalTastikWorld } from "./local.ts";
+import {
+  createLocalTastikClient,
+  createLocalTastikWorld,
+  type LocalTastikClient,
+} from "./local.ts";
 import { testTastikSharing } from "./sharing-testing.ts";
+import { testAttachments } from "./attachments-testing.ts";
 import { testTastikClient } from "./testing.ts";
 
 testTastikClient("in-memory client", createLocalTastikClient);
+testAttachments("in-memory attachments", createLocalTastikClient);
 
 testTastikSharing("in-memory clients sharing one world", (sources) => {
   const world = createLocalTastikWorld();
+  const people: LocalTastikClient[] = [];
   return {
     async person(account, name) {
-      return createLocalTastikClient({ ...sources, world, account, name });
+      const client = createLocalTastikClient({ ...sources, world, account, name });
+      people.push(client);
+      return client;
+    },
+    async lapse(person) {
+      people.find((client) => client === person)?.lapse();
     },
     async unverified(email) {
       const client = createLocalTastikClient({ ...sources, world, account: null });
