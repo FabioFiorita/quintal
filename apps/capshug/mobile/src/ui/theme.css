@@ -13,6 +13,7 @@
       --card: #ffffff;
       --primary: #6d3be6;
       --primary-foreground: #ffffff;
+      --selected: #6d3be6;
       --accent: #ff6f61;
       --muted: #f1ecfa;
       --muted-foreground: #6b6385;
@@ -43,6 +44,7 @@
       --card: #1e1730;
       --primary: #6d3be6;
       --primary-foreground: #ffffff;
+      --selected: #bba4ff;
       --accent: #ff8e80;
       --muted: #251e39;
       --muted-foreground: #a79dc2;
@@ -76,6 +78,7 @@
   --color-card: var(--card);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-selected: var(--selected);
   --color-accent: var(--accent);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
