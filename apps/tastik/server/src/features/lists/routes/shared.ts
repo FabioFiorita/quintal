@@ -1,6 +1,7 @@
 import {
   apiErrorSchema,
   apiErrorWithAiSchema,
+  hasThumbnail,
   itemFields,
   newAccountPreferences,
   newItemDefaults,
@@ -170,7 +171,7 @@ export async function attachmentsContext(
     ...storageContext(context),
     files: context.env.files,
     thumbnails: context.env.thumbnails,
-    thumbnailBytes: context.env.limits.thumbnailBytes,
+    hasThumbnail: (attachment) => hasThumbnail(attachment, context.env.limits.thumbnailBytes),
     accountId,
     now: context.env.now,
   };

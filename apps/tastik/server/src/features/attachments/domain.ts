@@ -1,4 +1,3 @@
-import { hasThumbnail } from "@tastik/contracts";
 import { ListsError } from "../lists/domain.ts";
 
 export interface Attachment {
@@ -65,7 +64,7 @@ export interface StorageContext {
 export interface AttachmentsContext extends StorageContext {
   files: FileStore;
   thumbnails: Thumbnailer;
-  thumbnailBytes: number;
+  hasThumbnail(attachment: Pick<Attachment, "type" | "size">): boolean;
   accountId: string;
   now(): string;
 }
@@ -190,7 +189,7 @@ export async function attachmentThumbnail(
   attachmentId: string,
 ): Promise<StoredFile> {
   const record = await liveAttachment(context, listId, itemId, attachmentId);
-  if (!hasThumbnail(record, context.thumbnailBytes)) throw new ListsError("attachment_not_found");
+  if (!context.hasThumbnail(record)) throw new ListsError("attachment_not_found");
   const key = thumbnailKeyFor(record.fileKey);
   const kept = await context.files.get(key);
   if (kept) return kept;
