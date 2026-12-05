@@ -260,7 +260,9 @@ function ListCanvas({ listId }: { listId: string }) {
           </div>
         )}
         {showTotal ? (
-          <p className="mx-4 flex items-baseline justify-between pt-4 font-heading text-xl font-semibold">
+          <p
+            className={`mx-4 flex items-baseline justify-between pt-4 font-heading text-xl font-semibold ${pool.length === 0 ? "border-t" : ""}`}
+          >
             <span>{t("try.total")}</span>
             <RollingNumber value={total} text={number(total)} className="text-primary" />
           </p>

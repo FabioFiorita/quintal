@@ -240,6 +240,21 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     expect(linesAboveTotal()).toEqual([true, "1px", "0px"]);
   });
 
+  test("keeps the line above Total when every item is hidden", async () => {
+    const { client, listId } = await openList([
+      {
+        name: "Trip costs",
+        kind: "calculator",
+        items: [{ name: "Flat", amount: 420, done: true }],
+      },
+    ]);
+    await client.updateListPreferences(listId, { showCompleted: false });
+    await expect.element(page.getByText("Flat")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Total")).toBeVisible();
+    const total = page.getByText("Total").element().parentElement;
+    expect(total && getComputedStyle(total).borderTopWidth).toBe("1px");
+  });
+
   test("hides completed items and sorts the rest, for this person", async () => {
     const { client, listId } = await openList([
       {

@@ -122,7 +122,7 @@ on the development deployment.
 
 `subscription <app-store|web> <email>` gives one account a renewing store
 subscription in the server's local RevenueCat. Create the account or sign in to
-it on this run's server first. Account then shows Manage subscription: the
+it on this run's server first. Account's Subscription tab then shows Manage: the
 App Store's subscriptions page for `app-store`, RevenueCat's portal for `web`.
 Delete account warns that the subscription keeps renewing. `off` removes these
 subscriptions too.
@@ -147,7 +147,7 @@ then open `/app/connect?response_type=code&client_id=<id>&redirect_uri=<encoded
 callback>&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=<any>&resource=http%3A%2F%2Ftastik.test%2Fapi%2Fmcp`.
 The test app answers as `http://tastik.test`, so `resource` names that origin.
 Allow sends the browser to the callback, so listen on that port with a small HTTP
-server to read the `code`. Account lists the assistant only after the code is
+server to read the `code`. Account's Assistants tab lists the assistant only after the code is
 exchanged at `<run url>/api/oauth/token` (`grant_type=authorization_code`,
 `code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk`, the same
 `redirect_uri`, `client_id` and `resource`). Its access token then answers on

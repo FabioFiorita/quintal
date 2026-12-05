@@ -316,8 +316,9 @@ function SecurityPanel() {
 
 function SubscriptionPanel() {
   const { t } = useLanguage();
-  const active = useSubscription().data?.active ?? false;
+  const active = useSubscription().data?.active;
   const manageUrl = useSubscriptionManagement().data?.url ?? null;
+  if (active === undefined) return null;
   let row: ReactNode;
   if (!active) {
     row = (
