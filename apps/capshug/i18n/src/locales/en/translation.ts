@@ -32,6 +32,12 @@ export default {
   "account.unverified": "Confirm your email with the link Capshug sent you.",
   "account.verified": "Your email is confirmed.",
   "account.rate": "Rate Capshug",
+  "account.help": "Help and feedback",
+  "account.contactSupport": "Contact support",
+  "account.share": "Share Capshug",
+  "account.shareMessage": "Capshug reminds me to take my medicines. Try it: {{url}}",
+  "account.privacy": "Privacy",
+  "account.systemSettings": "System Settings",
   "deleteAccount.action": "Delete account",
   "deleteAccount.confirm": "Delete your account?",
   "deleteAccount.detail":
@@ -593,4 +599,82 @@ export default {
   "archived.restore": "Restore",
   "archived.restoreName": "Restore {{name}}",
   "archived.offline": "You're offline. Restoring a medicine needs a connection.",
+  "aiNotice.title": "Before Capshug reads it",
+  "aiNotice.detail":
+    "Capshug sends your photo or text to its AI provider only to fill in the medicine's details. The photo is deleted right after it's read and never used to train AI.",
+  "aiNotice.privacy": "Privacy Policy",
+  "aiNotice.continue": "Continue",
+  "privacy.title": "Privacy Policy",
+  "privacy.updated": "Updated December 5, 2026",
+  "privacy.intro":
+    "This policy explains what Capshug keeps about you, why, and what you can do about it. It follows Brazil's data protection law, the LGPD.",
+  "privacy.who.title": "Who is responsible",
+  "privacy.who.1":
+    "Fábio Fiorita makes Capshug and is responsible for your data. Write to {{email}} about anything in this policy.",
+  "privacy.server.title": "What the server keeps",
+  "privacy.server.1":
+    "Your medicines, schedules, dose history, refills and account are stored on Capshug's server at {{server}}, so they sync between your devices and reminders arrive on time.",
+  "privacy.server.2":
+    "Your account is your email address and a password. The server keeps the password only in a scrambled form that can't be turned back into it. If you turn on two-step sign-in, it also keeps that key and your backup codes, encrypted.",
+  "privacy.server.3":
+    "Medicines and doses are health information, which the LGPD treats as sensitive. Capshug uses them only to remind you, show your history and reports, and keep track of your stock. They're never sold or used for advertising.",
+  "privacy.server.4":
+    "For each phone you sign in on, the server keeps a sign-in record with its IP address and system, to protect your account, plus the phone's notification address and time zone, so reminders reach it at the right hour. Signing out deletes them.",
+  "privacy.reminders.title": "Reminders",
+  "privacy.reminders.1":
+    "The server sends reminders through Expo's push service and Apple's notification service. A reminder includes the medicine's name, so you know what to take.",
+  "privacy.ai.title": "Adding medicines with AI",
+  "privacy.ai.1":
+    "When you add a medicine from a photo, by speaking or by describing it, Capshug sends that photo or text to its AI provider only to fill in the medicine's details for you to check.",
+  "privacy.ai.2":
+    "The photo is deleted right after it's read. Neither photos nor text are kept or used to train AI.",
+  "privacy.ai.3":
+    "When you speak, your phone's own speech recognition turns it into text before Capshug sees it.",
+  "privacy.analytics.title": "Analytics and crash reports",
+  "privacy.analytics.1":
+    "Capshug counts which screens are opened and records crashes through PostHog, to improve the app. These records are tied only to a random ID on your phone, never to your account or email.",
+  "privacy.analytics.2":
+    "They never carry medicine names, doses, your onboarding answers or other health details. They record which screen or step you opened, its language and which plan you chose. A crash records the error and your phone's system.",
+  "privacy.analytics.3": "No profile of you is built for advertising.",
+  "privacy.services.title": "Services that handle data",
+  "privacy.services.1":
+    "Cloudflare runs the server and stores your account and medicines. Resend sends account emails and handles support email. Expo and Apple deliver reminders. PostHog stores analytics and crash reports, in the United States. RevenueCat keeps track of your subscription with your account's ID and what you bought, never your medicines. The App Store handles payment.",
+  "privacy.rights.title": "Your rights",
+  "privacy.rights.1":
+    "Under the LGPD, you can ask what data about you exists, get a copy, correct it or have it deleted. Write to {{email}}.",
+  "privacy.rights.2":
+    "To delete your account at any time, choose Delete account in Account. Your account and every medicine, dose and refill in it are deleted.",
+  "privacy.changes.title": "Changes",
+  "privacy.changes.1": "When this policy changes, the date at the top changes too.",
+  "terms.title": "Terms of Use",
+  "terms.updated": "Updated December 5, 2026",
+  "terms.intro": "These terms cover using Capshug on your phone and its server.",
+  "terms.what.title": "What Capshug is",
+  "terms.what.1":
+    "Capshug reminds you to take your medicines and keeps track of what you took. Features and prices can change.",
+  "terms.medical.title": "Not medical advice",
+  "terms.medical.1":
+    "Capshug doesn't give medical advice. Follow your doctor's or pharmacist's directions, and check every detail the AI fills in before you save a medicine.",
+  "terms.medical.2":
+    "A reminder can arrive late or not at all, for example when your phone is off or offline. Don't rely on Capshug alone for a dose you can't miss.",
+  "terms.data.title": "Your data",
+  "terms.data.1":
+    "The Privacy Policy explains what Capshug keeps on its server, what it sends to its AI provider when you add a medicine with AI, and what its analytics record.",
+  "terms.account.title": "Your account",
+  "terms.account.1":
+    "Keep your password to yourself and your inbox safe. Anyone with either can get into your account. Your medicines are yours, and Capshug stores them only to remind you and show them to you.",
+  "terms.subscription.title": "Subscription",
+  "terms.subscription.1":
+    "Capshug needs a subscription. The App Store sets the final price where you live and handles payment, renewal, the free trial and refunds. You can cancel at any time in the App Store's subscription settings.",
+  "terms.fair.title": "Fair use",
+  "terms.fair.1":
+    "Each account can read a limited number of photos and descriptions with AI each month. Past that, Capshug asks you to wait or to add medicines by hand. Don't try to break Capshug or overload it. An account that does may be closed.",
+  "terms.warranty.title": "No warranty",
+  "terms.warranty.1":
+    "Capshug is provided as it is. Fábio Fiorita isn't liable for losses from using it, except where the law doesn't allow that limit.",
+  "terms.law.title": "Law",
+  "terms.law.1":
+    "These terms follow the laws of Brazil. If you live elsewhere, the consumer protections where you live still apply.",
+  "terms.contact.title": "Contact",
+  "terms.contact.1": "Questions about these terms: {{email}}.",
 } as const;

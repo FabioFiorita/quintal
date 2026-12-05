@@ -9,10 +9,11 @@ import {
   useTurnOffTwoFactor,
 } from "@capshug/client";
 import { useRouter } from "expo-router";
-import { Linking, View } from "react-native";
+import { Linking, Share, View } from "react-native";
 import { Button, Text, useLanguage } from "../../ui/index.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { writeReviewUrl } from "../../store-listing.ts";
+import { supportMailUrl } from "../../addresses.ts";
+import { appStoreUrl, writeReviewUrl } from "../../store-listing.ts";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useSignOutEverywhereHere, useSignOutHere } from "../reminders/device.ts";
 import { RemindersSection } from "../reminders/settings.tsx";
@@ -33,14 +34,47 @@ function ArchivedMedicinesRow() {
   );
 }
 
-function RateRow() {
+function HelpSection() {
   const { t } = useLanguage();
   return (
-    <Button
-      kind="secondary"
-      label={t("account.rate")}
-      onPress={() => void Linking.openURL(writeReviewUrl)}
-    />
+    <View className="gap-3">
+      <Text variant="heading">{t("account.help")}</Text>
+      <Button
+        kind="secondary"
+        label={t("account.contactSupport")}
+        onPress={() => void Linking.openURL(supportMailUrl)}
+      />
+      <Button
+        kind="secondary"
+        label={t("account.rate")}
+        onPress={() => void Linking.openURL(writeReviewUrl)}
+      />
+      <Button
+        kind="secondary"
+        label={t("account.share")}
+        onPress={() =>
+          void Share.share({ message: t("account.shareMessage", { url: appStoreUrl }) })
+        }
+      />
+    </View>
+  );
+}
+
+function PrivacySection() {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const { notifications } = useIntegrations();
+  return (
+    <View className="gap-3">
+      <Text variant="heading">{t("account.privacy")}</Text>
+      <Button kind="secondary" label={t("privacy.title")} onPress={() => router.push("/privacy")} />
+      <Button kind="secondary" label={t("terms.title")} onPress={() => router.push("/terms")} />
+      <Button
+        kind="secondary"
+        label={t("account.systemSettings")}
+        onPress={() => void notifications.openSystemSettings()}
+      />
+    </View>
   );
 }
 
@@ -77,8 +111,9 @@ export function AccountScreen() {
         <>
           <SubscriptionRow subscription={subscription} />
           <ArchivedMedicinesRow />
-          <RateRow />
           <RemindersSection />
+          <HelpSection />
+          <PrivacySection />
         </>
       }
       footer={devTools ? <devTools.Section /> : null}

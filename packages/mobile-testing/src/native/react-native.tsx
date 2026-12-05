@@ -273,3 +273,9 @@ export const DevSettings = {
 export const Linking = {
   openURL: async (url: string) => url,
 };
+
+export const Share = {
+  share: async (_content: { message: string; url?: string; title?: string }) => ({
+    action: "sharedAction" as const,
+  }),
+};

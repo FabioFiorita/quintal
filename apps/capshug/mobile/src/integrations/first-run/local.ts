@@ -1,7 +1,11 @@
 import type { FirstRun } from "./first-run.ts";
 
-export function createLocalFirstRun({ onboarded = false }: { onboarded?: boolean } = {}) {
+export function createLocalFirstRun({
+  onboarded = false,
+  aiNoticeSeen = false,
+}: { onboarded?: boolean; aiNoticeSeen?: boolean } = {}) {
   let seen = onboarded;
+  let noticed = aiNoticeSeen;
   const firstRun: FirstRun = {
     onboarded: async () => seen,
     markOnboarded: async () => {
@@ -10,6 +14,10 @@ export function createLocalFirstRun({ onboarded = false }: { onboarded?: boolean
     forget: async () => {
       seen = false;
     },
+    aiNoticeSeen: async () => noticed,
+    markAiNoticeSeen: async () => {
+      noticed = true;
+    },
   };
-  return { firstRun, onboarded: () => seen };
+  return { firstRun, onboarded: () => seen, aiNoticeSeen: () => noticed };
 }

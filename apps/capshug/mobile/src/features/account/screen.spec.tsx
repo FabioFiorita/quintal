@@ -1,6 +1,7 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { Linking } from "react-native";
+import { translator } from "@capshug/i18n";
+import { Linking, Share } from "react-native";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import AccountRoute from "../../app/account.tsx";
@@ -111,4 +112,33 @@ describe("Capshug's account route", () => {
     ]);
     openURL.mockRestore();
   });
+
+  test.each(["en", "pt-BR"] as const)(
+    "SET-5 and SET-6: each help and privacy row opens its target (%s)",
+    async (locale) => {
+      const t = translator(locale);
+      const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+      const share = vi.spyOn(Share, "share");
+      const { notifications } = await show(<AccountRoute />, { locale });
+      const row = (name: string) => page.getByRole("button", { name, exact: true });
+      await expect.element(page.getByRole("heading", { name: t("account.help") })).toBeVisible();
+      await expect.element(page.getByRole("heading", { name: t("account.privacy") })).toBeVisible();
+
+      await row(t("account.contactSupport")).click();
+      expect(openURL).toHaveBeenLastCalledWith("mailto:support@capshug.fabiofiorita.com");
+      await row(t("account.share")).click();
+      expect(share).toHaveBeenCalledWith({
+        message: t("account.shareMessage", { url: "https://apps.apple.com/app/id1580757092" }),
+      });
+      expect(share.mock.calls[0]?.[0].message).toContain("https://apps.apple.com/app/id1580757092");
+      await row(t("account.systemSettings")).click();
+      expect(notifications.settingsOpened()).toBe(1);
+      await row(t("privacy.title")).click();
+      await row(t("terms.title")).click();
+      expect(routerNavigations()).toEqual(["/privacy", "/terms"]);
+
+      openURL.mockRestore();
+      share.mockRestore();
+    },
+  );
 });

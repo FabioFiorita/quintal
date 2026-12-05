@@ -16,6 +16,7 @@ import {
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
+import { useAiNotice } from "./notice.ts";
 import { startReview, type Review, type ReviewedMedicine } from "./drafts.ts";
 import { readingProblem, speechProblem } from "./problems.ts";
 import { DraftReview } from "./review.tsx";
@@ -29,6 +30,7 @@ export function AiAddScreen() {
   const { speech, photos } = useIntegrations();
   const dictation = useDictation(speech, locale);
   const draftMedicines = useDraftMedicines();
+  const afterNotice = useAiNotice();
   const [sentence, setSentence] = useState("");
   const [notice, setNotice] = useState<string>();
   const [review, setReview] = useState<Review | null>(null);
@@ -111,13 +113,13 @@ export function AiAddScreen() {
           kind={typed === "" && !blocked ? "primary" : "secondary"}
           label={t("aiAdd.takePhoto")}
           disabled={reading}
-          onPress={() => void pickPhoto("camera")}
+          onPress={() => void afterNotice(() => void pickPhoto("camera"))}
         />
         <Button
           kind="secondary"
           label={t("aiAdd.choosePhoto")}
           disabled={reading}
-          onPress={() => void pickPhoto("library")}
+          onPress={() => void afterNotice(() => void pickPhoto("library"))}
         />
       </View>
       <View className="gap-3">
@@ -150,7 +152,7 @@ export function AiAddScreen() {
           kind={typed === "" ? "secondary" : "primary"}
           label={t("aiAdd.continue")}
           disabled={reading || typed === ""}
-          onPress={() => read({ text: typed })}
+          onPress={() => void afterNotice(() => read({ text: typed }))}
         />
       </View>
       {reading ? <Text variant="quiet">{t("aiAdd.reading")}</Text> : null}
