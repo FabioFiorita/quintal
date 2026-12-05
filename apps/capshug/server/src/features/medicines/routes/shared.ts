@@ -28,6 +28,7 @@ import {
 import type { MedicineCatalog } from "../../../integrations/catalog/catalog.pure.ts";
 import type { PushSender } from "../../../integrations/push/messages.ts";
 import type { AchievementStore } from "../../achievements/domain.ts";
+import type { ImportStore } from "../../imports/domain.ts";
 import { createDosesContext, type DoseStore, type DosesContext } from "../../doses/domain.ts";
 import type { ReminderStore } from "../../reminders/domain.ts";
 import { MedicinesError, type MedicineStore } from "../domain.ts";
@@ -37,6 +38,7 @@ export interface MedicinesDependencies extends SubscriptionsDependencies, Signed
   doses: DoseStore;
   reminders: ReminderStore;
   achievements: AchievementStore<Badge>;
+  imports: ImportStore<Badge>;
   push: PushSender;
   catalog: MedicineCatalog;
   now: () => string;

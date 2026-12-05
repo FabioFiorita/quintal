@@ -5,6 +5,7 @@ import {
   type DoseChanges,
   type Medicine,
   type RegisterDevice,
+  type ReminderPreferences,
   type ScheduleInput,
   type Today,
 } from "@capshug/contracts";
@@ -590,6 +591,102 @@ test("REM-13: a course ending tomorrow sends one course_end push the day before"
   await runAt("2026-12-04T13:20:00.000Z");
   await runAt("2026-12-05T13:00:00.000Z");
   expect(sent().filter(({ kind }) => kind === "course_end")).toEqual([]);
+});
+
+describe("SET-3: the low-stock alert switch", () => {
+  const tenAm = "2026-12-04T13:00:00.000Z";
+
+  function switchLowStock(token: string, lowStockAlerts: boolean, timeZone?: string) {
+    return server.fetch(`${testOrigin}/api/reminders/preferences`, {
+      method: "PATCH",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+        ...(timeZone === undefined ? {} : { [timeZoneHeader]: timeZone }),
+      },
+      body: JSON.stringify({ lowStockAlerts }),
+    });
+  }
+
+  async function preferences(token: string) {
+    const response = await call(token, "GET", "/reminders/preferences");
+    expect(response.status).toBe(200);
+    return (await response.json()) as ReminderPreferences;
+  }
+
+  test("switched off, the 10:00 pass sends no low-stock push but still the course_end one; switched on, it comes back the next day", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana", { stock: 5, schedules: [daily(["21:00"])] });
+    await create(ana.token, "Amoxicilina", {
+      schedules: [daily(["21:00"])],
+      courseEndsAt: "2026-12-06T03:00:00.000Z",
+    });
+    await register(ana.token);
+    expect(await preferences(ana.token)).toEqual({ lowStockAlerts: true });
+
+    const off = await switchLowStock(ana.token, false);
+    expect(off.status).toBe(200);
+    expect(await off.json()).toEqual({ lowStockAlerts: false });
+    expect(await preferences(ana.token)).toEqual({ lowStockAlerts: false });
+
+    await runAt(tenAm);
+    expect(sent()).toEqual([
+      expect.objectContaining({ title: "Amoxicilina ends tomorrow", kind: "course_end" }),
+    ]);
+
+    expect((await switchLowStock(ana.token, true)).status).toBe(200);
+    await runAt(minutesAfter(tenAm, 1440));
+    expect(sent().filter(({ kind }) => kind === "low_stock")).toEqual([
+      expect.objectContaining({ title: "Time to refill Losartana" }),
+    ]);
+  });
+
+  test("works before the first medicine, which then keeps the choice", async () => {
+    const ana = await signUp();
+    expect(await preferences(ana.token)).toEqual({ lowStockAlerts: true });
+
+    const withoutTimeZone = await switchLowStock(ana.token, false);
+    expect(withoutTimeZone.status).toBe(400);
+    expect(await withoutTimeZone.json()).toEqual({ error: "time_zone_required" });
+    expect((await switchLowStock(ana.token, false, saoPaulo)).status).toBe(200);
+
+    await create(ana.token, "Losartana", { stock: 5, schedules: [daily(["21:00"])] });
+    await register(ana.token);
+    expect(await server.people()).toEqual([{ isSelf: true, timeZone: saoPaulo }]);
+    expect(await preferences(ana.token)).toEqual({ lowStockAlerts: false });
+    await runAt(tenAm);
+    expect(sent()).toEqual([]);
+  });
+
+  test("a lapsed subscriber can still read and turn off the switch", async () => {
+    server.store.subscribeEveryone = false;
+    const ana = await signUp();
+
+    expect(await preferences(ana.token)).toEqual({ lowStockAlerts: true });
+    const off = await switchLowStock(ana.token, false, saoPaulo);
+    expect(off.status).toBe(200);
+    expect(await off.json()).toEqual({ lowStockAlerts: false });
+  });
+
+  test("refuses reading or changing the switch without an account", async () => {
+    const read = await server.fetch(`${testOrigin}/api/reminders/preferences`);
+    const change = await server.fetch(`${testOrigin}/api/reminders/preferences`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", [timeZoneHeader]: saoPaulo },
+      body: JSON.stringify({ lowStockAlerts: false }),
+    });
+    expect(read.status).toBe(401);
+    expect(change.status).toBe(401);
+    expect(await change.json()).toEqual({ error: "not_signed_in" });
+  });
+
+  test("each account keeps its own switch", async () => {
+    const ana = await signUp();
+    const bia = await signUp("bia@example.com");
+    await create(bia.token, "Losartana");
+    await switchLowStock(ana.token, false, saoPaulo);
+    expect(await preferences(bia.token)).toEqual({ lowStockAlerts: true });
+  });
 });
 
 test("REM-14: a paused medicine gets no reminders, and Mark as taken answers 409 medicine_paused", async () => {

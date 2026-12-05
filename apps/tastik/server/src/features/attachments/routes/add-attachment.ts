@@ -5,10 +5,10 @@ import {
 } from "@tastik/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
 import { deviceIdSchema } from "@quintal/api/contracts";
-import { ListsError } from "../../lists/domain.ts";
 import {
   attachmentParams,
   attachmentsContext,
+  declaredSize,
   errorResponses,
   listRoutes,
 } from "../../lists/routes/shared.ts";
@@ -47,14 +47,6 @@ const route = createRoute({
   },
 });
 
-function sizeOf(header: string | undefined) {
-  const size = Number(header);
-  if (header === undefined || !Number.isSafeInteger(size) || size < 0) {
-    throw new ListsError("invalid_input");
-  }
-  return size;
-}
-
 export const addAttachmentRoute = listRoutes().openapi(route, async (context) => {
   const { listId, itemId, attachmentId } = context.req.valid("param");
   const { name } = context.req.valid("query");
@@ -62,7 +54,7 @@ export const addAttachmentRoute = listRoutes().openapi(route, async (context) =>
     id: attachmentId,
     name,
     type: attachmentTypeSchema.parse(context.req.header("content-type")),
-    size: sizeOf(context.req.header("content-length")),
+    size: declaredSize(context.req.header("content-length")),
   };
   const body = context.req.raw.body ?? new ArrayBuffer(0);
   return context.json(

@@ -19269,6 +19269,323 @@
         }
       }
     },
+    "/api/reminders/preferences": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Which optional reminders the account gets. Low-stock alerts are on until the person turns them off. Open without a subscription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lowStockAlerts": {
+                      "type": "boolean",
+                      "description": "Whether the daily 10:00 reminder about medicines running low is sent. On until the person turns it off."
+                    }
+                  },
+                  "required": ["lowStockAlerts"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "The phone's time zone. Required when the account has no medicine yet, which sets up the person the preference belongs to."
+            },
+            "required": false,
+            "description": "The phone's time zone. Required when the account has no medicine yet, which sets up the person the preference belongs to.",
+            "name": "time-zone",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lowStockAlerts": {
+                    "type": "boolean",
+                    "description": "Whether the daily 10:00 reminder about medicines running low is sent. On until the person turns it off."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The preferences after the change; fields left out keep their value. Works without a subscription, so anyone can turn a reminder off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lowStockAlerts": {
+                      "type": "boolean",
+                      "description": "Whether the daily 10:00 reminder about medicines running low is sent. On until the person turns it off."
+                    }
+                  },
+                  "required": ["lowStockAlerts"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, a schedule can't be followed (its stable code says why), a dose can't take the asked status, or the first medicine needs the time zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/reports": {
       "get": {
         "parameters": [
@@ -20510,6 +20827,961 @@
           },
           "401": {
             "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/legacy": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Whether the account already brought in the old app's data. Open without a subscription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "receipt": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "importedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "sourceVersion": {
+                          "type": "string",
+                          "enum": ["4.x", "5.x"]
+                        },
+                        "medicinesCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "schedulesCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "dosesCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "refillsCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "badgesCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "importedAt",
+                        "sourceVersion",
+                        "medicinesCount",
+                        "schedulesCount",
+                        "dosesCount",
+                        "refillsCount",
+                        "badgesCount"
+                      ],
+                      "description": "The account's import, or null while the import is still on offer."
+                    }
+                  },
+                  "required": ["receipt"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sourceVersion": {
+                    "type": "string",
+                    "enum": ["4.x", "5.x"]
+                  },
+                  "timeZone": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "The phone's time zone. Required when the account has no medicines yet."
+                  },
+                  "medicines": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "activeIngredient": {
+                          "type": ["string", "null"],
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "strength": {
+                          "type": ["string", "null"],
+                          "minLength": 1,
+                          "maxLength": 60,
+                          "description": "As written on the box, such as \"50 mg\"."
+                        },
+                        "form": {
+                          "type": "string",
+                          "enum": [
+                            "capsule",
+                            "pill",
+                            "liquid",
+                            "injection",
+                            "inhaler",
+                            "patch",
+                            "suppository",
+                            "drops",
+                            "spray",
+                            "cream",
+                            "powder"
+                          ]
+                        },
+                        "unit": {
+                          "type": "string",
+                          "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu"],
+                          "description": "A unit the form doesn't allow becomes the form's default."
+                        },
+                        "color": {
+                          "type": "string",
+                          "enum": [
+                            "red",
+                            "orange",
+                            "amber",
+                            "green",
+                            "teal",
+                            "sky",
+                            "blue",
+                            "violet",
+                            "pink",
+                            "stone"
+                          ]
+                        },
+                        "notes": {
+                          "type": "string",
+                          "maxLength": 2000
+                        },
+                        "alert": {
+                          "type": "string",
+                          "enum": ["notification", "critical", "alarm"]
+                        },
+                        "lowStockDays": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 90,
+                          "description": "The pack turns amber with fewer days of stock left than this."
+                        },
+                        "catalogCode": {
+                          "type": ["string", "null"],
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["active", "paused", "archived"]
+                        },
+                        "pausedUntil": {
+                          "type": ["string", "null"],
+                          "format": "date-time",
+                          "description": "For a paused medicine, when it resumes on its own; null pauses it until Resume. A time already passed imports it as active."
+                        },
+                        "courseEndsAt": {
+                          "type": ["string", "null"],
+                          "format": "date-time",
+                          "description": "Any offset; stored and answered in UTC."
+                        },
+                        "courseEndsAtStock": {
+                          "type": ["number", "null"],
+                          "minimum": 0,
+                          "maximum": 100000,
+                          "description": "Dropped when the medicine doesn't count its stock."
+                        },
+                        "stock": {
+                          "type": ["number", "null"],
+                          "minimum": -100000,
+                          "maximum": 100000,
+                          "description": "The count the old app shows now, or null when it didn't count. Refills and taken doses are recorded so the stock adds up to it."
+                        },
+                        "schedules": {
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "description": "Stays the same through edits. An edit to the timing or amounts closes the current revision and starts a new one, so past doses keep theirs."
+                                  },
+                                  "startsOn": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "description": "The first day, and the anchor every repeat counts from."
+                                  },
+                                  "label": {
+                                    "type": ["string", "null"],
+                                    "minLength": 1,
+                                    "maxLength": 60,
+                                    "description": "Such as \"with breakfast\"."
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["times"]
+                                  },
+                                  "times": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "time": {
+                                          "type": "string",
+                                          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                                          "description": "A time on the person's wall clock, HH:MM, kept through daylight-saving changes."
+                                        },
+                                        "amount": {
+                                          "type": "number",
+                                          "exclusiveMinimum": 0,
+                                          "maximum": 1000
+                                        }
+                                      },
+                                      "required": ["time", "amount"]
+                                    },
+                                    "minItems": 1,
+                                    "maxItems": 24,
+                                    "description": "Every time on a day the schedule falls on, each with its own amount."
+                                  },
+                                  "every": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "description": "Repeat every N units; 1 is every day, week, month or year."
+                                  },
+                                  "unit": {
+                                    "type": "string",
+                                    "enum": ["day", "week", "month", "year"]
+                                  },
+                                  "weekdays": {
+                                    "type": ["array", "null"],
+                                    "items": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 7
+                                    },
+                                    "minItems": 1,
+                                    "maxItems": 7,
+                                    "description": "ISO weekdays, 1 is Monday. Only with weekly repeats; null repeats on the start's weekday."
+                                  },
+                                  "cycle": {
+                                    "type": ["object", "null"],
+                                    "properties": {
+                                      "onDays": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 365
+                                      },
+                                      "offDays": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 365
+                                      }
+                                    },
+                                    "required": ["onDays", "offDays"],
+                                    "description": "Days on, then days off, repeating from the start. Only with every day."
+                                  }
+                                },
+                                "required": ["id", "startsOn", "kind", "times", "every", "unit"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "description": "Stays the same through edits. An edit to the timing or amounts closes the current revision and starts a new one, so past doses keep theirs."
+                                  },
+                                  "startsOn": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "description": "The first day, and the anchor every repeat counts from."
+                                  },
+                                  "label": {
+                                    "type": ["string", "null"],
+                                    "minLength": 1,
+                                    "maxLength": 60,
+                                    "description": "Such as \"with breakfast\"."
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["interval"]
+                                  },
+                                  "everyHours": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 168
+                                  },
+                                  "first": {
+                                    "type": "object",
+                                    "properties": {
+                                      "time": {
+                                        "type": "string",
+                                        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                                        "description": "A time on the person's wall clock, HH:MM, kept through daylight-saving changes."
+                                      },
+                                      "amount": {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0,
+                                        "maximum": 1000
+                                      }
+                                    },
+                                    "required": ["time", "amount"],
+                                    "description": "The first dose on the start day."
+                                  }
+                                },
+                                "required": ["id", "startsOn", "kind", "everyHours", "first"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "description": "Stays the same through edits. An edit to the timing or amounts closes the current revision and starts a new one, so past doses keep theirs."
+                                  },
+                                  "startsOn": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "description": "The first day, and the anchor every repeat counts from."
+                                  },
+                                  "label": {
+                                    "type": ["string", "null"],
+                                    "minLength": 1,
+                                    "maxLength": 60,
+                                    "description": "Such as \"with breakfast\"."
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["after_last"]
+                                  },
+                                  "everyHours": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 168,
+                                    "description": "Hours from the last dose taken to the next one."
+                                  },
+                                  "first": {
+                                    "type": "object",
+                                    "properties": {
+                                      "time": {
+                                        "type": "string",
+                                        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                                        "description": "A time on the person's wall clock, HH:MM, kept through daylight-saving changes."
+                                      },
+                                      "amount": {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0,
+                                        "maximum": 1000
+                                      }
+                                    },
+                                    "required": ["time", "amount"],
+                                    "description": "The first dose on the start day."
+                                  }
+                                },
+                                "required": ["id", "startsOn", "kind", "everyHours", "first"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "description": "Stays the same through edits. An edit to the timing or amounts closes the current revision and starts a new one, so past doses keep theirs."
+                                  },
+                                  "startsOn": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "description": "The first day, and the anchor every repeat counts from."
+                                  },
+                                  "label": {
+                                    "type": ["string", "null"],
+                                    "minLength": 1,
+                                    "maxLength": 60,
+                                    "description": "Such as \"with breakfast\"."
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["as_needed"]
+                                  }
+                                },
+                                "required": ["id", "startsOn", "kind"]
+                              }
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 10,
+                          "description": "The ids only link the doses to their schedule; the import gives every schedule a new id."
+                        },
+                        "doses": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "scheduleId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The id of one of the medicine's schedules, or null for a dose taken as needed. A skipped or missed dose without a schedule is left out."
+                              },
+                              "dueAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "When the dose was due; for an as-needed dose, when it was taken."
+                              },
+                              "amount": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "maximum": 1000
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["taken", "skipped", "missed"],
+                                "description": "A dose taken more than 30 minutes after its time reads as late."
+                              },
+                              "takenAt": {
+                                "type": ["string", "null"],
+                                "format": "date-time",
+                                "description": "When a taken dose was taken; left out, its due time. Ignored for other doses."
+                              }
+                            },
+                            "required": ["scheduleId", "dueAt", "amount", "status"]
+                          },
+                          "maxItems": 20000,
+                          "description": "Settled doses only: the server plans the doses still to come."
+                        },
+                        "refills": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "quantity": {
+                                "type": "number",
+                                "minimum": -100000,
+                                "maximum": 100000,
+                                "description": "How many were added; a refill of 0 or less is left out."
+                              },
+                              "priceCents": {
+                                "type": ["integer", "null"],
+                                "minimum": 0,
+                                "maximum": 100000000
+                              },
+                              "currency": {
+                                "type": ["string", "null"],
+                                "pattern": "^[A-Z]{3}$",
+                                "description": "ISO 4217, such as BRL; required with a price."
+                              },
+                              "occurredAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "The purchase date."
+                              }
+                            },
+                            "required": ["quantity", "occurredAt"]
+                          },
+                          "maxItems": 5000
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Any offset; stored and answered in UTC."
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "form",
+                        "status",
+                        "schedules",
+                        "doses",
+                        "refills",
+                        "createdAt"
+                      ]
+                    },
+                    "maxItems": 500,
+                    "description": "Every medicine in the old app's database on the phone, archived ones included."
+                  },
+                  "badges": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "badge": {
+                          "type": "string",
+                          "enum": [
+                            "onTimeTotal10",
+                            "onTimeTotal25",
+                            "onTimeTotal50",
+                            "onTimeTotal100",
+                            "onTimeTotal200",
+                            "onTimeTotal300",
+                            "onTimeTotal400",
+                            "onTimeTotal500",
+                            "onTimeTotal1000",
+                            "onTimeStreak3",
+                            "onTimeStreak7",
+                            "onTimeStreak14",
+                            "onTimeStreak30",
+                            "onTimeStreak60",
+                            "onTimeStreak90",
+                            "onTimeStreak180",
+                            "onTimeStreak365",
+                            "takenTotal10",
+                            "takenTotal25",
+                            "takenTotal50",
+                            "takenTotal100",
+                            "takenTotal200",
+                            "takenTotal300",
+                            "takenTotal400",
+                            "takenTotal500",
+                            "takenTotal1000"
+                          ]
+                        },
+                        "earnedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Any offset; stored and answered in UTC."
+                        }
+                      },
+                      "required": ["badge", "earnedAt"]
+                    },
+                    "maxItems": 100,
+                    "description": "The badges the old app awarded; a badge sent twice keeps its first date."
+                  }
+                },
+                "required": ["sourceVersion", "medicines", "badges"],
+                "description": "At most 20000 doses and 5000 refills in all; send the latest ones."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The account had already imported, so nothing was added; the first receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "importedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "sourceVersion": {
+                      "type": "string",
+                      "enum": ["4.x", "5.x"]
+                    },
+                    "medicinesCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "schedulesCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "dosesCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "refillsCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "badgesCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "alreadyImported": {
+                      "type": "boolean",
+                      "description": "The account had already imported, so nothing was added and this is the first receipt."
+                    }
+                  },
+                  "required": [
+                    "importedAt",
+                    "sourceVersion",
+                    "medicinesCount",
+                    "schedulesCount",
+                    "dosesCount",
+                    "refillsCount",
+                    "badgesCount",
+                    "alreadyImported"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Every medicine, schedule, past dose, refill, pause and badge came in with new ids, and the stock adds up to the old app's count. Open without a subscription; changing the medicines afterwards needs one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "importedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "sourceVersion": {
+                      "type": "string",
+                      "enum": ["4.x", "5.x"]
+                    },
+                    "medicinesCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "schedulesCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "dosesCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "refillsCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "badgesCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "alreadyImported": {
+                      "type": "boolean",
+                      "description": "The account had already imported, so nothing was added and this is the first receipt."
+                    }
+                  },
+                  "required": [
+                    "importedAt",
+                    "sourceVersion",
+                    "medicinesCount",
+                    "schedulesCount",
+                    "dosesCount",
+                    "refillsCount",
+                    "badgesCount",
+                    "alreadyImported"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, a schedule can't be followed (its stable code says why), a dose can't take the asked status, or the first medicine needs the time zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The fair-use limit was reached, an id is already used, the medicine or dose changed since the device saw it, or the medicine is paused, archived or finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
             "content": {
               "application/json": {
                 "schema": {

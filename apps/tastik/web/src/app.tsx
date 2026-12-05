@@ -5,9 +5,16 @@ import {
   TastikClientProvider,
   type TastikClient,
 } from "@tastik/client";
+import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { Locale } from "@tastik/i18n";
 import { hashKey, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
-import { createRouter, RouterProvider, type RouterHistory } from "@tanstack/react-router";
+import {
+  createRouter,
+  parseSearchWith,
+  RouterProvider,
+  stringifySearchWith,
+  type RouterHistory,
+} from "@tanstack/react-router";
 import { IntegrationsProvider } from "./integrations/index.tsx";
 import type { Integrations } from "./integrations/startup.ts";
 import { LanguageProvider } from "./language.tsx";
@@ -29,10 +36,16 @@ export type TastikRouter = ReturnType<typeof createTastikRouter>;
 export interface TastikServices {
   client: TastikClient;
   queryClient: QueryClient;
+  onboarding: OnboardingOnDevice;
+  leave: (address: string) => void;
 }
 
 export interface TastikRouterContext extends TastikServices {
   isLaunching: () => boolean;
+}
+
+function valueAsWritten(value: string) {
+  return value;
 }
 
 function errorCode(error: unknown) {
@@ -51,6 +64,8 @@ export function createTastikRouter(
     history,
     context: { ...context, isLaunching: () => launching } satisfies TastikRouterContext,
     basepath: import.meta.env.BASE_URL,
+    parseSearch: parseSearchWith(valueAsWritten),
+    stringifySearch: stringifySearchWith(String),
     defaultOnCatch: (error) => reporting.report(error, { where: "screen", screen: screen() }),
   });
   function screen(): Screen | "unknown" {

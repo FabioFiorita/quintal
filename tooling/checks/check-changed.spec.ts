@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
 import {
   affectedPackages,
   planShards,
   readWorkspace,
-  shardOf,
+  shardsOf,
   shards,
   type WorkspacePackage,
 } from "./check-changed.ts";
@@ -59,18 +61,32 @@ const products: WorkspacePackage[] = [
   { name: "quintal", directory: "", dependencies: [] },
   { name: "@quintal/tooling", directory: "tooling", dependencies: [] },
   { name: "@quintal/ui", directory: "packages/ui", dependencies: [] },
-  { name: "@tastik/web", directory: "apps/tastik/web", dependencies: ["@quintal/ui"] },
+  { name: "@tastik/contracts", directory: "apps/tastik/contracts", dependencies: [] },
+  {
+    name: "@tastik/web",
+    directory: "apps/tastik/web",
+    dependencies: ["@quintal/ui", "@tastik/contracts"],
+  },
   { name: "@tastik/desktop", directory: "apps/tastik/desktop", dependencies: ["@tastik/web"] },
   { name: "@tastik/server", directory: "apps/tastik/server", dependencies: [] },
   { name: "@capshug/server", directory: "apps/capshug/server", dependencies: [] },
 ];
+
+function plannedShards(paths: readonly string[] | "full") {
+  const selected = paths === "full" ? paths : affectedPackages(paths, products);
+  return planShards(selected, products).map(({ shard }) => shard);
+}
 
 test("the full check plans every shard with every package except the root", () => {
   expect(planShards("full", products)).toEqual([
     { shard: "repo", packages: [] },
     { shard: "shared", packages: ["@quintal/tooling", "@quintal/ui"] },
     { shard: "tastik-web", packages: ["@tastik/web"] },
-    { shard: "tastik", packages: ["@tastik/desktop", "@tastik/server"] },
+    { shard: "tastik-web-webkit", packages: ["@tastik/web"] },
+    {
+      shard: "tastik",
+      packages: ["@tastik/contracts", "@tastik/desktop", "@tastik/server"],
+    },
     { shard: "capshug", packages: ["@capshug/server"] },
   ]);
 });
@@ -81,8 +97,22 @@ test("a change plans only the shards that own affected packages, plus repository
   ).toEqual([
     { shard: "repo", packages: [] },
     { shard: "tastik-web", packages: ["@tastik/web"] },
+    { shard: "tastik-web-webkit", packages: ["@tastik/web"] },
     { shard: "tastik", packages: ["@tastik/desktop"] },
   ]);
+});
+
+test.each(["packages/ui/src/button.tsx", "apps/tastik/contracts/src/lists/schemas.ts"])(
+  "a change to %s, which the web app depends on, plans both web browser shards",
+  (path) => {
+    expect(plannedShards([path])).toEqual(
+      expect.arrayContaining(["tastik-web", "tastik-web-webkit"]),
+    );
+  },
+);
+
+test("a Capshug change plans neither web browser shard", () => {
+  expect(plannedShards(["apps/capshug/server/src/app.ts"])).toEqual(["repo", "capshug"]);
 });
 
 test("an empty diff still plans repository lint and format", () => {
@@ -99,8 +129,45 @@ test("a package outside every shard stops the plan instead of going unchecked", 
   );
 });
 
+const workspacePackages = readWorkspace().filter(({ directory }) => directory !== "");
+
 test("every workspace package belongs to a shard that has packages to check", () => {
-  const workspace = readWorkspace().filter(({ directory }) => directory !== "");
-  const owners = new Set(workspace.map(shardOf));
+  const owners = new Set(
+    workspacePackages.flatMap((pkg) => shardsOf(pkg).map(({ shard }) => shard)),
+  );
   expect(shards.filter((shard) => shard !== "repo" && !owners.has(shard))).toEqual([]);
+});
+
+test.each(workspacePackages.map((pkg) => [pkg.name, pkg] as const))(
+  "CI runs %s's typecheck once and everything its test script runs",
+  (_name, pkg) => {
+    const manifest = JSON.parse(
+      readFileSync(
+        join(resolve(import.meta.dirname, "../.."), pkg.directory, "package.json"),
+        "utf8",
+      ),
+    ) as {
+      scripts?: Record<string, string>;
+    };
+    const scripts = shardsOf(pkg).flatMap(({ scripts }) => scripts);
+    expect(scripts.filter((script) => script === "typecheck")).toEqual(["typecheck"]);
+    const testSteps = scripts.filter((script) => script !== "typecheck");
+    if (testSteps.join() === "test") return;
+    expect(manifest.scripts?.test).toBe(
+      testSteps.map((script) => `pnpm run ${script}`).join(" && "),
+    );
+  },
+);
+
+test("the real web app is checked in both browser shards whenever a dependency changes", () => {
+  const workspace = readWorkspace();
+  for (const path of ["packages/ui/package.json", "apps/tastik/contracts/package.json"]) {
+    const planned = planShards(affectedPackages([path], workspace), workspace);
+    expect(planned).toEqual(
+      expect.arrayContaining([
+        { shard: "tastik-web", packages: ["@tastik/web"] },
+        { shard: "tastik-web-webkit", packages: ["@tastik/web"] },
+      ]),
+    );
+  }
 });

@@ -3,11 +3,18 @@ import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
-import { createTastikQueryClient, TastikClientProvider, useLists } from "@tastik/client";
+import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
+import {
+  createTastikQueryClient,
+  tastikOnboarding,
+  TastikClientProvider,
+  useLists,
+} from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
 import type { Locale } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
 import { createAnalytics } from "../integrations/analytics/events.ts";
 import { createLocalFiles } from "../integrations/files/local.ts";
 import { createLocalHaptics } from "../integrations/haptics/local.ts";
@@ -42,7 +49,9 @@ export function useTestScreen() {
     const purchases = createLocalPurchases({ locale, onBought: client.subscribe });
     const files = createLocalFiles();
     const speech = createLocalSpeech(speechOptions);
+    const onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
     const integrations = {
+      onboarding,
       speech: speech.speech,
       analytics: analytics.analytics,
       reporting: createLocalErrorReporting(errorContextSchema).reporting,
@@ -55,13 +64,14 @@ export function useTestScreen() {
         <IntegrationsProvider integrations={integrations}>
           <TastikClientProvider client={client}>
             <QueryClientProvider client={createTastikQueryClient(client)}>
+              <OpenPaywallOnRefusal />
               {screen}
             </QueryClientProvider>
           </TastikClientProvider>
         </IntegrationsProvider>
       </LanguageProvider>,
     );
-    return { client, analytics, purchases, files, speech };
+    return { client, analytics, purchases, files, speech, onboarding };
   }
 
   return { show };

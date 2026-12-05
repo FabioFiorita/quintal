@@ -1,0 +1,38 @@
+import {
+  legacyImportPayloadSchema,
+  legacyImportResultSchema,
+  normalizeLegacyImport,
+} from "@capshug/contracts";
+import { createRoute } from "@hono/zod-openapi";
+import { jsonBody } from "@quintal/api/server";
+import { importLegacy } from "../domain.ts";
+import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { importsContext } from "./shared.ts";
+
+const route = createRoute({
+  method: "post",
+  path: "/imports/legacy",
+  request: { body: jsonBody(legacyImportPayloadSchema) },
+  responses: {
+    201: {
+      description:
+        "Every medicine, schedule, past dose, refill, pause and badge came in with new ids, and the stock adds up to the old app's count. Open without a subscription; changing the medicines afterwards needs one.",
+      content: { "application/json": { schema: legacyImportResultSchema } },
+    },
+    200: {
+      description: "The account had already imported, so nothing was added; the first receipt",
+      content: { "application/json": { schema: legacyImportResultSchema } },
+    },
+    400: errorResponses[400],
+    401: errorResponses[401],
+    409: errorResponses[409],
+    429: errorResponses[429],
+  },
+});
+
+export const importLegacyRoute = medicineRoutes().openapi(route, async (context) => {
+  const plan = normalizeLegacyImport(context.req.valid("json"));
+  const result = await importLegacy(await importsContext(context), plan);
+  if (result.alreadyImported) return context.json(result, 200);
+  return context.json(result, 201);
+});

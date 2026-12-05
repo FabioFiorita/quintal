@@ -1,0 +1,563 @@
+import type {
+  Achievements,
+  History,
+  LegacyImportPayload,
+  LegacyImportResult,
+  LegacyImportStatus,
+  Medicine,
+  Report,
+  Today,
+} from "@capshug/contracts";
+import { tokenSessionHeader } from "@quintal/auth/contracts";
+import { afterAll, beforeEach, expect, test } from "vitest";
+import { createTestApp, testOrigin } from "../../../testing.ts";
+
+const evening = "2026-12-04T22:00:00.000Z";
+const clock = { now: evening };
+const server = await createTestApp({ now: () => clock.now });
+afterAll(() => server.dispose());
+beforeEach(async () => {
+  clock.now = evening;
+  await server.reset();
+});
+
+const saoPaulo = "America/Sao_Paulo";
+const ids = {
+  losartana: "10000000-0000-4000-8000-000000000001",
+  dipirona: "10000000-0000-4000-8000-000000000002",
+  vitamin: "10000000-0000-4000-8000-000000000003",
+  antibiotic: "10000000-0000-4000-8000-000000000004",
+};
+
+async function signUp(email = "ana@example.com") {
+  const response = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
+    method: "POST",
+    headers: { "content-type": "application/json", [tokenSessionHeader]: "true" },
+    body: JSON.stringify({ email, password: "correct horse battery", name: "" }),
+  });
+  expect(response.status).toBe(200);
+  const { user } = (await response.json()) as { user: { id: string } };
+  return { token: response.headers.get("set-auth-token") ?? "", accountId: user.id };
+}
+
+function call(token: string, method: string, path: string, body?: unknown) {
+  return server.fetch(`${testOrigin}/api${path}`, {
+    method,
+    headers: {
+      authorization: `Bearer ${token}`,
+      ...(body === undefined ? {} : { "content-type": "application/json" }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+async function json<T>(response: Response, status = 200) {
+  expect(response.status).toBe(status);
+  return (await response.json()) as T;
+}
+
+const dose = (
+  scheduleId: string | null,
+  dueAt: string,
+  status: "taken" | "skipped" | "missed",
+  takenAt?: string,
+) => ({ scheduleId, dueAt, amount: 1, status, ...(takenAt ? { takenAt } : {}) });
+
+const fiveSeed = {
+  sourceVersion: "5.x",
+  timeZone: saoPaulo,
+  medicines: [
+    {
+      name: "Losartana",
+      strength: "50 mg",
+      form: "pill",
+      color: "green",
+      status: "active",
+      stock: 40,
+      schedules: [
+        {
+          id: ids.losartana,
+          kind: "times",
+          startsOn: "2026-11-01",
+          times: [
+            { time: "08:00", amount: 1 },
+            { time: "20:00", amount: 1 },
+          ],
+          every: 1,
+          unit: "day",
+        },
+      ],
+      doses: [
+        dose(ids.losartana, "2026-12-02T11:00:00.000Z", "taken", "2026-12-02T11:05:00.000Z"),
+        dose(ids.losartana, "2026-12-02T23:00:00.000Z", "taken", "2026-12-03T00:30:00.000Z"),
+        dose(ids.losartana, "2026-12-03T11:00:00.000Z", "skipped"),
+        dose(ids.losartana, "2026-12-03T23:00:00.000Z", "missed"),
+        dose(ids.losartana, "2026-12-04T08:00:00-03:00", "taken"),
+        dose(ids.losartana, "2026-12-04T11:00:00.000Z", "taken", "2026-12-04T11:20:00.000Z"),
+      ],
+      refills: [
+        {
+          quantity: 30,
+          priceCents: 2590,
+          currency: "BRL",
+          occurredAt: "2026-11-30T15:00:00.000Z",
+        },
+        { quantity: 0, occurredAt: "2026-11-20T15:00:00.000Z" },
+      ],
+      createdAt: "2026-11-01T12:00:00.000Z",
+    },
+    {
+      name: "Dipirona",
+      form: "pill",
+      status: "active",
+      stock: null,
+      schedules: [{ id: ids.dipirona, kind: "as_needed", startsOn: "2026-11-01" }],
+      doses: [
+        { ...dose(ids.dipirona, "2026-12-03T18:00:00.000Z", "taken"), amount: 2 },
+        dose(null, "2026-12-01T12:00:00.000Z", "taken"),
+        dose(null, "2026-12-01T13:00:00.000Z", "skipped"),
+      ],
+      refills: [
+        {
+          quantity: 20,
+          priceCents: 1500,
+          currency: "BRL",
+          occurredAt: "2026-11-25T15:00:00.000Z",
+        },
+      ],
+      createdAt: "2026-11-01T12:00:00.000Z",
+    },
+    {
+      name: "Vitamina D",
+      form: "drops",
+      unit: "count",
+      status: "paused",
+      pausedUntil: "2026-12-10T12:00:00.000Z",
+      schedules: [
+        {
+          id: ids.vitamin,
+          kind: "times",
+          startsOn: "2026-11-01",
+          times: [{ time: "09:00", amount: 5 }],
+          every: 1,
+          unit: "day",
+        },
+      ],
+      doses: [{ ...dose(ids.vitamin, "2026-12-01T12:00:00.000Z", "taken"), amount: 5 }],
+      refills: [],
+      createdAt: "2026-11-01T12:00:00.000Z",
+    },
+    {
+      name: "Amoxicilina",
+      form: "capsule",
+      status: "archived",
+      stock: -3,
+      courseEndsAt: "2026-10-08T03:00:00.000Z",
+      schedules: [
+        {
+          id: ids.antibiotic,
+          kind: "interval",
+          startsOn: "2026-10-01",
+          everyHours: 8,
+          first: { time: "08:00", amount: 1 },
+        },
+      ],
+      doses: [dose(ids.antibiotic, "2026-10-01T11:00:00.000Z", "taken")],
+      refills: [],
+      createdAt: "2026-10-01T10:00:00.000Z",
+    },
+  ],
+  badges: [
+    { badge: "takenTotal10", earnedAt: "2026-11-10T12:00:00.000Z" },
+    { badge: "onTimeTotal10", earnedAt: "2026-11-15T12:00:00.000Z" },
+    { badge: "takenTotal10", earnedAt: "2026-11-01T12:00:00.000Z" },
+  ],
+} satisfies LegacyImportPayload;
+
+const fourSeed = {
+  sourceVersion: "4.x",
+  timeZone: saoPaulo,
+  medicines: [
+    {
+      name: "Atenolol",
+      form: "pill",
+      status: "active",
+      stock: 10,
+      schedules: [
+        {
+          id: ids.losartana,
+          kind: "times",
+          startsOn: "2026-11-01",
+          times: [
+            { time: "07:00", amount: 1 },
+            { time: "12:00", amount: 1 },
+          ],
+          every: 1,
+          unit: "day",
+        },
+      ],
+      doses: [
+        dose(ids.losartana, "2026-12-03T10:00:00.000Z", "taken", "2026-12-03T10:10:00.000Z"),
+        dose(ids.losartana, "2026-12-04T10:00:00.000Z", "skipped"),
+      ],
+      refills: [],
+      createdAt: "2026-11-01T12:00:00.000Z",
+    },
+  ],
+  badges: [],
+} satisfies LegacyImportPayload;
+
+const fiveReceipt = {
+  importedAt: evening,
+  sourceVersion: "5.x",
+  medicinesCount: 4,
+  schedulesCount: 4,
+  dosesCount: 9,
+  refillsCount: 2,
+  badgesCount: 2,
+};
+
+const rowTables = [
+  "medicines",
+  "schedules",
+  "pauses",
+  "doses",
+  "stock_movements",
+  "achievements",
+  "legacy_imports",
+] as const;
+
+async function rowCounts() {
+  return Object.fromEntries(
+    await Promise.all(rowTables.map(async (table) => [table, await server.rowsIn(table)])),
+  );
+}
+
+function byName(medicines: Medicine[], name: string) {
+  const found = medicines.find((medicine) => medicine.name === name);
+  expect(found).toBeDefined();
+  return found!;
+}
+
+test("IMP-2: a 5.x import brings in medicines, schedules, doses, refills, pauses and badges, and every read shows them", async () => {
+  const ana = await signUp();
+  expect(await json<LegacyImportStatus>(await call(ana.token, "GET", "/imports/legacy"))).toEqual({
+    receipt: null,
+  });
+
+  const result = await json<LegacyImportResult>(
+    await call(ana.token, "POST", "/imports/legacy", fiveSeed),
+    201,
+  );
+  expect(result).toEqual({ ...fiveReceipt, alreadyImported: false });
+  expect(await rowCounts()).toMatchObject({
+    medicines: 4,
+    schedules: 4,
+    pauses: 2,
+    achievements: 2,
+    legacy_imports: 1,
+  });
+  expect(await json<LegacyImportStatus>(await call(ana.token, "GET", "/imports/legacy"))).toEqual({
+    receipt: fiveReceipt,
+  });
+
+  const medicines = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
+  const losartana = byName(medicines, "Losartana");
+  expect(losartana).toMatchObject({
+    strength: "50 mg",
+    color: "green",
+    status: "active",
+    stock: 40,
+    packSize: 43,
+    lastPrice: { priceCents: 2590, currency: "BRL" },
+    nextDoseAt: "2026-12-04T23:00:00.000Z",
+    createdVia: "manual",
+    createdAt: "2026-11-01T12:00:00.000Z",
+  });
+  expect(losartana.schedules).toHaveLength(1);
+  expect(losartana.schedules[0]!.id).not.toBe(ids.losartana);
+  const dipirona = byName(medicines, "Dipirona");
+  expect(dipirona).toMatchObject({ stock: null, packSize: null, nextDoseAt: null });
+  expect(byName(medicines, "Vitamina D")).toMatchObject({
+    unit: "drop",
+    status: "paused",
+    pause: { startsAt: "2026-12-04T03:00:00.000Z", endsAt: "2026-12-10T12:00:00.000Z" },
+    stock: null,
+  });
+  const antibiotic = byName(medicines, "Amoxicilina");
+  expect(antibiotic).toMatchObject({
+    status: "archived",
+    stock: 0,
+    courseEndsAt: "2026-10-08T03:00:00.000Z",
+    nextDoseAt: null,
+  });
+
+  for (const medicine of medicines) {
+    const movements = await server.movementRows(medicine.id);
+    const total = movements.reduce((sum, { quantity }) => sum + quantity, 0);
+    expect(Math.round(total * 1000) / 1000).toBe(medicine.stock ?? 0);
+  }
+  expect(await server.movementRows(losartana.id)).toMatchObject([
+    { kind: "adjust", quantity: 13, occurredAt: "2026-11-01T12:00:00.000Z" },
+    { kind: "refill", quantity: 30, occurredAt: "2026-11-30T15:00:00.000Z" },
+    { kind: "dose", quantity: -1, occurredAt: "2026-12-02T11:05:00.000Z" },
+    { kind: "dose", quantity: -1, occurredAt: "2026-12-03T00:30:00.000Z" },
+    { kind: "dose", quantity: -1, occurredAt: "2026-12-04T11:00:00.000Z" },
+  ]);
+  expect(await server.movementRows(dipirona.id)).toMatchObject([
+    { kind: "refill", quantity: 20 },
+    { kind: "dose", quantity: 0 },
+    { kind: "dose", quantity: 0 },
+    { kind: "adjust", quantity: -20, occurredAt: evening },
+  ]);
+
+  const december2 = await json<History>(await call(ana.token, "GET", "/history?date=2026-12-02"));
+  expect(
+    december2.doses
+      .filter(({ medicineId }) => medicineId === losartana.id)
+      .map(({ localDue, status, timing }) => [localDue, status, timing]),
+  ).toEqual([
+    ["2026-12-02T08:00", "taken", "on_time"],
+    ["2026-12-02T20:00", "taken", "late"],
+  ]);
+  const december3 = await json<History>(await call(ana.token, "GET", "/history?date=2026-12-03"));
+  expect(
+    december3.doses.map(({ medicineId, localDue, status, source, amount }) => [
+      medicineId === losartana.id ? "Losartana" : "Dipirona",
+      localDue,
+      status,
+      source,
+      amount,
+    ]),
+  ).toEqual([
+    ["Losartana", "2026-12-03T08:00", "skipped", "schedule", 1],
+    ["Dipirona", "2026-12-03T15:00", "taken", "as_needed", 2],
+    ["Losartana", "2026-12-03T20:00", "missed", "schedule", 1],
+  ]);
+  const november30 = await json<History>(await call(ana.token, "GET", "/history?date=2026-11-30"));
+  expect(november30.refills).toMatchObject([
+    { medicineId: losartana.id, quantity: 30, priceCents: 2590, currency: "BRL" },
+  ]);
+
+  const today = await json<Today>(await call(ana.token, "GET", "/today?date=2026-12-04"));
+  expect(
+    today.done.map(({ medicineId, localDue, status }) => [medicineId, localDue, status]),
+  ).toEqual([[losartana.id, "2026-12-04T08:00", "taken"]]);
+  expect(today.groups.flatMap(({ doses }) => doses)).toMatchObject([
+    { medicineId: losartana.id, localDue: "2026-12-04T20:00", status: "pending" },
+  ]);
+
+  const report = await json<Report>(await call(ana.token, "GET", "/reports?period=month"));
+  expect(report.outcomes).toMatchObject({
+    onTime: 3,
+    late: 1,
+    skipped: 1,
+    missed: 1,
+    asNeeded: 2,
+  });
+  expect(report.spending).toEqual([
+    expect.objectContaining({ currency: "BRL", totalCents: 2590 + 1500 }),
+  ]);
+
+  const achievements = await json<Achievements>(await call(ana.token, "GET", "/achievements"));
+  expect(achievements.earned).toEqual([
+    { badge: "takenTotal10", earnedAt: "2026-11-01T12:00:00.000Z" },
+    { badge: "onTimeTotal10", earnedAt: "2026-11-15T12:00:00.000Z" },
+  ]);
+});
+
+test("IMP-3: a 4.x import brings in its medicine and doses with matching counts", async () => {
+  const ana = await signUp();
+  expect(
+    await json<LegacyImportResult>(await call(ana.token, "POST", "/imports/legacy", fourSeed), 201),
+  ).toEqual({
+    importedAt: evening,
+    sourceVersion: "4.x",
+    medicinesCount: 1,
+    schedulesCount: 1,
+    dosesCount: 2,
+    refillsCount: 0,
+    badgesCount: 0,
+    alreadyImported: false,
+  });
+  const [atenolol] = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
+  expect(atenolol).toMatchObject({ name: "Atenolol", stock: 10 });
+  const day = await json<History>(await call(ana.token, "GET", "/history?date=2026-12-04"));
+  expect(day.doses.map(({ localDue, status }) => [localDue, status])).toEqual([
+    ["2026-12-04T07:00", "skipped"],
+    ["2026-12-04T12:00", "late"],
+  ]);
+
+  const today = await json<Today>(await call(ana.token, "GET", "/today?date=2026-12-04"));
+  const [late] = today.groups.flatMap(({ doses }) => doses);
+  expect(today.groups.flatMap(({ doses }) => doses)).toEqual([late]);
+  expect(late).toMatchObject({ localDue: "2026-12-04T12:00", status: "late" });
+  await json(
+    await call(ana.token, "POST", "/doses/take", {
+      doses: [{ id: late!.id, version: late!.version }],
+    }),
+  );
+  expect(await json<Medicine[]>(await call(ana.token, "GET", "/medicines"))).toMatchObject([
+    { stock: 9 },
+  ]);
+});
+
+test("a second import adds nothing and answers the first receipt, whatever it sends", async () => {
+  const ana = await signUp();
+  await call(ana.token, "POST", "/imports/legacy", fiveSeed);
+  const before = await rowCounts();
+  clock.now = "2026-12-05T10:00:00.000Z";
+  for (const payload of [fiveSeed, fourSeed]) {
+    expect(
+      await json<LegacyImportResult>(await call(ana.token, "POST", "/imports/legacy", payload)),
+    ).toEqual({ ...fiveReceipt, alreadyImported: true });
+  }
+  expect(await rowCounts()).toEqual(before);
+});
+
+test("a save that loses a race with another import adds nothing", async () => {
+  const ana = await signUp();
+  const first = await json<LegacyImportResult>(
+    await call(ana.token, "POST", "/imports/legacy", fourSeed),
+    201,
+  );
+  const [atenolol] = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
+  const before = await rowCounts();
+  const { alreadyImported: _alreadyImported, ...receipt } = first;
+  const late = {
+    medicine: {
+      id: crypto.randomUUID(),
+      personId: atenolol!.personId,
+      name: "Late",
+      activeIngredient: null,
+      strength: null,
+      form: "pill" as const,
+      unit: "count" as const,
+      color: "blue" as const,
+      notes: "",
+      status: "active" as const,
+      alert: "notification" as const,
+      lowStockDays: 7,
+      countsStock: false,
+      courseEndsAt: null,
+      courseEndsAtStock: null,
+      catalogCode: null,
+      createdVia: "manual" as const,
+      version: 1,
+      createdAt: evening,
+      updatedAt: evening,
+    },
+    schedules: [],
+    pause: null,
+    doses: [],
+    movements: [],
+  };
+  expect(
+    await server.imports.saveImport(
+      ana.accountId,
+      receipt,
+      [late],
+      [{ badge: "takenTotal10", earnedAt: evening }],
+    ),
+  ).toBe("already_imported");
+  expect(await rowCounts()).toEqual(before);
+});
+
+test("SUB-1: an account that never paid imports and reads everything, and changes still ask for a subscription", async () => {
+  server.store.subscribeEveryone = false;
+  const ana = await signUp();
+  await json(await call(ana.token, "POST", "/imports/legacy", fiveSeed), 201);
+  expect(server.store.checks).toBe(0);
+
+  const medicines = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
+  expect(medicines).toHaveLength(4);
+  const losartana = byName(medicines, "Losartana");
+  const day = await json<History>(await call(ana.token, "GET", "/history?date=2026-12-02"));
+  expect(day.doses).toHaveLength(2);
+  expect(
+    (await json<Report>(await call(ana.token, "GET", "/reports?period=month"))).outcomes,
+  ).toMatchObject({ onTime: 3, late: 1 });
+  expect(
+    (await json<Achievements>(await call(ana.token, "GET", "/achievements"))).earned,
+  ).toHaveLength(2);
+  expect(server.store.checks).toBe(0);
+
+  const [taken] = day.doses;
+  for (const [method, path, body] of [
+    ["PATCH", `/medicines/${losartana.id}`, { version: losartana.version, name: "Losartan" }],
+    [
+      "POST",
+      `/medicines/${losartana.id}/stock`,
+      { id: crypto.randomUUID(), kind: "adjust", count: 5 },
+    ],
+    ["PATCH", `/doses/${taken!.id}`, { version: taken!.version, status: "skipped" }],
+  ] as const) {
+    expect(await json(await call(ana.token, method, path, body), 402)).toEqual({
+      error: "subscription_required",
+    });
+  }
+});
+
+test("asks for a sign-in", async () => {
+  for (const [method, body] of [
+    ["GET", undefined],
+    ["POST", fiveSeed],
+  ] as const) {
+    expect(await json(await call("", method, "/imports/legacy", body), 401)).toEqual({
+      error: "not_signed_in",
+    });
+  }
+});
+
+test("needs the phone's time zone when the account has no medicines yet, and stays on offer", async () => {
+  const ana = await signUp();
+  const { timeZone: _timeZone, ...withoutTimeZone } = fourSeed;
+  expect(
+    await json(await call(ana.token, "POST", "/imports/legacy", withoutTimeZone), 400),
+  ).toEqual({ error: "time_zone_required" });
+  expect(await json<LegacyImportStatus>(await call(ana.token, "GET", "/imports/legacy"))).toEqual({
+    receipt: null,
+  });
+});
+
+test("refuses a dose that points at a schedule the medicine doesn't have", async () => {
+  const ana = await signUp();
+  const [atenolol] = fourSeed.medicines;
+  const stray = {
+    ...fourSeed,
+    medicines: [
+      {
+        ...atenolol,
+        doses: [dose(ids.dipirona, "2026-12-03T10:00:00.000Z", "skipped")],
+      },
+    ],
+  };
+  expect(await json(await call(ana.token, "POST", "/imports/legacy", stray), 400)).toEqual({
+    error: "invalid_input",
+  });
+  expect(await rowCounts()).toMatchObject({ medicines: 0, legacy_imports: 0 });
+});
+
+test("ACC-6: deleting the account deletes its import, so a new account can import again", async () => {
+  const ana = await signUp();
+  await call(ana.token, "POST", "/imports/legacy", fiveSeed);
+  const deleted = await server.fetch(`${testOrigin}/api/auth/delete-user`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${ana.token}`,
+      "content-type": "application/json",
+      origin: testOrigin,
+    },
+    body: "{}",
+  });
+  expect(deleted.status).toBe(200);
+  expect(await rowCounts()).toEqual(Object.fromEntries(rowTables.map((table) => [table, 0])));
+
+  const again = await signUp("ana.again@example.com");
+  expect(
+    await json<LegacyImportResult>(
+      await call(again.token, "POST", "/imports/legacy", fiveSeed),
+      201,
+    ),
+  ).toMatchObject({ alreadyImported: false, medicinesCount: 4 });
+});

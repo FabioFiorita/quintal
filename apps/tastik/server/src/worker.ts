@@ -16,6 +16,8 @@ import { r2Files } from "./features/attachments/files.ts";
 import { cloudflareThumbnails } from "./features/attachments/thumbnails.ts";
 import { attachmentStore } from "./features/attachments/store.ts";
 import { removeDeletedFiles } from "./features/attachments/job.ts";
+import { removeExpiredAccess } from "./features/assistants/job.ts";
+import { assistantStore } from "./features/assistants/store.ts";
 
 export { ListRoom } from "./features/live/room.ts";
 
@@ -75,9 +77,15 @@ export default {
       subscriptions: subscriptionStore(env.DB),
       revenueCat,
       ai: { model: noModelChosenYet, usage: aiUsageStore(env.DB) },
+      assistants: assistantStore(env.DB),
+      origin,
     });
   },
   async scheduled(_controller, env) {
     await removeDeletedFiles({ store: attachmentStore(env.DB), files: r2Files(env.FILES) });
+    await removeExpiredAccess({
+      store: assistantStore(env.DB),
+      now: () => new Date().toISOString(),
+    });
   },
 } satisfies ExportedHandler<Env>;

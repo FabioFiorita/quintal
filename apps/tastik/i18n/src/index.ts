@@ -4,7 +4,7 @@ import type { Locale } from "./locales.ts";
 import ptBR from "./locales/pt-BR/translation.ts";
 
 export { locales, type Locale } from "./locales.ts";
-export { resetDays } from "./dates.ts";
+export { calendarDays, resetDays } from "./dates.ts";
 export { fileSizes, numbers } from "./numbers.ts";
 export { prices, pricing } from "./prices.ts";
 

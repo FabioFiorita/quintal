@@ -14,6 +14,9 @@ import {
   editRefillSchema,
   historyQuerySchema,
   historySchema,
+  legacyImportPayloadSchema,
+  legacyImportResultSchema,
+  legacyImportStatusSchema,
   limits,
   medicineSchema,
   medicineDraftsSchema,
@@ -21,11 +24,13 @@ import {
   medicineReadingSchema,
   medicinesSchema,
   newMedicineDefaults,
+  normalizeLegacyImport,
   pauseMedicineSchema,
   reportPdfQuerySchema,
   reportQuerySchema,
   reportSchema,
   registerDeviceSchema,
+  reminderPreferencesSchema,
   deviceSchema,
   devicesSchema,
   scheduleErrorCodes,
@@ -35,6 +40,7 @@ import {
   takeDosesSchema,
   timeZoneSchema,
   todayQuerySchema,
+  updateReminderPreferencesSchema,
   todaySchema,
   unitFits,
   unitForForm,
@@ -48,6 +54,7 @@ import {
   type DraftMedicines,
   type EditDose,
   type EditRefill,
+  type LegacyImportPayload,
   type PauseMedicine,
   type RegisterDevice,
   type ReportPdfQuery,
@@ -57,6 +64,7 @@ import {
   type TakeAsNeeded,
   type TakeDoses,
   type UpdateMedicine,
+  type UpdateReminderPreferences,
 } from "@capshug/contracts";
 import {
   archiveMedicine,
@@ -69,7 +77,9 @@ import {
   deleteRefill,
   editDose,
   editRefill,
+  importLegacy,
   isMissedBy,
+  legacyImportReceipt,
   listDevices,
   listMedicines,
   matchCatalog,
@@ -83,6 +93,7 @@ import {
   readToday,
   recordStock,
   registerDevice,
+  reminderPreferences,
   removeDevice,
   reportAlarms,
   restoreMedicine,
@@ -95,17 +106,21 @@ import {
   takeDoses,
   undoDoses,
   updateMedicine,
+  updateReminderPreferences,
   type AchievementStore,
   type DoseChanges,
   type DoseRecord,
   type DoseStore,
   type DeviceStore,
   type EarnedBadge,
+  type ImportStore,
+  type LegacyImportReceipt,
   type MedicineRecord,
   type MedicineState,
   type MedicineStore,
   type Pause,
   type Person,
+  type PreferenceStore,
   type ReminderDevice,
   type ScheduleRevision,
   type StockMark,
@@ -197,6 +212,7 @@ const settled: readonly DoseRecord["status"][] = ["taken", "skipped", "missed"];
 
 function inMemoryDatabase(newId: () => string) {
   let person: Person | undefined;
+  let lowStockAlerts = true;
   let medicines: MedicineRecord[] = [];
   let schedules: StoredRevision[] = [];
   let pauses: StoredPause[] = [];
@@ -441,6 +457,7 @@ function inMemoryDatabase(newId: () => string) {
     },
     async deleteOwnedBy() {
       person = undefined;
+      lowStockAlerts = true;
       medicines = [];
       schedules = [];
       pauses = [];
@@ -615,13 +632,57 @@ function inMemoryDatabase(newId: () => string) {
     },
   };
 
+  let receipt: LegacyImportReceipt | undefined;
+
+  const importStore: ImportStore<Badge> = {
+    receipt: async () => receipt,
+    async saveImport(_accountId, imported, importedMedicines, badges) {
+      if (receipt) return "already_imported";
+      receipt = imported;
+      for (const {
+        medicine,
+        schedules: revisions,
+        pause,
+        doses: records,
+        movements: moved,
+      } of importedMedicines) {
+        medicines = [...medicines, medicine];
+        schedules = [
+          ...schedules,
+          ...revisions.map((revision) => ({ ...revision, medicineId: medicine.id })),
+        ];
+        if (pause) pauses = [...pauses, { ...pause, medicineId: medicine.id }];
+        doses = [...doses, ...records];
+        movements = [
+          ...movements,
+          ...moved.map((movement) => ({ ...movement, medicineId: medicine.id })),
+        ];
+      }
+      const known = new Set(earned.map(({ badge }) => badge));
+      earned = [...earned, ...badges.filter(({ badge }) => !known.has(badge))];
+      return "saved";
+    },
+  };
+
+  const preferenceStore: PreferenceStore = {
+    lowStockAlerts: async () => (person ? lowStockAlerts : undefined),
+    async setLowStockAlerts(_accountId, on) {
+      if (person) lowStockAlerts = on;
+    },
+  };
+
   return {
     medicineStore,
     doseStore,
     deviceStore,
+    preferenceStore,
     achievementStore,
+    importStore,
     forgetAchievements: () => {
       earned = [];
+    },
+    forgetImport: () => {
+      receipt = undefined;
     },
     alarmsOf: (deviceId: string) =>
       alarms.filter((alarm) => alarm.deviceId === deviceId).map(({ doseId }) => doseId),
@@ -691,10 +752,13 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     medicineStore,
     doseStore,
     deviceStore,
+    preferenceStore,
     achievementStore,
+    importStore,
     alarmsOf,
     forgetDevices,
     forgetAchievements,
+    forgetImport,
   } = inMemoryDatabase(newId);
   const devicesContext = { reminders: deviceStore, accountId: localAccountId, now };
   const drafts = localDraftModel(now);
@@ -715,6 +779,8 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     newId,
   });
   const achievementsContext = { ...context, achievements: achievementStore, badgeTargets };
+  const preferencesContext = { ...context, reminders: preferenceStore };
+  const importsContext = { ...context, imports: importStore };
 
   async function awarding(changes: DoseChanges) {
     await awardAchievements(achievementsContext, changes);
@@ -740,6 +806,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await medicineStore.deleteOwnedBy(localAccountId);
       forgetDevices();
       forgetAchievements();
+      forgetImport();
     },
     alarmsOf,
     lastEmail: account.lastEmail,
@@ -912,6 +979,22 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await begin("achievements");
       return checked(achievementsSchema, await readAchievements(achievementsContext));
     },
+    async legacyImportReceipt(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("legacyImportReceipt");
+      const { receipt } = checked(legacyImportStatusSchema, {
+        receipt: await legacyImportReceipt(importsContext),
+      });
+      return receipt;
+    },
+    async importLegacyData(input: LegacyImportPayload) {
+      await begin("importLegacyData");
+      const plan = normalizeLegacyImport(parse(legacyImportPayloadSchema, input));
+      return checked(
+        legacyImportResultSchema,
+        await refusing(() => importLegacy(importsContext, plan)),
+      );
+    },
     async listDevices(signal?: AbortSignal) {
       stopIfAborted(signal);
       await begin("listDevices");
@@ -930,6 +1013,21 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await begin("reportAlarmCoverage");
       const { doseIds } = parse(alarmCoverageSchema, input);
       await refusing(() => reportAlarms(devicesContext, deviceId, doseIds));
+    },
+    async reminderPreferences(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("reminderPreferences");
+      return checked(reminderPreferencesSchema, await reminderPreferences(preferencesContext));
+    },
+    async updateReminderPreferences(input: UpdateReminderPreferences) {
+      await begin("updateReminderPreferences");
+      const changes = parse(updateReminderPreferencesSchema, input);
+      const timeZone = options.timeZone?.() ?? "UTC";
+      if (!timeZoneSchema.safeParse(timeZone).success) fail(400, "invalid_input");
+      return checked(
+        reminderPreferencesSchema,
+        await refusing(() => updateReminderPreferences(preferencesContext, changes, timeZone)),
+      );
     },
   } satisfies CapshugClient & {
     holdNext(operation: Operation): () => void;

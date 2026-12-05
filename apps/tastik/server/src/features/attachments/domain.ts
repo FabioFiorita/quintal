@@ -160,6 +160,17 @@ export async function addAttachment(
   return attachmentOf(record);
 }
 
+export async function ensureUploadFits(
+  context: AttachmentsContext,
+  listId: string,
+  itemId: string,
+  size: number,
+) {
+  if (size > context.rules.attachmentBytes) throw new ListsError("file_too_large");
+  const { storageOwnerId } = await usableItem(context, listId, itemId);
+  await ensureRoom(context, storageOwnerId, size);
+}
+
 export async function attachmentFile(
   context: AttachmentsContext,
   listId: string,

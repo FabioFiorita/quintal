@@ -1,0 +1,41 @@
+import { OnboardingFlow, type PaywallProps } from "@quintal/onboarding/web";
+import { useReportOnce } from "@quintal/ui/web";
+import { onboardingCopy, tastikOnboarding, type TastikOnboarding } from "@tastik/client";
+import { getRouteApi, useRouter } from "@tanstack/react-router";
+import { useIntegrations } from "../../integrations/index.tsx";
+import { useLanguage } from "../../language.tsx";
+import { AppHeader } from "../../ui/app-header.tsx";
+import { SignOut } from "../sign-in/sign-out.tsx";
+import { Page } from "../../ui/page.tsx";
+import { OnboardingDemo } from "./demo.tsx";
+import { StarterListPreview } from "./starter-list.tsx";
+
+const route = getRouteApi("/_signedIn/welcome");
+
+function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
+  useReportOnce("paywall", () => complete());
+  return null;
+}
+
+export function OnboardingScreen() {
+  const { t } = useLanguage();
+  const { analytics } = useIntegrations();
+  const { onboarding } = route.useRouteContext();
+  const router = useRouter();
+
+  return (
+    <Page header={<AppHeader homeLabel={t("app.home")} account={<SignOut />} />} title={null}>
+      <OnboardingFlow
+        flow={tastikOnboarding}
+        copy={onboardingCopy(t)}
+        Demo={OnboardingDemo}
+        Reveal={StarterListPreview}
+        Paywall={OnToPaywall}
+        onEvent={(event) => analytics.onboarding(event)}
+        onComplete={() =>
+          void onboarding.finish().then(() => router.navigate({ to: "/subscribe", replace: true }))
+        }
+      />
+    </Page>
+  );
+}

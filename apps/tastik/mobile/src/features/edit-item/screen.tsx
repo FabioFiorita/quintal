@@ -26,7 +26,7 @@ import {
 import { ItemMenu } from "../list/item-menu.tsx";
 import { ItemAttachments } from "./attachments.tsx";
 import { TagField } from "../tags/tag-field.tsx";
-import { problemMessage } from "../lists/problems.ts";
+import { changeProblem } from "../lists/problems.ts";
 import { draftFields, draftOf, nextDraft, type DraftProblem, type ItemDraft } from "./draft.ts";
 
 interface Problem {
@@ -49,8 +49,9 @@ function SaveProblem({ problem }: { problem?: Problem }) {
   return problem?.field === "save" ? <Text variant="error">{problem.message}</Text> : null;
 }
 
-function saveProblem(t: Translate, error: unknown): Problem {
-  return { field: "save", message: problemMessage(t, error, "lists.saveFailure") };
+function saveProblem(t: Translate, error: unknown): Problem | undefined {
+  const message = changeProblem(t, error);
+  return message === undefined ? undefined : { field: "save", message };
 }
 
 export function EditItemScreen({ listId, itemId }: { listId: string; itemId: string }) {

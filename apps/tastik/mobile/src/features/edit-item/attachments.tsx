@@ -17,6 +17,7 @@ import { useState } from "react";
 import { Image, Pressable, View } from "react-native";
 import type { FileSource } from "../../integrations/files/files.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
+import { refusedForSubscription } from "../lists/problems.ts";
 import { Button, Icon, IconButton, Sheet, SheetOption, Text, useLanguage } from "../../ui/index.ts";
 
 function attachProblem(t: Translate, { name, code }: AttachProblem) {
@@ -87,7 +88,10 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
     setProblem(null);
     removal.mutate(
       { listId, itemId, attachmentId: attachment.id },
-      { onError: (error) => setProblem(openFailure(t, error)) },
+      {
+        onError: (error) =>
+          setProblem(refusedForSubscription(error) ? null : openFailure(t, error)),
+      },
     );
   }
 

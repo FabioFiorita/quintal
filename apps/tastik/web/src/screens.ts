@@ -7,10 +7,12 @@ export const signedOutScreens = [
 
 export const screens = [
   ...signedOutScreens,
+  "onboarding",
   "paywall",
   "lists",
   "list",
   "account",
+  "connect",
   "not_found",
 ] as const;
 export type Screen = (typeof screens)[number];

@@ -9,6 +9,9 @@
     "./mobile": "./src/mobile/index.ts",
     "./mobile/local": "./src/mobile/local.ts",
     "./mobile/posthog": "./src/mobile/posthog.ts",
+    "./review": "./src/review/review.ts",
+    "./review/local": "./src/review/local.ts",
+    "./review/mobile": "./src/review/mobile.ts",
     "./speech": "./src/speech/speech.ts",
     "./speech/dictation": "./src/ui/hooks/use-dictation.ts",
     "./speech/local": "./src/speech/local.ts",
@@ -28,6 +31,7 @@
     "@types/react": "catalog:",
     "expo": "catalog:",
     "expo-speech-recognition": "catalog:",
+    "expo-store-review": "catalog:",
     "posthog-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
@@ -36,12 +40,16 @@
   },
   "peerDependencies": {
     "expo-speech-recognition": "catalog:",
+    "expo-store-review": "catalog:",
     "posthog-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:"
   },
   "peerDependenciesMeta": {
     "expo-speech-recognition": {
+      "optional": true
+    },
+    "expo-store-review": {
       "optional": true
     }
   }

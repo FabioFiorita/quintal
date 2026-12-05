@@ -109,6 +109,22 @@ const rejected = {
     'import "@quintal/integrations/speech/web";',
     "only web apps (apps/*/web",
   ],
+  "mobile/src/features/lists/rate.ts": [
+    'import { requestReview } from "expo-store-review";',
+    "packages/integrations/src/review/mobile.ts",
+  ],
+  "mobile/src/integrations/review/expo.ts": [
+    'import "expo-store-review";',
+    "packages/integrations/src/review/mobile.ts",
+  ],
+  "web/src/integrations/review.ts": [
+    'export { createExpoStoreReview } from "@quintal/integrations/review/mobile";',
+    "only phone apps (apps/*/mobile) import it",
+  ],
+  "client/src/features/review.ts": [
+    'export const load = () => import("@quintal/integrations/review/mobile");',
+    "only phone apps (apps/*/mobile) import it",
+  ],
   "mobile/src/features/list/rows.tsx": ['import "expo-haptics";', "haptics/expo.ts"],
   "mobile/src/integrations/haptics/local.ts": ['import "expo-haptics";', "haptics/expo.ts"],
   "mobile/src/features/ai-add/screen.tsx": [
@@ -348,6 +364,10 @@ const accepted = {
     'export type { SpeechRecognition } from "@quintal/integrations/speech";',
   "client/src/features/dictation.ts":
     'export type { SpeechErrorCode } from "@quintal/integrations/speech";',
+  "mobile/src/integrations/review.ts":
+    'export { createExpoStoreReview } from "@quintal/integrations/review/mobile";',
+  "mobile/src/features/lists/review.ts":
+    'export { createReviewPrompt } from "@quintal/integrations/review";',
   "mobile/src/integrations/startup.ts": 'import "@react-native-async-storage/async-storage";',
   "web/src/features/lists/query.ts": 'import "@tanstack/react-query";',
   "web/src/routes/index.tsx": 'import "@tanstack/react-router";',
@@ -452,6 +472,23 @@ test("only the shared phone speech module and its spec may import expo-speech-re
   expect(result.status, result.stdout).toBe(0);
 });
 
+test("only the shared phone store review module and its spec may import expo-store-review", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [
+      oxlint,
+      "--format",
+      "unix",
+      "packages/integrations/src/review/mobile.ts",
+      "packages/integrations/src/review/mobile.spec.ts",
+    ],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
 test("only the shared TanStack AI module and its spec may import TanStack AI", () => {
   const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
   const result = spawnSync(
@@ -529,6 +566,10 @@ const rejectedInPackages = {
   "src/speech/web.ts": [
     'import { ExpoSpeechRecognitionModule } from "expo-speech-recognition";',
     "packages/integrations/src/speech/mobile.ts",
+  ],
+  "src/review/local.ts": [
+    'import { requestReview } from "expo-store-review";',
+    "packages/integrations/src/review/mobile.ts",
   ],
   "src/mobile/dictation.ts": [
     'export { createWebSpeech } from "@quintal/integrations/speech/web";',

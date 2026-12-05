@@ -3,6 +3,7 @@ import { deviceIdSchema, spacedTextSchema, versionSchema } from "@quintal/api/co
 import { accountErrorCodes, emailSchema } from "@quintal/auth/contracts";
 import { subscriptionErrorCodes } from "@quintal/subscriptions/contracts";
 import { aiFailedCode, aiLimitReachedErrorSchema, type AiErrorCode } from "@quintal/ai/contracts";
+import { assistantErrorCodes } from "../assistants/schemas.ts";
 
 export const listKinds = ["simple", "stepper", "calculator", "kanban", "multi"] as const;
 export const itemKinds = ["simple", "stepper", "calculator", "kanban"] as const;
@@ -130,6 +131,7 @@ export type ApiErrorCode =
   | (typeof apiErrorCodes)[number]
   | (typeof accountErrorCodes)[number]
   | (typeof subscriptionErrorCodes)[number]
+  | (typeof assistantErrorCodes)[number]
   | AiErrorCode;
 
 export const invalidNameCode = "invalid_name";
@@ -530,7 +532,12 @@ export function noteAsItem(listKind: ListKind, note: string): NewItem {
   return { name, kind, notes: note.trim() };
 }
 
-const refusalCodes = [...apiErrorCodes, ...accountErrorCodes, ...subscriptionErrorCodes] as const;
+const refusalCodes = [
+  ...apiErrorCodes,
+  ...accountErrorCodes,
+  ...subscriptionErrorCodes,
+  ...assistantErrorCodes,
+] as const;
 
 export const apiErrorSchema = z.object({ error: z.enum(refusalCodes) });
 

@@ -1,3 +1,4 @@
+import { onboardingEventSchemas, type OnboardingEvent } from "@quintal/onboarding/contracts";
 import { listKinds } from "@tastik/contracts";
 import { locales } from "@tastik/i18n/locales";
 import { z } from "zod";
@@ -13,6 +14,7 @@ export const screens = [
   "new-item",
   "tags",
   "account",
+  "onboarding",
   "paywall",
 ] as const;
 export type ScreenName = (typeof screens)[number];
@@ -27,6 +29,8 @@ export const eventSchemas = {
   purchase_completed: z.object({ period: z.enum(planPeriods), free_trial: z.boolean() }),
   purchases_restored: z.object({}),
   subscription_checked: z.object({ active: z.boolean() }),
+  assistant_disconnected: z.object({}),
+  ...onboardingEventSchemas,
 };
 
 type EventName = keyof typeof eventSchemas;
@@ -44,6 +48,8 @@ export interface Analytics {
   purchaseCompleted(properties: Events["purchase_completed"]): void;
   purchasesRestored(): void;
   subscriptionChecked(properties: Events["subscription_checked"]): void;
+  assistantDisconnected(): void;
+  onboarding(event: OnboardingEvent): void;
 }
 
 export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analytics {
@@ -59,5 +65,7 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
     purchaseCompleted: (properties) => emit("purchase_completed", properties),
     purchasesRestored: () => emit("purchases_restored", {}),
     subscriptionChecked: (properties) => emit("subscription_checked", properties),
+    assistantDisconnected: () => emit("assistant_disconnected", {}),
+    onboarding: ({ event, properties }) => emit(event, properties as never),
   };
 }

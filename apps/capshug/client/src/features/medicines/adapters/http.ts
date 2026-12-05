@@ -5,10 +5,13 @@ import {
   devicesSchema,
   doseChangesSchema,
   historySchema,
+  legacyImportResultSchema,
+  legacyImportStatusSchema,
   medicineDraftsSchema,
   medicineInfoSchema,
   medicineSchema,
   medicinesSchema,
+  reminderPreferencesSchema,
   reportSchema,
   timeZoneHeader,
   todaySchema,
@@ -19,6 +22,7 @@ import {
   type DraftMedicines,
   type EditDose,
   type EditRefill,
+  type LegacyImportPayload,
   type PauseMedicine,
   type RegisterDevice,
   type ReportPdfQuery,
@@ -28,6 +32,7 @@ import {
   type TakeAsNeeded,
   type TakeDoses,
   type UpdateMedicine,
+  type UpdateReminderPreferences,
 } from "@capshug/contracts";
 import type { CapshugApp } from "@capshug/server";
 import { responseReader } from "@quintal/api/client";
@@ -181,6 +186,16 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     async achievements(signal?: AbortSignal) {
       return read(await api.achievements.$get(undefined, { init: { signal } }), achievementsSchema);
     },
+    async legacyImportReceipt(signal?: AbortSignal) {
+      const { receipt } = await read(
+        await api.imports.legacy.$get(undefined, { init: { signal } }),
+        legacyImportStatusSchema,
+      );
+      return receipt;
+    },
+    async importLegacyData(input: LegacyImportPayload) {
+      return read(await api.imports.legacy.$post({ json: input }), legacyImportResultSchema);
+    },
     async listDevices(signal?: AbortSignal) {
       return read(await devices.$get(undefined, { init: { signal } }), devicesSchema);
     },
@@ -192,6 +207,21 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     },
     async reportAlarmCoverage(deviceId: string, input: AlarmCoverage) {
       await empty(await device.alarms.$put({ param: { deviceId }, json: input }));
+    },
+    async reminderPreferences(signal?: AbortSignal) {
+      return read(
+        await api.reminders.preferences.$get(undefined, { init: { signal } }),
+        reminderPreferencesSchema,
+      );
+    },
+    async updateReminderPreferences(input: UpdateReminderPreferences) {
+      return read(
+        await api.reminders.preferences.$patch({
+          json: input,
+          header: { [timeZoneHeader]: options.timeZone() },
+        }),
+        reminderPreferencesSchema,
+      );
     },
   };
 }

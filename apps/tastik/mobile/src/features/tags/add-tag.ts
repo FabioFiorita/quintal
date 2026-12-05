@@ -2,7 +2,7 @@ import { useCreateTag, useNewId } from "@tastik/client";
 import type { Tag } from "@tastik/contracts";
 import { useState } from "react";
 import { useLanguage } from "../../ui/index.ts";
-import { problemMessage, validName } from "../lists/problems.ts";
+import { changeProblem, validName } from "../lists/problems.ts";
 
 export function useAddTag(listId: string) {
   const { t } = useLanguage();
@@ -25,7 +25,7 @@ export function useAddTag(listId: string) {
           setName("");
           onAdded?.(tag);
         },
-        onError: (error) => setProblem(problemMessage(t, error, "lists.saveFailure")),
+        onError: (error) => setProblem(changeProblem(t, error)),
       },
     );
   }

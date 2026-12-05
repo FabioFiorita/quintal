@@ -1,4 +1,5 @@
-import { createTastikQueryClient } from "@tastik/client";
+import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
+import { createTastikQueryClient, tastikOnboarding } from "@tastik/client";
 import { createLocalTastikClient } from "@tastik/client/local";
 import type { Locale } from "@tastik/i18n";
 import { createMemoryHistory } from "@tanstack/react-router";
@@ -44,7 +45,12 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
     const router = createTastikRouter(
       integrations,
       locale,
-      { client, queryClient },
+      {
+        client,
+        queryClient,
+        onboarding: onboardingOnDevice(memoryStorage(), tastikOnboarding),
+        leave: () => undefined,
+      },
       createMemoryHistory({ initialEntries: [path] }),
     );
     root.render(

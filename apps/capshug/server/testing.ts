@@ -9,6 +9,7 @@ import { capshugAuth } from "./src/features/accounts/auth.ts";
 import { achievementStore } from "./src/features/achievements/store.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
 import { doseStore } from "./src/features/doses/store.ts";
+import { importStore } from "./src/features/imports/store.ts";
 import { reminderStore } from "./src/features/reminders/store.ts";
 import { createLocalCatalog } from "./src/integrations/catalog/local.pure.ts";
 import { createLocalPush } from "./src/integrations/push/local.ts";
@@ -57,6 +58,7 @@ export async function createTestApp(
       doses,
       reminders: reminderStore(db),
       achievements: achievementStore(db),
+      imports: importStore(db),
       push: push.push,
       catalog: catalog.catalog,
       now,
@@ -76,6 +78,7 @@ export async function createTestApp(
         aiAllowance.monthlyLimit = monthlyLimit;
       },
       achievements: dependencies.achievements,
+      imports: dependencies.imports,
       blocked: rateLimits.blocked,
       lastEmail: emails.last,
       async rowsIn(
@@ -95,7 +98,8 @@ export async function createTestApp(
           | "devices"
           | "deliveries"
           | "alarm_coverage"
-          | "achievements",
+          | "achievements"
+          | "legacy_imports",
       ) {
         return database.rowsIn(table);
       },

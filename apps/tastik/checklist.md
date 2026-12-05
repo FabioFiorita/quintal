@@ -150,8 +150,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 ### PAY-8 The server owns "subscribed"
 
 - Does: The server asks RevenueCat with the account ID. It remembers an active answer until the period ends and an inactive one for a minute. When RevenueCat is down it answers `503 subscription_check_failed`, never the paywall.
-- Surfaces: server
+- Surfaces: web, ios, desktop, server
 - Check: server: a RevenueCat stub returning 500 → 503 with the check-failed code.
+  - web and phone: a failed subscription check → the lists open, never the paywall.
 
 ### PAY-9 Earlier Tastik Pro buyers get the subscription free (site promises this)
 
@@ -729,9 +730,11 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 ### ONB-1 New onboarding
 
-- Does: A first-run flow designed from scratch, with a PostHog funnel that shows where people drop. The flow is proposed to the owner and approved before it's built. Its check is written with it.
+- Does: A new account without a subscription or lists, on a device that hasn't finished it, opens on a first-run flow before the paywall (approved by the owner on 2026-12-05): the promise (every list in one place, synced everywhere), a demo to tick an item, step a count and move a kanban card, two questions (what you list most; whether you share lists), a short "Setting up your first list" step, a starter list shaped by the answers (name, kind, items, a line about sharing), then Tastik's paywall with the yearly plan's free week. No rating prompt. Each step sends its funnel event to PostHog, never the answers. Once it reaches the paywall, the device remembers and opens on the paywall from then on.
 - Surfaces: web, ios, desktop
-- Check: written with the approved flow. Each step sends its funnel event.
+- Check: web: `web/src/features/onboarding/screen.spec.tsx` at 1280 and 320 pixels, in English and Portuguese: walk from the promise through the demo, both questions (with a missing answer and Back), the progress step and the starter list into the paywall → the onboarding events arrive in order, none carries an answer, and opening the app again goes straight to the paywall.
+  - phone: `mobile/src/features/onboarding/screen.spec.tsx` in English and Portuguese: the same walk hands over to `/subscribe` and the device remembers it.
+  - verify-tastik-web: walk `/app/welcome` in both languages, light and dark, at desktop and phone widths.
 
 ### ONB-5 Try a list on the site (site promises this)
 

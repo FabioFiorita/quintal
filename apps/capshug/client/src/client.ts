@@ -11,6 +11,9 @@ import type {
   EditDose,
   EditRefill,
   History,
+  LegacyImportPayload,
+  LegacyImportReceipt,
+  LegacyImportResult,
   Medicine,
   MedicineDrafts,
   MedicineInfo,
@@ -19,6 +22,7 @@ import type {
   Device,
   Devices,
   RegisterDevice,
+  ReminderPreferences,
   SnoozeDoses,
   Report,
   ReportPdfQuery,
@@ -28,6 +32,7 @@ import type {
   TakeDoses,
   Today,
   UpdateMedicine,
+  UpdateReminderPreferences,
 } from "@capshug/contracts";
 
 export interface CapshugClient extends AccountClient {
@@ -60,8 +65,12 @@ export interface CapshugClient extends AccountClient {
   report(query: ReportQuery, signal?: AbortSignal): Promise<Report>;
   reportPdf(query: ReportPdfQuery, signal?: AbortSignal): Promise<Uint8Array>;
   achievements(signal?: AbortSignal): Promise<Achievements>;
+  legacyImportReceipt(signal?: AbortSignal): Promise<LegacyImportReceipt | null>;
+  importLegacyData(input: LegacyImportPayload): Promise<LegacyImportResult>;
   listDevices(signal?: AbortSignal): Promise<Devices>;
   registerDevice(input: RegisterDevice): Promise<Device>;
   removeDevice(deviceId: string): Promise<void>;
   reportAlarmCoverage(deviceId: string, input: AlarmCoverage): Promise<void>;
+  reminderPreferences(signal?: AbortSignal): Promise<ReminderPreferences>;
+  updateReminderPreferences(input: UpdateReminderPreferences): Promise<ReminderPreferences>;
 }
