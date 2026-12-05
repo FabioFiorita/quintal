@@ -53,6 +53,7 @@ export function AiAddScreen() {
   async function pickPhoto(source: PhotoSource) {
     setNotice(undefined);
     draftMedicines.reset();
+    dictation.stop();
     try {
       const picked = await photos.pick(source);
       if ("photo" in picked) read({ photo: picked.photo });

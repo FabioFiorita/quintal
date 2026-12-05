@@ -273,6 +273,31 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
     expect(await client.listMedicines()).toMatchObject([{ name: "Losartana" }]);
   });
 
+  test("a failed read offers Try again, which reads the same sentence again", async () => {
+    const { client } = await show(<AiAddRoute />, {
+      locale,
+      before: async (local) => local.ai.breakDown(true),
+    });
+    await typeSentence();
+    await expect.element(page.getByText(t("aiAdd.failed"))).toBeVisible();
+    client.ai.breakDown(false);
+    client.ai.answer({ medicines: [read()] });
+    await button(t("app.retry")).click();
+    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
+  });
+
+  test("a refused camera says so, and a photo with no medicine says nothing was found", async () => {
+    const { client, photos } = await show(<AiAddRoute />, { locale });
+    photos.willPick("camera", "denied");
+    await button(t("aiAdd.takePhoto")).click();
+    await expect.element(page.getByText(t("aiAdd.cameraDenied"))).toBeVisible();
+    client.ai.answer({ medicines: [] });
+    photos.willPick("library", { base64: boxPhoto });
+    await button(t("aiAdd.choosePhoto")).click();
+    await expect.element(page.getByText(t("aiAdd.nothingFound"))).toBeVisible();
+    expect(page.getByText(t("aiAdd.cameraDenied")).elements()).toHaveLength(0);
+  });
+
   test("ADD-6: past the monthly limit it says when the limit resets, and Add manually opens the form", async () => {
     await show(<AiAddRoute />, { locale, before: async (local) => local.ai.limitTo(0) });
     await typeSentence();

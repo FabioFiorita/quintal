@@ -33,13 +33,14 @@ test("the phone draws headings in the theme's heading font, embedded under that 
 });
 
 test("the phone asks for the camera, photos and microphone with Capshug's reasons", () => {
+  const microphone = pluginOptions("expo-speech-recognition")["microphonePermission"];
+  expect(microphone).toEqual(expect.stringContaining("microphone"));
+  expect(pluginOptions("expo-speech-recognition")["speechRecognitionPermission"]).toEqual(
+    expect.stringContaining("text"),
+  );
   expect(pluginOptions("expo-image-picker")).toEqual({
     photosPermission: expect.stringContaining("medicine box or prescription"),
     cameraPermission: expect.stringContaining("medicine box or prescription"),
-    microphonePermission: false,
-  });
-  expect(pluginOptions("expo-speech-recognition")).toEqual({
-    microphonePermission: expect.stringContaining("microphone"),
-    speechRecognitionPermission: expect.stringContaining("text"),
+    microphonePermission: microphone,
   });
 });
