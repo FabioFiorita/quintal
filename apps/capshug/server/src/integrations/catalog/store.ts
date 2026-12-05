@@ -1,0 +1,140 @@
+import { and, asc, eq, gt, gte, inArray, lt, sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/d1";
+import { boundParametersPerQuery, chunks } from "../../features/doses/store.ts";
+import type { AnvisaMedicine, CatalogChanges } from "./anvisa-file.pure.ts";
+import { anvisaMedicines, anvisaSync } from "./tables.ts";
+
+export interface AnvisaSyncState {
+  readonly etag: string | null;
+  readonly lastModified: string | null;
+  readonly syncedAt: string;
+  readonly rowCount: number;
+}
+
+const medicineColumns = {
+  registrationNumber: anvisaMedicines.registrationNumber,
+  name: anvisaMedicines.name,
+  normalizedName: anvisaMedicines.normalizedName,
+  activeIngredient: anvisaMedicines.activeIngredient,
+};
+
+const syncStateColumns = {
+  etag: anvisaSync.etag,
+  lastModified: anvisaSync.lastModified,
+  syncedAt: anvisaSync.syncedAt,
+  rowCount: anvisaSync.rowCount,
+};
+
+const medicinesPerPage = 1000;
+const singleSyncRow = 1;
+
+function nextNameAfter(startOfName: string) {
+  return `${startOfName.slice(0, -1)}${String.fromCharCode(startOfName.charCodeAt(startOfName.length - 1) + 1)}`;
+}
+
+function namedFrom(startOfName: string) {
+  return and(
+    gte(anvisaMedicines.normalizedName, startOfName),
+    lt(anvisaMedicines.normalizedName, nextNameAfter(startOfName)),
+  );
+}
+
+export function anvisaCatalogStore(binding: D1Database) {
+  const db = drizzle(binding);
+
+  return {
+    async syncState(): Promise<AnvisaSyncState | null> {
+      const [state] = await db
+        .select(syncStateColumns)
+        .from(anvisaSync)
+        .where(eq(anvisaSync.id, singleSyncRow));
+      return state ?? null;
+    },
+    async medicines(): Promise<Map<string, AnvisaMedicine>> {
+      const stored = new Map<string, AnvisaMedicine>();
+      for (let after = ""; ;) {
+        const page = await db
+          .select(medicineColumns)
+          .from(anvisaMedicines)
+          .where(gt(anvisaMedicines.registrationNumber, after))
+          .orderBy(asc(anvisaMedicines.registrationNumber))
+          .limit(medicinesPerPage);
+        for (const medicine of page) stored.set(medicine.registrationNumber, medicine);
+        const last = page.at(-1);
+        if (page.length < medicinesPerPage || last === undefined) return stored;
+        after = last.registrationNumber;
+      }
+    },
+    async applySync({ upserts, removals }: CatalogChanges, state: AnvisaSyncState) {
+      const columns = Object.keys(medicineColumns).length;
+      await db.batch([
+        db
+          .insert(anvisaSync)
+          .values({ id: singleSyncRow, ...state })
+          .onConflictDoUpdate({ target: anvisaSync.id, set: state }),
+        ...chunks([...removals], boundParametersPerQuery).map((registrations) =>
+          db
+            .delete(anvisaMedicines)
+            .where(inArray(anvisaMedicines.registrationNumber, registrations)),
+        ),
+        ...chunks([...upserts], Math.floor(boundParametersPerQuery / columns)).map((rows) =>
+          db
+            .insert(anvisaMedicines)
+            .values(rows)
+            .onConflictDoUpdate({
+              target: anvisaMedicines.registrationNumber,
+              set: {
+                name: sql.raw("excluded.name"),
+                normalizedName: sql.raw("excluded.normalized_name"),
+                activeIngredient: sql.raw("excluded.active_ingredient"),
+              },
+            }),
+        ),
+      ]);
+    },
+    async findByName(names: readonly string[]): Promise<AnvisaMedicine | null> {
+      if (names.length === 0) return null;
+      const [found] = await db
+        .select(medicineColumns)
+        .from(anvisaMedicines)
+        .where(inArray(anvisaMedicines.normalizedName, [...names]))
+        .orderBy(
+          sql`length(${anvisaMedicines.normalizedName}) desc`,
+          asc(anvisaMedicines.registrationNumber),
+        )
+        .limit(1);
+      return found ?? null;
+    },
+    async firstByStartOfName(startOfName: string): Promise<AnvisaMedicine | null> {
+      const [found] = await db
+        .select(medicineColumns)
+        .from(anvisaMedicines)
+        .where(namedFrom(startOfName))
+        .orderBy(asc(anvisaMedicines.normalizedName), asc(anvisaMedicines.registrationNumber))
+        .limit(1);
+      return found ?? null;
+    },
+    async startsAnotherIngredient(startOfName: string, activeIngredient: string) {
+      const [other] = await db
+        .select({ registrationNumber: anvisaMedicines.registrationNumber })
+        .from(anvisaMedicines)
+        .where(
+          and(
+            namedFrom(startOfName),
+            sql`instr(${anvisaMedicines.activeIngredient}, ${activeIngredient}) = 0`,
+          ),
+        )
+        .limit(1);
+      return other !== undefined;
+    },
+    async find(registrationNumber: string): Promise<AnvisaMedicine | null> {
+      const [found] = await db
+        .select(medicineColumns)
+        .from(anvisaMedicines)
+        .where(eq(anvisaMedicines.registrationNumber, registrationNumber));
+      return found ?? null;
+    },
+  };
+}
+
+export type AnvisaCatalogStore = ReturnType<typeof anvisaCatalogStore>;

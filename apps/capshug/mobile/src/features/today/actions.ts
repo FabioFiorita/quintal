@@ -4,6 +4,8 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
 import { useClock, useLanguage } from "../../ui/index.ts";
+import { useWhenSubscribed } from "../paywall/gate.ts";
+import { requiresSubscription } from "../paywall/refusal.ts";
 import { wallTimeOf } from "./clock-time.ts";
 import { problemMessage } from "./problems.ts";
 import { takeCheck } from "./take-check.ts";
@@ -32,13 +34,16 @@ export function useDoseActions(now: string) {
   const take = useTakeDoses();
   const skip = useSkipDoses();
   const undo = useUndoDoses();
+  const whenSubscribed = useWhenSubscribed();
   const [offered, setOffered] = useState<Undoable>();
   const undoable =
     offered && Date.parse(now) - Date.parse(offered.offeredAt) <= undoForMilliseconds
       ? offered
       : undefined;
-  const failed = (error: unknown) =>
+  const failed = (error: unknown) => {
+    if (requiresSubscription(error)) return;
     Alert.alert(problemMessage(t, error), undefined, [{ text: t("medicines.close") }]);
+  };
 
   function offerUndo(status: Undoable["status"], rows: readonly DoseRow[]) {
     const offer: Undoable = {
@@ -71,7 +76,7 @@ export function useDoseActions(now: string) {
     undoable,
     undoEndsAt: undoable ? Date.parse(undoable.offeredAt) + undoForMilliseconds : null,
     dismissUndo: () => setOffered(undefined),
-    take(row: DoseRow) {
+    take: whenSubscribed((row: DoseRow) => {
       const { dose, medicine } = row;
       const cancel = { text: t("today.cancel"), style: "cancel" as const };
       const check = takeCheck(dose, medicine.nextDoseAt, new Date().toISOString());
@@ -97,15 +102,15 @@ export function useDoseActions(now: string) {
         case "take":
           return recordTaken([row]);
       }
-    },
-    takeAll: (rows: readonly DoseRow[]) => recordTaken(rows),
-    skip(row: DoseRow) {
+    }),
+    takeAll: whenSubscribed((rows: readonly DoseRow[]) => recordTaken(rows)),
+    skip: whenSubscribed((row: DoseRow) => {
       Alert.alert(t("today.skipTitle", { name: row.medicine.name }), t("today.skipDetail"), [
         { text: t("today.cancel"), style: "cancel" },
         { text: t("today.skip"), style: "destructive", onPress: () => recordSkipped([row]) },
       ]);
-    },
-    tookIt: (row: DoseRow) => router.push(`/doses/${row.dose.id}/taken`),
+    }),
+    tookIt: whenSubscribed((row: DoseRow) => router.push(`/doses/${row.dose.id}/taken`)),
     undo(done: readonly Dose[]) {
       if (!undoable) return;
       if (Date.now() - Date.parse(undoable.offeredAt) > undoForMilliseconds) {

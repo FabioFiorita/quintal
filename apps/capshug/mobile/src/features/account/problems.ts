@@ -24,6 +24,10 @@ export function problemMessage(t: Translate, error: unknown): string {
       return t("signIn.error.too_many_requests");
     case "not_signed_in":
       return t("error.notSignedIn");
+    case "subscription_required":
+      return t("paywall.required");
+    case "subscription_check_failed":
+      return t("subscription.checkFailed");
     default:
       return t("app.unexpectedError");
   }

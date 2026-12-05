@@ -15,6 +15,7 @@ export {
   medicineErrorCodes,
   medicineForms,
   medicineSchema,
+  medicineInfoSchema,
   medicinesSchema,
   medicineStatuses,
   newMedicineDefaults,
@@ -48,6 +49,7 @@ export {
   type MedicineColor,
   type MedicineErrorCode,
   type MedicineForm,
+  type MedicineInfo,
   type Medicines,
   type MedicineStatus,
   type PauseMedicine,
@@ -89,9 +91,11 @@ export {
   editedDoseStatuses,
   historyQuerySchema,
   historySchema,
+  medicineActivitySchema,
   type EditDose,
   type EditedDoseStatus,
   type History,
+  type MedicineActivity,
 } from "./history/schemas.ts";
 export {
   draftMedicinesSchema,

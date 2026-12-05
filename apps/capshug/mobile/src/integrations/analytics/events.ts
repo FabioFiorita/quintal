@@ -1,9 +1,12 @@
 import { reportPeriods } from "@capshug/contracts";
 import { locales } from "@capshug/i18n/locales";
+import { onboardingEventSchemas, type OnboardingEvent } from "@quintal/onboarding/contracts";
 import { z } from "zod";
 
 export const screens = [
   "sign-in",
+  "onboarding",
+  "paywall",
   "today",
   "medicines",
   "ai-add",
@@ -23,10 +26,17 @@ export const screens = [
 ] as const;
 export type ScreenName = (typeof screens)[number];
 
+const planPeriods = ["yearly", "weekly"] as const;
+
 export const eventSchemas = {
   screen_viewed: z.object({ screen: z.enum(screens), locale: z.enum(locales) }),
   signed_in: z.object({}),
   report_shared: z.object({ period: z.enum(reportPeriods), narrowed: z.boolean() }),
+  purchase_started: z.object({ period: z.enum(planPeriods) }),
+  purchase_completed: z.object({ period: z.enum(planPeriods), free_trial: z.boolean() }),
+  purchases_restored: z.object({}),
+  subscription_checked: z.object({ active: z.boolean() }),
+  ...onboardingEventSchemas,
 };
 
 type EventName = keyof typeof eventSchemas;
@@ -40,6 +50,11 @@ export interface Analytics {
   screenViewed(properties: Events["screen_viewed"]): void;
   signedIn(): void;
   reportShared(properties: Events["report_shared"]): void;
+  purchaseStarted(properties: Events["purchase_started"]): void;
+  purchaseCompleted(properties: Events["purchase_completed"]): void;
+  purchasesRestored(): void;
+  subscriptionChecked(properties: Events["subscription_checked"]): void;
+  onboarding(event: OnboardingEvent): void;
 }
 
 export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analytics {
@@ -51,5 +66,10 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
     screenViewed: (properties) => emit("screen_viewed", properties),
     signedIn: () => emit("signed_in", {}),
     reportShared: (properties) => emit("report_shared", properties),
+    purchaseStarted: (properties) => emit("purchase_started", properties),
+    purchaseCompleted: (properties) => emit("purchase_completed", properties),
+    purchasesRestored: () => emit("purchases_restored", {}),
+    subscriptionChecked: (properties) => emit("subscription_checked", properties),
+    onboarding: ({ event, properties }) => emit(event, properties as never),
   };
 }

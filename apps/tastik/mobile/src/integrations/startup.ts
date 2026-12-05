@@ -6,6 +6,7 @@ import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/m
 import type { ReviewPrompt } from "@quintal/integrations/review";
 import { createExpoStoreReview } from "@quintal/integrations/review/mobile";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
+import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import {
   createPostHogAnalytics,
@@ -31,6 +32,7 @@ export interface Integrations {
   speech: SpeechRecognition;
   onboarding: OnboardingOnDevice;
   reviewPrompt: ReviewPrompt;
+  devTools?: DevTools;
 }
 
 function development() {
@@ -72,12 +74,14 @@ function keptOnDevice(
 export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
   if (__DEV__ && !key) {
+    const onboarding = onboardingOnDevice(AsyncStorage, tastikOnboarding);
     return {
       ...development().developmentIntegrations(),
       files: createExpoFiles(),
       purchases: startPurchases(locale),
-      onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
+      onboarding,
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
+      devTools: development().developmentDevTools(onboarding),
     };
   }
   if (process.env.EXPO_PUBLIC_TASTIK_INTEGRATIONS === "development") {

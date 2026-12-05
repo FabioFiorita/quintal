@@ -1,14 +1,20 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import type { Locale } from "@capshug/i18n";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
 import {
   createPostHogAnalytics,
   createPostHogErrorReporting,
 } from "@quintal/integrations/mobile/posthog";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
+import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
+import { createDeviceFirstRun } from "./first-run/device.ts";
+import type { FirstRun } from "./first-run/first-run.ts";
 import { createExpoPhotos } from "./photo-picker/expo.ts";
 import type { PhotoPicker } from "./photo-picker/photos.ts";
+import type { Purchases } from "./purchases/plans.ts";
+import { createRevenueCatPurchases } from "./purchases/revenuecat.ts";
 import { createExpoSharing } from "./share/expo.ts";
 import type { FileSharing } from "./share/share.ts";
 
@@ -20,6 +26,24 @@ export interface Integrations {
   speech: SpeechRecognition;
   photos: PhotoPicker;
   sharing: FileSharing;
+  purchases: Purchases;
+  firstRun: FirstRun;
+  devTools?: DevTools;
+}
+
+function development() {
+  return require("../development.ts") as typeof import("../development.ts");
+}
+
+function startPurchases(locale: Locale): Purchases {
+  const key = process.env.EXPO_PUBLIC_REVENUECAT_KEY?.trim();
+  if (key) {
+    return createRevenueCatPurchases(key, {
+      allowTestStore: process.env.EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE === "true",
+    });
+  }
+  if (__DEV__) return development().developmentPurchases(locale);
+  throw new Error("Set EXPO_PUBLIC_REVENUECAT_KEY when building the Capshug app for release.");
 }
 
 function keptOnDevice(key: string | undefined): Pick<Integrations, "analytics" | "reporting"> {
@@ -38,11 +62,17 @@ function keptOnDevice(key: string | undefined): Pick<Integrations, "analytics" |
   };
 }
 
-export function startIntegrations(): Integrations {
+export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
+  const firstRun = createDeviceFirstRun(AsyncStorage);
   if (__DEV__ && !key) {
-    const development = require("../development.ts") as typeof import("../development.ts");
-    return { ...development.developmentIntegrations(), sharing: createExpoSharing() };
+    return {
+      ...development().developmentIntegrations(),
+      sharing: createExpoSharing(),
+      purchases: startPurchases(locale),
+      firstRun,
+      devTools: development().developmentDevTools(firstRun),
+    };
   }
   if (process.env.EXPO_PUBLIC_CAPSHUG_INTEGRATIONS === "development") {
     return {
@@ -50,6 +80,8 @@ export function startIntegrations(): Integrations {
       speech: createExpoSpeech(),
       photos: createExpoPhotos(),
       sharing: createExpoSharing(),
+      purchases: startPurchases(locale),
+      firstRun,
     };
   }
   if (!key) {
@@ -66,5 +98,7 @@ export function startIntegrations(): Integrations {
     speech: createExpoSpeech(),
     photos: createExpoPhotos(),
     sharing: createExpoSharing(),
+    purchases: startPurchases(locale),
+    firstRun,
   };
 }

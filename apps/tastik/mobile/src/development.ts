@@ -8,7 +8,9 @@ import { createLocalSpeech } from "@quintal/integrations/speech/local";
 import type { TastikClient } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import { createLocalTastikClient } from "@tastik/client/local";
+import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import { randomUUID } from "expo-crypto";
+import { tastikDevTools } from "./development-tools.ts";
 import { createLocalHaptics } from "./integrations/haptics/local.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.tsx";
 import type { Integrations } from "./integrations/startup.ts";
@@ -19,6 +21,10 @@ let localClient: ReturnType<typeof createLocalTastikClient> | undefined;
 
 export function developmentPurchases(locale: Locale) {
   return createLocalPurchases({ locale, onBought: () => localClient?.subscribe() }).purchases;
+}
+
+export function developmentDevTools(onboarding: OnboardingOnDevice) {
+  return tastikDevTools(() => localClient, onboarding);
 }
 
 export function developmentIntegrations(): Omit<

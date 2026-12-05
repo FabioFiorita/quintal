@@ -16,3 +16,26 @@ test("records the screens people open, signing in and sharing a report", async (
     { event: "report_shared", properties: { period: "six_months", narrowed: true } },
   ]);
 });
+
+test("records the paywall and onboarding funnels without any answers", async () => {
+  const { analytics, read } = createLocalAnalytics(createAnalytics);
+  analytics.purchaseStarted({ period: "yearly" });
+  analytics.purchaseCompleted({ period: "yearly", free_trial: true });
+  analytics.purchasesRestored();
+  analytics.subscriptionChecked({ active: false });
+  analytics.onboarding({
+    event: "onboarding_question_answered",
+    properties: { flow: "capshug_first_run", step: "trouble", answer: ["stock"] } as never,
+  });
+
+  await expect.poll(read).toEqual([
+    { event: "purchase_started", properties: { period: "yearly" } },
+    { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
+    { event: "purchases_restored", properties: {} },
+    { event: "subscription_checked", properties: { active: false } },
+    {
+      event: "onboarding_question_answered",
+      properties: { flow: "capshug_first_run", step: "trouble" },
+    },
+  ]);
+});

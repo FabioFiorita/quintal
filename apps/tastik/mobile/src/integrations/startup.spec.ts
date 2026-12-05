@@ -137,3 +137,16 @@ test("only a release build asks the store for a review, once there are 10 change
   await useOnDays(release, [6]);
   expect(storeReview.requests).toBe(1);
 });
+
+test("preview and release builds have no Developer section", async () => {
+  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
+  vi.stubGlobal("__DEV__", false);
+  const { startIntegrations } = await import("./startup.ts");
+
+  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "development");
+  expect(startIntegrations("en").devTools).toBeUndefined();
+
+  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "");
+  vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
+  expect(startIntegrations("en").devTools).toBeUndefined();
+});

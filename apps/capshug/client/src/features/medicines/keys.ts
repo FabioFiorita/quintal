@@ -8,6 +8,12 @@ import { reportsKey } from "../reports/keys.ts";
 
 export const medicinesKey = ["capshug", "medicines"] as const;
 
+export const medicineInfoKey = (medicineId: string) =>
+  [...medicinesKey, medicineId, "info"] as const;
+
+export const medicineActivityKey = (medicineId: string) =>
+  [...medicinesKey, medicineId, "activity"] as const;
+
 export const medicineChange = { mutationKey: ["capshug", "medicine-change"] } as const;
 
 function settleMedicines(

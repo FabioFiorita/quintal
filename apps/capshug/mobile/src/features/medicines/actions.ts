@@ -8,6 +8,8 @@ import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { Alert } from "react-native";
 import { useLanguage } from "../../ui/index.ts";
+import { useWhenSubscribed } from "../paywall/gate.ts";
+import { requiresSubscription } from "../paywall/refusal.ts";
 import { problemMessage } from "./problems.ts";
 
 export function useMedicineActions() {
@@ -17,20 +19,26 @@ export function useMedicineActions() {
   const resume = useResumeMedicine();
   const archive = useArchiveMedicine();
   const remove = useDeleteMedicine();
-  const failed = (error: unknown) =>
+  const whenSubscribed = useWhenSubscribed();
+  const failed = (error: unknown) => {
+    if (requiresSubscription(error)) return;
     Alert.alert(problemMessage(t, error), undefined, [{ text: t("medicines.close") }]);
+  };
 
   return {
-    edit: (medicine: Medicine) => router.push(`/medicines/${medicine.id}/edit`),
-    treatmentLimit: (medicine: Medicine) =>
+    edit: whenSubscribed((medicine: Medicine) => router.push(`/medicines/${medicine.id}/edit`)),
+    treatmentLimit: whenSubscribed((medicine: Medicine) =>
       router.push(`/medicines/${medicine.id}/treatment-limit`),
+    ),
     deleting: remove.isPending,
-    refill: (medicine: Medicine) => router.push(`/medicines/${medicine.id}/refill`),
-    correctStock: (medicine: Medicine) => router.push(`/medicines/${medicine.id}/stock`),
+    refill: whenSubscribed((medicine: Medicine) => router.push(`/medicines/${medicine.id}/refill`)),
+    correctStock: whenSubscribed((medicine: Medicine) =>
+      router.push(`/medicines/${medicine.id}/stock`),
+    ),
     canPause: (medicine: Medicine) => !medicine.finished,
     pauseLabel: (medicine: Medicine) =>
       medicine.status === "paused" ? t("medicines.resume") : t("medicines.pause"),
-    togglePause: (medicine: Medicine) =>
+    togglePause: whenSubscribed((medicine: Medicine) =>
       medicine.status === "paused"
         ? resume.mutate(medicine.id, { onError: failed })
         : Alert.alert(t("medicines.pauseHow", { name: medicine.name }), undefined, [
@@ -45,8 +53,11 @@ export function useMedicineActions() {
               onPress: () => router.push(`/medicines/${medicine.id}/pause`),
             },
           ]),
-    archive: (medicine: Medicine) => archive.mutate(medicine.id, { onError: failed }),
-    remove: (medicine: Medicine, onDeleted?: () => void) =>
+    ),
+    archive: whenSubscribed((medicine: Medicine) =>
+      archive.mutate(medicine.id, { onError: failed }),
+    ),
+    remove: whenSubscribed((medicine: Medicine, onDeleted?: () => void) =>
       Alert.alert(
         t("medicines.deleteConfirm", { name: medicine.name }),
         t("medicines.deleteDetail"),
@@ -59,6 +70,7 @@ export function useMedicineActions() {
           },
         ],
       ),
+    ),
   };
 }
 

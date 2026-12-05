@@ -11,7 +11,10 @@ import {
   useTurnOffTwoFactor,
 } from "@capshug/client";
 import { useRouter } from "expo-router";
-import { Button, useLanguage } from "../../ui/index.ts";
+import { View } from "react-native";
+import { Button, Text, useLanguage } from "../../ui/index.ts";
+import { useIntegrations } from "../../integrations/provider.ts";
+import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useAccountScreenProduct } from "./product.ts";
 
 function ArchivedMedicinesRow() {
@@ -29,7 +32,24 @@ function ArchivedMedicinesRow() {
   );
 }
 
+function SubscriptionRow({
+  subscription,
+}: {
+  subscription: ReturnType<typeof useManageSubscription>;
+}) {
+  return (
+    <View className="gap-3">
+      {subscription.status ? <Text variant="quiet">{subscription.status}</Text> : null}
+      {subscription.open ? (
+        <Button kind="secondary" label={subscription.label} onPress={subscription.open} />
+      ) : null}
+    </View>
+  );
+}
+
 export function AccountScreen() {
+  const subscription = useManageSubscription();
+  const { devTools } = useIntegrations();
   return (
     <SharedAccountScreen
       product={useAccountScreenProduct()}
@@ -41,7 +61,19 @@ export function AccountScreen() {
       setUpTwoFactor={useSetUpTwoFactor()}
       confirmTwoFactor={useConfirmTwoFactor()}
       turnOffTwoFactor={useTurnOffTwoFactor()}
-      section={<ArchivedMedicinesRow />}
+      section={
+        <>
+          <SubscriptionRow subscription={subscription} />
+          <ArchivedMedicinesRow />
+        </>
+      }
+      footer={devTools ? <devTools.Section /> : null}
+      deleteNotice={subscription.renewal}
+      deleteAlternative={
+        subscription.offerBeforeDeleting && subscription.open
+          ? { label: subscription.label, onPress: subscription.open }
+          : undefined
+      }
     />
   );
 }

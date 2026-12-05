@@ -2,7 +2,13 @@ import type { MedicineReading } from "@capshug/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { CapshugClient } from "../../../client.ts";
 import type { CapshugClientSources, DraftModelControls } from "../../medicines/adapters/local.ts";
-import { rejectsWith, saoPaulo, sequentialIds, start } from "../../medicines/adapters/testing.ts";
+import {
+  daily,
+  rejectsWith,
+  saoPaulo,
+  sequentialIds,
+  start,
+} from "../../medicines/adapters/testing.ts";
 
 export interface DraftingClient {
   client: CapshugClient;
@@ -61,10 +67,38 @@ export function testCapshugDrafts(
             everyHours: null,
             courseDays: null,
             notes: null,
+            activeIngredient: "losartana",
+            catalogCode: expect.stringMatching(/^\d{9}$/),
           },
         ],
       });
       expect(await client.listMedicines()).toEqual([]);
+    });
+
+    test("ADD-12 and MPG-2: Losartana Potássica 50 mg is matched in the catalog, and once saved links to its leaflet", async () => {
+      ai.answer({ medicines: [read({ name: "Losartana Potássica" })] });
+      const [draft] = (await client.draftMedicines({ text: "Losartana Potássica 50 mg" })).drafts;
+      expect(draft).toMatchObject({
+        name: "Losartana Potássica",
+        strength: "50 mg",
+        activeIngredient: "losartana",
+        catalogCode: expect.stringMatching(/^\d{9}$/),
+      });
+      const made = await client.createMedicine({
+        id: client.newId(),
+        name: draft!.name!,
+        strength: draft!.strength,
+        activeIngredient: draft!.activeIngredient,
+        catalogCode: draft!.catalogCode,
+        form: "pill",
+        createdVia: "text",
+        schedules: [daily(client.newId(), draft!.times)],
+      });
+      expect(await client.medicineInfo(made.id)).toEqual({
+        activeIngredient: "losartana",
+        catalogCode: draft!.catalogCode,
+        leafletUrl: `https://consultas.anvisa.gov.br/#/bulario/q/?numeroRegistro=${draft!.catalogCode}`,
+      });
     });
 
     test("ADD-1 and ADD-4: a prescription photo gives one draft per medicine", async () => {

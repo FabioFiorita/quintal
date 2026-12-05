@@ -1,6 +1,7 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { describe, expect, test } from "vitest";
+import { Linking } from "react-native";
+import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import AccountRoute from "../../app/account.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -18,8 +19,40 @@ async function archive(client: LocalCapshugClient, name: string) {
 describe("Capshug's account route", () => {
   const { show } = useTestScreen();
 
-  test("deletes the account after saying what goes with it, and offers nothing about a subscription", async () => {
-    const { client } = await show(<AccountRoute />);
+  test("SUB-9: shows when the plan renews, and Manage subscription opens the store", async () => {
+    const openURL = vi.spyOn(Linking, "openURL");
+    const { client } = await show(<AccountRoute />, {
+      subscribedUntil: "2027-01-04T15:00:00.000Z",
+    });
+    await expect.element(page.getByText("Your subscription renews on Jan 4, 2027.")).toBeVisible();
+    await page.getByRole("button", { name: "Manage subscription" }).click();
+    expect(openURL).toHaveBeenCalledWith("https://apps.apple.com/account/subscriptions");
+    await page.getByRole("button", { name: "Delete account" }).click();
+    const asked = page.getByRole("alertdialog", { name: "Delete your account?" });
+    await expect
+      .element(asked.getByRole("paragraph"))
+      .toHaveTextContent(
+        "Capshug deletes you@example.com and every medicine, dose and refill in it. This can't be undone. Your subscription keeps renewing until you cancel it.",
+      );
+    await asked.getByRole("button", { name: "Manage subscription" }).click();
+    expect(openURL).toHaveBeenCalledTimes(2);
+    expect(await client.session()).not.toBeNull();
+    openURL.mockRestore();
+  });
+
+  test("SUB-5: an old Pro purchase reads as a subscription with no end date, in Portuguese", async () => {
+    await show(<AccountRoute />, { locale: "pt-BR" });
+    await expect
+      .element(page.getByText("Sua assinatura não tem data para terminar."))
+      .toBeVisible();
+  });
+
+  test("a lapsed account deletes after saying what goes with it, and offers nothing to manage", async () => {
+    const { client } = await show(<AccountRoute />, { subscribed: false });
+    await expect.element(page.getByText("You don't have a subscription.")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Manage subscription" }))
+      .not.toBeInTheDocument();
     await expect.element(page.getByText("you@example.com", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Delete account" }).click();
     const asked = page.getByRole("alertdialog", { name: "Delete your account?" });

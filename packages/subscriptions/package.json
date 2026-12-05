@@ -8,7 +8,8 @@
     "./server": "./src/server/index.ts",
     "./client": "./src/client/index.ts",
     "./client/local": "./src/client/local.ts",
-    "./mobile": "./src/mobile/index.ts"
+    "./mobile": "./src/mobile/index.ts",
+    "./mobile/dev-tools": "./src/mobile/dev-tools.tsx"
   },
   "scripts": {
     "typecheck": "tsc",

@@ -18,8 +18,10 @@ import {
   legacyImportResultSchema,
   legacyImportStatusSchema,
   limits,
+  medicineActivitySchema,
   medicineSchema,
   medicineDraftsSchema,
+  medicineInfoSchema,
   medicineReadingSchema,
   medicinesSchema,
   newMedicineDefaults,
@@ -69,6 +71,7 @@ import {
   archiveMedicine,
   awardAchievements,
   createDosesContext,
+  createLocalCatalog,
   createMedicine,
   deleteDoses,
   deleteMedicine,
@@ -80,10 +83,13 @@ import {
   legacyImportReceipt,
   listDevices,
   listMedicines,
+  matchCatalog,
   MedicinesError,
   pauseMedicine,
   readAchievements,
   readHistory,
+  readMedicineActivity,
+  readMedicineInfo,
   readReport,
   readReportPdf,
   readToday,
@@ -435,6 +441,13 @@ function inMemoryDatabase(newId: () => string) {
       const found = movements.find(isRefill(refillId));
       return found && refillOf(found);
     },
+    recentRefills: async (medicineId, limit) =>
+      movements
+        .filter((movement) => movement.kind === "refill" && movement.medicineId === medicineId)
+        .toReversed()
+        .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
+        .slice(0, limit)
+        .map(refillOf),
     async updateRefill(refill) {
       movements = movements.map((movement) =>
         isRefill(refill.id)(movement) ? { ...movement, ...refill } : movement,
@@ -504,6 +517,14 @@ function inMemoryDatabase(newId: () => string) {
         .filter(({ dueAt }) => dueAt >= from && dueAt < until)
         .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
         .map(withLabel),
+    recentDoses: async (medicineId, now, limit) =>
+      doses
+        .filter((dose) => dose.medicineId === medicineId)
+        .map(withLabel)
+        .filter((dose) => dose.status !== "pending" || isMissedBy(dose, now))
+        .toReversed()
+        .sort((a, b) => b.dueAt.localeCompare(a.dueAt))
+        .slice(0, limit),
     movementOf: async (doseId) =>
       movements.find((movement) => movement.doseId === doseId)?.quantity,
     doseAccount: async (doseId) =>
@@ -758,11 +779,15 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
   } = inMemoryDatabase(newId);
   const devicesContext = { reminders: deviceStore, accountId: localAccountId, now };
   const drafts = localDraftModel(now);
+  const catalog = createLocalCatalog();
   const context = createDosesContext({
     store: medicineStore,
     doses: doseStore,
     rules: {
-      limits: { medicinesPerAccount: limits.medicinesPerAccount },
+      limits: {
+        medicinesPerAccount: limits.medicinesPerAccount,
+        recentActivity: limits.recentActivity,
+      },
       unitFits,
       unitForForm,
       newMedicineDefaults,
@@ -812,11 +837,30 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     holdNext: controls.holdNext,
     failNext: controls.failNext,
     ai: drafts.controls,
+    catalog,
     async listMedicines(signal?: AbortSignal) {
       stopIfAborted(signal);
       await begin("listMedicines");
       stopIfAborted(signal);
       return checked(medicinesSchema, await refusing(() => listMedicines(context)));
+    },
+    async medicineInfo(medicineId: string, signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("medicineInfo");
+      stopIfAborted(signal);
+      return checked(
+        medicineInfoSchema,
+        await refusing(() => readMedicineInfo(context, catalog.catalog, medicineId)),
+      );
+    },
+    async medicineActivity(medicineId: string, signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("medicineActivity");
+      stopIfAborted(signal);
+      return checked(
+        medicineActivitySchema,
+        await refusing(() => readMedicineActivity(context, medicineId)),
+      );
     },
     async createMedicine(input: CreateMedicine) {
       await beginChange("createMedicine");
@@ -831,7 +875,8 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     async draftMedicines(input: DraftMedicines) {
       await beginChange("draftMedicines");
       parse(draftMedicinesSchema, input);
-      return checked(medicineDraftsSchema, drafts.draft());
+      const { drafts: read } = drafts.draft();
+      return checked(medicineDraftsSchema, { drafts: await matchCatalog(catalog.catalog, read) });
     },
     async updateMedicine(medicineId: string, input: UpdateMedicine) {
       await beginChange("updateMedicine");
@@ -1017,6 +1062,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     holdNext(operation: Operation): () => void;
     failNext(operation: Operation, error: Error): void;
     ai: DraftModelControls;
+    catalog: { unreachable: boolean };
     requireAccount(): unknown;
     lastEmail: typeof account.lastEmail;
     openLink: (link: string) => Promise<void>;

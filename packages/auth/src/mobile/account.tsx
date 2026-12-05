@@ -22,6 +22,7 @@ export interface AccountScreenProps {
   confirmTwoFactor: AccountMutation<TwoFactorCode, Session>;
   turnOffTwoFactor: AccountMutation<PasswordCheck>;
   section?: ReactNode;
+  footer?: ReactNode;
   deleteNotice?: string | null;
   deleteAlternative?: { label: string; onPress: () => void };
 }
@@ -37,6 +38,7 @@ export function AccountScreen({
   confirmTwoFactor,
   turnOffTwoFactor,
   section,
+  footer,
   deleteNotice,
   deleteAlternative,
 }: AccountScreenProps) {
@@ -133,6 +135,7 @@ export function AccountScreen({
         disabled={busy}
       />
       {problem ? <Text variant="error">{problem}</Text> : null}
+      {footer}
     </FormScreen>
   );
 }

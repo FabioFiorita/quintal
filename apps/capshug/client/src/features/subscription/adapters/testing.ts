@@ -57,7 +57,7 @@ export function testCapshugSubscription(
       );
     });
 
-    test("SUB-12: after a subscription lapses, Today, Medicines, History, reports and badges still read, and every change asks for a subscription", async () => {
+    test("SUB-12: after a subscription lapses, Today, Medicines, History, medicine activity, reports and badges still read, and every change asks for a subscription", async () => {
       const { client, subscribe, lapse } = await signedInWithoutSubscription();
       await subscribe();
       const made = await client.createMedicine(losartana(client));
@@ -79,6 +79,10 @@ export function testCapshugSubscription(
       });
       expect(await client.history(today)).toMatchObject({
         doses: [{ id: morning!.id }, { id: evening!.id }],
+        refills: [{ id: refillId, quantity: 30 }],
+      });
+      expect(await client.medicineActivity(made.id)).toMatchObject({
+        doses: [{ id: morning!.id, status: "taken" }],
         refills: [{ id: refillId, quantity: 30 }],
       });
       expect((await client.report({ period: "week" })).outcomes).toMatchObject({ onTime: 1 });

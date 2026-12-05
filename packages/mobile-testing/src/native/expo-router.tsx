@@ -48,12 +48,14 @@ export function usePathname() {
   return history.pathname;
 }
 
+export const router = {
+  push: (path: string) => navigations.push(path),
+  replace: (path: string) => navigations.push(path),
+  dismissTo: (path: string) => navigations.push(path),
+  back: () => navigations.push("back"),
+  canGoBack: () => history.canGoBack,
+};
+
 export function useRouter() {
-  return {
-    push: (path: string) => navigations.push(path),
-    replace: (path: string) => navigations.push(path),
-    dismissTo: (path: string) => navigations.push(path),
-    back: () => navigations.push("back"),
-    canGoBack: () => history.canGoBack,
-  };
+  return router;
 }

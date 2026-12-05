@@ -3,15 +3,18 @@ import { followNetwork, restoreOffline } from "@quintal/api/mobile";
 import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import {
   CapshugClientProvider,
-  createCapshugQueryClient,
   keepOffline,
+  medicinesQueryOptions,
+  subscriptionQueryOptions,
   useSession,
 } from "@capshug/client";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { Suspense, use, type ReactNode } from "react";
 import { problemMessage } from "../features/account/problems.ts";
+import { entry } from "../features/paywall/entry.ts";
+import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { startClient } from "../server.ts";
@@ -31,21 +34,43 @@ import {
 export const unstable_settings = { initialRouteName: "(tabs)" };
 
 const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
-const integrations = startIntegrations();
+const integrations = startIntegrations(locale);
 reportUncaughtErrors(integrations.reporting);
 refetchWhenAppReturns();
 followNetwork();
 const { client, keepsData } = startClient();
-const queryClient = createCapshugQueryClient(client);
+const queryClient = createAppQueryClient(client);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
+const onboardedAtLaunch = integrations.firstRun.onboarded().catch(() => false);
+
+function useEntry(signedIn: boolean, onboarded: boolean) {
+  const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: signedIn });
+  const lapsed = subscription.data?.active === false;
+  const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: signedIn && lapsed });
+  const checking =
+    (subscription.isPending && subscription.fetchStatus === "fetching") ||
+    (lapsed && medicines.isPending && medicines.fetchStatus === "fetching");
+  return {
+    checking,
+    ...entry({
+      signedIn,
+      subscription: subscription.data,
+      medicineCount: medicines.data?.length,
+      onboarded,
+    }),
+  };
+}
 
 function Navigator() {
   use(restored);
+  const onboarded = use(onboardedAtLaunch);
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
   const session = useSession();
+  const signedIn = session.data != null;
+  const { checking, lapsed, newcomer, reads, firstScreen } = useEntry(signedIn, onboarded);
   const screenOptions = useStackOptions({ headingFont });
-  if (session.isPending) return <Loading label={t("app.title")} />;
+  if (session.isPending || checking) return <Loading label={t("app.title")} />;
   if (session.isError) {
     return (
       <ErrorState
@@ -55,17 +80,34 @@ function Navigator() {
       />
     );
   }
-  const signedIn = session.data != null;
   return (
     <Stack screenOptions={screenOptions}>
-      <Stack.Protected guard={!signedIn} redirectTo="/">
+      <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
         <Stack.Screen
           name="sign-in"
           options={{ title: t("signIn.title") }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
         />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn} redirectTo="/sign-in">
+      <Stack.Protected guard={newcomer && !onboarded} redirectTo={firstScreen}>
+        <Stack.Screen
+          name="onboarding"
+          options={{ title: "", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "onboarding", locale }) }}
+        />
+      </Stack.Protected>
+      <Stack.Protected guard={lapsed} redirectTo={firstScreen}>
+        <Stack.Screen
+          name="subscribe"
+          options={{
+            title: "",
+            headerLargeTitle: false,
+            presentation: newcomer ? "card" : "modal",
+          }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
+        />
+      </Stack.Protected>
+      <Stack.Protected guard={reads} redirectTo={firstScreen}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("today.title") }} />
         <Stack.Screen
           name="doses/[doseId]/taken"
@@ -135,6 +177,8 @@ function Navigator() {
           options={{ title: t("editRefill.title"), presentation: "modal", headerLargeTitle: false }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "edit-refill", locale }) }}
         />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn} redirectTo="/sign-in">
         <Stack.Screen
           name="account"
           options={{ title: t("account.title"), presentation: "modal", headerLargeTitle: false }}
