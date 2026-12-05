@@ -52,7 +52,7 @@
     },
     {
       "files": ["apps/*/web/src/**/*.tsx"],
-      "excludeFiles": ["apps/*/web/src/ui/dialog.tsx"],
+      "excludeFiles": ["apps/*/web/src/ui/dialog.tsx", "apps/*/web/src/ui/menu.tsx"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -61,6 +61,10 @@
               {
                 "group": ["@quintal/ui/shadcn/dialog"],
                 "message": "Import dialogs from src/ui/dialog.tsx. Its DialogContent takes the close button's name in the reader's language, while shadcn's names it \"Close\" in English for everyone."
+              },
+              {
+                "group": ["@quintal/ui/shadcn/dropdown-menu"],
+                "message": "Import menus from src/ui/menu.tsx. It gives every menu the workspace's crisp panel and row corners, while the preset's rounded-2xl menus look puffy next to the sidebar and list rows."
               }
             ]
           }
@@ -312,6 +316,8 @@
       "rules": {
         "import-boundaries/imports": "off",
         "jsx-a11y/label-has-associated-control": "off",
+        "product-rules/no-source-comments": "off",
+        "typescript/no-duplicate-type-constituents": "off",
         "shadcn/no-arbitrary-values": "off",
         "shadcn/no-inline-styles": "off",
         "ui-rules/no-label-arrows": "off",

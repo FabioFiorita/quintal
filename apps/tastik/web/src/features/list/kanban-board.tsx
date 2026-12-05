@@ -1,4 +1,4 @@
-import { attachmentBadge, useDeleteItem, useMoveItem } from "@tastik/client";
+import { attachmentBadge, useMoveItem } from "@tastik/client";
 import { stages, type Attachment, type Item, type Stage } from "@tastik/contracts";
 import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -9,8 +9,6 @@ import {
   type BoardLists,
   type BoardMessage,
 } from "../../ui/board.tsx";
-import { XIcon } from "../../ui/icons.ts";
-import { Button } from "@quintal/ui/shadcn/button";
 import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemMenu } from "./item-menu.tsx";
 import { boardColumns, movedCard } from "./kanban.ts";
@@ -29,7 +27,6 @@ export function KanbanBoard({
   const { t } = useLanguage();
   const hint = useId();
   const move = useMoveItem();
-  const removal = useDeleteItem();
   const names = new Map(items.map((item) => [item.id, item.name]));
   const cards = new Map(items.map((item) => [item.id, item]));
   const columns = boardColumns(items);
@@ -69,7 +66,16 @@ export function KanbanBoard({
               titleId={`${hint}-${stage}`}
             >
               {(lists[stage] ?? []).map((id) => (
-                <BoardCard key={id} value={id} label={names.get(id) ?? ""} hint={hint}>
+                <BoardCard
+                  key={id}
+                  value={id}
+                  label={names.get(id) ?? ""}
+                  hint={hint}
+                  open={{
+                    label: t("list.editItem", { name: names.get(id) ?? "" }),
+                    onOpen: () => onEdit(id),
+                  }}
+                >
                   <AttachmentBadge badge={attachmentBadge(attachments, id)} />
                   {cards.get(id) === undefined ? null : (
                     <ItemMenu
@@ -78,15 +84,6 @@ export function KanbanBoard({
                       onEdit={() => onEdit(id)}
                     />
                   )}
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    type="button"
-                    aria-label={t("list.deleteItem", { name: names.get(id) ?? "" })}
-                    onClick={() => removal.mutate({ listId, itemId: id })}
-                  >
-                    <XIcon />
-                  </Button>
                 </BoardCard>
               ))}
             </BoardColumn>

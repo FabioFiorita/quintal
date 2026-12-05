@@ -16,7 +16,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { useObjectUrl } from "../../ui/hooks/object-url.ts";
-import { DownloadIcon, FileIcon, ImageIcon, LoaderCircleIcon, XIcon } from "../../ui/icons.ts";
+import {
+  DownloadIcon,
+  FileIcon,
+  ImageIcon,
+  LoaderCircleIcon,
+  PlusIcon,
+  XIcon,
+} from "../../ui/icons.ts";
+import { IconButton } from "../../ui/icon-button.tsx";
 import { saveFile } from "../../ui/save-file.ts";
 import { Button } from "@quintal/ui/shadcn/button";
 import {
@@ -106,9 +114,13 @@ export function ItemAttachments({
         <h3 id={heading} className="text-sm font-medium">
           {t("attachments.title")}
         </h3>
-        <Button type="button" variant="outline" size="sm" onClick={() => picker.current?.click()}>
-          {t("attachments.add")}
-        </Button>
+        <IconButton
+          label={t("attachments.add")}
+          className="-my-1 text-muted-foreground"
+          onClick={() => picker.current?.click()}
+        >
+          <PlusIcon />
+        </IconButton>
         <input
           ref={picker}
           type="file"
@@ -239,7 +251,7 @@ function AttachmentPreview({
         alt=""
         draggable={false}
         onError={() => setBroken(true)}
-        className="size-full object-cover"
+        className="size-full rounded-sm object-cover outline -outline-offset-1 outline-black/10 dark:outline-white/10"
       />
     );
   if (!image) return <span className={previewFrame}>{preview}</span>;
@@ -296,7 +308,7 @@ function ImageViewer({
             src={url}
             alt={attachment.name}
             onError={() => setBroken(true)}
-            className="mx-auto max-h-[70dvh] max-w-full rounded-md dark:bg-foreground"
+            className="mx-auto max-h-[70dvh] max-w-full rounded-md outline -outline-offset-1 outline-black/10 dark:bg-foreground dark:outline-white/10"
           />
         )}
         <DialogFooter>

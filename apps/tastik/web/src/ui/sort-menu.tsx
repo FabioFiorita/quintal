@@ -1,4 +1,5 @@
-import { ArrowUpDownIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowUpDownIcon } from "./icons.ts";
 import { Button } from "@quintal/ui/shadcn/button";
 import {
   DropdownMenu,
@@ -9,16 +10,47 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@quintal/ui/shadcn/dropdown-menu";
+} from "./menu.tsx";
 
 export interface Sort<By extends string> {
   readonly by: By;
   readonly ascending: boolean;
 }
 
-export function SortMenu<By extends string>({
+export function SortMenu({
   label,
   summary,
+  size,
+  children,
+}: {
+  label: string;
+  summary: string;
+  size?: "icon-sm" | "icon-xs";
+  children: ReactNode;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size={size ?? "icon-sm"}
+            className="text-muted-foreground aria-expanded:bg-muted aria-expanded:text-foreground"
+            aria-label={`${label}: ${summary}`}
+            title={label}
+          />
+        }
+      >
+        <ArrowUpDownIcon />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-52">
+        {children}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function SortChoices<By extends string>({
   byLabel,
   orderLabel,
   sort,
@@ -26,8 +58,6 @@ export function SortMenu<By extends string>({
   orders,
   onSortChange,
 }: {
-  label: string;
-  summary: string;
   byLabel: string;
   orderLabel: string;
   sort: Sort<By>;
@@ -36,49 +66,34 @@ export function SortMenu<By extends string>({
   onSortChange: (sort: Sort<By>) => void;
 }) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="outline"
-            size="sm"
-            className="max-w-full"
-            aria-label={`${label}: ${summary}`}
-          />
-        }
-      >
-        <ArrowUpDownIcon data-icon="inline-start" />
-        <span className="truncate">{summary}</span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-auto">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{byLabel}</DropdownMenuLabel>
-          <DropdownMenuRadioGroup
-            value={sort.by}
-            onValueChange={(value) => {
-              const chosen = options.find((option) => option.value === value);
-              if (chosen) onSortChange({ ...sort, by: chosen.value });
-            }}
-          >
-            {options.map((option) => (
-              <DropdownMenuRadioItem key={option.value} value={option.value}>
-                {option.label}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{orderLabel}</DropdownMenuLabel>
-          <DropdownMenuRadioGroup
-            value={sort.ascending ? "ascending" : "descending"}
-            onValueChange={(value) => onSortChange({ ...sort, ascending: value === "ascending" })}
-          >
-            <DropdownMenuRadioItem value="ascending">{orders.ascending}</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="descending">{orders.descending}</DropdownMenuRadioItem>
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenuGroup>
+        <DropdownMenuLabel>{byLabel}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={sort.by}
+          onValueChange={(value) => {
+            const chosen = options.find((option) => option.value === value);
+            if (chosen) onSortChange({ ...sort, by: chosen.value });
+          }}
+        >
+          {options.map((option) => (
+            <DropdownMenuRadioItem key={option.value} value={option.value}>
+              {option.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuGroup>
+      <DropdownMenuSeparator />
+      <DropdownMenuGroup>
+        <DropdownMenuLabel>{orderLabel}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={sort.ascending ? "ascending" : "descending"}
+          onValueChange={(value) => onSortChange({ ...sort, ascending: value === "ascending" })}
+        >
+          <DropdownMenuRadioItem value="ascending">{orders.ascending}</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="descending">{orders.descending}</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuGroup>
+    </>
   );
 }

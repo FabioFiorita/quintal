@@ -4,7 +4,13 @@ import { numbers } from "@tastik/i18n";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { EllipsisIcon } from "../../ui/icons.ts";
+import {
+  ClipboardCopyIcon,
+  CopyIcon,
+  EllipsisIcon,
+  PencilIcon,
+  Trash2Icon,
+} from "../../ui/icons.ts";
 import { Button } from "@quintal/ui/shadcn/button";
 import {
   DropdownMenu,
@@ -12,7 +18,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@quintal/ui/shadcn/dropdown-menu";
+} from "../../ui/menu.tsx";
 
 function valueOf(item: Item) {
   if (item.kind === "stepper") return item.count;
@@ -47,23 +53,31 @@ export function ItemMenu({
             <Button
               variant="ghost"
               size="icon-sm"
+              className="text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
               aria-label={t("item.menuFor", { name: item.name })}
             />
           }
         >
           <EllipsisIcon />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-auto">
-          <DropdownMenuItem onSelect={onEdit}>{t("item.edit")}</DropdownMenuItem>
+        <DropdownMenuContent align="end" className="w-auto min-w-44">
+          <DropdownMenuItem onSelect={onEdit}>
+            <PencilIcon />
+            {t("item.edit")}
+          </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() =>
               hasFiles ? setLeavingFiles(true) : void duplicate().catch(() => undefined)
             }
           >
+            <CopyIcon />
             {t("item.duplicate")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => copy(item.name)}>{t("item.copyName")}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => copy(item.name)}>
+            <ClipboardCopyIcon />
+            {t("item.copyName")}
+          </DropdownMenuItem>
           {item.notes === "" ? null : (
             <DropdownMenuItem onSelect={() => copy(item.notes)}>
               {t("item.copyNotes")}
@@ -84,6 +98,7 @@ export function ItemMenu({
             variant="destructive"
             onSelect={() => removal.mutate({ listId: item.listId, itemId: item.id })}
           >
+            <Trash2Icon />
             {t("item.delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>

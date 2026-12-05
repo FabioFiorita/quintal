@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { useTestApp } from "../../testing.tsx";
+import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("creating an account at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
@@ -17,7 +17,9 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
     await email().fill("ana@example.com");
     await password().fill("correct horse battery");
     await create().click();
-    await expect.element(page.getByRole("link", { name: "Account", exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Show or hide your lists" }))
+      .toBeVisible();
     expect(state.router.router.state.location.pathname).toBe("/lists/kitchen");
     expect(await client.session()).toEqual({
       account: {
@@ -68,13 +70,17 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
     await email().fill("ana@example.com");
     await password().fill("correct horse battery");
     await create().click();
-    await page.getByRole("link", { name: "Account", exact: true }).click();
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Account" }).click();
+    const account = page.getByRole("dialog", { name: "Account" });
     await expect
-      .element(page.getByText("Confirm your email with the link Tastik sent you."))
+      .element(account.getByText("Confirm your email with the link Tastik sent you."))
       .toBeVisible();
     const first = client.lastEmail("ana@example.com", "verify_email");
-    await page.getByRole("button", { name: "Send the link again" }).click();
-    await expect.element(page.getByRole("status")).toHaveTextContent("A new link is on its way.");
+    await account.getByRole("button", { name: "Send the link again" }).click();
+    await expect
+      .element(account.getByRole("status"))
+      .toHaveTextContent("A new link is on its way.");
     expect(client.lastEmail("ana@example.com", "verify_email")).not.toEqual(first);
   });
 

@@ -1,7 +1,7 @@
 import { localAuthenticatorCode, localPassword } from "@quintal/auth/client/local";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { useTestApp } from "../../testing.tsx";
+import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
   const { open } = useTestApp(width);
@@ -41,7 +41,8 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
     open("/account");
     await turnOn();
     await page.getByRole("button", { name: "Done" }).click();
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
     await page.getByLabelText("Password").fill(localPassword);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();

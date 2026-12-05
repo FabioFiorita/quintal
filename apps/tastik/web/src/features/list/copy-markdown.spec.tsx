@@ -8,6 +8,7 @@ const wording = {
     copy: "Copy as Markdown",
     copied: "Copied",
     showCompleted: "Show completed items",
+    view: /^Sort and show:/,
     readOnly: "Your lists are read-only until you subscribe.",
     tag: "Tag",
   },
@@ -16,6 +17,7 @@ const wording = {
     copy: "Copiar como Markdown",
     copied: "Copiado",
     showCompleted: "Mostrar itens concluídos",
+    view: /^Ordenar e mostrar:/,
     readOnly: "Suas listas ficam só para leitura até você assinar.",
     tag: "Etiqueta",
   },
@@ -93,7 +95,9 @@ describe.each([1280, 320])("copying a list as Markdown at %i pixels", (width) =>
         [[...rows, `- [x] Taxi: ${amounts[locale].taxi}`, ...total].join("\n")],
       ]);
 
-      await page.getByRole("switch", { name: words.showCompleted }).click();
+      await page.getByRole("button", { name: words.view }).click();
+      await page.getByRole("menuitemcheckbox", { name: words.showCompleted }).click();
+      await userEvent.keyboard("{Escape}");
       await expect.element(page.getByText("Taxi")).not.toBeInTheDocument();
       await copy();
       expect(copied.mock.calls[1]).toEqual([[...rows, ...total].join("\n")]);

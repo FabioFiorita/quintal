@@ -21,25 +21,38 @@ import {
   ItemTitle,
 } from "@quintal/ui/shadcn/item";
 
-export function Invitations() {
+export function Invitations({ compact }: { compact?: boolean }) {
   const { t } = useLanguage();
   const invitations = useReceivedInvitations();
   if (!invitations.data?.length) return null;
   return (
-    <section aria-labelledby="invitations" className="grid gap-2">
-      <h2 id="invitations" className="text-sm font-medium text-muted-foreground">
+    <section aria-labelledby="invitations" className={compact ? "grid gap-2 p-2" : "grid gap-2"}>
+      <h2
+        id="invitations"
+        className={
+          compact
+            ? "px-1 text-xs font-medium text-sidebar-foreground/70"
+            : "text-sm font-medium text-muted-foreground"
+        }
+      >
         {t("sharing.invitations")}
       </h2>
       <ul className="grid gap-2">
         {invitations.data.map((invitation) => (
-          <InvitationRow key={invitation.id} invitation={invitation} />
+          <InvitationRow key={invitation.id} invitation={invitation} compact={compact === true} />
         ))}
       </ul>
     </section>
   );
 }
 
-function InvitationRow({ invitation }: { invitation: ReceivedInvitation }) {
+function InvitationRow({
+  invitation,
+  compact,
+}: {
+  invitation: ReceivedInvitation;
+  compact: boolean;
+}) {
   const { t } = useLanguage();
   const named = (useSession().data?.account.name ?? "") !== "";
   const acceptance = useAcceptInvitation();
@@ -52,19 +65,26 @@ function InvitationRow({ invitation }: { invitation: ReceivedInvitation }) {
 
   return (
     <li className="animate-arrive">
-      <Item variant="outline" className="flex-wrap">
-        <ItemMedia>
-          <ListBadge glyph={invitation.list.icon} tone={invitation.list.color} />
-        </ItemMedia>
+      <Item
+        variant="outline"
+        size={compact ? "sm" : "default"}
+        className={compact ? "flex-wrap rounded-md bg-background" : "flex-wrap"}
+      >
+        {compact ? null : (
+          <ItemMedia>
+            <ListBadge glyph={invitation.list.icon} tone={invitation.list.color} />
+          </ItemMedia>
+        )}
         <ItemContent className="min-w-32">
-          <ItemTitle className="text-base">{list}</ItemTitle>
+          <ItemTitle className={compact ? undefined : "text-base"}>{list}</ItemTitle>
           <ItemDescription>
             {t("sharing.from", { name: invitation.from.name || invitation.from.email })}
           </ItemDescription>
         </ItemContent>
-        <ItemActions>
+        <ItemActions className={compact ? "basis-full" : undefined}>
           <Button
             variant="outline"
+            size={compact ? "sm" : "default"}
             type="button"
             aria-label={t("sharing.declineName", { list })}
             disabled={busy}
@@ -73,6 +93,7 @@ function InvitationRow({ invitation }: { invitation: ReceivedInvitation }) {
             {t("sharing.decline")}
           </Button>
           <Button
+            size={compact ? "sm" : "default"}
             type="button"
             aria-label={t("sharing.acceptName", { list })}
             disabled={busy}

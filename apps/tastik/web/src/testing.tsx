@@ -165,3 +165,12 @@ export function dropConnection<Client extends object>(
     },
   };
 }
+
+export async function openAccountMenu() {
+  if (window.innerWidth < 768) {
+    await page
+      .getByRole("button", { name: /^(Show or hide your lists|Mostrar ou esconder suas listas)$/ })
+      .click();
+  }
+  await page.getByRole("button", { name: /^(Your account|Sua conta):/ }).click();
+}

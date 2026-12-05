@@ -7,7 +7,8 @@ const nextPaint = () => new Promise(requestAnimationFrame);
 
 describe.each([1280, 320])("the item editor at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
-  const dialog = () => page.getByRole("dialog");
+  const dialog = () =>
+    width >= 1024 ? page.getByRole("complementary", { name: /item$/i }) : page.getByRole("dialog");
   const field = (name: string) => dialog().getByRole("textbox", { name, exact: true });
   const save = () => dialog().getByRole("button", { name: "Save" }).click();
 
@@ -126,7 +127,8 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
 
   test("keeps the editor open and empty with Create another", async () => {
     const { items } = await openList([{ name: "Packing", kind: "simple" }]);
-    await page.getByRole("button", { name: "More details" }).click();
+    await page.getByRole("textbox", { name: "New item" }).click();
+    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
     await dialog().getByText("Create another").click();
     await field("Item name").fill("Passport");
     await dialog().getByRole("button", { name: "Add item" }).click();
@@ -145,15 +147,42 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
       { name: "Chores", kind: "simple", items: [{ name: "Dishes" }] },
     ]);
     await page.getByRole("button", { name: "Edit Dishes" }).click();
+    await expect.element(field("New tag")).not.toBeInTheDocument();
+    await dialog().getByRole("button", { name: "New tag" }).click();
+    await expect.element(field("New tag")).toHaveFocus();
+    await field("New tag").fill("Errands");
+    await userEvent.keyboard("{Escape}");
+    await expect.element(field("New tag")).not.toBeInTheDocument();
+    await expect.element(dialog()).toBeVisible();
+    await dialog().getByRole("button", { name: "New tag" }).click();
     await field("New tag").fill("Home");
     await dialog().getByRole("button", { name: "Add tag" }).click();
     await expect.element(dialog().getByRole("button", { name: "Tag: Home" })).toBeVisible();
+    await expect.element(field("New tag")).not.toBeInTheDocument();
     await save();
     await expect
       .poll(async () => (await client.getList(listId)).tags.map((tag) => tag.name))
       .toEqual(["Home"]);
     const [home] = (await client.getList(listId)).tags;
     expect((await items())[0]?.tagId).toBe(home?.id);
+  });
+
+  test("keeps a refused new tag open with its reason and leaves the tag as it was", async () => {
+    const { client, listId, items } = await openList([
+      { name: "Chores", kind: "simple", items: [{ name: "Dishes" }] },
+    ]);
+    await client.createTag(listId, { id: crypto.randomUUID(), name: "Home" });
+    await page.getByRole("button", { name: "Edit Dishes" }).click();
+    await dialog().getByRole("button", { name: "New tag" }).click();
+    await field("New tag").fill("home");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(dialog().getByText("A tag already uses this name.")).toBeVisible();
+    await expect.element(field("New tag")).toHaveValue("home");
+    await dialog().getByRole("button", { name: "Cancel new tag" }).click();
+    await expect.element(dialog().getByRole("button", { name: "New tag" })).toHaveFocus();
+    await expect.element(dialog().getByRole("button", { name: "Tag: No tag" })).toBeVisible();
+    await save();
+    expect((await items())[0]?.tagId).toBeNull();
   });
 
   test("changes an item's kind in a multi list", async () => {

@@ -8,7 +8,6 @@ import { Confirm } from "../../ui/confirm.tsx";
 import { saveFailure } from "../saving.ts";
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Button } from "@quintal/ui/shadcn/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@quintal/ui/shadcn/card";
 
 export function ConnectedAssistants() {
   const { t } = useLanguage();
@@ -17,7 +16,7 @@ export function ConnectedAssistants() {
   let content;
   if (assistants.isPending) {
     content = (
-      <p role="status" className="text-muted-foreground">
+      <p role="status" className="text-sm text-muted-foreground">
         {t(offline ? "offline.notSaved" : "assistants.loading")}
       </p>
     );
@@ -33,7 +32,7 @@ export function ConnectedAssistants() {
       </Alert>
     );
   } else if (assistants.data.length === 0) {
-    content = <p className="text-muted-foreground">{t("assistants.empty")}</p>;
+    content = <p className="text-sm text-muted-foreground">{t("assistants.empty")}</p>;
   } else {
     content = (
       <ul aria-label={t("assistants.title")} className="grid">
@@ -43,14 +42,7 @@ export function ConnectedAssistants() {
       </ul>
     );
   }
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("assistants.title")}</CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-2">{content}</CardContent>
-    </Card>
-  );
+  return <div className="grid gap-2 px-4 py-3.5">{content}</div>;
 }
 
 function AssistantRow({ assistant }: { assistant: ConnectedAssistant }) {

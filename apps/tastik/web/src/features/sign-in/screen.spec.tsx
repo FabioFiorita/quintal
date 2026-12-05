@@ -2,7 +2,7 @@ import { TastikApiError } from "@tastik/client";
 import { localPassword } from "@quintal/auth/client/local";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { useTestApp } from "../../testing.tsx";
+import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("signing in at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
@@ -22,7 +22,9 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Sign in");
     expect(document.documentElement.scrollWidth).toBe(width);
     await signInAs("you@example.com", localPassword);
-    await expect.element(page.getByRole("link", { name: "Account", exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Show or hide your lists" }))
+      .toBeVisible();
     expect((await client.session())?.account.email).toBe("you@example.com");
     expect(state.router.router.state.location.pathname).toBe("/lists/kitchen");
   });
@@ -105,7 +107,7 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
       before: (client) =>
         void client.createList({ id: crypto.randomUUID(), name: "Pharmacy", kind: "simple" }),
     });
-    await expect.element(page.getByText("Pharmacy")).toBeVisible();
+    await expect.element(page.getByText("Pharmacy").first()).toBeVisible();
     await client.signOut();
     await state.router.router.options.context.queryClient.refetchQueries({
       queryKey: ["tastik", "session"],
@@ -117,29 +119,37 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     expect(page.getByText("Pharmacy").elements()).toEqual([]);
   });
 
-  test("signs out from the header", async () => {
+  test("signs out from the account menu", async () => {
     const client = open("/");
     await expect.element(heading()).toHaveTextContent("Your lists");
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect.element(heading()).toHaveTextContent("Sign in");
     expect(await client.session()).toBeNull();
-    await expect.element(page.getByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: /^Your account:/ }))
+      .not.toBeInTheDocument();
   });
 
-  test("keeps the header and the account page within the screen with a long email", async () => {
+  test("keeps the account menu, dialog and page within the screen with a long email", async () => {
     const address = "someone.with.a.rather.long.address@tastik.fabiofiorita.com";
     open("/sign-up", { signedOut: true });
     await email().fill(address);
     await password().fill("correct horse battery");
     await page.getByRole("button", { name: "Create account" }).click();
-    const signOut = page.getByRole("button", { name: "Sign out" });
-    await expect.element(signOut).toBeVisible();
-    const home = page.getByRole("link", { name: "Tastik, your lists" }).element();
-    expect(Math.ceil(home.getBoundingClientRect().width)).toBeGreaterThanOrEqual(home.scrollWidth);
-    expect(home.querySelector("img")?.getBoundingClientRect().width).toBe(32);
-    expect(signOut.element().getBoundingClientRect().height).toBeLessThanOrEqual(48);
+    await expect.element(heading()).toHaveTextContent("Your lists");
+    await openAccountMenu();
+    const trigger = page.getByRole("button", { name: `Your account: ${address}` }).element();
+    const sidebar = trigger.closest<HTMLElement>("[data-sidebar=sidebar]");
+    expect(trigger.getBoundingClientRect().right).toBeLessThanOrEqual(
+      sidebar?.getBoundingClientRect().right ?? width,
+    );
+    await page.getByRole("menuitem", { name: "Account" }).click();
+    await expect
+      .element(page.getByRole("dialog", { name: "Account" }).getByText(address, { exact: true }))
+      .toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
-    await page.getByRole("link", { name: "Account", exact: true }).click();
+    await state.router.router.navigate({ to: "/account" });
     await expect.element(page.getByRole("main").getByText(address, { exact: true })).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
   });

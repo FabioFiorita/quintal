@@ -9,11 +9,13 @@ export function ManualRows({
   list,
   me,
   items,
+  selectedId,
   onEdit,
 }: {
   list: ListDetail;
   me: string | undefined;
   items: readonly Item[];
+  selectedId: string | undefined;
   onEdit: (itemId: string) => void;
 }) {
   const { t } = useLanguage();
@@ -61,6 +63,7 @@ export function ManualRows({
                 addedBy={addedByName(list, item, me)}
                 hideCheckbox={list.hideCheckboxes}
                 reorderHint={hint}
+                selected={id === selectedId}
                 onEdit={() => onEdit(id)}
               />
             );

@@ -1,9 +1,9 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { listToReopen } from "../../features/lists/last-list.ts";
-import { firstScreen } from "../../features/paywall/entry.ts";
-import { ListsScreen } from "../../features/lists/screen.tsx";
+import { listToReopen } from "../../../features/lists/last-list.ts";
+import { firstScreen } from "../../../features/paywall/entry.ts";
+import { ListsScreen } from "../../../features/lists/screen.tsx";
 
-export const Route = createFileRoute("/_signedIn/")({
+export const Route = createFileRoute("/_signedIn/_workspace/")({
   beforeLoad: async ({ context }) => {
     const first = await firstScreen(context);
     if (first === "paywall") throw redirect({ to: "/subscribe" });

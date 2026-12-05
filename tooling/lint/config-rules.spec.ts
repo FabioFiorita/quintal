@@ -66,6 +66,10 @@ const planted: Record<string, Planted> = {
     source:
       'import { DialogContent } from "@quintal/ui/shadcn/dialog";\nexport const Sample = DialogContent;',
   },
+  "no-restricted-imports:@quintal/ui/shadcn/dropdown-menu": {
+    source:
+      'import { DropdownMenuContent } from "@quintal/ui/shadcn/dropdown-menu";\nexport const Sample = DropdownMenuContent;',
+  },
   "no-restricted-properties:Date.now": { source: "export const at = Date.now();" },
   "no-restricted-properties:performance.now": { source: "export const at = performance.now();" },
   "no-restricted-properties:toSorted": { source: "export const sorted = [2, 1].toSorted();" },

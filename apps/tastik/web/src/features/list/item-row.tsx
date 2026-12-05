@@ -1,7 +1,7 @@
-import { useDeleteItem, useUpdateItem, type AttachmentBadge as Badge } from "@tastik/client";
+import { useUpdateItem, type AttachmentBadge as Badge } from "@tastik/client";
 import { limits, stages, type Item } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { ArrowRightIcon, XIcon } from "../../ui/icons.ts";
+import { ArrowRightIcon } from "../../ui/icons.ts";
 import { useLanguage } from "../../language.tsx";
 import { AmountInput } from "../../ui/amount-input.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
@@ -18,6 +18,7 @@ export function ItemRow({
   addedBy,
   hideCheckbox,
   reorderHint,
+  selected,
   onEdit,
 }: {
   item: Item;
@@ -25,11 +26,11 @@ export function ItemRow({
   addedBy: string | undefined;
   hideCheckbox: boolean;
   reorderHint?: string;
+  selected?: boolean;
   onEdit: () => void;
 }) {
   const { t, locale } = useLanguage();
   const update = useUpdateItem();
-  const removal = useDeleteItem();
   const number = numbers(locale);
   const change = (changes: Parameters<typeof update.mutate>[0]["changes"]) =>
     update.mutate({ listId: item.listId, itemId: item.id, changes });
@@ -54,7 +55,8 @@ export function ItemRow({
           type="button"
           onClick={onEdit}
           aria-label={t("list.editItem", { name: item.name })}
-          className="truncate rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          aria-current={selected || undefined}
+          className="flex min-h-9 w-full items-center truncate rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <span className="bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle) group-data-done:bg-size-[100%_1.5px] group-data-done:text-muted-foreground">
             {item.name}
@@ -118,19 +120,9 @@ export function ItemRow({
         </Button>
       ) : null}
       <ItemMenu item={item} hasFiles={attachments !== undefined} onEdit={onEdit} />
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        type="button"
-        aria-label={t("list.deleteItem", { name: item.name })}
-        onClick={() => removal.mutate({ listId: item.listId, itemId: item.id })}
-      >
-        <XIcon />
-      </Button>
     </>
   );
-  const className =
-    "group flex min-h-14 animate-arrive flex-wrap items-center gap-x-2 gap-y-1 border-b py-1.5 last:border-b-0 sm:gap-x-3";
+  const className = `group flex min-h-12 animate-arrive flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-1.5 transition-colors ${selected ? "bg-accent" : "bg-background hover:bg-muted/50"}`;
 
   return reorderHint === undefined ? (
     <li className={className} data-done={done ? "" : undefined}>

@@ -13,6 +13,7 @@ import { Button } from "@quintal/ui/shadcn/button";
 
 export function Confirm({
   trigger,
+  triggerVariant,
   open,
   onOpenChange,
   title,
@@ -24,6 +25,7 @@ export function Confirm({
   onConfirm,
 }: {
   trigger?: string;
+  triggerVariant?: "ghost" | "outline" | "destructive";
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   title: string;
@@ -37,9 +39,11 @@ export function Confirm({
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       {trigger === undefined ? null : (
-        <AlertDialogTrigger render={<Button variant="ghost" />}>{trigger}</AlertDialogTrigger>
+        <AlertDialogTrigger render={<Button variant={triggerVariant ?? "ghost"} />}>
+          {trigger}
+        </AlertDialogTrigger>
       )}
-      <AlertDialogContent>
+      <AlertDialogContent className="rounded-lg">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>

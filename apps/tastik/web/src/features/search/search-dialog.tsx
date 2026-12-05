@@ -3,18 +3,9 @@ import type { SearchResult } from "@tastik/contracts";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
-import { SearchIcon } from "../../ui/icons.ts";
 import { ListBadge } from "../../ui/list-badge.tsx";
-import { Button } from "@quintal/ui/shadcn/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "../../ui/dialog.tsx";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../ui/dialog.tsx";
 import { Input } from "@quintal/ui/shadcn/input";
-import { useShortcut, useShortcutHint } from "../../ui/shortcuts.ts";
 
 function keyOf(result: SearchResult) {
   if (result.match === "item") return `item-${result.item.id}`;
@@ -22,15 +13,19 @@ function keyOf(result: SearchResult) {
   return `list-${result.list.id}`;
 }
 
-export function SearchDialog() {
+export function SearchDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const search = useSearch(text);
-  const hint = useShortcutHint("mod+f");
-  useShortcut("mod+f", () => setOpen(true));
   const ready = searchable(text);
   const found = search.data;
+  const setOpen = onOpenChange;
 
   return (
     <Dialog
@@ -40,20 +35,10 @@ export function SearchDialog() {
         if (!next) setText("");
       }}
     >
-      <DialogTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("search.title")}
-            aria-keyshortcuts={hint.ariaKeyshortcuts}
-            title={`${t("search.title")} (${hint.text})`}
-          />
-        }
+      <DialogContent
+        className="max-h-[90dvh] overflow-y-auto overscroll-contain"
+        closeLabel={t("app.close")}
       >
-        <SearchIcon />
-      </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>
         <DialogHeader>
           <DialogTitle>{t("search.title")}</DialogTitle>
         </DialogHeader>
@@ -88,7 +73,7 @@ export function SearchDialog() {
                       params={{ listId: result.list.id }}
                       search={result.match === "item" ? { item: result.item.id } : {}}
                       onClick={() => setOpen(false)}
-                      className="flex min-h-12 items-center gap-3 rounded-md py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                      className="flex min-h-12 items-center gap-3 rounded-sm px-2 py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
                       <ListBadge glyph={result.list.icon} tone={result.list.color} />
                       <span className="grid min-w-0">

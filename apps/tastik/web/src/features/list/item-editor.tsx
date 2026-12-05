@@ -1,9 +1,11 @@
 import {
   addedByName,
+  attachmentBadge,
   TastikApiError,
   useAttachFiles,
   useCreateItem,
   useDeleteItem,
+  useDuplicateItem,
   useEditConflict,
   useNewId,
   useUpdateItem,
@@ -34,6 +36,9 @@ import { MenuSelect } from "../../ui/menu-select.tsx";
 import { NumberField } from "../../ui/number-field.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
+import { Confirm } from "../../ui/confirm.tsx";
+import { CopyIcon, Trash2Icon, XIcon } from "../../ui/icons.ts";
+import { IconButton } from "../../ui/icon-button.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
 import {
   Dialog,
@@ -48,7 +53,7 @@ import { Textarea } from "@quintal/ui/shadcn/textarea";
 import { SwitchField } from "../../ui/switch-field.tsx";
 import { AddedBy } from "../sharing/added-by.tsx";
 
-export type Editing = { itemId: string } | { itemId?: undefined; tagId?: string };
+export type Editing = { itemId: string } | { itemId?: undefined; tagId?: string; name?: string };
 
 interface Draft {
   readonly name: string;
@@ -64,10 +69,10 @@ interface Draft {
 
 const noTag = "none";
 
-function draftOf(item: Item | undefined, list: ListDetail, tagId?: string): Draft {
+function draftOf(item: Item | undefined, list: ListDetail, tagId?: string, name?: string): Draft {
   const kind = item?.kind ?? (list.kind === "multi" ? "simple" : list.kind);
   return {
-    name: item?.name ?? "",
+    name: item?.name ?? name ?? "",
     notes: item?.notes ?? "",
     url: item?.url ?? "",
     tagId: item?.tagId ?? tagId ?? null,
@@ -117,11 +122,13 @@ export function ItemEditor({
   list,
   me,
   editing,
+  docked,
   onClose,
 }: {
   list: ListDetail;
   me: string | undefined;
   editing: Editing | null;
+  docked: boolean;
   onClose: () => void;
 }) {
   const { t } = useLanguage();
@@ -138,6 +145,62 @@ export function ItemEditor({
     onClose();
   }
 
+  useShortcut(docked && editing !== null ? "escape" : null, close, { allowInInput: true });
+  const title = t(editing?.itemId ? "editItem.title" : "editItem.newTitle");
+  const addedBy = item ? (
+    <AddedBy name={addedByName(list, item, me)} className="text-sm text-muted-foreground" />
+  ) : null;
+  const body = missing ? (
+    <p role="alert" className="text-sm text-destructive">
+      {t("error.itemNotFound")}
+    </p>
+  ) : editing === null ? null : (
+    <ItemForm
+      key={`${editing.itemId ?? "new"}-${added}-${conflict.formKey(item?.version ?? 0)}`}
+      update={update}
+      list={list}
+      item={item}
+      tagId={editing.itemId === undefined ? editing.tagId : undefined}
+      name={editing.itemId === undefined ? editing.name : undefined}
+      changedElsewhere={conflict.changedElsewhere}
+      another={another}
+      onAnotherChange={setAnother}
+      onChangedElsewhere={conflict.reload}
+      onSaved={() => setAdded((current) => current + 1)}
+      onClose={close}
+    />
+  );
+
+  if (docked) {
+    if (editing === null) return null;
+    return (
+      <aside
+        aria-label={title}
+        className="sticky top-0 flex h-svh w-[380px] shrink-0 flex-col border-l bg-background"
+      >
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+          <div className="grid min-w-0 flex-1">
+            <h2 className="truncate font-heading text-base font-semibold">{title}</h2>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="-mr-1.5 text-muted-foreground"
+            aria-label={t("app.close")}
+            title={t("app.close")}
+            onClick={close}
+          >
+            <XIcon />
+          </Button>
+        </header>
+        <div className="grid flex-1 content-start gap-4 overflow-y-auto overscroll-contain px-4 py-4">
+          {addedBy}
+          {body}
+        </div>
+      </aside>
+    );
+  }
+
   return (
     <Dialog
       open={editing !== null}
@@ -147,30 +210,10 @@ export function ItemEditor({
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>
         <DialogHeader>
-          <DialogTitle>{t(editing?.itemId ? "editItem.title" : "editItem.newTitle")}</DialogTitle>
-          {item ? (
-            <AddedBy name={addedByName(list, item, me)} className="text-sm text-muted-foreground" />
-          ) : null}
+          <DialogTitle>{title}</DialogTitle>
+          {addedBy}
         </DialogHeader>
-        {missing ? (
-          <p role="alert" className="text-sm text-destructive">
-            {t("error.itemNotFound")}
-          </p>
-        ) : editing === null ? null : (
-          <ItemForm
-            key={`${editing.itemId ?? "new"}-${added}-${conflict.formKey(item?.version ?? 0)}`}
-            update={update}
-            list={list}
-            item={item}
-            tagId={editing.itemId === undefined ? editing.tagId : undefined}
-            changedElsewhere={conflict.changedElsewhere}
-            another={another}
-            onAnotherChange={setAnother}
-            onChangedElsewhere={conflict.reload}
-            onSaved={() => setAdded((current) => current + 1)}
-            onClose={close}
-          />
-        )}
+        {body}
       </DialogContent>
     </Dialog>
   );
@@ -181,6 +224,7 @@ function ItemForm({
   list,
   item,
   tagId,
+  name,
   changedElsewhere,
   another,
   onAnotherChange,
@@ -192,6 +236,7 @@ function ItemForm({
   list: ListDetail;
   item: Item | undefined;
   tagId: string | undefined;
+  name: string | undefined;
   changedElsewhere: boolean;
   another: boolean;
   onAnotherChange: (another: boolean) => void;
@@ -206,7 +251,16 @@ function ItemForm({
   const form = useRef<HTMLFormElement>(null);
   useShortcut("mod+s", () => form.current?.requestSubmit(), { layer: form });
   const [original] = useState(item);
-  const [before] = useState(() => draftOf(item, list, tagId));
+  const [before] = useState(() => draftOf(item, list, tagId, name));
+  const duplication = useDuplicateItem();
+  const [leavingFiles, setLeavingFiles] = useState(false);
+  const hasFiles = item !== undefined && attachmentBadge(list.attachments, item.id) !== undefined;
+  const duplicate = () =>
+    item === undefined
+      ? Promise.resolve()
+      : duplication
+          .mutateAsync({ listId: list.id, itemId: item.id, copy: { id: newId() } })
+          .then(onClose, () => undefined);
   const [draft, setDraft] = useState(before);
   const [problems, setProblems] = useState<{ name?: boolean; url?: boolean; number?: boolean }>({});
   const edit = (changes: Partial<Draft>) => {
@@ -305,18 +359,26 @@ function ItemForm({
       </Field>
       <div className="grid gap-2">
         <span className="text-sm font-medium">{t("editItem.tag")}</span>
-        <div className="flex flex-wrap gap-2">
-          <MenuSelect
-            label={t("editItem.tag")}
-            value={draft.tagId ?? noTag}
-            options={[
-              { value: noTag, label: t("tags.none") },
-              ...list.tags.map((tag) => ({ value: tag.id, label: tag.name })),
-            ]}
-            onValueChange={(tagId) => edit({ tagId: tagId === noTag ? null : tagId })}
-          />
-        </div>
-        <NewTagField listId={list.id} onCreated={(tagId) => edit({ tagId })} />
+        <NewTagField
+          listId={list.id}
+          picker={
+            <MenuSelect
+              label={t("editItem.tag")}
+              value={draft.tagId ?? noTag}
+              options={[
+                { value: noTag, label: t("tags.none") },
+                ...list.tags.map((tag) => ({ value: tag.id, label: tag.name })),
+              ]}
+              onValueChange={(tagId) => edit({ tagId: tagId === noTag ? null : tagId })}
+            />
+          }
+          onCreated={(tagId) => edit({ tagId })}
+          onFailed={(tagId) =>
+            setDraft((current) =>
+              current.tagId === tagId ? { ...current, tagId: before.tagId } : current,
+            )
+          }
+        />
       </div>
       {list.kind === "multi" ? (
         <RadioChoice
@@ -387,22 +449,41 @@ function ItemForm({
           {t(saveFailure(failure))}
         </p>
       ) : null}
-      <DialogFooter className="sm:justify-between">
+      <DialogFooter className="flex-row items-center justify-between sm:justify-between">
         {item === undefined ? (
           <span />
         ) : (
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={() => {
-              removal.mutate({ listId: list.id, itemId: item.id });
-              onClose();
-            }}
-          >
-            {t("item.delete")}
-          </Button>
+          <div className="flex gap-1">
+            <IconButton
+              label={t("item.duplicate")}
+              className="text-muted-foreground"
+              onClick={() => (hasFiles ? setLeavingFiles(true) : void duplicate())}
+            >
+              <CopyIcon />
+            </IconButton>
+            <IconButton
+              label={t("item.delete")}
+              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20"
+              onClick={() => {
+                removal.mutate({ listId: list.id, itemId: item.id });
+                onClose();
+              }}
+            >
+              <Trash2Icon />
+            </IconButton>
+            <Confirm
+              open={leavingFiles}
+              onOpenChange={setLeavingFiles}
+              title={t("item.duplicateWithoutFilesTitle", { name: item.name })}
+              description={t("item.duplicateWithoutFilesDetail")}
+              confirm={t("item.duplicate")}
+              cancel={t("list.cancel")}
+              destructive={false}
+              onConfirm={duplicate}
+            />
+          </div>
         )}
-        <div className="flex gap-2">
+        <div className="ml-auto flex gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>
             {t("list.cancel")}
           </Button>

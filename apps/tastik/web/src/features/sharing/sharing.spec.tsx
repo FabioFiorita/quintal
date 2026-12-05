@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
-describe.each([1280, 320])("sharing a list at %i pixels", (width) => {
+describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const dialog = () => page.getByRole("dialog");
   const confirm = (name: string) =>
@@ -42,8 +42,11 @@ describe.each([1280, 320])("sharing a list at %i pixels", (width) => {
 
     await row.click();
     await expect.element(page.getByText("Added by Ana", { exact: true })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Rename" })).not.toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "Delete list" })).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "More actions" }).click();
+    await expect.element(page.getByRole("menuitem", { name: "Leave list" })).toBeVisible();
+    expect(page.getByRole("menuitem", { name: "Rename" }).query()).toBeNull();
+    expect(page.getByRole("menuitem", { name: "Delete list" }).query()).toBeNull();
+    await userEvent.keyboard("{Escape}");
     await page.getByRole("button", { name: "Members" }).click();
     await expect.element(dialog().getByText("Bea (you)", { exact: true })).toBeVisible();
     await expect.element(dialog().getByText("ana@example.com · Owner")).toBeVisible();
@@ -209,11 +212,14 @@ describe.each([1280, 320])("sharing a list at %i pixels", (width) => {
         link.getAttribute("aria-label"),
       );
 
-    await page.getByRole("button", { name: "Show: All lists" }).click();
-    await page.getByRole("menuitemradio", { name: "Shared with me" }).click();
+    const show = async (view: string) => {
+      await page.getByRole("button", { name: /^Sort lists:/ }).click();
+      await page.getByRole("menuitemradio", { name: view }).click();
+      await userEvent.keyboard("{Escape}");
+    };
+    await show("Shared with me");
     await expect.poll(names).toEqual(["Groceries"]);
-    await page.getByRole("button", { name: "Show: Shared with me" }).click();
-    await page.getByRole("menuitemradio", { name: "Shared by me" }).click();
+    await show("Shared by me");
     await expect.poll(names).toEqual(["Camping"]);
   });
 });

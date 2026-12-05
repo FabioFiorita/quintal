@@ -11,7 +11,7 @@ const pages = {
   onboarding: { path: "/app/welcome", heading: "onboarding.promise.title" },
   paywall: { path: "/app/subscribe", heading: "paywall.title" },
   lists: { path: "/app/", heading: "lists.title" },
-  list: { path: "/app/lists/<id>", heading: "list.back" },
+  list: { path: "/app/lists/<id>", heading: "lists.title" },
   account: { path: "/app/account", heading: "account.title" },
   connect: { path: "/app/connect?<oauth request>", heading: "connect.title" },
   not_found: { path: "/app/nowhere", heading: "app.notFound" },

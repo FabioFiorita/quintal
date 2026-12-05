@@ -20,6 +20,7 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
   const heading = () => page.getByRole("heading", { level: 1 });
 
   async function describeList(description: string, labels = english) {
+    await page.getByRole("button", { name: labels.newList }).first().click();
     await page.getByRole("button", { name: labels.describe }).click();
     await page.getByRole("textbox", { name: labels.description }).fill(description);
     await page.getByRole("button", { name: labels.create }).click();
@@ -70,6 +71,7 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
 
   test("still names a list by hand", async () => {
     open("/");
+    await page.getByRole("button", { name: "New list" }).first().click();
     await page.getByRole("button", { name: "Describe a list" }).click();
     await page.getByRole("button", { name: "Name a list" }).click();
     await page.getByRole("textbox", { name: "List name" }).fill("Kitchen");
@@ -87,8 +89,14 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
   });
 });
 
-const english = { describe: "Describe a list", description: "Description", create: "Create list" };
+const english = {
+  newList: "New list",
+  describe: "Describe a list",
+  description: "Description",
+  create: "Create list",
+};
 const portuguese = {
+  newList: "Nova lista",
   describe: "Descrever uma lista",
   description: "Descrição",
   create: "Criar lista",

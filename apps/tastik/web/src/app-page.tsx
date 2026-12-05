@@ -1,7 +1,6 @@
 import { useIsOffline, useSession } from "@tastik/client";
 import type { ComponentProps } from "react";
 import { ReadOnlyNote } from "./features/paywall/read-only-note.tsx";
-import { SearchDialog } from "./features/search/search-dialog.tsx";
 import { SignOut } from "./features/sign-in/sign-out.tsx";
 import { useLanguage } from "./language.tsx";
 import { SiteFooter } from "./site-footer.tsx";
@@ -21,19 +20,7 @@ export function AppPage({
   const signedIn = useSession().data != null;
   return (
     <Page
-      header={
-        <AppHeader
-          homeLabel={t("app.home")}
-          account={
-            signedIn ? (
-              <div className="flex min-w-0 items-center justify-end">
-                <SearchDialog />
-                <SignOut />
-              </div>
-            ) : null
-          }
-        />
-      }
+      header={<AppHeader homeLabel={t("app.home")} account={signedIn ? <SignOut /> : null} />}
       footer={<SiteFooter />}
       {...props}
     >

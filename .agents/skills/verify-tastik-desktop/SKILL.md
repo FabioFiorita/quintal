@@ -19,6 +19,7 @@ v features
 v start
 v viewport 1100 760
 v inspect
+v click button 'New list'
 v fill textbox 'List name' Groceries
 v click button 'Create list'
 v wait 'Nothing here yet'

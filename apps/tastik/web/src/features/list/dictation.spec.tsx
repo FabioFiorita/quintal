@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { browserSpeech } from "../../integrations/speech.ts";
 import { useTestApp } from "../../testing.tsx";
 
@@ -43,7 +43,8 @@ describe.each([1280, 320])("dictation in quick add at %i pixels", (width) => {
     await page.getByRole("button", { name: "Stop dictating" }).click();
     await expect.element(page.getByRole("button", { name: "Dictate" })).toBeVisible();
     await expect.element(field("New item")).toHaveValue("Oat milk");
-    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await field("New item").click();
+    await userEvent.keyboard("{Enter}");
     await expect.element(page.getByText("Oat milk", { exact: true })).toBeVisible();
   });
 

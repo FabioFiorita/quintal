@@ -4,6 +4,7 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
+    "./hooks/*": "./src/ui/hooks/*.ts",
     "./mobile": "./src/mobile/index.ts",
     "./shadcn/*": "./src/ui/shadcn/*.tsx",
     "./theme": "./src/mobile/theme.ts",

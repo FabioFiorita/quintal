@@ -133,7 +133,7 @@ export function BoardColumn({
       <Parts.Column
         value={value}
         aria-labelledby={titleId}
-        className="grid min-h-40 flex-1 content-start gap-1.5 rounded-2xl bg-muted p-1.5"
+        className="grid min-h-40 flex-1 content-start gap-1.5 rounded-lg bg-muted p-1.5"
       >
         {children}
       </Parts.Column>
@@ -146,12 +146,14 @@ export function BoardCard({
   label,
   hint,
   arriving,
+  open,
   children,
 }: {
   value: string;
   label: string;
   hint: string;
   arriving?: boolean;
+  open?: { label: string; onOpen: () => void };
   children?: ReactNode;
 }) {
   return (
@@ -159,11 +161,22 @@ export function BoardCard({
       value={value}
       aria-describedby={hint}
       className={cn(
-        "flex min-h-12 cursor-grab touch-pan-x touch-pan-y items-center rounded-xl bg-card px-3 py-2 text-card-foreground ring-1 ring-foreground/10 select-none [-webkit-touch-callout:none] data-dragging:opacity-35 data-moving:ring-2 data-moving:ring-ring data-drag-preview:-rotate-[1.5deg] data-drag-preview:cursor-grabbing data-drag-preview:shadow-lg",
+        "group flex min-h-12 cursor-grab touch-pan-x touch-pan-y items-center gap-1 rounded-md bg-card px-3 py-2 text-card-foreground ring-1 ring-foreground/10 select-none [-webkit-touch-callout:none] data-dragging:opacity-35 data-moving:ring-2 data-moving:ring-ring data-drag-preview:-rotate-[1.5deg] data-drag-preview:cursor-grabbing data-drag-preview:shadow-lg",
         arriving && "animate-arrive",
       )}
     >
-      <span className="flex-1">{label}</span>
+      {open === undefined ? (
+        <span className="flex-1">{label}</span>
+      ) : (
+        <button
+          type="button"
+          aria-label={open.label}
+          onClick={open.onOpen}
+          className="min-w-0 flex-1 text-left outline-none focus-visible:underline"
+        >
+          <span className="block truncate">{label}</span>
+        </button>
+      )}
       {children}
       <span
         aria-hidden="true"

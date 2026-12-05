@@ -1,6 +1,6 @@
 import { TastikApiError } from "@tastik/client";
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
 const checkFailed = () => new TastikApiError(503, { error: "subscription_check_failed" });
@@ -9,6 +9,12 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const heading = () => page.getByRole("heading", { level: 1 });
   const yearly = () => page.getByRole("button", { name: "Subscribe yearly" });
+  const sidebar = width >= 768;
+  const newList = async (name: string) => {
+    await page.getByRole("button", { name: "New list" }).first().click();
+    await page.getByRole("textbox", { name: "List name" }).fill(name);
+    await page.getByRole("button", { name: "Create list" }).click();
+  };
 
   test("a new account starts on both plans priced as the site prices them, and opens the lists after buying", async () => {
     open("/", { subscribed: false });
@@ -33,7 +39,6 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
       subscribed: false,
       lists: [{ name: "Packing", kind: "simple", items: [{ name: "Socks" }] }],
     });
-    await expect.element(heading()).toHaveTextContent("Your lists");
     await expect
       .element(page.getByText("Your lists are read-only until you subscribe."))
       .toBeVisible();
@@ -41,7 +46,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Packing");
     await expect.element(page.getByText("Socks")).toBeVisible();
     await page.getByRole("textbox", { name: "New item" }).fill("Hat");
-    await page.getByRole("button", { name: "Add" }).click();
+    await userEvent.keyboard("{Enter}");
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     await expect
       .element(page.getByText("Your lists are read-only until you subscribe."))
@@ -49,7 +54,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await yearly().click();
     await expect.element(heading()).toHaveTextContent("Packing");
     await page.getByRole("textbox", { name: "New item" }).fill("Hat");
-    await page.getByRole("button", { name: "Add" }).click();
+    await userEvent.keyboard("{Enter}");
     await expect.element(page.getByText("Hat")).toBeVisible();
     await expect
       .element(page.getByText("Your lists are read-only until you subscribe."))
@@ -61,13 +66,13 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await page.getByRole("link", { name: "Subscribe" }).click();
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     await page.getByRole("button", { name: "Subscribe weekly" }).click();
-    await expect.element(heading()).toHaveTextContent("Your lists");
+    await expect.element(heading()).toHaveTextContent(sidebar ? "Packing" : "Your lists");
   });
 
   test("returns to the address that asked for a subscription", async () => {
     const client = open("/", { lists: [{ name: "Packing", kind: "simple" }] });
     client.failNext("getList", new TastikApiError(402, { error: "subscription_required" }));
-    await page.getByRole("link", { name: /Packing/ }).click();
+    if (!sidebar) await page.getByRole("link", { name: /Packing/ }).click();
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     const listPath = state.router.router.state.location.search.next;
     expect(listPath).toMatch(/^\/lists\//);
@@ -80,8 +85,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     const client = open("/");
     await expect.element(heading()).toHaveTextContent("Your lists");
     client.failNext("createList", new TastikApiError(402, { error: "subscription_required" }));
-    await page.getByRole("textbox", { name: "List name" }).fill("Kitchen");
-    await page.getByRole("button", { name: "Create list" }).click();
+    await newList("Kitchen");
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
   });
 
@@ -150,8 +154,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     const client = open("/");
     await expect.element(heading()).toHaveTextContent("Your lists");
     client.failNext("createList", checkFailed());
-    await page.getByRole("textbox", { name: "List name" }).fill("Kitchen");
-    await page.getByRole("button", { name: "Create list" }).click();
+    await newList("Kitchen");
     await expect
       .element(page.getByText("Tastik couldn't check your subscription just now. Try again."))
       .toBeVisible();

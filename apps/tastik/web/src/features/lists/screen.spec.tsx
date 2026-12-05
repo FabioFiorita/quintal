@@ -3,11 +3,16 @@ import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { dropConnection, useTestApp } from "../../testing.tsx";
 
-describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
+describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const heading = () => page.getByRole("heading", { level: 1 });
   const name = () => page.getByRole("textbox", { name: "List name" });
   const create = () => page.getByRole("button", { name: "Create list" });
+  const newList = () => page.getByRole("button", { name: "New list" });
+  const goHome = async () => {
+    await page.getByRole("button", { name: "Show or hide your lists" }).click();
+    await page.getByRole("link", { name: "Tastik, your lists" }).click();
+  };
   const row = (name: string) => page.getByRole("link", { name, exact: true });
   const names = () =>
     [...document.querySelectorAll("main ul > li a")].map((link) => link.getAttribute("aria-label"));
@@ -127,7 +132,7 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     await client.updatePreferences({ lastListId: packing?.id ?? null });
     release();
     await expect.element(heading()).toHaveTextContent("Packing");
-    await page.getByRole("link", { name: "Your lists", exact: true }).click();
+    await goHome();
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
@@ -180,7 +185,7 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     await page.getByRole("link", { name: /Packing/ }).click();
     await expect.element(heading()).toHaveTextContent("Packing");
     const connection = dropConnection(client, ["listLists"]);
-    await page.getByRole("link", { name: /Your lists/ }).click();
+    await goHome();
     await expect.poll(() => connection.failures("listLists")).toBeGreaterThan(0);
     await expect.element(heading()).toHaveTextContent("Your lists");
     await expect.element(page.getByRole("link", { name: /Packing/ })).toBeVisible();
@@ -189,13 +194,14 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
 
   test("creates a list of the chosen kind and opens it", async () => {
     open("/");
+    await newList().click();
     await name().fill("Kitchen");
     await page.getByRole("radio", { name: "Kanban" }).click();
     await create().click();
     await expect.element(heading()).toHaveTextContent("Kitchen");
     await expect.element(page.getByText("0 of 0 done")).not.toBeInTheDocument();
     await page.getByRole("textbox", { name: "New item" }).fill("Order the sink");
-    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await userEvent.keyboard("{Enter}");
     await expect.element(page.getByRole("heading", { name: "Doing", level: 3 })).toBeVisible();
     expect(state.analytics.read()).toEqual([
       { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
@@ -206,6 +212,7 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
 
   test("asks for a name before creating a list", async () => {
     open("/");
+    await newList().click();
     await name().fill("   ");
     await create().click();
     await expect
@@ -217,6 +224,7 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
   test("explains when there are as many lists as Tastik keeps", async () => {
     const client = open("/");
     client.failNext("createList", new TastikApiError(409, { error: "list_limit_reached" }));
+    await newList().click();
     await name().fill("One more");
     await create().click();
     await expect
@@ -228,6 +236,6 @@ describe.each([1280, 320])("the lists screen at %i pixels", (width) => {
     open("/", { locale: "pt-BR", lists: [{ name: "Mercado", kind: "stepper" }] });
     await expect.element(heading()).toHaveTextContent("Suas listas");
     await expect.element(row("Mercado")).toHaveAccessibleDescription("Contador");
-    await expect.element(page.getByRole("button", { name: "Criar lista" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Nova lista" })).toBeVisible();
   });
 });
