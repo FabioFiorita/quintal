@@ -25,13 +25,15 @@ describe("the workspace on a wide screen", () => {
     await expect
       .element(sidebarLists().getByRole("listitem").filter({ hasText: "Groceries" }))
       .toHaveTextContent("Groceries1");
-    await sidebarLists().getByRole("link", { name: "Groceries" }).click();
-    await expect.element(heading()).toHaveTextContent("Groceries");
-    await expect
-      .element(sidebarLists().getByRole("link", { name: "Groceries" }))
-      .toHaveAttribute("aria-current", "page");
-    const groceries = (await client.listLists()).find((list) => list.name === "Groceries");
-    await expect.poll(async () => (await client.preferences()).lastListId).toBe(groceries?.id);
+    const ids = new Map((await client.listLists()).map((list) => [list.name, list.id]));
+    for (const name of ["Packing", "Groceries"]) {
+      await sidebarLists().getByRole("link", { name }).click();
+      await expect.element(heading()).toHaveTextContent(name);
+      await expect
+        .element(sidebarLists().getByRole("link", { name }))
+        .toHaveAttribute("aria-current", "page");
+      await expect.poll(async () => (await client.preferences()).lastListId).toBe(ids.get(name));
+    }
     await page.getByRole("link", { name: "Tastik, your lists" }).click();
     await expect.element(heading()).toHaveTextContent("Groceries");
     expect(page.getByRole("contentinfo").query()).toBeNull();

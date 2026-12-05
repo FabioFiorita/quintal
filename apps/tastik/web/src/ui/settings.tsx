@@ -50,7 +50,7 @@ export function SettingsRow({
   return (
     <div className="flex items-start gap-3 px-4 py-3.5">
       {icon === undefined ? null : (
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-muted text-muted-foreground [&_svg]:size-4">
+        <span className="hidden size-8 shrink-0 items-center justify-center rounded-sm bg-muted text-muted-foreground sm:flex [&_svg]:size-4">
           {icon}
         </span>
       )}

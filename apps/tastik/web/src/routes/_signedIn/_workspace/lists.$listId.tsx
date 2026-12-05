@@ -6,6 +6,7 @@ import { ListScreen } from "../../../features/list/screen.tsx";
 export const Route = createFileRoute("/_signedIn/_workspace/lists/$listId")({
   validateSearch: z.object({ item: z.string().optional().catch(undefined) }),
   onEnter: ({ context, params }) => rememberOpenList(context, params.listId),
+  onStay: ({ context, params }) => rememberOpenList(context, params.listId),
   component: ListScreen,
   staticData: { screen: "list" },
 });
