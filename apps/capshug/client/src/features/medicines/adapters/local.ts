@@ -366,7 +366,7 @@ function inMemoryDatabase(newId: () => string) {
         .filter(
           ({ kind, occurredAt }) => kind === "refill" && occurredAt >= from && occurredAt < until,
         )
-        .toSorted((a, b) => a.occurredAt.localeCompare(b.occurredAt))
+        .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))
         .map(refillOf),
     async refill(_accountId, refillId) {
       const found = movements.find(isRefill(refillId));
@@ -438,7 +438,7 @@ function inMemoryDatabase(newId: () => string) {
     dosesDue: async (_accountId, from, until) =>
       doses
         .filter(({ dueAt }) => dueAt >= from && dueAt < until)
-        .toSorted((a, b) => a.dueAt.localeCompare(b.dueAt))
+        .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
         .map(withLabel),
     movementOf: async (doseId) =>
       movements.find((movement) => movement.doseId === doseId)?.quantity,
