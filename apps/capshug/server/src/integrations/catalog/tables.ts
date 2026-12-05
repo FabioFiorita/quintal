@@ -1,0 +1,31 @@
+import { sql } from "drizzle-orm";
+import { check, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+export const anvisaMedicines = sqliteTable(
+  "anvisa_medicines",
+  {
+    registrationNumber: text("registration_number").primaryKey(),
+    name: text().notNull(),
+    normalizedName: text("normalized_name").notNull(),
+    activeIngredient: text("active_ingredient").notNull(),
+  },
+  (table) => [
+    index("anvisa_medicines_normalized_name").on(table.normalizedName, table.registrationNumber),
+    check(
+      "anvisa_medicines_registration_number",
+      sql`length(${table.registrationNumber}) = 9 and ${table.registrationNumber} not glob '*[^0-9]*'`,
+    ),
+  ],
+);
+
+export const anvisaSync = sqliteTable(
+  "anvisa_sync",
+  {
+    id: integer().primaryKey(),
+    etag: text(),
+    lastModified: text("last_modified"),
+    syncedAt: text("synced_at").notNull(),
+    rowCount: integer("row_count").notNull(),
+  },
+  (table) => [check("anvisa_sync_single_row", sql`${table.id} = 1`)],
+);

@@ -17,8 +17,9 @@ import { importStore } from "./features/imports/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
 import { reminderStore } from "./features/reminders/store.ts";
 import { anvisaCatalog } from "./integrations/catalog/anvisa.ts";
+import { anvisaCatalogStore } from "./integrations/catalog/store.ts";
 import { expoPush } from "./integrations/push/expo.ts";
-import { runScheduledJobs } from "./jobs.ts";
+import { runCron } from "./jobs.ts";
 
 const app = createApp();
 
@@ -58,7 +59,7 @@ export default {
       achievements: achievementStore(env.DB),
       imports: importStore(env.DB),
       push: expoPush(),
-      catalog: anvisaCatalog(),
+      catalog: anvisaCatalog(anvisaCatalogStore(env.DB)),
       now,
       ai: {
         model: noModelChosen,
@@ -72,8 +73,9 @@ export default {
     });
   },
   async scheduled(controller, env) {
-    await runScheduledJobs(
-      { db: env.DB, push: expoPush(), revenueCat: noRevenueCatProjectYet },
+    await runCron(
+      controller.cron,
+      { db: env.DB, push: expoPush(), revenueCat: noRevenueCatProjectYet, request: fetch },
       new Date(controller.scheduledTime).toISOString(),
     );
   },
