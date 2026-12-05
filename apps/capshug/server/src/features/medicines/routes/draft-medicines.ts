@@ -8,6 +8,7 @@ import {
 import { createRoute, type z } from "@hono/zod-openapi";
 import { generateForAccount } from "@quintal/ai/server";
 import { describeErrors, jsonBody } from "@quintal/api/server";
+import { matchCatalog } from "../domain.ts";
 import { medicineRoutes, signedInAccess } from "./shared.ts";
 
 export const draftInstructions = `You read medicines for Capshug, an app that reminds people to take their medicines.
@@ -41,7 +42,7 @@ const route = createRoute({
   method: "post",
   path: "/medicines/drafts",
   description:
-    "Reads a sentence or a photo with AI and answers one draft per medicine found. Nothing is saved; the phone creates each medicine after the person confirms it.",
+    "Reads a sentence or a photo with AI and answers one draft per medicine found, each matched against the medicine catalog by its name and strength. Nothing is saved; the phone creates each medicine after the person confirms it.",
   request: { body: jsonBody(draftMedicinesSchema) },
   responses: {
     200: {
@@ -65,5 +66,6 @@ export const draftMedicinesRoute = medicineRoutes().openapi(route, async (contex
     instructions: draftInstructions,
     ...requestFor(context.req.valid("json")),
   });
-  return context.json(draftsFromReading(reading), 200);
+  const { drafts } = draftsFromReading(reading);
+  return context.json({ drafts: await matchCatalog(context.env.catalog, drafts) }, 200);
 });

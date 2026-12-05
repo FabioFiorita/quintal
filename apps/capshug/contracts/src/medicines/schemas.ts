@@ -513,9 +513,23 @@ export const medicinesSchema = z
     "By next dose; then as-needed, paused and finished medicines, each by name; archived ones last, by name.",
   );
 
+export const medicineInfoSchema = z
+  .object({
+    activeIngredient: z.string().nullable(),
+    catalogCode: z.string().nullable(),
+    leafletUrl: z
+      .url()
+      .nullable()
+      .describe(
+        "The medicine's official leaflet in Anvisa's public search; null when the medicine isn't linked to a catalog entry or the catalog can't be reached.",
+      ),
+  })
+  .describe("Where to learn about the medicine from official sources. It carries no advice.");
+
 export type Schedule = z.infer<typeof scheduleSchema>;
 export type Medicine = z.infer<typeof medicineSchema>;
 export type Medicines = z.infer<typeof medicinesSchema>;
+export type MedicineInfo = z.infer<typeof medicineInfoSchema>;
 export type CreateMedicine = z.input<typeof createMedicineSchema>;
 export type UpdateMedicine = z.input<typeof updateMedicineSchema>;
 export type CourseEnd = z.input<typeof courseEndSchema>;

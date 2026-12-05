@@ -15,6 +15,7 @@ import { resendAccountEmails } from "./features/accounts/email.ts";
 import { doseStore } from "./features/doses/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
 import { reminderStore } from "./features/reminders/store.ts";
+import { anvisaCatalog } from "./integrations/catalog/anvisa.ts";
 import { expoPush } from "./integrations/push/expo.ts";
 import { runScheduledJobs } from "./jobs.ts";
 
@@ -55,6 +56,7 @@ export default {
       reminders: reminderStore(env.DB),
       achievements: achievementStore(env.DB),
       push: expoPush(),
+      catalog: anvisaCatalog(),
       now,
       ai: {
         model: noModelChosen,

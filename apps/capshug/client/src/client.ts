@@ -13,6 +13,7 @@ import type {
   History,
   Medicine,
   MedicineDrafts,
+  MedicineInfo,
   Medicines,
   PauseMedicine,
   Device,
@@ -34,6 +35,7 @@ export interface CapshugClient extends AccountClient {
   subscription(signal?: AbortSignal): Promise<Subscription>;
   subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
   listMedicines(signal?: AbortSignal): Promise<Medicines>;
+  medicineInfo(medicineId: string, signal?: AbortSignal): Promise<MedicineInfo>;
   createMedicine(input: CreateMedicine): Promise<Medicine>;
   draftMedicines(input: DraftMedicines): Promise<MedicineDrafts>;
   updateMedicine(medicineId: string, input: UpdateMedicine): Promise<Medicine>;
