@@ -155,7 +155,7 @@ export function ItemAttachments({
                   ) : (
                     <span className="truncate text-sm">{attachment.name}</span>
                   )}
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span className="text-xs text-pretty text-muted-foreground">
                     {details.join(" · ")}
                   </span>
                 </div>
