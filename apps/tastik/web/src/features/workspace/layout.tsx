@@ -16,7 +16,7 @@ export function Workspace() {
   const [creating, setCreating] = useState(false);
   const [account, setAccount] = useState<{ open: boolean; section: AccountSection }>({
     open: false,
-    section: "account",
+    section: "profile",
   });
   const [listView, setListView] = useState<ListView>("all");
   const { analytics } = useIntegrations();
@@ -48,6 +48,7 @@ export function Workspace() {
       <AccountDialog
         open={account.open}
         section={account.section}
+        onSectionChange={(section) => setAccount({ ...account, section })}
         onOpenChange={(open) => setAccount({ ...account, open })}
       />
     </WorkspaceDialogsContext>

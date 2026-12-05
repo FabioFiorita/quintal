@@ -209,6 +209,52 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       .toEqual({ hideCheckboxes: true, showTotal: false });
   });
 
+  test("draws one line between the last item and Total, while listing and selecting", async () => {
+    await openList([
+      {
+        name: "Trip costs",
+        kind: "calculator",
+        items: [
+          { name: "Flat", amount: 420 },
+          { name: "Train", amount: 38 },
+        ],
+      },
+    ]);
+    const linesAboveTotal = () => {
+      const total = page.getByText("Total").element().parentElement;
+      const top = total?.getBoundingClientRect().top ?? 0;
+      const above = [...document.querySelectorAll("main li")].filter(
+        (row) => row.getBoundingClientRect().bottom <= top,
+      );
+      const lastRow = above.at(-1);
+      return [
+        /Flat|Train/.test(lastRow?.textContent ?? ""),
+        lastRow && getComputedStyle(lastRow).borderBottomWidth,
+        total && getComputedStyle(total).borderTopWidth,
+      ];
+    };
+    await expect.element(page.getByText("Train")).toBeVisible();
+    expect(linesAboveTotal()).toEqual([true, "1px", "0px"]);
+    await fromListMenu("Select items");
+    await expect.element(page.getByRole("checkbox", { name: "Select Train" })).toBeVisible();
+    expect(linesAboveTotal()).toEqual([true, "1px", "0px"]);
+  });
+
+  test("keeps the line above Total when every item is hidden", async () => {
+    const { client, listId } = await openList([
+      {
+        name: "Trip costs",
+        kind: "calculator",
+        items: [{ name: "Flat", amount: 420, done: true }],
+      },
+    ]);
+    await client.updateListPreferences(listId, { showCompleted: false });
+    await expect.element(page.getByText("Flat")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Total")).toBeVisible();
+    const total = page.getByText("Total").element().parentElement;
+    expect(total && getComputedStyle(total).borderTopWidth).toBe("1px");
+  });
+
   test("hides completed items and sorts the rest, for this person", async () => {
     const { client, listId } = await openList([
       {

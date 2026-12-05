@@ -136,7 +136,7 @@ export function TryAList({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="grid animate-enter gap-4 [animation-delay:240ms]">
+    <div className="grid animate-rise gap-4 [animation-delay:240ms]">
       <RadioChoice
         label={t("try.kinds")}
         value={type}

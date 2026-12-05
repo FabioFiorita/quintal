@@ -45,7 +45,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@quintal/ui/shadcn/sidebar";
-import { useWorkspace } from "./dialogs.ts";
+import { useWorkspace, type AccountSection } from "./dialogs.ts";
 
 export function WorkspaceSidebar() {
   const { t } = useLanguage();
@@ -174,7 +174,7 @@ function AccountMenu() {
   const email = account?.email ?? "";
   const shown = account?.name || email;
   const initial = shown.trim().charAt(0).toUpperCase();
-  const open = (section: "account" | "assistants") => {
+  const open = (section: AccountSection) => {
     setOpenMobile(false);
     openAccount(section);
   };
@@ -211,7 +211,7 @@ function AccountMenu() {
             sideOffset={8}
             className="w-56"
           >
-            <DropdownMenuItem onSelect={() => open("account")}>
+            <DropdownMenuItem onSelect={() => open("profile")}>
               <UserIcon />
               {t("account.title")}
             </DropdownMenuItem>

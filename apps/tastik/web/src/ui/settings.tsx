@@ -1,20 +1,18 @@
 import { cn } from "cn";
-import { useId, type ReactNode, type Ref } from "react";
+import { useId, type ReactNode } from "react";
 
 export function SettingsSection({
   title,
   danger,
-  ref,
   children,
 }: {
   title: string;
   danger?: boolean;
-  ref?: Ref<HTMLElement>;
   children: ReactNode;
 }) {
   const id = useId();
   return (
-    <section ref={ref} aria-labelledby={id} className="grid scroll-mt-4 gap-2">
+    <section aria-labelledby={id} className="grid gap-2">
       <h2
         id={id}
         className={cn(
@@ -24,15 +22,21 @@ export function SettingsSection({
       >
         {title}
       </h2>
-      <div
-        className={cn(
-          "divide-y rounded-lg border",
-          danger ? "border-destructive/30 bg-destructive/5" : "bg-card",
-        )}
-      >
-        {children}
-      </div>
+      <SettingsGroup danger={danger}>{children}</SettingsGroup>
     </section>
+  );
+}
+
+export function SettingsGroup({ danger, children }: { danger?: boolean; children: ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "divide-y rounded-lg border",
+        danger ? "border-destructive/30 bg-destructive/5" : "bg-card",
+      )}
+    >
+      {children}
+    </div>
   );
 }
 

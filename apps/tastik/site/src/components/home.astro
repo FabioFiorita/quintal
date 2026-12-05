@@ -61,11 +61,11 @@ const itemDelays = [
       <div>
         <h1
           id="hero-title"
-          class="animate-enter text-[clamp(32px,10.5vw,44px)] sm:text-[clamp(44px,7vw,76px)] leading-[1.02] font-bold tracking-[-0.035em] [animation-delay:80ms]"
+          class="animate-rise text-[clamp(32px,10.5vw,44px)] sm:text-[clamp(44px,7vw,76px)] leading-[1.02] font-bold tracking-[-0.035em] [animation-delay:80ms]"
         >
           {t("hero.title")}
         </h1>
-        <p class="mt-5 max-w-lead animate-enter text-lg text-muted-foreground [animation-delay:160ms]">
+        <p class="mt-5 max-w-lead animate-rise text-lg text-muted-foreground [animation-delay:160ms]">
           {t("hero.lead")}
         </p>
       </div>
@@ -89,12 +89,12 @@ const itemDelays = [
       </div>
       <figure class="group/play grid gap-3" data-play>
         <p
-          class={`max-w-[30rem] animate-enter justify-self-end rounded-[18px_18px_6px_18px] bg-primary px-4 py-3 text-primary-foreground ${played}`}
+          class={`max-w-[30rem] animate-rise justify-self-end rounded-[18px_18px_6px_18px] bg-primary px-4 py-3 text-primary-foreground ${played}`}
         >
           {t("assistant.ask")}
         </p>
         <div
-          class={`animate-enter rounded-2xl bg-card text-card-foreground px-5 pt-4.5 pb-3 ring-1 ring-foreground/10 [animation-delay:350ms] ${played}`}
+          class={`animate-rise rounded-2xl bg-card text-card-foreground px-5 pt-4.5 pb-3 ring-1 ring-foreground/10 [animation-delay:350ms] ${played}`}
         >
           <ul class="mb-4 grid gap-1 text-sm text-muted-foreground">
             {

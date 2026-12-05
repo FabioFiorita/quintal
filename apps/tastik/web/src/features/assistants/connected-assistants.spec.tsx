@@ -1,7 +1,7 @@
 import type { createLocalTastikClient } from "@tastik/client/local";
 import type { AssistantScope } from "@tastik/contracts";
 import { onlineManager } from "@tanstack/react-query";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
@@ -45,6 +45,7 @@ describe.each([1280, 320])("connected assistants in Account at %i pixels", (widt
     for (const [name, scope] of assistants) await connect(client, name, scope);
     await state.router.router.navigate({ to: "/account" });
     await expect.element(heading()).toHaveTextContent(portuguese ? "Conta" : "Account");
+    await page.getByRole("tab", { name: portuguese ? "Assistentes" : "Assistants" }).click();
     return client;
   }
 
@@ -115,10 +116,38 @@ describe.each([1280, 320])("connected assistants in Account at %i pixels", (widt
     open("/account", {
       before: (client) => client.failNext("listAssistants", new Error("The network dropped.")),
     });
+    await page.getByRole("tab", { name: "Assistants" }).click();
     await expect.element(page.getByText("Your assistants didn't load.")).toBeVisible();
     await page.getByRole("button", { name: "Try again" }).click();
     await expect.element(page.getByText("No connected assistants")).toBeVisible();
   });
+
+  test.each([
+    { locale: "en", copy: "Copy", copied: "Copied", guide: "For AI assistants" },
+    { locale: "pt-BR", copy: "Copiar", copied: "Copiado", guide: "Para assistentes de IA" },
+  ] as const)(
+    "in $locale, shows the address to add to an assistant, copies it and links the guide",
+    async ({ locale, ...words }) => {
+      const copied = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+      await openAccountWith([], { locale });
+      await expect.element(page.getByText("http://tastik.local/api/mcp")).toBeVisible();
+      const copy = page.getByRole("button", { name: words.copy, exact: true });
+      await expect.element(copy).toBeVisible();
+      const button = copy.element();
+      const before = button.getBoundingClientRect().width;
+      await copy.click();
+      await expect
+        .element(page.getByRole("button", { name: words.copied, exact: true }))
+        .toBeVisible();
+      expect(copied).toHaveBeenCalledWith("http://tastik.local/api/mcp");
+      expect(button.getBoundingClientRect().width).toBe(before);
+      await expect
+        .element(page.getByRole("link", { name: words.guide, exact: true }))
+        .toHaveAttribute("href", "https://tastik.fabiofiorita.com/llms.txt");
+      expect(document.documentElement.scrollWidth).toBe(width);
+      copied.mockRestore();
+    },
+  );
 
   test("speaks Portuguese", async () => {
     await openAccountWith([[null, "read write"]], { locale: "pt-BR" });

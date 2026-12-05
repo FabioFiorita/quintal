@@ -93,6 +93,7 @@ export function createTastikClient(
   return {
     ...httpAccount({ baseUrl, fetch: request, session: options.session, product: tastikAccount }),
     newId: options.newId,
+    mcpUrl: new URL("/api/mcp", baseUrl).href,
     async subscription(signal?: AbortSignal) {
       return readResponse(
         await subscription.$get(undefined, { init: { signal } }),

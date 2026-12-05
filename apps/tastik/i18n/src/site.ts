@@ -11,13 +11,20 @@ export function sitePath(locale: Locale, page: SitePage): string {
   return page === "home" ? prefix || "/" : `${prefix}/${page}`;
 }
 
-type FooterLabel = "nav.privacy" | "nav.terms" | "nav.support" | "footer.assistants";
+type LegalLabel = "nav.privacy" | "nav.terms" | "nav.support";
 
-export function siteFooterLinks(locale: Locale): readonly { label: FooterLabel; path: string }[] {
+export function siteLegalLinks(locale: Locale): readonly { label: LegalLabel; path: string }[] {
   return [
     { label: "nav.privacy", path: sitePath(locale, "privacy") },
     { label: "nav.terms", path: sitePath(locale, "terms") },
     { label: "nav.support", path: sitePath(locale, "support") },
-    { label: "footer.assistants", path: "/llms.txt" },
   ];
+}
+
+export const assistantsGuide = { label: "footer.assistants", path: "/llms.txt" } as const;
+
+export function siteFooterLinks(
+  locale: Locale,
+): readonly { label: LegalLabel | typeof assistantsGuide.label; path: string }[] {
+  return [...siteLegalLinks(locale), assistantsGuide];
 }

@@ -2,48 +2,152 @@ import {
   useDeleteAccount,
   useResendVerification,
   useSession,
+  useSignOut,
   useSignOutEverywhere,
+  useSubscription,
   useSubscriptionManagement,
 } from "@tastik/client";
-import { siteFooterLinks, siteOrigin } from "@tastik/i18n/site";
-import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { siteLegalLinks, siteOrigin } from "@tastik/i18n/site";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { CreditCardIcon, LogOutIcon, MailIcon, Trash2Icon } from "../../ui/icons.ts";
-import { SettingsRow, SettingsSection } from "../../ui/settings.tsx";
+import {
+  BotIcon,
+  CreditCardIcon,
+  LogOutIcon,
+  MailIcon,
+  ShieldCheckIcon,
+  Trash2Icon,
+  UserIcon,
+} from "../../ui/icons.ts";
+import { SettingsGroup, SettingsRow, SettingsSection } from "../../ui/settings.tsx";
 import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@quintal/ui/shadcn/tabs";
+import { ConnectAssistant } from "../assistants/connect-assistant.tsx";
 import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
 import { accountFailure } from "../sign-in/failure.ts";
-import type { AccountSection } from "../workspace/dialogs.ts";
+import { accountSections, type AccountSection } from "../workspace/dialogs.ts";
 import { DisplayName } from "./display-name.tsx";
 import { TwoStepSignIn } from "./two-step.tsx";
 
-export function AccountSettings({ focus }: { focus?: AccountSection }) {
-  const { t, locale } = useLanguage();
-  const navigate = useNavigate();
-  const session = useSession();
-  const deletion = useDeleteAccount();
-  const signOutEverywhere = useSignOutEverywhere();
-  const resending = useResendVerification();
-  const [failed, setFailed] = useState(false);
-  const management = useSubscriptionManagement().data;
-  const manageUrl = management?.url ?? null;
-  const renewal = management?.renews
-    ? t(management.store === "web" ? "deleteAccount.cancelsWeb" : "deleteAccount.keepsRenewing")
-    : null;
-  const manage = manageUrl ? (
-    <a
-      href={manageUrl}
-      target="_blank"
-      rel="noreferrer"
-      className={buttonVariants({ variant: "outline" })}
+const sectionIcons = {
+  profile: UserIcon,
+  security: ShieldCheckIcon,
+  assistants: BotIcon,
+  subscription: CreditCardIcon,
+} satisfies Record<AccountSection, unknown>;
+
+const sectionLabels = {
+  profile: "account.profile",
+  security: "account.security",
+  assistants: "account.assistants",
+  subscription: "account.subscription",
+} as const satisfies Record<AccountSection, string>;
+
+export function AccountSettings({
+  section,
+  onSectionChange,
+  orientation,
+  className,
+  children,
+}: {
+  section: AccountSection;
+  onSectionChange: (section: AccountSection) => void;
+  orientation: "vertical" | "horizontal";
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Tabs
+      value={section}
+      onValueChange={(value) => {
+        const next = accountSections.find((entry) => entry === value);
+        if (next !== undefined) onSectionChange(next);
+      }}
+      orientation={orientation}
+      className={className}
     >
-      {t("subscription.manage")} <span aria-hidden="true">↗</span>
-    </a>
-  ) : null;
-  const email = session.data?.account.email ?? "";
-  const verified = session.data?.account.emailVerified ?? false;
+      {children}
+    </Tabs>
+  );
+}
+
+export function AccountTabs({ orientation }: { orientation: "vertical" | "horizontal" }) {
+  const { t } = useLanguage();
+  const vertical = orientation === "vertical";
+  return (
+    <TabsList
+      className={`w-full rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto ${
+        vertical ? "items-stretch gap-1" : "flex gap-0.5 border-b pb-2 md:gap-1"
+      }`}
+    >
+      {accountSections.map((section) => {
+        const Icon = sectionIcons[section];
+        return (
+          <TabsTrigger
+            key={section}
+            value={section}
+            className={`rounded-md text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground data-[selected]:bg-sidebar-accent data-[selected]:text-sidebar-accent-foreground dark:text-muted-foreground dark:data-[selected]:border-transparent dark:data-[selected]:bg-sidebar-accent ${
+              vertical
+                ? "h-9 justify-start gap-2.5 px-2.5"
+                : "h-auto min-w-0 flex-auto flex-col gap-1 px-1 py-2 text-xs md:flex-row md:gap-2 md:px-2 md:text-sm"
+            }`}
+          >
+            <Icon aria-hidden="true" />
+            <span className="max-w-full truncate">{t(sectionLabels[section])}</span>
+          </TabsTrigger>
+        );
+      })}
+    </TabsList>
+  );
+}
+
+export function AccountPanels() {
+  const { t } = useLanguage();
+  return (
+    <>
+      <TabsContent value="profile" className="grid content-start gap-7">
+        <ProfilePanel />
+      </TabsContent>
+      <TabsContent value="security" className="grid content-start gap-7">
+        <SecurityPanel />
+      </TabsContent>
+      <TabsContent value="assistants" className="grid content-start gap-7">
+        <SettingsSection title={t("assistants.title")}>
+          <ConnectedAssistants />
+        </SettingsSection>
+        <ConnectAssistant />
+      </TabsContent>
+      <TabsContent value="subscription" className="grid content-start gap-7">
+        <SubscriptionPanel />
+      </TabsContent>
+    </>
+  );
+}
+
+export function LegalLinks({ className }: { className?: string }) {
+  const { t, locale } = useLanguage();
+  return (
+    <nav aria-label={t("account.legal")} className={`flex flex-wrap gap-x-4 ${className ?? ""}`}>
+      {siteLegalLinks(locale).map(({ label, path }) => (
+        <a
+          key={path}
+          className="inline-flex min-h-8 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          href={new URL(path, siteOrigin).href}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t(label)}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+function useLeave() {
+  const navigate = useNavigate();
+  const [failed, setFailed] = useState(false);
 
   async function leave(action: () => Promise<unknown>) {
     setFailed(false);
@@ -56,9 +160,51 @@ export function AccountSettings({ focus }: { focus?: AccountSection }) {
     await navigate({ to: "/sign-in", replace: true });
   }
 
+  return { leave, failed };
+}
+
+function LeaveFailure({ failed }: { failed: boolean }) {
+  const { t } = useLanguage();
+  return failed ? (
+    <p role="alert" className="text-sm text-destructive">
+      {t("signIn.failure")}
+    </p>
+  ) : null;
+}
+
+function ManageSubscription({ url, label }: { url: string; label?: string }) {
+  const { t } = useLanguage();
   return (
-    <div className="grid gap-7">
-      <SettingsSection title={t("account.profile")}>
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={label === undefined ? undefined : t("subscription.manage")}
+      className={buttonVariants({ variant: "outline" })}
+    >
+      {label ?? t("subscription.manage")} <span aria-hidden="true">↗</span>
+    </a>
+  );
+}
+
+function ProfilePanel() {
+  const { t } = useLanguage();
+  const navigate = useNavigate();
+  const session = useSession();
+  const signOut = useSignOut();
+  const deletion = useDeleteAccount();
+  const resending = useResendVerification();
+  const { leave, failed } = useLeave();
+  const management = useSubscriptionManagement().data;
+  const renewal = management?.renews
+    ? t(management.store === "web" ? "deleteAccount.cancelsWeb" : "deleteAccount.keepsRenewing")
+    : null;
+  const email = session.data?.account.email ?? "";
+  const verified = session.data?.account.emailVerified ?? false;
+
+  return (
+    <>
+      <SettingsGroup>
         <SettingsRow
           icon={<MailIcon />}
           title={email}
@@ -91,8 +237,60 @@ export function AccountSettings({ focus }: { focus?: AccountSection }) {
           }
         />
         <DisplayName />
+      </SettingsGroup>
+      <Button
+        variant="outline"
+        type="button"
+        className="w-fit"
+        disabled={signOut.isPending}
+        onClick={() =>
+          signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/sign-in" }) })
+        }
+      >
+        <LogOutIcon aria-hidden="true" />
+        {t("app.signOut")}
+      </Button>
+      <SettingsSection title={t("account.danger")} danger>
+        <SettingsRow
+          icon={<Trash2Icon />}
+          title={t("account.everything")}
+          description={t("account.deleteDetail")}
+          action={
+            <Confirm
+              trigger={t("deleteAccount.action")}
+              triggerVariant="destructive"
+              title={t("deleteAccount.confirm")}
+              description={t("deleteAccount.detail", { email })}
+              aside={
+                renewal ? (
+                  <div className="grid justify-items-start gap-2">
+                    <p className="font-medium">{renewal}</p>
+                    {management?.store === "web" || !management?.url ? null : (
+                      <ManageSubscription url={management.url} />
+                    )}
+                  </div>
+                ) : undefined
+              }
+              confirm={t("deleteAccount.action")}
+              cancel={t("list.cancel")}
+              onConfirm={() => leave(() => deletion.mutateAsync())}
+            />
+          }
+        />
       </SettingsSection>
-      <SettingsSection title={t("account.security")}>
+      <LeaveFailure failed={failed} />
+    </>
+  );
+}
+
+function SecurityPanel() {
+  const { t } = useLanguage();
+  const email = useSession().data?.account.email ?? "";
+  const signOutEverywhere = useSignOutEverywhere();
+  const { leave, failed } = useLeave();
+  return (
+    <>
+      <SettingsGroup>
         <TwoStepSignIn />
         <SettingsRow
           icon={<LogOutIcon />}
@@ -110,68 +308,43 @@ export function AccountSettings({ focus }: { focus?: AccountSection }) {
             />
           }
         />
-      </SettingsSection>
-      <SettingsSection
-        title={t("assistants.title")}
-        ref={focus === "assistants" ? (element) => element?.scrollIntoView() : undefined}
-      >
-        <ConnectedAssistants />
-      </SettingsSection>
-      {manage === null ? null : (
-        <SettingsSection title={t("account.subscription")}>
-          <SettingsRow
-            icon={<CreditCardIcon />}
-            title={t("account.subscriptionDetail")}
-            action={manage}
-          />
-        </SettingsSection>
-      )}
-      <SettingsSection title={t("account.legal")}>
-        <nav aria-label={t("account.legal")} className="flex flex-wrap gap-x-5 gap-y-1 px-4 py-3">
-          {siteFooterLinks(locale).map(({ label, path }) => (
-            <a
-              key={path}
-              className="inline-flex min-h-9 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-              href={new URL(path, siteOrigin).href}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t(label)}
-            </a>
-          ))}
-        </nav>
-      </SettingsSection>
-      <SettingsSection title={t("account.danger")} danger>
-        <SettingsRow
-          icon={<Trash2Icon />}
-          title={t("account.everything")}
-          description={t("account.deleteDetail")}
-          action={
-            <Confirm
-              trigger={t("deleteAccount.action")}
-              triggerVariant="destructive"
-              title={t("deleteAccount.confirm")}
-              description={t("deleteAccount.detail", { email })}
-              aside={
-                renewal ? (
-                  <div className="grid justify-items-start gap-2">
-                    <p className="font-medium">{renewal}</p>
-                    {management?.store === "web" ? null : manage}
-                  </div>
-                ) : undefined
-              }
-              confirm={t("deleteAccount.action")}
-              cancel={t("list.cancel")}
-              onConfirm={() => leave(() => deletion.mutateAsync())}
-            />
-          }
-        />
-      </SettingsSection>
-      {failed ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("signIn.failure")}
-        </p>
-      ) : null}
-    </div>
+      </SettingsGroup>
+      <LeaveFailure failed={failed} />
+    </>
   );
+}
+
+function SubscriptionPanel() {
+  const { t } = useLanguage();
+  const active = useSubscription().data?.active;
+  const manageUrl = useSubscriptionManagement().data?.url ?? null;
+  if (active === undefined) return null;
+  let row: ReactNode;
+  if (!active) {
+    row = (
+      <SettingsRow
+        icon={<CreditCardIcon />}
+        title={t("account.notSubscribed")}
+        action={
+          <Link to="/subscribe" className={buttonVariants({ variant: "outline" })}>
+            {t("paywall.subscribe")}
+          </Link>
+        }
+      />
+    );
+  } else {
+    row = (
+      <SettingsRow
+        icon={<CreditCardIcon />}
+        title={t("account.subscribed")}
+        description={manageUrl === null ? undefined : t("account.subscriptionDetail")}
+        action={
+          manageUrl === null ? undefined : (
+            <ManageSubscription url={manageUrl} label={t("account.manage")} />
+          )
+        }
+      />
+    );
+  }
+  return <SettingsGroup>{row}</SettingsGroup>;
 }
