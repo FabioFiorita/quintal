@@ -19,6 +19,7 @@ checkPhoneRelease({
     "mobile/src/integrations/photo-picker/expo.ts",
     "mobile/src/integrations/purchases/revenuecat.ts",
     "mobile/src/integrations/first-run/device.ts",
+    "mobile/src/integrations/notifications/expo.ts",
   ],
   excludes: [
     "mobile/src/development.ts",
@@ -38,8 +39,9 @@ checkPhoneRelease({
     "mobile/src/development-drafts.ts",
     "mobile/src/integrations/purchases/local.tsx",
     "mobile/src/integrations/first-run/local.ts",
+    "mobile/src/integrations/notifications/local.ts",
   ],
 });
 console.log(
-  "Verified the Android release bundle includes PostHog, RevenueCat, the phone's speech recognizer, photo picker, file sharing and first-run memory, and the server client, and excludes the local adapters and the server's domain code.",
+  "Verified the Android release bundle includes PostHog, RevenueCat, the phone's speech recognizer, photo picker, file sharing, first-run memory and notifications, and the server client, and excludes the local adapters and the server's domain code.",
 );

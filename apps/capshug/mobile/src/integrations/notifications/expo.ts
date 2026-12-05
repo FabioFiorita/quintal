@@ -1,0 +1,153 @@
+import * as ExpoNotifications from "expo-notifications";
+import * as TaskManager from "expo-task-manager";
+import { Linking, Platform } from "react-native";
+import {
+  actionResponse,
+  categoryActions,
+  listeners,
+  reminderCategory,
+  remindsOfAny,
+  resolvedDoses,
+  type ActionResponse,
+  type NotificationPermission,
+  type Notifications,
+} from "./notifications.ts";
+
+export interface DeviceStorage {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
+}
+
+export const backgroundTask = "capshug-reminders";
+const deviceIdKey = "capshug-device-id";
+const reminderChannel = "default";
+const noProjectId = "ERR_NOTIFICATIONS_NO_EXPERIENCE_ID";
+
+function permissionOf({ status }: { status: string }): NotificationPermission {
+  return status === "granted" || status === "denied" ? status : "undetermined";
+}
+
+function dataOf(payload: unknown): unknown {
+  if (typeof payload !== "object" || payload === null || !("data" in payload)) return undefined;
+  const { data } = payload;
+  if (typeof data !== "object" || data === null || !("dataString" in data)) return data;
+  try {
+    return typeof data.dataString === "string" ? JSON.parse(data.dataString) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function isResponse(payload: unknown): payload is ExpoNotifications.NotificationResponse {
+  return typeof payload === "object" && payload !== null && "actionIdentifier" in payload;
+}
+
+export function createExpoNotifications({
+  storage,
+  newId,
+}: {
+  storage: DeviceStorage;
+  newId: () => string;
+}): Notifications {
+  const actions = listeners<ActionResponse>();
+  const clears = listeners<readonly string[]>();
+  const handled = new Set<string>();
+
+  async function respond(response: ExpoNotifications.NotificationResponse) {
+    const key = `${response.notification.request.identifier}:${response.actionIdentifier}`;
+    if (handled.has(key)) return;
+    handled.add(key);
+    const reminder = actionResponse(
+      response.actionIdentifier,
+      response.notification.request.content.data,
+    );
+    if (reminder) await actions.emit(reminder);
+  }
+
+  async function received(data: unknown) {
+    const doseIds = resolvedDoses(data);
+    if (doseIds) await clears.emit(doseIds);
+  }
+
+  ExpoNotifications.setNotificationHandler({
+    handleNotification: async ({ request }) => {
+      const show = resolvedDoses(request.content.data) === null;
+      return {
+        shouldShowBanner: show,
+        shouldShowList: show,
+        shouldPlaySound: show,
+        shouldSetBadge: false,
+      };
+    },
+  });
+  ExpoNotifications.addNotificationReceivedListener(
+    ({ request }) => void received(request.content.data),
+  );
+  ExpoNotifications.addNotificationResponseReceivedListener((response) => void respond(response));
+  TaskManager.defineTask(backgroundTask, async ({ data }) => {
+    if (isResponse(data)) await respond(data);
+    else await received(dataOf(data));
+  });
+  void ExpoNotifications.registerTaskAsync(backgroundTask).catch(() => {});
+
+  return {
+    permission: async () => permissionOf(await ExpoNotifications.getPermissionsAsync()),
+    requestPermission: async () =>
+      permissionOf(
+        await ExpoNotifications.requestPermissionsAsync({
+          ios: { allowAlert: true, allowSound: true, allowBadge: false },
+        }),
+      ),
+    async deviceId() {
+      const saved = await storage.getItem(deviceIdKey);
+      if (saved) return saved;
+      const made = newId();
+      await storage.setItem(deviceIdKey, made);
+      return made;
+    },
+    async getPushToken() {
+      if (permissionOf(await ExpoNotifications.getPermissionsAsync()) !== "granted") return null;
+      try {
+        return (await ExpoNotifications.getExpoPushTokenAsync()).data;
+      } catch (error) {
+        if (error instanceof Error && "code" in error && error.code === noProjectId) return null;
+        throw error;
+      }
+    },
+    async registerCategories(labels) {
+      if (Platform.OS === "android") {
+        await ExpoNotifications.setNotificationChannelAsync(reminderChannel, {
+          name: labels.channel,
+          importance: ExpoNotifications.AndroidImportance.HIGH,
+        });
+      }
+      await ExpoNotifications.setNotificationCategoryAsync(
+        reminderCategory,
+        categoryActions(labels).map(({ id, label }) => ({
+          identifier: id,
+          buttonTitle: label,
+          options: { opensAppToForeground: false },
+        })),
+      );
+    },
+    onActionResponse(listener) {
+      const stop = actions.add(listener);
+      const last = ExpoNotifications.getLastNotificationResponse();
+      if (last) {
+        ExpoNotifications.clearLastNotificationResponse();
+        void respond(last);
+      }
+      return stop;
+    },
+    onSilentClear: clears.add,
+    async dismissNotifications(doseIds) {
+      const shown = await ExpoNotifications.getPresentedNotificationsAsync();
+      await Promise.all(
+        shown
+          .filter(({ request }) => remindsOfAny(request.content.data, doseIds))
+          .map(({ request }) => ExpoNotifications.dismissNotificationAsync(request.identifier)),
+      );
+    },
+    openSystemSettings: () => Linking.openSettings(),
+  };
+}

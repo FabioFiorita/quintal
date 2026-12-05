@@ -8,6 +8,7 @@ declare module "uniwind" {
 
 export { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
 export { useReportOnce } from "../ui/hooks/use-report-once.ts";
+export { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 export { refetchWhenAppReturns } from "./app-focus.ts";
 export { AppRoot } from "./app-root.tsx";
 export { Button } from "./button.tsx";

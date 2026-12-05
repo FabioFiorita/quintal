@@ -32,6 +32,12 @@ test("the phone draws headings in the theme's heading font, embedded under that 
   }
 });
 
+test("REM-6: the phone wakes for a silent push, so a reminder taken elsewhere goes away", () => {
+  expect(pluginOptions("expo-notifications")).toEqual({
+    enableBackgroundRemoteNotifications: true,
+  });
+});
+
 test("the phone asks for the camera, photos and microphone with Capshug's reasons", () => {
   const microphone = pluginOptions("expo-speech-recognition")["microphonePermission"];
   expect(microphone).toEqual(expect.stringContaining("microphone"));

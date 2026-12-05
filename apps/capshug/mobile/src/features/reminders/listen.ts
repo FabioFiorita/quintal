@@ -1,0 +1,65 @@
+import {
+  snoozeDosesMutationOptions,
+  takeDosesMutationOptions,
+  type CapshugClient,
+} from "@capshug/client";
+import type { Translate } from "@capshug/i18n";
+import type { ErrorReporting } from "@quintal/integrations/mobile";
+import { MutationObserver, type QueryClient } from "@tanstack/react-query";
+import type {
+  ActionResponse,
+  Notifications,
+  ReminderLabels,
+} from "../../integrations/notifications/notifications.ts";
+
+export function reminderLabels(t: Translate): ReminderLabels {
+  return {
+    channel: t("reminders.channel"),
+    take: t("reminders.take"),
+    snooze: { 5: t("reminders.snooze5"), 15: t("reminders.snooze15") },
+  };
+}
+
+export function listenForReminders({
+  notifications,
+  client,
+  queryClient,
+  t,
+  ready,
+  reporting,
+}: {
+  notifications: Notifications;
+  client: CapshugClient;
+  queryClient: QueryClient;
+  t: Translate;
+  ready: Promise<unknown>;
+  reporting: ErrorReporting;
+}) {
+  const report = (error: unknown) => reporting.report(error, { where: "app", fatal: false });
+
+  async function act({ action, reminder: { doses } }: ActionResponse) {
+    await ready;
+    await notifications.dismissNotifications(doses.map(({ id }) => id));
+    if (action.kind === "take") {
+      await new MutationObserver(queryClient, takeDosesMutationOptions(client)).mutate({
+        doses,
+        takenAt: new Date().toISOString(),
+      });
+      return;
+    }
+    await new MutationObserver(queryClient, snoozeDosesMutationOptions(client)).mutate({
+      doses,
+      minutes: action.minutes,
+    });
+  }
+
+  notifications.registerCategories(reminderLabels(t)).catch(report);
+  const stopActions = notifications.onActionResponse((response) => act(response).catch(report));
+  const stopClears = notifications.onSilentClear((doseIds) =>
+    notifications.dismissNotifications(doseIds).catch(report),
+  );
+  return () => {
+    stopActions();
+    stopClears();
+  };
+}

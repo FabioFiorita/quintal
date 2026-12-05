@@ -22,6 +22,7 @@ import {
 } from "../../ui/index.ts";
 import { useLapsed, useWhenSubscribed } from "../paywall/gate.ts";
 import { openPaywall } from "../paywall/refusal.ts";
+import { RemindersBlocked } from "../reminders/blocked.tsx";
 import { useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
 import { DoseLine, Section } from "./dose-line.tsx";
 import { isLateBy, nextChangeAt, todayPlan, type LaterGroup } from "./plan.ts";
@@ -163,7 +164,7 @@ function TodayList({
         onScrollBeginDrag={actions.dismissUndo}
       >
         {offline ? <OfflineNote>{t("today.offline")}</OfflineNote> : null}
-        {lapsed ? <SubscriptionEnded /> : null}
+        {lapsed ? <SubscriptionEnded /> : <RemindersBlocked medicines={medicines} />}
         {nothingToday ? (
           hasMedicines ? (
             <EmptyState title={t("today.nothingToday")} />

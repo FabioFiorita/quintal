@@ -23,6 +23,7 @@ import { problemText } from "../medicine-form/problems.ts";
 import { useMedicineActions } from "../medicines/actions.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../medicines/problems.ts";
+import { useAskForReminders } from "../reminders/permission.ts";
 
 type Update = ReturnType<typeof useUpdateMedicine>;
 
@@ -76,6 +77,7 @@ function EditMedicineForm({
   const today = useToday();
   const offline = useIsOffline();
   const [startedOn] = useState(medicine.version);
+  const askForReminders = useAskForReminders();
   const [draft, setDraft] = useState(() => medicineDraftOf(medicine, locale));
   const [problems, setProblems] = useState<Problems>({});
   const [saveProblem, setSaveProblem] = useState<string>();
@@ -95,7 +97,10 @@ function EditMedicineForm({
     update.mutate(
       { medicineId: medicine.id, changes: checked.input },
       {
-        onSuccess: onSaved,
+        onSuccess: () => {
+          onSaved();
+          void askForReminders(checked.input.schedules);
+        },
         onError: (error) => {
           if (error instanceof CapshugApiError && error.body.error === "medicine_changed") {
             onChangedElsewhere();

@@ -136,6 +136,14 @@ const rejected = {
     "src/integrations/photo-picker/expo.ts",
   ],
   "mobile/src/features/history/reports.tsx": ['import "expo-sharing";', "share/expo.ts"],
+  "mobile/src/features/today/screen.tsx": [
+    'import { getPermissionsAsync } from "expo-notifications";',
+    "src/integrations/notifications/expo.ts",
+  ],
+  "mobile/src/integrations/notifications/local.ts": [
+    'import "expo-task-manager";',
+    "src/integrations/notifications/expo.ts",
+  ],
   "mobile/src/integrations/share/local.ts": ['import "expo-file-system";', "share/expo.ts"],
   "mobile/src/features/lists/screen.tsx": [
     'import "expo-network";',
@@ -355,6 +363,8 @@ const accepted = {
   "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
   "mobile/src/integrations/photo-picker/expo.ts": 'import "expo-image-picker";',
   "mobile/src/integrations/share/expo.ts": 'import "expo-sharing";',
+  "mobile/src/integrations/notifications/expo.ts":
+    'import "expo-notifications"; import "expo-task-manager";',
   "mobile/src/integrations/files/expo.ts": 'import "expo-file-system"; import "expo-image-picker";',
   "mobile/src/integrations/speech.ts":
     'export { createExpoSpeech } from "@quintal/integrations/speech/mobile";',
