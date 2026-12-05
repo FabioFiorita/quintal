@@ -127,6 +127,18 @@ export function listStore(binding: D1Database): ListStore {
       .orderBy(asc(items.position), asc(items.sequence));
   }
 
+  function itemCountQuery(listId: string) {
+    return db.select({ total: count() }).from(items).where(eq(items.listId, listId));
+  }
+
+  function itemListIdQuery(itemId: string) {
+    return db.select({ listId: items.listId }).from(items).where(eq(items.id, itemId));
+  }
+
+  function tagListIdQuery(tagId: string) {
+    return db.select({ listId: tags.listId }).from(tags).where(eq(tags.id, tagId));
+  }
+
   function itemsOf(rows: ItemRow[]) {
     return rows.map((row) => itemOf(toRecord(row)));
   }
@@ -188,12 +200,15 @@ export function listStore(binding: D1Database): ListStore {
       .orderBy(asc(listMembers.joinedAt), asc(user.email));
   }
 
-  async function position(listId: string, before: string | null) {
+  function endOf(listId: string) {
+    return sql<number>`(select coalesce(max(${items.position}), 0) + 1 from ${items} where ${items.listId} = ${listId})`;
+  }
+
+  async function position(listId: string, before: string) {
     const [last] = await db
       .select({ position: max(items.position) })
       .from(items)
       .where(eq(items.listId, listId));
-    if (before === null) return (last?.position ?? 0) + 1;
     const ordered = await db
       .select({ id: items.id, position: items.position })
       .from(items)
@@ -248,8 +263,25 @@ export function listStore(binding: D1Database): ListStore {
         ],
       };
     },
-    async items(listId) {
-      return itemsOf(await itemsQuery(listId));
+    async listRecords(accountId, listId) {
+      const [[list], rows] = await db.batch([listQuery(accountId, listId), itemsQuery(listId)]);
+      return list && { list, records: rows.map(toRecord) };
+    },
+    async itemAddition(accountId, listId, itemId, tagId) {
+      const [[list], [owner], [total], tagRows] = await db.batch([
+        listQuery(accountId, listId),
+        itemListIdQuery(itemId),
+        itemCountQuery(listId),
+        tagListIdQuery(tagId ?? ""),
+      ]);
+      return (
+        list && {
+          list,
+          itemListId: owner?.listId,
+          itemCount: total?.total ?? 0,
+          tagListId: tagRows[0]?.listId,
+        }
+      );
     },
     async countLists(ownerId) {
       const [row] = await db
@@ -259,7 +291,7 @@ export function listStore(binding: D1Database): ListStore {
       return row?.total ?? 0;
     },
     async countItems(listId) {
-      const [row] = await db.select({ total: count() }).from(items).where(eq(items.listId, listId));
+      const [row] = await itemCountQuery(listId);
       return row?.total ?? 0;
     },
     async listIdTaken(listId) {
@@ -267,10 +299,7 @@ export function listStore(binding: D1Database): ListStore {
       return row !== undefined;
     },
     async itemListId(itemId) {
-      const [row] = await db
-        .select({ listId: items.listId })
-        .from(items)
-        .where(eq(items.id, itemId));
+      const [row] = await itemListIdQuery(itemId);
       return row?.listId;
     },
     async insertList(ownerId, list: List) {
@@ -280,12 +309,7 @@ export function listStore(binding: D1Database): ListStore {
       await updateListRow(list);
     },
     async itemRecords(listId) {
-      const rows = await db
-        .select()
-        .from(items)
-        .where(eq(items.listId, listId))
-        .orderBy(asc(items.position), asc(items.sequence));
-      return rows.map(toRecord);
+      return (await itemsQuery(listId)).map(toRecord);
     },
     async changeListKind(list, records) {
       await db.batch([
@@ -353,7 +377,7 @@ export function listStore(binding: D1Database): ListStore {
       return tagsQuery(listId);
     },
     async tagListId(tagId) {
-      const [row] = await db.select({ listId: tags.listId }).from(tags).where(eq(tags.id, tagId));
+      const [row] = await tagListIdQuery(tagId);
       return row?.listId;
     },
     async insertTag(listId, tag, updatedAt) {
@@ -445,7 +469,7 @@ export function listStore(binding: D1Database): ListStore {
       ]);
     },
     async insertItem(item, before) {
-      const at = await position(item.listId, before);
+      const at = before === null ? endOf(item.listId) : await position(item.listId, before);
       await db.batch([
         db.insert(items).values({
           ...ownKindValues(item),
@@ -466,7 +490,7 @@ export function listStore(binding: D1Database): ListStore {
       ]);
     },
     async moveItem(item, before) {
-      const at = await position(item.listId, before);
+      const at = before === null ? endOf(item.listId) : await position(item.listId, before);
       await db.batch([
         db
           .update(items)

@@ -918,6 +918,67 @@ export function testTastikClient(
       await rejectsWith(client.deleteItem(list.id, missing), 404, "item_not_found");
     });
 
+    test("checks an add in order: the list, the tag, the id, then the limit", async () => {
+      const full = await listOf("simple");
+      const other = await listOf("simple");
+      const elsewhere = await client.createItem(other.id, { id: client.newId(), name: "Passport" });
+      let last = elsewhere;
+      for (let index = 0; index < testLimits.itemsPerList; index++) {
+        last = await client.createItem(full.id, { id: client.newId(), name: `Item ${index}` });
+      }
+      await rejectsWith(
+        client.createItem(missing, { id: elsewhere.id, name: "X" }),
+        404,
+        "list_not_found",
+      );
+      await rejectsWith(
+        client.createItem(full.id, { id: elsewhere.id, name: "X", tagId: missing }),
+        404,
+        "tag_not_found",
+      );
+      await rejectsWith(
+        client.createItem(full.id, { id: elsewhere.id, name: "X" }),
+        409,
+        "id_taken",
+      );
+      expect(await client.createItem(full.id, { id: last.id, name: last.name })).toEqual(last);
+      await rejectsWith(
+        client.createItem(full.id, { id: client.newId(), name: "One more" }),
+        409,
+        "item_limit_reached",
+      );
+    });
+
+    test("checks an edit in order: the list, the item, the version, then the tag", async () => {
+      const list = await listOf("simple");
+      const item = await client.createItem(list.id, { id: client.newId(), name: "Milk" });
+      await rejectsWith(
+        client.updateItem(missing, item.id, { name: "X", version: item.version }),
+        404,
+        "list_not_found",
+      );
+      await rejectsWith(
+        client.updateItem(list.id, missing, { name: "X", version: item.version }),
+        404,
+        "item_not_found",
+      );
+      await rejectsWith(
+        client.updateItem(list.id, item.id, {
+          name: "X",
+          version: item.version + 1,
+          tagId: missing,
+        }),
+        409,
+        "item_changed",
+      );
+      await rejectsWith(
+        client.updateItem(list.id, item.id, { name: "X", version: item.version, tagId: missing }),
+        404,
+        "tag_not_found",
+      );
+      expect(await client.getList(list.id)).toMatchObject({ items: [item] });
+    });
+
     test("stops at the item limit for a list", async () => {
       const list = await listOf("simple");
       for (let index = 0; index < testLimits.itemsPerList; index++) {

@@ -127,6 +127,34 @@ export function testTastikSharing(
       expect((await ana.getList(list.id)).name).toBe("Groceries");
     });
 
+    test("someone not on a list hears it doesn't exist before any id, version, limit or role check", async () => {
+      const full = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+      const other = await ana.createList({ id: ana.newId(), name: "Travel", kind: "simple" });
+      const passport = await ana.createItem(other.id, { id: ana.newId(), name: "Passport" });
+      let lemons = passport;
+      for (let index = 0; index < testLimits.itemsPerList; index++) {
+        lemons = await ana.createItem(full.id, { id: ana.newId(), name: `Lemons ${index}` });
+      }
+      await rejectsWith(
+        bea.createItem(full.id, { id: bea.newId(), name: "Eggs" }),
+        404,
+        "list_not_found",
+      );
+      await rejectsWith(
+        bea.createItem(full.id, { id: passport.id, name: "Eggs" }),
+        404,
+        "list_not_found",
+      );
+      await rejectsWith(
+        bea.updateItem(full.id, lemons.id, { name: "Limes", version: lemons.version + 1 }),
+        404,
+        "list_not_found",
+      );
+      await rejectsWith(bea.updateItem(full.id, lemons.id, { done: true }), 404, "list_not_found");
+      await rejectsWith(bea.updateList(full.id, { name: "Mine now" }), 404, "list_not_found");
+      expect((await ana.getList(full.id)).items.at(-1)).toEqual(lemons);
+    });
+
     test("a removed editor loses the list, and their later changes to it are refused", async () => {
       const { list, invitation } = await sharedList();
       await bea.acceptInvitation(invitation.id);
