@@ -306,3 +306,50 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
     expect(routerNavigations()).toEqual(["/medicines/new"]);
   });
 });
+
+describe.each(["en", "pt-BR"] as const)("the notice before the first AI use (%s)", (locale) => {
+  const { show } = useTestScreen();
+  const t = translator(locale);
+  const notice = () => page.getByRole("alertdialog", { name: t("aiNotice.title") });
+
+  test("SET-6: asks before the first draft, remembers Continue, and later uses go straight through", async () => {
+    const { photos, firstRun } = await show(<AiAddRoute />, {
+      locale,
+      aiNoticeSeen: false,
+      before: async (local) => local.ai.answer({ medicines: [] }, { medicines: [read()] }),
+    });
+    photos.willPick("library", { base64: boxPhoto });
+    await textbox(t("aiAdd.sentence")).fill(sentence);
+    await button(t("aiAdd.continue")).click();
+    await expect.element(notice().getByRole("paragraph")).toHaveTextContent(t("aiNotice.detail"));
+    await notice()
+      .getByRole("button", { name: t("account.cancel") })
+      .click();
+    await expect.element(notice()).not.toBeInTheDocument();
+    expect(page.getByText(t("aiAdd.nothingFound")).elements()).toHaveLength(0);
+    expect(firstRun.aiNoticeSeen()).toBe(false);
+
+    await button(t("aiAdd.continue")).click();
+    await notice()
+      .getByRole("button", { name: t("aiNotice.continue") })
+      .click();
+    await expect.element(page.getByText(t("aiAdd.nothingFound"))).toBeVisible();
+    expect(firstRun.aiNoticeSeen()).toBe(true);
+
+    await button(t("aiAdd.choosePhoto")).click();
+    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
+    expect(notice().elements()).toHaveLength(0);
+  });
+
+  test("SET-6: the notice opens the Privacy Policy before a photo is taken", async () => {
+    const { photos, firstRun } = await show(<AiAddRoute />, { locale, aiNoticeSeen: false });
+    photos.willPick("camera", { base64: boxPhoto });
+    await button(t("aiAdd.takePhoto")).click();
+    await notice()
+      .getByRole("button", { name: t("aiNotice.privacy") })
+      .click();
+    expect(routerNavigations()).toEqual(["/privacy"]);
+    expect(firstRun.aiNoticeSeen()).toBe(false);
+    expect(page.getByText(t("aiAdd.reading")).elements()).toHaveLength(0);
+  });
+});

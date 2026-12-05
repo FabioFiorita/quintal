@@ -41,12 +41,14 @@ export function useTestScreen() {
       before,
       speech: speechOptions,
       onboarded = true,
+      aiNoticeSeen = true,
       devTools = false,
       notifications: notificationOptions,
       ...options
     }: Partial<LocalCapshugClientOptions> & {
       locale?: Locale;
       onboarded?: boolean;
+      aiNoticeSeen?: boolean;
       devTools?: boolean;
       notifications?: LocalNotificationsOptions;
       before?: (client: LocalCapshugClient) => Promise<unknown>;
@@ -62,7 +64,7 @@ export function useTestScreen() {
     const photos = createLocalPhotos();
     const sharing = createLocalSharing();
     const purchases = createLocalPurchases({ locale, onBought: client.subscribe });
-    const firstRun = createLocalFirstRun({ onboarded });
+    const firstRun = createLocalFirstRun({ onboarded, aiNoticeSeen });
     const notifications = createLocalNotifications(notificationOptions);
     const reporting = createLocalErrorReporting(errorContextSchema).reporting;
     const queryClient = createAppQueryClient(client);

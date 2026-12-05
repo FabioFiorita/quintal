@@ -1,0 +1,50 @@
+import { translator } from "@capshug/i18n";
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import TermsRoute from "../../app/terms.tsx";
+import { useTestScreen } from "../../testing/screen.tsx";
+
+const mentions = {
+  en: {
+    advice: "Capshug doesn't give medical advice",
+    reminders: "A reminder can arrive late or not at all",
+    store: "The App Store sets the final price",
+    law: "the laws of Brazil",
+    server: "what Capshug keeps on its server",
+    ai: "what it sends to its AI provider",
+    analytics: "what its analytics record",
+    contact: "support@capshug.fabiofiorita.com",
+  },
+  "pt-BR": {
+    advice: "O Capshug não dá orientação médica",
+    reminders: "Um lembrete pode atrasar ou não chegar",
+    store: "A App Store define o preço final",
+    law: "as leis do Brasil",
+    server: "o que o Capshug guarda no servidor",
+    ai: "o que envia ao provedor de IA",
+    analytics: "o que as estatísticas de uso registram",
+    contact: "support@capshug.fabiofiorita.com",
+  },
+} as const;
+
+describe.each(["en", "pt-BR"] as const)("Capshug's terms of use (%s)", (locale) => {
+  const { show } = useTestScreen();
+  const t = translator(locale);
+
+  test("SET-6: says Capshug isn't medical advice, points to the server, AI provider and analytics in the policy, and who to write to", async () => {
+    await show(<TermsRoute />, { locale });
+    await expect
+      .element(page.getByRole("heading", { name: t("terms.medical.title") }))
+      .toBeVisible();
+    for (const words of Object.values(mentions[locale])) {
+      await expect.element(page.getByText(words, { exact: false }).first()).toBeVisible();
+    }
+  });
+
+  test("SET-6: opens the Privacy Policy", async () => {
+    await show(<TermsRoute />, { locale });
+    await page.getByRole("link", { name: t("privacy.title") }).click();
+    expect(routerNavigations()).toEqual(["/privacy"]);
+  });
+});
