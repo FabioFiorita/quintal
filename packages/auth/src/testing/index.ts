@@ -28,6 +28,12 @@ export async function authenticatorCode(link: string, at = Date.now()) {
 
 export { testAccountEmails } from "./account-emails.ts";
 export {
+  testIdentityProviders,
+  type TestIdentityProviders,
+  type TestIdentityProvidersOptions,
+} from "./identity-providers.ts";
+export { testSocialSignIn, type SocialHarness } from "./social-sign-in.ts";
+export {
   resetToken,
   testAccountClient,
   type AccountHarness,

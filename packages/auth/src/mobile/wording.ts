@@ -25,6 +25,8 @@ export type AccountScreenKey =
   | "signIn.submit"
   | "signIn.title"
   | "signIn.toSignUp"
+  | "signIn.withApple"
+  | "signIn.withGoogle"
   | "signOut.confirm"
   | "signOut.detail"
   | "signOutEverywhere.action"

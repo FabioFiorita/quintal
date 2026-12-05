@@ -1,0 +1,81 @@
+import { afterAll, beforeAll, vi } from "vitest";
+import { testAccountClient, type AccountMailbox } from "../testing/account-client.ts";
+import { testIdentityProviders } from "../testing/identity-providers.ts";
+import { authenticatorCode } from "../testing/index.ts";
+import { testSocialSignIn } from "../testing/social-sign-in.ts";
+import {
+  createAuthTestServer,
+  testOrigin,
+  testPhoneOrigin,
+  testSocialProviders,
+} from "./testing.ts";
+import { memorySessionStore } from "../client/session-store.ts";
+import { accountFetch, httpAccount } from "../client/adapters/http.ts";
+import { exampleProduct, Refused, rejectsWith } from "../client/adapters/testing.ts";
+
+let server: Awaited<ReturnType<typeof createAuthTestServer>>;
+let mailbox: AccountMailbox | undefined;
+const providers = await testIdentityProviders({
+  audiences: {
+    apple: testSocialProviders.apple.appBundleIdentifier,
+    google: testSocialProviders.google.clientId,
+  },
+});
+
+beforeAll(async () => {
+  vi.stubGlobal("fetch", providers.fetch(globalThis.fetch));
+  server = await createAuthTestServer({
+    onAccountEmail: ({ kind, email, link }) => mailbox?.deliver({ kind, email, link }),
+  });
+});
+
+afterAll(async () => {
+  await server?.dispose();
+  vi.unstubAllGlobals();
+});
+
+function device() {
+  const session = memorySessionStore();
+  const client = httpAccount({
+    baseUrl: testOrigin,
+    fetch: accountFetch({ fetch: server.fetch, session, appOrigin: testPhoneOrigin }),
+    session,
+    product: exampleProduct,
+  });
+  const signedInOnly = async () => {
+    const response = await accountFetch({ fetch: server.fetch, session })(
+      `${testOrigin}/api/auth/get-session`,
+    );
+    if ((await response.json()) === null) throw new Refused(401, "not_signed_in");
+  };
+  return Object.assign(client, { signedInOnly });
+}
+
+type Device = ReturnType<typeof device>;
+
+async function harness(next: AccountMailbox) {
+  mailbox = next;
+  await server.reset();
+  return {
+    client: device(),
+    freshDevice: device,
+    authenticatorCode,
+    signedInOnly: (client: Device) => client.signedInOnly(),
+    openLink: async (link: string) => {
+      const response = await server.fetch(link);
+      if (response.status >= 400) throw new Error(`The link failed with HTTP ${response.status}`);
+    },
+  };
+}
+
+testAccountClient<Device>("HTTP account with local D1", harness, rejectsWith);
+
+testSocialSignIn<Device>(
+  "HTTP social sign-in with local D1",
+  async (next) => ({
+    ...(await harness(next)),
+    idToken: providers.idToken,
+    callbackUrl: (provider) => `${testOrigin}/api/auth/callback/${provider}`,
+  }),
+  rejectsWith,
+);

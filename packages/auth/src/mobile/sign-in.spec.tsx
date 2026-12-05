@@ -1,7 +1,14 @@
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { localAuthenticatorCode, localPassword } from "../client/adapters/local.ts";
+import {
+  localAuthenticatorCode,
+  localIdToken,
+  localPassword,
+  type SocialIdentity,
+} from "../client/adapters/local.ts";
 import type { AccountClient } from "../client/account.ts";
+import type { SocialProvider } from "../contracts/schemas.ts";
+import type { SocialCredential } from "./sign-in.tsx";
 import { useAccountTestScreen } from "./testing/screen.tsx";
 
 async function turnOnTwoStep(client: AccountClient) {
@@ -149,5 +156,97 @@ describe("sign-in on the phone", () => {
   test("shows the product's logo under its name when the product passes one", async () => {
     await showSignIn({ brand: { name: "Example", logo: <span>E</span> } });
     await expect.element(page.getByLabelText("Example")).toHaveTextContent("E");
+  });
+
+  describe("with Apple and Google", () => {
+    const relay: SocialIdentity = {
+      subject: "001234.apple-subject",
+      email: "x7k2p9q4mz@privaterelay.appleid.com",
+      privateEmail: true,
+    };
+    const google: SocialIdentity = { subject: "1087654321", email: "ana@example.com" };
+
+    function providers(answer: (provider: SocialProvider) => Promise<SocialCredential | null>) {
+      const asked: SocialProvider[] = [];
+      return {
+        asked,
+        social: {
+          providers: ["apple", "google"] as const,
+          credential: async (provider: SocialProvider) => {
+            asked.push(provider);
+            return answer(provider);
+          },
+        },
+      };
+    }
+
+    const signedInAs = async (provider: SocialProvider) => ({
+      idToken: localIdToken(provider, provider === "apple" ? relay : google),
+      name: provider === "apple" ? { given: "Ana", family: "Lima" } : undefined,
+    });
+
+    test("signs in with Apple's Hide My Email and reports it once", async () => {
+      const { social } = providers(signedInAs);
+      const { client, signedIn } = await showSignIn({ social });
+      await page.getByRole("button", { name: "Continue with Apple" }).click();
+      await expect.poll(() => signedIn).toEqual(["signed_in"]);
+      expect((await client.session())?.account).toMatchObject({
+        email: relay.email,
+        name: "Ana Lima",
+        emailVerified: true,
+      });
+    });
+
+    test("signs in with Google, in Portuguese", async () => {
+      const { social, asked } = providers(signedInAs);
+      const { client, signedIn } = await showSignIn({ social, locale: "pt-BR" });
+      await page.getByRole("button", { name: "Continuar com o Google" }).click();
+      await expect.poll(() => signedIn).toEqual(["signed_in"]);
+      expect(asked).toEqual(["google"]);
+      expect((await client.session())?.account.email).toBe(google.email);
+    });
+
+    test("stays quiet when the person cancels, and lets them try again", async () => {
+      let answer: SocialCredential | null = null;
+      const { social, asked } = providers(async () => answer);
+      const { signedIn } = await showSignIn({ social });
+      const apple = page.getByRole("button", { name: "Continue with Apple" });
+      await apple.click();
+      await expect.poll(() => asked).toEqual(["apple"]);
+      await expect.element(apple).toBeEnabled();
+      expect(page.getByRole("alert").elements()).toHaveLength(0);
+      expect(signedIn).toEqual([]);
+      answer = await signedInAs("apple");
+      await apple.click();
+      await expect.poll(() => signedIn).toEqual(["signed_in"]);
+    });
+
+    test("says when the sign-in doesn't go through", async () => {
+      const { social } = providers(async () => ({ idToken: "not-a-token" }));
+      const { client, signedIn } = await showSignIn({ social });
+      await page.getByRole("button", { name: "Continue with Google" }).click();
+      await expect
+        .element(page.getByRole("alert"))
+        .toHaveTextContent("That took too long. Sign in again.");
+      expect(signedIn).toEqual([]);
+      expect(await client.session()).toBeNull();
+    });
+
+    test("says when the provider's own sheet fails, in Portuguese", async () => {
+      const { social } = providers(async () => {
+        throw new Error("The authorization attempt failed.");
+      });
+      await showSignIn({ social, locale: "pt-BR" });
+      await page.getByRole("button", { name: "Continuar com a Apple" }).click();
+      await expect
+        .element(page.getByRole("alert"))
+        .toHaveTextContent("Algo deu errado. Tente de novo.");
+    });
+
+    test("shows no provider buttons when the product passes none", async () => {
+      await showSignIn();
+      await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+      expect(page.getByRole("button", { name: /Continue with/ }).elements()).toHaveLength(0);
+    });
   });
 });

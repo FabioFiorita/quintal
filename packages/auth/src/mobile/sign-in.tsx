@@ -7,14 +7,29 @@ import {
   emailSchema,
   passwordLength,
   type Credentials,
+  type IdTokenSignIn,
   type RequestPasswordReset,
   type Session,
   type SignInResult,
+  type SocialProvider,
   type TwoFactorCode,
 } from "../contracts/schemas.ts";
 import { wordsFor, type AccountMutation, type AccountScreenProduct } from "./wording.ts";
 
 type Mode = "signIn" | "signUp" | "forgot" | "code";
+
+export type SocialCredential = Omit<IdTokenSignIn, "provider">;
+
+export interface SocialSignIn {
+  providers: readonly SocialProvider[];
+  credential: (provider: SocialProvider) => Promise<SocialCredential | null>;
+  signIn: AccountMutation<IdTokenSignIn, Session>;
+}
+
+const socialLabels = {
+  apple: "signIn.withApple",
+  google: "signIn.withGoogle",
+} as const satisfies Record<SocialProvider, string>;
 
 export interface SignInScreenProps {
   product: AccountScreenProduct;
@@ -24,6 +39,7 @@ export interface SignInScreenProps {
   verifyTwoFactor: AccountMutation<TwoFactorCode, Session>;
   onSignedIn: () => void;
   brand?: { name: string; logo: ReactNode };
+  social?: SocialSignIn;
 }
 
 export function SignInScreen({
@@ -34,6 +50,7 @@ export function SignInScreen({
   verifyTwoFactor,
   onSignedIn,
   brand,
+  social,
 }: SignInScreenProps) {
   const t = wordsFor(product);
   const [code, setCode] = useState("");
@@ -43,7 +60,11 @@ export function SignInScreen({
   const [problem, setProblem] = useState<string>();
   const [emailProblem, setEmailProblem] = useState<string>();
   const [resetSentTo, setResetSentTo] = useState<string>();
+  const [askingProvider, setAskingProvider] = useState(false);
+  const [socialProblem, setSocialProblem] = useState<string>();
   const busy =
+    askingProvider ||
+    social?.signIn.isPending === true ||
     signIn.isPending ||
     signUp.isPending ||
     requestPasswordReset.isPending ||
@@ -54,6 +75,7 @@ export function SignInScreen({
     setProblem(undefined);
     setEmailProblem(undefined);
     setResetSentTo(undefined);
+    setSocialProblem(undefined);
   }
 
   function validEmail() {
@@ -74,9 +96,33 @@ export function SignInScreen({
     );
   }
 
+  async function continueWith(provider: SocialProvider) {
+    if (busy || !social) return;
+    setProblem(undefined);
+    setEmailProblem(undefined);
+    setSocialProblem(undefined);
+    setAskingProvider(true);
+    const credential = await social
+      .credential(provider)
+      .catch((error: unknown) => {
+        setSocialProblem(product.failure(error).message);
+        return null;
+      })
+      .finally(() => setAskingProvider(false));
+    if (!credential) return;
+    social.signIn.mutate(
+      { provider, ...credential },
+      {
+        onSuccess: () => onSignedIn(),
+        onError: (error) => setSocialProblem(product.failure(error).message),
+      },
+    );
+  }
+
   function submit() {
     if (busy) return;
     setProblem(undefined);
+    setSocialProblem(undefined);
     const address = validEmail();
     if (address === undefined) return;
     const onError = (error: unknown) => {
@@ -161,6 +207,16 @@ export function SignInScreen({
         </View>
       ) : null}
       {signingUp ? <Text variant="quiet">{t("signUp.lead")}</Text> : null}
+      {social?.providers.map((provider) => (
+        <Button
+          key={provider}
+          kind="secondary"
+          label={t(socialLabels[provider])}
+          onPress={() => void continueWith(provider)}
+          disabled={busy}
+        />
+      ))}
+      {socialProblem ? <Text variant="error">{socialProblem}</Text> : null}
       <TextField
         label={t("signIn.email")}
         value={email}

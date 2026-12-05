@@ -4,19 +4,23 @@ import {
   changeNameSchema,
   credentialsSchema,
   emailSchema,
+  idTokenSignInSchema,
   passwordCheckSchema,
   requestPasswordResetSchema,
   resetPasswordSchema,
+  socialSignInLinkSchema,
   tokenSessionHeader,
   twoFactorCodeSchema,
   twoFactorCookieHeader,
   type ChangeName,
   type Credentials,
+  type IdTokenSignIn,
   type PasswordCheck,
   type RequestPasswordReset,
   type ResetPassword,
   type Session,
   type SignInResult,
+  type SocialSignInLink,
   type TwoFactorCode,
   type TwoFactorSetup,
 } from "../../contracts/schemas.ts";
@@ -52,6 +56,12 @@ const accountErrors: Record<string, AccountFailureCode> = {
   INVALID_TWO_FACTOR_COOKIE: "sign_in_expired",
   INVALID_NAME: "invalid_name",
 };
+
+const emailHasPasswordAccount = z.object({
+  code: z.literal("OAUTH_LINK_ERROR"),
+  message: z.literal("account not linked"),
+});
+const socialSignInStarted = z.object({ url: z.url() });
 
 function asSession(user: z.infer<typeof betterAuthUser>): Session {
   return {
@@ -127,6 +137,13 @@ export function httpAccount({
     fail(response.status, accountErrors[body.data?.code ?? ""] ?? fallback);
   }
 
+  async function refuseSocial(response: Response): Promise<never> {
+    if (response.status === 429) fail(429, "too_many_requests");
+    const body: unknown = await response.json().catch(() => ({}));
+    const taken = emailHasPasswordAccount.safeParse(body).success;
+    fail(response.status, taken ? "email_taken" : "sign_in_expired");
+  }
+
   const post = (path: string, body: unknown) =>
     request(`${baseUrl}/api/auth${path}`, {
       method: "POST",
@@ -185,6 +202,36 @@ export function httpAccount({
       if (!twoFactorChallenge.safeParse(body).success) return sessionFrom(response, body);
       pendingTwoFactor = response.headers.get(twoFactorCookieHeader);
       return { twoFactorRequired: true };
+    },
+    async signInWithIdToken(input: IdTokenSignIn) {
+      const parsed = idTokenSignInSchema.safeParse(input);
+      if (!parsed.success) fail(400, "sign_in_expired");
+      const { provider, idToken, nonce, name } = parsed.data;
+      pendingTwoFactor = null;
+      const response = await post("/sign-in/social", {
+        provider,
+        idToken: {
+          token: idToken,
+          nonce,
+          user: name && { name: { firstName: name.given, lastName: name.family } },
+        },
+        callbackURL: afterVerificationPath,
+      });
+      if (!response.ok) await refuseSocial(response);
+      return sessionFrom(response, await response.json());
+    },
+    async socialSignInLink(input: SocialSignInLink) {
+      const parsed = socialSignInLinkSchema.safeParse(input);
+      if (!parsed.success) fail(400, "sign_in_expired");
+      const response = await post("/sign-in/social", {
+        provider: parsed.data.provider,
+        callbackURL: parsed.data.returnTo,
+        disableRedirect: true,
+      });
+      if (!response.ok) await refuseSocial(response);
+      const body = socialSignInStarted.safeParse(await response.json());
+      if (!body.success) throw failures.malformed(response.status, body.error);
+      return body.data.url;
     },
     async verifyTwoFactor(input: TwoFactorCode) {
       const parsed = twoFactorCodeSchema.safeParse(input);

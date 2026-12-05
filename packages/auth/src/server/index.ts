@@ -1,4 +1,11 @@
-export { createAuth, type Auth, type AuthOptions } from "./auth.ts";
+export {
+  createAuth,
+  type AppleSignInOptions,
+  type Auth,
+  type AuthOptions,
+  type GoogleSignInOptions,
+  type SocialSignInOptions,
+} from "./auth.ts";
 export {
   accountEmails,
   localeFrom,

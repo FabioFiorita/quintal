@@ -362,6 +362,8 @@ export default {
   "signIn.password": "Password",
   "signIn.forgot": "Forgot password?",
   "signIn.toSignUp": "New to Tastik? Create an account",
+  "signIn.withApple": "Continue with Apple",
+  "signIn.withGoogle": "Continue with Google",
   "signIn.error.invalid_password": "Use at least 8 characters for the password.",
   "signIn.error.email_taken": "There's already an account with that email. Sign in instead.",
   "signIn.error.wrong_email_or_password": "That email and password don't match.",
