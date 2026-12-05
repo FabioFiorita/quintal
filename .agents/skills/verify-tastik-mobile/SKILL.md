@@ -47,6 +47,32 @@ taps it recorded, read from the app's log.
 Keep screenshots and recordings outside the run directory, and attach them to the PR
 with `gh pr create --attach`; never commit them.
 
+## Subscription and onboarding states
+
+Development builds start subscribed with the sample lists in
+`apps/tastik/mobile/src/development.ts`, and end Account with a Developer section;
+release builds don't have it. Open it with `v open account`. It switches the local
+client's state at once, with no rebuild and no Metro restart:
+
+- **Subscription → Subscribed**: the state the app starts in.
+- **Subscription → Lapsed**: keeps the lists and ends the subscription. Lists says "Your
+  lists are read-only until you subscribe." with Subscribe, which opens the paywall.
+  Adding or checking off an item opens the paywall instead of saving, while sorting and
+  Show completed still work.
+- **Subscription → Unsubscribed**: deletes every list and ends the subscription, like a
+  new account. The app opens the first-run onboarding if this device hasn't finished it,
+  otherwise the paywall. Buying a plan on the paywall (the local one charges nothing)
+  opens the empty Lists.
+- **Reset onboarding**: forgets that this device finished onboarding and restarts the
+  app, which brings back the sample lists and the subscription. Choose Unsubscribed after
+  it to walk onboarding again.
+
+```sh
+v open account
+v tap Lapsed
+v snapshot
+```
+
 ## Preview builds and updates
 
 The iPhone preview is an EAS build with internal distribution (`eas.json` profile
