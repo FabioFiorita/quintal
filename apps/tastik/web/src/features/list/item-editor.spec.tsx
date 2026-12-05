@@ -179,11 +179,46 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
       { name: "Post", done: true, notes: "Stamps" },
       { name: "Post", done: false, notes: "Stamps" },
     ]);
+    expect(page.getByRole("alertdialog").query()).toBeNull();
     const copied = vi.spyOn(navigator.clipboard, "writeText");
     await page.getByRole("button", { name: "Options for Post" }).first().click();
     await page.getByRole("menuitem", { name: "Copy name" }).click();
     await expect.poll(() => copied.mock.calls).toEqual([["Post"]]);
     copied.mockRestore();
+  });
+
+  test("says an item's files stay with the original before duplicating it", async () => {
+    const client = open("/", {
+      lists: [{ name: "Side project", kind: "simple", items: [{ name: "Landing page" }] }],
+    });
+    const [summary] = await client.listLists();
+    const listId = summary?.id ?? "";
+    const items = async () => (await client.getList(listId)).items;
+    const [item] = await items();
+    await client.addAttachment(listId, item?.id ?? "", {
+      id: client.newId(),
+      name: "brief.txt",
+      file: new File(["Hero copy"], "brief.txt", { type: "text/plain" }),
+    });
+    await state.router.router.navigate({ to: "/lists/$listId", params: { listId } });
+    const asking = page.getByRole("alertdialog", {
+      name: "Duplicate Landing page without its files?",
+    });
+    const duplicate = async () => {
+      await page.getByRole("button", { name: "Options for Landing page" }).click();
+      await page.getByRole("menuitem", { name: "Duplicate" }).click();
+    };
+    await expect.element(page.getByRole("img", { name: "Files: 1" })).toBeVisible();
+    await duplicate();
+    await expect.element(asking.getByText("Files stay with the original.")).toBeVisible();
+    await asking.getByRole("button", { name: "Cancel" }).click();
+    await expect.element(asking).not.toBeInTheDocument();
+    expect(await items()).toHaveLength(1);
+    await duplicate();
+    await asking.getByRole("button", { name: "Duplicate", exact: true }).click();
+    await expect.poll(async () => (await items()).length).toBe(2);
+    const { attachments } = await client.getList(listId);
+    expect(attachments.map(({ itemId }) => itemId)).toEqual([item?.id]);
   });
 
   test("deletes an item from the editor", async () => {

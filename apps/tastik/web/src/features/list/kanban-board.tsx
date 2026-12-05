@@ -72,7 +72,11 @@ export function KanbanBoard({
                 <BoardCard key={id} value={id} label={names.get(id) ?? ""} hint={hint}>
                   <AttachmentBadge badge={attachmentBadge(attachments, id)} />
                   {cards.get(id) === undefined ? null : (
-                    <ItemMenu item={cards.get(id) as Item} onEdit={() => onEdit(id)} />
+                    <ItemMenu
+                      item={cards.get(id) as Item}
+                      hasFiles={attachmentBadge(attachments, id) !== undefined}
+                      onEdit={() => onEdit(id)}
+                    />
                   )}
                   <Button
                     variant="ghost"
