@@ -18,7 +18,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     expect(document.documentElement.scrollWidth).toBe(width);
     await yearly().click();
     await expect.element(heading()).toHaveTextContent("Your lists");
-    await expect.element(page.getByText("No lists yet. Make your first one below.")).toBeVisible();
+    await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
     expect(state.purchases.read()).toEqual([{ user: "local-1", planId: "$rc_annual" }]);
     expect(state.analytics.read()).toEqual([
       { event: "screen_viewed", properties: { screen: "paywall", locale: "en" } },

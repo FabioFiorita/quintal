@@ -1,11 +1,20 @@
-import { sortedLists, useIsOffline, useLists, usePreferences } from "@tastik/client";
-import { newAccountPreferences, type List } from "@tastik/contracts";
+import {
+  listsInView,
+  listViews,
+  sortedLists,
+  type ListView,
+  useIsOffline,
+  useLists,
+  usePreferences,
+} from "@tastik/client";
+import { newAccountPreferences, type AccountPreferences, type List } from "@tastik/contracts";
 import { Stack, useRouter } from "expo-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import {
   Button,
   Card,
+  Choice,
   EmptyState,
   ErrorState,
   Icon,
@@ -18,6 +27,7 @@ import {
   useWhenReady,
 } from "../../ui/index.ts";
 import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
+import { Invitations } from "../sharing/invitations.tsx";
 import { problemMessage } from "./problems.ts";
 import { reopenOnLaunch } from "./reopen.ts";
 import { ListSortSheet } from "./sort-sheet.tsx";
@@ -38,6 +48,7 @@ function ListCard({ list }: { list: List }) {
           </Text>
           <Text variant="quiet">
             {t(`try.kind.${list.kind}`)}
+            {list.shared ? ` · ${t("sharing.shared")}` : null}
             {list.itemCount === 0
               ? null
               : ` · ${t("try.progress", { done: list.doneCount, total: list.itemCount })}`}
@@ -56,6 +67,7 @@ export function ListsScreen() {
   const offline = useIsOffline();
   const preferences = usePreferences();
   const [sorting, setSorting] = useState(false);
+  const [view, setView] = useState<ListView>("all");
   const sort = preferences.data?.listSort ?? newAccountPreferences.listSort;
 
   useWhenReady(lists.data && preferences.data ? "ready" : undefined, () => {
@@ -103,19 +115,71 @@ export function ListsScreen() {
           onRetry={() => void lists.refetch()}
         />
       ) : (
-        <ListScreen
-          entries={sortedLists(lists.data, sort)}
-          keyOf={(list) => list.id}
-          render={(list) => <ListCard list={list} />}
+        <ListsInView
+          lists={lists.data}
+          sort={sort}
+          view={view}
+          onViewChange={setView}
           header={offline ? <OfflineNote /> : undefined}
-          empty={
-            <EmptyState title={t("lists.empty")}>
-              <Button label={t("lists.new")} onPress={() => router.push("/new-list")} />
-            </EmptyState>
-          }
         />
       )}
       <ListSortSheet open={sorting} sort={sort} onClose={() => setSorting(false)} />
     </>
+  );
+}
+
+function ListsInView({
+  lists,
+  sort,
+  view,
+  onViewChange,
+  header,
+}: {
+  lists: readonly List[];
+  sort: AccountPreferences["listSort"];
+  view: ListView;
+  onViewChange: (view: ListView) => void;
+  header: ReactNode;
+}) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const { shown, lists: visible } = listsInView(lists, view);
+  const anyShared = lists.some((list) => list.shared);
+
+  return (
+    <ListScreen
+      entries={sortedLists(visible, sort)}
+      keyOf={(list) => list.id}
+      render={(list) => <ListCard list={list} />}
+      header={
+        <View className="gap-3">
+          {header}
+          <Invitations />
+          {anyShared ? (
+            <Choice
+              scroll
+              label={t("sharing.view")}
+              options={listViews.map((option) => ({
+                value: option,
+                label: t(`sharing.view.${option}`),
+              }))}
+              value={shown}
+              onChange={onViewChange}
+            />
+          ) : null}
+        </View>
+      }
+      empty={
+        shown === "all" ? (
+          <EmptyState title={t("lists.empty")}>
+            <Button label={t("lists.new")} onPress={() => router.push("/new-list")} />
+          </EmptyState>
+        ) : (
+          <EmptyState
+            title={t(shown === "withMe" ? "sharing.view.emptyWithMe" : "sharing.view.emptyByMe")}
+          />
+        )
+      }
+    />
   );
 }

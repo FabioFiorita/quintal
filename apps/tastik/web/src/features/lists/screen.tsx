@@ -1,11 +1,14 @@
 import {
+  listsInView,
+  listViews,
   sortedLists,
+  type ListView,
   useIsOffline,
   useLists,
   usePreferences,
   useUpdatePreferences,
 } from "@tastik/client";
-import { listSorts, newAccountPreferences, type List } from "@tastik/contracts";
+import { listSorts, newAccountPreferences } from "@tastik/contracts";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { loadFailure } from "../saving.ts";
@@ -20,16 +23,6 @@ import { CreateListForm } from "./create-list-form.tsx";
 import { ListRow } from "./list-row.tsx";
 import { Invitations } from "../sharing/invitations.tsx";
 
-const views = ["all", "withMe", "byMe"] as const;
-
-type View = (typeof views)[number];
-
-function inView(list: List, view: View) {
-  if (view === "withMe") return list.role === "editor";
-  if (view === "byMe") return list.role === "owner" && list.shared;
-  return true;
-}
-
 export function ListsScreen() {
   const { t } = useLanguage();
   const offline = useIsOffline();
@@ -38,10 +31,9 @@ export function ListsScreen() {
   const updatePreferences = useUpdatePreferences();
   const sort = (preferences.data ?? newAccountPreferences).listSort;
   const wording = sortWording(t, sort);
-  const [view, setView] = useState<View>("all");
+  const [view, setView] = useState<ListView>("all");
   const anyShared = lists.data?.some((list) => list.shared) ?? false;
-  const shown = anyShared ? view : "all";
-  const visible = lists.data?.filter((list) => inView(list, shown)) ?? [];
+  const { shown, lists: visible } = listsInView(lists.data ?? [], view);
 
   return (
     <AppPage title={t("lists.title")}>
@@ -74,7 +66,7 @@ export function ListsScreen() {
                 <MenuSelect
                   label={t("sharing.view")}
                   value={shown}
-                  options={views.map((value) => ({ value, label: t(`sharing.view.${value}`) }))}
+                  options={listViews.map((value) => ({ value, label: t(`sharing.view.${value}`) }))}
                   onValueChange={setView}
                 />
               ) : null}

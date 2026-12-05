@@ -220,7 +220,7 @@ export default {
   "subscription.checkFailed": "Tastik couldn't check your subscription just now. Try again.",
   "app.backToLists": "Back to your lists",
   "lists.title": "Your lists",
-  "lists.empty": "No lists yet. Make your first one below.",
+  "lists.empty": "No lists yet. Make your first one.",
   "lists.loading": "Loading your lists…",
   "lists.loadFailure": "Your lists didn't load.",
   "lists.new": "New list",

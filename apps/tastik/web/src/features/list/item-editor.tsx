@@ -1,4 +1,5 @@
 import {
+  addedByName,
   TastikApiError,
   useAttachFiles,
   useCreateItem,
@@ -45,7 +46,7 @@ import { Field, FieldError, FieldLabel } from "../../ui/shadcn/field.tsx";
 import { Input } from "../../ui/shadcn/input.tsx";
 import { Textarea } from "../../ui/shadcn/textarea.tsx";
 import { SwitchField } from "../../ui/switch-field.tsx";
-import { AddedBy, addedByName } from "../sharing/added-by.tsx";
+import { AddedBy } from "../sharing/added-by.tsx";
 
 export type Editing = { itemId: string } | { itemId?: undefined; tagId?: string };
 
