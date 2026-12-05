@@ -24,7 +24,7 @@ import {
   PlusIcon,
   XIcon,
 } from "../../ui/icons.ts";
-import { IconButton } from "../../ui/icon-button.tsx";
+import { IconButton } from "@quintal/ui/web";
 import { saveFile } from "../../ui/save-file.ts";
 import { Button } from "@quintal/ui/shadcn/button";
 import {
@@ -171,24 +171,18 @@ export function ItemAttachments({
                     {details.join(" · ")}
                   </span>
                 </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t("attachments.download", { name: attachment.name })}
+                <IconButton
+                  label={t("attachments.download", { name: attachment.name })}
                   onClick={() => void download(attachment)}
                 >
                   <DownloadIcon />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t("attachments.delete", { name: attachment.name })}
+                </IconButton>
+                <IconButton
+                  label={t("attachments.delete", { name: attachment.name })}
                   onClick={() => remove(attachment)}
                 >
                   <XIcon />
-                </Button>
+                </IconButton>
               </li>
             );
           })}

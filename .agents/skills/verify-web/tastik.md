@@ -105,7 +105,7 @@ v fill textbox Email ana@tastik.test
 v fill-label Password 'correct horse battery'
 v click button 'Create account'   # no subscription, no lists and a new browser, so onboarding opens
 v open /app/subscribe             # or walk onboarding with Continue and choose; its last step opens the paywall
-v click button 'Subscribe yearly'
+v click button 'Subscribe'        # the yearly plan's button comes first
 v click button 'Test valid purchase'
 v subscription on                 # what RevenueCat would now tell the server
 v click button 'Already subscribed? Check again'

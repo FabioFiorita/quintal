@@ -5,6 +5,7 @@ import { useLanguage } from "../../language.tsx";
 import { loadFailure } from "../saving.ts";
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Button } from "@quintal/ui/shadcn/button";
+import { IconButton } from "@quintal/ui/web";
 import { Empty, EmptyContent, EmptyDescription } from "@quintal/ui/shadcn/empty";
 import { useMinWidth, workspaceWidths } from "../../ui/hooks/media-query.ts";
 import { PlusIcon } from "../../ui/icons.ts";
@@ -34,16 +35,9 @@ export function ListsScreen() {
   }
 
   const newList = (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      className="text-muted-foreground"
-      aria-label={t("lists.new")}
-      title={t("lists.new")}
-      onClick={openNewList}
-    >
+    <IconButton label={t("lists.new")} className="text-muted-foreground" onClick={openNewList}>
       <PlusIcon />
-    </Button>
+    </IconButton>
   );
 
   return (

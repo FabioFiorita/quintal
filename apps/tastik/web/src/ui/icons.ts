@@ -20,6 +20,7 @@ export {
   LogOutIcon,
   MailIcon,
   MicIcon,
+  PanelLeftIcon,
   PaperclipIcon,
   PencilIcon,
   PlusIcon,

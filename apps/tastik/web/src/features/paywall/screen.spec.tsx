@@ -8,7 +8,12 @@ const checkFailed = () => new TastikApiError(503, { error: "subscription_check_f
 describe.each([1280, 320])("the paywall at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const heading = () => page.getByRole("heading", { level: 1 });
-  const yearly = () => page.getByRole("button", { name: "Subscribe yearly" });
+  const plan = (price: string) =>
+    page
+      .getByRole("listitem")
+      .filter({ hasText: price })
+      .getByRole("button", { name: "Subscribe" });
+  const yearly = () => plan("a year");
   const sidebar = width >= 768;
   const newList = async (name: string) => {
     await page.getByRole("button", { name: "New list" }).first().click();
@@ -22,6 +27,8 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await expect.element(page.getByText("$19.99 a year, first week free")).toBeVisible();
     await expect.element(page.getByText("$0.99 a week")).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
+    await expect.element(yearly()).toHaveAccessibleDescription("$19.99 a year, first week free");
+    await expect.element(plan("a week")).toHaveAccessibleDescription("$0.99 a week");
     await yearly().click();
     await expect.element(heading()).toHaveTextContent("Your lists");
     await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
@@ -65,7 +72,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     open("/", { subscribed: false, lists: [{ name: "Packing", kind: "simple" }] });
     await page.getByRole("link", { name: "Subscribe" }).click();
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
-    await page.getByRole("button", { name: "Subscribe weekly" }).click();
+    await plan("a week").click();
     await expect.element(heading()).toHaveTextContent(sidebar ? "Packing" : "Your lists");
   });
 
@@ -76,7 +83,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     const listPath = state.router.router.state.location.search.next;
     expect(listPath).toMatch(/^\/lists\//);
-    await page.getByRole("button", { name: "Subscribe weekly" }).click();
+    await plan("a week").click();
     await expect.element(heading()).toHaveTextContent("Packing");
     expect(state.router.router.state.location.pathname).toBe(listPath);
   });
@@ -166,7 +173,11 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Assine para guardar suas listas");
     await expect.element(page.getByText("R$ 129,90 por ano, primeira semana grátis")).toBeVisible();
     await expect.element(page.getByText("R$ 6,90 por semana")).toBeVisible();
-    await page.getByRole("button", { name: "Assinar por ano" }).click();
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: "por ano" })
+      .getByRole("button", { name: "Assinar" })
+      .click();
     await expect.element(heading()).toHaveTextContent("Suas listas");
   });
 });

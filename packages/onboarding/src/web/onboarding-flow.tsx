@@ -2,7 +2,7 @@ import { Button } from "@quintal/ui/shadcn/button";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import { Field, FieldContent, FieldLabel, FieldTitle } from "@quintal/ui/shadcn/field";
 import { RadioGroup, RadioGroupItem } from "@quintal/ui/shadcn/radio-group";
-import { useRenderAgainAt, useReportOnce } from "@quintal/ui/web";
+import { IconButton, useRenderAgainAt, useReportOnce } from "@quintal/ui/web";
 import { CheckIcon, ChevronLeftIcon } from "lucide-react";
 import { useId, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts";
@@ -190,16 +190,13 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
     return (
       <div className="flex min-h-10 items-center gap-3">
         {canGoBack(flow, journey) ? (
-          <Button
-            type="button"
-            variant="ghost"
+          <IconButton
+            label={copy.back}
             size="icon-lg"
-            aria-label={copy.back}
-            title={copy.back}
             onClick={() => apply(back(flow, journey, Date.now()))}
           >
             <ChevronLeftIcon aria-hidden="true" />
-          </Button>
+          </IconButton>
         ) : null}
         {ready ? (
           <Button type="submit" size="lg" className="flex-1 sm:ml-auto sm:min-w-36 sm:flex-none">
@@ -255,14 +252,17 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
       noValidate
       onSubmit={submit}
       aria-label={words.title}
-      className="flex w-full max-w-xl flex-col gap-8 justify-self-center sm:min-h-[min(38rem,calc(100dvh-14rem))] sm:rounded-4xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10"
+      className="flex w-full max-w-xl flex-col gap-8 justify-self-center sm:min-h-[min(38rem,calc(100dvh-14rem))] sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10"
     >
       <StepBar
         position={journey.position}
         count={steps}
         label={copy.position(journey.position + 1, steps)}
       />
-      <div key={journey.position} className="flex flex-1 flex-col gap-8">
+      <div
+        key={journey.position}
+        className="flex flex-1 flex-col gap-8 transition-[opacity,translate] duration-200 ease-out starting:translate-x-2 starting:opacity-0"
+      >
         <header className="grid gap-3">
           <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
             {words.title}

@@ -245,6 +245,7 @@ const rejected = {
   ],
   "site/src/features/board.ts": ['import { definePrimitive } from "@ui-sdk/core";', "src/ui"],
   "site/src/features/merge.ts": ['import { cn } from "cn";', "src/ui"],
+  "web/src/features/inspector.tsx": ['import { motion } from "motion/react";', "src/ui"],
   "site/src/ui/feature.ts": ['import "../features/plans";', "Keep src/ui generic"],
   "web/routes/effects.ts": ['export { useEffect as sync } from "react";', "useSyncExternalStore"],
   "mobile/routes/memo.ts": [
@@ -412,6 +413,7 @@ const accepted = {
   "web/routes/client.ts": 'import "@example/client";',
   "mobile/routes/client.ts": 'import "@example/client";',
   "web/src/ui/button.ts": 'import "@ui-sdk/react/button";',
+  "web/src/ui/motion.ts": 'export { motion } from "motion/react";',
   "site/src/ui/board.ts": 'export { definePrimitive } from "@ui-sdk/core";',
   "web/src/ui/hooks/layout.ts": 'export { useEffect } from "react";',
   "mobile/src/ui/hooks/layout.ts": 'export { useMemo } from "react";',

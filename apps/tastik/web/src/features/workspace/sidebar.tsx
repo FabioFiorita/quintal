@@ -31,7 +31,7 @@ import {
 } from "../../ui/menu.tsx";
 import { useShortcutHint } from "../../ui/shortcuts.ts";
 import { Avatar, AvatarFallback } from "@quintal/ui/shadcn/avatar";
-import { Button } from "@quintal/ui/shadcn/button";
+import { IconButton } from "@quintal/ui/web";
 import {
   Sidebar,
   SidebarContent,
@@ -72,20 +72,18 @@ export function WorkspaceSidebar() {
           />
           Tastik
         </Link>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="text-muted-foreground"
-          aria-label={t("search.title")}
+        <IconButton
+          label={t("search.title")}
+          tooltip={`${t("search.title")} (${hint.text})`}
           aria-keyshortcuts={hint.ariaKeyshortcuts}
-          title={`${t("search.title")} (${hint.text})`}
+          className="text-muted-foreground"
           onClick={() => {
             closeOnPhone();
             openSearch();
           }}
         >
           <SearchIcon />
-        </Button>
+        </IconButton>
       </SidebarHeader>
       <SidebarContent className="overscroll-contain">
         {isMobile ? null : <Invitations compact />}
@@ -94,19 +92,17 @@ export function WorkspaceSidebar() {
             <h2 className="text-xs font-medium text-sidebar-foreground/70">{t("lists.title")}</h2>
             <div className="flex items-center">
               <SortLists size="icon-xs" />
-              <Button
-                variant="ghost"
+              <IconButton
+                label={t("lists.new")}
                 size="icon-xs"
                 className="text-muted-foreground"
-                aria-label={t("lists.new")}
-                title={t("lists.new")}
                 onClick={() => {
                   closeOnPhone();
                   openNewList();
                 }}
               >
                 <PlusIcon />
-              </Button>
+              </IconButton>
             </div>
           </div>
           <SidebarGroupContent>

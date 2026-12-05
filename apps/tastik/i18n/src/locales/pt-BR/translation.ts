@@ -210,8 +210,6 @@ export default {
   "paywall.yearly": "{{price}} por ano",
   "paywall.yearlyTrial": "{{price}} por ano, primeira semana grátis",
   "paywall.weekly": "{{price}} por semana",
-  "paywall.subscribeYearly": "Assinar por ano",
-  "paywall.subscribeWeekly": "Assinar por semana",
   "paywall.loading": "Carregando os planos…",
   "paywall.loadFailure": "Os planos não carregaram.",
   "paywall.purchaseFailed": "A compra não foi concluída. Tente de novo.",

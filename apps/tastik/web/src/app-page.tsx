@@ -12,7 +12,7 @@ export function AppPage({
   children,
   hideReadOnlyNote,
   ...props
-}: Omit<ComponentProps<typeof Page>, "header" | "footer" | "stage"> & {
+}: Omit<ComponentProps<typeof Page>, "header" | "footer"> & {
   hideReadOnlyNote?: boolean;
 }) {
   const { t } = useLanguage();

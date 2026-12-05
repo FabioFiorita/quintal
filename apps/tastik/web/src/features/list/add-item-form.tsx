@@ -13,7 +13,7 @@ import { useLanguage } from "../../language.tsx";
 import { LoaderCircleIcon, MicIcon, PlusIcon, SparklesIcon, SquareIcon } from "../../ui/icons.ts";
 import { MenuSelect } from "../../ui/menu-select.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
-import { Button } from "@quintal/ui/shadcn/button";
+import { IconButton } from "@quintal/ui/web";
 import { Input } from "@quintal/ui/shadcn/input";
 import { aiFailure, saveFailure } from "../saving.ts";
 
@@ -149,13 +149,10 @@ export function AddItemForm({
           />
           <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center">
             {dictation.supported ? (
-              <Button
-                type="button"
-                size="icon-sm"
+              <IconButton
                 variant={dictation.listening ? "default" : "ghost"}
                 className={dictation.listening ? undefined : quiet}
-                aria-label={t(dictation.listening ? "dictation.stop" : "dictation.start")}
-                title={t(dictation.listening ? "dictation.stop" : "dictation.start")}
+                label={t(dictation.listening ? "dictation.stop" : "dictation.start")}
                 disabled={smartAdd.isPending}
                 onClick={dictate}
               >
@@ -164,17 +161,14 @@ export function AddItemForm({
                 ) : (
                   <MicIcon aria-hidden="true" />
                 )}
-              </Button>
+              </IconButton>
             ) : null}
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
+            <IconButton
               className={quiet}
               disabled={smartAdd.isPending}
               aria-busy={smartAdd.isPending || undefined}
-              aria-label={t("smartAdd.action")}
-              title={t("smartAdd.hint")}
+              label={t("smartAdd.action")}
+              tooltip={t("smartAdd.hint")}
               onClick={addSmartly}
             >
               {smartAdd.isPending ? (
@@ -182,7 +176,7 @@ export function AddItemForm({
               ) : (
                 <SparklesIcon aria-hidden="true" />
               )}
-            </Button>
+            </IconButton>
           </div>
         </div>
       </div>

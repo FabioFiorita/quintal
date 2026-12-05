@@ -35,7 +35,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../../ui/menu.tsx";
-import { Button } from "@quintal/ui/shadcn/button";
+import { IconButton } from "@quintal/ui/web";
 import { ListSettings } from "./list-settings.tsx";
 import { ManageTags } from "./manage-tags.tsx";
 
@@ -158,28 +158,15 @@ export function ListActions({
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size="icon-sm"
+      <IconButton
+        label={t(owner ? "sharing.share" : "sharing.members")}
         className={quiet}
-        aria-label={t(owner ? "sharing.share" : "sharing.members")}
-        title={t(owner ? "sharing.share" : "sharing.members")}
         onClick={() => setEditing("members")}
       >
         {owner ? <UserPlusIcon /> : <UsersIcon />}
-      </Button>
+      </IconButton>
       <DropdownMenu onOpenChange={(open) => (open ? setCopied(false) : undefined)}>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className={quiet}
-              aria-label={t("bulk.menu")}
-              title={t("bulk.menu")}
-            />
-          }
-        >
+        <DropdownMenuTrigger render={<IconButton label={t("bulk.menu")} className={quiet} />}>
           <EllipsisIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto min-w-56">

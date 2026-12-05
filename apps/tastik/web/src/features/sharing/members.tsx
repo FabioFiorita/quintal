@@ -25,6 +25,7 @@ import {
 } from "../../ui/dialog.tsx";
 import { XIcon } from "../../ui/icons.ts";
 import { Button } from "@quintal/ui/shadcn/button";
+import { IconButton } from "@quintal/ui/web";
 import { TextField } from "@quintal/ui/web";
 
 export function Members({
@@ -147,15 +148,12 @@ function MemberRow({ list, member }: { list: ListDetail; member: Member }) {
           </span>
         </div>
         {removable ? (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            type="button"
-            aria-label={t("sharing.remove", { name: shown })}
+          <IconButton
+            label={t("sharing.remove", { name: shown })}
             onClick={() => setRemoving(true)}
           >
             <XIcon />
-          </Button>
+          </IconButton>
         ) : null}
       </div>
       {removal.isError ? (
@@ -198,16 +196,13 @@ function PendingRow({ listId, invitation }: { listId: string; invitation: Invita
           <span className="truncate">{invitation.email}</span>
           <span className="text-sm text-muted-foreground">{t("sharing.pending")}</span>
         </div>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          type="button"
-          aria-label={t("sharing.cancelInvitation", { email: invitation.email })}
+        <IconButton
+          label={t("sharing.cancelInvitation", { email: invitation.email })}
           disabled={cancellation.isPending}
           onClick={() => cancellation.mutate({ listId, invitationId: invitation.id })}
         >
           <XIcon />
-        </Button>
+        </IconButton>
       </div>
       {cancellation.isError ? (
         <p role="alert" className="text-sm text-destructive">

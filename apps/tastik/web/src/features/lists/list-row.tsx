@@ -17,7 +17,7 @@ import { LeaveList } from "../sharing/members.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import { ChevronRightIcon, EllipsisIcon } from "../../ui/icons.ts";
 import { ListBadge } from "../../ui/list-badge.tsx";
-import { Button } from "@quintal/ui/shadcn/button";
+import { IconButton } from "@quintal/ui/web";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -107,11 +107,9 @@ export function ListRow({ list }: { list: List }) {
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
+                <IconButton
+                  label={t("lists.more", { name: list.name })}
                   className="text-muted-foreground"
-                  aria-label={t("lists.more", { name: list.name })}
                 />
               }
             >

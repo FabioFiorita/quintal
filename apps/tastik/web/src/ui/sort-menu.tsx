@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ArrowUpDownIcon } from "./icons.ts";
-import { Button } from "@quintal/ui/shadcn/button";
+import { IconButton } from "@quintal/ui/web";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,12 +32,11 @@ export function SortMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            variant="ghost"
-            size={size ?? "icon-sm"}
+          <IconButton
+            size={size}
             className="text-muted-foreground aria-expanded:bg-muted aria-expanded:text-foreground"
-            aria-label={`${label}: ${summary}`}
-            title={label}
+            label={`${label}: ${summary}`}
+            tooltip={label}
           />
         }
       >

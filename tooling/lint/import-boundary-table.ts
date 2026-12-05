@@ -297,7 +297,7 @@ export const importBoundaries: readonly Boundary[] = [
     unless: { files: `${browser}/src/ui/**` },
     mode: "deny",
     modules:
-      /^(?:@ui-sdk\/(?:react|core)|cn|class-variance-authority|tailwind-merge|clsx|lucide-react)(?:\/|$)/,
+      /^(?:@ui-sdk\/(?:react|core)|cn|class-variance-authority|tailwind-merge|clsx|lucide-react|motion)(?:\/|$)/,
     message: "Import the app's components from src/ui. Only src/ui may import UI vendors.",
   },
   {
