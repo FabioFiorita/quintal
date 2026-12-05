@@ -1,10 +1,20 @@
 export default {
   "verifyEmail.subject": "Confirm your email for Capshug",
-  "verifyEmail.body":
-    "Welcome to Capshug. Open this link to confirm your email address:\n\n{{link}}\n\nIf you didn't create a Capshug account, you can ignore this email.",
+  "verifyEmail.preheader": "One more step to finish setting up your Capshug account.",
+  "verifyEmail.heading": "Confirm your email",
+  "verifyEmail.intro":
+    "Welcome to Capshug. Confirm that this email address is yours, and your account is ready.",
+  "verifyEmail.action": "Confirm email",
+  "verifyEmail.ignore": "If you didn't create a Capshug account, you can ignore this email.",
   "resetEmail.subject": "Reset your Capshug password",
-  "resetEmail.body":
-    "Open this link to set a new password for Capshug. It works once, for 1 hour:\n\n{{link}}\n\nIf you didn't ask for it, you can ignore this email. Your password stays the same.",
+  "resetEmail.preheader": "Choose a new password for your Capshug account.",
+  "resetEmail.heading": "Reset your password",
+  "resetEmail.intro":
+    "Use the button below to choose a new password. The link works once, for 1 hour.",
+  "resetEmail.action": "Reset password",
+  "resetEmail.ignore":
+    "If you didn't ask for this, you can ignore this email. Your password stays the same.",
+  "email.fallback": "If the button doesn't work, copy and paste this link into your browser:",
   "app.title": "Capshug",
   "app.retry": "Try again",
   "app.unexpectedError": "Something went wrong.",

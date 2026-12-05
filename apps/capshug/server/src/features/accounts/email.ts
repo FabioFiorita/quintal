@@ -8,6 +8,7 @@ export function resendAccountEmails(
 ): SendAccountEmail {
   return accountEmails({
     send: resendEmail({ apiKey, from: "Capshug <account@capshug.fabiofiorita.com>" }, request),
-    translate: (locale, key, values) => translator(locale)(key, values),
+    translate: (locale, key) => translator(locale)(key),
+    brand: { name: "Capshug", accent: "#6d3be6", onAccent: "#ffffff" },
   });
 }

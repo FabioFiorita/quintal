@@ -384,14 +384,28 @@ export default {
   "reset.submit": "Save password",
   "reset.done": "Your new password is saved. Sign in with it.",
   "verifyEmail.subject": "Confirm your email for Tastik",
-  "verifyEmail.body":
-    "Open this link to confirm your email address for Tastik:\n\n{{link}}\n\nIf you didn't create a Tastik account, you can ignore this email.",
+  "verifyEmail.preheader": "One more step to finish setting up your Tastik account.",
+  "verifyEmail.heading": "Confirm your email",
+  "verifyEmail.intro":
+    "Confirm that this email address is yours, and your Tastik account is ready.",
+  "verifyEmail.action": "Confirm email",
+  "verifyEmail.ignore": "If you didn't create a Tastik account, you can ignore this email.",
   "invitationEmail.subject": '{{from}} shared "{{list}}" with you on Tastik',
-  "invitationEmail.body":
-    '{{from}} invited you to the list "{{list}}" on Tastik. To accept, sign in or create an account with this email address:\n\n{{link}}\n\nIf you don\'t know {{from}}, you can ignore this email.',
+  "invitationEmail.preheader": "Sign in with this email address to see the list.",
+  "invitationEmail.heading": '{{from}} shared "{{list}}" with you',
+  "invitationEmail.intro":
+    "To accept, sign in to Tastik or create an account with this email address. The invitation is waiting there.",
+  "invitationEmail.action": "Open Tastik",
+  "invitationEmail.ignore": "If you don't know {{from}}, you can ignore this email.",
   "resetEmail.subject": "Reset your Tastik password",
-  "resetEmail.body":
-    "Open this link to set a new password for Tastik. It works once, for 1 hour:\n\n{{link}}\n\nIf you didn't ask for it, you can ignore this email. Your password stays the same.",
+  "resetEmail.preheader": "Choose a new password for your Tastik account.",
+  "resetEmail.heading": "Reset your password",
+  "resetEmail.intro":
+    "Use the button below to choose a new password. The link works once, for 1 hour.",
+  "resetEmail.action": "Reset password",
+  "resetEmail.ignore":
+    "If you didn't ask for this, you can ignore this email. Your password stays the same.",
+  "email.fallback": "If the button doesn't work, copy and paste this link into your browser:",
   "account.verified": "Your email is confirmed.",
   "account.unverified": "Confirm your email with the link Tastik sent you.",
   "account.resend": "Send the link again",

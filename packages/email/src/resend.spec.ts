@@ -12,9 +12,14 @@ function answering(status: number) {
   return { requests, send: resendEmail(sender, request) };
 }
 
-test("posts one plain-text email from the sender to Resend with the API key", async () => {
+test("posts one email with its HTML and plain-text parts from the sender to Resend with the API key", async () => {
   const { requests, send } = answering(200);
-  await send({ to: "ana@example.com", subject: "Hello", text: "Line one\n\nLine two" });
+  await send({
+    to: "ana@example.com",
+    subject: "Hello",
+    html: "<p>Line one</p>",
+    text: "Line one\n\nLine two",
+  });
   expect(requests).toHaveLength(1);
   const [sent] = requests;
   expect(sent?.method).toBe("POST");
@@ -25,13 +30,14 @@ test("posts one plain-text email from the sender to Resend with the API key", as
     from: "Example <hello@example.com>",
     to: ["ana@example.com"],
     subject: "Hello",
+    html: "<p>Line one</p>",
     text: "Line one\n\nLine two",
   });
 });
 
 test("an email Resend refuses fails with the HTTP status", async () => {
   const { send } = answering(422);
-  await expect(send({ to: "ana@example.com", subject: "Hello", text: "Hi" })).rejects.toThrow(
-    "Resend refused the email with HTTP 422.",
-  );
+  await expect(
+    send({ to: "ana@example.com", subject: "Hello", html: "<p>Hi</p>", text: "Hi" }),
+  ).rejects.toThrow("Resend refused the email with HTTP 422.");
 });

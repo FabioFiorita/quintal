@@ -1,7 +1,7 @@
-export interface Email {
+import type { RenderedEmail } from "./action-email.ts";
+
+export interface Email extends RenderedEmail {
   to: string;
-  subject: string;
-  text: string;
 }
 
 export type SendEmail = (email: Email) => Promise<void>;
@@ -15,11 +15,11 @@ export function resendEmail(
   { apiKey, from }: ResendSender,
   request: typeof fetch = fetch,
 ): SendEmail {
-  return async ({ to, subject, text }) => {
+  return async ({ to, subject, html, text }) => {
     const response = await request("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-      body: JSON.stringify({ from, to: [to], subject, text }),
+      body: JSON.stringify({ from, to: [to], subject, html, text }),
     });
     if (!response.ok) throw new Error(`Resend refused the email with HTTP ${response.status}.`);
   };

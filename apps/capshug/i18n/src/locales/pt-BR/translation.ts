@@ -2,11 +2,20 @@ import type en from "../en/translation.ts";
 
 export default {
   "verifyEmail.subject": "Confirme seu e-mail no Capshug",
-  "verifyEmail.body":
-    "Boas-vindas ao Capshug. Abra este link para confirmar o seu e-mail:\n\n{{link}}\n\nSe você não criou uma conta no Capshug, pode ignorar este e-mail.",
+  "verifyEmail.preheader": "Falta só um passo para terminar sua conta no Capshug.",
+  "verifyEmail.heading": "Confirme seu e-mail",
+  "verifyEmail.intro":
+    "Boas-vindas ao Capshug. Confirme que este e-mail é seu e sua conta fica pronta.",
+  "verifyEmail.action": "Confirmar e-mail",
+  "verifyEmail.ignore": "Se você não criou uma conta no Capshug, pode ignorar este e-mail.",
   "resetEmail.subject": "Redefina sua senha do Capshug",
-  "resetEmail.body":
-    "Abra este link para criar uma senha nova no Capshug. Ele vale uma vez, por 1 hora:\n\n{{link}}\n\nSe você não pediu, pode ignorar este e-mail. Sua senha continua a mesma.",
+  "resetEmail.preheader": "Escolha uma senha nova para sua conta no Capshug.",
+  "resetEmail.heading": "Redefina sua senha",
+  "resetEmail.intro":
+    "Use o botão abaixo para escolher uma senha nova. O link vale uma vez, por 1 hora.",
+  "resetEmail.action": "Redefinir senha",
+  "resetEmail.ignore": "Se você não pediu, pode ignorar este e-mail. Sua senha continua a mesma.",
+  "email.fallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
   "app.title": "Capshug",
   "app.retry": "Tentar de novo",
   "app.unexpectedError": "Algo deu errado.",
