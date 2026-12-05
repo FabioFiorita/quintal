@@ -5,6 +5,8 @@ import {
   devicesSchema,
   doseChangesSchema,
   historySchema,
+  legacyImportResultSchema,
+  legacyImportStatusSchema,
   medicineDraftsSchema,
   medicineSchema,
   medicinesSchema,
@@ -18,6 +20,7 @@ import {
   type DraftMedicines,
   type EditDose,
   type EditRefill,
+  type LegacyImportPayload,
   type PauseMedicine,
   type RegisterDevice,
   type ReportPdfQuery,
@@ -173,6 +176,16 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     },
     async achievements(signal?: AbortSignal) {
       return read(await api.achievements.$get(undefined, { init: { signal } }), achievementsSchema);
+    },
+    async legacyImportReceipt(signal?: AbortSignal) {
+      const { receipt } = await read(
+        await api.imports.legacy.$get(undefined, { init: { signal } }),
+        legacyImportStatusSchema,
+      );
+      return receipt;
+    },
+    async importLegacyData(input: LegacyImportPayload) {
+      return read(await api.imports.legacy.$post({ json: input }), legacyImportResultSchema);
     },
     async listDevices(signal?: AbortSignal) {
       return read(await devices.$get(undefined, { init: { signal } }), devicesSchema);

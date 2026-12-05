@@ -94,6 +94,9 @@ export const limits = {
   priceCents: 100_000_000,
   dosesPerAction: 50,
   courseDays: 365,
+  importedDoses: 20_000,
+  importedRefills: 5_000,
+  importedBadges: 100,
   draftTextLength: 1_000,
   draftPhotoBytes: 5_000_000,
   draftsPerRequest: 10,
@@ -194,9 +197,9 @@ export const wallTime = z
   .string()
   .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/)
   .describe("A time on the person's wall clock, HH:MM, kept through daylight-saving changes.");
-const toThousandths = (value: number) => Math.round(value * 1000) / 1000;
+export const toThousandths = (value: number) => Math.round(value * 1000) / 1000;
 export const amount = z.number().overwrite(toThousandths).positive().max(limits.amount);
-const stockCount = z.number().overwrite(toThousandths).min(0).max(limits.stock);
+export const stockCount = z.number().overwrite(toThousandths).min(0).max(limits.stock);
 const stockAdded = z.number().overwrite(toThousandths).positive().max(limits.stock);
 
 export const doseTimeSchema = z.object({ time: wallTime, amount });
@@ -284,7 +287,7 @@ function scheduleRuleBroken(
   return null;
 }
 
-const schedules = z
+export const scheduleListSchema = z
   .array(scheduleInputSchema)
   .min(1)
   .max(limits.schedulesPerMedicine)
@@ -302,7 +305,7 @@ const schedules = z
     "A rule set no schedule can follow answers 400 with its code, such as schedule_weekdays_need_weeks.",
   );
 
-const medicineFields = {
+export const medicineFields = {
   name: text(limits.nameLength),
   activeIngredient: optionalText(limits.ingredientLength),
   strength: optionalText(limits.strengthLength).describe('As written on the box, such as "50 mg".'),
@@ -354,7 +357,7 @@ export const createMedicineSchema = z
       ),
     ...courseEnd,
     createdVia: z.enum(createdVia).optional(),
-    schedules,
+    schedules: scheduleListSchema,
   })
   .refine(unitFitsForm);
 
@@ -377,7 +380,7 @@ export const updateMedicineSchema = z
     alert: medicineFields.alert.optional(),
     lowStockDays: medicineFields.lowStockDays.optional(),
     catalogCode: medicineFields.catalogCode,
-    schedules: schedules
+    schedules: scheduleListSchema
       .optional()
       .describe(
         "The whole set. A schedule left out ends now; a changed time, repeat or amount starts a new revision; a new id starts a new schedule.",
@@ -396,7 +399,7 @@ export const pauseMedicineSchema = z.object({
     .describe("When the medicine resumes on its own; null pauses until Resume."),
 });
 
-const refillPrice = {
+export const refillPrice = {
   priceCents: z.int().min(0).max(limits.priceCents).nullable().optional(),
   currency: z
     .string()

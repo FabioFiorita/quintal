@@ -121,6 +121,15 @@ export { reportPdfMutationOptions, useReportPdf } from "./features/reports/repor
 export { achievementsKey } from "./features/achievements/keys.ts";
 export { achievementsQueryOptions, useAchievements } from "./features/achievements/achievements.ts";
 export {
+  importLegacyDataMutationOptions,
+  useImportLegacyData,
+} from "./features/imports/import-legacy-data.ts";
+export { legacyImportKey } from "./features/imports/keys.ts";
+export {
+  legacyImportReceiptQueryOptions,
+  useLegacyImportReceipt,
+} from "./features/imports/legacy-import-receipt.ts";
+export {
   deleteAccountMutationOptions,
   useDeleteAccount,
 } from "./features/account/delete-account.ts";
