@@ -38,7 +38,6 @@ import {
   outcomeParts,
   outcomesText,
   periodLabels,
-  rangeText,
 } from "./report-wording.ts";
 
 export function Reports() {
@@ -282,7 +281,6 @@ export function OverTime({ report }: { report: Report }) {
   if (report.outcomes.total === 0) return null;
   return (
     <Section title={t("reports.overTime")}>
-      <Text variant="quiet">{rangeText(t, locale, report.fromDate, report.toDate)}</Text>
       <View className="pt-2">
         <Columns
           columns={report.timeline.map((bucket) => ({

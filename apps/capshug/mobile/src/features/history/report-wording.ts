@@ -46,7 +46,7 @@ function calendarDay(locale: Locale, date: string) {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
-export function rangeText(t: Translate, locale: Locale, from: string, to: string) {
+function rangeText(t: Translate, locale: Locale, from: string, to: string) {
   return t("reports.range", { from: calendarDay(locale, from), to: calendarDay(locale, to) });
 }
 
