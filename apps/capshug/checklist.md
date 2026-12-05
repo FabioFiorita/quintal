@@ -483,7 +483,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### REM-8 Critical alerts
 
-- Does: The reminder sounds even in silent mode or Focus. Until the user allows critical alerts, it is sent as Time Sensitive. The live app ID has Apple's permission; the preview build turns critical alerts off, and the owner tests them on the live ID through TestFlight.
+- Does: The reminder sounds even in silent mode or Focus. Until the user allows critical alerts, it is sent as Time Sensitive. The app ID, which every build shares, has Apple's permission; the preview build turns critical alerts off, and the owner tests them through TestFlight.
 - Surfaces: ios, server
 - Check: server: a Critical medicine with the device's critical permission off → a time-sensitive payload; on → a critical payload.
   - Device: on an iPhone with the entitlement, a critical push sounds while muted.

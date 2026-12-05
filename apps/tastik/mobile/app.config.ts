@@ -3,29 +3,13 @@ import type { ExpoConfig } from "expo/config";
 import { backgroundColors, mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
 import { fontFamily } from "./src/ui/font.ts";
 
-export const variants = {
-  development: { name: "Tastik Dev", id: "com.fabiofiorita.tastik.dev", scheme: "tastik-dev" },
-  preview: {
-    name: "Tastik Preview",
-    id: "com.fabiofiorita.tastik.preview",
-    scheme: "tastik-preview",
-  },
-} as const;
-
-function variant(name = "development") {
-  if (name === "development" || name === "preview") return variants[name];
-  throw new Error(
-    `Tastik mobile has no "${name}" build yet. The App Store identity for release is the owner's decision.`,
-  );
-}
-
 export const dictationPermissions = {
   microphonePermission: "Tastik listens while you dictate an item.",
   speechRecognitionPermission:
     "Tastik turns what you dictate into text on your iPhone or iPad when it can.",
 };
 
-const identity = variant(process.env.APP_VARIANT);
+const appId = "com.fabiofiorita.Tastik";
 const projectId = "4a325180-d8c3-4541-b7f8-a92f1ab8d3ae";
 const font = (weight: string) =>
   `node_modules/@expo-google-fonts/figtree/${weight}/Figtree_${weight}.ttf`;
@@ -40,23 +24,23 @@ export const backgrounds = backgroundColors(
 );
 
 const config: ExpoConfig = {
-  name: identity.name,
+  name: "Tastik",
   slug: "tastik",
   owner: "fabiofiorita",
   version: "1.0.0",
-  scheme: identity.scheme,
+  scheme: "tastik",
   platforms: ["ios", "android"],
   userInterfaceStyle: "automatic",
   icon: "./assets/icon.png",
   backgroundColor: backgrounds.light,
   ios: {
-    bundleIdentifier: identity.id,
+    bundleIdentifier: appId,
     appStoreUrl: "https://apps.apple.com/app/id6459197048",
     supportsTablet: true,
     config: { usesNonExemptEncryption: false },
   },
   android: {
-    package: identity.id,
+    package: appId,
     adaptiveIcon: {
       foregroundImage: "./assets/adaptive-foreground.png",
       monochromeImage: "./assets/adaptive-foreground.png",

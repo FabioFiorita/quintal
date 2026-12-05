@@ -140,7 +140,7 @@ test("a phone's file transport moves the bytes, with the client's URLs and sign-
       },
     },
     session: sessions,
-    appOrigin: "tastik-dev://",
+    appOrigin: "tastik://",
     newId: () => crypto.randomUUID(),
   });
   await client.signUp({ email: "ada@example.com", password: "correct horse battery" });
@@ -160,7 +160,7 @@ test("a phone's file transport moves the bytes, with the client's URLs and sign-
   ]);
   for (const { headers } of moved) {
     expect(headers.get("authorization")).toBe(`Bearer ${await sessions.get()}`);
-    expect(headers.get("expo-origin")).toBe("tastik-dev://");
+    expect(headers.get("expo-origin")).toBe("tastik://");
   }
   expect(moved[0]?.headers.get("content-type")).toBe("image/png");
 });

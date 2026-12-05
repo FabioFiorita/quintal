@@ -7,8 +7,8 @@ if (import.meta.main) {
   process.exitCode = await new VerifyPhone({
     name: "Capshug",
     mobileDirectory: fileURLToPath(mobile),
-    packageName: "com.fabiofiorita.capshug.dev",
-    scheme: "capshug-dev",
+    packageName: "com.fabiofiorita.meuMedicamento",
+    scheme: "capshug",
     serialVariable: "CAPSHUG_MOBILE_SERIAL",
     features: new URL("features.ts", mobile),
     logs: {

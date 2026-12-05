@@ -2,21 +2,7 @@ import type { ExpoConfig } from "expo/config";
 import { appStoreUrl } from "./src/store-listing.ts";
 import { headingFont } from "./src/ui/font.ts";
 
-export const variants = {
-  development: { name: "Capshug Dev", id: "com.fabiofiorita.capshug.dev", scheme: "capshug-dev" },
-  preview: {
-    name: "Capshug Preview",
-    id: "com.fabiofiorita.capshug.preview",
-    scheme: "capshug-preview",
-  },
-} as const;
-
-function variant(name = "development") {
-  if (name === "development" || name === "preview") return variants[name];
-  throw new Error(`Capshug mobile has no "${name}" build yet. Ask the owner before adding one.`);
-}
-
-const identity = variant(process.env.APP_VARIANT);
+const appId = "com.fabiofiorita.meuMedicamento";
 const paper = "#fbf8ff";
 const night = "#140f21";
 const violet = "#6d3be6";
@@ -27,24 +13,24 @@ export const headingFontFiles = weights.map(font);
 const microphoneReason = "Capshug listens when you tap the microphone to say your medicine.";
 
 const config: ExpoConfig = {
-  name: identity.name,
+  name: "Capshug",
   slug: "capshug",
   owner: "fabiofiorita",
   version: "1.0.0",
-  scheme: identity.scheme,
+  scheme: "capshug",
   platforms: ["ios", "android"],
   userInterfaceStyle: "automatic",
   icon: "./assets/icon.png",
   backgroundColor: paper,
   ios: {
-    bundleIdentifier: identity.id,
+    bundleIdentifier: appId,
     appStoreUrl,
     deploymentTarget: "27.0",
     supportsTablet: true,
     config: { usesNonExemptEncryption: false },
   },
   android: {
-    package: identity.id,
+    package: appId,
     adaptiveIcon: {
       foregroundImage: "./assets/adaptive-foreground.png",
       monochromeImage: "./assets/adaptive-foreground.png",

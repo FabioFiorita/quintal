@@ -10,10 +10,7 @@
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
-      "channel": "development",
-      "env": {
-        "APP_VARIANT": "development"
-      }
+      "channel": "development"
     },
     "preview": {
       "node": "24.22.3",
@@ -23,7 +20,6 @@
       "channel": "preview",
       "autoIncrement": true,
       "env": {
-        "APP_VARIANT": "preview",
         "EXPO_PUBLIC_TASTIK_INTEGRATIONS": "development",
         "EXPO_PUBLIC_TASTIK_SERVER": "https://dev.tastik.fabiofiorita.com",
         "EXPO_PUBLIC_REVENUECAT_KEY": "test_XBakuIvlETSdgBuLJmKPMcWLUkQ",
