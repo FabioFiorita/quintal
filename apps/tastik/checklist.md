@@ -150,8 +150,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 ### PAY-8 The server owns "subscribed"
 
 - Does: The server asks RevenueCat with the account ID. It remembers an active answer until the period ends and an inactive one for a minute. When RevenueCat is down it answers `503 subscription_check_failed`, never the paywall.
-- Surfaces: server
+- Surfaces: web, ios, desktop, server
 - Check: server: a RevenueCat stub returning 500 → 503 with the check-failed code.
+  - web and phone: a failed subscription check → the lists open, never the paywall.
 
 ### PAY-9 Earlier Tastik Pro buyers get the subscription free (site promises this)
 
