@@ -32,7 +32,7 @@ export function Bubbles({
     <View
       accessible
       accessibilityLabel={label}
-      className={`flex-row flex-wrap gap-1.5 self-start rounded-xl border border-foil-edge bg-foil p-2 ${quiet ? "opacity-50" : ""}`}
+      className={`max-w-68 flex-row flex-wrap gap-1.5 self-start rounded-xl border border-foil-edge bg-foil p-2 ${quiet ? "opacity-50" : ""}`}
     >
       {Array.from({ length: full }, (_, index) => (
         <View
