@@ -64,6 +64,34 @@ describe("Capshug's Medicines screen", () => {
     await expect.element(page.getByText("Stock runs out in 9 days")).toBeVisible();
   });
 
+  test("MED-1 and MED-2: a full, a partly taken, an empty and a running-low pack keep one slot per dose", async () => {
+    await show(<MedicinesRoute />, {
+      before: async (client) => {
+        await add(client, { name: "Losartana", form: "pill", stock: 10 });
+        for (const [name, left] of [
+          ["Atenolol", 8],
+          ["Sinvastatina", 0],
+          ["Metformina", 5],
+        ] as const) {
+          const made = await add(client, { name, form: "pill", stock: 10 });
+          await client.recordStock(made.id, { id: client.newId(), kind: "adjust", count: left });
+        }
+      },
+    });
+    for (const [label, text] of [
+      ["10 of 10 left", "Stock runs out in 10 days"],
+      ["8 of 10 left", "Stock runs out in 8 days"],
+      ["0 of 10 left", "Out of stock"],
+      ["5 of 10 left", "Stock runs out in 5 days"],
+    ]) {
+      const pack = page.getByLabelText(label);
+      await expect.element(pack).toBeInTheDocument();
+      expect(pack.element().children).toHaveLength(10);
+      await expect.element(page.getByText(text, { exact: true })).toBeVisible();
+    }
+    expect(page.getByRole("button", { name: "Refill", exact: true }).elements()).toHaveLength(2);
+  });
+
   test("MED-2: under its low-stock days the pack offers Refill, and a full one doesn't", async () => {
     await show(<MedicinesRoute />, {
       before: async (client) => {

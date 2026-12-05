@@ -32,16 +32,23 @@ export function Bubbles({
     <View
       accessible
       accessibilityLabel={label}
-      className={`flex-row flex-wrap gap-1.5 ${quiet ? "opacity-50" : ""}`}
+      className={`flex-row flex-wrap gap-1.5 self-start rounded-xl border border-foil-edge bg-foil p-2 ${quiet ? "opacity-50" : ""}`}
     >
       {Array.from({ length: full }, (_, index) => (
-        <View key={`full-${index}`} className={`size-4 rounded-full ${fills[color]}`} />
+        <View
+          key={`full-${index}`}
+          className={`size-5 rounded-full border border-b-2 border-shade/25 p-[3px] ${fills[color]}`}
+        >
+          <View className="size-1.5 rounded-full bg-gloss/70" />
+        </View>
       ))}
       {Array.from({ length: popped }, (_, index) => (
         <View
           key={`popped-${index}`}
-          className="size-4 rounded-full border border-input bg-muted"
-        />
+          className="size-5 rounded-full border border-t-2 border-shade/20 bg-cavity"
+        >
+          <View className="absolute -right-1 -top-1 h-2 w-3 rotate-45 rounded-sm border border-foil-edge bg-foil" />
+        </View>
       ))}
     </View>
   );
