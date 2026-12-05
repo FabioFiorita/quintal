@@ -10,15 +10,15 @@ export default function TabsLayout() {
   return (
     <NativeTabs {...useTabColors()}>
       <NativeTabs.Trigger name="(today)">
-        <NativeTabs.Trigger.Icon sf="checklist" />
+        <NativeTabs.Trigger.Icon sf="checklist" md="checklist" />
         <NativeTabs.Trigger.Label>{t("today.title")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(medicines)">
-        <NativeTabs.Trigger.Icon sf={{ default: "pills", selected: "pills.fill" }} />
+        <NativeTabs.Trigger.Icon sf={{ default: "pills", selected: "pills.fill" }} md="pill" />
         <NativeTabs.Trigger.Label>{t("medicines.title")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(history)">
-        <NativeTabs.Trigger.Icon sf="calendar" />
+        <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
         <NativeTabs.Trigger.Label>{t("history.title")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
