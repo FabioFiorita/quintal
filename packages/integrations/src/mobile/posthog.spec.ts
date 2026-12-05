@@ -14,6 +14,22 @@ const phoneContexts = [
 ] as const;
 const project = { key: "phc_mobile_contract_test", host: "https://us.i.posthog.com" };
 
+function phoneStorage() {
+  const saved = new Map<string, string>();
+  return {
+    saved,
+    storage: {
+      getItem: async (key: string) => {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        return saved.get(key) ?? null;
+      },
+      setItem: async (key: string, value: string) => {
+        saved.set(key, value);
+      },
+    },
+  };
+}
+
 afterEach(() => vi.unstubAllGlobals());
 afterAll(() => hook.deregister());
 
@@ -45,7 +61,12 @@ describe("PostHog analytics", () => {
     const { batches, paths } = recordPostHogBatches();
     const { createPostHogAnalytics } = await import("./posthog.ts");
     return {
-      analytics: createPostHogAnalytics(createExampleAnalytics, project, exampleEventSchemas),
+      analytics: createPostHogAnalytics(
+        createExampleAnalytics,
+        project,
+        exampleEventSchemas,
+        phoneStorage().storage,
+      ),
       read: () => {
         expect(paths.every((path) => path === "/batch/")).toBe(true);
         return batches.map(({ event, properties }) => {
@@ -63,10 +84,15 @@ test("PostHog analytics sends only the properties an event declares, even from a
   vi.stubGlobal("__DEV__", true);
   const { batches } = recordPostHogBatches();
   const { createPostHogAnalytics } = await import("./posthog.ts");
-  const analytics = createPostHogAnalytics(createExampleAnalytics, project, {
-    screen_viewed: exampleEventSchemas.screen_viewed.loose(),
-    signed_in: exampleEventSchemas.signed_in.loose(),
-  });
+  const analytics = createPostHogAnalytics(
+    createExampleAnalytics,
+    project,
+    {
+      screen_viewed: exampleEventSchemas.screen_viewed.loose(),
+      signed_in: exampleEventSchemas.signed_in.loose(),
+    },
+    phoneStorage().storage,
+  );
   analytics.screenViewed("home");
   analytics.signedIn();
   const sent = { $geoip_disable: true, $process_person_profile: false };
@@ -76,4 +102,53 @@ test("PostHog analytics sends only the properties an event declares, even from a
       { event: "screen_viewed", properties: { screen: "home", ...sent } },
       { event: "signed_in", properties: sent },
     ]);
+});
+
+test("PostHog analytics keeps one anonymous ID per phone across app launches, with no person profile", async () => {
+  vi.stubGlobal("__DEV__", true);
+  const { batches, paths } = recordPostHogBatches();
+  const { createPostHogAnalytics } = await import("./posthog.ts");
+  const phone = phoneStorage();
+  const launch = (storage: typeof phone.storage) =>
+    createPostHogAnalytics(createExampleAnalytics, project, exampleEventSchemas, storage);
+
+  launch(phone.storage).screenViewed("home");
+  await expect.poll(() => batches.length).toBe(1);
+  await expect.poll(() => phone.saved.size).toBeGreaterThan(0);
+  launch(phone.storage).signedIn();
+  await expect.poll(() => batches.length).toBe(2);
+  launch(phoneStorage().storage).signedIn();
+  await expect.poll(() => batches.length).toBe(3);
+
+  const [today, tomorrow, otherPhone] = batches.map(({ distinct_id }) => distinct_id);
+  expect(today).toMatch(/^[0-9a-f-]{36}$/);
+  expect(tomorrow).toBe(today);
+  expect(otherPhone).not.toBe(today);
+  expect(paths.every((path) => path === "/batch/")).toBe(true);
+  const sent = { $geoip_disable: true, $process_person_profile: false };
+  expect(batches.map((batch) => Object.keys(batch).toSorted())).toEqual(
+    Array.from({ length: 3 }, () => ["distinct_id", "event", "properties", "timestamp", "uuid"]),
+  );
+  expect(batches.map(({ event, properties }) => ({ event, properties }))).toEqual([
+    { event: "screen_viewed", properties: { screen: "home", ...sent } },
+    { event: "signed_in", properties: sent },
+    { event: "signed_in", properties: sent },
+  ]);
+});
+
+test("PostHog error reporting keeps nothing on the phone between launches", async () => {
+  vi.stubGlobal("__DEV__", true);
+  const { batches } = recordPostHogBatches();
+  const { createPostHogErrorReporting } = await import("./posthog.ts");
+  createPostHogErrorReporting(project).report(new Error("first launch"), {
+    where: "app",
+    fatal: false,
+  });
+  createPostHogErrorReporting(project).report(new Error("second launch"), {
+    where: "app",
+    fatal: false,
+  });
+  await expect.poll(() => batches.length).toBe(2);
+  const [first, second] = batches.map(({ distinct_id }) => distinct_id);
+  expect(second).not.toBe(first);
 });

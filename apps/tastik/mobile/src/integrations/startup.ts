@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Locale } from "@tastik/i18n";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
 import {
@@ -74,7 +75,12 @@ export function startIntegrations(locale: Locale): Integrations {
     throw new Error("Set EXPO_PUBLIC_POSTHOG_KEY when building the Tastik app for release.");
   }
   return {
-    analytics: createPostHogAnalytics(createAnalytics, { key, host: postHogHost }, eventSchemas),
+    analytics: createPostHogAnalytics(
+      createAnalytics,
+      { key, host: postHogHost },
+      eventSchemas,
+      AsyncStorage,
+    ),
     reporting: createPostHogErrorReporting({ key, host: postHogHost }),
     haptics: createExpoHaptics(),
     files: createExpoFiles(),

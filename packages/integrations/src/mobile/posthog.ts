@@ -8,6 +8,11 @@ export interface PostHogProject {
   readonly host: string;
 }
 
+export interface DeviceStorage {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
+}
+
 type EventProperties = NonNullable<Parameters<PostHog["capture"]>[1]>;
 
 class WithoutRemoteConfigPostHog extends PostHog {
@@ -40,6 +45,7 @@ export function createPostHogAnalytics<
   createAnalytics: (record: (entry: Entry) => void) => Analytics,
   { key, host }: PostHogProject,
   eventSchemas: Readonly<Record<Entry["event"], ZodObject>>,
+  deviceStorage: DeviceStorage,
 ): Analytics {
   const sdk = new WithoutRemoteConfigPostHog(key, {
     host,
@@ -52,7 +58,8 @@ export function createPostHogAnalytics<
     enableSessionReplay: false,
     errorTracking: { autocapture: false },
     setDefaultPersonProperties: false,
-    persistence: "memory",
+    persistence: "file",
+    customStorage: deviceStorage,
     personProfiles: "never",
     disableGeoip: true,
     flushAt: 1,

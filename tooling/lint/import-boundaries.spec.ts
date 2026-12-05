@@ -281,6 +281,7 @@ const accepted = {
   "web/src/integrations/purchases/revenuecat.ts": 'import "@revenuecat/purchases-js";',
   "mobile/src/integrations/purchases/revenuecat.ts": 'import "react-native-purchases";',
   "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
+  "mobile/src/integrations/startup.ts": 'import "@react-native-async-storage/async-storage";',
   "web/src/features/lists/query.ts": 'import "@tanstack/react-query";',
   "web/src/routes/index.tsx": 'import "@tanstack/react-router";',
   "i18n/src/index.ts": 'import "i18next";',

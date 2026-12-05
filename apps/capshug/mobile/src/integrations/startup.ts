@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
 import {
   createPostHogAnalytics,
@@ -39,7 +40,12 @@ export function startIntegrations(): Integrations {
     throw new Error("Set EXPO_PUBLIC_POSTHOG_KEY when building the Capshug app for release.");
   }
   return {
-    analytics: createPostHogAnalytics(createAnalytics, { key, host: postHogHost }, eventSchemas),
+    analytics: createPostHogAnalytics(
+      createAnalytics,
+      { key, host: postHogHost },
+      eventSchemas,
+      AsyncStorage,
+    ),
     reporting: createPostHogErrorReporting({ key, host: postHogHost }),
   };
 }
