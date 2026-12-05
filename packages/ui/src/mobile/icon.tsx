@@ -15,6 +15,7 @@ import {
   Plus,
   Search,
   Share,
+  SkipForward,
   Sparkles,
   Square,
   X,
@@ -38,6 +39,7 @@ const icons = {
   plus: withUniwind(Plus),
   search: withUniwind(Search),
   share: withUniwind(Share),
+  skip: withUniwind(SkipForward),
   smartAdd: withUniwind(Sparkles),
   sort: withUniwind(ArrowUpDown),
   stop: withUniwind(Square),
@@ -48,9 +50,12 @@ export type IconName = keyof typeof icons;
 const tones = {
   text: "accent-foreground",
   quiet: "accent-muted-foreground",
+  brand: "accent-primary",
   onTick: "accent-primary-foreground",
   onAction: "accent-primary-foreground",
 } as const;
+
+export type IconTone = keyof typeof tones;
 
 export function Icon({
   name,
@@ -60,7 +65,7 @@ export function Icon({
 }: {
   name: IconName;
   size?: number;
-  tone?: keyof typeof tones;
+  tone?: IconTone;
   bold?: boolean;
 }) {
   const Glyph = icons[name];

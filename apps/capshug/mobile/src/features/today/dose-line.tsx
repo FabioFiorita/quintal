@@ -1,27 +1,34 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { ColorDot, Text } from "../../ui/index.ts";
+import { LateTag, MedicineMark, Text } from "../../ui/index.ts";
 import type { DoseRow } from "./actions.ts";
 
 export function DoseLine({
   row,
   detail,
+  late,
   children,
 }: {
   row: DoseRow;
   detail: string;
+  late?: string;
   children?: ReactNode;
 }) {
   return (
-    <View className="min-h-14 flex-row items-center gap-3 py-1.5">
-      <ColorDot color={row.medicine.color} />
-      <View className="flex-1 gap-0.5">
+    <View className="min-h-16 flex-row items-center gap-3 py-2">
+      <MedicineMark form={row.medicine.form} color={row.medicine.color} />
+      <View className="min-w-0 flex-1 gap-0.5">
         <Text variant="label" lines={2}>
           {row.medicine.name}
         </Text>
-        {detail ? <Text variant="quiet">{detail}</Text> : null}
+        {late || detail ? (
+          <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-1">
+            {late ? <LateTag label={late} /> : null}
+            {detail ? <Text variant="quiet">{detail}</Text> : null}
+          </View>
+        ) : null}
       </View>
-      {children ? <View className="flex-row gap-2">{children}</View> : null}
+      {children ? <View className="flex-row items-center gap-1">{children}</View> : null}
     </View>
   );
 }

@@ -189,22 +189,19 @@ function TodayList({
               <DoseLine
                 key={row.dose.id}
                 row={row}
-                detail={doseDetail(
-                  t,
-                  locale,
-                  row.dose,
-                  row.medicine,
-                  t(isLateBy(row.dose, now) ? "today.lateSince" : "today.dueAt", {
-                    time: dueTime(clock, row.dose),
-                  }),
-                )}
+                late={isLateBy(row.dose, now) ? t("today.late") : undefined}
+                detail={doseDetail(t, locale, row.dose, row.medicine, dueTime(clock, row.dose))}
               >
-                <OpenDoseButtons row={row} actions={actions} primary={dueNow.length === 1} />
+                <OpenDoseButtons row={row} actions={actions} take="primary" />
               </DoseLine>
             ))}
             {dueNow.length > 1 ? (
               <View className="pt-2">
-                <Button label={t("today.tookAll")} onPress={() => actions.takeAll(dueNow)} />
+                <Button
+                  kind="secondary"
+                  label={t("today.tookAll")}
+                  onPress={() => actions.takeAll(dueNow)}
+                />
               </View>
             ) : null}
           </Section>
@@ -215,22 +212,17 @@ function TodayList({
               <DoseLine
                 key={row.dose.id}
                 row={row}
-                detail={doseDetail(
-                  t,
-                  locale,
-                  row.dose,
-                  row.medicine,
-                  t("today.missedAt", { time: dueTime(clock, row.dose) }),
-                )}
+                detail={doseDetail(t, locale, row.dose, row.medicine, dueTime(clock, row.dose))}
               >
-                <Button
-                  kind="secondary"
-                  label={t("today.skip")}
-                  accessibilityLabel={t("today.skipNamed", { name: row.medicine.name })}
+                <IconButton
+                  icon="skip"
+                  tone="quiet"
+                  label={t("today.skipNamed", { name: row.medicine.name })}
                   onPress={() => actions.skip(row)}
                 />
                 <Button
                   kind="secondary"
+                  size="compact"
                   label={t("today.tookIt")}
                   accessibilityLabel={t("today.tookItNamed", { name: row.medicine.name })}
                   onPress={() => actions.tookIt(row)}
@@ -256,7 +248,9 @@ function TodayList({
                 key={row.dose.id}
                 row={row}
                 detail={doseDetail(t, locale, row.dose, row.medicine, doneText(t, clock, row.dose))}
-              />
+              >
+                {row.dose.status === "taken" ? <Icon name="check" tone="brand" /> : null}
+              </DoseLine>
             ))}
           </Section>
         ) : null}
@@ -293,23 +287,24 @@ function SubscriptionEnded() {
 function OpenDoseButtons({
   row,
   actions,
-  primary,
+  take,
 }: {
   row: DoseRow;
   actions: DoseActions;
-  primary: boolean;
+  take: "primary" | "secondary";
 }) {
   const { t } = useLanguage();
   return (
     <>
-      <Button
-        kind="secondary"
-        label={t("today.skip")}
-        accessibilityLabel={t("today.skipNamed", { name: row.medicine.name })}
+      <IconButton
+        icon="skip"
+        tone="quiet"
+        label={t("today.skipNamed", { name: row.medicine.name })}
         onPress={() => actions.skip(row)}
       />
       <Button
-        kind={primary ? "primary" : "secondary"}
+        kind={take}
+        size="compact"
         label={t("today.take")}
         accessibilityLabel={t("today.takeNamed", { name: row.medicine.name })}
         onPress={() => actions.take(row)}
@@ -355,7 +350,7 @@ function LaterTime({
               row={row}
               detail={doseDetail(t, locale, row.dose, row.medicine, null)}
             >
-              <OpenDoseButtons row={row} actions={actions} primary={false} />
+              <OpenDoseButtons row={row} actions={actions} take="secondary" />
             </DoseLine>
           ))
         : null}

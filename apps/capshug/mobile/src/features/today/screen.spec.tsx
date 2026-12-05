@@ -173,11 +173,13 @@ describe("Capshug's Today screen", () => {
         vi.setSystemTime(at(8, 40));
       },
     });
-    await expect.element(page.getByText(`Late, due at ${clock(8)} · 50 mg`)).toBeVisible();
+    await expect.element(page.getByText(`${clock(8)} · 50 mg`, { exact: true })).toBeVisible();
+    expect(page.getByText("Late", { exact: true }).elements()).toHaveLength(2);
     await page.getByRole("button", { name: "Take Losartana" }).click();
     await expect.element(page.getByText(`Taken late, at ${clock(8, 40)} · 50 mg`)).toBeVisible();
     await expect.element(page.getByText("Losartana taken")).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Take Metformina" })).toBeVisible();
+    expect(page.getByText("Late", { exact: true }).elements()).toHaveLength(1);
     await expect.element(page.getByRole("button", { name: "Took all" })).not.toBeInTheDocument();
     await expect.poll(() => stockOf(client, "Losartana")).toBe(9);
   });
@@ -196,8 +198,8 @@ describe("Capshug's Today screen", () => {
         vi.setSystemTime(at(8));
       },
     });
-    await expect.element(page.getByText(`Due at ${clock(8)} · 10 units`)).toBeVisible();
-    await expect.element(page.getByText(`Due at ${clock(8)}`, { exact: true })).toBeVisible();
+    await expect.element(page.getByText(`${clock(8)} · 10 units`, { exact: true })).toBeVisible();
+    await expect.element(page.getByText(clock(8), { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Take Lantus" }).click();
     await expect.poll(() => stockOf(client, "Lantus")).toBe(290);
   });
@@ -212,8 +214,12 @@ describe("Capshug's Today screen", () => {
     });
     const missed = page.getByRole("heading", { name: "Missed" });
     await expect.element(missed).toBeVisible();
-    await expect.element(page.getByText(`Was due at ${clock(8)}`)).toBeVisible();
-    await expect.element(page.getByText(`Due at ${clock(14)}`)).toBeVisible();
+    await expect.element(page.getByText(clock(8), { exact: true })).toBeVisible();
+    await expect.element(page.getByText(clock(14), { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Late", { exact: true })).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "Skip Losartana" }).first())
+      .toBeVisible();
     await page.getByRole("button", { name: "Took Losartana" }).click();
     const [missedDose] = (await client.day(today)).missed;
     expect(routerNavigations().at(-1)).toBe(`/doses/${missedDose?.id}/taken`);
@@ -551,7 +557,7 @@ describe("Capshug's Today screen", () => {
     });
     await expect.element(page.getByText("Faltam 4 doses hoje")).toBeVisible();
     await expect.element(page.getByRole("heading", { name: "Na hora de tomar" })).toBeVisible();
-    expect(page.getByText("Às 08:00").elements()).toHaveLength(2);
+    expect(page.getByText("08:00", { exact: true }).elements()).toHaveLength(2);
     await expect.element(page.getByRole("button", { name: "20:00 · 2 remédios" })).toBeVisible();
     await page.getByRole("button", { name: "Pular Losartana" }).click();
     const asked = page.getByRole("alertdialog", { name: "Pular Losartana?" });
@@ -580,7 +586,7 @@ describe("Capshug's Today screen", () => {
         vi.setSystemTime(at(8));
       },
     });
-    await expect.element(page.getByText("Às 08:00 · 1 UI")).toBeVisible();
+    await expect.element(page.getByText("08:00 · 1 UI", { exact: true })).toBeVisible();
   });
 
   test("TOD-15: after adding a medicine, Today counts its doses", async () => {
@@ -611,9 +617,11 @@ describe("Capshug's Today screen", () => {
       .toBeVisible();
     await vi.advanceTimersByTimeAsync(4_000);
     await expect.element(page.getByRole("heading", { name: "Due now" })).toBeVisible();
-    await expect.element(page.getByText(`Due at ${clock(8)}`)).toBeVisible();
+    await expect.element(page.getByText(clock(8), { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Late", { exact: true })).not.toBeInTheDocument();
     await vi.advanceTimersByTimeAsync(30 * 60_000);
-    await expect.element(page.getByText(`Late, due at ${clock(8)}`)).toBeVisible();
+    await expect.element(page.getByText("Late", { exact: true })).toBeVisible();
+    await expect.element(page.getByText(clock(8), { exact: true })).toBeVisible();
   });
 
   test("offline, a dose comes due while Today stays open", async () => {
@@ -632,7 +640,7 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText("You're offline.", { exact: false })).toBeVisible();
     await vi.advanceTimersByTimeAsync(4_000);
     await expect.element(page.getByRole("heading", { name: "Due now" })).toBeVisible();
-    await expect.element(page.getByText(`Due at ${clock(8)}`)).toBeVisible();
+    await expect.element(page.getByText(clock(8), { exact: true })).toBeVisible();
   });
 
   test("at midnight, Today moves to the new day while it stays open", async () => {
@@ -678,7 +686,8 @@ describe("Capshug's Today screen", () => {
       },
     });
     await expect.element(page.getByRole("heading", { name: "Não tomados" })).toBeVisible();
-    await expect.element(page.getByText("Era às 06:00")).toBeVisible();
+    await expect.element(page.getByText("06:00", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Atrasado", { exact: true })).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Tomei Losartana" })).toBeVisible();
 
     await page.getByRole("button", { name: "Tomar Paracetamol" }).click();
