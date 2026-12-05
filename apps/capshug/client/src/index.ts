@@ -118,6 +118,8 @@ export { historyKey } from "./features/history/keys.ts";
 export { reportKey, reportsKey } from "./features/reports/keys.ts";
 export { reportQueryOptions, useReport } from "./features/reports/report.ts";
 export { reportPdfMutationOptions, useReportPdf } from "./features/reports/report-pdf.ts";
+export { achievementsKey } from "./features/achievements/keys.ts";
+export { achievementsQueryOptions, useAchievements } from "./features/achievements/achievements.ts";
 export {
   deleteAccountMutationOptions,
   useDeleteAccount,

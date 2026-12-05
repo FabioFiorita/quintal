@@ -1,6 +1,7 @@
 import type { AccountClient } from "@quintal/auth/client";
 import type { Subscription, SubscriptionManagement } from "@quintal/subscriptions/contracts";
 import type {
+  Achievements,
   AlarmCoverage,
   CourseEnd,
   CreateMedicine,
@@ -56,6 +57,7 @@ export interface CapshugClient extends AccountClient {
   deleteRefill(refillId: string): Promise<Medicine>;
   report(query: ReportQuery, signal?: AbortSignal): Promise<Report>;
   reportPdf(query: ReportPdfQuery, signal?: AbortSignal): Promise<Uint8Array>;
+  achievements(signal?: AbortSignal): Promise<Achievements>;
   listDevices(signal?: AbortSignal): Promise<Devices>;
   registerDevice(input: RegisterDevice): Promise<Device>;
   removeDevice(deviceId: string): Promise<void>;
