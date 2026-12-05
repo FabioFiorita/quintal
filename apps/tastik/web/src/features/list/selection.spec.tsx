@@ -92,8 +92,20 @@ describe.each([1280, 320])("acting on several items at %i pixels", (width) => {
   });
 
   test.each([
-    { locale: "en", more: "More actions", select: "Select items", item: "Select Dishes" },
-    { locale: "pt-BR", more: "Mais ações", select: "Selecionar itens", item: "Selecionar Dishes" },
+    {
+      locale: "en",
+      more: "More actions",
+      select: "Select items",
+      item: "Select Dishes",
+      count: "Selected: 1",
+    },
+    {
+      locale: "pt-BR",
+      more: "Mais ações",
+      select: "Selecionar itens",
+      item: "Selecionar Dishes",
+      count: "Selecionados: 1",
+    },
   ] as const)(
     "in $locale, lines the checkboxes up with the list's edge and keeps every action in the list",
     async ({ locale, ...label }) => {
@@ -128,6 +140,9 @@ describe.each([1280, 320])("acting on several items at %i pixels", (width) => {
         ].includes(button.textContent ?? ""),
       );
       expect(actions).toHaveLength(5);
+      await checkbox.click();
+      const count = page.getByText(label.count).element();
+      expect(count.scrollWidth).toBeLessThanOrEqual(count.clientWidth);
       for (const action of actions) {
         const box = action.getBoundingClientRect();
         expect(box.left).toBeGreaterThanOrEqual(list.left + 16);

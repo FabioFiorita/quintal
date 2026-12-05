@@ -46,7 +46,7 @@ export function ConnectAssistant() {
           href={new URL(assistantsGuide.path, siteOrigin).href}
           target="_blank"
           rel="noreferrer"
-          className="w-fit text-sm text-primary underline-offset-4 hover:underline"
+          className="w-fit text-sm underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
         >
           {t(assistantsGuide.label)} <span aria-hidden="true">↗</span>
         </a>

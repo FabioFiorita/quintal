@@ -4,6 +4,7 @@ import { numbers } from "@tastik/i18n";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
+import { useMinWidth } from "../../ui/hooks/media-query.ts";
 import { Button } from "@quintal/ui/shadcn/button";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import {
@@ -13,6 +14,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../../ui/menu.tsx";
+
+const actionsInOneRow = 600;
 
 export function SelectionBar({
   list,
@@ -33,6 +36,7 @@ export function SelectionBar({
   const newId = useNewId();
   const [deleting, setDeleting] = useState(false);
   const [leavingFiles, setLeavingFiles] = useState(false);
+  const oneRow = useMinWidth(actionsInOneRow);
   const count = numbers(locale)(selected.length);
   const none = selected.length === 0;
   const itemIds = [...selected];
@@ -50,7 +54,21 @@ export function SelectionBar({
         ),
     );
 
+  const selectAll = (
+    <Button
+      key="select-all"
+      variant={oneRow ? "ghost" : "outline"}
+      size="sm"
+      type="button"
+      onClick={() => onSelectedChange(pool.map((item) => item.id))}
+    >
+      {t("bulk.selectAll")}
+    </Button>
+  );
+  const cells = 4 + (list.tags.length === 0 ? 0 : 1) + (oneRow ? 0 : 1);
+
   const actions = [
+    oneRow ? null : selectAll,
     <Button
       key="complete"
       variant="outline"
@@ -111,7 +129,7 @@ export function SelectionBar({
       size="sm"
       type="button"
       disabled={none}
-      className={list.tags.length === 0 ? "md:ml-auto" : "col-span-2 md:col-span-1 md:ml-auto"}
+      className={oneRow ? "ml-auto" : cells % 2 === 1 ? "col-span-2" : undefined}
       onClick={() => setDeleting(true)}
     >
       {t("item.delete")}
@@ -121,22 +139,17 @@ export function SelectionBar({
   return (
     <div className="grid gap-3">
       <div className="flex min-h-8 items-center gap-2">
-        <p aria-live="polite" className="mr-auto truncate font-medium tabular-nums">
+        <p aria-live="polite" className="mr-auto font-medium tabular-nums">
           {t("bulk.count", { selected: count })}
         </p>
-        <Button
-          variant="ghost"
-          size="sm"
-          type="button"
-          onClick={() => onSelectedChange(pool.map((item) => item.id))}
-        >
-          {t("bulk.selectAll")}
-        </Button>
+        {oneRow ? selectAll : null}
         <Button size="sm" type="button" onClick={onFinish}>
           {t("bulk.finish")}
         </Button>
       </div>
-      <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center">{actions}</div>
+      <div className={oneRow ? "flex flex-wrap items-center gap-2" : "grid grid-cols-2 gap-2"}>
+        {actions}
+      </div>
       <Confirm
         open={deleting}
         onOpenChange={setDeleting}
