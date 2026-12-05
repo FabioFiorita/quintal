@@ -3,6 +3,7 @@ import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { CapshugApiError } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { Dose } from "@capshug/contracts";
+import { focusManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { pick, pickerField } from "../../testing/pickers.ts";
@@ -79,8 +80,14 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  focusManager.setFocused(undefined);
   vi.useRealTimers();
 });
+
+function appReturns() {
+  focusManager.setFocused(false);
+  focusManager.setFocused(true);
+}
 
 describe("Capshug's Edit dose screen", () => {
   const { show } = useTestScreen();
@@ -140,6 +147,33 @@ describe("Capshug's Edit dose screen", () => {
     expect((await client.history(day)).doses.map(({ localDue }) => localDue)).toEqual([
       `${day}T20:00`,
     ]);
+  });
+
+  test("HIS-2: in Portuguese on a 24-hour phone, time and amount change and stock follows", async () => {
+    setUses24hourClock(true);
+    const { client } = await showDose(takenAtEight, "pt-BR");
+    await pick(pickerField("Que horas você tomou?"), "08:45");
+    await page.getByRole("textbox", { name: "Dose" }).fill("1,5");
+    await button("Salvar dose").click();
+    await expect
+      .poll(() => morningOf(client))
+      .toMatchObject({ takenAt: at(4, 8, 45).toISOString(), timing: "late", amount: 1.5 });
+    expect(await stock(client)).toBe(8.5);
+  });
+
+  test("HIS-2: in Portuguese, Apagar dose asks first, then gives its stock back", async () => {
+    const { client } = await showDose(takenAtEight, "pt-BR");
+    await button("Apagar dose").click();
+    const asked = page.getByRole("alertdialog", { name: "Apagar esta dose de Losartana?" });
+    await expect
+      .element(
+        asked.getByText(
+          "Ela sai do seu histórico. O que ela usou volta para o estoque. Não dá para desfazer.",
+        ),
+      )
+      .toBeVisible();
+    await asked.getByRole("button", { name: "Apagar" }).click();
+    await expect.poll(() => stock(client)).toBe(10);
   });
 
   test("deleting a dose taken today puts it back to take", async () => {
@@ -225,6 +259,29 @@ describe("Capshug's Edit dose screen", () => {
     await expect.element(time).toHaveValue("08:00");
     expect(routerNavigations()).not.toContain("back");
     expect(await morningOf(client)).toMatchObject({ takenAt: at(4, 8).toISOString() });
+  });
+
+  test("a dose changed on another device while open isn't overwritten, and the form shows its new time", async () => {
+    const { client } = await showDose(takenAtEight);
+    const time = pickerField("What time did you take it?");
+    await expect.element(time).toHaveValue("08:00");
+    const opened = (await morningOf(client))!;
+    await client.editDose(opened.id, {
+      version: opened.version,
+      takenAt: at(4, 8, 20).toISOString(),
+    });
+    const reads = vi.spyOn(client, "history");
+    appReturns();
+    await expect.poll(() => reads.mock.results.length).toBeGreaterThan(0);
+    await reads.mock.results[0]!.value;
+    await pick(time, "08:45");
+    await button("Save dose").click();
+    await expect
+      .element(page.getByText("This dose changed on another device. Check it and try again."))
+      .toBeVisible();
+    await expect.element(time).toHaveValue("08:20");
+    expect(routerNavigations()).not.toContain("back");
+    expect(await morningOf(client)).toMatchObject({ takenAt: at(4, 8, 20).toISOString() });
   });
 
   test("an as-needed dose has no status to choose, only its time and amount", async () => {

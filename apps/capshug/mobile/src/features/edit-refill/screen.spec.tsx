@@ -107,6 +107,23 @@ describe("Capshug's Edit refill screen", () => {
     expect(await stock(client)).toBe(35);
   });
 
+  test("HIS-4: in Portuguese, a refill already deleted elsewhere says so", async () => {
+    await show(<EditRefillScreen date={day} refillId={refillId} />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await refilled(client);
+        client.failNext("editRefill", new CapshugApiError(404, { error: "refill_not_found" }));
+      },
+    });
+    await page.getByRole("textbox", { name: "Quantos você comprou?" }).fill("20");
+    await button("Salvar reposição").click();
+    await expect
+      .element(page.getByText("Esta reposição foi apagada em outro aparelho."))
+      .toBeVisible();
+    expect(routerNavigations()).not.toContain("back");
+  });
+
   test("HIS-4: in Portuguese, the price is cleared and the purchase moves to an earlier day", async () => {
     const { client } = await show(<EditRefillScreen date={day} refillId={refillId} />, {
       locale: "pt-BR",

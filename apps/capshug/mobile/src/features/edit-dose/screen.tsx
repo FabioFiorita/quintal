@@ -100,7 +100,7 @@ interface Problems {
 }
 
 function EditDoseForm({
-  dose,
+  dose: opened,
   medicine,
   changedElsewhere,
   onChangedElsewhere,
@@ -119,6 +119,7 @@ function EditDoseForm({
   const offline = useIsOffline();
   const edit = useEditDose();
   const remove = useDeleteDoses();
+  const [dose] = useState(opened);
   const [started] = useState(() => draftOf(dose));
   const [status, setStatus] = useState<StatusChoice>(started.status);
   const [date, setDate] = useState(started.date);
