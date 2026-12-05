@@ -3,6 +3,7 @@ import { appStoreUrl } from "./src/store-listing.ts";
 import { headingFont } from "./src/ui/font.ts";
 
 const appId = "com.fabiofiorita.meuMedicamento";
+const projectId = "ac43764d-27e0-4347-8650-96dba387a95f";
 const paper = "#fbf8ff";
 const night = "#140f21";
 const violet = "#6d3be6";
@@ -89,6 +90,8 @@ const config: ExpoConfig = {
   ],
   experiments: { typedRoutes: true, reactCompiler: true },
   runtimeVersion: { policy: "fingerprint" },
+  updates: { url: `https://u.expo.dev/${projectId}`, fallbackToCacheTimeout: 5000 },
+  extra: { eas: { projectId } },
 };
 
 export default config;
