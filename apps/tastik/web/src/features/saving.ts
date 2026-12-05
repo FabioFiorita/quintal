@@ -9,7 +9,19 @@ type SaveFailure =
   | "tags.limitReached"
   | "subscription.checkFailed"
   | "offline.needsConnection"
+  | `sharing.error.${SharingError}`
   | "lists.saveFailure";
+
+const sharingErrors = [
+  "forbidden",
+  "email_not_verified",
+  "already_on_list",
+  "collaborator_limit_reached",
+  "invitation_not_found",
+  "collaborator_not_found",
+] as const;
+
+type SharingError = (typeof sharingErrors)[number];
 
 const messages: Partial<Record<string, SaveFailure>> = {
   list_limit_reached: "lists.limitReached",
@@ -19,6 +31,7 @@ const messages: Partial<Record<string, SaveFailure>> = {
   tag_name_taken: "tags.nameTaken",
   tag_limit_reached: "tags.limitReached",
   subscription_check_failed: "subscription.checkFailed",
+  ...Object.fromEntries(sharingErrors.map((code) => [code, `sharing.error.${code}` as const])),
 };
 
 export function saveFailure(error: unknown): SaveFailure {

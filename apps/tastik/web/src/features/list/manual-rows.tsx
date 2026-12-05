@@ -4,13 +4,16 @@ import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
 import { ReorderList, type ReorderListMessage } from "../../ui/reorder-list.tsx";
 import { ItemRow } from "./item-row.tsx";
+import { addedByName } from "../sharing/added-by.tsx";
 
 export function ManualRows({
   list,
+  me,
   items,
   onEdit,
 }: {
   list: ListDetail;
+  me: string | undefined;
   items: readonly Item[];
   onEdit: (itemId: string) => void;
 }) {
@@ -56,6 +59,7 @@ export function ManualRows({
                 key={id}
                 item={item}
                 attachments={attachmentBadge(list.attachments, item.id)}
+                addedBy={addedByName(list, item, me)}
                 hideCheckbox={list.hideCheckboxes}
                 reorderHint={hint}
                 onEdit={() => onEdit(id)}

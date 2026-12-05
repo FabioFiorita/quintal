@@ -6,6 +6,7 @@ import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import { ListSettings } from "./list-settings.tsx";
 import { ManageTags } from "./manage-tags.tsx";
+import { Members } from "../sharing/members.tsx";
 import { Button } from "../../ui/shadcn/button.tsx";
 import { Input } from "../../ui/shadcn/input.tsx";
 
@@ -53,25 +54,32 @@ export function ListTitle({ list }: { list: ListDetail }) {
         {list.name}
       </h1>
       <div className="-ml-3 flex flex-wrap items-center">
-        <Button variant="ghost" type="button" onClick={() => setDraft(list.name)}>
-          {t("list.rename")}
-        </Button>
-        <ListSettings list={list} />
+        {list.role === "owner" ? (
+          <>
+            <Button variant="ghost" type="button" onClick={() => setDraft(list.name)}>
+              {t("list.rename")}
+            </Button>
+            <ListSettings list={list} />
+          </>
+        ) : null}
         <ManageTags list={list} />
-        <Confirm
-          trigger={t("list.delete")}
-          title={t("list.deleteTitle", { name: list.name })}
-          description={t("list.deleteDetail")}
-          confirm={t("list.deleteConfirm")}
-          cancel={t("list.cancel")}
-          onConfirm={async () => {
-            const deleted = await removal.mutateAsync(list.id).then(
-              () => true,
-              () => false,
-            );
-            if (deleted) await navigate({ to: "/" });
-          }}
-        />
+        <Members list={list} />
+        {list.role === "owner" ? (
+          <Confirm
+            trigger={t("list.delete")}
+            title={t("list.deleteTitle", { name: list.name })}
+            description={t("list.deleteDetail")}
+            confirm={t("list.deleteConfirm")}
+            cancel={t("list.cancel")}
+            onConfirm={async () => {
+              const deleted = await removal.mutateAsync(list.id).then(
+                () => true,
+                () => false,
+              );
+              if (deleted) await navigate({ to: "/" });
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );

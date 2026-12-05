@@ -137,6 +137,39 @@ export {
   type UpdateListVariables,
 } from "./features/lists/update-list.ts";
 export { searchable, searchQueryOptions, useSearch } from "./features/lists/search.ts";
+export {
+  acceptInvitationMutationOptions,
+  useAcceptInvitation,
+} from "./features/sharing/accept-invitation.ts";
+export {
+  cancelInvitationMutationOptions,
+  useCancelInvitation,
+  type CancelInvitationVariables,
+} from "./features/sharing/cancel-invitation.ts";
+export {
+  declineInvitationMutationOptions,
+  useDeclineInvitation,
+} from "./features/sharing/decline-invitation.ts";
+export {
+  inviteMutationOptions,
+  useInvite,
+  type InviteVariables,
+} from "./features/sharing/invite.ts";
+export { leaveListMutationOptions, useLeaveList } from "./features/sharing/leave-list.ts";
+export {
+  pendingInvitationsQueryOptions,
+  usePendingInvitations,
+} from "./features/sharing/pending-invitations.ts";
+export {
+  receivedInvitationsQueryOptions,
+  useReceivedInvitations,
+} from "./features/sharing/received-invitations.ts";
+export {
+  removeCollaboratorMutationOptions,
+  useRemoveCollaborator,
+  type RemoveCollaboratorVariables,
+} from "./features/sharing/remove-collaborator.ts";
+export { stopSharingMutationOptions, useStopSharing } from "./features/sharing/stop-sharing.ts";
 export { TastikClientProvider, useNewId, useTastikClient } from "./provider.ts";
 export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
 export { opensOnPaywall } from "./features/subscription/entry.ts";
