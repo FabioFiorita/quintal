@@ -12,17 +12,24 @@ const kinds = {
   },
 } as const;
 
+const sizes = {
+  regular: { box: "min-h-12 rounded-4xl px-5", label: "text-[17px]", hitSlop: 0 },
+  compact: { box: "min-h-9 rounded-full px-4", label: "text-[15px]", hitSlop: 6 },
+} as const;
+
 export function Button({
   label,
   accessibilityLabel,
   onPress,
   kind = "primary",
+  size = "regular",
   disabled = false,
 }: {
   label: string;
   accessibilityLabel?: string;
   onPress: () => void;
   kind?: keyof typeof kinds;
+  size?: keyof typeof sizes;
   disabled?: boolean;
 }) {
   return (
@@ -31,10 +38,13 @@ export function Button({
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled }}
       disabled={disabled}
+      hitSlop={sizes[size].hitSlop}
       onPress={onPress}
-      className={`min-h-12 items-center justify-center rounded-4xl px-5 ${kinds[kind].box} ${disabled ? "opacity-50" : ""}`}
+      className={`items-center justify-center ${sizes[size].box} ${kinds[kind].box} ${disabled ? "opacity-50" : ""}`}
     >
-      <Text className={`font-sans text-[17px] font-semibold ${kinds[kind].label}`}>{label}</Text>
+      <Text className={`font-sans font-semibold ${sizes[size].label} ${kinds[kind].label}`}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
