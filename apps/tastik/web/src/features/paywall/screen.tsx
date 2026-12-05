@@ -121,7 +121,7 @@ export function PaywallScreen() {
                   data-recommended={yearly || undefined}
                   className="flex flex-col gap-4 rounded-xl border p-4 transition-colors hover:not-data-recommended:border-foreground/20 data-recommended:border-primary/60 data-recommended:bg-primary/5 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:data-recommended:bg-primary/10"
                 >
-                  <p className="text-base font-medium sm:text-lg">
+                  <p id={`plan-${plan.id}`} className="text-base font-medium sm:text-lg">
                     {t(planLine(plan), { price: plan.price })}
                   </p>
                   <Button
@@ -129,10 +129,11 @@ export function PaywallScreen() {
                     type="button"
                     variant={yearly ? "default" : "outline"}
                     className="w-full sm:w-auto sm:min-w-40"
+                    aria-describedby={`plan-${plan.id}`}
                     disabled={busy}
                     onClick={() => buying.mutate(plan)}
                   >
-                    {t(yearly ? "paywall.subscribeYearly" : "paywall.subscribeWeekly")}
+                    {t("paywall.subscribe")}
                   </Button>
                 </li>
               );

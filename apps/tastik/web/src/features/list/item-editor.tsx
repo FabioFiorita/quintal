@@ -462,7 +462,7 @@ function ItemForm({
             </IconButton>
             <IconButton
               label={t("item.delete")}
-              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20"
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20"
               onClick={() => {
                 removal.mutate({ listId: list.id, itemId: item.id });
                 onClose();

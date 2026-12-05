@@ -31,7 +31,8 @@ const words = {
     missing: "Pick one to go on.",
     position: "Step 1 of 6",
     paywall: "Subscribe to keep your lists",
-    yearly: "Subscribe yearly",
+    yearly: "a year",
+    subscribe: "Subscribe",
     lists: "Your lists",
     continue: "Continue",
     back: "Back",
@@ -58,7 +59,8 @@ const words = {
     missing: "Escolha uma opção para continuar.",
     position: "Etapa 1 de 6",
     paywall: "Assine para guardar suas listas",
-    yearly: "Assinar por ano",
+    yearly: "por ano",
+    subscribe: "Assinar",
     lists: "Suas listas",
     continue: "Continuar",
     back: "Voltar",
@@ -162,7 +164,11 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       const sent = JSON.stringify(funnel);
       expect(answers.filter((answer) => sent.includes(answer))).toEqual([]);
 
-      await button(w.yearly).click();
+      await page
+        .getByRole("listitem")
+        .filter({ hasText: w.yearly })
+        .getByRole("button", { name: w.subscribe })
+        .click();
       await expect.element(heading()).toHaveTextContent(w.lists);
     },
   );

@@ -79,6 +79,9 @@ report and don't flag it.
   the site. A back link's leading ← and an icon-only Next or Previous with an accessible
   name are fine.
 - **U22 Generic names.** "Learn more", "Submit", "OK". Name the destination or result.
+- **U26 Repeated context.** Never repeat surrounding context or the parent heading or row
+  noun in a button label: `Subscribe` beside `$19.99 a year`, `Add` beside `New tag`, `+`
+  beside `Files`.
 
 ## Writing
 
