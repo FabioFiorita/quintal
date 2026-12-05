@@ -3,6 +3,8 @@ import { onboardingOnDevice, type OnboardingOnDevice } from "@quintal/onboarding
 import { tastikOnboarding } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
+import type { ReviewPrompt } from "@quintal/integrations/review";
+import { createExpoStoreReview } from "@quintal/integrations/review/mobile";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import {
@@ -16,6 +18,7 @@ import { createExpoHaptics } from "./haptics/expo.ts";
 import type { Haptics } from "./haptics/haptics.ts";
 import type { Purchases } from "./purchases/plans.ts";
 import { createRevenueCatPurchases } from "./purchases/revenuecat.ts";
+import { startReviewPrompt } from "./review/prompt.ts";
 
 const postHogHost = "https://us.i.posthog.com";
 
@@ -27,6 +30,7 @@ export interface Integrations {
   purchases: Purchases;
   speech: SpeechRecognition;
   onboarding: OnboardingOnDevice;
+  reviewPrompt: ReviewPrompt;
 }
 
 function development() {
@@ -44,7 +48,9 @@ function startPurchases(locale: Locale): Purchases {
   throw new Error("Set EXPO_PUBLIC_REVENUECAT_KEY when building the Tastik app for release.");
 }
 
-function keptOnDevice(key: string | undefined): Pick<Integrations, "analytics" | "reporting"> {
+function keptOnDevice(
+  key: string | undefined,
+): Pick<Integrations, "analytics" | "reporting" | "reviewPrompt"> {
   if (key) {
     throw new Error(
       "Development builds send no analytics or error reports, so leave EXPO_PUBLIC_POSTHOG_KEY unset. To test the PostHog integration, build without EXPO_PUBLIC_TASTIK_INTEGRATIONS=development and delete the test events afterwards.",
@@ -54,9 +60,12 @@ function keptOnDevice(key: string | undefined): Pick<Integrations, "analytics" |
     require("@quintal/integrations/mobile/local") as typeof import("@quintal/integrations/mobile/local");
   const { createLocalErrorReporting } =
     require("@quintal/integrations/error-reporting/local") as typeof import("@quintal/integrations/error-reporting/local");
+  const { createLocalStoreReview } =
+    require("@quintal/integrations/review/local") as typeof import("@quintal/integrations/review/local");
   return {
     analytics: createLocalAnalytics(createAnalytics).analytics,
     reporting: createLocalErrorReporting(errorContextSchema).reporting,
+    reviewPrompt: startReviewPrompt(createLocalStoreReview().review, AsyncStorage),
   };
 }
 
@@ -68,6 +77,7 @@ export function startIntegrations(locale: Locale): Integrations {
       files: createExpoFiles(),
       purchases: startPurchases(locale),
       onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
+      reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
     };
   }
   if (process.env.EXPO_PUBLIC_TASTIK_INTEGRATIONS === "development") {
@@ -96,5 +106,6 @@ export function startIntegrations(locale: Locale): Integrations {
     purchases: startPurchases(locale),
     speech: createExpoSpeech(),
     onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
+    reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
   };
 }

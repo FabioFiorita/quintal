@@ -4,7 +4,7 @@ import type { ListDetail } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
 import { counted } from "./items.ts";
-import { listKey, refreshLists } from "./keys.ts";
+import { listKey, refreshLists, smartAddChange } from "./keys.ts";
 
 export interface SmartAddVariables {
   readonly listId: string;
@@ -13,6 +13,7 @@ export interface SmartAddVariables {
 
 export function smartAddMutationOptions(client: TastikClient) {
   return mutationOptions({
+    ...smartAddChange,
     mutationFn: ({ listId, note }: SmartAddVariables) => client.smartAddItems(listId, { note }),
     onMutate: (_variables, { client: queryClient }) => startCachedChange(queryClient),
     onSuccess: async ({ items }, { listId }, started, { client: queryClient }) => {

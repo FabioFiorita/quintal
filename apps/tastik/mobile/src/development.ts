@@ -2,6 +2,8 @@ import { createAnalytics } from "./integrations/analytics/events.ts";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
+import type { StoreReview } from "@quintal/integrations/review";
+import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
 import type { TastikClient } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
@@ -21,7 +23,7 @@ export function developmentPurchases(locale: Locale) {
 
 export function developmentIntegrations(): Omit<
   Integrations,
-  "purchases" | "files" | "onboarding"
+  "purchases" | "files" | "onboarding" | "reviewPrompt"
 > {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`TASTIK_ANALYTICS ${JSON.stringify(entry)}`),
@@ -34,6 +36,17 @@ export function developmentIntegrations(): Omit<
   );
   const { speech } = createLocalSpeech({ reply: { transcript: developmentDictation } });
   return { analytics, reporting, haptics, speech };
+}
+
+export function developmentStoreReview(): StoreReview {
+  const store = createLocalStoreReview();
+  return {
+    isAvailable: () => store.review.isAvailable(),
+    async requestReview() {
+      await store.review.requestReview();
+      console.info(`TASTIK_REVIEW_REQUESTED ${JSON.stringify({ requests: store.requests() })}`);
+    },
+  };
 }
 
 export function developmentClient(): TastikClient {

@@ -19,6 +19,7 @@ import { problemMessage } from "../features/lists/problems.ts";
 import { useOnboardedOnDevice } from "../features/onboarding/device.ts";
 import { entry } from "../features/paywall/entry.ts";
 import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
+import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { startClient } from "../server.ts";
 import { fontFamily } from "../ui/font.ts";
 import {
@@ -87,6 +88,7 @@ function Navigator() {
   return (
     <>
       <OpenPaywallOnRefusal />
+      <AskForReview />
       <Stack screenOptions={screenOptions}>
         <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
           <Stack.Screen
