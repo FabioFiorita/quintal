@@ -28,6 +28,9 @@ import type {
   DescribeList,
   SmartAdd,
   SmartAddResult,
+  V4ImportPayload,
+  V4ImportReceipt,
+  V4ImportResult,
 } from "@tastik/contracts";
 
 export interface NewAttachment {
@@ -90,4 +93,6 @@ export interface TastikClient extends AccountClient {
   deleteAttachment(listId: string, itemId: string, attachmentId: string): Promise<void>;
   subscription(signal?: AbortSignal): Promise<Subscription>;
   subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
+  v4ImportReceipt(signal?: AbortSignal): Promise<V4ImportReceipt | null>;
+  importV4Data(input: V4ImportPayload): Promise<V4ImportResult>;
 }

@@ -55,11 +55,15 @@ const listColumns = {
   updatedAt: lists.updatedAt,
 };
 
-function nameKey(name: string) {
+export function nameKey(name: string) {
   return name.toLocaleLowerCase();
 }
 
-function listPreferenceValues(accountId: string, listId: string, preferences: ListPreferences) {
+export function listPreferenceValues(
+  accountId: string,
+  listId: string,
+  preferences: ListPreferences,
+) {
   return {
     accountId,
     listId,

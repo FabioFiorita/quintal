@@ -18,6 +18,9 @@ import {
   listSchema,
   listsSchema,
   smartAddResultSchema,
+  v4ImportResultSchema,
+  v4ImportStatusSchema,
+  type V4ImportPayload,
   type CreateItem,
   type DescribeList,
   type SmartAdd,
@@ -68,7 +71,7 @@ export function createTastikClient(
   const authorize = accountRequest(account);
   const files = options.files ?? fetchFileTransport(options.fetch);
   const api = hc<TastikApp>(baseUrl, { fetch: request }).api;
-  const { lists, subscription, preferences, invitations } = api;
+  const { lists, subscription, preferences, invitations, imports } = api;
   const list = lists[":listId"];
   const item = list.items[":itemId"];
   const attachment = item.attachments[":attachmentId"];
@@ -95,6 +98,16 @@ export function createTastikClient(
         await subscription.management.$get(undefined, { init: { signal } }),
         subscriptionManagementSchema,
       );
+    },
+    async v4ImportReceipt(signal?: AbortSignal) {
+      const status = await readResponse(
+        await imports.v4.$get(undefined, { init: { signal } }),
+        v4ImportStatusSchema,
+      );
+      return status.receipt;
+    },
+    async importV4Data(input: V4ImportPayload) {
+      return readResponse(await imports.v4.$post({ json: input }), v4ImportResultSchema);
     },
     async listLists(signal?: AbortSignal) {
       return readResponse(await lists.$get(undefined, { init: { signal } }), listsSchema);

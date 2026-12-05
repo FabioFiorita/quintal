@@ -74,6 +74,7 @@ export const limits = {
   smartAddItems: 50,
   descriptionLength: 500,
   describedItems: { min: 4, max: 12 },
+  importedItems: 20_000,
 } as const;
 
 export const itemFields = {
@@ -156,6 +157,8 @@ const url = z
 const amount = z.number().min(-limits.amount).max(limits.amount);
 const stage = z.enum(stages);
 const timestamp = z.iso.datetime();
+
+export const itemValueSchemas = { toThousandths, step, notes, url, amount, stage, timestamp };
 
 const itemBase = {
   id: z.uuid(),

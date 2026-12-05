@@ -15404,6 +15404,751 @@
           }
         }
       }
+    },
+    "/api/imports/v4": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Whether the account already brought in its v4 lists. Open without a subscription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "receipt": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "importedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "listsCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "itemsCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "tagsCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "clampedStepperCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Stepper items whose negative count became 0."
+                        }
+                      },
+                      "required": [
+                        "importedAt",
+                        "listsCount",
+                        "itemsCount",
+                        "tagsCount",
+                        "clampedStepperCount"
+                      ],
+                      "description": "The account's import, or null while the import is still on offer."
+                    }
+                  },
+                  "required": ["receipt"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lists": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
+                        },
+                        "icon": {
+                          "type": "string",
+                          "enum": [
+                            "list",
+                            "cart",
+                            "luggage",
+                            "house",
+                            "gift",
+                            "utensils",
+                            "book",
+                            "briefcase",
+                            "heart",
+                            "star",
+                            "plane",
+                            "wrench",
+                            "dumbbell",
+                            "paw",
+                            "car",
+                            "sprout"
+                          ]
+                        },
+                        "color": {
+                          "type": "string",
+                          "enum": [
+                            "stone",
+                            "red",
+                            "orange",
+                            "amber",
+                            "green",
+                            "teal",
+                            "sky",
+                            "blue",
+                            "violet",
+                            "pink"
+                          ]
+                        },
+                        "hideCheckboxes": {
+                          "type": "boolean"
+                        },
+                        "showTotal": {
+                          "type": "boolean"
+                        },
+                        "showCompleted": {
+                          "type": "boolean"
+                        },
+                        "itemSort": {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "type": "string",
+                              "enum": ["manual", "created", "updated", "name"]
+                            },
+                            "ascending": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["by", "ascending"]
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
+                          },
+                          "maxItems": 100,
+                          "description": "Names that differ only in case become one tag."
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
+                                  },
+                                  "notes": {
+                                    "type": "string",
+                                    "maxLength": 10000
+                                  },
+                                  "url": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 2048,
+                                    "description": "An http or https link; null for none."
+                                  },
+                                  "tag": {
+                                    "type": ["string", "null"],
+                                    "description": "The name of one of the list's tags, ignoring case; any other name is dropped."
+                                  },
+                                  "createdAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "updatedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["simple"]
+                                  },
+                                  "done": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "notes",
+                                  "url",
+                                  "tag",
+                                  "createdAt",
+                                  "updatedAt",
+                                  "kind",
+                                  "done"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
+                                  },
+                                  "notes": {
+                                    "type": "string",
+                                    "maxLength": 10000
+                                  },
+                                  "url": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 2048,
+                                    "description": "An http or https link; null for none."
+                                  },
+                                  "tag": {
+                                    "type": ["string", "null"],
+                                    "description": "The name of one of the list's tags, ignoring case; any other name is dropped."
+                                  },
+                                  "createdAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "updatedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["stepper"]
+                                  },
+                                  "done": {
+                                    "type": "boolean"
+                                  },
+                                  "count": {
+                                    "type": "number",
+                                    "minimum": -1000000,
+                                    "maximum": 1000000,
+                                    "description": "v4 allowed negative counts; the import stores them as 0 and counts them."
+                                  },
+                                  "step": {
+                                    "type": "number",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 1000
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "notes",
+                                  "url",
+                                  "tag",
+                                  "createdAt",
+                                  "updatedAt",
+                                  "kind",
+                                  "done",
+                                  "count",
+                                  "step"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
+                                  },
+                                  "notes": {
+                                    "type": "string",
+                                    "maxLength": 10000
+                                  },
+                                  "url": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 2048,
+                                    "description": "An http or https link; null for none."
+                                  },
+                                  "tag": {
+                                    "type": ["string", "null"],
+                                    "description": "The name of one of the list's tags, ignoring case; any other name is dropped."
+                                  },
+                                  "createdAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "updatedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["calculator"]
+                                  },
+                                  "done": {
+                                    "type": "boolean"
+                                  },
+                                  "amount": {
+                                    "type": "number",
+                                    "minimum": -1000000000,
+                                    "maximum": 1000000000
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "notes",
+                                  "url",
+                                  "tag",
+                                  "createdAt",
+                                  "updatedAt",
+                                  "kind",
+                                  "done",
+                                  "amount"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
+                                  },
+                                  "notes": {
+                                    "type": "string",
+                                    "maxLength": 10000
+                                  },
+                                  "url": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 2048,
+                                    "description": "An http or https link; null for none."
+                                  },
+                                  "tag": {
+                                    "type": ["string", "null"],
+                                    "description": "The name of one of the list's tags, ignoring case; any other name is dropped."
+                                  },
+                                  "createdAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "updatedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["kanban"]
+                                  },
+                                  "stage": {
+                                    "type": "string",
+                                    "enum": ["todo", "doing", "done"]
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "notes",
+                                  "url",
+                                  "tag",
+                                  "createdAt",
+                                  "updatedAt",
+                                  "kind",
+                                  "stage"
+                                ]
+                              }
+                            ]
+                          },
+                          "maxItems": 5000,
+                          "description": "In the list's manual order. Outside a multi list, every item has the list's kind."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "kind",
+                        "icon",
+                        "color",
+                        "hideCheckboxes",
+                        "showTotal",
+                        "showCompleted",
+                        "itemSort",
+                        "tags",
+                        "items",
+                        "createdAt",
+                        "updatedAt"
+                      ]
+                    },
+                    "maxItems": 1000,
+                    "description": "Every list on the device that the person owns, read from v4's local database."
+                  }
+                },
+                "required": ["lists"],
+                "description": "At most 20000 items in all."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The account had already imported, so nothing was added; the first receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "importedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "listsCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "itemsCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "tagsCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "clampedStepperCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Stepper items whose negative count became 0."
+                    },
+                    "alreadyImported": {
+                      "type": "boolean",
+                      "description": "The account had already imported, so nothing was added and this is the first receipt."
+                    }
+                  },
+                  "required": [
+                    "importedAt",
+                    "listsCount",
+                    "itemsCount",
+                    "tagsCount",
+                    "clampedStepperCount",
+                    "alreadyImported"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Every list, tag and item came in with new ids. Open without a subscription; changing the lists afterwards needs one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "importedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "listsCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "itemsCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "tagsCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "clampedStepperCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Stepper items whose negative count became 0."
+                    },
+                    "alreadyImported": {
+                      "type": "boolean",
+                      "description": "The account had already imported, so nothing was added and this is the first receipt."
+                    }
+                  },
+                  "required": [
+                    "importedAt",
+                    "listsCount",
+                    "itemsCount",
+                    "tagsCount",
+                    "clampedStepperCount",
+                    "alreadyImported"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the item's kind doesn't belong in the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A fair-use limit or the storage cap was reached, the id is already used, the item changed since the edit began, or the person is already on the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "webhooks": {}
