@@ -1,6 +1,7 @@
 import type { createLocalTastikClient } from "@tastik/client/local";
 import type { AssistantScope } from "@tastik/contracts";
-import { describe, expect, test } from "vitest";
+import { onlineManager } from "@tanstack/react-query";
+import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
@@ -27,6 +28,10 @@ describe.each([1280, 320])("connected assistants in Account at %i pixels", (widt
   const { state, open } = useTestApp(width);
   const heading = () => page.getByRole("heading", { level: 1 });
   const section = () => page.getByRole("list", { name: "Connected assistants" });
+
+  afterEach(() => {
+    onlineManager.setOnline(true);
+  });
 
   async function openAccountWith(
     assistants: [string | null, AssistantScope][],
@@ -125,5 +130,24 @@ describe.each([1280, 320])("connected assistants in Account at %i pixels", (widt
     await expect
       .element(page.getByRole("alertdialog").getByText("Desconectar Assistente sem nome?"))
       .toBeVisible();
+  });
+
+  test("keeps a very long assistant name inside the page", async () => {
+    const name = "Assistant".repeat(22);
+    await openAccountWith([[name, "read"]]);
+    await expect.element(section().getByText(name, { exact: true })).toBeVisible();
+    expect(document.documentElement.scrollWidth).toBe(width);
+  });
+
+  test("offline, says disconnecting needs a connection and keeps the assistant", async () => {
+    const client = await openAccountWith([["Claude", "read"]]);
+    onlineManager.setOnline(false);
+    await page.getByRole("button", { name: "Disconnect Claude" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Disconnect" }).click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("This change needs a connection.");
+    await expect.element(section().getByText("Claude", { exact: true })).toBeVisible();
+    expect(await client.listAssistants()).toHaveLength(1);
   });
 });

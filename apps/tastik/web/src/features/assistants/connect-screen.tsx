@@ -66,9 +66,7 @@ function Consent({ request }: { request: OAuthAuthorizeRequest }) {
   if (consent.isPending) {
     return (
       <Alert role="status">
-        <AlertDescription>
-          {t(offline ? "offline.needsConnection" : "connect.loading")}
-        </AlertDescription>
+        <AlertDescription>{t(offline ? "offline.notSaved" : "connect.loading")}</AlertDescription>
       </Alert>
     );
   }

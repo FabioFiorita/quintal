@@ -1,7 +1,8 @@
 import type { createLocalTastikClient } from "@tastik/client/local";
 import type { AssistantScope } from "@tastik/contracts";
+import { onlineManager } from "@tanstack/react-query";
 import { Linking } from "react-native";
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import AccountRoute from "../../app/account.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -29,6 +30,10 @@ async function connect(
 
 describe("Tastik's account route", () => {
   const { show } = useTestScreen();
+
+  afterEach(() => {
+    onlineManager.setOnline(true);
+  });
 
   test("offers Manage subscription and warns that an App Store subscription keeps renewing", async () => {
     const openURL = vi.spyOn(Linking, "openURL");
@@ -127,5 +132,20 @@ describe("Tastik's account route", () => {
       .click();
     await expect.element(page.getByText("Nenhum assistente conectado")).toBeVisible();
     expect(await client.listAssistants()).toEqual([]);
+  });
+
+  test("offline, says disconnecting needs a connection and keeps the assistant", async () => {
+    const { client } = await show(<AccountRoute />, {
+      before: (local) => connect(local, "Claude", "read"),
+    });
+    await expect.element(page.getByText("Claude", { exact: true })).toBeVisible();
+    onlineManager.setOnline(false);
+    await page.getByRole("button", { name: "Disconnect Claude" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Disconnect Claude?" })
+      .getByRole("button", { name: "Disconnect" })
+      .click();
+    await expect.element(page.getByText("This change needs a connection.")).toBeVisible();
+    expect(await client.listAssistants()).toHaveLength(1);
   });
 });

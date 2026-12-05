@@ -1,7 +1,8 @@
 import { localPassword } from "@quintal/auth/client/local";
 import type { createLocalTastikClient } from "@tastik/client/local";
+import { onlineManager } from "@tanstack/react-query";
 import { assistantConsentRoute, type AssistantScope } from "@tastik/contracts";
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
@@ -15,13 +16,14 @@ function consentAddress(
     clientName = "Claude",
     scope = "read",
     state = "1e3",
-  }: { clientName?: string | null; scope?: string; state?: string } = {},
+    redirectUri = callback,
+  }: { clientName?: string | null; scope?: string; state?: string; redirectUri?: string } = {},
 ) {
-  const clientId = client.registerAssistant({ clientName, redirectUri: callback });
+  const clientId = client.registerAssistant({ clientName, redirectUri });
   const request = new URLSearchParams({
     response_type: "code",
     client_id: clientId,
-    redirect_uri: callback,
+    redirect_uri: redirectUri,
     code_challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
     code_challenge_method: "S256",
     scope,
@@ -34,6 +36,10 @@ describe.each([1280, 320])("connecting an assistant at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const heading = () => page.getByRole("heading", { level: 1 });
   const allow = () => page.getByRole("button", { name: "Allow" });
+
+  afterEach(() => {
+    onlineManager.setOnline(true);
+  });
 
   function answer() {
     expect(state.left).toHaveLength(1);
@@ -161,5 +167,40 @@ describe.each([1280, 320])("connecting an assistant at %i pixels", (width) => {
     await allow().click();
     await expect.poll(() => state.left).toHaveLength(1);
     expect(await client.listAssistants()).toEqual([expect.objectContaining({ scope: "read" })]);
+  });
+
+  test("keeps a very long assistant name and address inside the screen", async () => {
+    const name = "Assistant".repeat(22);
+    const host = `${"a".repeat(60)}.${"b".repeat(60)}.example`;
+    open((client) =>
+      consentAddress(client, { clientName: name, redirectUri: `https://${host}/callback` }),
+    );
+    await expect.element(page.getByText(`${name} wants to use your Tastik lists.`)).toBeVisible();
+    await expect.element(page.getByText(`After you choose, you go back to ${host}.`)).toBeVisible();
+    expect(document.documentElement.scrollWidth).toBe(width);
+  });
+
+  test("offline, waits for a connection, and Allow says it needs one", async () => {
+    const client = open(assistantConsentRoute);
+    await expect.element(page.getByRole("link", { name: "Back to your lists" })).toBeVisible();
+    onlineManager.setOnline(false);
+    await state.router.router.navigate({ href: consentAddress(client) });
+    await expect
+      .element(
+        page
+          .getByRole("main")
+          .getByText("This isn't saved on this device yet. It opens when you're back online."),
+      )
+      .toBeVisible();
+    onlineManager.setOnline(true);
+    await expect.element(allow()).toBeVisible();
+    onlineManager.setOnline(false);
+    await allow().click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("This change needs a connection.");
+    await expect.element(allow()).toBeEnabled();
+    expect(state.left).toEqual([]);
+    expect(await client.listAssistants()).toEqual([]);
   });
 });
