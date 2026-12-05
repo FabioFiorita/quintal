@@ -29,6 +29,7 @@ import {
   reportQuerySchema,
   reportSchema,
   registerDeviceSchema,
+  reminderPreferencesSchema,
   deviceSchema,
   devicesSchema,
   scheduleErrorCodes,
@@ -38,6 +39,7 @@ import {
   takeDosesSchema,
   timeZoneSchema,
   todayQuerySchema,
+  updateReminderPreferencesSchema,
   todaySchema,
   unitFits,
   unitForForm,
@@ -61,6 +63,7 @@ import {
   type TakeAsNeeded,
   type TakeDoses,
   type UpdateMedicine,
+  type UpdateReminderPreferences,
 } from "@capshug/contracts";
 import {
   archiveMedicine,
@@ -86,6 +89,7 @@ import {
   readToday,
   recordStock,
   registerDevice,
+  reminderPreferences,
   removeDevice,
   reportAlarms,
   restoreMedicine,
@@ -98,6 +102,7 @@ import {
   takeDoses,
   undoDoses,
   updateMedicine,
+  updateReminderPreferences,
   type AchievementStore,
   type DoseChanges,
   type DoseRecord,
@@ -111,6 +116,7 @@ import {
   type MedicineStore,
   type Pause,
   type Person,
+  type PreferenceStore,
   type ReminderDevice,
   type ScheduleRevision,
   type StockMark,
@@ -202,6 +208,7 @@ const settled: readonly DoseRecord["status"][] = ["taken", "skipped", "missed"];
 
 function inMemoryDatabase(newId: () => string) {
   let person: Person | undefined;
+  let lowStockAlerts = true;
   let medicines: MedicineRecord[] = [];
   let schedules: StoredRevision[] = [];
   let pauses: StoredPause[] = [];
@@ -446,6 +453,7 @@ function inMemoryDatabase(newId: () => string) {
     },
     async deleteOwnedBy() {
       person = undefined;
+      lowStockAlerts = true;
       medicines = [];
       schedules = [];
       pauses = [];
@@ -652,10 +660,18 @@ function inMemoryDatabase(newId: () => string) {
     },
   };
 
+  const preferenceStore: PreferenceStore = {
+    lowStockAlerts: async () => (person ? lowStockAlerts : undefined),
+    async setLowStockAlerts(_accountId, on) {
+      if (person) lowStockAlerts = on;
+    },
+  };
+
   return {
     medicineStore,
     doseStore,
     deviceStore,
+    preferenceStore,
     achievementStore,
     importStore,
     forgetAchievements: () => {
@@ -732,6 +748,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     medicineStore,
     doseStore,
     deviceStore,
+    preferenceStore,
     achievementStore,
     importStore,
     alarmsOf,
@@ -757,6 +774,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     newId,
   });
   const achievementsContext = { ...context, achievements: achievementStore, badgeTargets };
+  const preferencesContext = { ...context, reminders: preferenceStore };
   const importsContext = { ...context, imports: importStore };
 
   async function awarding(changes: DoseChanges) {
@@ -979,6 +997,21 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await begin("reportAlarmCoverage");
       const { doseIds } = parse(alarmCoverageSchema, input);
       await refusing(() => reportAlarms(devicesContext, deviceId, doseIds));
+    },
+    async reminderPreferences(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("reminderPreferences");
+      return checked(reminderPreferencesSchema, await reminderPreferences(preferencesContext));
+    },
+    async updateReminderPreferences(input: UpdateReminderPreferences) {
+      await begin("updateReminderPreferences");
+      const changes = parse(updateReminderPreferencesSchema, input);
+      const timeZone = options.timeZone?.() ?? "UTC";
+      if (!timeZoneSchema.safeParse(timeZone).success) fail(400, "invalid_input");
+      return checked(
+        reminderPreferencesSchema,
+        await refusing(() => updateReminderPreferences(preferencesContext, changes, timeZone)),
+      );
     },
   } satisfies CapshugClient & {
     holdNext(operation: Operation): () => void;

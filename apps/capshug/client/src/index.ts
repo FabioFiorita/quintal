@@ -87,7 +87,15 @@ export {
 export { snoozeDosesMutationOptions, useSnoozeDoses } from "./features/doses/snooze-doses.ts";
 export { undoDosesMutationOptions, useUndoDoses } from "./features/doses/undo-doses.ts";
 export { devicesQueryOptions, useDevices } from "./features/reminders/devices.ts";
-export { devicesKey } from "./features/reminders/keys.ts";
+export { devicesKey, reminderPreferencesKey } from "./features/reminders/keys.ts";
+export {
+  reminderPreferencesQueryOptions,
+  useReminderPreferences,
+} from "./features/reminders/reminder-preferences.ts";
+export {
+  updateReminderPreferencesMutationOptions,
+  useUpdateReminderPreferences,
+} from "./features/reminders/update-reminder-preferences.ts";
 export {
   registerDeviceMutationOptions,
   useRegisterDevice,

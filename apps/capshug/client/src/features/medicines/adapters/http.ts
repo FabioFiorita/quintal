@@ -10,6 +10,7 @@ import {
   medicineDraftsSchema,
   medicineSchema,
   medicinesSchema,
+  reminderPreferencesSchema,
   reportSchema,
   timeZoneHeader,
   todaySchema,
@@ -30,6 +31,7 @@ import {
   type TakeAsNeeded,
   type TakeDoses,
   type UpdateMedicine,
+  type UpdateReminderPreferences,
 } from "@capshug/contracts";
 import type { CapshugApp } from "@capshug/server";
 import { responseReader } from "@quintal/api/client";
@@ -198,6 +200,21 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     },
     async reportAlarmCoverage(deviceId: string, input: AlarmCoverage) {
       await empty(await device.alarms.$put({ param: { deviceId }, json: input }));
+    },
+    async reminderPreferences(signal?: AbortSignal) {
+      return read(
+        await api.reminders.preferences.$get(undefined, { init: { signal } }),
+        reminderPreferencesSchema,
+      );
+    },
+    async updateReminderPreferences(input: UpdateReminderPreferences) {
+      return read(
+        await api.reminders.preferences.$patch({
+          json: input,
+          header: { [timeZoneHeader]: options.timeZone() },
+        }),
+        reminderPreferencesSchema,
+      );
     },
   };
 }
