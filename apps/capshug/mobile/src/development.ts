@@ -4,15 +4,26 @@ import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
 import type { CapshugClient } from "@capshug/client";
-import { createLocalCapshugClient } from "@capshug/client/local";
+import { createLocalCapshugClient, type LocalCapshugClient } from "@capshug/client/local";
+import type { Locale } from "@capshug/i18n";
 import { randomUUID } from "expo-crypto";
 import { sampleBoxPhoto, sampleReadings, sampleSentence } from "./development-drafts.ts";
 import { addSampleMedicines } from "./development-medicines.ts";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
+import { createLocalPurchases } from "./integrations/purchases/local.tsx";
 import type { Integrations } from "./integrations/startup.ts";
 import { deviceTimeZone } from "./server.ts";
 
-export function developmentIntegrations(): Omit<Integrations, "sharing"> {
+let localClient: LocalCapshugClient | undefined;
+
+export function developmentPurchases(locale: Locale) {
+  return createLocalPurchases({ locale, onBought: () => localClient?.subscribe() }).purchases;
+}
+
+export function developmentIntegrations(): Omit<
+  Integrations,
+  "sharing" | "purchases" | "firstRun"
+> {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`CAPSHUG_ANALYTICS ${JSON.stringify(entry)}`),
   );
@@ -37,6 +48,7 @@ export function developmentClient(): CapshugClient {
     now: () => new Date(Date.now() - hoursBack * 3_600_000).toISOString(),
     deliverEmail: (mail) => console.info(`CAPSHUG_ACCOUNT_EMAIL ${JSON.stringify(mail)}`),
   });
+  localClient = client;
   client.ai.answer(...Array.from({ length: 10 }, () => sampleReadings).flat());
   const listAfterSamples = client.holdNext("listMedicines");
   const dayAfterSamples = client.holdNext("day");

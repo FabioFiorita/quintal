@@ -1,4 +1,4 @@
-import { locales, translator } from "@capshug/i18n";
+import { locales, pricing, translator } from "@capshug/i18n";
 import { eventSchemas, screens } from "./src/integrations/analytics/events.ts";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 
@@ -8,6 +8,7 @@ export function features() {
     languages: Object.fromEntries(
       locales.map((locale) => {
         const t = translator(locale);
+        const prices = pricing(locale);
         return [
           locale,
           {
@@ -16,6 +17,24 @@ export function features() {
               submit: t("signIn.submit"),
               forgot: t("signIn.forgot"),
               signUp: t("signUp.submit"),
+            },
+            onboarding: {
+              promise: t("onboarding.promise"),
+              demo: t("onboarding.demo"),
+              demoTake: t("onboarding.demoTake"),
+              medicines: t("onboarding.medicines"),
+              trouble: t("onboarding.trouble"),
+              preparing: t("onboarding.preparing"),
+              reveal: t("onboarding.reveal"),
+              continue: t("onboarding.continue"),
+              back: t("onboarding.back"),
+            },
+            paywall: {
+              yearly: t("paywall.yearlyTrial", { price: prices.yearly }),
+              weekly: t("paywall.weekly", { price: prices.weekly }),
+              restore: t("paywall.restore"),
+              checkAgain: t("paywall.checkAgain"),
+              subscribe: t("paywall.subscribe"),
             },
             today: {
               title: t("today.title"),
@@ -30,6 +49,7 @@ export function features() {
               takeAnyway: t("today.takeAnyway"),
               useNext: t("today.useNext"),
               offline: t("today.offline"),
+              remindersStopped: t("reminders.stopped"),
             },
             tookIt: { title: t("tookIt.title"), when: t("tookIt.when") },
             medicines: {
@@ -120,6 +140,7 @@ export function features() {
               signOutEverywhere: t("signOutEverywhere.action"),
               twoStep: t("twoStep.turnOn"),
               deleteAccount: t("deleteAccount.action"),
+              manageSubscription: t("subscription.manage"),
             },
             archivedMedicines: {
               title: t("archived.title"),

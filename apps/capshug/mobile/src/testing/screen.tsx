@@ -2,7 +2,7 @@ import { createLocalErrorReporting } from "@quintal/integrations/error-reporting
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
-import { CapshugClientProvider, createCapshugQueryClient } from "@capshug/client";
+import { CapshugClientProvider } from "@capshug/client";
 import {
   createLocalCapshugClient,
   type LocalCapshugClient,
@@ -12,9 +12,12 @@ import type { Locale } from "@capshug/i18n";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { createAnalytics } from "../integrations/analytics/events.ts";
+import { createLocalFirstRun } from "../integrations/first-run/local.ts";
 import { createLocalPhotos } from "../integrations/photo-picker/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
+import { createLocalPurchases } from "../integrations/purchases/local.tsx";
 import { createLocalSharing } from "../integrations/share/local.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
@@ -27,9 +30,11 @@ export function useTestScreen() {
       locale = "en",
       before,
       speech: speechOptions,
+      onboarded = true,
       ...options
     }: Partial<LocalCapshugClientOptions> & {
       locale?: Locale;
+      onboarded?: boolean;
       before?: (client: LocalCapshugClient) => Promise<unknown>;
       speech?: LocalSpeechOptions;
     } = {},
@@ -42,25 +47,29 @@ export function useTestScreen() {
     const speech = createLocalSpeech(speechOptions);
     const photos = createLocalPhotos();
     const sharing = createLocalSharing();
+    const purchases = createLocalPurchases({ locale, onBought: client.subscribe });
+    const firstRun = createLocalFirstRun({ onboarded });
     const integrations = {
       analytics: analytics.analytics,
       reporting: createLocalErrorReporting(errorContextSchema).reporting,
       speech: speech.speech,
       photos: photos.photos,
       sharing: sharing.sharing,
+      purchases: purchases.purchases,
+      firstRun: firstRun.firstRun,
     };
     render(
       <LanguageProvider locale={locale}>
         <IntegrationsProvider integrations={integrations}>
           <CapshugClientProvider client={client}>
-            <QueryClientProvider client={createCapshugQueryClient(client)}>
+            <QueryClientProvider client={createAppQueryClient(client)}>
               {screen}
             </QueryClientProvider>
           </CapshugClientProvider>
         </IntegrationsProvider>
       </LanguageProvider>,
     );
-    return { client, analytics, speech, photos, shared: sharing.shared };
+    return { client, analytics, speech, photos, shared: sharing.shared, purchases, firstRun };
   }
 
   return { show, leave: () => render(null) };

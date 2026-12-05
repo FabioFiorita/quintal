@@ -20,6 +20,8 @@ import {
   useRenderAgainAt,
   useToday,
 } from "../../ui/index.ts";
+import { useLapsed, useWhenSubscribed } from "../paywall/gate.ts";
+import { openPaywall } from "../paywall/refusal.ts";
 import { useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
 import { DoseLine, Section } from "./dose-line.tsx";
 import { isLateBy, nextChangeAt, todayPlan, type LaterGroup } from "./plan.ts";
@@ -125,6 +127,8 @@ function TodayList({
   const router = useRouter();
   const now = latest(useNow(), readAt);
   const actions = useDoseActions(now);
+  const lapsed = useLapsed();
+  const whenSubscribed = useWhenSubscribed();
   const [opened, setOpened] = useState<readonly string[]>([]);
   const byId = new Map(medicines.map((medicine) => [medicine.id, medicine]));
   const rows = (doses: readonly Dose[]): DoseRow[] =>
@@ -159,13 +163,17 @@ function TodayList({
         onScrollBeginDrag={actions.dismissUndo}
       >
         {offline ? <OfflineNote>{t("today.offline")}</OfflineNote> : null}
+        {lapsed ? <SubscriptionEnded /> : null}
         {nothingToday ? (
           hasMedicines ? (
             <EmptyState title={t("today.nothingToday")} />
           ) : (
             <EmptyState title={t("medicines.empty")}>
               <View className="mt-2 self-stretch">
-                <Button label={t("medicines.add")} onPress={() => router.push("/medicines/add")} />
+                <Button
+                  label={t("medicines.add")}
+                  onPress={whenSubscribed(() => router.push("/medicines/add"))}
+                />
               </View>
             </EmptyState>
           )
@@ -264,6 +272,19 @@ function TodayList({
           />
         </FloatingBar>
       ) : null}
+    </View>
+  );
+}
+
+function SubscriptionEnded() {
+  const { t } = useLanguage();
+  return (
+    <View className="gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+      <View className="gap-1">
+        <Text variant="label">{t("reminders.stopped")}</Text>
+        <Text variant="quiet">{t("reminders.stoppedBody")}</Text>
+      </View>
+      <Button label={t("paywall.subscribe")} onPress={openPaywall} />
     </View>
   );
 }

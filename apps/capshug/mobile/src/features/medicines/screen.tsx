@@ -13,6 +13,7 @@ import {
 } from "../../ui/index.ts";
 import { ActionsSheet } from "./actions-sheet.tsx";
 import { useMedicineActions } from "./actions.ts";
+import { useWhenSubscribed } from "../paywall/gate.ts";
 import { MedicinePack } from "./medicine-pack.tsx";
 import { loadProblem } from "./problems.ts";
 
@@ -25,7 +26,7 @@ export function MedicinesScreen() {
   const [actingOn, setActingOn] = useState<string>();
   const listed = medicines.data?.filter(({ status }) => status !== "archived");
   const acting = listed?.find(({ id }) => id === actingOn);
-  const addMedicine = () => router.push("/medicines/add");
+  const addMedicine = useWhenSubscribed()(() => router.push("/medicines/add"));
 
   return (
     <>

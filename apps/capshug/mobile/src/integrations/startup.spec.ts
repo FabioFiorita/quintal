@@ -3,6 +3,12 @@ import { recordPostHogBatches, stubReactNative } from "@quintal/mobile-testing/p
 
 const hook = stubReactNative();
 
+vi.mock("react-native-purchases", () => ({
+  default: { PACKAGE_TYPE: {}, PURCHASES_ERROR_CODE: {}, configure: () => {} },
+}));
+
+vi.mock("react-native-purchases-ui", () => ({ default: { Paywall: () => null } }));
+
 vi.mock("expo-image-picker", () => ({}));
 vi.mock("expo-speech-recognition", () => ({
   ExpoSpeechRecognitionModule: { isRecognitionAvailable: () => true },
@@ -24,23 +30,33 @@ afterAll(() => hook.deregister());
 test("refuses to start a release build without a PostHog key", async () => {
   vi.stubGlobal("__DEV__", false);
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", " ");
+  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
   const { startIntegrations } = await import("./startup.ts");
-  expect(() => startIntegrations()).toThrow("Set EXPO_PUBLIC_POSTHOG_KEY");
+  expect(() => startIntegrations("en")).toThrow("Set EXPO_PUBLIC_POSTHOG_KEY");
+});
+
+test("refuses to start a release build that can't sell the subscription", async () => {
+  vi.stubGlobal("__DEV__", false);
+  vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
+  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", " ");
+  const { startIntegrations } = await import("./startup.ts");
+  expect(() => startIntegrations("en")).toThrow("Set EXPO_PUBLIC_REVENUECAT_KEY");
 });
 
 test("a development build keeps analytics and error reports on the device", async () => {
   vi.stubGlobal("__DEV__", false);
+  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
   const { batches } = recordPostHogBatches();
   const { startIntegrations } = await import("./startup.ts");
 
   vi.stubEnv("EXPO_PUBLIC_CAPSHUG_INTEGRATIONS", "development");
-  const development = startIntegrations();
+  const development = startIntegrations("en");
   development.analytics.screenViewed({ screen: "account", locale: "en" });
   development.reporting.report(new Error("development"), { where: "app", fatal: false });
 
   vi.stubEnv("EXPO_PUBLIC_CAPSHUG_INTEGRATIONS", "");
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
-  startIntegrations().analytics.screenViewed({ screen: "sign-in", locale: "pt-BR" });
+  startIntegrations("en").analytics.screenViewed({ screen: "sign-in", locale: "pt-BR" });
 
   await expect.poll(() => batches.map(({ event }) => event)).toContain("screen_viewed");
   expect(batches.map(({ properties }) => properties["screen"])).toEqual(["sign-in"]);
@@ -48,8 +64,9 @@ test("a development build keeps analytics and error reports on the device", asyn
 
 test("refuses a PostHog key in a development build", async () => {
   vi.stubGlobal("__DEV__", false);
+  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
   vi.stubEnv("EXPO_PUBLIC_CAPSHUG_INTEGRATIONS", "development");
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
   const { startIntegrations } = await import("./startup.ts");
-  expect(() => startIntegrations()).toThrow("Development builds send no analytics");
+  expect(() => startIntegrations("en")).toThrow("Development builds send no analytics");
 });

@@ -25,3 +25,11 @@ test("a subscription bought on the web is managed in RevenueCat's portal", async
     url: "https://portal.revenuecat.local/subscription",
   });
 });
+
+test("a subscription can carry the date its period ends, and loses it when it lapses", async () => {
+  const subscribedUntil = "2027-01-04T10:00:00.000Z";
+  const client = createLocalCapshugClient({ newId, subscribedUntil });
+  expect(await client.subscription()).toEqual({ active: true, expiresAt: subscribedUntil });
+  client.lapse();
+  expect(await client.subscription()).toEqual({ active: false, expiresAt: null });
+});

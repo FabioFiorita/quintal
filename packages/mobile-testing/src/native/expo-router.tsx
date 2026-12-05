@@ -28,11 +28,13 @@ export function forgetRouterNavigations() {
   navigations.length = 0;
 }
 
+export const router = {
+  push: (path: string) => navigations.push(path),
+  replace: (path: string) => navigations.push(path),
+  dismissTo: (path: string) => navigations.push(path),
+  back: () => navigations.push("back"),
+};
+
 export function useRouter() {
-  return {
-    push: (path: string) => navigations.push(path),
-    replace: (path: string) => navigations.push(path),
-    dismissTo: (path: string) => navigations.push(path),
-    back: () => navigations.push("back"),
-  };
+  return router;
 }
