@@ -53,6 +53,32 @@ const noRawColors: Rule = {
   },
 };
 
+function jsxName(node: Node) {
+  return node.type === "JSXIdentifier" ? node.name : undefined;
+}
+
+const iconButtons: Rule = {
+  create(context) {
+    return {
+      JSXOpeningElement(node) {
+        const name = jsxName(node.name);
+        const iconSized =
+          name === "Button" &&
+          node.attributes.some(
+            (attribute) =>
+              attribute.type === "JSXAttribute" &&
+              jsxName(attribute.name) === "size" &&
+              attribute.value?.type === "Literal" &&
+              typeof attribute.value.value === "string" &&
+              attribute.value.value.startsWith("icon"),
+          );
+        if (iconSized || name === "SidebarTrigger")
+          context.report({ node, message: uiMessages.iconButtons });
+      },
+    };
+  },
+};
+
 function classRule(problem: UiProblem): Rule {
   return textRule((text) => classProblems(text).includes(problem), problem);
 }
@@ -69,5 +95,6 @@ export default {
     "no-pulse": classRule("pulse"),
     "no-edge-stripes": classRule("edgeStripes"),
     "no-raw-colors": noRawColors,
+    "icon-buttons": iconButtons,
   },
 };

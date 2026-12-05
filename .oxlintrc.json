@@ -311,6 +311,13 @@
       }
     },
     {
+      "files": ["apps/*/{web,site,desktop}/src/**/*.tsx", "packages/*/src/web/**/*.tsx"],
+      "excludeFiles": ["**/*.spec.tsx", "packages/ui/src/web/icon-button.tsx"],
+      "rules": {
+        "ui-rules/icon-buttons": "error"
+      }
+    },
+    {
       "files": ["packages/ui/src/ui/shadcn/**/*.tsx"],
       "plugins": ["oxc", "typescript", "unicorn", "vitest", "jsx-a11y"],
       "rules": {

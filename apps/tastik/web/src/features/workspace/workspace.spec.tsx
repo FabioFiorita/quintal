@@ -53,6 +53,15 @@ describe("the workspace on a wide screen", () => {
     await expect.element(sidebarLists().getByRole("link", { name: "Kitchen" })).toBeVisible();
   });
 
+  test("names an icon button in a tooltip that never catches the click next to it", async () => {
+    open("/", { lists: [{ name: "Packing", kind: "simple" }] });
+    await expect.element(heading()).toHaveTextContent("Packing");
+    await page.getByRole("button", { name: /^Sort lists/ }).hover();
+    await expect.element(page.getByRole("tooltip")).toHaveTextContent("Sort lists");
+    await page.getByRole("button", { name: "New list" }).click();
+    await expect.element(page.getByRole("dialog", { name: "New list" })).toBeVisible();
+  });
+
   test("answers an invitation in the sidebar and opens the shared list", async () => {
     const world = createLocalTastikWorld();
     const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });

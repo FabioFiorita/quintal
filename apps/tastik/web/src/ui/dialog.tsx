@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { XIcon } from "./icons.ts";
-import { Button } from "@quintal/ui/shadcn/button";
+import { IconButton } from "@quintal/ui/web";
 import {
   DialogClose,
   DialogContent as ShadcnDialogContent,
@@ -32,11 +32,8 @@ export function DialogContent({
       {...props}
     >
       {children}
-      <DialogClose
-        render={<Button variant="ghost" className="absolute top-4 right-4" size="icon-sm" />}
-      >
+      <DialogClose render={<IconButton label={closeLabel} className="absolute top-4 right-4" />}>
         <XIcon />
-        <span className="sr-only">{closeLabel}</span>
       </DialogClose>
     </ShadcnDialogContent>
   );

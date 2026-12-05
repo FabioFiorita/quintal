@@ -11,7 +11,7 @@ import {
   PencilIcon,
   Trash2Icon,
 } from "../../ui/icons.ts";
-import { Button } from "@quintal/ui/shadcn/button";
+import { IconButton } from "@quintal/ui/web";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,11 +50,9 @@ export function ItemMenu({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              variant="ghost"
-              size="icon-sm"
+            <IconButton
+              label={t("item.menuFor", { name: item.name })}
               className="text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
-              aria-label={t("item.menuFor", { name: item.name })}
             />
           }
         >

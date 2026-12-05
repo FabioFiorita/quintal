@@ -159,3 +159,43 @@ test("shared phone code passes when it takes colors from the theme tokens", () =
   });
   expect(result.status, result.stdout).toBe(0);
 });
+
+test("web UI fails on icon-only buttons labelled any way but IconButton", () => {
+  const result = lintAppSnippets({
+    "web/src/features/toolbar.tsx": [
+      'import { Button } from "@quintal/ui/shadcn/button";',
+      'import { SidebarTrigger } from "@quintal/ui/shadcn/sidebar";',
+      "export const Toolbar = () => (",
+      "  <div>",
+      '    <Button size="icon-sm" aria-label="Search" title="Search">S</Button>',
+      '    <Button variant="ghost" size="icon">',
+      '      <span className="sr-only">Close</span>',
+      "    </Button>",
+      "    <SidebarTrigger />",
+      "  </div>",
+      ");",
+    ].join("\n"),
+  });
+  expect(result.status, result.stdout).toBe(1);
+  const lines = diagnostics(result.stdout, "icon-buttons").map((line) =>
+    line.split("/features/")[1]?.split(":").slice(0, 2).join(":"),
+  );
+  expect(lines).toEqual(["toolbar.tsx:5", "toolbar.tsx:6", "toolbar.tsx:9"]);
+  expect(result.stdout).toMatch(/IconButton from @quintal\/ui\/web/);
+});
+
+test("web UI passes with IconButton and buttons that carry text", () => {
+  const result = lintPackageSnippets({
+    "src/web/toolbar.tsx": [
+      'import { Button } from "@quintal/ui/shadcn/button";',
+      'import { IconButton } from "@quintal/ui/web";',
+      "export const Toolbar = () => (",
+      "  <div>",
+      '    <IconButton label="Search" size="icon-xs">S</IconButton>',
+      '    <Button size="sm">Save</Button>',
+      "  </div>",
+      ");",
+    ].join("\n"),
+  });
+  expect(result.status, result.stdout).toBe(0);
+});

@@ -38,7 +38,7 @@ import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { Confirm } from "../../ui/confirm.tsx";
 import { CopyIcon, Trash2Icon, XIcon } from "../../ui/icons.ts";
-import { IconButton } from "../../ui/icon-button.tsx";
+import { IconButton } from "@quintal/ui/web";
 import { Button } from "@quintal/ui/shadcn/button";
 import {
   Dialog,
@@ -182,16 +182,13 @@ export function ItemEditor({
           <div className="grid min-w-0 flex-1">
             <h2 className="truncate font-heading text-base font-semibold">{title}</h2>
           </div>
-          <Button
-            variant="ghost"
-            size="icon-sm"
+          <IconButton
+            label={t("app.close")}
             className="-mr-1.5 text-muted-foreground"
-            aria-label={t("app.close")}
-            title={t("app.close")}
             onClick={close}
           >
             <XIcon />
-          </Button>
+          </IconButton>
         </header>
         <div className="grid flex-1 content-start gap-4 overflow-y-auto overscroll-contain px-4 py-4">
           {addedBy}

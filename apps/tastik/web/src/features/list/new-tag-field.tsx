@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
 import { Input } from "@quintal/ui/shadcn/input";
-import { IconButton } from "../../ui/icon-button.tsx";
+import { IconButton } from "@quintal/ui/web";
 import { CheckIcon, PlusIcon, XIcon } from "../../ui/icons.ts";
 import { saveFailure } from "../saving.ts";
 
