@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { dirname, relative } from "node:path/posix";
 import { browserParts, webUiParts } from "./app-parts.ts";
 import { classProblems, hasMarkupArrow, uiMessages } from "./ui-patterns.ts";
 
@@ -132,10 +133,32 @@ function reducedMotionProblems(path: string, source: string): Problem[] {
   return [{ path, line, message: uiMessages.reducedMotion }];
 }
 
+export const sharedWebScreens = "packages/*/src/web/**/*.tsx";
+
+export function sharedSourceMessage(source: string) {
+  return `Add @source "${source}"; to this web app's Tailwind entry. Tailwind scans only the app's own files, so without it the shared web screens in packages/*/src/web, like @quintal/auth/web, lose the classes they use. A bare folder glob such as packages/*/src/web matches nothing.`;
+}
+
+function sharedSourceProblems(path: string, nodes: Node[]): Problem[] {
+  if (!/^apps\/[^/]+\/web\/src\//.test(path)) return [];
+  const tailwind = nodes.some(
+    (node) => node.kind === "statement" && /^@import\s+["']tailwindcss["']/.test(node.text),
+  );
+  if (!tailwind) return [];
+  const source = relative(dirname(path), sharedWebScreens);
+  const covered = nodes.some(
+    (node) =>
+      node.kind === "statement" &&
+      (node.text === `@source "${source}"` || node.text === `@source '${source}'`),
+  );
+  return covered ? [] : [{ path, line: 1, message: sharedSourceMessage(source) }];
+}
+
 export function stylesheetProblems(path: string, source: string): Problem[] {
   const nodes = parseStylesheet(source);
   if (!importsTailwind(path, nodes)) return [{ path, line: 1, message: webStyleMessage }];
   return [
+    ...sharedSourceProblems(path, nodes),
     ...nodes
       .filter((node) => !allowedEntryNode(node))
       .map((node) => ({ path, line: node.line, message: webStyleMessage })),

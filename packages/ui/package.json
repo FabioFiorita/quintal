@@ -6,7 +6,8 @@
   "exports": {
     "./mobile": "./src/mobile/index.ts",
     "./shadcn/*": "./src/ui/shadcn/*.tsx",
-    "./theme": "./src/mobile/theme.ts"
+    "./theme": "./src/mobile/theme.ts",
+    "./web": "./src/web/index.ts"
   },
   "scripts": {
     "typecheck": "tsc",

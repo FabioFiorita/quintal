@@ -14,7 +14,8 @@ import {
   type SocialProvider,
   type TwoFactorCode,
 } from "../contracts/schemas.ts";
-import { wordsFor, type AccountMutation, type AccountScreenProduct } from "./wording.ts";
+import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { AccountScreenProduct } from "./wording.ts";
 
 type Mode = "signIn" | "signUp" | "forgot" | "code";
 

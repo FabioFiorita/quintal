@@ -8,8 +8,6 @@ export {
 export type {
   AccountFailure,
   AccountMutation,
-  AccountScreenKey,
-  AccountScreenProduct,
   AccountScreenValues,
-  TranslateAccountScreen,
-} from "./wording.ts";
+} from "../client/screen-product.ts";
+export type { AccountScreenKey, AccountScreenProduct, TranslateAccountScreen } from "./wording.ts";

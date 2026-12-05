@@ -10,7 +10,7 @@ import { useLanguage } from "../../language.tsx";
 import { QrCode } from "../../ui/qr-code.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@quintal/ui/shadcn/card";
-import { TextField } from "../../ui/text-field.tsx";
+import { TextField } from "@quintal/ui/web";
 import { accountFailure } from "../sign-in/failure.ts";
 
 type Step = "idle" | "password" | "scan" | "backup";
