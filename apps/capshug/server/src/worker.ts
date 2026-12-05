@@ -16,6 +16,7 @@ import { doseStore } from "./features/doses/store.ts";
 import { importStore } from "./features/imports/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
 import { reminderStore } from "./features/reminders/store.ts";
+import { anvisaCatalog } from "./integrations/catalog/anvisa.ts";
 import { expoPush } from "./integrations/push/expo.ts";
 import { runScheduledJobs } from "./jobs.ts";
 
@@ -57,6 +58,7 @@ export default {
       achievements: achievementStore(env.DB),
       imports: importStore(env.DB),
       push: expoPush(),
+      catalog: anvisaCatalog(),
       now,
       ai: {
         model: noModelChosen,

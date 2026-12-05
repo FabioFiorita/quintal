@@ -11,6 +11,7 @@ import { deleteAccountData } from "./src/features/accounts/delete-account-data.t
 import { doseStore } from "./src/features/doses/store.ts";
 import { importStore } from "./src/features/imports/store.ts";
 import { reminderStore } from "./src/features/reminders/store.ts";
+import { createLocalCatalog } from "./src/integrations/catalog/local.pure.ts";
 import { createLocalPush } from "./src/integrations/push/local.ts";
 import { runScheduledJobs } from "./src/jobs.ts";
 import type { MedicinesDependencies } from "./src/features/medicines/routes/shared.ts";
@@ -34,6 +35,7 @@ export async function createTestApp(
     const medicines = medicineStore(db);
     const doses = doseStore(db);
     const push = createLocalPush();
+    const catalog = createLocalCatalog();
     const auth = capshugAuth({
       database: accountStore(db),
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
@@ -58,6 +60,7 @@ export async function createTestApp(
       achievements: achievementStore(db),
       imports: importStore(db),
       push: push.push,
+      catalog: catalog.catalog,
       now,
       ai: aiAllowance,
       accountId: auth.accountId,
@@ -69,6 +72,7 @@ export async function createTestApp(
       app,
       store,
       push,
+      catalog,
       ai,
       limitAiTo(monthlyLimit: number) {
         aiAllowance.monthlyLimit = monthlyLimit;
@@ -231,6 +235,7 @@ export async function createTestApp(
         rateLimits.reset();
         ai.reset();
         push.reset();
+        catalog.reset();
         store.reset();
         store.subscribeEveryone = true;
         aiAllowance.monthlyLimit = limits.aiDraftsPerMonth;

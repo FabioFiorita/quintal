@@ -123,6 +123,20 @@ export const medicineDraftSchema = z
       .nullable()
       .describe("How many days the course lasts; null for no end."),
     notes: z.string().max(limits.notesLength).nullable(),
+    activeIngredient: z
+      .string()
+      .max(limits.ingredientLength)
+      .nullable()
+      .describe(
+        "From the medicine catalog when the name and strength match an entry; null otherwise.",
+      ),
+    catalogCode: z
+      .string()
+      .max(limits.catalogCodeLength)
+      .nullable()
+      .describe(
+        "The catalog entry the name and strength matched, sent along when creating the medicine.",
+      ),
   })
   .describe("What the AI read for one medicine. Nothing is saved until the person creates it.");
 
@@ -183,6 +197,8 @@ function draftOf(read: MedicineRead): MedicineDraft {
     everyHours: wholeUpTo(read.everyHours, limits.everyHours),
     courseDays: wholeUpTo(read.courseDays, limits.courseDays),
     notes: cleanText(read.notes, limits.notesLength),
+    activeIngredient: null,
+    catalogCode: null,
   };
 }
 

@@ -417,6 +417,18 @@ export function testCapshugMedicines(
       await rejectsWith(client.archiveMedicine(missing), 404, "medicine_not_found");
     });
 
+    test("MPG-2: a medicine not linked to the catalog has no leaflet; a missing one is not found", async () => {
+      const made = await client.createMedicine(medicine());
+      expect(await client.medicineInfo(made.id)).toEqual({
+        activeIngredient: null,
+        catalogCode: null,
+        leafletUrl: null,
+      });
+      await rejectsWith(client.medicineInfo(client.newId()), 404, "medicine_not_found");
+      await client.signOut();
+      await rejectsWith(client.medicineInfo(made.id), 401, "not_signed_in");
+    });
+
     test("a new account's day is empty with no time zone, and the first medicine sets it", async () => {
       expect(await client.day("2026-12-04")).toEqual({
         date: "2026-12-04",

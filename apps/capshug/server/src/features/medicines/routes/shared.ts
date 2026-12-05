@@ -25,6 +25,7 @@ import {
   subscriptionsContext,
   type SubscriptionsDependencies,
 } from "@quintal/subscriptions/server";
+import type { MedicineCatalog } from "../../../integrations/catalog/catalog.pure.ts";
 import type { PushSender } from "../../../integrations/push/messages.ts";
 import type { AchievementStore } from "../../achievements/domain.ts";
 import type { ImportStore } from "../../imports/domain.ts";
@@ -39,6 +40,7 @@ export interface MedicinesDependencies extends SubscriptionsDependencies, Signed
   achievements: AchievementStore<Badge>;
   imports: ImportStore<Badge>;
   push: PushSender;
+  catalog: MedicineCatalog;
   now: () => string;
   ai: AiContext;
 }

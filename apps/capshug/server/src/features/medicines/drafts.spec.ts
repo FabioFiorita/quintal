@@ -2,6 +2,7 @@ import { medicineDraftsSchema, type MedicineReading } from "@capshug/contracts";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { afterAll, beforeEach, expect, test } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
+import { losartanaInCatalog } from "../../integrations/catalog/local.pure.ts";
 import { draftInstructions, draftPhotoPrompt } from "./routes/draft-medicines.ts";
 
 const clock = { now: "2026-12-04T10:00:00.000Z" };
@@ -85,10 +86,58 @@ test("ADD-2: a typed sentence answers the expected draft", async () => {
       everyHours: null,
       courseDays: null,
       notes: null,
+      activeIngredient: null,
+      catalogCode: null,
     },
   ]);
   expect(server.ai.requests).toMatchObject([{ instructions: draftInstructions, prompt: sentence }]);
   expect(server.ai.requests[0]?.images).toBeUndefined();
+});
+
+test("ADD-12: a draft for Losartana Potássica 50 mg comes back with its active ingredient and catalog code", async () => {
+  const token = await signUp();
+  server.ai.answer({
+    medicines: [
+      read({ name: "Losartana Potássica" }),
+      read({ name: "Metformina", strength: "850 mg" }),
+    ],
+  });
+  const [losartana, metformina] = await draftsOf(
+    await draft(token, { text: "Losartana Potássica 50 mg e Metformina 850 mg" }),
+  );
+  expect(losartana).toMatchObject({
+    name: "Losartana Potássica",
+    strength: "50 mg",
+    activeIngredient: "losartana",
+    catalogCode: losartanaInCatalog.catalogCode,
+  });
+  expect(metformina).toMatchObject({
+    name: "Metformina",
+    activeIngredient: null,
+    catalogCode: null,
+  });
+  expect(server.catalog.searched).toEqual(["Losartana Potássica 50 mg", "Metformina 850 mg"]);
+});
+
+test("ADD-12: drafting still answers while the catalog is unreachable, without a match", async () => {
+  const token = await signUp();
+  server.catalog.unreachable = true;
+  server.ai.answer({ medicines: [read({ name: "Losartana Potássica" })] });
+  const [only] = await draftsOf(await draft(token, { text: "Losartana Potássica 50 mg" }));
+  expect(only).toMatchObject({
+    name: "Losartana Potássica",
+    times: ["08:00", "20:00"],
+    activeIngredient: null,
+    catalogCode: null,
+  });
+});
+
+test("ADD-12: a draft without a name isn't looked up in the catalog", async () => {
+  const token = await signUp();
+  server.ai.answer({ medicines: [read({ name: null })] });
+  const [only] = await draftsOf(await draft(token, { text: sentence }));
+  expect(only).toMatchObject({ name: null, activeIngredient: null, catalogCode: null });
+  expect(server.catalog.searched).toEqual([]);
 });
 
 test("ADD-1: a photo of the box answers a draft that passes the contract", async () => {
@@ -135,6 +184,8 @@ test("ADD-5: fields the AI couldn't read come back empty, and nothing is saved",
       everyHours: null,
       courseDays: null,
       notes: null,
+      activeIngredient: null,
+      catalogCode: null,
     },
   ]);
   expect(await server.rowsIn("medicines")).toBe(0);

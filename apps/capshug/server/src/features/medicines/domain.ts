@@ -1,3 +1,4 @@
+import type { MedicineCatalog } from "../../integrations/catalog/catalog.pure.ts";
 import { planAheadDays, planDoses, type DoseRecord, type PlanInput } from "../doses/plan.pure.ts";
 import type { DoseTiming, DoseWindows } from "../doses/status.pure.ts";
 import {
@@ -869,4 +870,48 @@ export async function deleteRefill(context: MedicinesContext, refillId: string) 
 export async function deleteMedicine(context: MedicinesContext, medicineId: string) {
   await ownedMedicine(context, medicineId);
   await context.store.deleteMedicine(medicineId);
+}
+
+export interface CatalogLink {
+  activeIngredient: string | null;
+  catalogCode: string | null;
+}
+
+export interface MedicineInfo extends CatalogLink {
+  leafletUrl: string | null;
+}
+
+interface DraftToMatch extends CatalogLink {
+  name: string | null;
+  strength: string | null;
+}
+
+export async function matchCatalog<Draft extends DraftToMatch>(
+  catalog: MedicineCatalog,
+  drafts: readonly Draft[],
+): Promise<Draft[]> {
+  return Promise.all(
+    drafts.map(async (draft) => {
+      if (draft.name === null) return draft;
+      const found = await catalog.match([draft.name, draft.strength ?? ""].join(" ").trim());
+      return found
+        ? { ...draft, activeIngredient: found.activeIngredient, catalogCode: found.catalogCode }
+        : draft;
+    }),
+  );
+}
+
+export async function readMedicineInfo(
+  context: MedicinesContext,
+  catalog: MedicineCatalog,
+  medicineId: string,
+): Promise<MedicineInfo> {
+  const { medicine } = await ownedMedicine(context, medicineId);
+  const leaflet =
+    medicine.catalogCode === null ? null : await catalog.leaflet(medicine.catalogCode);
+  return {
+    activeIngredient: medicine.activeIngredient ?? leaflet?.activeIngredient ?? null,
+    catalogCode: medicine.catalogCode,
+    leafletUrl: leaflet?.leafletUrl ?? null,
+  };
 }

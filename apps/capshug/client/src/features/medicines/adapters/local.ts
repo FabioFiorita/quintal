@@ -20,6 +20,7 @@ import {
   limits,
   medicineSchema,
   medicineDraftsSchema,
+  medicineInfoSchema,
   medicineReadingSchema,
   medicinesSchema,
   newMedicineDefaults,
@@ -69,6 +70,7 @@ import {
   archiveMedicine,
   awardAchievements,
   createDosesContext,
+  createLocalCatalog,
   createMedicine,
   deleteDoses,
   deleteMedicine,
@@ -80,10 +82,12 @@ import {
   legacyImportReceipt,
   listDevices,
   listMedicines,
+  matchCatalog,
   MedicinesError,
   pauseMedicine,
   readAchievements,
   readHistory,
+  readMedicineInfo,
   readReport,
   readReportPdf,
   readToday,
@@ -758,6 +762,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
   } = inMemoryDatabase(newId);
   const devicesContext = { reminders: deviceStore, accountId: localAccountId, now };
   const drafts = localDraftModel(now);
+  const catalog = createLocalCatalog();
   const context = createDosesContext({
     store: medicineStore,
     doses: doseStore,
@@ -812,11 +817,21 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     holdNext: controls.holdNext,
     failNext: controls.failNext,
     ai: drafts.controls,
+    catalog,
     async listMedicines(signal?: AbortSignal) {
       stopIfAborted(signal);
       await begin("listMedicines");
       stopIfAborted(signal);
       return checked(medicinesSchema, await refusing(() => listMedicines(context)));
+    },
+    async medicineInfo(medicineId: string, signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("medicineInfo");
+      stopIfAborted(signal);
+      return checked(
+        medicineInfoSchema,
+        await refusing(() => readMedicineInfo(context, catalog.catalog, medicineId)),
+      );
     },
     async createMedicine(input: CreateMedicine) {
       await beginChange("createMedicine");
@@ -831,7 +846,8 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     async draftMedicines(input: DraftMedicines) {
       await beginChange("draftMedicines");
       parse(draftMedicinesSchema, input);
-      return checked(medicineDraftsSchema, drafts.draft());
+      const { drafts: read } = drafts.draft();
+      return checked(medicineDraftsSchema, { drafts: await matchCatalog(catalog.catalog, read) });
     },
     async updateMedicine(medicineId: string, input: UpdateMedicine) {
       await beginChange("updateMedicine");
@@ -1017,6 +1033,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     holdNext(operation: Operation): () => void;
     failNext(operation: Operation, error: Error): void;
     ai: DraftModelControls;
+    catalog: { unreachable: boolean };
     requireAccount(): unknown;
     lastEmail: typeof account.lastEmail;
     openLink: (link: string) => Promise<void>;
