@@ -140,14 +140,18 @@ export function createDosesContext(parts: Omit<DosesContext, "syncDoses">): Dose
   return context;
 }
 
+function statesOf(states: MedicineState[], medicineIds: string[]) {
+  return states.filter(({ medicine }) => medicineIds.includes(medicine.id));
+}
+
 export async function syncDoses(context: DosesContext, medicineIds: string[]) {
   const now = context.now();
-  const states = await context.store.medicines(context.accountId, dosesSince(now));
-  const changes = planChanges(
-    states.filter(({ medicine }) => medicineIds.includes(medicine.id)),
-    now,
-  );
-  if (changes.length > 0) await context.doses.applyPlan(changes, now);
+  const since = dosesSince(now);
+  const states = statesOf(await context.store.medicines(context.accountId, since), medicineIds);
+  const changes = planChanges(states, now);
+  if (changes.length === 0) return states;
+  await context.doses.applyPlan(changes, now);
+  return statesOf(await context.store.medicines(context.accountId, since), medicineIds);
 }
 
 function doseOf(record: DoseRecord, context: DosesContext, now: string): Dose {
@@ -290,18 +294,13 @@ export async function readMedicineActivity(
 async function changesFor(
   context: DosesContext,
   doseIds: string[],
-  medicineIds: string[],
+  states: MedicineState[],
 ): Promise<DoseChanges> {
   const now = context.now();
-  const [records, states] = await Promise.all([
-    context.doses.dosesById(context.accountId, doseIds),
-    context.store.medicines(context.accountId, dosesSince(now)),
-  ]);
+  const records = await context.doses.dosesById(context.accountId, doseIds);
   return {
     doses: records.map((record) => doseOf(record, context, now)),
-    medicines: states
-      .filter(({ medicine }) => medicineIds.includes(medicine.id))
-      .map((state) => medicineOf(state, now)),
+    medicines: states.map((state) => medicineOf(state, now)),
   };
 }
 
@@ -318,20 +317,19 @@ async function loadAction(context: DosesContext, asked: DoseVersion[]) {
     const state = dose && stateOf.get(dose.medicineId);
     return dose && state ? [{ dose, state, version }] : [];
   });
-  return { now, doses, medicineIds: [...new Set(records.map(({ medicineId }) => medicineId))] };
+  const medicineIds = [...new Set(records.map(({ medicineId }) => medicineId))];
+  return { now, doses, medicineIds, states: statesOf(states, medicineIds) };
 }
 
 async function finish(
   context: DosesContext,
+  action: { medicineIds: string[]; states: MedicineState[] },
   writes: DoseWrite[],
   doseIds: string[],
-  medicineIds: string[],
 ) {
-  if (writes.length > 0) {
-    await context.doses.resolve(writes, context.now());
-    await syncDoses(context, medicineIds);
-  }
-  return changesFor(context, doseIds, medicineIds);
+  if (writes.length === 0) return changesFor(context, doseIds, action.states);
+  await context.doses.resolve(writes, context.now());
+  return changesFor(context, doseIds, await syncDoses(context, action.medicineIds));
 }
 
 function refuseChanged(dose: DoseRecord, version: number, from: DoseRecord["status"][]) {
@@ -355,7 +353,8 @@ export async function takeDoses(
   asked: DoseVersion[],
   takenAt: string | undefined,
 ): Promise<DoseChanges> {
-  const { now, doses, medicineIds } = await loadAction(context, asked);
+  const action = await loadAction(context, asked);
+  const { now, doses } = action;
   const at = takenAt !== undefined && takenAt < now ? takenAt : now;
   const stockLeft = new Map<string, number | null>();
   const writes: DoseWrite[] = [];
@@ -372,14 +371,15 @@ export async function takeDoses(
   }
   return finish(
     context,
+    action,
     writes,
     asked.map(({ id }) => id),
-    medicineIds,
   );
 }
 
 export async function skipDoses(context: DosesContext, asked: DoseVersion[]) {
-  const { now, doses, medicineIds } = await loadAction(context, asked);
+  const action = await loadAction(context, asked);
+  const { now, doses } = action;
   const writes: DoseWrite[] = [];
   for (const { dose, state, version } of doses) {
     if (dose.status === "skipped") continue;
@@ -389,14 +389,15 @@ export async function skipDoses(context: DosesContext, asked: DoseVersion[]) {
   }
   return finish(
     context,
+    action,
     writes,
     asked.map(({ id }) => id),
-    medicineIds,
   );
 }
 
 export async function snoozeDoses(context: DosesContext, asked: DoseVersion[], minutes: number) {
-  const { now, doses, medicineIds } = await loadAction(context, asked);
+  const action = await loadAction(context, asked);
+  const { now, doses } = action;
   const until = new Date(Date.parse(now) + minutes * 60_000).toISOString();
   const writes: DoseWrite[] = [];
   for (const { dose, state, version } of doses) {
@@ -407,14 +408,15 @@ export async function snoozeDoses(context: DosesContext, asked: DoseVersion[], m
   }
   return finish(
     context,
+    action,
     writes,
     asked.map(({ id }) => id),
-    medicineIds,
   );
 }
 
 export async function undoDoses(context: DosesContext, asked: DoseVersion[]) {
-  const { now, doses, medicineIds } = await loadAction(context, asked);
+  const action = await loadAction(context, asked);
+  const { now, doses } = action;
   const writes: DoseWrite[] = [];
   for (const { dose, version } of doses) {
     if (dose.status === "pending") continue;
@@ -427,9 +429,9 @@ export async function undoDoses(context: DosesContext, asked: DoseVersion[]) {
   }
   return finish(
     context,
+    action,
     writes,
     asked.map(({ id }) => id),
-    medicineIds,
   );
 }
 
@@ -457,9 +459,8 @@ export async function editDose(
   doseId: string,
   edit: DoseEdit,
 ): Promise<DoseChanges> {
-  const { now, doses, medicineIds } = await loadAction(context, [
-    { id: doseId, version: edit.version },
-  ]);
+  const action = await loadAction(context, [{ id: doseId, version: edit.version }]);
+  const { now, doses } = action;
   const [found] = doses;
   if (!found) throw new MedicinesError("dose_not_found");
   const { dose, state } = found;
@@ -482,20 +483,21 @@ export async function editDose(
     movementId: context.newId(),
     quantity: doseMovement(stock === null ? null : stock - ownMovement, amount),
   };
-  return finish(context, [write], [doseId], medicineIds);
+  return finish(context, action, [write], [doseId]);
 }
 
 export async function deleteDoses(context: DosesContext, asked: DoseVersion[]) {
-  const { doses, medicineIds } = await loadAction(context, asked);
+  const action = await loadAction(context, asked);
+  const { doses } = action;
   const writes = doses.map(({ dose, version }): DoseWrite => {
     if (dose.version !== version) throw new MedicinesError("dose_changed");
     return { kind: "remove", dose };
   });
   return finish(
     context,
+    action,
     writes,
     asked.map(({ id }) => id),
-    medicineIds,
   );
 }
 
@@ -514,7 +516,7 @@ export async function takeAsNeeded(
   const state = await context.store.medicine(context.accountId, medicineId, dosesSince(now));
   if (!state) throw new MedicinesError("medicine_not_found");
   const owner = await context.doses.doseAccount(input.id);
-  if (owner === context.accountId) return changesFor(context, [input.id], [medicineId]);
+  if (owner === context.accountId) return changesFor(context, [input.id], [state]);
   if (owner !== undefined) throw new MedicinesError("id_taken");
   if (!state.schedules.some(({ rule }) => rule.kind === "as_needed")) {
     throw new MedicinesError("medicine_not_as_needed");
@@ -543,6 +545,5 @@ export async function takeAsNeeded(
     doseMovement(stockOf(state), input.amount),
     now,
   );
-  await syncDoses(context, [medicineId]);
-  return changesFor(context, [input.id], [medicineId]);
+  return changesFor(context, [input.id], await syncDoses(context, [medicineId]));
 }
