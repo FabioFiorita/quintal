@@ -61,6 +61,10 @@ const rejected = {
     'import "@tanstack/ai-openai";',
     "packages/ai/src/server/tanstack.ts",
   ],
+  "server/src/features/medicines/gemini.ts": [
+    'import { createGeminiChat } from "@tanstack/ai-gemini";',
+    "packages/ai/src/server/tanstack.ts",
+  ],
   "server/src/features/medicines/draft.ts": [
     'import type { AnyTextAdapter } from "@tanstack/ai";',
     "packages/ai/src/server/tanstack.ts",
@@ -618,6 +622,10 @@ const rejectedInPackages = {
     "only web apps and sites (apps/*/web, apps/*/site)",
   ],
   "src/server/tanstack.ts": ['import "@tanstack/ai";', "packages/ai/src/server/tanstack.ts"],
+  "src/server/gemini.ts": [
+    'import { createGeminiChat } from "@tanstack/ai-gemini";',
+    "packages/ai/src/server/tanstack.ts",
+  ],
   "src/server/generate.ts": [
     'import type { AnyTextAdapter } from "@tanstack/ai";',
     "packages/ai/src/server/tanstack.ts",

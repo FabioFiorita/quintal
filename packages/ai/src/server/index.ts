@@ -17,4 +17,4 @@ export {
 export { generateForAccount, type AiContext, type AiModel, type AiRequest } from "./model.ts";
 export { aiUsageStore } from "./store.ts";
 export { aiUsage } from "./tables.ts";
-export { createTanStackModel } from "./tanstack.ts";
+export { createGeminiModel, createTanStackModel } from "./tanstack.ts";

@@ -1,6 +1,9 @@
 import { chat, type AnyTextAdapter } from "@tanstack/ai";
+import { createGeminiChat, type GeminiTextModel } from "@tanstack/ai-gemini";
 import { AiError } from "./domain.ts";
 import type { AiModel, AiRequest } from "./model.ts";
+
+export const geminiFlash = "gemini-3.8-flash" satisfies GeminiTextModel;
 
 function userMessage(request: AiRequest<unknown>) {
   return {
@@ -31,4 +34,14 @@ export function createTanStackModel(adapter: AnyTextAdapter): AiModel {
       }
     },
   };
+}
+
+const modelWithoutKey: AiModel = {
+  generate: () => Promise.reject(new AiError("ai_failed")),
+};
+
+export function createGeminiModel(apiKey: string | undefined): AiModel {
+  const key = apiKey?.trim();
+  if (!key) return modelWithoutKey;
+  return createTanStackModel(createGeminiChat(geminiFlash, key));
 }
