@@ -148,4 +148,42 @@ describe("Tastik's account route", () => {
     await expect.element(page.getByText("This change needs a connection.")).toBeVisible();
     expect(await client.listAssistants()).toHaveLength(1);
   });
+
+  test.each([
+    {
+      locale: "en",
+      headings: ["Help and feedback", "Legal"],
+      rows: {
+        "Rate Tastik": "https://apps.apple.com/app/id6459197048?action=write-review",
+        Support: "https://tastik.fabiofiorita.com/support",
+        Privacy: "https://tastik.fabiofiorita.com/privacy",
+        Terms: "https://tastik.fabiofiorita.com/terms",
+      },
+    },
+    {
+      locale: "pt-BR",
+      headings: ["Ajuda e opinião", "Informações legais"],
+      rows: {
+        "Avaliar o Tastik": "https://apps.apple.com/app/id6459197048?action=write-review",
+        Suporte: "https://tastik.fabiofiorita.com/pt-BR/support",
+        Privacidade: "https://tastik.fabiofiorita.com/pt-BR/privacy",
+        Termos: "https://tastik.fabiofiorita.com/pt-BR/terms",
+      },
+    },
+  ] as const)(
+    "SET-1 and SET-2: Rate Tastik, Support, Privacy and Terms open their pages ($locale)",
+    async ({ locale, headings, rows }) => {
+      const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+      await show(<AccountRoute />, { locale });
+      for (const heading of headings) {
+        await expect.element(page.getByRole("heading", { name: heading })).toBeVisible();
+      }
+      for (const [label, url] of Object.entries(rows)) {
+        await page.getByRole("button", { name: label, exact: true }).click();
+        expect(openURL).toHaveBeenLastCalledWith(url);
+      }
+      expect(openURL).toHaveBeenCalledTimes(4);
+      openURL.mockRestore();
+    },
+  );
 });

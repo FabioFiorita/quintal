@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import type { ExpoConfig } from "expo/config";
 import { backgroundColors, mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
 import { fontFamily } from "./src/ui/font.ts";
+import { appStoreUrl } from "./src/store-listing.ts";
 
 export const dictationPermissions = {
   microphonePermission: "Tastik listens while you dictate an item.",
@@ -35,7 +36,7 @@ const config: ExpoConfig = {
   backgroundColor: backgrounds.light,
   ios: {
     bundleIdentifier: appId,
-    appStoreUrl: "https://apps.apple.com/app/id6459197048",
+    appStoreUrl,
     supportsTablet: true,
     config: { usesNonExemptEncryption: false },
   },
