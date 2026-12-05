@@ -83,3 +83,27 @@ test("writes a change's answer or rollback only while the same account is signed
   settleCachedQuery(queryClient, listsKey, next, ["Next account"]);
   expect(queryClient.getQueryData(listsKey)).toEqual(["Next account"]);
 });
+
+test("a change stops loads of the data it changes and leaves loads under it running", async () => {
+  const queryClient = new QueryClient();
+  const listsKey = ["product", "lists"] as const;
+  const listKey = [...listsKey, "groceries"] as const;
+  queryClient.setQueryData(listsKey, ["Packing"]);
+  const lists = held();
+  const list = held();
+  const loads = Promise.allSettled([
+    queryClient.fetchQuery({
+      queryKey: listsKey,
+      queryFn: () => lists.promise.then(() => ["Old"]),
+    }),
+    queryClient.fetchQuery({
+      queryKey: listKey,
+      queryFn: () => list.promise.then(() => "Groceries"),
+    }),
+  ]);
+  await changeCachedQuery<string[]>(queryClient, listsKey, (names) => [...names, "Trip"]);
+  lists.release();
+  list.release();
+  expect((await loads)[1]).toEqual({ status: "fulfilled", value: "Groceries" });
+  expect(queryClient.getQueryData(listsKey)).toEqual(["Packing", "Trip"]);
+});

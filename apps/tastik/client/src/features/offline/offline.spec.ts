@@ -75,6 +75,9 @@ test("keeps a tick that was still sending when the app closed, and sends it agai
   await vi.waitFor(() => expect(reopened.isMutating()).toBe(0));
   stopReopened();
   expect((await client.getList(listId)).items).toMatchObject([{ id: itemId, done: true }]);
+  expect(reopened.getQueryState(listQueryOptions(client, listId).queryKey)?.isInvalidated).toBe(
+    true,
+  );
 });
 
 test("restores only what still matches the contracts", async () => {

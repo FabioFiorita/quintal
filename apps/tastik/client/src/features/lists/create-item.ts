@@ -4,12 +4,13 @@ import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
 import { sessionKey } from "../account/session.ts";
-import { counted, newItem } from "./items.ts";
+import { counted, newItem, withAddedItem } from "./items.ts";
 import {
   addItemChange,
   changeCachedList,
-  refreshAfterItemChange,
-  restoreCachedList,
+  isLastChangeToItem,
+  settleListChange,
+  undoListChange,
 } from "./keys.ts";
 
 export interface CreateItemVariables {
@@ -32,10 +33,13 @@ export function createItemMutationOptions(client: TastikClient) {
             }),
       );
     },
-    onError: (_error, { listId }, snapshot, { client: queryClient }) =>
-      restoreCachedList(queryClient, listId, snapshot),
-    onSettled: async (_item, _error, _variables, _snapshot, { client: queryClient }) =>
-      refreshAfterItemChange(queryClient),
+    onError: (_error, { listId }, before, { client: queryClient }) =>
+      undoListChange(queryClient, listId, before),
+    onSuccess: (added, { listId }, before, { client: queryClient }) => {
+      if (isLastChangeToItem(queryClient, listId, added.id)) {
+        settleListChange(queryClient, listId, before, (detail) => withAddedItem(detail, added));
+      }
+    },
   });
 }
 

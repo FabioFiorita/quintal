@@ -1,5 +1,5 @@
 import { limits, type ApiErrorCode, type ListKind } from "@tastik/contracts";
-import { onlineManager, QueryClient } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryObserver } from "@tanstack/react-query";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import { TastikApiError } from "../../../errors.ts";
@@ -1071,25 +1071,33 @@ export function testTastikClient(
       }
     });
 
-    test("refreshes the cached lists and list after adding an item", async () => {
+    test("writes an added item into the cached lists and list without loading them again", async () => {
       const queryClient = new QueryClient();
+      const stops: (() => void)[] = [];
       try {
         const list = await listOf("simple");
         const lists = listsQueryOptions(client);
         const detail = listQueryOptions(client, list.id);
-        await queryClient.fetchQuery(lists);
-        await queryClient.fetchQuery(detail);
-        const mutation = queryClient
+        stops.push(
+          new QueryObserver(queryClient, lists).subscribe(() => undefined),
+          new QueryObserver(queryClient, detail).subscribe(() => undefined),
+        );
+        await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+        const loads = [vi.spyOn(client, "getList"), vi.spyOn(client, "listLists")];
+        now = later;
+        const item = await queryClient
           .getMutationCache()
-          .build(queryClient, createItemMutationOptions(client));
-        const item = await mutation.execute({
-          listId: list.id,
-          item: { id: client.newId(), name: "Passport" },
+          .build(queryClient, createItemMutationOptions(client))
+          .execute({ listId: list.id, item: { id: client.newId(), name: "Passport" } });
+        for (const load of loads) expect(load).not.toHaveBeenCalled();
+        expect(queryClient.getQueryData(detail.queryKey)).toMatchObject({
+          items: [item],
+          itemCount: 1,
+          updatedAt: later,
         });
-        expect(queryClient.getQueryState(lists.queryKey)?.isInvalidated).toBe(true);
-        expect(queryClient.getQueryState(detail.queryKey)?.isInvalidated).toBe(true);
-        expect((await queryClient.fetchQuery(detail)).items).toEqual([item]);
+        expect(queryClient.getQueryData(lists.queryKey)).toEqual(await client.listLists());
       } finally {
+        for (const stop of stops) stop();
         queryClient.clear();
       }
     });

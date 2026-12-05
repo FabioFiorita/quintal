@@ -1,30 +1,66 @@
-import type { UpdateList } from "@tastik/contracts";
+import type { List, ListDetail, ListKind, UpdateList } from "@tastik/contracts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
-import { changeCachedList, listChange, listKey, refreshLists, restoreCachedList } from "./keys.ts";
+import { counted, withKind } from "./items.ts";
+import {
+  type CachedListChange,
+  changeCachedList,
+  isLastChangeTo,
+  listChange,
+  refreshListLater,
+  settleCachedList,
+  undoListChange,
+} from "./keys.ts";
 
 export interface UpdateListVariables {
   readonly listId: string;
   readonly changes: UpdateList;
 }
 
+function changedList<Entry extends List>(list: Entry, changes: UpdateList): Entry {
+  const defined = Object.entries(changes).filter(([, value]) => value !== undefined);
+  return { ...list, ...Object.fromEntries(defined) };
+}
+
+function convertedItems(detail: ListDetail, kind: ListKind | undefined): ListDetail {
+  if (kind === undefined || kind === detail.kind || kind === "multi") return detail;
+  return counted({ ...detail, items: detail.items.map((item) => withKind(item, kind)) });
+}
+
+function kindBefore(listId: string, before: CachedListChange | undefined) {
+  return (
+    before?.detail.previous?.kind ?? before?.lists.previous?.find(({ id }) => id === listId)?.kind
+  );
+}
+
 export function updateListMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...listChange,
     mutationFn: ({ listId, changes }: UpdateListVariables) => client.updateList(listId, changes),
-    onMutate: ({ listId, changes: { kind: _kind, ...settings } }, { client: queryClient }) =>
-      changeCachedList(queryClient, listId, (detail) => ({
-        ...detail,
-        ...Object.fromEntries(Object.entries(settings).filter(([, value]) => value !== undefined)),
-      })),
-    onError: (_error, { listId }, snapshot, { client: queryClient }) =>
-      restoreCachedList(queryClient, listId, snapshot),
-    onSettled: async (_list, _error, { listId, changes }, _snapshot, { client: queryClient }) => {
-      if (changes.kind !== undefined) {
-        await queryClient.invalidateQueries({ queryKey: listKey(listId) });
+    onMutate: ({ listId, changes }, { client: queryClient }) =>
+      changeCachedList(
+        queryClient,
+        listId,
+        (detail) => changedList(convertedItems(detail, changes.kind), changes),
+        (list) => changedList(list, changes),
+      ),
+    onError: (_error, { listId }, before, { client: queryClient }) =>
+      undoListChange(queryClient, listId, before),
+    onSuccess: (updated, { listId }, before, { client: queryClient }) => {
+      const last = isLastChangeTo(queryClient, listId);
+      if (last) {
+        settleCachedList(
+          queryClient,
+          listId,
+          before,
+          (detail) => ({ ...detail, ...updated }),
+          () => updated,
+        );
       }
-      await refreshLists(queryClient);
+      if (!last || kindBefore(listId, before) !== updated.kind) {
+        refreshListLater(queryClient, listId);
+      }
     },
   });
 }

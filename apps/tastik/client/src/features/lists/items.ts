@@ -222,6 +222,35 @@ export function newItem(
   return { ...item, version: 1 };
 }
 
+export function duplicatedItem(
+  source: Item,
+  id: string,
+  createdAt: string,
+  addedBy: string | null,
+): Item {
+  const copy = source.kind === "kanban" ? source : { ...source, done: false };
+  return { ...copy, id, addedBy, version: 1, createdAt, updatedAt: createdAt };
+}
+
+export function withAddedItem(detail: ListDetail, item: Item, afterId?: string): ListDetail {
+  if (detail.items.some((entry) => entry.id === item.id)) return withSavedItem(detail, item);
+  const after = detail.items.findIndex((entry) => entry.id === afterId);
+  const items =
+    after === -1
+      ? [...detail.items, item]
+      : [...detail.items.slice(0, after + 1), item, ...detail.items.slice(after + 1)];
+  return counted({ ...detail, items, updatedAt: item.updatedAt });
+}
+
+export function withSavedItem(detail: ListDetail, item: Item): ListDetail {
+  if (!detail.items.some((entry) => entry.id === item.id)) return detail;
+  return counted({
+    ...detail,
+    items: detail.items.map((entry) => (entry.id === item.id ? item : entry)),
+    updatedAt: item.updatedAt,
+  });
+}
+
 export function moved(items: readonly Item[], itemId: string, move: MoveItem): Item[] {
   const item = items.find((entry) => entry.id === itemId);
   if (!item) return [...items];

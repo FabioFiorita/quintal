@@ -3,7 +3,13 @@ import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
 import { bulkChanged, counted } from "./items.ts";
-import { changeCachedList, itemChange, refreshAfterItemChange, restoreCachedList } from "./keys.ts";
+import {
+  changeCachedList,
+  isLastChangeTo,
+  itemChange,
+  settleListChange,
+  undoListChange,
+} from "./keys.ts";
 
 export interface BulkItemsVariables {
   readonly listId: string;
@@ -18,10 +24,13 @@ export function bulkItemsMutationOptions(client: TastikClient) {
       changeCachedList(queryClient, listId, (detail) =>
         counted({ ...detail, items: bulkChanged(detail.items, change) }),
       ),
-    onError: (_error, { listId }, snapshot, { client: queryClient }) =>
-      restoreCachedList(queryClient, listId, snapshot),
-    onSettled: async (_detail, _error, _variables, _snapshot, { client: queryClient }) =>
-      refreshAfterItemChange(queryClient),
+    onError: (_error, { listId }, before, { client: queryClient }) =>
+      undoListChange(queryClient, listId, before),
+    onSuccess: (detail, { listId }, before, { client: queryClient }) => {
+      if (isLastChangeTo(queryClient, listId)) {
+        settleListChange(queryClient, listId, before, () => detail);
+      }
+    },
   });
 }
 
