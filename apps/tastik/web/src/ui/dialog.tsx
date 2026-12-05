@@ -28,7 +28,7 @@ export function DialogContent({
   return (
     <ShadcnDialogContent
       showCloseButton={false}
-      className={cn("rounded-lg overscroll-contain", className)}
+      className={cn("rounded-xl overscroll-contain", className)}
       {...props}
     >
       {children}

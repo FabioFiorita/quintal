@@ -338,6 +338,7 @@ function ItemForm({
         <FieldLabel htmlFor="item-notes">{t("editItem.notes")}</FieldLabel>
         <Textarea
           id="item-notes"
+          className="rounded-lg"
           value={draft.notes}
           maxLength={limits.notesLength}
           onChange={(event) => edit({ notes: event.currentTarget.value })}

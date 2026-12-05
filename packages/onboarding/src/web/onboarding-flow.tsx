@@ -255,7 +255,7 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
       noValidate
       onSubmit={submit}
       aria-label={words.title}
-      className="flex w-full max-w-xl flex-col gap-8 justify-self-center sm:min-h-[min(38rem,calc(100dvh-14rem))] sm:rounded-4xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10"
+      className="flex w-full max-w-xl flex-col gap-8 justify-self-center sm:min-h-[min(38rem,calc(100dvh-14rem))] sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10"
     >
       <StepBar
         position={journey.position}
