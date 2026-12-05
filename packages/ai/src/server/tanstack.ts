@@ -1,7 +1,9 @@
 import { chat, type AnyTextAdapter } from "@tanstack/ai";
 import { createGeminiChat, type GeminiTextModel } from "@tanstack/ai-gemini";
+import { z } from "zod";
 import { AiError } from "./domain.ts";
 import type { AiModel, AiRequest } from "./model.ts";
+import { withoutBounds } from "./wire-schema.pure.ts";
 
 export const geminiFlash = "gemini-3.8-flash" satisfies GeminiTextModel;
 
@@ -22,13 +24,16 @@ export function createTanStackModel(adapter: AnyTextAdapter): AiModel {
   return {
     async generate(request) {
       try {
-        return await chat({
+        const output = await chat({
           adapter,
           threadId: crypto.randomUUID(),
           systemPrompts: [request.instructions],
           messages: [userMessage(request)],
-          outputSchema: request.schema,
+          outputSchema: withoutBounds(
+            z.toJSONSchema(request.schema, { target: "draft-07", io: "input" }),
+          ),
         });
+        return request.schema.parse(output);
       } catch (cause) {
         throw new AiError("ai_failed", { cause });
       }
