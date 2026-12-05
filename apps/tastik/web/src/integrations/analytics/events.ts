@@ -1,5 +1,5 @@
 import { onboardingEventSchemas, type OnboardingEvent } from "@quintal/onboarding/contracts";
-import { listKinds } from "@tastik/contracts";
+import { assistantScopes, listKinds } from "@tastik/contracts";
 import { locales } from "@tastik/i18n/locales";
 import { z } from "zod";
 import { screens } from "../../screens.ts";
@@ -11,6 +11,8 @@ export const eventSchemas = {
   purchase_started: z.object({ period: z.enum(planPeriods) }),
   purchase_completed: z.object({ period: z.enum(planPeriods), free_trial: z.boolean() }),
   subscription_checked: z.object({ active: z.boolean() }),
+  assistant_connected: z.object({ scope: z.enum(assistantScopes) }),
+  assistant_disconnected: z.object({}),
   ...onboardingEventSchemas,
 };
 
@@ -27,6 +29,8 @@ export interface Analytics {
   purchaseStarted(properties: Events["purchase_started"]): void;
   purchaseCompleted(properties: Events["purchase_completed"]): void;
   subscriptionChecked(properties: Events["subscription_checked"]): void;
+  assistantConnected(properties: Events["assistant_connected"]): void;
+  assistantDisconnected(): void;
   onboarding(event: OnboardingEvent): void;
 }
 
@@ -47,6 +51,8 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
     purchaseStarted: (properties) => emit("purchase_started", properties),
     purchaseCompleted: (properties) => emit("purchase_completed", properties),
     subscriptionChecked: (properties) => emit("subscription_checked", properties),
+    assistantConnected: (properties) => emit("assistant_connected", properties),
+    assistantDisconnected: () => emit("assistant_disconnected", {}),
     onboarding: ({ event, properties }) => emit(event, properties as never),
   };
 }

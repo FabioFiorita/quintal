@@ -12,6 +12,7 @@ export const screens = [
   "lists",
   "list",
   "account",
+  "connect",
   "not_found",
 ] as const;
 export type Screen = (typeof screens)[number];

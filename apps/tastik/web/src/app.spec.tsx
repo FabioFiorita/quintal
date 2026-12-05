@@ -45,7 +45,12 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
     const router = createTastikRouter(
       integrations,
       locale,
-      { client, queryClient, onboarding: onboardingOnDevice(memoryStorage(), tastikOnboarding) },
+      {
+        client,
+        queryClient,
+        onboarding: onboardingOnDevice(memoryStorage(), tastikOnboarding),
+        leave: () => undefined,
+      },
       createMemoryHistory({ initialEntries: [path] }),
     );
     root.render(
