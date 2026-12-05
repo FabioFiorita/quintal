@@ -46,18 +46,18 @@ export function DayBar({
       <View className="flex-1">
         <DateField label={t("history.day")} hideLabel value={date} onChange={onChange} />
       </View>
-      {past ? (
-        <>
-          <DayStep
-            label={t("history.nextDay")}
-            earlier={false}
-            onPress={() => onChange(addDays(date, 1))}
-          />
-          <Button kind="secondary" label={t("history.today")} onPress={() => onChange(today)} />
-        </>
-      ) : (
-        <View className="size-10" />
-      )}
+      <View
+        aria-hidden={!past}
+        pointerEvents={past ? "auto" : "none"}
+        className={`flex-row items-center gap-2 ${past ? "" : "opacity-0"}`}
+      >
+        <DayStep
+          label={t("history.nextDay")}
+          earlier={false}
+          onPress={() => onChange(addDays(date, 1))}
+        />
+        <Button kind="secondary" label={t("history.today")} onPress={() => onChange(today)} />
+      </View>
     </View>
   );
 }

@@ -14,6 +14,7 @@ interface Accessible {
   accessibilityLabel?: string;
   accessibilityState?: { disabled?: boolean; checked?: boolean; selected?: boolean };
   accessibilityValue?: { text?: string };
+  "aria-hidden"?: boolean;
   children?: ReactNode;
 }
 
@@ -32,6 +33,7 @@ function accessible({
   accessibilityLabel,
   accessibilityState,
   accessibilityValue,
+  "aria-hidden": hidden,
 }: Accessible) {
   return {
     role: accessibilityRole ? domRoles[accessibilityRole] : undefined,
@@ -40,6 +42,7 @@ function accessible({
     "aria-checked": accessibilityState?.checked,
     "aria-selected": accessibilityState?.selected,
     "aria-valuetext": accessibilityValue?.text,
+    "aria-hidden": hidden || undefined,
   };
 }
 
