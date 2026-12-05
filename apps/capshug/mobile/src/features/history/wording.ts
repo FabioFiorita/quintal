@@ -4,7 +4,7 @@ import { formatPrice } from "../medicines/amounts.ts";
 import { quantityText } from "../medicines/wording.ts";
 import { doneText, doseDetail, dueTime, type Clock } from "../today/wording.ts";
 
-function doseStatusText(t: Translate, clock: Clock, dose: Dose) {
+export function doseStatusText(t: Translate, clock: Clock, dose: Dose) {
   const time = dueTime(clock, dose);
   switch (dose.status) {
     case "pending":

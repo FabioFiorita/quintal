@@ -11,6 +11,10 @@ if (import.meta.main) {
     scheme: "capshug-dev",
     serialVariable: "CAPSHUG_MOBILE_SERIAL",
     features: new URL("features.ts", mobile),
-    logs: { analytics: "CAPSHUG_ANALYTICS ", errors: "CAPSHUG_ERROR " },
+    logs: {
+      analytics: "CAPSHUG_ANALYTICS ",
+      errors: "CAPSHUG_ERROR ",
+      reviewPrompts: "CAPSHUG_REVIEW_REQUESTED ",
+    },
   }).run(process.argv.slice(2));
 }

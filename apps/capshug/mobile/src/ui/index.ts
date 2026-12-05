@@ -17,6 +17,7 @@ export {
   TextLink,
   useRenderAgainAt,
   useReportOnce,
+  useSavedChanges,
   useStackOptions,
   useWhenReady,
   Choice,

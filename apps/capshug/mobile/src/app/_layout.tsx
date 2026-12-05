@@ -17,6 +17,7 @@ import { problemMessage } from "../features/account/problems.ts";
 import { entry } from "../features/paywall/entry.ts";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
+import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { startClient } from "../server.ts";
@@ -228,6 +229,7 @@ function Starting() {
 export default function RootLayout() {
   return (
     <Providers>
+      <AskForReview />
       <Suspense fallback={<Starting />}>
         <Navigator />
       </Suspense>

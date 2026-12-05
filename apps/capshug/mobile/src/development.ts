@@ -2,6 +2,8 @@ import { createAnalytics } from "./integrations/analytics/events.ts";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
+import type { StoreReview } from "@quintal/integrations/review";
+import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
 import type { CapshugClient } from "@capshug/client";
 import { createLocalCapshugClient, type LocalCapshugClient } from "@capshug/client/local";
@@ -29,7 +31,7 @@ export function developmentDevTools(firstRun: FirstRun) {
 
 export function developmentIntegrations(): Omit<
   Integrations,
-  "sharing" | "purchases" | "firstRun"
+  "sharing" | "purchases" | "firstRun" | "reviewPrompt"
 > {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`CAPSHUG_ANALYTICS ${JSON.stringify(entry)}`),
@@ -44,6 +46,17 @@ export function developmentIntegrations(): Omit<
   photos.willPick("library", ...samplePhotos);
   const { notifications } = createLocalNotifications();
   return { analytics, reporting, speech, photos: photos.photos, notifications };
+}
+
+export function developmentStoreReview(): StoreReview {
+  const store = createLocalStoreReview();
+  return {
+    isAvailable: () => store.review.isAvailable(),
+    async requestReview() {
+      await store.review.requestReview();
+      console.info(`CAPSHUG_REVIEW_REQUESTED ${JSON.stringify({ requests: store.requests() })}`);
+    },
+  };
 }
 
 const samplesStartedHoursAgo = 12;

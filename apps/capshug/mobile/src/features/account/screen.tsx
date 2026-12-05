@@ -9,9 +9,10 @@ import {
   useTurnOffTwoFactor,
 } from "@capshug/client";
 import { useRouter } from "expo-router";
-import { View } from "react-native";
+import { Linking, View } from "react-native";
 import { Button, Text, useLanguage } from "../../ui/index.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
+import { writeReviewUrl } from "../../store-listing.ts";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useSignOutEverywhereHere, useSignOutHere } from "../reminders/device.ts";
 import { RemindersSection } from "../reminders/settings.tsx";
@@ -28,6 +29,17 @@ function ArchivedMedicinesRow() {
         archived > 0 ? t("archived.titleWithNumber", { number: archived }) : t("archived.title")
       }
       onPress={() => router.push("/archived-medicines")}
+    />
+  );
+}
+
+function RateRow() {
+  const { t } = useLanguage();
+  return (
+    <Button
+      kind="secondary"
+      label={t("account.rate")}
+      onPress={() => void Linking.openURL(writeReviewUrl)}
     />
   );
 }
@@ -65,6 +77,7 @@ export function AccountScreen() {
         <>
           <SubscriptionRow subscription={subscription} />
           <ArchivedMedicinesRow />
+          <RateRow />
           <RemindersSection />
         </>
       }

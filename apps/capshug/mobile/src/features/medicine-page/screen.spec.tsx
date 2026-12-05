@@ -1,7 +1,7 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine } from "@capshug/contracts";
 import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
-import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { onlineManager } from "@tanstack/react-query";
 import { Linking } from "react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -85,6 +85,17 @@ async function seeded(client: LocalCapshugClient) {
 }
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
+const section = (name: string) =>
+  page.getByRole("heading", { name, exact: true }).element().parentElement!;
+const rowsIn = (name: string) =>
+  Array.from(section(name).querySelectorAll('[role="button"]'), (row) =>
+    row.getAttribute("aria-label"),
+  );
+
+async function recordOn(client: LocalCapshugClient, date: string, kind: "doses" | "refills") {
+  const history = await client.history(date);
+  return history[kind].filter(({ medicineId }) => medicineId === losartanaId).map(({ id }) => id);
+}
 const chart = (name: string) => page.getByRole("img", { name, exact: true });
 const sheet = () => page.getByRole("dialog");
 
@@ -135,7 +146,12 @@ describe("Capshug's medicine page", () => {
       .element(chart(`Losartana Potássica: ${price("en", 3000)}`))
       .not.toBeInTheDocument();
     expect(page.getByText("Nov 5", { exact: true }).elements()).toHaveLength(2);
-    expect(page.getByText("Dec 4", { exact: true }).elements()).toHaveLength(2);
+    expect(
+      page
+        .getByText("Dec 4", { exact: true })
+        .elements()
+        .filter((label) => !label.closest('[role="button"]')),
+    ).toHaveLength(2);
   });
 
   test("MPG-2: Leaflet on Anvisa opens the medicine's official leaflet", async () => {
@@ -269,5 +285,104 @@ describe("Capshug's medicine page", () => {
     await expect
       .element(chart("7 on time, 1 late, 1 missed, 0 skipped. 78% on time"))
       .toBeVisible();
+  });
+
+  test("MPG-1: the last 7 doses and the refills read newest first, and each opens its edit screen", async () => {
+    const { client } = await show(<MedicinePageScreen medicineId={losartanaId} />, {
+      timeZone: () => timeZone,
+      before: seeded,
+    });
+    await expect.element(page.getByRole("heading", { name: "Recent doses" })).toBeVisible();
+    expect(rowsIn("Recent doses")).toEqual([
+      "Dec 4, Taken at 8:00 AM",
+      "Dec 3, Taken at 8:00 AM",
+      "Dec 2, Taken at 8:00 AM",
+      "Dec 1, Taken late, at 9:00 AM",
+      "Nov 30, Missed, due at 8:00 AM",
+      "Nov 29, Taken at 8:05 AM",
+      "Nov 28, Taken at 8:05 AM",
+    ]);
+    expect(rowsIn("Recent refills")).toEqual([`Dec 2, Bought 30 · ${price("en", 3000)}`]);
+
+    await button("Dec 1, Taken late, at 9:00 AM").click();
+    await button(`Dec 2, Bought 30 · ${price("en", 3000)}`).click();
+    const [dose] = await recordOn(client, "2026-12-01", "doses");
+    const [refill] = await recordOn(client, "2026-12-02", "refills");
+    expect(routerNavigations()).toEqual([
+      `/history/2026-12-01/doses/${dose}`,
+      `/history/2026-12-02/refills/${refill}`,
+    ]);
+  });
+
+  test("MPG-1 in Portuguese: the recent doses and refills read in Portuguese", async () => {
+    setUses24hourClock(true);
+    await show(<MedicinePageScreen medicineId={losartanaId} />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: seeded,
+    });
+    await expect.element(page.getByRole("heading", { name: "Doses recentes" })).toBeVisible();
+    const doses = rowsIn("Doses recentes");
+    expect(doses).toHaveLength(7);
+    expect(doses).toContain("30 de nov., Não tomado, era às 08:00");
+    expect(rowsIn("Reposições recentes")).toEqual([
+      `2 de dez., Compra de 30 · ${price("pt-BR", 3000)}`,
+    ]);
+  });
+
+  test("MPG-1: with nothing taken or bought yet, the page leaves out recent doses and refills", async () => {
+    await show(<MedicinePageScreen medicineId={losartanaId} />, {
+      before: (client) => losartana(client),
+    });
+    await expect.element(page.getByRole("heading", { name: "Last 30 days" })).toBeVisible();
+    await expect.element(page.getByText("Recent doses")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Recent refills")).not.toBeInTheDocument();
+  });
+
+  test("MPG-1: when recent doses and refills fail to load, Try again brings them back", async () => {
+    await show(<MedicinePageScreen medicineId={losartanaId} />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await seeded(client);
+        client.failNext("medicineActivity", new Error("connection reset"));
+      },
+    });
+    await expect.element(page.getByText("Recent doses and refills didn't load.")).toBeVisible();
+    await expect.element(page.getByText("Keep away from heat")).toBeVisible();
+    await button("Try again").click();
+    await expect.element(button("Dec 4, Taken at 8:00 AM")).toBeVisible();
+  });
+
+  test("MPG-1: offline before they load, recent doses and refills say they come back online", async () => {
+    let release = () => {};
+    await show(<MedicinePageScreen medicineId={losartanaId} />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await seeded(client);
+        release = client.holdNext("medicineActivity");
+      },
+    });
+    await expect.element(page.getByText("Keep away from heat")).toBeVisible();
+    onlineManager.setOnline(false);
+    await expect
+      .element(page.getByText("Your recent doses and refills show up when you're back online."))
+      .toBeVisible();
+    release();
+    onlineManager.setOnline(true);
+    await expect.element(button("Dec 4, Taken at 8:00 AM")).toBeVisible();
+  });
+
+  test("SUB-12: after the subscription ends, a recent dose or refill opens the paywall", async () => {
+    await show(<MedicinePageScreen medicineId={losartanaId} />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await seeded(client);
+        client.lapse();
+      },
+    });
+    forgetRouterNavigations();
+    await button("Dec 4, Taken at 8:00 AM").click();
+    await button(`Dec 2, Bought 30 · ${price("en", 3000)}`).click();
+    expect(routerNavigations()).toEqual(["/subscribe", "/subscribe"]);
   });
 });
