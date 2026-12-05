@@ -8,7 +8,7 @@
   "placement": { "mode": "smart" },
   "triggers": { "crons": ["* * * * *", "0 6 * * *"] },
   "vars": { "ORIGIN": "http://localhost:8787" },
-  "secrets": { "required": ["BETTER_AUTH_SECRET", "RESEND_API_KEY"] },
+  "secrets": { "required": ["BETTER_AUTH_SECRET", "RESEND_API_KEY", "GEMINI_API_KEY"] },
   "ratelimits": [
     { "name": "AUTH_ATTEMPTS", "namespace_id": "3001", "simple": { "limit": 10, "period": 60 } },
     { "name": "CHANGES", "namespace_id": "3002", "simple": { "limit": 60, "period": 60 } },
@@ -26,7 +26,7 @@
       "routes": [{ "pattern": "dev.capshug.fabiofiorita.com", "custom_domain": true }],
       "triggers": { "crons": ["* * * * *", "0 6 * * *"] },
       "vars": { "ORIGIN": "https://dev.capshug.fabiofiorita.com" },
-      "secrets": { "required": ["BETTER_AUTH_SECRET", "RESEND_API_KEY"] },
+      "secrets": { "required": ["BETTER_AUTH_SECRET", "RESEND_API_KEY", "GEMINI_API_KEY"] },
       "ratelimits": [
         {
           "name": "AUTH_ATTEMPTS",

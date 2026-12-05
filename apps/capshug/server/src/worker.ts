@@ -1,5 +1,5 @@
 import { limits } from "@capshug/contracts";
-import { AiError, aiUsageStore, type AiModel } from "@quintal/ai/server";
+import { aiUsageStore, createGeminiModel } from "@quintal/ai/server";
 import { rateLimits } from "@quintal/api/server";
 import { accountStore } from "@quintal/auth/server";
 import {
@@ -22,10 +22,6 @@ import { expoPush } from "./integrations/push/expo.ts";
 import { runCron } from "./jobs.ts";
 
 const app = createApp();
-
-const noModelChosen: AiModel = {
-  generate: () => Promise.reject(new AiError("ai_failed")),
-};
 
 const noRevenueCatProjectYet: RevenueCat = {
   entitlement: notProvisioned,
@@ -62,7 +58,7 @@ export default {
       catalog: anvisaCatalog(anvisaCatalogStore(env.DB)),
       now,
       ai: {
-        model: noModelChosen,
+        model: createGeminiModel(env.GEMINI_API_KEY),
         usage: aiUsageStore(env.DB),
         monthlyLimit: limits.aiDraftsPerMonth,
         now,
