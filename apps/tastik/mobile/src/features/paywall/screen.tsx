@@ -1,9 +1,14 @@
 import { StorePaywall, type PaywallText } from "@quintal/subscriptions/mobile";
-import { purchasesUserId, useRefreshSubscription, useSession } from "@tastik/client";
+import {
+  purchasesUserId,
+  useRefreshSubscription,
+  useSession,
+  useSubscription,
+} from "@tastik/client";
 import { Stack, useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import type { PlanChoice } from "../../integrations/purchases/plans.ts";
-import { ErrorState, IconButton, Loading, useLanguage } from "../../ui/index.ts";
+import { ErrorState, IconButton, Loading, useLanguage, useWhenReady } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
 
 const wording = {
@@ -19,16 +24,22 @@ export function PaywallScreen() {
   const { analytics, purchases } = useIntegrations();
   const session = useSession().data;
   const check = useRefreshSubscription();
+  const subscribed = useSubscription().data?.active === true;
+  useWhenReady(subscribed ? "subscribed" : undefined, () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  });
   const header = (
     <Stack.Screen
       options={{
-        headerLeft: () => (
-          <IconButton
-            icon="account"
-            label={t("account.title")}
-            onPress={() => router.push("/account")}
-          />
-        ),
+        headerLeft: ({ canGoBack }) =>
+          canGoBack ? null : (
+            <IconButton
+              icon="account"
+              label={t("account.title")}
+              onPress={() => router.push("/account")}
+            />
+          ),
       }}
     />
   );

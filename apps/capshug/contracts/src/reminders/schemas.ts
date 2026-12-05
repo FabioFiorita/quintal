@@ -93,6 +93,16 @@ export const pushDataSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("reminders_stopped") }),
 ]);
 
+export const reminderPreferencesSchema = z.object({
+  lowStockAlerts: z
+    .boolean()
+    .describe(
+      "Whether the daily 10:00 reminder about medicines running low is sent. On until the person turns it off.",
+    ),
+});
+
+export const updateReminderPreferencesSchema = reminderPreferencesSchema.partial();
+
 export const doseCategory = "dose";
 
 export type RegisterDevice = z.input<typeof registerDeviceSchema>;
@@ -101,3 +111,5 @@ export type Devices = z.infer<typeof devicesSchema>;
 export type AlarmCoverage = z.input<typeof alarmCoverageSchema>;
 export type SnoozeDoses = z.input<typeof snoozeDosesSchema>;
 export type PushData = z.infer<typeof pushDataSchema>;
+export type ReminderPreferences = z.infer<typeof reminderPreferencesSchema>;
+export type UpdateReminderPreferences = z.input<typeof updateReminderPreferencesSchema>;

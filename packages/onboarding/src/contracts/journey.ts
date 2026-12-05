@@ -1,12 +1,11 @@
+import { onboardingEvent, type OnboardingEvent } from "./events.ts";
 import {
   answerProblem,
-  onboardingEvent,
   type AnswerProblem,
   type Answers,
-  type OnboardingEvent,
   type OnboardingFlow,
   type OnboardingStep,
-} from "../contracts/index.ts";
+} from "./flow.ts";
 
 export interface Journey {
   readonly position: number;
@@ -32,8 +31,11 @@ export function stepAt(flow: OnboardingFlow, position: number): OnboardingStep {
   return step;
 }
 
-export function started(flow: OnboardingFlow): OnboardingEvent {
-  return onboardingEvent("onboarding_started", { flow: flow.id, step_count: flow.steps.length });
+export function opened(flow: OnboardingFlow): readonly OnboardingEvent[] {
+  return [
+    onboardingEvent("onboarding_started", { flow: flow.id, step_count: flow.steps.length }),
+    viewed(flow, 0),
+  ];
 }
 
 export function viewed(flow: OnboardingFlow, position: number): OnboardingEvent {
@@ -72,9 +74,10 @@ export function next(flow: OnboardingFlow, journey: Journey, now: number): Move 
     }
     events.push(onboardingEvent("onboarding_question_answered", { flow: flow.id, step: step.id }));
   }
+  const position = journey.position + 1;
   return {
-    journey: { ...journey, position: journey.position + 1, enteredAt: now, problem: undefined },
-    events,
+    journey: { ...journey, position, enteredAt: now, problem: undefined },
+    events: [...events, viewed(flow, position)],
   };
 }
 
@@ -90,23 +93,38 @@ export function canGoBack(flow: OnboardingFlow, journey: Journey) {
   return previousPosition(flow, journey) !== undefined;
 }
 
-export function back(flow: OnboardingFlow, journey: Journey, now: number): Journey {
+export function back(flow: OnboardingFlow, journey: Journey, now: number): Move {
   const position = previousPosition(flow, journey);
-  if (position === undefined) return journey;
-  return { ...journey, position, enteredAt: now, problem: undefined };
+  if (position === undefined) return { journey, events: [] };
+  return {
+    journey: { ...journey, position, enteredAt: now, problem: undefined },
+    events: [viewed(flow, position)],
+  };
 }
 
 export function skip(flow: OnboardingFlow, journey: Journey, now: number): Move {
   const step = stepAt(flow, journey.position);
   if (!flow.skippable || step.kind === "paywall") return { journey, events: [] };
+  const paywall = flow.steps.length - 1;
   return {
-    journey: { ...journey, position: flow.steps.length - 1, enteredAt: now, problem: undefined },
+    journey: { ...journey, position: paywall, enteredAt: now, problem: undefined },
     events: [
       onboardingEvent("onboarding_skipped", {
         flow: flow.id,
         step: step.id,
         position: journey.position + 1,
       }),
+      viewed(flow, paywall),
     ],
+  };
+}
+
+export function progressSchedule(milliseconds: number, lines: number, from: number) {
+  const count = Math.max(lines, 1);
+  const every = milliseconds / count;
+  return {
+    count,
+    ticksAt: (now: number) => Math.min(count, Math.max(0, Math.floor((now - from) / every))),
+    nextAt: (ticks: number) => (ticks < count ? from + (ticks + 1) * every : null),
   };
 }

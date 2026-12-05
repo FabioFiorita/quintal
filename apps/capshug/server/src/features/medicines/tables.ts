@@ -38,6 +38,7 @@ export const people = sqliteTable(
     updatedAt: text("updated_at").notNull(),
     nextPlanAt: text("next_plan_at").notNull().default(planNow),
     nextDailyNoticeAt: text("next_daily_notice_at").notNull().default(planNow),
+    lowStockAlerts: integer("low_stock_alerts", { mode: "boolean" }).notNull().default(true),
   },
   (table) => [
     index("people_account").on(table.accountId),

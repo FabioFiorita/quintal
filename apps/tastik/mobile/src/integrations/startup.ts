@@ -1,4 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { onboardingOnDevice, type OnboardingOnDevice } from "@quintal/onboarding/client";
+import { tastikOnboarding } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
@@ -24,6 +26,7 @@ export interface Integrations {
   files: DeviceFiles;
   purchases: Purchases;
   speech: SpeechRecognition;
+  onboarding: OnboardingOnDevice;
 }
 
 function development() {
@@ -64,6 +67,7 @@ export function startIntegrations(locale: Locale): Integrations {
       ...development().developmentIntegrations(),
       files: createExpoFiles(),
       purchases: startPurchases(locale),
+      onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
     };
   }
   if (process.env.EXPO_PUBLIC_TASTIK_INTEGRATIONS === "development") {
@@ -73,6 +77,7 @@ export function startIntegrations(locale: Locale): Integrations {
       files: createExpoFiles(),
       purchases: startPurchases(locale),
       speech: createExpoSpeech(),
+      onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
     };
   }
   if (!key) {
@@ -90,5 +95,6 @@ export function startIntegrations(locale: Locale): Integrations {
     files: createExpoFiles(),
     purchases: startPurchases(locale),
     speech: createExpoSpeech(),
+    onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
   };
 }

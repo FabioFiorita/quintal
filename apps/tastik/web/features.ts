@@ -8,10 +8,12 @@ const pages = {
   sign_up: { path: "/app/sign-up", heading: "signUp.title" },
   forgot_password: { path: "/app/forgot-password", heading: "forgot.title" },
   reset_password: { path: "/app/reset-password?token=<token>", heading: "reset.title" },
+  onboarding: { path: "/app/welcome", heading: "onboarding.promise.title" },
   paywall: { path: "/app/subscribe", heading: "paywall.title" },
   lists: { path: "/app/", heading: "lists.title" },
   list: { path: "/app/lists/<id>", heading: "list.back" },
   account: { path: "/app/account", heading: "account.title" },
+  connect: { path: "/app/connect?<oauth request>", heading: "connect.title" },
   not_found: { path: "/app/nowhere", heading: "app.notFound" },
 } as const satisfies Record<(typeof screens)[number], { path: string; heading: TranslationKey }>;
 

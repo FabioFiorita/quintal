@@ -1,4 +1,4 @@
-import { MedicinesError } from "../medicines/domain.ts";
+import { MedicinesError, selfPerson, type SelfPersonContext } from "../medicines/domain.ts";
 import type { Delivery, DueNotice, NoticeMove, ReminderDevice } from "./notices.pure.ts";
 
 export interface PersonForDailyNotice {
@@ -6,6 +6,7 @@ export interface PersonForDailyNotice {
   accountId: string;
   timeZone: string;
   hasDevices: boolean;
+  lowStockAlerts: boolean;
 }
 
 export interface ReminderStore {
@@ -23,6 +24,8 @@ export interface ReminderStore {
   forgetDeliveriesBefore(before: string): Promise<void>;
   peopleForDailyNotices(now: string, limit: number): Promise<PersonForDailyNotice[]>;
   setNextDailyNotices(next: { personId: string; at: string }[]): Promise<void>;
+  lowStockAlerts(accountId: string): Promise<boolean | undefined>;
+  setLowStockAlerts(accountId: string, on: boolean): Promise<void>;
 }
 
 export type DeviceStore = Pick<
@@ -91,4 +94,33 @@ export async function reportAlarms(context: DevicesContext, deviceId: string, do
     ...new Set(doseIds),
   ]);
   if (!covered) throw new MedicinesError("device_not_found");
+}
+
+export interface ReminderPreferences {
+  lowStockAlerts: boolean;
+}
+
+export type PreferenceStore = Pick<ReminderStore, "lowStockAlerts" | "setLowStockAlerts">;
+
+export interface PreferencesContext extends SelfPersonContext {
+  reminders: PreferenceStore;
+}
+
+export async function reminderPreferences(
+  context: PreferencesContext,
+): Promise<ReminderPreferences> {
+  const lowStockAlerts = await context.reminders.lowStockAlerts(context.accountId);
+  return { lowStockAlerts: lowStockAlerts ?? true };
+}
+
+export async function updateReminderPreferences(
+  context: PreferencesContext,
+  input: Partial<ReminderPreferences>,
+  timeZone: string | undefined,
+): Promise<ReminderPreferences> {
+  if (input.lowStockAlerts !== undefined) {
+    await selfPerson(context, timeZone);
+    await context.reminders.setLowStockAlerts(context.accountId, input.lowStockAlerts);
+  }
+  return reminderPreferences(context);
 }

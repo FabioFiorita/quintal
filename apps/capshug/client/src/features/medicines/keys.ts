@@ -1,6 +1,7 @@
 import type { Medicine, Medicines } from "@capshug/contracts";
 import { refreshAfterLastChange, settleCachedQuery, type CachedChange } from "@quintal/api/client";
 import type { QueryClient } from "@tanstack/react-query";
+import { achievementsKey } from "../achievements/keys.ts";
 import { daysKey } from "../doses/keys.ts";
 import { historiesKey } from "../history/keys.ts";
 import { reportsKey } from "../reports/keys.ts";
@@ -49,6 +50,7 @@ export function refreshMedicinesAndDays(queryClient: QueryClient) {
     queryClient.invalidateQueries({ queryKey: daysKey }),
     queryClient.invalidateQueries({ queryKey: historiesKey }),
     queryClient.invalidateQueries({ queryKey: reportsKey }),
+    queryClient.invalidateQueries({ queryKey: achievementsKey }),
   ]);
 }
 

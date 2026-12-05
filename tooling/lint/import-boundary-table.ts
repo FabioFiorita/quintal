@@ -73,6 +73,22 @@ export const importBoundaries: readonly Boundary[] = [
       "@quintal/integrations/speech/web wraps the browser's speech recognition, so only web apps (apps/*/web, which the desktop app also shows) import it. Phone apps use @quintal/integrations/speech/mobile, and everything else takes the SpeechRecognition type from @quintal/integrations/speech.",
   },
   {
+    files: "**/*",
+    unless: { files: "packages/integrations/src/review/mobile{,.spec}.ts" },
+    mode: "deny",
+    modules: /^expo-store-review(?:\/|$)/,
+    message:
+      "Only packages/integrations/src/review/mobile.ts imports expo-store-review, so both phone apps ask for a store review by the same rule and the local adapter can record each request in development builds and tests. A phone app creates the store with createExpoStoreReview from @quintal/integrations/review/mobile and asks through createReviewPrompt from @quintal/integrations/review.",
+  },
+  {
+    files: "**/*",
+    unless: { files: "apps/*/mobile/**" },
+    mode: "deny",
+    modules: /^@quintal\/integrations\/review\/mobile$/,
+    message:
+      "@quintal/integrations/review/mobile wraps the phone's store review prompt, so only phone apps (apps/*/mobile) import it. Everything else takes the StoreReview type and createReviewPrompt from @quintal/integrations/review.",
+  },
+  {
     files: `packages/*/src/error-reporting/**/${source}`,
     unless: { files: "packages/*/src/error-reporting/**/*.spec.ts" },
     mode: "allow-only",
@@ -137,7 +153,7 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^@react-native-async-storage\/async-storage(?:\/|$)/,
     message:
-      "Only packages/api/src/mobile/offline.ts and a phone app's src/integrations/startup.ts import AsyncStorage. offline.ts keeps the query cache on the device, and startup.ts hands the storage to PostHog analytics so the phone keeps one anonymous ID. A phone app calls restoreOffline from @quintal/api/mobile; screens read useIsOffline from the product client.",
+      "Only packages/api/src/mobile/offline.ts and a phone app's src/integrations/startup.ts import AsyncStorage. offline.ts keeps the query cache on the device, and startup.ts hands the storage to PostHog analytics so the phone keeps one anonymous ID, and to onboardingOnDevice from @quintal/onboarding/client so the phone remembers a finished first run. A phone app calls restoreOffline from @quintal/api/mobile; screens read useIsOffline from the product client.",
   },
   {
     files: "**/*",

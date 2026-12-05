@@ -67,7 +67,7 @@ export function revisionOf(row: ScheduleRow): ScheduleRevision {
   }
 }
 
-function scheduleValues(medicineId: string, revision: ScheduleRevision): ScheduleValues {
+export function scheduleValues(medicineId: string, revision: ScheduleRevision): ScheduleValues {
   const { rule } = revision;
   const base = {
     id: revision.id,

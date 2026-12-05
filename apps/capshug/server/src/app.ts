@@ -11,6 +11,7 @@ import {
   SubscriptionsError,
   subscriptionStatus,
 } from "@quintal/subscriptions/server";
+import { listAchievementsRoute } from "./features/achievements/routes/list-achievements.ts";
 import { deleteDosesRoute } from "./features/doses/routes/delete-doses.ts";
 import { editDoseRoute } from "./features/doses/routes/edit-dose.ts";
 import { readHistoryRoute } from "./features/doses/routes/read-history.ts";
@@ -20,6 +21,8 @@ import { snoozeDosesRoute } from "./features/doses/routes/snooze-doses.ts";
 import { takeAsNeededRoute } from "./features/doses/routes/take-as-needed.ts";
 import { takeDosesRoute } from "./features/doses/routes/take-doses.ts";
 import { undoDosesRoute } from "./features/doses/routes/undo-doses.ts";
+import { getLegacyImportRoute } from "./features/imports/routes/get-legacy-import.ts";
+import { importLegacyRoute } from "./features/imports/routes/import-legacy.ts";
 import { MedicinesError, statusFor } from "./features/medicines/domain.ts";
 import { archiveMedicineRoute } from "./features/medicines/routes/archive-medicine.ts";
 import { createMedicineRoute } from "./features/medicines/routes/create-medicine.ts";
@@ -35,10 +38,12 @@ import { resumeMedicineRoute } from "./features/medicines/routes/resume-medicine
 import { setCourseEndRoute } from "./features/medicines/routes/set-course-end.ts";
 import type { MedicinesDependencies } from "./features/medicines/routes/shared.ts";
 import { updateMedicineRoute } from "./features/medicines/routes/update-medicine.ts";
+import { getReminderPreferencesRoute } from "./features/reminders/routes/get-reminder-preferences.ts";
 import { listDevicesRoute } from "./features/reminders/routes/list-devices.ts";
 import { registerDeviceRoute } from "./features/reminders/routes/register-device.ts";
 import { removeDeviceRoute } from "./features/reminders/routes/remove-device.ts";
 import { reportAlarmsRoute } from "./features/reminders/routes/report-alarms.ts";
+import { updateReminderPreferencesRoute } from "./features/reminders/routes/update-reminder-preferences.ts";
 import { getReportPdfRoute } from "./features/reports/routes/get-report-pdf.ts";
 import { getReportRoute } from "./features/reports/routes/get-report.ts";
 
@@ -101,8 +106,13 @@ export function createApp() {
     .route("/", registerDeviceRoute)
     .route("/", removeDeviceRoute)
     .route("/", reportAlarmsRoute)
+    .route("/", getReminderPreferencesRoute)
+    .route("/", updateReminderPreferencesRoute)
     .route("/", getReportRoute)
-    .route("/", getReportPdfRoute);
+    .route("/", getReportPdfRoute)
+    .route("/", listAchievementsRoute)
+    .route("/", getLegacyImportRoute)
+    .route("/", importLegacyRoute);
 }
 
 export function openApiDocument() {

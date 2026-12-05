@@ -13,6 +13,7 @@ test("records the screens people open, signing in and the kinds of list they cre
   analytics.purchaseCompleted({ period: "yearly", free_trial: true });
   analytics.purchasesRestored();
   analytics.subscriptionChecked({ active: true });
+  analytics.assistantDisconnected();
 
   await expect.poll(read).toEqual([
     { event: "screen_viewed", properties: { screen: "sign-in", locale: "pt-BR" } },
@@ -24,5 +25,23 @@ test("records the screens people open, signing in and the kinds of list they cre
     { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
     { event: "purchases_restored", properties: {} },
     { event: "subscription_checked", properties: { active: true } },
+    { event: "assistant_disconnected", properties: {} },
+  ]);
+});
+
+test("records the onboarding funnel without the answers", async () => {
+  const { analytics, read } = createLocalAnalytics(createAnalytics);
+  const flow = "tastik_first_run";
+  analytics.onboarding({ event: "onboarding_started", properties: { flow, step_count: 7 } });
+  analytics.onboarding({
+    event: "onboarding_question_answered",
+    properties: { flow, step: "lists_most", answer: ["groceries"] } as never,
+  });
+  analytics.onboarding({ event: "onboarding_completed", properties: { flow } });
+
+  await expect.poll(read).toEqual([
+    { event: "onboarding_started", properties: { flow, step_count: 7 } },
+    { event: "onboarding_question_answered", properties: { flow, step: "lists_most" } },
+    { event: "onboarding_completed", properties: { flow } },
   ]);
 });

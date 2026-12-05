@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Field, FieldLabel } from "@quintal/ui/shadcn/field";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@quintal/ui/shadcn/field";
 import { RadioGroup, RadioGroupItem } from "@quintal/ui/shadcn/radio-group";
 
 export function RadioChoice<Value extends string>({
@@ -10,10 +10,11 @@ export function RadioChoice<Value extends string>({
 }: {
   label: string;
   value: Value;
-  options: readonly { value: Value; label: string }[];
+  options: readonly { value: Value; label: string; description?: string }[];
   onValueChange: (value: Value) => void;
 }) {
   const id = useId();
+  const described = options.some((option) => option.description !== undefined);
   return (
     <RadioGroup
       aria-label={label}
@@ -22,14 +23,32 @@ export function RadioChoice<Value extends string>({
         const chosen = options.find((option) => option.value === next);
         if (chosen) onValueChange(chosen.value);
       }}
-      className="flex flex-wrap gap-x-5 gap-y-3"
+      className={described ? "grid gap-4" : "flex flex-wrap gap-x-5 gap-y-3"}
     >
-      {options.map((option) => (
-        <Field key={option.value} orientation="horizontal" className="w-fit">
-          <RadioGroupItem value={option.value} id={`${id}-${option.value}`} />
-          <FieldLabel htmlFor={`${id}-${option.value}`}>{option.label}</FieldLabel>
-        </Field>
-      ))}
+      {options.map((option) => {
+        const optionId = `${id}-${option.value.replaceAll(" ", "-")}`;
+        return (
+          <Field
+            key={option.value}
+            orientation="horizontal"
+            className={described ? undefined : "w-fit"}
+          >
+            <RadioGroupItem
+              value={option.value}
+              id={optionId}
+              aria-describedby={option.description ? `${optionId}-detail` : undefined}
+            />
+            {option.description ? (
+              <FieldContent>
+                <FieldLabel htmlFor={optionId}>{option.label}</FieldLabel>
+                <FieldDescription id={`${optionId}-detail`}>{option.description}</FieldDescription>
+              </FieldContent>
+            ) : (
+              <FieldLabel htmlFor={optionId}>{option.label}</FieldLabel>
+            )}
+          </Field>
+        );
+      })}
     </RadioGroup>
   );
 }

@@ -9,9 +9,11 @@ import {
 } from "@quintal/subscriptions/server";
 import { createApp } from "./app.ts";
 import { capshugAuth } from "./features/accounts/auth.ts";
+import { achievementStore } from "./features/achievements/store.ts";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import { resendAccountEmails } from "./features/accounts/email.ts";
 import { doseStore } from "./features/doses/store.ts";
+import { importStore } from "./features/imports/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
 import { reminderStore } from "./features/reminders/store.ts";
 import { expoPush } from "./integrations/push/expo.ts";
@@ -52,6 +54,8 @@ export default {
       medicines,
       doses: doseStore(env.DB),
       reminders: reminderStore(env.DB),
+      achievements: achievementStore(env.DB),
+      imports: importStore(env.DB),
       push: expoPush(),
       now,
       ai: {

@@ -115,6 +115,29 @@ export function testCapshugReminders(
       await client.reportAlarmCoverage(phone().id, { doseIds: [dose?.id ?? ""] });
     });
 
+    test("SET-3: low-stock alerts start on and keep the switch, even before the first medicine", async () => {
+      expect(await client.reminderPreferences()).toEqual({ lowStockAlerts: true });
+      expect(await client.updateReminderPreferences({ lowStockAlerts: false })).toEqual({
+        lowStockAlerts: false,
+      });
+      await client.createMedicine({
+        id: client.newId(),
+        name: "Losartana",
+        form: "pill",
+        schedules: [daily(client.newId(), ["08:00"])],
+      });
+      expect(await client.reminderPreferences()).toEqual({ lowStockAlerts: false });
+      expect(await client.updateReminderPreferences({})).toEqual({ lowStockAlerts: false });
+      expect(await client.updateReminderPreferences({ lowStockAlerts: true })).toEqual({
+        lowStockAlerts: true,
+      });
+      await rejectsWith(
+        client.updateReminderPreferences({ lowStockAlerts: "off" as unknown as boolean }),
+        400,
+        "invalid_input",
+      );
+    });
+
     test("REM-5 and TOD-9: snoozing brings the reminder back later and keeps the version", async () => {
       await client.createMedicine({
         id: client.newId(),

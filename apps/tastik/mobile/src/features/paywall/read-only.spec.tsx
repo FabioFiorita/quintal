@@ -1,0 +1,172 @@
+import {
+  forgetRouterNavigations,
+  routerNavigations,
+  setRouterHistory,
+} from "@quintal/mobile-testing/expo-router";
+import { isDone, TastikApiError, useSubscription } from "@tastik/client";
+import type { ListSeed } from "@tastik/client/local";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import { FirstList, useTestScreen } from "../../testing/screen.tsx";
+import { ListDetailScreen } from "../list/screen.tsx";
+import { ListsScreen } from "../lists/screen.tsx";
+import { PaywallScreen } from "./screen.tsx";
+
+const wording = {
+  en: {
+    readOnly: "Your lists are read-only until you subscribe.",
+    subscribe: "Subscribe",
+    newItem: "Add an item",
+    add: "Add",
+    view: "Sort and show",
+    showCompleted: "Show completed items",
+    close: "Close",
+  },
+  "pt-BR": {
+    readOnly: "Suas listas ficam só para leitura até você assinar.",
+    subscribe: "Assinar",
+    newItem: "Adicione um item",
+    add: "Adicionar",
+    view: "Ordenar e mostrar",
+    showCompleted: "Mostrar itens concluídos",
+    close: "Fechar",
+  },
+} as const;
+
+const packing: ListSeed = {
+  name: "Packing",
+  kind: "simple",
+  items: [{ name: "Socks" }, { name: "Passport", done: true }],
+};
+function SubscriptionCheck() {
+  return <span>{`check ${useSubscription().status}`}</span>;
+}
+
+const list = <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />;
+const paywallOpened = () => routerNavigations().filter((path) => path === "/subscribe");
+const alerts = () => page.getByRole("alert").elements();
+
+describe("PAY-1: a lapsed subscriber on the phone", () => {
+  const { show } = useTestScreen();
+  beforeEach(() => forgetRouterNavigations());
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test.each(["en", "pt-BR"] as const)(
+    "reads their lists in %s, and a change opens the paywall without an error",
+    async (locale) => {
+      const words = wording[locale];
+      const { client } = await show(list, { locale, subscribed: false, lists: [packing] });
+      await expect.element(page.getByText(words.readOnly)).toBeVisible();
+      await expect.element(page.getByText("Socks")).toBeVisible();
+
+      await page.getByRole("button", { name: words.view }).click();
+      await page.getByRole("switch", { name: words.showCompleted }).click();
+      await page.getByRole("button", { name: words.close }).first().click();
+      await expect.element(page.getByText("Passport")).not.toBeInTheDocument();
+      const [opened] = await client.listLists();
+      await expect
+        .poll(async () => (await client.getList(opened?.id ?? "")).preferences.showCompleted)
+        .toBe(false);
+      expect(paywallOpened()).toEqual([]);
+
+      await page.getByRole("textbox", { name: words.newItem }).fill("Hat");
+      await page.getByRole("button", { name: words.add, exact: true }).click();
+      await expect.poll(paywallOpened).toEqual(["/subscribe"]);
+      await page.getByLabelText("Socks", { exact: true }).click();
+      await expect.poll(paywallOpened).toEqual(["/subscribe", "/subscribe"]);
+
+      const [summary] = await client.listLists();
+      const detail = await client.getList(summary?.id ?? "");
+      expect(detail.items.map((item) => ({ name: item.name, done: isDone(item) }))).toEqual([
+        { name: "Socks", done: false },
+        { name: "Passport", done: true },
+      ]);
+      await expect.element(page.getByText("Hat")).not.toBeInTheDocument();
+      expect(alerts()).toEqual([]);
+
+      await page.getByRole("button", { name: words.subscribe, exact: true }).click();
+      expect(paywallOpened()).toHaveLength(3);
+    },
+  );
+
+  test("sees the note above their lists, and its Subscribe opens the paywall", async () => {
+    await show(<ListsScreen />, { subscribed: false, lists: [packing] });
+    await expect.element(page.getByText(wording.en.readOnly)).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Open Packing" })).toBeVisible();
+    await page.getByRole("button", { name: "Subscribe", exact: true }).click();
+    expect(paywallOpened()).toEqual(["/subscribe"]);
+  });
+
+  test("PAY-8: a failed subscription check shows the lists without the note or the paywall", async () => {
+    await show(
+      <>
+        <SubscriptionCheck />
+        <ListsScreen />
+      </>,
+      {
+        subscribed: false,
+        lists: [packing],
+        before: async (local) => {
+          vi.spyOn(local, "subscription").mockRejectedValue(
+            new TastikApiError(503, { error: "subscription_check_failed" }),
+          );
+        },
+      },
+    );
+    await expect.element(page.getByRole("button", { name: "Open Packing" })).toBeVisible();
+    await expect.element(page.getByText("check error")).toBeVisible();
+    expect(page.getByText(wording.en.readOnly).elements()).toEqual([]);
+    expect(paywallOpened()).toEqual([]);
+  });
+
+  test("a subscription that ends mid-session opens the paywall on the next change", async () => {
+    const { client } = await show(list, { lists: [packing] });
+    await expect.element(page.getByText("Socks")).toBeVisible();
+    expect(page.getByText(wording.en.readOnly).elements()).toEqual([]);
+    client.lapse();
+    await page.getByLabelText("Socks", { exact: true }).click();
+    await expect.poll(paywallOpened).toEqual(["/subscribe"]);
+    await expect.element(page.getByText(wording.en.readOnly)).toBeVisible();
+    expect(alerts()).toEqual([]);
+  });
+
+  test("subscribing from the paywall goes back to the list, and the change works", async () => {
+    setRouterHistory({ canGoBack: true });
+    await show(
+      <>
+        <PaywallScreen />
+        {list}
+      </>,
+      { subscribed: false, lists: [packing] },
+    );
+    await expect.element(page.getByText(wording.en.readOnly)).toBeVisible();
+    expect(page.getByRole("button", { name: "Account" }).elements()).toEqual([]);
+    await page.getByRole("textbox", { name: "Add an item" }).fill("Hat");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect.poll(paywallOpened).toEqual(["/subscribe"]);
+
+    await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();
+    await expect.poll(routerNavigations).toContain("back");
+    await expect.element(page.getByText(wording.en.readOnly)).not.toBeInTheDocument();
+    await page.getByRole("textbox", { name: "Add an item" }).fill("Hat");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect.element(page.getByText("Hat")).toBeVisible();
+    expect(alerts()).toEqual([]);
+  });
+
+  test("a paywall pushed over the lists shows Back while the router still holds only the lists", async () => {
+    setRouterHistory({ canGoBack: false, headerBack: true });
+    await show(<PaywallScreen />, { subscribed: false, lists: [packing] });
+    await expect.element(page.getByRole("button", { name: "$0.99 a week" })).toBeVisible();
+    expect(page.getByRole("button", { name: "Account" }).elements()).toEqual([]);
+  });
+
+  test("subscribing from the first screen opens the lists", async () => {
+    await show(<PaywallScreen />, { subscribed: false });
+    await expect.element(page.getByRole("button", { name: "Account" })).toBeVisible();
+    await page.getByRole("button", { name: "$0.99 a week" }).click();
+    await expect.poll(routerNavigations).toEqual(["/"]);
+  });
+});

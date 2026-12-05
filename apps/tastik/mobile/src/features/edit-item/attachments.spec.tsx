@@ -1,3 +1,4 @@
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { limits } from "@tastik/contracts";
 import { onePixelPng } from "@tastik/client/testing";
 import { onlineManager } from "@tanstack/react-query";
@@ -7,6 +8,7 @@ import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
 import { EditItemScreen } from "./screen.tsx";
 
+const paywallOpened = () => routerNavigations().filter((path) => path === "/subscribe");
 const png = () => new Blob([onePixelPng], { type: "image/png" });
 
 describe("files on an item on the phone", () => {
@@ -137,6 +139,24 @@ describe("files on an item on the phone", () => {
     await page.getByRole("button", { name: "Delete old.png" }).click();
     await expect.element(page.getByText("old.png")).not.toBeInTheDocument();
     await expect.poll(attachments).toEqual([]);
+  });
+
+  test("PAY-1: on a lapsed subscription, adding or deleting a file opens the paywall without an error", async () => {
+    const { client, files, ids, attachments } = await editItem();
+    await client.addAttachment(ids.list, ids.item, {
+      id: client.newId(),
+      name: "old.png",
+      file: png(),
+    });
+    client.lapse();
+    await page.getByRole("button", { name: "Delete old.png" }).click();
+    await expect.poll(paywallOpened).toEqual(["/subscribe"]);
+    files.willPick("library", [{ name: "IMG_0042.png", file: png() }]);
+    await addFrom("Choose photos");
+    await expect.poll(paywallOpened).toEqual(["/subscribe", "/subscribe"]);
+    await expect.element(page.getByText("old.png")).toBeVisible();
+    expect((await attachments()).map(({ name }) => name)).toEqual(["old.png"]);
+    expect(page.getByRole("alert").elements()).toEqual([]);
   });
 
   test("says adding a file needs a connection when offline", async () => {

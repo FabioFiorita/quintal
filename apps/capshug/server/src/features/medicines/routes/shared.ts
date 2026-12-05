@@ -1,5 +1,6 @@
 import {
   apiErrorSchema,
+  type Badge,
   doseTiming,
   doseWindows,
   limits,
@@ -25,6 +26,8 @@ import {
   type SubscriptionsDependencies,
 } from "@quintal/subscriptions/server";
 import type { PushSender } from "../../../integrations/push/messages.ts";
+import type { AchievementStore } from "../../achievements/domain.ts";
+import type { ImportStore } from "../../imports/domain.ts";
 import { createDosesContext, type DoseStore, type DosesContext } from "../../doses/domain.ts";
 import type { ReminderStore } from "../../reminders/domain.ts";
 import { MedicinesError, type MedicineStore } from "../domain.ts";
@@ -33,6 +36,8 @@ export interface MedicinesDependencies extends SubscriptionsDependencies, Signed
   medicines: MedicineStore;
   doses: DoseStore;
   reminders: ReminderStore;
+  achievements: AchievementStore<Badge>;
+  imports: ImportStore<Badge>;
   push: PushSender;
   now: () => string;
   ai: AiContext;

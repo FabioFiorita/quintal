@@ -18,6 +18,8 @@ import { attachmentStore } from "./src/features/attachments/store.ts";
 import { removeDeletedFiles } from "./src/features/attachments/job.ts";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { aiUsageStore, createLocalAiModel } from "@quintal/ai/server";
+import { assistantStore } from "./src/features/assistants/store.ts";
+import { removeExpiredAccess } from "./src/features/assistants/job.ts";
 
 export const testOrigin = "http://tastik.test";
 
@@ -102,6 +104,8 @@ export async function createTestApp(
       rooms: live.rooms,
       liveSecret: testSecret,
       ai: { model: ai.model, usage: aiUsageStore(db) },
+      assistants: assistantStore(db),
+      origin: testOrigin,
     };
     return {
       app,
@@ -127,7 +131,12 @@ export async function createTestApp(
           | "list_invitations"
           | "attachments"
           | "ai_usage"
-          | "v4_imports",
+          | "v4_imports"
+          | "oauth_clients"
+          | "oauth_codes"
+          | "assistants"
+          | "assistant_tokens"
+          | "assistant_uploads",
       ) {
         return database.rowsIn(table);
       },
@@ -141,6 +150,7 @@ export async function createTestApp(
           files: dependencies.files,
           ...options,
         }),
+      removeExpiredAccess: () => removeExpiredAccess({ store: dependencies.assistants, now }),
       storageUsed: (accountId: string) => dependencies.attachments.storageUsed(accountId),
       async reset() {
         emails.clear();

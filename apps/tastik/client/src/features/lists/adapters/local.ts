@@ -72,6 +72,15 @@ import {
   v4ImportResultSchema,
   type V4ImportPayload,
   type V4ImportReceipt,
+  connectedAssistantsSchema,
+  oauthAuthorizeRequestSchema,
+  oauthConsentSchema,
+  oauthDecisionSchema,
+  redirectHost,
+  requestedScope,
+  type AssistantScope,
+  type ConnectedAssistant,
+  type OAuthAuthorizeRequest,
 } from "@tastik/contracts";
 import type { z } from "zod";
 import { monthlyResetAt, usageMonth } from "@quintal/ai/contracts";
@@ -235,6 +244,8 @@ function canOpen(list: StoredList, accountId: string) {
   return list.owner === accountId || list.editors.some((editor) => editor.id === accountId);
 }
 
+const localOrigin = "http://tastik.local";
+
 export function createLocalTastikClient(options: LocalTastikClientOptions = {}) {
   const now = () => options.now?.() ?? new Date().toISOString();
   const newId = () => options.newId?.() ?? localId();
@@ -248,6 +259,8 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   const world = options.world ?? createLocalTastikWorld();
   const preferencesByAccount = new Map<string, AccountPreferences>();
   const v4Imports = new Map<string, V4ImportReceipt>();
+  const assistantClients = new Map<string, { name: string | null; redirectUri: string }>();
+  const assistantsByAccount = new Map<string, (ConnectedAssistant & { clientId: string })[]>();
   const nextCall = new Map<Operation, () => Promise<void>>();
 
   function setNext(operation: Operation, action: () => Promise<void>) {
@@ -263,7 +276,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
 
   const account = localAccount(
     { ...options, newAccountId: options.newAccountId ?? world.newAccountId },
-    { ...tastikAccount, origin: "http://tastik.local" },
+    { ...tastikAccount, origin: localOrigin },
     runNext,
   );
   const subscription = localSubscription(options, {
@@ -288,6 +301,27 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     const person = signedIn();
     subscription.requireSubscription();
     return person;
+  }
+
+  function assistantRequest(input: OAuthAuthorizeRequest) {
+    const request = parse(oauthAuthorizeRequestSchema, input);
+    const client = assistantClients.get(request.client_id);
+    const resource = `${localOrigin}/api/mcp`;
+    if (
+      client?.redirectUri !== request.redirect_uri ||
+      (request.resource !== undefined && request.resource !== resource)
+    ) {
+      fail(400, "oauth_request_invalid");
+    }
+    return { request, client };
+  }
+
+  function assistantAnswer(request: OAuthAuthorizeRequest, values: Record<string, string>) {
+    const url = new URL(request.redirect_uri);
+    for (const [key, value] of Object.entries(values)) url.searchParams.set(key, value);
+    if (request.state !== undefined) url.searchParams.set("state", request.state);
+    url.searchParams.set("iss", localOrigin);
+    return checked(oauthDecisionSchema, { redirectTo: url.toString() });
   }
 
   function personOf(accountId: string): Person {
@@ -581,6 +615,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       world.people.delete(me.id);
       preferencesByAccount.delete(me.id);
       v4Imports.delete(me.id);
+      assistantsByAccount.delete(me.id);
       for (const usage of world.ai.used.keys()) {
         if (usage.startsWith(JSON.stringify([me.id]).slice(0, -1))) world.ai.used.delete(usage);
       }
@@ -601,6 +636,64 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     failNext(operation: Operation, error: Error) {
       setNext(operation, () => Promise.reject(error));
+    },
+    registerAssistant(input: { clientName: string | null; redirectUri: string }) {
+      const clientId = newId();
+      assistantClients.set(clientId, { name: input.clientName, redirectUri: input.redirectUri });
+      return clientId;
+    },
+    async oauthConsentDetails(input: OAuthAuthorizeRequest, signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("oauthConsentDetails");
+      stopIfAborted(signal);
+      const { request, client } = assistantRequest(input);
+      return checked(oauthConsentSchema, {
+        clientName: client.name,
+        redirectHost: redirectHost(request.redirect_uri),
+        requestedScope: requestedScope(request.scope),
+      });
+    },
+    async approveOAuthConsent(input: OAuthAuthorizeRequest, scope: AssistantScope) {
+      const me = await begin("approveOAuthConsent");
+      const { request, client } = assistantRequest(input);
+      const others = (assistantsByAccount.get(me.id) ?? []).filter(
+        (assistant) => assistant.clientId !== request.client_id,
+      );
+      const connected = {
+        id: newId(),
+        clientId: request.client_id,
+        clientName: client.name,
+        scope,
+        connectedAt: now(),
+        lastUsedAt: null,
+      };
+      assistantsByAccount.set(me.id, [connected, ...others]);
+      return assistantAnswer(request, { code: newId() });
+    },
+    async denyOAuthConsent(input: OAuthAuthorizeRequest) {
+      await begin("denyOAuthConsent");
+      const { request } = assistantRequest(input);
+      return assistantAnswer(request, { error: "access_denied" });
+    },
+    async listAssistants(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      const me = await begin("listAssistants");
+      stopIfAborted(signal);
+      return checked(
+        connectedAssistantsSchema,
+        (assistantsByAccount.get(me.id) ?? []).map(({ clientId: _clientId, ...shown }) => shown),
+      );
+    },
+    async disconnectAssistant(assistantId: string) {
+      const me = await begin("disconnectAssistant");
+      const connected = assistantsByAccount.get(me.id) ?? [];
+      if (!connected.some((assistant) => assistant.id === assistantId)) {
+        fail(404, "assistant_not_found");
+      }
+      assistantsByAccount.set(
+        me.id,
+        connected.filter((assistant) => assistant.id !== assistantId),
+      );
     },
     async v4ImportReceipt(signal?: AbortSignal) {
       stopIfAborted(signal);
@@ -1169,6 +1262,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     openLink: (link: string) => Promise<void>;
     subscribe(): void;
     lapse(): void;
+    registerAssistant(input: { clientName: string | null; redirectUri: string }): string;
   };
 }
 

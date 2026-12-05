@@ -1,6 +1,7 @@
+import { onboardingOnDevice } from "@quintal/onboarding/client";
 import { translator } from "@tastik/i18n";
 import { createRoot } from "react-dom/client";
-import { createTastikQueryClient, keepOffline } from "@tastik/client";
+import { createTastikQueryClient, keepOffline, tastikOnboarding } from "@tastik/client";
 import { onlineManager } from "@tanstack/react-query";
 import { createTastikRouter, TastikWeb } from "./app.tsx";
 import { startClient } from "./client.ts";
@@ -16,7 +17,13 @@ const { client, subscribe, keepsData, checkout } = await startClient();
 const integrations = await startIntegrations({ locale, onLocalPurchase: subscribe, checkout });
 const queryClient = createTastikQueryClient(client);
 if (keepsData) await keepOffline(queryClient, localStorage);
-const router = createTastikRouter(integrations, locale, { client, queryClient });
+const onboarding = onboardingOnDevice(localStorage, tastikOnboarding);
+const router = createTastikRouter(integrations, locale, {
+  client,
+  queryClient,
+  onboarding,
+  leave: (address) => window.location.assign(address),
+});
 
 window.tastikDesktop?.onOpen((path) => void router.router.navigate({ href: path }));
 

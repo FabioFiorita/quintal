@@ -1,4 +1,5 @@
-import { createTastikQueryClient } from "@tastik/client";
+import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
+import { createTastikQueryClient, tastikOnboarding } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
 import type { Locale } from "@tastik/i18n";
 import { createMemoryHistory } from "@tanstack/react-router";
@@ -25,12 +26,16 @@ export function useTestApp(width: number) {
     speech: ReturnType<typeof createLocalSpeech>;
     router: ReturnType<typeof createTastikRouter>;
     opened: string[];
+    left: string[];
+    onboarding: ReturnType<typeof onboardingOnDevice>;
   };
 
   beforeEach(async () => {
     await page.viewport(width, 800);
     state.analytics = createLocalAnalytics();
     state.errors = createLocalErrorReporting(errorContextSchema);
+    state.onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
+    await state.onboarding.finish();
     state.container = document.createElement("div");
     document.body.append(state.container);
     state.root = createRoot(state.container);
@@ -42,7 +47,7 @@ export function useTestApp(width: number) {
   });
 
   function open(
-    path: string,
+    path: string | ((client: ReturnType<typeof createLocalTastikClient>) => string),
     {
       locale = "en",
       lists,
@@ -54,21 +59,30 @@ export function useTestApp(width: number) {
       world,
       account,
       name,
+      now,
       speech = {},
+      firstRunOnThisDevice = false,
     }: {
       locale?: Locale;
       lists?: LocalTastikClientOptions["lists"];
       world?: LocalTastikClientOptions["world"];
       account?: LocalTastikClientOptions["account"];
       name?: LocalTastikClientOptions["name"];
+      now?: LocalTastikClientOptions["now"];
       signedOut?: boolean;
       subscribed?: boolean;
       subscribedThrough?: LocalTastikClientOptions["subscribedThrough"];
       checkout?: string;
       speech?: LocalSpeechOptions | SpeechRecognition;
       before?: (client: ReturnType<typeof createLocalTastikClient>) => void;
+      firstRunOnThisDevice?: boolean;
     } = {},
   ) {
+    if (firstRunOnThisDevice) {
+      state.onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
+    }
+    state.root.unmount();
+    state.root = createRoot(state.container);
     state.client = createLocalTastikClient({
       lists,
       signedIn: !signedOut,
@@ -77,10 +91,12 @@ export function useTestApp(width: number) {
       world,
       account,
       name,
+      now,
     });
     before?.(state.client);
     state.purchases = createLocalPurchases({ locale, onBought: state.client.subscribe });
     state.opened = [];
+    state.left = [];
     state.speech = createLocalSpeech("listen" in speech ? {} : speech);
     const integrations = {
       speech: "listen" in speech ? speech : state.speech.speech,
@@ -102,8 +118,15 @@ export function useTestApp(width: number) {
     state.router = createTastikRouter(
       integrations,
       locale,
-      { client: state.client, queryClient },
-      createMemoryHistory({ initialEntries: [path] }),
+      {
+        client: state.client,
+        queryClient,
+        onboarding: state.onboarding,
+        leave: (address) => state.left.push(address),
+      },
+      createMemoryHistory({
+        initialEntries: [typeof path === "string" ? path : path(state.client)],
+      }),
     );
     state.root.render(
       <TastikWeb

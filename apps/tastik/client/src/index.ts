@@ -181,7 +181,17 @@ export { stopSharingMutationOptions, useStopSharing } from "./features/sharing/s
 export { addedByName, listsInView, listViews, type ListView } from "./features/sharing/shown.ts";
 export { TastikClientProvider, useNewId, useTastikClient } from "./provider.ts";
 export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
-export { opensOnPaywall } from "./features/subscription/entry.ts";
+export { opensOnOnboarding, opensOnPaywall } from "./features/subscription/entry.ts";
+export { onboardingCopy, starterListWords } from "./features/onboarding/copy.ts";
+export {
+  starterList,
+  tastikOnboarding,
+  type SharedWith,
+  type StarterList,
+  type StarterListName,
+  type TastikOnboarding,
+  type TastikOnboardingAnswers,
+} from "./features/onboarding/flow.ts";
 export {
   refreshSubscriptionMutationOptions,
   subscriptionManagementQueryOptions,
@@ -195,3 +205,21 @@ export {
   useV4ImportReceipt,
   v4ImportReceiptQueryOptions,
 } from "./features/imports/v4-import-receipt.ts";
+export {
+  approveOAuthConsentMutationOptions,
+  useApproveOAuthConsent,
+  type ApproveOAuthConsentVariables,
+} from "./features/assistants/approve-oauth-consent.ts";
+export {
+  connectedAssistantsQueryOptions,
+  useConnectedAssistants,
+} from "./features/assistants/connected-assistants.ts";
+export {
+  denyOAuthConsentMutationOptions,
+  useDenyOAuthConsent,
+} from "./features/assistants/deny-oauth-consent.ts";
+export {
+  disconnectAssistantMutationOptions,
+  useDisconnectAssistant,
+} from "./features/assistants/disconnect-assistant.ts";
+export { oauthConsentQueryOptions, useOAuthConsent } from "./features/assistants/oauth-consent.ts";

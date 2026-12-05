@@ -9,6 +9,7 @@ export {
   takeAsNeeded,
   takeDoses,
   undoDoses,
+  type DoseChanges,
   type DoseStore,
   type DosesContext,
 } from "./src/features/doses/domain.ts";
@@ -16,10 +17,14 @@ export type { DoseRecord } from "./src/features/doses/plan.pure.ts";
 export {
   listDevices,
   registerDevice,
+  reminderPreferences,
   removeDevice,
   reportAlarms,
+  updateReminderPreferences,
   type DevicesContext,
   type DeviceStore,
+  type PreferencesContext,
+  type PreferenceStore,
   type ReminderStore,
 } from "./src/features/reminders/domain.ts";
 export type { ReminderDevice } from "./src/features/reminders/notices.pure.ts";
@@ -57,3 +62,15 @@ export {
 } from "./src/features/reports/domain.ts";
 export type { Report } from "./src/features/reports/report.pure.ts";
 export type { ReportPdf } from "./src/features/reports/report-pdf.pure.ts";
+export {
+  awardAchievements,
+  readAchievements,
+  type AchievementStore,
+} from "./src/features/achievements/domain.ts";
+export type { EarnedBadge } from "./src/features/achievements/achievements.pure.ts";
+export {
+  importLegacy,
+  legacyImportReceipt,
+  type ImportStore,
+  type LegacyImportReceipt,
+} from "./src/features/imports/domain.ts";

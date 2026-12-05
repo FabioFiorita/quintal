@@ -57,7 +57,7 @@ export function testCapshugSubscription(
       );
     });
 
-    test("SUB-12: after a subscription lapses, Today, Medicines, History and reports still read, and every change asks for a subscription", async () => {
+    test("SUB-12: after a subscription lapses, Today, Medicines, History, reports and badges still read, and every change asks for a subscription", async () => {
       const { client, subscribe, lapse } = await signedInWithoutSubscription();
       await subscribe();
       const made = await client.createMedicine(losartana(client));
@@ -85,6 +85,7 @@ export function testCapshugSubscription(
       expect(
         (await client.reportPdf({ period: "week", language: "en" })).byteLength,
       ).toBeGreaterThan(0);
+      expect((await client.achievements()).progress.takenTotal.current).toBe(1);
 
       const morningNow = taken.doses[0]!;
       const eveningNow = { id: evening!.id, version: evening!.version };

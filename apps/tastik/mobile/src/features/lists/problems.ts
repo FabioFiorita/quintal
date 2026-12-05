@@ -69,18 +69,31 @@ export function problemMessage(
   }
 }
 
+export function refusedForSubscription(error: unknown) {
+  return error instanceof TastikApiError && error.body.error === "subscription_required";
+}
+
+export function changeProblem(
+  t: Translate,
+  error: unknown,
+  fallback: "app.unexpectedError" | "lists.saveFailure" = "lists.saveFailure",
+): string | undefined {
+  if (error === undefined || error === null || refusedForSubscription(error)) return undefined;
+  return problemMessage(t, error, fallback);
+}
+
 export function aiProblemMessage(
   t: Translate,
   locale: Locale,
   error: unknown,
   modelFailed: "lists.describeFailed" | "lists.saveFailure" = "lists.saveFailure",
-): string {
+): string | undefined {
   const body = error instanceof TastikApiError ? error.body : undefined;
   if (body?.error === "ai_limit_reached") {
     return t("ai.limitReached", { date: resetDays(locale)(body.resetsAt) });
   }
   if (body?.error === "ai_failed") return t(modelFailed);
-  return problemMessage(t, error, "lists.saveFailure");
+  return changeProblem(t, error);
 }
 
 export function validName(value: string): string | undefined {

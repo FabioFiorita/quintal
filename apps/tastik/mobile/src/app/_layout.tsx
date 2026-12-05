@@ -4,8 +4,8 @@ import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import {
   createTastikQueryClient,
   keepOffline,
+  listsQueryOptions,
   subscriptionQueryOptions,
-  TastikApiError,
   TastikClientProvider,
   useSession,
 } from "@tastik/client";
@@ -16,6 +16,9 @@ import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { problemMessage } from "../features/lists/problems.ts";
+import { useOnboardedOnDevice } from "../features/onboarding/device.ts";
+import { entry } from "../features/paywall/entry.ts";
+import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
 import { startClient } from "../server.ts";
 import { fontFamily } from "../ui/font.ts";
 import {
@@ -40,14 +43,28 @@ followNetwork();
 const { client, keepsData } = startClient();
 const subscription = subscriptionQueryOptions(client);
 
-function recheckSubscription(error: unknown) {
-  if (error instanceof TastikApiError && error.body.error === "subscription_required") {
-    void queryClient.invalidateQueries({ queryKey: subscription.queryKey });
-  }
-}
-
-const queryClient = createTastikQueryClient(client, { onError: recheckSubscription });
+const queryClient = createTastikQueryClient(client);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
+
+function useEntry(signedIn: boolean) {
+  const subscribed = useQuery({ ...subscription, enabled: signedIn });
+  const unsubscribed = signedIn && subscribed.data?.active === false;
+  const lists = useQuery({ ...listsQueryOptions(client), enabled: unsubscribed });
+  const onboarded = useOnboardedOnDevice();
+  const checking =
+    (subscribed.isPending && subscribed.fetchStatus === "fetching") ||
+    (unsubscribed &&
+      (onboarded.isPending || (lists.isPending && lists.fetchStatus === "fetching")));
+  return {
+    checking,
+    ...entry({
+      signedIn,
+      subscription: subscribed.data,
+      lists: lists.data,
+      onboarded: onboarded.data,
+    }),
+  };
+}
 
 function Navigator() {
   use(restored);
@@ -55,9 +72,9 @@ function Navigator() {
   const { analytics } = useIntegrations();
   const session = useSession();
   const signedIn = session.data != null;
-  const subscribed = useQuery({ ...subscription, enabled: signedIn });
+  const { checking, reads, welcomes, firstScreen } = useEntry(signedIn);
   const screenOptions = useStackOptions({ headingFont: fontFamily });
-  if (session.isPending) return <Loading label={t("app.title")} />;
+  if (session.isPending || checking) return <Loading label={t("app.title")} />;
   if (session.isError) {
     return (
       <ErrorState
@@ -67,77 +84,84 @@ function Navigator() {
       />
     );
   }
-  const unlocked = signedIn && subscribed.data?.active === true;
   return (
-    <Stack screenOptions={screenOptions}>
-      <Stack.Protected guard={!signedIn} redirectTo={unlocked ? "/" : "/subscribe"}>
-        <Stack.Screen
-          name="sign-in"
-          options={{ title: t("signIn.title") }}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
-        />
-      </Stack.Protected>
-      <Stack.Protected guard={signedIn && !unlocked} redirectTo={signedIn ? "/" : "/sign-in"}>
-        <Stack.Screen
-          name="subscribe"
-          options={{ title: "", headerLargeTitle: false }}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
-        />
-      </Stack.Protected>
-      <Stack.Protected guard={unlocked} redirectTo={signedIn ? "/subscribe" : "/sign-in"}>
-        <Stack.Screen
-          name="index"
-          options={{ title: t("lists.title") }}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "lists", locale }) }}
-        />
-        <Stack.Screen
-          name="lists/[listId]/index"
-          options={{ title: "", headerLargeTitle: false }}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "list", locale }) }}
-        />
-        <Stack.Screen
-          name="search"
-          options={{ title: t("search.title"), headerLargeTitle: false }}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "search", locale }) }}
-        />
-        <Stack.Screen
-          name="new-list"
-          options={{ title: t("lists.new"), presentation: "modal", headerLargeTitle: false }}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "new-list", locale }) }}
-        />
-        <Stack.Screen
-          name="lists/[listId]/edit"
-          options={{ title: t("editList.title"), presentation: "modal", headerLargeTitle: false }}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "edit-list", locale }) }}
-        />
-        <Stack.Screen
-          name="lists/[listId]/tags"
-          options={{ title: t("tags.title"), headerLargeTitle: false }}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "tags", locale }) }}
-        />
-        <Stack.Screen
-          name="lists/[listId]/new-item"
-          options={{
-            title: t("editItem.newTitle"),
-            presentation: "modal",
-            headerLargeTitle: false,
-          }}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "new-item", locale }) }}
-        />
-        <Stack.Screen
-          name="lists/[listId]/items/[itemId]"
-          options={{ title: t("editItem.title"), presentation: "modal", headerLargeTitle: false }}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "edit-item", locale }) }}
-        />
-      </Stack.Protected>
-      <Stack.Protected guard={signedIn} redirectTo="/sign-in">
-        <Stack.Screen
-          name="account"
-          options={{ title: t("account.title"), presentation: "modal", headerLargeTitle: false }}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "account", locale }) }}
-        />
-      </Stack.Protected>
-    </Stack>
+    <>
+      <OpenPaywallOnRefusal />
+      <Stack screenOptions={screenOptions}>
+        <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
+          <Stack.Screen
+            name="sign-in"
+            options={{ title: t("signIn.title") }}
+            listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
+          />
+        </Stack.Protected>
+        <Stack.Protected guard={welcomes} redirectTo={firstScreen}>
+          <Stack.Screen
+            name="welcome"
+            options={{ title: "", headerLargeTitle: false }}
+            listeners={{ focus: () => analytics.screenViewed({ screen: "onboarding", locale }) }}
+          />
+        </Stack.Protected>
+        <Stack.Protected guard={reads} redirectTo={firstScreen}>
+          <Stack.Screen
+            name="index"
+            options={{ title: t("lists.title") }}
+            listeners={{ focus: () => analytics.screenViewed({ screen: "lists", locale }) }}
+          />
+          <Stack.Screen
+            name="lists/[listId]/index"
+            options={{ title: "", headerLargeTitle: false }}
+            listeners={{ focus: () => analytics.screenViewed({ screen: "list", locale }) }}
+          />
+          <Stack.Screen
+            name="search"
+            options={{ title: t("search.title"), headerLargeTitle: false }}
+            listeners={{ focus: () => analytics.screenViewed({ screen: "search", locale }) }}
+          />
+          <Stack.Screen
+            name="new-list"
+            options={{ title: t("lists.new"), presentation: "modal", headerLargeTitle: false }}
+            listeners={{ focus: () => analytics.screenViewed({ screen: "new-list", locale }) }}
+          />
+          <Stack.Screen
+            name="lists/[listId]/edit"
+            options={{ title: t("editList.title"), presentation: "modal", headerLargeTitle: false }}
+            listeners={{ focus: () => analytics.screenViewed({ screen: "edit-list", locale }) }}
+          />
+          <Stack.Screen
+            name="lists/[listId]/tags"
+            options={{ title: t("tags.title"), headerLargeTitle: false }}
+            listeners={{ focus: () => analytics.screenViewed({ screen: "tags", locale }) }}
+          />
+          <Stack.Screen
+            name="lists/[listId]/new-item"
+            options={{
+              title: t("editItem.newTitle"),
+              presentation: "modal",
+              headerLargeTitle: false,
+            }}
+            listeners={{ focus: () => analytics.screenViewed({ screen: "new-item", locale }) }}
+          />
+          <Stack.Screen
+            name="lists/[listId]/items/[itemId]"
+            options={{ title: t("editItem.title"), presentation: "modal", headerLargeTitle: false }}
+            listeners={{ focus: () => analytics.screenViewed({ screen: "edit-item", locale }) }}
+          />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn} redirectTo="/sign-in">
+          <Stack.Screen
+            name="subscribe"
+            options={{ title: "", headerLargeTitle: false }}
+            listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
+          />
+          <Stack.Screen
+            name="account"
+            options={{ title: t("account.title"), presentation: "modal", headerLargeTitle: false }}
+            listeners={{ focus: () => analytics.screenViewed({ screen: "account", locale }) }}
+          />
+        </Stack.Protected>
+      </Stack>
+    </>
   );
 }
 

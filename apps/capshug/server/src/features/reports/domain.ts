@@ -38,12 +38,19 @@ export interface ReportPdfQuery extends ReportQuery {
 
 const utc = "UTC";
 
+export type TakenDose = Pick<DoseRecord, "source" | "dueAt"> & { takenAt: string };
+
+export function takenOutcome(context: DosesContext, dose: TakenDose) {
+  if (dose.source === "as_needed") return "asNeeded";
+  return context.rules.doseTiming(dose, dose.takenAt) === "late" ? "late" : "onTime";
+}
+
 function outcomeOf(context: DosesContext, record: DoseRecord, now: string): Outcome | null {
-  if (record.source === "as_needed") return record.status === "taken" ? "asNeeded" : null;
-  const state = doseState(record, now, context.rules.doseWindows);
-  if (state === "taken") {
-    return context.rules.doseTiming(record, record.takenAt) === "late" ? "late" : "onTime";
+  if (record.status === "taken" && record.takenAt !== null) {
+    return takenOutcome(context, { ...record, takenAt: record.takenAt });
   }
+  if (record.source === "as_needed") return null;
+  const state = doseState(record, now, context.rules.doseWindows);
   return state === "missed" || state === "skipped" ? state : null;
 }
 
@@ -68,9 +75,15 @@ async function medicinesIn(context: DosesContext, medicineId: string | undefined
   return [state];
 }
 
+export interface DoseScope {
+  timeZone: string;
+  medicineId: string | undefined;
+  now: string;
+}
+
 async function settledDoses(
   context: DosesContext,
-  scope: { timeZone: string; medicineId: string | undefined; now: string },
+  scope: DoseScope,
   from: string,
   to: string,
 ): Promise<SettledDose[]> {
@@ -108,6 +121,27 @@ async function pricedRefills(
   );
 }
 
+export async function streakDays(
+  context: DosesContext,
+  scope: DoseScope,
+  today: string,
+  known: { fromDate: string; doses: readonly SettledDose[] } = {
+    fromDate: addDays(today, 1),
+    doses: [],
+  },
+) {
+  const recent = streakBetween(known.doses, known.fromDate, today);
+  const lookbackStart = addDays(today, 1 - streakLookbackDays);
+  if (!recent.unbroken || known.fromDate <= lookbackStart) return recent.days;
+  const before = addDays(known.fromDate, -1);
+  const earlier = streakBetween(
+    await settledDoses(context, scope, lookbackStart, before),
+    lookbackStart,
+    before,
+  );
+  return recent.days + earlier.days;
+}
+
 export async function readReport(context: DosesContext, query: ReportQuery): Promise<Report> {
   const now = context.now();
   const [person, states] = await Promise.all([
@@ -124,16 +158,6 @@ export async function readReport(context: DosesContext, query: ReportQuery): Pro
         pricedRefills(context, scope, fromDate, today),
       ])
     : [[], []];
-  const recent = streakBetween(doses, fromDate, today);
-  const lookbackStart = addDays(today, 1 - streakLookbackDays);
-  const earlier =
-    recent.unbroken && person && fromDate > lookbackStart
-      ? streakBetween(
-          await settledDoses(context, scope, lookbackStart, addDays(fromDate, -1)),
-          lookbackStart,
-          addDays(fromDate, -1),
-        )
-      : { days: 0 };
   return buildReport({
     period: query.period,
     medicineId: query.medicineId ?? null,
@@ -142,7 +166,7 @@ export async function readReport(context: DosesContext, query: ReportQuery): Pro
     medicines: states.map(factsOf),
     doses,
     refills,
-    streakDays: recent.days + earlier.days,
+    streakDays: person ? await streakDays(context, scope, today, { fromDate, doses }) : 0,
   });
 }
 
