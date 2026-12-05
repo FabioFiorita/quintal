@@ -58,7 +58,24 @@ export function releaseProblems(
   ];
 }
 
+export function checkFeaturesLoadInNode(mobile: URL) {
+  const features = new URL("features.ts", mobile).href;
+  try {
+    execFileSync(
+      process.execPath,
+      ["--input-type=module", "-e", `(await import(${JSON.stringify(features)})).features();`],
+      { cwd: mobile, stdio: "pipe" },
+    );
+  } catch (error) {
+    const output = (error as { stderr?: Buffer }).stderr?.toString().trim() ?? String(error);
+    throw new Error(
+      `features.ts must load in plain Node, because the verify skill's \`features\` command imports it there to list what the app defines. Import only modules Node can run (no .tsx or React Native code), such as @quintal/integrations/mobile/error-context instead of @quintal/integrations/mobile.\n${output}`,
+    );
+  }
+}
+
 export function checkPhoneRelease(release: PhoneRelease) {
+  checkFeaturesLoadInNode(release.mobile);
   const unknown = unknownExcludes(release.excludes, productAndPackageFiles(release.mobile));
   if (unknown.length) throw new Error(unknown.join("\n"));
   const verify = new URL(".verify/", release.mobile);

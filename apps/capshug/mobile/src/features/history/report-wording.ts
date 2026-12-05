@@ -46,7 +46,7 @@ function calendarDay(locale: Locale, date: string) {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
-export function rangeText(t: Translate, locale: Locale, from: string, to: string) {
+function rangeText(t: Translate, locale: Locale, from: string, to: string) {
   return t("reports.range", { from: calendarDay(locale, from), to: calendarDay(locale, to) });
 }
 
@@ -66,4 +66,24 @@ export function bucketText(
   return startDate === endDate
     ? calendarDay(locale, startDate)
     : rangeText(t, locale, startDate, endDate);
+}
+
+export function edgeText(
+  locale: Locale,
+  period: ReportPeriod,
+  timeline: readonly Pick<ReportBucket, "startDate" | "endDate">[],
+) {
+  const write = (date: string | undefined) => {
+    if (date === undefined) return "";
+    if (period !== "year") return calendarDay(locale, date);
+    return new Intl.DateTimeFormat(locale, {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(`${date}T00:00:00Z`));
+  };
+  return {
+    firstLabel: write(timeline.at(0)?.startDate),
+    lastLabel: write(period === "year" ? timeline.at(-1)?.startDate : timeline.at(-1)?.endDate),
+  };
 }

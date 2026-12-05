@@ -1,6 +1,6 @@
 import { locales, pricing, translator } from "@capshug/i18n";
 import { eventSchemas, screens } from "./src/integrations/analytics/events.ts";
-import { errorContextSchema } from "@quintal/integrations/mobile";
+import { errorContextSchema } from "@quintal/integrations/mobile/error-context";
 
 export function features() {
   return {
@@ -68,6 +68,14 @@ export function features() {
               notCounting: t("medicines.notCounting"),
               ranOut: t("medicines.ranOut"),
             },
+            medicinePage: {
+              refill: t("medicines.refill"),
+              schedules: t("medicinePage.schedules"),
+              notes: t("medicinePage.notes"),
+              learn: t("medicinePage.learn"),
+              leaflet: t("medicinePage.leaflet"),
+              lastDays: t("medicinePage.lastDays"),
+            },
             aiAdd: {
               title: t("medicineForm.newTitle"),
               photo: t("aiAdd.photo"),
@@ -123,6 +131,11 @@ export function features() {
               share: t("reports.share"),
               empty: t("reports.empty"),
               offline: t("reports.offline"),
+            },
+            achievements: {
+              title: t("achievements.title"),
+              next: t("achievements.next"),
+              notSaved: t("achievements.notSaved"),
             },
             editDose: {
               title: t("editDose.title"),

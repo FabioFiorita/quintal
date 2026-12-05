@@ -9,6 +9,7 @@ export const screens = [
   "paywall",
   "today",
   "medicines",
+  "medicine",
   "ai-add",
   "add-medicine",
   "edit-medicine",

@@ -1,6 +1,6 @@
 import { locales, translator } from "@tastik/i18n";
 import { eventSchemas, screens } from "./src/integrations/analytics/events.ts";
-import { errorContextSchema } from "@quintal/integrations/mobile";
+import { errorContextSchema } from "@quintal/integrations/mobile/error-context";
 import { hapticEvents } from "./src/integrations/haptics/haptics.ts";
 
 export function features() {

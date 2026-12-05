@@ -1,0 +1,203 @@
+import { useIsOffline, useMedicineInfo, useReport } from "@capshug/client";
+import { isRunningLow, type Medicine } from "@capshug/contracts";
+import { Stack, useRouter } from "expo-router";
+import { useState } from "react";
+import { Linking, Pressable, ScrollView, View } from "react-native";
+import {
+  Button,
+  ErrorState,
+  Icon,
+  IconButton,
+  Loading,
+  OfflineNote,
+  StockText,
+  Text,
+  useClock,
+  useLanguage,
+  useToday,
+} from "../../ui/index.ts";
+import { OverTime, Outcomes, Spending } from "../history/reports.tsx";
+import { ActionsSheet } from "../medicines/actions-sheet.tsx";
+import { useMedicineActions, type MedicineActions } from "../medicines/actions.ts";
+import { PackPicture } from "../medicines/medicine-pack.tsx";
+import { WithMedicine } from "../medicines/with-medicine.tsx";
+import { scheduleText, statusText, stockText } from "../medicines/wording.ts";
+import { Section } from "../today/dose-line.tsx";
+
+export function MedicinePageScreen({ medicineId }: { medicineId: string }) {
+  const { t } = useLanguage();
+  const actions = useMedicineActions();
+  return (
+    <WithMedicine medicineId={medicineId} title={t("medicines.title")}>
+      {(medicine) => <MedicinePage medicine={medicine} actions={actions} />}
+    </WithMedicine>
+  );
+}
+
+function MedicinePage({ medicine, actions }: { medicine: Medicine; actions: MedicineActions }) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const offline = useIsOffline();
+  const [acting, setActing] = useState(false);
+  const notes = medicine.notes.trim();
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <IconButton
+              icon="more"
+              label={t("medicines.actions", { name: medicine.name })}
+              onPress={() => setActing(true)}
+            />
+          ),
+        }}
+      />
+      <ScrollView
+        className="flex-1 bg-background"
+        contentContainerClassName="gap-3 px-4 pt-3 pb-10"
+        contentInsetAdjustmentBehavior="automatic"
+      >
+        {offline ? <OfflineNote>{t("medicines.offline")}</OfflineNote> : null}
+        <Summary medicine={medicine} actions={actions} />
+        <Schedules medicine={medicine} />
+        {notes ? (
+          <Section title={t("medicinePage.notes")}>
+            <Text selectable>{notes}</Text>
+          </Section>
+        ) : null}
+        <Learn medicineId={medicine.id} />
+        <Charts medicineId={medicine.id} />
+      </ScrollView>
+      {acting ? (
+        <ActionsSheet
+          medicine={medicine}
+          actions={actions}
+          onClose={() => setActing(false)}
+          onGone={() => router.back()}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function Summary({ medicine, actions }: { medicine: Medicine; actions: MedicineActions }) {
+  const { t, locale } = useLanguage();
+  const { uses24hourClock } = useClock();
+  const today = useToday();
+  const info = useMedicineInfo(medicine.id);
+  const ingredient = medicine.activeIngredient ?? info.data?.activeIngredient ?? null;
+  const low = isRunningLow(medicine);
+  const status = statusText(t, locale, uses24hourClock, medicine, today);
+  const quiet = medicine.status !== "active" || medicine.finished;
+  return (
+    <Section>
+      <View className="gap-0.5">
+        <Text variant="name" selectable>
+          {medicine.name}
+        </Text>
+        <Text variant="quiet">
+          {[medicine.strength, t(`form.${medicine.form}`)].filter(Boolean).join(" · ")}
+        </Text>
+        {ingredient ? (
+          <Text variant="quiet">{t("medicinePage.ingredient", { ingredient })}</Text>
+        ) : null}
+      </View>
+      <View className="gap-3 pt-3">
+        <PackPicture medicine={medicine} quiet={quiet} />
+        <View className="gap-0.5">
+          <StockText low={low}>{stockText(t, locale, medicine)}</StockText>
+          {status ? <StockText>{status}</StockText> : null}
+        </View>
+        {medicine.status === "archived" ? null : (
+          <Button
+            label={t("medicines.refill")}
+            kind={low ? "primary" : "secondary"}
+            onPress={() => actions.refill(medicine)}
+          />
+        )}
+      </View>
+    </Section>
+  );
+}
+
+function Schedules({ medicine }: { medicine: Medicine }) {
+  const { t, locale } = useLanguage();
+  const clock = useClock();
+  return (
+    <Section title={t("medicinePage.schedules")}>
+      {medicine.schedules.map((schedule) => (
+        <Text key={schedule.id}>
+          {scheduleText(t, locale, clock.writeTime, schedule, medicine)}
+        </Text>
+      ))}
+      <Text variant="quiet">{t("medicinePage.alert", { kind: t(`alert.${medicine.alert}`) })}</Text>
+    </Section>
+  );
+}
+
+function Learn({ medicineId }: { medicineId: string }) {
+  const { t } = useLanguage();
+  const leafletUrl = useMedicineInfo(medicineId).data?.leafletUrl;
+  if (!leafletUrl) return null;
+  return (
+    <Section title={t("medicinePage.learn")}>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={t("medicinePage.leaflet")}
+        onPress={() => void Linking.openURL(leafletUrl)}
+        className="min-h-12 flex-row items-center gap-3 active:opacity-70"
+      >
+        <View className="flex-1">
+          <Text variant="label">{t("medicinePage.leaflet")}</Text>
+        </View>
+        <Icon name="next" tone="quiet" />
+      </Pressable>
+    </Section>
+  );
+}
+
+function Charts({ medicineId }: { medicineId: string }) {
+  const { t } = useLanguage();
+  const report = useReport({ period: "month", medicineId });
+  const offline = useIsOffline();
+  const heading = <Text variant="heading">{t("medicinePage.lastDays")}</Text>;
+  if (report.isPending && offline) {
+    return (
+      <View className="gap-1 pt-2">
+        {heading}
+        <Text variant="quiet">{t("reports.notSaved")}</Text>
+      </View>
+    );
+  }
+  if (report.isPending) return <Loading label={t("medicinePage.lastDays")} />;
+  if (!report.data) {
+    return (
+      <ErrorState
+        title={t("reports.didntLoad")}
+        retryLabel={t("app.retry")}
+        onRetry={() => void report.refetch()}
+      />
+    );
+  }
+  const { outcomes, spending, streakDays } = report.data;
+  const empty = outcomes.total === 0 && outcomes.asNeeded === 0 && spending.length === 0;
+  return (
+    <>
+      <View className="gap-1 pt-2">
+        {heading}
+        {empty ? <Text variant="quiet">{t("reports.empty")}</Text> : null}
+        {streakDays > 0 ? (
+          <Text variant="quiet">
+            {streakDays === 1
+              ? t("medicinePage.streakOne")
+              : t("medicinePage.streakMany", { days: streakDays })}
+          </Text>
+        ) : null}
+      </View>
+      <Outcomes report={report.data} />
+      <OverTime report={report.data} />
+      <Spending report={report.data} />
+    </>
+  );
+}

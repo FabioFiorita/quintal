@@ -64,6 +64,7 @@ export function MedicinesScreen() {
             <MedicinePack
               medicine={item}
               actions={actions}
+              onOpen={() => router.push(`/medicines/${item.id}`)}
               onActions={() => setActingOn(item.id)}
             />
           )}

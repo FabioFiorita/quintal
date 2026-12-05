@@ -1,4 +1,4 @@
-import type { Medicine } from "@capshug/contracts";
+import { isRunningLow, type Medicine } from "@capshug/contracts";
 import { Pressable, View } from "react-native";
 import {
   Bubbles,
@@ -13,12 +13,10 @@ import {
   useToday,
 } from "../../ui/index.ts";
 import type { MedicineActions } from "./actions.ts";
-import { courseEndOf } from "./course.ts";
 import { packOf } from "./pack.ts";
-import { isRunningLow, runsOut } from "./supply.ts";
-import { courseEndText, leftText, pausedText, quantityText, runsOutText } from "./wording.ts";
+import { quantityText, statusText, stockText } from "./wording.ts";
 
-function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: boolean }) {
+export function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: boolean }) {
   const { t, locale } = useLanguage();
   const pack = packOf(medicine);
   if (pack.kind === "uncounted") return null;
@@ -47,38 +45,21 @@ function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: boolean }
 export function MedicinePack({
   medicine,
   actions,
+  onOpen,
   onActions,
 }: {
   medicine: Medicine;
   actions: MedicineActions;
+  onOpen: () => void;
   onActions: () => void;
 }) {
   const { t, locale } = useLanguage();
   const { uses24hourClock } = useClock();
   const today = useToday();
   const low = isRunningLow(medicine);
-  const out = runsOut(medicine);
-  const end = courseEndOf(medicine, today);
   const paused = medicine.status === "paused";
-  const pack = packOf(medicine);
-  const stock =
-    medicine.stock === null
-      ? t("medicines.notCounting")
-      : out?.kind === "ranOut"
-        ? runsOutText(t, out)
-        : [
-            pack.kind === "level" || !out
-              ? leftText(t, locale, medicine.stock, medicine.unit)
-              : null,
-            out ? runsOutText(t, out) : null,
-          ]
-            .filter(Boolean)
-            .join(" · ");
-  const status = paused
-    ? pausedText(t, locale, uses24hourClock, medicine.pause?.endsAt ?? null)
-    : end
-      ? courseEndText(t, locale, end)
-      : null;
+  const stock = stockText(t, locale, medicine);
+  const status = statusText(t, locale, uses24hourClock, medicine, today);
   const swipe = [
     ...(actions.canPause(medicine)
       ? [{ label: actions.pauseLabel(medicine), onPress: () => actions.togglePause(medicine) }]
@@ -93,7 +74,12 @@ export function MedicinePack({
         className={`gap-3 rounded-2xl border bg-card px-4 py-3.5 ${low ? "border-running-low" : "border-border"}`}
       >
         <View className="flex-row items-start gap-2">
-          <Pressable onLongPress={onActions} className="flex-1 gap-3">
+          <Pressable
+            accessibilityRole="button"
+            onPress={onOpen}
+            onLongPress={onActions}
+            className="flex-1 gap-3 active:opacity-70"
+          >
             <View className="gap-0.5">
               <Text variant="name" lines={2}>
                 {medicine.name}

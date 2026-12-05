@@ -162,6 +162,7 @@ export {
   achievementsSchema,
   achievementTargets,
   badges,
+  achievementTracks,
   badgeTargets,
   type AchievementTrack,
   type Achievements,

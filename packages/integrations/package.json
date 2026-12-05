@@ -7,6 +7,7 @@
     "./error-reporting": "./src/error-reporting/reports.ts",
     "./error-reporting/local": "./src/error-reporting/local.ts",
     "./mobile": "./src/mobile/index.ts",
+    "./mobile/error-context": "./src/mobile/error-reporting.ts",
     "./mobile/local": "./src/mobile/local.ts",
     "./mobile/posthog": "./src/mobile/posthog.ts",
     "./review": "./src/review/review.ts",
