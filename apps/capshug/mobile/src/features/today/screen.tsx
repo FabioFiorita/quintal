@@ -267,7 +267,6 @@ function TodayList({
                   className="active:opacity-70"
                 >
                   <DoseLine row={row} detail={detail}>
-                    {row.dose.status === "taken" ? <Icon name="check" tone="brand" /> : null}
                     <Icon name="next" tone="quiet" />
                   </DoseLine>
                 </Pressable>
