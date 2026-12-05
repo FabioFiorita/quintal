@@ -16,7 +16,7 @@ export function ConnectedAssistants() {
   let content;
   if (assistants.isPending) {
     content = (
-      <p role="status" className="text-muted-foreground">
+      <p role="status" className="text-sm text-muted-foreground">
         {t(offline ? "offline.notSaved" : "assistants.loading")}
       </p>
     );
@@ -32,7 +32,7 @@ export function ConnectedAssistants() {
       </Alert>
     );
   } else if (assistants.data.length === 0) {
-    content = <p className="text-muted-foreground">{t("assistants.empty")}</p>;
+    content = <p className="text-sm text-muted-foreground">{t("assistants.empty")}</p>;
   } else {
     content = (
       <ul aria-label={t("assistants.title")} className="grid">

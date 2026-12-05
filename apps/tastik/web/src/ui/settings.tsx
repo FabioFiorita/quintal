@@ -48,19 +48,21 @@ export function SettingsRow({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3.5">
+    <div className="flex items-start gap-3 px-4 py-3.5">
       {icon === undefined ? null : (
         <span className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-muted text-muted-foreground [&_svg]:size-4">
           {icon}
         </span>
       )}
-      <div className="grid min-w-0 flex-1 basis-44 gap-0.5">
-        <div className="font-medium break-words">{title}</div>
-        {description === undefined ? null : (
-          <div className="text-sm text-muted-foreground">{description}</div>
-        )}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+        <div className="grid min-w-0 flex-1 basis-44 gap-0.5">
+          <div className="font-medium break-words">{title}</div>
+          {description === undefined ? null : (
+            <div className="text-sm text-muted-foreground">{description}</div>
+          )}
+        </div>
+        {action === undefined ? null : <div className="flex shrink-0 gap-2">{action}</div>}
       </div>
-      {action === undefined ? null : <div className="flex shrink-0 gap-2">{action}</div>}
     </div>
   );
 }

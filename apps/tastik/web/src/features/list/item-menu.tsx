@@ -4,7 +4,13 @@ import { numbers } from "@tastik/i18n";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { CopyIcon, EllipsisIcon, PencilIcon, Trash2Icon } from "../../ui/icons.ts";
+import {
+  ClipboardCopyIcon,
+  CopyIcon,
+  EllipsisIcon,
+  PencilIcon,
+  Trash2Icon,
+} from "../../ui/icons.ts";
 import { Button } from "@quintal/ui/shadcn/button";
 import {
   DropdownMenu,
@@ -68,7 +74,10 @@ export function ItemMenu({
             {t("item.duplicate")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => copy(item.name)}>{t("item.copyName")}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => copy(item.name)}>
+            <ClipboardCopyIcon />
+            {t("item.copyName")}
+          </DropdownMenuItem>
           {item.notes === "" ? null : (
             <DropdownMenuItem onSelect={() => copy(item.notes)}>
               {t("item.copyNotes")}

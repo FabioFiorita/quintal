@@ -5,6 +5,7 @@ export {
   CheckIcon,
   ChevronRightIcon,
   ChevronsUpDownIcon,
+  ClipboardCopyIcon,
   CopyIcon,
   CreditCardIcon,
   DownloadIcon,

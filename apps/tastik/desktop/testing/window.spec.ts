@@ -17,6 +17,7 @@ beforeEach(async () => {
   });
   page = await desktop.firstWindow();
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1100, height: 760 });
 });
 
 afterEach(() => desktop.close());

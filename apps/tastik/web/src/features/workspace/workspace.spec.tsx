@@ -10,7 +10,7 @@ describe("the workspace on a wide screen", () => {
   const { open } = useTestApp(1280);
 
   test("opens the last list, lists every list with what's left, and has no footer", async () => {
-    open("/", {
+    const client = open("/", {
       lists: [
         {
           name: "Groceries",
@@ -30,6 +30,8 @@ describe("the workspace on a wide screen", () => {
     await expect
       .element(sidebarLists().getByRole("link", { name: "Groceries" }))
       .toHaveAttribute("aria-current", "page");
+    const groceries = (await client.listLists()).find((list) => list.name === "Groceries");
+    await expect.poll(async () => (await client.preferences()).lastListId).toBe(groceries?.id);
     await page.getByRole("link", { name: "Tastik, your lists" }).click();
     await expect.element(heading()).toHaveTextContent("Groceries");
     expect(page.getByRole("contentinfo").query()).toBeNull();
