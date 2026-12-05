@@ -1,5 +1,5 @@
 import type { MedicineReading } from "@capshug/contracts";
-import { translator, type Locale } from "@capshug/i18n";
+import { translator } from "@capshug/i18n";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";

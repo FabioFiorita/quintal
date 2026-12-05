@@ -72,6 +72,7 @@ export function AiAddScreen() {
   if (review !== null) {
     return (
       <FormScreen>
+        {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
         <DraftReview
           review={review}
           onChange={(changed: ReviewedMedicine) =>
