@@ -26,6 +26,7 @@ export {
 export { addDays, atWallClock } from "./dates.ts";
 export { DateField, OptionalDateField, TimeField } from "./date-time-fields.tsx";
 export { useClock } from "./hooks/use-clock.ts";
+export { useDictation } from "./hooks/use-dictation.ts";
 export { Bubbles, ColorDot, Level, type PackColor } from "./blister.tsx";
 export { useNow, useToday } from "./hooks/use-today.ts";
 export { LanguageProvider, useLanguage } from "./language.ts";

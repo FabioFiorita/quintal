@@ -73,6 +73,15 @@ function Navigator() {
           listeners={{ focus: () => analytics.screenViewed({ screen: "took-it", locale }) }}
         />
         <Stack.Screen
+          name="medicines/add"
+          options={{
+            title: t("medicineForm.newTitle"),
+            presentation: "modal",
+            headerLargeTitle: false,
+          }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "ai-add", locale }) }}
+        />
+        <Stack.Screen
           name="medicines/new"
           options={{
             title: t("medicineForm.newTitle"),

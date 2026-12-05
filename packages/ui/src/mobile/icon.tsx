@@ -1,5 +1,6 @@
 import {
   ArrowUpDown,
+  Camera,
   Check,
   ChevronRight,
   CircleUser,
@@ -8,11 +9,13 @@ import {
   File,
   GripVertical,
   Image,
+  Mic,
   Minus,
   Paperclip,
   Plus,
   Search,
   Share,
+  Square,
   X,
 } from "lucide-react-native";
 import { withUniwind } from "uniwind";
@@ -20,6 +23,7 @@ import { withUniwind } from "uniwind";
 const icons = {
   account: withUniwind(CircleUser),
   attachment: withUniwind(Paperclip),
+  camera: withUniwind(Camera),
   check: withUniwind(Check),
   close: withUniwind(X),
   next: withUniwind(ChevronRight),
@@ -28,11 +32,13 @@ const icons = {
   image: withUniwind(Image),
   more: withUniwind(Ellipsis),
   grip: withUniwind(GripVertical),
+  microphone: withUniwind(Mic),
   minus: withUniwind(Minus),
   plus: withUniwind(Plus),
   search: withUniwind(Search),
   share: withUniwind(Share),
   sort: withUniwind(ArrowUpDown),
+  stop: withUniwind(Square),
 } as const;
 
 export type IconName = keyof typeof icons;

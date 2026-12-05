@@ -25,7 +25,7 @@ export function MedicinesScreen() {
   const [actingOn, setActingOn] = useState<string>();
   const listed = medicines.data?.filter(({ status }) => status !== "archived");
   const acting = listed?.find(({ id }) => id === actingOn);
-  const addMedicine = () => router.push("/medicines/new");
+  const addMedicine = () => router.push("/medicines/add");
 
   return (
     <>

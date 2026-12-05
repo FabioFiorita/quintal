@@ -54,6 +54,22 @@ const config: ExpoConfig = {
     "expo-secure-store",
     "expo-dev-client",
     [
+      "expo-image-picker",
+      {
+        photosPermission: "Capshug reads the medicine box or prescription in the photo you choose.",
+        cameraPermission: "Capshug reads the medicine box or prescription in the photo you take.",
+        microphonePermission: false,
+      },
+    ],
+    [
+      "expo-speech-recognition",
+      {
+        microphonePermission: "Capshug listens when you tap the microphone to say your medicine.",
+        speechRecognitionPermission:
+          "Capshug turns what you say into text to fill in your medicine.",
+      },
+    ],
+    [
       "expo-font",
       {
         android: {

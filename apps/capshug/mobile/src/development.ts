@@ -2,10 +2,13 @@ import { createAnalytics } from "./integrations/analytics/events.ts";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
+import { createLocalSpeech } from "@quintal/integrations/speech/local";
 import type { CapshugClient } from "@capshug/client";
 import { createLocalCapshugClient } from "@capshug/client/local";
 import { randomUUID } from "expo-crypto";
+import { sampleBoxPhoto, sampleReadings, sampleSentence } from "./development-drafts.ts";
 import { addSampleMedicines } from "./development-medicines.ts";
+import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
 import type { Integrations } from "./integrations/startup.ts";
 import { deviceTimeZone } from "./server.ts";
 
@@ -16,7 +19,12 @@ export function developmentIntegrations(): Integrations {
   const { reporting } = createLocalErrorReporting(errorContextSchema, ({ error, where, fatal }) =>
     console.info(`CAPSHUG_ERROR ${JSON.stringify({ message: error.message, where, fatal })}`),
   );
-  return { analytics, reporting };
+  const { speech } = createLocalSpeech({ reply: { transcript: sampleSentence } });
+  const photos = createLocalPhotos();
+  const samplePhotos = Array.from({ length: 50 }, () => ({ base64: sampleBoxPhoto }));
+  photos.willPick("camera", ...samplePhotos);
+  photos.willPick("library", ...samplePhotos);
+  return { analytics, reporting, speech, photos: photos.photos };
 }
 
 const samplesStartedHoursAgo = 12;
@@ -29,6 +37,7 @@ export function developmentClient(): CapshugClient {
     now: () => new Date(Date.now() - hoursBack * 3_600_000).toISOString(),
     deliverEmail: (mail) => console.info(`CAPSHUG_ACCOUNT_EMAIL ${JSON.stringify(mail)}`),
   });
+  client.ai.answer(...Array.from({ length: 10 }, () => sampleReadings).flat());
   const listAfterSamples = client.holdNext("listMedicines");
   const dayAfterSamples = client.holdNext("day");
   void addSampleMedicines(client)

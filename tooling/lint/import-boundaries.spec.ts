@@ -110,6 +110,14 @@ const rejected = {
   ],
   "mobile/src/features/list/rows.tsx": ['import "expo-haptics";', "haptics/expo.ts"],
   "mobile/src/integrations/haptics/local.ts": ['import "expo-haptics";', "haptics/expo.ts"],
+  "mobile/src/features/ai-add/screen.tsx": [
+    'import "expo-image-picker";',
+    "src/integrations/photo-picker/expo.ts",
+  ],
+  "mobile/src/integrations/photo-picker/local.ts": [
+    'import "expo-image-picker";',
+    "src/integrations/photo-picker/expo.ts",
+  ],
   "mobile/src/features/lists/screen.tsx": [
     'import "expo-network";',
     "packages/api/src/mobile/offline.ts",
@@ -309,6 +317,8 @@ const accepted = {
   "web/src/integrations/purchases/revenuecat.ts": 'import "@revenuecat/purchases-js";',
   "mobile/src/integrations/purchases/revenuecat.ts": 'import "react-native-purchases";',
   "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
+  "mobile/src/integrations/photo-picker/expo.ts": 'import "expo-image-picker";',
+  "mobile/src/integrations/files/expo.ts": 'import "expo-image-picker";',
   "mobile/src/integrations/speech.ts":
     'export { createExpoSpeech } from "@quintal/integrations/speech/mobile";',
   "web/src/integrations/speech.ts":

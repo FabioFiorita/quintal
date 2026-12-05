@@ -5,6 +5,7 @@ export const screens = [
   "sign-in",
   "today",
   "medicines",
+  "ai-add",
   "add-medicine",
   "edit-medicine",
   "took-it",

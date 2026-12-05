@@ -21,7 +21,7 @@ import { amountField, readAmount } from "../medicines/amounts.ts";
 
 export interface DoseTimeDraft {
   readonly key: string;
-  readonly time: string;
+  readonly time: string | null;
   readonly amount: string;
 }
 
@@ -66,6 +66,7 @@ export type FieldProblem =
   | { readonly kind: "tooLong"; readonly max: number }
   | { readonly kind: "stock" }
   | { readonly kind: "dose" }
+  | { readonly kind: "missingTime" }
   | { readonly kind: "whole"; readonly max: number }
   | { readonly kind: "lastDay" }
   | { readonly kind: "stopAt" }
@@ -76,6 +77,7 @@ export type Problems = Readonly<Record<string, FieldProblem>>;
 export const fieldOf = {
   schedule: (index: number, field: string) => `schedules.${index}.${field}`,
   dose: (index: number, row: number) => `schedules.${index}.times.${row}.amount`,
+  time: (index: number, row: number) => `schedules.${index}.times.${row}.time`,
 };
 
 export function newSchedule(id: string, timeKey: string, today: string): ScheduleDraft {
@@ -194,6 +196,11 @@ class Checker {
     return valid ? number : 1;
   }
 
+  time(field: string, value: string | null) {
+    if (value === null) this.flag(field, { kind: "missingTime" });
+    return value ?? "08:00";
+  }
+
   dose(field: string, value: string) {
     const amount = readAmount(value);
     const valid = amount !== null && amount > 0 && amount <= limits.amount;
@@ -221,12 +228,15 @@ function scheduleInput(check: Checker, schedule: ScheduleDraft, index: number): 
         ? []
         : schedule.times.slice(0, 1);
   const doses = used.map((dose, row) => ({
-    time: dose.time,
+    time: check.time(fieldOf.time(index, row), dose.time),
     amount: check.dose(fieldOf.dose(index, row), dose.amount),
   }));
+  if (schedule.kind !== "as_needed" && doses.length === 0) {
+    check.flag(field("times"), { kind: "missingTime" });
+  }
   switch (schedule.kind) {
     case "times": {
-      const clock = doses.map(({ time }) => time);
+      const clock = used.map(({ time }) => time).filter((time) => time !== null);
       if (new Set(clock).size !== clock.length) {
         check.flag(field("times"), { kind: "schedule", code: "schedule_times_repeat" });
       }

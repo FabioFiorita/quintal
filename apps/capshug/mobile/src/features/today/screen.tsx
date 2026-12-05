@@ -165,7 +165,7 @@ function TodayList({
           ) : (
             <EmptyState title={t("medicines.empty")}>
               <View className="mt-2 self-stretch">
-                <Button label={t("medicines.add")} onPress={() => router.push("/medicines/new")} />
+                <Button label={t("medicines.add")} onPress={() => router.push("/medicines/add")} />
               </View>
             </EmptyState>
           )

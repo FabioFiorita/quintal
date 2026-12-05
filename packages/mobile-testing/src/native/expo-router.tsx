@@ -32,6 +32,7 @@ export function useRouter() {
   return {
     push: (path: string) => navigations.push(path),
     dismissTo: (path: string) => navigations.push(path),
+    replace: (path: string) => navigations.push(`replace ${path}`),
     back: () => navigations.push("back"),
   };
 }
