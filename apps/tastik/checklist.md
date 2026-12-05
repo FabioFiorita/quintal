@@ -231,9 +231,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### LST-10 Duplicate a list
 
-- Does: Makes "{name} Copy" with its settings, tags, items and attachments, keeping their state. Any member can copy a shared list into their own account. Copied files count against the storage of whoever made the copy.
+- Does: Makes "{name} Copy" with its settings, tags, items and attachments, keeping their state. Any member can copy a shared list into their own account. Copied files count against the storage of whoever made the copy. A list with files asks first and says so; one without files is copied straight away.
 - Surfaces: web, ios, desktop, server
-- Check: duplicate a list with 3 items, 1 tag and 1 attachment → the copy has all of them with the same ticks; the copier's storage use grows by the file's size.
+- Check: duplicate a list with 3 items, 1 tag and 1 attachment → it asks first, Cancel makes no copy, and after confirming the copy has all of them with the same ticks; the copier's storage use grows by the file's size.
 
 ### LST-11 Show or hide completed items
 
@@ -311,9 +311,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-7 Duplicate an item
 
-- Does: Copies every field except attachments, which stay with the original. A ticked item's copy starts unticked; Done cards stay Done.
+- Does: Copies every field except attachments, which stay with the original. An item with files says so and asks first, also when several selected items are duplicated. A ticked item's copy starts unticked; Done cards stay Done.
 - Surfaces: web, ios, desktop, server
-- Check: duplicate a ticked item → a new unticked row with the same fields.
+- Check: duplicate a ticked item → a new unticked row with the same fields; duplicate an item with a file → it asks first, Cancel makes no copy, and the copy has no files.
 
 ### ITM-8 Copy a field
 

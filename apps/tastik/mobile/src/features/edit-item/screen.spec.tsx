@@ -88,4 +88,57 @@ describe("editing an item on the phone", () => {
     await expect.poll(name).toBe("Wash the dishes tonight");
     await expect.poll(() => routerNavigations().slice(before)).toEqual(["back"]);
   });
+
+  async function showItem({ withFile }: { withFile: boolean }) {
+    const ids = { list: "", item: "" };
+    function Screen() {
+      return <EditItemScreen listId={ids.list} itemId={ids.item} />;
+    }
+    const { client } = await show(<Screen />, {
+      lists: [{ name: "Side project", kind: "simple", items: [{ name: "Landing page" }] }],
+      before: async (local) => {
+        const [list] = await local.listLists();
+        ids.list = list?.id ?? "";
+        ids.item = (await local.getList(ids.list)).items[0]?.id ?? "";
+        if (!withFile) return;
+        await local.addAttachment(ids.list, ids.item, {
+          id: local.newId(),
+          name: "brief.txt",
+          file: new Blob(["Hero copy"], { type: "text/plain" }),
+        });
+      },
+    });
+    const items = async () => (await client.getList(ids.list)).items;
+    const duplicate = async () => {
+      await page.getByRole("button", { name: "Item options" }).click();
+      await page.getByRole("button", { name: "Duplicate" }).click();
+    };
+    return { client, ids, items, duplicate };
+  }
+
+  test("duplicates an item without files straight away", async () => {
+    const { items, duplicate } = await showItem({ withFile: false });
+    await expect.element(page.getByRole("textbox", { name: "Item name" })).toBeVisible();
+    await duplicate();
+    await expect.poll(async () => (await items()).length).toBe(2);
+    expect(page.getByRole("alertdialog").query()).toBeNull();
+  });
+
+  test("says an item's files stay with the original before duplicating it", async () => {
+    const { client, ids, items, duplicate } = await showItem({ withFile: true });
+    const asking = page.getByRole("alertdialog", {
+      name: "Duplicate Landing page without its files?",
+    });
+    await expect.element(page.getByText("brief.txt")).toBeVisible();
+    await duplicate();
+    await expect.element(asking.getByText("Files stay with the original.")).toBeVisible();
+    await asking.getByRole("button", { name: "Cancel" }).click();
+    await expect.element(asking).not.toBeInTheDocument();
+    expect(await items()).toHaveLength(1);
+    await duplicate();
+    await asking.getByRole("button", { name: "Duplicate" }).click();
+    await expect.poll(async () => (await items()).length).toBe(2);
+    const { attachments } = await client.getList(ids.list);
+    expect(attachments.map(({ itemId }) => itemId)).toEqual([ids.item]);
+  });
 });

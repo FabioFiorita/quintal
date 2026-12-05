@@ -117,7 +117,7 @@ export function ItemRow({
           </span>
         </Button>
       ) : null}
-      <ItemMenu item={item} onEdit={onEdit} />
+      <ItemMenu item={item} hasFiles={attachments !== undefined} onEdit={onEdit} />
       <Button
         variant="ghost"
         size="icon-sm"

@@ -112,6 +112,36 @@ describe.each([1280, 320])("acting on several items at %i pixels", (width) => {
     await expect
       .poll(async () => (await items()).map((item) => item.name))
       .toEqual(["Dishes", "Dishes", "Laundry"]);
+    expect(alert().query()).toBeNull();
+  });
+
+  test("says the files stay with the originals before duplicating a selection that has some", async () => {
+    const { items } = await openList(
+      [{ name: "Side project", kind: "simple", items: [{ name: "Landing" }, { name: "Logo" }] }],
+      async (client, listId) => {
+        const [landing] = (await client.getList(listId)).items;
+        await client.addAttachment(listId, landing?.id ?? "", {
+          id: client.newId(),
+          name: "brief.txt",
+          file: new File(["Hero copy"], "brief.txt", { type: "text/plain" }),
+        });
+      },
+    );
+    await listAction("Select items");
+    await page.getByRole("button", { name: "Select all" }).click();
+    await page.getByRole("button", { name: "Duplicate" }).click();
+    const asking = page.getByRole("alertdialog", {
+      name: "Duplicate the selected items without their files?",
+    });
+    await expect.element(asking.getByText("Files stay with the original items.")).toBeVisible();
+    await asking.getByRole("button", { name: "Cancel" }).click();
+    await expect.element(alert()).not.toBeInTheDocument();
+    expect(await items()).toHaveLength(2);
+    await page.getByRole("button", { name: "Duplicate" }).click();
+    await asking.getByRole("button", { name: "Duplicate" }).click();
+    await expect
+      .poll(async () => (await items()).map((item) => item.name))
+      .toEqual(["Landing", "Landing", "Logo", "Logo"]);
   });
 
   test("completes and reopens everything after a confirmation", async () => {

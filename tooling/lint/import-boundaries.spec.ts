@@ -48,6 +48,38 @@ const rejected = {
     'import "react-native-purchases-ui";',
     "purchases/revenuecat.ts",
   ],
+  "server/src/features/smart-add/routes/smart-add.ts": [
+    'import { chat } from "@tanstack/ai";',
+    "packages/ai/src/server/tanstack.ts",
+  ],
+  "server/src/features/smart-add/vendor.ts": [
+    'import "@tanstack/ai-openai";',
+    "packages/ai/src/server/tanstack.ts",
+  ],
+  "server/src/features/medicines/draft.ts": [
+    'import type { AnyTextAdapter } from "@tanstack/ai";',
+    "packages/ai/src/server/tanstack.ts",
+  ],
+  "server/src/features/smart-add/model.ts": [
+    'import "@tanstack/ai/testing";',
+    "packages/ai/src/server/tanstack.ts",
+  ],
+  "client/src/features/smart-add/vendor.ts": [
+    'import OpenAI from "openai";',
+    "packages/ai/src/server/tanstack.ts",
+  ],
+  "server/src/features/lists/describe.ts": [
+    'import "@anthropic-ai/sdk";',
+    "packages/ai/src/server/tanstack.ts",
+  ],
+  "mobile/src/features/medicines/read-box.ts": [
+    'import "@google/genai";',
+    "packages/ai/src/server/tanstack.ts",
+  ],
+  "web/src/features/smart-add/screen.tsx": [
+    'import "@ai-sdk/openai";',
+    "packages/ai/src/server/tanstack.ts",
+  ],
   "mobile/src/features/list/rows.tsx": ['import "expo-haptics";', "haptics/expo.ts"],
   "mobile/src/integrations/haptics/local.ts": ['import "expo-haptics";', "haptics/expo.ts"],
   "mobile/src/features/lists/screen.tsx": [
@@ -250,6 +282,8 @@ const accepted = {
   "mobile/src/integrations/purchases/revenuecat.ts": 'import "react-native-purchases";',
   "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
   "mobile/src/integrations/startup.ts": 'import "@react-native-async-storage/async-storage";',
+  "web/src/features/lists/query.ts": 'import "@tanstack/react-query";',
+  "web/src/routes/index.tsx": 'import "@tanstack/react-router";',
   "i18n/src/index.ts": 'import "i18next";',
   "server/db/tables.ts": 'import "drizzle-orm/sqlite-core";',
   "server/db/store.ts": 'import "drizzle-orm/d1";',
@@ -331,6 +365,23 @@ test("the shared phone network module may import AsyncStorage and expo-network",
   expect(result.status, result.stdout).toBe(0);
 });
 
+test("only the shared TanStack AI module and its spec may import TanStack AI", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [
+      oxlint,
+      "--format",
+      "unix",
+      "packages/ai/src/server/tanstack.ts",
+      "packages/ai/src/server/tanstack.spec.ts",
+    ],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
 test("the shared phone PostHog module may import the PostHog React Native SDK", () => {
   const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
   const result = spawnSync(
@@ -383,6 +434,11 @@ const rejectedInPackages = {
     "packages/integrations/src/mobile/posthog.ts",
   ],
   "src/mobile/offline.ts": ['import "expo-network";', "packages/api/src/mobile/offline.ts"],
+  "src/server/tanstack.ts": ['import "@tanstack/ai";', "packages/ai/src/server/tanstack.ts"],
+  "src/server/generate.ts": [
+    'import type { AnyTextAdapter } from "@tanstack/ai";',
+    "packages/ai/src/server/tanstack.ts",
+  ],
   "src/error-reporting/reports.ts": [
     'import { Platform } from "react-native"; export const os = Platform.OS;',
     "imports only zod and its own files",

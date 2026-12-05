@@ -25,11 +25,22 @@ export function SelectBar({
     onDone();
   }
 
-  function duplicate() {
+  function copy() {
     for (const itemId of chosen) {
       duplicateItem.mutate({ listId: detail.id, itemId, copy: { id: newId() } });
     }
     onDone();
+  }
+
+  function duplicate() {
+    if (!detail.attachments.some((attachment) => chosen.includes(attachment.itemId))) {
+      copy();
+      return;
+    }
+    Alert.alert(t("bulk.duplicateWithoutFilesTitle"), t("bulk.duplicateWithoutFilesDetail"), [
+      { text: t("list.cancel"), style: "cancel" },
+      { text: t("item.duplicate"), onPress: copy },
+    ]);
   }
 
   function remove() {
