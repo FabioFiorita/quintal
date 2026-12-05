@@ -2,8 +2,8 @@ import { subscriptionQueryOptions, useSession, useTastikClient } from "@tastik/c
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
-import { Alert, AlertAction, AlertDescription } from "../../ui/shadcn/alert.tsx";
-import { buttonVariants } from "../../ui/shadcn/button.tsx";
+import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
+import { buttonVariants } from "@quintal/ui/shadcn/button";
 
 export function ReadOnlyNote() {
   const { t } = useLanguage();

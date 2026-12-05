@@ -52,13 +52,14 @@
     },
     {
       "files": ["apps/*/web/src/**/*.tsx"],
+      "excludeFiles": ["apps/*/web/src/ui/dialog.tsx"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": ["**/ui/shadcn/dialog.tsx"],
+                "group": ["@quintal/ui/shadcn/dialog"],
                 "message": "Import dialogs from src/ui/dialog.tsx. Its DialogContent takes the close button's name in the reader's language, while shadcn's names it \"Close\" in English for everyone."
               }
             ]
@@ -300,7 +301,7 @@
       }
     },
     {
-      "files": ["apps/*/{web,site}/src/ui/shadcn/**/*.tsx", "packages/*/src/ui/shadcn/**/*.tsx"],
+      "files": ["packages/ui/src/ui/shadcn/**/*.tsx"],
       "plugins": ["oxc", "typescript", "unicorn", "vitest", "jsx-a11y"],
       "rules": {
         "import-boundaries/imports": "off",

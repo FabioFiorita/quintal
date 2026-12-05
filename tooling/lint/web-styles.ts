@@ -25,7 +25,7 @@ export interface Block {
 export type Node = Statement | Block;
 
 export const webStyleMessage =
-  "Style web UI with Tailwind classes and theme tokens in the markup. The only stylesheet is the app's Tailwind entry, as shadcn writes it: imports, the layer order, @theme tokens, light and dark token values, @font-face, and base rules that only @apply classes.";
+  "Style web UI with Tailwind classes and theme tokens in the markup. The only stylesheet is the app's Tailwind entry, as shadcn writes it: imports, the layer order, @theme tokens, light and dark token values, @font-face, and base rules that only @apply classes. A product's theme lives in its web app's src/theme.css, and the product's other web parts import it as @<product>/web/theme.css instead of Tailwind.";
 
 const webStylePath = new RegExp(
   `^apps/[^/]+/(?:(?:${webUiParts.join("|")})/src/.*\\.css|(?:${browserParts.join("|")})/src/.*\\.astro)$`,
@@ -118,10 +118,10 @@ function allowedEntryNode(node: Node): boolean {
   return isTokenBlock(node);
 }
 
-function importsTailwind(nodes: Node[]) {
-  return nodes.some(
-    (node) => node.kind === "statement" && /^@import\s+["']tailwindcss["']/.test(node.text),
-  );
+function importsTailwind(path: string, nodes: Node[]) {
+  const product = path.split("/")[1] ?? "";
+  const entryImport = new RegExp(`^@import\\s+["'](?:tailwindcss|@${product}/web/theme\\.css)["']`);
+  return nodes.some((node) => node.kind === "statement" && entryImport.test(node.text));
 }
 
 function reducedMotionProblems(path: string, source: string): Problem[] {
@@ -134,7 +134,7 @@ function reducedMotionProblems(path: string, source: string): Problem[] {
 
 export function stylesheetProblems(path: string, source: string): Problem[] {
   const nodes = parseStylesheet(source);
-  if (!importsTailwind(nodes)) return [{ path, line: 1, message: webStyleMessage }];
+  if (!importsTailwind(path, nodes)) return [{ path, line: 1, message: webStyleMessage }];
   return [
     ...nodes
       .filter((node) => !allowedEntryNode(node))

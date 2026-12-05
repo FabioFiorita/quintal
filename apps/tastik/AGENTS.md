@@ -18,7 +18,8 @@ Sign-in and Account are the shared screens from `@quintal/auth/mobile`, built fr
   - The server under `/api`.
   - Android doesn't ship, but the Android emulator is the everyday check for the phone app during work.
 - **UI style.** shadcn/ui on the ui-sdk base, from preset `b1G4EpcTQ` taken as it comes, with Lucide icons. Calm and unhurried, never productivity-styled.
-  - `pnpm shadcn:add apps/tastik/web <component>` (or `apps/tastik/site`) runs the shadcn CLI into `src/ui/shadcn/` and records each file it writes in `shadcn.lock.json`; `pnpm lint` refuses anything else in that folder. Lint rules that disagree with shadcn's output and the React Compiler skip it. Components shadcn doesn't have (the board, the stepper) live beside it in `web/src/ui/` and use the preset's tokens.
+  - The web app and the site import shadcn components from `@quintal/ui/shadcn/<component>`. `pnpm shadcn:add <component>` runs the shadcn CLI into `packages/ui/src/ui/shadcn/` and records each file it writes in `packages/ui/shadcn.lock.json`; `pnpm lint` refuses anything else in that folder and any shadcn folder in an app. Lint rules that disagree with shadcn's output and the React Compiler skip it. Components shadcn doesn't have (the board, the stepper) live in each app's `src/ui/` and use the preset's tokens.
+  - The preset's tokens, font and base rules live in `web/src/theme.css`, the web app's stylesheet. The site's `src/styles/site.css` imports it as `@tastik/web/theme.css` and adds only what the site needs, and the phone app's tokens must match it.
   - The `dark` class follows the system's light or dark setting.
 - **Done.** [checklist.md](checklist.md) lists every first-release feature with the scripted check that proves it. The release is done when every check passes on every surface its entry lists. Then the checklist is deleted.
 

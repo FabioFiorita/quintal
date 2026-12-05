@@ -1,6 +1,6 @@
 import { useId } from "react";
-import { Field, FieldLabel } from "./shadcn/field.tsx";
-import { Switch } from "./shadcn/switch.tsx";
+import { Field, FieldLabel } from "@quintal/ui/shadcn/field";
+import { Switch } from "@quintal/ui/shadcn/switch";
 
 export function SwitchField({
   label,

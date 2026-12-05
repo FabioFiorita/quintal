@@ -7,8 +7,8 @@ import { Confirm } from "../../ui/confirm.tsx";
 import { ListSettings } from "./list-settings.tsx";
 import { ManageTags } from "./manage-tags.tsx";
 import { Members } from "../sharing/members.tsx";
-import { Button } from "../../ui/shadcn/button.tsx";
-import { Input } from "../../ui/shadcn/input.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
+import { Input } from "@quintal/ui/shadcn/input";
 
 export function ListTitle({ list }: { list: ListDetail }) {
   const { t } = useLanguage();

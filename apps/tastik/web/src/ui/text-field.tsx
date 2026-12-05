@@ -1,6 +1,6 @@
 import { useId } from "react";
-import { Field, FieldDescription, FieldLabel } from "./shadcn/field.tsx";
-import { Input } from "./shadcn/input.tsx";
+import { Field, FieldDescription, FieldLabel } from "@quintal/ui/shadcn/field";
+import { Input } from "@quintal/ui/shadcn/input";
 
 export function TextField({
   label,

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useLanguage } from "./language.tsx";
-import { buttonVariants } from "./ui/shadcn/button.tsx";
-import { Empty, EmptyContent, EmptyDescription } from "./ui/shadcn/empty.tsx";
+import { buttonVariants } from "@quintal/ui/shadcn/button";
+import { Empty, EmptyContent, EmptyDescription } from "@quintal/ui/shadcn/empty";
 import { AppPage } from "./app-page.tsx";
 
 export function NotFound() {

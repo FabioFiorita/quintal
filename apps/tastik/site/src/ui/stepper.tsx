@@ -6,7 +6,7 @@ import {
 } from "@ui-sdk/react/number-input";
 import { MinusIcon, PlusIcon } from "lucide-react";
 import { RollingNumber } from "./rolling-number.tsx";
-import { buttonVariants } from "./shadcn/button.tsx";
+import { buttonVariants } from "@quintal/ui/shadcn/button";
 
 export function Stepper({
   value,

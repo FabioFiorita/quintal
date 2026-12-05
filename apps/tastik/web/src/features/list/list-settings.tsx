@@ -11,7 +11,7 @@ import { saveFailure } from "../saving.ts";
 import { ChoiceGrid } from "../../ui/choice-grid.tsx";
 import { ListGlyph, ToneDot } from "../../ui/list-badge.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
-import { Button } from "../../ui/shadcn/button.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
 import {
   Dialog,
   DialogClose,
@@ -22,7 +22,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../ui/dialog.tsx";
-import { FieldLegend, FieldSet } from "../../ui/shadcn/field.tsx";
+import { FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
 import { SwitchField } from "../../ui/switch-field.tsx";
 
 export function ListSettings({ list }: { list: ListDetail }) {

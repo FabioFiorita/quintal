@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { SearchIcon } from "../../ui/icons.ts";
 import { ListBadge } from "../../ui/list-badge.tsx";
-import { Button } from "../../ui/shadcn/button.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
 import {
   Dialog,
   DialogContent,
@@ -13,7 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../ui/dialog.tsx";
-import { Input } from "../../ui/shadcn/input.tsx";
+import { Input } from "@quintal/ui/shadcn/input";
 import { useShortcut, useShortcutHint } from "../../ui/shortcuts.ts";
 
 function keyOf(result: SearchResult) {

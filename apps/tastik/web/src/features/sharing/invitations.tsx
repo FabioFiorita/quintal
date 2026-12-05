@@ -11,7 +11,7 @@ import { DisplayNameForm } from "../account/display-name.tsx";
 import { saveFailure } from "../saving.ts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../ui/dialog.tsx";
 import { ListBadge } from "../../ui/list-badge.tsx";
-import { Button } from "../../ui/shadcn/button.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
 import {
   Item,
   ItemActions,
@@ -19,7 +19,7 @@ import {
   ItemDescription,
   ItemMedia,
   ItemTitle,
-} from "../../ui/shadcn/item.tsx";
+} from "@quintal/ui/shadcn/item";
 
 export function Invitations() {
   const { t } = useLanguage();

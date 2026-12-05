@@ -13,7 +13,7 @@ import type { Integrations } from "./integrations/startup.ts";
 import { LanguageProvider } from "./language.tsx";
 import { routeTree } from "./routeTree.gen.ts";
 import { isSignedOutScreen, type Screen } from "./screens.ts";
-import "./styles.css";
+import "./theme.css";
 
 declare module "@tanstack/react-router" {
   interface Register {

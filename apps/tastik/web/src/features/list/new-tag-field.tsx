@@ -2,8 +2,8 @@ import { useCreateTag, useNewId } from "@tastik/client";
 import { createTagSchema } from "@tastik/contracts";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
-import { Button } from "../../ui/shadcn/button.tsx";
-import { Input } from "../../ui/shadcn/input.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
+import { Input } from "@quintal/ui/shadcn/input";
 import { saveFailure } from "../saving.ts";
 
 export function NewTagField({

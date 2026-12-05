@@ -10,7 +10,7 @@ import {
   type BoardMessage,
 } from "../../ui/board.tsx";
 import { XIcon } from "../../ui/icons.ts";
-import { Button } from "../../ui/shadcn/button.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
 import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemMenu } from "./item-menu.tsx";
 import { boardColumns, movedCard } from "./kanban.ts";

@@ -1,12 +1,12 @@
 import { ChevronDownIcon } from "lucide-react";
-import { Button } from "./shadcn/button.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "./shadcn/dropdown-menu.tsx";
+} from "@quintal/ui/shadcn/dropdown-menu";
 
 export function MenuSelect<Value extends string>({
   label,

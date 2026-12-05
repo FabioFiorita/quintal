@@ -25,7 +25,7 @@ import {
   DialogTrigger,
 } from "../../ui/dialog.tsx";
 import { XIcon } from "../../ui/icons.ts";
-import { Button } from "../../ui/shadcn/button.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
 import { TextField } from "../../ui/text-field.tsx";
 
 export function Members({ list }: { list: ListDetail }) {

@@ -6,9 +6,12 @@ import { parseArgs } from "node:util";
 
 export const shadcnFolder = "src/ui/shadcn";
 export const recordFile = "shadcn.lock.json";
+export const shadcnPart = "packages/ui";
 const partFolders = ["apps/*/*", "packages/*"];
 
-export const shadcnMessage = `${shadcnFolder} holds only files the shadcn CLI wrote, formatted by pnpm format, because the lint rules that disagree with shadcn's output and the React Compiler skip that folder, so code written by hand there goes unchecked. Put your own components in src/ui/ beside it. To add a shadcn component, or to take shadcn's latest version of one, run pnpm shadcn:add <part folder> <component> [--overwrite], which runs the shadcn CLI, formats what it wrote and records each file's hash in ${recordFile}.`;
+export const shadcnMessage = `${shadcnFolder} holds only files the shadcn CLI wrote, formatted by pnpm format, because the lint rules that disagree with shadcn's output and the React Compiler skip that folder, so code written by hand there goes unchecked. Put your own components in the app's src/ui/. To add a shadcn component, or to take shadcn's latest version of one, run pnpm shadcn:add <component> [--overwrite], which runs the shadcn CLI in ${shadcnPart}, formats what it wrote and records each file's hash in ${shadcnPart}/${recordFile}.`;
+
+export const shadcnPlacementMessage = `shadcn components live only in ${shadcnPart}/${shadcnFolder}, recorded in ${shadcnPart}/${recordFile}, and web apps import them from @quintal/ui/shadcn/<component>, so every web app and site renders the same version and no copy drifts. Delete this copy, import the component from @quintal/ui/shadcn/<component>, and add one that is missing with pnpm shadcn:add <component>.`;
 
 type ShadcnRecord = Readonly<{ [file: string]: string }>;
 
@@ -46,6 +49,12 @@ export function shadcnProblems(root: string): string[] {
   ).map((path) => path.replace(`/${shadcnFolder}`, "").replace(`/${recordFile}`, ""));
   const problems: string[] = [];
   for (const part of [...new Set(parts)].sort()) {
+    if (part !== shadcnPart) {
+      for (const path of [`${part}/${shadcnFolder}`, `${part}/${recordFile}`])
+        if (existsSync(join(root, path)))
+          problems.push(`${path} is outside ${shadcnPart}. ${shadcnPlacementMessage}`);
+      continue;
+    }
     const record = readRecord(join(root, part));
     const files = folderHashes(join(root, part));
     for (const [name, hash] of files) {
@@ -69,10 +78,13 @@ export function shadcnProblems(root: string): string[] {
   return problems;
 }
 
-function add(root: string, part: string, components: string[], overwrite: boolean) {
-  const directory = resolve(root, part);
-  if (!existsSync(join(directory, "components.json")))
-    throw new Error(`${part} has no components.json. Pass the part folder, like apps/tastik/web.`);
+function add(root: string, components: string[], overwrite: boolean) {
+  const folder = components.find((component) => component.includes("/"));
+  if (folder)
+    throw new Error(
+      `pnpm shadcn:add takes component names only, and ${folder} is a path. It always writes to ${shadcnPart}/${shadcnFolder}, which web apps import from @quintal/ui/shadcn/<component>. Run pnpm shadcn:add <component>.`,
+    );
+  const directory = resolve(root, shadcnPart);
   const before = folderHashes(directory);
   execFileSync(
     "pnpm",
@@ -105,11 +117,11 @@ if (import.meta.main) {
     allowPositionals: true,
     options: { overwrite: { type: "boolean", default: false } },
   });
-  const [command, part, ...components] = positionals;
+  const [command, ...components] = positionals;
   if (command === "add") {
-    if (!part || components.length === 0)
-      throw new Error("Use pnpm shadcn:add <part folder> <component...> [--overwrite].");
-    add(root, part, components, values.overwrite);
+    if (components.length === 0)
+      throw new Error("Use pnpm shadcn:add <component...> [--overwrite].");
+    add(root, components, values.overwrite);
   } else {
     const problems = shadcnProblems(root);
     for (const problem of problems) console.error(problem);

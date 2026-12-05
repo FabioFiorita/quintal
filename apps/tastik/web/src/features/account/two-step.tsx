@@ -8,8 +8,8 @@ import type { TwoFactorSetup } from "@quintal/auth/contracts";
 import { useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
 import { QrCode } from "../../ui/qr-code.tsx";
-import { Button } from "../../ui/shadcn/button.tsx";
-import { Card, CardContent, CardHeader, CardTitle } from "../../ui/shadcn/card.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@quintal/ui/shadcn/card";
 import { TextField } from "../../ui/text-field.tsx";
 import { accountFailure } from "../sign-in/failure.ts";
 

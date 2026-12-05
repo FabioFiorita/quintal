@@ -5,9 +5,9 @@ import { AppPage } from "../../app-page.tsx";
 import { useIntegrations } from "../../integrations/index.tsx";
 import type { Plan } from "../../integrations/purchases/plans.ts";
 import { useLanguage } from "../../language.tsx";
-import { Alert, AlertAction, AlertDescription } from "../../ui/shadcn/alert.tsx";
-import { Button } from "../../ui/shadcn/button.tsx";
-import { Card, CardFooter, CardHeader, CardTitle } from "../../ui/shadcn/card.tsx";
+import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
+import { Button } from "@quintal/ui/shadcn/button";
+import { Card, CardFooter, CardHeader, CardTitle } from "@quintal/ui/shadcn/card";
 import { checkFailure } from "../saving.ts";
 
 const route = getRouteApi("/_signedIn/subscribe");

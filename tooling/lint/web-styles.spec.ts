@@ -91,6 +91,14 @@ describe("web styles", () => {
     ).toHaveLength(1);
   });
 
+  test("accept a site entry that imports its product's web theme instead of Tailwind", () => {
+    const site = `@import "@tastik/web/theme.css";\n\n@layer base {\n  li {\n    @apply text-pretty;\n  }\n}\n`;
+    expect(stylesheetProblems("apps/tastik/site/src/styles/site.css", site)).toEqual([]);
+    expect(stylesheetProblems("apps/capshug/site/src/styles/site.css", site)).toEqual([
+      { path: "apps/capshug/site/src/styles/site.css", line: 1, message: webStyleMessage },
+    ]);
+  });
+
   test("allow one Tailwind entry per app", () => {
     const problems = webStyleProblems([
       { path: "apps/tastik/site/src/styles/site.css", source: entry },
@@ -143,14 +151,14 @@ const color = "#0f5f43";
       "\n",
     );
     expect(withoutReducedMotion).not.toContain("prefers-reduced-motion");
-    expect(stylesheetProblems("apps/tastik/web/src/styles.css", withoutReducedMotion)).toEqual([
-      { path: "apps/tastik/web/src/styles.css", line: 25, message: uiMessages.reducedMotion },
+    expect(stylesheetProblems("apps/tastik/web/src/theme.css", withoutReducedMotion)).toEqual([
+      { path: "apps/tastik/web/src/theme.css", line: 25, message: uiMessages.reducedMotion },
     ]);
     const withBaseRule = withoutReducedMotion.replace(
       "@apply bg-ground font-sans;",
       "@apply bg-ground font-sans;\n  }\n\n  * {\n    @apply motion-reduce:animate-none! motion-reduce:transition-none!;",
     );
-    expect(stylesheetProblems("apps/tastik/web/src/styles.css", withBaseRule)).toEqual([]);
+    expect(stylesheetProblems("apps/tastik/web/src/theme.css", withBaseRule)).toEqual([]);
   });
 
   test("reject eyebrows, pulsing dots, edge stripes and trailing arrows in Astro templates", () => {

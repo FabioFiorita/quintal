@@ -6,7 +6,7 @@ import { SignOut } from "./features/sign-in/sign-out.tsx";
 import { useLanguage } from "./language.tsx";
 import { AppHeader } from "./ui/app-header.tsx";
 import { Page } from "./ui/page.tsx";
-import { Alert, AlertDescription } from "./ui/shadcn/alert.tsx";
+import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
 
 export function AppPage({
   children,

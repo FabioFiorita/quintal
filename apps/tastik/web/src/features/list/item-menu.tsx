@@ -5,14 +5,14 @@ import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import { EllipsisIcon } from "../../ui/icons.ts";
-import { Button } from "../../ui/shadcn/button.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "../../ui/shadcn/dropdown-menu.tsx";
+} from "@quintal/ui/shadcn/dropdown-menu";
 
 function valueOf(item: Item) {
   if (item.kind === "stepper") return item.count;

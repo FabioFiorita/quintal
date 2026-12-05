@@ -34,7 +34,7 @@ import { MenuSelect } from "../../ui/menu-select.tsx";
 import { NumberField } from "../../ui/number-field.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
-import { Button } from "../../ui/shadcn/button.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
 import {
   Dialog,
   DialogContent,
@@ -42,9 +42,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../ui/dialog.tsx";
-import { Field, FieldError, FieldLabel } from "../../ui/shadcn/field.tsx";
-import { Input } from "../../ui/shadcn/input.tsx";
-import { Textarea } from "../../ui/shadcn/textarea.tsx";
+import { Field, FieldError, FieldLabel } from "@quintal/ui/shadcn/field";
+import { Input } from "@quintal/ui/shadcn/input";
+import { Textarea } from "@quintal/ui/shadcn/textarea";
 import { SwitchField } from "../../ui/switch-field.tsx";
 import { AddedBy } from "../sharing/added-by.tsx";
 

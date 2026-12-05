@@ -18,7 +18,7 @@ import { useLanguage } from "../../language.tsx";
 import { useObjectUrl } from "../../ui/hooks/object-url.ts";
 import { DownloadIcon, FileIcon, ImageIcon, LoaderCircleIcon, XIcon } from "../../ui/icons.ts";
 import { saveFile } from "../../ui/save-file.ts";
-import { Button } from "../../ui/shadcn/button.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
 import {
   Dialog,
   DialogContent,

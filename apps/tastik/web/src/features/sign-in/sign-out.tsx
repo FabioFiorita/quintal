@@ -1,7 +1,7 @@
 import { useSession, useSignOut } from "@tastik/client";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
-import { Button, buttonVariants } from "../../ui/shadcn/button.tsx";
+import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
 
 export function SignOut() {
   const { t } = useLanguage();

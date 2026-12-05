@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { parseStylesheet, type Node, type Problem } from "./web-styles.ts";
 
 export const mobileTokenMessage =
-  "The phone app uses the web app's shadcn preset tokens with the same names and values, so both look alike and share one vocabulary. Copy the token from the web app's src/styles.css instead of adding a phone-only name or value.";
+  "The phone app uses the web app's shadcn preset tokens with the same names and values, so both look alike and share one vocabulary. Copy the token from the web app's src/theme.css instead of adding a phone-only name or value.";
 
 interface Token {
   readonly value: string;
@@ -140,17 +140,17 @@ export function mobileTokenProblems(
 }
 
 const mobileTheme = "mobile/src/ui/theme.css";
-const webStyles = "web/src/styles.css";
+const webTheme = "web/src/theme.css";
 
 if (import.meta.main) {
   const problems = readdirSync("apps")
     .map((product) => `apps/${product}`)
-    .filter((app) => existsSync(`${app}/${mobileTheme}`) && existsSync(`${app}/${webStyles}`))
+    .filter((app) => existsSync(`${app}/${mobileTheme}`) && existsSync(`${app}/${webTheme}`))
     .flatMap((app) =>
       mobileTokenProblems(
         `${app}/${mobileTheme}`,
         readFileSync(`${app}/${mobileTheme}`, "utf8"),
-        readFileSync(`${app}/${webStyles}`, "utf8"),
+        readFileSync(`${app}/${webTheme}`, "utf8"),
       ),
     );
   for (const problem of problems)

@@ -8,8 +8,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "./shadcn/alert-dialog.tsx";
-import { Button } from "./shadcn/button.tsx";
+} from "@quintal/ui/shadcn/alert-dialog";
+import { Button } from "@quintal/ui/shadcn/button";
 
 export function Confirm({
   trigger,

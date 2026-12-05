@@ -3,9 +3,9 @@ import { getRouteApi, Link, useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { AppPage } from "../../app-page.tsx";
 import { useLanguage } from "../../language.tsx";
-import { Alert, AlertDescription } from "../../ui/shadcn/alert.tsx";
-import { Button, buttonVariants } from "../../ui/shadcn/button.tsx";
-import { Card, CardContent } from "../../ui/shadcn/card.tsx";
+import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
+import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
+import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { TextField } from "../../ui/text-field.tsx";
 import { accountFailure, failsOnEmail } from "./failure.ts";
 

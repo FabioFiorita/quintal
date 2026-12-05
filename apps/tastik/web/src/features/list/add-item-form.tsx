@@ -4,8 +4,8 @@ import { useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "../../language.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
-import { Button } from "../../ui/shadcn/button.tsx";
-import { Input } from "../../ui/shadcn/input.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
+import { Input } from "@quintal/ui/shadcn/input";
 import { saveFailure } from "../saving.ts";
 
 export function AddItemForm({

@@ -1,5 +1,5 @@
 import { ArrowUpDownIcon } from "lucide-react";
-import { Button } from "./shadcn/button.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,7 +9,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "./shadcn/dropdown-menu.tsx";
+} from "@quintal/ui/shadcn/dropdown-menu";
 
 export interface Sort<By extends string> {
   readonly by: By;

@@ -17,13 +17,13 @@ import { LeaveList } from "../sharing/members.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import { ChevronRightIcon, EllipsisIcon } from "../../ui/icons.ts";
 import { ListBadge } from "../../ui/list-badge.tsx";
-import { Button } from "../../ui/shadcn/button.tsx";
+import { Button } from "@quintal/ui/shadcn/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../../ui/shadcn/dropdown-menu.tsx";
+} from "@quintal/ui/shadcn/dropdown-menu";
 import {
   Item,
   ItemActions,
@@ -31,7 +31,7 @@ import {
   ItemDescription,
   ItemMedia,
   ItemTitle,
-} from "../../ui/shadcn/item.tsx";
+} from "@quintal/ui/shadcn/item";
 
 export function ListRow({ list }: { list: List }) {
   const { t, locale } = useLanguage();

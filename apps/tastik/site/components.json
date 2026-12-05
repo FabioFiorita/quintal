@@ -5,7 +5,7 @@
   "tsx": true,
   "tailwind": {
     "config": "",
-    "css": "src/styles/site.css",
+    "css": "../web/src/theme.css",
     "baseColor": "taupe",
     "cssVariables": true,
     "prefix": ""
@@ -15,7 +15,7 @@
   "aliases": {
     "components": "@/ui",
     "utils": "cn",
-    "ui": "@/ui/shadcn",
+    "ui": "@quintal/ui/shadcn",
     "lib": "@/lib",
     "hooks": "@/ui/hooks"
   },
