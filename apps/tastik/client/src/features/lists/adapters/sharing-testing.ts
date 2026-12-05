@@ -38,6 +38,35 @@ export function testTastikSharing(
       return { list, invitation };
     }
 
+    function watch(client: TastikClient, listId: string) {
+      let heard = 0;
+      const waiting = new Set<{ count: number; resolve: () => void }>();
+      let ended = false;
+      const stop = client.watchList(listId, {
+        changed() {
+          heard += 1;
+          for (const entry of waiting) {
+            if (heard < entry.count) continue;
+            waiting.delete(entry);
+            entry.resolve();
+          }
+        },
+        ended() {
+          ended = true;
+        },
+      });
+      return {
+        stop,
+        heard: () => heard,
+        ended: () => ended,
+        until: (count: number) =>
+          new Promise<void>((resolve) => {
+            if (heard >= count) resolve();
+            else waiting.add({ count, resolve });
+          }),
+      };
+    }
+
     async function idOf(client: TastikClient) {
       const session = await client.session();
       if (!session) throw new Error("Not signed in.");
@@ -328,6 +357,72 @@ export function testTastikSharing(
       expect(await cora.client.invite(list.id, { email: "ana@example.com" })).toMatchObject({
         email: "ana@example.com",
       });
+    });
+
+    test("an open list hears when it connects and each change after, until its person is removed", async () => {
+      const { list, invitation } = await sharedList();
+      await bea.acceptInvitation(invitation.id);
+      const anas = watch(ana, list.id);
+      await anas.until(1);
+      const eggs = await bea.createItem(list.id, { id: bea.newId(), name: "Eggs" });
+      await anas.until(2);
+      await bea.updateItem(list.id, eggs.id, { done: true });
+      await anas.until(3);
+
+      const beas = watch(bea, list.id);
+      await beas.until(1);
+      await ana.removeCollaborator(list.id, await idOf(bea));
+      await beas.until(2);
+      await anas.until(4);
+      expect(beas.ended()).toBe(true);
+      await rejectsWith(bea.getList(list.id), 404, "list_not_found");
+      await ana.createItem(list.id, { id: ana.newId(), name: "Bread" });
+      await anas.until(5);
+      expect(beas.heard()).toBe(2);
+      expect(anas.ended()).toBe(false);
+      anas.stop();
+      beas.stop();
+    });
+
+    test("an open list hears when a file is attached or deleted", async () => {
+      const { list, invitation } = await sharedList();
+      await bea.acceptInvitation(invitation.id);
+      const [lemons] = (await bea.getList(list.id)).items;
+      const anas = watch(ana, list.id);
+      await anas.until(1);
+      const receipt = await bea.addAttachment(list.id, lemons!.id, {
+        id: bea.newId(),
+        name: "receipt.png",
+        file: new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
+      });
+      await anas.until(2);
+      await bea.deleteAttachment(list.id, lemons!.id, receipt.id);
+      await anas.until(3);
+      anas.stop();
+    });
+
+    test("a lapsed editor's open list still hears the owner's changes", async () => {
+      const { list, invitation } = await sharedList();
+      await bea.acceptInvitation(invitation.id);
+      await people.lapse(bea, [ana]);
+      const beas = watch(bea, list.id);
+      await beas.until(1);
+      await ana.createItem(list.id, { id: ana.newId(), name: "Eggs" });
+      await beas.until(2);
+      expect(beas.ended()).toBe(false);
+      beas.stop();
+    });
+
+    test("someone without the list hears nothing about it", async () => {
+      const { list } = await sharedList();
+      const beas = watch(bea, list.id);
+      const anas = watch(ana, list.id);
+      await anas.until(1);
+      await ana.createItem(list.id, { id: ana.newId(), name: "Bread" });
+      await anas.until(2);
+      expect(beas.heard()).toBe(0);
+      anas.stop();
+      beas.stop();
     });
   });
 }

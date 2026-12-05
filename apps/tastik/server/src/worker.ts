@@ -1,26 +1,41 @@
 import { rateLimits } from "@quintal/api/server";
-import { limits, phoneOrigins } from "@tastik/contracts";
+import { limits, liveSocket, phoneOrigins } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
 import { accountStore, createAuth } from "@quintal/auth/server";
 import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import { resendAccountEmails } from "./features/accounts/email.ts";
 import { listStore } from "./features/lists/store.ts";
+import { durableListRooms } from "./features/live/room.ts";
+import { openLiveSocket } from "./features/live/socket.ts";
 import { resendInvitationEmails } from "./features/sharing/email.ts";
 import { sharingStore } from "./features/sharing/store.ts";
 import { r2Files } from "./features/attachments/files.ts";
 import { attachmentStore } from "./features/attachments/store.ts";
 import { removeDeletedFiles } from "./features/attachments/job.ts";
 
+export { ListRoom } from "./features/live/room.ts";
+
 const app = createApp();
 
 export default {
-  fetch(request, env) {
-    if (new URL(request.url).pathname === "/") {
+  fetch(request, env, ctx) {
+    const { pathname } = new URL(request.url);
+    if (pathname === "/") {
       return Response.redirect(`${env.ORIGIN}/app/`, 302);
     }
     const origin = env.ORIGIN;
     const lists = listStore(env.DB);
+    const rooms = durableListRooms(env.LIST_ROOMS, (work) => ctx.waitUntil(work));
+    const now = () => new Date().toISOString();
+    if (pathname === liveSocket.path) {
+      return openLiveSocket(request, {
+        store: lists,
+        liveSecret: env.BETTER_AUTH_SECRET,
+        now,
+        rooms,
+      });
+    }
     const revenueCat = createRevenueCat({
       apiKey: env.REVENUECAT_API_KEY,
       projectId: env.REVENUECAT_PROJECT_ID,
@@ -43,7 +58,9 @@ export default {
       sendInvitation: resendInvitationEmails(env.RESEND_API_KEY, origin),
       attachments: attachmentStore(env.DB),
       files: r2Files(env.FILES),
-      now: () => new Date().toISOString(),
+      now,
+      rooms,
+      liveSecret: env.BETTER_AUTH_SECRET,
       accountId: auth.accountId,
       limits,
       subscriptions: subscriptionStore(env.DB),

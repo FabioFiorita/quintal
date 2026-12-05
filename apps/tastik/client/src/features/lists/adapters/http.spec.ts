@@ -27,6 +27,7 @@ async function signedIn(email: string) {
     fetch: server.fetch,
     session: memorySessionStore(),
     newId: () => sources.newId(),
+    openLiveSocket: server.openLiveSocket,
   });
   await client.signUp({ email, password: "correct horse battery" });
   return client;

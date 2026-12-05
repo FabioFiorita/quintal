@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../node_modules/wrangler/config-schema.json",
+  "name": "tastik-list-rooms-test",
+  "main": "testing-worker.ts",
+  "compatibility_date": "2026-11-29",
+  "durable_objects": { "bindings": [{ "name": "LIST_ROOMS", "class_name": "ListRoom" }] },
+  "migrations": [{ "tag": "list-rooms", "new_sqlite_classes": ["ListRoom"] }],
+}

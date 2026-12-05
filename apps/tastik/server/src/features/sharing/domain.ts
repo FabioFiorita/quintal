@@ -7,6 +7,7 @@ import {
   type ListsContext,
   type ListSummary,
 } from "../lists/domain.ts";
+import type { ListRooms } from "../live/domain.ts";
 
 export interface Invitation {
   id: string;
@@ -59,6 +60,7 @@ export interface SharingContext extends ListsContext {
   sharing: SharingStore;
   locale: InvitationLocale;
   sendInvitation(email: InvitationEmail): Promise<void>;
+  rooms: ListRooms;
 }
 
 export function emailKey(email: string) {
@@ -150,12 +152,14 @@ export async function acceptInvitation(
   const { account, invitation } = await invitationFor(context, invitationId);
   if (!account.emailVerified) throw new ListsError("email_not_verified");
   await context.sharing.acceptInvitation(invitation, context.accountId, context.now());
+  context.rooms.changed(invitation.listId);
   return listSummary(context, invitation.listId);
 }
 
 export async function declineInvitation(context: SharingContext, invitationId: string) {
-  await invitationFor(context, invitationId);
+  const { invitation } = await invitationFor(context, invitationId);
   await context.sharing.deleteInvitation(invitationId);
+  context.rooms.changed(invitation.listId);
 }
 
 export async function removeCollaborator(
@@ -168,15 +172,19 @@ export async function removeCollaborator(
     throw new ListsError("collaborator_not_found");
   }
   await context.sharing.removeMember(listId, accountId);
+  context.rooms.removed(listId, [accountId]);
 }
 
 export async function leaveList(context: SharingContext, listId: string) {
   const list = await accessibleList(context, listId);
   if (list.role === "owner") throw new ListsError("forbidden");
   await context.sharing.removeMember(listId, context.accountId);
+  context.rooms.removed(listId, [context.accountId]);
 }
 
 export async function stopSharing(context: SharingContext, listId: string) {
   await ownersList(context, listId);
+  const editors = await context.sharing.memberIds(listId);
   await context.sharing.stopSharing(listId);
+  context.rooms.removed(listId, editors);
 }

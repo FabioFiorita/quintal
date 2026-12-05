@@ -33,10 +33,16 @@ export interface NewAttachment {
   file: Blob;
 }
 
+export interface ListWatch {
+  changed(): void;
+  ended(): void;
+}
+
 export interface TastikClient extends AccountClient {
   readonly newId: () => string;
   listLists(signal?: AbortSignal): Promise<Lists>;
   getList(listId: string, signal?: AbortSignal): Promise<ListDetail>;
+  watchList(listId: string, watch: ListWatch): () => void;
   createList(input: CreateList): Promise<List>;
   updateList(listId: string, input: UpdateList): Promise<List>;
   deleteList(listId: string): Promise<void>;

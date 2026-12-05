@@ -4,6 +4,7 @@ import type { TastikClient } from "../../client.ts";
 import { createItemMutationOptions } from "../lists/create-item.ts";
 import { addItemChange, updateItemChange } from "../lists/keys.ts";
 import { accountScope } from "../account/scope.ts";
+import { watchOpenLists } from "../live/open-lists.ts";
 import { updateItemMutationOptions } from "../lists/update-item.ts";
 import { tastikOffline } from "./persist.ts";
 
@@ -19,5 +20,6 @@ export function createTastikQueryClient(
   });
   queryClient.setMutationDefaults(addItemChange.mutationKey, createItemMutationOptions(client));
   queryClient.setMutationDefaults(updateItemChange.mutationKey, updateItemMutationOptions(client));
+  watchOpenLists(queryClient, client);
   return queryClient;
 }

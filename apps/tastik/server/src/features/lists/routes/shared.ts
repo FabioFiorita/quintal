@@ -38,6 +38,7 @@ import {
   type StorageContext,
   type StorageRules,
 } from "../../attachments/domain.ts";
+import type { ListRooms } from "../../live/domain.ts";
 import type { InvitationEmail, SharingContext, SharingStore } from "../../sharing/domain.ts";
 
 export interface ListsDependencies extends SubscriptionsDependencies, SignedInDependencies {
@@ -48,6 +49,8 @@ export interface ListsDependencies extends SubscriptionsDependencies, SignedInDe
   files: FileStore;
   now: () => string;
   limits: ListRules["limits"] & StorageRules;
+  rooms: ListRooms;
+  liveSecret: string;
 }
 
 export type ListsEnv = { Bindings: ListsDependencies };
@@ -161,5 +164,6 @@ export async function sharingContext(context: Context<ListsEnv>): Promise<Sharin
     sharing: context.env.sharing,
     locale: localeFrom(context.req.header("accept-language")),
     sendInvitation: context.env.sendInvitation,
+    rooms: context.env.rooms,
   };
 }
