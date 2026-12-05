@@ -5,6 +5,7 @@ import { CapshugApiError } from "../../../errors.ts";
 import { testCapshugDoses } from "../../doses/adapters/testing.ts";
 import { testCapshugDrafts } from "../../drafts/adapters/testing.ts";
 import { testCapshugHistory } from "../../history/adapters/testing.ts";
+import { testCapshugReports } from "../../reports/adapters/testing.ts";
 import { createCapshugClient } from "./http.ts";
 import type { CapshugClientSources } from "./local.ts";
 import { asNeeded, rejectsWith, testCapshugMedicines } from "./testing.ts";
@@ -49,6 +50,7 @@ testCapshugDrafts("HTTP client with local D1", async (next) => ({
     },
   },
 }));
+testCapshugReports("HTTP client with local D1", fresh);
 
 function realSources(): CapshugClientSources {
   return {

@@ -486,7 +486,12 @@ export function nextDoseAt(state: MedicineState, now: string) {
   return next;
 }
 
-function scheduleView({ seriesId, rule, label, effectiveFrom }: ScheduleRevision): ScheduleView {
+export function scheduleView({
+  seriesId,
+  rule,
+  label,
+  effectiveFrom,
+}: ScheduleRevision): ScheduleView {
   return { ...rule, id: seriesId, label, effectiveFrom };
 }
 

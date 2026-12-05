@@ -3,6 +3,7 @@ import { refreshAfterLastChange, settleCachedQuery, type CachedChange } from "@q
 import type { QueryClient } from "@tanstack/react-query";
 import { daysKey } from "../doses/keys.ts";
 import { historiesKey } from "../history/keys.ts";
+import { reportsKey } from "../reports/keys.ts";
 
 export const medicinesKey = ["capshug", "medicines"] as const;
 
@@ -47,6 +48,7 @@ export function refreshMedicinesAndDays(queryClient: QueryClient) {
     queryClient.invalidateQueries({ queryKey: medicinesKey }),
     queryClient.invalidateQueries({ queryKey: daysKey }),
     queryClient.invalidateQueries({ queryKey: historiesKey }),
+    queryClient.invalidateQueries({ queryKey: reportsKey }),
   ]);
 }
 

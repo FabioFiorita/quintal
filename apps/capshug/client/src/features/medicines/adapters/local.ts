@@ -18,6 +18,9 @@ import {
   medicinesSchema,
   newMedicineDefaults,
   pauseMedicineSchema,
+  reportPdfQuerySchema,
+  reportQuerySchema,
+  reportSchema,
   scheduleErrorCodes,
   stockMovementInputSchema,
   takeAsNeededSchema,
@@ -36,6 +39,8 @@ import {
   type EditDose,
   type EditRefill,
   type PauseMedicine,
+  type ReportPdfQuery,
+  type ReportQuery,
   type StockMovementInput,
   type TakeAsNeeded,
   type TakeDoses,
@@ -55,6 +60,8 @@ import {
   MedicinesError,
   pauseMedicine,
   readHistory,
+  readReport,
+  readReportPdf,
   readToday,
   recordStock,
   restoreMedicine,
@@ -731,6 +738,18 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     async deleteRefill(refillId: string) {
       await begin("deleteRefill");
       return checked(medicineSchema, await refusing(() => deleteRefill(context, refillId)));
+    },
+    async report(query: ReportQuery, signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("report");
+      const parsed = parse(reportQuerySchema, query);
+      return checked(reportSchema, await refusing(() => readReport(context, parsed)));
+    },
+    async reportPdf(query: ReportPdfQuery, signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("reportPdf");
+      const parsed = parse(reportPdfQuerySchema, query);
+      return (await refusing(() => readReportPdf(context, parsed))).bytes;
     },
   } satisfies CapshugClient & {
     holdNext(operation: Operation): () => void;

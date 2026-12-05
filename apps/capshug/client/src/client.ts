@@ -12,6 +12,9 @@ import type {
   MedicineDrafts,
   Medicines,
   PauseMedicine,
+  Report,
+  ReportPdfQuery,
+  ReportQuery,
   StockMovementInput,
   TakeAsNeeded,
   TakeDoses,
@@ -42,4 +45,6 @@ export interface CapshugClient extends AccountClient {
   deleteDoses(input: DoseVersions): Promise<DoseChanges>;
   editRefill(refillId: string, input: EditRefill): Promise<Medicine>;
   deleteRefill(refillId: string): Promise<Medicine>;
+  report(query: ReportQuery, signal?: AbortSignal): Promise<Report>;
+  reportPdf(query: ReportPdfQuery, signal?: AbortSignal): Promise<Uint8Array>;
 }
