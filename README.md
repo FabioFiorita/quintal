@@ -23,17 +23,17 @@ Each product has one folder under `apps/`, with one package per part, named `@<p
 
 Code moves to `packages/` once a second product needs it.
 
-| Package                   | What it holds                                                                    |
-| ------------------------- | -------------------------------------------------------------------------------- |
-| `@quintal/ai`             | AI requests on the server, with a monthly limit per account.                     |
-| `@quintal/api`            | The API foundation: signed-in accounts, rate limits, routes and offline clients. |
-| `@quintal/auth`           | Accounts and sign-in, with the shared sign-in and account screens.               |
-| `@quintal/email`          | Account email, such as password resets, sent through Resend.                     |
-| `@quintal/integrations`   | Error reporting, store review prompts and speech, each with a local version.     |
-| `@quintal/mobile-testing` | Stand-ins that let phone screen tests run in the browser.                        |
-| `@quintal/onboarding`     | The first-run flow on web and phone.                                             |
-| `@quintal/subscriptions`  | The subscription check against RevenueCat, and the client's subscription query.  |
-| `@quintal/ui`             | shadcn components, phone UI parts, theme tokens and hooks.                       |
+| Package                   | What it holds                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| `@quintal/ai`             | AI requests on the server, with a monthly limit per account.                               |
+| `@quintal/api`            | The API foundation: signed-in accounts, rate limits, routes and offline clients.           |
+| `@quintal/auth`           | Accounts and sign-in, with the shared sign-in and account screens.                         |
+| `@quintal/email`          | Account email, such as password resets, sent through Resend.                               |
+| `@quintal/integrations`   | Analytics and error reporting, store review prompts and speech, each with a local version. |
+| `@quintal/mobile-testing` | Stand-ins that let phone screen tests run in the browser.                                  |
+| `@quintal/onboarding`     | The first-run flow on web and phone.                                                       |
+| `@quintal/subscriptions`  | The subscription check against RevenueCat, and the client's subscription query.            |
+| `@quintal/ui`             | shadcn components, phone UI parts, theme tokens and hooks.                                 |
 
 `tooling/` holds the shared configuration and repository checks (`@quintal/tooling`).
 
@@ -41,13 +41,13 @@ Code moves to `packages/` once a second product needs it.
 
 Use Node 24 (`.node-version`) and the pnpm version in `package.json`.
 
-| Command                                                         | What it does                                                                  |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `pnpm install --frozen-lockfile`                                | Installs dependencies and the Git hooks.                                      |
-| `pnpm format`                                                   | Formats the repository.                                                       |
-| `pnpm check`                                                    | Runs type checking, lint, the formatting check and every test.                |
-| `pnpm check:changed`                                            | Runs the checks for the packages a change touches. The pre-push hook runs it. |
-| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` | Run one part of `pnpm check`.                                                 |
+| Command                                                         | What it does                                                                                                |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile`                                | Installs dependencies and the Git hooks.                                                                    |
+| `pnpm format`                                                   | Formats the repository.                                                                                     |
+| `pnpm check`                                                    | Runs type checking, lint, the formatting check and every test.                                              |
+| `pnpm check:changed`                                            | Runs the checks for the packages a change touches and those that depend on them. The pre-push hook runs it. |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` | Run one part of `pnpm check`.                                                                               |
 
 Each package exposes `typecheck` and `test` where they apply; run one with `pnpm --filter <package> run <script>`.
 
