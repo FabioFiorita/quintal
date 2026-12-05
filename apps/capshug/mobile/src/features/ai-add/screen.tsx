@@ -134,7 +134,11 @@ export function AiAddScreen() {
           {dictation.supported ? (
             <View className="min-h-12 justify-center">
               {dictation.listening ? (
-                <IconButton icon="stop" label={t("aiAdd.stopListening")} onPress={dictation.stop} />
+                <IconButton
+                  icon="stop"
+                  label={t("aiAdd.stopListening")}
+                  onPress={() => dictation.stop()}
+                />
               ) : (
                 <IconButton icon="mic" label={t("aiAdd.speak")} onPress={listen} />
               )}

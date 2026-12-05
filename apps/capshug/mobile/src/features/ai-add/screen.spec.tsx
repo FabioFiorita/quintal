@@ -303,6 +303,6 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
     await typeSentence();
     await expect.element(page.getByText(words.limit)).toBeVisible();
     await button(t("aiAdd.addManually")).click();
-    expect(routerNavigations()).toEqual(["replace /medicines/new"]);
+    expect(routerNavigations()).toEqual(["/medicines/new"]);
   });
 });
