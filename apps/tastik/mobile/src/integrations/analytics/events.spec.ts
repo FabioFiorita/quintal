@@ -26,3 +26,20 @@ test("records the screens people open, signing in and the kinds of list they cre
     { event: "subscription_checked", properties: { active: true } },
   ]);
 });
+
+test("records the onboarding funnel without the answers", async () => {
+  const { analytics, read } = createLocalAnalytics(createAnalytics);
+  const flow = "tastik_first_run";
+  analytics.onboarding({ event: "onboarding_started", properties: { flow, step_count: 7 } });
+  analytics.onboarding({
+    event: "onboarding_question_answered",
+    properties: { flow, step: "lists_most", answer: ["groceries"] } as never,
+  });
+  analytics.onboarding({ event: "onboarding_completed", properties: { flow } });
+
+  await expect.poll(read).toEqual([
+    { event: "onboarding_started", properties: { flow, step_count: 7 } },
+    { event: "onboarding_question_answered", properties: { flow, step: "lists_most" } },
+    { event: "onboarding_completed", properties: { flow } },
+  ]);
+});

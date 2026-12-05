@@ -22,3 +22,4 @@ export {
   type QuestionStep,
   type StepKind,
 } from "./flow.ts";
+export type { OnboardingCopy } from "./screen.ts";

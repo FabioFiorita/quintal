@@ -8,6 +8,7 @@ export default defineConfig({
       "../web/src/**/*.{ts,tsx}",
       "../mobile/src/**/*.{ts,tsx}",
       "../server/src/**/*.ts",
+      "../client/src/**/*.ts",
     ],
     output: "src/locales/{{language}}/{{namespace}}.ts",
     outputFormat: "ts",

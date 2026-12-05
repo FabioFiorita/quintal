@@ -1,7 +1,7 @@
-export {
-  OnboardingFlow,
-  type OnboardingCopy,
-  type OnboardingFlowProps,
-  type PaywallProps,
-  type RevealProps,
-} from "./onboarding-flow.tsx";
+export type {
+  OnboardingCopy,
+  OnboardingFlowProps,
+  PaywallProps,
+  RevealProps,
+} from "../contracts/screen.ts";
+export { OnboardingFlow } from "./onboarding-flow.tsx";

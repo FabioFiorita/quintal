@@ -1,6 +1,7 @@
 export {
   ArrowRightIcon,
   ArrowUpDownIcon,
+  CheckIcon,
   ChevronRightIcon,
   DownloadIcon,
   EllipsisIcon,

@@ -4,6 +4,8 @@ import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import {
   createTastikQueryClient,
   keepOffline,
+  listsQueryOptions,
+  opensOnOnboarding,
   subscriptionQueryOptions,
   TastikApiError,
   TastikClientProvider,
@@ -16,6 +18,7 @@ import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { problemMessage } from "../features/lists/problems.ts";
+import { useOnboardedOnDevice } from "../features/onboarding/device.ts";
 import { startClient } from "../server.ts";
 import { fontFamily } from "../ui/font.ts";
 import {
@@ -56,8 +59,13 @@ function Navigator() {
   const session = useSession();
   const signedIn = session.data != null;
   const subscribed = useQuery({ ...subscription, enabled: signedIn });
+  const unsubscribed = signedIn && subscribed.data?.active === false;
+  const lists = useQuery({ ...listsQueryOptions(client), enabled: unsubscribed });
+  const onboarded = useOnboardedOnDevice();
   const screenOptions = useStackOptions({ headingFont: fontFamily });
-  if (session.isPending) return <Loading label={t("app.title")} />;
+  const choosingFirstScreen =
+    unsubscribed && (onboarded.isPending || (lists.isPending && lists.fetchStatus === "fetching"));
+  if (session.isPending || choosingFirstScreen) return <Loading label={t("app.title")} />;
   if (session.isError) {
     return (
       <ErrorState
@@ -68,23 +76,40 @@ function Navigator() {
     );
   }
   const unlocked = signedIn && subscribed.data?.active === true;
+  const onboards =
+    unsubscribed &&
+    subscribed.data !== undefined &&
+    lists.data !== undefined &&
+    onboarded.data !== undefined &&
+    opensOnOnboarding(subscribed.data, lists.data, onboarded.data);
+  const locked = onboards ? "/welcome" : "/subscribe";
   return (
     <Stack screenOptions={screenOptions}>
-      <Stack.Protected guard={!signedIn} redirectTo={unlocked ? "/" : "/subscribe"}>
+      <Stack.Protected guard={!signedIn} redirectTo={unlocked ? "/" : locked}>
         <Stack.Screen
           name="sign-in"
           options={{ title: t("signIn.title") }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
         />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && !unlocked} redirectTo={signedIn ? "/" : "/sign-in"}>
+      <Stack.Protected guard={onboards} redirectTo={signedIn ? "/subscribe" : "/sign-in"}>
+        <Stack.Screen
+          name="welcome"
+          options={{ title: "", headerLargeTitle: false }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "onboarding", locale }) }}
+        />
+      </Stack.Protected>
+      <Stack.Protected
+        guard={signedIn && !unlocked && !onboards}
+        redirectTo={signedIn ? (onboards ? "/welcome" : "/") : "/sign-in"}
+      >
         <Stack.Screen
           name="subscribe"
           options={{ title: "", headerLargeTitle: false }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
         />
       </Stack.Protected>
-      <Stack.Protected guard={unlocked} redirectTo={signedIn ? "/subscribe" : "/sign-in"}>
+      <Stack.Protected guard={unlocked} redirectTo={signedIn ? locked : "/sign-in"}>
         <Stack.Screen
           name="index"
           options={{ title: t("lists.title") }}

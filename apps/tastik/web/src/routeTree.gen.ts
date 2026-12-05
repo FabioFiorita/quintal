@@ -17,6 +17,7 @@ import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as SignedInIndexRouteImport } from './routes/_signedIn/index'
 import { Route as SignedInAccountRouteImport } from './routes/_signedIn/account'
 import { Route as SignedInSubscribeRouteImport } from './routes/_signedIn/subscribe'
+import { Route as SignedInWelcomeRouteImport } from './routes/_signedIn/welcome'
 import { Route as SignedInListsListIdRouteImport } from './routes/_signedIn/lists.$listId'
 
 const SignedInRoute = SignedInRouteImport.update({
@@ -58,6 +59,11 @@ const SignedInSubscribeRoute = SignedInSubscribeRouteImport.update({
   path: '/subscribe',
   getParentRoute: () => SignedInRoute,
 } as any)
+const SignedInWelcomeRoute = SignedInWelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => SignedInRoute,
+} as any)
 const SignedInListsListIdRoute = SignedInListsListIdRouteImport.update({
   id: '/lists/$listId',
   path: '/lists/$listId',
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignUpRoute
   '/account': typeof SignedInAccountRoute
   '/subscribe': typeof SignedInSubscribeRoute
+  '/welcome': typeof SignedInWelcomeRoute
   '/lists/$listId': typeof SignedInListsListIdRoute
 }
 export interface FileRoutesByTo {
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/sign-up': typeof SignUpRoute
   '/account': typeof SignedInAccountRoute
   '/subscribe': typeof SignedInSubscribeRoute
+  '/welcome': typeof SignedInWelcomeRoute
   '/': typeof SignedInIndexRoute
   '/lists/$listId': typeof SignedInListsListIdRoute
 }
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/sign-up': typeof SignUpRoute
   '/_signedIn/account': typeof SignedInAccountRoute
   '/_signedIn/subscribe': typeof SignedInSubscribeRoute
+  '/_signedIn/welcome': typeof SignedInWelcomeRoute
   '/_signedIn/': typeof SignedInIndexRoute
   '/_signedIn/lists/$listId': typeof SignedInListsListIdRoute
 }
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/account'
     | '/subscribe'
+    | '/welcome'
     | '/lists/$listId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/account'
     | '/subscribe'
+    | '/welcome'
     | '/'
     | '/lists/$listId'
   id:
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/_signedIn/account'
     | '/_signedIn/subscribe'
+    | '/_signedIn/welcome'
     | '/_signedIn/'
     | '/_signedIn/lists/$listId'
   fileRoutesById: FileRoutesById
@@ -196,6 +208,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInSubscribeRouteImport
       parentRoute: typeof SignedInRoute
     }
+    '/_signedIn/welcome': {
+      id: '/_signedIn/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof SignedInWelcomeRouteImport
+      parentRoute: typeof SignedInRoute
+    }
     '/_signedIn/lists/$listId': {
       id: '/_signedIn/lists/$listId'
       path: '/lists/$listId'
@@ -209,6 +228,7 @@ declare module '@tanstack/react-router' {
 interface SignedInRouteChildren {
   SignedInAccountRoute: typeof SignedInAccountRoute
   SignedInSubscribeRoute: typeof SignedInSubscribeRoute
+  SignedInWelcomeRoute: typeof SignedInWelcomeRoute
   SignedInIndexRoute: typeof SignedInIndexRoute
   SignedInListsListIdRoute: typeof SignedInListsListIdRoute
 }
@@ -216,6 +236,7 @@ interface SignedInRouteChildren {
 const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInAccountRoute: SignedInAccountRoute,
   SignedInSubscribeRoute: SignedInSubscribeRoute,
+  SignedInWelcomeRoute: SignedInWelcomeRoute,
   SignedInIndexRoute: SignedInIndexRoute,
   SignedInListsListIdRoute: SignedInListsListIdRoute,
 }

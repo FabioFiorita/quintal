@@ -5,6 +5,7 @@ import {
   TastikClientProvider,
   type TastikClient,
 } from "@tastik/client";
+import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { Locale } from "@tastik/i18n";
 import { hashKey, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createRouter, RouterProvider, type RouterHistory } from "@tanstack/react-router";
@@ -29,6 +30,7 @@ export type TastikRouter = ReturnType<typeof createTastikRouter>;
 export interface TastikServices {
   client: TastikClient;
   queryClient: QueryClient;
+  onboarding: OnboardingOnDevice;
 }
 
 export interface TastikRouterContext extends TastikServices {
