@@ -13,6 +13,7 @@ const pages = {
   lists: { path: "/app/", heading: "lists.title" },
   list: { path: "/app/lists/<id>", heading: "list.back" },
   account: { path: "/app/account", heading: "account.title" },
+  connect: { path: "/app/connect?<oauth request>", heading: "connect.title" },
   not_found: { path: "/app/nowhere", heading: "app.notFound" },
 } as const satisfies Record<(typeof screens)[number], { path: string; heading: TranslationKey }>;
 

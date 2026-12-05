@@ -7,7 +7,7 @@ interface Recorder {
 }
 
 export function testAnalytics(create: () => Recorder | Promise<Recorder>) {
-  test("records each screen people open, with its language, the kind of each new list and the paywall funnel", async () => {
+  test("records each screen people open, with its language, the kind of each new list, the paywall funnel and assistants connecting", async () => {
     const { analytics, read } = await create();
     analytics.screenViewed({ screen: "lists", locale: "pt-BR" });
     analytics.screenViewed({ screen: "not_found", locale: "en" });
@@ -15,6 +15,8 @@ export function testAnalytics(create: () => Recorder | Promise<Recorder>) {
     analytics.purchaseStarted({ period: "yearly" });
     analytics.purchaseCompleted({ period: "yearly", free_trial: true });
     analytics.subscriptionChecked({ active: false });
+    analytics.assistantConnected({ scope: "read write" });
+    analytics.assistantDisconnected();
 
     await expect.poll(read).toEqual([
       { event: "screen_viewed", properties: { screen: "lists", locale: "pt-BR" } },
@@ -23,6 +25,8 @@ export function testAnalytics(create: () => Recorder | Promise<Recorder>) {
       { event: "purchase_started", properties: { period: "yearly" } },
       { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
       { event: "subscription_checked", properties: { active: false } },
+      { event: "assistant_connected", properties: { scope: "read write" } },
+      { event: "assistant_disconnected", properties: {} },
     ]);
   });
 
