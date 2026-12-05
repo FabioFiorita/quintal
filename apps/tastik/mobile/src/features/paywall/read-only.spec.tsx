@@ -3,9 +3,9 @@ import {
   routerNavigations,
   setRouterHistory,
 } from "@quintal/mobile-testing/expo-router";
-import { isDone, TastikApiError } from "@tastik/client";
+import { isDone, TastikApiError, useSubscription } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
-import { beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
@@ -38,6 +38,10 @@ const packing: ListSeed = {
   kind: "simple",
   items: [{ name: "Socks" }, { name: "Passport", done: true }],
 };
+function SubscriptionCheck() {
+  return <span>{`check ${useSubscription().status}`}</span>;
+}
+
 const list = <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />;
 const paywallOpened = () => routerNavigations().filter((path) => path === "/subscribe");
 const alerts = () => page.getByRole("alert").elements();
@@ -45,6 +49,9 @@ const alerts = () => page.getByRole("alert").elements();
 describe("PAY-1: a lapsed subscriber on the phone", () => {
   const { show } = useTestScreen();
   beforeEach(() => forgetRouterNavigations());
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   test.each(["en", "pt-BR"] as const)(
     "reads their lists in %s, and a change opens the paywall without an error",
@@ -58,6 +65,10 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
       await page.getByRole("switch", { name: words.showCompleted }).click();
       await page.getByRole("button", { name: words.close }).first().click();
       await expect.element(page.getByText("Passport")).not.toBeInTheDocument();
+      const [opened] = await client.listLists();
+      await expect
+        .poll(async () => (await client.getList(opened?.id ?? "")).preferences.showCompleted)
+        .toBe(false);
       expect(paywallOpened()).toEqual([]);
 
       await page.getByRole("textbox", { name: words.newItem }).fill("Hat");
@@ -89,16 +100,23 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
   });
 
   test("PAY-8: a failed subscription check shows the lists without the note or the paywall", async () => {
-    await show(<ListsScreen />, {
-      subscribed: false,
-      lists: [packing],
-      before: async (local) =>
-        local.failNext(
-          "subscription",
-          new TastikApiError(503, { error: "subscription_check_failed" }),
-        ),
-    });
+    await show(
+      <>
+        <SubscriptionCheck />
+        <ListsScreen />
+      </>,
+      {
+        subscribed: false,
+        lists: [packing],
+        before: async (local) => {
+          vi.spyOn(local, "subscription").mockRejectedValue(
+            new TastikApiError(503, { error: "subscription_check_failed" }),
+          );
+        },
+      },
+    );
     await expect.element(page.getByRole("button", { name: "Open Packing" })).toBeVisible();
+    await expect.element(page.getByText("check error")).toBeVisible();
     expect(page.getByText(wording.en.readOnly).elements()).toEqual([]);
     expect(paywallOpened()).toEqual([]);
   });
