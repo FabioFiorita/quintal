@@ -1,10 +1,12 @@
 ---
+import { buttonVariants } from "@quintal/ui/shadcn/button";
+import { appPath, sitePath, type SitePage } from "@tastik/i18n/site";
 import { translator, type Locale } from "@tastik/i18n";
-import { otherLocale, pagePath, type Page } from "../site.ts";
+import { otherLocale } from "../site.ts";
 
 interface Props {
   locale: Locale;
-  page: Page;
+  page: SitePage;
 }
 
 const { locale, page } = Astro.props;
@@ -15,17 +17,20 @@ const other = otherLocale(locale);
 <header class="mx-auto flex w-full min-h-18 max-w-page items-center justify-between gap-2 px-[max(5vw,16px)]">
   <a
     class="inline-flex items-center gap-2.5 font-heading text-xl font-semibold"
-    href={pagePath(locale, "home")}
+    href={sitePath(locale, "home")}
     aria-label={t("nav.home")}
   >
     <img class="size-8 rounded-lg ring-1 ring-foreground/10" src="/favicon.svg" alt="" width="32" height="32" />Tastik
   </a>
-  <a
-    class="inline-flex min-h-11 items-center rounded-lg px-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-    href={pagePath(other, page)}
-    hreflang={other}
-    lang={other}
-  >
-    {t("nav.language")}
-  </a>
+  <nav class="flex items-center gap-1">
+    <a
+      class="inline-flex min-h-11 items-center rounded-lg px-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+      href={sitePath(other, page)}
+      hreflang={other}
+      lang={other}
+    >
+      {t("nav.language")}
+    </a>
+    <a class={buttonVariants({ variant: "outline" })} href={appPath}>{t("signIn.title")}</a>
+  </nav>
 </header>

@@ -1,10 +1,10 @@
+import { sitePages } from "@tastik/i18n/site";
 import { locales } from "@tastik/i18n/locales";
 import { z } from "zod";
-import { pages } from "../../site.ts";
 import { listTypes } from "../../features/try-a-list/list.ts";
 
 export const eventSchemas = {
-  page_viewed: z.object({ page: z.enum(pages), locale: z.enum(locales) }),
+  page_viewed: z.object({ page: z.enum(sitePages), locale: z.enum(locales) }),
   list_kind_chosen: z.object({ kind: z.enum(listTypes) }),
 };
 

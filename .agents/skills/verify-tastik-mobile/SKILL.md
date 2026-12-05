@@ -41,8 +41,8 @@ If Expo opens its development menu on first launch, use `v tap Close`.
 `features` prints what the app's code defines: its screens, each language's titles,
 the analytics events and the error report fields. Check each screen in English and
 Brazilian Portuguese, light and dark. In development the app uses the local
-integrations: `integrations` prints the analytics events, error reports and haptic
-taps it recorded, read from the app's log.
+integrations: `integrations` prints the analytics events, error reports, haptic
+taps and review prompts it recorded, read from the app's log.
 
 Keep screenshots and recordings outside the run directory, and attach them to the PR
 with `gh pr create --attach`; never commit them.

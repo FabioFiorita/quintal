@@ -1,6 +1,7 @@
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
+import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
@@ -16,11 +17,13 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { tastikDevTools } from "../development-tools.ts";
 import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
+import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { createAnalytics } from "../integrations/analytics/events.ts";
 import { createLocalFiles } from "../integrations/files/local.ts";
 import { createLocalHaptics } from "../integrations/haptics/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
 import { createLocalPurchases } from "../integrations/purchases/local.tsx";
+import { startReviewPrompt } from "../integrations/review/prompt.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
 type LocalClient = ReturnType<typeof createLocalTastikClient>;
@@ -53,6 +56,10 @@ export function useTestScreen() {
     const files = createLocalFiles();
     const speech = createLocalSpeech(speechOptions);
     const onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
+    const storeReview = createLocalStoreReview();
+    const clock = { today: new Date() };
+    const prompt = startReviewPrompt(storeReview.review, memoryStorage(), () => clock.today);
+    const review = { actions: 0, recorded: Promise.resolve() };
     const integrations = {
       onboarding,
       speech: speech.speech,
@@ -61,6 +68,13 @@ export function useTestScreen() {
       haptics: createLocalHaptics().haptics,
       files: files.files,
       purchases: purchases.purchases,
+      reviewPrompt: {
+        recordAction() {
+          review.actions += 1;
+          review.recorded = prompt.recordAction();
+          return review.recorded;
+        },
+      },
       devTools: devTools ? tastikDevTools(() => client, onboarding) : undefined,
     };
     render(
@@ -69,13 +83,27 @@ export function useTestScreen() {
           <TastikClientProvider client={client}>
             <QueryClientProvider client={createTastikQueryClient(client)}>
               <OpenPaywallOnRefusal />
+              <AskForReview />
               {screen}
             </QueryClientProvider>
           </TastikClientProvider>
         </IntegrationsProvider>
       </LanguageProvider>,
     );
-    return { client, analytics, purchases, files, speech, onboarding };
+    return {
+      client,
+      analytics,
+      purchases,
+      files,
+      speech,
+      onboarding,
+      review: {
+        clock,
+        requests: storeReview.requests,
+        actions: () => review.actions,
+        recorded: () => review.recorded,
+      },
+    };
   }
 
   return { show };

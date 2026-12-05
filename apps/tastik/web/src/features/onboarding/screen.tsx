@@ -7,7 +7,9 @@ import { useLanguage } from "../../language.tsx";
 import { AppHeader } from "../../ui/app-header.tsx";
 import { SignOut } from "../sign-in/sign-out.tsx";
 import { Page } from "../../ui/page.tsx";
+import { SiteFooter } from "../../site-footer.tsx";
 import { OnboardingDemo } from "./demo.tsx";
+import { EveryList } from "./every-list.tsx";
 import { StarterListPreview } from "./starter-list.tsx";
 
 const route = getRouteApi("/_signedIn/welcome");
@@ -24,10 +26,17 @@ export function OnboardingScreen() {
   const router = useRouter();
 
   return (
-    <Page header={<AppHeader homeLabel={t("app.home")} account={<SignOut />} />} title={null}>
+    <Page
+      header={<AppHeader homeLabel={t("app.home")} account={<SignOut />} />}
+      footer={<SiteFooter />}
+      title={null}
+      wide
+      stage
+    >
       <OnboardingFlow
         flow={tastikOnboarding}
         copy={onboardingCopy(t)}
+        Promise={EveryList}
         Demo={OnboardingDemo}
         Reveal={StarterListPreview}
         Paywall={OnToPaywall}

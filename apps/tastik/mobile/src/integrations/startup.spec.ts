@@ -1,5 +1,6 @@
 import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { recordPostHogBatches, stubReactNative } from "@quintal/mobile-testing/posthog";
+import type { Integrations } from "./startup.ts";
 
 const hook = stubReactNative();
 
@@ -26,9 +27,33 @@ vi.mock("expo-haptics", () => ({
   impactAsync: async () => {},
 }));
 
+const device = vi.hoisted(() => new Map<string, string>());
+vi.mock("@react-native-async-storage/async-storage", () => ({
+  default: {
+    getItem: async (key: string) => device.get(key) ?? null,
+    setItem: async (key: string, value: string) => {
+      device.set(key, value);
+    },
+    removeItem: async (key: string) => {
+      device.delete(key);
+    },
+  },
+}));
+
+const storeReview = vi.hoisted(() => ({ requests: 0 }));
+vi.mock("expo-store-review", () => ({
+  isAvailableAsync: async () => true,
+  requestReview: async () => {
+    storeReview.requests += 1;
+  },
+}));
+
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.useRealTimers();
+  device.clear();
+  storeReview.requests = 0;
 });
 afterAll(() => hook.deregister());
 
@@ -85,6 +110,32 @@ test("development and release builds dictate with the phone's own speech recogni
   vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "");
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
   expect(startIntegrations("en").speech.isSupported()).toBe(true);
+});
+
+test("only a release build asks the store for a review, once there are 10 changes on 7 different days", async () => {
+  vi.stubGlobal("__DEV__", false);
+  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
+  vi.useFakeTimers({ toFake: ["Date"] });
+  const { startIntegrations } = await import("./startup.ts");
+  const useOnDays = async (build: Integrations, days: readonly number[]) => {
+    for (const day of days) {
+      vi.setSystemTime(new Date(2026, 0, 5 + day, 9));
+      await build.reviewPrompt.recordAction();
+    }
+  };
+
+  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "development");
+  await useOnDays(startIntegrations("en"), [0, 0, 0, 0, 1, 2, 3, 4, 5, 6]);
+  expect(storeReview.requests).toBe(0);
+
+  device.clear();
+  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "");
+  vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
+  const release = startIntegrations("en");
+  await useOnDays(release, [0, 0, 0, 0, 0, 1, 2, 3, 4, 5]);
+  expect(storeReview.requests).toBe(0);
+  await useOnDays(release, [6]);
+  expect(storeReview.requests).toBe(1);
 });
 
 test("preview and release builds have no Developer section", async () => {

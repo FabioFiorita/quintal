@@ -3,7 +3,12 @@ import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
 import { counted, moved } from "./items.ts";
-import { changeCachedList, itemChange, refreshAfterItemChange, restoreCachedList } from "./keys.ts";
+import {
+  changeCachedList,
+  moveItemChange,
+  refreshAfterItemChange,
+  restoreCachedList,
+} from "./keys.ts";
 
 export interface MoveItemVariables {
   readonly listId: string;
@@ -13,7 +18,7 @@ export interface MoveItemVariables {
 
 export function moveItemMutationOptions(client: TastikClient) {
   return mutationOptions({
-    ...itemChange,
+    ...moveItemChange,
     mutationFn: ({ listId, itemId, move }: MoveItemVariables) =>
       client.moveItem(listId, itemId, move),
     onMutate: ({ listId, itemId, move }, { client: queryClient }) =>

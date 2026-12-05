@@ -1,10 +1,10 @@
+import { sitePages, sitePath } from "@tastik/i18n/site";
 import { locales, translator, pricing } from "@tastik/i18n";
 import { markdownPath } from "./src/features/for-assistants/pages.ts";
 import { examples } from "./src/features/try-a-list/examples.ts";
 import { listTypes } from "./src/features/try-a-list/list.ts";
 import { eventSchemas } from "./src/integrations/analytics/events.ts";
 import { errorContextSchema } from "./src/integrations/error-reporting/reports.ts";
-import { pagePath, pages } from "./src/site.ts";
 
 export function features() {
   return {
@@ -15,7 +15,7 @@ export function features() {
         return [
           locale,
           {
-            pages: pages.map((page) => pagePath(locale, page)),
+            pages: sitePages.map((page) => sitePath(locale, page)),
             markdown: markdownPath(locale),
             headline: t("hero.title"),
             kinds: Object.fromEntries(

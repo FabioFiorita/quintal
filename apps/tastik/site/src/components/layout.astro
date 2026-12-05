@@ -1,22 +1,23 @@
 ---
+import { sitePath, type SitePage } from "@tastik/i18n/site";
 import "../styles/site.css";
 import { locales, translator, type Locale } from "@tastik/i18n";
 import { markdownPath } from "../features/for-assistants/pages.ts";
 import { structuredData } from "../features/for-assistants/structured-data.ts";
-import { pagePath, siteUrl, type Page } from "../site.ts";
+import { siteUrl } from "../site.ts";
 import Footer from "./footer.astro";
 import Header from "./header.astro";
 
 interface Props {
   locale: Locale;
-  page: Page;
+  page: SitePage;
   title: string;
   description: string;
 }
 
 const { locale, page, title, description } = Astro.props;
 const site = siteUrl(Astro.site);
-const canonical = new URL(pagePath(locale, page), site).href;
+const canonical = new URL(sitePath(locale, page), site).href;
 const t = translator(locale);
 ---
 
@@ -30,10 +31,10 @@ const t = translator(locale);
     <link rel="canonical" href={canonical} />
     {
       locales.map((other) => (
-        <link rel="alternate" hreflang={other} href={new URL(pagePath(other, page), site).href} />
+        <link rel="alternate" hreflang={other} href={new URL(sitePath(other, page), site).href} />
       ))
     }
-    <link rel="alternate" hreflang="x-default" href={new URL(pagePath("en", page), site).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL(sitePath("en", page), site).href} />
     {page === "home" ? <link rel="alternate" type="text/markdown" href={markdownPath(locale)} /> : null}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />

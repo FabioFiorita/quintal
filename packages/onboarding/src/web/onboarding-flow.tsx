@@ -28,19 +28,19 @@ function ProgressLines({
   lines,
   from,
   milliseconds,
-  ready,
+  actions,
 }: {
   lines: readonly string[];
   from: number;
   milliseconds: number;
-  ready: ReactNode;
+  actions: (ready: boolean) => ReactNode;
 }) {
   const schedule = progressSchedule(milliseconds, lines.length, from);
   const ticks = useSyncExternalStore(subscribeNever, () => schedule.ticksAt(Date.now()));
   useRenderAgainAt(schedule.nextAt(ticks));
   return (
     <>
-      <ul className="grid gap-3" aria-live="polite">
+      <ul className="grid flex-1 content-start gap-3 sm:text-lg" aria-live="polite">
         {lines.slice(0, ticks).map((line) => (
           <li key={line} className="flex items-center gap-3">
             <CheckIcon aria-hidden className="size-4 text-muted-foreground" />
@@ -48,7 +48,7 @@ function ProgressLines({
           </li>
         ))}
       </ul>
-      {ticks === schedule.count ? ready : null}
+      {actions(ticks === schedule.count)}
     </>
   );
 }
@@ -61,7 +61,7 @@ function StepBar({ position, count, label }: { position: number; count: number; 
       aria-valuemax={count}
       aria-valuenow={position + 1}
       aria-valuetext={label}
-      className="flex h-1.5 flex-1 gap-1"
+      className="flex h-1.5 gap-1"
     >
       {Array.from({ length: count }, (_, index) => (
         <div
@@ -186,11 +186,27 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
 
   const words = wordsFor(copy, step.id);
   const steps = flow.steps.length - 1;
-  const continueButton = (
-    <Button type="submit" size="lg" className="w-full sm:w-auto sm:justify-self-start">
-      {copy.continue}
-    </Button>
-  );
+  function actions(ready: boolean) {
+    return (
+      <div className="flex min-h-10 items-center gap-3">
+        {canGoBack(flow, journey) ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="lg"
+            onClick={() => apply(back(flow, journey, Date.now()))}
+          >
+            {copy.back}
+          </Button>
+        ) : null}
+        {ready ? (
+          <Button type="submit" size="lg" className="flex-1 sm:ml-auto sm:min-w-36 sm:flex-none">
+            {copy.continue}
+          </Button>
+        ) : null}
+      </div>
+    );
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -199,6 +215,10 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
 
   function body() {
     switch (step.kind) {
+      case "promise": {
+        const { Promise: PromiseVisual } = slots;
+        return PromiseVisual ? <PromiseVisual /> : null;
+      }
       case "demo": {
         const { Demo } = slots;
         return Demo ? <Demo /> : null;
@@ -229,55 +249,53 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
   }
 
   return (
-    <form noValidate onSubmit={submit} aria-label={words.title} className="grid gap-6">
-      <div className="flex min-h-9 items-center gap-4">
-        {canGoBack(flow, journey) ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="-ml-2.5"
-            onClick={() => apply(back(flow, journey, Date.now()))}
-          >
-            {copy.back}
-          </Button>
-        ) : null}
-        <StepBar
-          position={journey.position}
-          count={steps}
-          label={copy.position(journey.position + 1, steps)}
-        />
-      </div>
-      <div key={journey.position} className="grid gap-6">
-        <header className="grid gap-2">
-          <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance">
+    <form
+      noValidate
+      onSubmit={submit}
+      aria-label={words.title}
+      className="flex w-full max-w-xl flex-col gap-8 justify-self-center sm:min-h-[min(38rem,calc(100dvh-14rem))] sm:rounded-4xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10"
+    >
+      <StepBar
+        position={journey.position}
+        count={steps}
+        label={copy.position(journey.position + 1, steps)}
+      />
+      <div key={journey.position} className="flex flex-1 flex-col gap-8">
+        <header className="grid gap-3">
+          <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
             {words.title}
           </h1>
-          {words.lead ? <p className="text-muted-foreground">{words.lead}</p> : null}
+          {words.lead ? (
+            <p className="text-pretty text-muted-foreground sm:text-lg">{words.lead}</p>
+          ) : null}
         </header>
-        {body()}
-        {journey.problem && step.kind === "question" ? (
-          <p role="alert" className="text-sm text-destructive">
-            {copy.problem(journey.problem, answerLimits(step))}
-          </p>
-        ) : null}
         {step.kind === "progress" ? (
           <ProgressLines
             key={journey.enteredAt}
             lines={words.lines ?? []}
             from={journey.enteredAt}
             milliseconds={step.milliseconds}
-            ready={continueButton}
+            actions={actions}
           />
         ) : (
-          continueButton
+          <>
+            <div className="grid flex-1 content-start gap-6">
+              {body()}
+              {journey.problem && step.kind === "question" ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {copy.problem(journey.problem, answerLimits(step))}
+                </p>
+              ) : null}
+            </div>
+            {actions(true)}
+          </>
         )}
       </div>
       {flow.skippable && copy.skip ? (
         <Button
           type="button"
           variant="link"
-          className="justify-self-start px-0"
+          className="self-start px-0"
           onClick={() => apply(skip(flow, journey, Date.now()))}
         >
           {copy.skip}
