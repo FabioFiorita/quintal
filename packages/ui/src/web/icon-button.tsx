@@ -15,7 +15,7 @@ export function IconButton({
   size?: "icon" | "icon-xs" | "icon-sm" | "icon-lg";
 }) {
   return (
-    <Tooltip>
+    <Tooltip delay={500}>
       <TooltipTrigger
         render={
           <Button
