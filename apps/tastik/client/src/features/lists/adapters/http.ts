@@ -72,6 +72,15 @@ export function createTastikClient(
   const list = lists[":listId"];
   const item = list.items[":itemId"];
   const attachment = item.attachments[":attachmentId"];
+
+  async function download(url: URL, signal: AbortSignal | undefined) {
+    const init = await authorize({ signal });
+    return files.download(url.href, init).catch(async (failure: unknown) => {
+      if (failure instanceof RefusedDownload) await readEmpty(failure.response);
+      throw failure;
+    });
+  }
+
   return {
     ...httpAccount({ baseUrl, fetch: request, session: options.session, product: tastikAccount }),
     newId: options.newId,
@@ -249,12 +258,18 @@ export function createTastikClient(
       attachmentId: string,
       signal?: AbortSignal,
     ) {
-      const url = attachment.file.$url({ param: { listId, itemId, attachmentId } });
-      const init = await authorize({ signal });
-      return files.download(url.href, init).catch(async (failure: unknown) => {
-        if (failure instanceof RefusedDownload) await readEmpty(failure.response);
-        throw failure;
-      });
+      return download(attachment.file.$url({ param: { listId, itemId, attachmentId } }), signal);
+    },
+    async attachmentThumbnail(
+      listId: string,
+      itemId: string,
+      attachmentId: string,
+      signal?: AbortSignal,
+    ) {
+      return download(
+        attachment.thumbnail.$url({ param: { listId, itemId, attachmentId } }),
+        signal,
+      );
     },
     async deleteAttachment(listId: string, itemId: string, attachmentId: string) {
       await readEmpty(await attachment.$delete({ param: { listId, itemId, attachmentId } }));

@@ -1,25 +1,10 @@
-import { limits, type Attachment } from "@tastik/contracts";
+import { hasThumbnail, isImage, limits, type Attachment } from "@tastik/contracts";
 import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { NewAttachment, TastikClient } from "../../client.ts";
 import { TastikApiError, TastikOfflineError } from "../../errors.ts";
 import { useNewId, useTastikClient } from "../../provider.ts";
 import { changeCachedList, refreshLists, restoreCachedList } from "./keys.ts";
-
-const viewableImageTypes = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/gif",
-  "image/webp",
-  "image/avif",
-  "image/heic",
-  "image/heif",
-  "image/bmp",
-]);
-
-export function isImage(attachment: Pick<Attachment, "type">) {
-  return viewableImageTypes.has(attachment.type);
-}
 
 export interface AttachmentBadge {
   readonly count: number;
@@ -160,6 +145,31 @@ export function attachmentFileQueryOptions(
       client.attachmentFile(listId, attachment.itemId, attachment.id, signal),
     staleTime: Infinity,
     gcTime: 5 * 60 * 1000,
+  });
+}
+
+export function attachmentThumbnailQueryOptions(
+  client: TastikClient,
+  listId: string,
+  attachment: Pick<Attachment, "id" | "itemId">,
+) {
+  return queryOptions({
+    queryKey: ["tastik", "attachment-thumbnail", attachment.id] as const,
+    queryFn: ({ signal }) =>
+      client.attachmentThumbnail(listId, attachment.itemId, attachment.id, signal),
+    staleTime: Infinity,
+    gcTime: 30 * 60 * 1000,
+    retry: false,
+  });
+}
+
+export function useAttachmentThumbnail(
+  listId: string,
+  attachment: Pick<Attachment, "id" | "itemId" | "type" | "size">,
+) {
+  return useQuery({
+    ...attachmentThumbnailQueryOptions(useTastikClient(), listId, attachment),
+    enabled: hasThumbnail(attachment),
   });
 }
 

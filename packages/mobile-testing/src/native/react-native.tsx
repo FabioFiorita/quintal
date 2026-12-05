@@ -184,11 +184,13 @@ export function Switch({
 export function Image({
   source,
   accessibilityLabel,
+  onError,
 }: {
   source: { uri: string };
   accessibilityLabel?: string;
+  onError?: () => void;
 }) {
-  return <img src={source.uri} alt={accessibilityLabel ?? ""} />;
+  return <img src={source.uri} alt={accessibilityLabel ?? ""} onError={onError} />;
 }
 
 export function Modal({ visible = true, children }: { visible?: boolean; children?: ReactNode }) {

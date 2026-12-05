@@ -1,7 +1,7 @@
 import {
   attachmentFileQueryOptions,
   attachmentsOf,
-  isImage,
+  attachmentThumbnailQueryOptions,
   TastikOfflineError,
   useAttachFiles,
   useDeleteAttachment,
@@ -10,9 +10,9 @@ import {
   useTastikClient,
   type AttachProblem,
 } from "@tastik/client";
-import type { Attachment } from "@tastik/contracts";
+import { hasThumbnail, isImage, type Attachment } from "@tastik/contracts";
 import { fileSizes, type Translate } from "@tastik/i18n";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Image, Pressable, View } from "react-native";
 import type { FileSource } from "../../integrations/files/files.ts";
@@ -108,19 +108,21 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
         return (
           <View
             key={attachment.id}
-            className="min-h-14 flex-row items-center gap-3 rounded-2xl border border-border py-1 pr-1 pl-3"
+            className="min-h-14 flex-row items-center gap-1 rounded-2xl border border-border p-1.5 pr-1"
           >
-            <Icon name={isImage(attachment) ? "image" : "file"} size={20} tone="quiet" />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t("attachments.open", { name: attachment.name })}
               onPress={() => void open(attachment)}
-              className="flex-1 py-1"
+              className="flex-1 flex-row items-center gap-3"
             >
-              <Text lines={1}>{attachment.name}</Text>
-              <Text variant="quiet" lines={1}>
-                {details.join(" · ")}
-              </Text>
+              <AttachmentPreview listId={listId} attachment={attachment} />
+              <View className="flex-1">
+                <Text lines={1}>{attachment.name}</Text>
+                <Text variant="quiet" lines={1}>
+                  {details.join(" · ")}
+                </Text>
+              </View>
             </Pressable>
             <IconButton
               icon="close"
@@ -178,6 +180,38 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
           </View>
         )}
       </Sheet>
+    </View>
+  );
+}
+
+function AttachmentPreview({ listId, attachment }: { listId: string; attachment: Attachment }) {
+  const { files: device } = useIntegrations();
+  const client = useTastikClient();
+  const queryClient = useQueryClient();
+  const [broken, setBroken] = useState(false);
+  const thumbnail = useQuery({
+    queryKey: ["tastik", "attachment-thumbnail-on-device", attachment.id],
+    queryFn: async () =>
+      device.keep(
+        await queryClient.fetchQuery(attachmentThumbnailQueryOptions(client, listId, attachment)),
+        `${attachment.id}-thumbnail`,
+      ),
+    enabled: hasThumbnail(attachment),
+    staleTime: Infinity,
+    retry: false,
+  });
+  return (
+    <View className="size-11 items-center justify-center overflow-hidden rounded-xl bg-muted">
+      {thumbnail.data === undefined || broken ? (
+        <Icon name={isImage(attachment) ? "image" : "file"} size={20} tone="quiet" />
+      ) : (
+        <Image
+          source={{ uri: thumbnail.data }}
+          resizeMode="cover"
+          onError={() => setBroken(true)}
+          className="size-full"
+        />
+      )}
     </View>
   );
 }

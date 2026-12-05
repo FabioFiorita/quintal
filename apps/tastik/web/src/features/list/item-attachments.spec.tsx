@@ -1,16 +1,10 @@
 import type { ListSeed } from "@tastik/client/local";
 import { limits } from "@tastik/contracts";
+import { onePixelPng } from "@tastik/client/testing";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
-
-const onePixelPng = Uint8Array.from(
-  atob(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
-  ),
-  (character) => character.charCodeAt(0),
-);
 
 function png(name: string) {
   return new File([onePixelPng], name, { type: "image/png" });
@@ -22,7 +16,7 @@ function carrying(...files: File[]) {
   return transfer;
 }
 
-describe.each([1280, 360])("attachments in the item editor at %i pixels", (width) => {
+describe.each([1280, 320])("attachments in the item editor at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const dialog = () => page.getByRole("dialog");
 
@@ -168,6 +162,32 @@ describe.each([1280, 360])("attachments in the item editor at %i pixels", (width
     await dialog().getByRole("button", { name: "Open broken.png" }).click();
     await expect
       .element(page.getByText("This image can't be shown here. Download it to open it."))
+      .toBeVisible();
+  });
+
+  test("ATT-5: an image shows its thumbnail, and other files and unreadable images keep their icon", async () => {
+    const { client, listId, itemId } = await editItem();
+    for (const file of [
+      png("dot.png"),
+      new File([new Uint8Array(8)], "broken.png", { type: "image/png" }),
+      new File(["total: 12"], "notes.txt", { type: "text/plain" }),
+    ]) {
+      await client.addAttachment(listId, itemId, { id: client.newId(), name: file.name, file });
+    }
+    await openEditor();
+    const row = (name: string) =>
+      dialog().getByRole("listitem").filter({ hasText: name }).element();
+    const thumbnail = () => row("dot.png").querySelector("img");
+    await expect.poll(() => thumbnail()?.naturalWidth).toBe(1);
+    expect(thumbnail()?.src).toMatch(/^blob:/);
+    expect(thumbnail()?.alt).toBe("");
+    await expect.poll(() => row("broken.png").querySelector("img")).toBeNull();
+    expect(row("broken.png").querySelector("svg")).not.toBeNull();
+    expect(row("notes.txt").querySelector("img")).toBeNull();
+    expect(row("notes.txt").querySelector("svg")).not.toBeNull();
+    thumbnail()!.click();
+    await expect
+      .element(page.getByRole("dialog", { name: "dot.png" }).getByRole("img", { name: "dot.png" }))
       .toBeVisible();
   });
 

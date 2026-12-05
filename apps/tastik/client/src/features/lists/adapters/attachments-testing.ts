@@ -2,7 +2,7 @@ import { limits } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import type { TastikClientSources } from "./local.ts";
-import { rejectsWith } from "./testing.ts";
+import { onePixelPng, rejectsWith } from "./testing.ts";
 
 const storageBytes = 100;
 
@@ -148,6 +148,34 @@ export function testAttachments(
       const file = await client.attachmentFile(list.id, item.id, attachment.id);
       expect(new Uint8Array(await file.arrayBuffer())).toEqual(sent);
       expect(file.type).toBe("application/pdf");
+    });
+
+    test("ATT-5: an image has a small preview, and other files have none", async () => {
+      const { list, item } = await listWithItem();
+      const photo = await client.addAttachment(list.id, item.id, {
+        id: client.newId(),
+        name: "logo.png",
+        file: new Blob([onePixelPng], { type: "image/png" }),
+      });
+      const thumbnail = await client.attachmentThumbnail(list.id, item.id, photo.id);
+      expect(thumbnail.type).toMatch(/^image\//);
+      expect(thumbnail.size).toBeGreaterThan(0);
+      const receipt = await client.addAttachment(list.id, item.id, {
+        id: client.newId(),
+        name: "receipt.pdf",
+        file: new Blob([bytes(10)], { type: "application/pdf" }),
+      });
+      await rejectsWith(
+        client.attachmentThumbnail(list.id, item.id, receipt.id),
+        404,
+        "attachment_not_found",
+      );
+      await client.deleteAttachment(list.id, item.id, photo.id);
+      await rejectsWith(
+        client.attachmentThumbnail(list.id, item.id, photo.id),
+        404,
+        "attachment_not_found",
+      );
     });
 
     test("sending the same file again returns the first, and an id used elsewhere is refused", async () => {

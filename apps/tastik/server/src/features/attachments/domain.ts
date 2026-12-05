@@ -1,3 +1,4 @@
+import { hasThumbnail } from "@tastik/contracts";
 import { ListsError } from "../lists/domain.ts";
 
 export interface Attachment {
@@ -37,6 +38,12 @@ export interface StoredFile {
   size: number;
 }
 
+export const thumbnailType = "image/webp";
+
+export interface Thumbnailer {
+  thumbnail(image: ReadableStream<Uint8Array>): Promise<ArrayBuffer>;
+}
+
 export interface FileStore {
   put(key: string, body: ReadableStream | ArrayBuffer, type: string): Promise<number>;
   get(key: string): Promise<StoredFile | undefined>;
@@ -57,6 +64,8 @@ export interface StorageContext {
 
 export interface AttachmentsContext extends StorageContext {
   files: FileStore;
+  thumbnails: Thumbnailer;
+  thumbnailBytes: number;
   accountId: string;
   now(): string;
 }
@@ -103,6 +112,10 @@ export function attachmentOf({
 
 export function fileKeyFor(attachmentId: string) {
   return `files/${attachmentId}`;
+}
+
+export function thumbnailKeyFor(fileKey: string) {
+  return `${fileKey}.thumb`;
 }
 
 export async function addAttachment(
@@ -157,6 +170,33 @@ export async function attachmentFile(
   const file = await context.files.get(record.fileKey);
   if (!file) throw new ListsError("attachment_not_found");
   return { attachment: attachmentOf(record), file };
+}
+
+async function madeThumbnail(context: AttachmentsContext, record: AttachmentRecord) {
+  const original = await context.files.get(record.fileKey);
+  if (!original) throw new ListsError("attachment_not_found");
+  try {
+    return await context.thumbnails.thumbnail(original.body);
+  } catch (error) {
+    console.warn(`No thumbnail for attachment ${record.id}`, error);
+    throw new ListsError("attachment_not_found");
+  }
+}
+
+export async function attachmentThumbnail(
+  context: AttachmentsContext,
+  listId: string,
+  itemId: string,
+  attachmentId: string,
+): Promise<StoredFile> {
+  const record = await liveAttachment(context, listId, itemId, attachmentId);
+  if (!hasThumbnail(record, context.thumbnailBytes)) throw new ListsError("attachment_not_found");
+  const key = thumbnailKeyFor(record.fileKey);
+  const kept = await context.files.get(key);
+  if (kept) return kept;
+  const bytes = await madeThumbnail(context, record);
+  await context.files.put(key, bytes, thumbnailType);
+  return { body: new Blob([bytes]).stream(), size: bytes.byteLength };
 }
 
 export async function deleteAttachment(

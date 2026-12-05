@@ -65,6 +65,7 @@ export const limits = {
   amount: 1_000_000_000,
   collaboratorsPerList: 20,
   attachmentBytes: 25 * 1024 * 1024,
+  thumbnailBytes: 20 * 1024 * 1024,
   attachmentNameLength: 255,
   storageBytes: 5_000_000_000,
   trialStorageBytes: 500_000_000,
@@ -250,6 +251,30 @@ export const attachmentSchema = z.object({
   addedBy: z.string().describe("The account that added the file to this list."),
   createdAt: timestamp,
 });
+
+export type Attachment = z.infer<typeof attachmentSchema>;
+
+const viewableImageTypes = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/gif",
+  "image/webp",
+  "image/avif",
+  "image/heic",
+  "image/heif",
+  "image/bmp",
+]);
+
+export function isImage(attachment: Pick<Attachment, "type">) {
+  return viewableImageTypes.has(attachment.type);
+}
+
+export function hasThumbnail(
+  attachment: Pick<Attachment, "type" | "size">,
+  thumbnailBytes: number = limits.thumbnailBytes,
+) {
+  return isImage(attachment) && attachment.size <= thumbnailBytes;
+}
 
 export const listDetailSchema = listSchema.extend({
   members: z
@@ -573,7 +598,6 @@ export type SmartAdd = z.input<typeof smartAddSchema>;
 export type SmartAddResult = z.infer<typeof smartAddResultSchema>;
 export type DescribeList = z.input<typeof describeListSchema>;
 export type Tag = z.infer<typeof tagSchema>;
-export type Attachment = z.infer<typeof attachmentSchema>;
 export type CreateTag = z.input<typeof createTagSchema>;
 export type RenameTag = z.input<typeof renameTagSchema>;
 

@@ -81,6 +81,12 @@ export interface TastikClient extends AccountClient {
     attachmentId: string,
     signal?: AbortSignal,
   ): Promise<Blob>;
+  attachmentThumbnail(
+    listId: string,
+    itemId: string,
+    attachmentId: string,
+    signal?: AbortSignal,
+  ): Promise<Blob>;
   deleteAttachment(listId: string, itemId: string, attachmentId: string): Promise<void>;
   subscription(signal?: AbortSignal): Promise<Subscription>;
   subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;

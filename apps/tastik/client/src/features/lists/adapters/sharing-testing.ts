@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import type { TastikClientSources } from "./local.ts";
-import { rejectsWith, testLimits } from "./testing.ts";
+import { onePixelPng, rejectsWith, testLimits } from "./testing.ts";
 
 export interface SharingPeople {
   person(email: string, name: string): Promise<TastikClient>;
@@ -217,7 +217,7 @@ export function testTastikSharing(
       await rejectsWith(bea.leaveList(list.id), 404, "list_not_found");
     });
 
-    test("an editor attaches a file to a shared item, and the owner sees and downloads it", async () => {
+    test("an editor attaches a file to a shared item, and the owner sees and downloads it; previews follow the same access", async () => {
       const { list, invitation } = await sharedList();
       await bea.acceptInvitation(invitation.id);
       const [lemons] = (await bea.getList(list.id)).items;
@@ -230,8 +230,21 @@ export function testTastikSharing(
       expect((await ana.getList(list.id)).attachments).toEqual([receipt]);
       const file = await ana.attachmentFile(list.id, lemons!.id, receipt.id);
       expect([...new Uint8Array(await file.arrayBuffer())]).toEqual([1, 2, 3]);
+      const photo = await ana.addAttachment(list.id, lemons!.id, {
+        id: ana.newId(),
+        name: "lemons.png",
+        file: new Blob([onePixelPng], { type: "image/png" }),
+      });
+      expect((await bea.attachmentThumbnail(list.id, lemons!.id, photo.id)).size).toBeGreaterThan(
+        0,
+      );
       await ana.removeCollaborator(list.id, await idOf(bea));
       await rejectsWith(bea.attachmentFile(list.id, lemons!.id, receipt.id), 404, "list_not_found");
+      await rejectsWith(
+        bea.attachmentThumbnail(list.id, lemons!.id, photo.id),
+        404,
+        "list_not_found",
+      );
     });
 
     test("a lapsed editor still reads the shared list, but changes and sharing ask for a subscription", async () => {

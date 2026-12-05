@@ -13,6 +13,7 @@ import {
 import type { ApiError } from "@tastik/contracts";
 import { addAttachmentRoute } from "./features/attachments/routes/add-attachment.ts";
 import { attachmentFileRoute } from "./features/attachments/routes/attachment-file.ts";
+import { attachmentThumbnailRoute } from "./features/attachments/routes/attachment-thumbnail.ts";
 import { deleteAttachmentRoute } from "./features/attachments/routes/delete-attachment.ts";
 import { ListsError } from "./features/lists/domain.ts";
 import { liveTicketRoute } from "./features/live/routes/live-ticket.ts";
@@ -125,6 +126,7 @@ export function createApp() {
     .route("/", stopSharingRoute)
     .route("/", addAttachmentRoute)
     .route("/", attachmentFileRoute)
+    .route("/", attachmentThumbnailRoute)
     .route("/", deleteAttachmentRoute);
 }
 
