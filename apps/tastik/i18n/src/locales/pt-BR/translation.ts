@@ -248,7 +248,7 @@ export default {
   "list.deleteTitle": "Apagar {{name}}?",
   "list.deleteDetail": "A lista e tudo o que está nela somem para sempre.",
   "list.deleteConfirm": "Apagar",
-  "list.empty": "Nada aqui ainda. Adicione o primeiro item aqui em cima.",
+  "list.empty": "Nada aqui ainda. Adicione o primeiro item.",
   "list.itemKind": "Tipo de item",
   "list.deleteItem": "Apagar {{name}}",
   "list.amount": "{{name}}, valor",

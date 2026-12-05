@@ -440,7 +440,7 @@ function ItemForm({
           {t(saveFailure(failure))}
         </p>
       ) : null}
-      <DialogFooter className="flex-row flex-wrap justify-between">
+      <DialogFooter className="flex-row flex-wrap justify-between sm:justify-between">
         {item === undefined ? (
           <span />
         ) : (

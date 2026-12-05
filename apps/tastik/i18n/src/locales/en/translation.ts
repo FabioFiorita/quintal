@@ -239,7 +239,7 @@ export default {
   "list.deleteTitle": "Delete {{name}}?",
   "list.deleteDetail": "The list and everything in it are gone for good.",
   "list.deleteConfirm": "Delete",
-  "list.empty": "Nothing here yet. Add the first item above.",
+  "list.empty": "Nothing here yet. Add the first item.",
   "list.itemKind": "Kind of item",
   "list.deleteItem": "Delete {{name}}",
   "list.amount": "{{name}}, amount",

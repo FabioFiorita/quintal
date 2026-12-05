@@ -97,6 +97,28 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       .toEqual(["todo", "doing"]);
   });
 
+  test("opens a kanban card in the editor and deletes it from its menu", async () => {
+    const { client, listId } = await openList([
+      { name: "Kitchen", kind: "kanban", items: [{ name: "Order the sink" }, { name: "Tiles" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Order the sink" }).click();
+    const editor =
+      width >= 1024
+        ? page.getByRole("complementary", { name: "Edit item" })
+        : page.getByRole("dialog", { name: "Edit item" });
+    await expect
+      .element(editor.getByRole("textbox", { name: "Item name" }))
+      .toHaveValue("Order the sink");
+    await userEvent.keyboard("{Escape}");
+    await expect.element(editor).not.toBeInTheDocument();
+    expect(page.getByRole("button", { name: "Delete Tiles" }).query()).toBeNull();
+    await page.getByRole("button", { name: "Options for Tiles" }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    await expect
+      .poll(async () => (await client.getList(listId)).items.map((item) => item.name))
+      .toEqual(["Order the sink"]);
+  });
+
   test("mixes kinds of item in a multi list", async () => {
     const { client, listId } = await openList([{ name: "Moving house", kind: "multi" }]);
     await page.getByRole("button", { name: "Kind of item: Simple" }).click();

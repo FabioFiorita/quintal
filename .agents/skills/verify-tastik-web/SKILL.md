@@ -27,7 +27,8 @@ v fill textbox Email ana@example.com
 v fill-label Password 'correct horse battery'
 v click button 'Create account'
 v email-link ana@example.com verify_email
-v click button 'Sign out'
+v click button 'Your account: ana@example.com'
+v click menuitem 'Sign out'
 v fill textbox Email you@example.com
 v fill-label Password a-local-password
 v click button 'Sign in'
