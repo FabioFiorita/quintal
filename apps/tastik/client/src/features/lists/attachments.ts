@@ -66,9 +66,10 @@ export interface AttachProblem {
   readonly code: AttachProblemCode;
 }
 
-function attachProblemCode(error: unknown): AttachProblemCode {
+function attachProblemCode(error: unknown): AttachProblemCode | null {
   if (error instanceof TastikOfflineError) return "offline";
   const code = error instanceof TastikApiError ? error.body.error : undefined;
+  if (code === "subscription_required") return null;
   if (code === "file_too_large") return "too_large";
   if (code === "storage_limit_exceeded") return "storage_full";
   return "failed";

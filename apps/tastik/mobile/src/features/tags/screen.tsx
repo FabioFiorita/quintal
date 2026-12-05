@@ -14,7 +14,7 @@ import {
   TextField,
   useLanguage,
 } from "../../ui/index.ts";
-import { problemMessage, validName } from "../lists/problems.ts";
+import { changeProblem, validName } from "../lists/problems.ts";
 import { useAddTag } from "./add-tag.ts";
 
 export function TagsScreen({ listId }: { listId: string }) {
@@ -83,7 +83,7 @@ function TagSheet({ listId, tag, onClose }: { listId: string; tag: Tag; onClose:
       { listId, tagId: tag.id, name: valid },
       {
         onSuccess: onClose,
-        onError: (error) => setProblem(problemMessage(t, error, "lists.saveFailure")),
+        onError: (error) => setProblem(changeProblem(t, error)),
       },
     );
   }
@@ -99,7 +99,7 @@ function TagSheet({ listId, tag, onClose }: { listId: string; tag: Tag; onClose:
             { listId, tagId: tag.id },
             {
               onSuccess: onClose,
-              onError: (error) => setProblem(problemMessage(t, error, "lists.saveFailure")),
+              onError: (error) => setProblem(changeProblem(t, error)),
             },
           ),
       },

@@ -27,6 +27,7 @@ import {
   useWhenReady,
 } from "../../ui/index.ts";
 import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
+import { ReadOnlyNote } from "../paywall/read-only-note.tsx";
 import { Invitations } from "../sharing/invitations.tsx";
 import { problemMessage } from "./problems.ts";
 import { reopenOnLaunch } from "./reopen.ts";
@@ -154,6 +155,7 @@ function ListsInView({
       header={
         <View className="gap-3">
           {header}
+          <ReadOnlyNote />
           <Invitations />
           {anyShared ? (
             <Choice

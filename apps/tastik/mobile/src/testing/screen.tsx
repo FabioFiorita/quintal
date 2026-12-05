@@ -14,6 +14,7 @@ import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/
 import type { Locale } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
 import { createAnalytics } from "../integrations/analytics/events.ts";
 import { createLocalFiles } from "../integrations/files/local.ts";
 import { createLocalHaptics } from "../integrations/haptics/local.ts";
@@ -63,6 +64,7 @@ export function useTestScreen() {
         <IntegrationsProvider integrations={integrations}>
           <TastikClientProvider client={client}>
             <QueryClientProvider client={createTastikQueryClient(client)}>
+              <OpenPaywallOnRefusal />
               {screen}
             </QueryClientProvider>
           </TastikClientProvider>

@@ -6,7 +6,7 @@ import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Button, Choice, IconButton, Text, TextField, useLanguage } from "../../ui/index.ts";
-import { aiProblemMessage, parseAmount, problemMessage, validName } from "../lists/problems.ts";
+import { aiProblemMessage, changeProblem, parseAmount, validName } from "../lists/problems.ts";
 
 export function AddItem({
   listId,
@@ -100,7 +100,7 @@ export function AddItem({
   const note = smartAdd.isError
     ? aiProblemMessage(t, locale, smartAdd.error)
     : tagging.isError
-      ? problemMessage(t, tagging.error, "lists.saveFailure")
+      ? changeProblem(t, tagging.error)
       : dictation.problem
         ? t(`dictation.error.${dictation.problem}`)
         : undefined;

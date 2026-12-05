@@ -8,7 +8,7 @@ import type { ReceivedInvitation } from "@tastik/contracts";
 import { useState } from "react";
 import { View } from "react-native";
 import { Button, Card, ListMark, Text, useLanguage } from "../../ui/index.ts";
-import { problemMessage } from "../lists/problems.ts";
+import { changeProblem } from "../lists/problems.ts";
 import { NameSheet } from "./display-name.tsx";
 
 export function Invitations() {
@@ -32,7 +32,7 @@ function InvitationCard({ invitation }: { invitation: ReceivedInvitation }) {
   const refusal = useDeclineInvitation();
   const [askingName, setAskingName] = useState(false);
   const busy = acceptance.isPending || refusal.isPending;
-  const failure = acceptance.error ?? refusal.error;
+  const failure = changeProblem(t, acceptance.error ?? refusal.error);
   const list = invitation.list.name;
   const accept = () => acceptance.mutate(invitation.id);
 
@@ -50,9 +50,7 @@ function InvitationCard({ invitation }: { invitation: ReceivedInvitation }) {
             </Text>
           </View>
         </View>
-        {failure ? (
-          <Text variant="error">{problemMessage(t, failure, "lists.saveFailure")}</Text>
-        ) : null}
+        {failure ? <Text variant="error">{failure}</Text> : null}
         <View className="flex-row gap-2">
           <View className="flex-1">
             <Button

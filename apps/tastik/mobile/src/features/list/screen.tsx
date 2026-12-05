@@ -31,8 +31,9 @@ import {
   useLanguage,
   useWhenReady,
 } from "../../ui/index.ts";
-import { problemMessage } from "../lists/problems.ts";
+import { changeProblem, problemMessage } from "../lists/problems.ts";
 import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
+import { ReadOnlyNote } from "../paywall/read-only-note.tsx";
 import { AddItem } from "./add-item.tsx";
 import { Board } from "./board.tsx";
 import { stillSelected, toggled } from "./list-actions.ts";
@@ -48,7 +49,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   const router = useRouter();
   const list = useList(listId);
   const me = useSession().data?.account.id;
-  const changeFailure = useItemChangeFailure(listId);
+  const changeFailure = changeProblem(t, useItemChangeFailure(listId));
   const offline = useIsOffline();
   const preferences = usePreferences();
   const updatePreferences = useUpdatePreferences();
@@ -103,6 +104,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
         }}
       />
       <OfflineNote />
+      <ReadOnlyNote />
       {detail.itemCount === 0 ? null : (
         <Text variant="quiet">
           {t("try.progress", { done: detail.doneCount, total: detail.itemCount })}
@@ -147,9 +149,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   );
   const footer = (
     <View className="gap-2">
-      {changeFailure ? (
-        <Text variant="error">{problemMessage(t, changeFailure, "lists.saveFailure")}</Text>
-      ) : null}
+      {changeFailure ? <Text variant="error">{changeFailure}</Text> : null}
       {selected ? (
         <SelectBar detail={detail} itemIds={selected} onDone={() => setSelection(undefined)} />
       ) : (

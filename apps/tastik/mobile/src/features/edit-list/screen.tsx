@@ -22,7 +22,7 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { copyName } from "../lists/copy-name.ts";
-import { problemMessage, validName } from "../lists/problems.ts";
+import { changeProblem, validName } from "../lists/problems.ts";
 
 export function EditListScreen({ listId }: { listId: string }) {
   const { t } = useLanguage();
@@ -63,7 +63,7 @@ function EditListForm({ list }: { list: ListDetail }) {
       },
       {
         onSuccess: () => router.back(),
-        onError: (error) => setActionProblem(problemMessage(t, error, "lists.saveFailure")),
+        onError: (error) => setActionProblem(changeProblem(t, error)),
       },
     );
   }
@@ -73,7 +73,7 @@ function EditListForm({ list }: { list: ListDetail }) {
       { listId: list.id, copy: { id: newId(), name: copyName(t, list.name) } },
       {
         onSuccess: (copied) => router.dismissTo(`/lists/${copied.id}`),
-        onError: (error) => setActionProblem(problemMessage(t, error)),
+        onError: (error) => setActionProblem(changeProblem(t, error, "app.unexpectedError")),
       },
     );
   }
@@ -102,7 +102,7 @@ function EditListForm({ list }: { list: ListDetail }) {
         onPress: () =>
           deleteList.mutate(list.id, {
             onSuccess: () => router.dismissTo("/"),
-            onError: (error) => setActionProblem(problemMessage(t, error)),
+            onError: (error) => setActionProblem(changeProblem(t, error, "app.unexpectedError")),
           }),
       },
     ]);

@@ -24,7 +24,7 @@ import {
   TextField,
   useLanguage,
 } from "../../ui/index.ts";
-import { problemMessage } from "../lists/problems.ts";
+import { changeProblem, problemMessage } from "../lists/problems.ts";
 import { NameForm } from "./display-name.tsx";
 
 export function MembersScreen({ listId }: { listId: string }) {
@@ -96,11 +96,7 @@ function InviteForm({ listId }: { listId: string }) {
     );
   }
 
-  const problem = invalid
-    ? t("sharing.error.invalid_input")
-    : invitation.isError
-      ? problemMessage(t, invitation.error, "lists.saveFailure")
-      : undefined;
+  const problem = invalid ? t("sharing.error.invalid_input") : changeProblem(t, invitation.error);
   return (
     <View className="gap-3">
       <TextField
@@ -158,9 +154,7 @@ function MemberRow({ list, member, last }: { list: ListDetail; member: Member; l
         <Text variant="quiet">
           {t(member.role === "owner" ? "sharing.owner" : "sharing.editor")}
         </Text>
-        {removal.isError ? (
-          <Text variant="error">{problemMessage(t, removal.error, "lists.saveFailure")}</Text>
-        ) : null}
+        <ChangeProblem error={removal.error} />
       </View>
       {removable ? (
         <IconButton icon="close" label={t("sharing.remove", { name: shown })} onPress={remove} />
@@ -198,9 +192,7 @@ function PendingRow({
       <View className="flex-1 gap-0.5 py-2 pl-1">
         <Text lines={1}>{invitation.email}</Text>
         <Text variant="quiet">{t("sharing.pending")}</Text>
-        {cancellation.isError ? (
-          <Text variant="error">{problemMessage(t, cancellation.error, "lists.saveFailure")}</Text>
-        ) : null}
+        <ChangeProblem error={cancellation.error} />
       </View>
       <IconButton
         icon="close"
@@ -223,9 +215,7 @@ function StopSharing({ list }: { list: ListDetail }) {
   }
   return (
     <View className="gap-2">
-      {stop.isError ? (
-        <Text variant="error">{problemMessage(t, stop.error, "lists.saveFailure")}</Text>
-      ) : null}
+      <ChangeProblem error={stop.error} />
       <Button kind="danger" label={t("sharing.stop")} onPress={confirm} />
     </View>
   );
@@ -247,10 +237,14 @@ function LeaveList({ list }: { list: ListDetail }) {
   }
   return (
     <View className="gap-2">
-      {leaving.isError ? (
-        <Text variant="error">{problemMessage(t, leaving.error, "lists.saveFailure")}</Text>
-      ) : null}
+      <ChangeProblem error={leaving.error} />
       <Button kind="danger" label={t("sharing.leave")} onPress={confirm} />
     </View>
   );
+}
+
+function ChangeProblem({ error }: { error: unknown }) {
+  const { t } = useLanguage();
+  const problem = changeProblem(t, error);
+  return problem ? <Text variant="error">{problem}</Text> : null;
 }
