@@ -1,0 +1,103 @@
+import { z } from "zod";
+import { deviceIdSchema, versionSchema } from "@quintal/api/contracts";
+import { doseVersionsSchema } from "../doses/schemas.ts";
+import { instant, limits } from "../medicines/schemas.ts";
+import { reportLanguages } from "../reports/schemas.ts";
+
+export const devicePlatforms = ["ios", "android"] as const;
+export const deviceLanguages = reportLanguages;
+export const snoozeMinutes = [5, 15] as const;
+
+export type DevicePlatform = (typeof devicePlatforms)[number];
+export type DeviceLanguage = (typeof deviceLanguages)[number];
+export type SnoozeMinutes = (typeof snoozeMinutes)[number];
+
+export const pushTokenSchema = z
+  .string()
+  .regex(/^Expo(?:nent)?PushToken\[[^\]]{1,200}\]$/)
+  .describe("The Expo push token the phone got for this app.");
+
+export const registerDeviceSchema = z.object({
+  id: deviceIdSchema.describe(
+    "Made by the phone once and kept across sign-ins. Registering again updates the device.",
+  ),
+  pushToken: pushTokenSchema.describe(
+    "A token another device or account registered moves to this one, so a phone never gets the previous person's reminders.",
+  ),
+  platform: z.enum(devicePlatforms),
+  language: z.enum(deviceLanguages).describe("The language of this device's reminders."),
+  criticalAlertsEnabled: z
+    .boolean()
+    .describe(
+      "Whether the person allowed critical alerts. Without it, a Critical medicine's reminder is sent as Time Sensitive.",
+    ),
+});
+
+export const deviceSchema = z.object({
+  id: z.uuid(),
+  platform: z.enum(devicePlatforms),
+  language: z.enum(deviceLanguages),
+  criticalAlertsEnabled: z.boolean(),
+  disabledAt: instant
+    .nullable()
+    .describe(
+      "When Apple or Google rejected the push token. The device gets no reminders until it registers again.",
+    ),
+  createdAt: instant,
+  updatedAt: instant,
+});
+
+export const devicesSchema = z.array(deviceSchema);
+
+export const deviceParamsSchema = z.object({ deviceId: z.uuid() });
+
+export const alarmCoverageSchema = z.object({
+  doseIds: z
+    .array(z.uuid())
+    .max(limits.alarmsPerDevice)
+    .describe(
+      "Every upcoming dose this device scheduled as an alarm, replacing what it reported before. Doses of other accounts are ignored.",
+    ),
+});
+
+export const snoozeDosesSchema = doseVersionsSchema.extend({
+  minutes: z
+    .union(snoozeMinutes.map((minutes) => z.literal(minutes)))
+    .describe(
+      "The reminder comes again this many minutes from now, instead of the follow-up. A dose already taken or skipped is left as it is.",
+    ),
+});
+
+const doseKeySchema = z.object({ id: z.uuid(), version: versionSchema });
+
+export const pushKinds = [
+  "doses_due",
+  "doses_follow_up",
+  "doses_resolved",
+  "low_stock",
+  "course_end",
+  "reminders_stopped",
+] as const;
+
+export type PushKind = (typeof pushKinds)[number];
+
+export const pushDataSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.enum(["doses_due", "doses_follow_up"]),
+    dueAt: instant,
+    doses: z.array(doseKeySchema).min(1),
+  }),
+  z.object({ kind: z.literal("doses_resolved"), doseIds: z.array(z.uuid()).min(1) }),
+  z.object({ kind: z.literal("low_stock"), medicineIds: z.array(z.uuid()).min(1) }),
+  z.object({ kind: z.literal("course_end"), medicineId: z.uuid() }),
+  z.object({ kind: z.literal("reminders_stopped") }),
+]);
+
+export const doseCategory = "dose";
+
+export type RegisterDevice = z.input<typeof registerDeviceSchema>;
+export type Device = z.infer<typeof deviceSchema>;
+export type Devices = z.infer<typeof devicesSchema>;
+export type AlarmCoverage = z.input<typeof alarmCoverageSchema>;
+export type SnoozeDoses = z.input<typeof snoozeDosesSchema>;
+export type PushData = z.infer<typeof pushDataSchema>;

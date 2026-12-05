@@ -206,6 +206,7 @@ export type MedicinesErrorCode =
   | "dose_not_found"
   | "dose_changed"
   | "refill_not_found"
+  | "device_not_found"
   | "schedule_starts_after_course_end";
 
 export class MedicinesError extends Error {
@@ -236,6 +237,7 @@ export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> 
   dose_not_found: 404,
   dose_changed: 409,
   refill_not_found: 404,
+  device_not_found: 404,
   schedule_starts_after_course_end: 400,
 };
 

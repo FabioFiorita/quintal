@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { testCapshugDoses } from "../../doses/adapters/testing.ts";
 import { testCapshugDrafts } from "../../drafts/adapters/testing.ts";
 import { testCapshugHistory } from "../../history/adapters/testing.ts";
+import { testCapshugReminders } from "../../reminders/adapters/testing.ts";
 import { testCapshugReports } from "../../reports/adapters/testing.ts";
 import { createLocalCapshugClient } from "./local.ts";
 import { asNeeded, testCapshugMedicines } from "./testing.ts";
@@ -16,6 +17,7 @@ testCapshugDrafts("in-memory client", async (sources) => {
   return { client, ai: client.ai };
 });
 testCapshugReports("in-memory client", createLocalCapshugClient);
+testCapshugReminders("in-memory client", createLocalCapshugClient);
 
 test("a held call has no effect until released", async () => {
   const client = createLocalCapshugClient({ newId });

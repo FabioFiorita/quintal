@@ -1,0 +1,99 @@
+import type { PushData } from "@capshug/contracts";
+import type { PushMessage } from "../../integrations/push/messages.ts";
+import {
+  interruptionLevel,
+  type DueNotice,
+  type NoticeGroup,
+  type ReminderDevice,
+  type Translate,
+} from "./notices.pure.ts";
+
+function names(notices: readonly { name: string }[]) {
+  return [...new Set(notices.map(({ name }) => name))].sort((a, b) =>
+    a.localeCompare(b, undefined, { sensitivity: "base" }),
+  );
+}
+
+export function listed(t: Translate, items: readonly string[]) {
+  if (items.length < 2) return items.join("");
+  return t("reminders.list", { rest: items.slice(0, -1).join(", "), last: items.at(-1) ?? "" });
+}
+
+export function doseNotice(
+  t: Translate,
+  group: NoticeGroup,
+  notices: readonly DueNotice[],
+  device: ReminderDevice,
+): PushMessage {
+  const medicines = names(notices);
+  const [only] = medicines;
+  const one = medicines.length === 1 && only !== undefined;
+  const followUp = group.kind === "follow_up";
+  const title = one
+    ? t(followUp ? "reminders.followUpOne" : "reminders.dueOne", { name: only })
+    : t(followUp ? "reminders.followUpMany" : "reminders.dueMany");
+  const data: PushData = {
+    kind: followUp ? "doses_follow_up" : "doses_due",
+    dueAt: group.dueAt,
+    doses: notices.map(({ doseId, version }) => ({ id: doseId, version })),
+  };
+  return {
+    kind: "alert",
+    token: device.pushToken,
+    title,
+    body: one ? null : listed(t, medicines),
+    level: interruptionLevel(
+      notices.map(({ alert }) => alert),
+      device,
+    ),
+    category: "dose",
+    data,
+  };
+}
+
+export function lowStockNotice(
+  t: Translate,
+  medicines: readonly { id: string; name: string }[],
+  device: ReminderDevice,
+): PushMessage {
+  const all = names(medicines);
+  const [only] = all;
+  const one = all.length === 1 && only !== undefined;
+  return {
+    kind: "alert",
+    token: device.pushToken,
+    title: one ? t("reminders.lowStockOne", { name: only }) : t("reminders.lowStockMany"),
+    body: one ? null : listed(t, all),
+    level: "time-sensitive",
+    category: null,
+    data: { kind: "low_stock", medicineIds: medicines.map(({ id }) => id) },
+  };
+}
+
+export function courseEndNotice(
+  t: Translate,
+  medicine: { id: string; name: string },
+  device: ReminderDevice,
+): PushMessage {
+  return {
+    kind: "alert",
+    token: device.pushToken,
+    title: t("reminders.courseEnd", { name: medicine.name }),
+    body: t("reminders.courseEndBody"),
+    level: "time-sensitive",
+    category: null,
+    data: { kind: "course_end", medicineId: medicine.id },
+  };
+}
+
+export function stoppedNotice(t: Translate, device: ReminderDevice): PushMessage {
+  return {
+    kind: "alert",
+    token: device.pushToken,
+    title: t("reminders.stopped"),
+    body: t("reminders.stoppedBody"),
+    level: "time-sensitive",
+    category: null,
+    data: { kind: "reminders_stopped" },
+  };
+}

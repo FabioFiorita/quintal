@@ -1,0 +1,94 @@
+import { MedicinesError } from "../medicines/domain.ts";
+import type { Delivery, DueNotice, NoticeMove, ReminderDevice } from "./notices.pure.ts";
+
+export interface PersonForDailyNotice {
+  personId: string;
+  accountId: string;
+  timeZone: string;
+  hasDevices: boolean;
+}
+
+export interface ReminderStore {
+  devices(accountId: string): Promise<ReminderDevice[]>;
+  saveDevice(device: ReminderDevice): Promise<void>;
+  removeDevice(accountId: string, deviceId: string): Promise<void>;
+  coverAlarms(accountId: string, deviceId: string, doseIds: string[]): Promise<boolean>;
+  dueNotices(now: string, limit: number): Promise<DueNotice[]>;
+  moveNotices(moves: NoticeMove[]): Promise<void>;
+  activeDevices(accountIds: string[]): Promise<ReminderDevice[]>;
+  coveredDoses(doseIds: string[]): Promise<Set<string>>;
+  claim(deliveries: Delivery[], now: string): Promise<Set<string>>;
+  disable(deviceIds: string[], now: string): Promise<void>;
+  forgetStopped(accountId: string): Promise<void>;
+  forgetDeliveriesBefore(before: string): Promise<void>;
+  peopleForDailyNotices(now: string, limit: number): Promise<PersonForDailyNotice[]>;
+  setNextDailyNotices(next: { personId: string; at: string }[]): Promise<void>;
+}
+
+export type DeviceStore = Pick<
+  ReminderStore,
+  "devices" | "saveDevice" | "removeDevice" | "coverAlarms"
+>;
+
+export type Device = Omit<ReminderDevice, "accountId" | "pushToken">;
+
+export type RegisterDevice = Pick<
+  ReminderDevice,
+  "id" | "pushToken" | "platform" | "language" | "criticalAlertsEnabled"
+>;
+
+export interface DevicesContext {
+  reminders: DeviceStore;
+  accountId: string;
+  now(): string;
+}
+
+function deviceOf(device: ReminderDevice): Device {
+  return {
+    id: device.id,
+    platform: device.platform,
+    language: device.language,
+    criticalAlertsEnabled: device.criticalAlertsEnabled,
+    disabledAt: device.disabledAt,
+    createdAt: device.createdAt,
+    updatedAt: device.updatedAt,
+  };
+}
+
+export async function listDevices(context: DevicesContext): Promise<Device[]> {
+  const devices = await context.reminders.devices(context.accountId);
+  return devices.map(deviceOf);
+}
+
+export async function registerDevice(
+  context: DevicesContext,
+  input: RegisterDevice,
+): Promise<Device> {
+  const now = context.now();
+  const known = (await context.reminders.devices(context.accountId)).find(
+    ({ id }) => id === input.id,
+  );
+  await context.reminders.saveDevice({
+    ...input,
+    accountId: context.accountId,
+    disabledAt: null,
+    createdAt: known?.createdAt ?? now,
+    updatedAt: now,
+  });
+  const saved = (await context.reminders.devices(context.accountId)).find(
+    ({ id }) => id === input.id,
+  );
+  if (!saved) throw new MedicinesError("device_not_found");
+  return deviceOf(saved);
+}
+
+export async function removeDevice(context: DevicesContext, deviceId: string) {
+  await context.reminders.removeDevice(context.accountId, deviceId);
+}
+
+export async function reportAlarms(context: DevicesContext, deviceId: string, doseIds: string[]) {
+  const covered = await context.reminders.coverAlarms(context.accountId, deviceId, [
+    ...new Set(doseIds),
+  ]);
+  if (!covered) throw new MedicinesError("device_not_found");
+}

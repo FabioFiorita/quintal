@@ -12,12 +12,14 @@ import {
   type Refill,
 } from "../medicines/domain.ts";
 import { addDays, localDateOf, localDueOf, startOfDay } from "../medicines/occurrences.pure.ts";
+import { nextNotifyAfterUndo } from "../reminders/notices.pure.ts";
 import type { DoseRecord, PlannedDose } from "./plan.pure.ts";
 import { doseState, isMissedBy, type DoseState, type DoseTiming } from "./status.pure.ts";
 
 export type DoseWrite =
   | { kind: "take"; dose: DoseRecord; takenAt: string; movementId: string; quantity: number }
   | { kind: "skip"; dose: DoseRecord }
+  | { kind: "snooze"; dose: DoseRecord; until: string }
   | { kind: "undo"; dose: DoseRecord; nextNotifyAt: string | null }
   | { kind: "remove"; dose: DoseRecord }
   | {
@@ -372,6 +374,24 @@ export async function skipDoses(context: DosesContext, asked: DoseVersion[]) {
   );
 }
 
+export async function snoozeDoses(context: DosesContext, asked: DoseVersion[], minutes: number) {
+  const { now, doses, medicineIds } = await loadAction(context, asked);
+  const until = new Date(Date.parse(now) + minutes * 60_000).toISOString();
+  const writes: DoseWrite[] = [];
+  for (const { dose, state, version } of doses) {
+    if (dose.status === "taken" || dose.status === "skipped") continue;
+    refuseChanged(dose, version, ["pending", "missed"]);
+    refuseTaking(state, now);
+    writes.push({ kind: "snooze", dose, until });
+  }
+  return finish(
+    context,
+    writes,
+    asked.map(({ id }) => id),
+    medicineIds,
+  );
+}
+
 export async function undoDoses(context: DosesContext, asked: DoseVersion[]) {
   const { now, doses, medicineIds } = await loadAction(context, asked);
   const writes: DoseWrite[] = [];
@@ -381,7 +401,7 @@ export async function undoDoses(context: DosesContext, asked: DoseVersion[]) {
     writes.push(
       dose.source === "as_needed"
         ? { kind: "remove", dose }
-        : { kind: "undo", dose, nextNotifyAt: dose.dueAt > now ? dose.dueAt : null },
+        : { kind: "undo", dose, nextNotifyAt: nextNotifyAfterUndo(dose.dueAt, now) },
     );
   }
   return finish(

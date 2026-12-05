@@ -1,0 +1,768 @@
+import {
+  timeZoneHeader,
+  type CreateMedicine,
+  type Device,
+  type DoseChanges,
+  type Medicine,
+  type RegisterDevice,
+  type ScheduleInput,
+  type Today,
+} from "@capshug/contracts";
+import { tokenSessionHeader } from "@quintal/auth/contracts";
+import { afterAll, beforeEach, describe, expect, test } from "vitest";
+import { createTestApp, testOrigin } from "../../../testing.ts";
+
+const start = "2026-12-04T10:00:00.000Z";
+const clock = { now: start };
+const server = await createTestApp({ now: () => clock.now });
+afterAll(() => server.dispose());
+beforeEach(async () => {
+  clock.now = start;
+  await server.reset();
+});
+
+const saoPaulo = "America/Sao_Paulo";
+const eightAm = "2026-12-04T11:00:00.000Z";
+
+function minutesAfter(instant: string, minutes: number) {
+  return new Date(Date.parse(instant) + minutes * 60_000).toISOString();
+}
+
+async function signUp(email = "ana@example.com") {
+  const response = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
+    method: "POST",
+    headers: { "content-type": "application/json", [tokenSessionHeader]: "true" },
+    body: JSON.stringify({ email, password: "correct horse battery", name: "" }),
+  });
+  expect(response.status).toBe(200);
+  const { user } = (await response.json()) as { user: { id: string } };
+  return { token: response.headers.get("set-auth-token") ?? "", accountId: user.id };
+}
+
+function call(token: string, method: string, path: string, body?: unknown) {
+  return server.fetch(`${testOrigin}/api${path}`, {
+    method,
+    headers: {
+      authorization: `Bearer ${token}`,
+      ...(body === undefined ? {} : { "content-type": "application/json" }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+function daily(times: string[]): ScheduleInput {
+  return {
+    id: crypto.randomUUID(),
+    kind: "times",
+    startsOn: "2026-12-01",
+    times: times.map((time) => ({ time, amount: 1 })),
+    every: 1,
+    unit: "day",
+  };
+}
+
+async function create(token: string, name: string, overrides: Partial<CreateMedicine> = {}) {
+  const response = await server.fetch(`${testOrigin}/api/medicines`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${token}`,
+      "content-type": "application/json",
+      [timeZoneHeader]: saoPaulo,
+    },
+    body: JSON.stringify({
+      id: crypto.randomUUID(),
+      name,
+      form: "pill",
+      schedules: [daily(["08:00"])],
+      ...overrides,
+    } satisfies CreateMedicine),
+  });
+  expect(response.status).toBe(201);
+  return (await response.json()) as Medicine;
+}
+
+let tokens = 0;
+
+async function register(token: string, overrides: Partial<RegisterDevice> = {}) {
+  tokens += 1;
+  const response = await call(token, "POST", "/devices", {
+    id: crypto.randomUUID(),
+    pushToken: `ExponentPushToken[device-${tokens}]`,
+    platform: "ios",
+    language: "en",
+    criticalAlertsEnabled: false,
+    ...overrides,
+  } satisfies RegisterDevice);
+  expect(response.status).toBe(200);
+  const device = (await response.json()) as Device;
+  return { ...device, pushToken: overrides.pushToken ?? `ExponentPushToken[device-${tokens}]` };
+}
+
+async function devices(token: string) {
+  const response = await call(token, "GET", "/devices");
+  expect(response.status).toBe(200);
+  return (await response.json()) as Device[];
+}
+
+async function today(token: string) {
+  const response = await call(token, "GET", "/today?date=2026-12-04");
+  expect(response.status).toBe(200);
+  return (await response.json()) as Today;
+}
+
+async function dueDoses(token: string) {
+  return (await today(token)).groups.flatMap(({ doses }) => doses);
+}
+
+async function take(token: string, names: Medicine[]) {
+  const ids = new Set(names.map(({ id }) => id));
+  const doses = (await dueDoses(token)).filter(({ medicineId }) => ids.has(medicineId));
+  const response = await call(token, "POST", "/doses/take", {
+    doses: doses.map(({ id, version }) => ({ id, version })),
+  });
+  expect(response.status).toBe(200);
+  return (await response.json()) as DoseChanges;
+}
+
+async function snooze(token: string, minutes: number) {
+  const doses = await dueDoses(token);
+  const response = await call(token, "POST", "/doses/snooze", {
+    doses: doses.map(({ id, version }) => ({ id, version })),
+    minutes,
+  });
+  expect(response.status).toBe(200);
+  return (await response.json()) as DoseChanges;
+}
+
+async function runAt(instant: string) {
+  clock.now = instant;
+  await server.runJob(instant);
+}
+
+function sent() {
+  const messages = [...server.push.sent];
+  server.push.sent.length = 0;
+  return messages.map((message) =>
+    message.kind === "silent"
+      ? { to: message.token, silent: message.data }
+      : {
+          to: message.token,
+          title: message.title,
+          body: message.body,
+          level: message.level,
+          kind: message.data.kind,
+        },
+  );
+}
+
+describe("REM-1 and REM-2: devices and reminders from the server", () => {
+  test("a dose due now sends one push to each registered device and records each delivery", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana");
+    const phone = await register(ana.token);
+    const tablet = await register(ana.token, { platform: "ios", language: "pt-BR" });
+    expect((await devices(ana.token)).map(({ id }) => id)).toEqual([phone.id, tablet.id]);
+
+    await runAt(minutesAfter(eightAm, -1));
+    expect(sent()).toEqual([]);
+
+    await runAt(eightAm);
+    expect(sent()).toEqual([
+      {
+        to: phone.pushToken,
+        title: "Time to take Losartana",
+        body: null,
+        level: "time-sensitive",
+        kind: "doses_due",
+      },
+      {
+        to: tablet.pushToken,
+        title: "Hora de tomar Losartana",
+        body: null,
+        level: "time-sensitive",
+        kind: "doses_due",
+      },
+    ]);
+    expect(await server.rowsIn("deliveries")).toBe(2);
+  });
+
+  test("running the job again, one after the other or at once, sends nothing more", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana");
+    await register(ana.token);
+    clock.now = eightAm;
+
+    await Promise.all([server.runJob(eightAm), server.runJob(eightAm)]);
+    await server.runJob(eightAm);
+
+    expect(sent()).toHaveLength(1);
+  });
+
+  test("a token the push service rejects is turned off until the phone registers again", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana");
+    const kept = await register(ana.token);
+    const gone = await register(ana.token);
+    server.push.reject(gone.pushToken);
+
+    await runAt(eightAm);
+    expect(sent().map(({ to }) => to)).toEqual([kept.pushToken]);
+    const [, disabled] = await devices(ana.token);
+    expect(disabled).toMatchObject({ id: gone.id, disabledAt: eightAm });
+
+    await runAt("2026-12-05T11:00:00.000Z");
+    expect(sent().map(({ to }) => to)).toEqual([kept.pushToken]);
+
+    server.push.rejected.clear();
+    await register(ana.token, { id: gone.id, pushToken: gone.pushToken });
+    expect((await devices(ana.token)).map(({ disabledAt }) => disabledAt)).toEqual([null, null]);
+    await runAt("2026-12-06T11:00:00.000Z");
+    expect(sent().map(({ to }) => to)).toEqual([kept.pushToken, gone.pushToken]);
+  });
+
+  test("a phone that signs in to another account takes its token along", async () => {
+    const ana = await signUp();
+    const bia = await signUp("bia@example.com");
+    await create(ana.token, "Losartana");
+    await create(bia.token, "Metformina");
+    const phone = await register(ana.token);
+    await register(bia.token, { pushToken: phone.pushToken });
+
+    expect(await devices(ana.token)).toEqual([]);
+    await runAt(eightAm);
+    expect(sent()).toMatchObject([{ to: phone.pushToken, title: "Time to take Metformina" }]);
+  });
+
+  test("refuses a token that isn't an Expo push token, and devices without an account", async () => {
+    const ana = await signUp();
+    const response = await call(ana.token, "POST", "/devices", {
+      id: crypto.randomUUID(),
+      pushToken: "not-a-token",
+      platform: "ios",
+      language: "en",
+      criticalAlertsEnabled: false,
+    });
+    expect(response.status).toBe(400);
+    expect((await call("", "GET", "/devices")).status).toBe(401);
+  });
+});
+
+test("REM-3: three doses at 08:00 share one push that lists all three", async () => {
+  const ana = await signUp();
+  await create(ana.token, "Metformina");
+  await create(ana.token, "Losartana");
+  await create(ana.token, "Atorvastatina");
+  const phone = await register(ana.token);
+  await register(ana.token, { language: "pt-BR" });
+
+  await runAt(eightAm);
+
+  expect(sent()).toEqual([
+    {
+      to: phone.pushToken,
+      title: "It's time to take your medicines",
+      body: "Atorvastatina, Losartana and Metformina",
+      level: "time-sensitive",
+      kind: "doses_due",
+    },
+    expect.objectContaining({
+      title: "Hora de tomar seus remédios",
+      body: "Atorvastatina, Losartana e Metformina",
+    }),
+  ]);
+});
+
+describe("REM-4: one follow-up 30 minutes later", () => {
+  test("names only the doses from that time still not taken", async () => {
+    const ana = await signUp();
+    const losartana = await create(ana.token, "Losartana");
+    await create(ana.token, "Metformina");
+    await create(ana.token, "Atorvastatina");
+    await register(ana.token);
+    await runAt(eightAm);
+    sent();
+
+    clock.now = minutesAfter(eightAm, 10);
+    await take(ana.token, [losartana]);
+    sent();
+    await runAt(minutesAfter(eightAm, 29));
+    expect(sent()).toEqual([]);
+
+    await runAt(minutesAfter(eightAm, 30));
+    expect(sent()).toEqual([
+      expect.objectContaining({
+        title: "Did you take them?",
+        body: "Atorvastatina and Metformina",
+        kind: "doses_follow_up",
+      }),
+    ]);
+    await runAt(minutesAfter(eightAm, 31));
+    expect(sent()).toEqual([]);
+  });
+
+  test("sends no follow-up once every dose is taken", async () => {
+    const ana = await signUp();
+    const losartana = await create(ana.token, "Losartana");
+    const metformina = await create(ana.token, "Metformina");
+    await register(ana.token);
+    await runAt(eightAm);
+    clock.now = minutesAfter(eightAm, 5);
+    await take(ana.token, [losartana, metformina]);
+    sent();
+
+    await runAt(minutesAfter(eightAm, 30));
+    expect(sent()).toEqual([]);
+  });
+
+  test("still goes out when the next dose came before the follow-up time", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana");
+    await create(ana.token, "Metformina", { schedules: [daily(["08:20"])] });
+    await register(ana.token);
+    await runAt(eightAm);
+    await runAt(minutesAfter(eightAm, 20));
+    expect(sent()).toHaveLength(2);
+
+    await runAt(minutesAfter(eightAm, 30));
+    expect(sent()).toMatchObject([{ title: "Did you take Losartana?", kind: "doses_follow_up" }]);
+  });
+
+  test("comes back after Undo, as long as its time is still ahead", async () => {
+    const ana = await signUp();
+    const losartana = await create(ana.token, "Losartana");
+    await register(ana.token);
+    await runAt(eightAm);
+    clock.now = minutesAfter(eightAm, 5);
+    const { doses } = await take(ana.token, [losartana]);
+    clock.now = minutesAfter(eightAm, 6);
+    const undone = await call(ana.token, "POST", "/doses/undo", {
+      doses: doses.map(({ id, version }) => ({ id, version })),
+    });
+    expect(undone.status).toBe(200);
+    sent();
+
+    await runAt(minutesAfter(eightAm, 30));
+    expect(sent()).toMatchObject([{ title: "Did you take Losartana?" }]);
+  });
+
+  test("is skipped when the next dose is less than 30 minutes away", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana", { schedules: [daily(["08:00", "08:50"])] });
+    await register(ana.token);
+    await runAt(eightAm);
+    expect(sent()).toHaveLength(1);
+
+    await runAt(minutesAfter(eightAm, 30));
+    expect(sent()).toEqual([]);
+    await runAt(minutesAfter(eightAm, 50));
+    expect(sent()).toMatchObject([{ title: "Time to take Losartana", kind: "doses_due" }]);
+  });
+});
+
+describe("REM-5 and TOD-9: snooze", () => {
+  for (const minutes of [5, 15]) {
+    test(`snoozing ${minutes} minutes brings the reminder back then, instead of the follow-up`, async () => {
+      const ana = await signUp();
+      const losartana = await create(ana.token, "Losartana");
+      await register(ana.token);
+      await runAt(eightAm);
+      sent();
+
+      clock.now = minutesAfter(eightAm, 1);
+      const snoozed = await snooze(ana.token, minutes);
+      const until = minutesAfter(eightAm, 1 + minutes);
+      expect(snoozed.doses).toMatchObject([{ snoozedUntil: until, version: 1 }]);
+      const [row] = (await server.doseRows(losartana.id)).filter(({ dueAt }) => dueAt === eightAm);
+      expect(row?.nextNotifyAt).toBe(until);
+
+      await runAt(minutesAfter(until, -1));
+      expect(sent()).toEqual([]);
+      await runAt(until);
+      expect(sent()).toMatchObject([{ title: "Time to take Losartana", kind: "doses_due" }]);
+      await runAt(minutesAfter(eightAm, 30));
+      await runAt(minutesAfter(eightAm, 45));
+      expect(sent()).toEqual([]);
+    });
+  }
+
+  test("a snoozed reminder still opens Mark as taken with the version it carries", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana");
+    clock.now = minutesAfter(eightAm, 1);
+    const [dose] = (await snooze(ana.token, 5)).doses;
+    const response = await call(ana.token, "POST", "/doses/take", {
+      doses: [{ id: dose?.id, version: dose?.version }],
+    });
+    expect(response.status).toBe(200);
+  });
+
+  test("needs an active subscription", async () => {
+    server.store.subscribeEveryone = false;
+    const ana = await signUp();
+    server.store.subscribe(ana.accountId, minutesAfter(eightAm, -30));
+    await create(ana.token, "Losartana");
+    server.store.subscribers.delete(ana.accountId);
+    clock.now = minutesAfter(eightAm, 2);
+    const [dose] = await dueDoses(ana.token);
+    const response = await call(ana.token, "POST", "/doses/snooze", {
+      doses: [{ id: dose?.id, version: dose?.version }],
+      minutes: 5,
+    });
+    expect(response.status).toBe(402);
+  });
+});
+
+test("REM-6 and TOD-13: taking a dose clears its reminder on every device with a silent push", async () => {
+  const ana = await signUp();
+  const losartana = await create(ana.token, "Losartana");
+  const phone = await register(ana.token);
+  const tablet = await register(ana.token);
+  await runAt(eightAm);
+  sent();
+
+  clock.now = minutesAfter(eightAm, 3);
+  const changes = await take(ana.token, [losartana]);
+
+  const doseIds = changes.doses.map(({ id }) => id);
+  expect(sent()).toEqual([
+    { to: phone.pushToken, silent: { kind: "doses_resolved", doseIds } },
+    { to: tablet.pushToken, silent: { kind: "doses_resolved", doseIds } },
+  ]);
+});
+
+test("REM-6: a push outage never fails taking a dose", async () => {
+  const ana = await signUp();
+  const losartana = await create(ana.token, "Losartana");
+  await register(ana.token);
+  server.push.unreachable = true;
+  clock.now = eightAm;
+  expect((await take(ana.token, [losartana])).doses).toMatchObject([{ status: "taken" }]);
+});
+
+describe("REM-7 and REM-8: the alert type sets the interruption level", () => {
+  test("a Critical medicine is critical only on devices that allowed critical alerts", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Insulina", { alert: "critical" });
+    const allowed = await register(ana.token, { criticalAlertsEnabled: true });
+    const notAllowed = await register(ana.token, { criticalAlertsEnabled: false });
+
+    await runAt(eightAm);
+
+    expect(sent().map(({ to, level }) => ({ to, level }))).toEqual([
+      { to: allowed.pushToken, level: "critical" },
+      { to: notAllowed.pushToken, level: "time-sensitive" },
+    ]);
+  });
+
+  test("a Regular medicine is time-sensitive even where critical alerts are allowed", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana", { alert: "notification" });
+    await register(ana.token, { criticalAlertsEnabled: true });
+
+    await runAt(eightAm);
+
+    expect(sent()).toMatchObject([{ level: "time-sensitive" }]);
+  });
+});
+
+describe("REM-9: alarm mode", () => {
+  test("an alarm dose a device covers gets no regular push; one no device covers does", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Varfarina", {
+      alert: "alarm",
+      schedules: [daily(["08:00", "20:00"])],
+    });
+    const phone = await register(ana.token);
+    const [covered] = await dueDoses(ana.token);
+    const response = await call(ana.token, "PUT", `/devices/${phone.id}/alarms`, {
+      doseIds: [covered?.id],
+    });
+    expect(response.status).toBe(204);
+
+    await runAt(eightAm);
+    expect(sent()).toEqual([]);
+
+    await runAt("2026-12-04T23:00:00.000Z");
+    expect(sent()).toMatchObject([{ title: "Time to take Varfarina", level: "time-sensitive" }]);
+  });
+
+  test("an alarm reported by a device whose token was rejected covers nothing", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Varfarina", {
+      alert: "alarm",
+      schedules: [daily(["07:30", "08:00"])],
+    });
+    const gone = await register(ana.token);
+    const kept = await register(ana.token);
+    const eight = (await dueDoses(ana.token)).find(({ dueAt }) => dueAt === eightAm);
+    await call(ana.token, "PUT", `/devices/${gone.id}/alarms`, { doseIds: [eight?.id] });
+    server.push.reject(gone.pushToken);
+    await runAt(minutesAfter(eightAm, -30));
+    sent();
+
+    await runAt(eightAm);
+    expect(sent().map(({ to }) => to)).toEqual([kept.pushToken]);
+  });
+
+  test("a device reports only its own account's doses", async () => {
+    const ana = await signUp();
+    const bia = await signUp("bia@example.com");
+    await create(ana.token, "Varfarina", { alert: "alarm" });
+    const phone = await register(ana.token);
+    const [anaDose] = await dueDoses(ana.token);
+    const biaPhone = await register(bia.token);
+
+    expect(
+      (await call(bia.token, "PUT", `/devices/${phone.id}/alarms`, { doseIds: [anaDose?.id] }))
+        .status,
+    ).toBe(404);
+    await call(bia.token, "PUT", `/devices/${biaPhone.id}/alarms`, { doseIds: [anaDose?.id] });
+    expect(await server.rowsIn("alarm_coverage")).toBe(0);
+
+    await runAt(eightAm);
+    expect(sent().map(({ to }) => to)).toEqual([phone.pushToken]);
+  });
+});
+
+describe("REM-12: low stock at 10:00 in the person's time zone", () => {
+  const tenAm = "2026-12-04T13:00:00.000Z";
+
+  test("5 days of stock sends one push at 10:00 local, once that day", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana", { stock: 5 });
+    await create(ana.token, "Metformina", { stock: 30 });
+    await register(ana.token);
+    await register(ana.token, { language: "pt-BR" });
+    await runAt(minutesAfter(eightAm, 31));
+    sent();
+
+    await runAt(minutesAfter(tenAm, -1));
+    expect(sent()).toEqual([]);
+    await runAt(tenAm);
+    expect(sent()).toEqual([
+      expect.objectContaining({ title: "Time to refill Losartana", body: null, kind: "low_stock" }),
+      expect.objectContaining({ title: "Hora de comprar mais Losartana", kind: "low_stock" }),
+    ]);
+    await runAt(minutesAfter(tenAm, 1));
+    await runAt(minutesAfter(tenAm, 30));
+    expect(sent()).toEqual([]);
+
+    await runAt(minutesAfter(tenAm, 1440));
+    expect(sent().filter(({ kind }) => kind === "low_stock")).toHaveLength(2);
+  });
+
+  test("two low medicines share one push that names both", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana", { stock: 5 });
+    await create(ana.token, "Metformina", { stock: 2, schedules: [daily(["21:00"])] });
+    await register(ana.token);
+    clock.now = minutesAfter(tenAm, 5);
+    await runAt(clock.now);
+
+    expect(sent().filter(({ kind }) => kind === "low_stock")).toEqual([
+      expect.objectContaining({
+        title: "Running low on medication",
+        body: "Losartana and Metformina",
+      }),
+    ]);
+  });
+});
+
+test("REM-13: a course ending tomorrow sends one course_end push the day before", async () => {
+  const ana = await signUp();
+  await create(ana.token, "Amoxicilina", {
+    schedules: [daily(["21:00"])],
+    courseEndsAt: "2026-12-06T03:00:00.000Z",
+  });
+  await create(ana.token, "Losartana", { schedules: [daily(["21:00"])] });
+  await register(ana.token);
+
+  await runAt("2026-12-04T13:00:00.000Z");
+  expect(sent()).toEqual([
+    {
+      to: expect.any(String),
+      title: "Amoxicilina ends tomorrow",
+      body: "Tomorrow is the last day of this course.",
+      level: "time-sensitive",
+      kind: "course_end",
+    },
+  ]);
+  await runAt("2026-12-04T13:20:00.000Z");
+  await runAt("2026-12-05T13:00:00.000Z");
+  expect(sent().filter(({ kind }) => kind === "course_end")).toEqual([]);
+});
+
+test("REM-14: a paused medicine gets no reminders, and Mark as taken answers 409 medicine_paused", async () => {
+  const ana = await signUp();
+  const paused = await create(ana.token, "Losartana");
+  await create(ana.token, "Metformina");
+  await register(ana.token);
+  await runAt(eightAm);
+  sent();
+  const [old] = (await dueDoses(ana.token)).filter(({ medicineId }) => medicineId === paused.id);
+
+  clock.now = minutesAfter(eightAm, 5);
+  const pausing = await call(ana.token, "POST", `/medicines/${paused.id}/pause`, { until: null });
+  expect(pausing.status).toBe(200);
+  const response = await call(ana.token, "POST", "/doses/take", {
+    doses: [{ id: old?.id, version: old?.version }],
+  });
+
+  expect(response.status).toBe(409);
+  expect(await response.json()).toEqual({ error: "medicine_paused" });
+  expect(await server.movementRows(paused.id)).toEqual([]);
+  expect((await server.doseRows(paused.id)).map(({ status }) => status)).not.toContain("taken");
+  await runAt(minutesAfter(eightAm, 30));
+  expect(sent()).toMatchObject([{ title: "Did you take Metformina?" }]);
+  await runAt("2026-12-05T11:00:00.000Z");
+  expect(sent()).toMatchObject([{ title: "Time to take Metformina" }]);
+});
+
+test("REM-14: an old reminder of an archived or finished medicine answers 409 and records no dose", async () => {
+  const ana = await signUp();
+  const archived = await create(ana.token, "Losartana");
+  const finished = await create(ana.token, "Amoxicilina");
+  await register(ana.token);
+  await runAt(eightAm);
+  sent();
+  const old = await dueDoses(ana.token);
+  const doseOf = (medicine: Medicine) => old.find(({ medicineId }) => medicineId === medicine.id);
+
+  clock.now = minutesAfter(eightAm, 2);
+  expect((await call(ana.token, "POST", `/medicines/${archived.id}/archive`)).status).toBe(200);
+  const courseEnd = await call(ana.token, "PUT", `/medicines/${finished.id}/course-end`, {
+    courseEndsAt: minutesAfter(eightAm, 3),
+    courseEndsAtStock: null,
+  });
+  expect(courseEnd.status).toBe(200);
+  clock.now = minutesAfter(eightAm, 5);
+
+  const answers = [];
+  for (const medicine of [archived, finished]) {
+    const dose = doseOf(medicine);
+    const response = await call(ana.token, "POST", "/doses/take", {
+      doses: [{ id: dose?.id, version: dose?.version }],
+    });
+    answers.push({ status: response.status, ...((await response.json()) as object) });
+    expect((await server.doseRows(medicine.id)).map(({ status }) => status)).not.toContain("taken");
+  }
+
+  expect(answers).toEqual([
+    { status: 409, error: "medicine_archived" },
+    { status: 409, error: "medicine_finished" },
+  ]);
+  await runAt(minutesAfter(eightAm, 30));
+  expect(sent()).toEqual([]);
+});
+
+describe("SUB-8 and SUB-12: reminders and the subscription", () => {
+  const periodEnd = "2026-12-04T10:30:00.000Z";
+
+  async function subscriberUntil(end: string) {
+    server.store.subscribeEveryone = false;
+    const ana = await signUp();
+    server.store.subscribe(ana.accountId, end);
+    await create(ana.token, "Losartana", { schedules: [daily(["08:00", "20:00"])] });
+    const phone = await register(ana.token);
+    return { ...ana, phone };
+  }
+
+  test("SUB-8: while RevenueCat is down, due reminders keep going after the period seems to end", async () => {
+    await subscriberUntil(periodEnd);
+    server.store.unreachable = true;
+
+    await runAt(eightAm);
+
+    expect(sent()).toMatchObject([{ title: "Time to take Losartana", kind: "doses_due" }]);
+  });
+
+  test("SUB-12: a lapsed subscriber gets no dose reminders and hears once that reminders stopped", async () => {
+    const ana = await subscriberUntil(periodEnd);
+    server.store.subscribers.delete(ana.accountId);
+
+    await runAt(eightAm);
+    expect(sent()).toEqual([
+      {
+        to: ana.phone.pushToken,
+        title: "Reminders stopped",
+        body: "Your subscription ended. Subscribe again to get your reminders back.",
+        level: "time-sensitive",
+        kind: "reminders_stopped",
+      },
+    ]);
+    await runAt(minutesAfter(eightAm, 30));
+    await runAt("2026-12-04T23:00:00.000Z");
+    await runAt("2026-12-05T11:00:00.000Z");
+    expect(sent()).toEqual([]);
+
+    server.store.subscribe(ana.accountId, "2026-12-06T10:00:00.000Z");
+    await runAt("2026-12-05T23:00:00.000Z");
+    expect(sent()).toMatchObject([{ kind: "doses_due" }]);
+
+    server.store.subscribers.delete(ana.accountId);
+    await runAt("2026-12-06T11:00:00.000Z");
+    expect(sent()).toMatchObject([{ kind: "reminders_stopped" }]);
+  });
+});
+
+describe("ACC-5 and ACC-6: signing out and deleting the account", () => {
+  test("ACC-5: a removed device is no longer listed and gets no reminders", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana");
+    const phone = await register(ana.token);
+    const kept = await register(ana.token);
+
+    expect((await call(ana.token, "DELETE", `/devices/${phone.id}`)).status).toBe(204);
+    expect((await call(ana.token, "DELETE", `/devices/${phone.id}`)).status).toBe(204);
+
+    expect((await devices(ana.token)).map(({ id }) => id)).toEqual([kept.id]);
+    await runAt(eightAm);
+    expect(sent().map(({ to }) => to)).toEqual([kept.pushToken]);
+  });
+
+  test("a device can't be removed from another account", async () => {
+    const ana = await signUp();
+    const bia = await signUp("bia@example.com");
+    const phone = await register(ana.token);
+    await call(bia.token, "DELETE", `/devices/${phone.id}`);
+    expect(await devices(ana.token)).toHaveLength(1);
+  });
+
+  test("ACC-6: deleting the account deletes its devices, deliveries and alarms", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Varfarina", {
+      alert: "alarm",
+      schedules: [daily(["08:00", "20:00"])],
+    });
+    const phone = await register(ana.token);
+    const doses = await dueDoses(ana.token);
+    await call(ana.token, "PUT", `/devices/${phone.id}/alarms`, { doseIds: [doses[0]?.id] });
+    await runAt("2026-12-04T23:00:00.000Z");
+    expect(await server.rowsIn("deliveries")).toBe(1);
+
+    expect((await call(ana.token, "POST", "/auth/delete-user", {})).status).toBe(200);
+
+    expect(await server.rowsIn("devices")).toBe(0);
+    expect(await server.rowsIn("deliveries")).toBe(0);
+    expect(await server.rowsIn("alarm_coverage")).toBe(0);
+  });
+});
+
+test("the reminder job reads and writes through indexes, never a whole table", async () => {
+  const ana = await signUp();
+  await create(ana.token, "Losartana", { stock: 3, schedules: [daily(["10:00"])] });
+  await create(ana.token, "Varfarina", { alert: "alarm", schedules: [daily(["10:00"])] });
+  const phone = await register(ana.token);
+  const doses = await dueDoses(ana.token);
+  await call(ana.token, "PUT", `/devices/${phone.id}/alarms`, { doseIds: [doses[0]?.id] });
+  clock.now = "2026-12-04T13:00:00.000Z";
+
+  const statements = await server.jobQueryPlans(clock.now);
+
+  expect(server.push.sent.length).toBeGreaterThan(0);
+  expect(
+    statements.filter(({ plan }) =>
+      plan.some((step) => /^SCAN (?!CONSTANT ROW|\d+-ROW VALUES CLAUSE)/.test(step)),
+    ),
+  ).toEqual([]);
+});

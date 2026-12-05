@@ -11,9 +11,11 @@ import { createApp } from "./app.ts";
 import { capshugAuth } from "./features/accounts/auth.ts";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import { resendAccountEmails } from "./features/accounts/email.ts";
-import { runDoseJob } from "./features/doses/job.ts";
 import { doseStore } from "./features/doses/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
+import { reminderStore } from "./features/reminders/store.ts";
+import { expoPush } from "./integrations/push/expo.ts";
+import { runScheduledJobs } from "./jobs.ts";
 
 const app = createApp();
 
@@ -49,6 +51,8 @@ export default {
       ...rateLimits(env),
       medicines,
       doses: doseStore(env.DB),
+      reminders: reminderStore(env.DB),
+      push: expoPush(),
       now,
       ai: {
         model: noModelChosen,
@@ -62,8 +66,8 @@ export default {
     });
   },
   async scheduled(controller, env) {
-    await runDoseJob(
-      { store: medicineStore(env.DB), doses: doseStore(env.DB) },
+    await runScheduledJobs(
+      { db: env.DB, push: expoPush(), revenueCat: noRevenueCatProjectYet },
       new Date(controller.scheduledTime).toISOString(),
     );
   },

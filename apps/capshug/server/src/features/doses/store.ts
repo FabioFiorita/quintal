@@ -178,6 +178,13 @@ export function doseStore(binding: D1Database): DoseStore {
                 })
                 .where(and(current, inArray(doses.status, ["pending", "missed"]))),
             ];
+          case "snooze":
+            return [
+              db
+                .update(doses)
+                .set({ snoozedUntil: write.until, nextNotifyAt: write.until, updatedAt: now })
+                .where(and(current, inArray(doses.status, ["pending", "missed"]))),
+            ];
           case "undo":
             return [
               db

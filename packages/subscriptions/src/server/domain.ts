@@ -79,6 +79,19 @@ export async function requireSubscription(context: SubscriptionsContext, account
   if (!stillActive(entitlement, now)) throw new SubscriptionsError("subscription_required");
 }
 
+export async function confirmedLapsed(context: SubscriptionsContext, accountId: string) {
+  const now = Date.parse(context.now());
+  const stored = await context.store.get(accountId);
+  if (stored && stillActive(stored, now)) return false;
+  if (stored && now - Date.parse(stored.checkedAt) < recheckInactiveAfterMs) return true;
+  try {
+    return !stillActive(await checkStore(context, accountId), now);
+  } catch (error) {
+    if (error instanceof SubscriptionsError) return false;
+    throw error;
+  }
+}
+
 export const appStoreSubscriptionsUrl = "https://apps.apple.com/account/subscriptions";
 
 async function managementUrl(revenueCat: RevenueCat, subscription: StoreSubscription) {
