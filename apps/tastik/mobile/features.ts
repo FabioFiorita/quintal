@@ -24,6 +24,16 @@ export function features() {
               signOutEverywhere: t("signOutEverywhere.action"),
               deleteAccount: t("deleteAccount.action"),
             },
+            help: {
+              title: t("account.help"),
+              rate: t("account.rate"),
+              support: t("nav.support"),
+            },
+            policies: {
+              title: t("account.policies"),
+              privacy: t("nav.privacy"),
+              terms: t("nav.terms"),
+            },
             connectedAssistants: {
               title: t("assistants.title"),
               empty: t("assistants.empty"),
