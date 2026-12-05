@@ -21,6 +21,11 @@ import {
   v4ImportResultSchema,
   v4ImportStatusSchema,
   type V4ImportPayload,
+  connectedAssistantsSchema,
+  oauthConsentSchema,
+  oauthDecisionSchema,
+  type AssistantScope,
+  type OAuthAuthorizeRequest,
   type CreateItem,
   type DescribeList,
   type SmartAdd,
@@ -71,7 +76,8 @@ export function createTastikClient(
   const authorize = accountRequest(account);
   const files = options.files ?? fetchFileTransport(options.fetch);
   const api = hc<TastikApp>(baseUrl, { fetch: request }).api;
-  const { lists, subscription, preferences, invitations, imports } = api;
+  const { lists, subscription, preferences, invitations, imports, oauth } = api;
+  const assistants = api.account.assistants;
   const list = lists[":listId"];
   const item = list.items[":itemId"];
   const attachment = item.attachments[":attachmentId"];
@@ -108,6 +114,33 @@ export function createTastikClient(
     },
     async importV4Data(input: V4ImportPayload) {
       return readResponse(await imports.v4.$post({ json: input }), v4ImportResultSchema);
+    },
+    async oauthConsentDetails(request: OAuthAuthorizeRequest, signal?: AbortSignal) {
+      return readResponse(
+        await oauth.authorize.$get({ query: request }, { init: { signal } }),
+        oauthConsentSchema,
+      );
+    },
+    async approveOAuthConsent(request: OAuthAuthorizeRequest, scope: AssistantScope) {
+      return readResponse(
+        await oauth.authorize.approve.$post({ json: { request, scope } }),
+        oauthDecisionSchema,
+      );
+    },
+    async denyOAuthConsent(request: OAuthAuthorizeRequest) {
+      return readResponse(
+        await oauth.authorize.deny.$post({ json: { request } }),
+        oauthDecisionSchema,
+      );
+    },
+    async listAssistants(signal?: AbortSignal) {
+      return readResponse(
+        await assistants.$get(undefined, { init: { signal } }),
+        connectedAssistantsSchema,
+      );
+    },
+    async disconnectAssistant(assistantId: string) {
+      await readEmpty(await assistants[":assistantId"].$delete({ param: { assistantId } }));
     },
     async listLists(signal?: AbortSignal) {
       return readResponse(await lists.$get(undefined, { init: { signal } }), listsSchema);

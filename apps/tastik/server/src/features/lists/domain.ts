@@ -721,16 +721,25 @@ export async function ensureRoomForList({ store, rules, accountId }: ListsContex
 
 export async function createListWithItems(
   context: ListsContext,
-  input: { id: string; name: string; kind: ListKind; icon: ListIcon },
+  input: { id: string; name: string; kind: ListKind; icon: ListIcon; color?: ListColor },
   newItems: NewItem[],
+  tags: Tag[] = [],
 ): Promise<ListDetail> {
   const { store, rules, accountId } = context;
+  if (newItems.length > rules.limits.itemsPerList) throw new ListsError("item_limit_reached");
+  if (tags.length > rules.limits.tagsPerList) throw new ListsError("tag_limit_reached");
+  const firstNamed = (tag: Tag) => tags.findIndex((other) => sameName(other.name, tag.name));
+  if (tags.some((tag, index) => firstNamed(tag) !== index)) throw new ListsError("tag_name_taken");
+  const tagIds = new Set(tags.map((tag) => tag.id));
+  if (newItems.some(({ tagId }) => typeof tagId === "string" && !tagIds.has(tagId))) {
+    throw new ListsError("tag_not_found");
+  }
   if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
   await ensureRoomForList(context);
   const createdAt = context.now();
   const list: List = {
     ...input,
-    color: rules.newListDefaults.color,
+    color: input.color ?? rules.newListDefaults.color,
     hideCheckboxes: rules.newListDefaults.hideCheckboxes,
     showTotal: input.kind === "calculator",
     createdAt,
@@ -739,7 +748,7 @@ export async function createListWithItems(
   const records = freshItems(context, list, newItems, createdAt).map((item) =>
     recordOf(item, { ...item, done: null, count: null, step: null, amount: null, stage: null }),
   );
-  await store.insertListCopy(accountId, list, [], records, undefined, []);
+  await store.insertListCopy(accountId, list, tags, records, undefined, []);
   return getList(context, list.id);
 }
 
@@ -900,7 +909,7 @@ async function requireTag(context: ListsContext, listId: string, tagId: string |
   if ((await context.store.tagListId(tagId)) !== listId) throw new ListsError("tag_not_found");
 }
 
-function sameName(a: string, b: string) {
+export function sameName(a: string, b: string) {
   return a.toLocaleLowerCase() === b.toLocaleLowerCase();
 }
 
