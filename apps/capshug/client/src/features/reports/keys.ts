@@ -1,0 +1,7 @@
+import type { ReportQuery } from "@capshug/contracts";
+
+export const reportsKey = ["capshug", "report"] as const;
+
+export function reportKey(query: ReportQuery) {
+  return [...reportsKey, query.period, query.medicineId ?? null] as const;
+}

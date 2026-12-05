@@ -104,3 +104,23 @@ export {
   type MedicineDrafts,
   type MedicineReading,
 } from "./drafts/schemas.ts";
+export {
+  reportBucketSchema,
+  reportLanguages,
+  reportMedicineSchema,
+  reportOutcomesSchema,
+  reportPdfQuerySchema,
+  reportPeriods,
+  reportQuerySchema,
+  reportSchema,
+  reportSpendingSchema,
+  type Report,
+  type ReportBucket,
+  type ReportLanguage,
+  type ReportMedicine,
+  type ReportOutcomes,
+  type ReportPdfQuery,
+  type ReportPeriod,
+  type ReportQuery,
+  type ReportSpending,
+} from "./reports/schemas.ts";

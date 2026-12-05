@@ -1,0 +1,172 @@
+import type { CreateMedicine, Report } from "@capshug/contracts";
+import { beforeEach, describe, expect, test } from "vitest";
+import type { CapshugClient } from "../../../client.ts";
+import type { CapshugClientSources } from "../../medicines/adapters/local.ts";
+import {
+  daily,
+  rejectsWith,
+  saoPaulo,
+  sequentialIds,
+  type SuiteClock,
+} from "../../medicines/adapters/testing.ts";
+
+const seeded = "2026-11-28T10:00:00.000Z";
+const evening = "2026-12-04T22:00:00.000Z";
+
+function counts({ onTime, late, missed, skipped }: Report["outcomes"]) {
+  return [onTime, late, missed, skipped];
+}
+
+export function testCapshugReports(
+  name: string,
+  freshClient: (sources: CapshugClientSources) => CapshugClient | Promise<CapshugClient>,
+) {
+  describe(name, () => {
+    const clock: SuiteClock = { now: seeded };
+    let client: CapshugClient;
+
+    beforeEach(async () => {
+      clock.now = seeded;
+      client = await freshClient({
+        now: () => clock.now,
+        newId: sequentialIds(),
+        timeZone: () => saoPaulo,
+      });
+    });
+
+    function medicine(overrides: Partial<CreateMedicine>): CreateMedicine {
+      return {
+        id: client.newId(),
+        name: "Losartana Potássica",
+        form: "pill",
+        stock: 30,
+        schedules: [daily(client.newId(), ["08:00", "20:00"], "2026-11-28")],
+        ...overrides,
+      };
+    }
+
+    async function settle(medicineId: string, localDue: string, takenAt: string | null) {
+      const { doses } = await client.history(localDue.slice(0, 10));
+      const dose = doses.find(
+        (found) => found.medicineId === medicineId && found.localDue === localDue,
+      );
+      await client.editDose(dose!.id, {
+        version: dose!.version,
+        ...(takenAt === null
+          ? { status: "skipped" as const }
+          : { status: "taken" as const, takenAt: `${takenAt}:00-03:00` }),
+      });
+    }
+
+    async function refill(
+      medicineId: string,
+      occurredAt: string,
+      priceCents: number,
+      currency: string,
+    ) {
+      await client.recordStock(medicineId, {
+        id: client.newId(),
+        kind: "refill",
+        quantity: 30,
+        priceCents,
+        currency,
+        occurredAt,
+      });
+    }
+
+    async function seed() {
+      const losartana = await client.createMedicine(medicine({}));
+      const dipirona = await client.createMedicine(
+        medicine({ name: "Dipirona", schedules: [daily(client.newId(), ["09:00"], "2026-11-28")] }),
+      );
+      clock.now = evening;
+      await settle(losartana.id, "2026-11-28T08:00", "2026-11-28T08:10");
+      await settle(losartana.id, "2026-11-28T20:00", "2026-11-28T21:00");
+      await settle(losartana.id, "2026-11-29T08:00", null);
+      await settle(dipirona.id, "2026-11-28T09:00", "2026-11-28T09:00");
+      await refill(losartana.id, "2026-11-30T12:00:00-03:00", 2000, "BRL");
+      await refill(losartana.id, "2026-12-02T12:00:00-03:00", 3000, "BRL");
+      await refill(dipirona.id, "2026-12-01T12:00:00-03:00", 1000, "USD");
+      await client.archiveMedicine(dipirona.id);
+      return { losartana, dipirona };
+    }
+
+    test("REP-1, REP-4 and REP-5: a week of settled doses, archived medicines included, by day", async () => {
+      const { losartana, dipirona } = await seed();
+      const week = await client.report({ period: "week" });
+      expect(week).toMatchObject({
+        period: "week",
+        medicineId: null,
+        fromDate: "2026-11-28",
+        toDate: "2026-12-04",
+        timeZone: saoPaulo,
+        streakDays: 0,
+        outcomes: { onTime: 2, late: 1, missed: 8, skipped: 1, total: 12, onTimePercent: 17 },
+      });
+      expect(
+        week.byMedicine.map((entry) => [entry.medicineId, entry.archived, counts(entry)]),
+      ).toEqual([
+        [dipirona.id, true, [1, 0, 3, 0]],
+        [losartana.id, false, [1, 1, 5, 1]],
+      ]);
+      expect(week.timeline).toHaveLength(7);
+      expect(week.timeline[0]).toMatchObject({
+        startDate: "2026-11-28",
+        endDate: "2026-11-28",
+        onTime: 2,
+        late: 1,
+        missed: 0,
+      });
+      const month = await client.report({ period: "month" });
+      expect([month.fromDate, month.timeline.length]).toEqual(["2026-11-05", 30]);
+      expect((await client.report({ period: "six_months" })).timeline).toHaveLength(26);
+      expect((await client.report({ period: "year" })).timeline).toHaveLength(12);
+    });
+
+    test("REP-6: refills of R$ 20 and R$ 30 total R$ 50, with dollars kept apart", async () => {
+      const { losartana, dipirona } = await seed();
+      const { spending } = await client.report({ period: "month" });
+      expect(
+        spending.map(({ currency, totalCents, byMedicine }) => [currency, totalCents, byMedicine]),
+      ).toEqual([
+        ["BRL", 5000, [{ medicineId: losartana.id, totalCents: 5000 }]],
+        ["USD", 1000, [{ medicineId: dipirona.id, totalCents: 1000 }]],
+      ]);
+    });
+
+    test("REP-2 and MPG-3: one medicine narrows every count, and an unknown one answers 404", async () => {
+      const { losartana } = await seed();
+      const own = await client.report({ period: "month", medicineId: losartana.id });
+      expect(counts(own.outcomes)).toEqual([1, 1, 5, 1]);
+      expect(own.byMedicine.map(({ medicineId }) => medicineId)).toEqual([losartana.id]);
+      expect(own.spending.map(({ currency, totalCents }) => [currency, totalCents])).toEqual([
+        ["BRL", 5000],
+      ]);
+      await rejectsWith(
+        client.report({ period: "month", medicineId: crypto.randomUUID() }),
+        404,
+        "medicine_not_found",
+      );
+    });
+
+    test("HIS-5: the doctor's PDF comes back in each language", async () => {
+      const { losartana } = await seed();
+      for (const language of ["en", "pt-BR"] as const) {
+        const bytes = await client.reportPdf({ period: "month", language });
+        const text = new TextDecoder("latin1").decode(bytes);
+        expect(text.startsWith("%PDF-")).toBe(true);
+        expect(text.trimEnd().endsWith("%%EOF")).toBe(true);
+      }
+      await rejectsWith(
+        client.reportPdf({ period: "month", language: "en", medicineId: crypto.randomUUID() }),
+        404,
+        "medicine_not_found",
+      );
+      await rejectsWith(
+        client.reportPdf({ period: "month", language: "fr" as "en", medicineId: losartana.id }),
+        400,
+        "invalid_input",
+      );
+    });
+  });
+}

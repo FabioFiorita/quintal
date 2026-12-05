@@ -28,6 +28,8 @@ import { resumeMedicineRoute } from "./features/medicines/routes/resume-medicine
 import { setCourseEndRoute } from "./features/medicines/routes/set-course-end.ts";
 import type { MedicinesDependencies } from "./features/medicines/routes/shared.ts";
 import { updateMedicineRoute } from "./features/medicines/routes/update-medicine.ts";
+import { getReportPdfRoute } from "./features/reports/routes/get-report-pdf.ts";
+import { getReportRoute } from "./features/reports/routes/get-report.ts";
 
 export function createApp() {
   const app = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>().basePath(
@@ -74,7 +76,9 @@ export function createApp() {
     .route("/", takeAsNeededRoute)
     .route("/", readHistoryRoute)
     .route("/", editDoseRoute)
-    .route("/", deleteDosesRoute);
+    .route("/", deleteDosesRoute)
+    .route("/", getReportRoute)
+    .route("/", getReportPdfRoute);
 }
 
 export function openApiDocument() {

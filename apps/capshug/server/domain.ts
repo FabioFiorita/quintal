@@ -38,3 +38,11 @@ export {
   type StockMark,
   type StockMovement,
 } from "./src/features/medicines/domain.ts";
+export {
+  readReport,
+  readReportPdf,
+  type ReportPdfQuery,
+  type ReportQuery,
+} from "./src/features/reports/domain.ts";
+export type { Report } from "./src/features/reports/report.pure.ts";
+export type { ReportPdf } from "./src/features/reports/report-pdf.pure.ts";

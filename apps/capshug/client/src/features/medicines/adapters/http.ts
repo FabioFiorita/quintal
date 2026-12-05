@@ -5,6 +5,7 @@ import {
   medicineDraftsSchema,
   medicineSchema,
   medicinesSchema,
+  reportSchema,
   timeZoneHeader,
   todaySchema,
   type CourseEnd,
@@ -14,6 +15,8 @@ import {
   type EditDose,
   type EditRefill,
   type PauseMedicine,
+  type ReportPdfQuery,
+  type ReportQuery,
   type StockMovementInput,
   type TakeAsNeeded,
   type TakeDoses,
@@ -135,6 +138,18 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     },
     async deleteRefill(refillId: string) {
       return read(await refill.$delete({ param: { refillId } }), medicineSchema);
+    },
+    async report(query: ReportQuery, signal?: AbortSignal) {
+      return read(await api.reports.$get({ query }, { init: { signal } }), reportSchema);
+    },
+    async reportPdf(query: ReportPdfQuery, signal?: AbortSignal) {
+      const response = await api.reports.pdf.$get({ query }, { init: { signal } });
+      await empty(response);
+      const type = response.headers.get("content-type");
+      if (type !== "application/pdf") {
+        throw new CapshugContractError(response.status, new Error(`Expected a PDF, got ${type}`));
+      }
+      return new Uint8Array(await response.arrayBuffer());
     },
   };
 }

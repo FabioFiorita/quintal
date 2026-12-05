@@ -34,6 +34,7 @@
     "@types/node": "catalog:",
     "drizzle-kit": "catalog:",
     "typescript": "catalog:",
+    "unpdf": "catalog:",
     "vitest": "catalog:",
     "wrangler": "catalog:"
   }

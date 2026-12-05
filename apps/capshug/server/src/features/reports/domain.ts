@@ -1,0 +1,155 @@
+import type { DosesContext } from "../doses/domain.ts";
+import type { DoseRecord } from "../doses/plan.pure.ts";
+import { doseState } from "../doses/status.pure.ts";
+import {
+  dosesSince,
+  MedicinesError,
+  scheduleView,
+  type MedicineState,
+} from "../medicines/domain.ts";
+import { addDays, localDateOf, startOfDay } from "../medicines/occurrences.pure.ts";
+import {
+  reportPdf,
+  type ReportLanguage,
+  type ReportPdf,
+  type TranslateReportPdf,
+} from "./report-pdf.pure.ts";
+import {
+  buildReport,
+  reportBuckets,
+  streakBetween,
+  streakLookbackDays,
+  type Outcome,
+  type PricedRefill,
+  type Report,
+  type ReportMedicineFacts,
+  type ReportPeriod,
+  type SettledDose,
+} from "./report.pure.ts";
+
+export interface ReportQuery {
+  period: ReportPeriod;
+  medicineId?: string;
+}
+
+export interface ReportPdfQuery extends ReportQuery {
+  language: ReportLanguage;
+}
+
+const utc = "UTC";
+
+function outcomeOf(context: DosesContext, record: DoseRecord, now: string): Outcome | null {
+  if (record.source === "as_needed") return record.status === "taken" ? "asNeeded" : null;
+  const state = doseState(record, now, context.rules.doseWindows);
+  if (state === "taken") {
+    return context.rules.doseTiming(record, record.takenAt) === "late" ? "late" : "onTime";
+  }
+  return state === "missed" || state === "skipped" ? state : null;
+}
+
+function factsOf({ medicine, schedules }: MedicineState): ReportMedicineFacts {
+  return {
+    medicineId: medicine.id,
+    name: medicine.name,
+    strength: medicine.strength,
+    color: medicine.color,
+    form: medicine.form,
+    unit: medicine.unit,
+    archived: medicine.status === "archived",
+    schedules: schedules.map(scheduleView),
+  };
+}
+
+async function medicinesIn(context: DosesContext, medicineId: string | undefined) {
+  const since = dosesSince(context.now());
+  if (medicineId === undefined) return context.store.medicines(context.accountId, since);
+  const state = await context.store.medicine(context.accountId, medicineId, since);
+  if (!state) throw new MedicinesError("medicine_not_found");
+  return [state];
+}
+
+async function settledDoses(
+  context: DosesContext,
+  scope: { timeZone: string; medicineId: string | undefined; now: string },
+  from: string,
+  to: string,
+): Promise<SettledDose[]> {
+  const records = await context.doses.dosesDue(
+    context.accountId,
+    startOfDay(addDays(from, -1), scope.timeZone),
+    startOfDay(addDays(to, 2), scope.timeZone),
+  );
+  return records.flatMap((record) => {
+    const date = record.localDue.slice(0, 10);
+    if (date < from || date > to) return [];
+    if (scope.medicineId !== undefined && record.medicineId !== scope.medicineId) return [];
+    const outcome = outcomeOf(context, record, scope.now);
+    return outcome === null ? [] : [{ medicineId: record.medicineId, date, outcome }];
+  });
+}
+
+async function pricedRefills(
+  context: DosesContext,
+  scope: { timeZone: string; medicineId: string | undefined },
+  from: string,
+  to: string,
+): Promise<PricedRefill[]> {
+  const refills = await context.store.refills(
+    context.accountId,
+    startOfDay(from, scope.timeZone),
+    startOfDay(addDays(to, 1), scope.timeZone),
+  );
+  return refills.flatMap(({ medicineId, priceCents, currency, occurredAt }) =>
+    priceCents === null ||
+    currency === null ||
+    (scope.medicineId !== undefined && medicineId !== scope.medicineId)
+      ? []
+      : [{ medicineId, priceCents, currency, date: localDateOf(occurredAt, scope.timeZone) }],
+  );
+}
+
+export async function readReport(context: DosesContext, query: ReportQuery): Promise<Report> {
+  const now = context.now();
+  const [person, states] = await Promise.all([
+    context.store.selfPerson(context.accountId),
+    medicinesIn(context, query.medicineId),
+  ]);
+  const timeZone = person?.timeZone ?? utc;
+  const today = localDateOf(now, timeZone);
+  const fromDate = reportBuckets(query.period, today)[0]?.startDate ?? today;
+  const scope = { timeZone, medicineId: query.medicineId, now };
+  const [doses, refills] = person
+    ? await Promise.all([
+        settledDoses(context, scope, fromDate, today),
+        pricedRefills(context, scope, fromDate, today),
+      ])
+    : [[], []];
+  const recent = streakBetween(doses, fromDate, today);
+  const lookbackStart = addDays(today, 1 - streakLookbackDays);
+  const earlier =
+    recent.unbroken && person && fromDate > lookbackStart
+      ? streakBetween(
+          await settledDoses(context, scope, lookbackStart, addDays(fromDate, -1)),
+          lookbackStart,
+          addDays(fromDate, -1),
+        )
+      : { days: 0 };
+  return buildReport({
+    period: query.period,
+    medicineId: query.medicineId ?? null,
+    today,
+    timeZone: person?.timeZone ?? null,
+    medicines: states.map(factsOf),
+    doses,
+    refills,
+    streakDays: recent.days + earlier.days,
+  });
+}
+
+export async function readReportPdf(
+  context: DosesContext,
+  query: ReportPdfQuery,
+  translate: TranslateReportPdf,
+): Promise<ReportPdf> {
+  return reportPdf(await readReport(context, query), query.language, translate);
+}
