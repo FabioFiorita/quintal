@@ -49,6 +49,30 @@ export const importBoundaries: readonly Boundary[] = [
       "Only packages/integrations/src/mobile/posthog.ts imports the PostHog React Native SDK, so both phone apps send the same privacy-filtered events. A phone app passes its key, host and event list to createPostHogAnalytics and createPostHogErrorReporting from @quintal/integrations/mobile/posthog.",
   },
   {
+    files: "**/*",
+    unless: { files: "packages/integrations/src/speech/mobile{,.spec}.ts" },
+    mode: "deny",
+    modules: /^expo-speech-recognition(?:\/|$)/,
+    message:
+      "Only packages/integrations/src/speech/mobile.ts imports expo-speech-recognition, so both phone apps ask for the microphone, keep recognition on the phone where it can, and report the same error codes. A phone app creates its recognizer with createExpoSpeech from @quintal/integrations/speech/mobile.",
+  },
+  {
+    files: "**/*",
+    unless: { files: "apps/*/mobile/**" },
+    mode: "deny",
+    modules: /^@quintal\/integrations\/speech\/mobile$/,
+    message:
+      "@quintal/integrations/speech/mobile wraps the phone's own speech recognizer, so only phone apps (apps/*/mobile) import it. Web and desktop use @quintal/integrations/speech/web, and everything else takes the SpeechRecognition type from @quintal/integrations/speech.",
+  },
+  {
+    files: "**/*",
+    unless: { files: "apps/*/web/**" },
+    mode: "deny",
+    modules: /^@quintal\/integrations\/speech\/web$/,
+    message:
+      "@quintal/integrations/speech/web wraps the browser's speech recognition, so only web apps (apps/*/web, which the desktop app also shows) import it. Phone apps use @quintal/integrations/speech/mobile, and everything else takes the SpeechRecognition type from @quintal/integrations/speech.",
+  },
+  {
     files: `packages/*/src/error-reporting/**/${source}`,
     unless: { files: "packages/*/src/error-reporting/**/*.spec.ts" },
     mode: "allow-only",
