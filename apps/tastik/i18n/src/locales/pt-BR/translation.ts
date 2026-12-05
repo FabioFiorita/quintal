@@ -126,7 +126,7 @@ export default {
     "Na web, um cookie mantém você conectado. É o único cookie que o próprio Tastik usa, e o site não usa nenhum. Se você assinar pela web, o formulário de pagamento do Stripe pode usar cookies próprios.",
   "privacy.collect.title": "Visitas e erros",
   "privacy.collect.1":
-    "O site e o app contam as telas abertas e registram erros pelo PostHog. Nada disso fica ligado à sua conta nem ao seu e-mail.",
+    "O site e o app contam as telas abertas e registram erros pelo PostHog. Nada disso fica ligado à sua conta nem ao seu e-mail. O app guarda um número aleatório no seu celular para que as visitas do mesmo celular sejam contadas juntas. Ele não fica ligado à sua conta nem ao seu e-mail.",
   "privacy.collect.2":
     "Numa visita: a página ou tela que você abriu, o idioma e cada tipo de lista que você testou ou criou.",
   "privacy.collect.3":
