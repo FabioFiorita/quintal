@@ -9,6 +9,7 @@
 @source "../../../../packages/*/src/web/**/*.tsx";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant titlebar-inset (&:is(.titlebar-inset *));
 
 @theme inline {
   --font-heading: var(--font-sans);
@@ -240,5 +241,19 @@
   [role="menuitemcheckbox"]:not([aria-disabled="true"]),
   [role="menuitemradio"]:not([aria-disabled="true"]) {
     @apply cursor-pointer;
+  }
+  .titlebar-inset
+    :is(header, [data-slot="sidebar-header"])
+    :is(a, button, input, textarea, select, label, [role="button"]),
+  .titlebar-inset
+    :is(
+      [data-slot$="-backdrop"],
+      [data-slot="tooltip-content"],
+      [role="dialog"],
+      [role="alertdialog"],
+      [role="menu"],
+      [role="listbox"]
+    ) {
+    @apply [app-region:no-drag];
   }
 }
