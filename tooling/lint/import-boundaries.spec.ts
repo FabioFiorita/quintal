@@ -129,6 +129,10 @@ const rejected = {
     'export const load = () => import("@quintal/integrations/review/mobile");',
     "only phone apps (apps/*/mobile) import it",
   ],
+  "mobile/src/ui/window.ts": [
+    'import { setBackgroundColorAsync } from "expo-system-ui";',
+    "packages/ui/src/ui/hooks/use-window-background.ts",
+  ],
   "mobile/src/features/list/rows.tsx": ['import "expo-haptics";', "haptics/expo.ts"],
   "mobile/src/integrations/haptics/local.ts": ['import "expo-haptics";', "haptics/expo.ts"],
   "mobile/src/features/ai-add/screen.tsx": [
@@ -465,6 +469,17 @@ test("the shared phone network module may import AsyncStorage and expo-network",
   const result = spawnSync(
     process.execPath,
     [oxlint, "--format", "unix", "packages/api/src/mobile/offline.ts"],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
+test("the shared window background hook may import expo-system-ui", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [oxlint, "--format", "unix", "packages/ui/src/ui/hooks/use-window-background.ts"],
     { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
   );
   if (result.error) throw result.error;

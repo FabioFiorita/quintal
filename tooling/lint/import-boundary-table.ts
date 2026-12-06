@@ -123,6 +123,14 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
+    unless: { files: "packages/ui/src/ui/hooks/use-window-background.ts" },
+    mode: "deny",
+    modules: /^expo-system-ui(?:\/|$)/,
+    message:
+      "Only packages/ui/src/ui/hooks/use-window-background.ts imports expo-system-ui. AppRoot from @quintal/ui/mobile paints the phone's window in the theme's background, which shows behind screens while they slide, so a second caller would fight it over that colour. Change the theme's --background instead.",
+  },
+  {
+    files: "**/*",
     unless: { files: "apps/*/mobile/src/integrations/notifications/expo.ts" },
     mode: "deny",
     modules: /^expo-(?:notifications|task-manager)(?:\/|$)/,
