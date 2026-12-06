@@ -1,4 +1,9 @@
-import { accountEmails, emailConfirmedPage, type SendAccountEmail } from "@quintal/auth/server";
+import {
+  accountEmails,
+  emailConfirmedPage,
+  resetPasswordPage,
+  type SendAccountEmail,
+} from "@quintal/auth/server";
 import { resendEmail } from "@quintal/email";
 import { translator } from "@capshug/i18n";
 
@@ -8,6 +13,11 @@ export const capshugEmail = {
 };
 
 export const capshugEmailConfirmed = emailConfirmedPage({
+  translate: (locale, key) => translator(locale)(key),
+  brand: capshugEmail.brand,
+});
+
+export const capshugResetPassword = resetPasswordPage({
   translate: (locale, key) => translator(locale)(key),
   brand: capshugEmail.brand,
 });
