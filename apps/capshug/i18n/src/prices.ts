@@ -1,7 +1,7 @@
 import type { Locale } from "./locales.ts";
 
 export const prices = {
-  en: { currency: "USD", yearly: 29.99, monthly: 5.99 },
+  en: { currency: "USD", yearly: 19.99, monthly: 3.99 },
   "pt-BR": { currency: "BRL", yearly: 79.99, monthly: 19.9 },
 } as const satisfies Record<Locale, { currency: string; yearly: number; monthly: number }>;
 

@@ -69,14 +69,14 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-2 Yearly plan with the first week free
 
-- Does: US$29.99 a year (R$ 79,99 in Brazil) with a 7-day free trial.
+- Does: US$19.99 a year (R$ 79,99 in Brazil) with a 7-day free trial.
 - Surfaces: ios, server
 - Check: the local purchases adapter offers the yearly plan with a trial → the paywall reads "…a year, first week free".
   - Integration: the RevenueCat sandbox offering shows the trial.
 
 ### SUB-3 Monthly plan
 
-- Does: US$5.99 a month (R$ 19,90 in Brazil), with no trial.
+- Does: US$3.99 a month (R$ 19,90 in Brazil), with no trial.
 - Surfaces: ios, server
 - Check: local adapter → buy monthly → Today opens.
   - Integration: a sandbox purchase → the server shows the plan active until one period out.

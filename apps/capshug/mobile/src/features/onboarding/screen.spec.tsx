@@ -84,7 +84,7 @@ describe("Capshug's onboarding on the phone", () => {
     expect(await firstRun.firstRun.onboarded()).toBe(false);
     await button("Continue").click();
 
-    await page.getByRole("button", { name: "$29.99 a year, first week free" }).click();
+    await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     expect(await firstRun.firstRun.onboarded()).toBe(true);
 
@@ -126,7 +126,7 @@ describe("Capshug's onboarding on the phone", () => {
       )
       .toBeVisible();
     await button("Continue").click();
-    await expect.element(page.getByRole("button", { name: "$5.99 a month" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
     await expect.poll(() => firstRun.onboarded()).toBe(true);
   });
 

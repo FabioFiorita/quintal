@@ -18,8 +18,8 @@ describe("Capshug's paywall on the phone", () => {
 
   test("SUB-1, SUB-2 and SUB-11: the yearly plan starts with a free week, and buying it subscribes this account", async () => {
     const { client, analytics, purchases } = await show(<SubscribeRoute />, { subscribed: false });
-    await expect.element(page.getByRole("button", { name: "$5.99 a month" })).toBeVisible();
-    await page.getByRole("button", { name: "$29.99 a year, first week free" }).click();
+    await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
+    await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     const account = (await client.session())?.account.id;
     expect(purchases.read()).toEqual([{ user: account, period: "yearly" }]);
@@ -33,7 +33,7 @@ describe("Capshug's paywall on the phone", () => {
 
   test("SUB-3: the monthly plan has no trial", async () => {
     const { client, analytics } = await show(<SubscribeRoute />, { subscribed: false });
-    await page.getByRole("button", { name: "$5.99 a month" }).click();
+    await page.getByRole("button", { name: "$3.99 a month" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     expect(funnel(analytics.read())).toContainEqual({
       event: "purchase_completed",
@@ -60,7 +60,7 @@ describe("Capshug's paywall on the phone", () => {
       subscribed: false,
     });
     purchases.nextPurchase("failed");
-    await page.getByRole("button", { name: "$5.99 a month" }).click();
+    await page.getByRole("button", { name: "$3.99 a month" }).click();
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("The purchase didn't go through. Try again.");
@@ -90,7 +90,7 @@ describe("Capshug's paywall on the phone", () => {
   test("opened as a sheet over the app, leaves the top-left corner to the sheet's close button", async () => {
     setRouterHistory({ canGoBack: true });
     await show(<SubscribeRoute />, { subscribed: false });
-    await expect.element(page.getByRole("button", { name: "$5.99 a month" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Account" })).not.toBeInTheDocument();
   });
 
