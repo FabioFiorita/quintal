@@ -75,6 +75,11 @@ export function useSheets({ closeLabel }: { closeLabel: string }) {
   return {
     screenLayout: sheetLayout,
     sheet: (title: string) =>
-      sheetOptions({ title, surface, close: () => <CloseSheet label={closeLabel} /> }),
+      sheetOptions({
+        title,
+        surface,
+        close: () => <CloseSheet label={closeLabel} />,
+        device: currentDevice(),
+      }),
   };
 }

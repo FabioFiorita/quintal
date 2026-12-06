@@ -81,16 +81,19 @@ export function sheetOptions({
   title,
   surface,
   close,
+  device,
 }: {
   title: string;
   surface: string | undefined;
   close: NativeStackNavigationOptions["headerLeft"];
+  device: Device;
 }): NativeStackNavigationOptions {
   return {
     title,
     presentation: "modal",
     headerLargeTitle: false,
     headerLeft: close,
+    ...(device.platform === "ios" ? {} : { headerStyle: { backgroundColor: surface } }),
     contentStyle: { backgroundColor: surface },
   };
 }

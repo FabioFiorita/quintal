@@ -94,13 +94,21 @@ describe("sheets", () => {
 
   test("open as a modal with a close button in the top-left corner", () => {
     const close = () => null;
-    expect(sheetOptions({ title: "New list", surface: colors.card, close })).toEqual({
+    expect(
+      sheetOptions({ title: "New list", surface: colors.card, close, device: iPhone }),
+    ).toEqual({
       title: "New list",
       presentation: "modal",
       headerLargeTitle: false,
       headerLeft: close,
       contentStyle: { backgroundColor: colors.card },
     });
+  });
+
+  test("on Android the sheet's bar takes the sheet's surface, so bar and body match", () => {
+    expect(
+      sheetOptions({ title: "New list", surface: colors.card, close: undefined, device: android }),
+    ).toMatchObject({ headerStyle: { backgroundColor: colors.card } });
   });
 });
 
