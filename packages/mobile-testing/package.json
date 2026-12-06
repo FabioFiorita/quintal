@@ -9,6 +9,8 @@
     "./expo-router/react-navigation": "./src/native/expo-router-react-navigation.tsx",
     "./react-native": "./src/native/react-native.tsx",
     "./expo-localization": "./src/native/expo-localization.ts",
+    "./expo-system-ui": "./src/native/expo-system-ui.ts",
+    "./uniwind": "./src/native/uniwind.tsx",
     "./vitest": "./src/vitest.ts",
     "./posthog": "./src/posthog.ts"
   },

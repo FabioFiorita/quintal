@@ -18,6 +18,7 @@ export const nativeStandIns = {
   "expo-router/react-navigation": native("expo-router-react-navigation.tsx"),
   "expo-router": native("expo-router.tsx"),
   "expo-status-bar": native("expo-status-bar.tsx"),
+  "expo-system-ui": native("expo-system-ui.ts"),
   "expo-clipboard": native("expo-clipboard.ts"),
   "expo-localization": native("expo-localization.ts"),
   "@react-native-community/datetimepicker": native("datetimepicker.tsx"),

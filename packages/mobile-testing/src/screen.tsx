@@ -3,7 +3,9 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach } from "vitest";
 import { setUses24hourClock } from "./native/expo-localization.ts";
 import { forgetRouterNavigations } from "./native/expo-router.tsx";
+import { forgetWindowBackground } from "./native/expo-system-ui.ts";
 import { setPlatform } from "./native/react-native.tsx";
+import { resetAppearance } from "./native/uniwind.tsx";
 
 export function useScreenRoot() {
   const state = {} as { root: Root; container: HTMLDivElement };
@@ -12,6 +14,8 @@ export function useScreenRoot() {
     forgetRouterNavigations();
     setPlatform("ios");
     setUses24hourClock(false);
+    resetAppearance();
+    forgetWindowBackground();
     state.container = document.createElement("div");
     document.body.append(state.container);
     state.root = createRoot(state.container);
