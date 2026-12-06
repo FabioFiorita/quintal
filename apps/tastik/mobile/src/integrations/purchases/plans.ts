@@ -17,6 +17,6 @@ export interface PaywallEvents {
 }
 
 export interface Purchases {
-  identify(user: PurchasesUserId): Promise<void>;
+  logIn(user: PurchasesUserId): Promise<void>;
   Paywall: ComponentType<PaywallEvents>;
 }

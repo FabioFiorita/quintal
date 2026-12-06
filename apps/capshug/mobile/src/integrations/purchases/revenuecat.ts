@@ -40,7 +40,7 @@ export function createRevenueCatPurchases(
   }
 
   return {
-    async identify(user) {
+    async logIn(user) {
       if (current === user) return;
       if (current === undefined) {
         Purchases.configure({

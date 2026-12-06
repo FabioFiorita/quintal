@@ -1,18 +1,34 @@
 import { execFileSync } from "node:child_process";
 import { globSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  backgroundColors,
+  launchBackgroundProblems,
+  mobileTokens,
+  type LaunchConfig,
+} from "../lint/mobile-tokens.ts";
+import { previewEnvProblems, readEasJson } from "../release/eas-profile.ts";
 
 export interface PhoneRelease {
   readonly mobile: URL;
   readonly env: Readonly<Record<string, string>>;
   readonly includes: readonly string[];
   readonly excludes: readonly string[];
+  readonly config: LaunchConfig;
 }
 
-export function bundledSources(output: string) {
-  return globSync("**/*.hbc.map", { cwd: output }).flatMap((map) => {
-    const { sources } = JSON.parse(readFileSync(join(output, map), "utf8")) as {
+export const platforms = [
+  { name: "ios", label: "iOS" },
+  { name: "android", label: "Android" },
+] as const;
+
+type Platform = (typeof platforms)[number];
+
+export function bundledSources(output: string, platform: Platform["name"]) {
+  const maps = join("_expo", "static", "js", platform);
+  return globSync("**/*.hbc.map", { cwd: join(output, maps) }).flatMap((map) => {
+    const { sources } = JSON.parse(readFileSync(join(output, maps, map), "utf8")) as {
       sources: string[];
     };
     return sources.map((source) => source.replaceAll("\\", "/"));
@@ -47,14 +63,35 @@ function productAndPackageFiles(mobile: URL) {
 export function releaseProblems(
   sources: readonly string[],
   { includes, excludes }: Pick<PhoneRelease, "includes" | "excludes">,
+  platform: Platform["label"],
 ) {
+  if (sources.length === 0) return [`The ${platform} export wrote no source map to check.`];
   return [
     ...includes
       .filter((name) => !endsWithName(sources, name))
-      .map((name) => `The Android release bundle is missing ${name}.`),
+      .map((name) => `The ${platform} release bundle is missing ${name}.`),
     ...excludes
       .filter((name) => endsWithName(sources, name))
-      .map((name) => `The Android release bundle includes development code from ${name}.`),
+      .map((name) => `The ${platform} release bundle includes development code from ${name}.`),
+  ];
+}
+
+function configProblems({ mobile, config }: Pick<PhoneRelease, "mobile" | "config">) {
+  const app = basename(fileURLToPath(new URL("../", mobile)));
+  const preview = readEasJson(mobile).build.preview;
+  const theme = new URL("src/ui/theme.css", mobile);
+  return [
+    ...(preview
+      ? previewEnvProblems(app, preview.env ?? {})
+      : [`apps/${app}/mobile/eas.json has no preview profile.`]),
+    ...launchBackgroundProblems(
+      `apps/${app}/mobile/app.config.ts`,
+      config,
+      backgroundColors(
+        mobileTokens(readFileSync(theme, "utf8")),
+        `apps/${app}/mobile/src/ui/theme.css`,
+      ),
+    ).map(({ path, message }) => `${path}: ${message}`),
   ];
 }
 
@@ -76,8 +113,11 @@ export function checkFeaturesLoadInNode(mobile: URL) {
 
 export function checkPhoneRelease(release: PhoneRelease) {
   checkFeaturesLoadInNode(release.mobile);
-  const unknown = unknownExcludes(release.excludes, productAndPackageFiles(release.mobile));
-  if (unknown.length) throw new Error(unknown.join("\n"));
+  const before = [
+    ...configProblems(release),
+    ...unknownExcludes(release.excludes, productAndPackageFiles(release.mobile)),
+  ];
+  if (before.length) throw new Error(before.join("\n"));
   const verify = new URL(".verify/", release.mobile);
   mkdirSync(verify, { recursive: true });
   const output = mkdtempSync(fileURLToPath(new URL("release-", verify)));
@@ -88,8 +128,7 @@ export function checkPhoneRelease(release: PhoneRelease) {
         "exec",
         "expo",
         "export",
-        "--platform",
-        "android",
+        ...platforms.flatMap(({ name }) => ["--platform", name]),
         "--source-maps",
         "--max-workers",
         "2",
@@ -109,7 +148,9 @@ export function checkPhoneRelease(release: PhoneRelease) {
         },
       },
     );
-    const problems = releaseProblems(bundledSources(output), release);
+    const problems = platforms.flatMap(({ name, label }) =>
+      releaseProblems(bundledSources(output, name), release, label),
+    );
     if (problems.length) throw new Error(problems.join("\n"));
   } finally {
     rmSync(output, { recursive: true, force: true });

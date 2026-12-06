@@ -56,7 +56,7 @@ function StandInPaywall(events: StorePaywallEvents<string>) {
 
 const { render } = useScreenRoot();
 
-function open({ identify = async () => {}, answers = [] as Subscription[] } = {}) {
+function open({ logIn = async () => {}, answers = [] as Subscription[] } = {}) {
   const recorded: unknown[] = [];
   let checks = 0;
   function Screen() {
@@ -69,7 +69,7 @@ function open({ identify = async () => {}, answers = [] as Subscription[] } = {}
     return (
       <StorePaywall
         account="account-one"
-        identify={identify}
+        logIn={logIn}
         Paywall={StandInPaywall}
         check={check}
         funnel={{
@@ -146,7 +146,7 @@ test("Check again records the answer", async () => {
 test("waits for the store to know the account, and offers a retry when it can't", async () => {
   let attempts = 0;
   open({
-    identify: async () => {
+    logIn: async () => {
       attempts += 1;
       if (attempts === 1) throw new Error("offline");
     },

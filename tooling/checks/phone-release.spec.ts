@@ -8,16 +8,30 @@ const tastik = {
 
 test("passes a release bundle with the server client and no local adapter", () => {
   expect(
-    releaseProblems(["../../apps/tastik/client/src/features/lists/adapters/http.ts"], tastik),
+    releaseProblems(
+      ["../../apps/tastik/client/src/features/lists/adapters/http.ts"],
+      tastik,
+      "iOS",
+    ),
   ).toEqual([]);
 });
 
-test("names a missing server client and a bundled local adapter", () => {
+test("names a missing server client and a bundled local adapter for the platform", () => {
   expect(
-    releaseProblems(["../../apps/tastik/client/src/features/lists/adapters/local.ts"], tastik),
+    releaseProblems(
+      ["../../apps/tastik/client/src/features/lists/adapters/local.ts"],
+      tastik,
+      "iOS",
+    ),
   ).toEqual([
-    "The Android release bundle is missing client/src/features/lists/adapters/http.ts.",
-    "The Android release bundle includes development code from client/src/features/lists/adapters/local.ts.",
+    "The iOS release bundle is missing client/src/features/lists/adapters/http.ts.",
+    "The iOS release bundle includes development code from client/src/features/lists/adapters/local.ts.",
+  ]);
+});
+
+test("refuses a platform whose export left nothing to check", () => {
+  expect(releaseProblems([], tastik, "iOS")).toEqual([
+    "The iOS export wrote no source map to check.",
   ]);
 });
 

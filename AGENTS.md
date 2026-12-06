@@ -60,7 +60,7 @@ Hello, the first reference product, was removed. Its code stays at the `hello-re
 ## Working here
 
 - **Scripts are the interface.** Every package exposes `typecheck` and `test` where they apply. The root lints and formats the whole repo with `lint`, `format` and `format:check`. Hooks, CI and agents call those, or `pnpm check` at the root. Keep a script in the repo when it makes repeated work reliable or a check reproducible and someone will run it again.
-- The pre-push hook runs `pnpm check:changed`, and `pnpm check` remains the full run.
+- The pre-push hook runs the fast static checks (`pnpm lint`, `pnpm format:check` and `pnpm typecheck`) and leaves tests to CI, which runs `pnpm check:changed` on every pull request. Run `pnpm check:changed` yourself before pushing a change whose tests you haven't run, and `pnpm check` for the full run.
 - If a check still fails after three attempts at fixing it, stop and ask the owner.
 - Fix root causes. Trace a failure to the first place the system went wrong and explain why the repair changes the outcome. If two failed fixes rest on the same assumption, test that assumption directly before a third.
 - Handle a failure properly when it's clear people will hit it in normal use. For a rare failure, name it in one line and leave it at "Try again" until someone reports it. Weigh what the extra handling would cost to maintain.

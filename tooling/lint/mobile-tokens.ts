@@ -172,7 +172,7 @@ export function backgroundColors(
   const background = (theme: (typeof themes)[number]) => {
     const value = tokens[theme].get("--background")?.value;
     if (!value) throw new Error(`The preset in ${stylesheet} has no ${theme} --background.`);
-    return hexColor(value);
+    return srgbColor(value);
   };
   return { light: background("light"), dark: background("dark") };
 }
@@ -215,6 +215,37 @@ export function mobileTokenProblems(
       message: `--font-sans (@theme) is ${phoneFont?.value ?? "missing"}, the web preset's font is ${presetFont.value}. Embed the preset's font in the phone app and name it in --font-sans. ${mobileTokenMessage}`,
     });
   return problems;
+}
+
+export const launchBackgroundMessage =
+  "The launch screen and splash are painted before the app's theme loads, so they must be the theme's --background, or launching flashes another colour. In app.config.ts, take them from backgroundColors(mobileTokens(theme.css)) instead of writing a colour.";
+
+export interface LaunchConfig {
+  readonly backgroundColor?: string;
+  readonly plugins?: readonly unknown[];
+}
+
+export function launchBackgroundProblems(
+  path: string,
+  config: LaunchConfig,
+  backgrounds: { light: string; dark: string },
+): Problem[] {
+  const splash = config.plugins?.find(
+    (entry): entry is [string, { backgroundColor?: string; dark?: { backgroundColor?: string } }] =>
+      Array.isArray(entry) && entry[0] === "expo-splash-screen",
+  )?.[1];
+  const found = [
+    ["backgroundColor", config.backgroundColor, backgrounds.light],
+    ["the light splash", splash?.backgroundColor, backgrounds.light],
+    ["the dark splash", splash?.dark?.backgroundColor, backgrounds.dark],
+  ] as const;
+  return found
+    .filter(([, value, expected]) => value?.toLowerCase() !== expected)
+    .map(([name, value, expected]) => ({
+      path,
+      line: 1,
+      message: `${name} is ${value ?? "missing"}, the theme's --background is ${expected}. ${launchBackgroundMessage}`,
+    }));
 }
 
 const mobileTheme = "mobile/src/ui/theme.css";
