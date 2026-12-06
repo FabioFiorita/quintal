@@ -232,7 +232,6 @@ export default {
   "lists.new": "Nova lista",
   "lists.name": "Nome da lista",
   "lists.namePlaceholder": "Mercado, uma viagem, um projeto…",
-  "lists.create": "Criar lista",
   "lists.invalidName": "Dê um nome, com até 120 caracteres.",
   "lists.limitReached":
     "Você já tem todas as listas que o Tastik guarda. Apague uma para criar outra.",
@@ -247,7 +246,6 @@ export default {
   "list.deleteConfirm": "Apagar",
   "list.empty": "Nada aqui ainda. Adicione o primeiro item.",
   "list.itemKind": "Tipo de item",
-  "list.deleteItem": "Apagar {{name}}",
   "list.amount": "{{name}}, valor",
   "list.itemChanged": "Este item mudou em outro lugar. Confira e salve de novo.",
   "list.itemLimitReached":
@@ -429,7 +427,6 @@ export default {
     "Ainda sem nome. As pessoas com quem você compartilha listas veem seu e-mail.",
   "displayName.add": "Adicionar seu nome",
   "displayName.change": "Mudar nome",
-  "displayName.save": "Salvar nome",
   "account.cancel": "Cancelar",
   "account.close": "Fechar",
   "twoStep.statusOn": "Ligada",

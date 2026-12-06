@@ -104,7 +104,15 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
 
   return (
     <View className="gap-2">
-      <Text variant="label">{t("attachments.title")}</Text>
+      <View className="flex-row items-center justify-between">
+        <Text variant="label">{t("attachments.title")}</Text>
+        <IconButton
+          icon="plus"
+          tone="quiet"
+          label={t("attachments.add")}
+          onPress={() => setChoosing(true)}
+        />
+      </View>
       <Text variant="quiet">{t("attachments.limit")}</Text>
       {attachments.map((attachment) => {
         const details = [
@@ -151,7 +159,6 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
           {message}
         </Text>
       ))}
-      <Button label={t("attachments.add")} kind="secondary" onPress={() => setChoosing(true)} />
       <Sheet
         open={choosing}
         title={t("attachments.add")}

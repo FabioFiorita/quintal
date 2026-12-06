@@ -159,6 +159,16 @@ describe("files on an item on the phone", () => {
     expect(page.getByRole("alert").elements()).toEqual([]);
   });
 
+  test("adds files from a quiet + beside the Files heading, not a full-width button", async () => {
+    await editItem();
+    const add = page.getByRole("button", { name: "Add files" });
+    await expect.element(add).toBeVisible();
+    expect(add.element().textContent).toBe("");
+    expect(page.getByText("Add files").query()).toBeNull();
+    const heading = page.getByText("Files", { exact: true });
+    expect(heading.element().parentElement).toBe(add.element().parentElement);
+  });
+
   test("says adding a file needs a connection when offline", async () => {
     const { files, attachments } = await editItem();
     await expect.element(page.getByRole("button", { name: "Add files" })).toBeVisible();

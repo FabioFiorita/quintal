@@ -1,17 +1,8 @@
 import type { Tag } from "@tastik/contracts";
 import { useState } from "react";
 import { View } from "react-native";
-import {
-  Button,
-  Pill,
-  Sheet,
-  SheetHeading,
-  SheetOption,
-  Text,
-  TextField,
-  useLanguage,
-} from "../../ui/index.ts";
-import { useAddTag } from "./add-tag.ts";
+import { Pill, Sheet, SheetOption, Text, useLanguage } from "../../ui/index.ts";
+import { NewTagRow } from "./new-tag-row.tsx";
 
 export function TagField({
   listId,
@@ -26,7 +17,6 @@ export function TagField({
 }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const newTag = useAddTag(listId);
   const chosen = tags.find((tag) => tag.id === value);
   const label = chosen?.name ?? t("tags.none");
   const choose = (tagId: string | null) => {
@@ -59,22 +49,8 @@ export function TagField({
             onPress={() => choose(tag.id)}
           />
         ))}
-        <SheetHeading>{t("tags.new")}</SheetHeading>
-        <View className="gap-2 px-2">
-          <TextField
-            label={t("tags.new")}
-            hideLabel
-            value={newTag.name}
-            onChange={newTag.setName}
-            onSubmit={() => newTag.add((tag) => choose(tag.id))}
-            error={newTag.problem}
-          />
-          <Button
-            label={t("tags.add")}
-            kind="secondary"
-            onPress={() => newTag.add((tag) => choose(tag.id))}
-            disabled={newTag.adding}
-          />
+        <View className="px-2 pt-2">
+          <NewTagRow listId={listId} onAdded={(tag) => choose(tag.id)} />
         </View>
       </Sheet>
     </>
