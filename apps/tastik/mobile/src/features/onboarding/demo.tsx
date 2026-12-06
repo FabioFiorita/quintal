@@ -1,20 +1,10 @@
 import type { Stage } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Checkbox, Pill, Rows, Stepper, Text, useLanguage } from "../../ui/index.ts";
+import { Checkbox, Pill, Row, Rows, Stepper, Text, useLanguage } from "../../ui/index.ts";
 import { nextStage as stageAfter } from "../list/rows.tsx";
-
-function DemoRow({ last = false, children }: { last?: boolean; children: ReactNode }) {
-  return (
-    <View
-      className={`min-h-14 flex-row items-center gap-2 px-3 py-1.5 ${last ? "" : "border-b border-border"}`}
-    >
-      {children}
-    </View>
-  );
-}
 
 export function OnboardingDemo() {
   const { t, locale } = useLanguage();
@@ -31,7 +21,7 @@ export function OnboardingDemo() {
     <View className="gap-2">
       <Text variant="label">{t("onboarding.demo.list")}</Text>
       <Rows>
-        <DemoRow>
+        <Row>
           <Checkbox
             checked={ticked}
             label={tick}
@@ -43,8 +33,8 @@ export function OnboardingDemo() {
           <View className="flex-1 py-2">
             <Text struck={ticked}>{tick}</Text>
           </View>
-        </DemoRow>
-        <DemoRow>
+        </Row>
+        <Row>
           <View className="flex-1 py-2 pl-1">
             <Text>{counted}</Text>
           </View>
@@ -61,8 +51,8 @@ export function OnboardingDemo() {
               setCount(value);
             }}
           />
-        </DemoRow>
-        <DemoRow last>
+        </Row>
+        <Row>
           <View className="flex-1 py-2 pl-1">
             <Text>{card}</Text>
             <Text variant="quiet">{t(`try.stage.${stage}`)}</Text>
@@ -76,7 +66,7 @@ export function OnboardingDemo() {
             })}
             onPress={() => setStage(nextStage)}
           />
-        </DemoRow>
+        </Row>
       </Rows>
     </View>
   );

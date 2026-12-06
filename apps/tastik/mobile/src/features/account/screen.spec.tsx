@@ -69,6 +69,17 @@ describe("Tastik's account route", () => {
     ).toEqual(["Cancelar", "Apagar conta"]);
   });
 
+  test("names you from Account, and shows the name in the row", async () => {
+    const { client } = await show(<AccountRoute />);
+    await page.getByRole("button", { name: "Add your name" }).click();
+    await page.getByRole("textbox", { name: "Name" }).fill("Bea");
+    await page.getByRole("button", { name: "Save name" }).click();
+    await expect
+      .element(page.getByRole("button", { name: "Change name" }))
+      .toHaveAttribute("aria-valuetext", "Bea");
+    expect((await client.session())?.account.name).toBe("Bea");
+  });
+
   test("lists connected assistants, and Disconnect revokes one after confirming, on a lapsed subscription", async () => {
     const { client, analytics } = await show(<AccountRoute />, {
       subscribed: false,

@@ -9,8 +9,8 @@ import {
   useTurnOffTwoFactor,
 } from "@tastik/client";
 import { siteOrigin, sitePath, type SitePage } from "@tastik/i18n/site";
-import { Linking, View } from "react-native";
-import { Button, Text, useLanguage } from "../../ui/index.ts";
+import { Linking } from "react-native";
+import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
 import { writeReviewUrl } from "../../store-listing.ts";
 import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -23,35 +23,25 @@ function useOpenSitePage() {
   return (page: SitePage) => void Linking.openURL(new URL(sitePath(locale, page), siteOrigin).href);
 }
 
-function HelpSection() {
+function HelpSections() {
   const { t } = useLanguage();
   const openSitePage = useOpenSitePage();
   return (
-    <View className="gap-3">
-      <Text variant="heading">{t("account.help")}</Text>
-      <Button
-        kind="secondary"
-        label={t("account.rate")}
-        onPress={() => void Linking.openURL(writeReviewUrl)}
-      />
-      <Button kind="secondary" label={t("nav.support")} onPress={() => openSitePage("support")} />
-    </View>
-  );
-}
-
-function PoliciesSection() {
-  const { t } = useLanguage();
-  const openSitePage = useOpenSitePage();
-  return (
-    <View className="gap-3">
-      <Text variant="heading">{t("account.policies")}</Text>
-      <Button kind="secondary" label={t("nav.privacy")} onPress={() => openSitePage("privacy")} />
-      <Button kind="secondary" label={t("nav.terms")} onPress={() => openSitePage("terms")} />
-    </View>
+    <>
+      <Rows title={t("account.help")}>
+        <LinkRow label={t("account.rate")} onPress={() => void Linking.openURL(writeReviewUrl)} />
+        <LinkRow label={t("nav.support")} onPress={() => openSitePage("support")} />
+      </Rows>
+      <Rows title={t("account.policies")}>
+        <LinkRow label={t("nav.privacy")} onPress={() => openSitePage("privacy")} />
+        <LinkRow label={t("nav.terms")} onPress={() => openSitePage("terms")} />
+      </Rows>
+    </>
   );
 }
 
 export function AccountScreen() {
+  const { t } = useLanguage();
   const subscription = useManageSubscription();
   const { devTools } = useIntegrations();
   return (
@@ -64,17 +54,18 @@ export function AccountScreen() {
       setUpTwoFactor={useSetUpTwoFactor()}
       confirmTwoFactor={useConfirmTwoFactor()}
       turnOffTwoFactor={useTurnOffTwoFactor()}
-      section={
+      profile={<NameRow />}
+      settings={
         <>
-          <NameRow />
           {subscription.open ? (
-            <Button kind="secondary" label={subscription.label} onPress={subscription.open} />
+            <Rows title={t("account.subscription")}>
+              <LinkRow label={subscription.label} onPress={subscription.open} />
+            </Rows>
           ) : null}
           <ConnectedAssistants />
-          <HelpSection />
-          <PoliciesSection />
         </>
       }
+      help={<HelpSections />}
       footer={devTools ? <devTools.Section /> : null}
       deleteNotice={subscription.renewal}
       deleteAlternative={

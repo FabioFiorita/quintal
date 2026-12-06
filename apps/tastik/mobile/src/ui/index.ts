@@ -9,6 +9,11 @@ export {
   IconButton,
   Loading,
   OfflineNote,
+  ActionRow,
+  InfoRow,
+  LinkRow,
+  Row,
+  Rows,
   pickLocale,
   refetchWhenAppReturns,
   Sheet,
@@ -24,7 +29,7 @@ export {
   useStackOptions,
   useWhenReady,
 } from "@quintal/ui/mobile";
-export { Card, Row, Rows } from "./card.tsx";
+export { Card } from "./card.tsx";
 export { Checkbox } from "./checkbox.tsx";
 export { copyText } from "./clipboard.ts";
 export { useCacheFailures } from "./hooks/use-cache-failures.ts";

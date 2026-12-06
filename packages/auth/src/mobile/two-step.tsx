@@ -1,6 +1,6 @@
-import { Button, Text, TextField } from "@quintal/ui/mobile";
+import { Button, LinkRow, Sheet, Text, TextField } from "@quintal/ui/mobile";
 import { useState } from "react";
-import { Linking } from "react-native";
+import { Linking, View } from "react-native";
 import type {
   PasswordCheck,
   Session,
@@ -30,6 +30,7 @@ export function TwoStepSignIn({
   turnOff: AccountMutation<PasswordCheck>;
 }) {
   const t = wordsFor(product);
+  const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("idle");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -46,10 +47,15 @@ export function TwoStepSignIn({
     setProblem(undefined);
   }
 
+  function close() {
+    reset();
+    setOpen(false);
+  }
+
   function submitPassword() {
     setProblem(undefined);
     if (enabled) {
-      turnOff.mutate({ password }, { onSuccess: reset, onError });
+      turnOff.mutate({ password }, { onSuccess: close, onError });
       return;
     }
     setUp.mutate(
@@ -70,74 +76,89 @@ export function TwoStepSignIn({
     confirm.mutate({ code }, { onSuccess: () => setStep("backup"), onError });
   }
 
-  if (step === "password") {
-    return (
-      <>
-        <Text variant="quiet">{t("twoStep.passwordLead")}</Text>
-        <TextField
-          label={t("twoStep.password")}
-          value={password}
-          onChange={setPassword}
-          keyboard="password"
-          onSubmit={submitPassword}
-          error={problem}
-          autoFocus
-        />
-        <Button
-          label={enabled ? t("twoStep.turnOff") : t("twoStep.continue")}
-          onPress={submitPassword}
-          disabled={busy}
-        />
-        <Button kind="secondary" label={t("account.cancel")} onPress={reset} />
-      </>
-    );
-  }
+  function steps() {
+    if (step === "password") {
+      return (
+        <>
+          <Text variant="quiet">{t("twoStep.passwordLead")}</Text>
+          <TextField
+            label={t("twoStep.password")}
+            value={password}
+            onChange={setPassword}
+            keyboard="password"
+            onSubmit={submitPassword}
+            error={problem}
+            autoFocus
+          />
+          <Button
+            label={enabled ? t("twoStep.turnOff") : t("twoStep.continue")}
+            onPress={submitPassword}
+            disabled={busy}
+          />
+          <Button kind="secondary" label={t("account.cancel")} onPress={close} />
+        </>
+      );
+    }
 
-  if (step === "add" && setup) {
+    if (step === "add" && setup) {
+      return (
+        <>
+          <Text variant="quiet">{t("twoStep.add")}</Text>
+          <Button
+            kind="secondary"
+            label={t("twoStep.openApp")}
+            onPress={() => void Linking.openURL(setup.authenticatorLink).catch(() => undefined)}
+          />
+          <Text selectable>
+            {t("twoStep.key", { key: authenticatorKey(setup.authenticatorLink) })}
+          </Text>
+          <TextField
+            label={t("twoStep.code")}
+            value={code}
+            onChange={setCode}
+            keyboard="oneTimeCode"
+            onSubmit={submitCode}
+            error={problem}
+          />
+          <Button label={t("twoStep.confirm")} onPress={submitCode} disabled={busy} />
+          <Button kind="secondary" label={t("account.cancel")} onPress={close} />
+        </>
+      );
+    }
+
+    if (step === "backup" && setup) {
+      return (
+        <>
+          <Text variant="heading">{t("twoStep.backupTitle")}</Text>
+          <Text variant="quiet">{t("twoStep.backupLead")}</Text>
+          <Text selectable>{setup.backupCodes.join("\n")}</Text>
+          <Button label={t("twoStep.done")} onPress={close} />
+        </>
+      );
+    }
+
     return (
       <>
-        <Text variant="quiet">{t("twoStep.add")}</Text>
+        <Text variant="quiet">{enabled ? t("twoStep.on") : t("twoStep.off")}</Text>
         <Button
           kind="secondary"
-          label={t("twoStep.openApp")}
-          onPress={() => void Linking.openURL(setup.authenticatorLink).catch(() => undefined)}
+          label={enabled ? t("twoStep.turnOff") : t("twoStep.turnOn")}
+          onPress={() => setStep("password")}
         />
-        <Text selectable>
-          {t("twoStep.key", { key: authenticatorKey(setup.authenticatorLink) })}
-        </Text>
-        <TextField
-          label={t("twoStep.code")}
-          value={code}
-          onChange={setCode}
-          keyboard="oneTimeCode"
-          onSubmit={submitCode}
-          error={problem}
-        />
-        <Button label={t("twoStep.confirm")} onPress={submitCode} disabled={busy} />
-        <Button kind="secondary" label={t("account.cancel")} onPress={reset} />
-      </>
-    );
-  }
-
-  if (step === "backup" && setup) {
-    return (
-      <>
-        <Text variant="heading">{t("twoStep.backupTitle")}</Text>
-        <Text variant="quiet">{t("twoStep.backupLead")}</Text>
-        <Text selectable>{setup.backupCodes.join("\n")}</Text>
-        <Button label={t("twoStep.done")} onPress={reset} />
       </>
     );
   }
 
   return (
     <>
-      <Text variant="quiet">{enabled ? t("twoStep.on") : t("twoStep.off")}</Text>
-      <Button
-        kind="secondary"
-        label={enabled ? t("twoStep.turnOff") : t("twoStep.turnOn")}
-        onPress={() => setStep("password")}
+      <LinkRow
+        label={t("twoStep.title")}
+        value={enabled ? t("twoStep.statusOn") : t("twoStep.statusOff")}
+        onPress={() => setOpen(true)}
       />
+      <Sheet open={open} title={t("twoStep.title")} closeLabel={t("account.close")} onClose={close}>
+        <View className="gap-3 px-2">{open ? steps() : null}</View>
+      </Sheet>
     </>
   );
 }

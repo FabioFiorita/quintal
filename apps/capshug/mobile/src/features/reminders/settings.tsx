@@ -2,7 +2,16 @@ import { useReminderPreferences, useUpdateReminderPreferences } from "@capshug/c
 import type { Translate } from "@capshug/i18n";
 import { View } from "react-native";
 import type { NotificationPermission } from "../../integrations/notifications/notifications.ts";
-import { Button, SwitchRow, Text, useLanguage } from "../../ui/index.ts";
+import {
+  ActionRow,
+  InfoRow,
+  LinkRow,
+  Row,
+  Rows,
+  SwitchRow,
+  Text,
+  useLanguage,
+} from "../../ui/index.ts";
 import { useNotificationPermission } from "./permission.ts";
 
 function permissionText(t: Translate, status: NotificationPermission) {
@@ -11,54 +20,41 @@ function permissionText(t: Translate, status: NotificationPermission) {
   return t("reminders.notificationsNotAsked");
 }
 
-function NotificationsRow() {
-  const { t } = useLanguage();
-  const { status, ask, openSettings } = useNotificationPermission();
-  if (status === undefined) return null;
-  return (
-    <>
-      <View className="min-h-12 flex-row items-center justify-between gap-3">
-        <Text>{t("reminders.notifications")}</Text>
-        <Text variant="quiet">{permissionText(t, status)}</Text>
-      </View>
-      {status === "undetermined" ? (
-        <Button kind="secondary" label={t("reminders.turnOn")} onPress={() => void ask()} />
-      ) : null}
-      {status === "denied" ? (
-        <Button
-          kind="secondary"
-          label={t("reminders.openSettings")}
-          onPress={() => void openSettings()}
-        />
-      ) : null}
-    </>
-  );
-}
-
-function LowStockAlertsRow() {
-  const { t } = useLanguage();
-  const preferences = useReminderPreferences();
-  const update = useUpdateReminderPreferences();
-  if (!preferences.data) return null;
-  return (
-    <>
-      <SwitchRow
-        label={t("reminders.lowStockAlerts")}
-        value={preferences.data.lowStockAlerts}
-        onChange={(lowStockAlerts) => update.mutate({ lowStockAlerts })}
-      />
-      {update.isError ? <Text variant="error">{t("reminders.lowStockAlertsFailed")}</Text> : null}
-    </>
-  );
-}
-
 export function RemindersSection() {
   const { t } = useLanguage();
+  const { status, ask, openSettings } = useNotificationPermission();
+  const preferences = useReminderPreferences().data;
+  const update = useUpdateReminderPreferences();
+  if (status === undefined && preferences === undefined) return null;
   return (
-    <View className="gap-3">
-      <Text variant="heading">{t("reminders.title")}</Text>
-      <NotificationsRow />
-      <LowStockAlertsRow />
-    </View>
+    <Rows title={t("reminders.title")}>
+      {status === undefined ? null : (
+        <InfoRow label={t("reminders.notifications")} value={permissionText(t, status)} />
+      )}
+      {status === "undetermined" ? (
+        <ActionRow label={t("reminders.turnOn")} onPress={() => void ask()} />
+      ) : null}
+      {status === "denied" ? (
+        <LinkRow label={t("reminders.openSettings")} onPress={() => void openSettings()} />
+      ) : null}
+      {preferences ? (
+        <Row>
+          <View className="flex-1">
+            <SwitchRow
+              label={t("reminders.lowStockAlerts")}
+              value={preferences.lowStockAlerts}
+              onChange={(lowStockAlerts) => update.mutate({ lowStockAlerts })}
+            />
+          </View>
+        </Row>
+      ) : null}
+      {update.isError ? (
+        <Row>
+          <View className="flex-1 py-2">
+            <Text variant="error">{t("reminders.lowStockAlertsFailed")}</Text>
+          </View>
+        </Row>
+      ) : null}
+    </Rows>
   );
 }

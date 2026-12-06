@@ -6,6 +6,8 @@ import type {
 
 export type AccountScreenKey =
   | "account.cancel"
+  | "account.close"
+  | "account.security"
   | "account.signedInAs"
   | "account.signOut"
   | "deleteAccount.action"
@@ -51,6 +53,8 @@ export type AccountScreenKey =
   | "twoStep.openApp"
   | "twoStep.password"
   | "twoStep.passwordLead"
+  | "twoStep.statusOff"
+  | "twoStep.statusOn"
   | "twoStep.title"
   | "twoStep.turnOff"
   | "twoStep.turnOn"
