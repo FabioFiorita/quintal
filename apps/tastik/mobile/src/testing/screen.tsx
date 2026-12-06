@@ -1,7 +1,4 @@
-import {
-  createLocalErrorReporting,
-  errorDetail,
-} from "@quintal/integrations/error-reporting/local";
+import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
@@ -48,14 +45,12 @@ export function useTestScreen() {
       before,
       speech: speechOptions = {},
       devTools = false,
-      showsErrorDetail = false,
       nativeSignIn: nativeSignInOptions,
       aiChoice = { enabled: true, consented: true },
       ...options
     }: Omit<LocalTastikClientOptions, "signedIn"> & {
       locale?: Locale;
       devTools?: boolean;
-      showsErrorDetail?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
       aiChoice?: AiChoice;
       signedOut?: boolean;
@@ -100,7 +95,6 @@ export function useTestScreen() {
         },
       },
       devTools: devTools ? tastikDevTools(() => client, onboarding) : undefined,
-      errorDetail: showsErrorDetail ? errorDetail : undefined,
     };
     render(
       <LanguageProvider locale={locale}>

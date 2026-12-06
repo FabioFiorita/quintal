@@ -157,7 +157,10 @@ export function appSources(root: string) {
     { cwd: root, encoding: "utf8" },
   )
     .split("\n")
-    .filter((path) => /\.tsx?$/.test(path) && existsSync(join(root, path)));
+    .filter(
+      (path) =>
+        /\.tsx?$/.test(path) && !/(?:^|\/)\.[^/]+\//.test(path) && existsSync(join(root, path)),
+    );
   return new Map(paths.map((path) => [path, readFileSync(join(root, path), "utf8")]));
 }
 
