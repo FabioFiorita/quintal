@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { FormScreen, Text } from "./index.ts";
 import { ListScreen } from "./list-screen.tsx";
+import { ReorderableListScreen } from "./reorderable-list-screen.tsx";
 
 const header = 98;
 
@@ -43,11 +44,11 @@ describe("keyboard on the phone", () => {
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", "0");
   });
 
-  test("Android keeps padding the list above the keyboard with no offset", async () => {
+  test("under Android's opaque bar, the quick-add bar rises by the header's height above the keyboard", async () => {
     setPlatform("android");
     showList(header);
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "true");
-    await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", "0");
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", String(header));
   });
 
   test("on the iPhone a form's scroll view makes room for the keyboard itself, also inside a sheet", async () => {
@@ -68,5 +69,29 @@ describe("keyboard on the phone", () => {
       </FormScreen>,
     );
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "true");
+  });
+
+  test("swiping down a list pulls the keyboard away with the finger", async () => {
+    setPlatform("ios", "26.1");
+    showList(header);
+    await expect
+      .element(page.getByTestId("list"))
+      .toHaveAttribute("data-keyboard-dismiss", "interactive");
+  });
+
+  test("swiping down a reorderable list pulls the keyboard away with the finger", async () => {
+    setPlatform("ios", "26.1");
+    render(
+      <ReorderableListScreen
+        entries={["Milk"]}
+        keyOf={(entry) => entry}
+        render={(entry) => <Text>{entry}</Text>}
+        onReorder={() => {}}
+        footer={<Text>Add an item</Text>}
+      />,
+    );
+    await expect
+      .element(page.getByTestId("list"))
+      .toHaveAttribute("data-keyboard-dismiss", "interactive");
   });
 });

@@ -29,6 +29,7 @@ export function ListScreen<Entry>({
         contentContainerClassName="px-4 pt-3 pb-6"
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
         className="flex-1"
       />
       {footer ? (

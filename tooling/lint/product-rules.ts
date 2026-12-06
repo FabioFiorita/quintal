@@ -146,7 +146,7 @@ const keyboardScreen = {
         context.report({
           node,
           message:
-            "Wrap the screen in KeyboardScreen from @quintal/ui/mobile instead of KeyboardAvoidingView. It sets the keyboard offset for the header the screen sits under, which hand-placed KeyboardAvoidingViews left at zero, so the iPhone keyboard covered the quick-add bar.",
+            "Wrap the screen in KeyboardScreen from @quintal/ui/mobile instead of KeyboardAvoidingView. It moves with the keyboard frame by frame through react-native-keyboard-controller, where React Native's own KeyboardAvoidingView lagged behind the iPhone keyboard, and it sets the keyboard offset for the header the screen sits under, which hand-placed ones left at zero, so the iPhone keyboard covered the quick-add bar.",
         });
       },
     };

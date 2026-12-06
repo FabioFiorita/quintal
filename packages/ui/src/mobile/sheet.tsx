@@ -25,7 +25,14 @@ export function Sheet({
   children: ReactNode;
 }) {
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={open}
+      transparent
+      statusBarTranslucent
+      navigationBarTranslucent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
       <KeyboardSheetArea>
         <Pressable
           accessibilityRole="button"
