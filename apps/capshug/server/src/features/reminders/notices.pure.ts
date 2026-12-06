@@ -66,9 +66,7 @@ export type Translate = (
     | "reminders.lowStockOne"
     | "reminders.lowStockMany"
     | "reminders.courseEnd"
-    | "reminders.courseEndBody"
-    | "reminders.stopped"
-    | "reminders.stoppedBody",
+    | "reminders.courseEndBody",
   values?: Partial<ReminderValues>,
 ) => string;
 
@@ -157,12 +155,7 @@ export function endsTomorrow(courseEndsAt: string, timeZone: string, now: string
   return lastDay === addDays(localDateOf(now, timeZone), 1);
 }
 
-export type DeliveryKind =
-  | "doses_due"
-  | "doses_follow_up"
-  | "low_stock"
-  | "course_end"
-  | "reminders_stopped";
+export type DeliveryKind = "doses_due" | "doses_follow_up" | "low_stock" | "course_end";
 
 export interface Delivery {
   deviceId: string;

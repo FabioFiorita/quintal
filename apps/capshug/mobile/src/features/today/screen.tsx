@@ -164,7 +164,8 @@ function TodayList({
         onScrollBeginDrag={actions.dismissUndo}
       >
         {offline ? <OfflineNote>{t("today.offline")}</OfflineNote> : null}
-        {lapsed ? <SubscriptionEnded /> : <RemindersBlocked medicines={medicines} />}
+        {lapsed ? <SubscriptionEnded /> : null}
+        <RemindersBlocked medicines={medicines} />
         {nothingToday ? (
           hasMedicines ? (
             <EmptyState title={t("today.nothingToday")} />
@@ -296,8 +297,8 @@ function SubscriptionEnded() {
   return (
     <View className="gap-3 rounded-2xl border border-border bg-card px-4 py-3">
       <View className="gap-1">
-        <Text variant="label">{t("reminders.stopped")}</Text>
-        <Text variant="quiet">{t("reminders.stoppedBody")}</Text>
+        <Text variant="label">{t("paywall.ended")}</Text>
+        <Text variant="quiet">{t("paywall.endedBody")}</Text>
       </View>
       <Button label={t("paywall.subscribe")} onPress={openPaywall} />
     </View>

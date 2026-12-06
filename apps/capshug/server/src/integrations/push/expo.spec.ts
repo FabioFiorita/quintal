@@ -109,7 +109,7 @@ test("sends at most 100 messages per request, keeping each outcome in order", as
   const messages = Array.from({ length: 250 }, (_, index): PushMessage => ({
     kind: "silent",
     token: `ExponentPushToken[${index}]`,
-    data: { kind: "reminders_stopped" },
+    data: { kind: "doses_resolved", doseIds: [crypto.randomUUID()] },
   }));
   const outcomes = await expoPush(api.request).send(messages);
   expect(api.state.requests.map((batch) => batch.length)).toEqual([100, 100, 50]);
@@ -124,7 +124,11 @@ test("gives up on a push service that doesn't answer, so taking a dose never han
       init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
     });
   const outcomes = await expoPush(hanging, 20).send([
-    { kind: "silent", token: "ExponentPushToken[a]", data: { kind: "reminders_stopped" } },
+    {
+      kind: "silent",
+      token: "ExponentPushToken[a]",
+      data: { kind: "doses_resolved", doseIds: [crypto.randomUUID()] },
+    },
   ]);
   expect(outcomes).toEqual(["failed"]);
 });

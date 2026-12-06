@@ -108,7 +108,7 @@ export function testNotifications(
     phone.deliver(dueAtEight);
     phone.deliver(dueAtNine);
     await phone.silentPush({ kind: "doses_resolved", doseIds: [doses.vitamin] });
-    await phone.silentPush({ kind: "reminders_stopped" });
+    await phone.silentPush({ kind: "course_end", medicineId: crypto.randomUUID() });
     expect(cleared).toEqual([[doses.vitamin]]);
     await phone.notifications.dismissNotifications([doses.vitamin]);
     expect(phone.delivered()).toEqual([dueAtNine]);

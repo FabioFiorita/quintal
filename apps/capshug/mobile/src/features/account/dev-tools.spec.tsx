@@ -29,7 +29,7 @@ async function addLosartana(client: LocalCapshugClient) {
 }
 
 const state = (name: string) => page.getByRole("button", { name, exact: true });
-const remindersStopped = () => page.getByText("Reminders stopped");
+const subscriptionEnded = () => page.getByText("Your subscription ended");
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -54,18 +54,18 @@ describe("the Developer section in a development build", () => {
     );
     await expect.element(page.getByRole("heading", { name: "Developer" })).toBeVisible();
     await expect.element(state("Subscribed")).toHaveAttribute("aria-selected", "true");
-    await expect.element(remindersStopped()).not.toBeInTheDocument();
+    await expect.element(subscriptionEnded()).not.toBeInTheDocument();
 
     await state("Lapsed").click();
     await expect.element(state("Lapsed")).toHaveAttribute("aria-selected", "true");
     await expect.element(page.getByText("You don't have a subscription.")).toBeVisible();
-    await expect.element(remindersStopped()).toBeVisible();
+    await expect.element(subscriptionEnded()).toBeVisible();
     expect((await client.subscription()).active).toBe(false);
     expect(await client.listMedicines()).toHaveLength(1);
 
     await state("Subscribed").click();
     await expect.element(state("Subscribed")).toHaveAttribute("aria-selected", "true");
-    await expect.element(remindersStopped()).not.toBeInTheDocument();
+    await expect.element(subscriptionEnded()).not.toBeInTheDocument();
     expect((await client.subscription()).active).toBe(true);
   });
 

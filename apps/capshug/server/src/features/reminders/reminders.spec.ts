@@ -773,32 +773,56 @@ describe("SUB-8 and SUB-12: reminders and the subscription", () => {
     expect(sent()).toMatchObject([{ title: "Time to take Losartana", kind: "doses_due" }]);
   });
 
-  test("SUB-12: a lapsed subscriber gets no dose reminders and hears once that reminders stopped", async () => {
+  test("SUB-12: a lapsed subscriber keeps getting reminders for saved medicines, with no notice that they stopped", async () => {
     const ana = await subscriberUntil(periodEnd);
+    server.store.subscribers.delete(ana.accountId);
+    const reminder = (title: string, kind: string) => ({
+      to: ana.phone.pushToken,
+      title,
+      body: null,
+      level: "time-sensitive",
+      kind,
+    });
+
+    await runAt(eightAm);
+    expect(sent()).toEqual([reminder("Time to take Losartana", "doses_due")]);
+    const taking = await call(ana.token, "POST", "/doses/take", {
+      doses: (await dueDoses(ana.token)).map(({ id, version }) => ({ id, version })),
+    });
+    expect(taking.status).toBe(402);
+    expect(await taking.json()).toEqual({ error: "subscription_required" });
+    await runAt(minutesAfter(eightAm, 30));
+    expect(sent()).toEqual([reminder("Did you take Losartana?", "doses_follow_up")]);
+    await runAt("2026-12-04T23:00:00.000Z");
+    expect(sent()).toEqual([reminder("Time to take Losartana", "doses_due")]);
+    await runAt("2026-12-08T11:00:00.000Z");
+    expect(sent()).toMatchObject([{ kind: "doses_due", title: "Time to take Losartana" }]);
+  });
+
+  test("SUB-12: after the subscription lapses, paused, archived and finished medicines still get no reminders", async () => {
+    server.store.subscribeEveryone = false;
+    const ana = await signUp();
+    server.store.subscribe(ana.accountId, periodEnd);
+    await create(ana.token, "Losartana");
+    const paused = await create(ana.token, "Metformina");
+    const archived = await create(ana.token, "Dipirona");
+    const finished = await create(ana.token, "Amoxicilina");
+    expect(
+      (await call(ana.token, "POST", `/medicines/${paused.id}/pause`, { until: null })).status,
+    ).toBe(200);
+    expect((await call(ana.token, "POST", `/medicines/${archived.id}/archive`)).status).toBe(200);
+    const courseEnd = await call(ana.token, "PUT", `/medicines/${finished.id}/course-end`, {
+      courseEndsAt: minutesAfter(start, 10),
+      courseEndsAtStock: null,
+    });
+    expect(courseEnd.status).toBe(200);
+    await register(ana.token);
     server.store.subscribers.delete(ana.accountId);
 
     await runAt(eightAm);
-    expect(sent()).toEqual([
-      {
-        to: ana.phone.pushToken,
-        title: "Reminders stopped",
-        body: "Your subscription ended. Subscribe again to get your reminders back.",
-        level: "time-sensitive",
-        kind: "reminders_stopped",
-      },
-    ]);
+    expect(sent()).toMatchObject([{ kind: "doses_due", title: "Time to take Losartana" }]);
     await runAt(minutesAfter(eightAm, 30));
-    await runAt("2026-12-04T23:00:00.000Z");
-    await runAt("2026-12-05T11:00:00.000Z");
-    expect(sent()).toEqual([]);
-
-    server.store.subscribe(ana.accountId, "2026-12-06T10:00:00.000Z");
-    await runAt("2026-12-05T23:00:00.000Z");
-    expect(sent()).toMatchObject([{ kind: "doses_due" }]);
-
-    server.store.subscribers.delete(ana.accountId);
-    await runAt("2026-12-06T11:00:00.000Z");
-    expect(sent()).toMatchObject([{ kind: "reminders_stopped" }]);
+    expect(sent()).toMatchObject([{ kind: "doses_follow_up", title: "Did you take Losartana?" }]);
   });
 });
 

@@ -16,7 +16,7 @@ Verify phone app changes on the Android emulator with the [verify-mobile skill](
 
 The decisions that shape the code:
 
-- **Hard paywall.** There is no free plan. A weekly plan costs US$1.99 (R$ 9,90 in Brazil), and a yearly plan costs US$39.99 (R$ 149,90) with a 7-day free trial. A lapsed subscriber keeps reading Today, Medicines and History; taking, adding and editing open the paywall, and reminders stop.
+- **Hard paywall.** There is no free plan. A weekly plan costs US$1.99 (R$ 9,90 in Brazil), and a yearly plan costs US$39.99 (R$ 149,90) with a 7-day free trial. A lapsed subscriber keeps reading Today, Medicines and History; taking, adding and editing open the paywall, and reminders keep coming for the medicines already saved.
 - **Reminders come from the server.** A cron job runs every minute and sends due reminders as pushes to every signed-in device. The phone schedules no dose notifications of its own, except AlarmKit alarms for alarm-mode medicines. Doses due at the same time share one reminder and, 30 minutes later, one follow-up. Taking a dose on one device clears its reminder on the others.
 - **AI behind TanStack AI.** Adding a medicine with AI goes through one integration built on TanStack AI. Apple's on-device model is a free provider behind it, used where the iPhone supports it. A vendor model on the server is the fallback, and only server adds count against each account's monthly limit. The vendor isn't chosen yet, so every check uses the local adapter.
 - **Old data comes along.** The first release imports the earlier app's data from the phone into the account. The update never deletes the old files, so the import can run again.

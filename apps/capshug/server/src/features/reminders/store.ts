@@ -209,15 +209,8 @@ export function reminderStore(binding: D1Database): ReminderStore {
         ),
       );
     },
-    async forgetStopped(accountId) {
-      await db
-        .delete(deliveries)
-        .where(and(eq(deliveries.accountId, accountId), eq(deliveries.kind, "reminders_stopped")));
-    },
     async forgetDeliveriesBefore(before) {
-      await db
-        .delete(deliveries)
-        .where(and(lt(deliveries.createdAt, before), ne(deliveries.kind, "reminders_stopped")));
+      await db.delete(deliveries).where(lt(deliveries.createdAt, before));
     },
     async peopleForDailyNotices(now, limit) {
       return db

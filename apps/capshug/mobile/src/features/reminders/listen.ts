@@ -11,6 +11,7 @@ import type {
   Notifications,
   ReminderLabels,
 } from "../../integrations/notifications/notifications.ts";
+import { requiresSubscription } from "../paywall/refusal.ts";
 
 export function reminderLabels(t: Translate): ReminderLabels {
   return {
@@ -54,7 +55,11 @@ export function listenForReminders({
   }
 
   notifications.registerCategories(reminderLabels(t)).catch(report);
-  const stopActions = notifications.onActionResponse((response) => act(response).catch(report));
+  const stopActions = notifications.onActionResponse((response) =>
+    act(response).catch((error: unknown) => {
+      if (!requiresSubscription(error)) report(error);
+    }),
+  );
   const stopClears = notifications.onSilentClear((doseIds) =>
     notifications.dismissNotifications(doseIds).catch(report),
   );

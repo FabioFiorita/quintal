@@ -50,15 +50,17 @@ afterEach(() => {
 describe("when the subscription ends", () => {
   const { show } = useTestScreen();
 
-  test("SUB-12: Today keeps reading, says reminders stopped, and Take opens the paywall", async () => {
+  test("SUB-12: Today keeps reading, says reminders keep coming, and Take opens the paywall", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,
       before: lapsedWithLosartana,
     });
-    await expect.element(page.getByText("Reminders stopped")).toBeVisible();
+    await expect.element(page.getByText("Your subscription ended")).toBeVisible();
     await expect
       .element(
-        page.getByText("Your subscription ended. Subscribe again to get your reminders back."),
+        page.getByText(
+          "Reminders keep coming. Subscribe again to mark doses as taken or change your medicines.",
+        ),
       )
       .toBeVisible();
     await page.getByRole("button", { name: "Take Losartana" }).click();
@@ -83,11 +85,11 @@ describe("when the subscription ends", () => {
       timeZone: () => timeZone,
       before: addLosartana,
     });
-    await expect.element(page.getByText("Reminders stopped")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Your subscription ended")).not.toBeInTheDocument();
     client.lapse();
     await page.getByRole("button", { name: "Take Losartana" }).click();
     await expect.poll(routerNavigations).toEqual(["/subscribe"]);
-    await expect.element(page.getByText("Reminders stopped")).toBeVisible();
+    await expect.element(page.getByText("Your subscription ended")).toBeVisible();
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
     expect(await stock(client)).toBe(10);
   });

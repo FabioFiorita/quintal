@@ -173,7 +173,7 @@ describe("ONB-6: Today explains blocked reminders", () => {
     await expect.element(page.getByText("Reminders are off")).not.toBeInTheDocument();
   });
 
-  test("stays away when the subscription ended, which already says reminders stopped", async () => {
+  test("SUB-12: still shows after the subscription ended, since reminders keep coming", async () => {
     await show(<TodayRoute />, {
       timeZone: () => timeZone,
       notifications: { permission: "denied" },
@@ -182,8 +182,8 @@ describe("ONB-6: Today explains blocked reminders", () => {
         client.lapse();
       },
     });
-    await expect.element(page.getByText("Reminders stopped")).toBeVisible();
-    await expect.element(page.getByText("Reminders are off")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Your subscription ended")).toBeVisible();
+    await expect.element(page.getByText("Reminders are off")).toBeVisible();
   });
 });
 
@@ -325,6 +325,16 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
       .not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Take Metformina" })).toBeVisible();
     expect(notifications.delivered()).toEqual([]);
+  });
+
+  test("SUB-12: Mark as taken after the subscription ended records nothing and opens the paywall", async () => {
+    const { client, notifications, reminder, ids, reported } = await dueAtEight();
+    client.lapse();
+    notifications.deliver(reminder);
+    await notifications.respond("take", reminder);
+    await expect.poll(routerNavigations).toEqual(["/subscribe"]);
+    expect(await doseOf(client, ids.losartana)).toMatchObject({ status: "pending" });
+    expect(reported()).toEqual([]);
   });
 
   test("REM-5: Snooze 5 min and Snooze 15 min bring the reminder back later", async () => {
