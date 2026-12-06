@@ -1,14 +1,23 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { TastikApiError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
-import type { ItemDraft } from "@tastik/contracts";
+import type { SmartAddDraft } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "./screen.tsx";
 
-function draft(fields: Partial<ItemDraft> & Pick<ItemDraft, "name">): ItemDraft {
-  return { kind: null, count: null, amount: null, stage: null, ...fields };
+function draft(fields: Partial<SmartAddDraft> & Pick<SmartAddDraft, "name">): SmartAddDraft {
+  return {
+    kind: null,
+    count: null,
+    amount: null,
+    stage: null,
+    notes: null,
+    url: null,
+    tag: null,
+    ...fields,
+  };
 }
 
 const groceries: ListSeed = { name: "Groceries", kind: "multi", items: [{ name: "Bread" }] };

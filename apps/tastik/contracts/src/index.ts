@@ -35,6 +35,7 @@ export {
   type ItemDraft,
   type NewItem,
   type SmartAdd,
+  type SmartAddDraft,
   type SmartAddResult,
   searchQuerySchema,
   searchResultSchema,

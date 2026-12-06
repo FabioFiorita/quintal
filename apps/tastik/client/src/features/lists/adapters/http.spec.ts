@@ -210,7 +210,7 @@ test("a client holding its own session never sends the server's cookie", async (
   expect(new Set(sent)).toEqual(new Set(["omit"]));
 });
 
-test("Smart Add asks the model with the list's name and kind, and tells the list's room", async () => {
+test("Smart Add asks the model with the list's name, kind and tags, and tells the list's room", async () => {
   sources = { now: () => "2026-01-15T10:00:00.000Z", newId: () => crypto.randomUUID() };
   await server.reset();
   const client = await signedIn("ada@example.com");
@@ -221,11 +221,26 @@ test("Smart Add asks the model with the list's name and kind, and tells the list
   });
   server.roomEvents.length = 0;
   server.ai.answer({
-    items: [{ name: "Coffee", kind: null, count: null, amount: 8.9, stage: null }],
+    items: [
+      {
+        name: "Coffee",
+        kind: null,
+        count: null,
+        amount: 8.9,
+        stage: null,
+        notes: null,
+        url: null,
+        tag: null,
+      },
+    ],
   });
+  await client.createTag(list.id, { id: client.newId(), name: "Food" });
+  server.roomEvents.length = 0;
   await client.smartAddItems(list.id, { note: "coffee 8.90" });
   expect(server.ai.requests).toEqual([
-    expect.objectContaining({ prompt: 'List: "Trip costs", kind: calculator\nNote:\ncoffee 8.90' }),
+    expect.objectContaining({
+      prompt: 'List: "Trip costs", kind: calculator\nTags: ["Food"]\nNote:\ncoffee 8.90',
+    }),
   ]);
   expect(server.roomEvents).toEqual([{ changed: list.id }]);
 });

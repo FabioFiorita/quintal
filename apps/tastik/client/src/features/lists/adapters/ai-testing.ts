@@ -1,4 +1,4 @@
-import type { ItemDraft } from "@tastik/contracts";
+import type { SmartAddDraft } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import type { TastikClientSources } from "./local.ts";
@@ -15,8 +15,17 @@ export interface SmartListsSetup extends Pick<SharingPeople, "person" | "lapse">
   model: AiModelControls;
 }
 
-function draft(fields: Partial<ItemDraft> & Pick<ItemDraft, "name">): ItemDraft {
-  return { kind: null, count: null, amount: null, stage: null, ...fields };
+function draft(fields: Partial<SmartAddDraft> & Pick<SmartAddDraft, "name">): SmartAddDraft {
+  return {
+    kind: null,
+    count: null,
+    amount: null,
+    stage: null,
+    notes: null,
+    url: null,
+    tag: null,
+    ...fields,
+  };
 }
 
 export function testSmartLists(
@@ -82,6 +91,38 @@ export function testSmartLists(
         expect.objectContaining({ name: "Snacks", kind: "calculator", amount: 0 }),
       ]);
       expect(added.items.every((item) => !("count" in item) && !("stage" in item))).toBe(true);
+    });
+
+    test("Smart Add turns a long note into a short name with the details in notes, its link and the list's tag", async () => {
+      const list = await ana.createList({ id: ana.newId(), name: "House", kind: "simple" });
+      const repairs = await ana.createTag(list.id, { id: ana.newId(), name: "Repairs" });
+      const note =
+        "Call the plumber about the kitchen sink leaking under the cabinet, ask for Marcos, he fixed it last year and charges by the hour https://plumber.example.com/marcos and buy bread";
+      setup.model.answer({
+        items: [
+          draft({
+            name: "Call the plumber",
+            notes:
+              "  Kitchen sink leaking under the cabinet. Ask for Marcos, he fixed it last year and charges by the hour.  ",
+            url: "https://plumber.example.com/marcos",
+            tag: "repairs",
+          }),
+          draft({ name: "Bread", url: "not a link", tag: "Groceries" }),
+        ],
+      });
+      const added = await ana.smartAddItems(list.id, { note });
+      expect(added.fallback).toBe(false);
+      expect(added.items).toEqual([
+        expect.objectContaining({
+          name: "Call the plumber",
+          notes:
+            "Kitchen sink leaking under the cabinet. Ask for Marcos, he fixed it last year and charges by the hour.",
+          url: "https://plumber.example.com/marcos",
+          tagId: repairs.id,
+        }),
+        expect.objectContaining({ name: "Bread", notes: "", url: null, tagId: null }),
+      ]);
+      expect((await ana.getList(list.id)).items).toEqual(added.items);
     });
 
     test("when the model fails, Smart Add keeps the note as one plain item", async () => {
