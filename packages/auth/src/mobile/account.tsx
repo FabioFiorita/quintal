@@ -1,13 +1,7 @@
-import { ActionRow, FormScreen, InfoRow, Rows, Text } from "@quintal/ui/mobile";
+import { ActionRow, FormScreen, InfoRow, LinkRow, Rows, Text } from "@quintal/ui/mobile";
 import { useState, type ReactNode } from "react";
 import { Alert } from "react-native";
-import type {
-  PasswordCheck,
-  Session,
-  TwoFactorCode,
-  TwoFactorSetup,
-} from "../contracts/schemas.ts";
-import { TwoStepSignIn } from "./two-step.tsx";
+import type { Session } from "../contracts/schemas.ts";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import type { AccountScreenProduct } from "./wording.ts";
 
@@ -17,9 +11,7 @@ export interface AccountScreenProps {
   signOut: AccountMutation<void>;
   signOutEverywhere: AccountMutation<void>;
   deleteAccount: AccountMutation<void>;
-  setUpTwoFactor: AccountMutation<PasswordCheck, TwoFactorSetup>;
-  confirmTwoFactor: AccountMutation<TwoFactorCode, Session>;
-  turnOffTwoFactor: AccountMutation<PasswordCheck>;
+  openTwoStep: () => void;
   profile?: ReactNode;
   settings?: ReactNode;
   help?: ReactNode;
@@ -34,9 +26,7 @@ export function AccountScreen({
   signOut,
   signOutEverywhere,
   deleteAccount,
-  setUpTwoFactor,
-  confirmTwoFactor,
-  turnOffTwoFactor,
+  openTwoStep,
   profile,
   settings,
   help,
@@ -97,12 +87,10 @@ export function AccountScreen({
       </Rows>
       {settings}
       <Rows title={t("account.security")}>
-        <TwoStepSignIn
-          product={product}
-          enabled={session?.account.twoFactorEnabled ?? false}
-          setUp={setUpTwoFactor}
-          confirm={confirmTwoFactor}
-          turnOff={turnOffTwoFactor}
+        <LinkRow
+          label={t("twoStep.title")}
+          value={session?.account.twoFactorEnabled ? t("twoStep.statusOn") : t("twoStep.statusOff")}
+          onPress={openTwoStep}
         />
         <ActionRow
           label={t("signOutEverywhere.action")}

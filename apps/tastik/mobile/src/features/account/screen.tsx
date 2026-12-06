@@ -1,13 +1,5 @@
 import { AccountScreen as SharedAccountScreen } from "@quintal/auth/mobile";
-import {
-  useConfirmTwoFactor,
-  useDeleteAccount,
-  useSession,
-  useSetUpTwoFactor,
-  useSignOut,
-  useSignOutEverywhere,
-  useTurnOffTwoFactor,
-} from "@tastik/client";
+import { useDeleteAccount, useSession, useSignOut, useSignOutEverywhere } from "@tastik/client";
 import { siteOrigin, sitePath, type SitePage } from "@tastik/i18n/site";
 import { useRouter } from "expo-router";
 import { Linking } from "react-native";
@@ -38,7 +30,7 @@ function SubscriptionSection({
       <LinkRow
         label={t("paywall.subscribe")}
         detail={subscription.status}
-        onPress={() => router.push("/subscribe")}
+        onPress={() => router.navigate("/subscribe")}
       />
     );
   } else if (subscription.open) {
@@ -77,6 +69,7 @@ function HelpSections() {
 export function AccountScreen() {
   const subscription = useManageSubscription();
   const { devTools } = useIntegrations();
+  const router = useRouter();
   return (
     <SharedAccountScreen
       product={useAccountScreenProduct()}
@@ -84,9 +77,7 @@ export function AccountScreen() {
       signOut={useSignOut()}
       signOutEverywhere={useSignOutEverywhere()}
       deleteAccount={useDeleteAccount()}
-      setUpTwoFactor={useSetUpTwoFactor()}
-      confirmTwoFactor={useConfirmTwoFactor()}
-      turnOffTwoFactor={useTurnOffTwoFactor()}
+      openTwoStep={() => router.navigate("/account/two-step")}
       profile={<NameRow />}
       settings={
         <>

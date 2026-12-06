@@ -1,0 +1,61 @@
+---
+import { buttonVariants } from "@quintal/ui/shadcn/button";
+import { appStoreUrl } from "@capshug/i18n/site";
+import { translator, type Locale, pricing } from "@capshug/i18n";
+import { highlights } from "../features/home/highlights.ts";
+import Layout from "./layout.astro";
+import TodayPreview from "./today-preview.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translator(locale);
+const price = pricing(locale);
+
+const wrap = "mx-auto max-w-page px-[max(5vw,16px)]";
+const section = `${wrap} py-20 border-t border-border`;
+const pair = "grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] xl:items-center xl:gap-16";
+const heading = "text-[clamp(30px,4.2vw,44px)] leading-[1.08] font-semibold tracking-[-0.02em]";
+---
+
+<Layout locale={locale} page="home" title={t("meta.title")} description={t("meta.description")}>
+  <section class={`${wrap} ${pair} pt-10 pb-20 xl:pt-16`} aria-labelledby="hero-title">
+    <div>
+      <h1
+        id="hero-title"
+        class="text-[clamp(34px,10vw,44px)] sm:text-[clamp(44px,6.4vw,68px)] leading-[1.04] font-semibold tracking-[-0.025em]"
+      >
+        {t("hero.title")}
+      </h1>
+      <p class="mt-5 max-w-lead text-lg text-muted-foreground">{t("hero.lead")}</p>
+      <div class="mt-8">
+        <a class={buttonVariants({ size: "lg" })} href={appStoreUrl}>{t("hero.download")}</a>
+      </div>
+    </div>
+    <TodayPreview locale={locale} />
+  </section>
+
+  <section class={section} aria-labelledby="features-title">
+    <h2 id="features-title" class={heading}>{t("features.title")}</h2>
+    <ul class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
+      {
+        highlights.map((highlight) => (
+          <li>
+            <h3 class="text-xl font-semibold">{t(highlight.title)}</h3>
+            <p class="mt-2 text-muted-foreground">{t(highlight.text)}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class={section} aria-labelledby="price-title">
+    <h2 id="price-title" class={heading}>{t("price.title")}</h2>
+    <p class="mt-6 text-xl font-semibold">{t("paywall.yearlyTrial", { price: price.yearly })}</p>
+    <p class="mt-1 text-lg text-muted-foreground">{t("paywall.monthly", { price: price.monthly })}</p>
+    <p class="mt-6 max-w-lead text-muted-foreground">{t("price.cancel")}</p>
+    <p class="mt-2 text-sm text-muted-foreground">{t("price.where")}</p>
+  </section>
+</Layout>

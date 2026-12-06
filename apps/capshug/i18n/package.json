@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./locales": "./src/locales.ts"
+    "./legal": "./src/legal.ts",
+    "./locales": "./src/locales.ts",
+    "./site": "./src/site.ts"
   },
   "scripts": {
     "typecheck": "tsc",

@@ -24,10 +24,10 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
   test("a new account starts on both plans priced as the site prices them, and opens the lists after buying", async () => {
     open("/", { subscribed: false });
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
-    await expect.element(page.getByText("$19.99 a year, first week free")).toBeVisible();
+    await expect.element(page.getByText("$14.99 a year, first week free")).toBeVisible();
     await expect.element(page.getByText("$2.99 a month")).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
-    await expect.element(yearly()).toHaveAccessibleDescription("$19.99 a year, first week free");
+    await expect.element(yearly()).toHaveAccessibleDescription("$14.99 a year, first week free");
     await expect.element(plan("a month")).toHaveAccessibleDescription("$2.99 a month");
     await yearly().click();
     await expect.element(heading()).toHaveTextContent("Your lists");
@@ -182,8 +182,8 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
   test("speaks Portuguese, in reais", async () => {
     open("/", { subscribed: false, locale: "pt-BR" });
     await expect.element(heading()).toHaveTextContent("Assine para guardar suas listas");
-    await expect.element(page.getByText("R$ 79,90 por ano, primeira semana grátis")).toBeVisible();
-    await expect.element(page.getByText("R$ 12,90 por mês")).toBeVisible();
+    await expect.element(page.getByText("R$ 59,90 por ano, primeira semana grátis")).toBeVisible();
+    await expect.element(page.getByText("R$ 14,90 por mês")).toBeVisible();
     await page
       .getByRole("listitem")
       .filter({ hasText: "por ano" })

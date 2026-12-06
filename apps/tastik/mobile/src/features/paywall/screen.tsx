@@ -37,7 +37,7 @@ export function PaywallScreen() {
             <IconButton
               icon="account"
               label={t("account.title")}
-              onPress={() => router.push("/account")}
+              onPress={() => router.navigate("/account")}
             />
           ),
       }}
