@@ -640,7 +640,7 @@ export default {
     "The server sends reminders through Expo's push service and Apple's notification service. A reminder includes the medicine's name, so you know what to take.",
   "privacy.ai.title": "Adding medicines with AI",
   "privacy.ai.1":
-    "When you add a medicine from a photo, by speaking or by describing it, Capshug sends that photo or text to its AI provider only to fill in the medicine's details for you to check.",
+    "When you add a medicine from a photo, by speaking or by describing it, Capshug sends that photo or text to Google Gemini, its AI provider, only to fill in the medicine's details for you to check.",
   "privacy.ai.2":
     "The photo is deleted right after it's read. Neither photos nor text are kept or used to train AI.",
   "privacy.ai.3":

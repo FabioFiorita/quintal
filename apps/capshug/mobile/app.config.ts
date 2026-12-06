@@ -1,16 +1,20 @@
+import { readFileSync } from "node:fs";
 import type { ExpoConfig } from "expo/config";
+import { backgroundColors, mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
 import { appStoreUrl } from "./src/store-listing.ts";
 import { headingFont } from "./src/ui/font.ts";
 
 const appId = "com.fabiofiorita.meuMedicamento";
 const projectId = "ac43764d-27e0-4347-8650-96dba387a95f";
-const paper = "#fbf8ff";
-const night = "#140f21";
 const violet = "#6d3be6";
 const font = (weight: string) =>
   `node_modules/@expo-google-fonts/outfit/${weight}/Outfit_${weight}.ttf`;
 const weights = ["400Regular", "500Medium", "600SemiBold", "700Bold"];
 export const headingFontFiles = weights.map(font);
+const backgrounds = backgroundColors(
+  mobileTokens(readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8")),
+  "src/ui/theme.css",
+);
 const microphoneReason = "Capshug listens when you tap the microphone to say your medicine.";
 
 const config: ExpoConfig = {
@@ -22,7 +26,7 @@ const config: ExpoConfig = {
   platforms: ["ios", "android"],
   userInterfaceStyle: "automatic",
   icon: "./assets/icon.png",
-  backgroundColor: paper,
+  backgroundColor: backgrounds.light,
   ios: {
     bundleIdentifier: appId,
     appStoreUrl,
@@ -87,8 +91,8 @@ const config: ExpoConfig = {
         image: "./assets/splash.png",
         imageWidth: 160,
         resizeMode: "contain",
-        backgroundColor: paper,
-        dark: { image: "./assets/splash.png", backgroundColor: night },
+        backgroundColor: backgrounds.light,
+        dark: { image: "./assets/splash.png", backgroundColor: backgrounds.dark },
       },
     ],
   ],
