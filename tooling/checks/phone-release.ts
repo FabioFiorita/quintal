@@ -8,7 +8,7 @@ import {
   mobileTokens,
   type LaunchConfig,
 } from "../lint/mobile-tokens.ts";
-import { previewEnvProblems, readEasJson } from "../release/eas-profile.ts";
+import { previewEnvProblems, productionEnvProblems, readEasJson } from "../release/eas-profile.ts";
 
 export interface PhoneRelease {
   readonly mobile: URL;
@@ -78,12 +78,15 @@ export function releaseProblems(
 
 function configProblems({ mobile, config }: Pick<PhoneRelease, "mobile" | "config">) {
   const app = basename(fileURLToPath(new URL("../", mobile)));
-  const preview = readEasJson(mobile).build.preview;
+  const { preview, production } = readEasJson(mobile).build;
   const theme = new URL("src/ui/theme.css", mobile);
   return [
     ...(preview
       ? previewEnvProblems(app, preview.env ?? {})
       : [`apps/${app}/mobile/eas.json has no preview profile.`]),
+    ...(production
+      ? productionEnvProblems(app, production.env ?? {})
+      : [`apps/${app}/mobile/eas.json has no production profile.`]),
     ...launchBackgroundProblems(
       `apps/${app}/mobile/app.config.ts`,
       config,
