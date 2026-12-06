@@ -23,7 +23,9 @@
         "EXPO_PUBLIC_CAPSHUG_INTEGRATIONS": "development",
         "EXPO_PUBLIC_CAPSHUG_SERVER": "https://dev.capshug.fabiofiorita.com",
         "EXPO_PUBLIC_REVENUECAT_KEY": "test_DThlZmQKgAhbaaHBwcPMOqGoxVT",
-        "EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE": "true"
+        "EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE": "true",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "986081474354-qpq12hgg0j4vo4lrg6nb60ogvuqscutm.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "986081474354-pvfqh1fqjr8f8v67erqbcnaa7g467aev.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -37,7 +39,9 @@
         "EXPO_PUBLIC_CAPSHUG_INTEGRATIONS": "posthog",
         "EXPO_PUBLIC_CAPSHUG_SERVER": "https://capshug.fabiofiorita.com",
         "EXPO_PUBLIC_POSTHOG_KEY": "phc_s79XJGn2LT6rPvKa8DAWN8KmvchHyfHJsMzvhXYQJ6dv",
-        "EXPO_PUBLIC_REVENUECAT_KEY": "appl_MSbcsuGgVLKfWsnKcNsorraTIcD"
+        "EXPO_PUBLIC_REVENUECAT_KEY": "appl_MSbcsuGgVLKfWsnKcNsorraTIcD",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "986081474354-qpq12hgg0j4vo4lrg6nb60ogvuqscutm.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "986081474354-pvfqh1fqjr8f8v67erqbcnaa7g467aev.apps.googleusercontent.com"
       }
     }
   }
