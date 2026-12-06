@@ -554,6 +554,16 @@ export const catalogForSuite: readonly CatalogEntry[] = [
   { name: "NOVALGINA", activeIngredient: "dipirona monoidratada", catalogCode: "183260007" },
   { name: "OMEPRAZOL", activeIngredient: "omeprazol", catalogCode: "105730284" },
   { name: "Losartana Potássica", activeIngredient: "losartana", catalogCode: "105830828" },
+  {
+    name: "CLORIDRATO DE METFORMINA",
+    activeIngredient: "cloridrato de metformina",
+    catalogCode: "105830421",
+  },
+  {
+    name: "CLORIDRATO DE SERTRALINA",
+    activeIngredient: "cloridrato de sertralina",
+    catalogCode: "105730471",
+  },
 ];
 
 export function testCapshugCatalog(
@@ -582,6 +592,22 @@ export function testCapshugCatalog(
           { name: "Losartana Potássica", activeIngredient: "losartana", catalogCode: "105830828" },
         ],
       });
+    });
+
+    test("ADD-12: suggests a generic listed by its salt from the start of the medicine's name", async () => {
+      expect(await client.catalogMedicines("metf")).toEqual({
+        medicines: [
+          {
+            name: "Cloridrato de Metformina",
+            activeIngredient: "cloridrato de metformina",
+            catalogCode: "105830421",
+          },
+        ],
+      });
+      expect((await client.catalogMedicines("SERTRAL")).medicines.map(({ name }) => name)).toEqual([
+        "Cloridrato de Sertralina",
+      ]);
+      expect(await client.catalogMedicines('"metf*" OR (sertral) -')).toEqual({ medicines: [] });
     });
 
     test("ADD-12: suggests nothing for one letter or a name the catalog doesn't know", async () => {

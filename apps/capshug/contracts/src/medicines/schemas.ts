@@ -571,7 +571,7 @@ export const catalogMedicineSchema = z.object({
 export const catalogMedicinesSchema = z
   .object({ medicines: z.array(catalogMedicineSchema) })
   .describe(
-    "Registered medicines in Brazil's Anvisa catalog whose names start with what was typed, one per name, in alphabetical order. Empty when none match or the catalog can't be reached.",
+    "Registered medicines in Brazil's Anvisa catalog whose names start with what was typed, then those holding a word that starts with each typed word, one per name, each group in alphabetical order. Empty when none match or the catalog can't be reached.",
   );
 
 export type Schedule = z.infer<typeof scheduleSchema>;

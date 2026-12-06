@@ -58,6 +58,26 @@ export function suggestedStart(typed: string) {
   return start.length < shortestSuggestedStart ? null : start;
 }
 
+export function catalogWords(key: string) {
+  return [...new Set(key.match(/[a-z0-9]+/g))];
+}
+
+export function searchedWords(start: string) {
+  return catalogWords(start).slice(0, wordsSearched);
+}
+
+export function startingFirst<Medicine>(
+  starting: readonly Medicine[],
+  containing: readonly Medicine[],
+  nameOf: (medicine: Medicine) => string,
+) {
+  const byName = new Map<string, Medicine>();
+  for (const medicine of [...starting, ...containing]) {
+    if (!byName.has(nameOf(medicine))) byName.set(nameOf(medicine), medicine);
+  }
+  return [...byName.values()].slice(0, suggestionsGiven);
+}
+
 const joiningWords = new Set(["com", "da", "das", "de", "do", "dos", "e", "em", "para"]);
 
 export function readableName(name: string) {
