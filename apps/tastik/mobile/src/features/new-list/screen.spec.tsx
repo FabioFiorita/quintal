@@ -78,6 +78,19 @@ describe("a new list on the phone", () => {
       .toEqual(["Kitchen"]);
   });
 
+  test("names a list with the icon and colour picked for it", async () => {
+    const { client } = await show(<NewListScreen />);
+    await page.getByRole("textbox", { name: "List name" }).fill("Trip");
+    await page.getByLabelText("Plane", { exact: true }).click();
+    await page.getByLabelText("Teal", { exact: true }).click();
+    await page.getByRole("button", { name: "Create list" }).click();
+    await expect
+      .poll(async () =>
+        (await client.listLists()).map(({ name, icon, color }) => ({ name, icon, color })),
+      )
+      .toEqual([{ name: "Trip", icon: "plane", color: "teal" }]);
+  });
+
   test("speaks Brazilian Portuguese", async () => {
     await show(<NewListScreen />, { locale: "pt-BR" });
     await describeList("Mala para a praia", portuguese);

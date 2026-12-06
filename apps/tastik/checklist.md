@@ -199,7 +199,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### LST-3 Create a list with a name and a kind (site promises this)
 
-- Does: A name of 1–120 characters and one of five kinds. Opens the new list.
+- Does: A name of 1–120 characters, one of five kinds, and an icon and colour. Opens the new list.
 - Surfaces: web, ios, desktop, server
 - Check: create "Groceries" as Stepper → the list opens empty with the Stepper controls.
 
@@ -656,7 +656,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 - Surfaces: web, ios, desktop, server
 - Check: server: the local model returns 3 typed items → 3 items with their values; a model error → one plain item; past the cap → `ai_limit_reached`.
   - web and phone: the same three cases from quick add, the last naming the day the cap resets and keeping the note.
-  - web: Smart Add is a mode in quick add. While it is on, Enter or Add sends the note to Smart Add; while it is off, they add one plain item.
+  - web and phone: Smart Add is a mode in quick add. While it is on, Enter or Add sends the note to Smart Add; while it is off, they add one plain item.
 
 ### AI-8 Describe a list
 

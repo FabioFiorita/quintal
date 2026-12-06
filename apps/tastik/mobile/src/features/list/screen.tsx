@@ -57,6 +57,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   const [viewing, setViewing] = useState(false);
   const [filterId, setFilterId] = useState(tagId);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [smartAdd, setSmartAdd] = useState(false);
   const [menuProblem, setMenuProblem] = useState<string>();
   const [selection, setSelection] = useState<ReadonlySet<string>>();
   const number = numbers(locale);
@@ -156,7 +157,13 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
       {selected ? (
         <SelectBar detail={detail} itemIds={selected} onDone={() => setSelection(undefined)} />
       ) : (
-        <AddItem listId={listId} listKind={detail.kind} tagId={filter} />
+        <AddItem
+          listId={listId}
+          listKind={detail.kind}
+          tagId={filter}
+          smart={smartAdd}
+          onSmartChange={setSmartAdd}
+        />
       )}
     </View>
   );

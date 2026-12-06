@@ -5,17 +5,21 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Button, Choice, IconButton, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { Choice, IconButton, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { aiProblemMessage, changeProblem, parseAmount, validName } from "../lists/problems.ts";
 
 export function AddItem({
   listId,
   listKind,
   tagId,
+  smart,
+  onSmartChange,
 }: {
   listId: string;
   listKind: ListKind;
   tagId?: string;
+  smart: boolean;
+  onSmartChange: (smart: boolean) => void;
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
@@ -37,8 +41,13 @@ export function AddItem({
     if (smartAdd.isError) smartAdd.reset();
   }
 
-  function add() {
+  function submit() {
     if (smartAdd.isPending) return;
+    if (smart) addSmartly();
+    else add();
+  }
+
+  function add() {
     const valid = validName(name);
     if (!valid) {
       setProblem(name.trim() ? t("lists.invalidName") : undefined);
@@ -68,7 +77,7 @@ export function AddItem({
 
   function addSmartly() {
     const parsed = smartAddSchema.safeParse({ note: name });
-    if (!parsed.success || smartAdd.isPending) return;
+    if (!parsed.success) return;
     dictation.cancel();
     setProblem(undefined);
     smartAdd.mutate(
@@ -86,6 +95,21 @@ export function AddItem({
     );
   }
 
+  function toggleSmartAdd() {
+    onSmartChange(!smart);
+    setProblem(undefined);
+    smartAdd.reset();
+  }
+
+  function openDetails() {
+    dictation.cancel();
+    router.push({
+      pathname: "/lists/[listId]/new-item",
+      params: { listId, name, ...(tagId === undefined ? {} : { tagId }) },
+    });
+    setName("");
+  }
+
   function dictate() {
     if (dictation.listening) {
       dictation.stop();
@@ -97,13 +121,15 @@ export function AddItem({
     dictation.start((heard) => setName(typed === "" ? heard : `${typed} ${heard}`));
   }
 
-  const note = smartAdd.isError
-    ? aiProblemMessage(t, locale, smartAdd.error)
-    : tagging.isError
-      ? changeProblem(t, tagging.error)
-      : dictation.problem
-        ? t(`dictation.error.${dictation.problem}`)
-        : undefined;
+  const note = problem
+    ? problem
+    : smartAdd.isError
+      ? aiProblemMessage(t, locale, smartAdd.error)
+      : tagging.isError
+        ? changeProblem(t, tagging.error)
+        : dictation.problem
+          ? t(`dictation.error.${dictation.problem}`)
+          : undefined;
 
   return (
     <View className="gap-2.5">
@@ -116,20 +142,44 @@ export function AddItem({
           options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
         />
       ) : null}
-      <View className="flex-row items-start gap-2">
+      <View className="flex-row items-center gap-1.5">
+        <IconButton
+          icon="smartAdd"
+          label={t("smartAdd.action")}
+          selected={smart}
+          disabled={smartAdd.isPending}
+          onPress={toggleSmartAdd}
+        />
         <View className="flex-1">
           <TextField
             label={t("try.addPlaceholder")}
             hideLabel
             value={name}
             onChange={rename}
-            placeholder={t(dictation.listening ? "dictation.listening" : "try.addPlaceholder")}
-            onSubmit={add}
-            error={problem}
+            placeholder={t(
+              dictation.listening
+                ? "dictation.listening"
+                : smart
+                  ? "smartAdd.placeholder"
+                  : "try.addPlaceholder",
+            )}
+            onSubmit={submit}
+            trailing={
+              dictation.supported ? (
+                <IconButton
+                  icon={dictation.listening ? "stop" : "mic"}
+                  label={t(dictation.listening ? "dictation.stop" : "dictation.start")}
+                  tone="quiet"
+                  selected={dictation.listening}
+                  disabled={smartAdd.isPending}
+                  onPress={dictate}
+                />
+              ) : undefined
+            }
           />
         </View>
-        {itemKind === "calculator" ? (
-          <View className="w-24">
+        {itemKind === "calculator" && !smart ? (
+          <View className="w-20">
             <TextField
               label={t("list.amountField")}
               hideLabel
@@ -137,38 +187,17 @@ export function AddItem({
               onChange={setAmount}
               placeholder={t("list.amountField")}
               keyboard="decimal"
-              onSubmit={add}
+              onSubmit={submit}
             />
           </View>
         ) : null}
-        <Button label={t("try.add")} onPress={add} disabled={smartAdd.isPending} />
-      </View>
-      <View className="-mt-1 flex-row gap-1">
-        {dictation.supported ? (
-          <IconButton
-            icon={dictation.listening ? "stop" : "mic"}
-            label={t(dictation.listening ? "dictation.stop" : "dictation.start")}
-            selected={dictation.listening}
-            disabled={smartAdd.isPending}
-            onPress={dictate}
-          />
-        ) : null}
+        <IconButton icon="details" label={t("editItem.newTitle")} onPress={openDetails} />
         <IconButton
-          icon="smartAdd"
-          label={t("smartAdd.action")}
-          disabled={smartAdd.isPending}
-          onPress={addSmartly}
-        />
-        <IconButton
-          icon="details"
-          label={t("editItem.newTitle")}
-          onPress={() => {
-            router.push({
-              pathname: "/lists/[listId]/new-item",
-              params: { listId, name, ...(tagId === undefined ? {} : { tagId }) },
-            });
-            setName("");
-          }}
+          icon="submit"
+          kind="primary"
+          label={t("try.add")}
+          disabled={name.trim() === "" || smartAdd.isPending}
+          onPress={submit}
         />
       </View>
       {note === undefined ? null : <Text variant="error">{note}</Text>}
