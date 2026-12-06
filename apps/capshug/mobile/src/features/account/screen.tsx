@@ -8,8 +8,8 @@ import {
   useTurnOffTwoFactor,
 } from "@capshug/client";
 import { useRouter } from "expo-router";
-import { Linking, Share, View } from "react-native";
-import { Button, Text, useLanguage } from "../../ui/index.ts";
+import { Linking, Share } from "react-native";
+import { InfoRow, LinkRow, Rows, useLanguage } from "../../ui/index.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { supportMailUrl } from "../../addresses.ts";
 import { appStoreUrl, writeReviewUrl } from "../../store-listing.ts";
@@ -18,77 +18,74 @@ import { useSignOutEverywhereHere, useSignOutHere } from "../reminders/device.ts
 import { RemindersSection } from "../reminders/settings.tsx";
 import { useAccountScreenProduct } from "./product.ts";
 
-function ArchivedMedicinesRow() {
-  const { t } = useLanguage();
-  const router = useRouter();
-  const archived = useMedicines().data?.filter(({ status }) => status === "archived").length ?? 0;
-  return (
-    <Button
-      kind="secondary"
-      label={
-        archived > 0 ? t("archived.titleWithNumber", { number: archived }) : t("archived.title")
-      }
-      onPress={() => router.push("/archived-medicines")}
-    />
-  );
-}
-
-function HelpSection() {
-  const { t } = useLanguage();
-  return (
-    <View className="gap-3">
-      <Text variant="heading">{t("account.help")}</Text>
-      <Button
-        kind="secondary"
-        label={t("account.contactSupport")}
-        onPress={() => void Linking.openURL(supportMailUrl)}
-      />
-      <Button
-        kind="secondary"
-        label={t("account.rate")}
-        onPress={() => void Linking.openURL(writeReviewUrl)}
-      />
-      <Button
-        kind="secondary"
-        label={t("account.share")}
-        onPress={() =>
-          void Share.share({ message: t("account.shareMessage", { url: appStoreUrl }) })
-        }
-      />
-    </View>
-  );
-}
-
-function PrivacySection() {
-  const { t } = useLanguage();
-  const router = useRouter();
-  const { notifications } = useIntegrations();
-  return (
-    <View className="gap-3">
-      <Text variant="heading">{t("account.privacy")}</Text>
-      <Button kind="secondary" label={t("privacy.title")} onPress={() => router.push("/privacy")} />
-      <Button kind="secondary" label={t("terms.title")} onPress={() => router.push("/terms")} />
-      <Button
-        kind="secondary"
-        label={t("account.systemSettings")}
-        onPress={() => void notifications.openSystemSettings()}
-      />
-    </View>
-  );
-}
-
-function SubscriptionRow({
+function SubscriptionSection({
   subscription,
 }: {
   subscription: ReturnType<typeof useManageSubscription>;
 }) {
+  const { t } = useLanguage();
+  if (subscription.open) {
+    return (
+      <Rows title={t("account.subscription")}>
+        <LinkRow
+          label={subscription.label}
+          detail={subscription.status}
+          onPress={subscription.open}
+        />
+      </Rows>
+    );
+  }
+  if (!subscription.status) return null;
   return (
-    <View className="gap-3">
-      {subscription.status ? <Text variant="quiet">{subscription.status}</Text> : null}
-      {subscription.open ? (
-        <Button kind="secondary" label={subscription.label} onPress={subscription.open} />
-      ) : null}
-    </View>
+    <Rows title={t("account.subscription")}>
+      <InfoRow label={subscription.status} />
+    </Rows>
+  );
+}
+
+function ArchivedMedicinesSection() {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const archived = useMedicines().data?.filter(({ status }) => status === "archived").length ?? 0;
+  return (
+    <Rows>
+      <LinkRow
+        label={t("archived.title")}
+        value={archived > 0 ? String(archived) : undefined}
+        onPress={() => router.push("/archived-medicines")}
+      />
+    </Rows>
+  );
+}
+
+function HelpSections() {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const { notifications } = useIntegrations();
+  return (
+    <>
+      <Rows title={t("account.help")}>
+        <LinkRow
+          label={t("account.contactSupport")}
+          onPress={() => void Linking.openURL(supportMailUrl)}
+        />
+        <LinkRow label={t("account.rate")} onPress={() => void Linking.openURL(writeReviewUrl)} />
+        <LinkRow
+          label={t("account.share")}
+          onPress={() =>
+            void Share.share({ message: t("account.shareMessage", { url: appStoreUrl }) })
+          }
+        />
+      </Rows>
+      <Rows title={t("account.privacy")}>
+        <LinkRow label={t("privacy.title")} onPress={() => router.push("/privacy")} />
+        <LinkRow label={t("terms.title")} onPress={() => router.push("/terms")} />
+        <LinkRow
+          label={t("account.systemSettings")}
+          onPress={() => void notifications.openSystemSettings()}
+        />
+      </Rows>
+    </>
   );
 }
 
@@ -105,15 +102,14 @@ export function AccountScreen() {
       setUpTwoFactor={useSetUpTwoFactor()}
       confirmTwoFactor={useConfirmTwoFactor()}
       turnOffTwoFactor={useTurnOffTwoFactor()}
-      section={
+      settings={
         <>
-          <SubscriptionRow subscription={subscription} />
-          <ArchivedMedicinesRow />
+          <SubscriptionSection subscription={subscription} />
           <RemindersSection />
-          <HelpSection />
-          <PrivacySection />
+          <ArchivedMedicinesSection />
         </>
       }
+      help={<HelpSections />}
       footer={devTools ? <devTools.Section /> : null}
       deleteNotice={subscription.renewal}
       deleteAlternative={

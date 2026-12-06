@@ -22,6 +22,7 @@ export { IconButton } from "./icon-button.tsx";
 export { createLanguage, pickLocale } from "./language.tsx";
 export { Loading } from "./loading.tsx";
 export { OfflineNote } from "./offline-note.tsx";
+export { ActionRow, InfoRow, LinkRow, Row, Rows } from "./rows.tsx";
 export { KeyboardScreen } from "./keyboard-screen.tsx";
 export { useNavigationTheme, useSheets, useStackOptions } from "./stack-options.tsx";
 export { Sheet, SheetHeading, SheetOption } from "./sheet.tsx";

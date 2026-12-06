@@ -59,22 +59,43 @@ describe("account on the phone", () => {
     ).rejects.toThrow();
   });
 
-  test("shows the product's own section", async () => {
+  test("places the product's rows with the account, before Security, and after it", async () => {
     const opened = vi.fn();
+    const productRow = (name: string) => (
+      <Pressable accessibilityRole="button" onPress={() => opened(name)}>
+        <Text>{name}</Text>
+      </Pressable>
+    );
     await showAccount({
-      section: (
-        <Pressable accessibilityRole="button" onPress={opened}>
-          <Text>Manage subscription</Text>
-        </Pressable>
-      ),
+      profile: productRow("Your name"),
+      settings: productRow("Manage subscription"),
+      help: productRow("Support"),
     });
+    await expect.element(page.getByText("you@example.com", { exact: true })).toBeVisible();
+    const order = [
+      page.getByText("you@example.com", { exact: true }),
+      page.getByRole("button", { name: "Your name" }),
+      page.getByRole("button", { name: "Manage subscription" }),
+      page.getByRole("heading", { name: "Security" }),
+      page.getByRole("button", { name: "Support" }),
+      page.getByRole("button", { name: "Sign out", exact: true }),
+      page.getByRole("button", { name: "Delete account" }),
+    ].map((locator) => locator.element());
+    for (const [index, element] of order.slice(1).entries()) {
+      expect(
+        order[index]!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
     await page.getByRole("button", { name: "Manage subscription" }).click();
-    expect(opened).toHaveBeenCalledOnce();
+    expect(opened).toHaveBeenCalledWith("Manage subscription");
   });
 
   test("turns two-step sign-in on and off with the password", async () => {
     const openURL = vi.spyOn(Linking, "openURL");
     const { client } = await showAccount();
+    const twoStep = page.getByRole("button", { name: "Two-step sign-in", exact: true });
+    await expect.element(twoStep).toHaveAttribute("aria-valuetext", "Off");
+    await twoStep.click();
     await expect.element(page.getByText("It's off.")).toBeVisible();
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
     await page.getByLabelText("Your password").fill("not the password");
@@ -94,26 +115,52 @@ describe("account on the phone", () => {
     await page.getByRole("button", { name: "Turn on" }).click();
     await expect.element(page.getByText("Save your backup codes")).toBeVisible();
     await expect.element(page.getByText(/local-backup-1/)).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "Close" }).first().click();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    await twoStep.click();
+    await expect.element(page.getByText(/local-backup-1/)).toBeVisible();
     await page.getByRole("button", { name: "Done" }).click();
-    await expect.element(page.getByText("It's on.")).toBeVisible();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    await expect.element(twoStep).toHaveAttribute("aria-valuetext", "On");
     expect((await client.session())?.account.twoFactorEnabled).toBe(true);
 
+    await twoStep.click();
+    await expect.element(page.getByText("It's on.")).toBeVisible();
     await page.getByRole("button", { name: "Turn off two-step sign-in" }).click();
     await page.getByLabelText("Your password").fill(localPassword);
     await page.getByRole("button", { name: "Turn off two-step sign-in" }).click();
-    await expect.element(page.getByText("It's off.")).toBeVisible();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    await expect.element(twoStep).toHaveAttribute("aria-valuetext", "Off");
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);
+  });
+
+  test("closing two-step sign-in partway leaves it off and starts over next time", async () => {
+    const { client } = await showAccount();
+    await page.getByRole("button", { name: "Two-step sign-in", exact: true }).click();
+    await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
+    await page.getByLabelText("Your password").fill(localPassword);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect.element(page.getByText(/^Or type this key: \S+$/)).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "Close" }).first().click();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    expect((await client.session())?.account.twoFactorEnabled).toBe(false);
+    await page.getByRole("button", { name: "Two-step sign-in", exact: true }).click();
+    await expect.element(page.getByText("It's off.")).toBeVisible();
   });
 
   test("shows the account and two-step sign-in in Portuguese", async () => {
     await showAccount({ locale: "pt-BR" });
     await expect.element(page.getByText("Conectado como", { exact: true })).toBeVisible();
-    await expect.element(page.getByRole("heading")).toHaveTextContent("Verificação em duas etapas");
+    await expect.element(page.getByRole("heading", { name: "Segurança" })).toBeVisible();
+    const twoStep = page.getByRole("button", { name: "Verificação em duas etapas", exact: true });
+    await expect.element(twoStep).toHaveAttribute("aria-valuetext", "Desativada");
+    await twoStep.click();
     await page.getByRole("button", { name: "Ativar a verificação em duas etapas" }).click();
     await page.getByLabelText("Sua senha").fill("not the password");
     await page.getByRole("button", { name: "Continuar" }).click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("Essa senha não está certa.");
-    await page.getByRole("button", { name: "Cancelar" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Fechar" }).first().click();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
     await page.getByRole("button", { name: "Excluir conta" }).click();
     await expect
       .element(

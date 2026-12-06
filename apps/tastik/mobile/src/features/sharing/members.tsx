@@ -50,13 +50,8 @@ export function MembersScreen({ listId }: { listId: string }) {
       <Text variant="quiet">{detail.name}</Text>
       {owner ? <InviteForm listId={detail.id} /> : null}
       <Rows>
-        {detail.members.map((member, index) => (
-          <MemberRow
-            key={member.id}
-            list={detail}
-            member={member}
-            last={index === detail.members.length - 1 && !owner}
-          />
+        {detail.members.map((member) => (
+          <MemberRow key={member.id} list={detail} member={member} />
         ))}
         {owner ? <PendingInvitations listId={detail.id} /> : null}
       </Rows>
@@ -120,7 +115,7 @@ function InviteForm({ listId }: { listId: string }) {
   );
 }
 
-function MemberRow({ list, member, last }: { list: ListDetail; member: Member; last: boolean }) {
+function MemberRow({ list, member }: { list: ListDetail; member: Member }) {
   const { t } = useLanguage();
   const me = useSession().data?.account.id;
   const removal = useRemoveCollaborator();
@@ -143,7 +138,7 @@ function MemberRow({ list, member, last }: { list: ListDetail; member: Member; l
   }
 
   return (
-    <Row last={last}>
+    <Row>
       <View className="flex-1 gap-0.5 py-2 pl-1">
         <Text lines={1}>{member.id === me ? t("sharing.you", { name: shown }) : shown}</Text>
         {member.name ? (
@@ -166,29 +161,16 @@ function MemberRow({ list, member, last }: { list: ListDetail; member: Member; l
 function PendingInvitations({ listId }: { listId: string }) {
   const invitations = usePendingInvitations(listId);
   const pending = invitations.data ?? [];
-  return pending.map((invitation, index) => (
-    <PendingRow
-      key={invitation.id}
-      listId={listId}
-      invitation={invitation}
-      last={index === pending.length - 1}
-    />
+  return pending.map((invitation) => (
+    <PendingRow key={invitation.id} listId={listId} invitation={invitation} />
   ));
 }
 
-function PendingRow({
-  listId,
-  invitation,
-  last,
-}: {
-  listId: string;
-  invitation: Invitation;
-  last: boolean;
-}) {
+function PendingRow({ listId, invitation }: { listId: string; invitation: Invitation }) {
   const { t } = useLanguage();
   const cancellation = useCancelInvitation();
   return (
-    <Row last={last}>
+    <Row>
       <View className="flex-1 gap-0.5 py-2 pl-1">
         <Text lines={1}>{invitation.email}</Text>
         <Text variant="quiet">{t("sharing.pending")}</Text>

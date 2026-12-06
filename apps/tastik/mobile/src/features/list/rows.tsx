@@ -25,13 +25,11 @@ export function nextStage(stage: Stage): Stage {
 
 export function ItemRow({
   item,
-  last,
   hideCheckbox,
   draggable = false,
   addedBy,
 }: {
   item: Item;
-  last: boolean;
   hideCheckbox: boolean;
   draggable?: boolean;
   addedBy?: string;
@@ -50,7 +48,6 @@ export function ItemRow({
 
   return (
     <Row
-      last={last}
       label={t("list.editItem", { name: item.name })}
       onPress={edit}
       onLongPress={() => setMenuOpen(true)}
@@ -140,19 +137,17 @@ export function ItemRow({
 
 export function SelectableRow({
   item,
-  last,
   selected,
   onToggle,
 }: {
   item: Item;
-  last: boolean;
   selected: boolean;
   onToggle: () => void;
 }) {
   const { t } = useLanguage();
   const label = t("bulk.selectItem", { name: item.name });
   return (
-    <Row last={last} label={label} onPress={onToggle}>
+    <Row label={label} onPress={onToggle}>
       <Checkbox checked={selected} label={label} onChange={onToggle} />
       <View className="flex-1 py-2">
         <Text struck={isDone(item)} lines={2}>

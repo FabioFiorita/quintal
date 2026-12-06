@@ -1,6 +1,6 @@
-import { Button, FormScreen, Text } from "@quintal/ui/mobile";
+import { ActionRow, FormScreen, InfoRow, Rows, Text } from "@quintal/ui/mobile";
 import { useState, type ReactNode } from "react";
-import { Alert, View } from "react-native";
+import { Alert } from "react-native";
 import type {
   PasswordCheck,
   Session,
@@ -20,7 +20,9 @@ export interface AccountScreenProps {
   setUpTwoFactor: AccountMutation<PasswordCheck, TwoFactorSetup>;
   confirmTwoFactor: AccountMutation<TwoFactorCode, Session>;
   turnOffTwoFactor: AccountMutation<PasswordCheck>;
-  section?: ReactNode;
+  profile?: ReactNode;
+  settings?: ReactNode;
+  help?: ReactNode;
   footer?: ReactNode;
   deleteNotice?: string | null;
   deleteAlternative?: { label: string; onPress: () => void };
@@ -35,7 +37,9 @@ export function AccountScreen({
   setUpTwoFactor,
   confirmTwoFactor,
   turnOffTwoFactor,
-  section,
+  profile,
+  settings,
+  help,
   footer,
   deleteNotice,
   deleteAlternative,
@@ -87,37 +91,37 @@ export function AccountScreen({
   const busy = signOut.isPending || signOutEverywhere.isPending || deleteAccount.isPending;
   return (
     <FormScreen>
-      <View>
-        <Text variant="quiet">{t("account.signedInAs")}</Text>
-        <Text selectable>{email}</Text>
-      </View>
-      <Text variant="heading">{t("twoStep.title")}</Text>
-      <TwoStepSignIn
-        product={product}
-        enabled={session?.account.twoFactorEnabled ?? false}
-        setUp={setUpTwoFactor}
-        confirm={confirmTwoFactor}
-        turnOff={turnOffTwoFactor}
-      />
-      {section}
-      <Button
-        kind="secondary"
-        label={t("account.signOut")}
-        onPress={confirmSignOut}
-        disabled={busy}
-      />
-      <Button
-        kind="secondary"
-        label={t("signOutEverywhere.action")}
-        onPress={confirmSignOutEverywhere}
-        disabled={busy}
-      />
-      <Button
-        kind="danger"
-        label={t("deleteAccount.action")}
-        onPress={confirmDelete}
-        disabled={busy}
-      />
+      <Rows>
+        <InfoRow label={t("account.signedInAs")} detail={email} selectable />
+        {profile}
+      </Rows>
+      {settings}
+      <Rows title={t("account.security")}>
+        <TwoStepSignIn
+          product={product}
+          enabled={session?.account.twoFactorEnabled ?? false}
+          setUp={setUpTwoFactor}
+          confirm={confirmTwoFactor}
+          turnOff={turnOffTwoFactor}
+        />
+        <ActionRow
+          label={t("signOutEverywhere.action")}
+          onPress={confirmSignOutEverywhere}
+          disabled={busy}
+        />
+      </Rows>
+      {help}
+      <Rows>
+        <ActionRow label={t("account.signOut")} onPress={confirmSignOut} disabled={busy} />
+      </Rows>
+      <Rows>
+        <ActionRow
+          label={t("deleteAccount.action")}
+          destructive
+          onPress={confirmDelete}
+          disabled={busy}
+        />
+      </Rows>
       {problem ? <Text variant="error">{problem}</Text> : null}
       {footer}
     </FormScreen>

@@ -214,10 +214,9 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
         entries={items}
         keyOf={(item) => item.id}
         onReorder={reorder}
-        render={(item, index) => (
+        render={(item) => (
           <ItemRow
             item={item}
-            last={index === items.length - 1}
             hideCheckbox={detail.hideCheckboxes}
             draggable
             addedBy={addedByName(detail, item, me)}
@@ -238,12 +237,11 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
             <Text variant="label">{section.tag?.name ?? t("tags.none")}</Text>
           ) : null}
           <Rows>
-            {section.items.map((item, index) =>
+            {section.items.map((item) =>
               selection ? (
                 <SelectableRow
                   key={item.id}
                   item={item}
-                  last={index === section.items.length - 1}
                   selected={selection.has(item.id)}
                   onToggle={() => setSelection(toggled(selection, item.id))}
                 />
@@ -251,7 +249,6 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
                 <ItemRow
                   key={item.id}
                   item={item}
-                  last={index === section.items.length - 1}
                   hideCheckbox={detail.hideCheckboxes}
                   addedBy={addedByName(detail, item, me)}
                 />

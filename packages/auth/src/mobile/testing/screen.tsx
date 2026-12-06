@@ -69,7 +69,7 @@ function ExampleAccount({
   ...slots
 }: { client: LocalClient; locale: ExampleLocale } & Pick<
   AccountScreenProps,
-  "section" | "deleteNotice" | "deleteAlternative"
+  "profile" | "settings" | "help" | "deleteNotice" | "deleteAlternative"
 >) {
   return (
     <AccountScreen
@@ -146,15 +146,20 @@ export function useAccountTestScreen() {
 
   async function showAccount(
     options: ShowOptions &
-      Pick<AccountScreenProps, "section" | "deleteNotice" | "deleteAlternative"> = {},
+      Pick<
+        AccountScreenProps,
+        "profile" | "settings" | "help" | "deleteNotice" | "deleteAlternative"
+      > = {},
   ) {
-    const { section, deleteNotice, deleteAlternative, ...rest } = options;
+    const { profile, settings, help, deleteNotice, deleteAlternative, ...rest } = options;
     const { account, client, locale, show } = await start(rest, false);
     show(
       <ExampleAccount
         client={client}
         locale={locale}
-        section={section}
+        profile={profile}
+        settings={settings}
+        help={help}
         deleteNotice={deleteNotice}
         deleteAlternative={deleteAlternative}
       />,

@@ -1,7 +1,7 @@
 import { useChangeName, useSession } from "@tastik/client";
 import { useState } from "react";
 import { View } from "react-native";
-import { Button, Sheet, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { Button, LinkRow, Sheet, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
 
 export function NameForm({ submit, onSaved }: { submit: string; onSaved: () => void }) {
@@ -56,12 +56,12 @@ export function NameRow() {
   const [editing, setEditing] = useState(false);
 
   return (
-    <View className="gap-2">
-      <Text variant="heading">{t("displayName.title")}</Text>
-      <Text variant={name ? "body" : "quiet"}>{name || t("displayName.none")}</Text>
-      <Button
-        kind="secondary"
-        label={t(name ? "displayName.change" : "displayName.add")}
+    <>
+      <LinkRow
+        label={t("displayName.title")}
+        value={name || undefined}
+        detail={name ? undefined : t("displayName.none")}
+        accessibilityLabel={t(name ? "displayName.change" : "displayName.add")}
         onPress={() => setEditing(true)}
       />
       <Sheet
@@ -76,6 +76,6 @@ export function NameRow() {
           ) : null}
         </View>
       </Sheet>
-    </View>
+    </>
   );
 }

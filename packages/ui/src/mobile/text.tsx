@@ -9,6 +9,7 @@ const variants = {
   body: "font-sans text-[17px] leading-[24px] text-foreground",
   quiet: "font-sans text-[15px] leading-[21px] text-muted-foreground",
   label: "font-sans text-[15px] leading-[20px] font-semibold text-foreground",
+  section: "font-sans text-[15px] leading-[20px] font-semibold text-muted-foreground",
   error: "font-sans text-[15px] leading-[20px] text-destructive",
   amount: "font-sans text-[17px] leading-[24px] font-semibold text-foreground tabular-nums",
 } as const;
@@ -17,6 +18,7 @@ const roles: Partial<Record<keyof typeof variants, "header" | "alert">> = {
   title: "header",
   heading: "header",
   name: "header",
+  section: "header",
   error: "alert",
 };
 

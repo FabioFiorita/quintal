@@ -90,13 +90,17 @@ describe("Capshug's account route", () => {
         await archive(client, "Aspirina");
       },
     });
-    await page.getByRole("button", { name: "Archived medicines (2)" }).click();
+    const archived = page.getByRole("button", { name: "Archived medicines", exact: true });
+    await expect.element(archived).toHaveAttribute("aria-valuetext", "2");
+    await archived.click();
     expect(routerNavigations()).toEqual(["/archived-medicines"]);
   });
 
   test("opens Remédios arquivados without a count when nothing is archived", async () => {
     await show(<AccountRoute />, { locale: "pt-BR" });
-    await page.getByRole("button", { name: "Remédios arquivados", exact: true }).click();
+    const archived = page.getByRole("button", { name: "Remédios arquivados", exact: true });
+    await expect.element(archived).not.toHaveAttribute("aria-valuetext");
+    await archived.click();
     expect(routerNavigations()).toEqual(["/archived-medicines"]);
   });
 

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ComponentType } from "react";
 import { DevSettings, View } from "react-native";
-import { Button, Choice, Text } from "@quintal/ui/mobile";
+import { ActionRow, Choice, Row, Rows } from "@quintal/ui/mobile";
 
 export type DevSubscriptionState = "subscribed" | "new-account" | "lapsed";
 
@@ -55,23 +55,25 @@ export function createDevTools({
     });
     if (!account()) return null;
     return (
-      <View className="gap-3 border-t border-border pt-5">
-        <Text variant="heading">Developer</Text>
+      <Rows title="Developer">
         {state ? (
-          <Choice
-            label="Subscription"
-            options={states}
-            value={state}
-            onChange={(next) => change.mutate(next)}
-          />
+          <Row>
+            <View className="flex-1 py-2">
+              <Choice
+                label="Subscription"
+                options={states}
+                value={state}
+                onChange={(next) => change.mutate(next)}
+              />
+            </View>
+          </Row>
         ) : null}
-        <Button
-          kind="secondary"
+        <ActionRow
           label="Reset onboarding"
           onPress={() => resetOnboarding.mutate()}
           disabled={resetOnboarding.isPending}
         />
-      </View>
+      </Rows>
     );
   }
   return { Section: DevToolsSection };

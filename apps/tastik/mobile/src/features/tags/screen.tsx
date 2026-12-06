@@ -39,13 +39,8 @@ export function TagsScreen({ listId }: { listId: string }) {
         <Text variant="quiet">{t("tags.empty")}</Text>
       ) : (
         <Rows>
-          {tags.map((tag, index) => (
-            <Row
-              key={tag.id}
-              last={index === tags.length - 1}
-              label={tag.name}
-              onPress={() => setEditing(tag)}
-            >
+          {tags.map((tag) => (
+            <Row key={tag.id} label={tag.name} onPress={() => setEditing(tag)}>
               <View className="flex-1 py-2 pl-1">
                 <Text lines={1}>{tag.name}</Text>
               </View>

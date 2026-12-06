@@ -28,7 +28,9 @@ export function ReorderableListScreen<Entry>({
           <View
             className={`border-x border-border bg-card ${index === 0 ? "rounded-tl-2xl rounded-tr-2xl border-t" : ""} ${index === entries.length - 1 ? "rounded-br-2xl rounded-bl-2xl border-b" : ""} overflow-hidden`}
           >
-            {render(item, index)}
+            <View className={index === entries.length - 1 ? "-mb-px" : undefined}>
+              {render(item, index)}
+            </View>
           </View>
         )}
         ListHeaderComponent={header ? <View className="gap-4 pb-3">{header}</View> : undefined}
