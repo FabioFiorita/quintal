@@ -142,6 +142,17 @@ export function AddItem({
           options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
         />
       ) : null}
+      {itemKind === "calculator" && !smart ? (
+        <TextField
+          label={t("list.amountField")}
+          hideLabel
+          value={amount}
+          onChange={setAmount}
+          placeholder={t("list.amountField")}
+          keyboard="decimal"
+          onSubmit={submit}
+        />
+      ) : null}
       <View className="flex-row items-center gap-1.5">
         <IconButton
           icon="smartAdd"
@@ -178,19 +189,6 @@ export function AddItem({
             }
           />
         </View>
-        {itemKind === "calculator" && !smart ? (
-          <View className="w-20">
-            <TextField
-              label={t("list.amountField")}
-              hideLabel
-              value={amount}
-              onChange={setAmount}
-              placeholder={t("list.amountField")}
-              keyboard="decimal"
-              onSubmit={submit}
-            />
-          </View>
-        ) : null}
         <IconButton icon="details" label={t("editItem.newTitle")} onPress={openDetails} />
         <IconButton
           icon="submit"
