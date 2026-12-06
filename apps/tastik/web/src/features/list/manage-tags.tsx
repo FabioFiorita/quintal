@@ -1,6 +1,7 @@
 import { useDeleteTag, useRenameTag } from "@tastik/client";
 import { renameTagSchema, type ListDetail, type Tag } from "@tastik/contracts";
-import { useState, type FormEvent } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
+import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
@@ -11,7 +12,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../ui/dialog.tsx";
+import { FieldError } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
+import { fieldErrors, hasError } from "../../ui/form.ts";
 import { saveFailure } from "../saving.ts";
 import { NewTagField } from "./new-tag-field.tsx";
 
@@ -52,26 +55,14 @@ function TagRow({ listId, tag }: { listId: string; tag: Tag }) {
   const { t } = useLanguage();
   const rename = useRenameTag();
   const removal = useDeleteTag();
-  const [draft, setDraft] = useState<string>();
-  const [invalid, setInvalid] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
-
-  function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const parsed = renameTagSchema.safeParse({ name: draft });
-    if (!parsed.success) {
-      setInvalid(true);
-      return;
-    }
-    rename.mutate(
-      { listId, tagId: tag.id, name: parsed.data.name },
-      { onSuccess: () => setDraft(undefined) },
-    );
-  }
 
   return (
     <li className="grid gap-2 border-b py-2 last:border-b-0">
-      {draft === undefined ? (
+      {renaming ? (
+        <RenameTag listId={listId} tag={tag} rename={rename} onDone={() => setRenaming(false)} />
+      ) : (
         <div className="flex flex-wrap items-center gap-x-2">
           <span className="min-w-24 flex-1 truncate">{tag.name}</span>
           <div className="ml-auto flex">
@@ -82,7 +73,7 @@ function TagRow({ listId, tag }: { listId: string; tag: Tag }) {
               aria-label={t("tags.renameTag", { name: tag.name })}
               onClick={() => {
                 rename.reset();
-                setDraft(tag.name);
+                setRenaming(true);
               }}
             >
               {t("tags.rename")}
@@ -98,37 +89,7 @@ function TagRow({ listId, tag }: { listId: string; tag: Tag }) {
             </Button>
           </div>
         </div>
-      ) : (
-        <form noValidate onSubmit={save} className="flex flex-wrap gap-2">
-          <Input
-            value={draft}
-            onChange={(event) => {
-              setInvalid(false);
-              rename.reset();
-              setDraft(event.currentTarget.value);
-            }}
-            aria-label={t("tags.name")}
-            aria-invalid={invalid || rename.isError || undefined}
-            autoComplete="off"
-            className="w-40 flex-1"
-          />
-          <Button type="submit" size="sm" disabled={rename.isPending}>
-            {t("list.save")}
-          </Button>
-          <Button variant="ghost" size="sm" type="button" onClick={() => setDraft(undefined)}>
-            {t("list.cancel")}
-          </Button>
-        </form>
       )}
-      {invalid ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("lists.invalidName")}
-        </p>
-      ) : rename.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(saveFailure(rename.error))}
-        </p>
-      ) : null}
       <Confirm
         open={deleting}
         onOpenChange={setDeleting}
@@ -139,5 +100,73 @@ function TagRow({ listId, tag }: { listId: string; tag: Tag }) {
         onConfirm={() => removal.mutateAsync({ listId, tagId: tag.id }).catch(() => undefined)}
       />
     </li>
+  );
+}
+
+function RenameTag({
+  listId,
+  tag,
+  rename,
+  onDone,
+}: {
+  listId: string;
+  tag: Tag;
+  rename: ReturnType<typeof useRenameTag>;
+  onDone: () => void;
+}) {
+  const { t } = useLanguage();
+  const form = useForm({
+    defaultValues: { name: tag.name },
+    validators: { onSubmit: ({ value }) => fieldErrors(renameTagSchema.safeParse(value)) },
+    onSubmit: ({ value }) => {
+      const parsed = renameTagSchema.safeParse(value);
+      if (!parsed.success) return;
+      rename.mutate({ listId, tagId: tag.id, name: parsed.data.name }, { onSuccess: onDone });
+    },
+  });
+  const invalid = useStore(form.store, (state) => hasError(state.fieldMeta.name));
+
+  return (
+    <>
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void form.handleSubmit();
+        }}
+        className="flex flex-wrap gap-2"
+      >
+        <form.Field name="name">
+          {(field) => (
+            <Input
+              name={field.name}
+              value={field.state.value}
+              onChange={(event) => {
+                rename.reset();
+                field.handleChange(event.currentTarget.value);
+              }}
+              onBlur={field.handleBlur}
+              aria-label={t("tags.name")}
+              aria-invalid={invalid || rename.isError || undefined}
+              autoComplete="off"
+              className="w-40 flex-1"
+            />
+          )}
+        </form.Field>
+        <Button type="submit" size="sm" disabled={rename.isPending}>
+          {t("list.save")}
+        </Button>
+        <Button variant="ghost" size="sm" type="button" onClick={onDone}>
+          {t("list.cancel")}
+        </Button>
+      </form>
+      {invalid ? (
+        <FieldError>{t("lists.invalidName")}</FieldError>
+      ) : rename.isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {t(saveFailure(rename.error))}
+        </p>
+      ) : null}
+    </>
   );
 }

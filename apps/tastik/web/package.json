@@ -24,6 +24,7 @@
     "@quintal/onboarding": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@revenuecat/purchases-js": "catalog:",
+    "@tanstack/react-form": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tastik/client": "workspace:*",

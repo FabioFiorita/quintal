@@ -1,12 +1,17 @@
 import { useCreateTag, useNewId } from "@tastik/client";
 import { createTagSchema } from "@tastik/contracts";
+import { useForm, useStore } from "@tanstack/react-form";
 import { useRef, useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
+import { FieldError } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
 import { IconButton } from "@quintal/ui/web";
 import { CheckIcon, PlusIcon, XIcon } from "../../ui/icons.ts";
+import { fieldErrors, hasError } from "../../ui/form.ts";
 import { saveFailure } from "../saving.ts";
+
+const newTagSchema = createTagSchema.omit({ id: true });
 
 export function NewTagField({
   listId,
@@ -22,12 +27,33 @@ export function NewTagField({
   const { t } = useLanguage();
   const creation = useCreateTag();
   const newId = useNewId();
-  const [name, setName] = useState("");
-  const [invalid, setInvalid] = useState(false);
   const [adding, setAdding] = useState(false);
   const returnFocus = useRef(false);
   const collapsible = picker !== undefined;
   const typing = !collapsible || adding;
+  const form = useForm({
+    defaultValues: { name: "" },
+    validators: { onSubmit: ({ value }) => fieldErrors(newTagSchema.safeParse(value)) },
+    onSubmit: ({ value, formApi }) => {
+      const parsed = newTagSchema.safeParse(value);
+      if (!parsed.success) return;
+      const tag = { id: newId(), ...parsed.data };
+      creation.mutate(
+        { listId, tag },
+        {
+          onError: () => {
+            onFailed?.(tag.id);
+            formApi.setFieldValue("name", value.name);
+            setAdding(true);
+          },
+        },
+      );
+      onCreated?.(tag.id);
+      if (collapsible) close();
+      else formApi.reset();
+    },
+  });
+  const invalid = useStore(form.store, (state) => hasError(state.fieldMeta.name));
 
   function open() {
     creation.reset();
@@ -36,63 +62,45 @@ export function NewTagField({
 
   function close() {
     returnFocus.current = true;
-    setInvalid(false);
-    setName("");
+    form.reset();
     setAdding(false);
-  }
-
-  function add() {
-    const parsed = createTagSchema.safeParse({ id: newId(), name });
-    if (!parsed.success) {
-      setInvalid(true);
-      return;
-    }
-    const { id } = parsed.data;
-    creation.mutate(
-      { listId, tag: parsed.data },
-      {
-        onError: () => {
-          onFailed?.(id);
-          setName(name);
-          setAdding(true);
-        },
-      },
-    );
-    onCreated?.(id);
-    if (collapsible) close();
-    else setName("");
   }
 
   return (
     <div className="grid gap-2">
       {typing ? (
         <div className={collapsible ? "flex items-center gap-1" : "flex flex-wrap gap-2"}>
-          <Input
-            value={name}
-            onChange={(event) => {
-              setInvalid(false);
-              setName(event.currentTarget.value);
-            }}
-            ref={collapsible ? (element: HTMLInputElement | null) => element?.focus() : undefined}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                add();
-              } else if (event.key === "Escape" && collapsible) {
-                event.preventDefault();
-                event.stopPropagation();
-                close();
-              }
-            }}
-            aria-label={t("tags.new")}
-            aria-invalid={invalid || undefined}
-            placeholder={t("tags.new")}
-            autoComplete="off"
-            className={collapsible ? "min-w-0 flex-1" : "w-40 flex-1"}
-          />
+          <form.Field name="name">
+            {(field) => (
+              <Input
+                name={field.name}
+                value={field.state.value}
+                onChange={(event) => field.handleChange(event.currentTarget.value)}
+                onBlur={field.handleBlur}
+                ref={
+                  collapsible ? (element: HTMLInputElement | null) => element?.focus() : undefined
+                }
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    void form.handleSubmit();
+                  } else if (event.key === "Escape" && collapsible) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    close();
+                  }
+                }}
+                aria-label={t("tags.new")}
+                aria-invalid={invalid || undefined}
+                placeholder={t("tags.new")}
+                autoComplete="off"
+                className={collapsible ? "min-w-0 flex-1" : "w-40 flex-1"}
+              />
+            )}
+          </form.Field>
           {collapsible ? (
             <>
-              <IconButton label={t("tags.add")} onClick={add}>
+              <IconButton label={t("tags.add")} onClick={() => void form.handleSubmit()}>
                 <CheckIcon />
               </IconButton>
               <IconButton
@@ -104,7 +112,12 @@ export function NewTagField({
               </IconButton>
             </>
           ) : (
-            <Button type="button" variant="outline" aria-label={t("tags.add")} onClick={add}>
+            <Button
+              type="button"
+              variant="outline"
+              aria-label={t("tags.add")}
+              onClick={() => void form.handleSubmit()}
+            >
               {t("try.add")}
             </Button>
           )}
@@ -127,9 +140,7 @@ export function NewTagField({
         </div>
       )}
       {invalid ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("lists.invalidName")}
-        </p>
+        <FieldError>{t("lists.invalidName")}</FieldError>
       ) : creation.isError ? (
         <p role="alert" className="text-sm text-destructive">
           {t(saveFailure(creation.error))}

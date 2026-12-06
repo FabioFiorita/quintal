@@ -2,7 +2,6 @@ import { useCreateList, useDescribeList, useNewId, useUpdateList } from "@tastik
 import {
   createListSchema,
   describeListSchema,
-  invalidNameCode,
   listColors,
   listIcons,
   listKinds,
@@ -14,8 +13,9 @@ import {
   type ListKind,
   type UpdateList,
 } from "@tastik/contracts";
+import { useForm, useStore } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
-import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
+import { useId, useRef, type RefObject } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { BusyLabel } from "../../ui/busy-label.tsx";
@@ -29,9 +29,10 @@ import {
 } from "../../ui/dialog.tsx";
 import { ListGlyph, ToneDot } from "../../ui/list-badge.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
+import { fieldErrors, hasError } from "../../ui/form.ts";
 import { SwitchField } from "../../ui/switch-field.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
-import { Field, FieldLabel, FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
+import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
 import { ToggleGroup, ToggleGroupItem } from "@quintal/ui/shadcn/toggle-group";
 import { aiFailure, saveFailure } from "../saving.ts";
@@ -63,6 +64,44 @@ export function ListDialog({
   );
 }
 
+const newListSchema = createListSchema.omit({ id: true });
+const describedListSchema = describeListSchema.omit({ id: true });
+
+interface ListValues {
+  readonly way: Way;
+  readonly description: string;
+  readonly name: string;
+  readonly kind: ListKind;
+  readonly icon: ListIcon;
+  readonly color: ListColor;
+  readonly hideCheckboxes: boolean;
+  readonly showTotal: boolean;
+}
+
+const newList = ({ name, kind, icon, color }: ListValues) =>
+  newListSchema.safeParse({ name, kind, icon, color });
+const describedList = ({ description }: ListValues) =>
+  describedListSchema.safeParse({ description });
+const editedList = ({ name, kind, icon, color, hideCheckboxes, showTotal }: ListValues) =>
+  updateListSchema.safeParse({ name, kind, icon, color, hideCheckboxes, showTotal });
+
+function checkList(value: ListValues, list: ListDetail | undefined) {
+  if (list !== undefined) return editedList(value);
+  return value.way === "describe" ? describedList(value) : newList(value);
+}
+
+function changesTo(editing: ListDetail, next: UpdateList): UpdateList {
+  const changed = <Value,>(after: Value, before: Value) => (after === before ? undefined : after);
+  return {
+    name: changed(next.name, editing.name),
+    kind: changed(next.kind, editing.kind),
+    icon: changed(next.icon, editing.icon),
+    color: changed(next.color, editing.color),
+    hideCheckboxes: changed(next.hideCheckboxes, editing.hideCheckboxes),
+    showTotal: changed(next.showTotal, editing.showTotal),
+  };
+}
+
 function ListForm({
   list,
   field,
@@ -76,22 +115,13 @@ function ListForm({
   const { analytics } = useIntegrations();
   const navigate = useNavigate();
   const creation = useCreateList();
-  const description = useDescribeList();
+  const describeList = useDescribeList();
   const update = useUpdateList();
   const newId = useNewId();
   const titleId = useId();
   const nameId = useId();
-  const [way, setWay] = useState<Way>("name");
-  const [described, setDescribed] = useState("");
-  const [name, setName] = useState(list?.name ?? "");
-  const [kind, setKind] = useState<ListKind>(list?.kind ?? "simple");
-  const [icon, setIcon] = useState<ListIcon>(list?.icon ?? newListDefaults.icon);
-  const [color, setColor] = useState<ListColor>(list?.color ?? newListDefaults.color);
-  const [hideCheckboxes, setHideCheckboxes] = useState(list?.hideCheckboxes ?? false);
-  const [showTotal, setShowTotal] = useState(list?.showTotal ?? true);
-  const [invalid, setInvalid] = useState(false);
-  const pending = creation.isPending || description.isPending;
-  const describing = list === undefined && way === "describe";
+  const nameErrorId = useId();
+  const pending = creation.isPending || describeList.isPending;
 
   function show(created: { id: string; kind: ListKind }) {
     onDone();
@@ -99,53 +129,47 @@ function ListForm({
     void navigate({ to: "/lists/$listId", params: { listId: created.id } });
   }
 
-  function save(editing: ListDetail) {
-    const draft: UpdateList = { name, kind, icon, color, hideCheckboxes, showTotal };
-    const parsed = updateListSchema.safeParse(draft);
-    if (!parsed.success) {
-      setInvalid(parsed.error.issues.some((issue) => issue.message === invalidNameCode));
-      return;
-    }
-    const changed = <Value,>(next: Value, before: Value) => (next === before ? undefined : next);
-    const changes: UpdateList = {
-      name: changed(parsed.data.name, editing.name),
-      kind: changed(parsed.data.kind, editing.kind),
-      icon: changed(parsed.data.icon, editing.icon),
-      color: changed(parsed.data.color, editing.color),
-      hideCheckboxes: changed(parsed.data.hideCheckboxes, editing.hideCheckboxes),
-      showTotal: changed(parsed.data.showTotal, editing.showTotal),
-    };
-    onDone();
-    if (Object.values(changes).some((value) => value !== undefined)) {
-      update.mutate({ listId: editing.id, changes });
-    }
-  }
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending) return;
-    if (list !== undefined) {
-      save(list);
-      return;
-    }
-    if (describing) {
-      const parsed = describeListSchema.safeParse({ id: newId(), description: described });
-      if (!parsed.success) return;
-      description.mutate(parsed.data, { onSuccess: show });
-      return;
-    }
-    const parsed = createListSchema.safeParse({ id: newId(), name, kind, icon, color });
-    if (!parsed.success) {
-      setInvalid(parsed.error.issues.some((issue) => issue.message === invalidNameCode));
-      return;
-    }
-    setInvalid(false);
-    creation.mutate(parsed.data, { onSuccess: show });
-  }
+  const defaultValues: ListValues = {
+    way: "name",
+    description: "",
+    name: list?.name ?? "",
+    kind: list?.kind ?? "simple",
+    icon: list?.icon ?? newListDefaults.icon,
+    color: list?.color ?? newListDefaults.color,
+    hideCheckboxes: list?.hideCheckboxes ?? false,
+    showTotal: list?.showTotal ?? true,
+  };
+  const form = useForm({
+    defaultValues,
+    validators: { onSubmit: ({ value }) => fieldErrors(checkList(value, list)) },
+    onSubmit: ({ value }) => {
+      if (list !== undefined) {
+        const parsed = editedList(value);
+        if (!parsed.success) return;
+        const changes = changesTo(list, parsed.data);
+        onDone();
+        if (Object.values(changes).some((change) => change !== undefined)) {
+          update.mutate({ listId: list.id, changes });
+        }
+        return;
+      }
+      if (value.way === "describe") {
+        const parsed = describedList(value);
+        if (parsed.success)
+          describeList.mutate({ id: newId(), ...parsed.data }, { onSuccess: show });
+        return;
+      }
+      const parsed = newList(value);
+      if (parsed.success) creation.mutate({ id: newId(), ...parsed.data }, { onSuccess: show });
+    },
+  });
+  const way = useStore(form.store, (state) => state.values.way);
+  const kind = useStore(form.store, (state) => state.values.kind);
+  const describing = list === undefined && way === "describe";
 
   const problem = describing
-    ? description.isError
-      ? aiFailure(t, locale, description.error, "lists.describeFailed")
+    ? describeList.isError
+      ? aiFailure(t, locale, describeList.error, "lists.describeFailed")
       : undefined
     : creation.isError
       ? t(saveFailure(creation.error))
@@ -158,115 +182,157 @@ function ListForm({
           {t(list === undefined ? "lists.new" : "editList.title")}
         </DialogTitle>
       </DialogHeader>
-      <form noValidate onSubmit={submit} aria-labelledby={titleId} className="grid gap-6">
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!pending) void form.handleSubmit();
+        }}
+        aria-labelledby={titleId}
+        className="grid gap-6"
+      >
         {list === undefined ? (
-          <ToggleGroup
-            aria-label={t("lists.new")}
-            value={[way]}
-            deselectable={false}
-            variant="outline"
-            className="w-full"
-            onValueChange={(next) => {
-              const chosen = ways.find((option) => option === next[0]);
-              if (chosen) setWay(chosen);
-            }}
-          >
-            {ways.map((option) => (
-              <ToggleGroupItem key={option} value={option} className="flex-1">
-                {t(option === "name" ? "listForm.byName" : "listForm.byDescription")}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+          <form.Field name="way">
+            {(choice) => (
+              <ToggleGroup
+                aria-label={t("lists.new")}
+                value={[choice.state.value]}
+                deselectable={false}
+                variant="outline"
+                className="w-full"
+                onValueChange={(next) => {
+                  const chosen = ways.find((option) => option === next[0]);
+                  if (chosen) choice.handleChange(chosen);
+                }}
+              >
+                {ways.map((option) => (
+                  <ToggleGroupItem key={option} value={option} className="flex-1">
+                    {t(option === "name" ? "listForm.byName" : "listForm.byDescription")}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            )}
+          </form.Field>
         ) : null}
         {describing ? (
-          <Input
-            ref={field}
-            value={described}
-            readOnly={description.isPending}
-            onChange={(event) => {
-              setDescribed(event.currentTarget.value);
-              if (description.isError) description.reset();
-            }}
-            aria-label={t("lists.description")}
-            placeholder={t("lists.descriptionPlaceholder")}
-            autoComplete="off"
-          />
-        ) : (
-          <>
-            <Field data-invalid={invalid || undefined}>
-              <FieldLabel htmlFor={nameId}>{t("listForm.name")}</FieldLabel>
+          <form.Field name="description">
+            {(description) => (
               <Input
                 ref={field}
-                id={nameId}
-                value={name}
+                name={description.name}
+                value={description.state.value}
+                readOnly={describeList.isPending}
                 onChange={(event) => {
-                  setName(event.currentTarget.value);
-                  setInvalid(false);
+                  description.handleChange(event.currentTarget.value);
+                  if (describeList.isError) describeList.reset();
                 }}
-                placeholder={list === undefined ? t("lists.namePlaceholder") : undefined}
-                aria-invalid={invalid || undefined}
-                aria-description={invalid ? t("lists.invalidName") : undefined}
+                onBlur={description.handleBlur}
+                aria-label={t("lists.description")}
+                placeholder={t("lists.descriptionPlaceholder")}
                 autoComplete="off"
               />
-              {invalid ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {t("lists.invalidName")}
-                </p>
-              ) : null}
-            </Field>
+            )}
+          </form.Field>
+        ) : (
+          <>
+            <form.Field name="name">
+              {(name) => {
+                const invalid = hasError(name.state.meta);
+                return (
+                  <Field data-invalid={invalid || undefined}>
+                    <FieldLabel htmlFor={nameId}>{t("listForm.name")}</FieldLabel>
+                    <Input
+                      ref={field}
+                      id={nameId}
+                      name={name.name}
+                      value={name.state.value}
+                      onChange={(event) => name.handleChange(event.currentTarget.value)}
+                      onBlur={name.handleBlur}
+                      placeholder={list === undefined ? t("lists.namePlaceholder") : undefined}
+                      aria-invalid={invalid || undefined}
+                      aria-describedby={invalid ? nameErrorId : undefined}
+                      autoComplete="off"
+                    />
+                    {invalid ? (
+                      <FieldError id={nameErrorId}>{t("lists.invalidName")}</FieldError>
+                    ) : null}
+                  </Field>
+                );
+              }}
+            </form.Field>
             <FieldSet>
               <FieldLegend variant="label">{t("try.kinds")}</FieldLegend>
-              <RadioChoice
-                label={t("try.kinds")}
-                value={kind}
-                options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
-                onValueChange={setKind}
-              />
+              <form.Field name="kind">
+                {(choice) => (
+                  <RadioChoice
+                    label={t("try.kinds")}
+                    value={choice.state.value}
+                    options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
+                    onValueChange={choice.handleChange}
+                  />
+                )}
+              </form.Field>
               {list === undefined ? null : (
                 <p className="text-sm text-muted-foreground">{t("editList.kindChange")}</p>
               )}
             </FieldSet>
             <FieldSet>
               <FieldLegend variant="label">{t("editList.icon")}</FieldLegend>
-              <ChoiceGrid
-                label={t("editList.icon")}
-                value={icon}
-                options={listIcons.map((value) => ({
-                  value,
-                  label: t(`listIcon.${value}`),
-                  content: <ListGlyph glyph={value} />,
-                }))}
-                onValueChange={setIcon}
-              />
+              <form.Field name="icon">
+                {(choice) => (
+                  <ChoiceGrid
+                    label={t("editList.icon")}
+                    value={choice.state.value}
+                    options={listIcons.map((value) => ({
+                      value,
+                      label: t(`listIcon.${value}`),
+                      content: <ListGlyph glyph={value} />,
+                    }))}
+                    onValueChange={choice.handleChange}
+                  />
+                )}
+              </form.Field>
             </FieldSet>
             <FieldSet>
               <FieldLegend variant="label">{t("editList.color")}</FieldLegend>
-              <ChoiceGrid
-                label={t("editList.color")}
-                value={color}
-                options={listColors.map((value) => ({
-                  value,
-                  label: t(`listColor.${value}`),
-                  content: <ToneDot tone={value} />,
-                }))}
-                onValueChange={setColor}
-              />
+              <form.Field name="color">
+                {(choice) => (
+                  <ChoiceGrid
+                    label={t("editList.color")}
+                    value={choice.state.value}
+                    options={listColors.map((value) => ({
+                      value,
+                      label: t(`listColor.${value}`),
+                      content: <ToneDot tone={value} />,
+                    }))}
+                    onValueChange={choice.handleChange}
+                  />
+                )}
+              </form.Field>
             </FieldSet>
             {list === undefined ? null : (
               <div className="grid gap-4">
                 {kind === "kanban" ? null : (
-                  <SwitchField
-                    label={t("editList.hideCheckboxes")}
-                    checked={hideCheckboxes}
-                    onCheckedChange={setHideCheckboxes}
-                  />
+                  <form.Field name="hideCheckboxes">
+                    {(toggle) => (
+                      <SwitchField
+                        label={t("editList.hideCheckboxes")}
+                        checked={toggle.state.value}
+                        onCheckedChange={toggle.handleChange}
+                      />
+                    )}
+                  </form.Field>
                 )}
                 {kind === "calculator" || kind === "multi" ? (
-                  <SwitchField
-                    label={t("editList.showTotal")}
-                    checked={showTotal}
-                    onCheckedChange={setShowTotal}
-                  />
+                  <form.Field name="showTotal">
+                    {(toggle) => (
+                      <SwitchField
+                        label={t("editList.showTotal")}
+                        checked={toggle.state.value}
+                        onCheckedChange={toggle.handleChange}
+                      />
+                    )}
+                  </form.Field>
                 ) : null}
               </div>
             )}
@@ -282,7 +348,7 @@ function ListForm({
             {t("list.cancel")}
           </Button>
           <Button type="submit" disabled={pending} aria-busy={pending || undefined}>
-            <BusyLabel busy={description.isPending}>
+            <BusyLabel busy={describeList.isPending}>
               {t(list === undefined ? "listForm.create" : "list.save")}
             </BusyLabel>
           </Button>

@@ -12,8 +12,6 @@ import {
 } from "@tastik/client";
 import {
   createItemSchema,
-  invalidNameCode,
-  invalidUrlCode,
   itemKinds,
   limits,
   newItemDefaults,
@@ -26,7 +24,8 @@ import {
   type Stage,
   type UpdateItem,
 } from "@tastik/contracts";
-import { useRef, useState, type FormEvent } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
+import { useRef, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
 import { NewTagField } from "./new-tag-field.tsx";
@@ -51,6 +50,7 @@ import {
 import { Field, FieldError, FieldLabel } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
 import { Textarea } from "@quintal/ui/shadcn/textarea";
+import { fieldErrors, hasError } from "../../ui/form.ts";
 import { SwitchField } from "../../ui/switch-field.tsx";
 import { AddedBy } from "../sharing/added-by.tsx";
 
@@ -118,6 +118,21 @@ function changesFrom(item: Item, before: Draft, after: Draft): UpdateItem {
   const edited = versionedItemFields.some((field) => changes[field] !== undefined);
   return edited ? { ...changes, version: item.version } : changes;
 }
+
+const newItemSchema = createItemSchema.omit({ id: true });
+
+function newItem(list: ListDetail, draft: Draft) {
+  return newItemSchema.safeParse({
+    name: draft.name,
+    notes: draft.notes === "" ? undefined : draft.notes,
+    url: draft.url.trim() === "" ? undefined : draft.url,
+    tagId: draft.tagId,
+    ...(list.kind === "multi" ? { kind: draft.kind } : {}),
+    ...kindFields(draft),
+  });
+}
+
+const numberFields = { stepper: ["count", "step"], calculator: ["amount"] } as const;
 
 export function ItemEditor({
   list,
@@ -246,8 +261,8 @@ function ItemForm({
   const creation = useCreateItem();
   const removal = useDeleteItem();
   const newId = useNewId();
-  const form = useRef<HTMLFormElement>(null);
-  useShortcut("mod+s", () => form.current?.requestSubmit(), { layer: form });
+  const formElement = useRef<HTMLFormElement>(null);
+  useShortcut("mod+s", () => formElement.current?.requestSubmit(), { layer: formElement });
   const [original] = useState(item);
   const [before] = useState(() => draftOf(item, list, tagId, name));
   const duplication = useDuplicateItem();
@@ -259,179 +274,231 @@ function ItemForm({
       : duplication
           .mutateAsync({ listId: list.id, itemId: item.id, copy: { id: newId() } })
           .then(onClose, () => undefined);
-  const [draft, setDraft] = useState(before);
-  const [problems, setProblems] = useState<{ name?: boolean; url?: boolean; number?: boolean }>({});
-  const edit = (changes: Partial<Draft>) => {
-    setProblems({});
-    setDraft((current) => ({ ...current, ...changes }));
-  };
   const failure = update.error ?? creation.error;
   const files = useAttachFiles(list.id, item?.id ?? "");
   const dropping = useIncomingFiles(
-    form,
+    formElement,
     item === undefined ? undefined : (incoming) => files.attach(attachable(incoming)),
   );
+  const changes = (editing: Item, draft: Draft) =>
+    updateItemSchema.safeParse(changesFrom(original ?? editing, before, draft));
 
-  function check(issues: readonly { message: string; path: PropertyKey[] }[]) {
-    setProblems({
-      name: issues.some((issue) => issue.message === invalidNameCode),
-      url: issues.some((issue) => issue.message === invalidUrlCode),
-      number: issues.some((issue) => ["count", "step", "amount"].includes(String(issue.path[0]))),
-    });
-  }
-
-  function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (item === undefined) {
-      const parsed = createItemSchema.safeParse({
-        id: newId(),
-        name: draft.name,
-        notes: draft.notes === "" ? undefined : draft.notes,
-        url: draft.url.trim() === "" ? undefined : draft.url,
-        tagId: draft.tagId,
-        ...(list.kind === "multi" ? { kind: draft.kind } : {}),
-        ...kindFields(draft),
-      });
-      if (!parsed.success) return check(parsed.error.issues);
-      creation.mutate({ listId: list.id, item: parsed.data });
-      if (another) onSaved();
-      else onClose();
-      return;
-    }
-    const parsed = updateItemSchema.safeParse(changesFrom(original ?? item, before, draft));
-    if (!parsed.success) return check(parsed.error.issues);
-    update.mutate(
-      { listId: list.id, itemId: item.id, changes: parsed.data },
-      {
-        onSuccess: onClose,
-        onError: (error) => {
-          if (error instanceof TastikApiError && error.body.error === "item_changed") {
-            onChangedElsewhere();
-          }
+  const form = useForm({
+    defaultValues: before,
+    validators: {
+      onSubmit: ({ value }) =>
+        fieldErrors(item === undefined ? newItem(list, value) : changes(item, value)),
+    },
+    onSubmit: ({ value }) => {
+      if (item === undefined) {
+        const parsed = newItem(list, value);
+        if (!parsed.success) return;
+        creation.mutate({ listId: list.id, item: { id: newId(), ...parsed.data } });
+        if (another) onSaved();
+        else onClose();
+        return;
+      }
+      const parsed = changes(item, value);
+      if (!parsed.success) return;
+      update.mutate(
+        { listId: list.id, itemId: item.id, changes: parsed.data },
+        {
+          onSuccess: onClose,
+          onError: (error) => {
+            if (error instanceof TastikApiError && error.body.error === "item_changed") {
+              onChangedElsewhere();
+            }
+          },
         },
-      },
-    );
-  }
+      );
+    },
+  });
+  const kind = useStore(form.store, (state) => state.values.kind);
+  const invalidNumber = useStore(form.store, (state) =>
+    kind === "stepper" || kind === "calculator"
+      ? numberFields[kind].some((field) => hasError(state.fieldMeta[field]))
+      : false,
+  );
 
   return (
-    <form ref={form} noValidate onSubmit={save} className="grid gap-5">
+    <form
+      ref={formElement}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.handleSubmit();
+      }}
+      className="grid gap-5"
+    >
       {changedElsewhere ? (
         <p role="alert" className="text-sm text-destructive">
           {t("list.itemChanged")}
         </p>
       ) : null}
-      <Field data-invalid={problems.name || undefined}>
-        <FieldLabel htmlFor="item-name">{t("editItem.name")}</FieldLabel>
-        <Input
-          id="item-name"
-          ref={(element: HTMLInputElement | null) => element?.focus()}
-          value={draft.name}
-          onChange={(event) => edit({ name: event.currentTarget.value })}
-          aria-invalid={problems.name || undefined}
-          autoComplete="off"
-        />
-        {problems.name ? <FieldError>{t("lists.invalidName")}</FieldError> : null}
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="item-notes">{t("editItem.notes")}</FieldLabel>
-        <Textarea
-          id="item-notes"
-          className="rounded-lg"
-          value={draft.notes}
-          maxLength={limits.notesLength}
-          onChange={(event) => edit({ notes: event.currentTarget.value })}
-        />
-      </Field>
-      <Field data-invalid={problems.url || undefined}>
-        <FieldLabel htmlFor="item-link">{t("editItem.link")}</FieldLabel>
-        <Input
-          id="item-link"
-          type="url"
-          inputMode="url"
-          placeholder="https://"
-          value={draft.url}
-          onChange={(event) => edit({ url: event.currentTarget.value })}
-          aria-invalid={problems.url || undefined}
-          autoComplete="off"
-        />
-        {problems.url ? <FieldError>{t("editItem.invalidUrl")}</FieldError> : null}
-      </Field>
+      <form.Field name="name">
+        {(field) => {
+          const invalid = hasError(field.state.meta);
+          return (
+            <Field data-invalid={invalid || undefined}>
+              <FieldLabel htmlFor="item-name">{t("editItem.name")}</FieldLabel>
+              <Input
+                id="item-name"
+                ref={(element: HTMLInputElement | null) => element?.focus()}
+                name={field.name}
+                value={field.state.value}
+                onChange={(event) => field.handleChange(event.currentTarget.value)}
+                onBlur={field.handleBlur}
+                aria-invalid={invalid || undefined}
+                aria-describedby={invalid ? "item-name-error" : undefined}
+                autoComplete="off"
+              />
+              {invalid ? (
+                <FieldError id="item-name-error">{t("lists.invalidName")}</FieldError>
+              ) : null}
+            </Field>
+          );
+        }}
+      </form.Field>
+      <form.Field name="notes">
+        {(field) => (
+          <Field>
+            <FieldLabel htmlFor="item-notes">{t("editItem.notes")}</FieldLabel>
+            <Textarea
+              id="item-notes"
+              className="rounded-lg"
+              name={field.name}
+              value={field.state.value}
+              maxLength={limits.notesLength}
+              onChange={(event) => field.handleChange(event.currentTarget.value)}
+              onBlur={field.handleBlur}
+            />
+          </Field>
+        )}
+      </form.Field>
+      <form.Field name="url">
+        {(field) => {
+          const invalid = hasError(field.state.meta);
+          return (
+            <Field data-invalid={invalid || undefined}>
+              <FieldLabel htmlFor="item-link">{t("editItem.link")}</FieldLabel>
+              <Input
+                id="item-link"
+                type="url"
+                inputMode="url"
+                placeholder="https://"
+                name={field.name}
+                value={field.state.value}
+                onChange={(event) => field.handleChange(event.currentTarget.value)}
+                onBlur={field.handleBlur}
+                aria-invalid={invalid || undefined}
+                aria-describedby={invalid ? "item-link-error" : undefined}
+                autoComplete="off"
+              />
+              {invalid ? (
+                <FieldError id="item-link-error">{t("editItem.invalidUrl")}</FieldError>
+              ) : null}
+            </Field>
+          );
+        }}
+      </form.Field>
       <div className="grid gap-2">
         <span className="text-sm font-medium">{t("editItem.tag")}</span>
         <NewTagField
           listId={list.id}
           picker={
-            <MenuSelect
-              label={t("editItem.tag")}
-              value={draft.tagId ?? noTag}
-              options={[
-                { value: noTag, label: t("tags.none") },
-                ...list.tags.map((tag) => ({ value: tag.id, label: tag.name })),
-              ]}
-              onValueChange={(tagId) => edit({ tagId: tagId === noTag ? null : tagId })}
-            />
+            <form.Field name="tagId">
+              {(field) => (
+                <MenuSelect
+                  label={t("editItem.tag")}
+                  value={field.state.value ?? noTag}
+                  options={[
+                    { value: noTag, label: t("tags.none") },
+                    ...list.tags.map((tag) => ({ value: tag.id, label: tag.name })),
+                  ]}
+                  onValueChange={(chosen) => field.handleChange(chosen === noTag ? null : chosen)}
+                />
+              )}
+            </form.Field>
           }
-          onCreated={(tagId) => edit({ tagId })}
-          onFailed={(tagId) =>
-            setDraft((current) =>
-              current.tagId === tagId ? { ...current, tagId: before.tagId } : current,
-            )
+          onCreated={(created) => form.setFieldValue("tagId", created)}
+          onFailed={(failed) =>
+            form.setFieldValue("tagId", (current) => (current === failed ? before.tagId : current))
           }
         />
       </div>
       {list.kind === "multi" ? (
-        <RadioChoice
-          label={t("list.itemKind")}
-          value={draft.kind}
-          options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
-          onValueChange={(kind) => edit({ kind })}
-        />
+        <form.Field name="kind">
+          {(field) => (
+            <RadioChoice
+              label={t("list.itemKind")}
+              value={field.state.value}
+              options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
+              onValueChange={field.handleChange}
+            />
+          )}
+        </form.Field>
       ) : null}
-      {draft.kind === "stepper" ? (
+      {kind === "stepper" ? (
         <div className="flex flex-wrap gap-4">
-          <NumberField
-            label={t("editItem.count")}
-            value={draft.count}
-            locale={locale}
-            min={0}
-            max={limits.count}
-            invalid={problems.number}
-            onValueChange={(count) => edit({ count })}
-          />
-          <NumberField
-            label={t("editItem.step")}
-            value={draft.step}
-            locale={locale}
-            min={0}
-            max={limits.step}
-            invalid={problems.number}
-            onValueChange={(step) => edit({ step })}
-          />
+          <form.Field name="count">
+            {(field) => (
+              <NumberField
+                label={t("editItem.count")}
+                value={field.state.value}
+                locale={locale}
+                min={0}
+                max={limits.count}
+                invalid={hasError(field.state.meta)}
+                onValueChange={field.handleChange}
+              />
+            )}
+          </form.Field>
+          <form.Field name="step">
+            {(field) => (
+              <NumberField
+                label={t("editItem.step")}
+                value={field.state.value}
+                locale={locale}
+                min={0}
+                max={limits.step}
+                invalid={hasError(field.state.meta)}
+                onValueChange={field.handleChange}
+              />
+            )}
+          </form.Field>
         </div>
       ) : null}
-      {draft.kind === "calculator" ? (
-        <NumberField
-          label={t("list.amountField")}
-          value={draft.amount}
-          locale={locale}
-          min={-limits.amount}
-          max={limits.amount}
-          invalid={problems.number}
-          onValueChange={(amount) => edit({ amount })}
-        />
+      {kind === "calculator" ? (
+        <form.Field name="amount">
+          {(field) => (
+            <NumberField
+              label={t("list.amountField")}
+              value={field.state.value}
+              locale={locale}
+              min={-limits.amount}
+              max={limits.amount}
+              invalid={hasError(field.state.meta)}
+              onValueChange={field.handleChange}
+            />
+          )}
+        </form.Field>
       ) : null}
-      {problems.number ? (
+      {invalidNumber ? (
         <p role="alert" className="text-sm text-destructive">
           {t("error.invalidNumber")}
         </p>
       ) : null}
-      {draft.kind === "kanban" ? (
-        <RadioChoice
-          label={t("editItem.stage")}
-          value={draft.stage}
-          options={stages.map((value) => ({ value, label: t(`try.stage.${value}`) }))}
-          onValueChange={(stage) => edit({ stage })}
-        />
+      {kind === "kanban" ? (
+        <form.Field name="stage">
+          {(field) => (
+            <RadioChoice
+              label={t("editItem.stage")}
+              value={field.state.value}
+              options={stages.map((value) => ({ value, label: t(`try.stage.${value}`) }))}
+              onValueChange={field.handleChange}
+            />
+          )}
+        </form.Field>
       ) : null}
       {item === undefined ? null : (
         <ItemAttachments list={list} itemId={item.id} files={files} dropping={dropping} />

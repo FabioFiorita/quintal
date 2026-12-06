@@ -75,6 +75,21 @@
       }
     },
     {
+      "files": ["apps/*/web/src/**/*.tsx", "packages/*/src/web/**/*.tsx"],
+      "excludeFiles": [
+        "**/*.spec.tsx",
+        "apps/tastik/web/src/features/account/**",
+        "apps/tastik/web/src/features/sharing/members.tsx",
+        "packages/auth/src/web/password-reset.tsx",
+        "packages/auth/src/web/sign-in.tsx",
+        "packages/auth/src/web/sign-up.tsx",
+        "packages/onboarding/src/web/onboarding-flow.tsx"
+      ],
+      "rules": {
+        "product-rules/web-forms-use-tanstack-form": "error"
+      }
+    },
+    {
       "files": ["apps/*/web/src/**/*.tsx"],
       "excludeFiles": ["apps/*/web/src/ui/dialog.tsx", "apps/*/web/src/ui/menu.tsx"],
       "rules": {
