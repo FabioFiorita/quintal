@@ -397,6 +397,7 @@ export function MedicineFields({
   newId,
   today,
   autoFocus = false,
+  afterName,
   afterForm,
   afterSchedules,
 }: {
@@ -406,6 +407,7 @@ export function MedicineFields({
   newId: () => string;
   today: string;
   autoFocus?: boolean;
+  afterName?: ReactNode;
   afterForm?: ReactNode;
   afterSchedules?: ReactNode;
 }) {
@@ -421,6 +423,7 @@ export function MedicineFields({
         error={problem("name")}
         autoFocus={autoFocus}
       />
+      {afterName}
       <View className="gap-1.5">
         <Text variant="label">{t("medicineForm.form")}</Text>
         <Choice
@@ -516,6 +519,7 @@ export function NewMedicineFields({
   newId,
   today,
   autoFocus = false,
+  afterName,
 }: {
   draft: NewMedicineDraft;
   problem: ProblemText;
@@ -523,6 +527,7 @@ export function NewMedicineFields({
   newId: () => string;
   today: string;
   autoFocus?: boolean;
+  afterName?: ReactNode;
 }) {
   return (
     <MedicineFields
@@ -532,6 +537,7 @@ export function NewMedicineFields({
       newId={newId}
       today={today}
       autoFocus={autoFocus}
+      afterName={afterName}
       afterForm={
         <StockField
           value={draft.stock}

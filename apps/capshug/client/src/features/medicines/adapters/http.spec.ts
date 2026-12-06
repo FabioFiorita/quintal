@@ -10,7 +10,7 @@ import { testCapshugReminders } from "../../reminders/adapters/testing.ts";
 import { testCapshugReports } from "../../reports/adapters/testing.ts";
 import { createCapshugClient } from "./http.ts";
 import type { CapshugClientSources } from "./local.ts";
-import { asNeeded, rejectsWith, testCapshugMedicines } from "./testing.ts";
+import { asNeeded, rejectsWith, testCapshugCatalog, testCapshugMedicines } from "./testing.ts";
 
 const url = "http://capshug.test";
 let server: Awaited<ReturnType<typeof createTestApp>>;
@@ -55,6 +55,11 @@ testCapshugDrafts("HTTP client with local D1", async (next) => ({
 testCapshugReports("HTTP client with local D1", fresh);
 testCapshugAchievements("HTTP client with local D1", fresh);
 testCapshugReminders("HTTP client with local D1", fresh);
+testCapshugCatalog("HTTP client with local D1", async (entries) => {
+  const client = await fresh(realSources());
+  server.catalog.entries = [...entries];
+  return client;
+});
 
 function realSources(): CapshugClientSources {
   return {

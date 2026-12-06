@@ -32,10 +32,10 @@ function nextNameAfter(startOfName: string) {
   return `${startOfName.slice(0, -1)}${String.fromCharCode(startOfName.charCodeAt(startOfName.length - 1) + 1)}`;
 }
 
-function namedFrom(startOfName: string) {
+function namedFrom(start: string) {
   return and(
-    gte(anvisaMedicines.normalizedName, startOfName),
-    lt(anvisaMedicines.normalizedName, nextNameAfter(startOfName)),
+    gte(anvisaMedicines.normalizedName, start),
+    lt(anvisaMedicines.normalizedName, nextNameAfter(start)),
   );
 }
 
@@ -113,6 +113,18 @@ export function anvisaCatalogStore(binding: D1Database) {
         .orderBy(asc(anvisaMedicines.normalizedName), asc(anvisaMedicines.registrationNumber))
         .limit(1);
       return found ?? null;
+    },
+    async firstOfEachNameFrom(start: string, limit: number): Promise<AnvisaMedicine[]> {
+      return db
+        .select({
+          ...medicineColumns,
+          registrationNumber: sql<string>`min(${anvisaMedicines.registrationNumber})`,
+        })
+        .from(anvisaMedicines)
+        .where(namedFrom(start))
+        .groupBy(anvisaMedicines.normalizedName)
+        .orderBy(asc(anvisaMedicines.normalizedName))
+        .limit(limit);
     },
     async startsAnotherIngredient(startOfName: string, activeIngredient: string) {
       const [other] = await db

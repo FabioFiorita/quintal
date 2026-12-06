@@ -886,6 +886,31 @@ export async function matchCatalog<Draft extends DraftToMatch>(
   );
 }
 
+export interface CatalogFits {
+  readonly nameLength: number;
+  readonly ingredientLength: number;
+}
+
+export async function suggestCatalogMedicines(
+  catalog: MedicineCatalog,
+  typed: string,
+  fits: CatalogFits,
+) {
+  const found = await catalog.suggest(typed);
+  return {
+    medicines: found
+      .filter(({ name }) => name.length <= fits.nameLength)
+      .map(({ name, activeIngredient, catalogCode }) => ({
+        name,
+        activeIngredient:
+          activeIngredient === "" || activeIngredient.length > fits.ingredientLength
+            ? null
+            : activeIngredient,
+        catalogCode,
+      })),
+  };
+}
+
 export async function readMedicineInfo(
   context: MedicinesContext,
   catalog: MedicineCatalog,

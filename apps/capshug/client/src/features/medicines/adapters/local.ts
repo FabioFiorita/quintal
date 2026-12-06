@@ -1,4 +1,6 @@
 import {
+  catalogMedicinesSchema,
+  catalogSearchSchema,
   achievementsSchema,
   alarmCoverageSchema,
   badgeTargets,
@@ -71,6 +73,7 @@ import {
 import {
   archiveMedicine,
   awardAchievements,
+  catalogSample,
   createDosesContext,
   createLocalCatalog,
   createMedicine,
@@ -91,6 +94,7 @@ import {
   readHistory,
   readMedicineActivity,
   readMedicineInfo,
+  suggestCatalogMedicines,
   readReport,
   readReportPdf,
   readToday,
@@ -111,6 +115,7 @@ import {
   updateMedicine,
   updateReminderPreferences,
   type AchievementStore,
+  type CatalogEntry,
   type DoseChanges,
   type DoseRecord,
   type DoseStore,
@@ -157,7 +162,9 @@ export interface LocalCapshugClientOptions
     Partial<Omit<CapshugClientSources, "newId">>,
     Pick<CapshugClientSources, "newId">,
     LocalAccountOptions,
-    LocalSubscriptionOptions {}
+    LocalSubscriptionOptions {
+  readonly catalog?: readonly CatalogEntry[];
+}
 
 type Operation = keyof CapshugClient;
 
@@ -780,7 +787,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
   } = inMemoryDatabase(newId);
   const devicesContext = { reminders: deviceStore, accountId: localAccountId, now };
   const drafts = localDraftModel(now);
-  const catalog = createLocalCatalog();
+  const catalog = createLocalCatalog(options.catalog ?? catalogSample);
   const context = createDosesContext({
     store: medicineStore,
     doses: doseStore,
@@ -853,6 +860,16 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       return checked(
         medicineInfoSchema,
         await refusing(() => readMedicineInfo(context, catalog.catalog, medicineId)),
+      );
+    },
+    async catalogMedicines(name: string, signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("catalogMedicines");
+      const search = parse(catalogSearchSchema, { name });
+      stopIfAborted(signal);
+      return checked(
+        catalogMedicinesSchema,
+        await suggestCatalogMedicines(catalog.catalog, search.name, limits),
       );
     },
     async medicineActivity(medicineId: string, signal?: AbortSignal) {

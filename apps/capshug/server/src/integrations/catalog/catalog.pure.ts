@@ -8,9 +8,14 @@ export interface Leaflet {
   readonly activeIngredient: string | null;
 }
 
+export interface CatalogMedicine extends CatalogMatch {
+  readonly name: string;
+}
+
 export interface MedicineCatalog {
   match(name: string): Promise<CatalogMatch | null>;
   leaflet(catalogCode: string): Promise<Leaflet | null>;
+  suggest(typed: string): Promise<CatalogMedicine[]>;
 }
 
 const anvisaRegistration = /^\d{9}(?:\d{4})?$/;
@@ -43,4 +48,26 @@ export function nameSearch(query: string): NameSearch {
     names,
     startOfName: nameWords.length === 0 ? null : `${nameWords.join(" ")} `,
   };
+}
+
+export const suggestionsGiven = 6;
+const shortestSuggestedStart = 2;
+
+export function suggestedStart(typed: string) {
+  const start = catalogKey(typed);
+  return start.length < shortestSuggestedStart ? null : start;
+}
+
+const joiningWords = new Set(["com", "da", "das", "de", "do", "dos", "e", "em", "para"]);
+
+export function readableName(name: string) {
+  if (name !== name.toLocaleUpperCase("pt-BR")) return name;
+  const words = name.toLocaleLowerCase("pt-BR").split(" ");
+  return words
+    .map((word, index) => {
+      if (/\d/.test(word)) return word.toLocaleUpperCase("pt-BR");
+      if (index > 0 && index < words.length - 1 && joiningWords.has(word)) return word;
+      return word.replace(/\p{L}/u, (letter) => letter.toLocaleUpperCase("pt-BR"));
+    })
+    .join(" ");
 }

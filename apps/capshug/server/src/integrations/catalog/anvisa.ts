@@ -2,6 +2,9 @@ import {
   anvisaLeafletUrl,
   isAnvisaRegistration,
   nameSearch,
+  readableName,
+  suggestedStart,
+  suggestionsGiven,
   type MedicineCatalog,
 } from "./catalog.pure.ts";
 import type { AnvisaCatalogStore } from "./store.ts";
@@ -32,6 +35,16 @@ export function anvisaCatalog(store: AnvisaCatalogStore): MedicineCatalog {
         leafletUrl: anvisaLeafletUrl(catalogCode),
         activeIngredient: stored?.activeIngredient ?? null,
       };
+    },
+    async suggest(typed) {
+      const start = suggestedStart(typed);
+      if (start === null) return [];
+      const found = await store.firstOfEachNameFrom(start, suggestionsGiven);
+      return found.map((medicine) => ({
+        name: readableName(medicine.name),
+        activeIngredient: medicine.activeIngredient,
+        catalogCode: medicine.registrationNumber,
+      }));
     },
   };
 }
