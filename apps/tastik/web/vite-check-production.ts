@@ -11,10 +11,7 @@ const analyticsAndErrorsInThePage = [
 ];
 const localPurchases = resolveAll(["./src/integrations/purchases/local.ts"]);
 const localSpeech = resolveEntries(["@quintal/integrations/speech/local"]);
-const postHog = resolveAll([
-  "./src/integrations/analytics/posthog.ts",
-  "./src/integrations/error-reporting/posthog.ts",
-]);
+const postHog = resolveEntries(["@quintal/integrations/web/posthog"]);
 const localClients = resolveEntries(["@tastik/client/local", "@quintal/auth/client/local"]);
 
 interface RenderedChunk {

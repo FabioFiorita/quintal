@@ -1,10 +1,6 @@
 import { ErrorState, useReportOnce } from "@quintal/ui/mobile";
 import type { ErrorReporting } from "./error-reporting.ts";
 
-/**
- * The screen a phone app shows when a screen crashes: it reports the error once, names it
- * only in builds that pass errorDetail (development and preview), and offers Try again.
- */
 export function UnexpectedErrorScreen({
   error,
   retry,

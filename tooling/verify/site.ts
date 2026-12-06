@@ -62,10 +62,6 @@ export class VerifySite extends VerifyCli {
     await Promise.all([
       copyFile(join(site, "wrangler.jsonc"), join(run.directory, "wrangler.jsonc")),
       copyFile(join(site, "astro.config.ts"), join(run.directory, "astro.config.ts")),
-      copyFile(
-        join(site, "vite-check-production.ts"),
-        join(run.directory, "vite-check-production.ts"),
-      ),
       copyFile(join(site, "tsconfig.json"), join(run.directory, "tsconfig.json")),
       cp(join(site, "src"), join(run.directory, "src"), { recursive: true }),
       ...packages.map((name) =>

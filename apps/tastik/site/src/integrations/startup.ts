@@ -1,6 +1,7 @@
 import { sitePages } from "@tastik/i18n/site";
 import { locales } from "@tastik/i18n/locales";
-import type { Analytics } from "./analytics/events.ts";
+import { reportUncaughtPageErrors } from "@quintal/integrations/web/uncaught-errors";
+import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
 import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
 
 interface Integrations {
@@ -26,13 +27,11 @@ async function start(): Promise<Integrations> {
     return { analytics: analytics.analytics, reporting: errors.reporting };
   }
   if (key === "") throw new Error("Set PUBLIC_POSTHOG_KEY when building the site for release.");
-  const [{ createPostHogAnalytics }, { createPostHogErrorReporting }] = await Promise.all([
-    import("./analytics/posthog.ts"),
-    import("./error-reporting/posthog.ts"),
-  ]);
+  const { createPostHogAnalytics, createPostHogErrorReporting } =
+    await import("@quintal/integrations/web/posthog");
   return {
-    analytics: createPostHogAnalytics(key),
-    reporting: createPostHogErrorReporting(key),
+    analytics: createPostHogAnalytics(createAnalytics, key, eventSchemas),
+    reporting: createPostHogErrorReporting(key, errorContextSchema),
   };
 }
 
@@ -55,11 +54,8 @@ export function watchPage() {
   const page = sitePages.find((name) => name === document.body.dataset["page"]);
   const locale = locales.find((name) => name === document.documentElement.lang);
   if (!page) return;
-  window.addEventListener("error", (event) =>
-    errorReporting.report(event.error ?? event.message, { where: "page", page }),
-  );
-  window.addEventListener("unhandledrejection", (event) =>
-    errorReporting.report(event.reason, { where: "promise", page }),
+  reportUncaughtPageErrors((error, from) =>
+    errorReporting.report(error, { where: from === "error" ? "page" : "promise", page }),
   );
   if (locale) analytics.pageViewed({ page, locale });
 }

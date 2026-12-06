@@ -6,7 +6,7 @@ export interface Capture {
   properties: Record<string, unknown>;
 }
 
-const endpoint = "**/__tastik_posthog/**";
+const endpoint = "**/__posthog/**";
 const requests = new WeakMap<Page, Capture[]>();
 
 declare module "vitest/browser" {

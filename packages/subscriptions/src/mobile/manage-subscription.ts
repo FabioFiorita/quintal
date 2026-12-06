@@ -8,7 +8,6 @@ export interface ManageSubscriptionWords extends SubscriptionStatusWords {
   keepsRenewing: string;
 }
 
-/** What Account shows about the subscription, and where Manage subscription opens. */
 export function manageSubscription({
   subscription,
   management,

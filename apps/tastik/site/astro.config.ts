@@ -1,7 +1,7 @@
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
-import { checkProductionBuild } from "./vite-check-production.ts";
+import { checkSiteProductionBuild } from "@quintal/integrations/build/check-site-production";
 
 export default defineConfig({
   site: "https://tastik.fabiofiorita.com",
@@ -10,5 +10,13 @@ export default defineConfig({
   build: { format: "file" },
   devToolbar: { enabled: false },
   integrations: [react()],
-  vite: { plugins: [tailwindcss(), checkProductionBuild()] },
+  vite: {
+    plugins: [
+      tailwindcss(),
+      checkSiteProductionBuild({
+        integrationsVariable: "PUBLIC_TASTIK_INTEGRATIONS",
+        localModules: [new URL("./src/integrations/analytics/local.ts", import.meta.url)],
+      }),
+    ],
+  },
 });

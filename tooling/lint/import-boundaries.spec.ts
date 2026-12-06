@@ -32,10 +32,21 @@ const rejected = {
     'export { Button } from "@quintal/ui/shadcn/button";',
     "Use the phone parts from @quintal/ui/mobile",
   ],
-  "web/src/features/posthog.ts": ['import "posthog-js/no-external";', "analytics/posthog.ts"],
+  "web/src/features/posthog.ts": [
+    'import "posthog-js/no-external";',
+    "packages/integrations/src/web/posthog.ts",
+  ],
   "site/src/integrations/startup.ts": [
     'import "posthog-js/no-external";',
-    "error-reporting/posthog.ts",
+    "@quintal/integrations/web/posthog",
+  ],
+  "web/src/integrations/analytics/posthog.ts": [
+    'import "posthog-js/no-external";',
+    "packages/integrations/src/web/posthog.ts",
+  ],
+  "site/src/integrations/error-reporting/posthog.ts": [
+    'import "posthog-js/no-external";',
+    "packages/integrations/src/web/posthog.ts",
   ],
   "mobile/src/features/posthog.ts": [
     'import "posthog-react-native";',
@@ -392,9 +403,6 @@ const accepted = {
   "mobile/src/ui/drag.tsx": 'import "react-native-reorderable-list";',
   "mobile/src/ui/charts.tsx": 'import "react-native-svg";',
   "mobile/src/ui/date-time-fields.tsx": 'import "@react-native-community/datetimepicker";',
-  "web/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',
-  "site/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',
-  "site/src/integrations/error-reporting/posthog.ts": 'import "posthog-js/no-external";',
   "web/src/integrations/purchases/revenuecat.ts": 'import "@revenuecat/purchases-js";',
   "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
   "mobile/src/integrations/photo-picker/expo.ts": 'import "expo-image-picker";',
@@ -581,6 +589,23 @@ test("only the shared phone store review module and its spec may import expo-sto
       "unix",
       "packages/integrations/src/review/mobile.ts",
       "packages/integrations/src/review/mobile.spec.ts",
+    ],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
+test("only the shared browser PostHog module and its spec may import PostHog's browser SDK", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [
+      oxlint,
+      "--format",
+      "unix",
+      "packages/integrations/src/web/posthog.ts",
+      "packages/integrations/src/web/posthog.spec.ts",
     ],
     { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
   );

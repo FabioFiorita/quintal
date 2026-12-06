@@ -4,7 +4,6 @@ import type { PaywallEvents, PlanChoice, Purchases } from "./purchases.ts";
 
 export type LocalOutcome = "bought" | "cancelled" | "failed";
 
-/** The product's words for the stand-in paywall: each plan with its price, and restore. */
 export interface LocalPaywallLabels {
   yearly: string;
   monthly: string;

@@ -2,7 +2,6 @@ import { playwright } from "@vitest/browser-playwright";
 import { defineConfig, mergeConfig } from "vitest/config";
 import shared from "../../../tooling/vitest.shared.ts";
 import web from "./vite.config.ts";
-import { posthogTransport } from "./vitest-posthog-transport.ts";
 import { revenueCatTestStore } from "./vitest-revenuecat-store.ts";
 
 export default mergeConfig(
@@ -12,14 +11,10 @@ export default mergeConfig(
     defineConfig({
       base: "/",
       test: {
-        include: [
-          "src/**/*.spec.tsx",
-          "src/integrations/**/posthog.spec.ts",
-          "src/integrations/**/revenuecat.spec.ts",
-        ],
+        include: ["src/**/*.spec.tsx", "src/integrations/**/revenuecat.spec.ts"],
         maxWorkers: 1,
         browser: {
-          commands: { ...posthogTransport, ...revenueCatTestStore },
+          commands: revenueCatTestStore,
           enabled: true,
           headless: true,
           provider: playwright(),

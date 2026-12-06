@@ -34,11 +34,11 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/{web,site}/src/integrations/{analytics,error-reporting}/posthog.ts" },
+    unless: { files: "packages/integrations/src/web/posthog{,.spec}.ts" },
     mode: "deny",
     modules: /^posthog-js(?:\/|$)/,
     message:
-      "Only src/integrations/analytics/posthog.ts and src/integrations/error-reporting/posthog.ts may import the PostHog SDK.",
+      "Only packages/integrations/src/web/posthog.ts imports PostHog's browser SDK, so the web apps and sites send the same privacy-filtered events and errors. A web app or site passes its key, event schemas and error context to createPostHogAnalytics and createPostHogErrorReporting from @quintal/integrations/web/posthog.",
   },
   {
     files: "**/*",
