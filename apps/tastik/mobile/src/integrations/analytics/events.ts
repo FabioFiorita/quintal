@@ -14,13 +14,14 @@ export const screens = [
   "edit-item",
   "new-item",
   "tags",
+  "members",
   "account",
   "onboarding",
   "paywall",
 ] as const;
 export type ScreenName = (typeof screens)[number];
 
-const planPeriods = ["yearly", "weekly"] as const;
+const planPeriods = ["yearly", "monthly"] as const;
 
 export const eventSchemas = {
   screen_viewed: z.object({ screen: z.enum(screens), locale: z.enum(locales) }),

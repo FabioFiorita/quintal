@@ -11,6 +11,7 @@ import { problemMessage } from "../features/account/problems.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
+import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
@@ -79,6 +80,14 @@ function Navigator() {
               options={{ title: t("signIn.title") }}
               listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
             />
+            <Stack.Screen
+              name="forgot-password"
+              options={{ title: t("forgot.title"), headerLargeTitle: false }}
+            />
+            <Stack.Screen
+              name="two-step-code"
+              options={{ title: t("twoStep.title"), headerLargeTitle: false }}
+            />
           </Stack.Protected>
           <Stack.Protected guard={confirmsEmail} redirectTo={firstScreen}>
             <Stack.Screen
@@ -104,7 +113,10 @@ function Navigator() {
             />
           </Stack.Protected>
           <Stack.Protected guard={reads} redirectTo={firstScreen}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("today.title") }} />
+            <Stack.Screen
+              name="(tabs)"
+              options={{ headerShown: false, gestureEnabled: false, title: t("today.title") }}
+            />
             <Stack.Screen
               name="doses/[doseId]/taken"
               options={sheet(t("tookIt.title"))}
@@ -112,15 +124,7 @@ function Navigator() {
             />
             <Stack.Screen
               name="medicines/add"
-              options={sheet(t("medicineForm.newTitle"))}
-              listeners={{ focus: () => analytics.screenViewed({ screen: "ai-add", locale }) }}
-            />
-            <Stack.Screen
-              name="medicines/new"
-              options={sheet(t("medicineForm.newTitle"))}
-              listeners={{
-                focus: () => analytics.screenViewed({ screen: "add-medicine", locale }),
-              }}
+              options={{ ...sheet(t("medicineForm.newTitle")), headerShown: false }}
             />
             <Stack.Screen
               name="medicines/[medicineId]/edit"
@@ -167,27 +171,9 @@ function Navigator() {
           <Stack.Protected guard={ready} redirectTo={firstScreen}>
             <Stack.Screen
               name="account"
-              options={sheet(t("account.title"))}
-              listeners={{ focus: () => analytics.screenViewed({ screen: "account", locale }) }}
-            />
-            <Stack.Screen
-              name="archived-medicines"
-              options={sheet(t("archived.title"))}
-              listeners={{
-                focus: () => analytics.screenViewed({ screen: "archived-medicines", locale }),
-              }}
+              options={{ ...sheet(t("account.title")), headerShown: false }}
             />
           </Stack.Protected>
-          <Stack.Screen
-            name="privacy"
-            options={sheet(t("privacy.title"))}
-            listeners={{ focus: () => analytics.screenViewed({ screen: "privacy", locale }) }}
-          />
-          <Stack.Screen
-            name="terms"
-            options={sheet(t("terms.title"))}
-            listeners={{ focus: () => analytics.screenViewed({ screen: "terms", locale }) }}
-          />
         </Stack>
       )}
     </EntryGate>
@@ -217,6 +203,7 @@ export default function RootLayout() {
   return (
     <Providers>
       <AskForReview />
+      <RecordDosesTaken />
       <Suspense fallback={<Starting />}>
         <Navigator />
       </Suspense>

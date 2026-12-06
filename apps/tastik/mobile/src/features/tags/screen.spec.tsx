@@ -25,4 +25,32 @@ describe("the tags screen on the phone", () => {
       .poll(async () => (await client.getList(list?.id ?? "")).tags.map((tag) => tag.name))
       .toEqual(["House"]);
   });
+
+  test("adds a tag from one row, its field named by a placeholder and its button an arrow", async () => {
+    const { client } = await show(
+      <FirstList screen={(listId) => <TagsScreen listId={listId} />} />,
+      { lists: [{ name: "Chores", kind: "simple" }] },
+    );
+    const field = page.getByRole("textbox", { name: "New tag" });
+    await expect.element(field).toHaveAttribute("placeholder", "New tag");
+    expect(page.getByText("New tag").query()).toBeNull();
+    expect(page.getByText("Add tag").query()).toBeNull();
+    await field.fill("Garden");
+    await page.getByRole("button", { name: "Add tag" }).click();
+    await expect.element(page.getByRole("button", { name: "Garden" })).toBeVisible();
+    await expect.element(field).toHaveValue("");
+    const [list] = await client.listLists();
+    expect((await client.getList(list?.id ?? "")).tags.map((tag) => tag.name)).toEqual(["Garden"]);
+  });
+
+  test("speaks Brazilian Portuguese", async () => {
+    await show(<FirstList screen={(listId) => <TagsScreen listId={listId} />} />, {
+      lists: [{ name: "Tarefas", kind: "simple" }],
+      locale: "pt-BR",
+    });
+    await expect
+      .element(page.getByRole("textbox", { name: "Nova etiqueta" }))
+      .toHaveAttribute("placeholder", "Nova etiqueta");
+    await expect.element(page.getByRole("button", { name: "Adicionar etiqueta" })).toBeVisible();
+  });
 });

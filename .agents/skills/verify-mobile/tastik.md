@@ -34,3 +34,7 @@ change to native modules or `app.config.ts` needs a new build. Run both from `ap
 secret expo -- eas build --platform ios --profile preview --non-interactive --no-wait
 secret expo -- pnpm update:preview --message "What changed"
 ```
+
+`update:preview` runs `tooling/release/ota.ts`. It refuses to publish when the code's
+native fingerprint differs from the latest iOS preview build's, since the update would
+reach no phone; make a new build first.

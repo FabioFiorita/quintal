@@ -1,16 +1,23 @@
 import { useCreateMedicine, useIsOffline, useNewId } from "@capshug/client";
-import { useRouter } from "expo-router";
+import type { CatalogMedicine } from "@capshug/contracts";
 import { useState } from "react";
 import { Button, FormScreen, OfflineNote, Text, useLanguage, useToday } from "../../ui/index.ts";
-import { createInput, newMedicineDraft, type Problems } from "../medicine-form/draft.ts";
+import {
+  createInput,
+  newMedicineDraft,
+  withCatalogMatch,
+  type Problems,
+} from "../medicine-form/draft.ts";
 import { NewMedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { problemMessage } from "../medicines/problems.ts";
+import { useAddMedicineFlow } from "../ai-add/flow.tsx";
 import { useAskForReminders } from "../reminders/permission.ts";
+import { NameSuggestions } from "./name-suggestions.tsx";
 
 export function AddMedicineScreen() {
   const { t, locale } = useLanguage();
-  const router = useRouter();
+  const { close } = useAddMedicineFlow();
   const newId = useNewId();
   const today = useToday();
   const offline = useIsOffline();
@@ -21,7 +28,14 @@ export function AddMedicineScreen() {
   const [problems, setProblems] = useState<Problems>({});
   const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
+  const [picked, setPicked] = useState<CatalogMedicine | null>(null);
   const problem = problemText(t, locale, problems);
+  const chosen = picked?.name === draft.name ? picked : null;
+
+  function pick(medicine: CatalogMedicine) {
+    setPicked(medicine);
+    setDraft({ ...draft, name: medicine.name });
+  }
 
   function save() {
     const checked = createInput(draft, medicineId, today);
@@ -33,10 +47,11 @@ export function AddMedicineScreen() {
       return;
     }
     setProblems({});
-    createMedicine.mutate(checked.input, {
+    const input = withCatalogMatch(checked.input, chosen);
+    createMedicine.mutate(input, {
       onSuccess: () => {
-        router.back();
-        void askForReminders(checked.input.schedules);
+        close();
+        void askForReminders(input.schedules);
       },
       onError: (error) => setSaveProblem(problemMessage(t, error)),
     });
@@ -51,7 +66,7 @@ export function AddMedicineScreen() {
         onChange={setDraft}
         newId={newId}
         today={today}
-        autoFocus
+        afterName={<NameSuggestions typed={draft.name} chosen={chosen} onPick={pick} />}
       />
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
       <Button label={t("medicineForm.create")} disabled={createMedicine.isPending} onPress={save} />

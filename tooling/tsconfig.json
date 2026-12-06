@@ -8,6 +8,7 @@
     "checks/**/*.ts",
     "lint/**/*.ts",
     "migrations/**/*.ts",
+    "release/**/*.ts",
     "verify/**/*.ts",
     "../.agents/skills/*/cli.ts"
   ]

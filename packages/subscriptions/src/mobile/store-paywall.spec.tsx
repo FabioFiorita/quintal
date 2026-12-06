@@ -30,7 +30,7 @@ function StandInPaywall(events: StorePaywallEvents<string>) {
         accessibilityRole="button"
         accessibilityLabel="Fail"
         onPress={() => {
-          events.onPurchaseStarted("weekly");
+          events.onPurchaseStarted("monthly");
           events.onPurchaseFailed();
         }}
       >
@@ -56,7 +56,7 @@ function StandInPaywall(events: StorePaywallEvents<string>) {
 
 const { render } = useScreenRoot();
 
-function open({ identify = async () => {}, answers = [] as Subscription[] } = {}) {
+function open({ logIn = async () => {}, answers = [] as Subscription[] } = {}) {
   const recorded: unknown[] = [];
   let checks = 0;
   function Screen() {
@@ -69,7 +69,7 @@ function open({ identify = async () => {}, answers = [] as Subscription[] } = {}
     return (
       <StorePaywall
         account="account-one"
-        identify={identify}
+        logIn={logIn}
         Paywall={StandInPaywall}
         check={check}
         funnel={{
@@ -121,7 +121,7 @@ test("says when a purchase or a restore fails, and a restore asks the server aga
   await expect.element(page.getByRole("alert")).toHaveTextContent("Nothing was restored.");
   await page.getByRole("button", { name: "Restore", exact: true }).click();
   await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
-  expect(screen.recorded).toEqual([["started", "weekly"], ["restored"]]);
+  expect(screen.recorded).toEqual([["started", "monthly"], ["restored"]]);
 });
 
 test("Check again records the answer", async () => {
@@ -146,7 +146,7 @@ test("Check again records the answer", async () => {
 test("waits for the store to know the account, and offers a retry when it can't", async () => {
   let attempts = 0;
   open({
-    identify: async () => {
+    logIn: async () => {
       attempts += 1;
       if (attempts === 1) throw new Error("offline");
     },

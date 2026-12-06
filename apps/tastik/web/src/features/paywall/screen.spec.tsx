@@ -24,11 +24,11 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
   test("a new account starts on both plans priced as the site prices them, and opens the lists after buying", async () => {
     open("/", { subscribed: false });
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
-    await expect.element(page.getByText("$19.99 a year, first week free")).toBeVisible();
-    await expect.element(page.getByText("$0.99 a week")).toBeVisible();
+    await expect.element(page.getByText("$14.99 a year, first week free")).toBeVisible();
+    await expect.element(page.getByText("$2.99 a month")).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
-    await expect.element(yearly()).toHaveAccessibleDescription("$19.99 a year, first week free");
-    await expect.element(plan("a week")).toHaveAccessibleDescription("$0.99 a week");
+    await expect.element(yearly()).toHaveAccessibleDescription("$14.99 a year, first week free");
+    await expect.element(plan("a month")).toHaveAccessibleDescription("$2.99 a month");
     await yearly().click();
     await expect.element(heading()).toHaveTextContent("Your lists");
     await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
@@ -39,6 +39,17 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
       { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
       { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
     ]);
+  });
+
+  test("buying the monthly plan opens the lists, with no trial", async () => {
+    open("/", { subscribed: false });
+    await plan("a month").click();
+    await expect.element(heading()).toHaveTextContent("Your lists");
+    expect(state.purchases.read()).toEqual([{ user: "local-1", planId: "$rc_monthly" }]);
+    expect(state.analytics.read()).toContainEqual({
+      event: "purchase_completed",
+      properties: { period: "monthly", free_trial: false },
+    });
   });
 
   test("without a subscription, lists read but a change opens the paywall", async () => {
@@ -72,7 +83,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     open("/", { subscribed: false, lists: [{ name: "Packing", kind: "simple" }] });
     await page.getByRole("link", { name: "Subscribe" }).click();
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
-    await plan("a week").click();
+    await plan("a month").click();
     await expect.element(heading()).toHaveTextContent(sidebar ? "Packing" : "Your lists");
   });
 
@@ -83,7 +94,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     const listPath = state.router.router.state.location.search.next;
     expect(listPath).toMatch(/^\/lists\//);
-    await plan("a week").click();
+    await plan("a month").click();
     await expect.element(heading()).toHaveTextContent("Packing");
     expect(state.router.router.state.location.pathname).toBe(listPath);
   });
@@ -171,8 +182,8 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
   test("speaks Portuguese, in reais", async () => {
     open("/", { subscribed: false, locale: "pt-BR" });
     await expect.element(heading()).toHaveTextContent("Assine para guardar suas listas");
-    await expect.element(page.getByText("R$ 129,90 por ano, primeira semana grátis")).toBeVisible();
-    await expect.element(page.getByText("R$ 6,90 por semana")).toBeVisible();
+    await expect.element(page.getByText("R$ 59,90 por ano, primeira semana grátis")).toBeVisible();
+    await expect.element(page.getByText("R$ 14,90 por mês")).toBeVisible();
     await page
       .getByRole("listitem")
       .filter({ hasText: "por ano" })

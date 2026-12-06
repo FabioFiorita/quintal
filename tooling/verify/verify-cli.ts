@@ -101,6 +101,10 @@ export abstract class VerifyCli {
     return;
   }
 
+  protected async targetSpawned(_directory: string, _pid: number): Promise<void> {
+    return;
+  }
+
   protected targetCommands(): Record<string, VerifyCommand> {
     return {};
   }
@@ -212,6 +216,7 @@ export abstract class VerifyCli {
         await once(child, "spawn");
         pid = child.pid!;
         child.unref();
+        await this.targetSpawned(directory, pid);
         const healthy = await waitUntil(() => {
           if (child.exitCode !== null || child.signalCode !== null) {
             throw new Error("The target exited during startup.");

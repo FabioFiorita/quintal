@@ -43,7 +43,7 @@ export function ListMenu({
   }
   function goTo(path: Href) {
     close();
-    router.push(path);
+    router.navigate(path);
   }
   function copyMarkdown() {
     const markdown = listAsMarkdown(detail, {
@@ -76,7 +76,7 @@ export function ListMenu({
     const copied = await duplicateList
       .mutateAsync({ listId: detail.id, copy: { id: newId(), name: copyName(t, detail.name) } })
       .catch((error: unknown) => onProblem(changeProblem(t, error, "app.unexpectedError")));
-    if (copied) router.push(`/lists/${copied.id}`);
+    if (copied) router.navigate(`/lists/${copied.id}`);
   }
   function duplicate() {
     close();

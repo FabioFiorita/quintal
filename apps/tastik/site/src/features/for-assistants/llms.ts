@@ -1,6 +1,6 @@
 import { sitePages, sitePath } from "@tastik/i18n/site";
 import { locales, translator, pricing } from "@tastik/i18n";
-import { supportEmail } from "../../site.ts";
+import { connectorUrl, supportEmail } from "../../site.ts";
 import { listTypes } from "../try-a-list/list.ts";
 import { markdownPath } from "./pages.ts";
 
@@ -19,7 +19,7 @@ export function llmsText(site: URL): string {
     "",
     `Kinds of list: ${listTypes.map((type) => t(`try.kind.${type}`)).join(", ")}. The home page describes each one with an example.`,
     "",
-    `Plans: ${usd.yearly} a year (${brl.yearly} in Brazil), with the first week free, or ${usd.weekly} a week (${brl.weekly} in Brazil).`,
+    `Plans: ${usd.yearly} a year (${brl.yearly} in Brazil), with the first week free, or ${usd.monthly} a month (${brl.monthly} in Brazil).`,
     "",
     "## Pages",
     "",
@@ -30,6 +30,7 @@ export function llmsText(site: URL): string {
     `- [Privacy](${new URL(sitePath("en", "privacy"), site).href}): what the site collects; in Portuguese at ${new URL(sitePath("pt-BR", "privacy"), site).href}`,
     `- [Terms](${new URL(sitePath("en", "terms"), site).href}): the terms for this site; in Portuguese at ${new URL(sitePath("pt-BR", "terms"), site).href}`,
     `- [Support](${new URL(sitePath("en", "support"), site).href}): write to ${supportEmail}; in Portuguese at ${new URL(sitePath("pt-BR", "support"), site).href}`,
+    `- [Connect an assistant](${new URL(sitePath("en", "assistants"), site).href}): how a person connects an AI assistant to Tastik's MCP server at ${connectorUrl}, which signs in with OAuth; in Portuguese at ${new URL(sitePath("pt-BR", "assistants"), site).href}`,
     "",
   ].join("\n");
 }

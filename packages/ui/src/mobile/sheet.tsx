@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, ScrollView, Text as NativeText, View } from "react-native";
+import { Modal, Platform, Pressable, ScrollView, Text as NativeText, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
+import { useAfterClosing } from "../ui/hooks/use-after-closing.ts";
 import { Icon } from "./icon.tsx";
 import { IconButton } from "./icon-button.tsx";
 import { KeyboardSheetArea } from "./keyboard-screen.tsx";
@@ -15,6 +16,7 @@ export function Sheet({
   titleVariant = "heading",
   closeLabel,
   onClose,
+  onClosed,
   children,
 }: {
   open: boolean;
@@ -22,10 +24,21 @@ export function Sheet({
   titleVariant?: "heading" | "name";
   closeLabel: string;
   onClose: () => void;
+  onClosed?: () => void;
   children: ReactNode;
 }) {
+  const dismissReported = Platform.OS === "ios";
+  useAfterClosing(open, () => {
+    if (!dismissReported) onClosed?.();
+  });
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={open}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+      onDismiss={dismissReported ? onClosed : undefined}
+    >
       <KeyboardSheetArea>
         <Pressable
           accessibilityRole="button"

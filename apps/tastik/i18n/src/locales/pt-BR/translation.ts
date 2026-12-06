@@ -92,8 +92,7 @@ export default {
   "assistant.attached": "Cartão de embarque",
   "price.title": "Uma assinatura, com tudo dentro.",
   "price.yearly": "{{price}} por ano, com a primeira semana grátis.",
-  "price.weekly":
-    "Ou {{price}} por semana, para uma viagem ou um projeto. Tudo está nos dois planos.",
+  "price.monthly": "Ou {{price}} por mês. Tudo está nos dois planos.",
   "price.where": "Preço em reais. A App Store mostra o preço do lugar onde você mora.",
   "price.feature.kinds": "Cinco tipos de lista, do checklist ao kanban",
   "price.feature.widgets": "Widgets na tela inicial",
@@ -108,6 +107,22 @@ export default {
   "nav.privacy": "Privacidade",
   "nav.terms": "Termos",
   "nav.support": "Suporte",
+  "guide.description":
+    "Deixe o Claude, o ChatGPT ou outro assistente de IA ler e cuidar das suas listas do Tastik.",
+  "guide.address": "O endereço do conector",
+  "guide.claude":
+    "Abra Personalizar e depois Conectores. Escolha Adicionar, depois Adicionar conector personalizado, e cole o endereço. Numa conversa, ative o Tastik no menu +, em Conectores.",
+  "guide.chatgpt":
+    "Em chatgpt.com, abra Plugins, escolha + e adicione um servidor MCP personalizado. Cole o endereço, escolha OAuth para entrar e instale. Numa conversa, digite @ e escolha o Tastik. O ChatGPT só aceita isso na web, e não em todos os planos.",
+  "guide.other": "Outros assistentes",
+  "guide.otherHow":
+    "Se o seu assistente aceita o endereço de um conector, cole o endereço nas configurações dele.",
+  "guide.signIn":
+    "Quando o assistente pedir, entre no Tastik, decida o que ele pode fazer e escolha Permitir. Depois peça algo, como “Coloca leite e ovos na lista do mercado.”",
+  "guide.disconnect": "Desconectar um assistente",
+  "guide.disconnectHow":
+    "No Tastik, abra Conta, depois Assistentes, e escolha Desconectar ao lado do assistente.",
+  "guide.summary": "Um resumo do Tastik em texto simples para ferramentas de IA",
   "legal.updated": "Atualizado em {{date}}",
   "privacy.title": "Privacidade",
   "privacy.description": "O que o Tastik guarda sobre você, por quê, e como perguntar sobre isso.",
@@ -126,7 +141,7 @@ export default {
     "Na web, um cookie mantém você conectado. É o único cookie que o próprio Tastik usa, e o site não usa nenhum. Se você assinar pela web, o formulário de pagamento do Stripe pode usar cookies próprios.",
   "privacy.collect.title": "Visitas e erros",
   "privacy.collect.1":
-    "O site e o app contam as telas abertas e registram erros pelo PostHog. Nada disso fica ligado à sua conta nem ao seu e-mail. O app guarda um número aleatório no seu celular para que as visitas do mesmo celular sejam contadas juntas. Ele não fica ligado à sua conta nem ao seu e-mail.",
+    "O site e os apps contam as telas abertas e registram erros pelo PostHog, que nunca recebe a sua conta nem o seu e-mail. Para que as visitas do mesmo aparelho sejam contadas juntas, o app de celular guarda um número aleatório no seu celular, o app da web guarda um no seu navegador e o app de computador guarda um no seu computador. O site não guarda nada.",
   "privacy.collect.2":
     "Numa visita: a página ou tela que você abriu, o idioma e cada tipo de lista que você testou ou criou.",
   "privacy.collect.3":
@@ -138,7 +153,7 @@ export default {
     "Se você escrever para {{email}}, o Resend recebe e guarda a mensagem, e o Fábio responde por lá. Seu endereço e sua mensagem servem só para responder você e são apagados quando não forem mais necessários.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
-    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço ou redefinem a sua senha, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas. Os pagamentos passam pela App Store, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
+    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço ou redefinem a sua senha, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas. Quando você cria uma lista a partir de uma descrição ou adiciona itens a partir de uma anotação, o Google Gemini lê o que você escreveu e, numa anotação, o nome e o tipo da lista, para sugerir a lista ou os itens dela. Os pagamentos passam pela App Store da Apple, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
   "privacy.keep.title": "Por quanto tempo fica guardado",
   "privacy.keep.1":
     "Suas listas ficam guardadas até você apagá-las. Uma lista apagada pode continuar nas cópias de recuperação da Cloudflare por até 30 dias. Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",
@@ -209,7 +224,7 @@ export default {
   "paywall.title": "Assine para guardar suas listas",
   "paywall.yearly": "{{price}} por ano",
   "paywall.yearlyTrial": "{{price}} por ano, primeira semana grátis",
-  "paywall.weekly": "{{price}} por semana",
+  "paywall.monthly": "{{price}} por mês",
   "paywall.loading": "Carregando os planos…",
   "paywall.loadFailure": "Os planos não carregaram.",
   "paywall.purchaseFailed": "A compra não foi concluída. Tente de novo.",
@@ -232,7 +247,6 @@ export default {
   "lists.new": "Nova lista",
   "lists.name": "Nome da lista",
   "lists.namePlaceholder": "Mercado, uma viagem, um projeto…",
-  "lists.create": "Criar lista",
   "lists.invalidName": "Dê um nome, com até 120 caracteres.",
   "lists.limitReached":
     "Você já tem todas as listas que o Tastik guarda. Apague uma para criar outra.",
@@ -247,7 +261,6 @@ export default {
   "list.deleteConfirm": "Apagar",
   "list.empty": "Nada aqui ainda. Adicione o primeiro item.",
   "list.itemKind": "Tipo de item",
-  "list.deleteItem": "Apagar {{name}}",
   "list.amount": "{{name}}, valor",
   "list.itemChanged": "Este item mudou em outro lugar. Confira e salve de novo.",
   "list.itemLimitReached":
@@ -370,6 +383,9 @@ export default {
   "deleteAccount.keepsRenewing": "Sua assinatura continua sendo renovada até você cancelar.",
   "deleteAccount.cancelsWeb": "Apagar a conta também cancela sua assinatura.",
   "subscription.manage": "Gerenciar assinatura",
+  "subscription.renews": "Sua assinatura renova em {{date}}.",
+  "subscription.ends": "Sua assinatura termina em {{date}}.",
+  "subscription.forGood": "Sua assinatura não tem data para terminar.",
   "signIn.password": "Senha",
   "signIn.forgot": "Esqueceu a senha?",
   "signIn.toSignUp": "Ainda não usa o Tastik? Crie uma conta",
@@ -426,9 +442,7 @@ export default {
     "Ainda sem nome. As pessoas com quem você compartilha listas veem seu e-mail.",
   "displayName.add": "Adicionar seu nome",
   "displayName.change": "Mudar nome",
-  "displayName.save": "Salvar nome",
   "account.cancel": "Cancelar",
-  "account.close": "Fechar",
   "twoStep.statusOn": "Ligada",
   "twoStep.statusOff": "Desligada",
   "app.toggleLists": "Mostrar ou esconder suas listas",
@@ -518,6 +532,8 @@ export default {
   "assistants.connect": "Conectar um assistente",
   "assistants.connectDetail": "Adicione este endereço como conector no seu assistente de IA.",
   "assistants.copy": "Copiar",
+  "assistants.copyAddress": "Copiar endereço do conector",
+  "assistants.howToConnect": "Como conectar",
   "assistants.copied": "Copiado",
   "assistants.unnamed": "Assistente sem nome",
   "assistants.connectedOn": "Conectado em {{date}}",
@@ -596,6 +612,7 @@ export default {
   "attachments.open": "Abrir {{name}}",
   "attachments.download": "Baixar {{name}}",
   "attachments.delete": "Apagar {{name}}",
+  "attachments.remove": "Remover {{name}}",
   "attachments.downloadButton": "Baixar",
   "attachments.tooLarge": "{{name}} passa de 25 MB.",
   "attachments.storageFull":

@@ -69,17 +69,17 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-2 Yearly plan with the first week free
 
-- Does: US$39.99 a year (R$ 149,90 in Brazil) with a 7-day free trial.
+- Does: US$19.99 a year (R$ 79,99 in Brazil) with a 7-day free trial.
 - Surfaces: ios, server
 - Check: the local purchases adapter offers the yearly plan with a trial → the paywall reads "…a year, first week free".
   - Integration: the RevenueCat sandbox offering shows the trial.
 
-### SUB-3 Weekly plan
+### SUB-3 Monthly plan
 
-- Does: US$1.99 a week (R$ 9,90 in Brazil), with no trial.
+- Does: US$3.99 a month (R$ 19,90 in Brazil), with no trial.
 - Surfaces: ios, server
-- Check: local adapter → buy weekly → Today opens.
-  - Integration: a sandbox purchase → the server shows the plan active about a week out.
+- Check: local adapter → buy monthly → Today opens.
+  - Integration: a sandbox purchase → the server shows the plan active until one period out.
 
 ### SUB-4 RevenueCat paywall on the phone
 
@@ -206,9 +206,12 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ADD-12 Active ingredient and catalog match
 
-- Does: The AI or the user links the medicine to a known product and its active ingredient, which the medicine page uses.
+- Does: The AI or the user links the medicine to a known product and its active ingredient, which the medicine page uses. While a name is typed in the manual form, Anvisa's registered names that start with it are offered under the field, each with its active ingredient; choosing one fills the name and links the ingredient and catalog code, and any other name still saves as typed.
 - Surfaces: ios, server
 - Check: server: a draft for "Losartana Potássica 50 mg" → `active_ingredient: "losartana"` and the fixture catalog code.
+  - server: `GET /api/catalog/medicines?name=lo` → one suggestion per name, written as on a box, from an index range; one letter → none, without a query.
+  - phone: type "Losa" in Enter by hand → tap Losartana Potássica → saved with its ingredient and catalog code; a name Anvisa doesn't know saves as typed.
+  - phone: describe "Losartana Potássica 50 mg" → Confirm → its medicine page links to the leaflet; renaming the draft before Confirm saves it without the match.
 
 ## Medicines and the blister pack
 
@@ -364,9 +367,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### TOD-4 The rest of the day folded
 
-- Does: Each later time is one line ("20:00 · 2 medicines") that opens to show its doses.
+- Does: Each later time is one line ("20:00 · 2 medicines") that opens to show its doses. With five later doses or fewer, every time starts open; with more, they start closed, except the soonest one when nothing is due now. Tapping a line opens or closes it.
 - Surfaces: ios
-- Check: phone: tap the 20:00 line → it lists the two medicines.
+- Check: phone: four at 08:00 and two at 20:00, before 08:00 → the 08:00 line is open and 20:00 is closed; tap the 20:00 line → it lists the two medicines.
 
 ### TOD-5 Take one dose
 
@@ -631,7 +634,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: Mark a missed dose as taken (with the time) or skipped.
 - Surfaces: ios, server
-- Check: phone: a missed dose → Taken, 09:10 → Save dose → it shows taken, and stock drops.
+- Check: phone: a missed dose → Taken, 09:10 → Save → it shows taken, and stock drops.
 
 ### HIS-4 Refills on the day
 
@@ -952,6 +955,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Does: PostHog through its own integration, with a local version. Events never carry medicine names.
 - Surfaces: ios, server
 - Check: phone: add a medicine → the local analytics adapter records `medicine_added` with `created_via`.
+- Check: phone: take a dose on time, one late from a reminder and one early → the local analytics adapter records three `dose_taken` events carrying only `timing` (`on_time`, `late`, `on_time`).
 
 ### PLT-9 Error reporting
 

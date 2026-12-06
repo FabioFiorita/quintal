@@ -79,6 +79,63 @@ const iconButtons: Rule = {
   },
 };
 
+const cancelText = /^\s*(?:cancel|cancelar)\s*$/i;
+const cancelKey = /(?:^|\.)cancel$/;
+
+function isCancelLabel(node: Node) {
+  if (node.type === "JSXText") return cancelText.test(node.value);
+  if (node.type !== "JSXExpressionContainer" || node.expression.type !== "CallExpression")
+    return false;
+  const [key] = node.expression.arguments;
+  return key?.type === "Literal" && typeof key.value === "string" && cancelKey.test(key.value);
+}
+
+function insideElement(node: Node, names: readonly string[]) {
+  for (let parent = (node as { parent?: Node }).parent; parent;) {
+    if (parent.type === "JSXElement" && names.includes(jsxName(parent.openingElement.name) ?? ""))
+      return true;
+    parent = (parent as { parent?: Node }).parent;
+  }
+  return false;
+}
+
+const dialogCancel: Rule = {
+  create(context) {
+    const check = (node: Node) => {
+      const parent = (node as { parent?: Node }).parent;
+      if (
+        parent?.type !== "JSXElement" ||
+        !isCancelLabel(node) ||
+        !insideElement(node, ["DialogFooter"])
+      )
+        return;
+      context.report({ node, message: uiMessages.dialogCancel });
+    };
+    return { JSXText: check, JSXExpressionContainer: check };
+  },
+};
+
+const formElements = ["FormScreen", "Sheet"];
+
+const formAutoFocus: Rule = {
+  create(context) {
+    const focused: Node[] = [];
+    let rendersForm = false;
+    return {
+      JSXOpeningElement(node) {
+        if (formElements.includes(jsxName(node.name) ?? "")) rendersForm = true;
+      },
+      JSXAttribute(node) {
+        if (jsxName(node.name) === "autoFocus") focused.push(node);
+      },
+      "Program:exit"() {
+        if (!rendersForm) return;
+        for (const node of focused) context.report({ node, message: uiMessages.formAutoFocus });
+      },
+    };
+  },
+};
+
 function classRule(problem: UiProblem): Rule {
   return textRule((text) => classProblems(text).includes(problem), problem);
 }
@@ -96,5 +153,7 @@ export default {
     "no-edge-stripes": classRule("edgeStripes"),
     "no-raw-colors": noRawColors,
     "icon-buttons": iconButtons,
+    "no-dialog-cancel": dialogCancel,
+    "no-form-autofocus": formAutoFocus,
   },
 };

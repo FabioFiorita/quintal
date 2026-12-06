@@ -6,7 +6,11 @@ export function AccountButton() {
   const { t } = useLanguage();
   const router = useRouter();
   return (
-    <IconButton icon="account" label={t("account.title")} onPress={() => router.push("/account")} />
+    <IconButton
+      icon="account"
+      label={t("account.title")}
+      onPress={() => router.navigate("/account")}
+    />
   );
 }
 

@@ -1,7 +1,16 @@
 import { useChangeName, useSession } from "@tastik/client";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { Button, LinkRow, Sheet, Text, TextField, useLanguage } from "../../ui/index.ts";
+import {
+  Button,
+  FormScreen,
+  LinkRow,
+  Sheet,
+  Text,
+  TextField,
+  useLanguage,
+} from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
 
 export function NameForm({ submit, onSaved }: { submit: string; onSaved: () => void }) {
@@ -52,30 +61,26 @@ export function NameSheet({
 
 export function NameRow() {
   const { t } = useLanguage();
+  const router = useRouter();
   const name = useSession().data?.account.name ?? "";
-  const [editing, setEditing] = useState(false);
 
   return (
-    <>
-      <LinkRow
-        label={t("displayName.title")}
-        value={name || undefined}
-        detail={name ? undefined : t("displayName.none")}
-        accessibilityLabel={t(name ? "displayName.change" : "displayName.add")}
-        onPress={() => setEditing(true)}
-      />
-      <Sheet
-        open={editing}
-        title={t("displayName.title")}
-        closeLabel={t("app.close")}
-        onClose={() => setEditing(false)}
-      >
-        <View className="px-2">
-          {editing ? (
-            <NameForm submit={t("displayName.save")} onSaved={() => setEditing(false)} />
-          ) : null}
-        </View>
-      </Sheet>
-    </>
+    <LinkRow
+      label={t("displayName.title")}
+      value={name || undefined}
+      detail={name ? undefined : t("displayName.none")}
+      accessibilityLabel={t(name ? "displayName.change" : "displayName.add")}
+      onPress={() => router.navigate("/account/display-name")}
+    />
+  );
+}
+
+export function NameScreen() {
+  const { t } = useLanguage();
+  const router = useRouter();
+  return (
+    <FormScreen>
+      <NameForm submit={t("list.save")} onSaved={() => router.back()} />
+    </FormScreen>
   );
 }

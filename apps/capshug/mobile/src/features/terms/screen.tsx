@@ -15,7 +15,11 @@ export function TermsScreen() {
         paragraphs={[t("terms.medical.1"), t("terms.medical.2")]}
       />
       <DocumentSection title={t("terms.data.title")} paragraphs={[t("terms.data.1")]}>
-        <TextLink inline label={t("privacy.title")} onPress={() => router.push("/privacy")} />
+        <TextLink
+          inline
+          label={t("privacy.title")}
+          onPress={() => router.navigate("/account/privacy")}
+        />
       </DocumentSection>
       <DocumentSection title={t("terms.account.title")} paragraphs={[t("terms.account.1")]} />
       <DocumentSection

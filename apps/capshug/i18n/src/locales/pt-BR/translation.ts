@@ -20,6 +20,13 @@ export default {
   "emailConfirmed.lead": "Você já pode voltar para o Capshug.",
   "emailExpired.title": "Este link expirou",
   "emailExpired.lead": "Volte para o Capshug e peça um novo.",
+  "resetPage.title": "Criar uma senha nova",
+  "resetPage.password": "Senha nova",
+  "resetPage.hint": "Pelo menos 8 caracteres.",
+  "resetPage.submit": "Salvar",
+  "resetPage.failed": "Algo deu errado. Tente de novo.",
+  "resetPage.doneTitle": "Senha atualizada",
+  "resetPage.doneLead": "Agora você já pode entrar no Capshug.",
   "app.title": "Capshug",
   "app.retry": "Tentar de novo",
   "app.unexpectedError": "Algo deu errado.",
@@ -30,7 +37,6 @@ export default {
   "error.notSignedIn": "Você saiu da conta. Entre de novo.",
   "account.title": "Conta",
   "account.cancel": "Cancelar",
-  "account.close": "Fechar",
   "twoStep.statusOn": "Ligada",
   "twoStep.statusOff": "Desligada",
   "account.security": "Segurança",
@@ -48,7 +54,6 @@ export default {
   "deleteAccount.confirm": "Apagar sua conta?",
   "deleteAccount.detail":
     "O Capshug apaga a conta {{email}} e todos os remédios, doses e reposições dela. Não dá para desfazer.",
-  "forgot.back": "Voltar para entrar",
   "forgot.lead": "O Capshug envia um link para o seu e-mail para você criar uma senha nova.",
   "forgot.sent":
     "Se {{email}} tiver uma conta no Capshug, um link está a caminho. Ele vale por 1 hora.",
@@ -286,15 +291,15 @@ export default {
   "editDose.status.skipped": "Pulado",
   "editDose.status.missed": "Não tomado",
   "editDose.takenOn": "Tomado em",
-  "editDose.save": "Salvar dose",
-  "editDose.delete": "Apagar dose",
+  "editDose.save": "Salvar",
+  "editDose.delete": "Apagar",
   "editDose.deleteConfirm": "Apagar esta dose de {{name}}?",
   "editDose.deleteGone": "Ela sai do seu histórico.",
   "editDose.deleteReopens": "Ela volta a ficar como não tomada.",
   "editDose.deleteStock": "O que ela usou volta para o estoque.",
   "editRefill.title": "Editar reposição",
-  "editRefill.save": "Salvar reposição",
-  "editRefill.delete": "Apagar reposição",
+  "editRefill.save": "Salvar",
+  "editRefill.delete": "Apagar",
   "editRefill.deleteConfirm": "Apagar esta reposição de {{name}}?",
   "editRefill.deleteStock": "O estoque diminui em {{amount}}.",
   "unit.ml": "mL",
@@ -320,7 +325,7 @@ export default {
   "correctStock.title": "Corrigir estoque",
   "correctStock.howMany": "Quantos você tem agora?",
   "correctStock.howMuch": "Quanto você tem agora, em {{unit}}?",
-  "correctStock.save": "Salvar contagem",
+  "correctStock.save": "Salvar",
   "correctStock.invalid": "Digite quanto você tem agora em números.",
   "medicines.add": "Adicionar remédio",
   "medicines.edit": "Editar",
@@ -353,9 +358,9 @@ export default {
   "medicineForm.notes": "Observações (opcional)",
   "medicineForm.schedules": "Quando tomar",
   "medicineForm.addSchedule": "Adicionar outra rotina",
-  "medicineForm.create": "Adicionar remédio",
-  "medicineForm.save": "Salvar alterações",
-  "medicineForm.delete": "Apagar remédio",
+  "medicineForm.create": "Adicionar",
+  "medicineForm.save": "Salvar",
+  "medicineForm.delete": "Apagar",
   "medicineForm.invalidName": "Digite o nome do remédio.",
   "medicineForm.tooLong": "Use no máximo {{max}} caracteres.",
   "medicineForm.invalidStock": "Digite quanto você tem em números, ou deixe em branco.",
@@ -435,7 +440,7 @@ export default {
   "courseEnd.lastDay": "Último dia do tratamento (opcional)",
   "courseEnd.stopAtMany": "Parar quando restarem (opcional)",
   "courseEnd.stopAtMuch": "Parar quando restar, em {{unit}} (opcional)",
-  "courseEnd.save": "Salvar fim",
+  "courseEnd.save": "Salvar",
   "courseEnd.invalidDate": "Escolha hoje ou uma data futura.",
   "courseEnd.invalidStock": "Digite um número ou deixe em branco.",
   "pause.title": "Pausar até",
@@ -504,7 +509,6 @@ export default {
   "aiAdd.describe": "Descrever ou falar",
   "aiAdd.describeDetail": "Escreva ou fale o remédio e os horários do seu jeito.",
   "aiAdd.byHandDetail": "Preencha você o nome, a dose e os horários.",
-  "aiAdd.otherMethod": "Escolher outra forma",
   "aiAdd.takePhoto": "Tirar foto",
   "aiAdd.choosePhoto": "Escolher foto",
   "aiAdd.sentence": "Remédio e horários",
@@ -559,7 +563,7 @@ export default {
   "reminders.lowStockAlerts": "Alertas de estoque baixo",
   "reminders.lowStockAlertsFailed": "Os alertas de estoque baixo não mudaram. Tente de novo.",
   "paywall.yearlyTrial": "{{price}} por ano, primeira semana grátis",
-  "paywall.weekly": "{{price}} por semana",
+  "paywall.monthly": "{{price}} por mês",
   "paywall.restore": "Restaurar compras",
   "paywall.loadFailure": "Os planos não carregaram.",
   "paywall.purchaseFailed": "A compra não foi concluída. Tente de novo.",
@@ -632,8 +636,87 @@ export default {
     "O Capshug envia sua foto ou texto ao provedor de IA só para preencher os dados do remédio. A foto é apagada logo depois da leitura e nunca é usada para treinar IA.",
   "aiNotice.privacy": "Política de Privacidade",
   "aiNotice.continue": "Continuar",
+  "meta.title": "Capshug: lembrete de remédios para iPhone e iPad",
+  "meta.description":
+    "O Capshug lembra você de tomar cada remédio na hora certa, registra cada dose e avisa quando é hora de repor.",
+  "nav.home": "Início do Capshug",
+  "nav.language": "English",
+  "nav.skip": "Pular para o conteúdo",
+  "nav.privacy": "Privacidade",
+  "nav.terms": "Termos",
+  "nav.support": "Suporte",
+  "nav.download": "Baixar o app",
+  "hero.title": "Nunca mais fique na dúvida se já tomou o remédio.",
+  "hero.lead":
+    "O Capshug lembra você na hora de cada dose, registra o que você tomou e avisa quando é hora de repor. No iPhone e no iPad.",
+  "hero.download": "Baixar na App Store",
+  "preview.losartan": "Losartana 50 mg",
+  "preview.metformin": "Metformina 850 mg",
+  "preview.vitamin": "Vitamina D 2.000 UI",
+  "preview.left": "Restam {{left}}",
+  "features.title": "Como o Capshug ajuda",
+  "features.reminders.title": "Lembretes que não param",
+  "features.reminders.1":
+    "Cada dose avisa você em todos os aparelhos em que você entrou, e de novo 30 minutos depois se você ainda não tomou. Marque como tomada ou adie direto na notificação.",
+  "features.schedules.title": "Qualquer horário",
+  "features.schedules.1":
+    "Em horários fixos, a cada tantas horas, depois da última dose ou quando precisar. Repita em dias da semana escolhidos, a cada alguns dias ou com pausas.",
+  "features.stock.title": "Estoque e reposição",
+  "features.stock.1":
+    "Cada remédio é uma cartela que esvazia conforme você toma as doses. O Capshug avisa quando é hora de repor.",
+  "features.add.title": "Adicione por foto ou voz",
+  "features.add.1":
+    "Fotografe a caixa ou a receita, ou diga o remédio e o horário do seu jeito. Confira os dados e salve. Você sempre pode preencher à mão.",
+  "features.history.title": "Histórico e relatórios",
+  "features.history.1":
+    "Veja cada dose tomada, atrasada, esquecida ou pulada, e compartilhe um relatório em PDF com seu médico.",
+  "features.anvisa.title": "Anvisa no Brasil",
+  "features.anvisa.1":
+    "No Brasil, o Capshug sugere nomes de remédios do catálogo da Anvisa enquanto você digita e abre a bula de cada remédio.",
+  "price.title": "Uma assinatura, com tudo dentro.",
+  "price.cancel":
+    "Cancele quando quiser nos ajustes da sua Conta Apple. Se cancelar, os lembretes dos remédios que você salvou continuam chegando.",
+  "price.where": "Preços em reais. A App Store mostra o preço do lugar onde você mora.",
+  "footer.publisher": "Feito por Fábio Fiorita",
+  "footer.assistants": "Para assistentes de IA",
+  "md.links": "Links",
+  "privacy.description": "O que o Capshug guarda sobre você, por quê, e o que você pode fazer.",
+  "privacy.ai.provider":
+    "O provedor de IA do Capshug é a API Gemini, do Google. O Google lê a foto ou o texto só para responder ao Capshug e não usa nada disso para treinar os modelos dele. Adicionar com IA é opcional, e você sempre pode preencher um remédio à mão.",
+  "privacy.site.title": "Este site",
+  "privacy.site.1":
+    "Este site conta as visitas às páginas pelo PostHog. Ele registra a página e o idioma e, num erro, a mensagem e o seu navegador e sistema. Ele não usa cookies e não guarda nada no seu aparelho, então as visitas não ficam ligadas umas às outras nem à sua conta. A Cloudflare serve o site.",
+  "privacy.services.2":
+    "A API Gemini, do Google, lê as fotos e descrições que você adiciona com IA.",
+  "terms.description": "Os termos de uso do Capshug e deste site.",
+  "terms.account.2":
+    "Você pode apagar sua conta quando quiser, em Conta. Isso apaga todos os remédios, doses e reposições dela. Uma assinatura da App Store continua sendo renovada até você cancelar.",
+  "terms.subscription.2":
+    "Quando a assinatura termina, os lembretes dos remédios que você salvou continuam chegando e você ainda pode ver seu histórico. Assine de novo para marcar doses como tomadas ou mudar seus remédios.",
+  "terms.site.title": "Este site",
+  "terms.site.1":
+    "Estes termos também valem para este site. Você pode ler, compartilhar e colocar links para ele. Não apresente o texto ou o design dele como seus.",
+  "support.title": "Suporte",
+  "support.description": "Como falar com o Capshug: um endereço de e-mail, respondido pelo Fábio.",
+  "support.intro":
+    "Escreva para {{email}}. O Fábio lê todas as mensagens e costuma responder em poucos dias, em português ou inglês.",
+  "support.reminders.title": "Os lembretes não chegam",
+  "support.reminders.1":
+    "Abra Conta e confira se Notificações, em Lembretes, está como Ativadas. Se não estiver, permita as notificações do Capshug nos Ajustes. Os lembretes vêm do servidor do Capshug, então o celular precisa de conexão na hora da dose.",
+  "support.cancel.title": "Cancelar a assinatura",
+  "support.cancel.1":
+    "No Capshug, abra Conta e escolha Gerenciar assinatura, ou abra os Ajustes do iPhone, toque no seu nome e depois em Assinaturas. Os lembretes dos remédios que você salvou continuam chegando depois que ela termina.",
+  "support.leaflet.title": "Encontrar a bula de um remédio",
+  "support.leaflet.1":
+    "Para um remédio do catálogo da Anvisa, abra o remédio e escolha Bula na Anvisa.",
+  "support.report.title": "Enviar um relatório ao médico",
+  "support.report.1":
+    "Abra Relatórios, escolha o período e o remédio e toque em Compartilhar relatório. O Capshug faz um PDF que você pode enviar ou imprimir.",
+  "support.delete.title": "Apagar sua conta",
+  "support.delete.1":
+    "Em Conta, escolha Apagar conta. Sua conta e todos os remédios, doses e reposições dela são apagados. Uma assinatura da App Store continua sendo renovada até você cancelar.",
   "privacy.title": "Política de Privacidade",
-  "privacy.updated": "Atualizada em 5 de dezembro de 2026",
+  "privacy.updated": "Atualizada em 6 de dezembro de 2026",
   "privacy.intro":
     "Esta política explica o que o Capshug guarda sobre você, por quê, e o que você pode fazer a respeito. Ela segue a Lei Geral de Proteção de Dados (LGPD).",
   "privacy.who.title": "Quem é o responsável",
@@ -653,16 +736,16 @@ export default {
     "O servidor envia os lembretes pelo serviço de notificações da Expo e da Apple. Cada lembrete traz o nome do remédio, para você saber o que tomar.",
   "privacy.ai.title": "Adicionar remédios com IA",
   "privacy.ai.1":
-    "Quando você adiciona um remédio por foto, falando ou descrevendo, o Capshug envia essa foto ou texto ao provedor de IA só para preencher os dados do remédio para você conferir.",
+    "Quando você adiciona um remédio por foto, falando ou descrevendo, o Capshug envia essa foto ou texto ao Google Gemini, seu provedor de IA, só para preencher os dados do remédio para você conferir.",
   "privacy.ai.2":
     "A foto é apagada logo depois da leitura. Fotos e textos não são guardados nem usados para treinar IA.",
   "privacy.ai.3":
     "Quando você fala, o reconhecimento de voz do próprio celular transforma a fala em texto antes de o Capshug receber.",
   "privacy.analytics.title": "Estatísticas de uso e relatórios de erro",
   "privacy.analytics.1":
-    "O Capshug conta quais telas são abertas e registra erros pelo PostHog, para melhorar o app. Esses registros ficam ligados só a um número aleatório no seu celular, nunca à sua conta ou ao seu e-mail.",
+    "O Capshug conta quais telas são abertas e quais doses são tomadas, e registra erros, pelo PostHog, para melhorar o app. O PostHog recebe só um número aleatório guardado no seu celular, nunca sua conta ou seu e-mail.",
   "privacy.analytics.2":
-    "Eles nunca levam nomes de remédios, doses, suas respostas do início ou outras informações de saúde. Eles registram qual tela ou etapa você abriu, o idioma e o plano escolhido. Um erro registra a mensagem do erro e o sistema do seu celular.",
+    "Eles nunca levam nomes de remédios, quantidades, horários, suas respostas do início ou outras informações de saúde. Eles registram qual tela ou etapa você abriu, o idioma, o plano escolhido e, para cada dose tomada, só se foi na hora ou com atraso. Um erro registra a mensagem do erro e o sistema do seu celular.",
   "privacy.analytics.3": "Nenhum perfil seu é montado para publicidade.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
@@ -675,7 +758,7 @@ export default {
   "privacy.changes.title": "Mudanças",
   "privacy.changes.1": "Quando esta política mudar, a data no topo também muda.",
   "terms.title": "Termos de Uso",
-  "terms.updated": "Atualizados em 5 de dezembro de 2026",
+  "terms.updated": "Atualizados em 6 de dezembro de 2026",
   "terms.intro": "Estes termos valem para o uso do Capshug no seu celular e no servidor dele.",
   "terms.what.title": "O que é o Capshug",
   "terms.what.1":

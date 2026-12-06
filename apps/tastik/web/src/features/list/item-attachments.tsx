@@ -130,7 +130,7 @@ export function ItemAttachments({
           hidden
           aria-label={t("attachments.add")}
           onChange={(event) => {
-            files.attach(attachable([...(event.currentTarget.files ?? [])]));
+            void files.attach(itemId, attachable([...(event.currentTarget.files ?? [])]));
             event.currentTarget.value = "";
           }}
         />

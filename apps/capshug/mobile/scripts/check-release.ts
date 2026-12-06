@@ -1,7 +1,9 @@
 import { checkPhoneRelease } from "../../../../tooling/checks/phone-release.ts";
+import config from "../app.config.ts";
 
 checkPhoneRelease({
   mobile: new URL("../", import.meta.url),
+  config,
   env: {
     EXPO_PUBLIC_POSTHOG_KEY: "phc_bundle_contract_test",
     EXPO_PUBLIC_CAPSHUG_SERVER: "https://capshug.invalid",
@@ -45,5 +47,5 @@ checkPhoneRelease({
   ],
 });
 console.log(
-  "Verified the Android release bundle includes PostHog, RevenueCat, the phone's speech recognizer, photo picker, file sharing, first-run memory, notifications and the store's review prompt, and the server client, and excludes the local adapters and the server's domain code.",
+  "Verified the iOS and Android release bundles include PostHog, RevenueCat, the phone's speech recognizer, photo picker, file sharing, first-run memory, notifications and the store's review prompt, and the server client, and exclude the local adapters and the server's domain code, and that the preview and production profiles and launch colours are right.",
 );

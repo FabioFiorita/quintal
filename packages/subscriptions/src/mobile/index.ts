@@ -1,3 +1,4 @@
+export { subscriptionStatusLine, type SubscriptionStatusWords } from "./status-line.ts";
 export {
   StorePaywall,
   type PaywallFunnel,

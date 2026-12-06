@@ -185,6 +185,52 @@ const noFormatToParts = {
   },
 } satisfies Rule;
 
+const routerPushMessage =
+  "Move between phone screens with router.navigate instead of router.push. navigate reuses the route that is already focused instead of stacking a duplicate, so a double tap or a repeated launch step can't leave two copies of a screen to back out of. Replace push with navigate.";
+
+const routerNavigate = {
+  create(context) {
+    const routers = new Set<string>();
+
+    function isRouter(node: Node) {
+      if (node.type === "Identifier") return routers.has(node.name);
+      return node.type === "CallExpression" && nodeName(node.callee) === "useRouter";
+    }
+
+    return {
+      ImportDeclaration(node) {
+        if (node.source.value !== "expo-router") return;
+        for (const specifier of node.specifiers) {
+          if (specifier.type === "ImportSpecifier" && nodeName(specifier.imported) === "router") {
+            routers.add(specifier.local.name);
+          }
+        }
+      },
+      VariableDeclarator(node) {
+        if (!node.init || !isRouter(node.init)) return;
+        if (node.id.type === "Identifier") {
+          routers.add(node.id.name);
+          return;
+        }
+        if (node.id.type !== "ObjectPattern") return;
+        for (const property of node.id.properties) {
+          if (
+            property.type === "Property" &&
+            nodeName(property.key, property.computed) === "push"
+          ) {
+            context.report({ node: property, message: routerPushMessage });
+          }
+        }
+      },
+      CallExpression(node) {
+        if (node.callee.type !== "MemberExpression" || memberName(node.callee) !== "push") return;
+        if (!isRouter(node.callee.object)) return;
+        context.report({ node, message: routerPushMessage });
+      },
+    };
+  },
+} satisfies Rule;
+
 const webFormMessage =
   "Build a web form with useForm from @tanstack/react-form, check it with the product's contract schemas and lay it out with shadcn Field, so every form keeps values, errors and submission the same way. Follow apps/tastik/web/src/features/lists/list-dialog.tsx.";
 
@@ -221,6 +267,7 @@ export default {
     "keyboard-screen": keyboardScreen,
     "cached-writes": cachedWrites,
     "no-format-to-parts": noFormatToParts,
+    "router-navigate": routerNavigate,
     "web-forms-use-tanstack-form": webFormsUseTanstackForm,
   },
 };

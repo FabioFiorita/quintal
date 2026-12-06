@@ -12,14 +12,14 @@ async function testStore() {
   });
 }
 
-describe("RevenueCat purchases, with the Test Store's answers as recorded, at the current prices", () => {
-  testPurchases(testStore);
+describe("RevenueCat purchases, with answers shaped like the Test Store's", () => {
+  testPurchases(() => testStore());
 
   test("reads each plan's price and trial from the offering", async () => {
     const purchases = await testStore();
     expect(await purchases.plans(accountOne)).toEqual([
-      { id: "$rc_annual", period: "yearly", price: "$19.99", freeTrial: false },
-      { id: "$rc_weekly", period: "weekly", price: "$0.99", freeTrial: false },
+      { id: "$rc_annual", period: "yearly", price: "$14.99", freeTrial: false },
+      { id: "$rc_monthly", period: "monthly", price: "$2.99", freeTrial: false },
     ]);
   });
 });

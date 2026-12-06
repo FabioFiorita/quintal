@@ -4,7 +4,7 @@ import { translator } from "@capshug/i18n";
 import { Linking, Share } from "react-native";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import AccountRoute from "../../app/account.tsx";
+import AccountRoute from "../../app/account/index.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 async function archive(client: LocalCapshugClient, name: string) {
@@ -93,7 +93,13 @@ describe("Capshug's account route", () => {
     const archived = page.getByRole("button", { name: "Archived medicines", exact: true });
     await expect.element(archived).toHaveAttribute("aria-valuetext", "2");
     await archived.click();
-    expect(routerNavigations()).toEqual(["/archived-medicines"]);
+    expect(routerNavigations()).toEqual(["/account/archived"]);
+  });
+
+  test("opens Verificação em duas etapas inside Account", async () => {
+    await show(<AccountRoute />, { locale: "pt-BR" });
+    await page.getByRole("button", { name: "Verificação em duas etapas", exact: true }).click();
+    expect(routerNavigations()).toEqual(["/account/two-step"]);
   });
 
   test("opens Remédios arquivados without a count when nothing is archived", async () => {
@@ -101,7 +107,7 @@ describe("Capshug's account route", () => {
     const archived = page.getByRole("button", { name: "Remédios arquivados", exact: true });
     await expect.element(archived).not.toHaveAttribute("aria-valuetext");
     await archived.click();
-    expect(routerNavigations()).toEqual(["/archived-medicines"]);
+    expect(routerNavigations()).toEqual(["/account/archived"]);
   });
 
   test("SET-5: Rate Capshug opens the App Store's review page, and Avaliar o Capshug does in Portuguese", async () => {
@@ -139,7 +145,7 @@ describe("Capshug's account route", () => {
       expect(notifications.settingsOpened()).toBe(1);
       await row(t("privacy.title")).click();
       await row(t("terms.title")).click();
-      expect(routerNavigations()).toEqual(["/privacy", "/terms"]);
+      expect(routerNavigations()).toEqual(["/account/privacy", "/account/terms"]);
 
       openURL.mockRestore();
       share.mockRestore();

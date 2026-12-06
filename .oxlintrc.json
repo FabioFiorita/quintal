@@ -68,6 +68,13 @@
       }
     },
     {
+      "files": ["apps/*/mobile/src/**/*.{ts,tsx}", "packages/*/src/mobile/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}"],
+      "rules": {
+        "product-rules/router-navigate": "error"
+      }
+    },
+    {
       "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx", "packages/ui/src/mobile/keyboard-screen.tsx"],
       "rules": {
@@ -348,10 +355,18 @@
       }
     },
     {
+      "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/mobile/**/*.tsx"],
+      "excludeFiles": ["**/*.spec.tsx"],
+      "rules": {
+        "ui-rules/no-form-autofocus": "error"
+      }
+    },
+    {
       "files": ["apps/*/{web,site,desktop}/src/**/*.tsx", "packages/*/src/web/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx", "packages/ui/src/web/icon-button.tsx"],
       "rules": {
-        "ui-rules/icon-buttons": "error"
+        "ui-rules/icon-buttons": "error",
+        "ui-rules/no-dialog-cancel": "error"
       }
     },
     {

@@ -1,0 +1,36 @@
+---
+import { buttonVariants } from "@quintal/ui/shadcn/button";
+import { appStoreUrl, sitePath, type SitePage } from "@capshug/i18n/site";
+import { translator, type Locale } from "@capshug/i18n";
+import { otherLocale } from "../site.ts";
+
+interface Props {
+  locale: Locale;
+  page: SitePage;
+}
+
+const { locale, page } = Astro.props;
+const t = translator(locale);
+const other = otherLocale(locale);
+---
+
+<header class="mx-auto flex w-full min-h-18 max-w-page items-center justify-between gap-2 px-[max(5vw,16px)]">
+  <a
+    class="inline-flex min-h-11 items-center gap-2.5 font-heading text-xl font-semibold"
+    href={sitePath(locale, "home")}
+    aria-label={t("nav.home")}
+  >
+    <img class="size-8 rounded-lg" src="/favicon.png" alt="" width="32" height="32" />Capshug
+  </a>
+  <nav class="flex items-center gap-1">
+    <a
+      class="inline-flex min-h-11 items-center rounded-lg px-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+      href={sitePath(other, page)}
+      hreflang={other}
+      lang={other}
+    >
+      {t("nav.language")}
+    </a>
+    <a class={`${buttonVariants({ variant: "outline", size: "lg" })} max-sm:hidden`} href={appStoreUrl}>{t("nav.download")}</a>
+  </nav>
+</header>

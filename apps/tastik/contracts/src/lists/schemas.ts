@@ -487,8 +487,28 @@ const itemDraftSchema = z.object({
   stage: stage.nullable().describe("Kanban items: the column the item belongs in. null for To do."),
 });
 
+const smartAddDraftSchema = itemDraftSchema.extend({
+  name: nameSchema.describe(
+    "A short, scannable title in the note's language, like one line on a list, without the details, link, count or amount held in other fields.",
+  ),
+  notes: z
+    .string()
+    .nullable()
+    .describe(
+      "The details the note gives about this item beyond its name, in the note's words. null when the name says it all.",
+    ),
+  url: z
+    .string()
+    .nullable()
+    .describe("A web link the note gives for this item, starting with http. null when none."),
+  tag: z
+    .string()
+    .nullable()
+    .describe("The name of the list's tag that fits this item, exactly as listed. null for none."),
+});
+
 export const smartAddAnswerSchema = z.object({
-  items: z.array(itemDraftSchema).min(1).max(limits.smartAddItems),
+  items: z.array(smartAddDraftSchema).min(1).max(limits.smartAddItems),
 });
 
 export const describedListAnswerSchema = z.object({
@@ -499,6 +519,7 @@ export const describedListAnswerSchema = z.object({
 });
 
 export type ItemDraft = z.infer<typeof itemDraftSchema>;
+export type SmartAddDraft = z.infer<typeof smartAddDraftSchema>;
 export type NewItem = Omit<z.output<typeof createItemSchema>, "id">;
 
 function draftKind(listKind: ListKind, draft: ItemDraft): ItemKind {
@@ -510,7 +531,7 @@ function draftKind(listKind: ListKind, draft: ItemDraft): ItemKind {
   return "simple";
 }
 
-export function itemFromDraft(listKind: ListKind, draft: ItemDraft): NewItem {
+function kindFromDraft(listKind: ListKind, draft: ItemDraft): NewItem {
   const kind = draftKind(listKind, draft);
   const { name } = draft;
   switch (kind) {
@@ -523,6 +544,31 @@ export function itemFromDraft(listKind: ListKind, draft: ItemDraft): NewItem {
     case "kanban":
       return draft.stage === null ? { name, kind } : { name, kind, stage: draft.stage };
   }
+}
+
+type TagIdNamed = (name: string) => string | undefined;
+
+function detailsFromDraft(
+  draft: ItemDraft & Partial<Pick<SmartAddDraft, "notes" | "url" | "tag">>,
+  tagIdNamed: TagIdNamed,
+): Pick<NewItem, "notes" | "url" | "tagId"> {
+  const notes = draft.notes?.trim().slice(0, limits.notesLength) ?? "";
+  const link = url.safeParse(draft.url ?? null);
+  const tagName = draft.tag;
+  const tagId = tagName ? tagIdNamed(tagName) : undefined;
+  return {
+    ...(notes === "" ? {} : { notes }),
+    ...(link.success && link.data !== null ? { url: link.data } : {}),
+    ...(tagId === undefined ? {} : { tagId }),
+  };
+}
+
+export function itemFromDraft(
+  listKind: ListKind,
+  draft: ItemDraft & Partial<Pick<SmartAddDraft, "notes" | "url" | "tag">>,
+  tagIdNamed: TagIdNamed = () => undefined,
+): NewItem {
+  return { ...kindFromDraft(listKind, draft), ...detailsFromDraft(draft, tagIdNamed) };
 }
 
 export function noteAsItem(listKind: ListKind, note: string): NewItem {

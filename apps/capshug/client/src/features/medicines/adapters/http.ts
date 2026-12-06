@@ -1,6 +1,7 @@
 import {
   achievementsSchema,
   apiErrorSchema,
+  catalogMedicinesSchema,
   deviceSchema,
   devicesSchema,
   doseChangesSchema,
@@ -89,6 +90,12 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
       return read(
         await medicine.info.$get(param(medicineId), { init: { signal } }),
         medicineInfoSchema,
+      );
+    },
+    async catalogMedicines(name: string, signal?: AbortSignal) {
+      return read(
+        await api.catalog.medicines.$get({ query: { name } }, { init: { signal } }),
+        catalogMedicinesSchema,
       );
     },
     async medicineActivity(medicineId: string, signal?: AbortSignal) {

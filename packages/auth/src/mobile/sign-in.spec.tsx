@@ -17,7 +17,7 @@ async function turnOnTwoStep(client: AccountClient) {
 }
 
 describe("sign-in on the phone", () => {
-  const { showSignIn } = useAccountTestScreen();
+  const { showSignIn, showForgotPassword } = useAccountTestScreen();
 
   async function signIn(
     password: string,
@@ -38,8 +38,10 @@ describe("sign-in on the phone", () => {
   }
 
   test("asks for the authenticator code after the password when two-step is on", async () => {
-    const { client, signedIn } = await showSignIn({ before: turnOnTwoStep });
+    const { client, signedIn, steps, showNextStep } = await showSignIn({ before: turnOnTwoStep });
     await signIn(localPassword);
+    await expect.poll(() => steps).toEqual([{ screen: "two-step-code" }]);
+    showNextStep();
     await expect.element(page.getByRole("heading")).toHaveTextContent("Two-step sign-in");
     expect(await client.session()).toBeNull();
     await enterCode("000000");
@@ -53,8 +55,10 @@ describe("sign-in on the phone", () => {
   });
 
   test("asks for the code in Portuguese", async () => {
-    await showSignIn({ before: turnOnTwoStep, locale: "pt-BR" });
+    const { steps, showNextStep } = await showSignIn({ before: turnOnTwoStep, locale: "pt-BR" });
     await signIn(localPassword, { email: "E-mail", label: "Senha", submit: "Entrar" });
+    await expect.poll(() => steps).toHaveLength(1);
+    showNextStep();
     await expect.element(page.getByRole("heading")).toHaveTextContent("Verificação em duas etapas");
     await enterCode("000000", { label: "Código", submit: "Continuar" });
     await expect
@@ -63,17 +67,20 @@ describe("sign-in on the phone", () => {
   });
 
   test("accepts a backup code instead of the authenticator code", async () => {
-    const { client } = await showSignIn({ before: turnOnTwoStep });
+    const { client, steps, showNextStep } = await showSignIn({ before: turnOnTwoStep });
     await signIn(localPassword);
+    await expect.poll(() => steps).toHaveLength(1);
+    showNextStep();
     await enterCode("local-backup-3");
     await expect.poll(() => client.session()).not.toBeNull();
   });
 
   test("signs in and reports it once", async () => {
-    const { client, signedIn } = await showSignIn();
+    const { client, signedIn, steps } = await showSignIn();
     await signIn(localPassword);
     await expect.poll(() => client.session()).not.toBeNull();
     expect(signedIn).toEqual(["signed_in"]);
+    expect(steps).toEqual([]);
   });
 
   test("says when the password is wrong", async () => {
@@ -128,22 +135,35 @@ describe("sign-in on the phone", () => {
     expect(await client.session()).toBeNull();
   });
 
-  test("emails a reset link and says where it went", async () => {
-    await showSignIn();
+  test("opens the reset screen with the email already typed", async () => {
+    const { steps, showNextStep } = await showSignIn();
+    await page.getByRole("textbox", { name: "Email" }).fill(" you@example.com ");
     await page.getByText("Forgot password?").click();
+    expect(steps).toEqual([{ screen: "forgot-password", email: "you@example.com" }]);
+    showNextStep();
     await expect.element(page.getByRole("heading")).toHaveTextContent("Reset your password");
+    await expect
+      .element(page.getByRole("textbox", { name: "Email" }))
+      .toHaveValue("you@example.com");
+    expect(page.getByText("Back to sign in").elements()).toHaveLength(0);
+  });
+
+  test("emails a reset link and says where it went", async () => {
+    await showForgotPassword();
+    await expect.element(page.getByRole("heading")).toHaveTextContent("Reset your password");
+    await page.getByRole("button", { name: "Email me a link" }).click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("That email address doesn't look right.");
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
     await page.getByRole("button", { name: "Email me a link" }).click();
     await expect
       .element(page.getByText("If you@example.com has an Example account, a link is on its way."))
       .toBeVisible();
-    await page.getByText("Back to sign in").click();
-    await expect.element(page.getByRole("heading")).toHaveTextContent("Sign in");
   });
 
   test("emails a reset link, in Portuguese", async () => {
-    await showSignIn({ locale: "pt-BR" });
-    await page.getByText("Esqueceu a senha?").click();
+    await showForgotPassword({ locale: "pt-BR" });
     await page.getByRole("textbox", { name: "E-mail" }).fill("you@example.com");
     await page.getByRole("button", { name: "Me envie um link" }).click();
     await expect
@@ -166,10 +186,14 @@ describe("sign-in on the phone", () => {
     await expect.element(page.getByRole("heading")).toHaveTextContent("Create your account");
     await expectAutofill("Email", "username", "username");
     await expectAutofill("Password", "new-password", "newPassword");
-    await page.getByText("Already have an account? Sign in").click();
-    await page.getByText("Forgot password?").click();
-    await expect.element(page.getByRole("heading")).toHaveTextContent("Reset your password");
-    await expectAutofill("Email", "username", "username");
+  });
+
+  test("marks the reset email field for AutoFill", async () => {
+    await showForgotPassword();
+    await expect
+      .element(page.getByLabelText("Email"))
+      .toHaveAttribute("data-text-content-type", "username");
+    await expect.element(page.getByLabelText("Email")).toHaveAttribute("autocomplete", "username");
   });
 
   test("shows the product's logo under its name when the product passes one", async () => {

@@ -7,7 +7,7 @@ const store = vi.hoisted(() => ({ calls: [] as unknown[], starts: true }));
 
 vi.mock("react-native-purchases", () => {
   class Purchases {
-    static PACKAGE_TYPE = { ANNUAL: "ANNUAL", WEEKLY: "WEEKLY", MONTHLY: "MONTHLY" };
+    static PACKAGE_TYPE = { ANNUAL: "ANNUAL", MONTHLY: "MONTHLY" };
     static configure(configuration: unknown) {
       store.calls.push({ configure: configuration });
     }
@@ -58,6 +58,10 @@ function recorder() {
   return { seen, events };
 }
 
+const monthly = {
+  packageBeingPurchased: { packageType: "MONTHLY", product: { introPrice: null } },
+};
+
 const annual = (introPrice: { price: number } | null) => ({
   packageBeingPurchased: { packageType: "ANNUAL", product: { introPrice } },
 });
@@ -67,9 +71,9 @@ describe("RevenueCat purchases on the phone", () => {
 
   test("knows the buyer as the account the server checks, and switches when the account changes", async () => {
     const purchases = testStore();
-    await purchases.identify(accountOne);
-    await purchases.identify(accountOne);
-    await purchases.identify(accountTwo);
+    await purchases.logIn(accountOne);
+    await purchases.logIn(accountOne);
+    await purchases.logIn(accountTwo);
     expect(store.calls).toEqual([
       {
         configure: {
@@ -85,11 +89,11 @@ describe("RevenueCat purchases on the phone", () => {
 
   test("shows the paywall only once the native store has started", async () => {
     store.starts = false;
-    await expect(testStore().identify(accountOne)).rejects.toThrow("RevenueCat didn't start");
+    await expect(testStore().logIn(accountOne)).rejects.toThrow("RevenueCat didn't start");
   });
 
   test("lets the Test Store into a release build only when asked", async () => {
-    await createRevenueCatPurchases("test_key", { allowTestStore: false }).identify(accountOne);
+    await createRevenueCatPurchases("test_key", { allowTestStore: false }).logIn(accountOne);
     expect(store.calls).toEqual([
       { configure: { apiKey: "test_key", appUserID: "account-one", dangerousSettings: undefined } },
       "isConfigured",
@@ -101,15 +105,24 @@ describe("RevenueCat purchases on the phone", () => {
     const paywall = storePaywall(testStore().Paywall, events);
     paywall.onPurchaseStarted(annual({ price: 0 }));
     paywall.onPurchaseCompleted();
-    paywall.onPurchaseStarted({
-      packageBeingPurchased: { packageType: "WEEKLY", product: { introPrice: null } },
-    });
+    paywall.onPurchaseStarted(monthly);
     paywall.onPurchaseError();
     expect(seen).toEqual([
       ["started", { period: "yearly", freeTrial: true }],
       ["completed", { period: "yearly", freeTrial: true }],
-      ["started", { period: "weekly", freeTrial: false }],
+      ["started", { period: "monthly", freeTrial: false }],
       ["failed"],
+    ]);
+  });
+
+  test("a monthly purchase completes, so the paywall asks the server again", () => {
+    const { seen, events } = recorder();
+    const paywall = storePaywall(testStore().Paywall, events);
+    paywall.onPurchaseStarted(monthly);
+    paywall.onPurchaseCompleted();
+    expect(seen).toEqual([
+      ["started", { period: "monthly", freeTrial: false }],
+      ["completed", { period: "monthly", freeTrial: false }],
     ]);
   });
 
@@ -117,7 +130,7 @@ describe("RevenueCat purchases on the phone", () => {
     const { seen, events } = recorder();
     const paywall = storePaywall(testStore().Paywall, events);
     paywall.onPurchaseStarted({
-      packageBeingPurchased: { packageType: "MONTHLY", product: { introPrice: null } },
+      packageBeingPurchased: { packageType: "LIFETIME", product: { introPrice: null } },
     });
     paywall.onRestoreCompleted();
     paywall.onRestoreError();

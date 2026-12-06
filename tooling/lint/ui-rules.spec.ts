@@ -199,3 +199,112 @@ test("web UI passes with IconButton and buttons that carry text", () => {
   });
   expect(result.status, result.stdout).toBe(0);
 });
+
+test("web UI fails on a Cancel button in a dialog footer, whose × already closes it", () => {
+  const result = lintAppSnippets({
+    "web/src/features/list-form.tsx": [
+      'import { Button } from "@quintal/ui/shadcn/button";',
+      'import { DialogFooter } from "../ui/dialog.tsx";',
+      "export const ListFooter = ({ t, onDone }: { t: (key: string) => string; onDone: () => void }) => (",
+      "  <DialogFooter>",
+      '    <Button type="button" variant="ghost" onClick={onDone}>',
+      '      {t("list.cancel")}',
+      "    </Button>",
+      '    <Button type="submit">{t("list.save")}</Button>',
+      "  </DialogFooter>",
+      ");",
+      "export const ItemFooter = () => (",
+      "  <DialogFooter>",
+      "    <div>",
+      '      <Button type="button">Cancelar</Button>',
+      "    </div>",
+      "  </DialogFooter>",
+      ");",
+    ].join("\n"),
+  });
+  expect(result.status, result.stdout).toBe(1);
+  const lines = diagnostics(result.stdout, "no-dialog-cancel").map((line) =>
+    line.split("/features/")[1]?.split(":").slice(0, 2).join(":"),
+  );
+  expect(lines).toEqual(["list-form.tsx:6", "list-form.tsx:14"]);
+  expect(result.stdout).toMatch(/Delete the Cancel button and keep the button that saves/);
+});
+
+test("web UI passes with Cancel on inline forms and confirmations, and a footer that saves", () => {
+  const result = lintAppSnippets({
+    "web/src/features/list-form.tsx": [
+      'import { Button } from "@quintal/ui/shadcn/button";',
+      'import { Confirm } from "../ui/confirm.tsx";',
+      'import { DialogFooter } from "../ui/dialog.tsx";',
+      "export const Footer = ({ t, onDone }: { t: (key: string) => string; onDone: () => void }) => (",
+      "  <>",
+      "    <DialogFooter>",
+      '      <Confirm open={false} cancel={t("list.cancel")} onConfirm={onDone} />',
+      '      <Button type="submit">{t("list.save")}</Button>',
+      "    </DialogFooter>",
+      '    <div className="flex gap-2">',
+      '      <Button type="button" onClick={onDone}>{t("list.cancel")}</Button>',
+      "    </div>",
+      "  </>",
+      ");",
+    ].join("\n"),
+  });
+  expect(result.status, result.stdout).toBe(0);
+});
+
+test("phone forms and sheets fail on a field that focuses when they open", () => {
+  const result = lintAppSnippets({
+    "mobile/src/features/new-list/screen.tsx": [
+      'import { FormScreen, Sheet, TextField } from "../../ui/index.ts";',
+      "export const NewList = () => (",
+      "  <FormScreen>",
+      '    <TextField label="Name" value="" onChange={() => undefined} autoFocus />',
+      "  </FormScreen>",
+      ");",
+      'const Step = () => <TextField label="Code" value="" onChange={() => undefined} autoFocus />;',
+      "export const TwoStep = () => <FormScreen><Step /></FormScreen>;",
+      "export const Rename = () => (",
+      '  <Sheet open title="Rename" closeLabel="Close" onClose={() => undefined}>',
+      "    <>",
+      '      <TextField label="Name" value="" onChange={() => undefined} autoFocus />',
+      "    </>",
+      "  </Sheet>",
+      ");",
+    ].join("\n"),
+  });
+  expect(result.status, result.stdout).toBe(1);
+  const lines = diagnostics(result.stdout, "no-form-autofocus").map((line) =>
+    line.split("/features/")[1]?.split(":").slice(0, 2).join(":"),
+  );
+  expect(lines).toEqual([
+    "new-list/screen.tsx:4",
+    "new-list/screen.tsx:7",
+    "new-list/screen.tsx:12",
+  ]);
+  expect(result.stdout).toMatch(/Remove autoFocus and let people tap the field they want/);
+});
+
+test("phone forms pass without autoFocus, and a search field first on its screen keeps it", () => {
+  const result = lintAppSnippets({
+    "mobile/src/features/search/screen.tsx": [
+      'import { ListScreen, TextField } from "../../ui/index.ts";',
+      "export const Search = () => (",
+      "  <ListScreen",
+      "    entries={[]}",
+      "    keyOf={String}",
+      "    render={() => <></>}",
+      '    header={<TextField label="Search" value="" onChange={() => undefined} autoFocus />}',
+      "  />",
+      ");",
+    ].join("\n"),
+    "mobile/src/features/new-list/screen.tsx": [
+      'import { FormScreen, TextField } from "../../ui/index.ts";',
+      "export const NewList = () => (",
+      "  <FormScreen>",
+      '    <TextField label="Name" value="" onChange={() => undefined} />',
+      "  </FormScreen>",
+      ");",
+    ].join("\n"),
+  });
+  expect(result.status, result.stdout).toBe(0);
+});

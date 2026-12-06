@@ -368,6 +368,29 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await expect.element(page.getByText("Order the sink", { exact: true })).toBeVisible();
   });
 
+  test("says once, under the add field, why a new item didn't save", async () => {
+    const { client, listId } = await openList([
+      { name: "Groceries", kind: "simple", items: [{ name: "Eggs" }] },
+    ]);
+    const full = "This list holds as many items as it can. Delete some to add more.";
+    client.failNext("createItem", new TastikApiError(409, { error: "item_limit_reached" }));
+    await page.getByRole("textbox", { name: "New item" }).fill("Milk");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByText("Milk", { exact: true })).not.toBeInTheDocument();
+    const messages = page.getByRole("region", { name: "Groceries" }).getByRole("alert");
+    await expect.poll(() => messages.elements().length).toBeGreaterThan(0);
+    const alerts = messages.elements();
+    expect(alerts.map((alert) => alert.textContent)).toEqual([full]);
+    const field = page.getByRole("textbox", { name: "New item" }).element();
+    const eggs = page.getByRole("checkbox", { name: "Eggs" }).element();
+    expect(field.compareDocumentPosition(alerts[0]!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(alerts[0]!.compareDocumentPosition(eggs)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+    await add("Milk");
+    await expect.element(messages).not.toBeInTheDocument();
+    expect((await client.getList(listId)).items.map((item) => item.name)).toContain("Milk");
+  });
+
   test("says when renaming or deleting the list didn't work", async () => {
     const { client, listId } = await openList([{ name: "Lisbon", kind: "simple" }]);
     client.failNext("updateList", new Error("The connection dropped."));

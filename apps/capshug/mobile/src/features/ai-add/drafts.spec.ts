@@ -1,7 +1,7 @@
 import type { MedicineDraft } from "@capshug/contracts";
 import { expect, test } from "vitest";
 import { createInput } from "../medicine-form/draft.ts";
-import { reviewedDraftOf, startReview } from "./drafts.ts";
+import { reviewedDraftOf, reviewedInput, startReview } from "./drafts.ts";
 
 const today = "2026-12-04";
 
@@ -117,4 +117,21 @@ test("ADD-4: several drafts open the ones that need something and fold the ready
   expect(review.via).toBe("photo");
   expect(review.medicines.map(({ open }) => open)).toEqual([false, true]);
   expect(startReview([read()], "text", ids(), today, "en").medicines[0]?.open).toBe(true);
+});
+
+test("ADD-12: a catalog match rides along to the create, and leaves once the name is changed", () => {
+  const matched = read({
+    name: "Losartana Potássica",
+    activeIngredient: "losartana",
+    catalogCode: "105830828",
+  });
+  const [medicine] = startReview([matched], "text", ids(), today, "pt-BR").medicines;
+  expect(reviewedInput(medicine!, today)).toMatchObject({
+    ok: true,
+    input: { name: "Losartana Potássica", activeIngredient: "losartana", catalogCode: "105830828" },
+  });
+  const renamed = { ...medicine!, draft: { ...medicine!.draft, name: "Remédio da pressão" } };
+  const checked = reviewedInput(renamed, today);
+  expect(checked.ok && checked.input).not.toHaveProperty("catalogCode");
+  expect(checked.ok && checked.input).not.toHaveProperty("activeIngredient");
 });

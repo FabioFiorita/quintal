@@ -15,7 +15,7 @@ export function ReadOnlyNote() {
       <Button
         label={t("paywall.subscribe")}
         kind="secondary"
-        onPress={() => router.push("/subscribe")}
+        onPress={() => router.navigate("/subscribe")}
       />
     </View>
   );

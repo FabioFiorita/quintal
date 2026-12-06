@@ -54,7 +54,7 @@ test("each surface skill refuses an app it doesn't know and names the ones it do
   for (const [name, known] of [
     ["verify-mobile", "tastik|capshug"],
     ["verify-web", "tastik"],
-    ["verify-site", "tastik"],
+    ["verify-site", "tastik|capshug"],
     ["verify-desktop", "tastik"],
   ]) {
     await expect(skill(name!, "--app", "nope", "features")).rejects.toMatchObject({

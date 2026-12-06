@@ -37,7 +37,7 @@ export function PaywallScreen() {
             <IconButton
               icon="account"
               label={t("account.title")}
-              onPress={() => router.push("/account")}
+              onPress={() => router.navigate("/account")}
             />
           ),
       }}
@@ -49,7 +49,7 @@ export function PaywallScreen() {
   return (
     <StorePaywall<PlanChoice>
       account={user}
-      identify={() => purchases.identify(user)}
+      logIn={() => purchases.logIn(user)}
       Paywall={purchases.Paywall}
       check={check}
       funnel={{

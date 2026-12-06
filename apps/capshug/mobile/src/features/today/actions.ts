@@ -110,7 +110,7 @@ export function useDoseActions(now: string) {
         { text: t("today.skip"), style: "destructive", onPress: () => recordSkipped([row]) },
       ]);
     }),
-    tookIt: whenSubscribed((row: DoseRow) => router.push(`/doses/${row.dose.id}/taken`)),
+    tookIt: whenSubscribed((row: DoseRow) => router.navigate(`/doses/${row.dose.id}/taken`)),
     undo(done: readonly Dose[]) {
       if (!undoable) return;
       if (Date.now() - Date.parse(undoable.offeredAt) > undoForMilliseconds) {

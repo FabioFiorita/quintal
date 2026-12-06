@@ -8,9 +8,14 @@ export interface Leaflet {
   readonly activeIngredient: string | null;
 }
 
+export interface CatalogMedicine extends CatalogMatch {
+  readonly name: string;
+}
+
 export interface MedicineCatalog {
   match(name: string): Promise<CatalogMatch | null>;
   leaflet(catalogCode: string): Promise<Leaflet | null>;
+  suggest(typed: string): Promise<CatalogMedicine[]>;
 }
 
 const anvisaRegistration = /^\d{9}(?:\d{4})?$/;
@@ -43,4 +48,46 @@ export function nameSearch(query: string): NameSearch {
     names,
     startOfName: nameWords.length === 0 ? null : `${nameWords.join(" ")} `,
   };
+}
+
+export const suggestionsGiven = 6;
+const shortestSuggestedStart = 2;
+
+export function suggestedStart(typed: string) {
+  const start = catalogKey(typed);
+  return start.length < shortestSuggestedStart ? null : start;
+}
+
+export function catalogWords(key: string) {
+  return [...new Set(key.match(/[a-z0-9]+/g))];
+}
+
+export function searchedWords(start: string) {
+  return catalogWords(start).slice(0, wordsSearched);
+}
+
+export function startingFirst<Medicine>(
+  starting: readonly Medicine[],
+  containing: readonly Medicine[],
+  nameOf: (medicine: Medicine) => string,
+) {
+  const byName = new Map<string, Medicine>();
+  for (const medicine of [...starting, ...containing]) {
+    if (!byName.has(nameOf(medicine))) byName.set(nameOf(medicine), medicine);
+  }
+  return [...byName.values()].slice(0, suggestionsGiven);
+}
+
+const joiningWords = new Set(["com", "da", "das", "de", "do", "dos", "e", "em", "para"]);
+
+export function readableName(name: string) {
+  if (name !== name.toLocaleUpperCase("pt-BR")) return name;
+  const words = name.toLocaleLowerCase("pt-BR").split(" ");
+  return words
+    .map((word, index) => {
+      if (/\d/.test(word)) return word.toLocaleUpperCase("pt-BR");
+      if (index > 0 && index < words.length - 1 && joiningWords.has(word)) return word;
+      return word.replace(/\p{L}/u, (letter) => letter.toLocaleUpperCase("pt-BR"));
+    })
+    .join(" ");
 }

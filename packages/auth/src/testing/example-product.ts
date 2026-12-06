@@ -10,7 +10,6 @@ type ExampleKey = AccountScreenKey | WebAccountScreenKey;
 const wording: Record<ExampleLocale, Record<ExampleKey, string>> = {
   en: {
     "account.cancel": "Cancel",
-    "account.close": "Close",
     "twoStep.statusOn": "On",
     "twoStep.statusOff": "Off",
     "account.security": "Security",
@@ -79,7 +78,6 @@ const wording: Record<ExampleLocale, Record<ExampleKey, string>> = {
   },
   "pt-BR": {
     "account.cancel": "Cancelar",
-    "account.close": "Fechar",
     "twoStep.statusOn": "Ativada",
     "twoStep.statusOff": "Desativada",
     "account.security": "Segurança",

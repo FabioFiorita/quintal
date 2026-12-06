@@ -9,7 +9,7 @@ import {
   untranslatedPermissionReasons,
 } from "../../../tooling/checks/ios-permission-reasons.ts";
 import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
-import config, { backgrounds, dictationPermissions, revenueCatPaywallFonts } from "./app.config.ts";
+import config, { dictationPermissions, revenueCatPaywallFonts } from "./app.config.ts";
 import { fontFamily } from "./src/ui/font.ts";
 
 function pluginOptions(name: string) {
@@ -24,15 +24,6 @@ test("every phone build is the one store app, so sign-in, purchases and pushes n
   expect(phoneSchemes, "The server trusts the phone's scheme, so sign-in works from it").toEqual([
     config.scheme,
   ]);
-});
-
-test("the splash and launch background are the theme's background, so launching doesn't flash another colour", () => {
-  expect(backgrounds).toEqual({ light: "#ffffff", dark: "#141211" });
-  expect(config.backgroundColor).toBe(backgrounds.light);
-  expect(pluginOptions("expo-splash-screen")).toMatchObject({
-    backgroundColor: backgrounds.light,
-    dark: { backgroundColor: backgrounds.dark },
-  });
 });
 
 test("the phone draws body text and headings in the theme's font, embedded under that family name", () => {

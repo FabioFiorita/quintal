@@ -20,7 +20,14 @@ import {
   verifyTwoFactorMutationOptions,
 } from "../../client/index.ts";
 import { AccountScreen, type AccountScreenProps } from "../account.tsx";
-import { SignInScreen, type SignInScreenProps, type SocialSignIn } from "../sign-in.tsx";
+import {
+  ForgotPasswordScreen,
+  SignInScreen,
+  TwoStepCodeScreen,
+  type SignInScreenProps,
+  type SocialSignIn,
+} from "../sign-in.tsx";
+import { TwoStepScreen } from "../two-step.tsx";
 import { VerifyEmailScreen } from "../verify-email.tsx";
 import {
   exampleAccount,
@@ -35,16 +42,22 @@ type LocalClient = ReturnType<typeof localAccount>["methods"];
 
 type SocialProviders = Omit<SocialSignIn, "signIn">;
 
+export type SignedOutStep =
+  | { screen: "forgot-password"; email: string }
+  | { screen: "two-step-code" };
+
 function ExampleSignIn({
   client,
   locale,
   onSignedIn,
+  onStep,
   brand,
   social,
 }: {
   client: LocalClient;
   locale: ExampleLocale;
   onSignedIn: () => void;
+  onStep: (step: SignedOutStep) => void;
   brand?: SignInScreenProps["brand"];
   social?: SocialProviders;
 }) {
@@ -54,11 +67,68 @@ function ExampleSignIn({
       product={exampleProduct<AccountScreenKey>(locale)}
       signIn={useMutation(signInMutationOptions(client, scope))}
       signUp={useMutation(signUpMutationOptions(client, scope))}
-      requestPasswordReset={useMutation(requestPasswordResetMutationOptions(client))}
-      verifyTwoFactor={useMutation(verifyTwoFactorMutationOptions(client, scope))}
       onSignedIn={onSignedIn}
+      onForgotPassword={(email) => onStep({ screen: "forgot-password", email })}
+      onCodeNeeded={() => onStep({ screen: "two-step-code" })}
       brand={brand}
       social={social && { ...social, signIn: socialSignIn }}
+    />
+  );
+}
+
+function ExampleForgotPassword({
+  client,
+  locale,
+  email,
+}: {
+  client: LocalClient;
+  locale: ExampleLocale;
+  email?: string;
+}) {
+  return (
+    <ForgotPasswordScreen
+      product={exampleProduct<AccountScreenKey>(locale)}
+      requestPasswordReset={useMutation(requestPasswordResetMutationOptions(client))}
+      email={email}
+    />
+  );
+}
+
+function ExampleTwoStepCode({
+  client,
+  locale,
+  onSignedIn,
+}: {
+  client: LocalClient;
+  locale: ExampleLocale;
+  onSignedIn: () => void;
+}) {
+  return (
+    <TwoStepCodeScreen
+      product={exampleProduct<AccountScreenKey>(locale)}
+      verifyTwoFactor={useMutation(verifyTwoFactorMutationOptions(client, scope))}
+      onSignedIn={onSignedIn}
+    />
+  );
+}
+
+function ExampleTwoStep({
+  client,
+  locale,
+  onDone,
+}: {
+  client: LocalClient;
+  locale: ExampleLocale;
+  onDone: () => void;
+}) {
+  return (
+    <TwoStepScreen
+      product={exampleProduct<AccountScreenKey>(locale)}
+      session={useQuery(sessionQueryOptions(client, scope)).data}
+      setUpTwoFactor={useMutation(setUpTwoFactorMutationOptions(client))}
+      confirmTwoFactor={useMutation(confirmTwoFactorMutationOptions(client, scope))}
+      turnOffTwoFactor={useMutation(turnOffTwoFactorMutationOptions(client, scope))}
+      onDone={onDone}
     />
   );
 }
@@ -66,8 +136,9 @@ function ExampleSignIn({
 function ExampleAccount({
   client,
   locale,
+  onTwoStep,
   ...slots
-}: { client: LocalClient; locale: ExampleLocale } & Pick<
+}: { client: LocalClient; locale: ExampleLocale; onTwoStep: () => void } & Pick<
   AccountScreenProps,
   "profile" | "settings" | "help" | "deleteNotice" | "deleteAlternative"
 >) {
@@ -78,9 +149,7 @@ function ExampleAccount({
       signOut={useMutation(signOutMutationOptions(client, scope))}
       signOutEverywhere={useMutation(signOutEverywhereMutationOptions(client, scope))}
       deleteAccount={useMutation(deleteAccountMutationOptions(client, scope))}
-      setUpTwoFactor={useMutation(setUpTwoFactorMutationOptions(client))}
-      confirmTwoFactor={useMutation(confirmTwoFactorMutationOptions(client, scope))}
-      turnOffTwoFactor={useMutation(turnOffTwoFactorMutationOptions(client, scope))}
+      openTwoStep={onTwoStep}
       {...slots}
     />
   );
@@ -132,16 +201,58 @@ export function useAccountTestScreen() {
     const { brand, social, ...rest } = options;
     const { client, locale, show } = await start(rest, true);
     const signedIn: string[] = [];
+    const steps: SignedOutStep[] = [];
     show(
       <ExampleSignIn
         client={client}
         locale={locale}
         onSignedIn={() => signedIn.push("signed_in")}
+        onStep={(step) => steps.push(step)}
         brand={brand}
         social={social}
       />,
     );
-    return { client, signedIn };
+    const showNextStep = () => {
+      const step = steps.at(-1);
+      if (step?.screen === "forgot-password") {
+        show(<ExampleForgotPassword client={client} locale={locale} email={step.email} />);
+      } else if (step?.screen === "two-step-code") {
+        show(
+          <ExampleTwoStepCode
+            client={client}
+            locale={locale}
+            onSignedIn={() => signedIn.push("signed_in")}
+          />,
+        );
+      }
+    };
+    return { client, signedIn, steps, showNextStep };
+  }
+
+  async function showForgotPassword(options: ShowOptions & { email?: string } = {}) {
+    const { email, ...rest } = options;
+    const { client, locale, show } = await start(rest, true);
+    show(<ExampleForgotPassword client={client} locale={locale} email={email} />);
+    return { client };
+  }
+
+  async function showTwoStep(options: ShowOptions = {}) {
+    const { client, locale, show } = await start(options, false);
+    const done: string[] = [];
+    let opened = 0;
+    const showAgain = () => {
+      opened += 1;
+      show(
+        <ExampleTwoStep
+          key={opened}
+          client={client}
+          locale={locale}
+          onDone={() => done.push("done")}
+        />,
+      );
+    };
+    showAgain();
+    return { client, done, showAgain };
   }
 
   async function showAccount(
@@ -153,10 +264,12 @@ export function useAccountTestScreen() {
   ) {
     const { profile, settings, help, deleteNotice, deleteAlternative, ...rest } = options;
     const { account, client, locale, show } = await start(rest, false);
+    const twoStepOpened: string[] = [];
     show(
       <ExampleAccount
         client={client}
         locale={locale}
+        onTwoStep={() => twoStepOpened.push("two-step")}
         profile={profile}
         settings={settings}
         help={help}
@@ -164,7 +277,7 @@ export function useAccountTestScreen() {
         deleteAlternative={deleteAlternative}
       />,
     );
-    return { account, client };
+    return { account, client, twoStepOpened };
   }
 
   async function showVerifyEmail(options: ShowOptions = {}) {
@@ -173,5 +286,5 @@ export function useAccountTestScreen() {
     return { account, client, failNext };
   }
 
-  return { showSignIn, showAccount, showVerifyEmail };
+  return { showSignIn, showForgotPassword, showAccount, showTwoStep, showVerifyEmail };
 }
