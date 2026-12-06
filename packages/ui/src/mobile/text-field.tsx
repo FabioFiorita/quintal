@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { TextInput, View, type TextInputProps } from "react-native";
 import { useCSSVariable } from "uniwind";
 import { Text } from "./text.tsx";
@@ -47,6 +48,7 @@ export function TextField({
   autoFocus = false,
   hideLabel = false,
   multiline = false,
+  trailing,
 }: {
   label: string;
   value: string;
@@ -58,25 +60,29 @@ export function TextField({
   autoFocus?: boolean;
   hideLabel?: boolean;
   multiline?: boolean;
+  trailing?: ReactNode;
 }) {
   const quiet = useCSSVariable("--color-muted-foreground");
   return (
     <View className="gap-1.5">
       {hideLabel ? null : <Text variant="label">{label}</Text>}
-      <TextInput
-        accessibilityLabel={label}
-        value={value}
-        onChangeText={onChange}
-        placeholder={placeholder}
-        placeholderTextColor={typeof quiet === "string" ? quiet : undefined}
-        onSubmitEditing={onSubmit}
-        submitBehavior={onSubmit ? "submit" : "blurAndSubmit"}
-        returnKeyType={onSubmit ? "done" : "default"}
-        {...keyboards[keyboard]}
-        autoFocus={autoFocus}
-        multiline={multiline}
-        className={`min-h-12 border ${multiline ? "min-h-24 rounded-2xl py-3" : "rounded-4xl"} bg-input/30 px-4 font-sans text-[17px] text-foreground ${error ? "border-destructive" : "border-input"}`}
-      />
+      <View className="justify-center">
+        <TextInput
+          accessibilityLabel={label}
+          value={value}
+          onChangeText={onChange}
+          placeholder={placeholder}
+          placeholderTextColor={typeof quiet === "string" ? quiet : undefined}
+          onSubmitEditing={onSubmit}
+          submitBehavior={onSubmit ? "submit" : "blurAndSubmit"}
+          returnKeyType={onSubmit ? "done" : "default"}
+          {...keyboards[keyboard]}
+          autoFocus={autoFocus}
+          multiline={multiline}
+          className={`min-h-12 border ${multiline ? "min-h-24 rounded-2xl py-3" : "rounded-4xl"} bg-input/30 pl-4 ${trailing ? "pr-12" : "pr-4"} font-sans text-[17px] text-foreground ${error ? "border-destructive" : "border-input"}`}
+        />
+        {trailing ? <View className="absolute right-1 flex-row">{trailing}</View> : null}
+      </View>
       {error ? <Text variant="error">{error}</Text> : null}
     </View>
   );

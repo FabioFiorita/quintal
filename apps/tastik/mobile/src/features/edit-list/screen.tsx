@@ -1,25 +1,18 @@
 import { useList, useUpdateList } from "@tastik/client";
-import {
-  listColors,
-  listIcons,
-  listKinds,
-  type ListDetail,
-  type ListKind,
-} from "@tastik/contracts";
+import { listKinds, type ListDetail, type ListKind } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Button,
   Choice,
-  ColorPicker,
   FormScreen,
-  IconPicker,
   Loading,
   SwitchRow,
   Text,
   TextField,
   useLanguage,
 } from "../../ui/index.ts";
+import { ListMarkFields } from "../lists/mark-fields.tsx";
 import { changeProblem, validName } from "../lists/problems.ts";
 
 export function EditListScreen({ listId }: { listId: string }) {
@@ -81,21 +74,7 @@ function EditListForm({ list }: { list: ListDetail }) {
       <Text variant="quiet">
         {kind === list.kind ? t(`lists.kindHint.${kind}`) : t("editList.kindChange")}
       </Text>
-      <IconPicker
-        label={t("editList.icon")}
-        options={listIcons}
-        value={icon}
-        color={color}
-        optionLabel={(value) => t(`listIcon.${value}`)}
-        onChange={setIcon}
-      />
-      <ColorPicker
-        label={t("editList.color")}
-        options={listColors}
-        value={color}
-        optionLabel={(value) => t(`listColor.${value}`)}
-        onChange={setColor}
-      />
+      <ListMarkFields icon={icon} color={color} onIconChange={setIcon} onColorChange={setColor} />
       {kind === "kanban" ? null : (
         <SwitchRow
           label={t("editList.hideCheckboxes")}

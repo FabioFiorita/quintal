@@ -1,9 +1,17 @@
 import { useCreateList, useDescribeList, useNewId } from "@tastik/client";
-import { describeListSchema, listKinds, type ListKind } from "@tastik/contracts";
+import {
+  describeListSchema,
+  listKinds,
+  newListDefaults,
+  type ListColor,
+  type ListIcon,
+  type ListKind,
+} from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Button, Choice, FormScreen, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { ListMarkFields } from "../lists/mark-fields.tsx";
 import { aiProblemMessage, changeProblem, validName } from "../lists/problems.ts";
 
 const ways = ["name", "describe"] as const;
@@ -20,6 +28,8 @@ export function NewListScreen() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [kind, setKind] = useState<ListKind>("simple");
+  const [icon, setIcon] = useState<ListIcon>(newListDefaults.icon);
+  const [color, setColor] = useState<ListColor>(newListDefaults.color);
   const [problem, setProblem] = useState<string>();
   const pending = createList.isPending || describeList.isPending;
 
@@ -47,7 +57,7 @@ export function NewListScreen() {
     }
     setProblem(undefined);
     createList.mutate(
-      { id: newId(), name: valid, kind },
+      { id: newId(), name: valid, kind, icon, color },
       {
         onSuccess: open,
         onError: (error) => setProblem(changeProblem(t, error, "app.unexpectedError")),
@@ -102,6 +112,12 @@ export function NewListScreen() {
             options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
           />
           <Text variant="quiet">{t(`lists.kindHint.${kind}`)}</Text>
+          <ListMarkFields
+            icon={icon}
+            color={color}
+            onIconChange={setIcon}
+            onColorChange={setColor}
+          />
         </>
       )}
       <Button label={t("lists.create")} onPress={create} disabled={pending} />

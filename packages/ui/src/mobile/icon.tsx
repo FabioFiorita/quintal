@@ -1,4 +1,5 @@
 import {
+  ArrowUp,
   ArrowUpDown,
   Camera,
   Check,
@@ -43,6 +44,7 @@ const icons = {
   smartAdd: withUniwind(Sparkles),
   sort: withUniwind(ArrowUpDown),
   stop: withUniwind(Square),
+  submit: withUniwind(ArrowUp),
 } as const;
 
 export type IconName = keyof typeof icons;
