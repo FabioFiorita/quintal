@@ -1,0 +1,43 @@
+{
+  "name": "@capshug/site",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "deploy": "PUBLIC_CAPSHUG_INTEGRATIONS=posthog pnpm build && wrangler deploy",
+    "typecheck": "tsc",
+    "test": "vitest run && vitest run -c vitest.browser.config.ts && PUBLIC_POSTHOG_KEY=phc_build_contract_test pnpm build",
+    "browser:install": "playwright install --only-shell chromium webkit"
+  },
+  "dependencies": {
+    "@capshug/i18n": "workspace:*",
+    "@fontsource-variable/outfit": "catalog:",
+    "@quintal/integrations": "workspace:*",
+    "@quintal/ui": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/react": "catalog:",
+    "astro": "catalog:",
+    "class-variance-authority": "catalog:",
+    "cn": "catalog:",
+    "posthog-js": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "shadcn": "catalog:",
+    "tailwindcss": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "playwright": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

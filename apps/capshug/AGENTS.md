@@ -2,7 +2,7 @@
 
 Capshug reminds people to take their medicines and keeps track of what they took. It reads a box, a prescription or a spoken sentence to add a medicine, shows each one as a blister pack that empties as doses are taken, and keeps stock, history and reports.
 
-Verify phone app changes on the Android emulator with the [verify-mobile skill](../../.agents/skills/verify-mobile/SKILL.md) and `--app capshug`. The server is checked with its specs. Before a UI pull request, run the [ui-review skill](../../.agents/skills/ui-review/SKILL.md) on each changed screen as the final pass.
+Verify with `--app capshug`: phone app changes on the Android emulator with the [verify-mobile skill](../../.agents/skills/verify-mobile/SKILL.md), and marketing-site changes with the [verify-site skill](../../.agents/skills/verify-site/SKILL.md). The server is checked with its specs. Before a UI pull request, run the [ui-review skill](../../.agents/skills/ui-review/SKILL.md) on each changed screen as the final pass.
 
 ## What Capshug is
 
@@ -10,6 +10,7 @@ Verify phone app changes on the Android emulator with the [verify-mobile skill](
 - **First release.**
   - The iPhone and iPad app, on iOS 27 or later.
   - The server under `/api`, on a Cloudflare Worker.
+  - The marketing site (`site`), its own Worker that owns `capshug.fabiofiorita.com`, with the privacy policy and terms the App Store listing links to.
   - Android doesn't ship, but the Android emulator is the everyday check for the phone app during work.
 - **UI style.** Capshug's own identity: violet with warm coral, the two-capsule heart, Outfit for headings and the system font for medicine names and doses. It becomes tokens in the phone app's theme. Where craft or unslop-ui (the references behind `ui-review`) disagree with it, the identity wins. Design each screen from its states (empty, loading, error, offline, long names, many medicines), each with a way out.
 - **Done.** [checklist.md](checklist.md) lists every first-release feature with the scripted check that proves it. The release is done when every check passes on every surface its entry lists. Then the checklist is deleted.
@@ -22,4 +23,5 @@ The decisions that shape the code:
 - **Old data comes along.** The first release imports the earlier app's data from the phone into the account. The update never deletes the old files, so the import can run again.
 - **Email.** Account email, such as password resets, comes from `Capshug <account@capshug.fabiofiorita.com>`. Support is `support@capshug.fabiofiorita.com`. Both go through Resend.
 - **Critical alerts.** The app ID, which every build shares, has Apple's permission for critical alerts. The preview build turns them off, so they are tested through TestFlight.
-- **Addresses.** Capshug lives at `capshug.fabiofiorita.com`, and development at `dev.capshug.fabiofiorita.com`.
+- **Addresses.** Capshug lives at `capshug.fabiofiorita.com`, and development at `dev.capshug.fabiofiorita.com`. The site owns the production domain, so the production server claims `capshug.fabiofiorita.com/api/*` and `/.well-known/apple-app-site-association` with zone routes, which take precedence over the site's custom domain, as Tastik's does.
+- **Privacy policy and terms.** `@capshug/i18n/legal` holds both documents, section by section, and its spec fails when a `privacy.*` or `terms.*` line isn't in one. The site shows every section; the phone app leaves out the ones marked `websiteOnly`.

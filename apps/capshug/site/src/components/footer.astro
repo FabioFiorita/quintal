@@ -1,0 +1,27 @@
+---
+import { siteFooterLinks } from "@capshug/i18n/site";
+import { translator, type Locale } from "@capshug/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translator(locale);
+const link = "inline-flex min-h-11 items-center hover:text-foreground";
+---
+
+<footer
+  class="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border px-[max(5vw,16px)] pt-5 pb-8 text-sm text-muted-foreground"
+>
+  <span>{t("footer.publisher")}</span>
+  <nav class="flex flex-wrap gap-x-5">
+    {
+      siteFooterLinks(locale).map(({ label, path }) => (
+        <a class={link} href={path}>
+          {t(label)}
+        </a>
+      ))
+    }
+  </nav>
+</footer>
