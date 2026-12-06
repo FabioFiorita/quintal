@@ -691,7 +691,7 @@ export default {
     "Quando a assinatura termina, os lembretes dos remédios que você salvou continuam chegando e você ainda pode ver seu histórico. Assine de novo para marcar doses como tomadas ou mudar seus remédios.",
   "terms.site.title": "Este site",
   "terms.site.1":
-    "Você pode ler, compartilhar e colocar links para este site. Não apresente o texto ou o design dele como seus.",
+    "Estes termos também valem para este site. Você pode ler, compartilhar e colocar links para ele. Não apresente o texto ou o design dele como seus.",
   "support.title": "Suporte",
   "support.description": "Como falar com o Capshug: um endereço de e-mail, respondido pelo Fábio.",
   "support.intro":

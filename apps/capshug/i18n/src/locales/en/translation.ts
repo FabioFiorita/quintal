@@ -678,7 +678,7 @@ export default {
     "When a subscription ends, reminders for the medicines you saved keep coming and you can still read your history. Subscribe again to mark doses as taken or change your medicines.",
   "terms.site.title": "This website",
   "terms.site.1":
-    "You can read, share and link to this website. Don't present its text or design as your own.",
+    "These terms also cover this website. You can read, share and link to it. Don't present its text or design as your own.",
   "support.title": "Support",
   "support.description": "How to reach Capshug: one email address, answered by Fábio.",
   "support.intro":

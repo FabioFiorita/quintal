@@ -31,7 +31,7 @@ const intro = say(content.intro);
         intro.parts ? (
           <>
             {intro.parts[0]}
-            <a class="font-semibold underline decoration-selected underline-offset-4" href={`mailto:${supportEmail}`}>
+            <a class="font-semibold break-words underline decoration-selected underline-offset-4" href={`mailto:${supportEmail}`}>
               {supportEmail}
             </a>
             {intro.parts[1]}
@@ -52,7 +52,7 @@ const intro = say(content.intro);
                 {line.parts ? (
                   <>
                     {line.parts[0]}
-                    <a class="text-foreground underline decoration-selected underline-offset-4" href={`mailto:${supportEmail}`}>
+                    <a class="break-words text-foreground underline decoration-selected underline-offset-4" href={`mailto:${supportEmail}`}>
                       {supportEmail}
                     </a>
                     {line.parts[1]}
