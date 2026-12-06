@@ -71,9 +71,7 @@ export function NameRow() {
         onClose={() => setEditing(false)}
       >
         <View className="px-2">
-          {editing ? (
-            <NameForm submit={t("displayName.save")} onSaved={() => setEditing(false)} />
-          ) : null}
+          {editing ? <NameForm submit={t("list.save")} onSaved={() => setEditing(false)} /> : null}
         </View>
       </Sheet>
     </>

@@ -1,7 +1,6 @@
 import {
   TastikApiError,
   useCreateItem,
-  useDeleteItem,
   useEditConflict,
   useList,
   useNewId,
@@ -11,7 +10,6 @@ import { itemKinds, stages, type Item, type ListKind, type Tag } from "@tastik/c
 import type { Translate } from "@tastik/i18n";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert } from "react-native";
 import {
   Button,
   Choice,
@@ -229,7 +227,6 @@ function ItemEditor({
 }) {
   const { t } = useLanguage();
   const router = useRouter();
-  const deleteItem = useDeleteItem();
   const [draft, setDraft] = useState(() => draftOf(item, item.kind));
   const [startedOn] = useState(item.version);
   const [problem, setProblem] = useState<Problem>();
@@ -266,24 +263,6 @@ function ItemEditor({
     );
   }
 
-  function remove() {
-    Alert.alert(t("list.deleteItemTitle", { name: item.name }), undefined, [
-      { text: t("list.cancel"), style: "cancel" },
-      {
-        text: t("list.deleteConfirm"),
-        style: "destructive",
-        onPress: () =>
-          deleteItem.mutate(
-            { listId: item.listId, itemId: item.id },
-            {
-              onSuccess: () => router.back(),
-              onError: (error) => setProblem(saveProblem(t, error)),
-            },
-          ),
-      },
-    ]);
-  }
-
   return (
     <>
       <Stack.Screen
@@ -307,12 +286,6 @@ function ItemEditor({
         <ItemAttachments listId={item.listId} itemId={item.id} />
         <Button label={t("list.save")} onPress={save} disabled={updateItem.isPending} />
         <SaveProblem problem={problem} />
-        <Button
-          label={t("list.deleteItem", { name: item.name })}
-          kind="danger"
-          onPress={remove}
-          disabled={deleteItem.isPending}
-        />
       </FormScreen>
       <ItemMenu
         item={item}
@@ -388,7 +361,12 @@ function NewItemForm({
       />
       <SwitchRow label={t("editItem.createAnother")} value={another} onChange={setAnother} />
       {added ? <Text variant="quiet">{added}</Text> : null}
-      <Button label={t("editItem.create")} onPress={save} disabled={createItem.isPending} />
+      <Button
+        label={t("try.add")}
+        accessibilityLabel={t("editItem.create")}
+        onPress={save}
+        disabled={createItem.isPending}
+      />
       <SaveProblem problem={problem} />
     </FormScreen>
   );

@@ -197,7 +197,8 @@ describe("sharing a list on the phone", () => {
       .toBeVisible();
     await page.getByRole("button", { name: "Add your name" }).click();
     await page.getByRole("textbox", { name: "Name" }).fill("Bea");
-    await page.getByRole("button", { name: "Save name" }).click();
+    expect(page.getByText("Save name").query()).toBeNull();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect.element(page.getByText("Bea", { exact: true })).toBeVisible();
     expect((await client.session())?.account.name).toBe("Bea");
   });
