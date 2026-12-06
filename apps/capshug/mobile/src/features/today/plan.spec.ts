@@ -1,6 +1,6 @@
 import type { Dose, Today } from "@capshug/contracts";
 import { expect, test } from "vitest";
-import { nextChangeAt, todayPlan } from "./plan.ts";
+import { laterOpenAtFirst, nextChangeAt, todayPlan } from "./plan.ts";
 
 let made = 0;
 
@@ -101,4 +101,32 @@ test("the plan changes next when a dose comes due, turns late or is missed", () 
   expect(nextChangeAt(plan, at("20:00"))).toBe(at("20:30"));
   expect(nextChangeAt(plan, at("20:30"))).toBeNull();
   expect(nextChangeAt(day([]), at("06:00"))).toBeNull();
+});
+
+const pending = (time: string, count = 1) =>
+  Array.from({ length: count }, () => dose(`2026-12-04T${time}`, null));
+
+test("with five later doses or fewer, every later time starts open", () => {
+  const one = todayPlan(day(pending("20:00")), at("06:00"));
+  expect([...laterOpenAtFirst(one)]).toEqual([at("20:00")]);
+  const five = todayPlan(
+    day([...pending("08:00", 2), ...pending("14:00", 2), ...pending("20:00")]),
+    at("06:00"),
+  );
+  expect([...laterOpenAtFirst(five)]).toEqual([at("08:00"), at("14:00"), at("20:00")]);
+});
+
+test("with more than five later doses, only the soonest time starts open when nothing is due now", () => {
+  const six = todayPlan(day([...pending("08:00", 4), ...pending("20:00", 2)]), at("06:00"));
+  expect(six.dueNow).toEqual([]);
+  expect([...laterOpenAtFirst(six)]).toEqual([at("08:00")]);
+});
+
+test("with more than five later doses and something due now, every later time starts closed", () => {
+  const busy = todayPlan(
+    day([...pending("06:00"), ...pending("08:00", 4), ...pending("20:00", 2)]),
+    at("06:00"),
+  );
+  expect(busy.dueNow).toHaveLength(1);
+  expect([...laterOpenAtFirst(busy)]).toEqual([]);
 });
