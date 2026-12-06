@@ -43,7 +43,8 @@ export function TwoStepScreen({
   const [problem, setProblem] = useState<string>();
   const onError = (error: unknown) => setProblem(product.failure(error).message);
   const busy = setUpTwoFactor.isPending || confirmTwoFactor.isPending || turnOffTwoFactor.isPending;
-  usePreventRemove(step === "backup", () => undefined);
+  const showingBackupCodes = step === "backup";
+  usePreventRemove(showingBackupCodes, () => undefined);
 
   function submitPassword() {
     setProblem(undefined);
@@ -147,7 +148,9 @@ export function TwoStepScreen({
 
   return (
     <FormScreen>
-      <Stack.Screen options={{ title: t("twoStep.title") }} />
+      <Stack.Screen
+        options={{ title: t("twoStep.title"), headerBackVisible: !showingBackupCodes }}
+      />
       {steps()}
     </FormScreen>
   );
