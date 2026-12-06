@@ -2,7 +2,8 @@ import { windowBackground } from "@quintal/mobile-testing/expo-system-ui";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { setThemeVariables, Uniwind } from "@quintal/mobile-testing/uniwind";
 import { describe, expect, test } from "vitest";
-import { AppRoot, Text } from "./index.ts";
+import { page } from "vitest/browser";
+import { AppRoot, FormScreen, Text } from "./index.ts";
 
 const paper = "#f4efe6";
 const night = "#1c1a17";
@@ -40,5 +41,18 @@ describe("the window behind every screen", () => {
     await expect.poll(windowBackground).toBe(night);
     Uniwind.setTheme("light");
     await expect.poll(windowBackground).toBe(paper);
+  });
+
+  test("screens inside the app follow the keyboard frame by frame as it rises and is swiped away", async () => {
+    render(
+      <AppRoot>
+        <FormScreen>
+          <Text>Name</Text>
+        </FormScreen>
+      </AppRoot>,
+    );
+    await expect
+      .element(page.getByTestId("keyboard-avoiding"))
+      .toHaveAttribute("data-keyboard-tracked", "true");
   });
 });

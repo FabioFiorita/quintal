@@ -20,6 +20,10 @@ const rejected = {
     "src/ui",
   ],
   "mobile/src/features/styles.ts": ['export { StyleSheet } from "react-native";', "src/ui"],
+  "mobile/src/ui/list-screen.tsx": [
+    'import { KeyboardStickyView } from "react-native-keyboard-controller";',
+    "packages/ui/src/mobile/keyboard-screen.tsx",
+  ],
   "mobile/src/ui/button.tsx": [
     'export { Button } from "@quintal/ui/shadcn/button";',
     "Use the phone parts from @quintal/ui/mobile",
@@ -486,6 +490,17 @@ test("the shared window background hook may import expo-system-ui", () => {
   expect(result.status, result.stdout).toBe(0);
 });
 
+test("only the shared keyboard module may import react-native-keyboard-controller", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [oxlint, "--format", "unix", "packages/ui/src/mobile/keyboard-screen.tsx"],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
 test("only the shared phone speech module and its spec may import expo-speech-recognition", () => {
   const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
   const result = spawnSync(
@@ -589,6 +604,10 @@ const rejectedInPackages = {
     "packages/integrations/src/mobile/posthog.ts",
   ],
   "src/mobile/offline.ts": ['import "expo-network";', "packages/api/src/mobile/offline.ts"],
+  "src/mobile/app-root.tsx": [
+    'import { KeyboardProvider } from "react-native-keyboard-controller";',
+    "packages/ui/src/mobile/keyboard-screen.tsx",
+  ],
   "src/mobile/sheet.tsx": [
     'import "@ui-sdk/react/dialog";',
     "Use the phone parts from @quintal/ui/mobile",

@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { FormScreen, Text } from "./index.ts";
 import { ListScreen } from "./list-screen.tsx";
+import { ReorderableListScreen } from "./reorderable-list-screen.tsx";
 
 const header = 98;
 
@@ -68,5 +69,29 @@ describe("keyboard on the phone", () => {
       </FormScreen>,
     );
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "true");
+  });
+
+  test("swiping down a list pulls the keyboard away with the finger", async () => {
+    setPlatform("ios", "26.1");
+    showList(header);
+    await expect
+      .element(page.getByTestId("list"))
+      .toHaveAttribute("data-keyboard-dismiss", "interactive");
+  });
+
+  test("swiping down a reorderable list pulls the keyboard away with the finger", async () => {
+    setPlatform("ios", "26.1");
+    render(
+      <ReorderableListScreen
+        entries={["Milk"]}
+        keyOf={(entry) => entry}
+        render={(entry) => <Text>{entry}</Text>}
+        onReorder={() => {}}
+        footer={<Text>Add an item</Text>}
+      />,
+    );
+    await expect
+      .element(page.getByTestId("list"))
+      .toHaveAttribute("data-keyboard-dismiss", "interactive");
   });
 });

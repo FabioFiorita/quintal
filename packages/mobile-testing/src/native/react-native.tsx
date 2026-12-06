@@ -96,29 +96,6 @@ export function ScrollView({ ref, children }: { ref?: Ref<HTMLDivElement>; child
   return <div ref={scroller}>{children}</div>;
 }
 
-export function KeyboardAvoidingView({
-  children,
-  behavior,
-  enabled = true,
-  keyboardVerticalOffset = 0,
-}: {
-  children?: ReactNode;
-  behavior?: "height" | "position" | "padding";
-  enabled?: boolean;
-  keyboardVerticalOffset?: number;
-}) {
-  return (
-    <div
-      data-testid="keyboard-avoiding"
-      data-keyboard-behavior={behavior}
-      data-keyboard-avoiding={String(enabled)}
-      data-keyboard-offset={keyboardVerticalOffset}
-    >
-      {children}
-    </div>
-  );
-}
-
 export function ActivityIndicator(props: Accessible) {
   return <span role="progressbar" aria-label={props.accessibilityLabel} />;
 }
@@ -229,6 +206,7 @@ export function FlatList<Item>({
   ListHeaderComponent,
   ListEmptyComponent,
   ListFooterComponent,
+  keyboardDismissMode,
 }: {
   data: readonly Item[];
   renderItem: (entry: { item: Item; index: number }) => ReactNode;
@@ -236,9 +214,10 @@ export function FlatList<Item>({
   ListHeaderComponent?: ReactNode;
   ListEmptyComponent?: ReactNode;
   ListFooterComponent?: ReactNode;
+  keyboardDismissMode?: "none" | "on-drag" | "interactive";
 }) {
   return (
-    <div>
+    <div data-testid="list" data-keyboard-dismiss={keyboardDismissMode}>
       {ListHeaderComponent}
       {data.length === 0
         ? ListEmptyComponent

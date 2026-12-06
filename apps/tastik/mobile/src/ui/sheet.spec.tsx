@@ -28,10 +28,11 @@ describe("a sheet with a text field", () => {
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", "0");
   });
 
-  test("on Android the sheet keeps its keyboard behaviour", async () => {
+  test("on Android the sheet also rises above the keyboard, since its window no longer resizes for it", async () => {
     setPlatform("android");
     showSheet();
-    await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "false");
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "true");
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", "0");
   });
 
   test("the dimmed backdrop fills the space above the risen sheet and closes it", async () => {
