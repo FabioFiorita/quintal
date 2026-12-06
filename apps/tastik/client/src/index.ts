@@ -4,6 +4,7 @@ export {
   attachmentBadge,
   attachmentFileQueryOptions,
   attachmentsOf,
+  attachmentTooLarge,
   attachmentThumbnailQueryOptions,
   deleteAttachmentMutationOptions,
   useAddAttachment,

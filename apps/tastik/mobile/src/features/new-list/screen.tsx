@@ -98,9 +98,8 @@ export function NewListScreen() {
             setProblem(undefined);
           }}
           placeholder={t("lists.descriptionPlaceholder")}
-          onSubmit={create}
+          lines="wrap"
           error={problem}
-          autoFocus
         />
       ) : (
         <>
@@ -109,9 +108,7 @@ export function NewListScreen() {
             value={name}
             onChange={setName}
             placeholder={t("lists.namePlaceholder")}
-            onSubmit={create}
             error={problem}
-            autoFocus
           />
           <Text variant="label">{t("try.kinds")}</Text>
           <Choice

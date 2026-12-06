@@ -20,6 +20,7 @@ import {
   listLists,
   sameName,
   search,
+  tagIdNamed,
   updateItem,
   type ListDetail,
   type ListsContext,
@@ -69,7 +70,7 @@ async function tagIdsNamed(context: ListsContext, listId: string, names: string[
     if (tags.some((tag) => sameName(tag.name, name))) continue;
     tags.push(await createTag(context, listId, { id: context.newId(), name }));
   }
-  return (name: string) => tags.find((tag) => sameName(tag.name, name))?.id ?? null;
+  return (name: string) => tagIdNamed(tags)(name) ?? null;
 }
 
 function withoutTagName<Item extends { tag?: string | undefined }>(
@@ -128,7 +129,7 @@ export const tools: Tool[] = [
         ...input.tags,
         ...input.items.flatMap((item) => (item.tag === undefined ? [] : [item.tag])),
       ]).map((name) => ({ id: lists.newId(), name }));
-      const tagId = (name: string) => tags.find((tag) => sameName(tag.name, name))?.id ?? null;
+      const tagId = (name: string) => tagIdNamed(tags)(name) ?? null;
       const created = await createListWithItems(
         lists,
         {

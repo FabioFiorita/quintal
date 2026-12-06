@@ -6,7 +6,7 @@ import {
 } from "@tastik/client";
 import type { ConnectedAssistant } from "@tastik/contracts";
 import { calendarDays } from "@tastik/i18n";
-import { assistantsGuide, siteOrigin } from "@tastik/i18n/site";
+import { siteOrigin, sitePath } from "@tastik/i18n/site";
 import { useState } from "react";
 import { Alert, Linking, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -14,7 +14,7 @@ import { Button, copyText, Icon, LinkRow, Row, Rows, Text, useLanguage } from ".
 import { problemMessage } from "../lists/problems.ts";
 
 export function ConnectedAssistants() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const offline = useIsOffline();
   const assistants = useConnectedAssistants();
   let content;
@@ -57,8 +57,10 @@ export function ConnectedAssistants() {
       </Row>
       <CopyAddressRow />
       <LinkRow
-        label={t(assistantsGuide.label)}
-        onPress={() => void Linking.openURL(new URL(assistantsGuide.path, siteOrigin).href)}
+        label={t("assistants.howToConnect")}
+        onPress={() =>
+          void Linking.openURL(new URL(sitePath(locale, "assistants"), siteOrigin).href)
+        }
       />
     </Rows>
   );

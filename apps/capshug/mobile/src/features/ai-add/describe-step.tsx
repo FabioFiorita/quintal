@@ -28,7 +28,7 @@ export function DescribeStep({
             value={sentence}
             onChange={onChange}
             placeholder={t("aiAdd.sentenceExample")}
-            multiline
+            lines="paragraph"
           />
         </View>
         {dictation.supported ? (

@@ -251,3 +251,60 @@ test("web UI passes with Cancel on inline forms and confirmations, and a footer 
   });
   expect(result.status, result.stdout).toBe(0);
 });
+
+test("phone forms and sheets fail on a field that focuses when they open", () => {
+  const result = lintAppSnippets({
+    "mobile/src/features/new-list/screen.tsx": [
+      'import { FormScreen, Sheet, TextField } from "../../ui/index.ts";',
+      "export const NewList = () => (",
+      "  <FormScreen>",
+      '    <TextField label="Name" value="" onChange={() => undefined} autoFocus />',
+      "  </FormScreen>",
+      ");",
+      'const Step = () => <TextField label="Code" value="" onChange={() => undefined} autoFocus />;',
+      "export const TwoStep = () => <FormScreen><Step /></FormScreen>;",
+      "export const Rename = () => (",
+      '  <Sheet open title="Rename" closeLabel="Close" onClose={() => undefined}>',
+      "    <>",
+      '      <TextField label="Name" value="" onChange={() => undefined} autoFocus />',
+      "    </>",
+      "  </Sheet>",
+      ");",
+    ].join("\n"),
+  });
+  expect(result.status, result.stdout).toBe(1);
+  const lines = diagnostics(result.stdout, "no-form-autofocus").map((line) =>
+    line.split("/features/")[1]?.split(":").slice(0, 2).join(":"),
+  );
+  expect(lines).toEqual([
+    "new-list/screen.tsx:4",
+    "new-list/screen.tsx:7",
+    "new-list/screen.tsx:12",
+  ]);
+  expect(result.stdout).toMatch(/Remove autoFocus and let people tap the field they want/);
+});
+
+test("phone forms pass without autoFocus, and a search field first on its screen keeps it", () => {
+  const result = lintAppSnippets({
+    "mobile/src/features/search/screen.tsx": [
+      'import { ListScreen, TextField } from "../../ui/index.ts";',
+      "export const Search = () => (",
+      "  <ListScreen",
+      "    entries={[]}",
+      "    keyOf={String}",
+      "    render={() => <></>}",
+      '    header={<TextField label="Search" value="" onChange={() => undefined} autoFocus />}',
+      "  />",
+      ");",
+    ].join("\n"),
+    "mobile/src/features/new-list/screen.tsx": [
+      'import { FormScreen, TextField } from "../../ui/index.ts";',
+      "export const NewList = () => (",
+      "  <FormScreen>",
+      '    <TextField label="Name" value="" onChange={() => undefined} />',
+      "  </FormScreen>",
+      ");",
+    ].join("\n"),
+  });
+  expect(result.status, result.stdout).toBe(0);
+});

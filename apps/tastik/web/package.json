@@ -10,10 +10,10 @@
     "dev": "vite",
     "build": "vite build",
     "build:development": "VITE_TASTIK_INTEGRATIONS=development VITE_REVENUECAT_KEY=test_XBakuIvlETSdgBuLJmKPMcWLUkQ pnpm build --outDir dist/app --emptyOutDir && cp dist/app/index.html dist/index.html",
-    "build:production": "VITE_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS VITE_REVENUECAT_KEY=test_XBakuIvlETSdgBuLJmKPMcWLUkQ pnpm build --outDir dist/app --emptyOutDir && cp dist/app/index.html dist/index.html",
+    "build:production": "VITE_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS VITE_REVENUECAT_KEY=rcb_uTYNvzqOybPSuJjIzyEItwiLMKsZ pnpm build --outDir dist/app --emptyOutDir && cp dist/app/index.html dist/index.html",
     "typecheck": "tsc",
     "test": "pnpm run test:without-webkit && pnpm run test:webkit",
-    "test:without-webkit": "vitest run && vitest run -c vitest.browser.config.ts --project '!webkit' && VITE_POSTHOG_KEY=phc_build_contract_test VITE_REVENUECAT_KEY=test_build_contract_test pnpm build --outDir .verify/release && VITE_TASTIK_INTEGRATIONS=development VITE_REVENUECAT_KEY=test_build_contract_test pnpm build --outDir .verify/development",
+    "test:without-webkit": "vitest run && vitest run -c vitest.browser.config.ts --project '!webkit' && VITE_POSTHOG_KEY=phc_build_contract_test VITE_REVENUECAT_KEY=rcb_build_contract_test pnpm build --outDir .verify/release && VITE_TASTIK_INTEGRATIONS=development VITE_REVENUECAT_KEY=test_build_contract_test pnpm build --outDir .verify/development",
     "test:webkit": "vitest run -c vitest.browser.config.ts --project webkit",
     "browser:install": "playwright install --only-shell chromium webkit"
   },

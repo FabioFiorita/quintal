@@ -1,4 +1,5 @@
 import type { KeyboardEvent, ReactNode, Ref } from "react";
+import { useAfterHiding } from "../ui/hooks/use-after-hiding.ts";
 
 type AccessibilityRole =
   | "button"
@@ -96,29 +97,6 @@ export function ScrollView({ ref, children }: { ref?: Ref<HTMLDivElement>; child
   return <div ref={scroller}>{children}</div>;
 }
 
-export function KeyboardAvoidingView({
-  children,
-  behavior,
-  enabled = true,
-  keyboardVerticalOffset = 0,
-}: {
-  children?: ReactNode;
-  behavior?: "height" | "position" | "padding";
-  enabled?: boolean;
-  keyboardVerticalOffset?: number;
-}) {
-  return (
-    <div
-      data-testid="keyboard-avoiding"
-      data-keyboard-behavior={behavior}
-      data-keyboard-avoiding={String(enabled)}
-      data-keyboard-offset={keyboardVerticalOffset}
-    >
-      {children}
-    </div>
-  );
-}
-
 export function ActivityIndicator(props: Accessible) {
   return <span role="progressbar" aria-label={props.accessibilityLabel} />;
 }
@@ -149,6 +127,7 @@ export function TextInput({
   secureTextEntry = false,
   autoFocus = false,
   multiline = false,
+  submitBehavior = multiline ? "newline" : "blurAndSubmit",
   autoComplete,
   textContentType,
 }: {
@@ -160,6 +139,7 @@ export function TextInput({
   secureTextEntry?: boolean;
   autoFocus?: boolean;
   multiline?: boolean;
+  submitBehavior?: "submit" | "blurAndSubmit" | "newline";
   autoComplete?: string;
   textContentType?: string;
 }) {
@@ -172,17 +152,15 @@ export function TextInput({
     "data-text-content-type": textContentType,
     onChange: (event: { currentTarget: { value: string } }) =>
       onChangeText?.(event.currentTarget.value),
+    onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+      if (event.key !== "Enter" || submitBehavior === "newline") return;
+      event.preventDefault();
+      if (submitBehavior === "blurAndSubmit") event.currentTarget.blur();
+      onSubmitEditing?.();
+    },
   };
   if (multiline) return <textarea {...field} />;
-  return (
-    <input
-      {...field}
-      type={secureTextEntry ? "password" : "text"}
-      onKeyDown={(event: KeyboardEvent) => {
-        if (event.key === "Enter") onSubmitEditing?.();
-      }}
-    />
-  );
+  return <input {...field} type={secureTextEntry ? "password" : "text"} />;
 }
 
 export function Switch({
@@ -218,8 +196,27 @@ export function Image({
   return <img src={source.uri} alt={accessibilityLabel ?? ""} onError={onError} />;
 }
 
-export function Modal({ visible = true, children }: { visible?: boolean; children?: ReactNode }) {
-  return visible ? <div role="dialog">{children}</div> : null;
+export function Modal({
+  visible = true,
+  statusBarTranslucent = false,
+  navigationBarTranslucent = false,
+  onDismiss,
+  children,
+}: {
+  visible?: boolean;
+  statusBarTranslucent?: boolean;
+  navigationBarTranslucent?: boolean;
+  onDismiss?: () => void;
+  children?: ReactNode;
+}) {
+  useAfterHiding(visible, () => {
+    if (Platform.OS === "ios") onDismiss?.();
+  });
+  return visible ? (
+    <div role="dialog" data-full-window={String(statusBarTranslucent && navigationBarTranslucent)}>
+      {children}
+    </div>
+  ) : null;
 }
 
 export function FlatList<Item>({
@@ -229,6 +226,7 @@ export function FlatList<Item>({
   ListHeaderComponent,
   ListEmptyComponent,
   ListFooterComponent,
+  keyboardDismissMode,
 }: {
   data: readonly Item[];
   renderItem: (entry: { item: Item; index: number }) => ReactNode;
@@ -236,9 +234,10 @@ export function FlatList<Item>({
   ListHeaderComponent?: ReactNode;
   ListEmptyComponent?: ReactNode;
   ListFooterComponent?: ReactNode;
+  keyboardDismissMode?: "none" | "on-drag" | "interactive";
 }) {
   return (
-    <div>
+    <div data-testid="list" data-keyboard-dismiss={keyboardDismissMode}>
       {ListHeaderComponent}
       {data.length === 0
         ? ListEmptyComponent

@@ -179,7 +179,8 @@ describe("Tastik's account route", () => {
       how: "Add this address as a connector in your AI assistant.",
       copy: "Copy connector address",
       copied: "Copied",
-      guide: "For AI assistants",
+      guide: "How to connect",
+      guidePage: "https://tastik.fabiofiorita.com/assistants",
     },
     {
       locale: "pt-BR",
@@ -187,11 +188,12 @@ describe("Tastik's account route", () => {
       how: "Adicione este endereço como conector no seu assistente de IA.",
       copy: "Copiar endereço do conector",
       copied: "Copiado",
-      guide: "Para assistentes de IA",
+      guide: "Como conectar",
+      guidePage: "https://tastik.fabiofiorita.com/pt-BR/assistants",
     },
   ] as const)(
     "with no assistants yet, copies the connector address and opens the guide ($locale)",
-    async ({ locale, empty, how, copy, copied, guide }) => {
+    async ({ locale, empty, how, copy, copied, guide, guidePage }) => {
       const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
       const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
       await show(<AccountRoute />, { locale });
@@ -203,7 +205,7 @@ describe("Tastik's account route", () => {
       expect(writeText).toHaveBeenCalledWith("http://tastik.local/api/mcp");
       await expect.element(page.getByRole("button", { name: copied, exact: true })).toBeVisible();
       await page.getByRole("button", { name: guide }).click();
-      expect(openURL).toHaveBeenCalledWith("https://tastik.fabiofiorita.com/llms.txt");
+      expect(openURL).toHaveBeenCalledWith(guidePage);
       writeText.mockRestore();
       openURL.mockRestore();
     },

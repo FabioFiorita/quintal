@@ -1,5 +1,6 @@
 import {
   TastikApiError,
+  useAttachFiles,
   useCreateItem,
   useEditConflict,
   useList,
@@ -22,7 +23,8 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { ItemMenu } from "../list/item-menu.tsx";
-import { ItemAttachments } from "./attachments.tsx";
+import type { PickedFile } from "../../integrations/files/files.ts";
+import { ItemAttachments, NewItemFiles } from "./attachments.tsx";
 import { TagField } from "../tags/tag-field.tsx";
 import { changeProblem } from "../lists/problems.ts";
 import { draftFields, draftOf, nextDraft, type DraftProblem, type ItemDraft } from "./draft.ts";
@@ -91,7 +93,6 @@ function ItemFields({
   listKind,
   problem,
   onChange,
-  onSubmit,
 }: {
   listId: string;
   tags: readonly Tag[];
@@ -99,7 +100,6 @@ function ItemFields({
   listKind: ListKind;
   problem?: Problem;
   onChange: (draft: ItemDraft) => void;
-  onSubmit: () => void;
 }) {
   const { t } = useLanguage();
   const set = (changes: Partial<ItemDraft>) => onChange({ ...draft, ...changes });
@@ -111,7 +111,7 @@ function ItemFields({
         label={t("editItem.name")}
         value={draft.name}
         onChange={(name) => set({ name })}
-        onSubmit={onSubmit}
+        lines="wrap"
         error={errorFor("name")}
       />
       {listKind === "multi" ? (
@@ -172,7 +172,7 @@ function ItemFields({
         label={t("editItem.notes")}
         value={draft.notes}
         onChange={(notes) => set({ notes })}
-        multiline
+        lines="paragraph"
       />
       <TextField
         label={t("editItem.link")}
@@ -281,7 +281,6 @@ function ItemEditor({
           listKind={listKind}
           problem={problem}
           onChange={setDraft}
-          onSubmit={save}
         />
         <ItemAttachments listId={item.listId} itemId={item.id} />
         <Button label={t("list.save")} onPress={save} disabled={updateItem.isPending} />
@@ -313,13 +312,25 @@ function NewItemForm({
   const { t } = useLanguage();
   const router = useRouter();
   const createItem = useCreateItem();
+  const files = useAttachFiles(listId);
   const newId = useNewId();
+  const [itemId, setItemId] = useState(newId);
   const [draft, setDraft] = useState(() =>
     draftOf(undefined, listKind === "multi" ? "simple" : listKind, name, tagId),
   );
+  const [pending, setPending] = useState<readonly PickedFile[]>([]);
   const [another, setAnother] = useState(false);
   const [problem, setProblem] = useState<Problem>();
   const [added, setAdded] = useState<string>();
+  const saving = createItem.isPending || files.adding.length > 0;
+
+  async function attachPending(created: string) {
+    const attaching = pending;
+    setPending([]);
+    const failed = await files.attach(created, attaching);
+    setPending(failed);
+    return failed.length === 0;
+  }
 
   function save() {
     const fields = draftFields(draft);
@@ -330,15 +341,17 @@ function NewItemForm({
     setProblem(undefined);
     const { url, ...rest } = fields;
     createItem.mutate(
-      { listId, item: { id: newId(), ...rest, ...(url === null ? {} : { url }) } },
+      { listId, item: { id: itemId, ...rest, ...(url === null ? {} : { url }) } },
       {
-        onSuccess: (item) => {
+        onSuccess: async (item) => {
+          if (!(await attachPending(item.id))) return;
           if (!another) {
             router.back();
             return;
           }
           setAdded(t("editItem.added", { name: item.name }));
           setDraft(nextDraft(draft));
+          setItemId(newId());
         },
         onError: (error) => setProblem(saveProblem(t, error)),
       },
@@ -357,7 +370,12 @@ function NewItemForm({
           setAdded(undefined);
           setDraft(next);
         }}
-        onSubmit={save}
+      />
+      <NewItemFiles
+        pending={pending}
+        onChange={setPending}
+        adding={files.adding}
+        problems={files.problems}
       />
       <SwitchRow label={t("editItem.createAnother")} value={another} onChange={setAnother} />
       {added ? <Text variant="quiet">{added}</Text> : null}
@@ -365,7 +383,7 @@ function NewItemForm({
         label={t("try.add")}
         accessibilityLabel={t("editItem.create")}
         onPress={save}
-        disabled={createItem.isPending}
+        disabled={saving}
       />
       <SaveProblem problem={problem} />
     </FormScreen>
