@@ -39,3 +39,15 @@ test("records the paywall and onboarding funnels without any answers", async () 
     },
   ]);
 });
+
+test("records a dose taken with only whether it was on time or late", async () => {
+  const { analytics, read } = createLocalAnalytics(createAnalytics);
+  analytics.doseTaken({ timing: "on_time" });
+  analytics.doseTaken({ timing: "late", medicine: "Losartana" } as never);
+  expect(() => analytics.doseTaken({ timing: "early" } as never)).toThrow();
+
+  await expect.poll(read).toEqual([
+    { event: "dose_taken", properties: { timing: "on_time" } },
+    { event: "dose_taken", properties: { timing: "late" } },
+  ]);
+});

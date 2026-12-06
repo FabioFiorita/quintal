@@ -31,6 +31,7 @@ export const screens = [
 export type ScreenName = (typeof screens)[number];
 
 const planPeriods = ["yearly", "weekly"] as const;
+export const doseTakenTimings = ["on_time", "late"] as const;
 
 export const eventSchemas = {
   screen_viewed: z.object({ screen: z.enum(screens), locale: z.enum(locales) }),
@@ -40,6 +41,7 @@ export const eventSchemas = {
   purchase_completed: z.object({ period: z.enum(planPeriods), free_trial: z.boolean() }),
   purchases_restored: z.object({}),
   subscription_checked: z.object({ active: z.boolean() }),
+  dose_taken: z.object({ timing: z.enum(doseTakenTimings) }),
   ...onboardingEventSchemas,
 };
 
@@ -58,6 +60,7 @@ export interface Analytics {
   purchaseCompleted(properties: Events["purchase_completed"]): void;
   purchasesRestored(): void;
   subscriptionChecked(properties: Events["subscription_checked"]): void;
+  doseTaken(properties: Events["dose_taken"]): void;
   onboarding(event: OnboardingEvent): void;
 }
 
@@ -74,6 +77,7 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
     purchaseCompleted: (properties) => emit("purchase_completed", properties),
     purchasesRestored: () => emit("purchases_restored", {}),
     subscriptionChecked: (properties) => emit("subscription_checked", properties),
+    doseTaken: (properties) => emit("dose_taken", properties),
     onboarding: ({ event, properties }) => emit(event, properties as never),
   };
 }
