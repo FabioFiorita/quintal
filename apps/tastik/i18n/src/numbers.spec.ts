@@ -13,6 +13,23 @@ describe("numbers", () => {
     expect(numbers("en")(520.8)).toBe("520.8");
     expect(numbers("en")(1 / 3)).toBe("0.33");
   });
+
+  it("formats on iPhone, where Hermes has no Intl.NumberFormat formatToParts", () => {
+    const formatToParts = Object.getOwnPropertyDescriptor(
+      Intl.NumberFormat.prototype,
+      "formatToParts",
+    );
+    Reflect.deleteProperty(Intl.NumberFormat.prototype, "formatToParts");
+    try {
+      expect(numbers("pt-BR")(-36.8)).toBe("−36,8");
+      expect(numbers("pt-BR")(1500)).toBe("1.500");
+      expect(numbers("en")(4)).toBe("4");
+    } finally {
+      if (formatToParts) {
+        Object.defineProperty(Intl.NumberFormat.prototype, "formatToParts", formatToParts);
+      }
+    }
+  });
 });
 
 describe("fileSizes", () => {

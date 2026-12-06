@@ -44,6 +44,16 @@
       }
     },
     {
+      "files": [
+        "apps/*/{mobile,client,contracts,i18n}/src/**/*.{ts,tsx}",
+        "packages/*/src/**/*.{ts,tsx}"
+      ],
+      "excludeFiles": ["**/*.spec.{ts,tsx}"],
+      "rules": {
+        "product-rules/no-format-to-parts": "error"
+      }
+    },
+    {
       "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
