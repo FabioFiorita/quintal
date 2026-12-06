@@ -55,6 +55,7 @@ function Navigator() {
   const { analytics } = useIntegrations();
   const session = useSession();
   const signedIn = session.data != null;
+  const verified = session.data?.account.emailVerified === true;
   const screenOptions = useStackOptions({ headingFont });
   if (session.isPending) return <Loading label={t("app.title")} />;
   if (session.isError) {
@@ -67,14 +68,23 @@ function Navigator() {
     );
   }
   return (
-    <EntryGate signedIn={signedIn} onboarded={onboarded}>
-      {({ lapsed, newcomer, reads, firstScreen }) => (
+    <EntryGate signedIn={signedIn} verified={verified} onboarded={onboarded}>
+      {({ confirmsEmail, ready, lapsed, newcomer, reads, firstScreen }) => (
         <Stack screenOptions={screenOptions}>
           <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
             <Stack.Screen
               name="sign-in"
               options={{ title: t("signIn.title") }}
               listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
+            />
+          </Stack.Protected>
+          <Stack.Protected guard={confirmsEmail} redirectTo={firstScreen}>
+            <Stack.Screen
+              name="verify-email"
+              options={{ title: t("verifyEmail.title") }}
+              listeners={{
+                focus: () => analytics.screenViewed({ screen: "verify-email", locale }),
+              }}
             />
           </Stack.Protected>
           <Stack.Protected guard={newcomer && !onboarded} redirectTo={firstScreen}>
@@ -184,7 +194,7 @@ function Navigator() {
               listeners={{ focus: () => analytics.screenViewed({ screen: "edit-refill", locale }) }}
             />
           </Stack.Protected>
-          <Stack.Protected guard={signedIn} redirectTo="/sign-in">
+          <Stack.Protected guard={ready} redirectTo={firstScreen}>
             <Stack.Screen
               name="account"
               options={{

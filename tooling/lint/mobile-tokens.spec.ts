@@ -1,10 +1,14 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import {
   backgroundColors,
+  contrastRatio,
   hexColor,
   mobileTokenMessage,
   mobileTokenProblems,
   mobileTokens,
+  selectedContrastMessage,
+  selectedContrastProblems,
 } from "./mobile-tokens.ts";
 
 const web = `@import "tailwindcss";
@@ -138,5 +142,43 @@ test("reports a phone font that isn't the web preset's", () => {
       message:
         "--font-sans (@theme) is Schibsted Grotesk, the web preset's font is Figtree. Embed the preset's font in the phone app and name it in --font-sans.",
     },
+  ]);
+});
+
+const phoneTheme = (app: string) =>
+  readFileSync(new URL(`../../apps/${app}/mobile/src/ui/theme.css`, import.meta.url), "utf8");
+
+const selectedProblems = (source: string) =>
+  selectedContrastProblems("src/ui/theme.css", source).map(({ line, message }) => ({
+    line,
+    message: message.replace(` ${selectedContrastMessage}`, ""),
+  }));
+
+test("measures contrast the way WCAG does, from hex or oklch", () => {
+  expect(contrastRatio("#ffffff", "#000000")).toBeCloseTo(21);
+  expect(contrastRatio("#6d3be6", "#1e1730")).toBeCloseTo(2.8, 1);
+  expect(contrastRatio("oklch(1 0 0)", "#ffffff")).toBeCloseTo(1);
+});
+
+test.each(["capshug", "tastik"])(
+  "%s keeps --selected at 4.5:1 on its card and background in light and dark",
+  (app) => {
+    expect(selectedProblems(phoneTheme(app))).toEqual([]);
+  },
+);
+
+test("reports a dark --selected as dark as the button violet on the dark card and background", () => {
+  const capshug = phoneTheme("capshug");
+  const line = capshug.split("\n").findIndex((text) => text.includes("--selected: #bba4ff")) + 1;
+  expect(selectedProblems(capshug.replace("--selected: #bba4ff", "--selected: #6d3be6"))).toEqual([
+    { line, message: "--selected (dark) #6d3be6 is 2.80:1 on --card #1e1730." },
+    { line, message: "--selected (dark) #6d3be6 is 3.05:1 on --background #140f21." },
+  ]);
+});
+
+test("reports a phone theme without --selected", () => {
+  expect(selectedProblems(phone)).toEqual([
+    { line: 1, message: "The light theme has no --selected." },
+    { line: 1, message: "The dark theme has no --selected." },
   ]);
 });

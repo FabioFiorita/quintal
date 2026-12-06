@@ -5,6 +5,8 @@ export {
   type SocialCredential,
   type SocialSignIn,
 } from "./sign-in.tsx";
+export { VerifyEmailScreen, type VerifyEmailScreenProps } from "./verify-email.tsx";
+export type { SessionCheck } from "../client/verify-email.ts";
 export type {
   AccountFailure,
   AccountMutation,

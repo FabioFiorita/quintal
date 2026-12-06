@@ -46,7 +46,7 @@ function usePickerValue(mode: Mode, value: string | null) {
 }
 
 function useAccent() {
-  const accent = useCSSVariable("--color-primary");
+  const accent = useCSSVariable("--color-selected");
   return typeof accent === "string" ? accent : undefined;
 }
 

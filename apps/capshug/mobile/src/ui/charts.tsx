@@ -5,7 +5,7 @@ import Svg, { Circle } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
 
 const tones = {
-  primary: { fill: "bg-primary", variable: "--color-primary" },
+  primary: { fill: "bg-selected", variable: "--color-selected" },
   "running-low": { fill: "bg-running-low", variable: "--color-running-low" },
   destructive: { fill: "bg-destructive", variable: "--color-destructive" },
   quiet: { fill: "bg-muted-foreground", variable: "--color-muted-foreground" },

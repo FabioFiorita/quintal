@@ -11,16 +11,23 @@ import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
 export function AppPage({
   children,
   hideReadOnlyNote,
+  hideAccount,
   ...props
 }: Omit<ComponentProps<typeof Page>, "header" | "footer"> & {
   hideReadOnlyNote?: boolean;
+  hideAccount?: boolean;
 }) {
   const { t } = useLanguage();
   const offline = useIsOffline();
   const signedIn = useSession().data != null;
   return (
     <Page
-      header={<AppHeader homeLabel={t("app.home")} account={signedIn ? <SignOut /> : null} />}
+      header={
+        <AppHeader
+          homeLabel={t("app.home")}
+          account={signedIn && !hideAccount ? <SignOut /> : null}
+        />
+      }
       footer={<SiteFooter />}
       {...props}
     >

@@ -100,6 +100,22 @@ test("starts on the list a tastik link names, and ignores other links", async ()
   }
 });
 
+test("stops a new account on Check your email inside the window until it's confirmed", async () => {
+  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  await page.getByRole("button", { name: /^Your account:/ }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await page.getByRole("link", { name: "New to Tastik? Create an account" }).click();
+  await page.getByRole("textbox", { name: "Email" }).fill("ana@example.com");
+  await page.getByLabel("Password").fill("correct horse battery");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect.poll(() => heading().textContent()).toBe("Check your email");
+  expect(page.url()).toMatch(/^tastik:\/\/app\/verify-email\b/);
+  await page.evaluate('window.__tastikConfirmEmail("ana@example.com")');
+  await page.getByRole("button", { name: "I've confirmed" }).click();
+  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  expect(desktop.windows()).toHaveLength(1);
+});
+
 test("lets the app copy text to the clipboard", async () => {
   await expect.poll(() => heading().textContent()).toBe("Your lists");
   const copied = await page.evaluate(() =>

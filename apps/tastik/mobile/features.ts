@@ -18,6 +18,12 @@ export function features() {
               forgot: t("signIn.forgot"),
               signUp: t("signUp.submit"),
             },
+            verifyEmail: {
+              title: t("verifyEmail.title"),
+              confirmed: t("verifyEmail.check"),
+              resend: t("verifyEmail.resend"),
+              useOther: t("verifyEmail.useOther"),
+            },
             lists: { title: t("lists.title"), empty: t("lists.empty") },
             account: {
               title: t("account.title"),

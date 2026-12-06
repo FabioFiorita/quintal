@@ -87,6 +87,56 @@ export function hexColor(color: string): string {
   return `#${channels.join("")}`;
 }
 
+export function srgbColor(color: string): string {
+  return /^#[\da-f]{6}$/i.test(color) ? color.toLowerCase() : hexColor(color);
+}
+
+function luminance(hex: string) {
+  const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((index) => {
+    const channel = Number.parseInt(hex.slice(index, index + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+export function contrastRatio(foreground: string, background: string): number {
+  const [lighter = 0, darker = 0] = [srgbColor(foreground), srgbColor(background)]
+    .map(luminance)
+    .sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+export const selectedContrastMessage =
+  "--selected is the violet, orange or other brand tint drawn on a surface: chart bars, the swatch picker's ring, the date picker accent, the selected tab and brand icons. --primary stays dark enough for white button labels, so it can't do that job in dark mode. Keep --selected at 4.5:1 or more against --card and --background in light and dark, by lightening it in the dark theme.";
+
+export function selectedContrastProblems(path: string, source: string): Problem[] {
+  const tokens = mobileTokens(source);
+  const problems: Problem[] = [];
+  for (const theme of themes) {
+    const selected = tokens[theme].get("--selected");
+    if (!selected) {
+      problems.push({
+        path,
+        line: 1,
+        message: `The ${theme} theme has no --selected. ${selectedContrastMessage}`,
+      });
+      continue;
+    }
+    for (const surface of ["--card", "--background"] as const) {
+      const value = tokens[theme].get(surface)?.value;
+      if (!value) continue;
+      const ratio = contrastRatio(selected.value, value);
+      if (ratio < 4.5)
+        problems.push({
+          path,
+          line: selected.line,
+          message: `--selected (${theme}) ${selected.value} is ${ratio.toFixed(2)}:1 on ${surface} ${value}. ${selectedContrastMessage}`,
+        });
+    }
+  }
+  return problems;
+}
+
 export function backgroundColors(
   tokens: { light: Tokens; dark: Tokens },
   stylesheet: string,
@@ -145,14 +195,20 @@ const webTheme = "web/src/theme.css";
 if (import.meta.main) {
   const problems = readdirSync("apps")
     .map((product) => `apps/${product}`)
-    .filter((app) => existsSync(`${app}/${mobileTheme}`) && existsSync(`${app}/${webTheme}`))
-    .flatMap((app) =>
-      mobileTokenProblems(
-        `${app}/${mobileTheme}`,
-        readFileSync(`${app}/${mobileTheme}`, "utf8"),
-        readFileSync(`${app}/${webTheme}`, "utf8"),
-      ),
-    );
+    .filter((app) => existsSync(`${app}/${mobileTheme}`))
+    .flatMap((app) => {
+      const phone = readFileSync(`${app}/${mobileTheme}`, "utf8");
+      return [
+        ...selectedContrastProblems(`${app}/${mobileTheme}`, phone),
+        ...(existsSync(`${app}/${webTheme}`)
+          ? mobileTokenProblems(
+              `${app}/${mobileTheme}`,
+              phone,
+              readFileSync(`${app}/${webTheme}`, "utf8"),
+            )
+          : []),
+      ];
+    });
   for (const problem of problems)
     console.error(`${problem.path}:${problem.line}: ${problem.message}`);
   if (problems.length > 0) process.exitCode = 1;

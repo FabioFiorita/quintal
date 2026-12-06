@@ -24,3 +24,12 @@ export function wordsFor<Key extends string>({ translate }: ScreenProduct<Key>) 
   return (key: Key, values: Partial<AccountScreenValues> = {}) =>
     translate(key, { email: "", key: "", ...values });
 }
+
+export type VerifyEmailKey =
+  | "verifyEmail.check"
+  | "verifyEmail.lead"
+  | "verifyEmail.notYet"
+  | "verifyEmail.resend"
+  | "verifyEmail.resent"
+  | "verifyEmail.title"
+  | "verifyEmail.useOther";

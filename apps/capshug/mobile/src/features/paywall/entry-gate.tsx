@@ -1,41 +1,37 @@
 import { medicinesQueryOptions, subscriptionQueryOptions, useCapshugClient } from "@capshug/client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { ErrorState, Loading, useLanguage } from "../../ui/index.ts";
-import { problemMessage } from "../account/problems.ts";
-import { loadProblem } from "../medicines/problems.ts";
+import { Loading, useLanguage } from "../../ui/index.ts";
 import { entry } from "./entry.ts";
+
+function firstAnswerPending({ isPending, fetchStatus, isFetched }: UseQueryResult) {
+  return isPending && fetchStatus === "fetching" && !isFetched;
+}
 
 export function EntryGate({
   signedIn,
+  verified,
   onboarded,
   children,
 }: {
   signedIn: boolean;
+  verified: boolean;
   onboarded: boolean;
   children: (opens: ReturnType<typeof entry>) => ReactNode;
 }) {
   const { t } = useLanguage();
   const client = useCapshugClient();
-  const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: signedIn });
+  const ready = signedIn && verified;
+  const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: ready });
   const lapsed = subscription.data?.active === false;
-  const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: signedIn && lapsed });
-  const deciding = lapsed ? medicines : subscription;
-  if (deciding.isPending && deciding.fetchStatus === "fetching") {
+  const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: ready && lapsed });
+  if (firstAnswerPending(lapsed ? medicines : subscription)) {
     return <Loading label={t("app.title")} />;
-  }
-  if (signedIn && deciding.isError && deciding.data === undefined) {
-    return (
-      <ErrorState
-        title={lapsed ? loadProblem(t, deciding.error) : problemMessage(t, deciding.error)}
-        retryLabel={t("app.retry")}
-        onRetry={() => void deciding.refetch()}
-      />
-    );
   }
   return children(
     entry({
       signedIn,
+      verified,
       subscription: subscription.data,
       medicineCount: medicines.data?.length,
       onboarded,

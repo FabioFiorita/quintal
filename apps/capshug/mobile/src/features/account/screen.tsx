@@ -3,7 +3,6 @@ import {
   useConfirmTwoFactor,
   useDeleteAccount,
   useMedicines,
-  useResendVerification,
   useSession,
   useSetUpTwoFactor,
   useTurnOffTwoFactor,
@@ -100,7 +99,6 @@ export function AccountScreen() {
     <SharedAccountScreen
       product={useAccountScreenProduct()}
       session={useSession().data}
-      resendVerification={useResendVerification()}
       signOut={useSignOutHere()}
       signOutEverywhere={useSignOutEverywhereHere()}
       deleteAccount={useDeleteAccount()}
