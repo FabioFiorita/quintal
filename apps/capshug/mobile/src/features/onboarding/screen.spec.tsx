@@ -126,7 +126,7 @@ describe("Capshug's onboarding on the phone", () => {
       )
       .toBeVisible();
     await button("Continue").click();
-    await expect.element(page.getByRole("button", { name: "$1.99 a week" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "$5.99 a month" })).toBeVisible();
     await expect.poll(() => firstRun.onboarded()).toBe(true);
   });
 

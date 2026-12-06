@@ -37,7 +37,7 @@ export function features() {
             },
             paywall: {
               yearly: t("paywall.yearlyTrial", { price: prices.yearly }),
-              weekly: t("paywall.weekly", { price: prices.weekly }),
+              monthly: t("paywall.monthly", { price: prices.monthly }),
               restore: t("paywall.restore"),
               checkAgain: t("paywall.checkAgain"),
               subscribe: t("paywall.subscribe"),

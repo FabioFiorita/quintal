@@ -6,6 +6,7 @@ import type { PaywallEvents, PlanChoice, PlanPeriod, Purchases as Sell } from ".
 
 const periods: Partial<Record<PurchasesPackage["packageType"], PlanPeriod>> = {
   [Purchases.PACKAGE_TYPE.ANNUAL]: "yearly",
+  [Purchases.PACKAGE_TYPE.MONTHLY]: "monthly",
   [Purchases.PACKAGE_TYPE.WEEKLY]: "weekly",
 };
 

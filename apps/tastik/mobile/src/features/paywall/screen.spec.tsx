@@ -25,6 +25,19 @@ describe("the paywall on the phone", () => {
       ]);
   });
 
+  test("buying the monthly plan subscribes the account, with no trial", async () => {
+    const { client, analytics, purchases } = await show(<PaywallScreen />, { subscribed: false });
+    await page.getByRole("button", { name: "$2.99 a month" }).click();
+    await expect.poll(async () => (await client.subscription()).active).toBe(true);
+    expect(purchases.read()).toEqual([{ user: "local-1", period: "monthly" }]);
+    await expect
+      .poll(() => analytics.read().filter(({ event }) => event !== "screen_viewed"))
+      .toEqual([
+        { event: "purchase_started", properties: { period: "monthly" } },
+        { event: "purchase_completed", properties: { period: "monthly", free_trial: false } },
+      ]);
+  });
+
   test("restoring a purchase the store holds subscribes the account", async () => {
     const { client, analytics, purchases } = await show(<PaywallScreen />, { subscribed: false });
     await page.getByRole("button", { name: "Restore purchases" }).click();
@@ -40,7 +53,7 @@ describe("the paywall on the phone", () => {
   test("says when a purchase fails, and Check again says when nothing is there yet", async () => {
     const { purchases, analytics } = await show(<PaywallScreen />, { subscribed: false });
     purchases.nextPurchase("failed");
-    await page.getByRole("button", { name: "$0.99 a week" }).click();
+    await page.getByRole("button", { name: "$2.99 a month" }).click();
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("The purchase didn't go through. Try again.");
@@ -59,8 +72,9 @@ describe("the paywall on the phone", () => {
   test("speaks Portuguese, in reais", async () => {
     await show(<PaywallScreen />, { subscribed: false, locale: "pt-BR" });
     await expect
-      .element(page.getByRole("button", { name: "R$ 129,90 por ano, primeira semana grátis" }))
+      .element(page.getByRole("button", { name: "R$ 79,90 por ano, primeira semana grátis" }))
       .toBeVisible();
+    await expect.element(page.getByRole("button", { name: "R$ 12,90 por mês" })).toBeVisible();
     await expect
       .element(page.getByRole("link", { name: "Já assinou? Verificar de novo" }))
       .toBeVisible();
