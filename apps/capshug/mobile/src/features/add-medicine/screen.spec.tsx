@@ -84,6 +84,70 @@ describe("adding a medicine by hand on the phone", () => {
     ]);
   });
 
+  test("ADD-12: Anvisa names show under Name as it is typed; one tap fills it, links its ingredient and closes the list", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    const asked = vi.spyOn(client, "catalogMedicines");
+    const dipirona = button("Dipirona Sódica");
+    await textbox("Name").fill("d");
+    await expect.poll(() => asked.mock.results.length).toBe(1);
+    await expect(asked.mock.results[0]?.value).resolves.toEqual({ medicines: [] });
+    await expect.element(dipirona).not.toBeInTheDocument();
+    await textbox("Name").fill("Dipi");
+    await expect.element(dipirona).toBeVisible();
+    await expect.element(button("Novalgina")).not.toBeInTheDocument();
+    await dipirona.click();
+    await expect.element(textbox("Name")).toHaveValue("Dipirona Sódica");
+    await expect.element(dipirona).not.toBeInTheDocument();
+    await expect
+      .element(page.getByText("Active ingredient: dipirona monoidratada", { exact: true }))
+      .toBeVisible();
+    await button("As needed").click();
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect(await client.listMedicines()).toMatchObject([
+      {
+        name: "Dipirona Sódica",
+        activeIngredient: "dipirona monoidratada",
+        catalogCode: "105730313",
+      },
+    ]);
+  });
+
+  test("ADD-12: a name changed after choosing a suggestion, or one Anvisa doesn't know, saves as typed", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    await textbox("Name").fill("Omep");
+    await button("Omeprazol").click();
+    await textbox("Name").fill("Omeprazol manipulado");
+    await expect.element(page.getByText("Active ingredient: omeprazol")).not.toBeInTheDocument();
+    await button("As needed").click();
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect(await client.listMedicines()).toMatchObject([
+      { name: "Omeprazol manipulado", activeIngredient: null, catalogCode: null },
+    ]);
+  });
+
+  test("ADD-12: offline the name is typed without a list or a problem, and a name Anvisa doesn't know saves as typed", async () => {
+    const { client } = await show(<AddMedicineRoute />);
+    const asked = vi.spyOn(client, "catalogMedicines");
+    onlineManager.setOnline(false);
+    await textbox("Name").fill("Dipi");
+    await expect.element(textbox("Name")).toHaveValue("Dipi");
+    await expect.element(button("Dipirona Sódica")).not.toBeInTheDocument();
+    expect(asked).not.toHaveBeenCalled();
+    onlineManager.setOnline(true);
+    await expect.element(button("Dipirona Sódica")).toBeVisible();
+    await textbox("Name").fill("Chá de camomila");
+    await expect.element(button("Dipirona Sódica")).not.toBeInTheDocument();
+    await button("As needed").click();
+    await button("Add medicine").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect(await client.listMedicines()).toMatchObject([
+      { name: "Chá de camomila", activeIngredient: null, catalogCode: null },
+    ]);
+    expect(page.getByRole("alert").elements()).toEqual([]);
+  });
+
   test("SCH-8, SCH-12 and SCH-13: Monday, Wednesday and Friday plus a labelled schedule that starts tomorrow", async () => {
     const { client } = await show(<AddMedicineRoute />);
     await textbox("Name").fill("Metotrexato");

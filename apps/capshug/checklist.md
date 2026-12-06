@@ -206,9 +206,11 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ADD-12 Active ingredient and catalog match
 
-- Does: The AI or the user links the medicine to a known product and its active ingredient, which the medicine page uses.
+- Does: The AI or the user links the medicine to a known product and its active ingredient, which the medicine page uses. While a name is typed in the manual form, Anvisa's registered names that start with it are offered under the field, each with its active ingredient; choosing one fills the name and links the ingredient and catalog code, and any other name still saves as typed.
 - Surfaces: ios, server
 - Check: server: a draft for "Losartana Potássica 50 mg" → `active_ingredient: "losartana"` and the fixture catalog code.
+  - server: `GET /api/catalog/medicines?name=lo` → one suggestion per name, written as on a box, from an index range; one letter → none, without a query.
+  - phone: type "Losa" in Enter by hand → tap Losartana Potássica → saved with its ingredient and catalog code; a name Anvisa doesn't know saves as typed.
 
 ## Medicines and the blister pack
 

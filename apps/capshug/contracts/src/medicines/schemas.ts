@@ -553,10 +553,34 @@ export const medicineInfoSchema = z
   })
   .describe("Where to learn about the medicine from official sources. It carries no advice.");
 
+export const catalogSearchSchema = z.object({
+  name: z
+    .string()
+    .max(limits.nameLength)
+    .describe(
+      "What has been typed of the medicine's name so far. Case, accents and extra spaces don't matter, and fewer than two letters suggest nothing.",
+    ),
+});
+
+export const catalogMedicineSchema = z.object({
+  name: z.string().max(limits.nameLength),
+  activeIngredient: z.string().min(1).max(limits.ingredientLength).nullable(),
+  catalogCode: z.string().max(limits.catalogCodeLength),
+});
+
+export const catalogMedicinesSchema = z
+  .object({ medicines: z.array(catalogMedicineSchema) })
+  .describe(
+    "Registered medicines in Brazil's Anvisa catalog whose names start with what was typed, one per name, in alphabetical order. Empty when none match or the catalog can't be reached.",
+  );
+
 export type Schedule = z.infer<typeof scheduleSchema>;
 export type Medicine = z.infer<typeof medicineSchema>;
 export type Medicines = z.infer<typeof medicinesSchema>;
 export type MedicineInfo = z.infer<typeof medicineInfoSchema>;
+export type CatalogSearch = z.input<typeof catalogSearchSchema>;
+export type CatalogMedicine = z.infer<typeof catalogMedicineSchema>;
+export type CatalogMedicines = z.infer<typeof catalogMedicinesSchema>;
 export type CreateMedicine = z.input<typeof createMedicineSchema>;
 export type UpdateMedicine = z.input<typeof updateMedicineSchema>;
 export type CourseEnd = z.input<typeof courseEndSchema>;

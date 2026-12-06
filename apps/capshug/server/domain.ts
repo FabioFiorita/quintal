@@ -41,6 +41,7 @@ export {
   MedicinesError,
   pauseMedicine,
   readMedicineInfo,
+  suggestCatalogMedicines,
   recordStock,
   restoreMedicine,
   resumeMedicine,
@@ -71,7 +72,12 @@ export {
   type AchievementStore,
 } from "./src/features/achievements/domain.ts";
 export type { EarnedBadge } from "./src/features/achievements/achievements.pure.ts";
-export { createLocalCatalog, losartanaInCatalog } from "./src/integrations/catalog/local.pure.ts";
+export {
+  catalogSample,
+  createLocalCatalog,
+  losartanaInCatalog,
+  type CatalogEntry,
+} from "./src/integrations/catalog/local.pure.ts";
 export {
   importLegacy,
   legacyImportReceipt,

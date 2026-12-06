@@ -42,6 +42,7 @@ import { recordStockRoute } from "./features/medicines/routes/record-stock.ts";
 import { restoreMedicineRoute } from "./features/medicines/routes/restore-medicine.ts";
 import { resumeMedicineRoute } from "./features/medicines/routes/resume-medicine.ts";
 import { setCourseEndRoute } from "./features/medicines/routes/set-course-end.ts";
+import { suggestCatalogMedicinesRoute } from "./features/medicines/routes/suggest-catalog-medicines.ts";
 import type { MedicinesDependencies } from "./features/medicines/routes/shared.ts";
 import { updateMedicineRoute } from "./features/medicines/routes/update-medicine.ts";
 import { getReminderPreferencesRoute } from "./features/reminders/routes/get-reminder-preferences.ts";
@@ -90,6 +91,7 @@ export function createApp() {
     .route("/", getSubscriptionManagementRoute)
     .route("/", listMedicinesRoute)
     .route("/", readMedicineInfoRoute)
+    .route("/", suggestCatalogMedicinesRoute)
     .route("/", readMedicineActivityRoute)
     .route("/", createMedicineRoute)
     .route("/", draftMedicinesRoute)
