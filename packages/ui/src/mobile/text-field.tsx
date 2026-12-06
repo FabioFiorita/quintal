@@ -14,6 +14,13 @@ const keyboards = {
     autoComplete: "email",
     textContentType: "emailAddress",
   },
+  accountEmail: {
+    keyboardType: "email-address",
+    autoCapitalize: "none",
+    autoCorrect: false,
+    autoComplete: "username",
+    textContentType: "username",
+  },
   password: {
     secureTextEntry: true,
     autoCapitalize: "none",

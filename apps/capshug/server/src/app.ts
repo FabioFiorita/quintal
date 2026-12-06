@@ -1,10 +1,14 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
-import type { ApiError } from "@capshug/contracts";
+import { appleAppIds, type ApiError } from "@capshug/contracts";
 import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import { healthRoute } from "@quintal/api/server";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
-import { authRoute, type AuthDependencies } from "@quintal/auth/server";
+import {
+  appleAppSiteAssociationRoute,
+  authRoute,
+  type AuthDependencies,
+} from "@quintal/auth/server";
 import {
   getSubscriptionManagementRoute,
   getSubscriptionRoute,
@@ -50,9 +54,11 @@ import { getReportPdfRoute } from "./features/reports/routes/get-report-pdf.ts";
 import { getReportRoute } from "./features/reports/routes/get-report.ts";
 
 export function createApp() {
-  const app = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>().basePath(
-    "/api",
+  const site = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>().route(
+    "/",
+    appleAppSiteAssociationRoute({ appIds: appleAppIds }),
   );
+  const app = site.basePath("/api");
   app.use(
     cors({
       origin: [],

@@ -38,6 +38,10 @@ const config: ExpoConfig = {
     bundleIdentifier: appId,
     appStoreUrl,
     supportsTablet: true,
+    associatedDomains: [
+      "webcredentials:tastik.fabiofiorita.com",
+      "webcredentials:dev.tastik.fabiofiorita.com",
+    ],
     config: { usesNonExemptEncryption: false },
   },
   android: {

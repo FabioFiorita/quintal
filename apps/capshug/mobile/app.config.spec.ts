@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { phoneSchemes } from "@capshug/contracts";
+import { appleAppIds, phoneSchemes, webCredentialHosts } from "@capshug/contracts";
 import { expect, test } from "vitest";
 import { familyName } from "../../../tooling/checks/font-names.ts";
 import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
@@ -51,4 +51,11 @@ test("the phone asks for the camera, photos and microphone with Capshug's reason
     cameraPermission: expect.stringContaining("medicine box or prescription"),
     microphonePermission: microphone,
   });
+});
+
+test("iOS links the app to every server it signs in to, so 1Password and Passwords offer that site's logins", () => {
+  expect(appleAppIds).toEqual([`9QH8M89WF9.${config.ios?.bundleIdentifier}`]);
+  expect(config.ios?.associatedDomains).toEqual(
+    webCredentialHosts.map((host) => `webcredentials:${host}`),
+  );
 });

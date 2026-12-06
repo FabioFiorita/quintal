@@ -130,6 +130,8 @@ export function TextInput({
   secureTextEntry = false,
   autoFocus = false,
   multiline = false,
+  autoComplete,
+  textContentType,
 }: {
   accessibilityLabel?: string;
   value?: string;
@@ -139,12 +141,16 @@ export function TextInput({
   secureTextEntry?: boolean;
   autoFocus?: boolean;
   multiline?: boolean;
+  autoComplete?: string;
+  textContentType?: string;
 }) {
   const field = {
     "aria-label": accessibilityLabel,
     value,
     placeholder,
     autoFocus,
+    autoComplete,
+    "data-text-content-type": textContentType,
     onChange: (event: { currentTarget: { value: string } }) =>
       onChangeText?.(event.currentTarget.value),
   };

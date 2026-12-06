@@ -28,6 +28,10 @@ const config: ExpoConfig = {
     appStoreUrl,
     deploymentTarget: "27.0",
     supportsTablet: true,
+    associatedDomains: [
+      "webcredentials:capshug.fabiofiorita.com",
+      "webcredentials:dev.capshug.fabiofiorita.com",
+    ],
     config: { usesNonExemptEncryption: false },
   },
   android: {

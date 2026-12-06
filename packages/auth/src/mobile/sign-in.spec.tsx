@@ -153,6 +153,25 @@ describe("sign-in on the phone", () => {
       .toBeVisible();
   });
 
+  test("marks the account fields so iOS AutoFill and password managers fill and save the login", async () => {
+    async function expectAutofill(label: string, autoComplete: string, textContentType: string) {
+      const field = page.getByLabelText(label);
+      await expect.element(field).toHaveAttribute("autocomplete", autoComplete);
+      await expect.element(field).toHaveAttribute("data-text-content-type", textContentType);
+    }
+    await showSignIn();
+    await expectAutofill("Email", "username", "username");
+    await expectAutofill("Password", "current-password", "password");
+    await page.getByText("New to Example? Create an account").click();
+    await expect.element(page.getByRole("heading")).toHaveTextContent("Create your account");
+    await expectAutofill("Email", "username", "username");
+    await expectAutofill("Password", "new-password", "newPassword");
+    await page.getByText("Already have an account? Sign in").click();
+    await page.getByText("Forgot password?").click();
+    await expect.element(page.getByRole("heading")).toHaveTextContent("Reset your password");
+    await expectAutofill("Email", "username", "username");
+  });
+
   test("shows the product's logo under its name when the product passes one", async () => {
     await showSignIn({ brand: { name: "Example", logo: <span>E</span> } });
     await expect.element(page.getByLabelText("Example")).toHaveTextContent("E");

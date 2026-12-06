@@ -186,7 +186,7 @@ export function SignInScreen({
           value={email}
           onChange={setEmail}
           placeholder={t("signIn.emailPlaceholder")}
-          keyboard="email"
+          keyboard="accountEmail"
           onSubmit={submit}
           error={emailProblem ?? problem}
           autoFocus
@@ -223,7 +223,7 @@ export function SignInScreen({
         value={email}
         onChange={setEmail}
         placeholder={t("signIn.emailPlaceholder")}
-        keyboard="email"
+        keyboard="accountEmail"
         error={emailProblem}
         autoFocus
       />
