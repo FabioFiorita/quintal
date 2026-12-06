@@ -35,6 +35,7 @@ import { Button } from "@quintal/ui/shadcn/button";
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
 import { ToggleGroup, ToggleGroupItem } from "@quintal/ui/shadcn/toggle-group";
+import { useAiConsent, useAiFeatures } from "../ai/consent.tsx";
 import { aiFailure, saveFailure } from "../saving.ts";
 
 const ways = ["name", "describe"] as const;
@@ -85,9 +86,9 @@ const describedList = ({ description }: ListValues) =>
 const editedList = ({ name, kind, icon, color, hideCheckboxes, showTotal }: ListValues) =>
   updateListSchema.safeParse({ name, kind, icon, color, hideCheckboxes, showTotal });
 
-function checkList(value: ListValues, list: ListDetail | undefined) {
+function checkList(value: ListValues, list: ListDetail | undefined, aiFeatures: boolean) {
   if (list !== undefined) return editedList(value);
-  return value.way === "describe" ? describedList(value) : newList(value);
+  return aiFeatures && value.way === "describe" ? describedList(value) : newList(value);
 }
 
 function changesTo(editing: ListDetail, next: UpdateList): UpdateList {
@@ -118,6 +119,8 @@ function ListForm({
   const describeList = useDescribeList();
   const update = useUpdateList();
   const newId = useNewId();
+  const aiFeatures = useAiFeatures();
+  const consent = useAiConsent();
   const titleId = useId();
   const nameId = useId();
   const nameErrorId = useId();
@@ -141,7 +144,7 @@ function ListForm({
   };
   const form = useForm({
     defaultValues,
-    validators: { onSubmit: ({ value }) => fieldErrors(checkList(value, list)) },
+    validators: { onSubmit: ({ value }) => fieldErrors(checkList(value, list, aiFeatures)) },
     onSubmit: ({ value }) => {
       if (list !== undefined) {
         const parsed = editedList(value);
@@ -153,10 +156,12 @@ function ListForm({
         }
         return;
       }
-      if (value.way === "describe") {
+      if (aiFeatures && value.way === "describe") {
         const parsed = describedList(value);
         if (parsed.success)
-          describeList.mutate({ id: newId(), ...parsed.data }, { onSuccess: show });
+          void consent.afterConsent(() =>
+            describeList.mutate({ id: newId(), ...parsed.data }, { onSuccess: show }),
+          );
         return;
       }
       const parsed = newList(value);
@@ -165,7 +170,7 @@ function ListForm({
   });
   const way = useStore(form.store, (state) => state.values.way);
   const kind = useStore(form.store, (state) => state.values.kind);
-  const describing = list === undefined && way === "describe";
+  const describing = list === undefined && aiFeatures && way === "describe";
 
   const problem = describing
     ? describeList.isError
@@ -191,7 +196,7 @@ function ListForm({
         aria-labelledby={titleId}
         className="grid gap-6"
       >
-        {list === undefined ? (
+        {list === undefined && aiFeatures ? (
           <form.Field name="way">
             {(choice) => (
               <ToggleGroup
@@ -351,6 +356,7 @@ function ListForm({
           </Button>
         </DialogFooter>
       </form>
+      {consent.dialog}
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { AiFeaturesRows } from "@quintal/ai/mobile";
 import { AccountScreen as SharedAccountScreen } from "@quintal/auth/mobile";
 import { useDeleteAccount, useMedicines, useSession } from "@capshug/client";
 import { useRouter } from "expo-router";
@@ -5,7 +6,8 @@ import { Linking, Share } from "react-native";
 import { InfoRow, LinkRow, Rows, useLanguage } from "../../ui/index.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { supportMailUrl } from "../../addresses.ts";
-import { appStoreUrl, writeReviewUrl } from "../../store-listing.ts";
+import { appStoreUrl } from "@capshug/i18n/site";
+import { writeReviewUrl } from "../../store-listing.ts";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useSignOutEverywhereHere, useSignOutHere } from "../reminders/device.ts";
 import { RemindersSection } from "../reminders/settings.tsx";
@@ -84,7 +86,8 @@ function HelpSections() {
 
 export function AccountScreen() {
   const subscription = useManageSubscription();
-  const { devTools } = useIntegrations();
+  const { devTools, aiChoice } = useIntegrations();
+  const { t } = useLanguage();
   const router = useRouter();
   return (
     <SharedAccountScreen
@@ -98,6 +101,7 @@ export function AccountScreen() {
         <>
           <SubscriptionSection subscription={subscription} />
           <RemindersSection />
+          <AiFeaturesRows choice={aiChoice} label={t("account.aiFeatures")} />
           <ArchivedMedicinesSection />
         </>
       }

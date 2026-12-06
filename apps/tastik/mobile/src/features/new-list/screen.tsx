@@ -11,6 +11,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Button, Choice, FormScreen, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
 import { ListMarkFields } from "../lists/mark-fields.tsx";
 import { aiProblemMessage, changeProblem, validName } from "../lists/problems.ts";
 
@@ -24,7 +25,10 @@ export function NewListScreen() {
   const createList = useCreateList();
   const describeList = useDescribeList();
   const newId = useNewId();
-  const [way, setWay] = useState<Way>("name");
+  const aiFeatures = useAiFeatures();
+  const afterConsent = useAiConsent();
+  const [chosenWay, setWay] = useState<Way>("name");
+  const way: Way = aiFeatures ? chosenWay : "name";
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [kind, setKind] = useState<ListKind>("simple");
@@ -44,10 +48,13 @@ export function NewListScreen() {
       const parsed = describeListSchema.safeParse({ id: newId(), description });
       if (!parsed.success) return;
       setProblem(undefined);
-      describeList.mutate(parsed.data, {
-        onSuccess: open,
-        onError: (error) => setProblem(aiProblemMessage(t, locale, error, "lists.describeFailed")),
-      });
+      void afterConsent(() =>
+        describeList.mutate(parsed.data, {
+          onSuccess: open,
+          onError: (error) =>
+            setProblem(aiProblemMessage(t, locale, error, "lists.describeFailed")),
+        }),
+      );
       return;
     }
     const valid = validName(name);
@@ -67,19 +74,21 @@ export function NewListScreen() {
 
   return (
     <FormScreen>
-      <Choice
-        label={t("lists.new")}
-        fill
-        value={way}
-        onChange={(next) => {
-          setWay(next);
-          setProblem(undefined);
-        }}
-        options={ways.map((value) => ({
-          value,
-          label: t(value === "name" ? "lists.nameIt" : "lists.describeIt"),
-        }))}
-      />
+      {aiFeatures ? (
+        <Choice
+          label={t("lists.new")}
+          fill
+          value={way}
+          onChange={(next) => {
+            setWay(next);
+            setProblem(undefined);
+          }}
+          options={ways.map((value) => ({
+            value,
+            label: t(value === "name" ? "lists.nameIt" : "lists.describeIt"),
+          }))}
+        />
+      ) : null}
       {way === "describe" ? (
         <TextField
           label={t("lists.description")}

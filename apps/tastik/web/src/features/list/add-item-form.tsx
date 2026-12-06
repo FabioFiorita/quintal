@@ -16,6 +16,7 @@ import { MenuSelect } from "../../ui/menu-select.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { IconButton } from "@quintal/ui/web";
 import { Input } from "@quintal/ui/shadcn/input";
+import { useAiConsent, useAiFeatures } from "../ai/consent.tsx";
 import { aiFailure } from "../saving.ts";
 
 export function AddItemForm({
@@ -39,7 +40,10 @@ export function AddItemForm({
   const [typedBeforeDictating, setTypedBeforeDictating] = useState("");
   const field = useRef<HTMLInputElement>(null);
   useShortcut("n", () => field.current?.focus());
-  const [smart, setSmart] = useState(false);
+  const aiFeatures = useAiFeatures();
+  const consent = useAiConsent();
+  const [smartChosen, setSmart] = useState(false);
+  const smart = aiFeatures && smartChosen;
   const defaultValues: { name: string; kind: ItemKind } = { name: "", kind: "simple" };
   const form = useForm({
     defaultValues,
@@ -66,8 +70,12 @@ export function AddItemForm({
     const parsed = smartAddSchema.safeParse({ note });
     if (!parsed.success) return;
     dictation.cancel();
+    void consent.afterConsent(() => sendToSmartAdd(parsed.data.note));
+  }
+
+  function sendToSmartAdd(note: string) {
     smartAdd.mutate(
-      { listId, note: parsed.data.note },
+      { listId, note },
       {
         onSuccess: ({ items }) => {
           setName("");
@@ -101,128 +109,134 @@ export function AddItemForm({
 
   const quiet = "text-muted-foreground hover:text-foreground";
   const empty = name.trim() === "";
-  const controls = dictation.supported ? "pr-26" : "pr-18";
+  const controlCount = 1 + (dictation.supported ? 1 : 0) + (aiFeatures ? 1 : 0);
+  const controls = controlCount === 3 ? "pr-26" : controlCount === 2 ? "pr-18" : "pr-10";
 
   return (
-    <form
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!smartAdd.isPending) void form.handleSubmit();
-      }}
-      className="grid gap-2 px-4 pt-3 pb-2"
-    >
-      <div className="flex flex-wrap items-center gap-2">
-        {listKind === "multi" ? (
-          <form.Field name="kind">
-            {(choice) => (
-              <MenuSelect
-                label={t("list.itemKind")}
-                value={choice.state.value}
-                options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
-                onValueChange={choice.handleChange}
-              />
-            )}
-          </form.Field>
-        ) : null}
-        <div className="relative min-w-56 flex-1">
-          <form.Field name="name">
-            {(typed) => (
-              <Input
-                ref={field}
-                aria-keyshortcuts="N Shift+Enter"
-                className={`h-10 rounded-md border-transparent bg-muted/60 pl-3 shadow-none focus-visible:border-ring focus-visible:bg-background dark:bg-muted/40 ${controls}`}
-                name={typed.name}
-                value={typed.state.value}
-                readOnly={smartAdd.isPending}
-                onChange={(event) => {
-                  typed.handleChange(event.currentTarget.value);
-                  dictation.dismiss();
-                  if (smartAdd.isError) smartAdd.reset();
-                }}
-                onBlur={typed.handleBlur}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && event.shiftKey) {
+    <>
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!smartAdd.isPending) void form.handleSubmit();
+        }}
+        className="grid gap-2 px-4 pt-3 pb-2"
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          {listKind === "multi" ? (
+            <form.Field name="kind">
+              {(choice) => (
+                <MenuSelect
+                  label={t("list.itemKind")}
+                  value={choice.state.value}
+                  options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
+                  onValueChange={choice.handleChange}
+                />
+              )}
+            </form.Field>
+          ) : null}
+          <div className="relative min-w-56 flex-1">
+            <form.Field name="name">
+              {(typed) => (
+                <Input
+                  ref={field}
+                  aria-keyshortcuts="N Shift+Enter"
+                  className={`h-10 rounded-md border-transparent bg-muted/60 pl-3 shadow-none focus-visible:border-ring focus-visible:bg-background dark:bg-muted/40 ${controls}`}
+                  name={typed.name}
+                  value={typed.state.value}
+                  readOnly={smartAdd.isPending}
+                  onChange={(event) => {
+                    typed.handleChange(event.currentTarget.value);
+                    dictation.dismiss();
+                    if (smartAdd.isError) smartAdd.reset();
+                  }}
+                  onBlur={typed.handleBlur}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && event.shiftKey) {
+                      event.preventDefault();
+                      dictation.cancel();
+                      onDetails(name.trim());
+                      setName("");
+                      return;
+                    }
+                    if (event.key !== "Escape" || !dictation.listening) return;
                     event.preventDefault();
                     dictation.cancel();
-                    onDetails(name.trim());
-                    setName("");
-                    return;
+                    setName(typedBeforeDictating);
+                  }}
+                  placeholder={t(
+                    dictation.listening
+                      ? "dictation.listening"
+                      : smart
+                        ? "smartAdd.placeholder"
+                        : "try.addPlaceholder",
+                  )}
+                  aria-label={t("try.newItem")}
+                  title={t("list.addHint")}
+                  autoComplete="off"
+                />
+              )}
+            </form.Field>
+            <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center">
+              {dictation.supported ? (
+                <IconButton
+                  variant={dictation.listening ? "default" : "ghost"}
+                  className={dictation.listening ? undefined : quiet}
+                  label={t(dictation.listening ? "dictation.stop" : "dictation.start")}
+                  disabled={smartAdd.isPending}
+                  onClick={dictate}
+                >
+                  {dictation.listening ? (
+                    <SquareIcon aria-hidden="true" className="fill-current" />
+                  ) : (
+                    <MicIcon aria-hidden="true" />
+                  )}
+                </IconButton>
+              ) : null}
+              {aiFeatures ? (
+                <IconButton
+                  aria-pressed={smart}
+                  className={
+                    smart
+                      ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:bg-primary/40 dark:text-primary-foreground dark:hover:bg-primary/50 dark:hover:text-primary-foreground"
+                      : quiet
                   }
-                  if (event.key !== "Escape" || !dictation.listening) return;
-                  event.preventDefault();
-                  dictation.cancel();
-                  setName(typedBeforeDictating);
-                }}
-                placeholder={t(
-                  dictation.listening
-                    ? "dictation.listening"
-                    : smart
-                      ? "smartAdd.placeholder"
-                      : "try.addPlaceholder",
-                )}
-                aria-label={t("try.newItem")}
-                title={t("list.addHint")}
-                autoComplete="off"
-              />
-            )}
-          </form.Field>
-          <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center">
-            {dictation.supported ? (
+                  disabled={smartAdd.isPending}
+                  label={t("smartAdd.action")}
+                  tooltip={t("smartAdd.hint")}
+                  onClick={() => {
+                    setSmart(!smart);
+                    smartAdd.reset();
+                    field.current?.focus();
+                  }}
+                >
+                  <SparklesIcon aria-hidden="true" />
+                </IconButton>
+              ) : null}
               <IconButton
-                variant={dictation.listening ? "default" : "ghost"}
-                className={dictation.listening ? undefined : quiet}
-                label={t(dictation.listening ? "dictation.stop" : "dictation.start")}
+                type="submit"
+                className={empty ? quiet : "text-foreground"}
                 disabled={smartAdd.isPending}
-                onClick={dictate}
+                aria-busy={smartAdd.isPending || undefined}
+                label={t("try.add")}
+                tooltip={t("list.addShortcut")}
               >
-                {dictation.listening ? (
-                  <SquareIcon aria-hidden="true" className="fill-current" />
+                {smartAdd.isPending ? (
+                  <LoaderCircleIcon aria-hidden="true" className="animate-spin" />
                 ) : (
-                  <MicIcon aria-hidden="true" />
+                  <PlusIcon aria-hidden="true" />
                 )}
               </IconButton>
-            ) : null}
-            <IconButton
-              aria-pressed={smart}
-              className={
-                smart
-                  ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:bg-primary/40 dark:text-primary-foreground dark:hover:bg-primary/50 dark:hover:text-primary-foreground"
-                  : quiet
-              }
-              disabled={smartAdd.isPending}
-              label={t("smartAdd.action")}
-              tooltip={t("smartAdd.hint")}
-              onClick={() => {
-                setSmart(!smart);
-                smartAdd.reset();
-                field.current?.focus();
-              }}
-            >
-              <SparklesIcon aria-hidden="true" />
-            </IconButton>
-            <IconButton
-              type="submit"
-              className={empty ? quiet : "text-foreground"}
-              disabled={smartAdd.isPending}
-              aria-busy={smartAdd.isPending || undefined}
-              label={t("try.add")}
-              tooltip={t("list.addShortcut")}
-            >
-              {smartAdd.isPending ? (
-                <LoaderCircleIcon aria-hidden="true" className="animate-spin" />
-              ) : (
-                <PlusIcon aria-hidden="true" />
-              )}
-            </IconButton>
+            </div>
           </div>
         </div>
-      </div>
-      {problem === undefined ? null : (
-        <p role="alert" className="text-sm text-destructive">
-          {problem}
-        </p>
-      )}
-    </form>
+        {problem === undefined ? null : (
+          <p role="alert" className="text-sm text-destructive">
+            {problem}
+          </p>
+        )}
+      </form>
+      {consent.dialog}
+    </>
   );
 }

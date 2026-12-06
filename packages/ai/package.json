@@ -4,24 +4,31 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
+    "./client": "./src/client/index.ts",
     "./contracts": "./src/contracts/index.ts",
+    "./mobile": "./src/mobile/index.ts",
     "./server": "./src/server/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p tsconfig.mobile.json",
     "test": "vitest run"
   },
   "dependencies": {
     "@quintal/auth": "workspace:*",
+    "@quintal/ui": "workspace:*",
     "@tanstack/ai": "catalog:",
     "@tanstack/ai-gemini": "catalog:",
     "drizzle-orm": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@quintal/api": "workspace:*",
     "@types/node": "catalog:",
+    "@types/react": "catalog:",
     "drizzle-kit": "catalog:",
+    "expo": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

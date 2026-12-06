@@ -1,4 +1,5 @@
-import { translator } from "@capshug/i18n";
+import { translator, type TranslationKey } from "@capshug/i18n";
+import { legalWriter, privacyPolicy } from "@capshug/i18n/legal";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import PrivacyRoute from "../../app/account/privacy.tsx";
@@ -46,5 +47,17 @@ describe.each(["en", "pt-BR"] as const)("Capshug's privacy policy (%s)", (locale
     for (const words of Object.values(mentions[locale])) {
       await expect.element(page.getByText(words, { exact: false }).first()).toBeVisible();
     }
+  });
+
+  const titleOf = (title: TranslationKey) => legalWriter({ email: "", server: "" })(t, title);
+
+  test("SET-6: shows every section the website shows, except the one about the website", async () => {
+    await show(<PrivacyRoute />, { locale });
+    for (const { title, websiteOnly } of privacyPolicy.sections) {
+      const heading = page.getByRole("heading", { name: titleOf(title) });
+      if (websiteOnly) expect(heading.elements()).toHaveLength(0);
+      else await expect.element(heading).toBeVisible();
+    }
+    await expect.element(page.getByText(t("privacy.ai.provider"))).toBeVisible();
   });
 });

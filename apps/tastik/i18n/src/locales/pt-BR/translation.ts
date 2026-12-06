@@ -137,7 +137,7 @@ export default {
     "Se você escrever para {{email}}, o Resend recebe e guarda a mensagem, e o Fábio responde por lá. Seu endereço e sua mensagem servem só para responder você e são apagados quando não forem mais necessários.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
-    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço ou redefinem a sua senha, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas. Quando você cria uma lista a partir de uma descrição ou adiciona itens a partir de uma anotação, o Google Gemini lê o que você escreveu e, numa anotação, o nome e o tipo da lista, para sugerir a lista ou os itens dela. Os pagamentos passam pela App Store da Apple, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
+    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço ou redefinem a sua senha, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas. Quando você cria uma lista a partir de uma descrição ou adiciona itens a partir de uma anotação, o Google Gemini lê o que você escreveu e, numa anotação, o nome e o tipo da lista, para sugerir a lista ou os itens dela. O Google não usa isso para treinar os modelos dele. Os pagamentos passam pela App Store da Apple, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
   "privacy.keep.title": "Por quanto tempo fica guardado",
   "privacy.keep.1":
     "Suas listas ficam guardadas até você apagá-las. Uma lista apagada pode continuar nas cópias de recuperação da Cloudflare por até 30 dias. Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",
@@ -672,6 +672,14 @@ export default {
   "dictation.error.no_speech": "O Tastik não ouviu nada. Tente de novo.",
   "dictation.error.failed": "O ditado parou. Tente de novo.",
   "smartAdd.action": "Adição inteligente",
+  "aiConsent.title": "Enviar ao Google (Gemini)?",
+  "aiConsent.detail":
+    "A Adição inteligente e Descrever uma lista enviam o que você digitar ao Google (Gemini), e a Adição inteligente também envia o nome e o tipo da lista. O Google não usa isso para treinar os modelos dele. Você pode desligar os recursos de IA em Conta.",
+  "aiConsent.privacy": "Política de Privacidade",
+  "aiConsent.notNow": "Agora não",
+  "aiConsent.allow": "Permitir",
+  "account.aiFeatures": "Recursos de IA",
+  "account.aiFeaturesDetail": "A Adição inteligente e Descrever uma lista usam o Google (Gemini).",
   "lists.nameIt": "Nomear uma lista",
   "lists.describeIt": "Descrever uma lista",
   "lists.description": "Descrição",

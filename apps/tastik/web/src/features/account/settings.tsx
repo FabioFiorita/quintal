@@ -16,11 +16,15 @@ import {
   CreditCardIcon,
   LogOutIcon,
   MailIcon,
+  SparklesIcon,
   ShieldCheckIcon,
   Trash2Icon,
   UserIcon,
 } from "../../ui/icons.ts";
 import { SettingsGroup, SettingsRow, SettingsSection } from "../../ui/settings.tsx";
+import { useIntegrations } from "../../integrations/index.tsx";
+import { useAiChoice } from "@quintal/ai/client";
+import { Switch } from "@quintal/ui/shadcn/switch";
 import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@quintal/ui/shadcn/tabs";
 import { ConnectAssistant } from "../assistants/connect-assistant.tsx";
@@ -236,6 +240,7 @@ function ProfilePanel() {
         <SettingsRow icon={<MailIcon />} title={email} />
         <DisplayName />
       </SettingsGroup>
+      <AiFeatures />
       <SettingsSection title={t("account.danger")} danger>
         <SettingsRow
           icon={<Trash2Icon />}
@@ -333,4 +338,27 @@ function SubscriptionPanel() {
     );
   }
   return <SettingsGroup>{row}</SettingsGroup>;
+}
+
+function AiFeatures() {
+  const { t } = useLanguage();
+  const { aiChoice } = useIntegrations();
+  const choice = useAiChoice(aiChoice);
+  if (choice === undefined) return null;
+  return (
+    <SettingsGroup>
+      <SettingsRow
+        icon={<SparklesIcon />}
+        title={t("account.aiFeatures")}
+        description={t("account.aiFeaturesDetail")}
+        action={
+          <Switch
+            aria-label={t("account.aiFeatures")}
+            checked={choice.enabled}
+            onCheckedChange={(enabled) => void aiChoice.setEnabled(enabled)}
+          />
+        }
+      />
+    </SettingsGroup>
+  );
 }

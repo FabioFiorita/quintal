@@ -15,6 +15,7 @@
   "dependencies": {
     "@better-auth/expo": "catalog:",
     "@expo-google-fonts/figtree": "catalog:",
+    "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/integrations": "workspace:*",

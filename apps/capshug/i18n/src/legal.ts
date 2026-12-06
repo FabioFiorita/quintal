@@ -1,4 +1,4 @@
-import type { TranslationKey } from "./index.ts";
+import type { Translate, TranslationKey } from "./index.ts";
 
 export interface LegalSection {
   readonly title: TranslationKey;
@@ -59,3 +59,18 @@ export const termsOfUse: LegalDocument = {
     { title: "terms.contact.title", paragraphs: ["terms.contact.1"] },
   ],
 };
+
+export interface LegalValues {
+  readonly email: string;
+  readonly server: string;
+}
+
+type LegalLookup = (key: TranslationKey, values: LegalValues) => string;
+
+export function legalWriter(values: LegalValues) {
+  return (t: Translate, key: TranslationKey): string => (t as unknown as LegalLookup)(key, values);
+}
+
+export function inTheApp(document: LegalDocument): readonly LegalSection[] {
+  return document.sections.filter((section) => section.websiteOnly !== true);
+}

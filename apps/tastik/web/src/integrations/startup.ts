@@ -1,3 +1,4 @@
+import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import type { LocalSpeechReply } from "@quintal/integrations/speech/local";
 import type { Locale } from "@tastik/i18n";
@@ -11,6 +12,7 @@ export interface Integrations {
   reporting: ErrorReporting;
   purchases: Purchases;
   speech: SpeechRecognition;
+  aiChoice: AiChoiceOnDevice;
 }
 
 declare global {
@@ -59,7 +61,10 @@ export async function startIntegrations({
   onLocalPurchase?: () => void;
   checkout?: string;
 }): Promise<Integrations> {
-  const integrations = await integrationsFor({ locale, onLocalPurchase });
+  const integrations = {
+    ...(await integrationsFor({ locale, onLocalPurchase })),
+    aiChoice: aiChoiceOnDevice(localStorage),
+  };
   if (checkout === undefined) return integrations;
   const { checkoutInBrowser } = await import("./purchases/checkout-in-browser.ts");
   return {
@@ -77,7 +82,7 @@ async function integrationsFor({
 }: {
   locale: Locale;
   onLocalPurchase?: () => void;
-}): Promise<Integrations> {
+}): Promise<Omit<Integrations, "aiChoice">> {
   const key = import.meta.env.VITE_POSTHOG_KEY?.trim() ?? "";
   const revenueCatKey = import.meta.env.VITE_REVENUECAT_KEY?.trim() ?? "";
   const integrations = import.meta.env.VITE_TASTIK_INTEGRATIONS;

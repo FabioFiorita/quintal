@@ -1,4 +1,5 @@
-import { translator } from "@capshug/i18n";
+import { translator, type TranslationKey } from "@capshug/i18n";
+import { legalWriter, termsOfUse } from "@capshug/i18n/legal";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -46,5 +47,16 @@ describe.each(["en", "pt-BR"] as const)("Capshug's terms of use (%s)", (locale) 
     await show(<TermsRoute />, { locale });
     await page.getByRole("link", { name: t("privacy.title") }).click();
     expect(routerNavigations()).toEqual(["/account/privacy"]);
+  });
+
+  const titleOf = (title: TranslationKey) => legalWriter({ email: "", server: "" })(t, title);
+
+  test("SET-6: shows every section the website shows, except the one about the website", async () => {
+    await show(<TermsRoute />, { locale });
+    for (const { title, websiteOnly } of termsOfUse.sections) {
+      const heading = page.getByRole("heading", { name: titleOf(title) });
+      if (websiteOnly) expect(heading.elements()).toHaveLength(0);
+      else await expect.element(heading).toBeVisible();
+    }
   });
 });

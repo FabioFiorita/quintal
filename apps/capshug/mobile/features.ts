@@ -172,10 +172,12 @@ export function features() {
               privacyPolicy: t("privacy.title"),
               terms: t("terms.title"),
               systemSettings: t("account.systemSettings"),
+              aiFeatures: t("account.aiFeatures"),
             },
             aiNotice: {
               title: t("aiNotice.title"),
-              continue: t("aiNotice.continue"),
+              notNow: t("aiNotice.notNow"),
+              allow: t("aiNotice.allow"),
               privacyPolicy: t("aiNotice.privacy"),
             },
             privacy: {

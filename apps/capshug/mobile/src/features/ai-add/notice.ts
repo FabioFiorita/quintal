@@ -1,28 +1,26 @@
+import { askBeforeAi } from "@quintal/ai/client";
+import { askOnPhone } from "@quintal/ai/mobile";
 import { useRouter } from "expo-router";
-import { Alert } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../ui/index.ts";
 
 export function useAiNotice() {
   const { t } = useLanguage();
   const router = useRouter();
-  const { firstRun } = useIntegrations();
+  const { aiChoice } = useIntegrations();
 
   return async function afterNotice(proceed: () => void) {
-    if (await firstRun.aiNoticeSeen().catch(() => false)) {
-      proceed();
-      return;
-    }
-    Alert.alert(t("aiNotice.title"), t("aiNotice.detail"), [
-      { text: t("aiNotice.privacy"), onPress: () => router.navigate("/medicines/add/privacy") },
-      { text: t("account.cancel"), style: "cancel" },
-      {
-        text: t("aiNotice.continue"),
-        onPress: () => {
-          void firstRun.markAiNoticeSeen();
-          proceed();
+    const ask = () =>
+      askOnPhone(
+        {
+          title: t("aiNotice.title"),
+          detail: t("aiNotice.detail"),
+          privacyPolicy: t("aiNotice.privacy"),
+          notNow: t("aiNotice.notNow"),
+          allow: t("aiNotice.allow"),
         },
-      },
-    ]);
+        () => router.navigate("/medicines/add/privacy"),
+      );
+    if (await askBeforeAi(aiChoice, ask)) proceed();
   };
 }
