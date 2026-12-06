@@ -68,7 +68,7 @@ export function createLocalPurchases({
   }
 
   const purchases: Purchases = {
-    async identify(account) {
+    async logIn(account) {
       user = account;
     },
     Paywall,

@@ -33,6 +33,23 @@ The Developer section in Account switches:
 The app holds the samples in memory, so restarting it, as Reset onboarding does, brings
 them back.
 
+## Preview builds and updates
+
+The iPhone preview is an EAS build with internal distribution (`eas.json` profile
+`preview`) under the same bundle ID as every build, `com.fabiofiorita.meuMedicamento`.
+JavaScript-only changes ship as an over-the-air update to the `preview` channel; a
+change to native modules or `app.config.ts` needs a new build. Run both from
+`apps/capshug/mobile` through the `secret` skill:
+
+```sh
+secret expo -- eas build --platform ios --profile preview --non-interactive --no-wait
+secret expo -- pnpm update:preview --message "What changed"
+```
+
+`update:preview` runs `tooling/release/ota.ts`. It refuses to publish when the code's
+native fingerprint differs from the latest iOS preview build's, since the update would
+reach no phone; make a new build first.
+
 ## Feature map
 
 Check each entry in English and Brazilian Portuguese, light and dark.

@@ -19,7 +19,7 @@ export const revenueCatPaywallFonts = [
   "./assets/fonts/Figtree-Regular.ttf",
   "./assets/fonts/Figtree-Bold.ttf",
 ];
-export const backgrounds = backgroundColors(
+const backgrounds = backgroundColors(
   mobileTokens(readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8")),
   "src/ui/theme.css",
 );

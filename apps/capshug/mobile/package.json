@@ -9,7 +9,8 @@
     "dev": "expo start --dev-client",
     "typecheck": "tsc",
     "test": "vitest run && vitest run -c vitest.browser.config.ts && pnpm release:check",
-    "release:check": "node scripts/check-release.ts"
+    "release:check": "node scripts/check-release.ts",
+    "update:preview": "node ../../../tooling/release/ota.ts --app capshug --channel preview"
   },
   "dependencies": {
     "@capshug/client": "workspace:*",

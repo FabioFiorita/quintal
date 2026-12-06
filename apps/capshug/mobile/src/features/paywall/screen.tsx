@@ -37,7 +37,7 @@ export function PaywallScreen({
   return (
     <StorePaywall<PlanChoice>
       account={user}
-      identify={() => purchases.identify(user)}
+      logIn={() => purchases.logIn(user)}
       Paywall={purchases.Paywall}
       check={check}
       funnel={{
