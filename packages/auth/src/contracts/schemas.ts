@@ -61,6 +61,13 @@ export const idTokenSignInSchema = z.object({
   provider: socialProviderSchema,
   idToken: z.string().min(1),
   nonce: z.string().min(1).optional(),
+  authorizationCode: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "The code Sign in with Apple hands the app, which the server trades for a token it revokes when the account is deleted.",
+    ),
   name: z
     .object({ given: z.string().optional(), family: z.string().optional() })
     .optional()

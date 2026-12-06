@@ -6,6 +6,7 @@ export {
   type GoogleSignInOptions,
   type SocialSignInOptions,
 } from "./auth.ts";
+export { socialSignInFromEnv, type SocialSignInEnv } from "./social-sign-in-env.ts";
 export {
   accountEmails,
   localeFrom,
