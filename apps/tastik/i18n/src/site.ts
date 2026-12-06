@@ -3,7 +3,7 @@ import type { Locale } from "./locales.ts";
 export const siteOrigin = "https://tastik.fabiofiorita.com";
 export const appPath = "/app/";
 
-export const sitePages = ["home", "privacy", "terms", "support"] as const;
+export const sitePages = ["home", "privacy", "terms", "support", "assistants"] as const;
 export type SitePage = (typeof sitePages)[number];
 
 export function sitePath(locale: Locale, page: SitePage): string {
@@ -21,10 +21,11 @@ export function siteLegalLinks(locale: Locale): readonly { label: LegalLabel; pa
   ];
 }
 
-export const assistantsGuide = { label: "footer.assistants", path: "/llms.txt" } as const;
-
 export function siteFooterLinks(
   locale: Locale,
-): readonly { label: LegalLabel | typeof assistantsGuide.label; path: string }[] {
-  return [...siteLegalLinks(locale), assistantsGuide];
+): readonly { label: LegalLabel | "footer.assistants"; path: string }[] {
+  return [
+    ...siteLegalLinks(locale),
+    { label: "footer.assistants", path: sitePath(locale, "assistants") },
+  ];
 }

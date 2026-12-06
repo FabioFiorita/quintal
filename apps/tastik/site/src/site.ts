@@ -10,3 +10,5 @@ export function siteUrl(site: URL | undefined): URL {
 export function otherLocale(locale: Locale): Locale {
   return locale === "en" ? "pt-BR" : "en";
 }
+
+export const connectorUrl = new URL("/api/mcp", siteOrigin).href;

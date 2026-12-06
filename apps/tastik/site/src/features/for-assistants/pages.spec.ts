@@ -52,6 +52,8 @@ describe("the pages for AI assistants", () => {
     expect(text).toContain("$2.99 a month (R$\u00a014,90 in Brazil)");
     expect(text).toContain("https://tastik.fabiofiorita.com/privacy");
     expect(text).toContain("support@tastik.fabiofiorita.com");
+    expect(text).toContain("https://tastik.fabiofiorita.com/assistants");
+    expect(text).toContain("https://tastik.fabiofiorita.com/api/mcp");
   });
 
   it("points crawlers at both languages", () => {
@@ -60,7 +62,7 @@ describe("the pages for AI assistants", () => {
     expect(sitemap).toContain("<loc>https://tastik.fabiofiorita.com/</loc>");
     expect(sitemap).toContain("<loc>https://tastik.fabiofiorita.com/pt-BR</loc>");
     expect(sitemap).toContain('hreflang="pt-BR"');
-    for (const page of ["privacy", "terms", "support"]) {
+    for (const page of ["privacy", "terms", "support", "assistants"]) {
       expect(sitemap).toContain(`<loc>https://tastik.fabiofiorita.com/${page}</loc>`);
       expect(sitemap).toContain(`<loc>https://tastik.fabiofiorita.com/pt-BR/${page}</loc>`);
     }
