@@ -10,6 +10,7 @@ import { Button } from "@quintal/ui/shadcn/button";
 import { Skeleton } from "@quintal/ui/shadcn/skeleton";
 import { CheckIcon } from "../../ui/icons.ts";
 import { checkFailure } from "../saving.ts";
+import { planLine } from "./plan-line.ts";
 
 const route = getRouteApi("/_signedIn/subscribe");
 
@@ -19,11 +20,6 @@ const included = [
   "price.feature.share",
   "price.feature.assistant",
 ] as const;
-
-function planLine(plan: Plan) {
-  if (plan.period === "weekly") return "paywall.weekly" as const;
-  return plan.freeTrial ? ("paywall.yearlyTrial" as const) : ("paywall.yearly" as const);
-}
 
 export function PaywallScreen() {
   const { t } = useLanguage();

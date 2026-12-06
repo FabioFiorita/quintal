@@ -1,0 +1,25 @@
+import { QueryClient, skipToken } from "@tanstack/react-query";
+import { expect, test } from "vitest";
+import { createLocalCapshugClient } from "./adapters/local.ts";
+import { catalogMedicinesQueryOptions } from "./catalog-medicines.ts";
+
+test("an empty name asks the catalog nothing, and a typed name is asked once without its outer spaces", async () => {
+  const client = createLocalCapshugClient({ newId: () => crypto.randomUUID() });
+  const queryClient = new QueryClient();
+  const asked: string[] = [];
+  const counting = {
+    ...client,
+    catalogMedicines: (name: string, signal?: AbortSignal) => {
+      asked.push(name);
+      return client.catalogMedicines(name, signal);
+    },
+  };
+
+  expect(catalogMedicinesQueryOptions(counting, "   ").queryFn).toBe(skipToken);
+  const found = await queryClient.fetchQuery(catalogMedicinesQueryOptions(counting, "Omep"));
+  expect(found.medicines.map(({ name }) => name)).toEqual(["Omeprazol"]);
+  expect(await queryClient.fetchQuery(catalogMedicinesQueryOptions(counting, " Omep "))).toBe(
+    found,
+  );
+  expect(asked).toEqual(["Omep"]);
+});

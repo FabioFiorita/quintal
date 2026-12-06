@@ -2,7 +2,11 @@ import {
   anvisaLeafletUrl,
   catalogKey,
   nameSearch,
+  readableName,
+  suggestedStart,
+  suggestionsGiven,
   type CatalogMatch,
+  type CatalogMedicine,
   type Leaflet,
   type MedicineCatalog,
 } from "./catalog.pure.ts";
@@ -16,6 +20,27 @@ export const losartanaInCatalog = {
   activeIngredient: "losartana",
   catalogCode: "105830828",
 } as const satisfies CatalogEntry;
+
+export const catalogSample: readonly CatalogEntry[] = [
+  losartanaInCatalog,
+  {
+    name: "LOSARTANA POTÁSSICA + HIDROCLOROTIAZIDA",
+    activeIngredient: "losartana potássica, hidroclorotiazida",
+    catalogCode: "167730537",
+  },
+  { name: "DIPIRONA SÓDICA", activeIngredient: "dipirona monoidratada", catalogCode: "105730313" },
+  { name: "NOVALGINA", activeIngredient: "dipirona monoidratada", catalogCode: "183260007" },
+  {
+    name: "CLORIDRATO DE METFORMINA",
+    activeIngredient: "cloridrato de metformina",
+    catalogCode: "105830421",
+  },
+  { name: "GLIFAGE XR", activeIngredient: "cloridrato de metformina", catalogCode: "103650127" },
+  { name: "OMEPRAZOL", activeIngredient: "omeprazol", catalogCode: "105730284" },
+  { name: "SINVASTATINA", activeIngredient: "sinvastatina", catalogCode: "105830411" },
+  { name: "TYLENOL", activeIngredient: "paracetamol", catalogCode: "157211214" },
+  { name: "VITAMINA D", activeIngredient: "colecalciferol", catalogCode: "114620001" },
+];
 
 function bytewise(first: string, second: string) {
   if (first === second) return 0;
@@ -45,6 +70,15 @@ function find(entries: readonly CatalogEntry[], query: string) {
     : undefined;
 }
 
+function firstOfEachNameFrom(entries: readonly CatalogEntry[], start: string) {
+  const firsts = new Map<string, CatalogEntry>();
+  for (const entry of [...entries].sort(byNameThenCode)) {
+    const key = catalogKey(entry.name);
+    if (key.startsWith(start) && !firsts.has(key)) firsts.set(key, entry);
+  }
+  return [...firsts.values()].slice(0, suggestionsGiven);
+}
+
 export function createLocalCatalog(entries: readonly CatalogEntry[] = [losartanaInCatalog]) {
   const local = {
     entries: [...entries],
@@ -68,6 +102,15 @@ export function createLocalCatalog(entries: readonly CatalogEntry[] = [losartana
               activeIngredient: found.activeIngredient,
             }
           : null;
+      },
+      async suggest(typed): Promise<CatalogMedicine[]> {
+        const start = suggestedStart(typed);
+        if (local.unreachable || start === null) return [];
+        return firstOfEachNameFrom(local.entries, start).map((entry) => ({
+          name: readableName(entry.name),
+          activeIngredient: entry.activeIngredient,
+          catalogCode: entry.catalogCode,
+        }));
       },
     } satisfies MedicineCatalog,
     add(entry: CatalogEntry) {

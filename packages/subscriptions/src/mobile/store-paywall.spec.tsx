@@ -30,7 +30,7 @@ function StandInPaywall(events: StorePaywallEvents<string>) {
         accessibilityRole="button"
         accessibilityLabel="Fail"
         onPress={() => {
-          events.onPurchaseStarted("weekly");
+          events.onPurchaseStarted("monthly");
           events.onPurchaseFailed();
         }}
       >
@@ -121,7 +121,7 @@ test("says when a purchase or a restore fails, and a restore asks the server aga
   await expect.element(page.getByRole("alert")).toHaveTextContent("Nothing was restored.");
   await page.getByRole("button", { name: "Restore", exact: true }).click();
   await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
-  expect(screen.recorded).toEqual([["started", "weekly"], ["restored"]]);
+  expect(screen.recorded).toEqual([["started", "monthly"], ["restored"]]);
 });
 
 test("Check again records the answer", async () => {

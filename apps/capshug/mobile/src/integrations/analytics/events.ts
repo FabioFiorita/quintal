@@ -30,7 +30,7 @@ export const screens = [
 ] as const;
 export type ScreenName = (typeof screens)[number];
 
-const planPeriods = ["yearly", "weekly"] as const;
+const planPeriods = ["yearly", "monthly", "weekly"] as const;
 export const doseTakenTimings = ["on_time", "late"] as const;
 
 export const eventSchemas = {

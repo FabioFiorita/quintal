@@ -559,7 +559,7 @@ export default {
   "reminders.lowStockAlerts": "Alertas de estoque baixo",
   "reminders.lowStockAlertsFailed": "Os alertas de estoque baixo não mudaram. Tente de novo.",
   "paywall.yearlyTrial": "{{price}} por ano, primeira semana grátis",
-  "paywall.weekly": "{{price}} por semana",
+  "paywall.monthly": "{{price}} por mês",
   "paywall.restore": "Restaurar compras",
   "paywall.loadFailure": "Os planos não carregaram.",
   "paywall.purchaseFailed": "A compra não foi concluída. Tente de novo.",

@@ -96,6 +96,46 @@ export function testMedicineCatalog(
       expect(await catalog.match("Vitamina 1000 UI")).toBeNull();
       expect(await catalog.match("Vitamina D 2000 UI")).toEqual(matchOf(vitaminD));
     });
+
+    test("suggests each product name once, written as on a box, while it's being typed", async () => {
+      const catalog = await setup(known);
+      const suggested = [
+        { ...matchOf(losartana), name: "Losartana Potássica" },
+        { ...matchOf(losartanaWithDiuretic), name: "Losartana Potássica + Hidroclorotiazida" },
+      ];
+      expect(await catalog.suggest("Lo")).toEqual(suggested);
+      expect(await catalog.suggest("  LOSARTANA   potas")).toEqual(suggested);
+      expect(await catalog.suggest("losartana potássica +")).toEqual(suggested.slice(1));
+      expect(await catalog.suggest("vitamina")).toEqual([
+        { ...matchOf(vitaminB12), name: "Vitamina B12" },
+        { ...matchOf(vitaminD), name: "Vitamina D" },
+      ]);
+    });
+
+    test("suggests nothing for one letter or a name it doesn't know", async () => {
+      const catalog = await setup(known);
+      expect(await catalog.suggest("")).toEqual([]);
+      expect(await catalog.suggest("l")).toEqual([]);
+      expect(await catalog.suggest("Remédio Inventado")).toEqual([]);
+      expect(await catalog.suggest("Tylenol 750 mg")).toEqual([]);
+    });
+
+    test("suggests at most six names, in alphabetical order", async () => {
+      const brands = "ABCDEFGH".split("").map((letter, index) => ({
+        name: `ANTIGRIPAL ${letter}`,
+        activeIngredient: "paracetamol",
+        catalogCode: String(200000000 + index),
+      }));
+      const catalog = await setup([...brands].reverse());
+      expect((await catalog.suggest("antigripal")).map(({ name }) => name)).toEqual([
+        "Antigripal A",
+        "Antigripal B",
+        "Antigripal C",
+        "Antigripal D",
+        "Antigripal E",
+        "Antigripal F",
+      ]);
+    });
   });
 }
 

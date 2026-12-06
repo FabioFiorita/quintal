@@ -20,6 +20,9 @@ export const medicineInfoKey = (medicineId: string) =>
 export const medicineActivityKey = (medicineId: string) =>
   [...medicinesKey, medicineId, "activity"] as const;
 
+export const catalogMedicinesKey = (name: string) =>
+  ["capshug", "catalog-medicines", name] as const;
+
 export const medicineChange = { mutationKey: ["capshug", "medicine-change"] } as const;
 
 function changesInFlight(queryClient: QueryClient) {

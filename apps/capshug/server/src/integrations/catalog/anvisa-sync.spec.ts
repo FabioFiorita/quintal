@@ -235,6 +235,35 @@ describe("syncing the catalog from Anvisa's open data", () => {
       ),
     ).toEqual([]);
   });
+
+  test("name suggestions read one index range in name order, and a single letter asks nothing", async () => {
+    await syncAnvisaCatalog(anvisaCatalogStore(db), anvisa(anvisaSample).request, firstRun);
+    const recording = recordStatements(db);
+    const catalog = anvisaCatalog(anvisaCatalogStore(recording.db));
+
+    expect(await catalog.suggest(" l ")).toEqual([]);
+    expect(recording.statements).toEqual([]);
+
+    expect(await catalog.suggest("losartana")).toEqual([
+      {
+        name: "Losartana Potássica",
+        activeIngredient: "losartana potássica",
+        catalogCode: "105830828",
+      },
+      {
+        name: "Losartana Potássica + Hidroclorotiazida",
+        activeIngredient: "losartana potássica, hidroclorotiazida",
+        catalogCode: "167730537",
+      },
+    ]);
+    const plans = await recording.plans();
+    expect(plans).toHaveLength(1);
+    expect(plans[0]?.plan).toEqual([
+      expect.stringMatching(
+        /^SEARCH anvisa_medicines USING INDEX anvisa_medicines_normalized_name /,
+      ),
+    ]);
+  });
 });
 
 describe("the daily catalog cron", () => {

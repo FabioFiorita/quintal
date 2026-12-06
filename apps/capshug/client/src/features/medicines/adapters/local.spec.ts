@@ -6,7 +6,7 @@ import { testCapshugHistory } from "../../history/adapters/testing.ts";
 import { testCapshugReminders } from "../../reminders/adapters/testing.ts";
 import { testCapshugReports } from "../../reports/adapters/testing.ts";
 import { createLocalCapshugClient } from "./local.ts";
-import { asNeeded, testCapshugMedicines } from "./testing.ts";
+import { asNeeded, testCapshugCatalog, testCapshugMedicines } from "./testing.ts";
 
 const newId = () => crypto.randomUUID();
 
@@ -20,6 +20,9 @@ testCapshugDrafts("in-memory client", async (sources) => {
 testCapshugReports("in-memory client", createLocalCapshugClient);
 testCapshugAchievements("in-memory client", createLocalCapshugClient);
 testCapshugReminders("in-memory client", createLocalCapshugClient);
+testCapshugCatalog("in-memory client", async (catalog) =>
+  createLocalCapshugClient({ newId, catalog }),
+);
 
 test("a held call has no effect until released", async () => {
   const client = createLocalCapshugClient({ newId });

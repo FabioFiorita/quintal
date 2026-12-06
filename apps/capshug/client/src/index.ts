@@ -58,6 +58,10 @@ export {
   medicineActivityQueryOptions,
   useMedicineActivity,
 } from "./features/medicines/medicine-activity.ts";
+export {
+  catalogMedicinesQueryOptions,
+  useCatalogMedicines,
+} from "./features/medicines/catalog-medicines.ts";
 export { medicineInfoQueryOptions, useMedicineInfo } from "./features/medicines/medicine-info.ts";
 export {
   medicinesQueryOptions,

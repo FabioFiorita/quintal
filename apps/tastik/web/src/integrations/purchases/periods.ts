@@ -1,2 +1,2 @@
-export const planPeriods = ["yearly", "weekly"] as const;
+export const planPeriods = ["yearly", "monthly", "weekly"] as const;
 export type PlanPeriod = (typeof planPeriods)[number];

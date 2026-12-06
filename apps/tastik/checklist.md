@@ -111,17 +111,17 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### PAY-2 Yearly plan with the first week free (site promises this)
 
-- Does: $19.99 a year (R$129.90) with a 7-day free trial.
+- Does: $19.99 a year (R$79.90) with a 7-day free trial.
 - Surfaces: web, ios, desktop
 - Check: the local purchases adapter offers the yearly plan with a trial → the paywall reads "…a year, first week free"; buy → the lists open.
   - Integration: the RevenueCat sandbox offering shows the trial.
 
-### PAY-3 Weekly plan (site promises this)
+### PAY-3 Monthly plan (site promises this)
 
-- Does: $0.99 a week (R$6.90), "for a single trip or project".
+- Does: $2.99 a month (R$12.90), with no trial.
 - Surfaces: web, ios, desktop
-- Check: local adapter → buy weekly → the lists open.
-  - Integration: a sandbox purchase → the server reports active, ending about a week out.
+- Check: local adapter → buy monthly → the lists open.
+  - Integration: a sandbox purchase → the server reports active, ending one period out.
 
 ### PAY-4 RevenueCat paywall on the phone
 
