@@ -168,6 +168,7 @@ describe("Tastik's account route", () => {
     {
       locale: "en",
       empty: "No connected assistants",
+      how: "Add this address as a connector in your AI assistant.",
       copy: "Copy connector address",
       copied: "Copied",
       guide: "For AI assistants",
@@ -175,17 +176,19 @@ describe("Tastik's account route", () => {
     {
       locale: "pt-BR",
       empty: "Nenhum assistente conectado",
+      how: "Adicione este endereço como conector no seu assistente de IA.",
       copy: "Copiar endereço do conector",
       copied: "Copiado",
       guide: "Para assistentes de IA",
     },
   ] as const)(
     "with no assistants yet, copies the connector address and opens the guide ($locale)",
-    async ({ locale, empty, copy, copied, guide }) => {
+    async ({ locale, empty, how, copy, copied, guide }) => {
       const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
       const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
       await show(<AccountRoute />, { locale });
       await expect.element(page.getByText(empty)).toBeVisible();
+      await expect.element(page.getByText(how)).toBeVisible();
       const copyRow = page.getByRole("button", { name: copy });
       await expect.element(copyRow.getByText("http://tastik.local/api/mcp")).toBeVisible();
       await copyRow.click();

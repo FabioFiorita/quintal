@@ -52,6 +52,9 @@ export function ConnectedAssistants() {
   return (
     <Rows title={t("assistants.title")}>
       {content}
+      <Row>
+        <Note>{t("assistants.connectDetail")}</Note>
+      </Row>
       <CopyAddressRow />
       <LinkRow
         label={t(assistantsGuide.label)}
@@ -81,7 +84,9 @@ function CopyAddressRow() {
           {address}
         </Text>
       </View>
-      {copied ? <Icon name="check" size={18} tone="brand" /> : null}
+      <View className="w-[18px]">
+        {copied ? <Icon name="check" size={18} tone="brand" /> : null}
+      </View>
     </Row>
   );
 }
