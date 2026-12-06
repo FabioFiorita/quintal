@@ -116,7 +116,7 @@ describe("Capshug's Edit dose screen", () => {
     await expect.element(pickerField("Taken on")).toHaveValue(day);
     await pick(time, "08:45");
     await page.getByRole("textbox", { name: "Dose" }).fill("2");
-    await button("Save dose").click();
+    await button("Save").click();
     await expect.poll(() => routerNavigations().at(-1)).toBe("back");
     await expect
       .poll(() => morningOf(client))
@@ -129,10 +129,10 @@ describe("Capshug's Edit dose screen", () => {
     expect(await stock(client)).toBe(8);
   });
 
-  test("HIS-2: Delete dose asks first, then gives its stock back", async () => {
+  test("HIS-2: Delete asks first, then gives its stock back", async () => {
     const { client } = await showDose(takenAtEight);
     expect(await stock(client)).toBe(9);
-    await button("Delete dose").click();
+    await button("Delete").click();
     const asked = page.getByRole("alertdialog", { name: "Delete this dose of Losartana?" });
     await expect
       .element(
@@ -154,16 +154,16 @@ describe("Capshug's Edit dose screen", () => {
     const { client } = await showDose(takenAtEight, "pt-BR");
     await pick(pickerField("Que horas você tomou?"), "08:45");
     await page.getByRole("textbox", { name: "Dose" }).fill("1,5");
-    await button("Salvar dose").click();
+    await button("Salvar").click();
     await expect
       .poll(() => morningOf(client))
       .toMatchObject({ takenAt: at(4, 8, 45).toISOString(), timing: "late", amount: 1.5 });
     expect(await stock(client)).toBe(8.5);
   });
 
-  test("HIS-2: in Portuguese, Apagar dose asks first, then gives its stock back", async () => {
+  test("HIS-2: in Portuguese, Apagar asks first, then gives its stock back", async () => {
     const { client } = await showDose(takenAtEight, "pt-BR");
-    await button("Apagar dose").click();
+    await button("Apagar").click();
     const asked = page.getByRole("alertdialog", { name: "Apagar esta dose de Losartana?" });
     await expect
       .element(
@@ -182,7 +182,7 @@ describe("Capshug's Edit dose screen", () => {
       vi.setSystemTime(at(4, 10));
       return dose;
     });
-    await button("Delete dose").click();
+    await button("Delete").click();
     const asked = page.getByRole("alertdialog", { name: "Delete this dose of Losartana?" });
     await expect
       .element(
@@ -206,7 +206,7 @@ describe("Capshug's Edit dose screen", () => {
     const time = pickerField("Que horas você tomou?");
     await expect.element(time).toHaveValue("08:00");
     await pick(time, "09:10");
-    await button("Salvar dose").click();
+    await button("Salvar").click();
     await expect.poll(() => routerNavigations().at(-1)).toBe("back");
     await expect
       .poll(() => morningOf(client))
@@ -218,7 +218,7 @@ describe("Capshug's Edit dose screen", () => {
     const { client } = await showDose(missedYesterday);
     await button("Skipped").click();
     await expect.element(pickerField("What time did you take it?")).not.toBeInTheDocument();
-    await button("Save dose").click();
+    await button("Save").click();
     await expect.poll(() => morningOf(client)).toMatchObject({ status: "skipped" });
     expect(await stock(client)).toBe(10);
   });
@@ -228,7 +228,7 @@ describe("Capshug's Edit dose screen", () => {
     const edited = vi.spyOn(client, "editDose");
     await pick(pickerField("Taken on"), "2026-12-05");
     await pick(pickerField("What time did you take it?"), "23:00");
-    await button("Save dose").click();
+    await button("Save").click();
     await expect.element(page.getByText("Choose a time no later than now.")).toBeVisible();
     expect(edited).not.toHaveBeenCalled();
   });
@@ -238,7 +238,7 @@ describe("Capshug's Edit dose screen", () => {
     await button("Taken").click();
     await pick(pickerField("Taken on"), "2026-12-05");
     await pick(pickerField("What time did you take it?"), "00:30");
-    await button("Save dose").click();
+    await button("Save").click();
     await expect
       .poll(() => morningOf(client))
       .toMatchObject({ status: "taken", takenAt: at(5, 0, 30).toISOString() });
@@ -252,7 +252,7 @@ describe("Capshug's Edit dose screen", () => {
     });
     const time = pickerField("What time did you take it?");
     await pick(time, "08:45");
-    await button("Save dose").click();
+    await button("Save").click();
     await expect
       .element(page.getByText("This dose changed on another device. Check it and try again."))
       .toBeVisible();
@@ -275,7 +275,7 @@ describe("Capshug's Edit dose screen", () => {
     await expect.poll(() => reads.mock.results.length).toBeGreaterThan(0);
     await reads.mock.results[0]!.value;
     await pick(time, "08:45");
-    await button("Save dose").click();
+    await button("Save").click();
     await expect
       .element(page.getByText("This dose changed on another device. Check it and try again."))
       .toBeVisible();
@@ -294,7 +294,7 @@ describe("Capshug's Edit dose screen", () => {
     });
     await expect.element(button("Taken")).not.toBeInTheDocument();
     await expect.element(pickerField("What time did you take it?")).toHaveValue("09:00");
-    await button("Delete dose").click();
+    await button("Delete").click();
     await expect
       .element(
         page

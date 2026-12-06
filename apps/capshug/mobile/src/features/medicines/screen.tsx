@@ -27,7 +27,7 @@ export function MedicinesScreen() {
   const [actingOn, setActingOn] = useState<string>();
   const listed = medicines.data?.filter(({ status }) => status !== "archived");
   const acting = listed?.find(({ id }) => id === actingOn);
-  const addMedicine = useWhenSubscribed()(() => router.push("/medicines/add"));
+  const addMedicine = useWhenSubscribed()(() => router.navigate("/medicines/add"));
 
   return (
     <>
@@ -54,7 +54,7 @@ export function MedicinesScreen() {
             <MedicinePack
               medicine={item}
               actions={actions}
-              onOpen={() => router.push(`/medicines/${item.id}`)}
+              onOpen={() => router.navigate(`/medicines/${item.id}`)}
               onActions={() => setActingOn(item.id)}
             />
           )}

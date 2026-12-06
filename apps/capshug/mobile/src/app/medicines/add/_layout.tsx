@@ -1,0 +1,35 @@
+import { Stack } from "expo-router";
+import { AddMedicineFlow } from "../../../features/ai-add/flow.tsx";
+import { useIntegrations } from "../../../integrations/provider.ts";
+import { headingFont } from "../../../ui/font.ts";
+import { useLanguage, useSheets, useStackOptions } from "../../../ui/index.ts";
+
+export const unstable_settings = { initialRouteName: "index" };
+
+export default function AddMedicineLayout() {
+  const { t, locale } = useLanguage();
+  const { analytics } = useIntegrations();
+  const screenOptions = useStackOptions({ headingFont });
+  const { sheet } = useSheets({ closeLabel: t("medicines.close") });
+  const first = { ...sheet(t("medicineForm.newTitle")), presentation: "card" as const };
+  const step = (title: string) => ({ ...first, title, headerLeft: undefined });
+  return (
+    <AddMedicineFlow>
+      <Stack screenOptions={screenOptions}>
+        <Stack.Screen
+          name="index"
+          options={first}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "ai-add", locale }) }}
+        />
+        <Stack.Screen name="photo" options={step(t("aiAdd.photo"))} />
+        <Stack.Screen name="describe" options={step(t("aiAdd.describe"))} />
+        <Stack.Screen
+          name="manual"
+          options={step(t("aiAdd.addManually"))}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "add-medicine", locale }) }}
+        />
+        <Stack.Screen name="review" options={step(t("aiAdd.check"))} />
+      </Stack>
+    </AddMedicineFlow>
+  );
+}

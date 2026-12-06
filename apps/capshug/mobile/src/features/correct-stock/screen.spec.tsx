@@ -26,7 +26,7 @@ describe("Capshug's Correct stock screen", () => {
     const count = page.getByRole("textbox", { name: "How many do you have now?" });
     await expect.element(count).toHaveValue("15");
     await count.fill("12");
-    await page.getByRole("button", { name: "Save count" }).click();
+    await page.getByRole("button", { name: "Save" }).click();
     await expect
       .poll(async () => (await client.listMedicines())[0])
       .toMatchObject({ stock: 12, packSize: 15 });
@@ -39,10 +39,10 @@ describe("Capshug's Correct stock screen", () => {
     });
     const count = page.getByRole("textbox", { name: "Quantos você tem agora?" });
     await expect.element(count).toHaveValue("");
-    await page.getByRole("button", { name: "Salvar contagem" }).click();
+    await page.getByRole("button", { name: "Salvar" }).click();
     await expect.element(page.getByText("Digite quanto você tem agora em números.")).toBeVisible();
     await count.fill("8");
-    await page.getByRole("button", { name: "Salvar contagem" }).click();
+    await page.getByRole("button", { name: "Salvar" }).click();
     await expect.poll(async () => (await client.listMedicines())[0]).toMatchObject({ stock: 8 });
   });
 
@@ -62,7 +62,7 @@ describe("Capshug's Correct stock screen", () => {
     const count = page.getByRole("textbox", { name: "Quanto você tem agora, em UI?" });
     await expect.element(count).toHaveValue("300");
     await count.fill("240");
-    await page.getByRole("button", { name: "Salvar contagem" }).click();
+    await page.getByRole("button", { name: "Salvar" }).click();
     await expect.poll(async () => (await client.listMedicines())[0]).toMatchObject({ stock: 240 });
   });
 

@@ -50,9 +50,9 @@ describe("editing a medicine on the phone", () => {
     await pick(pickerField("Time 1"), "09:00");
     const updated = vi.spyOn(client, "updateMedicine");
     const refetched = client.holdNext("listMedicines");
-    await button("Save changes").click();
+    await button("Save").click();
     await expect.poll(() => updated.mock.settledResults.length).toBe(1);
-    await expect.element(button("Save changes")).toBeVisible();
+    await expect.element(button("Save")).toBeVisible();
     refetched();
     await expect.poll(routerNavigations).toEqual(["back"]);
     const after = (await client.listMedicines())[0];
@@ -70,7 +70,7 @@ describe("editing a medicine on the phone", () => {
     const before = (await client.listMedicines())[0]?.schedules;
     await textbox("Name").fill("Losartana Potássica");
     await textbox("Strength (optional)").fill("");
-    await button("Save changes").click();
+    await button("Save").click();
     await expect.poll(routerNavigations).toEqual(["back"]);
     const after = (await client.listMedicines())[0];
     expect(after).toMatchObject({ name: "Losartana Potássica", strength: null });
@@ -87,7 +87,7 @@ describe("editing a medicine on the phone", () => {
     window.dispatchEvent(new Event("visibilitychange"));
     await expect.poll(async () => (await client.listMedicines())[0]?.version).toBe(2);
     await expect.element(textbox("Name")).toHaveValue("Losartana 100");
-    await button("Save changes").click();
+    await button("Save").click();
     await expect
       .element(page.getByText("This medicine changed on another device. Review it and save again."))
       .toBeVisible();
@@ -97,7 +97,7 @@ describe("editing a medicine on the phone", () => {
     await textbox("Name").fill("Losartana 50");
     const saved = vi.spyOn(client, "updateMedicine");
     const refetched = client.holdNext("listMedicines");
-    await button("Save changes").click();
+    await button("Save").click();
     await expect.poll(() => saved.mock.settledResults.length).toBe(1);
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
@@ -120,7 +120,7 @@ describe("editing a medicine on the phone", () => {
     });
     await expect.element(button("Units")).toHaveAttribute("aria-selected", "true");
     await textbox("Name").fill("Lantus Solostar");
-    await button("Save changes").click();
+    await button("Save").click();
     await expect.poll(routerNavigations).toEqual(["back"]);
     expect((await client.listMedicines())[0]).toMatchObject({
       name: "Lantus Solostar",
@@ -140,7 +140,7 @@ describe("editing a medicine on the phone", () => {
         }),
     });
     await button("Injections").click();
-    await button("Save changes").click();
+    await button("Save").click();
     await expect.poll(routerNavigations).toEqual(["back"]);
     expect((await client.listMedicines())[0]).toMatchObject({ form: "injection", unit: "count" });
   });
@@ -158,22 +158,22 @@ describe("editing a medicine on the phone", () => {
     });
     await button("Pill").click();
     await expect.element(button("Units")).not.toBeInTheDocument();
-    await button("Save changes").click();
+    await button("Save").click();
     await expect.poll(routerNavigations).toEqual(["back"]);
     expect((await client.listMedicines())[0]).toMatchObject({ form: "pill", unit: "count" });
   });
 
-  test("ADD-11: Delete medicine asks first, then deletes it and closes", async () => {
+  test("ADD-11: Delete asks first, then deletes it and closes", async () => {
     const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
       before: addLosartana,
     });
-    await button("Delete medicine").click();
+    await button("Delete").click();
     const asked = page.getByRole("alertdialog", { name: "Delete Losartana?" });
     await asked.getByRole("button", { name: "Cancel" }).click();
     expect(await client.listMedicines()).toHaveLength(1);
     const deleted = vi.spyOn(client, "deleteMedicine");
     const refetched = client.holdNext("listMedicines");
-    await button("Delete medicine").click();
+    await button("Delete").click();
     await page
       .getByRole("alertdialog", { name: "Delete Losartana?" })
       .getByRole("button", { name: "Delete" })
@@ -194,7 +194,7 @@ describe("editing a medicine on the phone", () => {
     });
     const updated = vi.spyOn(client, "updateMedicine");
     await textbox("Name").fill("");
-    await button("Save changes").click();
+    await button("Save").click();
     await expect.element(page.getByText("Enter the medicine's name.")).toBeVisible();
     await expect.element(page.getByText("Check the fields marked above.")).toBeVisible();
     await expect.element(textbox("Name")).toBeInViewport();
@@ -208,7 +208,7 @@ describe("editing a medicine on the phone", () => {
     await expect
       .element(page.getByText("You're offline. Saving a medicine needs a connection."))
       .toBeVisible();
-    await button("Save changes").click();
+    await button("Save").click();
     await expect
       .element(page.getByText("This change needs a connection. Try again when you're back online."))
       .toBeVisible();
@@ -224,10 +224,10 @@ describe("editing a medicine on the phone", () => {
     await expect
       .element(pickerField("Começa em"))
       .toHaveAttribute("aria-valuetext", "1 de dez. de 2026");
-    await expect.element(button("Salvar alterações")).toBeVisible();
-    await expect.element(button("Apagar remédio")).toBeVisible();
+    await expect.element(button("Salvar")).toBeVisible();
+    await expect.element(button("Apagar")).toBeVisible();
     await textbox("Nome").fill("");
-    await button("Salvar alterações").click();
+    await button("Salvar").click();
     await expect.element(page.getByText("Confira os campos marcados acima.")).toBeVisible();
   });
 });

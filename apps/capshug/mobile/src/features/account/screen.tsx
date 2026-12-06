@@ -52,7 +52,7 @@ function ArchivedMedicinesSection() {
       <LinkRow
         label={t("archived.title")}
         value={archived > 0 ? String(archived) : undefined}
-        onPress={() => router.push("/archived-medicines")}
+        onPress={() => router.navigate("/archived-medicines")}
       />
     </Rows>
   );
@@ -78,8 +78,8 @@ function HelpSections() {
         />
       </Rows>
       <Rows title={t("account.privacy")}>
-        <LinkRow label={t("privacy.title")} onPress={() => router.push("/privacy")} />
-        <LinkRow label={t("terms.title")} onPress={() => router.push("/terms")} />
+        <LinkRow label={t("privacy.title")} onPress={() => router.navigate("/privacy")} />
+        <LinkRow label={t("terms.title")} onPress={() => router.navigate("/terms")} />
         <LinkRow
           label={t("account.systemSettings")}
           onPress={() => void notifications.openSystemSettings()}

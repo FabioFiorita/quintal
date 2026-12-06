@@ -9,13 +9,14 @@
   },
   "scripts": {
     "typecheck": "tsc",
-    "test": "i18next-cli status"
+    "test": "i18next-cli status && vitest run"
   },
   "dependencies": {
     "i18next": "catalog:"
   },
   "devDependencies": {
     "i18next-cli": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

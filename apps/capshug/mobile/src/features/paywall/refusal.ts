@@ -11,7 +11,7 @@ export function requiresSubscription(error: unknown) {
 }
 
 export function openPaywall() {
-  router.push("/subscribe");
+  router.navigate("/subscribe");
 }
 
 export function createAppQueryClient(client: CapshugClient) {

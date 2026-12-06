@@ -10,7 +10,7 @@ import { TreatmentLimitScreen } from "./screen.tsx";
 
 const medicineId = "00000000-0000-4000-8000-0000000000aa";
 const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
-const save = () => page.getByRole("button", { name: "Save limit" }).click();
+const save = () => page.getByRole("button", { name: "Save" }).click();
 
 function addAmoxicilina(client: LocalCapshugClient, changes: Partial<CreateMedicine> = {}) {
   return client.createMedicine({
@@ -129,7 +129,7 @@ describe("a medicine's treatment limit", () => {
     await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Escolher data");
     await pick(lastDay, "2026-12-01");
     await expect.element(lastDay).toHaveAttribute("aria-valuetext", "1 de dez. de 2026");
-    await page.getByRole("button", { name: "Salvar fim" }).click();
+    await page.getByRole("button", { name: "Salvar" }).click();
     await expect.element(page.getByText("Escolha hoje ou uma data futura.")).toBeVisible();
     await page.getByRole("button", { name: "Limpar data" }).click();
     await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Escolher data");
