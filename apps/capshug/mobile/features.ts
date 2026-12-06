@@ -127,10 +127,9 @@ export function features() {
               today: t("history.today"),
               empty: t("history.empty"),
               offline: t("history.offline"),
-              days: t("history.days"),
-              reports: t("history.reports"),
             },
             reports: {
+              title: t("reports.title"),
               period: t("reports.period"),
               week: t("reports.week"),
               month: t("reports.month"),

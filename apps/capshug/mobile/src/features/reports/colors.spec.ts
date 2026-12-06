@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { contrastRatio, mobileTokens } from "../../../../../../tooling/lint/mobile-tokens.ts";
 import { chartTones } from "../../ui/chart-tones.ts";
-import { outcomeKinds } from "./report-wording.ts";
+import { outcomeKinds } from "./wording.ts";
 
 const tokens = mobileTokens(readFileSync(new URL("../../ui/theme.css", import.meta.url), "utf8"));
 

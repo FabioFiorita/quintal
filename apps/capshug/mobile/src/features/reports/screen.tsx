@@ -6,7 +6,7 @@ import {
   type ReportQuery,
 } from "@capshug/contracts";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
@@ -28,6 +28,7 @@ import {
 } from "../../ui/index.ts";
 import { formatPrice } from "../medicines/amounts.ts";
 import { Section } from "../today/dose-line.tsx";
+import { TabHeader } from "../account/tab-header.tsx";
 import { Achievements } from "./achievements.tsx";
 import {
   asNeededText,
@@ -38,9 +39,9 @@ import {
   outcomeParts,
   outcomesText,
   periodLabels,
-} from "./report-wording.ts";
+} from "./wording.ts";
 
-export function Reports() {
+export function ReportsScreen() {
   const { t } = useLanguage();
   const medicines = useMedicines();
   const [period, setPeriod] = useState<ReportPeriod>("week");
@@ -49,25 +50,32 @@ export function Reports() {
   const medicine = choices.find((entry) => entry.id === chosen);
   const query: ReportQuery = medicine ? { period, medicineId: medicine.id } : { period };
   return (
-    <>
-      <Choice
-        label={t("reports.period")}
-        fill
-        options={reportPeriods.map((value) => ({ value, label: t(periodLabels[value]) }))}
-        value={period}
-        onChange={setPeriod}
-      />
-      {choices.length > 1 ? (
-        <MedicineFilter
-          choices={choices}
-          chosen={medicine?.id ?? null}
-          chosenName={medicine?.name ?? null}
-          onChange={setChosen}
+    <View className="flex-1 bg-background">
+      <TabHeader />
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="gap-3 px-4 pt-3 pb-10"
+        contentInsetAdjustmentBehavior="automatic"
+      >
+        <Choice
+          label={t("reports.period")}
+          fill
+          options={reportPeriods.map((value) => ({ value, label: t(periodLabels[value]) }))}
+          value={period}
+          onChange={setPeriod}
         />
-      ) : null}
-      <ReportBody query={query} />
-      <Achievements />
-    </>
+        {choices.length > 1 ? (
+          <MedicineFilter
+            choices={choices}
+            chosen={medicine?.id ?? null}
+            chosenName={medicine?.name ?? null}
+            onChange={setChosen}
+          />
+        ) : null}
+        <ReportBody query={query} />
+        <Achievements />
+      </ScrollView>
+    </View>
   );
 }
 
@@ -133,7 +141,7 @@ function ReportBody({ query }: { query: ReportQuery }) {
   const report = useReport(query);
   const offline = useIsOffline();
   if (report.isPending && offline) return <EmptyState title={t("reports.notSaved")} />;
-  if (report.isPending) return <Loading label={t("history.reports")} />;
+  if (report.isPending) return <Loading label={t("reports.title")} />;
   if (!report.data) {
     return (
       <ErrorState

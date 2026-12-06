@@ -18,7 +18,7 @@ import {
 } from "../../ui/index.ts";
 import { localDate } from "../../ui/dates.ts";
 import { useWhenSubscribed } from "../paywall/gate.ts";
-import { OverTime, Outcomes, Spending } from "../history/reports.tsx";
+import { OverTime, Outcomes, Spending } from "../reports/screen.tsx";
 import { doseStatusText, refillText } from "../history/wording.ts";
 import { formatDay } from "../medicines/course.ts";
 import { ActionsSheet } from "../medicines/actions-sheet.tsx";

@@ -126,7 +126,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-12 When the subscription ends
 
-- Does: A lapsed subscriber keeps reading Today, Medicines and History. Taking, adding and editing open the paywall. Reminders stop, with one notification and a note on Today. Apple's billing grace period is on.
+- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding and editing open the paywall. Reminders stop, with one notification and a note on Today. Apple's billing grace period is on.
 - Surfaces: ios, server
 - Check: server: an expired entitlement → reads succeed, changes return 402, the reminder job sends no dose reminders, and the "reminders stopped" notification goes out once.
 
@@ -686,9 +686,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### REP-7 Where reports live
 
-- Does: Reports move into History as a second view. The medicine page shows that medicine's charts (MPG-3). The tabs are Today, Medicines, History and Settings.
+- Does: Reports have their own tab, after History, which shows only days. The medicine page shows that medicine's charts (MPG-3). The tabs are Today, Medicines, History and Reports, and each opens Account from the leading header button.
 - Surfaces: ios
-- Check: phone: History → Reports → the charts; there is no Reports tab.
+- Check: phone: the Reports tab → the charts; History has no Reports view.
 
 ## The medicine page
 
@@ -747,7 +747,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: With the reports (REP-7).
 - Surfaces: ios
-- Check: phone: History → Reports → the earned badges, with the next one and its progress.
+- Check: phone: Reports → the earned badges, with the next one and its progress.
 
 ## Widgets, Siri, Shortcuts and Spotlight
 
@@ -933,7 +933,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: A sidebar in place of the tab bar.
 - Surfaces: ios
-- Check: iOS simulator: iPad simulator → the sidebar with Today, Medicines, History and Settings.
+- Check: iOS simulator: iPad simulator → the sidebar with Today, Medicines, History and Reports.
 
 ### PLT-6 Server and addresses
 
