@@ -25,9 +25,9 @@ describe("the pages for AI assistants", () => {
   });
 
   it("prices each language in its own currency, with the trial on the yearly plan", () => {
-    expect(homeMarkdown("en", site)).toContain("- $39.99 a year, first week free");
-    expect(homeMarkdown("en", site)).toContain("- $5.99 a month");
-    expect(homeMarkdown("pt-BR", site)).toContain("R$ 149,90 por ano");
+    expect(homeMarkdown("en", site)).toContain("- $19.99 a year, first week free");
+    expect(homeMarkdown("en", site)).toContain("- $3.99 a month");
+    expect(homeMarkdown("pt-BR", site)).toContain("R$ 79,99 por ano");
     expect(homeMarkdown("pt-BR", site)).toContain("R$ 19,90 por mês");
   });
 
@@ -36,8 +36,8 @@ describe("the pages for AI assistants", () => {
     expect(text).toContain("https://capshug.fabiofiorita.com/index.md");
     expect(text).toContain("https://capshug.fabiofiorita.com/pt-BR.md");
     expect(text).toContain("https://apps.apple.com/app/id1580757092");
-    expect(text).toContain("$39.99 a year (R$ 149,90 in Brazil)");
-    expect(text).toContain("$5.99 a month (R$ 19,90 in Brazil)");
+    expect(text).toContain("$19.99 a year (R$ 79,99 in Brazil)");
+    expect(text).toContain("$3.99 a month (R$ 19,90 in Brazil)");
     expect(text).toContain("https://capshug.fabiofiorita.com/privacy");
     expect(text).toContain("support@capshug.fabiofiorita.com");
   });

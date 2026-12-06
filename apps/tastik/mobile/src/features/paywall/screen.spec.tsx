@@ -14,7 +14,7 @@ describe("the paywall on the phone", () => {
 
   test("buying the yearly plan subscribes the account and records the funnel", async () => {
     const { client, analytics, purchases } = await show(<PaywallScreen />, { subscribed: false });
-    await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();
+    await page.getByRole("button", { name: "$14.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     expect(purchases.read()).toEqual([{ user: "local-1", period: "yearly" }]);
     await expect
@@ -72,9 +72,9 @@ describe("the paywall on the phone", () => {
   test("speaks Portuguese, in reais", async () => {
     await show(<PaywallScreen />, { subscribed: false, locale: "pt-BR" });
     await expect
-      .element(page.getByRole("button", { name: "R$ 79,90 por ano, primeira semana grátis" }))
+      .element(page.getByRole("button", { name: "R$ 59,90 por ano, primeira semana grátis" }))
       .toBeVisible();
-    await expect.element(page.getByRole("button", { name: "R$ 12,90 por mês" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "R$ 14,90 por mês" })).toBeVisible();
     await expect
       .element(page.getByRole("link", { name: "Já assinou? Verificar de novo" }))
       .toBeVisible();
