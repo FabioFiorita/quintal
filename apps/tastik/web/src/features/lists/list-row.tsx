@@ -48,6 +48,13 @@ export function ListRow({ list }: { list: List }) {
   const [readFailure, setReadFailure] = useState<unknown>();
   const progress = useId();
   const failure = readFailure ?? duplication.error ?? removal.error;
+  const details = [
+    t(`try.kind.${list.kind}`),
+    list.shared ? t("sharing.shared") : null,
+    list.itemCount === 0
+      ? null
+      : t("try.progress", { done: number(list.doneCount), total: number(list.itemCount) }),
+  ].filter((detail) => detail !== null);
 
   function copy() {
     const name = t("lists.copyName", { name: list.name }).slice(0, limits.nameLength);
@@ -88,15 +95,18 @@ export function ListRow({ list }: { list: List }) {
           </ItemMedia>
           <ItemContent className="mr-10">
             <ItemTitle className="text-base">{list.name}</ItemTitle>
-            <ItemDescription id={progress}>
-              {t(`try.kind.${list.kind}`)}
-              {list.shared ? ` · ${t("sharing.shared")}` : null}
-              {list.itemCount === 0
-                ? null
-                : ` · ${t("try.progress", {
-                    done: number(list.doneCount),
-                    total: number(list.itemCount),
-                  })}`}
+            <ItemDescription className="line-clamp-none overflow-hidden">
+              <span id={progress} className="sr-only">
+                {details.join(" · ")}
+              </span>
+              <span aria-hidden="true" className="-ml-3 flex flex-wrap">
+                {details.map((detail) => (
+                  <span key={detail} className="whitespace-nowrap">
+                    <span className="inline-block w-3 text-center">·</span>
+                    {detail}
+                  </span>
+                ))}
+              </span>
             </ItemDescription>
           </ItemContent>
           <ItemActions>

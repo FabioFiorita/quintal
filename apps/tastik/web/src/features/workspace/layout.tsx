@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { AccountDialog } from "../account/dialog.tsx";
-import { NewListDialog } from "../lists/new-list-dialog.tsx";
+import { ListDialog } from "../lists/list-dialog.tsx";
 import { SearchDialog } from "../search/search-dialog.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { SidebarInset, SidebarProvider } from "@quintal/ui/shadcn/sidebar";
@@ -44,7 +44,7 @@ export function Workspace() {
         </SidebarInset>
       </SidebarProvider>
       <SearchDialog open={searching} onOpenChange={setSearching} />
-      <NewListDialog open={creating} onOpenChange={setCreating} />
+      <ListDialog open={creating} onOpenChange={setCreating} />
       <AccountDialog
         open={account.open}
         section={account.section}

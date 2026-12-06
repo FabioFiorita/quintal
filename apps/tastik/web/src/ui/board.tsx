@@ -9,7 +9,7 @@ import {
 } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { cn } from "cn";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 type BoardOptions = {
   lists?: TransferLists;
@@ -148,7 +148,9 @@ export function BoardCard({
   arriving,
   open,
   children,
-}: {
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Parts.Card>, "value" | "children"> & {
   value: string;
   label: string;
   hint: string;
@@ -158,11 +160,13 @@ export function BoardCard({
 }) {
   return (
     <Parts.Card
+      {...props}
       value={value}
       aria-describedby={hint}
       className={cn(
         "group flex min-h-12 cursor-grab touch-pan-x touch-pan-y items-center gap-1 rounded-md bg-card px-3 py-2 text-card-foreground ring-1 ring-foreground/10 select-none [-webkit-touch-callout:none] data-dragging:opacity-35 data-moving:ring-2 data-moving:ring-ring data-drag-preview:-rotate-[1.5deg] data-drag-preview:cursor-grabbing data-drag-preview:shadow-lg",
         arriving && "animate-arrive",
+        className,
       )}
     >
       {open === undefined ? (

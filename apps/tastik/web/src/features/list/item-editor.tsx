@@ -486,8 +486,12 @@ function ItemForm({
           <Button type="button" variant="ghost" onClick={onClose}>
             {t("list.cancel")}
           </Button>
-          <Button type="submit" disabled={update.isPending}>
-            {item === undefined ? t("editItem.create") : t("list.save")}
+          <Button
+            type="submit"
+            aria-label={item === undefined ? t("editItem.create") : undefined}
+            disabled={update.isPending}
+          >
+            {item === undefined ? t("try.add") : t("list.save")}
           </Button>
         </div>
       </DialogFooter>

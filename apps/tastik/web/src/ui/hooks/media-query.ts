@@ -2,8 +2,7 @@ import { useSyncExternalStore } from "react";
 
 export const workspaceWidths = { sidebar: 768, inspector: 1024 } as const;
 
-export function useMinWidth(pixels: number) {
-  const query = `(min-width: ${pixels}px)`;
+function useMediaQuery(query: string) {
   return useSyncExternalStore(
     (changed) => {
       const media = matchMedia(query);
@@ -12,4 +11,12 @@ export function useMinWidth(pixels: number) {
     },
     () => matchMedia(query).matches,
   );
+}
+
+export function useMinWidth(pixels: number) {
+  return useMediaQuery(`(min-width: ${pixels}px)`);
+}
+
+export function useCoarsePointer() {
+  return useMediaQuery("(pointer: coarse)");
 }

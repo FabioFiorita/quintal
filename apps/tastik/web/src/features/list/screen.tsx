@@ -27,7 +27,6 @@ import { ItemEditor, type Editing } from "./item-editor.tsx";
 import { ItemRow } from "./item-row.tsx";
 import { KanbanBoard } from "./kanban-board.tsx";
 import { ListActions } from "./list-actions.tsx";
-import { ListTitle } from "./list-title.tsx";
 import { ListView } from "./list-view.tsx";
 import { ManualRows } from "./manual-rows.tsx";
 import { SelectableRow, SelectionBar } from "./selection.tsx";
@@ -53,7 +52,6 @@ function ListCanvas({ listId }: { listId: string }) {
   const [editing, setEditing] = useState<Editing | null>(null);
   const [selection, setSelection] = useState<string[] | null>(null);
   const [filterId, setFilterId] = useState<string>();
-  const [renaming, setRenaming] = useState(false);
 
   const detail = list.data;
   const gone = list.error instanceof TastikApiError && list.error.body.error === "list_not_found";
@@ -112,9 +110,13 @@ function ListCanvas({ listId }: { listId: string }) {
 
   return (
     <WorkspacePage
-      title={<ListTitle list={detail} renaming={renaming} onRenamingChange={setRenaming} />}
+      title={
+        <h1 className="truncate font-heading text-lg font-semibold" title={detail.name}>
+          {detail.name}
+        </h1>
+      }
       detail={
-        renaming || detail.itemCount === 0 ? undefined : (
+        detail.itemCount === 0 ? undefined : (
           <span aria-live="polite">
             {t("try.progress", {
               done: number(detail.doneCount),
@@ -124,18 +126,12 @@ function ListCanvas({ listId }: { listId: string }) {
         )
       }
       actions={
-        renaming ? undefined : (
-          <>
-            {detail.items.length === 0 ? null : (
-              <ListView list={detail} filter={filter} onFilterChange={setFilterId} />
-            )}
-            <ListActions
-              list={detail}
-              onRename={() => setRenaming(true)}
-              onSelect={() => setSelection([])}
-            />
-          </>
-        )
+        <>
+          {detail.items.length === 0 ? null : (
+            <ListView list={detail} filter={filter} onFilterChange={setFilterId} />
+          )}
+          <ListActions list={detail} onSelect={() => setSelection([])} />
+        </>
       }
       aside={
         docked ? (

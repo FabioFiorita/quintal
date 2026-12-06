@@ -19,7 +19,6 @@ import {
   ListChecksIcon,
   ListRestartIcon,
   LogOutIcon,
-  PencilIcon,
   Settings2Icon,
   SquareCheckIcon,
   TagIcon,
@@ -36,7 +35,7 @@ import {
   DropdownMenuTrigger,
 } from "../../ui/menu.tsx";
 import { IconButton } from "@quintal/ui/web";
-import { ListSettings } from "./list-settings.tsx";
+import { ListDialog } from "../lists/list-dialog.tsx";
 import { ManageTags } from "./manage-tags.tsx";
 
 type ListWide = "complete" | "reopen" | "deleteCompleted" | "reverseSigns";
@@ -64,15 +63,7 @@ const wording = {
 
 const quiet = "text-muted-foreground aria-expanded:bg-muted aria-expanded:text-foreground";
 
-export function ListActions({
-  list,
-  onRename,
-  onSelect,
-}: {
-  list: ListDetail;
-  onRename: () => void;
-  onSelect: () => void;
-}) {
+export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: () => void }) {
   const { t, locale } = useLanguage();
   const navigate = useNavigate();
   const bulk = useBulkItems();
@@ -172,16 +163,10 @@ export function ListActions({
         <DropdownMenuContent align="end" className="w-auto min-w-56">
           <DropdownMenuGroup>
             {owner ? (
-              <>
-                <DropdownMenuItem onSelect={onRename}>
-                  <PencilIcon />
-                  {t("list.rename")}
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => setEditing("settings")}>
-                  <Settings2Icon />
-                  {t("editList.title")}
-                </DropdownMenuItem>
-              </>
+              <DropdownMenuItem onSelect={() => setEditing("settings")}>
+                <Settings2Icon />
+                {t("editList.title")}
+              </DropdownMenuItem>
             ) : null}
             <DropdownMenuItem onSelect={() => setEditing("tags")}>
               <TagIcon />
@@ -280,7 +265,7 @@ export function ListActions({
         destructive={confirmation.destructive}
         onConfirm={confirmation.onConfirm}
       />
-      {owner ? <ListSettings list={list} {...editingOpen("settings")} /> : null}
+      {owner ? <ListDialog list={list} {...editingOpen("settings")} /> : null}
       <ManageTags list={list} {...editingOpen("tags")} />
       <Members list={list} {...editingOpen("members")} />
       {owner ? null : <LeaveList list={list} {...editingOpen("leave")} />}

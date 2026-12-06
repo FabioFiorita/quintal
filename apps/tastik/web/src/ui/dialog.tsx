@@ -10,7 +10,6 @@ import {
 
 export {
   Dialog,
-  DialogClose,
   DialogDescription,
   DialogHeader,
   DialogTitle,

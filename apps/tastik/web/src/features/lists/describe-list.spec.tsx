@@ -21,9 +21,9 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
 
   async function describeList(description: string, labels = english) {
     await page.getByRole("button", { name: labels.newList }).first().click();
-    await page.getByRole("button", { name: labels.describe }).click();
+    await page.getByRole("button", { name: labels.describe, exact: true }).click();
     await page.getByRole("textbox", { name: labels.description }).fill(description);
-    await page.getByRole("button", { name: labels.create }).click();
+    await page.getByRole("button", { name: labels.create, exact: true }).click();
   }
 
   test("opens the list the description made, with its items", async () => {
@@ -72,10 +72,10 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
   test("still names a list by hand", async () => {
     open("/");
     await page.getByRole("button", { name: "New list" }).first().click();
-    await page.getByRole("button", { name: "Describe a list" }).click();
-    await page.getByRole("button", { name: "Name a list" }).click();
-    await page.getByRole("textbox", { name: "List name" }).fill("Kitchen");
-    await page.getByRole("button", { name: "Create list" }).click();
+    await page.getByRole("button", { name: "Describe it" }).click();
+    await page.getByRole("button", { name: "Name it" }).click();
+    await page.getByRole("textbox", { name: "Name", exact: true }).fill("Kitchen");
+    await page.getByRole("button", { name: "Create", exact: true }).click();
     await expect.element(heading()).toHaveTextContent("Kitchen");
   });
 
@@ -91,13 +91,13 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
 
 const english = {
   newList: "New list",
-  describe: "Describe a list",
+  describe: "Describe it",
   description: "Description",
-  create: "Create list",
+  create: "Create",
 };
 const portuguese = {
   newList: "Nova lista",
-  describe: "Descrever uma lista",
+  describe: "Descrever",
   description: "Descrição",
-  create: "Criar lista",
+  create: "Criar",
 };

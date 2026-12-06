@@ -44,6 +44,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     );
     await field("New item").fill("milk, a dozen eggs, coffee 8.90");
     await page.getByRole("button", { name: "Smart Add" }).click();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect.element(page.getByText("Coffee", { exact: true })).toBeVisible();
     await expect.element(field("New item")).toHaveValue("");
     expect((await client.getList(listId)).items).toEqual([
@@ -61,6 +62,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     const { client, listId } = await openGroceries();
     await field("New item").fill("paint the fence");
     await page.getByRole("button", { name: "Smart Add" }).click();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect.element(page.getByText("paint the fence", { exact: true })).toBeVisible();
     await expect.element(field("New item")).toHaveValue("");
     expect((await client.getList(listId)).items.map((item) => item.name)).toEqual([
@@ -76,6 +78,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     );
     await field("New item").fill("milk, eggs");
     await page.getByRole("button", { name: "Smart Add" }).click();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("You've reached this month's limit. It resets on January 1.");
@@ -87,6 +90,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     await openGroceries("pt-BR", (local) => local.failNext("smartAddItems", limitReached));
     await field("Novo item").fill("leite, ovos");
     await page.getByRole("button", { name: "Adição inteligente" }).click();
+    await page.getByRole("button", { name: "Adicionar", exact: true }).click();
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("Você chegou ao limite deste mês. Ele renova em 1 de janeiro.");
@@ -108,6 +112,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     await userEvent.keyboard("{Escape}");
     await field("New item").fill("basil and mint");
     await page.getByRole("button", { name: "Smart Add" }).click();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect.element(page.getByText("Mint", { exact: true })).toBeVisible();
     await expect
       .poll(async () =>
@@ -116,5 +121,59 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
           .map((item) => item.name),
       )
       .toEqual(["Basil", "Mint"]);
+  });
+
+  test("Smart Add is a mode: Enter adds smartly while it's on and plainly once it's off", async () => {
+    const { client, listId } = await openGroceries("en", (local) =>
+      local.ai.answer({ items: [draft({ name: "Milk" }), draft({ name: "Eggs" })] }),
+    );
+    const toggle = page.getByRole("button", { name: "Smart Add" });
+    await expect.element(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect.element(field("New item")).toHaveAttribute("placeholder", "Add an item");
+    await toggle.click();
+    await expect.element(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect.element(field("New item")).toHaveAttribute("placeholder", "Describe your items…");
+    await field("New item").fill("milk and eggs");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByText("Eggs", { exact: true })).toBeVisible();
+    await expect.element(toggle).toHaveAttribute("aria-pressed", "true");
+    await toggle.click();
+    await expect.element(toggle).toHaveAttribute("aria-pressed", "false");
+    await field("New item").fill("butter and jam");
+    await userEvent.keyboard("{Enter}");
+    await expect
+      .poll(async () => (await client.getList(listId)).items.map((item) => item.name))
+      .toEqual(["Bread", "Milk", "Eggs", "butter and jam"]);
+  });
+
+  test("the Add button adds what was typed without pressing Enter", async () => {
+    const { client, listId } = await openGroceries();
+    const add = page.getByRole("button", { name: "Add", exact: true });
+    await expect.element(add).toHaveAttribute("type", "submit");
+    await field("New item").fill("Olive oil");
+    await add.click();
+    await expect.element(field("New item")).toHaveValue("");
+    await expect
+      .poll(async () => (await client.getList(listId)).items.map((item) => item.name))
+      .toEqual(["Bread", "Olive oil"]);
+    const bar = field("New item").element().parentElement!;
+    const input = bar.querySelector("input")!.getBoundingClientRect();
+    for (const button of bar.querySelectorAll("button")) {
+      const box = button.getBoundingClientRect();
+      expect(box.left).toBeGreaterThanOrEqual(input.left);
+      expect(box.right).toBeLessThanOrEqual(input.right);
+    }
+    expect(document.documentElement.scrollWidth).toBe(width);
+  });
+
+  test("names the mode and the Add button in Brazilian Portuguese", async () => {
+    await openGroceries("pt-BR");
+    await expect.element(field("Novo item")).toHaveAttribute("placeholder", "Adicione um item");
+    await page.getByRole("button", { name: "Adição inteligente" }).click();
+    await expect.element(field("Novo item")).toHaveAttribute("placeholder", "Descreva os itens…");
+    await expect
+      .element(page.getByRole("button", { name: "Adicionar", exact: true }))
+      .toBeVisible();
+    expect(document.documentElement.scrollWidth).toBe(width);
   });
 });

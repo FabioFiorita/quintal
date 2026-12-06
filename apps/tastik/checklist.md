@@ -202,7 +202,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### LST-4 Rename a list
 
-- Does: Edit the name in place.
+- Does: Edit the name in Edit list, the same form New list uses for the name, kind, icon and colour.
 - Surfaces: web, ios, desktop, server
 - Check: rename → the new name shows on the list and in Your lists.
 
@@ -653,6 +653,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 - Surfaces: web, ios, desktop, server
 - Check: server: the local model returns 3 typed items → 3 items with their values; a model error → one plain item; past the cap → `ai_limit_reached`.
   - web and phone: the same three cases from quick add, the last naming the day the cap resets and keeping the note.
+  - web: Smart Add is a mode in quick add. While it is on, Enter or Add sends the note to Smart Add; while it is off, they add one plain item.
 
 ### AI-8 Describe a list
 

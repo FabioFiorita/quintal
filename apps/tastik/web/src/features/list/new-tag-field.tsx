@@ -104,8 +104,8 @@ export function NewTagField({
               </IconButton>
             </>
           ) : (
-            <Button type="button" variant="outline" onClick={add}>
-              {t("tags.add")}
+            <Button type="button" variant="outline" aria-label={t("tags.add")} onClick={add}>
+              {t("try.add")}
             </Button>
           )}
         </div>

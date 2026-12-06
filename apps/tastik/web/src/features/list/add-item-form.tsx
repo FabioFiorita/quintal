@@ -40,10 +40,15 @@ export function AddItemForm({
   const field = useRef<HTMLInputElement>(null);
   useShortcut("n", () => field.current?.focus());
   const [kind, setKind] = useState<ItemKind>("simple");
+  const [smart, setSmart] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (smartAdd.isPending) return;
+    if (smart) {
+      addSmartly();
+      return;
+    }
     const parsed = createItemSchema.safeParse({
       id: newId(),
       name,
@@ -105,10 +110,12 @@ export function AddItemForm({
           : undefined;
 
   const quiet = "text-muted-foreground hover:text-foreground";
+  const empty = name.trim() === "";
+  const controls = dictation.supported ? "pr-26" : "pr-18";
 
   return (
     <form noValidate onSubmit={submit} className="grid gap-2 px-4 pt-3 pb-2">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {listKind === "multi" ? (
           <MenuSelect
             label={t("list.itemKind")}
@@ -117,15 +124,11 @@ export function AddItemForm({
             onValueChange={setKind}
           />
         ) : null}
-        <div className="relative min-w-0 flex-1">
-          <PlusIcon
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          />
+        <div className="relative min-w-56 flex-1">
           <Input
             ref={field}
             aria-keyshortcuts="N Shift+Enter"
-            className="h-10 rounded-md border-transparent bg-muted/60 pr-20 pl-9 shadow-none focus-visible:border-ring focus-visible:bg-background dark:bg-muted/40"
+            className={`h-10 rounded-md border-transparent bg-muted/60 pl-3 shadow-none focus-visible:border-ring focus-visible:bg-background dark:bg-muted/40 ${controls}`}
             value={name}
             readOnly={smartAdd.isPending}
             onChange={(event) => rename(event.currentTarget.value)}
@@ -142,7 +145,13 @@ export function AddItemForm({
               dictation.cancel();
               setName(typedBeforeDictating);
             }}
-            placeholder={t(dictation.listening ? "dictation.listening" : "try.addPlaceholder")}
+            placeholder={t(
+              dictation.listening
+                ? "dictation.listening"
+                : smart
+                  ? "smartAdd.placeholder"
+                  : "try.addPlaceholder",
+            )}
             aria-label={t("try.newItem")}
             title={t("list.addHint")}
             autoComplete="off"
@@ -164,17 +173,35 @@ export function AddItemForm({
               </IconButton>
             ) : null}
             <IconButton
-              className={quiet}
+              aria-pressed={smart}
+              className={
+                smart
+                  ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:bg-primary/40 dark:text-primary-foreground dark:hover:bg-primary/50 dark:hover:text-primary-foreground"
+                  : quiet
+              }
               disabled={smartAdd.isPending}
-              aria-busy={smartAdd.isPending || undefined}
               label={t("smartAdd.action")}
               tooltip={t("smartAdd.hint")}
-              onClick={addSmartly}
+              onClick={() => {
+                setSmart(!smart);
+                smartAdd.reset();
+                field.current?.focus();
+              }}
+            >
+              <SparklesIcon aria-hidden="true" />
+            </IconButton>
+            <IconButton
+              type="submit"
+              className={empty ? quiet : "text-foreground"}
+              disabled={smartAdd.isPending}
+              aria-busy={smartAdd.isPending || undefined}
+              label={t("try.add")}
+              tooltip={t("list.addShortcut")}
             >
               {smartAdd.isPending ? (
                 <LoaderCircleIcon aria-hidden="true" className="animate-spin" />
               ) : (
-                <SparklesIcon aria-hidden="true" />
+                <PlusIcon aria-hidden="true" />
               )}
             </IconButton>
           </div>

@@ -44,7 +44,7 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     await expect.element(page.getByText("Added by Ana", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "More actions" }).click();
     await expect.element(page.getByRole("menuitem", { name: "Leave list" })).toBeVisible();
-    expect(page.getByRole("menuitem", { name: "Rename" }).query()).toBeNull();
+    expect(page.getByRole("menuitem", { name: "Edit list" }).query()).toBeNull();
     expect(page.getByRole("menuitem", { name: "Delete list" }).query()).toBeNull();
     await userEvent.keyboard("{Escape}");
     await page.getByRole("button", { name: "Members" }).click();
