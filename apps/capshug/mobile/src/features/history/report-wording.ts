@@ -15,7 +15,7 @@ export const outcomeKinds = [
   { key: "onTime", label: "reports.onTime", tone: "primary" },
   { key: "late", label: "reports.late", tone: "running-low" },
   { key: "missed", label: "reports.missed", tone: "destructive" },
-  { key: "skipped", label: "reports.skipped", tone: "quiet" },
+  { key: "skipped", label: "reports.skipped", tone: "skipped" },
 ] as const satisfies readonly {
   key: keyof Outcomes;
   label: string;

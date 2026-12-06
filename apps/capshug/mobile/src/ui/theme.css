@@ -21,6 +21,7 @@
       --border: #e6e1ef;
       --input: #ddd6ea;
       --running-low: #b45309;
+      --skipped: #6b6385;
       --foil: #e4e2eb;
       --foil-edge: #c4bfd3;
       --cavity: #bab3cc;
@@ -52,6 +53,7 @@
       --border: #2e2645;
       --input: #3a3154;
       --running-low: #fbbf24;
+      --skipped: #8a8a8a;
       --foil: #3a3550;
       --foil-edge: #57506f;
       --cavity: #1b1629;
@@ -86,6 +88,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-running-low: var(--running-low);
+  --color-skipped: var(--skipped);
   --color-foil: var(--foil);
   --color-foil-edge: var(--foil-edge);
   --color-cavity: var(--cavity);

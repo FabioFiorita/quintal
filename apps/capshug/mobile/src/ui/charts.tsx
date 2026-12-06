@@ -3,15 +3,7 @@ import { Text } from "@quintal/ui/mobile";
 import { View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
-
-const tones = {
-  primary: { fill: "bg-selected", variable: "--color-selected" },
-  "running-low": { fill: "bg-running-low", variable: "--color-running-low" },
-  destructive: { fill: "bg-destructive", variable: "--color-destructive" },
-  quiet: { fill: "bg-muted-foreground", variable: "--color-muted-foreground" },
-} as const;
-
-export type ChartTone = keyof typeof tones;
+import { type ChartTone, chartTones as tones } from "./chart-tones.ts";
 
 export interface ChartPart {
   readonly value: number;
