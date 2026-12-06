@@ -8,7 +8,7 @@ import {
 } from "@tastik/client";
 import { siteLegalLinks, siteOrigin } from "@tastik/i18n/site";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import {
@@ -344,16 +344,17 @@ function AiFeatures() {
   const { t } = useLanguage();
   const { aiChoice } = useIntegrations();
   const choice = useAiChoice(aiChoice);
+  const switchId = useId();
   if (choice === undefined) return null;
   return (
     <SettingsGroup>
       <SettingsRow
         icon={<SparklesIcon />}
-        title={t("account.aiFeatures")}
+        title={<label htmlFor={switchId}>{t("account.aiFeatures")}</label>}
         description={t("account.aiFeaturesDetail")}
         action={
           <Switch
-            aria-label={t("account.aiFeatures")}
+            id={switchId}
             checked={choice.enabled}
             onCheckedChange={(enabled) => void aiChoice.setEnabled(enabled)}
           />

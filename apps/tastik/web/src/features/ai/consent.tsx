@@ -54,7 +54,7 @@ function AiConsentDialog({
           <AlertDialogDescription>{t("aiConsent.detail")}</AlertDialogDescription>
         </AlertDialogHeader>
         <a
-          className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          className="justify-self-center text-sm sm:group-data-[size=default]/alert-dialog-content:justify-self-start text-muted-foreground underline underline-offset-4 hover:text-foreground"
           href={new URL(sitePath(locale, "privacy"), siteOrigin).href}
           target="_blank"
           rel="noreferrer"
