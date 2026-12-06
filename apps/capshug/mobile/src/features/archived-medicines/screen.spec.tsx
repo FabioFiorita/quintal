@@ -2,7 +2,7 @@ import type { LocalCapshugClient } from "@capshug/client/local";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import ArchivedMedicinesRoute from "../../app/archived-medicines.tsx";
+import ArchivedMedicinesRoute from "../../app/account/archived.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const today = "2026-12-04";

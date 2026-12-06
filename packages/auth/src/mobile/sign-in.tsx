@@ -17,7 +17,7 @@ import {
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import type { AccountScreenProduct } from "./wording.ts";
 
-type Mode = "signIn" | "signUp" | "forgot" | "code";
+type Mode = "signIn" | "signUp";
 
 export type SocialCredential = Omit<IdTokenSignIn, "provider">;
 
@@ -36,48 +36,17 @@ export interface SignInScreenProps {
   product: AccountScreenProduct;
   signIn: AccountMutation<Credentials, SignInResult>;
   signUp: AccountMutation<Credentials, Session>;
-  requestPasswordReset: AccountMutation<RequestPasswordReset>;
-  verifyTwoFactor: AccountMutation<TwoFactorCode, Session>;
   onSignedIn: () => void;
+  onForgotPassword: (email: string) => void;
+  onCodeNeeded: () => void;
   brand?: { name: string; logo: ReactNode };
   social?: SocialSignIn;
 }
 
-export function SignInScreen({
-  product,
-  signIn,
-  signUp,
-  requestPasswordReset,
-  verifyTwoFactor,
-  onSignedIn,
-  brand,
-  social,
-}: SignInScreenProps) {
+function useEmailField(product: AccountScreenProduct, initial = "") {
   const t = wordsFor(product);
-  const [code, setCode] = useState("");
-  const [mode, setMode] = useState<Mode>("signIn");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [problem, setProblem] = useState<string>();
+  const [email, setEmail] = useState(initial);
   const [emailProblem, setEmailProblem] = useState<string>();
-  const [resetSentTo, setResetSentTo] = useState<string>();
-  const [askingProvider, setAskingProvider] = useState(false);
-  const [socialProblem, setSocialProblem] = useState<string>();
-  const busy =
-    askingProvider ||
-    social?.signIn.isPending === true ||
-    signIn.isPending ||
-    signUp.isPending ||
-    requestPasswordReset.isPending ||
-    verifyTwoFactor.isPending;
-
-  function switchTo(next: Mode) {
-    setMode(next);
-    setProblem(undefined);
-    setEmailProblem(undefined);
-    setResetSentTo(undefined);
-    setSocialProblem(undefined);
-  }
 
   function validEmail() {
     const valid = emailSchema.safeParse(email.trim());
@@ -85,16 +54,34 @@ export function SignInScreen({
     return valid.success ? valid.data : undefined;
   }
 
-  function submitCode() {
-    if (busy) return;
+  return { email, setEmail, emailProblem, setEmailProblem, validEmail };
+}
+
+export function SignInScreen({
+  product,
+  signIn,
+  signUp,
+  onSignedIn,
+  onForgotPassword,
+  onCodeNeeded,
+  brand,
+  social,
+}: SignInScreenProps) {
+  const t = wordsFor(product);
+  const [mode, setMode] = useState<Mode>("signIn");
+  const { email, setEmail, emailProblem, setEmailProblem, validEmail } = useEmailField(product);
+  const [password, setPassword] = useState("");
+  const [problem, setProblem] = useState<string>();
+  const [askingProvider, setAskingProvider] = useState(false);
+  const [socialProblem, setSocialProblem] = useState<string>();
+  const busy =
+    askingProvider || social?.signIn.isPending === true || signIn.isPending || signUp.isPending;
+
+  function switchTo(next: Mode) {
+    setMode(next);
     setProblem(undefined);
-    verifyTwoFactor.mutate(
-      { code },
-      {
-        onSuccess: () => onSignedIn(),
-        onError: (error) => setProblem(product.failure(error).message),
-      },
-    );
+    setEmailProblem(undefined);
+    setSocialProblem(undefined);
   }
 
   async function continueWith(provider: SocialProvider) {
@@ -131,13 +118,6 @@ export function SignInScreen({
       const aboutEmail = emailErrorCodes.some((code) => code === failure.code);
       (aboutEmail ? setEmailProblem : setProblem)(failure.message);
     };
-    if (mode === "forgot") {
-      requestPasswordReset.mutate(
-        { email: address },
-        { onSuccess: () => setResetSentTo(address), onError },
-      );
-      return;
-    }
     if (mode === "signUp" && password.length < passwordLength.min) {
       setProblem(t("signIn.error.invalid_password"));
       return;
@@ -150,52 +130,10 @@ export function SignInScreen({
     signIn.mutate(credentials, {
       onSuccess: (result) => {
         if ("account" in result) onSignedIn();
-        else switchTo("code");
+        else onCodeNeeded();
       },
       onError,
     });
-  }
-
-  if (mode === "code") {
-    return (
-      <FormScreen>
-        <Stack.Screen options={{ title: t("twoStep.title") }} />
-        <Text variant="quiet">{t("twoStep.codeLead")}</Text>
-        <TextField
-          label={t("twoStep.code")}
-          value={code}
-          onChange={setCode}
-          keyboard="oneTimeCode"
-          onSubmit={submitCode}
-          error={problem}
-          autoFocus
-        />
-        <Button label={t("twoStep.continue")} onPress={submitCode} disabled={busy} />
-        <TextLink label={t("forgot.back")} onPress={() => switchTo("signIn")} />
-      </FormScreen>
-    );
-  }
-
-  if (mode === "forgot") {
-    return (
-      <FormScreen>
-        <Stack.Screen options={{ title: t("forgot.title") }} />
-        <Text variant="quiet">{t("forgot.lead")}</Text>
-        <TextField
-          label={t("signIn.email")}
-          value={email}
-          onChange={setEmail}
-          placeholder={t("signIn.emailPlaceholder")}
-          keyboard="accountEmail"
-          onSubmit={submit}
-          error={emailProblem ?? problem}
-          autoFocus
-        />
-        {resetSentTo ? <Text>{t("forgot.sent", { email: resetSentTo })}</Text> : null}
-        <Button label={t("forgot.submit")} onPress={submit} disabled={busy} />
-        <TextLink label={t("forgot.back")} onPress={() => switchTo("signIn")} />
-      </FormScreen>
-    );
   }
 
   const signingUp = mode === "signUp";
@@ -242,12 +180,119 @@ export function SignInScreen({
         disabled={busy}
       />
       {signingUp ? null : (
-        <TextLink label={t("signIn.forgot")} onPress={() => switchTo("forgot")} />
+        <TextLink label={t("signIn.forgot")} onPress={() => onForgotPassword(email.trim())} />
       )}
       <TextLink
         label={signingUp ? t("signUp.toSignIn") : t("signIn.toSignUp")}
         onPress={() => switchTo(signingUp ? "signIn" : "signUp")}
       />
+    </FormScreen>
+  );
+}
+
+export interface ForgotPasswordScreenProps {
+  product: AccountScreenProduct;
+  requestPasswordReset: AccountMutation<RequestPasswordReset>;
+  email?: string;
+}
+
+export function ForgotPasswordScreen({
+  product,
+  requestPasswordReset,
+  email: initialEmail,
+}: ForgotPasswordScreenProps) {
+  const t = wordsFor(product);
+  const { email, setEmail, emailProblem, setEmailProblem, validEmail } = useEmailField(
+    product,
+    initialEmail,
+  );
+  const [problem, setProblem] = useState<string>();
+  const [resetSentTo, setResetSentTo] = useState<string>();
+
+  function submit() {
+    if (requestPasswordReset.isPending) return;
+    setProblem(undefined);
+    setResetSentTo(undefined);
+    const address = validEmail();
+    if (address === undefined) return;
+    requestPasswordReset.mutate(
+      { email: address },
+      {
+        onSuccess: () => setResetSentTo(address),
+        onError: (error) => {
+          const failure = product.failure(error);
+          const aboutEmail = emailErrorCodes.some((code) => code === failure.code);
+          (aboutEmail ? setEmailProblem : setProblem)(failure.message);
+        },
+      },
+    );
+  }
+
+  return (
+    <FormScreen>
+      <Stack.Screen options={{ title: t("forgot.title") }} />
+      <Text variant="quiet">{t("forgot.lead")}</Text>
+      <TextField
+        label={t("signIn.email")}
+        value={email}
+        onChange={setEmail}
+        placeholder={t("signIn.emailPlaceholder")}
+        keyboard="accountEmail"
+        onSubmit={submit}
+        error={emailProblem ?? problem}
+        autoFocus
+      />
+      {resetSentTo ? <Text>{t("forgot.sent", { email: resetSentTo })}</Text> : null}
+      <Button
+        label={t("forgot.submit")}
+        onPress={submit}
+        disabled={requestPasswordReset.isPending}
+      />
+    </FormScreen>
+  );
+}
+
+export interface TwoStepCodeScreenProps {
+  product: AccountScreenProduct;
+  verifyTwoFactor: AccountMutation<TwoFactorCode, Session>;
+  onSignedIn: () => void;
+}
+
+export function TwoStepCodeScreen({
+  product,
+  verifyTwoFactor,
+  onSignedIn,
+}: TwoStepCodeScreenProps) {
+  const t = wordsFor(product);
+  const [code, setCode] = useState("");
+  const [problem, setProblem] = useState<string>();
+
+  function submit() {
+    if (verifyTwoFactor.isPending) return;
+    setProblem(undefined);
+    verifyTwoFactor.mutate(
+      { code },
+      {
+        onSuccess: () => onSignedIn(),
+        onError: (error) => setProblem(product.failure(error).message),
+      },
+    );
+  }
+
+  return (
+    <FormScreen>
+      <Stack.Screen options={{ title: t("twoStep.title") }} />
+      <Text variant="quiet">{t("twoStep.codeLead")}</Text>
+      <TextField
+        label={t("twoStep.code")}
+        value={code}
+        onChange={setCode}
+        keyboard="oneTimeCode"
+        onSubmit={submit}
+        error={problem}
+        autoFocus
+      />
+      <Button label={t("twoStep.continue")} onPress={submit} disabled={verifyTwoFactor.isPending} />
     </FormScreen>
   );
 }

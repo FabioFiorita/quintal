@@ -1,7 +1,7 @@
 import { translator } from "@capshug/i18n";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import PrivacyRoute from "../../app/privacy.tsx";
+import PrivacyRoute from "../../app/account/privacy.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const mentions = {

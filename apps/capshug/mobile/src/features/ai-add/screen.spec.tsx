@@ -461,7 +461,7 @@ describe.each(["en", "pt-BR"] as const)("the notice before the first AI use (%s)
     await notice()
       .getByRole("button", { name: t("aiNotice.privacy") })
       .click();
-    expect(routerNavigations()).toEqual(["/privacy"]);
+    expect(routerNavigations()).toEqual(["/medicines/add/privacy"]);
     expect(firstRun.aiNoticeSeen()).toBe(false);
     expect(page.getByText(t("aiAdd.reading")).elements()).toHaveLength(0);
   });

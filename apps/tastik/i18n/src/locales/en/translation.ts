@@ -419,7 +419,6 @@ export default {
   "displayName.add": "Add your name",
   "displayName.change": "Change name",
   "account.cancel": "Cancel",
-  "account.close": "Close",
   "twoStep.statusOn": "On",
   "twoStep.statusOff": "Off",
   "app.toggleLists": "Show or hide your lists",

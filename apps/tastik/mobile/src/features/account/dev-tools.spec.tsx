@@ -2,7 +2,7 @@ import type { ListSeed } from "@tastik/client/local";
 import { DevSettings } from "react-native";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import AccountRoute from "../../app/account.tsx";
+import AccountRoute from "../../app/account/index.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { ListsScreen } from "../lists/screen.tsx";
 
