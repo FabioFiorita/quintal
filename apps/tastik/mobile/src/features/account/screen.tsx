@@ -1,3 +1,4 @@
+import { AiFeaturesRows } from "@quintal/ai/mobile";
 import { AccountScreen as SharedAccountScreen } from "@quintal/auth/mobile";
 import { useDeleteAccount, useSession, useSignOut, useSignOutEverywhere } from "@tastik/client";
 import { siteOrigin, sitePath, type SitePage } from "@tastik/i18n/site";
@@ -68,7 +69,8 @@ function HelpSections() {
 
 export function AccountScreen() {
   const subscription = useManageSubscription();
-  const { devTools } = useIntegrations();
+  const { devTools, aiChoice } = useIntegrations();
+  const { t } = useLanguage();
   const router = useRouter();
   return (
     <SharedAccountScreen
@@ -83,6 +85,7 @@ export function AccountScreen() {
         <>
           <SubscriptionSection subscription={subscription} />
           <ConnectedAssistants />
+          <AiFeaturesRows choice={aiChoice} label={t("account.aiFeatures")} />
         </>
       }
       help={<HelpSections />}

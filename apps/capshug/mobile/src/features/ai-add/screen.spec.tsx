@@ -3,6 +3,8 @@ import { translator } from "@capshug/i18n";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import type { LocalCapshugClient } from "@capshug/client/local";
+import AccountRoute from "../../app/account/index.tsx";
 import ChooseRoute from "../../app/medicines/add/index.tsx";
 import DescribeRoute from "../../app/medicines/add/describe.tsx";
 import PhotoRoute from "../../app/medicines/add/photo.tsx";
@@ -413,13 +415,23 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
   });
 });
 
-describe.each(["en", "pt-BR"] as const)("the notice before the first AI use (%s)", (locale) => {
+describe.each(["en", "pt-BR"] as const)("asking before the first AI use (%s)", (locale) => {
   const { show } = useTestScreen();
   const t = translator(locale);
   const notice = () => page.getByRole("alertdialog", { name: t("aiNotice.title") });
+  const notAllowed = { enabled: true, consented: false };
 
-  test("SET-6: asks before the first draft, remembers Continue, and later uses go straight through", async () => {
-    const { photos, firstRun } = await show(
+  function countDrafts(local: LocalCapshugClient, sent: unknown[]) {
+    const draftMedicines = local.draftMedicines.bind(local);
+    local.draftMedicines = (input) => {
+      sent.push(input);
+      return draftMedicines(input);
+    };
+  }
+
+  test("SET-6: names Google (Gemini), sends nothing on Not now, goes ahead on Allow and doesn't ask again", async () => {
+    const sent: unknown[] = [];
+    const { photos, aiChoice } = await show(
       <AddMedicineFlow>
         <DescribeRoute />
         <PhotoRoute />
@@ -427,42 +439,90 @@ describe.each(["en", "pt-BR"] as const)("the notice before the first AI use (%s)
       </AddMedicineFlow>,
       {
         locale,
-        aiNoticeSeen: false,
-        before: async (local) => local.ai.answer({ medicines: [] }, { medicines: [read()] }),
+        aiChoice: notAllowed,
+        before: async (local) => {
+          countDrafts(local, sent);
+          local.ai.answer({ medicines: [] }, { medicines: [read()] });
+        },
       },
     );
     photos.willPick("library", { base64: boxPhoto });
     await textbox(t("aiAdd.sentence")).fill(sentence);
     await button(t("aiAdd.continue")).click();
     await expect.element(notice().getByRole("paragraph")).toHaveTextContent(t("aiNotice.detail"));
+    expect(t("aiNotice.detail")).toContain("Google (Gemini)");
     await notice()
-      .getByRole("button", { name: t("account.cancel") })
+      .getByRole("button", { name: t("aiNotice.notNow") })
       .click();
     await expect.element(notice()).not.toBeInTheDocument();
-    expect(page.getByText(t("aiAdd.nothingFound")).elements()).toHaveLength(0);
-    expect(firstRun.aiNoticeSeen()).toBe(false);
+    expect(sent).toEqual([]);
+    expect(aiChoice.current()).toEqual(notAllowed);
 
     await button(t("aiAdd.continue")).click();
     await notice()
-      .getByRole("button", { name: t("aiNotice.continue") })
+      .getByRole("button", { name: t("aiNotice.allow") })
       .click();
     await expect.element(page.getByText(t("aiAdd.nothingFound"))).toBeVisible();
-    expect(firstRun.aiNoticeSeen()).toBe(true);
+    expect(sent).toEqual([{ text: sentence }]);
+    expect(aiChoice.current()).toEqual({ enabled: true, consented: true });
 
     await button(t("aiAdd.choosePhoto")).click();
     await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
     expect(notice().elements()).toHaveLength(0);
+    expect(sent).toHaveLength(2);
   });
 
-  test("SET-6: the notice opens the Privacy Policy before a photo is taken", async () => {
-    const { photos, firstRun } = await show(photoStep, { locale, aiNoticeSeen: false });
+  test("SET-6: the question opens the Privacy Policy before a photo is taken", async () => {
+    const sent: unknown[] = [];
+    const { photos, aiChoice } = await show(photoStep, {
+      locale,
+      aiChoice: notAllowed,
+      before: async (local) => countDrafts(local, sent),
+    });
     photos.willPick("camera", { base64: boxPhoto });
     await button(t("aiAdd.takePhoto")).click();
     await notice()
       .getByRole("button", { name: t("aiNotice.privacy") })
       .click();
     expect(routerNavigations()).toEqual(["/medicines/add/privacy"]);
-    expect(firstRun.aiNoticeSeen()).toBe(false);
+    expect(aiChoice.current()).toEqual(notAllowed);
+    expect(sent).toEqual([]);
     expect(page.getByText(t("aiAdd.reading")).elements()).toHaveLength(0);
+  });
+});
+
+describe.each(["en", "pt-BR"] as const)("AI features in Account (%s)", (locale) => {
+  const { show } = useTestScreen();
+  const t = translator(locale);
+  const aiFeatures = () => page.getByRole("switch", { name: t("account.aiFeatures") });
+
+  test("SET-6: turned off, Add medicine opens straight on the form, and turned on again it offers AI and asks first", async () => {
+    const { aiChoice } = await show(
+      <>
+        <AccountRoute />
+        <AddMedicineFlow>
+          <ChooseRoute />
+          <DescribeRoute />
+        </AddMedicineFlow>
+      </>,
+      { locale },
+    );
+    await expect.element(aiFeatures()).toBeChecked();
+    await expect.element(button(wording[locale].photo)).toBeVisible();
+
+    await aiFeatures().click();
+    await expect.element(aiFeatures()).not.toBeChecked();
+    await expect.element(textbox(t("medicineForm.name"))).toBeVisible();
+    expect(button(wording[locale].photo).elements()).toHaveLength(0);
+    expect(aiChoice.current()).toEqual({ enabled: false, consented: false });
+
+    await aiFeatures().click();
+    await expect.element(button(wording[locale].photo)).toBeVisible();
+    expect(aiChoice.current()).toEqual({ enabled: true, consented: false });
+    await textbox(t("aiAdd.sentence")).fill(sentence);
+    await button(t("aiAdd.continue")).last().click();
+    await expect
+      .element(page.getByRole("alertdialog", { name: t("aiNotice.title") }))
+      .toBeVisible();
   });
 });

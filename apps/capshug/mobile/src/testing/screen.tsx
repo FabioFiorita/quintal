@@ -18,6 +18,7 @@ import {
   type LocalNativeSignInOptions,
 } from "@quintal/auth/native-sign-in/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
+import { aiChoiceOnDevice, type AiChoice } from "@quintal/ai/client";
 import { memoryStorage } from "@quintal/onboarding/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -49,7 +50,7 @@ export function useTestScreen() {
       before,
       speech: speechOptions,
       onboarded = true,
-      aiNoticeSeen = true,
+      aiChoice = { enabled: true, consented: true },
       devTools = false,
       showsErrorDetail = false,
       nativeSignIn: nativeSignInOptions,
@@ -58,7 +59,7 @@ export function useTestScreen() {
     }: Partial<LocalCapshugClientOptions> & {
       locale?: Locale;
       onboarded?: boolean;
-      aiNoticeSeen?: boolean;
+      aiChoice?: AiChoice;
       devTools?: boolean;
       showsErrorDetail?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
@@ -76,7 +77,10 @@ export function useTestScreen() {
     const photos = createLocalPhotos();
     const sharing = createLocalSharing();
     const purchases = createLocalPurchases({ locale, onBought: client.subscribe });
-    const firstRun = createLocalFirstRun({ onboarded, aiNoticeSeen });
+    const firstRun = createLocalFirstRun({ onboarded });
+    const deviceAiChoice = aiChoiceOnDevice(memoryStorage());
+    if (aiChoice.consented) await deviceAiChoice.allow();
+    if (!aiChoice.enabled) await deviceAiChoice.setEnabled(false);
     const notifications = createLocalNotifications(notificationOptions);
     const errorReporting = createLocalErrorReporting(errorContextSchema);
     const reporting = errorReporting.reporting;
@@ -95,6 +99,7 @@ export function useTestScreen() {
       sharing: sharing.sharing,
       purchases: purchases.purchases,
       firstRun: firstRun.firstRun,
+      aiChoice: deviceAiChoice,
       notifications: notifications.notifications,
       reviewPrompt: {
         recordAction() {
@@ -136,6 +141,7 @@ export function useTestScreen() {
       shared: sharing.shared,
       purchases,
       firstRun,
+      aiChoice: deviceAiChoice,
       notifications,
       reported: errorReporting.read,
       review: {

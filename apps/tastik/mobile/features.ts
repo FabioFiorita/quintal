@@ -29,6 +29,13 @@ export function features() {
               title: t("account.title"),
               signOutEverywhere: t("signOutEverywhere.action"),
               deleteAccount: t("deleteAccount.action"),
+              aiFeatures: t("account.aiFeatures"),
+            },
+            aiConsent: {
+              title: t("aiConsent.title"),
+              privacyPolicy: t("aiConsent.privacy"),
+              notNow: t("aiConsent.notNow"),
+              allow: t("aiConsent.allow"),
             },
             help: {
               title: t("account.help"),

@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
 import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
 import { Platform } from "react-native";
@@ -38,6 +39,7 @@ export interface Integrations {
   purchases: Purchases;
   nativeSignIn: NativeSignIn;
   firstRun: FirstRun;
+  aiChoice: AiChoiceOnDevice;
   notifications: Notifications;
   reviewPrompt: ReviewPrompt;
   devTools?: DevTools;
@@ -98,6 +100,7 @@ function keptOnDevice(
 export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
   const firstRun = createDeviceFirstRun(AsyncStorage);
+  const aiChoice = aiChoiceOnDevice(AsyncStorage);
   if (__DEV__ && !key) {
     return {
       ...development().developmentIntegrations(),
@@ -105,6 +108,7 @@ export function startIntegrations(locale: Locale): Integrations {
       purchases: startPurchases(locale),
       nativeSignIn: startNativeSignIn(),
       firstRun,
+      aiChoice,
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
       devTools: development().developmentDevTools(firstRun),
     };
@@ -118,6 +122,7 @@ export function startIntegrations(locale: Locale): Integrations {
       purchases: startPurchases(locale),
       nativeSignIn: startNativeSignIn(),
       firstRun,
+      aiChoice,
       notifications: phoneNotifications(),
     };
   }
@@ -138,6 +143,7 @@ export function startIntegrations(locale: Locale): Integrations {
     purchases: startPurchases(locale),
     nativeSignIn: startNativeSignIn(),
     firstRun,
+    aiChoice,
     notifications: phoneNotifications(),
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
   };

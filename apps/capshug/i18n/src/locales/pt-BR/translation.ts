@@ -631,11 +631,13 @@ export default {
   "archived.restore": "Restaurar",
   "archived.restoreName": "Restaurar {{name}}",
   "archived.offline": "Você está offline. Restaurar um remédio precisa de conexão.",
-  "aiNotice.title": "Antes de o Capshug ler",
+  "aiNotice.title": "Enviar ao Google (Gemini)?",
   "aiNotice.detail":
-    "O Capshug envia sua foto ou texto ao provedor de IA só para preencher os dados do remédio. A foto é apagada logo depois da leitura e nunca é usada para treinar IA.",
+    "Para preencher os dados do remédio, o Capshug envia a foto ou a descrição que você adicionar ao Google (Gemini). O Google não usa isso para treinar os modelos dele, e a foto é apagada logo depois da leitura. Você pode desligar os recursos de IA em Conta.",
   "aiNotice.privacy": "Política de Privacidade",
-  "aiNotice.continue": "Continuar",
+  "aiNotice.notNow": "Agora não",
+  "aiNotice.allow": "Permitir",
+  "account.aiFeatures": "Recursos de IA",
   "meta.title": "Capshug: lembrete de remédios para iPhone e iPad",
   "meta.description":
     "O Capshug lembra você de tomar cada remédio na hora certa, registra cada dose e avisa quando é hora de repor.",

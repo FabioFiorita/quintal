@@ -1,3 +1,3 @@
-export const appStoreUrl = "https://apps.apple.com/app/id1580757092";
+import { appStoreUrl } from "@capshug/i18n/site";
 
 export const writeReviewUrl = `${appStoreUrl}?action=write-review`;

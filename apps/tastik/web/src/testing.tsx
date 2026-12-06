@@ -1,3 +1,4 @@
+import { aiChoiceOnDevice, type AiChoice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import { socialProviders } from "@quintal/auth/contracts";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
 import { createTastikQueryClient, tastikOnboarding } from "@tastik/client";
@@ -29,6 +30,7 @@ export function useTestApp(width: number) {
     opened: string[];
     left: string[];
     onboarding: ReturnType<typeof onboardingOnDevice>;
+    aiChoice: AiChoiceOnDevice;
   };
 
   beforeEach(async () => {
@@ -64,6 +66,7 @@ export function useTestApp(width: number) {
       speech = {},
       firstRunOnThisDevice = false,
       desktop = false,
+      aiChoice = { enabled: true, consented: true },
     }: {
       locale?: Locale;
       lists?: LocalTastikClientOptions["lists"];
@@ -79,6 +82,7 @@ export function useTestApp(width: number) {
       before?: (client: ReturnType<typeof createLocalTastikClient>) => void;
       firstRunOnThisDevice?: boolean;
       desktop?: boolean;
+      aiChoice?: AiChoice;
     } = {},
   ) {
     if (firstRunOnThisDevice) {
@@ -101,7 +105,11 @@ export function useTestApp(width: number) {
     state.opened = [];
     state.left = [];
     state.speech = createLocalSpeech("listen" in speech ? {} : speech);
+    state.aiChoice = aiChoiceOnDevice(memoryStorage());
+    if (aiChoice.consented) void state.aiChoice.allow();
+    if (!aiChoice.enabled) void state.aiChoice.setEnabled(false);
     const integrations = {
+      aiChoice: state.aiChoice,
       speech: "listen" in speech ? speech : state.speech.speech,
       analytics: state.analytics.analytics,
       reporting: state.errors.reporting,

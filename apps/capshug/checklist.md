@@ -838,9 +838,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SET-6 Privacy policy and terms
 
-- Does: A new policy for Brazil's data law (LGPD) that describes the server, the AI provider and analytics. A one-time notice comes before the first AI use. Photos are deleted right after reading, and analytics never carry medicine names.
+- Does: A new policy for Brazil's data law (LGPD) that describes the server, the AI provider and analytics. The phone shows every section of the website's policy and terms except the ones about the website. Before the first AI use on a device, Capshug asks to send the photo or description to Google (Gemini), says Google doesn't train on it and links to the policy; Not now sends nothing, Allow goes ahead and isn't asked again. AI features in Account turns AI off, so Add medicine opens straight on the form, and turning it back on asks again. Photos are deleted right after reading, and analytics never carry medicine names.
 - Surfaces: ios
-- Check: phone: open both pages in English and Portuguese → they mention the server, the AI provider and analytics.
+- Check: phone: open both pages in English and Portuguese → they mention the server, the AI provider and analytics, and show no website-only section. With nothing allowed, Continue on Describe → the question; Not now → no AI request; Allow → the draft is read and the next add doesn't ask. AI features off → `+` opens the form; on again → the three ways return and the next AI add asks.
 
 ### SET-7 Account
 

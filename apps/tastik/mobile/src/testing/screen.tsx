@@ -11,6 +11,7 @@ import {
   type LocalNativeSignInOptions,
 } from "@quintal/auth/native-sign-in/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
+import { aiChoiceOnDevice, type AiChoice } from "@quintal/ai/client";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
 import {
   createTastikQueryClient,
@@ -48,12 +49,14 @@ export function useTestScreen() {
       devTools = false,
       showsErrorDetail = false,
       nativeSignIn: nativeSignInOptions,
+      aiChoice = { enabled: true, consented: true },
       ...options
     }: Omit<LocalTastikClientOptions, "signedIn"> & {
       locale?: Locale;
       devTools?: boolean;
       showsErrorDetail?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
+      aiChoice?: AiChoice;
       signedOut?: boolean;
       speech?: LocalSpeechOptions;
       before?: (client: LocalClient) => Promise<void>;
@@ -67,6 +70,9 @@ export function useTestScreen() {
     const files = createLocalFiles();
     const speech = createLocalSpeech(speechOptions);
     const onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
+    const deviceAiChoice = aiChoiceOnDevice(memoryStorage());
+    if (aiChoice.consented) await deviceAiChoice.allow();
+    if (!aiChoice.enabled) await deviceAiChoice.setEnabled(false);
     const storeReview = createLocalStoreReview();
     const clock = { today: new Date() };
     const prompt = startReviewPrompt(storeReview.review, memoryStorage(), () => clock.today);
@@ -75,6 +81,7 @@ export function useTestScreen() {
     const integrations = {
       nativeSignIn: nativeSignIn.nativeSignIn,
       onboarding,
+      aiChoice: deviceAiChoice,
       speech: speech.speech,
       analytics: analytics.analytics,
       reporting: createLocalErrorReporting(errorContextSchema).reporting,
@@ -112,6 +119,7 @@ export function useTestScreen() {
       files,
       speech,
       onboarding,
+      aiChoice: deviceAiChoice,
       review: {
         clock,
         requests: storeReview.requests,

@@ -35,6 +35,8 @@ export function Sheet({
     <Modal
       visible={open}
       transparent
+      statusBarTranslucent
+      navigationBarTranslucent
       animationType="fade"
       onRequestClose={onClose}
       onDismiss={dismissReported ? onClosed : undefined}

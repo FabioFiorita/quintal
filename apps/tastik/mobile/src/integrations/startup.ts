@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
 import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
 import { Platform } from "react-native";
@@ -35,6 +36,7 @@ export interface Integrations {
   nativeSignIn: NativeSignIn;
   speech: SpeechRecognition;
   onboarding: OnboardingOnDevice;
+  aiChoice: AiChoiceOnDevice;
   reviewPrompt: ReviewPrompt;
   devTools?: DevTools;
   errorDetail?: (error: Error) => string;
@@ -97,6 +99,7 @@ export function startIntegrations(locale: Locale): Integrations {
       purchases: startPurchases(locale),
       nativeSignIn: startNativeSignIn(),
       onboarding,
+      aiChoice: aiChoiceOnDevice(AsyncStorage),
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
       devTools: development().developmentDevTools(onboarding),
     };
@@ -110,6 +113,7 @@ export function startIntegrations(locale: Locale): Integrations {
       nativeSignIn: startNativeSignIn(),
       speech: createExpoSpeech(),
       onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
+      aiChoice: aiChoiceOnDevice(AsyncStorage),
     };
   }
   if (!key) {
@@ -129,6 +133,7 @@ export function startIntegrations(locale: Locale): Integrations {
     nativeSignIn: startNativeSignIn(),
     speech: createExpoSpeech(),
     onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
+    aiChoice: aiChoiceOnDevice(AsyncStorage),
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
   };
 }

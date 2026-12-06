@@ -1,3 +1,4 @@
+import { useAiChoice } from "@quintal/ai/client";
 import { Stack } from "expo-router";
 import { AddMedicineFlow } from "../../../features/ai-add/flow.tsx";
 import { useIntegrations } from "../../../integrations/provider.ts";
@@ -8,7 +9,8 @@ export const unstable_settings = { initialRouteName: "index" };
 
 export default function AddMedicineLayout() {
   const { t, locale } = useLanguage();
-  const { analytics } = useIntegrations();
+  const { analytics, aiChoice } = useIntegrations();
+  const firstScreen = useAiChoice(aiChoice)?.enabled === false ? "add-medicine" : "ai-add";
   const screenOptions = useStackOptions({ headingFont });
   const { sheet } = useSheets({ closeLabel: t("medicines.close") });
   const first = { ...sheet(t("medicineForm.newTitle")), presentation: "card" as const };
@@ -19,7 +21,7 @@ export default function AddMedicineLayout() {
         <Stack.Screen
           name="index"
           options={first}
-          listeners={{ focus: () => analytics.screenViewed({ screen: "ai-add", locale }) }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: firstScreen, locale }) }}
         />
         <Stack.Screen name="photo" options={step(t("aiAdd.photo"))} />
         <Stack.Screen name="describe" options={step(t("aiAdd.describe"))} />

@@ -1,3 +1,4 @@
+import { aiChoiceOnDevice } from "@quintal/ai/client";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
 import { createTastikQueryClient, tastikOnboarding } from "@tastik/client";
 import { createLocalTastikClient } from "@tastik/client/local";
@@ -39,6 +40,7 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
       reporting: errors.reporting,
       purchases: createLocalPurchases({ locale }).purchases,
       speech: createLocalSpeech().speech,
+      aiChoice: aiChoiceOnDevice(memoryStorage()),
     };
     const client = createLocalTastikClient();
     const queryClient = createTastikQueryClient(client);

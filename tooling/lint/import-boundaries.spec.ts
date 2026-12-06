@@ -20,6 +20,14 @@ const rejected = {
     "src/ui",
   ],
   "mobile/src/features/styles.ts": ['export { StyleSheet } from "react-native";', "src/ui"],
+  "mobile/src/ui/list-screen.tsx": [
+    'import { KeyboardStickyView } from "react-native-keyboard-controller";',
+    "packages/ui/src/mobile/keyboard-screen.tsx",
+  ],
+  "mobile/src/ui/form.tsx": [
+    'import { KeyboardAvoidingView as Avoiding } from "react-native";',
+    "animates after the keyboard",
+  ],
   "mobile/src/ui/button.tsx": [
     'export { Button } from "@quintal/ui/shadcn/button";',
     "Use the phone parts from @quintal/ui/mobile",
@@ -502,6 +510,17 @@ test("the shared window background hook may import expo-system-ui", () => {
   expect(result.status, result.stdout).toBe(0);
 });
 
+test("only the shared keyboard module may import react-native-keyboard-controller", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [oxlint, "--format", "unix", "packages/ui/src/mobile/keyboard-screen.tsx"],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
 test("only the shared phone speech module and its spec may import expo-speech-recognition", () => {
   const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
   const result = spawnSync(
@@ -529,11 +548,22 @@ test("only the shared native sign-in module and its spec may import the Apple an
       "unix",
       "packages/auth/src/native-sign-in/mobile.ts",
       "packages/auth/src/native-sign-in/mobile.spec.ts",
-      "apps/tastik/mobile/src/integrations/startup.ts",
-      "apps/capshug/mobile/src/integrations/startup.ts",
     ],
     { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
   );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
+test.each([
+  "apps/tastik/mobile/src/integrations/startup.ts",
+  "apps/capshug/mobile/src/integrations/startup.ts",
+])("%s may import the shared native sign-in module", (file) => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(process.execPath, [oxlint, "--format", "unix", file], {
+    cwd: fileURLToPath(new URL("../..", import.meta.url)),
+    encoding: "utf8",
+  });
   if (result.error) throw result.error;
   expect(result.status, result.stdout).toBe(0);
 });
@@ -624,6 +654,10 @@ const rejectedInPackages = {
     "packages/integrations/src/mobile/posthog.ts",
   ],
   "src/mobile/offline.ts": ['import "expo-network";', "packages/api/src/mobile/offline.ts"],
+  "src/mobile/app-root.tsx": [
+    'import { KeyboardProvider } from "react-native-keyboard-controller";',
+    "packages/ui/src/mobile/keyboard-screen.tsx",
+  ],
   "src/mobile/sheet.tsx": [
     'import "@ui-sdk/react/dialog";',
     "Use the phone parts from @quintal/ui/mobile",
