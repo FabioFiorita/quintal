@@ -11,7 +11,8 @@ const route = createRoute({
   request: { query: catalogSearchSchema },
   responses: {
     200: {
-      description: "Up to six registered medicines whose names start with what was typed",
+      description:
+        "Up to six registered medicines whose names, or words in them, start with what was typed",
       content: { "application/json": { schema: catalogMedicinesSchema } },
     },
     400: errorResponses[400],

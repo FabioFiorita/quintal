@@ -1,8 +1,11 @@
 import {
   anvisaLeafletUrl,
   catalogKey,
+  catalogWords,
   nameSearch,
   readableName,
+  searchedWords,
+  startingFirst,
   suggestedStart,
   suggestionsGiven,
   type CatalogMatch,
@@ -70,13 +73,26 @@ function find(entries: readonly CatalogEntry[], query: string) {
     : undefined;
 }
 
-function firstOfEachNameFrom(entries: readonly CatalogEntry[], start: string) {
+function firstOfEachName(entries: readonly CatalogEntry[], named: (key: string) => boolean) {
   const firsts = new Map<string, CatalogEntry>();
   for (const entry of [...entries].sort(byNameThenCode)) {
     const key = catalogKey(entry.name);
-    if (key.startsWith(start) && !firsts.has(key)) firsts.set(key, entry);
+    if (named(key) && !firsts.has(key)) firsts.set(key, entry);
   }
   return [...firsts.values()].slice(0, suggestionsGiven);
+}
+
+function hasWordsStartingWith(key: string, searched: readonly string[]) {
+  const words = catalogWords(key);
+  return searched.every((start) => words.some((word) => word.startsWith(start)));
+}
+
+function suggestions(entries: readonly CatalogEntry[], start: string) {
+  const starting = firstOfEachName(entries, (key) => key.startsWith(start));
+  const searched = searchedWords(start);
+  if (starting.length === suggestionsGiven || searched.length === 0) return starting;
+  const containing = firstOfEachName(entries, (key) => hasWordsStartingWith(key, searched));
+  return startingFirst(starting, containing, (entry) => catalogKey(entry.name));
 }
 
 export function createLocalCatalog(entries: readonly CatalogEntry[] = [losartanaInCatalog]) {
@@ -106,7 +122,7 @@ export function createLocalCatalog(entries: readonly CatalogEntry[] = [losartana
       async suggest(typed): Promise<CatalogMedicine[]> {
         const start = suggestedStart(typed);
         if (local.unreachable || start === null) return [];
-        return firstOfEachNameFrom(local.entries, start).map((entry) => ({
+        return suggestions(local.entries, start).map((entry) => ({
           name: readableName(entry.name),
           activeIngredient: entry.activeIngredient,
           catalogCode: entry.catalogCode,
