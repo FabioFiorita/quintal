@@ -82,8 +82,8 @@ export async function createTestApp(
     onAccountEmail?: (message: AccountEmail) => void;
   } = {},
 ) {
-  const database = await testDatabase<Env>(import.meta.url);
-  const db = database.env.DB;
+  const database = await testDatabase<D1Database>(import.meta.url);
+  const db = database.db;
   try {
     const emails = testAccountEmails(overrides.onAccountEmail);
     const rateLimits = testRateLimits();

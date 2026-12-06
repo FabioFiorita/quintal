@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { machineLock, releaseLock, waitForLock } from "./machine-lock.ts";
 
 export interface WorkspacePackage {
   name: string;
@@ -9,9 +10,14 @@ export interface WorkspacePackage {
   dependencies: readonly string[];
 }
 
+export function isDocumentation(path: string) {
+  return /\.md$/i.test(path) && !/^apps\/[^/]+\/site\//.test(path);
+}
+
 export function affectedPackages(paths: readonly string[], workspace: readonly WorkspacePackage[]) {
   const selected = new Set<string>();
   for (const path of paths) {
+    if (isDocumentation(path)) continue;
     const directory = /^(apps\/[^/]+\/[^/]+|packages\/[^/]+)\//.exec(path)?.[1];
     const owner = workspace.find((pkg) => pkg.directory === directory);
     if (!owner) return "full" as const;
@@ -208,10 +214,26 @@ function runScripts(packages: readonly string[], scripts: readonly string[]) {
   for (const script of scripts) runPnpm("-r", ...filters, "--if-present", "run", script);
 }
 
-export function checkChanged(baseRef = "origin/main") {
+export async function holdMachineCheckLock(lock = machineLock("check-changed")) {
+  const owner = `${root} ${process.pid}`;
+  await waitForLock(
+    lock,
+    { pid: process.pid, owner, command: `pnpm check:changed in ${root}` },
+    {
+      onWait: ({ pid, command }) =>
+        console.log(
+          `Waiting for ${command} (pid ${pid}) to finish, so the two runs don't compete for CPUs.`,
+        ),
+    },
+  );
+  process.once("exit", () => releaseLock(lock, owner));
+}
+
+export async function checkChanged(baseRef = "origin/main") {
   const workspace = readWorkspace();
   const { packages, reason } = select(workspace, baseRef, false);
   console.log(reason);
+  if (packages === "full" || packages.length > 0) await holdMachineCheckLock();
   if (packages === "full") {
     runPnpm("check");
     return;
@@ -264,7 +286,7 @@ if (import.meta.main) {
       }
       checkShard(values.shard, values.full);
     } else {
-      checkChanged();
+      await checkChanged();
     }
   } catch (error) {
     const status = (error as { status?: number }).status;
