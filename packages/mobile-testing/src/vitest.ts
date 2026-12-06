@@ -12,6 +12,7 @@ export const nativeStandIns = {
   "react-native": native("react-native.tsx"),
   "react-native-gesture-handler/ReanimatedSwipeable": native("reanimated-swipeable.tsx"),
   "react-native-gesture-handler": native("react-native-gesture-handler.tsx"),
+  "react-native-keyboard-controller": native("react-native-keyboard-controller.tsx"),
   "react-native-reorderable-list": native("react-native-reorderable-list.tsx"),
   "react-native-safe-area-context": native("react-native-safe-area-context.tsx"),
   "expo-router/native-tabs": native("expo-router-native-tabs.tsx"),

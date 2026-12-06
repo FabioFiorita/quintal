@@ -105,6 +105,6 @@ export function keyboardOffset({
   device: Device;
   headerHeight: number | undefined;
 }): number {
-  if (device.platform !== "ios" || liquidGlassHeader(device)) return 0;
+  if (liquidGlassHeader(device)) return 0;
   return headerHeight ?? 0;
 }
