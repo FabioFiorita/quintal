@@ -1,10 +1,18 @@
-import { listAsMarkdown, useBulkItems } from "@tastik/client";
+import {
+  listAsMarkdown,
+  useBulkItems,
+  useDeleteList,
+  useDuplicateList,
+  useNewId,
+} from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import { useState } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
 import { Sheet, SheetOption, copyText, useLanguage } from "../../ui/index.ts";
+import { copyName } from "../lists/copy-name.ts";
+import { changeProblem } from "../lists/problems.ts";
 import { listActionChanges, listActions, type ListAction } from "./list-actions.ts";
 
 export function ListMenu({
@@ -12,19 +20,30 @@ export function ListMenu({
   open,
   onClose,
   onSelect,
+  onProblem,
 }: {
   detail: ListDetail;
   open: boolean;
   onClose: () => void;
   onSelect: () => void;
+  onProblem: (problem: string | undefined) => void;
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
   const bulkItems = useBulkItems();
+  const duplicateList = useDuplicateList();
+  const deleteList = useDeleteList();
+  const newId = useNewId();
   const [copied, setCopied] = useState(false);
+  const owner = detail.role === "owner";
+  const actions = listActions(detail.items);
   function close() {
     setCopied(false);
     onClose();
+  }
+  function goTo(path: Href) {
+    close();
+    router.push(path);
   }
   function copyMarkdown() {
     const markdown = listAsMarkdown(detail, {
@@ -52,9 +71,58 @@ export function ListMenu({
       },
     ]);
   }
+  async function copy() {
+    onProblem(undefined);
+    const copied = await duplicateList
+      .mutateAsync({ listId: detail.id, copy: { id: newId(), name: copyName(t, detail.name) } })
+      .catch((error: unknown) => onProblem(changeProblem(t, error, "app.unexpectedError")));
+    if (copied) router.push(`/lists/${copied.id}`);
+  }
+  function duplicate() {
+    close();
+    if (detail.attachments.length === 0) {
+      void copy();
+      return;
+    }
+    Alert.alert(
+      t("lists.duplicateWithFilesTitle", { name: detail.name }),
+      t("lists.duplicateWithFilesDetail"),
+      [
+        { text: t("list.cancel"), style: "cancel" },
+        { text: t("editList.duplicate"), onPress: () => void copy() },
+      ],
+    );
+  }
+  async function remove() {
+    onProblem(undefined);
+    const deleted = await deleteList.mutateAsync(detail.id).then(
+      () => true,
+      (error: unknown) => {
+        onProblem(changeProblem(t, error, "app.unexpectedError"));
+        return false;
+      },
+    );
+    if (deleted) router.dismissTo("/");
+  }
+  function askToDelete() {
+    close();
+    Alert.alert(t("list.deleteTitle", { name: detail.name }), t("list.deleteDetail"), [
+      { text: t("list.cancel"), style: "cancel" },
+      { text: t("list.deleteConfirm"), style: "destructive", onPress: () => void remove() },
+    ]);
+  }
 
   return (
     <Sheet open={open} title={t("bulk.menu")} closeLabel={t("app.close")} onClose={close}>
+      {owner ? (
+        <SheetOption label={t("editList.title")} onPress={() => goTo(`/lists/${detail.id}/edit`)} />
+      ) : null}
+      <SheetOption label={t("tags.manage")} onPress={() => goTo(`/lists/${detail.id}/tags`)} />
+      <SheetOption
+        label={t(owner ? "sharing.share" : "sharing.members")}
+        onPress={() => goTo(`/lists/${detail.id}/members`)}
+      />
+      <Divider />
       {detail.items.length > 0 ? (
         <SheetOption
           label={t("bulk.select")}
@@ -68,7 +136,9 @@ export function ListMenu({
         label={t(copied ? "copyList.copied" : "copyList.markdown")}
         onPress={copyMarkdown}
       />
-      {listActions(detail.items).map((action) => (
+      <SheetOption label={t("lists.duplicate")} onPress={duplicate} />
+      {actions.length > 0 ? <Divider /> : null}
+      {actions.map((action) => (
         <SheetOption
           key={action}
           label={t(`bulk.${action}`)}
@@ -76,22 +146,16 @@ export function ListMenu({
           onPress={() => confirm(action)}
         />
       ))}
-      <SheetOption
-        label={t(detail.role === "owner" ? "sharing.share" : "sharing.members")}
-        onPress={() => {
-          close();
-          router.push(`/lists/${detail.id}/members`);
-        }}
-      />
-      {detail.role === "owner" ? (
-        <SheetOption
-          label={t("editList.title")}
-          onPress={() => {
-            close();
-            router.push(`/lists/${detail.id}/edit`);
-          }}
-        />
+      {owner ? (
+        <>
+          <Divider />
+          <SheetOption label={t("list.delete")} danger onPress={askToDelete} />
+        </>
       ) : null}
     </Sheet>
   );
+}
+
+function Divider() {
+  return <View className="mx-3 my-1 h-px bg-border" />;
 }
