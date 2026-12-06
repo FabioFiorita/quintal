@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
-import { KeyboardAvoidingView, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import ReorderableList, { useReorderableDrag } from "react-native-reorderable-list";
-import { Icon } from "@quintal/ui/mobile";
+import { Icon, KeyboardScreen } from "@quintal/ui/mobile";
 
 export function ReorderableListScreen<Entry>({
   entries,
@@ -19,7 +19,7 @@ export function ReorderableListScreen<Entry>({
   footer?: ReactNode;
 }) {
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
+    <KeyboardScreen>
       <ReorderableList
         data={entries}
         keyExtractor={keyOf}
@@ -40,7 +40,7 @@ export function ReorderableListScreen<Entry>({
       {footer ? (
         <View className="border-t border-border bg-background px-4 pt-3 pb-8">{footer}</View>
       ) : null}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }
 

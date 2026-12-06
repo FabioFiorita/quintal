@@ -16,6 +16,7 @@ const wording = {
 export function AccountHeader() {
   const { t } = useLanguage();
   const router = useRouter();
+  if (router.canGoBack()) return null;
   return (
     <Stack.Screen
       options={{

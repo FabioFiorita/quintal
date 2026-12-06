@@ -137,6 +137,34 @@ export function selectedContrastProblems(path: string, source: string): Problem[
   return problems;
 }
 
+export const textContrastMessage =
+  "Text tokens are what people read: body text, quiet captions and error messages, on screens and on cards and sheets. Keep --foreground, --muted-foreground and --destructive at 4.5:1 or more against --card and --background in light and dark, so a theme change like lifting the dark background can't make words unreadable.";
+
+const textTokens = ["--foreground", "--muted-foreground", "--destructive"] as const;
+
+export function textContrastProblems(path: string, source: string): Problem[] {
+  const tokens = mobileTokens(source);
+  const problems: Problem[] = [];
+  for (const theme of themes) {
+    for (const text of textTokens) {
+      const color = tokens[theme].get(text);
+      if (!color) continue;
+      for (const surface of ["--card", "--background"] as const) {
+        const value = tokens[theme].get(surface)?.value;
+        if (!value) continue;
+        const ratio = contrastRatio(color.value, value);
+        if (ratio < 4.5)
+          problems.push({
+            path,
+            line: color.line,
+            message: `${text} (${theme}) ${color.value} is ${ratio.toFixed(2)}:1 on ${surface} ${value}. ${textContrastMessage}`,
+          });
+      }
+    }
+  }
+  return problems;
+}
+
 export function backgroundColors(
   tokens: { light: Tokens; dark: Tokens },
   stylesheet: string,
@@ -200,6 +228,7 @@ if (import.meta.main) {
       const phone = readFileSync(`${app}/${mobileTheme}`, "utf8");
       return [
         ...selectedContrastProblems(`${app}/${mobileTheme}`, phone),
+        ...textContrastProblems(`${app}/${mobileTheme}`, phone),
         ...(existsSync(`${app}/${webTheme}`)
           ? mobileTokenProblems(
               `${app}/${mobileTheme}`,

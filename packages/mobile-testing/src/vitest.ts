@@ -15,6 +15,7 @@ export const nativeStandIns = {
   "react-native-reorderable-list": native("react-native-reorderable-list.tsx"),
   "react-native-safe-area-context": native("react-native-safe-area-context.tsx"),
   "expo-router/native-tabs": native("expo-router-native-tabs.tsx"),
+  "expo-router/react-navigation": native("expo-router-react-navigation.tsx"),
   "expo-router": native("expo-router.tsx"),
   "expo-status-bar": native("expo-status-bar.tsx"),
   "expo-clipboard": native("expo-clipboard.ts"),

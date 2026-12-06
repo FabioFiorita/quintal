@@ -51,6 +51,20 @@
       }
     },
     {
+      "files": ["apps/*/mobile/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}", "packages/ui/src/mobile/navigation.ts"],
+      "rules": {
+        "product-rules/sheet-presentation": "error"
+      }
+    },
+    {
+      "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/**/*.tsx"],
+      "excludeFiles": ["**/*.spec.tsx", "packages/ui/src/mobile/keyboard-screen.tsx"],
+      "rules": {
+        "product-rules/keyboard-screen": "error"
+      }
+    },
+    {
       "files": ["apps/*/web/src/**/*.tsx"],
       "excludeFiles": ["apps/*/web/src/ui/dialog.tsx", "apps/*/web/src/ui/menu.tsx"],
       "rules": {

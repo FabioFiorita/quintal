@@ -35,6 +35,18 @@ const rejected = {
     'import { FlatList } from "react-native";\nexport const List = () => <FlatList data={[]} renderItem={() => null} contentInsetAdjustmentBehavior="never" />;',
     "contentInsetAdjustmentBehavior",
   ],
+  "mobile/src/app/_layout.tsx": [
+    'export const options = { title: "New list", presentation: "modal" };',
+    "sheet(title)",
+  ],
+  "mobile/src/app/subscribe-options.ts": [
+    'export const options = (newcomer: boolean) => ({ presentation: newcomer ? "card" : "modal" });',
+    "sheet(title)",
+  ],
+  "mobile/src/ui/quick-add.tsx": [
+    'import { KeyboardAvoidingView } from "react-native";\nexport const QuickAdd = () => <KeyboardAvoidingView behavior="padding" />;',
+    "KeyboardScreen",
+  ],
   "site/src/later.astro": [
     "<script>window.setTimeout(() => console.log('later'), 100);</script>",
     "scheduler",
@@ -78,6 +90,10 @@ test("product lint preserves tooling, compiler directives, local timer-shaped AP
     "web/src/string.ts": 'export const literal = "/* oxlint-disable */";',
     "mobile/src/form.tsx":
       'import { ScrollView } from "react-native";\nexport const Form = () => <ScrollView contentInsetAdjustmentBehavior="automatic" />;',
+    "mobile/src/app/sheets.tsx":
+      'export const options = (sheet: (title: string) => object) => ({ ...sheet("New list"), presentation: undefined });',
+    "mobile/src/ui/quick-add.tsx":
+      'import { KeyboardScreen } from "@quintal/ui/mobile";\nexport const QuickAdd = () => <KeyboardScreen>{null}</KeyboardScreen>;',
     "client/src/features/account/rename.ts":
       'import { settleCachedQuery, type CachedChange } from "@quintal/api/client";\nimport type { QueryClient } from "@tanstack/react-query";\nexport const renamed = (queryClient: QueryClient, change: CachedChange<string>, name: string) => settleCachedQuery(queryClient, ["example", "session"], change, name);',
     "client/src/features/account/rename.spec.ts":

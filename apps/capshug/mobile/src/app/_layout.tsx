@@ -31,6 +31,7 @@ import {
   refetchWhenAppReturns,
   useLanguage,
   useReportOnce,
+  useSheets,
   useStackOptions,
 } from "../ui/index.ts";
 
@@ -88,6 +89,7 @@ function Navigator() {
     onboarded,
   );
   const screenOptions = useStackOptions({ headingFont });
+  const { screenLayout, sheet } = useSheets({ closeLabel: t("medicines.close") });
   if (session.isPending || checking) return <Loading label={t("app.title")} />;
   if (session.isError) {
     return (
@@ -99,7 +101,7 @@ function Navigator() {
     );
   }
   return (
-    <Stack screenOptions={screenOptions}>
+    <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
       <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
         <Stack.Screen
           name="sign-in"
@@ -124,11 +126,7 @@ function Navigator() {
       <Stack.Protected guard={lapsed} redirectTo={firstScreen}>
         <Stack.Screen
           name="subscribe"
-          options={{
-            title: "",
-            headerLargeTitle: false,
-            presentation: newcomer ? "card" : "modal",
-          }}
+          options={newcomer ? { title: "", headerLargeTitle: false } : sheet("")}
           listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
         />
       </Stack.Protected>
@@ -136,82 +134,66 @@ function Navigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("today.title") }} />
         <Stack.Screen
           name="doses/[doseId]/taken"
-          options={{ title: t("tookIt.title"), presentation: "modal", headerLargeTitle: false }}
+          options={sheet(t("tookIt.title"))}
           listeners={{ focus: () => analytics.screenViewed({ screen: "took-it", locale }) }}
         />
         <Stack.Screen
           name="medicines/add"
-          options={{
-            title: t("medicineForm.newTitle"),
-            presentation: "modal",
-            headerLargeTitle: false,
-          }}
+          options={sheet(t("medicineForm.newTitle"))}
           listeners={{ focus: () => analytics.screenViewed({ screen: "ai-add", locale }) }}
         />
         <Stack.Screen
           name="medicines/new"
-          options={{
-            title: t("medicineForm.newTitle"),
-            presentation: "modal",
-            headerLargeTitle: false,
-          }}
+          options={sheet(t("medicineForm.newTitle"))}
           listeners={{ focus: () => analytics.screenViewed({ screen: "add-medicine", locale }) }}
         />
         <Stack.Screen
           name="medicines/[medicineId]/edit"
-          options={{
-            title: t("medicineForm.editTitle"),
-            presentation: "modal",
-            headerLargeTitle: false,
-          }}
+          options={sheet(t("medicineForm.editTitle"))}
           listeners={{ focus: () => analytics.screenViewed({ screen: "edit-medicine", locale }) }}
         />
         <Stack.Screen
           name="medicines/[medicineId]/treatment-limit"
-          options={{ title: t("courseEnd.title"), presentation: "modal", headerLargeTitle: false }}
+          options={sheet(t("courseEnd.title"))}
           listeners={{
             focus: () => analytics.screenViewed({ screen: "treatment-limit", locale }),
           }}
         />
         <Stack.Screen
           name="medicines/[medicineId]/pause"
-          options={{ title: t("pause.title"), presentation: "modal", headerLargeTitle: false }}
+          options={sheet(t("pause.title"))}
           listeners={{ focus: () => analytics.screenViewed({ screen: "pause-until", locale }) }}
         />
         <Stack.Screen
           name="medicines/[medicineId]/refill"
-          options={{ title: t("refill.title"), presentation: "modal", headerLargeTitle: false }}
+          options={sheet(t("refill.title"))}
           listeners={{ focus: () => analytics.screenViewed({ screen: "refill", locale }) }}
         />
         <Stack.Screen
           name="medicines/[medicineId]/stock"
-          options={{
-            title: t("correctStock.title"),
-            presentation: "modal",
-            headerLargeTitle: false,
-          }}
+          options={sheet(t("correctStock.title"))}
           listeners={{ focus: () => analytics.screenViewed({ screen: "correct-stock", locale }) }}
         />
         <Stack.Screen
           name="history/[date]/doses/[doseId]"
-          options={{ title: t("editDose.title"), presentation: "modal", headerLargeTitle: false }}
+          options={sheet(t("editDose.title"))}
           listeners={{ focus: () => analytics.screenViewed({ screen: "edit-dose", locale }) }}
         />
         <Stack.Screen
           name="history/[date]/refills/[refillId]"
-          options={{ title: t("editRefill.title"), presentation: "modal", headerLargeTitle: false }}
+          options={sheet(t("editRefill.title"))}
           listeners={{ focus: () => analytics.screenViewed({ screen: "edit-refill", locale }) }}
         />
       </Stack.Protected>
       <Stack.Protected guard={ready} redirectTo={firstScreen}>
         <Stack.Screen
           name="account"
-          options={{ title: t("account.title"), presentation: "modal", headerLargeTitle: false }}
+          options={sheet(t("account.title"))}
           listeners={{ focus: () => analytics.screenViewed({ screen: "account", locale }) }}
         />
         <Stack.Screen
           name="archived-medicines"
-          options={{ title: t("archived.title"), presentation: "modal", headerLargeTitle: false }}
+          options={sheet(t("archived.title"))}
           listeners={{
             focus: () => analytics.screenViewed({ screen: "archived-medicines", locale }),
           }}
@@ -219,12 +201,12 @@ function Navigator() {
       </Stack.Protected>
       <Stack.Screen
         name="privacy"
-        options={{ title: t("privacy.title"), presentation: "modal", headerLargeTitle: false }}
+        options={sheet(t("privacy.title"))}
         listeners={{ focus: () => analytics.screenViewed({ screen: "privacy", locale }) }}
       />
       <Stack.Screen
         name="terms"
-        options={{ title: t("terms.title"), presentation: "modal", headerLargeTitle: false }}
+        options={sheet(t("terms.title"))}
         listeners={{ focus: () => analytics.screenViewed({ screen: "terms", locale }) }}
       />
     </Stack>
