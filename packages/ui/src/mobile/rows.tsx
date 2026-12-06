@@ -65,17 +65,20 @@ function RowText({
 }) {
   return (
     <View className="flex-1 gap-0.5 py-2">
-      <Text selectable={selectable}>{label}</Text>
-      {detail ? <Text variant="quiet">{detail}</Text> : null}
+      <Text>{label}</Text>
+      {detail ? (
+        <Text variant="quiet" selectable={selectable}>
+          {detail}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
-function RowValue({ value, selectable = false }: { value: string; selectable?: boolean }) {
+function RowValue({ value }: { value: string }) {
   return (
     <NativeText
       numberOfLines={1}
-      selectable={selectable}
       className="max-w-[60%] shrink font-sans text-[17px] text-muted-foreground"
     >
       {value}
@@ -96,8 +99,8 @@ export function InfoRow({
 }) {
   return (
     <Row>
-      <RowText label={label} detail={detail} />
-      {value ? <RowValue value={value} selectable={selectable} /> : null}
+      <RowText label={label} detail={detail} selectable={selectable} />
+      {value ? <RowValue value={value} /> : null}
     </Row>
   );
 }
@@ -138,7 +141,7 @@ export function ActionRow({
   return (
     <Row label={label} onPress={onPress} disabled={disabled}>
       <NativeText
-        className={`flex-1 py-2 font-sans text-[17px] ${destructive ? "text-destructive" : "text-foreground"}`}
+        className={`flex-1 py-2 font-sans text-[17px] ${destructive ? "text-destructive" : "text-selected"}`}
       >
         {label}
       </NativeText>

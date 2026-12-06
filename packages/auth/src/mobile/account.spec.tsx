@@ -115,6 +115,10 @@ describe("account on the phone", () => {
     await page.getByRole("button", { name: "Turn on" }).click();
     await expect.element(page.getByText("Save your backup codes")).toBeVisible();
     await expect.element(page.getByText(/local-backup-1/)).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "Close" }).first().click();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    await twoStep.click();
+    await expect.element(page.getByText(/local-backup-1/)).toBeVisible();
     await page.getByRole("button", { name: "Done" }).click();
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
     await expect.element(twoStep).toHaveAttribute("aria-valuetext", "On");

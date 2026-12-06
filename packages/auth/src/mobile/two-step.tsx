@@ -48,7 +48,7 @@ export function TwoStepSignIn({
   }
 
   function close() {
-    reset();
+    if (step !== "backup") reset();
     setOpen(false);
   }
 
@@ -130,7 +130,13 @@ export function TwoStepSignIn({
           <Text variant="heading">{t("twoStep.backupTitle")}</Text>
           <Text variant="quiet">{t("twoStep.backupLead")}</Text>
           <Text selectable>{setup.backupCodes.join("\n")}</Text>
-          <Button label={t("twoStep.done")} onPress={close} />
+          <Button
+            label={t("twoStep.done")}
+            onPress={() => {
+              reset();
+              setOpen(false);
+            }}
+          />
         </>
       );
     }

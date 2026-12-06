@@ -92,7 +92,7 @@ export function AccountScreen({
   return (
     <FormScreen>
       <Rows>
-        <InfoRow label={t("account.signedInAs")} value={email} selectable />
+        <InfoRow label={t("account.signedInAs")} detail={email} selectable />
         {profile}
       </Rows>
       {settings}
