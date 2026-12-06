@@ -12,7 +12,7 @@
     "./mobile/dev-tools": "./src/mobile/dev-tools.tsx"
   },
   "scripts": {
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p tsconfig.mobile.json",
     "test": "vitest run && vitest run -c vitest.browser.config.ts"
   },
   "dependencies": {
