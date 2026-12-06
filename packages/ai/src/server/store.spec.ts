@@ -1,8 +1,7 @@
+import { emptyTestDatabase } from "@quintal/api/testing";
 import { user } from "@quintal/auth/server";
 import { generateSQLiteDrizzleJson, generateSQLiteMigration } from "drizzle-kit/api";
-import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
-import { getPlatformProxy } from "wrangler";
 import { memoryAiUsageStore } from "./local.ts";
 import { aiUsageStore } from "./store.ts";
 import { aiUsage } from "./tables.ts";
@@ -10,30 +9,15 @@ import { testAiUsageStore } from "./testing.ts";
 
 const accounts = ["account-1", "account-2"];
 
-interface TestDatabase {
-  prepare(sql: string): TestStatement;
-  batch(statements: TestStatement[]): Promise<unknown>;
-}
-
-interface TestStatement {
-  bind(...values: unknown[]): TestStatement;
-  run(): Promise<unknown>;
-  all(): Promise<{ results: unknown[] }>;
-}
-
-const platform = await getPlatformProxy<{ DB: TestDatabase }>({
-  configPath: fileURLToPath(new URL("./store.test.jsonc", import.meta.url)),
-  persist: false,
-  remoteBindings: false,
-});
-const db = platform.env.DB;
+const database = emptyTestDatabase<Parameters<typeof aiUsageStore>[0]>();
+const db = database.db;
 
 beforeAll(async () => {
   const tables = await generateSQLiteMigration(
     await generateSQLiteDrizzleJson({}),
     await generateSQLiteDrizzleJson({ user, aiUsage }),
   );
-  await db.batch(tables.map((sql) => db.prepare(sql)));
+  await database.migrate(tables);
 });
 
 beforeEach(async () => {
@@ -50,7 +34,7 @@ beforeEach(async () => {
   ]);
 });
 
-afterAll(() => platform.dispose());
+afterAll(() => database.dispose());
 
 testAiUsageStore("the D1 AI usage store", async () => aiUsageStore(db));
 

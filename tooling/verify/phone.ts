@@ -3,6 +3,13 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import {
+  machineLock,
+  machineLockDirectory,
+  moveLock,
+  releaseLock,
+  tryLock,
+} from "../checks/machine-lock.ts";
 import { androidDependencies, androidTool, buildAndroid, metroEnvironment } from "./android.ts";
 import { featuresCommand, VerifyCli, type VerifyRun } from "./verify-cli.ts";
 
@@ -44,6 +51,40 @@ async function driver(directory: string, args: string[]) {
   return (
     await exec(file, [...prefix, ...args], { cwd: root, timeout: 90_000, maxBuffer: 2_000_000 })
   ).stdout.trim();
+}
+
+export function emulatorLock(serial: string, directory = machineLockDirectory) {
+  return machineLock(`android-${serial}`, directory);
+}
+
+/**
+ * Claims the emulator for one run on this machine, so two worktrees never drive the same emulator.
+ * The claim lasts while its process lives: `start`, then the Metro server it leaves running.
+ */
+export function claimEmulator(
+  serial: string,
+  run: { directory: string; command: string; serialVariable: string },
+  lockDirectory = machineLockDirectory,
+) {
+  const attempt = tryLock(emulatorLock(serial, lockDirectory), {
+    pid: process.pid,
+    owner: run.directory,
+    command: run.command,
+  });
+  if (!attempt.acquired) {
+    const { pid, command } = attempt.holder;
+    throw new Error(
+      `${serial} is in use by ${command} (pid ${pid}). Stop that run first, or boot another emulator and set ${run.serialVariable}.`,
+    );
+  }
+}
+
+export function releaseEmulator(
+  serial: string,
+  runDirectory: string,
+  lockDirectory = machineLockDirectory,
+) {
+  releaseLock(emulatorLock(serial, lockDirectory), runDirectory);
 }
 
 export class VerifyPhone extends VerifyCli {
@@ -99,6 +140,11 @@ export class VerifyPhone extends VerifyCli {
     const { mobileDirectory } = this.#app;
     const apk = await buildAndroid(mobileDirectory);
     const serial = await this.#bootedEmulator();
+    claimEmulator(serial, {
+      directory: run.directory,
+      command: `${this.#app.name} phone verification in ${run.directory}`,
+      serialVariable: this.#app.serialVariable,
+    });
     await writeFile(join(run.directory, "emulator.serial"), serial);
     await adb(serial, "install", "-r", apk);
     await adb(serial, "reverse", `tcp:${run.port}`, `tcp:${run.port}`);
@@ -125,6 +171,15 @@ export class VerifyPhone extends VerifyCli {
     } catch {
       return false;
     }
+  }
+
+  protected override async targetSpawned(directory: string, pid: number) {
+    moveLock(emulatorLock(await serialOf(directory)), directory, pid);
+  }
+
+  protected override async cleanup(directory: string) {
+    const serial = await serialOf(directory).catch(() => undefined);
+    if (serial) releaseEmulator(serial, directory);
   }
 
   protected override async runDetails(directory: string) {
