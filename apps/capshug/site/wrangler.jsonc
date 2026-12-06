@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "capshug-site",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "capshug.fabiofiorita.com", "custom_domain": true }],
+  "assets": { "directory": "./dist", "html_handling": "drop-trailing-slash" },
+}

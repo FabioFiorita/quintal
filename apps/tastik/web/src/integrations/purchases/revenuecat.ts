@@ -12,7 +12,6 @@ import { PurchaseFailedError, type Plan, type Purchases } from "./plans.ts";
 const periods: Partial<Record<PackageType, PlanPeriod>> = {
   [PackageType.Annual]: "yearly",
   [PackageType.Monthly]: "monthly",
-  [PackageType.Weekly]: "weekly",
 };
 
 export function createRevenueCatPurchases(

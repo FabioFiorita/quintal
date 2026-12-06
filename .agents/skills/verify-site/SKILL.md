@@ -1,13 +1,13 @@
 ---
 name: verify-site
-description: Verify a product's marketing site (Tastik, chosen with --app) on a disposable local Worker with agent-browser, in both languages, light and dark, at desktop and phone widths.
+description: Verify a product's marketing site (Tastik or Capshug, chosen with --app) on a disposable local Worker with agent-browser, in both languages, light and dark, at desktop and phone widths.
 ---
 
 # Verify site
 
 Run from the repository root after `pnpm install --frozen-lockfile`. If no Chromium
 binary is available, run `pnpm --filter @quintal/tooling exec agent-browser install`.
-Every command names the site with `--app <tastik>`; each site keeps its own runs under
+Every command names the site with `--app <tastik|capshug>`; each site keeps its own runs under
 `.verify/<app>-site`.
 
 ```sh
@@ -56,6 +56,7 @@ removes it. Use `status` and `logs` to diagnose startup failures.
 ## Sites
 
 - [Tastik](tastik.md): the playable list, the kanban drag and the local integrations.
+- [Capshug](capshug.md): the App Store links, the legal pages and the local integrations.
 
 A new site adds `<app>.ts` beside `tastik.ts`, lists it in `cli.ts`, and adds its page
 here.

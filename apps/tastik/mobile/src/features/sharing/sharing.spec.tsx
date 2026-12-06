@@ -1,8 +1,10 @@
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { useList } from "@tastik/client";
 import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
 import type React from "react";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
+import DisplayNameRoute from "../../app/account/display-name.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { ListMenu } from "../list/list-menu.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
@@ -190,16 +192,19 @@ describe("sharing a list on the phone", () => {
     await expect.poll(async () => (await client.getList(listId)).shared).toBe(false);
   });
 
-  test("the account names you, and changes the name", async () => {
-    const { client } = await show(<NameRow />, { account: "bea@example.com" });
+  test("the account says when there's no name yet", async () => {
+    await show(<NameRow />, { account: "bea@example.com" });
     await expect
       .element(page.getByText("No name yet. People you share lists with see your email instead."))
       .toBeVisible();
-    await page.getByRole("button", { name: "Add your name" }).click();
+  });
+
+  test("Your name saves the name and goes back to Account", async () => {
+    const { client } = await show(<DisplayNameRoute />, { account: "bea@example.com" });
     await page.getByRole("textbox", { name: "Name" }).fill("Bea");
     expect(page.getByText("Save name").query()).toBeNull();
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect.element(page.getByText("Bea", { exact: true })).toBeVisible();
+    await expect.poll(() => routerNavigations()).toEqual(["back"]);
     expect((await client.session())?.account.name).toBe("Bea");
   });
 });
