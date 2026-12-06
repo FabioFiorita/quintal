@@ -46,7 +46,7 @@ export function createPostHogAnalytics<
   { key, host }: PostHogProject,
   eventSchemas: Readonly<Record<Entry["event"], ZodObject>>,
   deviceStorage: DeviceStorage,
-): { analytics: Analytics; anonymousId: () => Promise<string> } {
+): Analytics {
   const sdk = new WithoutRemoteConfigPostHog(key, {
     host,
     captureAppLifecycleEvents: false,
@@ -74,13 +74,7 @@ export function createPostHogAnalytics<
       };
     },
   });
-  return {
-    analytics: createAnalytics(({ event, properties }) => sdk.capture(event, properties)),
-    anonymousId: async () => {
-      await sdk.ready();
-      return sdk.getDistinctId();
-    },
-  };
+  return createAnalytics(({ event, properties }) => sdk.capture(event, properties));
 }
 
 const keptErrorProperties = new Set([

@@ -120,7 +120,7 @@ export default {
     "On the web, a cookie keeps you signed in. It's the only cookie Tastik itself sets, and the website sets none. If you subscribe on the web, the payment form from Stripe may set its own cookies.",
   "privacy.collect.title": "Visits and errors",
   "privacy.collect.1":
-    "The website and the apps count screens opened and record errors through PostHog, which never gets your account or email. To count visits from the same device together, the phone app keeps a random number on your phone, the web app keeps one in your browser and the desktop app keeps one on your computer. The website keeps nothing. The phone app also gives that number to RevenueCat with your subscription.",
+    "The website and the apps count screens opened and record errors through PostHog, which never gets your account or email. To count visits from the same device together, the phone app keeps a random number on your phone, the web app keeps one in your browser and the desktop app keeps one on your computer. The website keeps nothing.",
   "privacy.collect.2":
     "For a visit: the page or screen you opened, its language, and each kind of list you tried or made.",
   "privacy.collect.3":
@@ -132,7 +132,7 @@ export default {
     "If you write to {{email}}, Resend receives and keeps the message, and Fábio answers it from there. Your address and message are used only to answer you, and are deleted once they're no longer needed.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
-    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address or reset your password, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions. It gets your account's ID, what you bought and, from the phone app, the random number used for visits, never your lists. Payments go through the App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
+    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address or reset your password, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions. It gets your account's ID and what you bought, never your lists. Payments go through the App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
   "privacy.keep.title": "How long it's kept",
   "privacy.keep.1":
     "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",

@@ -660,13 +660,13 @@ export default {
     "Quando você fala, o reconhecimento de voz do próprio celular transforma a fala em texto antes de o Capshug receber.",
   "privacy.analytics.title": "Estatísticas de uso e relatórios de erro",
   "privacy.analytics.1":
-    "O Capshug conta quais telas são abertas e quais doses são tomadas, e registra erros, pelo PostHog, para melhorar o app. O PostHog recebe só um número aleatório guardado no seu celular, nunca sua conta ou seu e-mail. O Capshug também passa esse número ao RevenueCat junto com a sua assinatura.",
+    "O Capshug conta quais telas são abertas e quais doses são tomadas, e registra erros, pelo PostHog, para melhorar o app. O PostHog recebe só um número aleatório guardado no seu celular, nunca sua conta ou seu e-mail.",
   "privacy.analytics.2":
     "Eles nunca levam nomes de remédios, quantidades, horários, suas respostas do início ou outras informações de saúde. Eles registram qual tela ou etapa você abriu, o idioma, o plano escolhido e, para cada dose tomada, só se foi na hora ou com atraso. Um erro registra a mensagem do erro e o sistema do seu celular.",
   "privacy.analytics.3": "Nenhum perfil seu é montado para publicidade.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
-    "A Cloudflare roda o servidor e guarda sua conta e seus remédios. O Resend envia os e-mails da conta e recebe os e-mails de suporte. A Expo e a Apple entregam os lembretes. O PostHog guarda as estatísticas e os relatórios de erro, nos Estados Unidos. O RevenueCat acompanha sua assinatura com o identificador da sua conta, o que você comprou e o número aleatório das estatísticas, nunca seus remédios. A App Store cuida do pagamento.",
+    "A Cloudflare roda o servidor e guarda sua conta e seus remédios. O Resend envia os e-mails da conta e recebe os e-mails de suporte. A Expo e a Apple entregam os lembretes. O PostHog guarda as estatísticas e os relatórios de erro, nos Estados Unidos. O RevenueCat acompanha sua assinatura com o identificador da sua conta e o que você comprou, nunca seus remédios. A App Store cuida do pagamento.",
   "privacy.rights.title": "Seus direitos",
   "privacy.rights.1":
     "Pela LGPD, você pode perguntar quais dados seus existem, pedir uma cópia, corrigir ou pedir que sejam apagados. Escreva para {{email}}.",

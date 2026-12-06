@@ -16,18 +16,9 @@ function choiceOf(rcPackage: PurchasesPackage): PlanChoice | undefined {
   return { period, freeTrial: introPrice !== null && introPrice.price === 0 };
 }
 
-async function linkAnalytics(analyticsId: (() => Promise<string>) | undefined) {
-  if (!analyticsId) return;
-  try {
-    await Purchases.setAttributes({ $posthogUserId: await analyticsId() });
-  } catch {
-    return;
-  }
-}
-
 export function createRevenueCatPurchases(
   apiKey: string,
-  { allowTestStore, analyticsId }: { allowTestStore: boolean; analyticsId?: () => Promise<string> },
+  { allowTestStore }: { allowTestStore: boolean },
 ): Sell {
   let current: PurchasesUserId | undefined;
   let started: PlanChoice | undefined;
@@ -64,7 +55,6 @@ export function createRevenueCatPurchases(
         await Purchases.logIn(user);
       }
       current = user;
-      await linkAnalytics(analyticsId);
     },
     Paywall,
   };

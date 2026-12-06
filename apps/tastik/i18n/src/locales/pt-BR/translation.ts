@@ -126,7 +126,7 @@ export default {
     "Na web, um cookie mantém você conectado. É o único cookie que o próprio Tastik usa, e o site não usa nenhum. Se você assinar pela web, o formulário de pagamento do Stripe pode usar cookies próprios.",
   "privacy.collect.title": "Visitas e erros",
   "privacy.collect.1":
-    "O site e os apps contam as telas abertas e registram erros pelo PostHog, que nunca recebe a sua conta nem o seu e-mail. Para que as visitas do mesmo aparelho sejam contadas juntas, o app de celular guarda um número aleatório no seu celular, o app da web guarda um no seu navegador e o app de computador guarda um no seu computador. O site não guarda nada. O app de celular também passa esse número ao RevenueCat junto com a sua assinatura.",
+    "O site e os apps contam as telas abertas e registram erros pelo PostHog, que nunca recebe a sua conta nem o seu e-mail. Para que as visitas do mesmo aparelho sejam contadas juntas, o app de celular guarda um número aleatório no seu celular, o app da web guarda um no seu navegador e o app de computador guarda um no seu computador. O site não guarda nada.",
   "privacy.collect.2":
     "Numa visita: a página ou tela que você abriu, o idioma e cada tipo de lista que você testou ou criou.",
   "privacy.collect.3":
@@ -138,7 +138,7 @@ export default {
     "Se você escrever para {{email}}, o Resend recebe e guarda a mensagem, e o Fábio responde por lá. Seu endereço e sua mensagem servem só para responder você e são apagados quando não forem mais necessários.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
-    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço ou redefinem a sua senha, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta, o que você comprou e, pelo app de celular, o número aleatório usado nas visitas, nunca as suas listas. Os pagamentos passam pela App Store, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
+    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço ou redefinem a sua senha, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas. Os pagamentos passam pela App Store, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
   "privacy.keep.title": "Por quanto tempo fica guardado",
   "privacy.keep.1":
     "Suas listas ficam guardadas até você apagá-las. Uma lista apagada pode continuar nas cópias de recuperação da Cloudflare por até 30 dias. Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",

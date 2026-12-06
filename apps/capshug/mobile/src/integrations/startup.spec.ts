@@ -1,21 +1,11 @@
 import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { recordPostHogBatches, stubReactNative } from "@quintal/mobile-testing/posthog";
-import { purchasesUserId } from "@capshug/client";
 import type { Integrations } from "./startup.ts";
 
 const hook = stubReactNative();
 
-const revenueCat = vi.hoisted(() => ({ attributes: [] as Record<string, string | null>[] }));
 vi.mock("react-native-purchases", () => ({
-  default: {
-    PACKAGE_TYPE: {},
-    PURCHASES_ERROR_CODE: {},
-    configure: () => {},
-    isConfigured: async () => true,
-    setAttributes: async (attributes: Record<string, string | null>) => {
-      revenueCat.attributes.push(attributes);
-    },
-  },
+  default: { PACKAGE_TYPE: {}, PURCHASES_ERROR_CODE: {}, configure: () => {} },
 }));
 
 vi.mock("react-native-purchases-ui", () => ({ default: { Paywall: () => null } }));
@@ -68,7 +58,6 @@ afterEach(() => {
   vi.useRealTimers();
   device.clear();
   storeReview.requests = 0;
-  revenueCat.attributes.length = 0;
 });
 afterAll(() => hook.deregister());
 
@@ -171,25 +160,4 @@ test("a preview build names a crash on the error screen, and a release build doe
   vi.stubEnv("EXPO_PUBLIC_CAPSHUG_INTEGRATIONS", "");
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
   expect(startIntegrations("en").errorDetail).toBeUndefined();
-});
-
-test("a release build gives RevenueCat the anonymous ID its PostHog events carry, and a development build gives none", async () => {
-  vi.stubGlobal("__DEV__", false);
-  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
-  const { batches } = recordPostHogBatches();
-  const { startIntegrations } = await import("./startup.ts");
-  const account = purchasesUserId({ account: { id: "account-one" } });
-
-  vi.stubEnv("EXPO_PUBLIC_CAPSHUG_INTEGRATIONS", "development");
-  await startIntegrations("en").purchases.identify(account);
-  expect(revenueCat.attributes).toEqual([]);
-
-  vi.stubEnv("EXPO_PUBLIC_CAPSHUG_INTEGRATIONS", "");
-  vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
-  const release = startIntegrations("en");
-  release.analytics.signedIn();
-  await release.purchases.identify(account);
-  await expect.poll(() => batches.map(({ event }) => event)).toContain("signed_in");
-  expect(revenueCat.attributes).toEqual([{ $posthogUserId: batches[0]?.distinct_id }]);
-  expect(batches[0]?.distinct_id).toMatch(/^[0-9a-f-]{36}$/);
 });
