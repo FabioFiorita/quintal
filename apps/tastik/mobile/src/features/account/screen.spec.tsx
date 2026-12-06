@@ -1,3 +1,4 @@
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import type { createLocalTastikClient } from "@tastik/client/local";
 import type { AssistantScope } from "@tastik/contracts";
 import { onlineManager } from "@tanstack/react-query";
@@ -51,6 +52,42 @@ describe("Tastik's account route", () => {
     await page.getByRole("button", { name: "Manage subscription" }).click();
     expect(openURL).toHaveBeenCalledTimes(2);
   });
+
+  test("says under Manage subscription when the subscription renews", async () => {
+    await show(<AccountRoute />, { subscribedUntil: "2027-01-04T15:00:00.000Z" });
+    await expect
+      .element(
+        page
+          .getByRole("button", { name: "Manage subscription" })
+          .getByText("Your subscription renews on January 4, 2027."),
+      )
+      .toBeVisible();
+  });
+
+  test("a subscription without an end date says so, in Portuguese", async () => {
+    await show(<AccountRoute />, { locale: "pt-BR" });
+    await expect
+      .element(
+        page
+          .getByRole("button", { name: "Gerenciar assinatura" })
+          .getByText("Sua assinatura não tem data para terminar."),
+      )
+      .toBeVisible();
+  });
+
+  test.each([
+    { locale: "en", subscribe: "Subscribe", none: "You don't have a subscription." },
+    { locale: "pt-BR", subscribe: "Assinar", none: "Você não tem uma assinatura." },
+  ] as const)(
+    "a lapsed account offers Subscribe, which opens the paywall ($locale)",
+    async ({ locale, subscribe, none }) => {
+      await show(<AccountRoute />, { subscribed: false, locale });
+      const row = page.getByRole("button", { name: subscribe, exact: true });
+      await expect.element(row.getByText(none)).toBeVisible();
+      await row.click();
+      expect(routerNavigations()).toEqual(["/subscribe"]);
+    },
+  );
 
   test("says deleting cancels a web subscription, without offering to manage it first", async () => {
     await show(<AccountRoute />, { subscribedThrough: "web", locale: "pt-BR" });
@@ -126,6 +163,43 @@ describe("Tastik's account route", () => {
     await page.getByRole("button", { name: "Try again" }).click();
     await expect.element(page.getByText("No connected assistants")).toBeVisible();
   });
+
+  test.each([
+    {
+      locale: "en",
+      empty: "No connected assistants",
+      how: "Add this address as a connector in your AI assistant.",
+      copy: "Copy connector address",
+      copied: "Copied",
+      guide: "For AI assistants",
+    },
+    {
+      locale: "pt-BR",
+      empty: "Nenhum assistente conectado",
+      how: "Adicione este endereço como conector no seu assistente de IA.",
+      copy: "Copiar endereço do conector",
+      copied: "Copiado",
+      guide: "Para assistentes de IA",
+    },
+  ] as const)(
+    "with no assistants yet, copies the connector address and opens the guide ($locale)",
+    async ({ locale, empty, how, copy, copied, guide }) => {
+      const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+      const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+      await show(<AccountRoute />, { locale });
+      await expect.element(page.getByText(empty)).toBeVisible();
+      await expect.element(page.getByText(how)).toBeVisible();
+      const copyRow = page.getByRole("button", { name: copy });
+      await expect.element(copyRow.getByText("http://tastik.local/api/mcp")).toBeVisible();
+      await copyRow.click();
+      expect(writeText).toHaveBeenCalledWith("http://tastik.local/api/mcp");
+      await expect.element(page.getByRole("button", { name: copied, exact: true })).toBeVisible();
+      await page.getByRole("button", { name: guide }).click();
+      expect(openURL).toHaveBeenCalledWith("https://tastik.fabiofiorita.com/llms.txt");
+      writeText.mockRestore();
+      openURL.mockRestore();
+    },
+  );
 
   test("speaks Portuguese", async () => {
     const { client } = await show(<AccountRoute />, {

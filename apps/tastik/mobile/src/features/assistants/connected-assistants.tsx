@@ -1,9 +1,16 @@
-import { useConnectedAssistants, useDisconnectAssistant, useIsOffline } from "@tastik/client";
+import {
+  useConnectedAssistants,
+  useDisconnectAssistant,
+  useIsOffline,
+  useTastikClient,
+} from "@tastik/client";
 import type { ConnectedAssistant } from "@tastik/contracts";
 import { calendarDays } from "@tastik/i18n";
-import { Alert, View } from "react-native";
+import { assistantsGuide, siteOrigin } from "@tastik/i18n/site";
+import { useState } from "react";
+import { Alert, Linking, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Button, Row, Rows, Text, useLanguage } from "../../ui/index.ts";
+import { Button, copyText, Icon, LinkRow, Row, Rows, Text, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
 
 export function ConnectedAssistants() {
@@ -42,7 +49,46 @@ export function ConnectedAssistants() {
       <AssistantRow key={assistant.id} assistant={assistant} />
     ));
   }
-  return <Rows title={t("assistants.title")}>{content}</Rows>;
+  return (
+    <Rows title={t("assistants.title")}>
+      {content}
+      <Row>
+        <Note>{t("assistants.connectDetail")}</Note>
+      </Row>
+      <CopyAddressRow />
+      <LinkRow
+        label={t(assistantsGuide.label)}
+        onPress={() => void Linking.openURL(new URL(assistantsGuide.path, siteOrigin).href)}
+      />
+    </Rows>
+  );
+}
+
+function CopyAddressRow() {
+  const { t } = useLanguage();
+  const address = useTastikClient().mcpUrl;
+  const [copied, setCopied] = useState(false);
+  const label = t(copied ? "assistants.copied" : "assistants.copyAddress");
+
+  function copy() {
+    copyText(address)
+      .then(() => setCopied(true))
+      .catch(() => undefined);
+  }
+
+  return (
+    <Row label={label} onPress={copy}>
+      <View className="flex-1 gap-0.5 py-2">
+        <Text>{label}</Text>
+        <Text variant="quiet" selectable>
+          {address}
+        </Text>
+      </View>
+      <View className="w-[18px]">
+        {copied ? <Icon name="check" size={18} tone="brand" /> : null}
+      </View>
+    </Row>
+  );
 }
 
 function Note({ children }: { children: string }) {

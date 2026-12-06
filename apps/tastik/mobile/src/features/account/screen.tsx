@@ -9,8 +9,9 @@ import {
   useTurnOffTwoFactor,
 } from "@tastik/client";
 import { siteOrigin, sitePath, type SitePage } from "@tastik/i18n/site";
+import { useRouter } from "expo-router";
 import { Linking } from "react-native";
-import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
+import { InfoRow, LinkRow, Rows, useLanguage } from "../../ui/index.ts";
 import { writeReviewUrl } from "../../store-listing.ts";
 import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -21,6 +22,39 @@ import { useAccountScreenProduct } from "./product.ts";
 function useOpenSitePage() {
   const { locale } = useLanguage();
   return (page: SitePage) => void Linking.openURL(new URL(sitePath(locale, page), siteOrigin).href);
+}
+
+function SubscriptionSection({
+  subscription,
+}: {
+  subscription: ReturnType<typeof useManageSubscription>;
+}) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  if (subscription.active === undefined) return null;
+  let row;
+  if (!subscription.active) {
+    row = (
+      <LinkRow
+        label={t("paywall.subscribe")}
+        detail={subscription.status}
+        onPress={() => router.push("/subscribe")}
+      />
+    );
+  } else if (subscription.open) {
+    row = (
+      <LinkRow
+        label={subscription.label}
+        detail={subscription.status}
+        onPress={subscription.open}
+      />
+    );
+  } else if (subscription.status) {
+    row = <InfoRow label={subscription.status} />;
+  } else {
+    return null;
+  }
+  return <Rows title={t("account.subscription")}>{row}</Rows>;
 }
 
 function HelpSections() {
@@ -41,7 +75,6 @@ function HelpSections() {
 }
 
 export function AccountScreen() {
-  const { t } = useLanguage();
   const subscription = useManageSubscription();
   const { devTools } = useIntegrations();
   return (
@@ -57,11 +90,7 @@ export function AccountScreen() {
       profile={<NameRow />}
       settings={
         <>
-          {subscription.open ? (
-            <Rows title={t("account.subscription")}>
-              <LinkRow label={subscription.label} onPress={subscription.open} />
-            </Rows>
-          ) : null}
+          <SubscriptionSection subscription={subscription} />
           <ConnectedAssistants />
         </>
       }
