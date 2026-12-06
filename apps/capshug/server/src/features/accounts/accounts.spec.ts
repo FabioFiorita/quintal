@@ -35,10 +35,6 @@ async function signUp(headers: Record<string, string> = {}) {
   return response.headers.get("set-auth-token") ?? "";
 }
 
-function tokenFrom(link: string) {
-  return new URL(link).pathname.split("/").at(-1) ?? "";
-}
-
 test("signing up opens a session for the new account", async () => {
   const token = await signUp();
   expect(token).not.toBe("");
@@ -95,6 +91,7 @@ test.each([
     expect(page).toContain(`<h1>${title}</h1>`);
     expect(page).toContain(`<p>${lead}</p>`);
     expect(page).toContain("--accent: #6d3be6;");
+    expect(page).toContain("--mark: #bba4ff;");
     const session = await server.fetch(`${testOrigin}/api/auth/get-session`, {
       headers: signedIn(token),
     });
@@ -124,30 +121,79 @@ test.each([
   },
 );
 
+async function requestReset(language: string) {
+  await signUp();
+  const requested = await post(
+    "/request-password-reset",
+    { email: ana.email, redirectTo: "/reset-password" },
+    { "accept-language": language },
+  );
+  expect(requested.status).toBe(200);
+  return server.lastEmail(ana.email, "reset_password");
+}
+
+async function openResetLink(link: string, language: string) {
+  const opened = await server.fetch(link, { redirect: "manual" });
+  expect(opened.status).toBe(302);
+  const landing = new URL(opened.headers.get("location") ?? "", testOrigin);
+  expect(landing.pathname).toBe("/reset-password");
+  const page = await server.fetch(landing, { headers: { "accept-language": language } });
+  expect(page.status).toBe(200);
+  expect(page.headers.get("content-type")).toBe("text/html; charset=utf-8");
+  return { landing, html: await page.text() };
+}
+
+function resetFromPage(token: string, newPassword: string) {
+  return server.fetch(`${testOrigin}/api/auth/reset-password`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: testOrigin },
+    body: JSON.stringify({ newPassword, token }),
+  });
+}
+
 test.each([
-  { language: "en", locale: "en" },
-  { language: "pt-BR", locale: "pt-BR" },
+  { language: "en", locale: "en", title: "Set a new password", label: "New password" },
+  { language: "pt-BR", locale: "pt-BR", title: "Criar uma senha nova", label: "Senha nova" },
 ])(
-  "a reset link from the $language email sets a new password and retires the old one",
-  async ({ language, locale }) => {
-    await signUp();
-    const requested = await post(
-      "/request-password-reset",
-      { email: ana.email, redirectTo: "/reset-password" },
-      { "accept-language": language },
-    );
-    expect(requested.status).toBe(200);
-    const email = server.lastEmail(ana.email, "reset_password");
+  "the $language reset email opens Capshug's page, which sets a new password and retires the old one",
+  async ({ language, locale, title, label }) => {
+    const email = await requestReset(language);
     expect(email?.locale).toBe(locale);
+    const { landing, html } = await openResetLink(email?.link ?? "", language);
+    expect(html).toContain(`<html lang="${locale}"`);
+    expect(html).toContain(`<h1>${title}</h1>`);
+    expect(html).toContain(`<label for="password">${label}</label>`);
+    expect(html).toContain("--accent: #6d3be6;");
+    expect(html).toContain("--mark: #bba4ff;");
+    expect(html).not.toContain(landing.searchParams.get("token") ?? "missing");
 
     const newPassword = "a brand new password";
-    const reset = await post("/reset-password", {
-      token: tokenFrom(email?.link ?? ""),
-      newPassword,
-    });
+    const reset = await resetFromPage(landing.searchParams.get("token") ?? "", newPassword);
     expect(reset.status).toBe(200);
     expect((await post("/sign-in/email", ana)).status).toBe(401);
     expect((await post("/sign-in/email", { ...ana, password: newPassword })).status).toBe(200);
+
+    const reused = await resetFromPage(landing.searchParams.get("token") ?? "", "yet another one");
+    expect(reused.status).toBe(400);
+    expect(await reused.json()).toMatchObject({ code: "INVALID_TOKEN" });
+  },
+);
+
+test.each([
+  { language: "en", title: "This link has expired" },
+  { language: "pt-BR", title: "Este link expirou" },
+])(
+  "a broken reset link says in $language to ask Capshug for a new one",
+  async ({ language, title }) => {
+    const email = await requestReset(language);
+    const { landing, html } = await openResetLink(
+      `${email?.link.replace(/\/reset-password\/[^?]+/, "/reset-password/not-a-token")}`,
+      language,
+    );
+    expect(landing.searchParams.get("error")).toBe("INVALID_TOKEN");
+    expect(html).toContain(`<title>${title} · Capshug</title>`);
+    expect(html).not.toContain("<form");
+    expect((await post("/sign-in/email", ana)).status).toBe(200);
   },
 );
 

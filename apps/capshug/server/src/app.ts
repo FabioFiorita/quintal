@@ -7,6 +7,7 @@ import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contrac
 import {
   appleAppSiteAssociationRoute,
   authRoute,
+  resetPasswordRoute,
   type AuthDependencies,
 } from "@quintal/auth/server";
 import {
@@ -15,6 +16,7 @@ import {
   SubscriptionsError,
   subscriptionStatus,
 } from "@quintal/subscriptions/server";
+import { capshugResetPassword } from "./features/accounts/email.ts";
 import { listAchievementsRoute } from "./features/achievements/routes/list-achievements.ts";
 import { deleteDosesRoute } from "./features/doses/routes/delete-doses.ts";
 import { editDoseRoute } from "./features/doses/routes/edit-dose.ts";
@@ -55,10 +57,9 @@ import { getReportPdfRoute } from "./features/reports/routes/get-report-pdf.ts";
 import { getReportRoute } from "./features/reports/routes/get-report.ts";
 
 export function createApp() {
-  const site = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>().route(
-    "/",
-    appleAppSiteAssociationRoute({ appIds: appleAppIds }),
-  );
+  const site = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>()
+    .route("/", appleAppSiteAssociationRoute({ appIds: appleAppIds }))
+    .route("/", resetPasswordRoute(capshugResetPassword));
   const app = site.basePath("/api");
   app.use(
     cors({
