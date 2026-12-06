@@ -52,9 +52,12 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ACC-13 Verify the email address
 
-- Does: A password account verifies its email through an emailed link. Until then it can't invite people or be invited. Apple and Google addresses count as verified.
+- Does: A password account verifies its email through an emailed link. Until then it stops on Check your email, before onboarding, the paywall and the lists, where it can send the link again or sign out to use a different email; it can't invite people or be invited. Apple and Google addresses count as verified and never see it.
 - Surfaces: web, ios, desktop, server
 - Check: server: an unverified account inviting someone → `email_not_verified`; after the link → the invite succeeds.
+  - web: `sign-up/screen.spec.tsx`: sign up → Check your email; `/welcome`, `/subscribe`, `/` and `/account` stay on it; after the link → the app; resend; use a different email.
+  - desktop: `window.spec.ts`: a new account stops on Check your email in the window.
+  - phone: `paywall/entry.spec.ts` opens `/verify-email` first; `verify-email/screen.spec.tsx`.
 
 ### ACC-14 Two-factor sign-in
 

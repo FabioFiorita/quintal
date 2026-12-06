@@ -38,6 +38,10 @@ export const tastik: WebApp = {
           ];
         },
       ),
+      "confirm-email": command("confirm-email <email>", 1, ([email]) => [
+        "eval",
+        `window.__tastikConfirmEmail?.(${JSON.stringify(email)}).then(() => "confirmed") ?? "Start without --server to confirm with the local client, or open the email-link with --server."`,
+      ]),
       "authenticator-code": command("authenticator-code", 0, () => [
         "eval",
         `fetch("/__verify/authenticator-code").then((answer) => answer.ok ? answer.json() : "Start with --server to read a code, or use 123456 with the local client.")`,

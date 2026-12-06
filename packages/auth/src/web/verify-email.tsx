@@ -1,0 +1,63 @@
+import { Button } from "@quintal/ui/shadcn/button";
+import { Card, CardContent } from "@quintal/ui/shadcn/card";
+import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import { useVerifyEmail, type SessionCheck } from "../client/verify-email.ts";
+import type { AccountPages } from "./pages.ts";
+import { FormProblem } from "./problem.tsx";
+
+export interface VerifyEmailScreenProps {
+  pages: Pick<AccountPages, "product" | "Page">;
+  session: SessionCheck;
+  resendVerification: AccountMutation<void>;
+  signOut: AccountMutation<void>;
+  onSignedOut: () => void;
+}
+
+export function VerifyEmailScreen({
+  pages: { product, Page },
+  session,
+  resendVerification,
+  signOut,
+  onSignedOut,
+}: VerifyEmailScreenProps) {
+  const t = wordsFor(product);
+  const { email, notice, checking, resending, check, resend } = useVerifyEmail(
+    product,
+    session,
+    resendVerification,
+  );
+
+  return (
+    <Page title={t("verifyEmail.title")}>
+      <Card>
+        <CardContent className="grid gap-4">
+          <p className="text-muted-foreground">{t("verifyEmail.lead", { email })}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="lg" type="button" disabled={checking} onClick={check}>
+              {t("verifyEmail.check")}
+            </Button>
+            <Button size="lg" variant="outline" type="button" disabled={resending} onClick={resend}>
+              {t("verifyEmail.resend")}
+            </Button>
+          </div>
+          {notice?.kind === "notYet" || notice?.kind === "resent" ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {t(notice.kind === "notYet" ? "verifyEmail.notYet" : "verifyEmail.resent")}
+            </p>
+          ) : (
+            <FormProblem message={notice?.message} />
+          )}
+        </CardContent>
+      </Card>
+      <Button
+        variant="link"
+        type="button"
+        className="w-fit"
+        disabled={signOut.isPending}
+        onClick={() => signOut.mutate(undefined, { onSettled: onSignedOut })}
+      >
+        {t("verifyEmail.useOther")}
+      </Button>
+    </Page>
+  );
+}

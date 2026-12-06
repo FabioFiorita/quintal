@@ -54,10 +54,11 @@ listenForReminders({
   reporting: integrations.reporting,
 });
 
-function useEntry(signedIn: boolean, onboarded: boolean) {
-  const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: signedIn });
+function useEntry(signedIn: boolean, verified: boolean, onboarded: boolean) {
+  const ready = signedIn && verified;
+  const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: ready });
   const lapsed = subscription.data?.active === false;
-  const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: signedIn && lapsed });
+  const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: ready && lapsed });
   const checking =
     (subscription.isPending && subscription.fetchStatus === "fetching") ||
     (lapsed && medicines.isPending && medicines.fetchStatus === "fetching");
@@ -65,6 +66,7 @@ function useEntry(signedIn: boolean, onboarded: boolean) {
     checking,
     ...entry({
       signedIn,
+      verified,
       subscription: subscription.data,
       medicineCount: medicines.data?.length,
       onboarded,
@@ -79,7 +81,12 @@ function Navigator() {
   const { analytics } = useIntegrations();
   const session = useSession();
   const signedIn = session.data != null;
-  const { checking, lapsed, newcomer, reads, firstScreen } = useEntry(signedIn, onboarded);
+  const verified = session.data?.account.emailVerified === true;
+  const { checking, confirmsEmail, ready, lapsed, newcomer, reads, firstScreen } = useEntry(
+    signedIn,
+    verified,
+    onboarded,
+  );
   const screenOptions = useStackOptions({ headingFont });
   if (session.isPending || checking) return <Loading label={t("app.title")} />;
   if (session.isError) {
@@ -98,6 +105,13 @@ function Navigator() {
           name="sign-in"
           options={{ title: t("signIn.title") }}
           listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
+        />
+      </Stack.Protected>
+      <Stack.Protected guard={confirmsEmail} redirectTo={firstScreen}>
+        <Stack.Screen
+          name="verify-email"
+          options={{ title: t("verifyEmail.title") }}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "verify-email", locale }) }}
         />
       </Stack.Protected>
       <Stack.Protected guard={newcomer && !onboarded} redirectTo={firstScreen}>
@@ -189,7 +203,7 @@ function Navigator() {
           listeners={{ focus: () => analytics.screenViewed({ screen: "edit-refill", locale }) }}
         />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn} redirectTo="/sign-in">
+      <Stack.Protected guard={ready} redirectTo={firstScreen}>
         <Stack.Screen
           name="account"
           options={{ title: t("account.title"), presentation: "modal", headerLargeTitle: false }}

@@ -14,7 +14,6 @@ describe("account on the phone", () => {
   test("signs out after asking, and keeps the account", async () => {
     const { client } = await showAccount();
     await expect.element(page.getByText("you@example.com", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Your email is confirmed.")).toBeVisible();
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     const asked = alert("Sign out of you@example.com?");
     await expect.element(asked.getByText("Your things stay in your account.")).toBeVisible();
@@ -71,19 +70,6 @@ describe("account on the phone", () => {
     });
     await page.getByRole("button", { name: "Manage subscription" }).click();
     expect(opened).toHaveBeenCalledOnce();
-  });
-
-  test("sends the confirmation link again for an unconfirmed email", async () => {
-    await showAccount({
-      before: (client) =>
-        client.signUp({ email: "new@example.com", password: localPassword }).then(() => {}),
-    });
-    await expect
-      .element(page.getByText("Confirm your email with the link Example sent you."))
-      .toBeVisible();
-    await page.getByRole("button", { name: "Send the link again" }).click();
-    await expect.element(page.getByText("A new link is on its way.")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Send the link again" })).toBeDisabled();
   });
 
   test("turns two-step sign-in on and off with the password", async () => {

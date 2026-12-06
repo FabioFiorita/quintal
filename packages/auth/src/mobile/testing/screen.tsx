@@ -1,6 +1,8 @@
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { QueryClient, QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { Text } from "react-native";
+import type { AccountOperation } from "../../client/account.ts";
 import { localAccount, type LocalAccountOptions } from "../../client/adapters/local.ts";
 import {
   confirmTwoFactorMutationOptions,
@@ -19,6 +21,7 @@ import {
 } from "../../client/index.ts";
 import { AccountScreen, type AccountScreenProps } from "../account.tsx";
 import { SignInScreen, type SignInScreenProps, type SocialSignIn } from "../sign-in.tsx";
+import { VerifyEmailScreen } from "../verify-email.tsx";
 import {
   exampleAccount,
   exampleProduct,
@@ -72,7 +75,6 @@ function ExampleAccount({
     <AccountScreen
       product={exampleProduct<AccountScreenKey>(locale)}
       session={useQuery(sessionQueryOptions(client, scope)).data}
-      resendVerification={useMutation(resendVerificationMutationOptions(client))}
       signOut={useMutation(signOutMutationOptions(client, scope))}
       signOutEverywhere={useMutation(signOutEverywhereMutationOptions(client, scope))}
       deleteAccount={useMutation(deleteAccountMutationOptions(client, scope))}
@@ -80,6 +82,22 @@ function ExampleAccount({
       confirmTwoFactor={useMutation(confirmTwoFactorMutationOptions(client, scope))}
       turnOffTwoFactor={useMutation(turnOffTwoFactorMutationOptions(client, scope))}
       {...slots}
+    />
+  );
+}
+
+function ExampleVerifyEmail({ client, locale }: { client: LocalClient; locale: ExampleLocale }) {
+  const session = useQuery(sessionQueryOptions(client, scope));
+  const resendVerification = useMutation(resendVerificationMutationOptions(client));
+  const signOut = useMutation(signOutMutationOptions(client, scope));
+  if (session.data === null) return <Text>Signed out</Text>;
+  if (session.data?.account.emailVerified) return <Text>Signed in</Text>;
+  return (
+    <VerifyEmailScreen
+      product={exampleProduct<AccountScreenKey>(locale)}
+      session={session}
+      resendVerification={resendVerification}
+      signOut={signOut}
     />
   );
 }
@@ -93,13 +111,19 @@ export function useAccountTestScreen() {
   const { render } = useScreenRoot();
 
   async function start({ locale, before, ...options }: ShowOptions, signedOut: boolean) {
-    const account = localAccount({ ...options, signedIn: true }, exampleAccount, async () => {});
+    const failures = new Map<AccountOperation, Error>();
+    const account = localAccount({ ...options, signedIn: true }, exampleAccount, async (op) => {
+      const failure = failures.get(op);
+      failures.delete(op);
+      if (failure) throw failure;
+    });
+    const failNext = (operation: AccountOperation, error: Error) => failures.set(operation, error);
     await before?.(account.methods);
     if (signedOut) await account.methods.signOut();
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const show = (screen: ReactNode) =>
       render(<QueryClientProvider client={queryClient}>{screen}</QueryClientProvider>);
-    return { account, client: account.methods, locale: locale ?? "en", show };
+    return { account, client: account.methods, locale: locale ?? "en", show, failNext };
   }
 
   async function showSignIn(
@@ -138,5 +162,11 @@ export function useAccountTestScreen() {
     return { account, client };
   }
 
-  return { showSignIn, showAccount };
+  async function showVerifyEmail(options: ShowOptions = {}) {
+    const { account, client, locale, show, failNext } = await start(options, false);
+    show(<ExampleVerifyEmail client={client} locale={locale} />);
+    return { account, client, failNext };
+  }
+
+  return { showSignIn, showAccount, showVerifyEmail };
 }

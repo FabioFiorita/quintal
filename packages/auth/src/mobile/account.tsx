@@ -14,7 +14,6 @@ import type { AccountScreenProduct } from "./wording.ts";
 export interface AccountScreenProps {
   product: AccountScreenProduct;
   session: Session | null | undefined;
-  resendVerification: AccountMutation<void>;
   signOut: AccountMutation<void>;
   signOutEverywhere: AccountMutation<void>;
   deleteAccount: AccountMutation<void>;
@@ -30,7 +29,6 @@ export interface AccountScreenProps {
 export function AccountScreen({
   product,
   session,
-  resendVerification,
   signOut,
   signOutEverywhere,
   deleteAccount,
@@ -45,7 +43,6 @@ export function AccountScreen({
   const t = wordsFor(product);
   const [problem, setProblem] = useState<string>();
   const email = session?.account.email ?? "";
-  const verified = session?.account.emailVerified ?? false;
   const onError = (error: unknown) => setProblem(product.failure(error).message);
 
   function confirmSignOut() {
@@ -94,19 +91,6 @@ export function AccountScreen({
         <Text variant="quiet">{t("account.signedInAs")}</Text>
         <Text selectable>{email}</Text>
       </View>
-      <Text variant="quiet">{verified ? t("account.verified") : t("account.unverified")}</Text>
-      {verified ? null : (
-        <Button
-          kind="secondary"
-          label={t("account.resend")}
-          onPress={() => {
-            setProblem(undefined);
-            resendVerification.mutate(undefined, { onError });
-          }}
-          disabled={resendVerification.isPending || resendVerification.isSuccess}
-        />
-      )}
-      {resendVerification.isSuccess ? <Text>{t("account.resent")}</Text> : null}
       <Text variant="heading">{t("twoStep.title")}</Text>
       <TwoStepSignIn
         product={product}

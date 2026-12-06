@@ -1,4 +1,8 @@
-import type { AccountScreenValues, ScreenProduct } from "../client/screen-product.ts";
+import type {
+  AccountScreenValues,
+  ScreenProduct,
+  VerifyEmailKey,
+} from "../client/screen-product.ts";
 
 export type WebAccountScreenKey =
   | "forgot.back"
@@ -28,7 +32,8 @@ export type WebAccountScreenKey =
   | "twoStep.code"
   | "twoStep.codeLead"
   | "twoStep.continue"
-  | "twoStep.title";
+  | "twoStep.title"
+  | VerifyEmailKey;
 
 export type TranslateWebAccountScreen = (
   key: WebAccountScreenKey,

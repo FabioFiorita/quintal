@@ -5,6 +5,7 @@ import { z } from "zod";
 
 export const screens = [
   "sign-in",
+  "verify-email",
   "onboarding",
   "paywall",
   "today",
