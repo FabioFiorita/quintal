@@ -18,14 +18,18 @@ import { capshugDevTools } from "./development-tools.ts";
 import type { FirstRun } from "./integrations/first-run/first-run.ts";
 import { createLocalNotifications } from "./integrations/notifications/local.ts";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
-import { createLocalPurchases } from "./integrations/purchases/local.tsx";
+import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
+import { localPaywallLabels } from "./integrations/purchases/local.ts";
 import type { Integrations } from "./integrations/startup.ts";
 import { deviceTimeZone } from "./server.ts";
 
 let localClient: LocalCapshugClient | undefined;
 
 export function developmentPurchases(locale: Locale) {
-  return createLocalPurchases({ locale, onBought: () => localClient?.subscribe() }).purchases;
+  return createLocalPurchases({
+    labels: localPaywallLabels(locale),
+    onBought: () => localClient?.subscribe(),
+  }).purchases;
 }
 
 export function developmentDevTools(firstRun: FirstRun) {

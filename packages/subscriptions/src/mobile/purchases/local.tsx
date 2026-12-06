@@ -1,27 +1,31 @@
-import type { PurchasesUserId } from "@tastik/client";
-import { pricing, translator, type Locale } from "@tastik/i18n";
 import { Pressable, Text, View } from "react-native";
-import type { PaywallEvents, PlanChoice, Purchases } from "./plans.ts";
+import type { PurchasesUserId } from "../../client/purchases-user.ts";
+import type { PaywallEvents, PlanChoice, Purchases } from "./purchases.ts";
 
 export type LocalOutcome = "bought" | "cancelled" | "failed";
 
+/** The product's words for the stand-in paywall: each plan with its price, and restore. */
+export interface LocalPaywallLabels {
+  yearly: string;
+  monthly: string;
+  restore: string;
+}
+
 export function createLocalPurchases({
-  locale,
+  labels,
   onBought,
 }: {
-  locale: Locale;
+  labels: LocalPaywallLabels;
   onBought?: () => void;
 }) {
-  const t = translator(locale);
-  const { yearly, monthly } = pricing(locale);
   const bought: { user: PurchasesUserId; period: PlanChoice["period"] }[] = [];
   let user: PurchasesUserId | undefined;
   let next: LocalOutcome | undefined;
   let restorable = false;
 
   const plans = [
-    { period: "yearly", freeTrial: true, label: t("paywall.yearlyTrial", { price: yearly }) },
-    { period: "monthly", freeTrial: false, label: t("paywall.monthly", { price: monthly }) },
+    { period: "yearly", freeTrial: true, label: labels.yearly },
+    { period: "monthly", freeTrial: false, label: labels.monthly },
   ] as const;
 
   function buy(plan: PlanChoice, events: PaywallEvents) {
@@ -57,11 +61,11 @@ export function createLocalPurchases({
         ))}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t("paywall.restore")}
+          accessibilityLabel={labels.restore}
           onPress={() => restore(events)}
           className="min-h-11 items-center justify-center"
         >
-          <Text className="font-sans text-muted-foreground">{t("paywall.restore")}</Text>
+          <Text className="font-sans text-muted-foreground">{labels.restore}</Text>
         </Pressable>
       </View>
     );

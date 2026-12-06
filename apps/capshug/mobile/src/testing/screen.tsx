@@ -35,7 +35,8 @@ import {
 } from "../integrations/notifications/local.ts";
 import { createLocalPhotos } from "../integrations/photo-picker/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
-import { createLocalPurchases } from "../integrations/purchases/local.tsx";
+import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
+import { localPaywallLabels } from "../integrations/purchases/local.ts";
 import { startReviewPrompt } from "../integrations/review/prompt.ts";
 import { createLocalSharing } from "../integrations/share/local.ts";
 import { LanguageProvider } from "../ui/index.ts";
@@ -76,7 +77,10 @@ export function useTestScreen() {
     const speech = createLocalSpeech(speechOptions);
     const photos = createLocalPhotos();
     const sharing = createLocalSharing();
-    const purchases = createLocalPurchases({ locale, onBought: client.subscribe });
+    const purchases = createLocalPurchases({
+      labels: localPaywallLabels(locale),
+      onBought: client.subscribe,
+    });
     const firstRun = createLocalFirstRun({ onboarded });
     const deviceAiChoice = aiChoiceOnDevice(memoryStorage());
     if (aiChoice.consented) await deviceAiChoice.allow();

@@ -1,5 +1,5 @@
 import { tastikOnboarding } from "@tastik/client";
-import { describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
@@ -84,6 +84,14 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const radio = (name: string) => page.getByRole("radio", { name, exact: true });
 
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   test.each(["en", "pt-BR"] as const)(
     "in %s, a new account walks from the promise to the paywall and the funnel never sees an answer",
     async (locale) => {
@@ -119,6 +127,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
 
       await expect.element(heading()).toHaveTextContent(w.settingUp);
       await expect.element(button(w.continue)).not.toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(2400);
       for (const line of w.lines) await expect.element(page.getByText(line)).toBeVisible();
       await button(w.continue).click();
 
@@ -135,6 +144,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await radio(w.justMe).click();
       await button(w.continue).click();
       await expect.element(heading()).toHaveTextContent(w.settingUp);
+      await vi.advanceTimersByTimeAsync(2400);
       await button(w.continue).click();
       await expect.element(page.getByText(w.just_me_line)).toBeVisible();
       await button(w.continue).click();
@@ -182,6 +192,8 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     await button("Continue").click();
     await radio("With a partner or family").click();
     await button("Continue").click();
+    await expect.element(heading()).toHaveTextContent("Setting up your first list");
+    await vi.advanceTimersByTimeAsync(2400);
     await button("Continue").click();
     await expect.element(page.getByText("Trip packing")).toBeVisible();
     await expect.element(page.getByText("Passport")).toBeVisible();

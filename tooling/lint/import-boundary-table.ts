@@ -114,11 +114,19 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/{web,mobile}/src/integrations/purchases/revenuecat.ts" },
+    unless: { files: "apps/*/web/src/integrations/purchases/revenuecat.ts" },
     mode: "deny",
-    modules: /^(?:@revenuecat\/purchases-js|react-native-purchases(?:-ui)?)(?:\/|$)/,
+    modules: /^@revenuecat\/purchases-js(?:\/|$)/,
     message:
-      "Only src/integrations/purchases/revenuecat.ts imports a RevenueCat SDK, and it only sells. Screens read whether the account is subscribed from the product client (useSubscription), so the server stays the one answer.",
+      "Only the web app's src/integrations/purchases/revenuecat.ts imports RevenueCat's web SDK, and it only sells. Screens read whether the account is subscribed from the product client (useSubscription), so the server stays the one answer.",
+  },
+  {
+    files: "**/*",
+    unless: { files: "packages/subscriptions/src/mobile/purchases/revenuecat{,.spec}.ts" },
+    mode: "deny",
+    modules: /^react-native-purchases(?:-ui)?(?:\/|$)/,
+    message:
+      "Only packages/subscriptions/src/mobile/purchases/revenuecat.ts imports RevenueCat's phone SDK, so both phone apps sell the same way, and it only sells. A phone app creates it with createRevenueCatPurchases from @quintal/subscriptions/mobile/purchases/revenuecat; screens read whether the account is subscribed from the product client (useSubscription), so the server stays the one answer.",
   },
   {
     files: "**/*",

@@ -2,13 +2,7 @@ import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/exp
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import SubscribeRoute from "../../app/subscribe.tsx";
-import { createLocalPurchases } from "../../integrations/purchases/local.tsx";
-import { testPurchases } from "../../integrations/purchases/testing.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
-
-describe("local purchases", () => {
-  testPurchases(() => createLocalPurchases({ locale: "en" }).purchases);
-});
 
 const funnel = (entries: readonly { event: string }[]) =>
   entries.filter(({ event }) => event !== "screen_viewed");

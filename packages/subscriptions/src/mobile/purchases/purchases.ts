@@ -1,5 +1,6 @@
-import type { PurchasesUserId } from "@tastik/client";
 import type { ComponentType } from "react";
+import type { PurchasesUserId } from "../../client/purchases-user.ts";
+import type { StorePaywallEvents } from "../store-paywall.tsx";
 
 export type PlanPeriod = "yearly" | "monthly";
 
@@ -8,13 +9,7 @@ export interface PlanChoice {
   freeTrial: boolean;
 }
 
-export interface PaywallEvents {
-  onPurchaseStarted: (plan: PlanChoice) => void;
-  onPurchaseCompleted: (plan: PlanChoice) => void;
-  onPurchaseFailed: () => void;
-  onRestoreCompleted: () => void;
-  onRestoreFailed: () => void;
-}
+export type PaywallEvents = StorePaywallEvents<PlanChoice>;
 
 export interface Purchases {
   logIn(user: PurchasesUserId): Promise<void>;

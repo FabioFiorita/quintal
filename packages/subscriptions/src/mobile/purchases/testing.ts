@@ -1,6 +1,6 @@
-import { purchasesUserId } from "@tastik/client";
+import { purchasesUserId } from "../../client/purchases-user.ts";
 import { expect, test } from "vitest";
-import type { Purchases } from "./plans.ts";
+import type { Purchases } from "./purchases.ts";
 
 export const accountOne = purchasesUserId({
   account: { id: "account-one" },

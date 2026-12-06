@@ -1,17 +1,18 @@
+import { UnexpectedErrorScreen as SharedScreen } from "@quintal/integrations/mobile/unexpected-error";
 import type { ErrorBoundaryProps } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { ErrorState, useLanguage, useReportOnce } from "../../ui/index.ts";
+import { useLanguage } from "../../ui/index.ts";
 
-export function UnexpectedErrorScreen({ error, retry }: ErrorBoundaryProps) {
+export function UnexpectedErrorScreen(props: ErrorBoundaryProps) {
   const { t } = useLanguage();
   const { reporting, errorDetail } = useIntegrations();
-  useReportOnce(error, (value) => reporting.report(value, { where: "screen", fatal: false }));
   return (
-    <ErrorState
+    <SharedScreen
+      {...props}
+      reporting={reporting}
+      errorDetail={errorDetail}
       title={t("app.unexpectedError")}
-      detail={errorDetail?.(error)}
       retryLabel={t("app.retry")}
-      onRetry={() => void retry()}
     />
   );
 }

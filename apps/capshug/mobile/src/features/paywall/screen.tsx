@@ -1,8 +1,7 @@
 import { purchasesUserId, useRefreshSubscription, useSession } from "@capshug/client";
-import { StorePaywall, type PaywallText } from "@quintal/subscriptions/mobile";
+import { StorePaywall, type PaywallText, type PlanChoice } from "@quintal/subscriptions/mobile";
 import { Stack, useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import type { PlanChoice } from "../../integrations/purchases/plans.ts";
 import { ErrorState, Loading, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../account/problems.ts";
 import { AccountButton } from "../account/tab-header.tsx";

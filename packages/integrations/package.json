@@ -18,17 +18,20 @@
     "./speech/local": "./src/speech/local.ts",
     "./speech/mobile": "./src/speech/mobile.ts",
     "./speech/web": "./src/speech/web.ts",
-    "./testing": "./src/testing/index.ts"
+    "./testing": "./src/testing/index.ts",
+    "./mobile/unexpected-error": "./src/mobile/unexpected-error.tsx"
   },
   "scripts": {
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run && vitest run -c vitest.browser.config.ts"
   },
   "dependencies": {
+    "@quintal/ui": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@quintal/mobile-testing": "workspace:*",
+    "@rolldown/plugin-babel": "catalog:",
     "@types/react": "catalog:",
     "expo": "catalog:",
     "expo-speech-recognition": "catalog:",

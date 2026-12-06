@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { PaywallEvents, Purchases } from "./plans.ts";
+import type { PaywallEvents, Purchases } from "./purchases.ts";
 import { createRevenueCatPurchases } from "./revenuecat.ts";
 import { accountOne, accountTwo, testPurchases } from "./testing.ts";
 
@@ -126,7 +126,7 @@ describe("RevenueCat purchases on the phone", () => {
     ]);
   });
 
-  test("reports restores, and leaves out plans Tastik doesn't sell", () => {
+  test("reports restores, and leaves out plans other than yearly and monthly", () => {
     const { seen, events } = recorder();
     const paywall = storePaywall(testStore().Paywall, events);
     paywall.onPurchaseStarted({

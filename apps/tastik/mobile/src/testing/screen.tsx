@@ -30,7 +30,8 @@ import { createAnalytics } from "../integrations/analytics/events.ts";
 import { createLocalFiles } from "../integrations/files/local.ts";
 import { createLocalHaptics } from "../integrations/haptics/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
-import { createLocalPurchases } from "../integrations/purchases/local.tsx";
+import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
+import { localPaywallLabels } from "../integrations/purchases/local.ts";
 import { startReviewPrompt } from "../integrations/review/prompt.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
@@ -66,7 +67,10 @@ export function useTestScreen() {
     await before?.(client);
     if (signedOut) await client.signOut();
     const analytics = createLocalAnalytics(createAnalytics);
-    const purchases = createLocalPurchases({ locale, onBought: client.subscribe });
+    const purchases = createLocalPurchases({
+      labels: localPaywallLabels(locale),
+      onBought: client.subscribe,
+    });
     const files = createLocalFiles();
     const speech = createLocalSpeech(speechOptions);
     const onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);

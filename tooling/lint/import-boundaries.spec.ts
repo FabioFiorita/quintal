@@ -61,6 +61,10 @@ const rejected = {
     'import "react-native-purchases-ui";',
     "purchases/revenuecat.ts",
   ],
+  "mobile/src/integrations/purchases/revenuecat.ts": [
+    'import "react-native-purchases";',
+    "packages/subscriptions/src/mobile/purchases/revenuecat.ts",
+  ],
   "server/src/features/smart-add/routes/smart-add.ts": [
     'import { chat } from "@tanstack/ai";',
     "packages/ai/src/server/tanstack.ts",
@@ -392,7 +396,6 @@ const accepted = {
   "site/src/integrations/analytics/posthog.ts": 'import "posthog-js/no-external";',
   "site/src/integrations/error-reporting/posthog.ts": 'import "posthog-js/no-external";',
   "web/src/integrations/purchases/revenuecat.ts": 'import "@revenuecat/purchases-js";',
-  "mobile/src/integrations/purchases/revenuecat.ts": 'import "react-native-purchases";',
   "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
   "mobile/src/integrations/photo-picker/expo.ts": 'import "expo-image-picker";',
   "mobile/src/integrations/share/expo.ts": 'import "expo-sharing";',
@@ -578,6 +581,23 @@ test("only the shared phone store review module and its spec may import expo-sto
       "unix",
       "packages/integrations/src/review/mobile.ts",
       "packages/integrations/src/review/mobile.spec.ts",
+    ],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
+test("only the shared phone RevenueCat module and its spec may import RevenueCat's phone SDK", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [
+      oxlint,
+      "--format",
+      "unix",
+      "packages/subscriptions/src/mobile/purchases/revenuecat.ts",
+      "packages/subscriptions/src/mobile/purchases/revenuecat.spec.ts",
     ],
     { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
   );
