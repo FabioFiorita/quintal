@@ -1,10 +1,15 @@
 export { AccountScreen, type AccountScreenProps } from "./account.tsx";
 export {
+  ForgotPasswordScreen,
+  type ForgotPasswordScreenProps,
   SignInScreen,
   type SignInScreenProps,
   type SocialCredential,
   type SocialSignIn,
+  TwoStepCodeScreen,
+  type TwoStepCodeScreenProps,
 } from "./sign-in.tsx";
+export { TwoStepScreen, type TwoStepScreenProps } from "./two-step.tsx";
 export { VerifyEmailScreen, type VerifyEmailScreenProps } from "./verify-email.tsx";
 export type { SessionCheck } from "../client/verify-email.ts";
 export type {

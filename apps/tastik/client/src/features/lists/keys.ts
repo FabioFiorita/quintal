@@ -8,7 +8,7 @@ import {
   startCachedChange,
 } from "@quintal/api/client";
 import type { List, ListDetail, Lists } from "@tastik/contracts";
-import type { QueryClient, QueryKey } from "@tanstack/react-query";
+import type { Query, QueryClient, QueryKey } from "@tanstack/react-query";
 
 export const listsKey = ["tastik", "lists"] as const;
 
@@ -16,6 +16,12 @@ export const preferencesKey = ["tastik", "preferences"] as const;
 
 export function listKey(listId: string) {
   return [...listsKey, listId] as const;
+}
+
+export function openListId(queryKey: QueryKey) {
+  const [product, lists, listId] = queryKey;
+  if (queryKey.length !== 3 || product !== listsKey[0] || lists !== listsKey[1]) return undefined;
+  return typeof listId === "string" ? listId : undefined;
 }
 
 export interface CachedListChange {
@@ -244,4 +250,13 @@ export function refreshStaleLists(queryClient: QueryClient) {
   const stale = staleListsOf(queryClient);
   for (const listId of stale) refreshListNow(queryClient, listId);
   stale.clear();
+}
+
+export function reloadsUnlessChanging(queryClient: QueryClient) {
+  return ({ queryKey }: Query) => {
+    const listId = openListId(queryKey);
+    if (listChangesSending(queryClient, listId) === 0) return true;
+    if (listId !== undefined) refreshListLater(queryClient, listId);
+    return false;
+  };
 }

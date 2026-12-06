@@ -5,6 +5,7 @@ import { testAccountEmails } from "../testing/account-emails.ts";
 import { createAuth, type SocialSignInOptions } from "./auth.ts";
 import type { AccountEmail } from "./email.ts";
 import { emailConfirmedPage, type EmailConfirmedWording } from "./email-confirmed.ts";
+import type { ResetPasswordWording } from "./reset-password.ts";
 import type { AuthDependencies } from "./routes/auth.ts";
 import { authTestApp } from "./routes/testing.ts";
 import { accountStore } from "./store.ts";
@@ -38,6 +39,31 @@ export const exampleEmailConfirmedWording = {
     "emailExpired.lead": "Volte para o Example e peça um novo.",
   },
 } satisfies Record<AccountEmail["locale"], Record<EmailConfirmedWording, string>>;
+
+export const exampleResetPasswordWording = {
+  en: {
+    "resetPage.title": "Set a new password",
+    "resetPage.password": "New password",
+    "resetPage.hint": "At least 8 characters.",
+    "resetPage.submit": "Save",
+    "resetPage.failed": "Something went wrong. Try again.",
+    "resetPage.doneTitle": "Password updated",
+    "resetPage.doneLead": "You can now sign in to Example.",
+    "emailExpired.title": exampleEmailConfirmedWording.en["emailExpired.title"],
+    "emailExpired.lead": exampleEmailConfirmedWording.en["emailExpired.lead"],
+  },
+  "pt-BR": {
+    "resetPage.title": "Criar uma senha nova",
+    "resetPage.password": "Senha nova",
+    "resetPage.hint": "Pelo menos 8 caracteres.",
+    "resetPage.submit": "Salvar",
+    "resetPage.failed": "Algo deu errado. Tente de novo.",
+    "resetPage.doneTitle": "Senha atualizada",
+    "resetPage.doneLead": "Agora você já pode entrar no Example.",
+    "emailExpired.title": exampleEmailConfirmedWording["pt-BR"]["emailExpired.title"],
+    "emailExpired.lead": exampleEmailConfirmedWording["pt-BR"]["emailExpired.lead"],
+  },
+} satisfies Record<AccountEmail["locale"], Record<ResetPasswordWording, string>>;
 
 function authTables() {
   const tables = fileURLToPath(new URL("./tables.ts", import.meta.url));

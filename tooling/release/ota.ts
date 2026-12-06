@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import {
   phoneApps,
   previewEnvProblems,
+  productionEnvProblems,
   readEasJson,
   type EasJson,
   type PhoneApp,
@@ -73,7 +74,12 @@ export function updateEnv(
       ],
     };
   const env = { ...shell, ...profile.env, NODE_ENV: "production" };
-  const problems = options.channel === "preview" ? previewEnvProblems(options.app, env) : [];
+  const problems =
+    options.channel === "preview"
+      ? previewEnvProblems(options.app, env)
+      : options.channel === "production"
+        ? productionEnvProblems(options.app, env)
+        : [];
   if (profile.channel !== options.channel)
     problems.push(
       `The ${options.channel} profile in apps/${options.app}/mobile/eas.json listens on channel ${profile.channel ?? "(none)"}; set its channel to ${options.channel}.`,

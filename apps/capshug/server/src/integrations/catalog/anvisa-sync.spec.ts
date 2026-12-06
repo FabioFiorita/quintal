@@ -330,6 +330,7 @@ describe("the daily catalog cron", () => {
     expect(crons).toEqual([
       ["* * * * *", catalogSyncCron],
       ["* * * * *", catalogSyncCron],
+      ["* * * * *", catalogSyncCron],
     ]);
   });
 

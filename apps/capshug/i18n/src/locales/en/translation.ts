@@ -19,6 +19,13 @@ export default {
   "emailConfirmed.lead": "You can go back to Capshug now.",
   "emailExpired.title": "This link has expired",
   "emailExpired.lead": "Go back to Capshug and request a new one.",
+  "resetPage.title": "Set a new password",
+  "resetPage.password": "New password",
+  "resetPage.hint": "At least 8 characters.",
+  "resetPage.submit": "Save",
+  "resetPage.failed": "Something went wrong. Try again.",
+  "resetPage.doneTitle": "Password updated",
+  "resetPage.doneLead": "You can now sign in to Capshug.",
   "app.title": "Capshug",
   "app.retry": "Try again",
   "app.unexpectedError": "Something went wrong.",
@@ -29,7 +36,6 @@ export default {
   "error.notSignedIn": "You were signed out. Sign in again.",
   "account.title": "Account",
   "account.cancel": "Cancel",
-  "account.close": "Close",
   "twoStep.statusOn": "On",
   "twoStep.statusOff": "Off",
   "account.security": "Security",
@@ -47,7 +53,6 @@ export default {
   "deleteAccount.confirm": "Delete your account?",
   "deleteAccount.detail":
     "Capshug deletes {{email}} and every medicine, dose and refill in it. This can't be undone.",
-  "forgot.back": "Back to sign in",
   "forgot.lead": "Capshug emails you a link to set a new password.",
   "forgot.sent": "If {{email}} has a Capshug account, a link is on its way. It works for 1 hour.",
   "forgot.submit": "Email me a link",
@@ -619,6 +624,84 @@ export default {
     "Capshug sends your photo or text to its AI provider only to fill in the medicine's details. The photo is deleted right after it's read and never used to train AI.",
   "aiNotice.privacy": "Privacy Policy",
   "aiNotice.continue": "Continue",
+  "meta.title": "Capshug: medicine reminders for iPhone and iPad",
+  "meta.description":
+    "Capshug reminds you to take each medicine on time, keeps track of every dose and tells you when to refill.",
+  "nav.home": "Capshug home",
+  "nav.language": "Português",
+  "nav.skip": "Skip to content",
+  "nav.privacy": "Privacy",
+  "nav.terms": "Terms",
+  "nav.support": "Support",
+  "nav.download": "Get the app",
+  "hero.title": "Never wonder if you already took your medicine.",
+  "hero.lead":
+    "Capshug reminds you when each dose is due, keeps track of what you took and tells you when to refill. On iPhone and iPad.",
+  "hero.download": "Download on the App Store",
+  "preview.losartan": "Losartan 50 mg",
+  "preview.metformin": "Metformin 850 mg",
+  "preview.vitamin": "Vitamin D 2,000 IU",
+  "preview.left": "{{left}} left",
+  "features.title": "How Capshug helps",
+  "features.reminders.title": "Reminders that keep coming",
+  "features.reminders.1":
+    "Each dose reminds you on every device you sign in on, and again 30 minutes later if you haven't taken it. Mark it taken or snooze it from the notification.",
+  "features.schedules.title": "Any schedule",
+  "features.schedules.1":
+    "At set times, every few hours, after the last dose or as needed. Repeat on chosen weekdays, every few days or with breaks.",
+  "features.stock.title": "Stock and refills",
+  "features.stock.1":
+    "Each medicine is a blister pack that empties as you take your doses. Capshug tells you when it's time to refill.",
+  "features.add.title": "Add by photo or voice",
+  "features.add.1":
+    "Photograph the box or the prescription, or say the medicine and schedule in your own words. Check the details, then save. You can always enter it by hand.",
+  "features.history.title": "History and reports",
+  "features.history.1":
+    "See every dose you took, late, missed or skipped, and share a PDF report with your doctor.",
+  "features.anvisa.title": "Anvisa in Brazil",
+  "features.anvisa.1":
+    "In Brazil, Capshug suggests medicine names from Anvisa's catalog as you type and opens each medicine's leaflet.",
+  "price.title": "One subscription, with everything in it.",
+  "price.cancel":
+    "Cancel anytime in your Apple Account settings. If you cancel, reminders for the medicines you saved keep coming.",
+  "price.where": "Prices in US dollars. The App Store shows the price where you live.",
+  "footer.publisher": "Made by Fábio Fiorita",
+  "footer.assistants": "For AI assistants",
+  "md.links": "Links",
+  "privacy.description": "What Capshug keeps about you, why, and what you can do about it.",
+  "privacy.ai.provider":
+    "Capshug's AI provider is Google's Gemini API. Google reads the photo or text only to answer Capshug and doesn't use it to train its models. Adding with AI is optional, and you can always enter a medicine by hand.",
+  "privacy.site.title": "This website",
+  "privacy.site.1":
+    "This website counts page views through PostHog. It records the page and its language, and for an error, the message and your browser and system. It sets no cookies and stores nothing on your device, so visits aren't linked to each other or to your account. Cloudflare serves the website.",
+  "privacy.services.2": "Google's Gemini API reads the photos and descriptions you add with AI.",
+  "terms.description": "The terms for using Capshug and this website.",
+  "terms.account.2":
+    "You can delete your account at any time in Account. That deletes every medicine, dose and refill in it. An App Store subscription keeps renewing until you cancel it.",
+  "terms.subscription.2":
+    "When a subscription ends, reminders for the medicines you saved keep coming and you can still read your history. Subscribe again to mark doses as taken or change your medicines.",
+  "terms.site.title": "This website",
+  "terms.site.1":
+    "These terms also cover this website. You can read, share and link to it. Don't present its text or design as your own.",
+  "support.title": "Support",
+  "support.description": "How to reach Capshug: one email address, answered by Fábio.",
+  "support.intro":
+    "Write to {{email}}. Fábio reads every message and usually answers within a few days, in English or Portuguese.",
+  "support.reminders.title": "Reminders don't arrive",
+  "support.reminders.1":
+    "Open Account and check that Notifications under Reminders says On. If it doesn't, allow notifications for Capshug in Settings. Reminders come from Capshug's server, so your phone needs a connection when a dose is due.",
+  "support.cancel.title": "Cancel your subscription",
+  "support.cancel.1":
+    "In Capshug, open Account and choose Manage subscription, or open Settings on your iPhone, tap your name, then Subscriptions. Reminders for the medicines you saved keep coming after it ends.",
+  "support.leaflet.title": "Find a medicine's leaflet",
+  "support.leaflet.1":
+    "For a medicine from Anvisa's catalog, open it and choose Leaflet on Anvisa.",
+  "support.report.title": "Send your doctor a report",
+  "support.report.1":
+    "Open Reports, choose the period and the medicine, then Share report. Capshug makes a PDF you can send or print.",
+  "support.delete.title": "Delete your account",
+  "support.delete.1":
+    "In Account, choose Delete account. Your account and every medicine, dose and refill in it are deleted. An App Store subscription keeps renewing until you cancel it.",
   "privacy.title": "Privacy Policy",
   "privacy.updated": "Updated December 6, 2026",
   "privacy.intro":
@@ -662,7 +745,7 @@ export default {
   "privacy.changes.title": "Changes",
   "privacy.changes.1": "When this policy changes, the date at the top changes too.",
   "terms.title": "Terms of Use",
-  "terms.updated": "Updated December 5, 2026",
+  "terms.updated": "Updated December 6, 2026",
   "terms.intro": "These terms cover using Capshug on your phone and its server.",
   "terms.what.title": "What Capshug is",
   "terms.what.1":

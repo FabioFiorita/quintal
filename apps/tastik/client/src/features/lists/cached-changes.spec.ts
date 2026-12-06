@@ -344,6 +344,30 @@ test("with the list open live, an added item shows once and the list reloads onc
   expect(detail()).toEqual((await serverCopy(client, listId)).detail);
 });
 
+test("an added item stays on screen when another view of the list opens before the server answers", async () => {
+  const { client, queryClient, listId, loads, detail } = await openGroceries({ live: true });
+  const answer = client.holdNext("createItem");
+  const itemId = client.newId();
+  const adding = send(queryClient, createItemMutationOptions(client), {
+    listId,
+    item: { id: itemId, name: "Bread" },
+  });
+  await vi.waitFor(() => expect(detail().items.map(({ name }) => name)).toContain("Bread"));
+
+  cleanups.push(
+    new QueryObserver(queryClient, listQueryOptions(client, listId)).subscribe(() => undefined),
+  );
+  await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+  expect(detail().items.map(({ name }) => name)).toEqual(["Eggs", "Milk", "Bread"]);
+  expect(loads.list).not.toHaveBeenCalled();
+
+  answer();
+  await adding;
+  await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+  expect(loads.list).toHaveBeenCalledOnce();
+  expect(detail()).toEqual((await serverCopy(client, listId)).detail);
+});
+
 test("a change someone else made during a view setting save loads once the save is done", async () => {
   const { client, queryClient, listId, loads, detail } = await openGroceries({ live: true });
   const answer = client.holdNext("updateListPreferences");

@@ -47,5 +47,5 @@ checkPhoneRelease({
   ],
 });
 console.log(
-  "Verified the iOS and Android release bundles include PostHog, RevenueCat, the phone's speech recognizer, photo picker, file sharing, first-run memory, notifications and the store's review prompt, and the server client, and exclude the local adapters and the server's domain code, and that the preview profile and launch colours are right.",
+  "Verified the iOS and Android release bundles include PostHog, RevenueCat, the phone's speech recognizer, photo picker, file sharing, first-run memory, notifications and the store's review prompt, and the server client, and exclude the local adapters and the server's domain code, and that the preview and production profiles and launch colours are right.",
 );

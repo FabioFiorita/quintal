@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import TabsLayout from "../../app/(tabs)/_layout.tsx";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
-import AccountRoute from "../../app/account.tsx";
+import AccountRoute from "../../app/account/index.tsx";
 import ManualRoute from "../../app/medicines/add/manual.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { AddMedicineFlow } from "../ai-add/flow.tsx";

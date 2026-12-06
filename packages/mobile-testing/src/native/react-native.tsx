@@ -1,4 +1,5 @@
 import type { KeyboardEvent, ReactNode, Ref } from "react";
+import { useAfterHiding } from "../ui/hooks/use-after-hiding.ts";
 
 type AccessibilityRole =
   | "button"
@@ -149,6 +150,7 @@ export function TextInput({
   secureTextEntry = false,
   autoFocus = false,
   multiline = false,
+  submitBehavior = multiline ? "newline" : "blurAndSubmit",
   autoComplete,
   textContentType,
 }: {
@@ -160,6 +162,7 @@ export function TextInput({
   secureTextEntry?: boolean;
   autoFocus?: boolean;
   multiline?: boolean;
+  submitBehavior?: "submit" | "blurAndSubmit" | "newline";
   autoComplete?: string;
   textContentType?: string;
 }) {
@@ -172,17 +175,15 @@ export function TextInput({
     "data-text-content-type": textContentType,
     onChange: (event: { currentTarget: { value: string } }) =>
       onChangeText?.(event.currentTarget.value),
+    onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+      if (event.key !== "Enter" || submitBehavior === "newline") return;
+      event.preventDefault();
+      if (submitBehavior === "blurAndSubmit") event.currentTarget.blur();
+      onSubmitEditing?.();
+    },
   };
   if (multiline) return <textarea {...field} />;
-  return (
-    <input
-      {...field}
-      type={secureTextEntry ? "password" : "text"}
-      onKeyDown={(event: KeyboardEvent) => {
-        if (event.key === "Enter") onSubmitEditing?.();
-      }}
-    />
-  );
+  return <input {...field} type={secureTextEntry ? "password" : "text"} />;
 }
 
 export function Switch({
@@ -218,7 +219,18 @@ export function Image({
   return <img src={source.uri} alt={accessibilityLabel ?? ""} onError={onError} />;
 }
 
-export function Modal({ visible = true, children }: { visible?: boolean; children?: ReactNode }) {
+export function Modal({
+  visible = true,
+  onDismiss,
+  children,
+}: {
+  visible?: boolean;
+  onDismiss?: () => void;
+  children?: ReactNode;
+}) {
+  useAfterHiding(visible, () => {
+    if (Platform.OS === "ios") onDismiss?.();
+  });
   return visible ? <div role="dialog">{children}</div> : null;
 }
 

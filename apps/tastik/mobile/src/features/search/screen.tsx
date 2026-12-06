@@ -36,11 +36,14 @@ function ResultCard({ result }: { result: SearchResult }) {
 
   function open() {
     if (result.match === "item") {
-      router.push(`/lists/${list.id}/items/${result.item.id}`);
+      router.navigate(`/lists/${list.id}/items/${result.item.id}`);
     } else if (result.match === "tag") {
-      router.push({ pathname: "/lists/[listId]", params: { listId: list.id, tag: result.tag.id } });
+      router.navigate({
+        pathname: "/lists/[listId]",
+        params: { listId: list.id, tag: result.tag.id },
+      });
     } else {
-      router.push(`/lists/${list.id}`);
+      router.navigate(`/lists/${list.id}`);
     }
   }
 

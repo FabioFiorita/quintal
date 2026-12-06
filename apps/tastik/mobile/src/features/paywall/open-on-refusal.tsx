@@ -27,7 +27,7 @@ export function OpenPaywallOnRefusal() {
         const invitations = queryClient.getQueryData(invitationsKey);
         if (subscription.active) return;
         if (lists && invitations && opensOnPaywall({ subscription, lists, invitations })) return;
-        router.push("/subscribe");
+        router.navigate("/subscribe");
       },
     });
   });

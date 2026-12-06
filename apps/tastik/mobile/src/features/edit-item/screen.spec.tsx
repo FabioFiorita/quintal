@@ -1,6 +1,6 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { EditItemScreen, NewItemScreen } from "./screen.tsx";
 
@@ -190,5 +190,49 @@ describe("editing an item on the phone", () => {
     await expect
       .poll(async () => (await client.getList(ids.list)).items.map(({ name }) => name))
       .toEqual(["Pitch deck"]);
+  });
+
+  async function showNewItem() {
+    const ids = { list: "" };
+    function Screen() {
+      return <NewItemScreen listId={ids.list} />;
+    }
+    const shown = await show(<Screen />, {
+      lists: [{ name: "Side project", kind: "simple" }],
+      before: async (local) => {
+        ids.list = (await local.listLists())[0]?.id ?? "";
+      },
+    });
+    const items = async () => (await shown.client.getList(ids.list)).items;
+    return { ...shown, ids, items };
+  }
+
+  test("Return on the keyboard leaves the full form open and only Add adds the item", async () => {
+    const { items } = await showNewItem();
+    const name = page.getByRole("textbox", { name: "Item name" });
+    await name.click();
+    await userEvent.keyboard("Pitch deck{Enter}");
+    await page.getByRole("textbox", { name: "Link" }).click();
+    await userEvent.keyboard("https://example.com{Enter}");
+    await nextPaint();
+    expect(await items()).toEqual([]);
+    expect(routerNavigations()).toEqual([]);
+    await page.getByRole("button", { name: "Add item" }).click();
+    await expect.poll(items).toMatchObject([{ name: "Pitch deck", url: "https://example.com" }]);
+  });
+
+  test("Return in Notes starts a new line, and a long name wraps instead of being cut off", async () => {
+    const { items } = await showNewItem();
+    const name = page.getByRole("textbox", { name: "Item name" });
+    await expect.element(name).toBeVisible();
+    expect(name.element().tagName).toBe("TEXTAREA");
+    await name.fill("Ask the designer about the landing page hero and the pricing table");
+    await page.getByRole("textbox", { name: "Notes" }).click();
+    await userEvent.keyboard("Hero copy{Enter}Pricing table");
+    await expect
+      .element(page.getByRole("textbox", { name: "Notes" }))
+      .toHaveValue("Hero copy\nPricing table");
+    await page.getByRole("button", { name: "Add item" }).click();
+    await expect.poll(items).toMatchObject([{ notes: "Hero copy\nPricing table" }]);
   });
 });
