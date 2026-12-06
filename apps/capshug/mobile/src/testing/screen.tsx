@@ -1,4 +1,7 @@
-import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import {
+  createLocalErrorReporting,
+  errorDetail,
+} from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
@@ -43,6 +46,7 @@ export function useTestScreen() {
       onboarded = true,
       aiNoticeSeen = true,
       devTools = false,
+      showsErrorDetail = false,
       notifications: notificationOptions,
       ...options
     }: Partial<LocalCapshugClientOptions> & {
@@ -50,6 +54,7 @@ export function useTestScreen() {
       onboarded?: boolean;
       aiNoticeSeen?: boolean;
       devTools?: boolean;
+      showsErrorDetail?: boolean;
       notifications?: LocalNotificationsOptions;
       before?: (client: LocalCapshugClient) => Promise<unknown>;
       speech?: LocalSpeechOptions;
@@ -89,6 +94,7 @@ export function useTestScreen() {
         },
       },
       devTools: devTools ? capshugDevTools(() => client, firstRun.firstRun) : undefined,
+      errorDetail: showsErrorDetail ? errorDetail : undefined,
     };
     listenForReminders({
       notifications: notifications.notifications,

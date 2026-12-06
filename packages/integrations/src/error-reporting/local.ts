@@ -14,3 +14,7 @@ export function createLocalErrorReporting<Schema extends ZodObject>(
     reports.map(({ error, ...context }) => ({ message: error.message, ...context }));
   return { reporting, read };
 }
+
+export function errorDetail(error: Error) {
+  return `${error.name}: ${error.message}`;
+}
