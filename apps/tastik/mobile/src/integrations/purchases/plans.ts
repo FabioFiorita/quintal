@@ -1,7 +1,7 @@
 import type { PurchasesUserId } from "@tastik/client";
 import type { ComponentType } from "react";
 
-export type PlanPeriod = "yearly" | "monthly" | "weekly";
+export type PlanPeriod = "yearly" | "monthly";
 
 export interface PlanChoice {
   period: PlanPeriod;

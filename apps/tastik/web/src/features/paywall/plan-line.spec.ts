@@ -14,10 +14,8 @@ test.each([
   ["en", plan("yearly", true), "$1 a year, first week free"],
   ["en", plan("yearly"), "$1 a year"],
   ["en", plan("monthly"), "$1 a month"],
-  ["en", plan("weekly"), "$1 a week"],
   ["pt-BR", plan("yearly", true), "$1 por ano, primeira semana grátis"],
   ["pt-BR", plan("monthly"), "$1 por mês"],
-  ["pt-BR", plan("weekly"), "$1 por semana"],
 ] as const)("in %s, words a %o plan as %s", (locale, shown, line) => {
   expect(translator(locale)(planLine(shown), { price: shown.price })).toBe(line);
 });

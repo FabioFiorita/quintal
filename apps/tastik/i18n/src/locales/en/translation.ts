@@ -203,7 +203,6 @@ export default {
   "paywall.yearly": "{{price}} a year",
   "paywall.yearlyTrial": "{{price}} a year, first week free",
   "paywall.monthly": "{{price}} a month",
-  "paywall.weekly": "{{price}} a week",
   "paywall.loading": "Loading the plans…",
   "paywall.loadFailure": "The plans didn't load.",
   "paywall.purchaseFailed": "The purchase didn't go through. Try again.",

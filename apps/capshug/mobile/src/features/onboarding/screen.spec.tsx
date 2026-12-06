@@ -84,7 +84,7 @@ describe("Capshug's onboarding on the phone", () => {
     expect(await firstRun.firstRun.onboarded()).toBe(false);
     await button("Continue").click();
 
-    await page.getByRole("button", { name: "$39.99 a year, first week free" }).click();
+    await page.getByRole("button", { name: "$29.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     expect(await firstRun.firstRun.onboarded()).toBe(true);
 

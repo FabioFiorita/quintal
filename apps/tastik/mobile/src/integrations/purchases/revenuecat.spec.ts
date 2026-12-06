@@ -7,7 +7,7 @@ const store = vi.hoisted(() => ({ calls: [] as unknown[], starts: true }));
 
 vi.mock("react-native-purchases", () => {
   class Purchases {
-    static PACKAGE_TYPE = { ANNUAL: "ANNUAL", WEEKLY: "WEEKLY", MONTHLY: "MONTHLY" };
+    static PACKAGE_TYPE = { ANNUAL: "ANNUAL", MONTHLY: "MONTHLY" };
     static configure(configuration: unknown) {
       store.calls.push({ configure: configuration });
     }
@@ -123,19 +123,6 @@ describe("RevenueCat purchases on the phone", () => {
     expect(seen).toEqual([
       ["started", { period: "monthly", freeTrial: false }],
       ["completed", { period: "monthly", freeTrial: false }],
-    ]);
-  });
-
-  test("still completes a weekly purchase while the store offers the old weekly plan", () => {
-    const { seen, events } = recorder();
-    const paywall = storePaywall(testStore().Paywall, events);
-    paywall.onPurchaseStarted({
-      packageBeingPurchased: { packageType: "WEEKLY", product: { introPrice: null } },
-    });
-    paywall.onPurchaseCompleted();
-    expect(seen).toEqual([
-      ["started", { period: "weekly", freeTrial: false }],
-      ["completed", { period: "weekly", freeTrial: false }],
     ]);
   });
 

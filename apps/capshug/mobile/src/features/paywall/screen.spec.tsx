@@ -19,7 +19,7 @@ describe("Capshug's paywall on the phone", () => {
   test("SUB-1, SUB-2 and SUB-11: the yearly plan starts with a free week, and buying it subscribes this account", async () => {
     const { client, analytics, purchases } = await show(<SubscribeRoute />, { subscribed: false });
     await expect.element(page.getByRole("button", { name: "$5.99 a month" })).toBeVisible();
-    await page.getByRole("button", { name: "$39.99 a year, first week free" }).click();
+    await page.getByRole("button", { name: "$29.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     const account = (await client.session())?.account.id;
     expect(purchases.read()).toEqual([{ user: account, period: "yearly" }]);
@@ -97,7 +97,7 @@ describe("Capshug's paywall on the phone", () => {
   test("speaks Portuguese, in reais", async () => {
     await show(<SubscribeRoute />, { subscribed: false, locale: "pt-BR" });
     await expect
-      .element(page.getByRole("button", { name: "R$ 149,90 por ano, primeira semana grátis" }))
+      .element(page.getByRole("button", { name: "R$ 79,99 por ano, primeira semana grátis" }))
       .toBeVisible();
     await expect.element(page.getByRole("button", { name: "R$ 19,90 por mês" })).toBeVisible();
     await expect
