@@ -1,6 +1,5 @@
 import { useCreateMedicine, useIsOffline, useNewId } from "@capshug/client";
 import type { CatalogMedicine } from "@capshug/contracts";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, FormScreen, OfflineNote, Text, useLanguage, useToday } from "../../ui/index.ts";
 import {
@@ -12,12 +11,13 @@ import {
 import { NewMedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { problemMessage } from "../medicines/problems.ts";
+import { useAddMedicineFlow } from "../ai-add/flow.tsx";
 import { useAskForReminders } from "../reminders/permission.ts";
 import { NameSuggestions } from "./name-suggestions.tsx";
 
 export function AddMedicineScreen() {
   const { t, locale } = useLanguage();
-  const router = useRouter();
+  const { close } = useAddMedicineFlow();
   const newId = useNewId();
   const today = useToday();
   const offline = useIsOffline();
@@ -50,7 +50,7 @@ export function AddMedicineScreen() {
     const input = withCatalogMatch(checked.input, chosen);
     createMedicine.mutate(input, {
       onSuccess: () => {
-        router.back();
+        close();
         void askForReminders(input.schedules);
       },
       onError: (error) => setSaveProblem(problemMessage(t, error)),

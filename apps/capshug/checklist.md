@@ -211,6 +211,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Check: server: a draft for "Losartana Potássica 50 mg" → `active_ingredient: "losartana"` and the fixture catalog code.
   - server: `GET /api/catalog/medicines?name=lo` → one suggestion per name, written as on a box, from an index range; one letter → none, without a query.
   - phone: type "Losa" in Enter by hand → tap Losartana Potássica → saved with its ingredient and catalog code; a name Anvisa doesn't know saves as typed.
+  - phone: describe "Losartana Potássica 50 mg" → Confirm → its medicine page links to the leaflet; renaming the draft before Confirm saves it without the match.
 
 ## Medicines and the blister pack
 
@@ -366,9 +367,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### TOD-4 The rest of the day folded
 
-- Does: Each later time is one line ("20:00 · 2 medicines") that opens to show its doses.
+- Does: Each later time is one line ("20:00 · 2 medicines") that opens to show its doses. With five later doses or fewer, every time starts open; with more, they start closed, except the soonest one when nothing is due now. Tapping a line opens or closes it.
 - Surfaces: ios
-- Check: phone: tap the 20:00 line → it lists the two medicines.
+- Check: phone: four at 08:00 and two at 20:00, before 08:00 → the 08:00 line is open and 20:00 is closed; tap the 20:00 line → it lists the two medicines.
 
 ### TOD-5 Take one dose
 
@@ -633,7 +634,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: Mark a missed dose as taken (with the time) or skipped.
 - Surfaces: ios, server
-- Check: phone: a missed dose → Taken, 09:10 → Save dose → it shows taken, and stock drops.
+- Check: phone: a missed dose → Taken, 09:10 → Save → it shows taken, and stock drops.
 
 ### HIS-4 Refills on the day
 

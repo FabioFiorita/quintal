@@ -1,7 +1,6 @@
 import { useCreateMedicine, useNewId } from "@capshug/client";
 import type { CreateMedicine } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { Button, IconButton, Text, useClock, useLanguage, useToday } from "../../ui/index.ts";
@@ -11,6 +10,7 @@ import { problemText } from "../medicine-form/problems.ts";
 import { problemMessage } from "../medicines/problems.ts";
 import { useAskForReminders } from "../reminders/permission.ts";
 import { reviewedInput, type Review, type ReviewedMedicine } from "./drafts.ts";
+import { useAddMedicineFlow } from "./flow.tsx";
 
 async function saveInOrder(
   chosen: readonly { key: string; input: CreateMedicine }[],
@@ -135,7 +135,7 @@ export function DraftReview({
   onRemove: (keys: readonly string[]) => void;
 }) {
   const { t } = useLanguage();
-  const router = useRouter();
+  const { close } = useAddMedicineFlow();
   const today = useToday();
   const createMedicine = useCreateMedicine();
   const askForReminders = useAskForReminders();
@@ -160,7 +160,7 @@ export function DraftReview({
     );
     setSaving(false);
     if (error !== undefined) setSaveProblem(problemMessage(t, error));
-    if (saved.length === medicines.length) router.back();
+    if (saved.length === medicines.length) close();
     else if (saved.length > 0) onRemove(saved);
     void askForReminders(
       chosen.filter(({ key }) => saved.includes(key)).flatMap(({ input }) => input.schedules),
@@ -169,7 +169,6 @@ export function DraftReview({
 
   return (
     <>
-      <Text variant="heading">{t("aiAdd.check")}</Text>
       {medicines.map((medicine, index) => (
         <ReviewedFields
           key={medicine.key}

@@ -63,7 +63,7 @@ describe("Capshug's Edit refill screen", () => {
     await expect.element(quantity).toHaveValue("30");
     await expect.element(pickerField("Bought on")).toHaveValue(day);
     await quantity.fill("20");
-    await button("Save refill").click();
+    await button("Save").click();
     await expect.poll(() => routerNavigations().at(-1)).toBe("back");
     expect(await stock(client)).toBe(25);
     expect((await client.history(day)).refills).toMatchObject([
@@ -71,12 +71,12 @@ describe("Capshug's Edit refill screen", () => {
     ]);
   });
 
-  test("HIS-4: Delete refill asks first, then takes its 30 off the stock", async () => {
+  test("HIS-4: Delete asks first, then takes its 30 off the stock", async () => {
     const { client } = await show(<EditRefillScreen date={day} refillId={refillId} />, {
       timeZone: () => timeZone,
       before: refilled,
     });
-    await button("Delete refill").click();
+    await button("Delete").click();
     const asked = page.getByRole("alertdialog", { name: "Delete this refill of Losartana?" });
     await expect
       .element(asked.getByText("Stock goes down by 30. This can't be undone."))
@@ -95,7 +95,7 @@ describe("Capshug's Edit refill screen", () => {
         client.failNext("deleteRefill", new CapshugApiError(404, { error: "refill_not_found" }));
       },
     });
-    await button("Delete refill").click();
+    await button("Delete").click();
     await page
       .getByRole("alertdialog", { name: "Delete this refill of Losartana?" })
       .getByRole("button", { name: "Delete" })
@@ -117,7 +117,7 @@ describe("Capshug's Edit refill screen", () => {
       },
     });
     await page.getByRole("textbox", { name: "Quantos você comprou?" }).fill("20");
-    await button("Salvar reposição").click();
+    await button("Salvar").click();
     await expect
       .element(page.getByText("Esta reposição foi apagada em outro aparelho."))
       .toBeVisible();
@@ -135,7 +135,7 @@ describe("Capshug's Edit refill screen", () => {
     await expect.element(price).toHaveValue("24,90");
     await price.fill("");
     await pick(pickerField("Comprado em"), "2026-12-02");
-    await button("Salvar reposição").click();
+    await button("Salvar").click();
     await expect.poll(() => routerNavigations().at(-1)).toBe("back");
     expect(edited).toHaveBeenCalledWith(refillId, {
       occurredAt: at(2, 12).toISOString(),
@@ -157,7 +157,7 @@ describe("Capshug's Edit refill screen", () => {
     const edited = vi.spyOn(client, "editRefill");
     await page.getByRole("textbox", { name: "Quantos você comprou?" }).fill("trinta");
     await pick(pickerField("Comprado em"), "2026-12-09");
-    await button("Salvar reposição").click();
+    await button("Salvar").click();
     await expect.element(page.getByText("Digite quanto você comprou em números.")).toBeVisible();
     await expect.element(page.getByText("Escolha hoje ou uma data passada.")).toBeVisible();
     expect(edited).not.toHaveBeenCalled();
@@ -174,7 +174,7 @@ describe("Capshug's Edit refill screen", () => {
     await expect
       .element(page.getByText("You're offline. Changes to your history need a connection."))
       .toBeVisible();
-    await button("Save refill").click();
+    await button("Save").click();
     await expect
       .element(page.getByText("This change needs a connection. Try again when you're back online."))
       .toBeVisible();

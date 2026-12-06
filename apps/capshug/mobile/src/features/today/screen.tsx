@@ -161,7 +161,7 @@ function TodayList({
               <View className="mt-2 self-stretch">
                 <Button
                   label={t("medicines.add")}
-                  onPress={whenSubscribed(() => router.push("/medicines/add"))}
+                  onPress={whenSubscribed(() => router.navigate("/medicines/add"))}
                 />
               </View>
             </EmptyState>
@@ -250,7 +250,7 @@ function TodayList({
                   accessibilityRole="button"
                   accessibilityLabel={`${row.medicine.name}, ${detail}`}
                   onPress={whenSubscribed(() =>
-                    router.push(`/history/${date}/doses/${row.dose.id}`),
+                    router.navigate(`/history/${date}/doses/${row.dose.id}`),
                   )}
                   className="active:opacity-70"
                 >

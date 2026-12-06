@@ -104,7 +104,10 @@ function Navigator() {
             />
           </Stack.Protected>
           <Stack.Protected guard={reads} redirectTo={firstScreen}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("today.title") }} />
+            <Stack.Screen
+              name="(tabs)"
+              options={{ headerShown: false, gestureEnabled: false, title: t("today.title") }}
+            />
             <Stack.Screen
               name="doses/[doseId]/taken"
               options={sheet(t("tookIt.title"))}
@@ -112,15 +115,7 @@ function Navigator() {
             />
             <Stack.Screen
               name="medicines/add"
-              options={sheet(t("medicineForm.newTitle"))}
-              listeners={{ focus: () => analytics.screenViewed({ screen: "ai-add", locale }) }}
-            />
-            <Stack.Screen
-              name="medicines/new"
-              options={sheet(t("medicineForm.newTitle"))}
-              listeners={{
-                focus: () => analytics.screenViewed({ screen: "add-medicine", locale }),
-              }}
+              options={{ ...sheet(t("medicineForm.newTitle")), headerShown: false }}
             />
             <Stack.Screen
               name="medicines/[medicineId]/edit"

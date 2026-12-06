@@ -8,8 +8,15 @@ import { page } from "vitest/browser";
 import TabsLayout from "../../app/(tabs)/_layout.tsx";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
 import AccountRoute from "../../app/account.tsx";
-import AddMedicineRoute from "../../app/medicines/new.tsx";
+import ManualRoute from "../../app/medicines/add/manual.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
+import { AddMedicineFlow } from "../ai-add/flow.tsx";
+
+const addByHand = (
+  <AddMedicineFlow>
+    <ManualRoute />
+  </AddMedicineFlow>
+);
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const today = "2026-12-04";
@@ -79,32 +86,32 @@ describe("ONB-4: asking for notifications when the first reminder needs them", (
   const { show } = useTestScreen();
 
   test("Today and adding a medicine ask nothing until a scheduled medicine is saved", async () => {
-    const { notifications, client } = await show(<AddMedicineRoute />);
+    const { notifications, client } = await show(addByHand);
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Losartana");
     expect(notifications.permissionRequests()).toBe(0);
-    await button("Add medicine").click();
-    await expect.poll(routerNavigations).toEqual(["back"]);
+    await button("Add").click();
+    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
     await expect.poll(() => notifications.permissionRequests()).toBe(1);
     await expect(notifications.notifications.permission()).resolves.toBe("granted");
     expect(await client.listMedicines()).toHaveLength(1);
   });
 
   test("a medicine taken only as needed asks nothing", async () => {
-    const { notifications } = await show(<AddMedicineRoute />);
+    const { notifications } = await show(addByHand);
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Dipirona");
     await button("As needed").click();
-    await button("Add medicine").click();
-    await expect.poll(routerNavigations).toEqual(["back"]);
+    await button("Add").click();
+    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
     expect(notifications.permissionRequests()).toBe(0);
   });
 
   test("a phone that already answered isn't asked again", async () => {
-    const { notifications } = await show(<AddMedicineRoute />, {
+    const { notifications } = await show(addByHand, {
       notifications: { permission: "denied" },
     });
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Losartana");
-    await button("Add medicine").click();
-    await expect.poll(routerNavigations).toEqual(["back"]);
+    await button("Add").click();
+    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
     expect(notifications.permissionRequests()).toBe(0);
   });
 

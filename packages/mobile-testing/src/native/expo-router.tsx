@@ -87,6 +87,7 @@ export function usePathname() {
 
 export const router = {
   push: (path: string) => navigations.push(path),
+  navigate: (path: string) => navigations.push(path),
   replace: (path: string) => navigations.push(path),
   dismissTo: (path: string) => navigations.push(path),
   back: () => navigations.push("back"),
@@ -95,4 +96,10 @@ export const router = {
 
 export function useRouter() {
   return router;
+}
+
+const navigation = { goBack: () => navigations.push("navigation.goBack") };
+
+export function useNavigation() {
+  return navigation;
 }

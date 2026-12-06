@@ -14,7 +14,7 @@ export function useAiNotice() {
       return;
     }
     Alert.alert(t("aiNotice.title"), t("aiNotice.detail"), [
-      { text: t("aiNotice.privacy"), onPress: () => router.push("/privacy") },
+      { text: t("aiNotice.privacy"), onPress: () => router.navigate("/privacy") },
       { text: t("account.cancel"), style: "cancel" },
       {
         text: t("aiNotice.continue"),

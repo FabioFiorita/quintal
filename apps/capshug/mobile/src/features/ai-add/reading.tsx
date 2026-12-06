@@ -1,0 +1,86 @@
+import { useDraftMedicines, useNewId } from "@capshug/client";
+import type { DraftMedicines } from "@capshug/contracts";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Button, Text, useLanguage, useToday } from "../../ui/index.ts";
+import { startReview } from "./drafts.ts";
+import { useAddMedicineFlow } from "./flow.tsx";
+import { readingProblem, type ReadingProblem } from "./problems.ts";
+
+export function useDraftReading() {
+  const { t, locale } = useLanguage();
+  const router = useRouter();
+  const newId = useNewId();
+  const today = useToday();
+  const draftMedicines = useDraftMedicines();
+  const { setReview } = useAddMedicineFlow();
+  const [notice, setNotice] = useState<string>();
+  const problem =
+    draftMedicines.error === null ? null : readingProblem(t, locale, draftMedicines.error);
+
+  function read(input: DraftMedicines) {
+    setNotice(undefined);
+    draftMedicines.mutate(input, {
+      onSuccess: ({ drafts }) => {
+        if (drafts.length === 0) {
+          setNotice(t("aiAdd.nothingFound"));
+          return;
+        }
+        setReview(startReview(drafts, "photo" in input ? "photo" : "text", newId, today, locale));
+        router.navigate("/medicines/add/review");
+      },
+    });
+  }
+
+  function clear() {
+    setNotice(undefined);
+    draftMedicines.reset();
+  }
+
+  const last = draftMedicines.variables;
+  return {
+    read,
+    clear,
+    notice,
+    setNotice,
+    problem,
+    reading: draftMedicines.isPending,
+    retry: last === undefined ? undefined : () => read(last),
+  };
+}
+
+export function ReadingStatus({
+  reading,
+  shown,
+  problem,
+  onRetry,
+}: {
+  reading: boolean;
+  shown: string | undefined;
+  problem: ReadingProblem | null;
+  onRetry: (() => void) | undefined;
+}) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const blocked = isBlocked(problem);
+  return (
+    <>
+      {reading ? <Text variant="quiet">{t("aiAdd.reading")}</Text> : null}
+      {shown ? <Text variant="error">{shown}</Text> : null}
+      {problem?.kind === "failed" && onRetry ? (
+        <Button kind="secondary" label={t("app.retry")} disabled={reading} onPress={onRetry} />
+      ) : null}
+      {problem === null ? null : (
+        <Button
+          kind={blocked ? "primary" : "secondary"}
+          label={t("aiAdd.addManually")}
+          onPress={() => router.navigate("/medicines/add/manual")}
+        />
+      )}
+    </>
+  );
+}
+
+export function isBlocked(problem: ReadingProblem | null) {
+  return problem?.kind === "limit" || problem?.kind === "offline";
+}
