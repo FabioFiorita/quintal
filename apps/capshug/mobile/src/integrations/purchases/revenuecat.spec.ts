@@ -58,6 +58,10 @@ function recorder() {
   return { seen, events };
 }
 
+const monthly = {
+  packageBeingPurchased: { packageType: "MONTHLY", product: { introPrice: null } },
+};
+
 const annual = (introPrice: { price: number } | null) => ({
   packageBeingPurchased: { packageType: "ANNUAL", product: { introPrice } },
 });
@@ -101,15 +105,37 @@ describe("RevenueCat purchases on the phone", () => {
     const paywall = storePaywall(testStore().Paywall, events);
     paywall.onPurchaseStarted(annual({ price: 0 }));
     paywall.onPurchaseCompleted();
-    paywall.onPurchaseStarted({
-      packageBeingPurchased: { packageType: "WEEKLY", product: { introPrice: null } },
-    });
+    paywall.onPurchaseStarted(monthly);
     paywall.onPurchaseError();
     expect(seen).toEqual([
       ["started", { period: "yearly", freeTrial: true }],
       ["completed", { period: "yearly", freeTrial: true }],
-      ["started", { period: "weekly", freeTrial: false }],
+      ["started", { period: "monthly", freeTrial: false }],
       ["failed"],
+    ]);
+  });
+
+  test("a monthly purchase completes, so the paywall asks the server again", () => {
+    const { seen, events } = recorder();
+    const paywall = storePaywall(testStore().Paywall, events);
+    paywall.onPurchaseStarted(monthly);
+    paywall.onPurchaseCompleted();
+    expect(seen).toEqual([
+      ["started", { period: "monthly", freeTrial: false }],
+      ["completed", { period: "monthly", freeTrial: false }],
+    ]);
+  });
+
+  test("still completes a weekly purchase while the store offers the old weekly plan", () => {
+    const { seen, events } = recorder();
+    const paywall = storePaywall(testStore().Paywall, events);
+    paywall.onPurchaseStarted({
+      packageBeingPurchased: { packageType: "WEEKLY", product: { introPrice: null } },
+    });
+    paywall.onPurchaseCompleted();
+    expect(seen).toEqual([
+      ["started", { period: "weekly", freeTrial: false }],
+      ["completed", { period: "weekly", freeTrial: false }],
     ]);
   });
 
@@ -117,7 +143,7 @@ describe("RevenueCat purchases on the phone", () => {
     const { seen, events } = recorder();
     const paywall = storePaywall(testStore().Paywall, events);
     paywall.onPurchaseStarted({
-      packageBeingPurchased: { packageType: "MONTHLY", product: { introPrice: null } },
+      packageBeingPurchased: { packageType: "LIFETIME", product: { introPrice: null } },
     });
     paywall.onRestoreCompleted();
     paywall.onRestoreError();

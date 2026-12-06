@@ -6,11 +6,12 @@ import {
   type Package,
 } from "@revenuecat/purchases-js";
 import type { PurchasesUserId } from "@tastik/client";
-import type { PlanPeriod } from "./periods.ts";
+import { planPeriods, type PlanPeriod } from "./periods.ts";
 import { PurchaseFailedError, type Plan, type Purchases } from "./plans.ts";
 
 const periods: Partial<Record<PackageType, PlanPeriod>> = {
   [PackageType.Annual]: "yearly",
+  [PackageType.Monthly]: "monthly",
   [PackageType.Weekly]: "weekly",
 };
 
@@ -54,7 +55,7 @@ export function createRevenueCatPurchases(
           freeTrial: product.freeTrialPhase !== null,
         });
       }
-      return plans.sort((a, b) => (a.period === "yearly" ? -1 : b.period === "yearly" ? 1 : 0));
+      return plans.sort((a, b) => planPeriods.indexOf(a.period) - planPeriods.indexOf(b.period));
     },
     async buy(user, planId) {
       const sdk = await sdkFor(user);

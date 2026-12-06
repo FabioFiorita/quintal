@@ -92,8 +92,7 @@ export default {
   "assistant.attached": "Cartão de embarque",
   "price.title": "Uma assinatura, com tudo dentro.",
   "price.yearly": "{{price}} por ano, com a primeira semana grátis.",
-  "price.weekly":
-    "Ou {{price}} por semana, para uma viagem ou um projeto. Tudo está nos dois planos.",
+  "price.monthly": "Ou {{price}} por mês. Tudo está nos dois planos.",
   "price.where": "Preço em reais. A App Store mostra o preço do lugar onde você mora.",
   "price.feature.kinds": "Cinco tipos de lista, do checklist ao kanban",
   "price.feature.widgets": "Widgets na tela inicial",
@@ -209,6 +208,7 @@ export default {
   "paywall.title": "Assine para guardar suas listas",
   "paywall.yearly": "{{price}} por ano",
   "paywall.yearlyTrial": "{{price}} por ano, primeira semana grátis",
+  "paywall.monthly": "{{price}} por mês",
   "paywall.weekly": "{{price}} por semana",
   "paywall.loading": "Carregando os planos…",
   "paywall.loadFailure": "Os planos não carregaram.",
