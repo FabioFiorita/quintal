@@ -1,0 +1,79 @@
+---
+import { sitePath, type SitePage } from "@capshug/i18n/site";
+import "../styles/site.css";
+import { locales, translator, type Locale } from "@capshug/i18n";
+import { markdownPath } from "../features/for-assistants/pages.ts";
+import { structuredData } from "../features/for-assistants/structured-data.ts";
+import { siteUrl } from "../site.ts";
+import Footer from "./footer.astro";
+import Header from "./header.astro";
+
+interface Props {
+  locale: Locale;
+  page: SitePage;
+  title: string;
+  description: string;
+}
+
+const { locale, page, title, description } = Astro.props;
+const site = siteUrl(Astro.site);
+const canonical = new URL(sitePath(locale, page), site).href;
+const t = translator(locale);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {
+      locales.map((other) => (
+        <link rel="alternate" hreflang={other} href={new URL(sitePath(other, page), site).href} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={new URL(sitePath("en", page), site).href} />
+    {page === "home" ? <link rel="alternate" type="text/markdown" href={markdownPath(locale)} /> : null}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/capshug-icon.png", site).href} />
+    <meta property="og:locale" content={locale === "en" ? "en_US" : "pt_BR"} />
+    <meta name="apple-itunes-app" content="app-id=1580757092" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fbf8ff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#140f21" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/capshug-icon.png" />
+    <script is:inline>
+      const scheme = matchMedia("(prefers-color-scheme: dark)");
+      const followScheme = () => document.documentElement.classList.toggle("dark", scheme.matches);
+      followScheme();
+      scheme.addEventListener("change", followScheme);
+    </script>
+    {
+      page === "home" ? (
+        <script type="application/ld+json" is:inline set:html={structuredData(locale, site)} />
+      ) : null
+    }
+  </head>
+  <body data-page={page}>
+    <a
+      class="absolute -top-25 left-4 z-20 rounded-lg bg-primary px-3.5 py-2.5 text-primary-foreground underline focus:top-3"
+      href="#content">{t("nav.skip")}</a
+    >
+    <Header locale={locale} page={page} />
+    <main id="content" class="flex-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <script>
+      import { watchPage } from "../integrations/startup.ts";
+
+      watchPage();
+    </script>
+  </body>
+</html>
