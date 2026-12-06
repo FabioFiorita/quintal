@@ -136,10 +136,15 @@ describe("sharing a list on the phone", () => {
     await expect.element(page.getByText("Added by Ana", { exact: true })).toBeVisible();
   });
 
-  test("an editor's list menu offers Members and not the owner's settings", async () => {
+  test("an editor's list menu offers Members, tags and Duplicate, not the owner's settings or Delete", async () => {
     await asBea((listId) => <EditorMenu listId={listId} />);
     await expect.element(page.getByRole("button", { name: "Members" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Manage tags" })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Duplicate", exact: true }))
+      .toBeVisible();
     await expect.element(page.getByRole("button", { name: "Edit list" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Delete list" })).not.toBeInTheDocument();
   });
 
   test("the owner invites, cancels an invitation and removes an editor", async () => {
@@ -201,5 +206,7 @@ describe("sharing a list on the phone", () => {
 function EditorMenu({ listId }: { listId: string }) {
   const list = useList(listId);
   if (!list.data) return null;
-  return <ListMenu detail={list.data} open onClose={() => {}} onSelect={() => {}} />;
+  return (
+    <ListMenu detail={list.data} open onClose={() => {}} onSelect={() => {}} onProblem={() => {}} />
+  );
 }

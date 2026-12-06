@@ -57,6 +57,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   const [viewing, setViewing] = useState(false);
   const [filterId, setFilterId] = useState(tagId);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuProblem, setMenuProblem] = useState<string>();
   const [selection, setSelection] = useState<ReadonlySet<string>>();
   const number = numbers(locale);
 
@@ -144,12 +145,14 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         onSelect={() => setSelection(new Set())}
+        onProblem={setMenuProblem}
       />
     </>
   );
   const footer = (
     <View className="gap-2">
       {changeFailure ? <Text variant="error">{changeFailure}</Text> : null}
+      {menuProblem ? <Text variant="error">{menuProblem}</Text> : null}
       {selected ? (
         <SelectBar detail={detail} itemIds={selected} onDone={() => setSelection(undefined)} />
       ) : (
