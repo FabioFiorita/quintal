@@ -344,9 +344,6 @@ function ListForm({
           </p>
         )}
         <DialogFooter>
-          <Button type="button" variant="ghost" onClick={onDone}>
-            {t("list.cancel")}
-          </Button>
           <Button type="submit" disabled={pending} aria-busy={pending || undefined}>
             <BusyLabel busy={describeList.isPending}>
               {t(list === undefined ? "listForm.create" : "list.save")}

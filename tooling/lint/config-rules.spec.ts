@@ -135,6 +135,7 @@ const planted: Record<string, Planted> = {
   "ui-rules/no-edge-stripes": jsx('<div className="border-l-4 border-primary">Lists</div>'),
   "ui-rules/no-raw-colors": { source: 'export const accent = "#ff6600";' },
   "ui-rules/icon-buttons": jsx('<Button size="icon-sm" title="Search">S</Button>'),
+  "ui-rules/no-dialog-cancel": jsx("<DialogFooter><Button>Cancel</Button></DialogFooter>"),
 };
 
 const entryLists: Record<string, (options: Record<string, unknown>) => string[]> = {

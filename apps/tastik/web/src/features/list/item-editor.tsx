@@ -515,10 +515,8 @@ function ItemForm({
           {t(saveFailure(failure))}
         </p>
       ) : null}
-      <DialogFooter className="flex-row items-center justify-between sm:justify-between">
-        {item === undefined ? (
-          <span />
-        ) : (
+      <DialogFooter className="flex-row items-center">
+        {item === undefined ? null : (
           <div className="flex gap-1">
             <IconButton
               label={t("item.duplicate")}
@@ -549,18 +547,14 @@ function ItemForm({
             />
           </div>
         )}
-        <div className="ml-auto flex gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>
-            {t("list.cancel")}
-          </Button>
-          <Button
-            type="submit"
-            aria-label={item === undefined ? t("editItem.create") : undefined}
-            disabled={update.isPending}
-          >
-            {item === undefined ? t("try.add") : t("list.save")}
-          </Button>
-        </div>
+        <Button
+          type="submit"
+          className="ml-auto"
+          aria-label={item === undefined ? t("editItem.create") : undefined}
+          disabled={update.isPending}
+        >
+          {item === undefined ? t("try.add") : t("list.save")}
+        </Button>
       </DialogFooter>
     </form>
   );

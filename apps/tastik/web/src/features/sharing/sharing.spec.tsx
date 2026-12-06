@@ -238,7 +238,7 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
       await page.getByRole("textbox", { name: newItem }).fill("Eggs");
       await userEvent.keyboard("{Enter}");
       await expect.element(page.getByText("Eggs", { exact: true })).not.toBeInTheDocument();
-      await expect.element(page.getByRole("alert").first()).toHaveTextContent(readOnly);
+      await expect.element(page.getByRole("alert")).toHaveTextContent(readOnly);
 
       expect(state.router.router.state.location.pathname).toBe(`/lists/${list.id}`);
       expect((await ana.getList(list.id)).items.map((item) => [item.name, isDone(item)])).toEqual([
