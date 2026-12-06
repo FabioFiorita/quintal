@@ -66,7 +66,6 @@ export function AddMedicineScreen() {
         onChange={setDraft}
         newId={newId}
         today={today}
-        autoFocus
         afterName={<NameSuggestions typed={draft.name} chosen={chosen} onPick={pick} />}
       />
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}

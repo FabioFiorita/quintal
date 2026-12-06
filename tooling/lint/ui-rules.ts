@@ -90,9 +90,9 @@ function isCancelLabel(node: Node) {
   return key?.type === "Literal" && typeof key.value === "string" && cancelKey.test(key.value);
 }
 
-function insideDialogFooter(node: Node) {
+function insideElement(node: Node, names: readonly string[]) {
   for (let parent = (node as { parent?: Node }).parent; parent;) {
-    if (parent.type === "JSXElement" && jsxName(parent.openingElement.name) === "DialogFooter")
+    if (parent.type === "JSXElement" && names.includes(jsxName(parent.openingElement.name) ?? ""))
       return true;
     parent = (parent as { parent?: Node }).parent;
   }
@@ -103,11 +103,27 @@ const dialogCancel: Rule = {
   create(context) {
     const check = (node: Node) => {
       const parent = (node as { parent?: Node }).parent;
-      if (parent?.type !== "JSXElement" || !isCancelLabel(node) || !insideDialogFooter(node))
+      if (
+        parent?.type !== "JSXElement" ||
+        !isCancelLabel(node) ||
+        !insideElement(node, ["DialogFooter"])
+      )
         return;
       context.report({ node, message: uiMessages.dialogCancel });
     };
     return { JSXText: check, JSXExpressionContainer: check };
+  },
+};
+
+const formAutoFocus: Rule = {
+  create(context) {
+    return {
+      JSXAttribute(node) {
+        if (jsxName(node.name) !== "autoFocus" || !insideElement(node, ["FormScreen", "Sheet"]))
+          return;
+        context.report({ node, message: uiMessages.formAutoFocus });
+      },
+    };
   },
 };
 
@@ -129,5 +145,6 @@ export default {
     "no-raw-colors": noRawColors,
     "icon-buttons": iconButtons,
     "no-dialog-cancel": dialogCancel,
+    "no-form-autofocus": formAutoFocus,
   },
 };

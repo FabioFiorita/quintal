@@ -91,7 +91,6 @@ function ItemFields({
   listKind,
   problem,
   onChange,
-  onSubmit,
 }: {
   listId: string;
   tags: readonly Tag[];
@@ -99,7 +98,6 @@ function ItemFields({
   listKind: ListKind;
   problem?: Problem;
   onChange: (draft: ItemDraft) => void;
-  onSubmit: () => void;
 }) {
   const { t } = useLanguage();
   const set = (changes: Partial<ItemDraft>) => onChange({ ...draft, ...changes });
@@ -111,7 +109,7 @@ function ItemFields({
         label={t("editItem.name")}
         value={draft.name}
         onChange={(name) => set({ name })}
-        onSubmit={onSubmit}
+        lines="wrap"
         error={errorFor("name")}
       />
       {listKind === "multi" ? (
@@ -172,7 +170,7 @@ function ItemFields({
         label={t("editItem.notes")}
         value={draft.notes}
         onChange={(notes) => set({ notes })}
-        multiline
+        lines="paragraph"
       />
       <TextField
         label={t("editItem.link")}
@@ -281,7 +279,6 @@ function ItemEditor({
           listKind={listKind}
           problem={problem}
           onChange={setDraft}
-          onSubmit={save}
         />
         <ItemAttachments listId={item.listId} itemId={item.id} />
         <Button label={t("list.save")} onPress={save} disabled={updateItem.isPending} />
@@ -357,7 +354,6 @@ function NewItemForm({
           setAdded(undefined);
           setDraft(next);
         }}
-        onSubmit={save}
       />
       <SwitchRow label={t("editItem.createAnother")} value={another} onChange={setAnother} />
       {added ? <Text variant="quiet">{added}</Text> : null}

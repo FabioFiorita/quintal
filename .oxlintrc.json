@@ -348,6 +348,13 @@
       }
     },
     {
+      "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/mobile/**/*.tsx"],
+      "excludeFiles": ["**/*.spec.tsx"],
+      "rules": {
+        "ui-rules/no-form-autofocus": "error"
+      }
+    },
+    {
       "files": ["apps/*/{web,site,desktop}/src/**/*.tsx", "packages/*/src/web/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx", "packages/ui/src/web/icon-button.tsx"],
       "rules": {

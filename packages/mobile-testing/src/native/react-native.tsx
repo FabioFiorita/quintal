@@ -149,6 +149,7 @@ export function TextInput({
   secureTextEntry = false,
   autoFocus = false,
   multiline = false,
+  submitBehavior = multiline ? "newline" : "blurAndSubmit",
   autoComplete,
   textContentType,
 }: {
@@ -160,6 +161,7 @@ export function TextInput({
   secureTextEntry?: boolean;
   autoFocus?: boolean;
   multiline?: boolean;
+  submitBehavior?: "submit" | "blurAndSubmit" | "newline";
   autoComplete?: string;
   textContentType?: string;
 }) {
@@ -172,17 +174,15 @@ export function TextInput({
     "data-text-content-type": textContentType,
     onChange: (event: { currentTarget: { value: string } }) =>
       onChangeText?.(event.currentTarget.value),
+    onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+      if (event.key !== "Enter" || submitBehavior === "newline") return;
+      event.preventDefault();
+      if (submitBehavior === "blurAndSubmit") event.currentTarget.blur();
+      onSubmitEditing?.();
+    },
   };
   if (multiline) return <textarea {...field} />;
-  return (
-    <input
-      {...field}
-      type={secureTextEntry ? "password" : "text"}
-      onKeyDown={(event: KeyboardEvent) => {
-        if (event.key === "Enter") onSubmitEditing?.();
-      }}
-    />
-  );
+  return <input {...field} type={secureTextEntry ? "password" : "text"} />;
 }
 
 export function Switch({
