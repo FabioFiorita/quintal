@@ -12,7 +12,10 @@ describe("right-clicking an item", () => {
 
   const closed = () => expect.element(page.getByRole("menu")).not.toBeInTheDocument();
 
-  async function openList(list: ListSeed, options: { locale?: "en" | "pt-BR" } = {}) {
+  async function openList(
+    list: ListSeed,
+    options: { locale?: "en" | "pt-BR"; subscribed?: boolean } = {},
+  ) {
     const client = open("/", { lists: [list], ...options });
     const [summary] = await client.listLists();
     const listId = summary?.id ?? "";
@@ -92,6 +95,19 @@ describe("right-clicking an item", () => {
       expect(event.defaultPrevented).toBe(false);
     }
     await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+  });
+
+  test("a lapsed subscriber who deletes from the menu lands on the paywall", async () => {
+    const { names } = await openList(
+      { name: "Trip", kind: "simple", items: [{ name: "Tickets" }] },
+      { subscribed: false },
+    );
+    await page.getByRole("listitem").filter({ hasText: "Tickets" }).click({ button: "right" });
+    await page.getByRole("menu").getByRole("menuitem", { name: "Delete" }).click();
+    await expect
+      .element(page.getByRole("heading", { level: 1 }))
+      .toHaveTextContent("Subscribe to keep your lists");
+    expect(await names()).toEqual(["Tickets"]);
   });
 
   test("selecting items turns the menu off", async () => {
