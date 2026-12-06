@@ -84,8 +84,10 @@ describe("creating an account on the web", () => {
     const google = page.getByRole("button", { name: "Continue with Google" });
     await expect.element(google).toBeVisible();
     const note = page.getByText("Use an email you can read.").element();
+    const or = page.getByText("or", { exact: true }).element();
     expect(
-      google.element().compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING,
+      google.element().compareDocumentPosition(or) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+    expect(or.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

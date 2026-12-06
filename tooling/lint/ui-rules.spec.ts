@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { lintAppSnippets, lintPackageSnippets } from "./lint-snippet.ts";
 
@@ -158,6 +159,20 @@ test("shared phone code passes when it takes colors from the theme tokens", () =
     ].join("\n"),
   });
   expect(result.status, result.stdout).toBe(0);
+});
+
+test("only the Apple and Google logos may draw raw colors, so the buttons around them take theme tokens", () => {
+  const config = JSON.parse(
+    readFileSync(new URL("../../.oxlintrc.json", import.meta.url), "utf8"),
+  ) as { overrides: { files: string[]; rules: Record<string, unknown> }[] };
+  const exempt = (rule: string) =>
+    config.overrides.filter(({ rules }) => rules[rule] === "off").flatMap(({ files }) => files);
+  const logos = [
+    "packages/ui/src/mobile/brand-logos.tsx",
+    "packages/ui/src/ui/shadcn/{apple,appleDark,google,googleWordmark}.tsx",
+  ];
+  expect(exempt("ui-rules/no-raw-colors")).toEqual(logos);
+  expect(exempt("shadcn/no-raw-colors")).toEqual(logos);
 });
 
 test("web UI fails on icon-only buttons labelled any way but IconButton", () => {

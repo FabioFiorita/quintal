@@ -137,6 +137,7 @@ export function SignInScreen({
   }
 
   const signingUp = mode === "signUp";
+  const providers = socialProviders.filter((provider) => social?.providers.includes(provider));
   return (
     <FormScreen>
       <Stack.Screen options={{ title: signingUp ? t("signUp.title") : t("signIn.title") }} />
@@ -145,18 +146,23 @@ export function SignInScreen({
           {brand.logo}
         </View>
       ) : null}
-      {socialProviders
-        .filter((provider) => social?.providers.includes(provider))
-        .map((provider) => (
-          <ProviderButton
-            key={provider}
-            provider={provider}
-            label={t(socialLabels[provider])}
-            onPress={() => void continueWith(provider)}
-            disabled={busy}
-          />
-        ))}
+      {providers.map((provider) => (
+        <ProviderButton
+          key={provider}
+          provider={provider}
+          label={t(socialLabels[provider])}
+          onPress={() => void continueWith(provider)}
+          disabled={busy}
+        />
+      ))}
       {socialProblem ? <Text variant="error">{socialProblem}</Text> : null}
+      {providers.length > 0 ? (
+        <View className="flex-row items-center gap-3">
+          <View className="h-px flex-1 bg-border" />
+          <Text variant="quiet">{t("signIn.or")}</Text>
+          <View className="h-px flex-1 bg-border" />
+        </View>
+      ) : null}
       {signingUp ? <Text variant="quiet">{t("signUp.lead")}</Text> : null}
       <TextField
         label={t("signIn.email")}

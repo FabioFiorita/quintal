@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
   hashOf,
+  shadcnAddMessage,
+  shadcnAddRuns,
   shadcnMessage,
   shadcnPlacementMessage,
   shadcnProblems,
@@ -83,6 +85,32 @@ test("a record entry for a removed component fails", () => {
     "packages/ui/shadcn.lock.json lists card.tsx, which isn't in packages/ui/src/ui/shadcn. Remove its entry when you remove a shadcn component.",
   ]);
 });
+
+test("pnpm shadcn:add runs shadcn components as they are and registry items into the shadcn folder", () => {
+  expect(shadcnAddRuns(["button", "alert-dialog"], ["@svgl"])).toEqual([
+    ["button", "alert-dialog"],
+  ]);
+  expect(shadcnAddRuns(["button", "@svgl/apple", "@svgl/google"], ["@svgl"])).toEqual([
+    ["button"],
+    ["@svgl/apple", "@svgl/google", "--path", "src/ui/shadcn"],
+  ]);
+});
+
+test.each([
+  "ui/button",
+  "../button",
+  "@svgl/../apple",
+  "@svgl/apple/dark",
+  "@other/apple",
+  "Button",
+])(
+  "pnpm shadcn:add refuses %s, which isn't a component or a registered registry item",
+  (component) => {
+    expect(() => shadcnAddRuns([component], ["@svgl"])).toThrow(
+      `${component} isn't a shadcn component or a registered registry item. ${shadcnAddMessage}`,
+    );
+  },
+);
 
 test("Quintal's shadcn folders hold only what the shadcn CLI wrote", () => {
   expect(shadcnProblems(repository)).toEqual([]);

@@ -18,6 +18,7 @@ export type WebAccountScreenKey =
   | "signIn.ended"
   | "signIn.error.invalid_reset_link"
   | "signIn.forgot"
+  | "signIn.or"
   | "signIn.password"
   | "signIn.submit"
   | "signIn.title"
