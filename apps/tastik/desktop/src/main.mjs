@@ -5,6 +5,7 @@ import { rendererFile } from "./files.mjs";
 import { linkedPath, linkedPathIn } from "./links.mjs";
 import { server } from "./server.mjs";
 import { desktopSession, isToken } from "./session.mjs";
+import { titleBarArgument, titleBarFor } from "./title-bar.mjs";
 
 const scheme = "tastik";
 const appUrl = `${scheme}://app/`;
@@ -110,7 +111,9 @@ void app
       allowed(permission, origin),
     );
 
+    const titleBar = titleBarFor(process.platform);
     window = new BrowserWindow({
+      ...titleBar.options,
       width: 1100,
       height: 760,
       minWidth: 360,
@@ -123,6 +126,7 @@ void app
         sandbox: true,
         webviewTag: false,
         preload: join(import.meta.dirname, "preload.cjs"),
+        additionalArguments: [`${titleBarArgument}${titleBar.titleBar}`],
       },
     });
     window.webContents.setWindowOpenHandler(({ url }) => {

@@ -182,6 +182,64 @@ test("shows an attached image and saves an attached file with the same bytes", a
   expect(page.url()).toMatch(/^tastik:\/\/app\/lists\//);
 });
 
+test("keeps the system title bar on Linux", async () => {
+  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  expect(
+    await page.evaluate(() => ({
+      titleBar: (window as { tastikDesktop?: { titleBar?: string } }).tastikDesktop?.titleBar,
+      inset: document.documentElement.classList.contains("titlebar-inset"),
+    })),
+  ).toEqual({ titleBar: "system", inset: false });
+});
+
+test("drags the Mac window by its top bars and leaves every control on them clickable", async () => {
+  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  await page.evaluate(() => document.documentElement.classList.add("titlebar-inset"));
+  const regions = () =>
+    page.evaluate(() => {
+      const region = (element: Element) => getComputedStyle(element).getPropertyValue("app-region");
+      const strips = [
+        ...document.querySelectorAll("header, [data-slot=sidebar-header], [aria-hidden]"),
+      ].filter(
+        (strip) =>
+          region(strip) === "drag" &&
+          (strip.parentElement === null || region(strip.parentElement) !== "drag"),
+      );
+      const controls = [
+        ...strips.flatMap((strip) => [...strip.querySelectorAll("a, button, input")]),
+        ...document.querySelectorAll(
+          "[role=dialog], [role=menu], [data-slot$=-backdrop], [data-slot=tooltip-content]",
+        ),
+      ];
+      const content = document.querySelectorAll("main a, main button, main input");
+      return {
+        strips: strips.map((strip) => strip.tagName.toLowerCase()),
+        dragging: controls
+          .filter((control) => region(control) !== "no-drag")
+          .map((control) => control.outerHTML.slice(0, 80)),
+        cutOut: [...content]
+          .filter((control) => !control.closest("header") && region(control) !== "none")
+          .map((control) => control.outerHTML.slice(0, 80)),
+      };
+    });
+  expect(await regions()).toEqual({ strips: ["div", "header"], dragging: [], cutOut: [] });
+
+  await page.getByRole("button", { name: "New list" }).first().click();
+  await expect.poll(() => page.getByRole("dialog").count()).toBe(1);
+  expect((await regions()).dragging).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
+  await page.getByRole("button", { name: /^Your account:/ }).click();
+  await expect.poll(() => page.getByRole("menu").count()).toBe(1);
+  expect((await regions()).dragging).toEqual([]);
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: /^Your account:/ }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect.poll(() => heading().textContent()).toBe("Sign in");
+  expect(await regions()).toEqual({ strips: ["div", "header"], dragging: [], cutOut: [] });
+});
+
 test("keeps the tests away from the system keyring", async () => {
   await expect.poll(() => heading().textContent()).toBe("Your lists");
   const backend = await desktop.evaluate(async ({ safeStorage }) => {

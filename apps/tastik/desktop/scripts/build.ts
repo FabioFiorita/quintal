@@ -32,7 +32,14 @@ export async function buildDesktop(directory: string, server: DesktopServer) {
       },
     },
   );
-  for (const file of ["main.mjs", "files.mjs", "links.mjs", "session.mjs", "preload.cjs"]) {
+  for (const file of [
+    "main.mjs",
+    "files.mjs",
+    "links.mjs",
+    "session.mjs",
+    "title-bar.mjs",
+    "preload.cjs",
+  ]) {
     await copyFile(join(desktopDirectory, "src", file), join(directory, file));
   }
   await writeFile(

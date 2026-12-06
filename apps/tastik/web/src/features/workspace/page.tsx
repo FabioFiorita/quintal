@@ -22,11 +22,13 @@ export function WorkspacePage({
 }) {
   const { t } = useLanguage();
   const offline = useIsOffline();
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, state, isMobile } = useSidebar();
   return (
     <div className="relative flex min-h-svh w-full overflow-x-clip">
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4">
+        <header
+          className={`sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4 transition-[padding] duration-200 ease-linear titlebar-inset:[app-region:drag] ${isMobile || state === "collapsed" ? "titlebar-inset:pl-22" : ""}`}
+        >
           <IconButton
             label={t("app.toggleLists")}
             className="-ml-1.5 text-muted-foreground"

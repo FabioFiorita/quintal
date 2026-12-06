@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export function AppHeader({ homeLabel, account }: { homeLabel: string; account?: ReactNode }) {
   return (
-    <header className="flex min-h-16 items-center justify-between gap-2">
+    <header className="flex min-h-16 items-center justify-between gap-2 titlebar-inset:[app-region:drag]">
       <Link
         to="/"
         className="inline-flex shrink-0 items-center gap-2.5 font-heading text-lg font-semibold"
