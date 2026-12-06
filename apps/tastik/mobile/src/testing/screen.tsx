@@ -6,6 +6,10 @@ import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
+import {
+  createLocalNativeSignIn,
+  type LocalNativeSignInOptions,
+} from "@quintal/auth/native-sign-in/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
 import {
@@ -43,11 +47,13 @@ export function useTestScreen() {
       speech: speechOptions = {},
       devTools = false,
       showsErrorDetail = false,
+      nativeSignIn: nativeSignInOptions,
       ...options
     }: Omit<LocalTastikClientOptions, "signedIn"> & {
       locale?: Locale;
       devTools?: boolean;
       showsErrorDetail?: boolean;
+      nativeSignIn?: LocalNativeSignInOptions;
       signedOut?: boolean;
       speech?: LocalSpeechOptions;
       before?: (client: LocalClient) => Promise<void>;
@@ -65,7 +71,9 @@ export function useTestScreen() {
     const clock = { today: new Date() };
     const prompt = startReviewPrompt(storeReview.review, memoryStorage(), () => clock.today);
     const review = { actions: 0, recorded: Promise.resolve() };
+    const nativeSignIn = createLocalNativeSignIn(nativeSignInOptions);
     const integrations = {
+      nativeSignIn: nativeSignIn.nativeSignIn,
       onboarding,
       speech: speech.speech,
       analytics: analytics.analytics,
@@ -99,6 +107,7 @@ export function useTestScreen() {
     return {
       client,
       analytics,
+      nativeSignIn,
       purchases,
       files,
       speech,

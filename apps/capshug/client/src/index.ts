@@ -169,6 +169,10 @@ export {
 export { sessionQueryOptions, useSession } from "./features/account/session.ts";
 export { signInMutationOptions, useSignIn } from "./features/account/sign-in.ts";
 export {
+  signInWithIdTokenMutationOptions,
+  useSignInWithIdToken,
+} from "./features/account/social-sign-in.ts";
+export {
   signOutEverywhereMutationOptions,
   useSignOutEverywhere,
 } from "./features/account/sign-out-everywhere.ts";

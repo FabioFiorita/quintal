@@ -57,7 +57,11 @@ function signIn(
   });
 }
 
-const phone = { [tokenSessionHeader]: "true", [appOriginHeader]: testPhoneOrigin, origin: testPhoneOrigin };
+const phone = {
+  [tokenSessionHeader]: "true",
+  [appOriginHeader]: testPhoneOrigin,
+  origin: testPhoneOrigin,
+};
 
 async function sessionFor(headers: Record<string, string>) {
   const response = await server.fetch(`${testOrigin}/api/auth/get-session`, { headers });
@@ -330,7 +334,11 @@ describe("Apple token revocation when an account is deleted (App Store 5.1.1(v))
         const response = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
           method: "POST",
           headers: { "content-type": "application/json", origin: testOrigin },
-          body: JSON.stringify({ email: "ana@example.com", password: "correct horse battery", name: "" }),
+          body: JSON.stringify({
+            email: "ana@example.com",
+            password: "correct horse battery",
+            name: "",
+          }),
         });
         expect(response.status).toBe(200);
         return { cookie: cookieFrom(response) };

@@ -20,6 +20,7 @@ export { FormScreen } from "./form-screen.tsx";
 export { Icon, type IconName } from "./icon.tsx";
 export { IconButton } from "./icon-button.tsx";
 export { createLanguage, pickLocale } from "./language.tsx";
+export { ProviderButton, type SignInProvider } from "./provider-button.tsx";
 export { Loading } from "./loading.tsx";
 export { OfflineNote } from "./offline-note.tsx";
 export { ActionRow, InfoRow, LinkRow, Row, Rows } from "./rows.tsx";

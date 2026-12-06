@@ -3,14 +3,21 @@ import {
   SignInScreen as SharedSignInScreen,
   TwoStepCodeScreen as SharedTwoStepCodeScreen,
 } from "@quintal/auth/mobile";
-import { useRequestPasswordReset, useSignIn, useSignUp, useVerifyTwoFactor } from "@capshug/client";
+import {
+  useRequestPasswordReset,
+  useSignIn,
+  useSignInWithIdToken,
+  useSignUp,
+  useVerifyTwoFactor,
+} from "@capshug/client";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useAccountScreenProduct } from "../account/product.ts";
 
 export function SignInScreen() {
-  const { analytics } = useIntegrations();
+  const { analytics, nativeSignIn } = useIntegrations();
   const router = useRouter();
+  const signInWithIdToken = useSignInWithIdToken();
   return (
     <SharedSignInScreen
       product={useAccountScreenProduct()}
@@ -21,6 +28,11 @@ export function SignInScreen() {
         router.navigate({ pathname: "/forgot-password", params: { email } })
       }
       onCodeNeeded={() => router.navigate("/two-step-code")}
+      social={
+        nativeSignIn.providers.length > 0
+          ? { ...nativeSignIn, signIn: signInWithIdToken }
+          : undefined
+      }
     />
   );
 }

@@ -16,6 +16,7 @@ catalog:
   "@rolldown/plugin-babel": 0.3.2
   "@shadcn/lint": 0.2.0
   "@tailwindcss/vite": 4.3.5
+  "@react-native-google-signin/google-signin": 17.0.0
   "@react-native-async-storage/async-storage": 2.2.0
   "@react-native-community/datetimepicker": 9.2.1
   "@tanstack/ai": 1.11.0
@@ -42,6 +43,7 @@ catalog:
   electron: 45.5.0
   electron-builder: 26.18.0
   expo: 58.1.0
+  expo-apple-authentication: 58.0.3
   expo-constants: 58.0.16
   expo-crypto: 58.0.9
   expo-dev-client: 58.0.22

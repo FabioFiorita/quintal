@@ -8,5 +8,5 @@
     "types": ["react-native"],
     "skipLibCheck": true
   },
-  "include": ["src/mobile", "vitest.browser.config.ts"]
+  "include": ["src/mobile", "src/native-sign-in/mobile*.ts", "vitest.browser.config.ts"]
 }

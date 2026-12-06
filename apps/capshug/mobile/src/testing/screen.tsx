@@ -13,6 +13,10 @@ import {
   type LocalCapshugClientOptions,
 } from "@capshug/client/local";
 import { translator, type Locale } from "@capshug/i18n";
+import {
+  createLocalNativeSignIn,
+  type LocalNativeSignInOptions,
+} from "@quintal/auth/native-sign-in/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { memoryStorage } from "@quintal/onboarding/client";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -48,6 +52,7 @@ export function useTestScreen() {
       aiNoticeSeen = true,
       devTools = false,
       showsErrorDetail = false,
+      nativeSignIn: nativeSignInOptions,
       notifications: notificationOptions,
       ...options
     }: Partial<LocalCapshugClientOptions> & {
@@ -56,6 +61,7 @@ export function useTestScreen() {
       aiNoticeSeen?: boolean;
       devTools?: boolean;
       showsErrorDetail?: boolean;
+      nativeSignIn?: LocalNativeSignInOptions;
       notifications?: LocalNotificationsOptions;
       before?: (client: LocalCapshugClient) => Promise<unknown>;
       speech?: LocalSpeechOptions;
@@ -79,7 +85,9 @@ export function useTestScreen() {
     const clock = { today: new Date() };
     const prompt = startReviewPrompt(storeReview.review, memoryStorage(), () => clock.today);
     const review = { actions: 0, recorded: Promise.resolve() };
+    const nativeSignIn = createLocalNativeSignIn(nativeSignInOptions);
     const integrations = {
+      nativeSignIn: nativeSignIn.nativeSignIn,
       analytics: analytics.analytics,
       reporting,
       speech: speech.speech,
@@ -122,6 +130,7 @@ export function useTestScreen() {
     return {
       client,
       analytics,
+      nativeSignIn,
       speech,
       photos,
       shared: sharing.shared,

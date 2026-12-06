@@ -102,7 +102,12 @@ const signedInUser = z.object({ user: z.object({ id: z.string() }) });
 async function appleAuthorizationCode(request: Request) {
   const { pathname } = new URL(request.url);
   if (request.method !== "POST" || pathname !== socialSignInPath) return null;
-  const body = appleCodeRequest.safeParse(await request.clone().json().catch(() => null));
+  const body = appleCodeRequest.safeParse(
+    await request
+      .clone()
+      .json()
+      .catch(() => null),
+  );
   return body.success ? body.data.authorizationCode : null;
 }
 
@@ -125,7 +130,11 @@ export function createAuth({
     return accounts.find((account) => account.providerId === "apple");
   };
 
-  async function keepAppleRefreshToken(apple: AppleSignInOptions, response: Response, code: string) {
+  async function keepAppleRefreshToken(
+    apple: AppleSignInOptions,
+    response: Response,
+    code: string,
+  ) {
     try {
       const signedIn = signedInUser.safeParse(await response.clone().json());
       if (!signedIn.success) return;

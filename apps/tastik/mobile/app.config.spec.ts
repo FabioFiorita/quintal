@@ -72,3 +72,10 @@ test("an iPhone in Brazilian Portuguese asks for every permission in Portuguese,
     CFBundleLocalizations: ["en", "pt-BR"],
   });
 });
+
+test("the native app can sign in with Apple and return from Google's sign-in", () => {
+  expect(config.plugins).toContain("expo-apple-authentication");
+  expect(pluginOptions("@react-native-google-signin/google-signin").iosUrlScheme).toMatch(
+    /^com\.googleusercontent\.apps\.[\w-]+$/,
+  );
+});

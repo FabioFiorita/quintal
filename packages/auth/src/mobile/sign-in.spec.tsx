@@ -286,6 +286,20 @@ describe("sign-in on the phone", () => {
         .toHaveTextContent("Algo deu errado. Tente de novo.");
     });
 
+    test("puts Apple first and leaves the keyboard down so both buttons stay in view", async () => {
+      const { social } = providers(signedInAs);
+      await showSignIn({ social: { ...social, providers: ["google", "apple"] } });
+      await expect
+        .element(page.getByRole("button", { name: "Continue with Google" }))
+        .toBeVisible();
+      const buttons = page.getByRole("button", { name: /Continue with/ }).elements();
+      expect(buttons.map((button) => button.textContent)).toEqual([
+        "Continue with Apple",
+        "Continue with Google",
+      ]);
+      await expect.element(page.getByLabelText("Email")).not.toHaveFocus();
+    });
+
     test("shows no provider buttons when the product passes none", async () => {
       await showSignIn();
       await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();

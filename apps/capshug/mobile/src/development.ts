@@ -34,7 +34,7 @@ export function developmentDevTools(firstRun: FirstRun) {
 
 export function developmentIntegrations(): Omit<
   Integrations,
-  "sharing" | "purchases" | "firstRun" | "reviewPrompt"
+  "sharing" | "purchases" | "firstRun" | "reviewPrompt" | "nativeSignIn"
 > {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`CAPSHUG_ANALYTICS ${JSON.stringify(entry)}`),

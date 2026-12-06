@@ -1,4 +1,4 @@
-import { Button, FormScreen, Text, TextField, TextLink } from "@quintal/ui/mobile";
+import { Button, FormScreen, ProviderButton, Text, TextField, TextLink } from "@quintal/ui/mobile";
 import { Stack } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
@@ -6,6 +6,7 @@ import {
   emailErrorCodes,
   emailSchema,
   passwordLength,
+  socialProviders,
   type Credentials,
   type IdTokenSignIn,
   type RequestPasswordReset,
@@ -15,15 +16,14 @@ import {
   type TwoFactorCode,
 } from "../contracts/schemas.ts";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
 import type { AccountScreenProduct } from "./wording.ts";
 
 type Mode = "signIn" | "signUp";
 
-export type SocialCredential = Omit<IdTokenSignIn, "provider">;
+export type { SocialCredential } from "../native-sign-in/native-sign-in.ts";
 
-export interface SocialSignIn {
-  providers: readonly SocialProvider[];
-  credential: (provider: SocialProvider) => Promise<SocialCredential | null>;
+export interface SocialSignIn extends NativeSignIn {
   signIn: AccountMutation<IdTokenSignIn, Session>;
 }
 
@@ -146,15 +146,17 @@ export function SignInScreen({
         </View>
       ) : null}
       {signingUp ? <Text variant="quiet">{t("signUp.lead")}</Text> : null}
-      {social?.providers.map((provider) => (
-        <Button
-          key={provider}
-          kind="secondary"
-          label={t(socialLabels[provider])}
-          onPress={() => void continueWith(provider)}
-          disabled={busy}
-        />
-      ))}
+      {socialProviders
+        .filter((provider) => social?.providers.includes(provider))
+        .map((provider) => (
+          <ProviderButton
+            key={provider}
+            provider={provider}
+            label={t(socialLabels[provider])}
+            onPress={() => void continueWith(provider)}
+            disabled={busy}
+          />
+        ))}
       {socialProblem ? <Text variant="error">{socialProblem}</Text> : null}
       <TextField
         label={t("signIn.email")}

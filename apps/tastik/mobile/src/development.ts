@@ -32,7 +32,7 @@ export function developmentDevTools(onboarding: OnboardingOnDevice) {
 
 export function developmentIntegrations(): Omit<
   Integrations,
-  "purchases" | "files" | "onboarding" | "reviewPrompt"
+  "purchases" | "files" | "onboarding" | "reviewPrompt" | "nativeSignIn"
 > {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`TASTIK_ANALYTICS ${JSON.stringify(entry)}`),

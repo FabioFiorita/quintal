@@ -89,6 +89,22 @@ export const importBoundaries: readonly Boundary[] = [
       "@quintal/integrations/review/mobile wraps the phone's store review prompt, so only phone apps (apps/*/mobile) import it. Everything else takes the StoreReview type and createReviewPrompt from @quintal/integrations/review.",
   },
   {
+    files: "**/*",
+    unless: { files: "packages/auth/src/native-sign-in/mobile{,.spec}.ts" },
+    mode: "deny",
+    modules: /^(?:expo-apple-authentication|@react-native-google-signin\/google-signin)(?:\/|$)/,
+    message:
+      "Only packages/auth/src/native-sign-in/mobile.ts imports Sign in with Apple and Google Sign-In, so both phone apps hash Apple's nonce, pass on the authorization code the server revokes when an account is deleted, and treat a closed sheet the same way. A phone app creates it with createNativeSignIn from @quintal/auth/native-sign-in/mobile.",
+  },
+  {
+    files: "**/*",
+    unless: { files: "apps/*/mobile/**" },
+    mode: "deny",
+    modules: /^@quintal\/auth\/native-sign-in\/mobile$/,
+    message:
+      "@quintal/auth/native-sign-in/mobile opens the phone's own Apple and Google sign-in sheets, so only phone apps (apps/*/mobile) import it. Everything else takes the NativeSignIn type from @quintal/auth/native-sign-in, and tests use @quintal/auth/native-sign-in/local.",
+  },
+  {
     files: `packages/*/src/error-reporting/**/${source}`,
     unless: { files: "packages/*/src/error-reporting/**/*.spec.ts" },
     mode: "allow-only",
