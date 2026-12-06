@@ -23,7 +23,7 @@ export function createPostHogAnalytics(
     capture_pageleave: false,
     capture_performance: false,
     disable_compression: true,
-    disable_persistence: true,
+    persistence: "localStorage",
     disable_session_recording: true,
     disable_surveys: true,
     disable_web_experiments: true,
