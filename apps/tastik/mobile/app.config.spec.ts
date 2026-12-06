@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
-import { phoneSchemes } from "@tastik/contracts";
+import { appleAppIds, phoneSchemes, webCredentialHosts } from "@tastik/contracts";
 import { expect, test } from "vitest";
 import { fontName, fontNameIds } from "../../../tooling/checks/font-names.ts";
 import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
@@ -56,4 +56,11 @@ test("dictation can ask for the microphone and speech recognition on both phones
     pluginOptions("expo-image-picker").microphonePermission,
     "microphonePermission: false on expo-image-picker removes RECORD_AUDIO from the Android manifest and the microphone reason from iOS, which turns dictation off",
   ).toBe(dictationPermissions.microphonePermission);
+});
+
+test("iOS links the app to every server it signs in to, so 1Password and Passwords offer that site's logins", () => {
+  expect(appleAppIds).toEqual([`9QH8M89WF9.${config.ios?.bundleIdentifier}`]);
+  expect(config.ios?.associatedDomains).toEqual(
+    webCredentialHosts.map((host) => `webcredentials:${host}`),
+  );
 });

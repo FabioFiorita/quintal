@@ -3,14 +3,18 @@ import { cors } from "hono/cors";
 import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import { healthRoute } from "@quintal/api/server";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
-import { authRoute, type AuthDependencies } from "@quintal/auth/server";
+import {
+  appleAppSiteAssociationRoute,
+  authRoute,
+  type AuthDependencies,
+} from "@quintal/auth/server";
 import {
   getSubscriptionManagementRoute,
   getSubscriptionRoute,
   SubscriptionsError,
   subscriptionStatus,
 } from "@quintal/subscriptions/server";
-import type { ApiError } from "@tastik/contracts";
+import { appleAppIds, type ApiError } from "@tastik/contracts";
 import { AssistantsError, OAuthError } from "./features/assistants/domain.ts";
 import { approveConsentRoute } from "./features/assistants/routes/approve-consent.ts";
 import { authorizationServerMetadataRoute } from "./features/assistants/routes/authorization-server-metadata.ts";
@@ -80,6 +84,7 @@ type TastikBindings = ListsDependencies &
 
 export function createApp() {
   const site = new OpenAPIHono<{ Bindings: TastikBindings }>()
+    .route("/", appleAppSiteAssociationRoute({ appIds: appleAppIds }))
     .route("/", protectedResourceMetadataRoute)
     .route("/", authorizationServerMetadataRoute);
   const app = site.basePath("/api");

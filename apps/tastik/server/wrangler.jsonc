@@ -9,7 +9,12 @@
   "assets": {
     "directory": "../web/dist",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/", "/api/*", "/.well-known/oauth-*"],
+    "run_worker_first": [
+      "/",
+      "/api/*",
+      "/.well-known/oauth-*",
+      "/.well-known/apple-app-site-association",
+    ],
   },
   "vars": {
     "ORIGIN": "http://localhost:8810",
@@ -81,6 +86,10 @@
         { "pattern": "tastik.fabiofiorita.com/app/*", "zone_name": "fabiofiorita.com" },
         {
           "pattern": "tastik.fabiofiorita.com/.well-known/oauth-*",
+          "zone_name": "fabiofiorita.com",
+        },
+        {
+          "pattern": "tastik.fabiofiorita.com/.well-known/apple-app-site-association",
           "zone_name": "fabiofiorita.com",
         },
       ],

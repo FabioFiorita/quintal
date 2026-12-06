@@ -16,6 +16,10 @@ export {
   type TranslateAccountEmail,
 } from "./email.ts";
 export {
+  appleAppSiteAssociationPath,
+  appleAppSiteAssociationRoute,
+} from "./routes/apple-app-site-association.ts";
+export {
   emailConfirmedPage,
   emailConfirmedPath,
   type EmailConfirmedPage,

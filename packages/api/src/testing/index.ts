@@ -2,6 +2,8 @@ import { fileURLToPath, URL } from "node:url";
 import { getPlatformProxy } from "wrangler";
 import { readMigrations } from "../../../../tooling/migrations/read.ts";
 
+export { workerEnvironments } from "./worker-routes.ts";
+
 interface TestStatement {
   bind(...values: unknown[]): TestStatement;
   first<Row>(): Promise<Row | null>;
