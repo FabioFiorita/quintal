@@ -54,6 +54,15 @@ export function todayPlan(day: Today, now: string): TodayPlan {
   };
 }
 
+const fewLaterDoses = 5;
+
+export function laterOpenAtFirst({ dueNow, later }: TodayPlan): ReadonlySet<string> {
+  const count = later.reduce((total, { doses }) => total + doses.length, 0);
+  if (count <= fewLaterDoses) return new Set(later.map(({ dueAt }) => dueAt));
+  const [soonest] = later;
+  return new Set(dueNow.length === 0 && soonest ? [soonest.dueAt] : []);
+}
+
 export function nextChangeAt(day: Today, now: string): string | null {
   const at = Date.parse(now);
   const changes = day.groups

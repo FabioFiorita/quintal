@@ -26,14 +26,16 @@ export function useMedicineActions() {
   };
 
   return {
-    edit: whenSubscribed((medicine: Medicine) => router.push(`/medicines/${medicine.id}/edit`)),
+    edit: whenSubscribed((medicine: Medicine) => router.navigate(`/medicines/${medicine.id}/edit`)),
     treatmentLimit: whenSubscribed((medicine: Medicine) =>
-      router.push(`/medicines/${medicine.id}/treatment-limit`),
+      router.navigate(`/medicines/${medicine.id}/treatment-limit`),
     ),
     deleting: remove.isPending,
-    refill: whenSubscribed((medicine: Medicine) => router.push(`/medicines/${medicine.id}/refill`)),
+    refill: whenSubscribed((medicine: Medicine) =>
+      router.navigate(`/medicines/${medicine.id}/refill`),
+    ),
     correctStock: whenSubscribed((medicine: Medicine) =>
-      router.push(`/medicines/${medicine.id}/stock`),
+      router.navigate(`/medicines/${medicine.id}/stock`),
     ),
     canPause: (medicine: Medicine) => !medicine.finished,
     pauseLabel: (medicine: Medicine) =>
@@ -50,7 +52,7 @@ export function useMedicineActions() {
             },
             {
               text: t("medicines.pauseUntilDate"),
-              onPress: () => router.push(`/medicines/${medicine.id}/pause`),
+              onPress: () => router.navigate(`/medicines/${medicine.id}/pause`),
             },
           ]),
     ),

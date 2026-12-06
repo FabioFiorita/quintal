@@ -2,6 +2,7 @@ import {
   medicineForms,
   unitFits,
   unitForForm,
+  type CatalogMedicine,
   type CreatedVia,
   type DoseUnit,
   type MedicineDraft as ReadMedicine,
@@ -11,6 +12,7 @@ import { addDays } from "../../ui/dates.ts";
 import {
   createInput,
   newMedicineDraft,
+  withCatalogMatch,
   type NewMedicineDraft,
   type ScheduleDraft,
 } from "../medicine-form/draft.ts";
@@ -20,6 +22,7 @@ export interface ReviewedMedicine {
   readonly key: string;
   readonly medicineId: string;
   readonly draft: NewMedicineDraft;
+  readonly match: CatalogMedicine | null;
   readonly open: boolean;
 }
 
@@ -72,6 +75,19 @@ export function reviewedDraftOf(
   };
 }
 
+function catalogMatchOf(read: ReadMedicine): CatalogMedicine | null {
+  return read.name === null || read.catalogCode === null
+    ? null
+    : { name: read.name, activeIngredient: read.activeIngredient, catalogCode: read.catalogCode };
+}
+
+export function reviewedInput(medicine: ReviewedMedicine, today: string) {
+  const checked = createInput(medicine.draft, medicine.medicineId, today);
+  return checked.ok
+    ? { ok: true as const, input: withCatalogMatch(checked.input, medicine.match) }
+    : checked;
+}
+
 export function startReview(
   read: readonly ReadMedicine[],
   via: CreatedVia,
@@ -83,7 +99,13 @@ export function startReview(
     const draft = reviewedDraftOf(medicine, newId, today, locale);
     const medicineId = newId();
     const complete = createInput(draft, medicineId, today).ok;
-    return { key: newId(), medicineId, draft, open: read.length === 1 || !complete };
+    return {
+      key: newId(),
+      medicineId,
+      draft,
+      match: catalogMatchOf(medicine),
+      open: read.length === 1 || !complete,
+    };
   });
   return { via, medicines };
 }

@@ -180,7 +180,7 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
                 ]
                   .filter(Boolean)
                   .join(" · ")}
-                onPress={whenSubscribed(() => router.push(`/history/${date}/doses/${dose.id}`))}
+                onPress={whenSubscribed(() => router.navigate(`/history/${date}/doses/${dose.id}`))}
               />
             );
           })}
@@ -195,7 +195,9 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
                 key={refill.id}
                 day={formatDay(date, locale)}
                 detail={refillText(t, locale, refill, medicine)}
-                onPress={whenSubscribed(() => router.push(`/history/${date}/refills/${refill.id}`))}
+                onPress={whenSubscribed(() =>
+                  router.navigate(`/history/${date}/refills/${refill.id}`),
+                )}
               />
             );
           })}

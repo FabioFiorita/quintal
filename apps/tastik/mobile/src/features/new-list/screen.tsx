@@ -120,7 +120,7 @@ export function NewListScreen() {
           />
         </>
       )}
-      <Button label={t("lists.create")} onPress={create} disabled={pending} />
+      <Button label={t("listForm.create")} onPress={create} disabled={pending} />
     </FormScreen>
   );
 }

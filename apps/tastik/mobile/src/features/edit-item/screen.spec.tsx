@@ -2,7 +2,7 @@ import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
-import { EditItemScreen } from "./screen.tsx";
+import { EditItemScreen, NewItemScreen } from "./screen.tsx";
 
 const nextPaint = () => new Promise(requestAnimationFrame);
 
@@ -140,5 +140,55 @@ describe("editing an item on the phone", () => {
     await expect.poll(async () => (await items()).length).toBe(2);
     const { attachments } = await client.getList(ids.list);
     expect(attachments.map(({ itemId }) => itemId)).toEqual([ids.item]);
+  });
+
+  test("deletes an item from Item options alone, with no second Delete under Save", async () => {
+    const { items } = await showItem({ withFile: false });
+    await expect.element(page.getByRole("button", { name: "Save", exact: true })).toBeVisible();
+    expect(page.getByRole("button", { name: "Delete Landing page" }).query()).toBeNull();
+    await page.getByRole("button", { name: "Item options" }).click();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete Landing page?" })
+      .getByRole("button", { name: "Delete", exact: true })
+      .click();
+    await expect.poll(items).toEqual([]);
+  });
+
+  test("picks a tag, or adds one from a single row, without repeating Tag", async () => {
+    const { client, ids } = await showItem({ withFile: false });
+    await page.getByRole("button", { name: "Tag: No tag" }).click();
+    await expect.element(page.getByRole("heading", { name: "Tag" })).toBeVisible();
+    expect(page.getByText("New tag").query()).toBeNull();
+    expect(page.getByText("Add tag").query()).toBeNull();
+    const field = page.getByRole("textbox", { name: "New tag" });
+    await expect.element(field).toHaveAttribute("placeholder", "New tag");
+    const add = page.getByRole("button", { name: "Add tag" });
+    await expect.element(add).toBeDisabled();
+    await field.fill("Launch");
+    await add.click();
+    await expect.element(page.getByRole("button", { name: "Tag: Launch" })).toBeVisible();
+    expect((await client.getList(ids.list)).tags.map(({ name }) => name)).toEqual(["Launch"]);
+  });
+
+  test("adds a new item with a button that says Add under the New item title", async () => {
+    const ids = { list: "" };
+    function Screen() {
+      return <NewItemScreen listId={ids.list} />;
+    }
+    const { client } = await show(<Screen />, {
+      lists: [{ name: "Side project", kind: "simple" }],
+      before: async (local) => {
+        ids.list = (await local.listLists())[0]?.id ?? "";
+      },
+    });
+    await page.getByRole("textbox", { name: "Item name" }).fill("Pitch deck");
+    const add = page.getByRole("button", { name: "Add item" });
+    await expect.element(add).toBeVisible();
+    expect(add.element().textContent).toBe("Add");
+    await add.click();
+    await expect
+      .poll(async () => (await client.getList(ids.list)).items.map(({ name }) => name))
+      .toEqual(["Pitch deck"]);
   });
 });
