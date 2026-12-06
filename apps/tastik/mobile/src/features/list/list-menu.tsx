@@ -7,7 +7,7 @@ import {
 } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 import { Sheet, SheetOption, copyText, useLanguage } from "../../ui/index.ts";
@@ -41,7 +41,7 @@ export function ListMenu({
     setCopied(false);
     onClose();
   }
-  function goTo(path: string) {
+  function goTo(path: Href) {
     close();
     router.push(path);
   }
