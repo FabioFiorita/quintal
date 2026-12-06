@@ -14,8 +14,10 @@ import {
   windows1252,
 } from "./testing.ts";
 
-const database = await testDatabase<Env>(new URL("../../../testing.ts", import.meta.url).href);
-const db = database.env.DB;
+const database = await testDatabase<D1Database>(
+  new URL("../../../testing.ts", import.meta.url).href,
+);
+const db = database.db;
 const store = anvisaCatalogStore(db);
 afterAll(() => database.dispose());
 beforeEach(() => database.clear());

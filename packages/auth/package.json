@@ -46,8 +46,7 @@
     "react-dom": "catalog:",
     "react-native": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:",
-    "wrangler": "catalog:"
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "@ui-sdk/react": "catalog:",
