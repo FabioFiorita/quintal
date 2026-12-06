@@ -71,12 +71,3 @@ Use a distinct run ID for concurrent reviews; `stop` removes the run's state. Us
 
 - [Tastik](tastik.md): the app under `/app/`, the local sign-in, kanban and row drags, AI
   and dictation, and `start --server` with main's server and the Test Store.
-
-A new web app adds `<app>.ts` beside `tastik.ts` (its folder, features and the commands
-only it needs), lists it in `cli.ts`, and adds its page here.
-
-## Before the pull request
-
-Run the [ui-review skill](../ui-review/SKILL.md) on every screen the change touches, as
-the final pass: it renders each one with the commands above, across its states, and
-cuts what people do not need.

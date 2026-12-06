@@ -60,12 +60,3 @@ needs `chrome-sandbox` owned by root with mode 4755.
 
 - [Tastik](tastik.md): creating a list, packaging for the development server or for
   production, the sign-in token and macOS builds.
-
-A new desktop app adds `<app>.ts` beside `tastik.ts`, lists it in `cli.ts`, and adds its
-page here.
-
-## Before the pull request
-
-Run the [ui-review skill](../ui-review/SKILL.md) on every screen the change touches, as
-the final pass: it renders each one with the commands above, across its states, and
-cuts what people do not need.
