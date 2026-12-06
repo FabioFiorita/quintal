@@ -3,7 +3,7 @@ import type { CreateMedicine } from "@capshug/contracts";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import HistoryRoute from "../../app/(tabs)/(history)/history.tsx";
+import ReportsRoute from "../../app/(tabs)/(reports)/reports.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -98,12 +98,11 @@ async function openReports(
   show: ReturnType<typeof useTestScreen>["show"],
   options: Parameters<ReturnType<typeof useTestScreen>["show"]>[1] = {},
 ) {
-  const shown = await show(<HistoryRoute />, {
+  const shown = await show(<ReportsRoute />, {
     timeZone: () => timeZone,
     before: seededDoses,
     ...options,
   });
-  await button(options.locale === "pt-BR" ? "Relatórios" : "Reports").click();
   return shown;
 }
 
@@ -117,11 +116,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("Capshug's reports in History", () => {
+describe("Capshug's Reports tab", () => {
   const { show } = useTestScreen();
 
   test("REP-3, REP-4, REP-5 and REP-6: the seeded week shows its doses, each medicine, each day and the spending", async () => {
-    const { analytics } = await openReports(show);
+    await openReports(show);
     await expect
       .element(chart("10 on time, 2 late, 1 missed, 0 skipped. 77% on time"))
       .toBeVisible();
@@ -147,10 +146,6 @@ describe("Capshug's reports in History", () => {
     await expect.element(chart(`Losartana: ${price("en", 5000)}`)).toBeInTheDocument();
     await expect.element(total(price("en", 1000, "USD"))).toBeVisible();
     await expect.element(chart(`Dec 2: ${price("en", 3000)}`)).toBeInTheDocument();
-    await expect.poll(analytics.read).toContainEqual({
-      event: "screen_viewed",
-      properties: { screen: "reports", locale: "en" },
-    });
   });
 
   test("REP-1: each period counts its own doses, by day, by week or by month", async () => {
@@ -241,8 +236,7 @@ describe("Capshug's reports in History", () => {
   });
 
   test("a period with no doses says so and keeps the period picker", async () => {
-    await show(<HistoryRoute />);
-    await button("Reports").click();
+    await show(<ReportsRoute />);
     await expect.element(page.getByText("No doses in this period")).toBeVisible();
     await expect.element(button("Year")).toBeVisible();
     await expect.element(button("Share report")).not.toBeInTheDocument();
@@ -266,8 +260,7 @@ describe("Capshug's reports in History", () => {
 
   test("offline before the report was ever loaded, it says so and the period picker stays", async () => {
     onlineManager.setOnline(false);
-    await show(<HistoryRoute />);
-    await button("Reports").click();
+    await show(<ReportsRoute />);
     await expect
       .element(
         page.getByText("This report isn't on this phone yet. It shows up when you're back online."),

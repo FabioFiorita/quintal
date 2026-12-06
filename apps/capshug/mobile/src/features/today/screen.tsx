@@ -1,7 +1,7 @@
 import { dayQueryOptions, useCapshugClient, useIsOffline, useMedicines } from "@capshug/client";
 import type { Dose, Medicine, Today } from "@capshug/contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import {
@@ -20,6 +20,7 @@ import {
   useRenderAgainAt,
   useToday,
 } from "../../ui/index.ts";
+import { TabHeader } from "../account/tab-header.tsx";
 import { useLapsed, useWhenSubscribed } from "../paywall/gate.ts";
 import { openPaywall } from "../paywall/refusal.ts";
 import { RemindersBlocked } from "../reminders/blocked.tsx";
@@ -55,21 +56,9 @@ function latest(...instants: readonly string[]) {
 }
 
 export function TodayScreen() {
-  const { t } = useLanguage();
-  const router = useRouter();
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <IconButton
-              icon="account"
-              label={t("account.title")}
-              onPress={() => router.push("/account")}
-            />
-          ),
-        }}
-      />
+      <TabHeader />
       <TodayContent />
     </>
   );
