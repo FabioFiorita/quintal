@@ -166,7 +166,7 @@ describe("files on an item on the phone", () => {
     expect(add.element().textContent).toBe("");
     expect(page.getByText("Add files").query()).toBeNull();
     const heading = page.getByText("Files", { exact: true });
-    expect(heading.element().parentElement).toBe(add.element().parentElement);
+    expect(heading.element().parentElement).toBe(add.element().parentElement?.parentElement);
   });
 
   test("says adding a file needs a connection when offline", async () => {

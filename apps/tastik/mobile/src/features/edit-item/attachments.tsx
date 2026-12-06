@@ -106,12 +106,14 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
     <View className="gap-2">
       <View className="flex-row items-center justify-between">
         <Text variant="label">{t("attachments.title")}</Text>
-        <IconButton
-          icon="plus"
-          tone="quiet"
-          label={t("attachments.add")}
-          onPress={() => setChoosing(true)}
-        />
+        <View className="-my-2.5 -mr-2">
+          <IconButton
+            icon="plus"
+            tone="quiet"
+            label={t("attachments.add")}
+            onPress={() => setChoosing(true)}
+          />
+        </View>
       </View>
       <Text variant="quiet">{t("attachments.limit")}</Text>
       {attachments.map((attachment) => {
