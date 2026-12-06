@@ -56,12 +56,3 @@ removes it. Use `status` and `logs` to diagnose startup failures.
 ## Sites
 
 - [Tastik](tastik.md): the playable list, the kanban drag and the local integrations.
-
-A new site adds `<app>.ts` beside `tastik.ts`, lists it in `cli.ts`, and adds its page
-here.
-
-## Before the pull request
-
-Run the [ui-review skill](../ui-review/SKILL.md) on every screen the change touches, as
-the final pass: it renders each one with the commands above, across its states, and
-cuts what people do not need.

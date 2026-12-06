@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "typecheck": "pnpm -r --if-present run typecheck",
-    "lint": "oxlint -c tooling/lint/no-inline-suppressions.json --disable-nested-config --no-error-on-unmatched-pattern --ignore-pattern 'apps/*/web/src/routeTree.gen.ts' apps packages && pnpm -r --if-present run prepare:types && oxlint --disable-nested-config && node tooling/lint/web-styles.ts && node tooling/lint/mobile-tokens.ts && node tooling/lint/app-parts.ts && node tooling/lint/verify-skills.ts && node tooling/lint/worker-placement.ts && node tooling/lint/shadcn-generated.ts",
+    "lint": "oxlint -c tooling/lint/no-inline-suppressions.json --disable-nested-config --no-error-on-unmatched-pattern --ignore-pattern 'apps/*/web/src/routeTree.gen.ts' apps packages && pnpm -r --if-present run prepare:types && oxlint --disable-nested-config && node tooling/lint/web-styles.ts && node tooling/lint/mobile-tokens.ts && node tooling/lint/app-parts.ts && node tooling/lint/verify-skills.ts && node tooling/lint/worker-placement.ts && node tooling/lint/shadcn-generated.ts && node tooling/checks/agent-text.ts",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
+    "agent-text:check": "node tooling/checks/agent-text.ts",
     "shadcn:add": "node tooling/lint/shadcn-generated.ts add",
     "test": "pnpm -r --if-present run test",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",

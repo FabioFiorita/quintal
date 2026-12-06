@@ -73,14 +73,4 @@ v snapshot
 - [Capshug](capshug.md): the sample medicines, the subscription states and the feature
   map.
 
-A new phone app adds `<app>.ts` beside `tastik.ts`, lists it in `cli.ts`, and adds its
-page here.
-
-Keep screenshots and recordings outside the run directory, and attach them to the PR
-with `gh pr create --attach`; never commit them.
-
-## Before the pull request
-
-Run the [ui-review skill](../ui-review/SKILL.md) on every screen the change touches, as
-the final pass: it renders each one with the commands above, across its states, and
-cuts what people do not need.
+Keep screenshots and recordings outside the run directory.
