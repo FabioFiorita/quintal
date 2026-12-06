@@ -19,7 +19,7 @@ export function ErrorState({
         {title}
       </Text>
       {detail === undefined ? null : (
-        <Text variant="quiet" center selectable>
+        <Text variant="quiet" center selectable lines={6}>
           {detail}
         </Text>
       )}
