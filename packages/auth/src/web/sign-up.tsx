@@ -45,10 +45,10 @@ export function SignUpScreen({
       <Card>
         <CardContent>
           <form noValidate onSubmit={submit} aria-label={t("signUp.title")} className="grid gap-4">
-            <p className="text-muted-foreground">{t("signUp.lead")}</p>
             {social ? (
               <SocialButtons social={social} product={product} disabled={signUp.isPending} />
             ) : null}
+            <p className="text-muted-foreground">{t("signUp.lead")}</p>
             <TextField
               label={t("signIn.email")}
               type="email"

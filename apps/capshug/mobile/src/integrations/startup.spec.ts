@@ -9,6 +9,8 @@ vi.mock("react-native-purchases", () => ({
 }));
 
 vi.mock("react-native-purchases-ui", () => ({ default: { Paywall: () => null } }));
+vi.mock("expo-apple-authentication", () => ({}));
+vi.mock("@react-native-google-signin/google-signin", () => ({}));
 
 vi.mock("expo-image-picker", () => ({}));
 vi.mock("expo-speech-recognition", () => ({

@@ -52,6 +52,7 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
         queryClient,
         onboarding: onboardingOnDevice(memoryStorage(), tastikOnboarding),
         leave: () => undefined,
+        signInProviders: [],
       },
       createMemoryHistory({ initialEntries: [path] }),
     );

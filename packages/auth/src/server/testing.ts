@@ -13,15 +13,26 @@ import { accountStore } from "./store.ts";
 export const testOrigin = "http://auth.test";
 export const testPhoneOrigin = "quintal-test://";
 
+const appleKeys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, [
+  "sign",
+  "verify",
+]);
+const pkcs8 = new Uint8Array(await crypto.subtle.exportKey("pkcs8", appleKeys.privateKey));
+
+export const testAppleSigningKey = appleKeys.publicKey;
+
 export const testSocialProviders = {
   apple: {
     clientId: "test.quintal.web",
-    clientSecret: "apple-test-secret",
+    teamId: "QUINTAL123",
+    keyId: "TESTKEY123",
+    privateKey: `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCodePoint(...pkcs8))}\n-----END PRIVATE KEY-----`,
     appBundleIdentifier: "test.quintal.app",
   },
   google: {
     clientId: "quintal-test.apps.googleusercontent.com",
     clientSecret: "google-test-secret",
+    iosClientId: "quintal-test-ios.apps.googleusercontent.com",
   },
 } satisfies SocialSignInOptions;
 
@@ -79,7 +90,8 @@ function authTables() {
 
 export async function createAuthTestServer({
   onAccountEmail,
-}: { onAccountEmail?: (message: AccountEmail) => void } = {}) {
+  socialSignIn = testSocialProviders,
+}: { onAccountEmail?: (message: AccountEmail) => void; socialSignIn?: SocialSignInOptions } = {}) {
   const database = emptyTestDatabase<Parameters<typeof accountStore>[0]>();
   await database.migrate(authTables());
   const emails = testAccountEmails(onAccountEmail);
@@ -96,7 +108,7 @@ export async function createAuthTestServer({
       brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
     }),
     deleteAccountData: async () => {},
-    socialSignIn: testSocialProviders,
+    socialSignIn,
   });
   const app = authTestApp();
   const dependencies: AuthDependencies = { auth, allowAuthAttempt: rateLimits.allowAuthAttempt };
@@ -104,6 +116,13 @@ export async function createAuthTestServer({
     blocked: rateLimits.blocked,
     lastEmail: emails.last,
     rowsIn: (table: "user" | "session" | "account") => database.rowsIn(table),
+    providerTokens: (provider: "apple" | "google") =>
+      database.db
+        .prepare(
+          `SELECT refresh_token AS refreshToken, id_token AS idToken FROM account WHERE provider_id = ?`,
+        )
+        .bind(provider)
+        .first<{ refreshToken: string | null; idToken: string | null }>(),
     async reset() {
       emails.clear();
       rateLimits.reset();

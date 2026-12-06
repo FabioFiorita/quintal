@@ -1,5 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
+import type { NativeSignIn } from "@quintal/auth/native-sign-in";
+import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
+import { Platform } from "react-native";
 import { onboardingOnDevice, type OnboardingOnDevice } from "@quintal/onboarding/client";
 import { tastikOnboarding } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
@@ -30,12 +33,23 @@ export interface Integrations {
   haptics: Haptics;
   files: DeviceFiles;
   purchases: Purchases;
+  nativeSignIn: NativeSignIn;
   speech: SpeechRecognition;
   onboarding: OnboardingOnDevice;
   aiChoice: AiChoiceOnDevice;
   reviewPrompt: ReviewPrompt;
   devTools?: DevTools;
   errorDetail?: (error: Error) => string;
+}
+
+function startNativeSignIn(): NativeSignIn {
+  return createNativeSignIn({
+    platform: Platform.OS,
+    google: {
+      webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() || undefined,
+      iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() || undefined,
+    },
+  });
 }
 
 function development() {
@@ -83,6 +97,7 @@ export function startIntegrations(locale: Locale): Integrations {
       ...development().developmentIntegrations(),
       files: createExpoFiles(),
       purchases: startPurchases(locale),
+      nativeSignIn: startNativeSignIn(),
       onboarding,
       aiChoice: aiChoiceOnDevice(AsyncStorage),
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
@@ -95,6 +110,7 @@ export function startIntegrations(locale: Locale): Integrations {
       haptics: createExpoHaptics(),
       files: createExpoFiles(),
       purchases: startPurchases(locale),
+      nativeSignIn: startNativeSignIn(),
       speech: createExpoSpeech(),
       onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
       aiChoice: aiChoiceOnDevice(AsyncStorage),
@@ -114,6 +130,7 @@ export function startIntegrations(locale: Locale): Integrations {
     haptics: createExpoHaptics(),
     files: createExpoFiles(),
     purchases: startPurchases(locale),
+    nativeSignIn: startNativeSignIn(),
     speech: createExpoSpeech(),
     onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
     aiChoice: aiChoiceOnDevice(AsyncStorage),

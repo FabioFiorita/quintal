@@ -2,7 +2,7 @@ import { aiUsageStore, createGeminiModel } from "@quintal/ai/server";
 import { rateLimits } from "@quintal/api/server";
 import { limits, liveSocket, phoneOrigins } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
-import { accountStore, createAuth } from "@quintal/auth/server";
+import { accountStore, createAuth, socialSignInFromEnv } from "@quintal/auth/server";
 import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import { resendAccountEmails, tastikEmailConfirmed } from "./features/accounts/email.ts";
@@ -55,6 +55,7 @@ export default {
       sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
       emailConfirmedPage: tastikEmailConfirmed,
       deleteAccountData: deleteAccountData(lists, revenueCat),
+      socialSignIn: socialSignInFromEnv(env),
     });
     return app.fetch(request, {
       auth,

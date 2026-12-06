@@ -2,24 +2,30 @@ import { expo } from "@better-auth/expo";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { APIError } from "better-auth/api";
 import { bearer, twoFactor } from "better-auth/plugins";
+import { z } from "zod";
 import {
   displayNameLength,
   displayNameSchema,
   passwordLength,
   tokenSessionHeader,
 } from "../contracts/schemas.ts";
+import {
+  appleClientSecret,
+  appleOrigin,
+  exchangeAppleCode,
+  revokeAppleToken,
+  tokenClaimsOf,
+  type AppleSignInOptions,
+} from "./apple.ts";
 import { localeFrom, type AccountEmailLocale, type SendAccountEmail } from "./email.ts";
 import { emailConfirmedLanding, type EmailConfirmedPage } from "./email-confirmed.ts";
 
-export interface AppleSignInOptions {
-  clientId: string;
-  clientSecret: string;
-  appBundleIdentifier?: string;
-}
+export type { AppleSignInOptions } from "./apple.ts";
 
 export interface GoogleSignInOptions {
   clientId: string;
   clientSecret: string;
+  iosClientId?: string;
 }
 
 export interface SocialSignInOptions {
@@ -40,7 +46,7 @@ export interface AuthOptions {
 }
 
 const resetLinkLifetime = 60 * 60;
-const appleOrigin = "https://appleid.apple.com";
+const socialSignInPath = "/api/auth/sign-in/social";
 
 function displayName(name: unknown) {
   const parsed = displayNameSchema.safeParse(typeof name === "string" ? name : "");
@@ -56,25 +62,53 @@ function verificationLink(link: string, request: Request | undefined, locale: Ac
 
 const providerProfile = (profile: { name?: unknown }) => ({ name: displayName(profile.name) });
 
+function appleProvider(apple: AppleSignInOptions) {
+  return async () => {
+    const clientSecret = await appleClientSecret(apple, apple.clientId).catch((error: unknown) => {
+      console.error("Sign in with Apple is off: its private key doesn't sign", error);
+      return null;
+    });
+    return {
+      enabled: clientSecret !== null,
+      clientId: apple.clientId,
+      clientSecret: clientSecret ?? "",
+      appBundleIdentifier: apple.appBundleIdentifier,
+      audience: [apple.appBundleIdentifier, apple.clientId].filter((id) => id !== undefined),
+      mapProfileToUser: providerProfile,
+    };
+  };
+}
+
 function socialProviders({ apple, google }: SocialSignInOptions) {
   return {
-    ...(apple && {
-      apple: {
-        clientId: apple.clientId,
-        clientSecret: apple.clientSecret,
-        appBundleIdentifier: apple.appBundleIdentifier,
-        audience: [apple.appBundleIdentifier, apple.clientId].filter((id) => id !== undefined),
-        mapProfileToUser: providerProfile,
-      },
-    }),
+    ...(apple && { apple: appleProvider(apple) }),
     ...(google && {
       google: {
-        clientId: google.clientId,
+        clientId: [google.clientId, google.iosClientId].filter((id) => id !== undefined),
         clientSecret: google.clientSecret,
         mapProfileToUser: providerProfile,
       },
     }),
   } satisfies BetterAuthOptions["socialProviders"];
+}
+
+const appleCodeRequest = z.object({
+  provider: z.literal("apple"),
+  idToken: z.object({ token: z.string() }),
+  authorizationCode: z.string().min(1),
+});
+const signedInUser = z.object({ user: z.object({ id: z.string() }) });
+
+async function appleAuthorizationCode(request: Request) {
+  const { pathname } = new URL(request.url);
+  if (request.method !== "POST" || pathname !== socialSignInPath) return null;
+  const body = appleCodeRequest.safeParse(
+    await request
+      .clone()
+      .json()
+      .catch(() => null),
+  );
+  return body.success ? body.data.authorizationCode : null;
 }
 
 export function createAuth({
@@ -90,6 +124,46 @@ export function createAuth({
 }: AuthOptions) {
   const locale = (request: Request | undefined) =>
     localeFrom(request?.headers.get("accept-language"));
+  const appleAccount = async (userId: string) => {
+    const { internalAdapter } = await auth.$context;
+    const accounts = await internalAdapter.findAccounts(userId);
+    return accounts.find((account) => account.providerId === "apple");
+  };
+
+  async function keepAppleRefreshToken(
+    apple: AppleSignInOptions,
+    response: Response,
+    code: string,
+  ) {
+    try {
+      const signedIn = signedInUser.safeParse(await response.clone().json());
+      if (!signedIn.success) return;
+      const account = await appleAccount(signedIn.data.user.id);
+      if (!account) return;
+      const tokens = await exchangeAppleCode(apple, code);
+      if (tokenClaimsOf(tokens.idToken)?.sub !== account.accountId) {
+        throw new Error("Apple's authorization code belongs to another Apple account.");
+      }
+      const { internalAdapter } = await auth.$context;
+      await internalAdapter.updateAccount(account.id, tokens);
+    } catch (error) {
+      console.error("Couldn't keep Apple's refresh token for a sign-in", error);
+    }
+  }
+
+  async function revokeApple(apple: AppleSignInOptions, userId: string) {
+    try {
+      const account = await appleAccount(userId);
+      if (!account?.refreshToken) return;
+      await revokeAppleToken(apple, {
+        refreshToken: account.refreshToken,
+        idToken: account.idToken,
+      });
+    } catch (error) {
+      console.error("Apple still holds the sign-in of a deleted account", userId, error);
+    }
+  }
+
   const auth = betterAuth({
     database,
     secret,
@@ -144,13 +218,23 @@ export function createAuth({
     user: {
       deleteUser: {
         enabled: true,
-        beforeDelete: async (user) => deleteAccountData(user.id),
+        beforeDelete: async (user) => {
+          if (socialSignIn.apple) await revokeApple(socialSignIn.apple, user.id);
+          await deleteAccountData(user.id);
+        },
       },
     },
     plugins: [expo(), bearer(), twoFactor({ issuer, backupCodeOptions: { amount: 10 } })],
   });
   return {
-    handler: (request: Request) => auth.handler(request),
+    handler: async (request: Request) => {
+      const code = socialSignIn.apple ? await appleAuthorizationCode(request) : null;
+      const response = await auth.handler(request);
+      if (code !== null && socialSignIn.apple && response.ok) {
+        await keepAppleRefreshToken(socialSignIn.apple, response, code);
+      }
+      return response;
+    },
     emailConfirmed: emailConfirmedPage,
     accountId: async (request: Request) => {
       const result = await auth.api.getSession({ headers: request.headers });

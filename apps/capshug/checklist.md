@@ -22,6 +22,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: One tap creates the account or opens it. Hide-my-email addresses work.
 - Surfaces: ios, server
 - Check: server: POST a stubbed Apple ID token → session, and `GET /api/auth/get-session` returns the account; a second sign-in returns the same account.
+  - phone: the Apple button signs in with the local adapter, and a closed sheet stays on sign-in (`sign-in/screen.spec.tsx`).
   - Integration: a real Apple ID on the preview build → Today opens.
 
 ### ACC-2 Sign in with Google
@@ -29,6 +30,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: One tap creates the account or opens it with a Google account.
 - Surfaces: ios, server
 - Check: server: a stubbed Google ID token → session.
+  - phone: the Google button signs in with the local adapter.
   - Integration: a test Google account → Today opens.
 
 ### ACC-3 Sign up and sign in with email and password
@@ -51,9 +53,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ACC-6 Delete account
 
-- Does: Confirmed twice. It deletes every medicine, dose, refill and device, and ends all sessions. Apple requires it in apps that create accounts.
+- Does: Confirmed twice. It deletes every medicine, dose, refill and device, ends all sessions and revokes Sign in with Apple tokens. Apple requires it in apps that create accounts.
 - Surfaces: ios, server
-- Check: server: DELETE the account → `GET /api/auth/get-session` returns no session and the account's rows are gone from the local D1.
+- Check: server: DELETE the account → `GET /api/auth/get-session` returns no session and the account's rows are gone from the local D1. An Apple-signed account's refresh token is revoked at the stubbed Apple (`packages/auth/src/server/social-sign-in.spec.ts`).
   - phone: Settings → Delete account → the sign-in screen.
 
 ## Subscription and paywall

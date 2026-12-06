@@ -10,7 +10,11 @@
     "./mobile": "./src/mobile/index.ts",
     "./server": "./src/server/index.ts",
     "./testing": "./src/testing/index.ts",
-    "./web": "./src/web/index.ts"
+    "./web": "./src/web/index.ts",
+    "./native-sign-in": "./src/native-sign-in/native-sign-in.ts",
+    "./native-sign-in/local": "./src/native-sign-in/local.ts",
+    "./native-sign-in/mobile": "./src/native-sign-in/mobile.ts",
+    "./native-sign-in/expo-plugins": "./src/native-sign-in/expo-plugins.ts"
   },
   "scripts": {
     "typecheck": "tsc && tsc -p tsconfig.node.json && tsc -p tsconfig.mobile.json && tsc -p tsconfig.web.json",
@@ -29,6 +33,7 @@
   },
   "devDependencies": {
     "@quintal/mobile-testing": "workspace:*",
+    "@react-native-google-signin/google-signin": "catalog:",
     "@rolldown/plugin-babel": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
@@ -40,6 +45,8 @@
     "babel-plugin-react-compiler": "catalog:",
     "drizzle-kit": "catalog:",
     "expo": "catalog:",
+    "expo-apple-authentication": "catalog:",
+    "expo-crypto": "catalog:",
     "expo-router": "catalog:",
     "playwright": "catalog:",
     "react": "catalog:",
@@ -49,14 +56,26 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@react-native-google-signin/google-signin": "catalog:",
     "@ui-sdk/react": "catalog:",
+    "expo-apple-authentication": "catalog:",
+    "expo-crypto": "catalog:",
     "expo-router": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-native": "catalog:"
   },
   "peerDependenciesMeta": {
+    "@react-native-google-signin/google-signin": {
+      "optional": true
+    },
     "@ui-sdk/react": {
+      "optional": true
+    },
+    "expo-apple-authentication": {
+      "optional": true
+    },
+    "expo-crypto": {
       "optional": true
     },
     "react-dom": {

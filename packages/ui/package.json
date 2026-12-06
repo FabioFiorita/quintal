@@ -36,6 +36,7 @@
     "react-native-gesture-handler": "catalog:",
     "react-native-keyboard-controller": "catalog:",
     "react-native-safe-area-context": "catalog:",
+    "react-native-svg": "catalog:",
     "shadcn": "catalog:",
     "typescript": "catalog:",
     "uniwind": "catalog:",
@@ -55,6 +56,7 @@
     "react-native-gesture-handler": "catalog:",
     "react-native-keyboard-controller": "catalog:",
     "react-native-safe-area-context": "catalog:",
+    "react-native-svg": "catalog:",
     "uniwind": "catalog:"
   },
   "peerDependenciesMeta": {

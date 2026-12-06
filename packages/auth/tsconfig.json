@@ -5,5 +5,11 @@
     "skipLibCheck": true
   },
   "include": ["*.ts", "src/**/*.ts"],
-  "exclude": ["src/mobile", "src/web", "src/**/*.spec.ts", "src/server/testing.ts"]
+  "exclude": [
+    "src/mobile",
+    "src/web",
+    "src/**/*.spec.ts",
+    "src/server/testing.ts",
+    "src/native-sign-in/mobile*.ts"
+  ]
 }

@@ -174,3 +174,21 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
     await expect.element(page.getByRole("button", { name: "Usar outro e-mail" })).toBeVisible();
   });
 });
+
+describe("creating an account with Apple or Google", () => {
+  const { state, open } = useTestApp(320);
+
+  test("offers Apple and Google on a phone-width browser and opens the provider", async () => {
+    open("/sign-up", { signedOut: true });
+    await page.getByRole("button", { name: "Continue with Google" }).click();
+    await expect.poll(() => state.left).toHaveLength(1);
+    expect(new URL(state.left[0] ?? "").pathname).toBe("/local-sign-in/google");
+    expect(document.documentElement.scrollWidth).toBe(320);
+  });
+
+  test("the desktop app offers only email and password", async () => {
+    open("/sign-up", { signedOut: true, desktop: true });
+    await expect.element(page.getByRole("button", { name: "Create account" })).toBeVisible();
+    expect(page.getByRole("button", { name: /Continue with/ }).elements()).toHaveLength(0);
+  });
+});

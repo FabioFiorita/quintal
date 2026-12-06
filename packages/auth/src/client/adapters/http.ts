@@ -206,7 +206,7 @@ export function httpAccount({
     async signInWithIdToken(input: IdTokenSignIn) {
       const parsed = idTokenSignInSchema.safeParse(input);
       if (!parsed.success) fail(400, "sign_in_expired");
-      const { provider, idToken, nonce, name } = parsed.data;
+      const { provider, idToken, nonce, authorizationCode, name } = parsed.data;
       pendingTwoFactor = null;
       const response = await post("/sign-in/social", {
         provider,
@@ -215,6 +215,7 @@ export function httpAccount({
           nonce,
           user: name && { name: { firstName: name.given, lastName: name.family } },
         },
+        authorizationCode,
         callbackURL: afterVerificationPath,
       });
       if (!response.ok) await refuseSocial(response);
@@ -226,6 +227,7 @@ export function httpAccount({
       const response = await post("/sign-in/social", {
         provider: parsed.data.provider,
         callbackURL: parsed.data.returnTo,
+        errorCallbackURL: parsed.data.returnOnFailure,
         disableRedirect: true,
       });
       if (!response.ok) await refuseSocial(response);

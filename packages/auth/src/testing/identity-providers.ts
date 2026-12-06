@@ -6,6 +6,15 @@ const keyUrls: Record<SocialProvider, string> = {
   google: "https://www.googleapis.com/oauth2/v3/certs",
 };
 
+const appleOrigin = "https://appleid.apple.com";
+const appleTokenUrl = `${appleOrigin}/auth/token`;
+const appleRevokeUrl = `${appleOrigin}/auth/revoke`;
+
+export interface AppleRequest {
+  url: string;
+  form: Record<string, string>;
+}
+
 const base64url = (bytes: Uint8Array) =>
   btoa(String.fromCodePoint(...bytes))
     .replace(/=+$/, "")
@@ -45,7 +54,42 @@ export async function testIdentityProviders({ audiences }: TestIdentityProviders
     return `${unsigned}.${base64url(new Uint8Array(signature))}`;
   }
 
+  const appleCodes = new Map<string, SocialIdentity>();
+  const appleRequests: AppleRequest[] = [];
+  let revokeStatus = 200;
+
+  async function answerApple(url: string, form: Record<string, string>) {
+    appleRequests.push({ url, form });
+    if (url === appleRevokeUrl) return new Response(null, { status: revokeStatus });
+    if (url !== appleTokenUrl) throw new Error(`The test Apple doesn't answer ${url}.`);
+    const identity = appleCodes.get(form.code ?? "");
+    if (!identity || form.grant_type !== "authorization_code") {
+      return Response.json({ error: "invalid_grant" }, { status: 400 });
+    }
+    appleCodes.delete(form.code ?? "");
+    return Response.json({
+      access_token: "apple-access-token",
+      token_type: "Bearer",
+      expires_in: 3600,
+      refresh_token: `apple-refresh-${identity.subject}`,
+      id_token: await sign(idTokenClaims("apple", identity, form.client_id ?? "")),
+    });
+  }
+
   return {
+    authorizationCode(identity: SocialIdentity) {
+      const code = `apple-code-${appleCodes.size + 1}-${identity.subject}`;
+      appleCodes.set(code, identity);
+      return code;
+    },
+    appleRequests: () => [...appleRequests],
+    forgetAppleRequests: () => {
+      appleRequests.length = 0;
+      revokeStatus = 200;
+    },
+    refuseAppleRevoke: () => {
+      revokeStatus = 503;
+    },
     idToken: (
       provider: SocialProvider,
       identity: SocialIdentity,
@@ -54,8 +98,13 @@ export async function testIdentityProviders({ audiences }: TestIdentityProviders
     fetch(send: typeof fetch): typeof fetch {
       return async (input, init) => {
         const url = input instanceof Request ? input.url : String(input);
-        const published = Object.values(keyUrls).includes(url);
-        return published ? Response.json({ keys: [publicKey] }) : send(input, init);
+        if (Object.values(keyUrls).includes(url)) return Response.json({ keys: [publicKey] });
+        if (!url.startsWith(appleOrigin)) return send(input, init);
+        const body = input instanceof Request ? await input.text() : init?.body;
+        if (!(body instanceof URLSearchParams) && typeof body !== "string") {
+          throw new Error(`The test Apple expects a form body for ${url}.`);
+        }
+        return answerApple(url, Object.fromEntries(new URLSearchParams(body)));
       };
     },
   };

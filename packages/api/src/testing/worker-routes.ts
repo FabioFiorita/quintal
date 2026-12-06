@@ -37,6 +37,7 @@ export function workerEnvironments(fileInServer: string) {
     const routes: Route[] = worker.routes ?? [];
     return {
       env,
+      vars: worker.vars,
       hosts: [...new Set(routes.map(hostOf))],
       answers(host: string, path: string) {
         if (!routes.some((route) => routeTakes(route, host, path))) return false;

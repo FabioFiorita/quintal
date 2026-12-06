@@ -1,5 +1,6 @@
 import { TastikApiError } from "@tastik/client";
 import { localPassword } from "@quintal/auth/client/local";
+import type { SocialSignInLink } from "@quintal/auth/contracts";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { openAccountMenu, useTestApp } from "../../testing.tsx";
@@ -170,5 +171,62 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     await page.getByLabelText("Senha").fill(localPassword);
     await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect.element(heading()).toHaveTextContent("Suas listas");
+  });
+});
+
+describe("signing in with Apple and Google", () => {
+  const { state, open } = useTestApp(1280);
+
+  function recordLinks(client: { socialSignInLink: (input: SocialSignInLink) => Promise<string> }) {
+    const asked: SocialSignInLink[] = [];
+    const link = client.socialSignInLink.bind(client);
+    client.socialSignInLink = async (input) => {
+      asked.push(input);
+      return link(input);
+    };
+    return asked;
+  }
+
+  test.each([
+    ["Continue with Apple", "apple"],
+    ["Continue with Google", "google"],
+  ] as const)(
+    "%s opens the provider and comes back to the list that was asked for",
+    async (label, provider) => {
+      let asked: SocialSignInLink[] = [];
+      open("/lists/kitchen", {
+        signedOut: true,
+        before: (client) => (asked = recordLinks(client)),
+      });
+      await page.getByRole("button", { name: label }).click();
+      await expect.poll(() => state.left).toHaveLength(1);
+      expect(new URL(state.left[0] ?? "").pathname).toBe(`/local-sign-in/${provider}`);
+      expect(asked).toEqual([
+        {
+          provider,
+          returnTo: `${import.meta.env.BASE_URL}lists/kitchen`,
+          returnOnFailure: `${import.meta.env.BASE_URL}sign-in?next=%2Flists%2Fkitchen`,
+        },
+      ]);
+    },
+  );
+
+  test("puts Apple and Google above the email form, in Portuguese", async () => {
+    open("/", { signedOut: true, locale: "pt-BR" });
+    const apple = page.getByRole("button", { name: "Continuar com a Apple" });
+    await expect.element(apple).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Continuar com o Google" }))
+      .toBeVisible();
+    expect(
+      apple.element().compareDocumentPosition(page.getByLabelText("E-mail").element()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  test("the desktop app keeps to email and password, since it can't follow the provider's page", async () => {
+    open("/", { signedOut: true, desktop: true });
+    await expect.element(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+    expect(page.getByRole("button", { name: /Continue with/ }).elements()).toHaveLength(0);
   });
 });

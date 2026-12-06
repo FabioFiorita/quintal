@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { nativeSignInPlugins } from "@quintal/auth/native-sign-in/expo-plugins";
 import type { ExpoConfig } from "expo/config";
 import { backgroundColors, mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
 import { fontFamily } from "./src/ui/font.ts";
@@ -71,6 +72,7 @@ const config: ExpoConfig = {
     "expo-secure-store",
     "expo-web-browser",
     "expo-dev-client",
+    ...nativeSignInPlugins(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID),
     [
       "expo-image-picker",
       {

@@ -1,7 +1,7 @@
 import { limits } from "@capshug/contracts";
 import { aiUsageStore, createGeminiModel } from "@quintal/ai/server";
 import { rateLimits } from "@quintal/api/server";
-import { accountStore } from "@quintal/auth/server";
+import { accountStore, socialSignInFromEnv } from "@quintal/auth/server";
 import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { createApp } from "./app.ts";
 import { capshugAuth } from "./features/accounts/auth.ts";
@@ -37,6 +37,7 @@ export default {
       origin: env.ORIGIN,
       sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
       deleteAccountData: deleteAccountData(medicines, revenueCat),
+      socialSignIn: socialSignInFromEnv(env),
     });
     const now = () => new Date().toISOString();
     return app.fetch(request, {

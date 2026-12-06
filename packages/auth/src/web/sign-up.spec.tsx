@@ -78,4 +78,14 @@ describe("creating an account on the web", () => {
       .poll(() => opened.map((url) => new URL(url).pathname))
       .toEqual(["/local-sign-in/apple"]);
   });
+
+  test("keeps the note about the email beside the email field, below Apple and Google", async () => {
+    await show("signUp", { social: ["apple", "google"] });
+    const google = page.getByRole("button", { name: "Continue with Google" });
+    await expect.element(google).toBeVisible();
+    const note = page.getByText("Use an email you can read.").element();
+    expect(
+      google.element().compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 });

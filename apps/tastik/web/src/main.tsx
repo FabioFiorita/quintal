@@ -1,3 +1,4 @@
+import { socialProviders } from "@quintal/auth/contracts";
 import { onboardingOnDevice } from "@quintal/onboarding/client";
 import { translator } from "@tastik/i18n";
 import { createRoot } from "react-dom/client";
@@ -27,6 +28,7 @@ const router = createTastikRouter(integrations, locale, {
   queryClient,
   onboarding,
   leave: (address) => window.location.assign(address),
+  signInProviders: window.tastikDesktop ? [] : socialProviders,
 });
 
 window.tastikDesktop?.onOpen((path) => void router.router.navigate({ href: path }));

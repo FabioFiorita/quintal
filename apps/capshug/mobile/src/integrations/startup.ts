@@ -1,5 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
+import type { NativeSignIn } from "@quintal/auth/native-sign-in";
+import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
+import { Platform } from "react-native";
 import type { Locale } from "@capshug/i18n";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
 import {
@@ -34,12 +37,23 @@ export interface Integrations {
   photos: PhotoPicker;
   sharing: FileSharing;
   purchases: Purchases;
+  nativeSignIn: NativeSignIn;
   firstRun: FirstRun;
   aiChoice: AiChoiceOnDevice;
   notifications: Notifications;
   reviewPrompt: ReviewPrompt;
   devTools?: DevTools;
   errorDetail?: (error: Error) => string;
+}
+
+function startNativeSignIn(): NativeSignIn {
+  return createNativeSignIn({
+    platform: Platform.OS,
+    google: {
+      webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() || undefined,
+      iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() || undefined,
+    },
+  });
 }
 
 function development() {
@@ -92,6 +106,7 @@ export function startIntegrations(locale: Locale): Integrations {
       ...development().developmentIntegrations(),
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
+      nativeSignIn: startNativeSignIn(),
       firstRun,
       aiChoice,
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
@@ -105,6 +120,7 @@ export function startIntegrations(locale: Locale): Integrations {
       photos: createExpoPhotos(),
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
+      nativeSignIn: startNativeSignIn(),
       firstRun,
       aiChoice,
       notifications: phoneNotifications(),
@@ -125,6 +141,7 @@ export function startIntegrations(locale: Locale): Integrations {
     photos: createExpoPhotos(),
     sharing: createExpoSharing(),
     purchases: startPurchases(locale),
+    nativeSignIn: startNativeSignIn(),
     firstRun,
     aiChoice,
     notifications: phoneNotifications(),

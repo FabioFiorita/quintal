@@ -82,4 +82,42 @@ describe("Tastik's sign-in route", () => {
     await expect.poll(() => analytics.read().map(({ event }) => event)).toEqual(["signed_in"]);
     expect((await client.session())?.account.twoFactorEnabled).toBe(true);
   });
+
+  describe("with Apple and Google", () => {
+    test("signs in with Apple and records the sign-in", async () => {
+      const { client, analytics } = await show(<SignInRoute />, { signedOut: true });
+      await page.getByRole("button", { name: "Continue with Apple" }).click();
+      await expect.poll(() => analytics.read().map(({ event }) => event)).toEqual(["signed_in"]);
+      expect((await client.session())?.account.email).toBe("local@privaterelay.appleid.com");
+    });
+
+    test("signs in with Google, in Portuguese", async () => {
+      const { client, nativeSignIn } = await show(<SignInRoute />, {
+        signedOut: true,
+        locale: "pt-BR",
+      });
+      await page.getByRole("button", { name: "Continuar com o Google" }).click();
+      await expect
+        .poll(async () => (await client.session())?.account.email)
+        .toBe("local.person@gmail.com");
+      expect(nativeSignIn.asked()).toEqual(["google"]);
+    });
+
+    test("stays on sign-in without a word when the person closes Apple's sheet", async () => {
+      const { client, analytics, nativeSignIn } = await show(<SignInRoute />, { signedOut: true });
+      nativeSignIn.cancelNext("apple");
+      await page.getByRole("button", { name: "Continue with Apple" }).click();
+      await expect.poll(() => nativeSignIn.asked()).toEqual(["apple"]);
+      await expect.element(page.getByRole("button", { name: "Continue with Apple" })).toBeEnabled();
+      expect(page.getByRole("alert").elements()).toHaveLength(0);
+      expect(analytics.read()).toEqual([]);
+      expect(await client.session()).toBeNull();
+    });
+
+    test("shows only email and password where the phone offers neither", async () => {
+      await show(<SignInRoute />, { signedOut: true, nativeSignIn: { providers: [] } });
+      await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+      expect(page.getByRole("button", { name: /Continue with/ }).elements()).toHaveLength(0);
+    });
+  });
 });

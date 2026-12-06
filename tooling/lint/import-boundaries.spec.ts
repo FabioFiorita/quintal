@@ -121,6 +121,22 @@ const rejected = {
     'import "@quintal/integrations/speech/web";',
     "only web apps (apps/*/web",
   ],
+  "mobile/src/features/sign-in/apple.tsx": [
+    'import { signInAsync } from "expo-apple-authentication";',
+    "packages/auth/src/native-sign-in/mobile.ts",
+  ],
+  "mobile/src/integrations/sign-in/google.ts": [
+    'import { GoogleSignin } from "@react-native-google-signin/google-signin";',
+    "packages/auth/src/native-sign-in/mobile.ts",
+  ],
+  "web/src/integrations/sign-in.ts": [
+    'export { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";',
+    "only phone apps (apps/*/mobile) import it",
+  ],
+  "client/src/features/account/native.ts": [
+    'export const load = () => import("@quintal/auth/native-sign-in/mobile");',
+    "only phone apps (apps/*/mobile) import it",
+  ],
   "mobile/src/features/lists/rate.ts": [
     'import { requestReview } from "expo-store-review";',
     "packages/integrations/src/review/mobile.ts",
@@ -522,6 +538,36 @@ test("only the shared phone speech module and its spec may import expo-speech-re
   expect(result.status, result.stdout).toBe(0);
 });
 
+test("only the shared native sign-in module and its spec may import the Apple and Google sign-in SDKs", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [
+      oxlint,
+      "--format",
+      "unix",
+      "packages/auth/src/native-sign-in/mobile.ts",
+      "packages/auth/src/native-sign-in/mobile.spec.ts",
+    ],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
+test.each([
+  "apps/tastik/mobile/src/integrations/startup.ts",
+  "apps/capshug/mobile/src/integrations/startup.ts",
+])("%s may import the shared native sign-in module", (file) => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(process.execPath, [oxlint, "--format", "unix", file], {
+    cwd: fileURLToPath(new URL("../..", import.meta.url)),
+    encoding: "utf8",
+  });
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
 test("only the shared phone store review module and its spec may import expo-store-review", () => {
   const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
   const result = spawnSync(
@@ -620,6 +666,10 @@ const rejectedInPackages = {
   "src/speech/web.ts": [
     'import { ExpoSpeechRecognitionModule } from "expo-speech-recognition";',
     "packages/integrations/src/speech/mobile.ts",
+  ],
+  "src/native-sign-in/local.ts": [
+    'import { signInAsync } from "expo-apple-authentication";',
+    "packages/auth/src/native-sign-in/mobile.ts",
   ],
   "src/review/local.ts": [
     'import { requestReview } from "expo-store-review";',

@@ -8,7 +8,11 @@ export function capshugAuth({
   origin,
   sendAccountEmail,
   deleteAccountData,
-}: Pick<AuthOptions, "database" | "secret" | "sendAccountEmail" | "deleteAccountData"> & {
+  socialSignIn,
+}: Pick<
+  AuthOptions,
+  "database" | "secret" | "sendAccountEmail" | "deleteAccountData" | "socialSignIn"
+> & {
   origin: string;
 }) {
   return createAuth({
@@ -20,5 +24,6 @@ export function capshugAuth({
     sendAccountEmail,
     emailConfirmedPage: capshugEmailConfirmed,
     deleteAccountData,
+    socialSignIn,
   });
 }
