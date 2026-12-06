@@ -107,6 +107,21 @@ export default {
   "nav.privacy": "Privacidade",
   "nav.terms": "Termos",
   "nav.support": "Suporte",
+  "guide.description":
+    "Deixe o Claude, o ChatGPT ou outro assistente de IA ler e cuidar das suas listas do Tastik.",
+  "guide.address": "O endereço do conector",
+  "guide.claude":
+    "Abra Personalizar e depois Conectores. Escolha Adicionar, depois Adicionar conector personalizado, e cole o endereço. Numa conversa, ative o Tastik no menu +, em Conectores.",
+  "guide.chatgpt":
+    "Em chatgpt.com, abra Plugins, escolha + e adicione um servidor MCP personalizado. Cole o endereço, escolha OAuth para entrar e instale. Numa conversa, digite @ e escolha o Tastik. O ChatGPT só aceita isso na web, e não em todos os planos.",
+  "guide.other": "Outros assistentes",
+  "guide.otherHow":
+    "Se o seu assistente aceita o endereço de um conector, adicione o Tastik do mesmo jeito: cole o endereço nas configurações dele.",
+  "guide.signIn":
+    "Quando o assistente pedir, entre no Tastik, decida o que ele pode fazer e escolha Permitir. Depois peça algo, como “Coloca leite e ovos na lista do mercado.”",
+  "guide.disconnect": "Desconectar um assistente",
+  "guide.disconnectHow": "No Tastik, abra Conta e escolha Desconectar ao lado do assistente.",
+  "guide.summary": "Um resumo do Tastik em texto simples para ferramentas de IA",
   "legal.updated": "Atualizado em {{date}}",
   "privacy.title": "Privacidade",
   "privacy.description": "O que o Tastik guarda sobre você, por quê, e como perguntar sobre isso.",
@@ -519,6 +534,7 @@ export default {
   "assistants.connectDetail": "Adicione este endereço como conector no seu assistente de IA.",
   "assistants.copy": "Copiar",
   "assistants.copyAddress": "Copiar endereço do conector",
+  "assistants.howToConnect": "Como conectar",
   "assistants.copied": "Copiado",
   "assistants.unnamed": "Assistente sem nome",
   "assistants.connectedOn": "Conectado em {{date}}",

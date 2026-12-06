@@ -102,6 +102,21 @@ export default {
   "nav.privacy": "Privacy",
   "nav.terms": "Terms",
   "nav.support": "Support",
+  "guide.description":
+    "Let Claude, ChatGPT or another AI assistant read and keep your Tastik lists.",
+  "guide.address": "Your connector address",
+  "guide.claude":
+    "Open Customize, then Connectors. Choose Add, then Add custom connector, and paste the address. In a chat, turn on Tastik from the + menu, under Connectors.",
+  "guide.chatgpt":
+    "On chatgpt.com, open Plugins, choose +, then Add custom MCP server. Paste the address, pick OAuth for sign-in and install it. In a chat, type @ and pick Tastik. ChatGPT adds these only on the web, and not on every plan.",
+  "guide.other": "Other assistants",
+  "guide.otherHow":
+    "If your assistant accepts a connector address, add Tastik the same way: paste the address in its settings.",
+  "guide.signIn":
+    "When your assistant asks, sign in to Tastik, pick what it can do and choose Allow. Then ask it something, like “Add milk and eggs to my groceries list.”",
+  "guide.disconnect": "Disconnect an assistant",
+  "guide.disconnectHow": "In Tastik, open Account and choose Disconnect next to the assistant.",
+  "guide.summary": "A plain-text summary of Tastik for AI tools",
   "legal.updated": "Last updated {{date}}",
   "privacy.title": "Privacy",
   "privacy.description": "What Tastik keeps about you, why, and how to ask about it.",
@@ -510,6 +525,7 @@ export default {
   "assistants.connectDetail": "Add this address as a connector in your AI assistant.",
   "assistants.copy": "Copy",
   "assistants.copyAddress": "Copy connector address",
+  "assistants.howToConnect": "How to connect",
   "assistants.copied": "Copied",
   "assistants.unnamed": "Unnamed assistant",
   "assistants.connectedOn": "Connected on {{date}}",
