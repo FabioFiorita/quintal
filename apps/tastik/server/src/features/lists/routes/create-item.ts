@@ -2,7 +2,7 @@ import { createItemSchema, itemSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { createItem } from "../domain.ts";
-import { errorResponses, listParams, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listParams, listRoutes, listChangeContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -26,5 +26,8 @@ const route = createRoute({
 export const createItemRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const input = context.req.valid("json");
-  return context.json(await createItem(await listsContext(context, "change"), listId, input), 201);
+  return context.json(
+    await createItem(await listChangeContext(context, listId), listId, input),
+    201,
+  );
 });

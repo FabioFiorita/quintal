@@ -3,6 +3,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { aiFailedCode } from "@quintal/ai/contracts";
 import { AiError, generateForAccount } from "@quintal/ai/server";
+import { requireSubscription, subscriptionsContext } from "@quintal/subscriptions/server";
 import { smartAddRequest } from "../ai.ts";
 import { addItems, listWithRoomForItems } from "../domain.ts";
 import {
@@ -11,7 +12,7 @@ import {
   errorResponses,
   listParams,
   listRoutes,
-  listsContext,
+  listChangeContext,
 } from "./shared.ts";
 
 const route = createRoute({
@@ -37,7 +38,8 @@ const route = createRoute({
 export const smartAddRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const { note } = context.req.valid("json");
-  const lists = await listsContext(context, "change");
+  const lists = await listChangeContext(context, listId);
+  await requireSubscription(subscriptionsContext(context.env), lists.accountId);
   const list = await listWithRoomForItems(lists, listId);
   const answer = await generateForAccount(
     aiContext(context),

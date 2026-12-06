@@ -33,5 +33,8 @@ const route = createRoute({
 export const inviteRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const input = context.req.valid("json");
-  return context.json(await invite(await sharingContext(context), listId, input), 201);
+  return context.json(
+    await invite(await sharingContext(context, "subscribed"), listId, input),
+    201,
+  );
 });

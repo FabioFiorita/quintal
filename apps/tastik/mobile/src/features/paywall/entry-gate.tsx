@@ -1,4 +1,9 @@
-import { listsQueryOptions, subscriptionQueryOptions, useTastikClient } from "@tastik/client";
+import {
+  listsQueryOptions,
+  receivedInvitationsQueryOptions,
+  subscriptionQueryOptions,
+  useTastikClient,
+} from "@tastik/client";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Loading, useLanguage } from "../../ui/index.ts";
@@ -24,9 +29,13 @@ export function EntryGate({
   const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: ready });
   const unsubscribed = ready && subscription.data?.active === false;
   const lists = useQuery({ ...listsQueryOptions(client), enabled: unsubscribed });
+  const invitations = useQuery({
+    ...receivedInvitationsQueryOptions(client),
+    enabled: unsubscribed,
+  });
   const onboarded = useOnboardedOnDevice();
   const checking = unsubscribed
-    ? onboarded.isPending || firstAnswerPending(lists)
+    ? onboarded.isPending || firstAnswerPending(lists) || firstAnswerPending(invitations)
     : firstAnswerPending(subscription);
   if (checking) return <Loading label={t("app.title")} />;
   return children(
@@ -35,6 +44,7 @@ export function EntryGate({
       verified,
       subscription: subscription.data,
       lists: lists.data,
+      invitations: invitations.data,
       onboarded: onboarded.data,
     }),
   );

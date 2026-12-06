@@ -187,6 +187,7 @@ export interface LocalTastikWorld {
   readonly people: Map<string, Person>;
   readonly files: Map<string, Blob>;
   readonly watchers: Set<ListWatcher>;
+  readonly subscribed: Map<string, () => boolean>;
   readonly newAccountId: () => string;
 }
 
@@ -198,6 +199,7 @@ export function createLocalTastikWorld(): LocalTastikWorld {
     people: new Map(),
     files: new Map(),
     watchers: new Set(),
+    subscribed: new Map(),
     newAccountId: () => `local-${(accounts += 1)}`,
   };
 }
@@ -289,6 +291,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   function signedIn(): Person {
     const person = account.signedInAccount();
     world.people.set(person.id, person);
+    world.subscribed.set(person.id, subscription.active);
     return person;
   }
 
@@ -297,10 +300,18 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     return signedIn();
   }
 
-  async function beginListChange(operation: Operation) {
+  async function beginSubscribed(operation: Operation) {
     await runNext(operation);
     const person = signedIn();
     subscription.requireSubscription();
+    return person;
+  }
+
+  async function beginListChange(operation: Operation, listId: string) {
+    await runNext(operation);
+    const person = signedIn();
+    const { owner } = findList(person, listId);
+    if (world.subscribed.get(owner)?.() === false) fail(402, "subscription_required");
     return person;
   }
 
@@ -779,11 +790,11 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       };
     },
     async createList(input: CreateList) {
-      const me = await beginListChange("createList");
+      const me = await beginSubscribed("createList");
       return createList(me, input);
     },
     async updateList(listId: string, input: UpdateList) {
-      const me = await beginListChange("updateList");
+      const me = await beginListChange("updateList", listId);
       const list = ownersList(me, listId);
       const changes = parse(updateListSchema, input);
       const updatedAt = now();
@@ -802,7 +813,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(listSchema, summary(me, next));
     },
     async duplicateList(listId: string, input: DuplicateList) {
-      const me = await beginListChange("duplicateList");
+      const me = await beginSubscribed("duplicateList");
       const source = findList(me, listId);
       const { id, name } = parse(duplicateListSchema, input);
       if (ownedCount(me) >= listsPerAccount) fail(409, "list_limit_reached");
@@ -871,17 +882,17 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(accountPreferencesSchema, next);
     },
     async deleteList(listId: string) {
-      const me = await beginListChange("deleteList");
+      const me = await beginListChange("deleteList", listId);
       ownersList(me, listId);
       world.lists = world.lists.filter((list) => list.id !== listId);
       changed(listId);
     },
     async createItem(listId: string, input: CreateItem) {
-      const me = await beginListChange("createItem");
+      const me = await beginListChange("createItem", listId);
       return createItem(me, listId, input);
     },
     async updateItem(listId: string, itemId: string, input: UpdateItem) {
-      const me = await beginListChange("updateItem");
+      const me = await beginListChange("updateItem", listId);
       const list = findList(me, listId);
       const record = list.records.find((entry) => entry.id === itemId);
       if (!record) fail(404, "item_not_found");
@@ -907,7 +918,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(itemSchema, converted);
     },
     async moveItem(listId: string, itemId: string, input: MoveItem) {
-      const me = await beginListChange("moveItem");
+      const me = await beginListChange("moveItem", listId);
       const list = findList(me, listId);
       const item = findItem(list, itemId);
       const move = parse(moveItemSchema, input);
@@ -923,7 +934,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(listDetailSchema, detail(me, next));
     },
     async duplicateItem(listId: string, itemId: string, input: DuplicateItem) {
-      const me = await beginListChange("duplicateItem");
+      const me = await beginListChange("duplicateItem", listId);
       const list = findList(me, listId);
       const index = list.records.findIndex((record) => record.id === itemId);
       const record = list.records[index];
@@ -948,7 +959,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(itemSchema, copy);
     },
     async bulkItems(listId: string, input: BulkItems) {
-      const me = await beginListChange("bulkItems");
+      const me = await beginListChange("bulkItems", listId);
       const list = findList(me, listId);
       const change = parse(bulkItemsSchema, input);
       if (change.action === "tag") requireTag(list, change.tagId);
@@ -962,7 +973,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(listDetailSchema, detail(me, next));
     },
     async createTag(listId: string, input: CreateTag) {
-      const me = await beginListChange("createTag");
+      const me = await beginListChange("createTag", listId);
       const list = findList(me, listId);
       const { id, name } = parse(createTagSchema, input);
       const replayed = list.tags.find((tag) => tag.id === id);
@@ -977,7 +988,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(tagSchema, tag);
     },
     async renameTag(listId: string, tagId: string, input: RenameTag) {
-      const me = await beginListChange("renameTag");
+      const me = await beginListChange("renameTag", listId);
       const list = findList(me, listId);
       const { name } = parse(renameTagSchema, input);
       requireTag(list, tagId);
@@ -993,7 +1004,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(tagSchema, tag);
     },
     async deleteTag(listId: string, tagId: string) {
-      const me = await beginListChange("deleteTag");
+      const me = await beginListChange("deleteTag", listId);
       const list = findList(me, listId);
       requireTag(list, tagId);
       const updatedAt = now();
@@ -1046,7 +1057,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       });
     },
     async deleteItem(listId: string, itemId: string) {
-      const me = await beginListChange("deleteItem");
+      const me = await beginListChange("deleteItem", listId);
       const list = findList(me, listId);
       findItem(list, itemId);
       replaceList({
@@ -1056,7 +1067,8 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       });
     },
     async smartAddItems(listId: string, input: SmartAdd) {
-      const me = await beginListChange("smartAddItems");
+      const me = await beginListChange("smartAddItems", listId);
+      subscription.requireSubscription();
       const list = findList(me, listId);
       const { note } = parse(smartAddSchema, input);
       if (list.records.length >= itemsPerList) fail(409, "item_limit_reached");
@@ -1072,7 +1084,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(smartAddResultSchema, { items: created, fallback: answer === undefined });
     },
     async describeList(input: DescribeList) {
-      const me = await beginListChange("describeList");
+      const me = await beginSubscribed("describeList");
       const { id, description: _description } = parse(describeListSchema, input);
       const existing = world.lists.find((list) => list.id === id);
       if (existing) {
@@ -1095,7 +1107,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     async receivedInvitations(signal?: AbortSignal) {
       stopIfAborted(signal);
-      const me = await beginListChange("receivedInvitations");
+      const me = await begin("receivedInvitations");
       if (!me.emailVerified) return [];
       const email = emailKey(me.email);
       const received = world.lists.flatMap((list) =>
@@ -1118,7 +1130,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       );
     },
     async acceptInvitation(invitationId: string) {
-      const me = await beginListChange("acceptInvitation");
+      const me = await begin("acceptInvitation");
       const list = invitationFor(me, invitationId);
       if (!me.emailVerified) fail(403, "email_not_verified");
       const joined = canOpen(list, me.id)
@@ -1129,11 +1141,11 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return checked(listSchema, summary(me, next));
     },
     async declineInvitation(invitationId: string) {
-      const me = await beginListChange("declineInvitation");
+      const me = await begin("declineInvitation");
       replaceList(withoutInvitation(invitationFor(me, invitationId), invitationId));
     },
     async invite(listId: string, input: Invite) {
-      const me = await beginListChange("invite");
+      const me = await beginSubscribed("invite");
       const list = ownersList(me, listId);
       if (!me.emailVerified) fail(403, "email_not_verified");
       const email = emailKey(parse(inviteSchema, input).email);
@@ -1150,11 +1162,11 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     async pendingInvitations(listId: string, signal?: AbortSignal) {
       stopIfAborted(signal);
-      const me = await beginListChange("pendingInvitations");
+      const me = await beginSubscribed("pendingInvitations");
       return checked(invitationsSchema, ownersList(me, listId).invitations);
     },
     async cancelInvitation(listId: string, invitationId: string) {
-      const me = await beginListChange("cancelInvitation");
+      const me = await beginSubscribed("cancelInvitation");
       const list = ownersList(me, listId);
       if (!list.invitations.some((invitation) => invitation.id === invitationId)) {
         fail(404, "invitation_not_found");
@@ -1162,7 +1174,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       replaceList(withoutInvitation(list, invitationId));
     },
     async removeCollaborator(listId: string, accountId: string) {
-      const me = await beginListChange("removeCollaborator");
+      const me = await beginSubscribed("removeCollaborator");
       const list = ownersList(me, listId);
       if (!list.editors.some((editor) => editor.id === accountId)) {
         fail(404, "collaborator_not_found");
@@ -1171,14 +1183,14 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       replaceList(withoutEditors(list, (editor) => editor === accountId));
     },
     async leaveList(listId: string) {
-      const me = await beginListChange("leaveList");
+      const me = await begin("leaveList");
       const list = findList(me, listId);
       if (list.owner === me.id) fail(403, "forbidden");
       removedFrom(listId, [me.id]);
       replaceList(withoutEditors(list, (editor) => editor === me.id));
     },
     async stopSharing(listId: string) {
-      const me = await beginListChange("stopSharing");
+      const me = await beginSubscribed("stopSharing");
       const list = ownersList(me, listId);
       removedFrom(
         listId,
@@ -1187,7 +1199,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       replaceList({ ...withoutEditors(list, (accountId) => accountId !== me.id), invitations: [] });
     },
     async addAttachment(listId: string, itemId: string, input: NewAttachment) {
-      const me = await beginListChange("addAttachment");
+      const me = await beginListChange("addAttachment", listId);
       const name = parse(attachmentNameSchema, input.name);
       const type = attachmentTypeSchema.parse(input.file.type);
       if (input.file.size > attachmentBytes) fail(413, "file_too_large");
@@ -1247,7 +1259,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       return file;
     },
     async deleteAttachment(listId: string, itemId: string, attachmentId: string) {
-      const me = await beginListChange("deleteAttachment");
+      const me = await beginListChange("deleteAttachment", listId);
       const list = findList(me, listId);
       findAttachment(list, itemId, attachmentId);
       replaceList({

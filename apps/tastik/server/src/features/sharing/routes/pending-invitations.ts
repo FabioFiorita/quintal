@@ -27,5 +27,8 @@ const route = createRoute({
 
 export const pendingInvitationsRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
-  return context.json(await pendingInvitations(await sharingContext(context), listId), 200);
+  return context.json(
+    await pendingInvitations(await sharingContext(context, "subscribed"), listId),
+    200,
+  );
 });

@@ -1,6 +1,7 @@
 import {
   listsQueryOptions,
   opensOnPaywall,
+  receivedInvitationsQueryOptions,
   useRefreshSubscription,
   useTastikClient,
 } from "@tastik/client";
@@ -13,7 +14,9 @@ export function OpenPaywallOnRefusal() {
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
-  const listsKey = listsQueryOptions(useTastikClient()).queryKey;
+  const client = useTastikClient();
+  const listsKey = listsQueryOptions(client).queryKey;
+  const invitationsKey = receivedInvitationsQueryOptions(client).queryKey;
   const refresh = useRefreshSubscription();
 
   useCacheFailures((error) => {
@@ -21,7 +24,9 @@ export function OpenPaywallOnRefusal() {
     refresh.mutate(undefined, {
       onSuccess: (subscription) => {
         const lists = queryClient.getQueryData(listsKey);
-        if (subscription.active || (lists && opensOnPaywall(subscription, lists))) return;
+        const invitations = queryClient.getQueryData(invitationsKey);
+        if (subscription.active) return;
+        if (lists && invitations && opensOnPaywall({ subscription, lists, invitations })) return;
         router.push("/subscribe");
       },
     });

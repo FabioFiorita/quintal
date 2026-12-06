@@ -201,6 +201,7 @@ export interface ListRules {
 export interface ListStore {
   lists(accountId: string): Promise<ListSummary[]>;
   list(accountId: string, listId: string): Promise<ListAccess | undefined>;
+  listOwner(accountId: string, listId: string): Promise<string | undefined>;
   listDetail(
     accountId: string,
     listId: string,
@@ -376,6 +377,12 @@ export async function accessibleList({ store, accountId }: ListsContext, listId:
   const list = await store.list(accountId, listId);
   if (!list) throw new ListsError("list_not_found");
   return list;
+}
+
+export async function listOwner({ store, accountId }: ListsContext, listId: string) {
+  const ownerId = await store.listOwner(accountId, listId);
+  if (ownerId === undefined) throw new ListsError("list_not_found");
+  return ownerId;
 }
 
 export async function ownersList(context: ListsContext, listId: string) {

@@ -2,7 +2,7 @@ import { createTagSchema, tagSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { createTag } from "../domain.ts";
-import { errorResponses, listParams, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listParams, listRoutes, listChangeContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -26,5 +26,8 @@ const route = createRoute({
 export const createTagRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const input = context.req.valid("json");
-  return context.json(await createTag(await listsContext(context, "change"), listId, input), 201);
+  return context.json(
+    await createTag(await listChangeContext(context, listId), listId, input),
+    201,
+  );
 });

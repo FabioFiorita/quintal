@@ -9,15 +9,13 @@ const route = createRoute({
   responses: {
     204: { description: "Invitation declined" },
     401: errorResponses[401],
-    402: errorResponses[402],
     404: errorResponses[404],
     429: errorResponses[429],
-    503: errorResponses[503],
   },
 });
 
 export const declineInvitationRoute = listRoutes().openapi(route, async (context) => {
   const { invitationId } = context.req.valid("param");
-  await declineInvitation(await sharingContext(context), invitationId);
+  await declineInvitation(await sharingContext(context, "personal"), invitationId);
   return context.body(null, 204);
 });

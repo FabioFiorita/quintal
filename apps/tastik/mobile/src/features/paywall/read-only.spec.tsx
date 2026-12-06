@@ -4,7 +4,11 @@ import {
   setRouterHistory,
 } from "@quintal/mobile-testing/expo-router";
 import { isDone, TastikApiError, useSubscription } from "@tastik/client";
-import type { ListSeed } from "@tastik/client/local";
+import {
+  createLocalTastikClient,
+  createLocalTastikWorld,
+  type ListSeed,
+} from "@tastik/client/local";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
@@ -14,7 +18,7 @@ import { PaywallScreen } from "./screen.tsx";
 
 const wording = {
   en: {
-    readOnly: "Your lists are read-only until you subscribe.",
+    readOnly: "Your own lists are read-only until you subscribe.",
     subscribe: "Subscribe",
     newItem: "Add an item",
     add: "Add",
@@ -23,7 +27,7 @@ const wording = {
     close: "Close",
   },
   "pt-BR": {
-    readOnly: "Suas listas ficam só para leitura até você assinar.",
+    readOnly: "Suas próprias listas ficam só para leitura até você assinar.",
     subscribe: "Assinar",
     newItem: "Adicione um item",
     add: "Adicionar",
@@ -90,6 +94,33 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
       expect(paywallOpened()).toHaveLength(3);
     },
   );
+
+  test("an invited person without a subscription edits a shared list with no note and no paywall", async () => {
+    const world = createLocalTastikWorld();
+    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const groceries = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+    await ana.createItem(groceries.id, { id: ana.newId(), name: "Lemons" });
+    await ana.invite(groceries.id, { email: "you@example.com" });
+    await show(list, {
+      world,
+      subscribed: false,
+      before: async (local) => {
+        const [invitation] = await local.receivedInvitations();
+        await local.acceptInvitation(invitation!.id);
+      },
+    });
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await page.getByRole("textbox", { name: wording.en.newItem }).fill("Eggs");
+    await page.getByRole("button", { name: wording.en.add, exact: true }).click();
+    await expect.element(page.getByText("Eggs")).toBeVisible();
+    expect((await ana.getList(groceries.id)).items.map((item) => item.name)).toEqual([
+      "Lemons",
+      "Eggs",
+    ]);
+    expect(page.getByText(wording.en.readOnly).elements()).toEqual([]);
+    expect(paywallOpened()).toEqual([]);
+    expect(alerts()).toEqual([]);
+  });
 
   test("sees the note above their lists, and its Subscribe opens the paywall", async () => {
     await show(<ListsScreen />, { subscribed: false, lists: [packing] });

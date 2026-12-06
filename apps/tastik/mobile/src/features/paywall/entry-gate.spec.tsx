@@ -1,5 +1,5 @@
 import { TastikApiError, useLists, useSession, useSubscription } from "@tastik/client";
-import type { createLocalTastikClient } from "@tastik/client/local";
+import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
 import { useState } from "react";
 import { Text } from "react-native";
 import { beforeEach, describe, expect, test } from "vitest";
@@ -97,5 +97,25 @@ describe("opening the app while the server can't answer", () => {
     });
     await expect.element(page.getByText("Opened /verify-email")).toBeVisible();
     expect(subscription.calls.count).toBe(0);
+  });
+});
+
+describe("opening the app with an invitation and no subscription", () => {
+  const { show } = useTestScreen();
+
+  test("SHR-14: an account with no lists of its own and a pending invitation opens Lists, not onboarding or the paywall", async () => {
+    const world = createLocalTastikWorld();
+    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const groceries = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+    await ana.invite(groceries.id, { email: "you@example.com" });
+    await show(<App />, { world, subscribed: false });
+    await expect.element(page.getByText("Lists, mount 1, 0 failed reads")).toBeVisible();
+    await expect.element(page.getByText("Opened /welcome")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Opened /subscribe")).not.toBeInTheDocument();
+  });
+
+  test("ONB-1: the same account without the invitation opens onboarding", async () => {
+    await show(<App />, { subscribed: false });
+    await expect.element(page.getByText(/Opened \/(welcome|subscribe)/)).toBeVisible();
   });
 });

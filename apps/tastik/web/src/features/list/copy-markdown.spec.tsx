@@ -9,7 +9,7 @@ const wording = {
     copied: "Copied",
     showCompleted: "Show completed items",
     view: /^Sort and show:/,
-    readOnly: "Your lists are read-only until you subscribe.",
+    readOnly: "Your own lists are read-only until you subscribe.",
     tag: "Tag",
   },
   "pt-BR": {
@@ -18,7 +18,7 @@ const wording = {
     copied: "Copiado",
     showCompleted: "Mostrar itens concluídos",
     view: /^Ordenar e mostrar:/,
-    readOnly: "Suas listas ficam só para leitura até você assinar.",
+    readOnly: "Suas próprias listas ficam só para leitura até você assinar.",
     tag: "Etiqueta",
   },
 } as const;

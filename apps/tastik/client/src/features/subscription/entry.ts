@@ -1,14 +1,16 @@
 import type { Subscription } from "@quintal/subscriptions/contracts";
-import type { Lists } from "@tastik/contracts";
+import type { Lists, ReceivedInvitation } from "@tastik/contracts";
 
-export function opensOnPaywall(subscription: Subscription, lists: Lists) {
-  return !subscription.active && lists.length === 0;
+export interface AccountAtEntry {
+  readonly subscription: Subscription;
+  readonly lists: Lists;
+  readonly invitations: readonly ReceivedInvitation[];
 }
 
-export function opensOnOnboarding(
-  subscription: Subscription,
-  lists: Lists,
-  onboardedOnDevice: boolean,
-) {
-  return opensOnPaywall(subscription, lists) && !onboardedOnDevice;
+export function opensOnPaywall({ subscription, lists, invitations }: AccountAtEntry) {
+  return !subscription.active && lists.length === 0 && invitations.length === 0;
+}
+
+export function opensOnOnboarding(account: AccountAtEntry, onboardedOnDevice: boolean) {
+  return opensOnPaywall(account) && !onboardedOnDevice;
 }

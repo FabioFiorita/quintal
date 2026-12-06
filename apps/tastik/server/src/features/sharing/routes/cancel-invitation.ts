@@ -19,6 +19,6 @@ const route = createRoute({
 
 export const cancelInvitationRoute = listRoutes().openapi(route, async (context) => {
   const { listId, invitationId } = context.req.valid("param");
-  await cancelInvitation(await sharingContext(context), listId, invitationId);
+  await cancelInvitation(await sharingContext(context, "subscribed"), listId, invitationId);
   return context.body(null, 204);
 });

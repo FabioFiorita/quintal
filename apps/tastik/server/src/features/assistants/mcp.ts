@@ -19,11 +19,13 @@ export interface McpReply {
   insufficientScope?: true;
 }
 
+const changeInsideList = z.object({ listId: z.string() });
+
 export interface McpCall {
   assistant: Assistant;
   protocolVersion: string | undefined;
   toolContext(): ToolContext;
-  beforeChange(): Promise<void>;
+  beforeChange(listId: string | undefined): Promise<void>;
 }
 
 const requestSchema = z.object({
@@ -108,7 +110,9 @@ async function callTool(call: McpCall, id: RequestId, params: unknown): Promise<
     );
   }
   try {
-    if (entry.access === "change") await call.beforeChange();
+    if (entry.access === "change") {
+      await call.beforeChange(changeInsideList.safeParse(input.data).data?.listId);
+    }
     return success(id, toolResult(await entry.run(call.toolContext(), input.data)));
   } catch (error) {
     if (error instanceof ListsError || error instanceof SubscriptionsError) {

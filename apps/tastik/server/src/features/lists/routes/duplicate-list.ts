@@ -27,7 +27,7 @@ export const duplicateListRoute = listRoutes().openapi(route, async (context) =>
   const { listId } = context.req.valid("param");
   const input = context.req.valid("json");
   return context.json(
-    await duplicateList(await listsContext(context, "change"), listId, input),
+    await duplicateList(await listsContext(context, "subscribed"), listId, input),
     201,
   );
 });

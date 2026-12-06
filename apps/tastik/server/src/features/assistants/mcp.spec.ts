@@ -670,6 +670,63 @@ describe("tools", () => {
     expect(await ana.json("GET", "/account/assistants")).toHaveLength(1);
   });
 
+  test("a subscribed editor's assistant can read a list whose owner lapsed, and every change to it asks for the owner's subscription", async () => {
+    server.store.subscribeEveryone = false;
+    server.store.subscribe(ana.accountId, "2026-03-01T12:01:00.000Z");
+    const bea = await person("bea@example.com");
+    server.store.subscribe(bea.accountId);
+    for (const email of ["ana@example.com", "bea@example.com"]) {
+      const verified = await server.fetch(server.lastEmail(email, "verify_email")?.link ?? "");
+      expect(verified.status).toBeLessThan(400);
+    }
+    const list = await ana.json<{ id: string }>("POST", "/lists", {
+      id: crypto.randomUUID(),
+      name: "Groceries",
+      kind: "simple",
+    });
+    const milk = await ana.json<{ id: string }>("POST", `/lists/${list.id}/items`, {
+      id: crypto.randomUUID(),
+      name: "Milk",
+    });
+    const invitation = await ana.json<{ id: string }>("POST", `/lists/${list.id}/invitations`, {
+      email: "bea@example.com",
+    });
+    await bea.json("POST", `/invitations/${invitation.id}/accept`);
+    const beas = (await connect(bea, "read write")).tokens.access_token;
+    const target = { listId: list.id, itemId: milk.id };
+    const link = await succeeded<{ uploadUrl: string; headers: Record<string, string> }>(
+      beas,
+      "create_attachment_upload_link",
+      { ...target, filename: "a.png", contentType: "image/png", size: 8 },
+    );
+    minutesLater(2);
+
+    await succeeded(beas, "get_list", { listId: list.id });
+    for (const [name, args] of [
+      ["add_items", { listId: list.id, items: [{ name: "Eggs" }] }],
+      ["update_item", { ...target, name: "Oat milk" }],
+      ["toggle_item", { ...target, done: true }],
+      [
+        "create_attachment_upload_link",
+        { ...target, filename: "b.png", contentType: "image/png", size: 8 },
+      ],
+    ] as const) {
+      expect(await tool(beas, name, args), name).toMatchObject({
+        isError: true,
+        structuredContent: { error: "subscription_required" },
+      });
+    }
+    const upload = await server.fetch(link.uploadUrl, {
+      method: "PUT",
+      headers: link.headers,
+      body: png(8),
+    });
+    expect(upload.status).toBe(402);
+    await succeeded(beas, "create_list", { name: "Packing" });
+    expect(await server.rowsIn("items")).toBe(1);
+    expect(await server.rowsIn("attachments")).toBe(0);
+  });
+
   test("deleting the account deletes every assistant, token, code and upload link", async () => {
     const list = await succeeded<{ id: string; items: { id: string }[] }>(token, "create_list", {
       name: "Groceries",

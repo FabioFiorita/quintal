@@ -636,7 +636,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -1499,7 +1499,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -2683,7 +2683,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -3030,7 +3030,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -3707,7 +3707,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -5075,7 +5075,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -5835,7 +5835,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -6190,7 +6190,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -7070,7 +7070,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -7732,7 +7732,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -8754,7 +8754,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -9425,7 +9425,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -10529,7 +10529,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -10975,7 +10975,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -11330,7 +11330,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -11699,116 +11699,6 @@
                 }
               }
             }
-          },
-          "402": {
-            "description": "The account has no active subscription",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "enum": [
-                        "not_signed_in",
-                        "invalid_input",
-                        "list_not_found",
-                        "item_not_found",
-                        "item_kind_not_allowed",
-                        "list_limit_reached",
-                        "item_limit_reached",
-                        "too_many_changes",
-                        "id_taken",
-                        "item_changed",
-                        "tag_not_found",
-                        "tag_name_taken",
-                        "tag_limit_reached",
-                        "forbidden",
-                        "email_not_verified",
-                        "invitation_not_found",
-                        "collaborator_not_found",
-                        "already_on_list",
-                        "collaborator_limit_reached",
-                        "attachment_not_found",
-                        "file_too_large",
-                        "storage_limit_exceeded",
-                        "invalid_email",
-                        "invalid_password",
-                        "email_taken",
-                        "wrong_email_or_password",
-                        "invalid_reset_link",
-                        "wrong_password",
-                        "wrong_code",
-                        "sign_in_expired",
-                        "too_many_requests",
-                        "invalid_name",
-                        "subscription_required",
-                        "subscription_check_failed",
-                        "assistant_not_found",
-                        "oauth_request_invalid",
-                        "upload_link_expired"
-                      ]
-                    }
-                  },
-                  "required": ["error"]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The subscription couldn't be checked; try again",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "enum": [
-                        "not_signed_in",
-                        "invalid_input",
-                        "list_not_found",
-                        "item_not_found",
-                        "item_kind_not_allowed",
-                        "list_limit_reached",
-                        "item_limit_reached",
-                        "too_many_changes",
-                        "id_taken",
-                        "item_changed",
-                        "tag_not_found",
-                        "tag_name_taken",
-                        "tag_limit_reached",
-                        "forbidden",
-                        "email_not_verified",
-                        "invitation_not_found",
-                        "collaborator_not_found",
-                        "already_on_list",
-                        "collaborator_limit_reached",
-                        "attachment_not_found",
-                        "file_too_large",
-                        "storage_limit_exceeded",
-                        "invalid_email",
-                        "invalid_password",
-                        "email_taken",
-                        "wrong_email_or_password",
-                        "invalid_reset_link",
-                        "wrong_password",
-                        "wrong_code",
-                        "sign_in_expired",
-                        "too_many_requests",
-                        "invalid_name",
-                        "subscription_required",
-                        "subscription_check_failed",
-                        "assistant_not_found",
-                        "oauth_request_invalid",
-                        "upload_link_expired"
-                      ]
-                    }
-                  },
-                  "required": ["error"]
-                }
-              }
-            }
           }
         }
       }
@@ -11934,61 +11824,6 @@
           },
           "401": {
             "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "enum": [
-                        "not_signed_in",
-                        "invalid_input",
-                        "list_not_found",
-                        "item_not_found",
-                        "item_kind_not_allowed",
-                        "list_limit_reached",
-                        "item_limit_reached",
-                        "too_many_changes",
-                        "id_taken",
-                        "item_changed",
-                        "tag_not_found",
-                        "tag_name_taken",
-                        "tag_limit_reached",
-                        "forbidden",
-                        "email_not_verified",
-                        "invitation_not_found",
-                        "collaborator_not_found",
-                        "already_on_list",
-                        "collaborator_limit_reached",
-                        "attachment_not_found",
-                        "file_too_large",
-                        "storage_limit_exceeded",
-                        "invalid_email",
-                        "invalid_password",
-                        "email_taken",
-                        "wrong_email_or_password",
-                        "invalid_reset_link",
-                        "wrong_password",
-                        "wrong_code",
-                        "sign_in_expired",
-                        "too_many_requests",
-                        "invalid_name",
-                        "subscription_required",
-                        "subscription_check_failed",
-                        "assistant_not_found",
-                        "oauth_request_invalid",
-                        "upload_link_expired"
-                      ]
-                    }
-                  },
-                  "required": ["error"]
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The account has no active subscription",
             "content": {
               "application/json": {
                 "schema": {
@@ -12206,61 +12041,6 @@
                 }
               }
             }
-          },
-          "503": {
-            "description": "The subscription couldn't be checked; try again",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "enum": [
-                        "not_signed_in",
-                        "invalid_input",
-                        "list_not_found",
-                        "item_not_found",
-                        "item_kind_not_allowed",
-                        "list_limit_reached",
-                        "item_limit_reached",
-                        "too_many_changes",
-                        "id_taken",
-                        "item_changed",
-                        "tag_not_found",
-                        "tag_name_taken",
-                        "tag_limit_reached",
-                        "forbidden",
-                        "email_not_verified",
-                        "invitation_not_found",
-                        "collaborator_not_found",
-                        "already_on_list",
-                        "collaborator_limit_reached",
-                        "attachment_not_found",
-                        "file_too_large",
-                        "storage_limit_exceeded",
-                        "invalid_email",
-                        "invalid_password",
-                        "email_taken",
-                        "wrong_email_or_password",
-                        "invalid_reset_link",
-                        "wrong_password",
-                        "wrong_code",
-                        "sign_in_expired",
-                        "too_many_requests",
-                        "invalid_name",
-                        "subscription_required",
-                        "subscription_check_failed",
-                        "assistant_not_found",
-                        "oauth_request_invalid",
-                        "upload_link_expired"
-                      ]
-                    }
-                  },
-                  "required": ["error"]
-                }
-              }
-            }
           }
         }
       }
@@ -12283,61 +12063,6 @@
           },
           "401": {
             "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "enum": [
-                        "not_signed_in",
-                        "invalid_input",
-                        "list_not_found",
-                        "item_not_found",
-                        "item_kind_not_allowed",
-                        "list_limit_reached",
-                        "item_limit_reached",
-                        "too_many_changes",
-                        "id_taken",
-                        "item_changed",
-                        "tag_not_found",
-                        "tag_name_taken",
-                        "tag_limit_reached",
-                        "forbidden",
-                        "email_not_verified",
-                        "invitation_not_found",
-                        "collaborator_not_found",
-                        "already_on_list",
-                        "collaborator_limit_reached",
-                        "attachment_not_found",
-                        "file_too_large",
-                        "storage_limit_exceeded",
-                        "invalid_email",
-                        "invalid_password",
-                        "email_taken",
-                        "wrong_email_or_password",
-                        "invalid_reset_link",
-                        "wrong_password",
-                        "wrong_code",
-                        "sign_in_expired",
-                        "too_many_requests",
-                        "invalid_name",
-                        "subscription_required",
-                        "subscription_check_failed",
-                        "assistant_not_found",
-                        "oauth_request_invalid",
-                        "upload_link_expired"
-                      ]
-                    }
-                  },
-                  "required": ["error"]
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The account has no active subscription",
             "content": {
               "application/json": {
                 "schema": {
@@ -12448,61 +12173,6 @@
           },
           "429": {
             "description": "Too many changes in the last minute",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "enum": [
-                        "not_signed_in",
-                        "invalid_input",
-                        "list_not_found",
-                        "item_not_found",
-                        "item_kind_not_allowed",
-                        "list_limit_reached",
-                        "item_limit_reached",
-                        "too_many_changes",
-                        "id_taken",
-                        "item_changed",
-                        "tag_not_found",
-                        "tag_name_taken",
-                        "tag_limit_reached",
-                        "forbidden",
-                        "email_not_verified",
-                        "invitation_not_found",
-                        "collaborator_not_found",
-                        "already_on_list",
-                        "collaborator_limit_reached",
-                        "attachment_not_found",
-                        "file_too_large",
-                        "storage_limit_exceeded",
-                        "invalid_email",
-                        "invalid_password",
-                        "email_taken",
-                        "wrong_email_or_password",
-                        "invalid_reset_link",
-                        "wrong_password",
-                        "wrong_code",
-                        "sign_in_expired",
-                        "too_many_requests",
-                        "invalid_name",
-                        "subscription_required",
-                        "subscription_check_failed",
-                        "assistant_not_found",
-                        "oauth_request_invalid",
-                        "upload_link_expired"
-                      ]
-                    }
-                  },
-                  "required": ["error"]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The subscription couldn't be checked; try again",
             "content": {
               "application/json": {
                 "schema": {
@@ -12726,7 +12396,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -13153,7 +12823,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -13455,7 +13125,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -13812,7 +13482,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -14160,61 +13830,6 @@
               }
             }
           },
-          "402": {
-            "description": "The account has no active subscription",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "enum": [
-                        "not_signed_in",
-                        "invalid_input",
-                        "list_not_found",
-                        "item_not_found",
-                        "item_kind_not_allowed",
-                        "list_limit_reached",
-                        "item_limit_reached",
-                        "too_many_changes",
-                        "id_taken",
-                        "item_changed",
-                        "tag_not_found",
-                        "tag_name_taken",
-                        "tag_limit_reached",
-                        "forbidden",
-                        "email_not_verified",
-                        "invitation_not_found",
-                        "collaborator_not_found",
-                        "already_on_list",
-                        "collaborator_limit_reached",
-                        "attachment_not_found",
-                        "file_too_large",
-                        "storage_limit_exceeded",
-                        "invalid_email",
-                        "invalid_password",
-                        "email_taken",
-                        "wrong_email_or_password",
-                        "invalid_reset_link",
-                        "wrong_password",
-                        "wrong_code",
-                        "sign_in_expired",
-                        "too_many_requests",
-                        "invalid_name",
-                        "subscription_required",
-                        "subscription_check_failed",
-                        "assistant_not_found",
-                        "oauth_request_invalid",
-                        "upload_link_expired"
-                      ]
-                    }
-                  },
-                  "required": ["error"]
-                }
-              }
-            }
-          },
           "403": {
             "description": "Only the list's owner can make this change, or the account's email isn't verified",
             "content": {
@@ -14379,61 +13994,6 @@
                 }
               }
             }
-          },
-          "503": {
-            "description": "The subscription couldn't be checked; try again",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "enum": [
-                        "not_signed_in",
-                        "invalid_input",
-                        "list_not_found",
-                        "item_not_found",
-                        "item_kind_not_allowed",
-                        "list_limit_reached",
-                        "item_limit_reached",
-                        "too_many_changes",
-                        "id_taken",
-                        "item_changed",
-                        "tag_not_found",
-                        "tag_name_taken",
-                        "tag_limit_reached",
-                        "forbidden",
-                        "email_not_verified",
-                        "invitation_not_found",
-                        "collaborator_not_found",
-                        "already_on_list",
-                        "collaborator_limit_reached",
-                        "attachment_not_found",
-                        "file_too_large",
-                        "storage_limit_exceeded",
-                        "invalid_email",
-                        "invalid_password",
-                        "email_taken",
-                        "wrong_email_or_password",
-                        "invalid_reset_link",
-                        "wrong_password",
-                        "wrong_code",
-                        "sign_in_expired",
-                        "too_many_requests",
-                        "invalid_name",
-                        "subscription_required",
-                        "subscription_check_failed",
-                        "assistant_not_found",
-                        "oauth_request_invalid",
-                        "upload_link_expired"
-                      ]
-                    }
-                  },
-                  "required": ["error"]
-                }
-              }
-            }
           }
         }
       }
@@ -14510,7 +14070,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -14996,7 +14556,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {
@@ -15414,7 +14974,7 @@
             }
           },
           "402": {
-            "description": "The account has no active subscription",
+            "description": "The account has no active subscription, or, for a change inside a list, the list's owner has none",
             "content": {
               "application/json": {
                 "schema": {

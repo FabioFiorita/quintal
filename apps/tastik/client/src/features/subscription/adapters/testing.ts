@@ -24,16 +24,17 @@ export function testTastikSubscription(
       );
     });
 
-    test("a change asks for sign-in, then a subscription, before saying whether the list exists", async () => {
+    test("a change inside a list asks for sign-in, then says whether the list exists, before asking for a subscription", async () => {
       const { client } = await signedInWithoutSubscription();
       const missing = "00000000-0000-4000-8000-999999999999";
       await rejectsWith(
         client.createItem(missing, { id: client.newId(), name: "Passport" }),
-        402,
-        "subscription_required",
+        404,
+        "list_not_found",
       );
+      await rejectsWith(client.updateItem(missing, missing, { done: true }), 404, "list_not_found");
       await rejectsWith(
-        client.updateItem(missing, missing, { done: true }),
+        client.createList({ id: client.newId(), name: "Trip", kind: "simple" }),
         402,
         "subscription_required",
       );

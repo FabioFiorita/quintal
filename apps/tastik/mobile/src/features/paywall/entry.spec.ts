@@ -7,14 +7,26 @@ const active = { active: true, expiresAt: "2027-01-04T10:00:00.000Z" };
 const packing = await createLocalTastikClient({
   lists: [{ name: "Packing", kind: "simple" }],
 }).listLists();
+const invitation = {
+  id: "00000000-0000-4000-8000-000000000001",
+  createdAt: "2026-12-01T10:00:00.000Z",
+  list: {
+    id: "00000000-0000-4000-8000-000000000002",
+    name: "Groceries",
+    kind: "simple",
+    icon: "list",
+    color: "stone",
+  },
+  from: { name: "Ana", email: "ana@example.com" },
+} as const;
 
 describe("where the phone app opens", () => {
   test("an unconfirmed email opens on Check your email, before onboarding, the paywall or the lists", () => {
     for (const facts of [
-      { subscription: lapsed, lists: [], onboarded: false },
-      { subscription: lapsed, lists: [], onboarded: true },
-      { subscription: active, lists: packing, onboarded: true },
-      { subscription: undefined, lists: undefined, onboarded: undefined },
+      { subscription: lapsed, lists: [], invitations: [], onboarded: false },
+      { subscription: lapsed, lists: [], invitations: [], onboarded: true },
+      { subscription: active, lists: packing, invitations: [], onboarded: true },
+      { subscription: undefined, lists: undefined, invitations: undefined, onboarded: undefined },
     ]) {
       expect(entry({ signedIn: true, verified: false, ...facts })).toEqual({
         confirmsEmail: true,
@@ -33,6 +45,7 @@ describe("where the phone app opens", () => {
         verified: false,
         subscription: undefined,
         lists: undefined,
+        invitations: undefined,
         onboarded: undefined,
       }),
     ).toEqual({
@@ -45,7 +58,13 @@ describe("where the phone app opens", () => {
   });
 
   test("ONB-1: an account with no subscription and no lists sees onboarding once, then the paywall", () => {
-    const first = { signedIn: true, verified: true, subscription: lapsed, lists: [] };
+    const first = {
+      signedIn: true,
+      verified: true,
+      subscription: lapsed,
+      lists: [],
+      invitations: [],
+    };
     expect(entry({ ...first, onboarded: false })).toEqual({
       confirmsEmail: false,
       ready: true,
@@ -69,6 +88,7 @@ describe("where the phone app opens", () => {
         verified: true,
         subscription: lapsed,
         lists: packing,
+        invitations: [],
         onboarded: false,
       }),
     ).toEqual({
@@ -80,6 +100,38 @@ describe("where the phone app opens", () => {
     });
   });
 
+  test("SHR-14: an account without a subscription or lists of its own, invited to a list, opens the lists to answer the invitation", () => {
+    expect(
+      entry({
+        signedIn: true,
+        verified: true,
+        subscription: lapsed,
+        lists: [],
+        invitations: [invitation],
+        onboarded: false,
+      }),
+    ).toEqual({
+      confirmsEmail: false,
+      ready: true,
+      reads: true,
+      welcomes: false,
+      firstScreen: "/",
+    });
+  });
+
+  test("an account without a subscription whose invitations didn't load opens the lists", () => {
+    expect(
+      entry({
+        signedIn: true,
+        verified: true,
+        subscription: lapsed,
+        lists: [],
+        invitations: undefined,
+        onboarded: true,
+      }),
+    ).toMatchObject({ reads: true, firstScreen: "/" });
+  });
+
   test("a lapsed subscriber whose lists didn't load opens the lists, as the web does", () => {
     expect(
       entry({
@@ -87,6 +139,7 @@ describe("where the phone app opens", () => {
         verified: true,
         subscription: lapsed,
         lists: undefined,
+        invitations: undefined,
         onboarded: true,
       }),
     ).toEqual({
@@ -105,6 +158,7 @@ describe("where the phone app opens", () => {
         verified: true,
         subscription: active,
         lists: undefined,
+        invitations: undefined,
         onboarded: false,
       }),
     ).toEqual({
@@ -123,6 +177,7 @@ describe("where the phone app opens", () => {
         verified: true,
         subscription: undefined,
         lists: undefined,
+        invitations: undefined,
         onboarded: false,
       }),
     ).toEqual({
