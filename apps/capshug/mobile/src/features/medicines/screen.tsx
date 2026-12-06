@@ -1,5 +1,5 @@
 import { useIsOffline, useMedicines } from "@capshug/client";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { FlatList, View } from "react-native";
 import {
@@ -11,6 +11,7 @@ import {
   OfflineNote,
   useLanguage,
 } from "../../ui/index.ts";
+import { TabHeader } from "../account/tab-header.tsx";
 import { ActionsSheet } from "./actions-sheet.tsx";
 import { useMedicineActions } from "./actions.ts";
 import { useWhenSubscribed } from "../paywall/gate.ts";
@@ -30,19 +31,8 @@ export function MedicinesScreen() {
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <View className="flex-row gap-1">
-              <IconButton icon="plus" label={t("medicines.add")} onPress={addMedicine} />
-              <IconButton
-                icon="account"
-                label={t("account.title")}
-                onPress={() => router.push("/account")}
-              />
-            </View>
-          ),
-        }}
+      <TabHeader
+        actions={<IconButton icon="plus" label={t("medicines.add")} onPress={addMedicine} />}
       />
       {medicines.isPending && offline ? (
         <View className="flex-1 bg-background px-4 pt-3">

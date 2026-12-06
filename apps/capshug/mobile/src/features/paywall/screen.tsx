@@ -3,8 +3,9 @@ import { StorePaywall, type PaywallText } from "@quintal/subscriptions/mobile";
 import { Stack, useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import type { PlanChoice } from "../../integrations/purchases/plans.ts";
-import { ErrorState, IconButton, Loading, useLanguage } from "../../ui/index.ts";
+import { ErrorState, Loading, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../account/problems.ts";
+import { AccountButton } from "../account/tab-header.tsx";
 
 const wording = {
   checkAgain: "paywall.checkAgain",
@@ -14,22 +15,9 @@ const wording = {
 } as const satisfies Record<PaywallText, string>;
 
 export function AccountHeader() {
-  const { t } = useLanguage();
   const router = useRouter();
   if (router.canGoBack()) return null;
-  return (
-    <Stack.Screen
-      options={{
-        headerLeft: () => (
-          <IconButton
-            icon="account"
-            label={t("account.title")}
-            onPress={() => router.push("/account")}
-          />
-        ),
-      }}
-    />
-  );
+  return <Stack.Screen options={{ headerLeft: () => <AccountButton /> }} />;
 }
 
 export function PaywallScreen({

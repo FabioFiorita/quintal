@@ -182,21 +182,31 @@ describe("Capshug's History screen", () => {
     await expect.element(button(`Losartana, Due at ${clock(20)}`)).toBeVisible();
   });
 
-  test("REP-7: reports are a second view of History, not a tab of their own", async () => {
+  test("REP-7: the tabs are Today, Medicines, History and Reports, and History shows only days", async () => {
     await show(<TabsLayout />);
-    await expect.element(page.getByRole("tab", { name: "History" })).toBeVisible();
-    await expect.element(page.getByRole("tab", { name: "Reports" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("tab", { name: "Reports" })).toBeVisible();
+    expect(
+      page
+        .getByRole("tab")
+        .elements()
+        .map((tab) => tab.textContent),
+    ).toEqual(["Today", "Medicines", "History", "Reports"]);
 
     await show(<HistoryRoute />, { timeZone: () => timeZone, before: yesterdayTaken });
-    await button("Reports").click();
-    await expect
-      .element(
-        page.getByRole("img", { name: "1 on time, 0 late, 1 missed, 0 skipped. 50% on time" }),
-      )
-      .toBeVisible();
-    await expect.element(dayField()).not.toBeInTheDocument();
-    await button("Days").click();
     await expect.element(dayField()).toHaveValue(today);
+    await expect.element(button("Days")).not.toBeInTheDocument();
+    await expect.element(button("Reports")).not.toBeInTheDocument();
+  });
+
+  test("REP-7 in Portuguese: the tabs read Hoje, Remédios, Histórico and Relatórios", async () => {
+    await show(<TabsLayout />, { locale: "pt-BR" });
+    await expect.element(page.getByRole("tab", { name: "Relatórios" })).toBeVisible();
+    expect(
+      page
+        .getByRole("tab")
+        .elements()
+        .map((tab) => tab.textContent),
+    ).toEqual(["Hoje", "Remédios", "Histórico", "Relatórios"]);
   });
 
   test("a day with nothing on it says so", async () => {
