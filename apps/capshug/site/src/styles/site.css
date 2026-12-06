@@ -1,0 +1,125 @@
+@layer ui-sdk;
+
+@import "tailwindcss";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/outfit";
+
+@source "../../node_modules/@quintal/ui/src/ui/shadcn";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: "Outfit Variable", var(--font-sans);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-selected: var(--selected);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-running-low: var(--running-low);
+  --color-foil: var(--foil);
+  --color-cavity: var(--cavity);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@theme {
+  --container-page: 1180px;
+  --container-lead: 34rem;
+  --breakpoint-*: initial;
+  --breakpoint-xs: 360px;
+  --breakpoint-sm: 481px;
+  --breakpoint-md: 600px;
+  --breakpoint-lg: 640px;
+  --breakpoint-xl: 900px;
+}
+
+:root {
+  --radius: 0.875rem;
+  --background: #fbf8ff;
+  --foreground: #1d1533;
+  --card: #ffffff;
+  --card-foreground: #1d1533;
+  --popover: #ffffff;
+  --popover-foreground: #1d1533;
+  --primary: #6d3be6;
+  --primary-foreground: #ffffff;
+  --selected: #6d3be6;
+  --secondary: #f1ecfa;
+  --secondary-foreground: #1d1533;
+  --muted: #f1ecfa;
+  --muted-foreground: #6b6385;
+  --accent: #f1ecfa;
+  --accent-foreground: #1d1533;
+  --destructive: #c8283a;
+  --border: #e6e1ef;
+  --input: #ddd6ea;
+  --ring: #6d3be6;
+  --running-low: #b45309;
+  --foil: #e4e2eb;
+  --cavity: #bab3cc;
+}
+
+.dark {
+  --background: #140f21;
+  --foreground: #f2eefb;
+  --card: #1e1730;
+  --card-foreground: #f2eefb;
+  --popover: #1e1730;
+  --popover-foreground: #f2eefb;
+  --primary: #6d3be6;
+  --primary-foreground: #ffffff;
+  --selected: #bba4ff;
+  --secondary: #251e39;
+  --secondary-foreground: #f2eefb;
+  --muted: #251e39;
+  --muted-foreground: #a79dc2;
+  --accent: #251e39;
+  --accent-foreground: #f2eefb;
+  --destructive: #ff5c72;
+  --border: #2e2645;
+  --input: #3a3154;
+  --ring: #bba4ff;
+  --running-low: #fbbf24;
+  --foil: #3a3550;
+  --cavity: #1b1629;
+}
+
+@layer base {
+  * {
+    @apply min-w-0 border-border outline-ring/50 motion-reduce:animate-none! motion-reduce:transition-none!;
+  }
+  html {
+    @apply bg-background font-sans;
+  }
+  body {
+    @apply flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading text-balance;
+  }
+  p,
+  li {
+    @apply text-pretty;
+  }
+}
