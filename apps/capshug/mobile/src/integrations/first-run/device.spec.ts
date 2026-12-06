@@ -25,11 +25,4 @@ describe("first run on the device", () => {
     await expect(createDeviceFirstRun(storage).onboarded()).resolves.toBe(true);
     expect([...storage.saved]).toEqual([["capshug-onboarded", "yes"]]);
   });
-
-  test("keeps the acknowledged AI notice across launches", async () => {
-    const storage = memoryStorage();
-    await createDeviceFirstRun(storage).markAiNoticeSeen();
-    await expect(createDeviceFirstRun(storage).aiNoticeSeen()).resolves.toBe(true);
-    expect([...storage.saved]).toEqual([["capshug-ai-notice-seen", "yes"]]);
-  });
 });

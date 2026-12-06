@@ -681,6 +681,12 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 - Check: phone and web: the local speech adapter returns "milk" → quick add holds "milk"; with no speech support → no mic button.
   - desktop: Electron's browser has no speech service, so the desktop app shows no mic button.
 
+### AI-10 Ask before AI, and turn it off
+
+- Does: The first Smart Add or Describe a list on a device asks first, naming Google (Gemini), what is sent (what was typed, and for Smart Add the list's name and kind) and that Google doesn't train on it, with a link to the Privacy Policy. Not now sends nothing. Allow sends it and isn't asked again on that device. AI features in Account turns both off: Smart Add and Describe a list disappear, and turning them back on asks again.
+- Surfaces: web, ios, desktop
+- Check: web and phone: with nothing allowed, Smart Add and Describe a list → the question; Not now → no AI request; Allow → the request goes and the next one doesn't ask. AI features off in Account → no Smart Add button and no Describe a list; on again → they return and ask first.
+
 ## Widget, Siri and Shortcuts
 
 ### WGT-1 List widget on the Home Screen (site promises this)

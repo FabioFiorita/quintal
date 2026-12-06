@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import { onboardingOnDevice, type OnboardingOnDevice } from "@quintal/onboarding/client";
 import { tastikOnboarding } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
@@ -31,6 +32,7 @@ export interface Integrations {
   purchases: Purchases;
   speech: SpeechRecognition;
   onboarding: OnboardingOnDevice;
+  aiChoice: AiChoiceOnDevice;
   reviewPrompt: ReviewPrompt;
   devTools?: DevTools;
   errorDetail?: (error: Error) => string;
@@ -82,6 +84,7 @@ export function startIntegrations(locale: Locale): Integrations {
       files: createExpoFiles(),
       purchases: startPurchases(locale),
       onboarding,
+      aiChoice: aiChoiceOnDevice(AsyncStorage),
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
       devTools: development().developmentDevTools(onboarding),
     };
@@ -94,6 +97,7 @@ export function startIntegrations(locale: Locale): Integrations {
       purchases: startPurchases(locale),
       speech: createExpoSpeech(),
       onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
+      aiChoice: aiChoiceOnDevice(AsyncStorage),
     };
   }
   if (!key) {
@@ -112,6 +116,7 @@ export function startIntegrations(locale: Locale): Integrations {
     purchases: startPurchases(locale),
     speech: createExpoSpeech(),
     onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
+    aiChoice: aiChoiceOnDevice(AsyncStorage),
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
   };
 }

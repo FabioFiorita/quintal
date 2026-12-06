@@ -147,7 +147,7 @@ export default {
     "If you write to {{email}}, Resend receives and keeps the message, and Fábio answers it from there. Your address and message are used only to answer you, and are deleted once they're no longer needed.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
-    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address or reset your password, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions. It gets your account's ID and what you bought, never your lists. When you start a list from a description or add items from a note, Google Gemini reads what you wrote, and for a note the list's name and kind, to suggest the list or its items. Payments go through Apple's App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
+    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address or reset your password, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions. It gets your account's ID and what you bought, never your lists. When you start a list from a description or add items from a note, Google Gemini reads what you wrote, and for a note the list's name and kind, to suggest the list or its items. Google doesn't use it to train its models. Payments go through Apple's App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
   "privacy.keep.title": "How long it's kept",
   "privacy.keep.1":
     "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",
@@ -675,6 +675,14 @@ export default {
   "dictation.error.no_speech": "Tastik didn't hear anything. Try again.",
   "dictation.error.failed": "Dictation stopped. Try again.",
   "smartAdd.action": "Smart Add",
+  "aiConsent.title": "Send it to Google (Gemini)?",
+  "aiConsent.detail":
+    "Smart Add and Describe a list send what you type to Google (Gemini), and Smart Add also sends the list's name and kind. Google doesn't use it to train its models. You can turn AI features off in Account.",
+  "aiConsent.privacy": "Privacy Policy",
+  "aiConsent.notNow": "Not now",
+  "aiConsent.allow": "Allow",
+  "account.aiFeatures": "AI features",
+  "account.aiFeaturesDetail": "Smart Add and Describe a list use Google (Gemini).",
   "lists.nameIt": "Name a list",
   "lists.describeIt": "Describe a list",
   "lists.description": "Description",

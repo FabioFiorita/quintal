@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import type { Locale } from "@capshug/i18n";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
 import {
@@ -34,6 +35,7 @@ export interface Integrations {
   sharing: FileSharing;
   purchases: Purchases;
   firstRun: FirstRun;
+  aiChoice: AiChoiceOnDevice;
   notifications: Notifications;
   reviewPrompt: ReviewPrompt;
   devTools?: DevTools;
@@ -84,12 +86,14 @@ function keptOnDevice(
 export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
   const firstRun = createDeviceFirstRun(AsyncStorage);
+  const aiChoice = aiChoiceOnDevice(AsyncStorage);
   if (__DEV__ && !key) {
     return {
       ...development().developmentIntegrations(),
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
       firstRun,
+      aiChoice,
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
       devTools: development().developmentDevTools(firstRun),
     };
@@ -102,6 +106,7 @@ export function startIntegrations(locale: Locale): Integrations {
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
       firstRun,
+      aiChoice,
       notifications: phoneNotifications(),
     };
   }
@@ -121,6 +126,7 @@ export function startIntegrations(locale: Locale): Integrations {
     sharing: createExpoSharing(),
     purchases: startPurchases(locale),
     firstRun,
+    aiChoice,
     notifications: phoneNotifications(),
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
   };

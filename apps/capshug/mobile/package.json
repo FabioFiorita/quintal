@@ -17,6 +17,7 @@
     "@capshug/contracts": "workspace:*",
     "@capshug/i18n": "workspace:*",
     "@expo-google-fonts/outfit": "catalog:",
+    "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/integrations": "workspace:*",

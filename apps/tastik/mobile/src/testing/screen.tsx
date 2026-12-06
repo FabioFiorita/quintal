@@ -7,6 +7,7 @@ import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
+import { aiChoiceOnDevice, type AiChoice } from "@quintal/ai/client";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
 import {
   createTastikQueryClient,
@@ -43,11 +44,13 @@ export function useTestScreen() {
       speech: speechOptions = {},
       devTools = false,
       showsErrorDetail = false,
+      aiChoice = { enabled: true, consented: true },
       ...options
     }: Omit<LocalTastikClientOptions, "signedIn"> & {
       locale?: Locale;
       devTools?: boolean;
       showsErrorDetail?: boolean;
+      aiChoice?: AiChoice;
       signedOut?: boolean;
       speech?: LocalSpeechOptions;
       before?: (client: LocalClient) => Promise<void>;
@@ -61,12 +64,16 @@ export function useTestScreen() {
     const files = createLocalFiles();
     const speech = createLocalSpeech(speechOptions);
     const onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
+    const deviceAiChoice = aiChoiceOnDevice(memoryStorage());
+    if (aiChoice.consented) await deviceAiChoice.allow();
+    if (!aiChoice.enabled) await deviceAiChoice.setEnabled(false);
     const storeReview = createLocalStoreReview();
     const clock = { today: new Date() };
     const prompt = startReviewPrompt(storeReview.review, memoryStorage(), () => clock.today);
     const review = { actions: 0, recorded: Promise.resolve() };
     const integrations = {
       onboarding,
+      aiChoice: deviceAiChoice,
       speech: speech.speech,
       analytics: analytics.analytics,
       reporting: createLocalErrorReporting(errorContextSchema).reporting,
@@ -103,6 +110,7 @@ export function useTestScreen() {
       files,
       speech,
       onboarding,
+      aiChoice: deviceAiChoice,
       review: {
         clock,
         requests: storeReview.requests,

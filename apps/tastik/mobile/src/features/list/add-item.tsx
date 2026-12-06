@@ -6,13 +6,14 @@ import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Choice, IconButton, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
 import { aiProblemMessage, changeProblem, parseAmount, validName } from "../lists/problems.ts";
 
 export function AddItem({
   listId,
   listKind,
   tagId,
-  smart,
+  smart: smartChosen,
   onSmartChange,
 }: {
   listId: string;
@@ -28,6 +29,9 @@ export function AddItem({
   const smartAdd = useSmartAddItems();
   const tagging = useBulkItems();
   const dictation = useDictation(speech, locale);
+  const aiFeatures = useAiFeatures();
+  const afterConsent = useAiConsent();
+  const smart = aiFeatures && smartChosen;
   const newId = useNewId();
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
@@ -80,8 +84,12 @@ export function AddItem({
     if (!parsed.success) return;
     dictation.cancel();
     setProblem(undefined);
+    void afterConsent(() => sendToSmartAdd(parsed.data.note));
+  }
+
+  function sendToSmartAdd(note: string) {
     smartAdd.mutate(
-      { listId, note: parsed.data.note },
+      { listId, note },
       {
         onSuccess: ({ items }) => {
           setName("");
@@ -154,13 +162,15 @@ export function AddItem({
         />
       ) : null}
       <View className="flex-row items-center gap-1.5">
-        <IconButton
-          icon="smartAdd"
-          label={t("smartAdd.action")}
-          selected={smart}
-          disabled={smartAdd.isPending}
-          onPress={toggleSmartAdd}
-        />
+        {aiFeatures ? (
+          <IconButton
+            icon="smartAdd"
+            label={t("smartAdd.action")}
+            selected={smart}
+            disabled={smartAdd.isPending}
+            onPress={toggleSmartAdd}
+          />
+        ) : null}
         <View className="flex-1">
           <TextField
             label={t("try.addPlaceholder")}

@@ -16,12 +16,4 @@ export function testFirstRun(create: () => FirstRun) {
     await firstRun.forget();
     await expect(firstRun.onboarded()).resolves.toBe(false);
   });
-
-  test("remembers once the AI notice has been acknowledged, apart from onboarding", async () => {
-    const firstRun = create();
-    await expect(firstRun.aiNoticeSeen()).resolves.toBe(false);
-    await firstRun.markAiNoticeSeen();
-    await expect(firstRun.aiNoticeSeen()).resolves.toBe(true);
-    await expect(firstRun.onboarded()).resolves.toBe(false);
-  });
 }

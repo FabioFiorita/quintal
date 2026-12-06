@@ -1,5 +1,5 @@
-import type { Translate, TranslationKey } from "@capshug/i18n";
-import { privacyPolicy, termsOfUse, type LegalSection } from "@capshug/i18n/legal";
+import type { TranslationKey } from "@capshug/i18n";
+import { legalWriter, privacyPolicy, termsOfUse, type LegalSection } from "@capshug/i18n/legal";
 import { serverAddress, supportEmail } from "../../site.ts";
 
 export type LegalPage = "privacy" | "terms" | "support";
@@ -29,8 +29,4 @@ export const legalPages: Record<LegalPage, LegalContent> = {
   },
 };
 
-type LegalLookup = (key: TranslationKey, options: { email: string; server: string }) => string;
-
-export function legalText(t: Translate, key: TranslationKey): string {
-  return (t as unknown as LegalLookup)(key, { email: supportEmail, server: serverAddress });
-}
+export const legalText = legalWriter({ email: supportEmail, server: serverAddress });

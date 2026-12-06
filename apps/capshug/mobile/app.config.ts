@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { ExpoConfig } from "expo/config";
 import { backgroundColors, mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
-import { appStoreUrl } from "./src/store-listing.ts";
+import { appStoreUrl } from "@capshug/i18n/site";
 import { headingFont } from "./src/ui/font.ts";
 
 const appId = "com.fabiofiorita.meuMedicamento";
