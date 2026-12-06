@@ -305,7 +305,7 @@ export function testTastikSharing(
       expect((await bea.listLists()).map((entry) => entry.id)).toEqual([list.id]);
     });
 
-    test("when the owner's subscription lapses, the shared list is read-only for everyone on it", async () => {
+    test("when the owner's subscription lapses, the shared list is read-only for everyone on it, and only the owner is asked to subscribe", async () => {
       const { list, invitation } = await sharedList();
       await bea.acceptInvitation(invitation.id);
       await people.lapse(ana, [bea]);
@@ -320,10 +320,14 @@ export function testTastikSharing(
             name: "receipt.png",
             file: new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
           }),
-        () => ana.createItem(list.id, { id: ana.newId(), name: "Eggs" }),
       ]) {
-        await rejectsWith(change(), 402, "subscription_required");
+        await rejectsWith(change(), 402, "owner_subscription_required");
       }
+      await rejectsWith(
+        ana.createItem(list.id, { id: ana.newId(), name: "Eggs" }),
+        402,
+        "subscription_required",
+      );
       expect((await bea.getList(list.id)).items.map((item) => item.name)).toEqual(["Lemons"]);
       const trip = await bea.createList({ id: bea.newId(), name: "Trip", kind: "simple" });
       await bea.createItem(trip.id, { id: bea.newId(), name: "Passport" });

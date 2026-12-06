@@ -670,7 +670,7 @@ describe("tools", () => {
     expect(await ana.json("GET", "/account/assistants")).toHaveLength(1);
   });
 
-  test("a subscribed editor's assistant can read a list whose owner lapsed, and every change to it asks for the owner's subscription", async () => {
+  test("a subscribed editor's assistant can read a list whose owner lapsed, and every change to it says the owner's subscription lapsed", async () => {
     server.store.subscribeEveryone = false;
     server.store.subscribe(ana.accountId, "2026-03-01T12:01:00.000Z");
     const bea = await person("bea@example.com");
@@ -713,7 +713,7 @@ describe("tools", () => {
     ] as const) {
       expect(await tool(beas, name, args), name).toMatchObject({
         isError: true,
-        structuredContent: { error: "subscription_required" },
+        structuredContent: { error: "owner_subscription_required" },
       });
     }
     const upload = await server.fetch(link.uploadUrl, {
@@ -722,6 +722,7 @@ describe("tools", () => {
       body: png(8),
     });
     expect(upload.status).toBe(402);
+    expect(await upload.json()).toEqual({ error: "owner_subscription_required" });
     await succeeded(beas, "create_list", { name: "Packing" });
     expect(await server.rowsIn("items")).toBe(1);
     expect(await server.rowsIn("attachments")).toBe(0);

@@ -115,6 +115,7 @@ export const apiErrorCodes = [
   "attachment_not_found",
   "file_too_large",
   "storage_limit_exceeded",
+  "owner_subscription_required",
 ] as const;
 
 export const versionedItemFields = [

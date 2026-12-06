@@ -311,7 +311,9 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     await runNext(operation);
     const person = signedIn();
     const { owner } = findList(person, listId);
-    if (world.subscribed.get(owner)?.() === false) fail(402, "subscription_required");
+    if (world.subscribed.get(owner)?.() === false) {
+      fail(402, owner === person.id ? "subscription_required" : "owner_subscription_required");
+    }
     return person;
   }
 

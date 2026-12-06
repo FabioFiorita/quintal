@@ -59,7 +59,12 @@ export interface FileToAttach {
   readonly file: Blob;
 }
 
-export type AttachProblemCode = "too_large" | "storage_full" | "offline" | "failed";
+export type AttachProblemCode =
+  | "too_large"
+  | "storage_full"
+  | "owner_lapsed"
+  | "offline"
+  | "failed";
 
 export interface AttachProblem {
   readonly name: string;
@@ -72,6 +77,7 @@ function attachProblemCode(error: unknown): AttachProblemCode | null {
   if (code === "subscription_required") return null;
   if (code === "file_too_large") return "too_large";
   if (code === "storage_limit_exceeded") return "storage_full";
+  if (code === "owner_subscription_required") return "owner_lapsed";
   return "failed";
 }
 

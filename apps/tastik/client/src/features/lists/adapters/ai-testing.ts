@@ -213,7 +213,11 @@ export function testSmartLists(
       await bea.acceptInvitation(invitation.id);
       await setup.lapse(ana, [bea]);
       setup.model.answer({ items: [draft({ name: "Milk" })] });
-      await rejectsWith(bea.smartAddItems(list.id, { note: "milk" }), 402, "subscription_required");
+      await rejectsWith(
+        bea.smartAddItems(list.id, { note: "milk" }),
+        402,
+        "owner_subscription_required",
+      );
       expect((await bea.getList(list.id)).items).toEqual([]);
     });
 
