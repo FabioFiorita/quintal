@@ -78,8 +78,6 @@
       "files": ["apps/*/web/src/**/*.tsx", "packages/*/src/web/**/*.tsx"],
       "excludeFiles": [
         "**/*.spec.tsx",
-        "apps/tastik/web/src/features/account/**",
-        "apps/tastik/web/src/features/sharing/members.tsx",
         "packages/auth/src/web/password-reset.tsx",
         "packages/auth/src/web/sign-in.tsx",
         "packages/auth/src/web/sign-up.tsx",

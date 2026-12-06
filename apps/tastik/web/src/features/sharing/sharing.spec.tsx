@@ -241,3 +241,50 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     await expect.poll(names).toEqual(["Camping"]);
   });
 });
+
+describe("the invitation's checks", () => {
+  const { state, open } = useTestApp(1280);
+  const words = {
+    en: {
+      share: "Share",
+      title: "People on this list",
+      email: "Email address",
+      invite: "Invite",
+      refused: "That email address doesn't look right.",
+    },
+    "pt-BR": {
+      share: "Compartilhar",
+      title: "Pessoas nesta lista",
+      email: "E-mail",
+      invite: "Convidar",
+      refused: "Esse e-mail não parece certo.",
+    },
+  } as const;
+
+  test.each(["en", "pt-BR"] as const)(
+    "refuses an address that isn't an email on the field, and clears the reason once typed, in %s",
+    async (locale) => {
+      const w = words[locale];
+      const client = open("/", {
+        locale,
+        name: "Ana",
+        lists: [{ name: "Groceries", kind: "simple" }],
+      });
+      const [list] = await client.listLists();
+      await state.router.router.navigate({ to: "/lists/$listId", params: { listId: list!.id } });
+      await page.getByRole("button", { name: w.share }).click();
+      const dialog = page.getByRole("dialog", { name: w.title });
+      const email = dialog.getByRole("textbox", { name: w.email });
+      await email.fill("not an email");
+      await dialog.getByRole("button", { name: w.invite }).click();
+      await expect.element(dialog.getByRole("alert")).toHaveTextContent(w.refused);
+      await expect.element(email).toHaveAttribute("aria-invalid", "true");
+      await expect.element(email).toHaveAccessibleDescription(expect.stringContaining(w.refused));
+      expect(await client.pendingInvitations(list!.id)).toEqual([]);
+
+      await email.fill("bea@example.com");
+      await expect.element(dialog.getByRole("alert")).not.toBeInTheDocument();
+      await expect.element(email).not.toHaveAttribute("aria-invalid");
+    },
+  );
+});

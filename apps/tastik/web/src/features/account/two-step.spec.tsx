@@ -83,3 +83,63 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
       .toBeVisible();
   });
 });
+
+describe("two-step sign-in's checks", () => {
+  const { open } = useTestApp(1280);
+  const words = {
+    en: {
+      security: "Security",
+      title: "Two-step sign-in",
+      turnOn: "Turn on two-step sign-in",
+      password: "Your password",
+      next: "Continue",
+      code: "Code",
+      confirm: "Turn on",
+      wrongPassword: "That password isn't right.",
+      wrongCode: "That code isn't right. Check the app and try again.",
+    },
+    "pt-BR": {
+      security: "Segurança",
+      title: "Verificação em duas etapas",
+      turnOn: "Ativar a verificação em duas etapas",
+      password: "Sua senha",
+      next: "Continuar",
+      code: "Código",
+      confirm: "Ativar",
+      wrongPassword: "Essa senha não está certa.",
+      wrongCode: "Esse código não está certo. Confira o app e tente de novo.",
+    },
+  } as const;
+
+  test.each(["en", "pt-BR"] as const)(
+    "refuses a blank password and a blank code on their fields, and clears each once typed, in %s",
+    async (locale) => {
+      const w = words[locale];
+      const client = open("/account", { locale });
+      const section = page.getByRole("form", { name: w.title });
+      await page.getByRole("tab", { name: w.security }).click();
+      await page.getByRole("button", { name: w.turnOn }).click();
+
+      const password = section.getByLabelText(w.password);
+      await section.getByRole("button", { name: w.next }).click();
+      await expect.element(section.getByRole("alert")).toHaveTextContent(w.wrongPassword);
+      await expect.element(password).toHaveAttribute("aria-invalid", "true");
+      await expect.element(password).toHaveAccessibleDescription(w.wrongPassword);
+      await password.fill(localPassword);
+      await expect.element(section.getByRole("alert")).not.toBeInTheDocument();
+      await expect.element(password).not.toHaveAttribute("aria-invalid");
+      await section.getByRole("button", { name: w.next }).click();
+
+      const code = section.getByRole("textbox", { name: w.code });
+      await expect.element(code).toBeVisible();
+      await section.getByRole("button", { name: w.confirm, exact: true }).click();
+      await expect.element(section.getByRole("alert")).toHaveTextContent(w.wrongCode);
+      await expect.element(code).toHaveAttribute("aria-invalid", "true");
+      await expect.element(code).toHaveAccessibleDescription(w.wrongCode);
+      await code.fill("1");
+      await expect.element(section.getByRole("alert")).not.toBeInTheDocument();
+      await expect.element(code).not.toHaveAttribute("aria-invalid");
+      expect((await client.session())?.account.twoFactorEnabled).toBe(false);
+    },
+  );
+});

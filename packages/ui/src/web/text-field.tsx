@@ -10,6 +10,7 @@ export function TextField({
   autoComplete,
   description,
   invalid,
+  errorId,
   focusOnMount,
 }: {
   label: string;
@@ -19,9 +20,13 @@ export function TextField({
   autoComplete: "email" | "current-password" | "new-password" | "one-time-code" | "name" | "off";
   description?: string;
   invalid?: boolean;
+  errorId?: string;
   focusOnMount?: boolean;
 }) {
   const id = useId();
+  const describedBy = [description ? `${id}-description` : undefined, errorId]
+    .filter((entry) => entry !== undefined)
+    .join(" ");
   return (
     <Field data-invalid={invalid || undefined}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -36,7 +41,7 @@ export function TextField({
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
         aria-invalid={invalid || undefined}
-        aria-describedby={description ? `${id}-description` : undefined}
+        aria-describedby={describedBy || undefined}
       />
       {description ? (
         <FieldDescription id={`${id}-description`}>{description}</FieldDescription>
