@@ -3,6 +3,11 @@ import { basename } from "node:path";
 import { appleAppIds, phoneSchemes, webCredentialHosts } from "@tastik/contracts";
 import { expect, test } from "vitest";
 import { fontName, fontNameIds } from "../../../tooling/checks/font-names.ts";
+import {
+  introspectExpoConfig,
+  permissionReasons,
+  untranslatedPermissionReasons,
+} from "../../../tooling/checks/ios-permission-reasons.ts";
 import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
 import config, { backgrounds, dictationPermissions, revenueCatPaywallFonts } from "./app.config.ts";
 import { fontFamily } from "./src/ui/font.ts";
@@ -63,4 +68,16 @@ test("iOS links the app to every server it signs in to, so 1Password and Passwor
   expect(config.ios?.associatedDomains).toEqual(
     webCredentialHosts.map((host) => `webcredentials:${host}`),
   );
+});
+
+test("an iPhone in Brazilian Portuguese asks for every permission in Portuguese, and one in English asks in English", () => {
+  const introspected = introspectExpoConfig(new URL("./", import.meta.url));
+  expect(Object.keys(permissionReasons(introspected.ios?.infoPlist))).toContain(
+    "NSCameraUsageDescription",
+  );
+  expect(untranslatedPermissionReasons(introspected, "pt-BR")).toEqual([]);
+  expect(introspected.ios?.infoPlist).toMatchObject({
+    CFBundleAllowMixedLocalizations: true,
+    CFBundleLocalizations: ["en", "pt-BR"],
+  });
 });

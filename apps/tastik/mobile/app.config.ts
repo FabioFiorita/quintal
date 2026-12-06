@@ -10,6 +10,18 @@ export const dictationPermissions = {
     "Tastik turns what you dictate into text on your iPhone or iPad when it can.",
 };
 
+export const brazilianPermissionReasons = {
+  NSMicrophoneUsageDescription: "O Tastik ouve enquanto você dita um item.",
+  NSSpeechRecognitionUsageDescription:
+    "O Tastik transforma o que você dita em texto no seu iPhone ou iPad sempre que possível.",
+  NSPhotoLibraryUsageDescription:
+    "O Tastik anexa as fotos que você escolher aos itens da sua lista.",
+  NSCameraUsageDescription: "O Tastik anexa as fotos que você tirar aos itens da sua lista.",
+  NSFaceIDUsageDescription: "Permita que o Tastik use o Face ID.",
+  NSLocalNetworkUsageDescription:
+    "O Expo Dev Launcher usa a rede local para encontrar os servidores de desenvolvimento no seu computador.",
+};
+
 const appId = "com.fabiofiorita.Tastik";
 const projectId = "4a325180-d8c3-4541-b7f8-a92f1ab8d3ae";
 const font = (weight: string) =>
@@ -36,6 +48,7 @@ const config: ExpoConfig = {
   backgroundColor: backgrounds.light,
   ios: {
     bundleIdentifier: appId,
+    infoPlist: { CFBundleAllowMixedLocalizations: true },
     appStoreUrl,
     supportsTablet: true,
     associatedDomains: [
@@ -54,7 +67,7 @@ const config: ExpoConfig = {
   },
   plugins: [
     "expo-router",
-    "expo-localization",
+    ["expo-localization", { supportedLocales: { ios: ["en", "pt-BR"] } }],
     "expo-secure-store",
     "expo-web-browser",
     "expo-dev-client",
@@ -96,6 +109,7 @@ const config: ExpoConfig = {
       },
     ],
   ],
+  locales: { "pt-BR": { ios: brazilianPermissionReasons } },
   experiments: { typedRoutes: true, reactCompiler: true },
   runtimeVersion: { policy: "fingerprint" },
   updates: { url: `https://u.expo.dev/${projectId}`, fallbackToCacheTimeout: 5000 },
