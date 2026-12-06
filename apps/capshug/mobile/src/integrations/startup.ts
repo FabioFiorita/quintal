@@ -44,11 +44,12 @@ function development() {
   return require("../development.ts") as typeof import("../development.ts");
 }
 
-function startPurchases(locale: Locale): Purchases {
+function startPurchases(locale: Locale, analyticsId?: () => Promise<string>): Purchases {
   const key = process.env.EXPO_PUBLIC_REVENUECAT_KEY?.trim();
   if (key) {
     return createRevenueCatPurchases(key, {
       allowTestStore: process.env.EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE === "true",
+      analyticsId,
     });
   }
   if (__DEV__) return development().developmentPurchases(locale);
@@ -108,18 +109,19 @@ export function startIntegrations(locale: Locale): Integrations {
   if (!key) {
     throw new Error("Set EXPO_PUBLIC_POSTHOG_KEY when building the Capshug app for release.");
   }
+  const { analytics, anonymousId } = createPostHogAnalytics(
+    createAnalytics,
+    { key, host: postHogHost },
+    eventSchemas,
+    AsyncStorage,
+  );
   return {
-    analytics: createPostHogAnalytics(
-      createAnalytics,
-      { key, host: postHogHost },
-      eventSchemas,
-      AsyncStorage,
-    ),
+    analytics,
     reporting: createPostHogErrorReporting({ key, host: postHogHost }),
     speech: createExpoSpeech(),
     photos: createExpoPhotos(),
     sharing: createExpoSharing(),
-    purchases: startPurchases(locale),
+    purchases: startPurchases(locale, anonymousId),
     firstRun,
     notifications: phoneNotifications(),
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),

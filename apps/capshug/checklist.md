@@ -952,6 +952,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Does: PostHog through its own integration, with a local version. Events never carry medicine names.
 - Surfaces: ios, server
 - Check: phone: add a medicine → the local analytics adapter records `medicine_added` with `created_via`.
+- Check: phone: take a dose on time, one late from a reminder and one early → the local analytics adapter records three `dose_taken` events carrying only `timing` (`on_time`, `late`, `on_time`). A release build gives RevenueCat only PostHog's anonymous ID, as `$posthogUserId`.
 
 ### PLT-9 Error reporting
 

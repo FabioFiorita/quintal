@@ -11,6 +11,7 @@ import { problemMessage } from "../features/account/problems.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
+import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
@@ -217,6 +218,7 @@ export default function RootLayout() {
   return (
     <Providers>
       <AskForReview />
+      <RecordDosesTaken />
       <Suspense fallback={<Starting />}>
         <Navigator />
       </Suspense>

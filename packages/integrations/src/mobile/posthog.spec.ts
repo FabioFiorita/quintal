@@ -66,7 +66,7 @@ describe("PostHog analytics", () => {
         project,
         exampleEventSchemas,
         phoneStorage().storage,
-      ),
+      ).analytics,
       read: () => {
         expect(paths.every((path) => path === "/batch/")).toBe(true);
         return batches.map(({ event, properties }) => {
@@ -84,7 +84,7 @@ test("PostHog analytics sends only the properties an event declares, even from a
   vi.stubGlobal("__DEV__", true);
   const { batches } = recordPostHogBatches();
   const { createPostHogAnalytics } = await import("./posthog.ts");
-  const analytics = createPostHogAnalytics(
+  const { analytics } = createPostHogAnalytics(
     createExampleAnalytics,
     project,
     {
@@ -110,7 +110,7 @@ test("PostHog analytics keeps one anonymous ID per phone across app launches, wi
   const { createPostHogAnalytics } = await import("./posthog.ts");
   const phone = phoneStorage();
   const launch = (storage: typeof phone.storage) =>
-    createPostHogAnalytics(createExampleAnalytics, project, exampleEventSchemas, storage);
+    createPostHogAnalytics(createExampleAnalytics, project, exampleEventSchemas, storage).analytics;
 
   launch(phone.storage).screenViewed("home");
   await expect.poll(() => batches.length).toBe(1);
@@ -134,6 +134,25 @@ test("PostHog analytics keeps one anonymous ID per phone across app launches, wi
     { event: "signed_in", properties: sent },
     { event: "signed_in", properties: sent },
   ]);
+});
+
+test("PostHog analytics hands out the phone's anonymous ID that its events carry, the same on every launch", async () => {
+  vi.stubGlobal("__DEV__", true);
+  const { batches } = recordPostHogBatches();
+  const { createPostHogAnalytics } = await import("./posthog.ts");
+  const phone = phoneStorage();
+  const launch = () =>
+    createPostHogAnalytics(createExampleAnalytics, project, exampleEventSchemas, phone.storage);
+
+  const first = launch();
+  first.analytics.screenViewed("home");
+  await expect.poll(() => batches.length).toBe(1);
+  await expect.poll(() => phone.saved.size).toBeGreaterThan(0);
+  const anonymousId = await launch().anonymousId();
+
+  expect(anonymousId).toMatch(/^[0-9a-f-]{36}$/);
+  expect(anonymousId).toBe(batches[0]?.distinct_id);
+  expect(await first.anonymousId()).toBe(anonymousId);
 });
 
 test("PostHog error reporting keeps nothing on the phone between launches", async () => {
