@@ -1,13 +1,13 @@
-import type { AccountScreenValues, ScreenProduct } from "../client/screen-product.ts";
+import type {
+  AccountScreenValues,
+  ScreenProduct,
+  VerifyEmailKey,
+} from "../client/screen-product.ts";
 
 export type AccountScreenKey =
   | "account.cancel"
-  | "account.resend"
-  | "account.resent"
   | "account.signedInAs"
   | "account.signOut"
-  | "account.unverified"
-  | "account.verified"
   | "deleteAccount.action"
   | "deleteAccount.confirm"
   | "deleteAccount.detail"
@@ -53,7 +53,8 @@ export type AccountScreenKey =
   | "twoStep.passwordLead"
   | "twoStep.title"
   | "twoStep.turnOff"
-  | "twoStep.turnOn";
+  | "twoStep.turnOn"
+  | VerifyEmailKey;
 
 export type TranslateAccountScreen = (key: AccountScreenKey, values: AccountScreenValues) => string;
 

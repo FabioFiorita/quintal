@@ -133,10 +133,14 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
 
   test("keeps the account menu, dialog and page within the screen with a long email", async () => {
     const address = "someone.with.a.rather.long.address@tastik.fabiofiorita.com";
-    open("/sign-up", { signedOut: true });
+    const client = open("/sign-up", { signedOut: true });
     await email().fill(address);
     await password().fill("correct horse battery");
     await page.getByRole("button", { name: "Create account" }).click();
+    await expect.element(heading()).toHaveTextContent("Check your email");
+    expect(document.documentElement.scrollWidth).toBe(width);
+    await client.openLink(client.lastEmail(address, "verify_email")!.link);
+    await page.getByRole("button", { name: "I've confirmed" }).click();
     await expect.element(heading()).toHaveTextContent("Your lists");
     await openAccountMenu();
     const trigger = page.getByRole("button", { name: `Your account: ${address}` }).element();

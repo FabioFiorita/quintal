@@ -21,7 +21,13 @@ v click link 'New to Tastik? Create an account'
 v fill textbox Email ana@example.com
 v fill-label Password 'correct horse battery'
 v click button 'Create account'
+v screenshot "$e/verify-email-en-1280.png"
 v email-link ana@example.com verify_email
+v click button "I've confirmed"
+v wait 'Not confirmed yet'
+v confirm-email ana@example.com
+v click button "I've confirmed"
+v wait 'Your lists'
 v click button 'Your account: ana@example.com'
 v click menuitem 'Sign out'
 v fill textbox Email you@example.com
@@ -85,7 +91,10 @@ The run starts signed in as you@example.com, password `a-local-password`, with
 no lists: the app uses the client's local adapter, which keeps accounts and
 lists in memory until the page reloads. `email-link <email> <verify_email|reset_password>`
 prints the link the adapter "emailed"; with `--server` it is a real link to
-`open`, which confirms the address or leads to the reset page. Real email
+`open`, which confirms the address or leads to the reset page. A new
+email-and-password account stops on Check your email until its address is
+confirmed: `confirm-email <email>` opens the local adapter's link, and
+I've confirmed (or coming back to the tab) moves on. Real email
 through Resend runs only on dev.tastik.fabiofiorita.com. The stepper's − and + and a
 kanban item's stage pill widen their touch area, so focus them and press Enter or Space.
 
@@ -103,7 +112,10 @@ v open /app/
 v click link 'New to Tastik? Create an account'
 v fill textbox Email ana@tastik.test
 v fill-label Password 'correct horse battery'
-v click button 'Create account'   # no subscription, no lists and a new browser, so onboarding opens
+v click button 'Create account'   # Check your email opens until the address is confirmed
+v email-link ana@tastik.test verify_email
+v open '<the printed link>'       # the server confirms it and sends the browser to /app/
+                                  # no subscription, no lists and a new browser, so onboarding opens
 v open /app/subscribe             # or walk onboarding with Continue and choose; its last step opens the paywall
 v click button 'Subscribe'        # the yearly plan's button comes first
 v click button 'Test valid purchase'

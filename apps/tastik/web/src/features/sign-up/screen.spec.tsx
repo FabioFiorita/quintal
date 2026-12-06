@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { openAccountMenu, useTestApp } from "../../testing.tsx";
+import { useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("creating an account at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
@@ -8,8 +8,9 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
   const email = () => page.getByRole("textbox", { name: "Email" });
   const password = () => page.getByLabelText("Password");
   const create = () => page.getByRole("button", { name: "Create account" });
+  const confirmed = () => page.getByRole("button", { name: "I've confirmed" });
 
-  test("creates the account, opens the list asked for, and emails a link to confirm the address", async () => {
+  test("creates the account and asks to confirm the email before opening the list asked for", async () => {
     const client = open("/sign-up?next=%2Flists%2Fkitchen", { signedOut: true });
     await expect.element(heading()).toHaveTextContent("Create your account");
     await expect.element(page.getByText("At least 8 characters.")).toBeVisible();
@@ -17,10 +18,14 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
     await email().fill("ana@example.com");
     await password().fill("correct horse battery");
     await create().click();
+    await expect.element(heading()).toHaveTextContent("Check your email");
     await expect
-      .element(page.getByRole("button", { name: "Show or hide your lists" }))
+      .element(
+        page.getByText("We sent a confirmation link to ana@example.com. Open it to continue."),
+      )
       .toBeVisible();
-    expect(state.router.router.state.location.pathname).toBe("/lists/kitchen");
+    expect(state.router.router.state.location.pathname).toBe("/verify-email");
+    expect(document.documentElement.scrollWidth).toBe(width);
     expect(await client.session()).toEqual({
       account: {
         id: "local-2",
@@ -30,7 +35,73 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
         twoFactorEnabled: false,
       },
     });
-    expect(client.lastEmail("ana@example.com", "verify_email")).toBeDefined();
+    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+    await confirmed().click();
+    await expect
+      .element(page.getByRole("button", { name: "Show or hide your lists" }))
+      .toBeVisible();
+    expect(state.router.router.state.location.pathname).toBe("/lists/kitchen");
+  });
+
+  test("keeps onboarding, the paywall and the lists closed until the email is confirmed", async () => {
+    const client = open("/sign-up", {
+      signedOut: true,
+      subscribed: false,
+      firstRunOnThisDevice: true,
+    });
+    await email().fill("ana@example.com");
+    await password().fill("correct horse battery");
+    await create().click();
+    await expect.element(heading()).toHaveTextContent("Check your email");
+    for (const to of ["/account", "/subscribe", "/welcome", "/"] as const) {
+      await state.router.router.navigate({ to });
+      await expect.element(heading()).toHaveTextContent("Check your email");
+    }
+    await confirmed().click();
+    await expect
+      .element(page.getByRole("status"))
+      .toHaveTextContent("Not confirmed yet. Check your spam folder or resend the link.");
+    await expect.element(heading()).toHaveTextContent("Check your email");
+    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+    document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
+  });
+
+  test("opens the app right away when the email was confirmed on another device", async () => {
+    const client = open("/sign-up", { signedOut: true });
+    await email().fill("ana@example.com");
+    await password().fill("correct horse battery");
+    await create().click();
+    await expect.element(heading()).toHaveTextContent("Check your email");
+    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+    await state.router.router.navigate({ to: "/" });
+    await expect.element(heading()).toHaveTextContent("Your lists");
+  });
+
+  test("sends the confirmation link again", async () => {
+    const client = open("/sign-up", { signedOut: true });
+    await email().fill("ana@example.com");
+    await password().fill("correct horse battery");
+    await create().click();
+    await expect.element(heading()).toHaveTextContent("Check your email");
+    const first = client.lastEmail("ana@example.com", "verify_email");
+    await page.getByRole("button", { name: "Resend link" }).click();
+    await expect.element(page.getByRole("status")).toHaveTextContent("A new link is on its way.");
+    expect(client.lastEmail("ana@example.com", "verify_email")).not.toEqual(first);
+  });
+
+  test("signs out to use a different email", async () => {
+    const client = open("/sign-up", { signedOut: true });
+    await email().fill("ana@exmaple.com");
+    await password().fill("correct horse battery");
+    await create().click();
+    await expect.element(heading()).toHaveTextContent("Check your email");
+    await expect
+      .element(page.getByRole("button", { name: /^Your account:/ }))
+      .not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Use a different email" }).click();
+    await expect.element(heading()).toHaveTextContent("Sign in");
+    expect(await client.session()).toBeNull();
   });
 
   test("refuses a short password and an email that already has an account", async () => {
@@ -65,25 +136,6 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
     ).toBeTruthy();
   });
 
-  test("asks to confirm the email on the account page and sends the link again", async () => {
-    const client = open("/sign-up", { signedOut: true });
-    await email().fill("ana@example.com");
-    await password().fill("correct horse battery");
-    await create().click();
-    await openAccountMenu();
-    await page.getByRole("menuitem", { name: "Account" }).click();
-    const account = page.getByRole("dialog", { name: "Account" });
-    await expect
-      .element(account.getByText("Confirm your email with the link Tastik sent you."))
-      .toBeVisible();
-    const first = client.lastEmail("ana@example.com", "verify_email");
-    await account.getByRole("button", { name: "Send the link again" }).click();
-    await expect
-      .element(account.getByRole("status"))
-      .toHaveTextContent("A new link is on its way.");
-    expect(client.lastEmail("ana@example.com", "verify_email")).not.toEqual(first);
-  });
-
   test("speaks Portuguese", async () => {
     open("/sign-up", { signedOut: true, locale: "pt-BR" });
     await expect.element(heading()).toHaveTextContent("Crie sua conta");
@@ -93,5 +145,11 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("Use pelo menos 8 caracteres na senha.");
+    await page.getByLabelText("Senha").fill("correct horse battery");
+    await page.getByRole("button", { name: "Criar conta" }).click();
+    await expect.element(heading()).toHaveTextContent("Confirme seu e-mail");
+    await expect.element(page.getByRole("button", { name: "Já confirmei" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Reenviar link" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Usar outro e-mail" })).toBeVisible();
   });
 });

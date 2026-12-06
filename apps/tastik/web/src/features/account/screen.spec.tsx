@@ -35,12 +35,8 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     ]);
   });
 
-  test("shows the email is confirmed and signs out on every device after confirming", async () => {
+  test("signs out on every device after confirming", async () => {
     const client = open("/account");
-    await expect.element(page.getByText("Your email is confirmed.")).toBeVisible();
-    await expect
-      .element(page.getByRole("button", { name: "Send the link again" }))
-      .not.toBeInTheDocument();
     await tab("Security").click();
     await page.getByRole("button", { name: "Sign out everywhere" }).click();
     const dialog = page.getByRole("alertdialog");

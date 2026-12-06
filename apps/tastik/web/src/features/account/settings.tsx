@@ -1,6 +1,5 @@
 import {
   useDeleteAccount,
-  useResendVerification,
   useSession,
   useSignOut,
   useSignOutEverywhere,
@@ -26,7 +25,6 @@ import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@quintal/ui/shadcn/tabs";
 import { ConnectAssistant } from "../assistants/connect-assistant.tsx";
 import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
-import { accountFailure } from "../sign-in/failure.ts";
 import { accountSections, type AccountSection } from "../workspace/dialogs.ts";
 import { DisplayName } from "./display-name.tsx";
 import { TwoStepSignIn } from "./two-step.tsx";
@@ -193,49 +191,17 @@ function ProfilePanel() {
   const session = useSession();
   const signOut = useSignOut();
   const deletion = useDeleteAccount();
-  const resending = useResendVerification();
   const { leave, failed } = useLeave();
   const management = useSubscriptionManagement().data;
   const renewal = management?.renews
     ? t(management.store === "web" ? "deleteAccount.cancelsWeb" : "deleteAccount.keepsRenewing")
     : null;
   const email = session.data?.account.email ?? "";
-  const verified = session.data?.account.emailVerified ?? false;
 
   return (
     <>
       <SettingsGroup>
-        <SettingsRow
-          icon={<MailIcon />}
-          title={email}
-          description={
-            <>
-              {verified ? t("account.verified") : t("account.unverified")}
-              {resending.isSuccess ? (
-                <span role="status" className="block">
-                  {t("account.resent")}
-                </span>
-              ) : null}
-              {resending.isError ? (
-                <span role="alert" className="block text-destructive">
-                  {t(accountFailure(resending.error))}
-                </span>
-              ) : null}
-            </>
-          }
-          action={
-            verified ? undefined : (
-              <Button
-                variant="outline"
-                type="button"
-                disabled={resending.isPending || resending.isSuccess}
-                onClick={() => resending.mutate()}
-              >
-                {t("account.resend")}
-              </Button>
-            )
-          }
-        />
+        <SettingsRow icon={<MailIcon />} title={email} />
         <DisplayName />
       </SettingsGroup>
       <Button

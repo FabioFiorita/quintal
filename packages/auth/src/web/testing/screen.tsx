@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider, useMutation } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach } from "vitest";
@@ -6,6 +6,9 @@ import type { AccountOperation } from "../../client/account.ts";
 import { localAccount, type LocalAccountOptions } from "../../client/adapters/local.ts";
 import {
   requestPasswordResetMutationOptions,
+  resendVerificationMutationOptions,
+  sessionQueryOptions,
+  signOutMutationOptions,
   resetPasswordMutationOptions,
   signInMutationOptions,
   signUpMutationOptions,
@@ -22,9 +25,10 @@ import type { AccountPageName, AccountPages } from "../pages.ts";
 import { ForgotPasswordScreen, ResetPasswordScreen } from "../password-reset.tsx";
 import { SignInScreen } from "../sign-in.tsx";
 import { SignUpScreen } from "../sign-up.tsx";
+import { VerifyEmailScreen } from "../verify-email.tsx";
 import type { WebAccountScreenKey } from "../wording.ts";
 
-export type ExamplePlace = AccountPageName | "resetPassword" | "signedIn";
+export type ExamplePlace = AccountPageName | "resetPassword" | "signedIn" | "verifyEmail";
 
 type LocalClient = ReturnType<typeof localAccount>["methods"];
 
@@ -103,8 +107,29 @@ function ExampleAccountPages({
   const signUp = useMutation(signUpMutationOptions(client, scope));
   const requestPasswordReset = useMutation(requestPasswordResetMutationOptions(client));
   const resetPassword = useMutation(resetPasswordMutationOptions(client));
+  const session = useQuery({
+    ...sessionQueryOptions(client, scope),
+    enabled: place === "verifyEmail",
+  });
+  const resendVerification = useMutation(resendVerificationMutationOptions(client));
+  const signOut = useMutation(signOutMutationOptions(client, scope));
 
   if (place === "signedIn") return <p>Signed in</p>;
+  if (place === "verifyEmail") {
+    if (session.data?.account.emailVerified) return <p>Signed in</p>;
+    return (
+      <VerifyEmailScreen
+        pages={pages}
+        session={session}
+        resendVerification={resendVerification}
+        signOut={signOut}
+        onSignedOut={() => {
+          recorded.places.push("signIn");
+          setPlace("signIn");
+        }}
+      />
+    );
+  }
   if (place === "signUp") {
     return <SignUpScreen pages={pages} signUp={signUp} onSignedIn={signedIn} social={social} />;
   }
@@ -161,7 +186,7 @@ export function useAccountPagesTest() {
       if (failure) throw failure;
     });
     await before?.(account.methods);
-    await account.methods.signOut();
+    if (start !== "verifyEmail") await account.methods.signOut();
     const recorded: Recorded = { places: [], opened: [] };
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     state.root.render(
