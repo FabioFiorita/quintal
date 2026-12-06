@@ -5,6 +5,7 @@ import { createApp, desktopOrigin } from "./src/app.ts";
 import { accountStore, createAuth, type AccountEmail } from "@quintal/auth/server";
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
+import { tastikEmailConfirmed } from "./src/features/accounts/email.ts";
 import { importStore } from "./src/features/imports/store.ts";
 import { listStore } from "./src/features/lists/store.ts";
 import { localListRooms } from "./src/features/live/local-rooms.ts";
@@ -80,6 +81,7 @@ export async function createTestApp(
       baseURL: testOrigin,
       trustedOrigins: [testOrigin, desktopOrigin, ...phoneOrigins],
       sendAccountEmail: emails.send,
+      emailConfirmedPage: tastikEmailConfirmed,
       deleteAccountData: deleteAccountData(lists, store.revenueCat),
     });
     const app = createApp();

@@ -2,8 +2,14 @@ import { expo } from "@better-auth/expo";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { APIError } from "better-auth/api";
 import { bearer, twoFactor } from "better-auth/plugins";
-import { displayNameLength, displayNameSchema, passwordLength } from "../contracts/schemas.ts";
-import { localeFrom, type SendAccountEmail } from "./email.ts";
+import {
+  displayNameLength,
+  displayNameSchema,
+  passwordLength,
+  tokenSessionHeader,
+} from "../contracts/schemas.ts";
+import { localeFrom, type AccountEmailLocale, type SendAccountEmail } from "./email.ts";
+import { emailConfirmedLanding, type EmailConfirmedPage } from "./email-confirmed.ts";
 
 export interface AppleSignInOptions {
   clientId: string;
@@ -28,6 +34,7 @@ export interface AuthOptions {
   baseURL: string;
   trustedOrigins: string[];
   sendAccountEmail: SendAccountEmail;
+  emailConfirmedPage: EmailConfirmedPage;
   deleteAccountData: (accountId: string) => Promise<void>;
   socialSignIn?: SocialSignInOptions;
 }
@@ -38,6 +45,13 @@ const appleOrigin = "https://appleid.apple.com";
 function displayName(name: unknown) {
   const parsed = displayNameSchema.safeParse(typeof name === "string" ? name : "");
   return parsed.success ? parsed.data : "";
+}
+
+function verificationLink(link: string, request: Request | undefined, locale: AccountEmailLocale) {
+  if (request?.headers.get(tokenSessionHeader) !== "true") return link;
+  const url = new URL(link);
+  url.searchParams.set("callbackURL", emailConfirmedLanding(locale));
+  return url.href;
 }
 
 const providerProfile = (profile: { name?: unknown }) => ({ name: displayName(profile.name) });
@@ -70,6 +84,7 @@ export function createAuth({
   baseURL,
   trustedOrigins,
   sendAccountEmail,
+  emailConfirmedPage,
   deleteAccountData,
   socialSignIn = {},
 }: AuthOptions) {
@@ -105,7 +120,7 @@ export function createAuth({
         sendAccountEmail({
           kind: "verify_email",
           email: user.email,
-          link: url,
+          link: verificationLink(url, request, locale(request)),
           locale: locale(request),
         }),
     },
@@ -136,6 +151,7 @@ export function createAuth({
   });
   return {
     handler: (request: Request) => auth.handler(request),
+    emailConfirmed: emailConfirmedPage,
     accountId: async (request: Request) => {
       const result = await auth.api.getSession({ headers: request.headers });
       return result?.user.id ?? null;

@@ -15,6 +15,10 @@ export default {
   "resetEmail.ignore":
     "If you didn't ask for this, you can ignore this email. Your password stays the same.",
   "email.fallback": "If the button doesn't work, copy and paste this link into your browser:",
+  "emailConfirmed.title": "Email confirmed",
+  "emailConfirmed.lead": "You can go back to Capshug now.",
+  "emailExpired.title": "This link has expired",
+  "emailExpired.lead": "Go back to Capshug and request a new one.",
   "app.title": "Capshug",
   "app.retry": "Try again",
   "app.unexpectedError": "Something went wrong.",

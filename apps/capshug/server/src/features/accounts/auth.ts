@@ -1,5 +1,6 @@
 import { phoneOrigins } from "@capshug/contracts";
 import { createAuth, type AuthOptions } from "@quintal/auth/server";
+import { capshugEmailConfirmed } from "./email.ts";
 
 export function capshugAuth({
   database,
@@ -17,6 +18,7 @@ export function capshugAuth({
     baseURL: origin,
     trustedOrigins: [origin, ...phoneOrigins],
     sendAccountEmail,
+    emailConfirmedPage: capshugEmailConfirmed,
     deleteAccountData,
   });
 }
