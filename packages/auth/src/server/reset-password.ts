@@ -1,7 +1,12 @@
-import { escapeHtml, type EmailBrand } from "@quintal/email";
+import { escapeHtml } from "@quintal/email";
 import { passwordLength } from "../contracts/schemas.ts";
 import { localeFrom, type AccountEmailLocale } from "./email.ts";
-import { accountPage, accountPageIcon, accountPageResponse } from "./page.ts";
+import {
+  accountPage,
+  accountPageIcon,
+  accountPageResponse,
+  type AccountPageBrand,
+} from "./page.ts";
 
 export const resetPasswordPath = "/reset-password";
 
@@ -101,7 +106,7 @@ export function resetPasswordPage({
   brand,
 }: {
   translate: TranslateResetPassword;
-  brand: EmailBrand;
+  brand: AccountPageBrand;
 }): ResetPasswordPage {
   return (request) => {
     const url = new URL(request.url);

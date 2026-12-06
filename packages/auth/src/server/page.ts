@@ -1,6 +1,8 @@
 import { escapeHtml, type EmailBrand } from "@quintal/email";
 import type { AccountEmailLocale } from "./email.ts";
 
+export type AccountPageBrand = EmailBrand & { darkAccent?: string };
+
 const font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 const basePolicy = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'";
@@ -29,7 +31,7 @@ export function accountPage({
   script,
 }: {
   locale: AccountEmailLocale;
-  brand: EmailBrand;
+  brand: AccountPageBrand;
   title: string;
   body: string;
   styles?: string;
@@ -38,6 +40,9 @@ export function accountPage({
   const name = escapeHtml(brand.name);
   const accent = escapeHtml(brand.accent);
   const onAccent = escapeHtml(brand.onAccent);
+  const darkMark = brand.darkAccent
+    ? escapeHtml(brand.darkAccent)
+    : "color-mix(in oklab, var(--accent) 55%, #ffffff)";
   const scriptTag = script
     ? `<script nonce="${escapeHtml(script.nonce)}">${script.source}</script>\n`
     : "";
@@ -69,7 +74,7 @@ export function accountPage({
     --border: #292524;
     --text: #fafaf9;
     --muted: #a8a29e;
-    --mark: color-mix(in oklab, var(--accent) 55%, #ffffff);
+    --mark: ${darkMark};
     --on-mark: var(--canvas);
     --halo: color-mix(in srgb, var(--accent) 24%, var(--card));
   }

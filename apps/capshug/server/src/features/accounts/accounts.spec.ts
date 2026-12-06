@@ -91,6 +91,7 @@ test.each([
     expect(page).toContain(`<h1>${title}</h1>`);
     expect(page).toContain(`<p>${lead}</p>`);
     expect(page).toContain("--accent: #6d3be6;");
+    expect(page).toContain("--mark: #bba4ff;");
     const session = await server.fetch(`${testOrigin}/api/auth/get-session`, {
       headers: signedIn(token),
     });
@@ -163,6 +164,7 @@ test.each([
     expect(html).toContain(`<h1>${title}</h1>`);
     expect(html).toContain(`<label for="password">${label}</label>`);
     expect(html).toContain("--accent: #6d3be6;");
+    expect(html).toContain("--mark: #bba4ff;");
     expect(html).not.toContain(landing.searchParams.get("token") ?? "missing");
 
     const newPassword = "a brand new password";

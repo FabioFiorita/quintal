@@ -33,6 +33,7 @@ export {
   type ResetPasswordWording,
   type TranslateResetPassword,
 } from "./reset-password.ts";
+export type { AccountPageBrand } from "./page.ts";
 export { authRoute, type AuthDependencies } from "./routes/auth.ts";
 export { resetPasswordRoute } from "./routes/reset-password.ts";
 export { accountStore } from "./store.ts";

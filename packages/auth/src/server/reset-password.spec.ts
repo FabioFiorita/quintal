@@ -79,6 +79,17 @@ describe("the reset password page", () => {
     expect(visibleState(html)).toEqual(["expired"]);
   });
 
+  test("uses the product's own dark accent, or one mixed from its accent", async () => {
+    const { html } = await open("?token=abc");
+    expect(html).toContain("--mark: color-mix(in oklab, var(--accent) 55%, #ffffff);");
+    const own = resetPasswordPage({
+      translate: (locale, key) => exampleResetPasswordWording[locale][key],
+      brand: { name: "Example", accent: "#0f766e", onAccent: "#fff", darkAccent: "#5eead4" },
+    });
+    const ownHtml = await own(new Request(`${testOrigin}/reset-password?token=abc`)).text();
+    expect(ownHtml).toContain("--mark: #5eead4;");
+  });
+
   test("escapes the product's name and wording", async () => {
     const escaping = resetPasswordPage({
       translate: () => `Tom & "Jerry" <b>`,

@@ -1,6 +1,11 @@
-import { escapeHtml, type EmailBrand } from "@quintal/email";
+import { escapeHtml } from "@quintal/email";
 import { localeFrom, type AccountEmailLocale } from "./email.ts";
-import { accountPage, accountPageIcon, accountPageResponse } from "./page.ts";
+import {
+  accountPage,
+  accountPageIcon,
+  accountPageResponse,
+  type AccountPageBrand,
+} from "./page.ts";
 
 export const emailConfirmedPath = "/api/auth/email-confirmed";
 
@@ -33,7 +38,7 @@ export function emailConfirmedPage({
   brand,
 }: {
   translate: TranslateEmailConfirmed;
-  brand: EmailBrand;
+  brand: AccountPageBrand;
 }): EmailConfirmedPage {
   return (request) => {
     const url = new URL(request.url);
