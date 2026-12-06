@@ -7,7 +7,7 @@ const store = vi.hoisted(() => ({ calls: [] as unknown[], starts: true }));
 
 vi.mock("react-native-purchases", () => {
   class Purchases {
-    static PACKAGE_TYPE = { ANNUAL: "ANNUAL", WEEKLY: "WEEKLY", MONTHLY: "MONTHLY" };
+    static PACKAGE_TYPE = { ANNUAL: "ANNUAL", MONTHLY: "MONTHLY" };
     static configure(configuration: unknown) {
       store.calls.push({ configure: configuration });
     }
@@ -71,9 +71,9 @@ describe("RevenueCat purchases on the phone", () => {
 
   test("knows the buyer as the account the server checks, and switches when the account changes", async () => {
     const purchases = testStore();
-    await purchases.identify(accountOne);
-    await purchases.identify(accountOne);
-    await purchases.identify(accountTwo);
+    await purchases.logIn(accountOne);
+    await purchases.logIn(accountOne);
+    await purchases.logIn(accountTwo);
     expect(store.calls).toEqual([
       {
         configure: {
@@ -89,11 +89,11 @@ describe("RevenueCat purchases on the phone", () => {
 
   test("shows the paywall only once the native store has started", async () => {
     store.starts = false;
-    await expect(testStore().identify(accountOne)).rejects.toThrow("RevenueCat didn't start");
+    await expect(testStore().logIn(accountOne)).rejects.toThrow("RevenueCat didn't start");
   });
 
   test("lets the Test Store into a release build only when asked", async () => {
-    await createRevenueCatPurchases("test_key", { allowTestStore: false }).identify(accountOne);
+    await createRevenueCatPurchases("test_key", { allowTestStore: false }).logIn(accountOne);
     expect(store.calls).toEqual([
       { configure: { apiKey: "test_key", appUserID: "account-one", dangerousSettings: undefined } },
       "isConfigured",
@@ -123,19 +123,6 @@ describe("RevenueCat purchases on the phone", () => {
     expect(seen).toEqual([
       ["started", { period: "monthly", freeTrial: false }],
       ["completed", { period: "monthly", freeTrial: false }],
-    ]);
-  });
-
-  test("still completes a weekly purchase while the store offers the old weekly plan", () => {
-    const { seen, events } = recorder();
-    const paywall = storePaywall(testStore().Paywall, events);
-    paywall.onPurchaseStarted({
-      packageBeingPurchased: { packageType: "WEEKLY", product: { introPrice: null } },
-    });
-    paywall.onPurchaseCompleted();
-    expect(seen).toEqual([
-      ["started", { period: "weekly", freeTrial: false }],
-      ["completed", { period: "weekly", freeTrial: false }],
     ]);
   });
 

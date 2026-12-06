@@ -1,16 +1,10 @@
 import type { Page, Route } from "playwright";
 import type { BrowserCommandContext } from "vitest/node";
 
-type Shorter = "monthly" | "weekly";
+const monthlyPlan = { title: "Monthly", period: "P1M", cents: 299 };
+const yearlyPlan = { title: "Yearly", period: "P1Y", cents: 1499 };
 
-const shorterPlans = {
-  monthly: { packageId: "$rc_monthly", title: "Monthly", period: "P1M", cents: 299 },
-  weekly: { packageId: "$rc_weekly", title: "Weekly", period: "P1W", cents: 99 },
-} as const satisfies Record<Shorter, unknown>;
-
-const yearlyPlan = { title: "Yearly", period: "P1Y", cents: 1999 };
-
-function offerings(shorter: Shorter) {
+function offerings() {
   return {
     current_offering_id: "default",
     custom_web_checkout_enabled: true,
@@ -21,8 +15,8 @@ function offerings(shorter: Shorter) {
         metadata: null,
         packages: [
           {
-            identifier: shorterPlans[shorter].packageId,
-            platform_product_identifier: shorter,
+            identifier: "$rc_monthly",
+            platform_product_identifier: "monthly",
           },
           {
             identifier: "$rc_annual",
@@ -64,23 +58,23 @@ function product(
   };
 }
 
-function products(shorter: Shorter) {
+function products() {
   return {
-    product_details: [product(shorter, shorterPlans[shorter]), product("yearly", yearlyPlan)],
+    product_details: [product("monthly", monthlyPlan), product("yearly", yearlyPlan)],
   };
 }
 
 declare module "vitest/browser" {
   interface BrowserCommands {
-    serveTestStore: (shorter?: Shorter) => Promise<void>;
+    serveTestStore: () => Promise<void>;
   }
 }
 
-async function answer(route: Route, shorter: Shorter) {
+async function answer(route: Route) {
   const path = new URL(route.request().url()).pathname;
-  if (path.endsWith("/offerings")) return route.fulfill({ json: offerings(shorter) });
+  if (path.endsWith("/offerings")) return route.fulfill({ json: offerings() });
   if (path.includes("/rcbilling/v1/subscribers/") && path.endsWith("/products")) {
-    return route.fulfill({ json: products(shorter) });
+    return route.fulfill({ json: products() });
   }
   if (path.includes("/v1/subscribers/")) {
     return route.fulfill({
@@ -106,12 +100,9 @@ async function answer(route: Route, shorter: Shorter) {
 }
 
 export const revenueCatTestStore = {
-  async serveTestStore(
-    { page }: BrowserCommandContext & { page: Page },
-    shorter: Shorter = "monthly",
-  ) {
+  async serveTestStore({ page }: BrowserCommandContext & { page: Page }) {
     await page.unroute("**/__tastik_revenuecat/**");
-    await page.route("**/__tastik_revenuecat/**", (route) => answer(route, shorter));
+    await page.route("**/__tastik_revenuecat/**", (route) => answer(route));
     await page.route("https://e.revenue.cat/**", (route) => route.fulfill({ json: {} }));
   },
 };

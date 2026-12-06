@@ -21,7 +21,7 @@ export const screens = [
 ] as const;
 export type ScreenName = (typeof screens)[number];
 
-const planPeriods = ["yearly", "monthly", "weekly"] as const;
+const planPeriods = ["yearly", "monthly"] as const;
 
 export const eventSchemas = {
   screen_viewed: z.object({ screen: z.enum(screens), locale: z.enum(locales) }),

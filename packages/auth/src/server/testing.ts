@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { mkdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { testDatabase, testRateLimits } from "@quintal/api/testing";
+import { emptyTestDatabase, testRateLimits } from "@quintal/api/testing";
 import { testAccountEmails } from "../testing/account-emails.ts";
 import { createAuth, type SocialSignInOptions } from "./auth.ts";
 import type { AccountEmail } from "./email.ts";
@@ -40,8 +39,7 @@ export const exampleEmailConfirmedWording = {
   },
 } satisfies Record<AccountEmail["locale"], Record<EmailConfirmedWording, string>>;
 
-async function authDatabaseFiles() {
-  const folder = new URL(`../../.wrangler/test-database/${crypto.randomUUID()}/`, import.meta.url);
+function authTables() {
   const tables = fileURLToPath(new URL("./tables.ts", import.meta.url));
   const schema = execFileSync(
     "drizzle-kit",
@@ -50,33 +48,19 @@ async function authDatabaseFiles() {
       encoding: "utf8",
     },
   );
-  const statements = schema.split(/;\s*\n/).filter((sql) => sql.trim());
-  await mkdir(new URL("migrations/", folder), { recursive: true });
-  await writeFile(
-    new URL("migrations/0000_auth.sql", folder),
-    statements.join(";\n--> statement-breakpoint\n"),
-  );
-  await writeFile(
-    new URL("wrangler.jsonc", folder),
-    JSON.stringify({
-      name: "auth-test",
-      compatibility_date: "2026-11-29",
-      d1_databases: [{ binding: "DB", database_name: "auth-test", database_id: "local" }],
-    }),
-  );
-  return folder;
+  return schema.split(/;\s*\n/).filter((sql) => sql.trim());
 }
 
 export async function createAuthTestServer({
   onAccountEmail,
 }: { onAccountEmail?: (message: AccountEmail) => void } = {}) {
-  const folder = await authDatabaseFiles();
-  const database = await testDatabase<{ DB: Parameters<typeof accountStore>[0] }>(folder.href);
+  const database = emptyTestDatabase<Parameters<typeof accountStore>[0]>();
+  await database.migrate(authTables());
   const emails = testAccountEmails(onAccountEmail);
   const rateLimits = testRateLimits();
   const auth = createAuth({
     issuer: "Example",
-    database: accountStore(database.env.DB),
+    database: accountStore(database.db),
     secret: "a-test-secret-that-is-long-enough-for-better-auth",
     baseURL: testOrigin,
     trustedOrigins: [testOrigin, testPhoneOrigin],
@@ -103,7 +87,6 @@ export async function createAuthTestServer({
       app.request(input, init, dependencies),
     async dispose() {
       await database.dispose();
-      await rm(folder, { recursive: true, force: true });
     },
   };
 }

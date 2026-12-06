@@ -1,7 +1,7 @@
 import type { PurchasesUserId } from "@capshug/client";
 import type { ComponentType } from "react";
 
-export type PlanPeriod = "yearly" | "monthly" | "weekly";
+export type PlanPeriod = "yearly" | "monthly";
 
 export interface PlanChoice {
   period: PlanPeriod;
@@ -17,6 +17,6 @@ export interface PaywallEvents {
 }
 
 export interface Purchases {
-  identify(user: PurchasesUserId): Promise<void>;
+  logIn(user: PurchasesUserId): Promise<void>;
   Paywall: ComponentType<PaywallEvents>;
 }

@@ -7,7 +7,6 @@ import type { PaywallEvents, PlanChoice, PlanPeriod, Purchases as Sell } from ".
 const periods: Partial<Record<PurchasesPackage["packageType"], PlanPeriod>> = {
   [Purchases.PACKAGE_TYPE.ANNUAL]: "yearly",
   [Purchases.PACKAGE_TYPE.MONTHLY]: "monthly",
-  [Purchases.PACKAGE_TYPE.WEEKLY]: "weekly",
 };
 
 function choiceOf(rcPackage: PurchasesPackage): PlanChoice | undefined {
@@ -41,7 +40,7 @@ export function createRevenueCatPurchases(
   }
 
   return {
-    async identify(user) {
+    async logIn(user) {
       if (current === user) return;
       if (current === undefined) {
         Purchases.configure({

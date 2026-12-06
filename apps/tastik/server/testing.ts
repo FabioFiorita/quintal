@@ -1,5 +1,5 @@
 import { limits, phoneOrigins } from "@tastik/contracts";
-import { testDatabase, testRateLimits } from "@quintal/api/testing";
+import { testDatabase, testRateLimits, testWorkerBindings } from "@quintal/api/testing";
 import { testAccountEmails } from "@quintal/auth/testing";
 import { createApp, desktopOrigin } from "./src/app.ts";
 import { accountStore, createAuth, type AccountEmail } from "@quintal/auth/server";
@@ -58,8 +58,14 @@ export async function createTestApp(
     onAccountEmail?: (message: AccountEmail) => void;
   } = {},
 ) {
-  const database = await testDatabase<Env>(import.meta.url);
-  const db = database.env.DB;
+  const [database, worker] = await Promise.all([
+    testDatabase<D1Database>(import.meta.url),
+    testWorkerBindings<Env>(import.meta.url),
+  ]);
+  const db = database.db;
+  const dispose = async () => {
+    await Promise.all([database.dispose(), worker.dispose()]);
+  };
   try {
     const emails = testAccountEmails(overrides.onAccountEmail);
     const rateLimits = testRateLimits();
@@ -93,8 +99,8 @@ export async function createTestApp(
       sharing: sharingStore(db),
       sendInvitation,
       attachments: attachmentStore(db),
-      thumbnails: cloudflareThumbnails(database.env.IMAGES),
-      files: r2Files(bucketInNode(database.env.FILES)),
+      thumbnails: cloudflareThumbnails(worker.env.IMAGES),
+      files: r2Files(bucketInNode(worker.env.FILES)),
       now,
       accountId: auth.accountId,
       allowChange: rateLimits.allowChange,
@@ -143,7 +149,7 @@ export async function createTestApp(
         return database.rowsIn(table);
       },
       async storedFiles() {
-        const listed = await database.env.FILES.list();
+        const listed = await worker.env.FILES.list();
         return listed.objects.map((object) => object.key).sort();
       },
       removeDeletedFiles: (options: { perRound?: number } = {}) =>
@@ -157,8 +163,8 @@ export async function createTestApp(
       async reset() {
         emails.clear();
         invitations.length = 0;
-        const stored = await database.env.FILES.list();
-        await database.env.FILES.delete(stored.objects.map((object) => object.key));
+        const stored = await worker.env.FILES.list();
+        await worker.env.FILES.delete(stored.objects.map((object) => object.key));
         live.events.length = 0;
         live.clear();
         rateLimits.reset();
@@ -169,10 +175,10 @@ export async function createTestApp(
       },
       fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
         app.request(input, withContentLength(init), dependencies),
-      dispose: database.dispose,
+      dispose,
     };
   } catch (error) {
-    await database.dispose();
+    await dispose();
     throw error;
   }
 }
