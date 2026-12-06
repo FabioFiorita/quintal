@@ -9,3 +9,4 @@ coverage/
 .verify/
 .wrangler/
 .vitest/
+.claude/worktrees/
