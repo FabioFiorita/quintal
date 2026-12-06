@@ -5,7 +5,7 @@ import { localAuthenticatorCode, localPassword } from "../client/adapters/local.
 import { useAccountTestScreen } from "./testing/screen.tsx";
 
 describe("account on the phone", () => {
-  const { showAccount } = useAccountTestScreen();
+  const { showAccount, showTwoStep } = useAccountTestScreen();
 
   function alert(title: string) {
     return page.getByRole("alertdialog", { name: title });
@@ -90,12 +90,18 @@ describe("account on the phone", () => {
     expect(opened).toHaveBeenCalledWith("Manage subscription");
   });
 
-  test("turns two-step sign-in on and off with the password", async () => {
-    const openURL = vi.spyOn(Linking, "openURL");
-    const { client } = await showAccount();
+  test("opens two-step sign-in from its row, which says whether it's on", async () => {
+    const { twoStepOpened } = await showAccount();
     const twoStep = page.getByRole("button", { name: "Two-step sign-in", exact: true });
     await expect.element(twoStep).toHaveAttribute("aria-valuetext", "Off");
     await twoStep.click();
+    expect(twoStepOpened).toEqual(["two-step"]);
+  });
+
+  test("turns two-step sign-in on and off with the password", async () => {
+    const openURL = vi.spyOn(Linking, "openURL");
+    const { client, done, showAgain } = await showTwoStep();
+    await expect.element(page.getByRole("heading")).toHaveTextContent("Two-step sign-in");
     await expect.element(page.getByText("It's off.")).toBeVisible();
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
     await page.getByLabelText("Your password").fill("not the password");
@@ -115,36 +121,28 @@ describe("account on the phone", () => {
     await page.getByRole("button", { name: "Turn on" }).click();
     await expect.element(page.getByText("Save your backup codes")).toBeVisible();
     await expect.element(page.getByText(/local-backup-1/)).toBeVisible();
-    await page.getByRole("dialog").getByRole("button", { name: "Close" }).first().click();
-    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-    await twoStep.click();
-    await expect.element(page.getByText(/local-backup-1/)).toBeVisible();
+    expect(done).toEqual([]);
     await page.getByRole("button", { name: "Done" }).click();
-    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-    await expect.element(twoStep).toHaveAttribute("aria-valuetext", "On");
+    expect(done).toEqual(["done"]);
     expect((await client.session())?.account.twoFactorEnabled).toBe(true);
 
-    await twoStep.click();
+    showAgain();
     await expect.element(page.getByText("It's on.")).toBeVisible();
     await page.getByRole("button", { name: "Turn off two-step sign-in" }).click();
     await page.getByLabelText("Your password").fill(localPassword);
     await page.getByRole("button", { name: "Turn off two-step sign-in" }).click();
-    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-    await expect.element(twoStep).toHaveAttribute("aria-valuetext", "Off");
+    await expect.poll(() => done).toEqual(["done", "done"]);
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);
   });
 
-  test("closing two-step sign-in partway leaves it off and starts over next time", async () => {
-    const { client } = await showAccount();
-    await page.getByRole("button", { name: "Two-step sign-in", exact: true }).click();
+  test("leaving two-step sign-in partway leaves it off and starts over next time", async () => {
+    const { client, showAgain } = await showTwoStep();
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
     await page.getByLabelText("Your password").fill(localPassword);
     await page.getByRole("button", { name: "Continue" }).click();
     await expect.element(page.getByText(/^Or type this key: \S+$/)).toBeVisible();
-    await page.getByRole("dialog").getByRole("button", { name: "Close" }).first().click();
-    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    showAgain();
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);
-    await page.getByRole("button", { name: "Two-step sign-in", exact: true }).click();
     await expect.element(page.getByText("It's off.")).toBeVisible();
   });
 
@@ -154,13 +152,6 @@ describe("account on the phone", () => {
     await expect.element(page.getByRole("heading", { name: "Segurança" })).toBeVisible();
     const twoStep = page.getByRole("button", { name: "Verificação em duas etapas", exact: true });
     await expect.element(twoStep).toHaveAttribute("aria-valuetext", "Desativada");
-    await twoStep.click();
-    await page.getByRole("button", { name: "Ativar a verificação em duas etapas" }).click();
-    await page.getByLabelText("Sua senha").fill("not the password");
-    await page.getByRole("button", { name: "Continuar" }).click();
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Essa senha não está certa.");
-    await page.getByRole("dialog").getByRole("button", { name: "Fechar" }).first().click();
-    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
     await page.getByRole("button", { name: "Excluir conta" }).click();
     await expect
       .element(
@@ -169,5 +160,14 @@ describe("account on the phone", () => {
         ),
       )
       .toBeVisible();
+  });
+
+  test("turns on two-step sign-in in Portuguese", async () => {
+    await showTwoStep({ locale: "pt-BR" });
+    await expect.element(page.getByRole("heading")).toHaveTextContent("Verificação em duas etapas");
+    await page.getByRole("button", { name: "Ativar a verificação em duas etapas" }).click();
+    await page.getByLabelText("Sua senha").fill("not the password");
+    await page.getByRole("button", { name: "Continuar" }).click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Essa senha não está certa.");
   });
 });

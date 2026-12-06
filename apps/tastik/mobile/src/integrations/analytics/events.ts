@@ -14,6 +14,7 @@ export const screens = [
   "edit-item",
   "new-item",
   "tags",
+  "members",
   "account",
   "onboarding",
   "paywall",

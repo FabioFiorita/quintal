@@ -29,7 +29,6 @@ export default {
   "error.notSignedIn": "You were signed out. Sign in again.",
   "account.title": "Account",
   "account.cancel": "Cancel",
-  "account.close": "Close",
   "twoStep.statusOn": "On",
   "twoStep.statusOff": "Off",
   "account.security": "Security",
@@ -47,7 +46,6 @@ export default {
   "deleteAccount.confirm": "Delete your account?",
   "deleteAccount.detail":
     "Capshug deletes {{email}} and every medicine, dose and refill in it. This can't be undone.",
-  "forgot.back": "Back to sign in",
   "forgot.lead": "Capshug emails you a link to set a new password.",
   "forgot.sent": "If {{email}} has a Capshug account, a link is on its way. It works for 1 hour.",
   "forgot.submit": "Email me a link",

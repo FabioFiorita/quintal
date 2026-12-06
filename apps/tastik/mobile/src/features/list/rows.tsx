@@ -44,7 +44,7 @@ export function ItemRow({
   const firstNote = item.notes.split("\n").find((line) => line.trim() !== "");
   const change = (changes: Parameters<typeof updateItem.mutate>[0]["changes"]) =>
     updateItem.mutate({ listId: item.listId, itemId: item.id, changes });
-  const edit = () => router.push(`/lists/${item.listId}/items/${item.id}`);
+  const edit = () => router.navigate(`/lists/${item.listId}/items/${item.id}`);
 
   return (
     <Row

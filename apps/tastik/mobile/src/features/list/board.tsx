@@ -16,7 +16,7 @@ function BoardCard({ card }: { card: Card }) {
   return (
     <Card
       label={t("list.editItem", { name: card.name })}
-      onPress={() => router.push(`/lists/${card.listId}/items/${card.id}`)}
+      onPress={() => router.navigate(`/lists/${card.listId}/items/${card.id}`)}
     >
       <View className="flex-row items-center gap-3">
         <View className="flex-1">

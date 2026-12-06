@@ -30,7 +30,6 @@ export default {
   "error.notSignedIn": "Você saiu da conta. Entre de novo.",
   "account.title": "Conta",
   "account.cancel": "Cancelar",
-  "account.close": "Fechar",
   "twoStep.statusOn": "Ligada",
   "twoStep.statusOff": "Desligada",
   "account.security": "Segurança",
@@ -48,7 +47,6 @@ export default {
   "deleteAccount.confirm": "Apagar sua conta?",
   "deleteAccount.detail":
     "O Capshug apaga a conta {{email}} e todos os remédios, doses e reposições dela. Não dá para desfazer.",
-  "forgot.back": "Voltar para entrar",
   "forgot.lead": "O Capshug envia um link para o seu e-mail para você criar uma senha nova.",
   "forgot.sent":
     "Se {{email}} tiver uma conta no Capshug, um link está a caminho. Ele vale por 1 hora.",
