@@ -98,16 +98,19 @@ export function ScrollView({ ref, children }: { ref?: Ref<HTMLDivElement>; child
 
 export function KeyboardAvoidingView({
   children,
+  behavior,
   enabled = true,
   keyboardVerticalOffset = 0,
 }: {
   children?: ReactNode;
+  behavior?: "height" | "position" | "padding";
   enabled?: boolean;
   keyboardVerticalOffset?: number;
 }) {
   return (
     <div
       data-testid="keyboard-avoiding"
+      data-keyboard-behavior={behavior}
       data-keyboard-avoiding={String(enabled)}
       data-keyboard-offset={keyboardVerticalOffset}
     >

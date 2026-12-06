@@ -23,3 +23,15 @@ export function KeyboardScreen({
     </KeyboardAvoidingView>
   );
 }
+
+export function KeyboardSheetArea({ children }: { children: ReactNode }) {
+  return (
+    <KeyboardAvoidingView
+      behavior="padding"
+      enabled={Platform.OS === "ios"}
+      className="flex-1 justify-end"
+    >
+      {children}
+    </KeyboardAvoidingView>
+  );
+}
