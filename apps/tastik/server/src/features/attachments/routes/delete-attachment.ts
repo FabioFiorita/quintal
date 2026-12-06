@@ -1,7 +1,7 @@
 import { createRoute } from "@hono/zod-openapi";
 import {
   attachmentParams,
-  attachmentsContext,
+  attachmentChangeContext,
   errorResponses,
   listRoutes,
 } from "../../lists/routes/shared.ts";
@@ -23,6 +23,11 @@ const route = createRoute({
 
 export const deleteAttachmentRoute = listRoutes().openapi(route, async (context) => {
   const { listId, itemId, attachmentId } = context.req.valid("param");
-  await deleteAttachment(await attachmentsContext(context, "change"), listId, itemId, attachmentId);
+  await deleteAttachment(
+    await attachmentChangeContext(context, listId),
+    listId,
+    itemId,
+    attachmentId,
+  );
   return context.body(null, 204);
 });

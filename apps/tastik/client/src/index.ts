@@ -182,7 +182,11 @@ export { stopSharingMutationOptions, useStopSharing } from "./features/sharing/s
 export { addedByName, listsInView, listViews, type ListView } from "./features/sharing/shown.ts";
 export { TastikClientProvider, useNewId, useTastikClient } from "./provider.ts";
 export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
-export { opensOnOnboarding, opensOnPaywall } from "./features/subscription/entry.ts";
+export {
+  opensOnOnboarding,
+  opensOnPaywall,
+  type AccountAtEntry,
+} from "./features/subscription/entry.ts";
 export { onboardingCopy, starterListWords } from "./features/onboarding/copy.ts";
 export {
   starterList,

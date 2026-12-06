@@ -23,6 +23,7 @@ export function localSubscription(
   let active = options.subscribed ?? true;
 
   return {
+    active: () => active,
     requireSubscription() {
       if (!active) throw product.refused(402, "subscription_required");
     },

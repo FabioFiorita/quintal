@@ -44,7 +44,7 @@ export function downloadHeaders(attachment: { name: string; type: string; size: 
 export const attachmentFileRoute = listRoutes().openapi(route, async (context) => {
   const { listId, itemId, attachmentId } = context.req.valid("param");
   const { attachment, file } = await attachmentFile(
-    await attachmentsContext(context, "read"),
+    await attachmentsContext(context),
     listId,
     itemId,
     attachmentId,

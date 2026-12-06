@@ -247,25 +247,98 @@ export function testTastikSharing(
       );
     });
 
-    test("a lapsed editor still reads the shared list, but changes and sharing ask for a subscription", async () => {
+    test("an invited person without a subscription accepts and edits a subscribed owner's list for free", async () => {
+      await people.lapse(bea, [ana]);
+      const { list, invitation } = await sharedList();
+      expect((await bea.receivedInvitations()).map((entry) => entry.id)).toEqual([invitation.id]);
+      await bea.acceptInvitation(invitation.id);
+      const [lemons] = (await bea.getList(list.id)).items;
+      const eggs = await bea.createItem(list.id, { id: bea.newId(), name: "Eggs" });
+      await bea.updateItem(list.id, eggs.id, { name: "Free-range eggs", version: eggs.version });
+      await bea.updateItem(list.id, lemons!.id, { done: true });
+      await bea.moveItem(list.id, eggs.id, { before: lemons!.id });
+      const copy = await bea.duplicateItem(list.id, eggs.id, { id: bea.newId() });
+      await bea.deleteItem(list.id, copy.id);
+      const tag = await bea.createTag(list.id, { id: bea.newId(), name: "Fruit" });
+      await bea.renameTag(list.id, tag.id, { name: "Citrus" });
+      await bea.bulkItems(list.id, { action: "tag", itemIds: [lemons!.id], tagId: tag.id });
+      await bea.bulkItems(list.id, { action: "reopen" });
+      await bea.updateListPreferences(list.id, { showCompleted: false });
+      const receipt = await bea.addAttachment(list.id, lemons!.id, {
+        id: bea.newId(),
+        name: "receipt.png",
+        file: new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
+      });
+      await bea.deleteAttachment(list.id, lemons!.id, receipt.id);
+      await bea.deleteTag(list.id, tag.id);
+      const seen = await ana.getList(list.id);
+      expect(seen.items.map((item) => [item.name, item.tagId])).toEqual([
+        ["Free-range eggs", null],
+        ["Lemons", null],
+      ]);
+      expect(seen.doneCount).toBe(0);
+      expect(seen.tags).toEqual([]);
+      expect(seen.attachments).toEqual([]);
+      await bea.leaveList(list.id);
+      expect(await bea.listLists()).toEqual([]);
+    });
+
+    test("an invited person without a subscription declines an invitation", async () => {
+      await people.lapse(bea, [ana]);
+      const { list, invitation } = await sharedList();
+      await bea.declineInvitation(invitation.id);
+      expect(await bea.receivedInvitations()).toEqual([]);
+      expect(await ana.pendingInvitations(list.id)).toEqual([]);
+    });
+
+    test("an editor without a subscription still subscribes for lists of their own, copies and sharing", async () => {
       const { list, invitation } = await sharedList();
       await bea.acceptInvitation(invitation.id);
       await people.lapse(bea, [ana]);
-      expect((await bea.listLists()).map((entry) => entry.id)).toEqual([list.id]);
-      expect((await bea.getList(list.id)).items.map((item) => item.name)).toEqual(["Lemons"]);
       for (const change of [
-        () => bea.createItem(list.id, { id: bea.newId(), name: "Eggs" }),
-        () => bea.leaveList(list.id),
-        () => bea.receivedInvitations(),
+        () => bea.createList({ id: bea.newId(), name: "Trip", kind: "simple" }),
+        () => bea.duplicateList(list.id, { id: bea.newId(), name: "Groceries Copy" }),
         () => bea.invite(list.id, { email: "cora@example.com" }),
       ]) {
         await rejectsWith(change(), 402, "subscription_required");
       }
-      await ana.createItem(list.id, { id: ana.newId(), name: "Eggs" });
-      expect((await bea.getList(list.id)).items.map((item) => item.name)).toEqual([
-        "Lemons",
-        "Eggs",
-      ]);
+      expect((await bea.listLists()).map((entry) => entry.id)).toEqual([list.id]);
+    });
+
+    test("when the owner's subscription lapses, the shared list is read-only for everyone on it", async () => {
+      const { list, invitation } = await sharedList();
+      await bea.acceptInvitation(invitation.id);
+      await people.lapse(ana, [bea]);
+      const [lemons] = (await bea.getList(list.id)).items;
+      for (const change of [
+        () => bea.createItem(list.id, { id: bea.newId(), name: "Eggs" }),
+        () => bea.updateItem(list.id, lemons!.id, { done: true }),
+        () => bea.createTag(list.id, { id: bea.newId(), name: "Fruit" }),
+        () =>
+          bea.addAttachment(list.id, lemons!.id, {
+            id: bea.newId(),
+            name: "receipt.png",
+            file: new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
+          }),
+        () => ana.createItem(list.id, { id: ana.newId(), name: "Eggs" }),
+      ]) {
+        await rejectsWith(change(), 402, "subscription_required");
+      }
+      expect((await bea.getList(list.id)).items.map((item) => item.name)).toEqual(["Lemons"]);
+      const trip = await bea.createList({ id: bea.newId(), name: "Trip", kind: "simple" });
+      await bea.createItem(trip.id, { id: bea.newId(), name: "Passport" });
+      await bea.leaveList(list.id);
+      expect((await bea.listLists()).map((entry) => entry.name)).toEqual(["Trip"]);
+    });
+
+    test("someone not on a lapsed owner's list hears it doesn't exist, not that it needs a subscription", async () => {
+      const { list } = await sharedList();
+      await people.lapse(ana, [bea]);
+      await rejectsWith(
+        bea.createItem(list.id, { id: bea.newId(), name: "Eggs" }),
+        404,
+        "list_not_found",
+      );
     });
 
     test("the owner cancels a pending invitation", async () => {

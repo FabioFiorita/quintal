@@ -8,7 +8,7 @@ import { ListsScreen } from "../lists/screen.tsx";
 
 const packing: ListSeed = { name: "Packing", kind: "simple", items: [{ name: "Socks" }] };
 const state = (name: string) => page.getByRole("button", { name, exact: true });
-const readOnly = () => page.getByText("Your lists are read-only until you subscribe.");
+const readOnly = () => page.getByText("Your own lists are read-only until you subscribe.");
 
 afterEach(() => {
   vi.restoreAllMocks();

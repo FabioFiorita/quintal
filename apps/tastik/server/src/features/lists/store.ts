@@ -243,6 +243,13 @@ export function listStore(binding: D1Database): ListStore {
       const [list] = await listQuery(accountId, listId);
       return list;
     },
+    async listOwner(accountId, listId) {
+      const [row] = await db
+        .select({ ownerId: lists.ownerId })
+        .from(lists)
+        .where(and(eq(lists.id, listId), accessibleBy(accountId)));
+      return row?.ownerId;
+    },
     async listDetail(accountId, listId) {
       const [[list], itemRows, tagRows, attachmentRows, [preferences], [owner], editors] =
         await db.batch([

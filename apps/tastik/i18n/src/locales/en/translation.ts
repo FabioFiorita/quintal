@@ -211,7 +211,7 @@ export default {
   "paywall.checkAgain": "Already subscribed? Check again",
   "paywall.continueInBrowser":
     "Finish subscribing in your browser, then come back and check again.",
-  "paywall.readOnly": "Your lists are read-only until you subscribe.",
+  "paywall.readOnly": "Your own lists are read-only until you subscribe.",
   "paywall.subscribe": "Subscribe",
   "paywall.notYet":
     "Tastik doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",

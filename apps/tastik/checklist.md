@@ -104,9 +104,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### PAY-1 One subscription unlocks everything (site promises this)
 
-- Does: Without the `tastik_pro` entitlement the apps show the paywall. A lapsed subscriber keeps reading their lists and can copy them as Markdown, but can't change them.
+- Does: Without the `tastik_pro` entitlement the apps show the paywall. A lapsed subscriber keeps reading their lists and can copy them as Markdown, but can't change them. Lists shared with someone stay free for them to edit (SHR-14).
 - Surfaces: web, ios, desktop, server
-- Check: server: no entitlement → reads succeed and writes answer 402 `subscription_required`.
+- Check: server: no entitlement → reads succeed and changes to the account's own lists answer 402 `subscription_required`.
   - web and phone: `subscribed: false` with lists → the lists read, editing offers the paywall; `subscribe()` → editing works.
 
 ### PAY-2 Yearly plan with the first week free (site promises this)
@@ -531,6 +531,13 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: Others' changes appear on an open list without a refresh. One Cloudflare Durable Object per list holds a live connection to each open screen.
 - Surfaces: web, ios, desktop, server
 - Check: A and B open the same list; B adds and ticks an item → A sees both within 2 seconds without refreshing.
+
+### SHR-14 Invited people edit for free
+
+- Does: The owner's subscription covers a shared list. Someone invited to it sees the invitation, accepts or declines it, edits items, tags and attachments, and leaves it without subscribing. Their own lists, copies of the shared list, Describe a list and Smart Add still need their own subscription. When the owner's subscription lapses, the list is read-only for everyone on it.
+- Surfaces: web, ios, desktop, server
+- Check: server: B without a subscription accepts A's invitation and adds, edits and deletes items, tags and attachments; B's new list and B's copy of A's list answer 402 `subscription_required`; A lapses → B's change answers 402.
+  - web and phone: B with no subscription, no lists and A's invitation opens the lists, not onboarding or the paywall, accepts and adds an item.
 
 ## Attachments
 

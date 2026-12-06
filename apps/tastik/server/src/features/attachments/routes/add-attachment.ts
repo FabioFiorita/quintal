@@ -7,7 +7,7 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { deviceIdSchema } from "@quintal/api/contracts";
 import {
   attachmentParams,
-  attachmentsContext,
+  attachmentChangeContext,
   declaredSize,
   errorResponses,
   listRoutes,
@@ -58,7 +58,13 @@ export const addAttachmentRoute = listRoutes().openapi(route, async (context) =>
   };
   const body = context.req.raw.body ?? new ArrayBuffer(0);
   return context.json(
-    await addAttachment(await attachmentsContext(context, "change"), listId, itemId, input, body),
+    await addAttachment(
+      await attachmentChangeContext(context, listId),
+      listId,
+      itemId,
+      input,
+      body,
+    ),
     201,
   );
 });

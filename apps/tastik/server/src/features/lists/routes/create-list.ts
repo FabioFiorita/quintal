@@ -21,5 +21,5 @@ const route = createRoute({
 
 export const createListRoute = listRoutes().openapi(route, async (context) => {
   const input = context.req.valid("json");
-  return context.json(await createList(await listsContext(context, "change"), input), 201);
+  return context.json(await createList(await listsContext(context, "subscribed"), input), 201);
 });

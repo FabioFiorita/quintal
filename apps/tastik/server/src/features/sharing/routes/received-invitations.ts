@@ -13,11 +13,9 @@ const route = createRoute({
       content: { "application/json": { schema: receivedInvitationsSchema } },
     },
     401: errorResponses[401],
-    402: errorResponses[402],
-    503: errorResponses[503],
   },
 });
 
 export const receivedInvitationsRoute = listRoutes().openapi(route, async (context) =>
-  context.json(await receivedInvitations(await sharingContext(context)), 200),
+  context.json(await receivedInvitations(await sharingContext(context, "read")), 200),
 );

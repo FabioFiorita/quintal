@@ -55,6 +55,26 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
       .not.toBeInTheDocument();
   });
 
+  test("an invited person with no subscription and no lists of their own opens Lists, accepts and adds items for free", async () => {
+    const { world, ana, list } = await sharedByAna();
+    open("/", {
+      world,
+      account: "bea@example.com",
+      name: "Bea",
+      subscribed: false,
+      firstRunOnThisDevice: true,
+    });
+    await page.getByRole("button", { name: "Accept Groceries" }).click();
+    await page.getByRole("link", { name: "Groceries", exact: true }).click();
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await page.getByRole("textbox", { name: "New item" }).fill("Eggs");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByText("Eggs")).toBeVisible();
+    await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Groceries");
+    expect(page.getByText("Your own lists are read-only until you subscribe.").query()).toBeNull();
+    expect((await ana.getList(list.id)).items.map((item) => item.name)).toEqual(["Lemons", "Eggs"]);
+  });
+
   test("declining an invitation removes it without adding the list", async () => {
     const { world } = await sharedByAna();
     await openAsBea(world);
@@ -148,7 +168,7 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     expect(await bea.receivedInvitations()).toEqual([]);
   });
 
-  test("a lapsed subscriber reads their own and shared lists without the paywall or an error", async () => {
+  test("a lapsed subscriber reads their own and shared lists, and sees new invitations, without the paywall or an error", async () => {
     const { world, ana, invitation } = await sharedByAna();
     let releaseSubscription = () => {};
     const bea = open("/", {
@@ -169,15 +189,13 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
 
     const heading = page.getByRole("heading", { level: 1 });
     await expect
-      .element(page.getByText("Your lists are read-only until you subscribe."))
+      .element(page.getByText("Your own lists are read-only until you subscribe."))
       .toBeVisible();
     await expect
       .element(page.getByRole("link", { name: "Groceries", exact: true }))
       .toHaveAccessibleDescription("Simple · Shared · 0 of 1 done");
     await expect.element(heading).toHaveTextContent("Your lists");
-    await expect
-      .element(page.getByRole("heading", { name: "Invitations" }))
-      .not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Accept Party" })).toBeVisible();
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
 
     await page.getByRole("link", { name: "Groceries", exact: true }).click();

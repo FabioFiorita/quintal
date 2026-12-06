@@ -1,22 +1,33 @@
 import type { Subscription } from "@quintal/subscriptions/contracts";
 import { opensOnOnboarding, opensOnPaywall } from "@tastik/client";
-import type { Lists } from "@tastik/contracts";
+import type { Lists, ReceivedInvitation } from "@tastik/contracts";
 
 export interface EntryFacts {
   readonly signedIn: boolean;
   readonly verified: boolean;
   readonly subscription: Subscription | undefined;
   readonly lists: Lists | undefined;
+  readonly invitations: readonly ReceivedInvitation[] | undefined;
   readonly onboarded: boolean | undefined;
 }
 
-export function entry({ signedIn, verified, subscription, lists, onboarded }: EntryFacts) {
+export function entry({
+  signedIn,
+  verified,
+  subscription,
+  lists,
+  invitations,
+  onboarded,
+}: EntryFacts) {
   const confirmsEmail = signedIn && !verified;
   const ready = signedIn && verified;
-  const decided = ready && subscription !== undefined && lists !== undefined;
+  const account =
+    ready && subscription && lists && invitations
+      ? { subscription, lists, invitations }
+      : undefined;
   const welcomes =
-    decided && onboarded !== undefined && opensOnOnboarding(subscription, lists, onboarded);
-  const paywall = decided && !welcomes && opensOnPaywall(subscription, lists);
+    account !== undefined && onboarded !== undefined && opensOnOnboarding(account, onboarded);
+  const paywall = account !== undefined && !welcomes && opensOnPaywall(account);
   const firstScreen = !signedIn
     ? "/sign-in"
     : confirmsEmail

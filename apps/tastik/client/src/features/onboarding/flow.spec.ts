@@ -1,6 +1,6 @@
 import { translator, type Translate } from "@tastik/i18n";
 import { describe, expect, test } from "vitest";
-import { opensOnOnboarding } from "../subscription/entry.ts";
+import { opensOnOnboarding, opensOnPaywall, type AccountAtEntry } from "../subscription/entry.ts";
 import { onboardingCopy, starterListWords } from "./copy.ts";
 import { starterList, tastikOnboarding } from "./flow.ts";
 
@@ -21,12 +21,36 @@ describe("Tastik's first run", () => {
   });
 
   test("opens for a new account on a device that hasn't been through it", () => {
-    expect(opensOnOnboarding(inactive, [], false)).toBe(true);
-    expect(opensOnOnboarding(inactive, [], true)).toBe(false);
-    expect(opensOnOnboarding(active, [], false)).toBe(false);
+    const empty = { subscription: inactive, lists: [], invitations: [] };
+    expect(opensOnOnboarding(empty, false)).toBe(true);
+    expect(opensOnOnboarding(empty, true)).toBe(false);
+    expect(opensOnOnboarding({ ...empty, subscription: active }, false)).toBe(false);
     expect(
-      opensOnOnboarding(inactive, [{ id: "a" }] as Parameters<typeof opensOnOnboarding>[1], false),
+      opensOnOnboarding({ ...empty, lists: [{ id: "a" }] as AccountAtEntry["lists"] }, false),
     ).toBe(false);
+  });
+
+  test("never opens for an account invited to someone else's list", () => {
+    const invited = {
+      subscription: inactive,
+      lists: [],
+      invitations: [
+        {
+          id: "00000000-0000-4000-8000-000000000001",
+          createdAt: "2026-12-01T10:00:00.000Z",
+          list: {
+            id: "00000000-0000-4000-8000-000000000002",
+            name: "Groceries",
+            kind: "simple",
+            icon: "list",
+            color: "stone",
+          },
+          from: { name: "Ana", email: "ana@example.com" },
+        } as const,
+      ],
+    };
+    expect(opensOnOnboarding(invited, false)).toBe(false);
+    expect(opensOnPaywall(invited)).toBe(false);
   });
 
   test("suggests a starter list of the kind people said they list most", () => {

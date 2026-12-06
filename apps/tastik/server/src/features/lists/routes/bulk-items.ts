@@ -2,7 +2,7 @@ import { bulkItemsSchema, listDetailSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { bulkChangeItems } from "../domain.ts";
-import { errorResponses, listParams, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listParams, listRoutes, listChangeContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -26,7 +26,7 @@ export const bulkItemsRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const change = context.req.valid("json");
   return context.json(
-    await bulkChangeItems(await listsContext(context, "change"), listId, change),
+    await bulkChangeItems(await listChangeContext(context, listId), listId, change),
     200,
   );
 });

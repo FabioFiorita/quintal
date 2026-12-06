@@ -27,6 +27,7 @@ import {
   type SubscriptionsDependencies,
 } from "@quintal/subscriptions/server";
 import {
+  listOwner,
   ListsError,
   type ListRules,
   type ListsErrorCode,
@@ -74,7 +75,7 @@ export const attachmentParams = z.object({
 export const errorResponses = describeErrors(apiErrorSchema, {
   400: "The input is invalid, or the item's kind doesn't belong in the list",
   401: "Not signed in",
-  402: "The account has no active subscription",
+  402: "The account has no active subscription, or, for a change inside a list, the list's owner has none",
   403: "Only the list's owner can make this change, or the account's email isn't verified",
   404: "The list, item, tag, attachment, invitation or collaborator doesn't exist for this account",
   409: "A fair-use limit or the storage cap was reached, the id is already used, the item changed since the edit began, or the person is already on the list",
@@ -138,7 +139,7 @@ export function aiContext(context: Context<ListsEnv>): AiContext {
   return { ...ai, monthlyLimit: limits.aiRequestsPerMonth, now };
 }
 
-export type ListsAccess = "read" | "personal" | "change";
+export type ListsAccess = "read" | "personal" | "subscribed";
 
 export function accountListsContext(env: ListsDependencies, accountId: string): ListsContext {
   return {
@@ -159,17 +160,41 @@ export function accountListsContext(env: ListsDependencies, accountId: string): 
   };
 }
 
-export async function listsContext(
-  context: Context<ListsEnv>,
-  access: ListsAccess,
-): Promise<ListsContext> {
+async function signedInListsContext(context: Context<ListsEnv>) {
   const accountId = await signedInAccount(
     context.env,
     context.req.raw,
     (code) => new ListsError(code),
   );
-  if (access === "change") await requireSubscription(subscriptionsContext(context.env), accountId);
   return accountListsContext(context.env, accountId);
+}
+
+export async function listsContext(
+  context: Context<ListsEnv>,
+  access: ListsAccess,
+): Promise<ListsContext> {
+  const lists = await signedInListsContext(context);
+  if (access === "subscribed") {
+    await requireSubscription(subscriptionsContext(context.env), lists.accountId);
+  }
+  return lists;
+}
+
+export async function requireOwnerSubscription(
+  env: ListsDependencies,
+  lists: ListsContext,
+  listId: string,
+) {
+  await requireSubscription(subscriptionsContext(env), await listOwner(lists, listId));
+}
+
+export async function listChangeContext(
+  context: Context<ListsEnv>,
+  listId: string,
+): Promise<ListsContext> {
+  const lists = await signedInListsContext(context);
+  await requireOwnerSubscription(context.env, lists, listId);
+  return lists;
 }
 
 export function accountAttachmentsContext(
@@ -186,17 +211,25 @@ export function accountAttachmentsContext(
   };
 }
 
-export async function attachmentsContext(
-  context: Context<ListsEnv>,
-  access: Exclude<ListsAccess, "personal">,
-): Promise<AttachmentsContext> {
-  const { accountId } = await listsContext(context, access);
+export async function attachmentsContext(context: Context<ListsEnv>): Promise<AttachmentsContext> {
+  const { accountId } = await listsContext(context, "read");
   return accountAttachmentsContext(context.env, accountId);
 }
 
-export async function sharingContext(context: Context<ListsEnv>): Promise<SharingContext> {
+export async function attachmentChangeContext(
+  context: Context<ListsEnv>,
+  listId: string,
+): Promise<AttachmentsContext> {
+  const { accountId } = await listChangeContext(context, listId);
+  return accountAttachmentsContext(context.env, accountId);
+}
+
+export async function sharingContext(
+  context: Context<ListsEnv>,
+  access: ListsAccess,
+): Promise<SharingContext> {
   return {
-    ...(await listsContext(context, "change")),
+    ...(await listsContext(context, access)),
     sharing: context.env.sharing,
     locale: localeFrom(context.req.header("accept-language")),
     sendInvitation: context.env.sendInvitation,

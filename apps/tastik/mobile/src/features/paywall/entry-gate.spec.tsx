@@ -1,7 +1,14 @@
-import { TastikApiError, useLists, useSession, useSubscription } from "@tastik/client";
-import type { createLocalTastikClient } from "@tastik/client/local";
+import {
+  TastikApiError,
+  useAcceptInvitation,
+  useLists,
+  useReceivedInvitations,
+  useSession,
+  useSubscription,
+} from "@tastik/client";
+import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
 import { useState } from "react";
-import { Text } from "react-native";
+import { Pressable, Text } from "react-native";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -30,6 +37,46 @@ function App() {
       {({ firstScreen }) =>
         firstScreen === "/" ? <Lists /> : <Text>{`Opened ${firstScreen}`}</Text>
       }
+    </EntryGate>
+  );
+}
+
+const openedElsewhere: string[] = [];
+
+function InvitedLists() {
+  const lists = useLists();
+  const invitations = useReceivedInvitations();
+  const acceptance = useAcceptInvitation();
+  const [invitation] = invitations.data ?? [];
+  return (
+    <>
+      <Text>{`Lists: ${(lists.data ?? []).map((list) => list.name).join(", ")}`}</Text>
+      {invitation ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Accept ${invitation.list.name}`}
+          onPress={() => acceptance.mutate(invitation.id)}
+        />
+      ) : (
+        <Text>No invitations</Text>
+      )}
+    </>
+  );
+}
+
+function InvitedApp() {
+  const session = useSession();
+  if (session.isPending) return null;
+  return (
+    <EntryGate
+      signedIn={session.data != null}
+      verified={session.data?.account.emailVerified === true}
+    >
+      {({ firstScreen }) => {
+        if (firstScreen === "/") return <InvitedLists />;
+        openedElsewhere.push(firstScreen);
+        return <Text>{`Opened ${firstScreen}`}</Text>;
+      }}
     </EntryGate>
   );
 }
@@ -97,5 +144,40 @@ describe("opening the app while the server can't answer", () => {
     });
     await expect.element(page.getByText("Opened /verify-email")).toBeVisible();
     expect(subscription.calls.count).toBe(0);
+  });
+});
+
+describe("opening the app with an invitation and no subscription", () => {
+  const { show } = useTestScreen();
+
+  test("SHR-14: an account with no lists of its own and a pending invitation opens Lists, not onboarding or the paywall", async () => {
+    const world = createLocalTastikWorld();
+    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const groceries = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+    await ana.invite(groceries.id, { email: "you@example.com" });
+    await show(<App />, { world, subscribed: false });
+    await expect.element(page.getByText("Lists, mount 1, 0 failed reads")).toBeVisible();
+    await expect.element(page.getByText("Opened /welcome")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Opened /subscribe")).not.toBeInTheDocument();
+  });
+
+  test("SHR-14: accepting the only invitation keeps Lists open while the lists reload", async () => {
+    const world = createLocalTastikWorld();
+    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const groceries = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+    await ana.invite(groceries.id, { email: "you@example.com" });
+    const { client } = await show(<InvitedApp />, { world, subscribed: false });
+    await expect.element(page.getByText("Lists: ")).toBeVisible();
+    const releaseLists = client.holdNext("listLists");
+    await page.getByRole("button", { name: "Accept Groceries" }).click();
+    await expect.element(page.getByText("No invitations")).toBeVisible();
+    releaseLists();
+    await expect.element(page.getByText("Lists: Groceries")).toBeVisible();
+    expect(openedElsewhere).toEqual([]);
+  });
+
+  test("ONB-1: the same account without the invitation opens onboarding", async () => {
+    await show(<App />, { subscribed: false });
+    await expect.element(page.getByText(/Opened \/(welcome|subscribe)/)).toBeVisible();
   });
 });

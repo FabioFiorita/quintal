@@ -195,6 +195,28 @@ export function testSmartLists(
       expect(await ana.listLists()).toHaveLength(1);
     });
 
+    test("an editor without a subscription can't use Smart Add on a shared list, because AI requests are their own", async () => {
+      const bea = await setup.person("bea@example.com", "Bea");
+      const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+      const invitation = await ana.invite(list.id, { email: "bea@example.com" });
+      await bea.acceptInvitation(invitation.id);
+      await setup.lapse(bea, [ana]);
+      setup.model.answer({ items: [draft({ name: "Milk" })] });
+      await rejectsWith(bea.smartAddItems(list.id, { note: "milk" }), 402, "subscription_required");
+      expect((await ana.getList(list.id)).items).toEqual([]);
+    });
+
+    test("a subscribed editor can't use Smart Add on a list whose owner's subscription lapsed", async () => {
+      const bea = await setup.person("bea@example.com", "Bea");
+      const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+      const invitation = await ana.invite(list.id, { email: "bea@example.com" });
+      await bea.acceptInvitation(invitation.id);
+      await setup.lapse(ana, [bea]);
+      setup.model.answer({ items: [draft({ name: "Milk" })] });
+      await rejectsWith(bea.smartAddItems(list.id, { note: "milk" }), 402, "subscription_required");
+      expect((await bea.getList(list.id)).items).toEqual([]);
+    });
+
     test("an editor of a shared list can Smart Add, and the owner's open list hears it", async () => {
       const bea = await setup.person("bea@example.com", "Bea");
       const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "stepper" });

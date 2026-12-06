@@ -47,7 +47,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
       lists: [{ name: "Packing", kind: "simple", items: [{ name: "Socks" }] }],
     });
     await expect
-      .element(page.getByText("Your lists are read-only until you subscribe."))
+      .element(page.getByText("Your own lists are read-only until you subscribe."))
       .toBeVisible();
     await page.getByRole("link", { name: /Packing/ }).click();
     await expect.element(heading()).toHaveTextContent("Packing");
@@ -56,7 +56,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await userEvent.keyboard("{Enter}");
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     await expect
-      .element(page.getByText("Your lists are read-only until you subscribe."))
+      .element(page.getByText("Your own lists are read-only until you subscribe."))
       .not.toBeInTheDocument();
     await yearly().click();
     await expect.element(heading()).toHaveTextContent("Packing");
@@ -64,7 +64,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await userEvent.keyboard("{Enter}");
     await expect.element(page.getByText("Hat")).toBeVisible();
     await expect
-      .element(page.getByText("Your lists are read-only until you subscribe."))
+      .element(page.getByText("Your own lists are read-only until you subscribe."))
       .not.toBeInTheDocument();
   });
 

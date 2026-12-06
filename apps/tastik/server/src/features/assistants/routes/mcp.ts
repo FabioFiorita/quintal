@@ -1,7 +1,11 @@
 import { Hono } from "hono";
 import { requireSubscription, subscriptionsContext } from "@quintal/subscriptions/server";
 import { ListsError } from "../../lists/domain.ts";
-import { accountAttachmentsContext, accountListsContext } from "../../lists/routes/shared.ts";
+import {
+  accountAttachmentsContext,
+  accountListsContext,
+  requireOwnerSubscription,
+} from "../../lists/routes/shared.ts";
 import { assistantWithToken, mcpPath, protectedResourceMetadataPath } from "../domain.ts";
 import { answerMcp } from "../mcp.ts";
 import { assistantsContext, type AssistantsEnv } from "./shared.ts";
@@ -54,8 +58,15 @@ export const mcpRoute = new Hono<AssistantsEnv>()
           assistants: assistantsContext(env),
           rooms: env.rooms,
         }),
-        beforeChange: async () => {
+        beforeChange: async (listId) => {
           await requireSubscription(subscriptionsContext(env), assistant.accountId);
+          if (listId !== undefined) {
+            await requireOwnerSubscription(
+              env,
+              accountListsContext(env, assistant.accountId),
+              listId,
+            );
+          }
           if (!(await env.allowChange(assistant.accountId))) {
             throw new ListsError("too_many_changes");
           }

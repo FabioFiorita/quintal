@@ -27,7 +27,7 @@ const route = createRoute({
 
 export const describeListRoute = listRoutes().openapi(route, async (context) => {
   const { id, description } = context.req.valid("json");
-  const lists = await listsContext(context, "change");
+  const lists = await listsContext(context, "subscribed");
   const existing = await existingListFrom(lists, id);
   if (existing) return context.json(existing, 201);
   await ensureRoomForList(lists);

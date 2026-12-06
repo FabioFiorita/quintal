@@ -218,7 +218,7 @@ export default {
   "paywall.checkAgain": "Já assinou? Verificar de novo",
   "paywall.continueInBrowser":
     "Termine de assinar no navegador e depois volte aqui para verificar de novo.",
-  "paywall.readOnly": "Suas listas ficam só para leitura até você assinar.",
+  "paywall.readOnly": "Suas próprias listas ficam só para leitura até você assinar.",
   "paywall.subscribe": "Assinar",
   "paywall.notYet":
     "O Tastik ainda não vê uma assinatura nesta conta. Se você acabou de assinar, verifique de novo em instantes.",
