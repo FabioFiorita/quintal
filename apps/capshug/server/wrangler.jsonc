@@ -81,6 +81,9 @@
         "ORIGIN": "https://capshug.fabiofiorita.com",
         "REVENUECAT_PROJECT_ID": "proj76868acc",
         "REVENUECAT_ENTITLEMENT_ID": "entl86deccc671",
+        "APPLE_TEAM_ID": "9QH8M89WF9",
+        "APPLE_CLIENT_ID": "com.fabiofiorita.meuMedicamento",
+        "APPLE_APP_BUNDLE_ID": "com.fabiofiorita.meuMedicamento",
       },
       "secrets": {
         "required": [
