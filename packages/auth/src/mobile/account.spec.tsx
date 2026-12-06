@@ -155,7 +155,7 @@ describe("account on the phone", () => {
     await page.getByLabelText("Sua senha").fill("not the password");
     await page.getByRole("button", { name: "Continuar" }).click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("Essa senha não está certa.");
-    await page.getByRole("button", { name: "Cancelar" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Fechar" }).first().click();
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
     await page.getByRole("button", { name: "Excluir conta" }).click();
     await expect

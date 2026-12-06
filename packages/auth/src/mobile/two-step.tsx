@@ -95,7 +95,6 @@ export function TwoStepSignIn({
             onPress={submitPassword}
             disabled={busy}
           />
-          <Button kind="secondary" label={t("account.cancel")} onPress={close} />
         </>
       );
     }
@@ -121,7 +120,6 @@ export function TwoStepSignIn({
             error={problem}
           />
           <Button label={t("twoStep.confirm")} onPress={submitCode} disabled={busy} />
-          <Button kind="secondary" label={t("account.cancel")} onPress={close} />
         </>
       );
     }
@@ -141,7 +139,6 @@ export function TwoStepSignIn({
       <>
         <Text variant="quiet">{enabled ? t("twoStep.on") : t("twoStep.off")}</Text>
         <Button
-          kind="secondary"
           label={enabled ? t("twoStep.turnOff") : t("twoStep.turnOn")}
           onPress={() => setStep("password")}
         />
