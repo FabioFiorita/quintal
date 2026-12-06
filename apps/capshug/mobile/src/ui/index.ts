@@ -18,6 +18,7 @@ export {
   useRenderAgainAt,
   useReportOnce,
   useSavedChanges,
+  useSheets,
   useStackOptions,
   useWhenReady,
   Choice,

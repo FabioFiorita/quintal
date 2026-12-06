@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
-import { FlatList, KeyboardAvoidingView, View } from "react-native";
+import { KeyboardScreen } from "@quintal/ui/mobile";
+import { FlatList, View } from "react-native";
 
 export function ListScreen<Entry>({
   entries,
@@ -17,7 +18,7 @@ export function ListScreen<Entry>({
   empty?: ReactNode;
 }) {
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
+    <KeyboardScreen>
       <FlatList
         data={entries}
         keyExtractor={keyOf}
@@ -33,6 +34,6 @@ export function ListScreen<Entry>({
       {footer ? (
         <View className="border-t border-border bg-background px-4 pt-3 pb-8">{footer}</View>
       ) : null}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

@@ -118,6 +118,41 @@ const scrollInsets = {
   },
 } satisfies Rule;
 
+const sheetPresentation = {
+  create(context) {
+    return {
+      Property(node) {
+        if (nodeName(node.key, node.computed) !== "presentation") return;
+        const values =
+          node.value.type === "ConditionalExpression"
+            ? [node.value.consequent, node.value.alternate]
+            : [node.value];
+        if (!values.some((value) => value.type === "Literal" && value.value === "modal")) return;
+        context.report({
+          node,
+          message:
+            'Open a sheet with sheet(title) from useSheets in @quintal/ui/mobile instead of presentation: "modal". It gives every sheet the top-left close button and the lifted dark surface, which sheets opened by hand were missing on iPhone.',
+        });
+      },
+    };
+  },
+} satisfies Rule;
+
+const keyboardScreen = {
+  create(context) {
+    return {
+      JSXOpeningElement(node) {
+        if (jsxName(node.name) !== "KeyboardAvoidingView") return;
+        context.report({
+          node,
+          message:
+            "Wrap the screen in KeyboardScreen from @quintal/ui/mobile instead of KeyboardAvoidingView. It sets the keyboard offset for the header the screen sits under, which hand-placed KeyboardAvoidingViews left at zero, so the iPhone keyboard covered the quick-add bar.",
+        });
+      },
+    };
+  },
+} satisfies Rule;
+
 const cacheWrites = new Set<string | undefined>(["setQueryData", "setQueriesData"]);
 
 const cachedWrites = {
@@ -182,6 +217,8 @@ export default {
     "no-source-comments": noSourceComments,
     "no-ad-hoc-timers": noAdHocTimers,
     "scroll-insets": scrollInsets,
+    "sheet-presentation": sheetPresentation,
+    "keyboard-screen": keyboardScreen,
     "cached-writes": cachedWrites,
     "no-format-to-parts": noFormatToParts,
     "web-forms-use-tanstack-form": webFormsUseTanstackForm,

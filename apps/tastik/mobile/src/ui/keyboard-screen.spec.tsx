@@ -1,0 +1,72 @@
+import { useScreenRoot } from "@quintal/mobile-testing/screen";
+import { setPlatform } from "@quintal/mobile-testing/react-native";
+import { HeaderHeightContext } from "expo-router/react-navigation";
+import { describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { FormScreen, Text } from "./index.ts";
+import { ListScreen } from "./list-screen.tsx";
+
+const header = 98;
+
+describe("keyboard on the phone", () => {
+  const { render } = useScreenRoot();
+
+  const showList = (headerHeight: number | undefined) =>
+    render(
+      <HeaderHeightContext value={headerHeight}>
+        <ListScreen
+          entries={["Milk"]}
+          keyOf={(entry) => entry}
+          render={(entry) => <Text>{entry}</Text>}
+          footer={<Text>Add an item</Text>}
+        />
+      </HeaderHeightContext>,
+    );
+
+  const avoiding = () => page.getByTestId("keyboard-avoiding");
+
+  test("under an opaque iPhone bar, the quick-add bar rises by the header's height above the keyboard", async () => {
+    setPlatform("ios", "18.6");
+    showList(header);
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", String(header));
+  });
+
+  test("under the Liquid Glass bar, the screen already starts at the top, so nothing is added", async () => {
+    setPlatform("ios", "26.1");
+    showList(header);
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", "0");
+  });
+
+  test("without a header, nothing is added", async () => {
+    setPlatform("ios", "18.6");
+    showList(undefined);
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", "0");
+  });
+
+  test("Android keeps padding the list above the keyboard with no offset", async () => {
+    setPlatform("android");
+    showList(header);
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "true");
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", "0");
+  });
+
+  test("on the iPhone a form's scroll view makes room for the keyboard itself, also inside a sheet", async () => {
+    setPlatform("ios", "26.1");
+    render(
+      <FormScreen>
+        <Text>Name</Text>
+      </FormScreen>,
+    );
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "false");
+  });
+
+  test("on Android a form keeps padding itself above the keyboard", async () => {
+    setPlatform("android");
+    render(
+      <FormScreen>
+        <Text>Name</Text>
+      </FormScreen>,
+    );
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "true");
+  });
+});

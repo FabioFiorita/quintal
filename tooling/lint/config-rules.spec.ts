@@ -37,6 +37,10 @@ const planted: Record<string, Planted> = {
   },
   "product-rules/no-ad-hoc-timers": { source: "export const later = setTimeout;" },
   "product-rules/scroll-insets": jsx("<ScrollView />"),
+  "product-rules/sheet-presentation": {
+    source: 'export const options = { presentation: "modal" };',
+  },
+  "product-rules/keyboard-screen": jsx("<KeyboardAvoidingView />"),
   "product-rules/cached-writes": {
     source:
       'import { QueryClient } from "@tanstack/react-query";\nnew QueryClient().setQueryData(["example"], 1);',

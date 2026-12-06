@@ -96,8 +96,24 @@ export function ScrollView({ ref, children }: { ref?: Ref<HTMLDivElement>; child
   return <div ref={scroller}>{children}</div>;
 }
 
-export function KeyboardAvoidingView({ children }: { children?: ReactNode }) {
-  return <div>{children}</div>;
+export function KeyboardAvoidingView({
+  children,
+  enabled = true,
+  keyboardVerticalOffset = 0,
+}: {
+  children?: ReactNode;
+  enabled?: boolean;
+  keyboardVerticalOffset?: number;
+}) {
+  return (
+    <div
+      data-testid="keyboard-avoiding"
+      data-keyboard-avoiding={String(enabled)}
+      data-keyboard-offset={keyboardVerticalOffset}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function ActivityIndicator(props: Accessible) {
@@ -227,10 +243,17 @@ export function FlatList<Item>({
 
 type PlatformName = "ios" | "android";
 
-export const Platform: { OS: PlatformName } = { OS: "ios" };
+export const Platform: { OS: PlatformName; Version: string | number } = {
+  OS: "ios",
+  Version: "26.0",
+};
 
-export function setPlatform(os: PlatformName) {
+export function setPlatform(
+  os: PlatformName,
+  version: string | number = os === "ios" ? "26.0" : 36,
+) {
   Platform.OS = os;
+  Platform.Version = version;
 }
 
 export const AppState = {

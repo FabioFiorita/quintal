@@ -31,6 +31,7 @@ import {
   refetchWhenAppReturns,
   useLanguage,
   useReportOnce,
+  useSheets,
   useStackOptions,
 } from "../ui/index.ts";
 
@@ -81,6 +82,7 @@ function Navigator() {
     verified,
   );
   const screenOptions = useStackOptions({ headingFont: fontFamily });
+  const { screenLayout, sheet } = useSheets({ closeLabel: t("app.close") });
   if (session.isPending || checking) return <Loading label={t("app.title")} />;
   if (session.isError) {
     return (
@@ -95,7 +97,7 @@ function Navigator() {
     <>
       <OpenPaywallOnRefusal />
       <AskForReview />
-      <Stack screenOptions={screenOptions}>
+      <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
         <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
           <Stack.Screen
             name="sign-in"
@@ -135,12 +137,12 @@ function Navigator() {
           />
           <Stack.Screen
             name="new-list"
-            options={{ title: t("lists.new"), presentation: "modal", headerLargeTitle: false }}
+            options={sheet(t("lists.new"))}
             listeners={{ focus: () => analytics.screenViewed({ screen: "new-list", locale }) }}
           />
           <Stack.Screen
             name="lists/[listId]/edit"
-            options={{ title: t("editList.title"), presentation: "modal", headerLargeTitle: false }}
+            options={sheet(t("editList.title"))}
             listeners={{ focus: () => analytics.screenViewed({ screen: "edit-list", locale }) }}
           />
           <Stack.Screen
@@ -150,16 +152,12 @@ function Navigator() {
           />
           <Stack.Screen
             name="lists/[listId]/new-item"
-            options={{
-              title: t("editItem.newTitle"),
-              presentation: "modal",
-              headerLargeTitle: false,
-            }}
+            options={sheet(t("editItem.newTitle"))}
             listeners={{ focus: () => analytics.screenViewed({ screen: "new-item", locale }) }}
           />
           <Stack.Screen
             name="lists/[listId]/items/[itemId]"
-            options={{ title: t("editItem.title"), presentation: "modal", headerLargeTitle: false }}
+            options={sheet(t("editItem.title"))}
             listeners={{ focus: () => analytics.screenViewed({ screen: "edit-item", locale }) }}
           />
         </Stack.Protected>
@@ -171,7 +169,7 @@ function Navigator() {
           />
           <Stack.Screen
             name="account"
-            options={{ title: t("account.title"), presentation: "modal", headerLargeTitle: false }}
+            options={sheet(t("account.title"))}
             listeners={{ focus: () => analytics.screenViewed({ screen: "account", locale }) }}
           />
         </Stack.Protected>

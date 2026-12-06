@@ -1,4 +1,4 @@
-import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import SubscribeRoute from "../../app/subscribe.tsx";
@@ -85,6 +85,13 @@ describe("Capshug's paywall on the phone", () => {
     await show(<SubscribeRoute />, { subscribed: false });
     await page.getByRole("button", { name: "Account" }).click();
     expect(routerNavigations()).toEqual(["/account"]);
+  });
+
+  test("opened as a sheet over the app, leaves the top-left corner to the sheet's close button", async () => {
+    setRouterHistory({ canGoBack: true });
+    await show(<SubscribeRoute />, { subscribed: false });
+    await expect.element(page.getByRole("button", { name: "$1.99 a week" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Account" })).not.toBeInTheDocument();
   });
 
   test("speaks Portuguese, in reais", async () => {

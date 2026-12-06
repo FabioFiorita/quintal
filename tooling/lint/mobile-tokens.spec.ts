@@ -9,6 +9,8 @@ import {
   mobileTokens,
   selectedContrastMessage,
   selectedContrastProblems,
+  textContrastMessage,
+  textContrastProblems,
 } from "./mobile-tokens.ts";
 
 const web = `@import "tailwindcss";
@@ -181,4 +183,33 @@ test("reports a phone theme without --selected", () => {
     { line: 1, message: "The light theme has no --selected." },
     { line: 1, message: "The dark theme has no --selected." },
   ]);
+});
+
+const textProblems = (source: string) =>
+  textContrastProblems("src/ui/theme.css", source).map(({ line, message }) => ({
+    line,
+    message: message.replace(` ${textContrastMessage}`, ""),
+  }));
+
+test.each(["capshug", "tastik"])(
+  "%s keeps its text at 4.5:1 on its card and background in light and dark",
+  (app) => {
+    expect(textProblems(phoneTheme(app))).toEqual([]);
+  },
+);
+
+test("reports a dark background lifted so far that quiet text stops being readable", () => {
+  const tastik = phoneTheme("tastik");
+  const line =
+    tastik.split("\n").findIndex((text) => text.includes("--muted-foreground: oklch(0.714")) + 1;
+  const lifted = tastik.replace(
+    "--background: oklch(0.185 0.004 49.3)",
+    "--background: oklch(0.45 0.004 49.3)",
+  );
+  expect(textProblems(lifted)).toContainEqual({
+    line,
+    message: expect.stringMatching(
+      /^--muted-foreground \(dark\) oklch\(0\.714 0\.014 41\.2\) is [\d.]+:1 on --background oklch\(0\.45 0\.004 49\.3\)\.$/,
+    ),
+  });
 });
