@@ -139,6 +139,7 @@ const planted: Record<string, Planted> = {
   "ui-rules/no-raw-colors": { source: 'export const accent = "#ff6600";' },
   "ui-rules/icon-buttons": jsx('<Button size="icon-sm" title="Search">S</Button>'),
   "ui-rules/no-dialog-cancel": jsx("<DialogFooter><Button>Cancel</Button></DialogFooter>"),
+  "ui-rules/no-form-autofocus": jsx("<FormScreen><TextField autoFocus /></FormScreen>"),
 };
 
 const entryLists: Record<string, (options: Record<string, unknown>) => string[]> = {

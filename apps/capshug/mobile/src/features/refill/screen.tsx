@@ -90,7 +90,6 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
         onChange={setQuantity}
         keyboard="decimal"
         error={problems.quantity}
-        autoFocus
       />
       <DateField
         label={t("refill.boughtOn")}

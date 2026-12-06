@@ -1,21 +1,10 @@
-import {
-  focusManager,
-  onlineManager,
-  type QueryClient,
-  type QueryKey,
-} from "@tanstack/react-query";
+import { focusManager, onlineManager, type QueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { listChangesSending, listsKey, refreshListLater, refreshListNow } from "../lists/keys.ts";
+import { listChangesSending, openListId, refreshListLater, refreshListNow } from "../lists/keys.ts";
 
 interface OpenList {
   stop(): void;
   ended: boolean;
-}
-
-function openListId(queryKey: QueryKey) {
-  const [product, lists, listId] = queryKey;
-  if (queryKey.length !== 3 || product !== listsKey[0] || lists !== listsKey[1]) return undefined;
-  return typeof listId === "string" ? listId : undefined;
 }
 
 export function watchOpenLists(queryClient: QueryClient, client: TastikClient) {

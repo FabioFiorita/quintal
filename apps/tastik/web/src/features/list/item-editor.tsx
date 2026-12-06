@@ -275,10 +275,10 @@ function ItemForm({
           .mutateAsync({ listId: list.id, itemId: item.id, copy: { id: newId() } })
           .then(onClose, () => undefined);
   const failure = update.error ?? creation.error;
-  const files = useAttachFiles(list.id, item?.id ?? "");
+  const files = useAttachFiles(list.id);
   const dropping = useIncomingFiles(
     formElement,
-    item === undefined ? undefined : (incoming) => files.attach(attachable(incoming)),
+    item === undefined ? undefined : (incoming) => void files.attach(item.id, attachable(incoming)),
   );
   const changes = (editing: Item, draft: Draft) =>
     updateItemSchema.safeParse(changesFrom(original ?? editing, before, draft));

@@ -25,7 +25,6 @@ import {
   IconButton,
   ListScreen,
   Loading,
-  ReorderableListScreen,
   Rows,
   Text,
   useLanguage,
@@ -194,7 +193,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   const sections = tagSections(items, detail.tags);
   const grouped = sections.some((section) => section.tag !== null);
   const manual = detail.preferences.itemSort.by === "manual";
-  if (manual && !selection && !grouped && items.length > 1) {
+  if (manual && !selection && !grouped) {
     const reorder = (from: number, to: number) => {
       const shown = items.map((item) => item.id);
       const dragged = shown[from];
@@ -210,7 +209,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
       if (moved) moveItem.mutate({ listId, ...moved });
     };
     return (
-      <ReorderableListScreen
+      <ListScreen
         entries={items}
         keyOf={(item) => item.id}
         onReorder={reorder}
@@ -218,12 +217,13 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
           <ItemRow
             item={item}
             hideCheckbox={detail.hideCheckboxes}
-            draggable
+            draggable={items.length > 1}
             addedBy={addedByName(detail, item, me)}
           />
         )}
         header={header}
         footer={footer}
+        empty={empty}
       />
     );
   }

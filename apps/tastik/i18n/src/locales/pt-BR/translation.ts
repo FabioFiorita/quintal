@@ -612,6 +612,7 @@ export default {
   "attachments.open": "Abrir {{name}}",
   "attachments.download": "Baixar {{name}}",
   "attachments.delete": "Apagar {{name}}",
+  "attachments.remove": "Remover {{name}}",
   "attachments.downloadButton": "Baixar",
   "attachments.tooLarge": "{{name}} passa de 25 MB.",
   "attachments.storageFull":

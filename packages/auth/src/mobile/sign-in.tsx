@@ -163,7 +163,6 @@ export function SignInScreen({
         placeholder={t("signIn.emailPlaceholder")}
         keyboard="accountEmail"
         error={emailProblem}
-        autoFocus
       />
       <TextField
         label={t("signIn.password")}
@@ -240,7 +239,6 @@ export function ForgotPasswordScreen({
         keyboard="accountEmail"
         onSubmit={submit}
         error={emailProblem ?? problem}
-        autoFocus
       />
       {resetSentTo ? <Text>{t("forgot.sent", { email: resetSentTo })}</Text> : null}
       <Button
@@ -290,7 +288,6 @@ export function TwoStepCodeScreen({
         keyboard="oneTimeCode"
         onSubmit={submit}
         error={problem}
-        autoFocus
       />
       <Button label={t("twoStep.continue")} onPress={submit} disabled={verifyTwoFactor.isPending} />
     </FormScreen>
