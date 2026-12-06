@@ -548,7 +548,7 @@ export default {
   "reminders.lowStockAlerts": "Low-stock alerts",
   "reminders.lowStockAlertsFailed": "Low-stock alerts didn't change. Try again.",
   "paywall.yearlyTrial": "{{price}} a year, first week free",
-  "paywall.weekly": "{{price}} a week",
+  "paywall.monthly": "{{price}} a month",
   "paywall.restore": "Restore purchases",
   "paywall.loadFailure": "The plans didn't load.",
   "paywall.purchaseFailed": "The purchase didn't go through. Try again.",

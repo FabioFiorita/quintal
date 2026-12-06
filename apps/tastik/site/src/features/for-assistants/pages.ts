@@ -69,7 +69,7 @@ export function homeMarkdown(locale: Locale, site: URL): string {
     `## ${t("price.title")}`,
     "",
     t("price.yearly", { price: price.yearly }),
-    t("price.weekly", { price: price.weekly }),
+    t("price.monthly", { price: price.monthly }),
     "",
     `- ${t("price.feature.kinds")}`,
     `- ${t("price.feature.widgets")}`,

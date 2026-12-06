@@ -1,147 +1,86 @@
 import type { Page, Route } from "playwright";
 import type { BrowserCommandContext } from "vitest/node";
 
-const offerings = {
-  current_offering_id: "default",
-  custom_web_checkout_enabled: true,
-  offerings: [
-    {
-      description: "The standard set of packages",
-      identifier: "default",
-      metadata: null,
-      packages: [
-        {
-          identifier: "$rc_weekly",
-          platform_product_identifier: "weekly",
-        },
-        {
-          identifier: "$rc_annual",
-          platform_product_identifier: "yearly",
-        },
-      ],
-    },
-  ],
-  placements: {
-    fallback_offering_id: "default",
-  },
-};
+type Shorter = "monthly" | "weekly";
 
-const products = {
-  product_details: [
-    {
-      current_price: {
-        amount: 99,
-        amount_micros: 990000,
-        currency: "USD",
-      },
-      default_purchase_option_id: "base_option",
-      default_subscription_option_id: "base_option",
-      description: null,
-      identifier: "weekly",
-      normal_period_duration: "P1W",
-      product_type: "subscription",
-      purchase_options: {
-        base_option: {
-          base: {
-            cycle_count: 1,
-            period_duration: "P1W",
-            price: {
-              amount: 99,
-              amount_micros: 990000,
-              currency: "USD",
-            },
+const shorterPlans = {
+  monthly: { packageId: "$rc_monthly", title: "Monthly", period: "P1M", cents: 299 },
+  weekly: { packageId: "$rc_weekly", title: "Weekly", period: "P1W", cents: 99 },
+} as const satisfies Record<Shorter, unknown>;
+
+const yearlyPlan = { title: "Yearly", period: "P1Y", cents: 1999 };
+
+function offerings(shorter: Shorter) {
+  return {
+    current_offering_id: "default",
+    custom_web_checkout_enabled: true,
+    offerings: [
+      {
+        description: "The standard set of packages",
+        identifier: "default",
+        metadata: null,
+        packages: [
+          {
+            identifier: shorterPlans[shorter].packageId,
+            platform_product_identifier: shorter,
           },
-          discount: null,
-          id: "base_option",
-          intro_price: null,
-          price_id: "prc78535721c8804334ae25",
-          trial: null,
-        },
-      },
-      subscription_options: {
-        base_option: {
-          base: {
-            cycle_count: 1,
-            period_duration: "P1W",
-            price: {
-              amount: 99,
-              amount_micros: 990000,
-              currency: "USD",
-            },
+          {
+            identifier: "$rc_annual",
+            platform_product_identifier: "yearly",
           },
-          discount: null,
-          id: "base_option",
-          intro_price: null,
-          price_id: "prc78535721c8804334ae25",
-          trial: null,
-        },
+        ],
       },
-      title: "Weekly",
+    ],
+    placements: {
+      fallback_offering_id: "default",
     },
-    {
-      current_price: {
-        amount: 1999,
-        amount_micros: 19990000,
-        currency: "USD",
-      },
-      default_purchase_option_id: "base_option",
-      default_subscription_option_id: "base_option",
-      description: null,
-      identifier: "yearly",
-      normal_period_duration: "P1Y",
-      product_type: "subscription",
-      purchase_options: {
-        base_option: {
-          base: {
-            cycle_count: 1,
-            period_duration: "P1Y",
-            price: {
-              amount: 1999,
-              amount_micros: 19990000,
-              currency: "USD",
-            },
-          },
-          discount: null,
-          id: "base_option",
-          intro_price: null,
-          price_id: "prc3e2a1acc0a87433e986d",
-          trial: null,
-        },
-      },
-      subscription_options: {
-        base_option: {
-          base: {
-            cycle_count: 1,
-            period_duration: "P1Y",
-            price: {
-              amount: 1999,
-              amount_micros: 19990000,
-              currency: "USD",
-            },
-          },
-          discount: null,
-          id: "base_option",
-          intro_price: null,
-          price_id: "prc3e2a1acc0a87433e986d",
-          trial: null,
-        },
-      },
-      title: "Yearly",
-    },
-  ],
-};
+  };
+}
+
+function product(
+  identifier: string,
+  { title, period, cents }: { title: string; period: string; cents: number },
+) {
+  const price = { amount: cents, amount_micros: cents * 10_000, currency: "USD" };
+  const option = {
+    base: { cycle_count: 1, period_duration: period, price },
+    discount: null,
+    id: "base_option",
+    intro_price: null,
+    price_id: `prc_${identifier}`,
+    trial: null,
+  };
+  return {
+    current_price: price,
+    default_purchase_option_id: "base_option",
+    default_subscription_option_id: "base_option",
+    description: null,
+    identifier,
+    normal_period_duration: period,
+    product_type: "subscription",
+    purchase_options: { base_option: option },
+    subscription_options: { base_option: option },
+    title,
+  };
+}
+
+function products(shorter: Shorter) {
+  return {
+    product_details: [product(shorter, shorterPlans[shorter]), product("yearly", yearlyPlan)],
+  };
+}
 
 declare module "vitest/browser" {
   interface BrowserCommands {
-    serveTestStore: () => Promise<void>;
+    serveTestStore: (shorter?: Shorter) => Promise<void>;
   }
 }
 
-async function answer(route: Route) {
+async function answer(route: Route, shorter: Shorter) {
   const path = new URL(route.request().url()).pathname;
-  if (path.endsWith("/offerings")) return route.fulfill({ json: offerings });
+  if (path.endsWith("/offerings")) return route.fulfill({ json: offerings(shorter) });
   if (path.includes("/rcbilling/v1/subscribers/") && path.endsWith("/products")) {
-    return route.fulfill({ json: products });
+    return route.fulfill({ json: products(shorter) });
   }
   if (path.includes("/v1/subscribers/")) {
     return route.fulfill({
@@ -167,8 +106,12 @@ async function answer(route: Route) {
 }
 
 export const revenueCatTestStore = {
-  async serveTestStore({ page }: BrowserCommandContext & { page: Page }) {
-    await page.route("**/__tastik_revenuecat/**", answer);
+  async serveTestStore(
+    { page }: BrowserCommandContext & { page: Page },
+    shorter: Shorter = "monthly",
+  ) {
+    await page.unroute("**/__tastik_revenuecat/**");
+    await page.route("**/__tastik_revenuecat/**", (route) => answer(route, shorter));
     await page.route("https://e.revenue.cat/**", (route) => route.fulfill({ json: {} }));
   },
 };

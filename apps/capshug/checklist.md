@@ -74,12 +74,12 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Check: the local purchases adapter offers the yearly plan with a trial → the paywall reads "…a year, first week free".
   - Integration: the RevenueCat sandbox offering shows the trial.
 
-### SUB-3 Weekly plan
+### SUB-3 Monthly plan
 
-- Does: US$1.99 a week (R$ 9,90 in Brazil), with no trial.
+- Does: US$5.99 a month (R$ 19,90 in Brazil), with no trial.
 - Surfaces: ios, server
-- Check: local adapter → buy weekly → Today opens.
-  - Integration: a sandbox purchase → the server shows the plan active about a week out.
+- Check: local adapter → buy monthly → Today opens.
+  - Integration: a sandbox purchase → the server shows the plan active until one period out.
 
 ### SUB-4 RevenueCat paywall on the phone
 
