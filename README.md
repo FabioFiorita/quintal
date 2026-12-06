@@ -41,13 +41,13 @@ Code moves to `packages/` once a second product needs it.
 
 Use Node 24 (`.node-version`) and the pnpm version in `package.json`.
 
-| Command                                                         | What it does                                                                                                |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `pnpm install --frozen-lockfile`                                | Installs dependencies and the Git hooks.                                                                    |
-| `pnpm format`                                                   | Formats the repository.                                                                                     |
-| `pnpm check`                                                    | Runs type checking, lint, the formatting check and every test.                                              |
-| `pnpm check:changed`                                            | Runs the checks for the packages a change touches and those that depend on them. The pre-push hook runs it. |
-| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` | Run one part of `pnpm check`.                                                                               |
+| Command                                                         | What it does                                                                                                       |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pnpm install --frozen-lockfile`                                | Installs dependencies and the Git hooks.                                                                           |
+| `pnpm format`                                                   | Formats the repository.                                                                                            |
+| `pnpm check`                                                    | Runs type checking, lint, the formatting check and every test.                                                     |
+| `pnpm check:changed`                                            | Runs the checks for the packages a change touches and those that depend on them. CI runs it on every pull request. |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` | Run one part of `pnpm check`.                                                                                      |
 
 Each package exposes `typecheck` and `test` where they apply; run one with `pnpm --filter <package> run <script>`.
 

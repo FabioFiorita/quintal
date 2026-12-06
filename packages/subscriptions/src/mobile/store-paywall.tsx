@@ -35,7 +35,7 @@ type Problem = "purchaseFailed" | "restoreFailed" | undefined;
 
 export function StorePaywall<Plan>({
   account,
-  identify,
+  logIn,
   Paywall,
   check,
   funnel,
@@ -46,7 +46,7 @@ export function StorePaywall<Plan>({
   failure,
 }: {
   account: string;
-  identify: () => Promise<void>;
+  logIn: () => Promise<void>;
   Paywall: ComponentType<StorePaywallEvents<Plan>>;
   check: SubscriptionCheck;
   funnel: PaywallFunnel<Plan>;
@@ -57,10 +57,10 @@ export function StorePaywall<Plan>({
   failure: (retry: () => void) => ReactNode;
 }) {
   const [problem, setProblem] = useState<Problem>();
-  const identified = useQuery({
-    queryKey: ["purchases", "identify", account],
+  const loggedIn = useQuery({
+    queryKey: ["purchases", "logIn", account],
     queryFn: async () => {
-      await identify();
+      await logIn();
       return account;
     },
   });
@@ -70,12 +70,12 @@ export function StorePaywall<Plan>({
     check.mutate(undefined);
   }
 
-  if (identified.isPending) return loading;
-  if (identified.isError) {
+  if (loggedIn.isPending) return loading;
+  if (loggedIn.isError) {
     return (
       <>
         {header}
-        {failure(() => void identified.refetch())}
+        {failure(() => void loggedIn.refetch())}
       </>
     );
   }

@@ -12,9 +12,9 @@ export const accountTwo = purchasesUserId({
 export function testPurchases(create: () => Purchases | Promise<Purchases>) {
   test("learns the account before the paywall shows, and again when the account changes", async () => {
     const purchases = await create();
-    await expect(purchases.identify(accountOne)).resolves.toBeUndefined();
-    await expect(purchases.identify(accountOne)).resolves.toBeUndefined();
-    await expect(purchases.identify(accountTwo)).resolves.toBeUndefined();
+    await expect(purchases.logIn(accountOne)).resolves.toBeUndefined();
+    await expect(purchases.logIn(accountOne)).resolves.toBeUndefined();
+    await expect(purchases.logIn(accountTwo)).resolves.toBeUndefined();
     expect(purchases.Paywall).toBeTypeOf("function");
   });
 }
