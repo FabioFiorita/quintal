@@ -3,7 +3,12 @@ import type { CatalogMedicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, FormScreen, OfflineNote, Text, useLanguage, useToday } from "../../ui/index.ts";
-import { createInput, newMedicineDraft, type Problems } from "../medicine-form/draft.ts";
+import {
+  createInput,
+  newMedicineDraft,
+  withCatalogMatch,
+  type Problems,
+} from "../medicine-form/draft.ts";
 import { NewMedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { problemMessage } from "../medicines/problems.ts";
@@ -42,13 +47,7 @@ export function AddMedicineScreen() {
       return;
     }
     setProblems({});
-    const input = chosen
-      ? {
-          ...checked.input,
-          activeIngredient: chosen.activeIngredient,
-          catalogCode: chosen.catalogCode,
-        }
-      : checked.input;
+    const input = withCatalogMatch(checked.input, chosen);
     createMedicine.mutate(input, {
       onSuccess: () => {
         router.back();

@@ -5,12 +5,12 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { Button, IconButton, Text, useClock, useLanguage, useToday } from "../../ui/index.ts";
-import { createInput, type NewMedicineDraft, type ScheduleDraft } from "../medicine-form/draft.ts";
+import type { NewMedicineDraft, ScheduleDraft } from "../medicine-form/draft.ts";
 import { NewMedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { problemMessage } from "../medicines/problems.ts";
 import { useAskForReminders } from "../reminders/permission.ts";
-import type { Review, ReviewedMedicine } from "./drafts.ts";
+import { reviewedInput, type Review, type ReviewedMedicine } from "./drafts.ts";
 
 async function saveInOrder(
   chosen: readonly { key: string; input: CreateMedicine }[],
@@ -71,7 +71,7 @@ function ReviewedFields({
   const newId = useNewId();
   const today = useToday();
   const summary = useSummary();
-  const checked = createInput(medicine.draft, medicine.medicineId, today);
+  const checked = reviewedInput(medicine, today);
   const problem = problemText(t, locale, checked.ok ? {} : checked.problems);
   const title = titleOf(t, medicine.draft, number);
   const heading =
@@ -145,7 +145,7 @@ export function DraftReview({
   const several = medicines.length > 1;
   const checked = medicines.map((medicine) => ({
     key: medicine.key,
-    input: createInput(medicine.draft, medicine.medicineId, today),
+    input: reviewedInput(medicine, today),
   }));
   const allReady = checked.every(({ input }) => input.ok);
 

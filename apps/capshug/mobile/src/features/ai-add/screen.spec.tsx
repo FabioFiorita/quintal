@@ -218,6 +218,34 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
     ]);
   });
 
+  test("ADD-12: a draft matched in the catalog keeps its active ingredient and leaflet once confirmed", async () => {
+    const { client } = await show(<AiAddRoute />, {
+      locale,
+      before: async (local) =>
+        local.ai.answer({ medicines: [read({ name: "Losartana Potássica" })] }),
+    });
+    await typeSentence();
+    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana Potássica");
+    await confirmAndClose();
+    const [made] = await client.listMedicines();
+    expect(made).toMatchObject({ activeIngredient: "losartana", catalogCode: "105830828" });
+    expect((await client.medicineInfo(made!.id)).leafletUrl).toContain("105830828");
+  });
+
+  test("ADD-12: renaming a matched draft drops the catalog match instead of linking the wrong leaflet", async () => {
+    const { client } = await show(<AiAddRoute />, {
+      locale,
+      before: async (local) =>
+        local.ai.answer({ medicines: [read({ name: "Losartana Potássica" })] }),
+    });
+    await typeSentence();
+    await textbox(t("medicineForm.name")).fill("Remédio da pressão");
+    await confirmAndClose();
+    expect(await client.listMedicines()).toMatchObject([
+      { name: "Remédio da pressão", activeIngredient: null, catalogCode: null },
+    ]);
+  });
+
   test("ADD-3: speaking fills the sentence, and Continue reads it like ADD-2", async () => {
     const { client, speech } = await show(<AiAddRoute />, {
       locale,
