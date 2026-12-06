@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { WorkspacePage } from "../workspace/page.tsx";
 import type { AccountSection } from "../workspace/dialogs.ts";
-import { AccountPanels, AccountSettings, AccountTabs, LegalLinks } from "./settings.tsx";
+import { AccountFooter, AccountPanels, AccountSettings, AccountTabs } from "./settings.tsx";
 
 export function AccountScreen() {
   const { t } = useLanguage();
@@ -18,7 +18,7 @@ export function AccountScreen() {
         <AccountTabs orientation="horizontal" />
         <div className="grid content-start gap-7">
           <AccountPanels />
-          <LegalLinks className="border-t pt-3" />
+          <AccountFooter layout="below" className="border-t pt-3" />
         </div>
       </AccountSettings>
     </WorkspacePage>

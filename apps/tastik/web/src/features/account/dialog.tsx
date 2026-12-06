@@ -2,7 +2,7 @@ import { useLanguage } from "../../language.tsx";
 import { Dialog, DialogContent, DialogTitle } from "../../ui/dialog.tsx";
 import { useMinWidth } from "../../ui/hooks/media-query.ts";
 import type { AccountSection } from "../workspace/dialogs.ts";
-import { AccountPanels, AccountSettings, AccountTabs, LegalLinks } from "./settings.tsx";
+import { AccountFooter, AccountPanels, AccountSettings, AccountTabs } from "./settings.tsx";
 
 const sidebarWidth = 640;
 
@@ -36,11 +36,11 @@ export function AccountDialog({
               {t("account.title")}
             </DialogTitle>
             <AccountTabs orientation={sidebar ? "vertical" : "horizontal"} />
-            {sidebar ? <LegalLinks className="mt-auto flex-col px-2.5" /> : null}
+            {sidebar ? <AccountFooter layout="sidebar" className="mt-auto" /> : null}
           </div>
           <div className="grid min-h-0 flex-1 content-start gap-7 overflow-y-auto overscroll-contain px-3 py-4 lg:p-6 lg:pt-14">
             <AccountPanels />
-            {sidebar ? null : <LegalLinks className="border-t pt-3" />}
+            {sidebar ? null : <AccountFooter layout="below" className="border-t pt-3" />}
           </div>
         </AccountSettings>
       </DialogContent>

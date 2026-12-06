@@ -124,7 +124,41 @@ export function AccountPanels() {
   );
 }
 
-export function LegalLinks({ className }: { className?: string }) {
+export function AccountFooter({
+  layout,
+  className,
+}: {
+  layout: "sidebar" | "below";
+  className?: string;
+}) {
+  const { t } = useLanguage();
+  const signOut = useSignOut();
+  const navigate = useNavigate();
+  const sidebar = layout === "sidebar";
+  return (
+    <div className={`grid justify-items-start gap-1 ${className ?? ""}`}>
+      <Button
+        variant="ghost"
+        type="button"
+        className={`rounded-md text-muted-foreground ${
+          sidebar
+            ? "w-full justify-start gap-2.5 px-2.5 hover:bg-sidebar-accent/60"
+            : "-ml-2.5 px-2.5"
+        }`}
+        disabled={signOut.isPending}
+        onClick={() =>
+          signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/sign-in" }) })
+        }
+      >
+        <LogOutIcon aria-hidden="true" />
+        {t("app.signOut")}
+      </Button>
+      <LegalLinks className={sidebar ? "flex-col px-2.5" : undefined} />
+    </div>
+  );
+}
+
+function LegalLinks({ className }: { className?: string }) {
   const { t, locale } = useLanguage();
   return (
     <nav aria-label={t("account.legal")} className={`flex flex-wrap gap-x-4 ${className ?? ""}`}>
@@ -187,9 +221,7 @@ function ManageSubscription({ url, label }: { url: string; label?: string }) {
 
 function ProfilePanel() {
   const { t } = useLanguage();
-  const navigate = useNavigate();
   const session = useSession();
-  const signOut = useSignOut();
   const deletion = useDeleteAccount();
   const { leave, failed } = useLeave();
   const management = useSubscriptionManagement().data;
@@ -204,18 +236,6 @@ function ProfilePanel() {
         <SettingsRow icon={<MailIcon />} title={email} />
         <DisplayName />
       </SettingsGroup>
-      <Button
-        variant="outline"
-        type="button"
-        className="w-fit"
-        disabled={signOut.isPending}
-        onClick={() =>
-          signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/sign-in" }) })
-        }
-      >
-        <LogOutIcon aria-hidden="true" />
-        {t("app.signOut")}
-      </Button>
       <SettingsSection title={t("account.danger")} danger>
         <SettingsRow
           icon={<Trash2Icon />}
