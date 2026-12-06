@@ -145,7 +145,6 @@ export function SignInScreen({
           {brand.logo}
         </View>
       ) : null}
-      {signingUp ? <Text variant="quiet">{t("signUp.lead")}</Text> : null}
       {socialProviders
         .filter((provider) => social?.providers.includes(provider))
         .map((provider) => (
@@ -158,6 +157,7 @@ export function SignInScreen({
           />
         ))}
       {socialProblem ? <Text variant="error">{socialProblem}</Text> : null}
+      {signingUp ? <Text variant="quiet">{t("signUp.lead")}</Text> : null}
       <TextField
         label={t("signIn.email")}
         value={email}
