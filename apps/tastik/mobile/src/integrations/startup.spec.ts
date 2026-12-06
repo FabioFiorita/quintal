@@ -150,3 +150,19 @@ test("preview and release builds have no Developer section", async () => {
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
   expect(startIntegrations("en").devTools).toBeUndefined();
 });
+
+test("a preview build names a crash on the error screen, and a release build doesn't", async () => {
+  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
+  vi.stubGlobal("__DEV__", false);
+  const { startIntegrations } = await import("./startup.ts");
+  const crash = new TypeError("format.formatToParts is not a function");
+
+  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "development");
+  expect(startIntegrations("en").errorDetail?.(crash)).toBe(
+    "TypeError: format.formatToParts is not a function",
+  );
+
+  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "");
+  vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
+  expect(startIntegrations("en").errorDetail).toBeUndefined();
+});

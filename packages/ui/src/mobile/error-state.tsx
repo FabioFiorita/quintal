@@ -4,10 +4,12 @@ import { Text } from "./text.tsx";
 
 export function ErrorState({
   title,
+  detail,
   retryLabel,
   onRetry,
 }: {
   title: string;
+  detail?: string;
   retryLabel: string;
   onRetry: () => void;
 }) {
@@ -16,6 +18,11 @@ export function ErrorState({
       <Text variant="heading" center>
         {title}
       </Text>
+      {detail === undefined ? null : (
+        <Text variant="quiet" center selectable>
+          {detail}
+        </Text>
+      )}
       <Button label={retryLabel} onPress={onRetry} />
     </View>
   );

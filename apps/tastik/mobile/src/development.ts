@@ -1,5 +1,8 @@
 import { createAnalytics } from "./integrations/analytics/events.ts";
-import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import {
+  createLocalErrorReporting,
+  errorDetail,
+} from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import type { StoreReview } from "@quintal/integrations/review";
@@ -41,7 +44,7 @@ export function developmentIntegrations(): Omit<
     console.info(`TASTIK_HAPTICS ${JSON.stringify({ event, style: "light" })}`),
   );
   const { speech } = createLocalSpeech({ reply: { transcript: developmentDictation } });
-  return { analytics, reporting, haptics, speech };
+  return { analytics, reporting, haptics, speech, errorDetail };
 }
 
 export function developmentStoreReview(): StoreReview {

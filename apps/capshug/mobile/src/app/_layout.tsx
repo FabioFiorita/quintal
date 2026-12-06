@@ -12,6 +12,7 @@ import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
+import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { startClient } from "../server.ts";
@@ -24,7 +25,6 @@ import {
   pickLocale,
   refetchWhenAppReturns,
   useLanguage,
-  useReportOnce,
   useSheets,
   useStackOptions,
 } from "../ui/index.ts";
@@ -224,24 +224,10 @@ export default function RootLayout() {
   );
 }
 
-function ScreenError({ error, retry }: ErrorBoundaryProps) {
-  const { t } = useLanguage();
-  useReportOnce(error, (value) =>
-    integrations.reporting.report(value, { where: "screen", fatal: false }),
-  );
-  return (
-    <ErrorState
-      title={t("app.unexpectedError")}
-      retryLabel={t("app.retry")}
-      onRetry={() => void retry()}
-    />
-  );
-}
-
 export function ErrorBoundary(props: ErrorBoundaryProps) {
   return (
     <Providers>
-      <ScreenError {...props} />
+      <UnexpectedErrorScreen {...props} />
     </Providers>
   );
 }

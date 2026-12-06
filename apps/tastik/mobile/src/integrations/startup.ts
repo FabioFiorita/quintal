@@ -33,6 +33,7 @@ export interface Integrations {
   onboarding: OnboardingOnDevice;
   reviewPrompt: ReviewPrompt;
   devTools?: DevTools;
+  errorDetail?: (error: Error) => string;
 }
 
 function development() {
@@ -52,7 +53,7 @@ function startPurchases(locale: Locale): Purchases {
 
 function keptOnDevice(
   key: string | undefined,
-): Pick<Integrations, "analytics" | "reporting" | "reviewPrompt"> {
+): Pick<Integrations, "analytics" | "reporting" | "reviewPrompt" | "errorDetail"> {
   if (key) {
     throw new Error(
       "Development builds send no analytics or error reports, so leave EXPO_PUBLIC_POSTHOG_KEY unset. To test the PostHog integration, build without EXPO_PUBLIC_TASTIK_INTEGRATIONS=development and delete the test events afterwards.",
@@ -60,7 +61,7 @@ function keptOnDevice(
   }
   const { createLocalAnalytics } =
     require("@quintal/integrations/mobile/local") as typeof import("@quintal/integrations/mobile/local");
-  const { createLocalErrorReporting } =
+  const { createLocalErrorReporting, errorDetail } =
     require("@quintal/integrations/error-reporting/local") as typeof import("@quintal/integrations/error-reporting/local");
   const { createLocalStoreReview } =
     require("@quintal/integrations/review/local") as typeof import("@quintal/integrations/review/local");
@@ -68,6 +69,7 @@ function keptOnDevice(
     analytics: createLocalAnalytics(createAnalytics).analytics,
     reporting: createLocalErrorReporting(errorContextSchema).reporting,
     reviewPrompt: startReviewPrompt(createLocalStoreReview().review, AsyncStorage),
+    errorDetail,
   };
 }
 

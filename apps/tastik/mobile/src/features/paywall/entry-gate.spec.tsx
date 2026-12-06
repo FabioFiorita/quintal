@@ -1,0 +1,101 @@
+import { TastikApiError, useLists, useSession, useSubscription } from "@tastik/client";
+import type { createLocalTastikClient } from "@tastik/client/local";
+import { useState } from "react";
+import { Text } from "react-native";
+import { beforeEach, describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { useTestScreen } from "../../testing/screen.tsx";
+import { EntryGate } from "./entry-gate.tsx";
+
+type LocalTastikClient = ReturnType<typeof createLocalTastikClient>;
+
+let listsMounts = 0;
+
+function Lists() {
+  const [mount] = useState(() => (listsMounts += 1));
+  const subscription = useSubscription();
+  const lists = useLists();
+  const failedReads = subscription.errorUpdateCount + lists.errorUpdateCount;
+  return <Text>{`Lists, mount ${mount}, ${failedReads} failed reads`}</Text>;
+}
+
+function App() {
+  const session = useSession();
+  if (session.isPending) return null;
+  return (
+    <EntryGate
+      signedIn={session.data != null}
+      verified={session.data?.account.emailVerified === true}
+    >
+      {({ firstScreen }) =>
+        firstScreen === "/" ? <Lists /> : <Text>{`Opened ${firstScreen}`}</Text>
+      }
+    </EntryGate>
+  );
+}
+
+function outage(client: LocalTastikClient, operation: "subscription" | "listLists") {
+  const calls = { count: 0 };
+  let answerFirst = () => {};
+  const firstAnswered = new Promise<void>((done) => {
+    answerFirst = done;
+  });
+  client[operation] = async () => {
+    calls.count += 1;
+    if (calls.count === 1) await firstAnswered;
+    throw new TastikApiError(503, { error: "subscription_check_failed" });
+  };
+  return { calls, answerFirst };
+}
+
+describe("opening the app while the server can't answer", () => {
+  const { show } = useTestScreen();
+
+  beforeEach(() => {
+    listsMounts = 0;
+  });
+
+  test("a subscription check that keeps failing shows the spinner once, then opens Lists and stays there", async () => {
+    let subscription = { calls: { count: 0 }, answerFirst: () => {} };
+    await show(<App />, {
+      before: async (client) => {
+        subscription = outage(client, "subscription");
+      },
+    });
+    await expect.element(page.getByLabelText("Tastik")).toBeInTheDocument();
+    subscription.answerFirst();
+    await expect.element(page.getByText("Lists, mount 1, 2 failed reads")).toBeVisible();
+    expect(subscription.calls.count).toBe(2);
+    expect(listsMounts).toBe(1);
+    await expect.element(page.getByLabelText("Tastik")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Opened /subscribe")).not.toBeInTheDocument();
+  });
+
+  test("an account without a subscription whose lists keep failing opens Lists instead of the paywall", async () => {
+    let lists = { calls: { count: 0 }, answerFirst: () => {} };
+    await show(<App />, {
+      subscribed: false,
+      before: async (client) => {
+        lists = outage(client, "listLists");
+      },
+    });
+    await expect.element(page.getByLabelText("Tastik")).toBeInTheDocument();
+    lists.answerFirst();
+    await expect.element(page.getByText("Lists, mount 1, 2 failed reads")).toBeVisible();
+    expect(lists.calls.count).toBe(2);
+    expect(listsMounts).toBe(1);
+    await expect.element(page.getByText("Opened /subscribe")).not.toBeInTheDocument();
+  });
+
+  test("an account that hasn't confirmed its email opens Check your email without checking the subscription", async () => {
+    let subscription = { calls: { count: 0 }, answerFirst: () => {} };
+    await show(<App />, {
+      before: async (client) => {
+        await client.signUp({ email: "ana@example.com", password: "correct horse battery" });
+        subscription = outage(client, "subscription");
+      },
+    });
+    await expect.element(page.getByText("Opened /verify-email")).toBeVisible();
+    expect(subscription.calls.count).toBe(0);
+  });
+});

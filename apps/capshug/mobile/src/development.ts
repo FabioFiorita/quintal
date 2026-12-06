@@ -1,5 +1,8 @@
 import { createAnalytics } from "./integrations/analytics/events.ts";
-import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import {
+  createLocalErrorReporting,
+  errorDetail,
+} from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import type { StoreReview } from "@quintal/integrations/review";
@@ -45,7 +48,7 @@ export function developmentIntegrations(): Omit<
   photos.willPick("camera", ...samplePhotos);
   photos.willPick("library", ...samplePhotos);
   const { notifications } = createLocalNotifications();
-  return { analytics, reporting, speech, photos: photos.photos, notifications };
+  return { analytics, reporting, speech, photos: photos.photos, notifications, errorDetail };
 }
 
 export function developmentStoreReview(): StoreReview {
