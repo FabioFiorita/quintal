@@ -731,7 +731,7 @@ export default {
     "O servidor envia os lembretes pelo serviço de notificações da Expo e da Apple. Cada lembrete traz o nome do remédio, para você saber o que tomar.",
   "privacy.ai.title": "Adicionar remédios com IA",
   "privacy.ai.1":
-    "Quando você adiciona um remédio por foto, falando ou descrevendo, o Capshug envia essa foto ou texto ao provedor de IA só para preencher os dados do remédio para você conferir.",
+    "Quando você adiciona um remédio por foto, falando ou descrevendo, o Capshug envia essa foto ou texto ao Google Gemini, seu provedor de IA, só para preencher os dados do remédio para você conferir.",
   "privacy.ai.2":
     "A foto é apagada logo depois da leitura. Fotos e textos não são guardados nem usados para treinar IA.",
   "privacy.ai.3":
