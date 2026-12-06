@@ -195,8 +195,22 @@ export function Image({
   return <img src={source.uri} alt={accessibilityLabel ?? ""} onError={onError} />;
 }
 
-export function Modal({ visible = true, children }: { visible?: boolean; children?: ReactNode }) {
-  return visible ? <div role="dialog">{children}</div> : null;
+export function Modal({
+  visible = true,
+  statusBarTranslucent = false,
+  navigationBarTranslucent = false,
+  children,
+}: {
+  visible?: boolean;
+  statusBarTranslucent?: boolean;
+  navigationBarTranslucent?: boolean;
+  children?: ReactNode;
+}) {
+  return visible ? (
+    <div role="dialog" data-full-window={String(statusBarTranslucent && navigationBarTranslucent)}>
+      {children}
+    </div>
+  ) : null;
 }
 
 export function FlatList<Item>({

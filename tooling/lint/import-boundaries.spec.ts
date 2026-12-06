@@ -24,6 +24,10 @@ const rejected = {
     'import { KeyboardStickyView } from "react-native-keyboard-controller";',
     "packages/ui/src/mobile/keyboard-screen.tsx",
   ],
+  "mobile/src/ui/form.tsx": [
+    'import { KeyboardAvoidingView as Avoiding } from "react-native";',
+    "animates after the keyboard",
+  ],
   "mobile/src/ui/button.tsx": [
     'export { Button } from "@quintal/ui/shadcn/button";',
     "Use the phone parts from @quintal/ui/mobile",

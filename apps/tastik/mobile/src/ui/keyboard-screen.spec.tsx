@@ -44,11 +44,11 @@ describe("keyboard on the phone", () => {
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", "0");
   });
 
-  test("Android keeps padding the list above the keyboard with no offset", async () => {
+  test("under Android's opaque bar, the quick-add bar rises by the header's height above the keyboard", async () => {
     setPlatform("android");
     showList(header);
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "true");
-    await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", "0");
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", String(header));
   });
 
   test("on the iPhone a form's scroll view makes room for the keyboard itself, also inside a sheet", async () => {

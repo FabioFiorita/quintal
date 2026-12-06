@@ -121,8 +121,12 @@ describe("keyboard offset", () => {
     expect(keyboardOffset({ device: iPhone, headerHeight: 98 })).toBe(0);
   });
 
-  test("is zero on Android and on screens without a header", () => {
-    expect(keyboardOffset({ device: android, headerHeight: 64 })).toBe(0);
+  test("is the header height under Android's opaque bar, since the window no longer shrinks for the keyboard", () => {
+    expect(keyboardOffset({ device: android, headerHeight: 64 })).toBe(64);
+  });
+
+  test("is zero on screens without a header", () => {
     expect(keyboardOffset({ device: olderIPhone, headerHeight: undefined })).toBe(0);
+    expect(keyboardOffset({ device: android, headerHeight: undefined })).toBe(0);
   });
 });

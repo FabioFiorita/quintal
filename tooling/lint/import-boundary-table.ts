@@ -334,6 +334,14 @@ export const importBoundaries: readonly Boundary[] = [
       "Only packages/ui/src/mobile/keyboard-screen.tsx imports react-native-keyboard-controller, so every screen in both phone apps moves with the keyboard the same way, frame by frame on the UI thread. Wrap the screen in KeyboardScreen or FormScreen, or put the fields in a Sheet, from @quintal/ui/mobile. AppRoot already supplies the keyboard provider.",
   },
   {
+    files: "**/*",
+    mode: "deny",
+    modules: /^react-native$/,
+    names: ["KeyboardAvoidingView"],
+    message:
+      "React Native's KeyboardAvoidingView animates after the keyboard, so the iPhone keyboard outran the quick-add bar. Wrap the screen in KeyboardScreen or FormScreen, or put the fields in a Sheet, from @quintal/ui/mobile; they follow the keyboard frame by frame.",
+  },
+  {
     files: app,
     unless: reactHookOwner,
     mode: "deny",
