@@ -20,7 +20,6 @@ export interface ReminderStore {
   coveredDoses(doseIds: string[]): Promise<Set<string>>;
   claim(deliveries: Delivery[], now: string): Promise<Set<string>>;
   disable(deviceIds: string[], now: string): Promise<void>;
-  forgetStopped(accountId: string): Promise<void>;
   forgetDeliveriesBefore(before: string): Promise<void>;
   peopleForDailyNotices(now: string, limit: number): Promise<PersonForDailyNotice[]>;
   setNextDailyNotices(next: { personId: string; at: string }[]): Promise<void>;

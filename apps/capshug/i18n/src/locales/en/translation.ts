@@ -526,8 +526,6 @@ export default {
   "reminders.lowStockMany": "Running low on medication",
   "reminders.courseEnd": "{{name}} ends tomorrow",
   "reminders.courseEndBody": "Tomorrow is the last day of this course.",
-  "reminders.stopped": "Reminders stopped",
-  "reminders.stoppedBody": "Your subscription ended. Subscribe again to get your reminders back.",
   "reminders.channel": "Reminders",
   "reminders.take": "Mark as taken",
   "reminders.snooze5": "Snooze 5 min",
@@ -555,6 +553,9 @@ export default {
     "Capshug doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
   "paywall.subscribe": "Subscribe",
   "paywall.required": "Subscribe to make changes.",
+  "paywall.ended": "Your subscription ended",
+  "paywall.endedBody":
+    "Reminders keep coming. Subscribe again to mark doses as taken or change your medicines.",
   "subscription.checkFailed": "Capshug couldn't check your subscription just now. Try again.",
   "subscription.manage": "Manage subscription",
   "subscription.renews": "Your subscription renews on {{date}}.",

@@ -537,9 +537,6 @@ export default {
   "reminders.lowStockMany": "Seus remédios estão acabando",
   "reminders.courseEnd": "{{name}} termina amanhã",
   "reminders.courseEndBody": "Amanhã é o último dia deste tratamento.",
-  "reminders.stopped": "Lembretes parados",
-  "reminders.stoppedBody":
-    "Sua assinatura terminou. Assine de novo para voltar a receber os lembretes.",
   "reminders.channel": "Lembretes",
   "reminders.take": "Marcar como tomado",
   "reminders.snooze5": "Adiar 5 min",
@@ -567,6 +564,9 @@ export default {
     "O Capshug ainda não encontrou uma assinatura nesta conta. Se você acabou de assinar, verifique de novo daqui a pouco.",
   "paywall.subscribe": "Assinar",
   "paywall.required": "Assine para fazer alterações.",
+  "paywall.ended": "Sua assinatura terminou",
+  "paywall.endedBody":
+    "Os lembretes continuam chegando. Assine de novo para marcar doses como tomadas ou mudar seus remédios.",
   "subscription.checkFailed":
     "O Capshug não conseguiu verificar sua assinatura agora. Tente de novo.",
   "subscription.manage": "Gerenciar assinatura",

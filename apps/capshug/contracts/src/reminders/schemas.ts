@@ -76,7 +76,6 @@ export const pushKinds = [
   "doses_resolved",
   "low_stock",
   "course_end",
-  "reminders_stopped",
 ] as const;
 
 export type PushKind = (typeof pushKinds)[number];
@@ -90,7 +89,6 @@ export const pushDataSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("doses_resolved"), doseIds: z.array(z.uuid()).min(1) }),
   z.object({ kind: z.literal("low_stock"), medicineIds: z.array(z.uuid()).min(1) }),
   z.object({ kind: z.literal("course_end"), medicineId: z.uuid() }),
-  z.object({ kind: z.literal("reminders_stopped") }),
 ]);
 
 export const reminderPreferencesSchema = z.object({

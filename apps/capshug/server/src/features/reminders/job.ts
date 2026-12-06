@@ -5,7 +5,7 @@ import type { PushMessage } from "../../integrations/push/messages.ts";
 import type { DoseStore } from "../doses/domain.ts";
 import { dosesSince, medicineOf, type MedicineStore } from "../medicines/domain.ts";
 import type { PersonForDailyNotice, ReminderStore } from "./domain.ts";
-import { courseEndNotice, doseNotice, lowStockNotice, stoppedNotice } from "./messages.ts";
+import { courseEndNotice, doseNotice, lowStockNotice } from "./messages.ts";
 import { sendPushes, type PushContext } from "./push.ts";
 import {
   blankReminderValues,
@@ -58,28 +58,6 @@ async function claimAndSend(context: ReminderJobContext, outgoing: Outgoing[], n
   );
 }
 
-function stopped(accountId: string, devices: ReminderDevice[]): Outgoing[] {
-  return devices.map((device) => ({
-    deviceId: device.id,
-    accountId,
-    kind: "reminders_stopped",
-    key: "reminders_stopped",
-    message: stoppedNotice(translate(device), device),
-  }));
-}
-
-async function remindersOn(
-  context: ReminderJobContext,
-  accountId: string,
-  devices: ReminderDevice[],
-) {
-  if (await confirmedLapsed(context.subscriptions, accountId)) {
-    return { on: false, outgoing: stopped(accountId, devices) };
-  }
-  await context.reminders.forgetStopped(accountId);
-  return { on: true, outgoing: [] };
-}
-
 async function groupNotices(
   context: ReminderJobContext,
   group: NoticeGroup,
@@ -104,10 +82,7 @@ async function accountNotices(
   devices: ReminderDevice[],
   covered: Set<string>,
 ): Promise<Outgoing[]> {
-  const [first] = groups;
-  if (!first || devices.length === 0) return [];
-  const { on, outgoing } = await remindersOn(context, first.accountId, devices);
-  if (!on) return outgoing;
+  if (devices.length === 0) return [];
   const messages: Outgoing[] = [];
   for (const group of groups) {
     const notices = await groupNotices(context, group, covered);

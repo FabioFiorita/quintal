@@ -85,15 +85,3 @@ export function courseEndNotice(
     data: { kind: "course_end", medicineId: medicine.id },
   };
 }
-
-export function stoppedNotice(t: Translate, device: ReminderDevice): PushMessage {
-  return {
-    kind: "alert",
-    token: device.pushToken,
-    title: t("reminders.stopped"),
-    body: t("reminders.stoppedBody"),
-    level: "time-sensitive",
-    category: null,
-    data: { kind: "reminders_stopped" },
-  };
-}

@@ -71,7 +71,8 @@ export function useTestScreen() {
     const purchases = createLocalPurchases({ locale, onBought: client.subscribe });
     const firstRun = createLocalFirstRun({ onboarded, aiNoticeSeen });
     const notifications = createLocalNotifications(notificationOptions);
-    const reporting = createLocalErrorReporting(errorContextSchema).reporting;
+    const errorReporting = createLocalErrorReporting(errorContextSchema);
+    const reporting = errorReporting.reporting;
     const queryClient = createAppQueryClient(client);
     const storeReview = createLocalStoreReview();
     const clock = { today: new Date() };
@@ -125,6 +126,7 @@ export function useTestScreen() {
       purchases,
       firstRun,
       notifications,
+      reported: errorReporting.read,
       review: {
         clock,
         requests: storeReview.requests,
