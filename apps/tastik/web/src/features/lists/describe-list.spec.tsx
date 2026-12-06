@@ -79,6 +79,27 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Kitchen");
   });
 
+  test("holds the description and the Create button while Tastik makes the list, and makes it once", async () => {
+    let release: () => void = () => undefined;
+    const client = open("/", {
+      before: (local) => {
+        local.ai.answer(beachWeekend);
+        release = local.holdNext("describeList");
+      },
+    });
+    await describeList("Packing for a beach weekend");
+    const create = page.getByRole("button", { name: "Create", exact: true });
+    await expect.element(create).toBeDisabled();
+    await expect.element(create).toHaveAttribute("aria-busy", "true");
+    await expect
+      .element(page.getByRole("textbox", { name: "Description" }))
+      .toHaveAttribute("readonly");
+    page.getByRole("textbox", { name: "Description" }).element().closest("form")?.requestSubmit();
+    release();
+    await expect.element(heading()).toHaveTextContent("Beach weekend");
+    expect(await client.listLists()).toHaveLength(1);
+  });
+
   test("speaks Brazilian Portuguese", async () => {
     open("/", { locale: "pt-BR" });
     await describeList("Mala para a praia", portuguese);

@@ -55,6 +55,10 @@ const rejected = {
     'const format = new Intl.NumberFormat("pt-BR");\nexport const Count = ({ value }: { value: number }) => <>{format["formatToParts"](value).length}</>;',
     "Hermes on iPhone",
   ],
+  "web/src/features/notes/rename.tsx": [
+    'import { useState } from "react";\nexport const Rename = () => { const [name, setName] = useState(""); return <form onSubmit={() => setName("")}><input value={name} /></form>; };',
+    "@tanstack/react-form",
+  ],
 } satisfies Record<string, [string, string]>;
 
 test("product lint rejects prose, ad hoc scheduling and unguarded cache writes", () => {
@@ -94,6 +98,9 @@ test("product lint preserves tooling, compiler directives, local timer-shaped AP
       'export const amount = (value: number) => new Intl.NumberFormat("en").format(value).replace("-", "−");',
     "server/src/features/occurrences.pure.ts":
       'export const hour = (instant: Date) => new Intl.DateTimeFormat("en", { hour: "numeric" }).formatToParts(instant);',
+    "web/src/features/notes/rename.tsx":
+      'import { useForm } from "@tanstack/react-form";\nexport const Rename = () => { const form = useForm({ defaultValues: { name: "" } }); return <form onSubmit={() => void form.handleSubmit()} />; };',
+    "web/src/features/notes/rename.spec.tsx": "export const Plain = () => <form />;",
     "client/src/features/account/testing.ts":
       'import type { QueryClient } from "@tanstack/react-query";\nexport const signedIn = (queryClient: QueryClient) => queryClient.setQueryData(["example", "session"], null);',
   });

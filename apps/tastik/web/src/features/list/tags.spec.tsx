@@ -83,6 +83,32 @@ describe.each([1280, 320])("tags at %i pixels", (width) => {
     expect((await detail()).items.map((item) => item.tagId)).toEqual([null]);
   });
 
+  test("refuses a blank tag name, then renames once it is typed", async () => {
+    const { detail } = await openList([{ name: "Chores", kind: "simple", items: [] }]);
+    await fromListMenu("More actions", "Manage tags");
+    await dialog().getByRole("button", { name: "Add tag" }).click();
+    await expect
+      .element(dialog().getByRole("alert"))
+      .toHaveTextContent("Give it a name, up to 120 characters.");
+    await dialog().getByRole("textbox", { name: "New tag" }).fill("Home");
+    await expect.element(dialog().getByRole("alert")).not.toBeInTheDocument();
+    await dialog().getByRole("button", { name: "Add tag" }).click();
+    await expect.element(dialog().getByRole("textbox", { name: "New tag" })).toHaveValue("");
+    await dialog().getByRole("button", { name: "Rename Home" }).click();
+    await dialog().getByRole("textbox", { name: "Tag name" }).fill(" ");
+    await dialog().getByRole("button", { name: "Save" }).click();
+    await expect
+      .element(dialog().getByRole("alert"))
+      .toHaveTextContent("Give it a name, up to 120 characters.");
+    await expect
+      .element(dialog().getByRole("textbox", { name: "Tag name" }))
+      .toHaveAttribute("aria-invalid", "true");
+    await dialog().getByRole("textbox", { name: "Tag name" }).fill(" House ");
+    await expect.element(dialog().getByRole("alert")).not.toBeInTheDocument();
+    await dialog().getByRole("button", { name: "Save" }).click();
+    await expect.poll(async () => (await detail()).tags.map((tag) => tag.name)).toEqual(["House"]);
+  });
+
   test("groups rows by tag name with untagged items last", async () => {
     await openList(
       [

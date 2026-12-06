@@ -125,6 +125,57 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
     await expect.element(note).not.toBeInTheDocument();
   });
 
+  test("refuses a blank name until it is typed again, then saves it trimmed", async () => {
+    const { items } = await openList([
+      { name: "Chores", kind: "simple", items: [{ name: "Dishes" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Dishes" }).click();
+    await field("Item name").fill("  ");
+    await save();
+    await expect
+      .element(dialog().getByRole("alert"))
+      .toHaveTextContent("Give it a name, up to 120 characters.");
+    await expect.element(field("Item name")).toHaveAttribute("aria-invalid", "true");
+    await field("Item name").fill("  Wash   dishes ");
+    await expect.element(dialog().getByRole("alert")).not.toBeInTheDocument();
+    await save();
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await expect.poll(items).toMatchObject([{ name: "Wash dishes" }]);
+  });
+
+  test("forgets a refused step once the item becomes simple, and saves", async () => {
+    const { items } = await openList([
+      { name: "Moving", kind: "multi", items: [{ name: "Boxes", kind: "stepper" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Boxes" }).click();
+    await dialog().getByRole("textbox", { name: "Step" }).fill("0");
+    await save();
+    await expect.element(dialog().getByRole("alert")).toHaveTextContent("Enter a number.");
+    await dialog().getByRole("radio", { name: "Simple" }).click();
+    await expect.element(dialog().getByRole("alert")).not.toBeInTheDocument();
+    await save();
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await expect.poll(items).toMatchObject([{ kind: "simple" }]);
+  });
+
+  test("shows the next item's details, without the last one's reason, after switching items", async () => {
+    await openList([
+      { name: "Chores", kind: "simple", items: [{ name: "Dishes" }, { name: "Laundry" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Dishes" }).click();
+    await field("Item name").fill("");
+    await field("Link").fill("ftp://x");
+    await save();
+    await expect.element(field("Link")).toHaveAttribute("aria-invalid", "true");
+    await dialog().getByRole("button", { name: "Cancel" }).click();
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Edit Laundry" }).click();
+    await expect.element(field("Item name")).toHaveValue("Laundry");
+    await expect.element(field("Link")).toHaveValue("");
+    await expect.element(field("Link")).not.toHaveAttribute("aria-invalid");
+    await expect.element(dialog().getByRole("alert")).not.toBeInTheDocument();
+  });
+
   test("keeps the editor open and empty with Create another", async () => {
     const { items } = await openList([{ name: "Packing", kind: "simple" }]);
     await page.getByRole("textbox", { name: "New item" }).click();
