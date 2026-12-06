@@ -2,7 +2,7 @@ import { translator } from "@capshug/i18n";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import TermsRoute from "../../app/terms.tsx";
+import TermsRoute from "../../app/account/terms.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const mentions = {
@@ -45,6 +45,6 @@ describe.each(["en", "pt-BR"] as const)("Capshug's terms of use (%s)", (locale) 
   test("SET-6: opens the Privacy Policy", async () => {
     await show(<TermsRoute />, { locale });
     await page.getByRole("link", { name: t("privacy.title") }).click();
-    expect(routerNavigations()).toEqual(["/privacy"]);
+    expect(routerNavigations()).toEqual(["/account/privacy"]);
   });
 });

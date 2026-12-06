@@ -95,6 +95,57 @@ test("refuses the production channel unless the owner approved this update", () 
   ]);
 });
 
+const production = {
+  ...parseOtaArgs(["--app", "tastik", "--channel", "production"]),
+  ownerApprovedProduction: true,
+};
+const productionEnv = {
+  EXPO_PUBLIC_TASTIK_INTEGRATIONS: "posthog",
+  EXPO_PUBLIC_TASTIK_SERVER: "https://tastik.invalid",
+  EXPO_PUBLIC_POSTHOG_KEY: "phc_live",
+  EXPO_PUBLIC_REVENUECAT_KEY: "appl_live",
+};
+const withProduction = (env: Record<string, string>): EasJson => ({
+  build: { production: { channel: "production", env } },
+});
+
+test("passes a production profile with PostHog and RevenueCat's app key", () => {
+  expect(updateEnv(production, withProduction(productionEnv), {}).problems).toEqual([]);
+});
+
+test("refuses a production profile that sells through RevenueCat's Test Store", () => {
+  const testStore = withProduction({
+    ...productionEnv,
+    EXPO_PUBLIC_REVENUECAT_KEY: "test_key",
+    EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE: "true",
+  });
+  expect(updateEnv(production, testStore, {}).problems).toEqual([
+    expect.stringContaining("sets EXPO_PUBLIC_REVENUECAT_KEY to a Test Store key"),
+    expect.stringContaining("carries EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE"),
+  ]);
+  expect(
+    updateEnv(production, withProduction(productionEnv), {
+      EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE: "true",
+    }).problems,
+  ).toEqual([expect.stringContaining("carries EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE")]);
+});
+
+test("refuses a production profile without PostHog", () => {
+  const { EXPO_PUBLIC_POSTHOG_KEY: _, ...withoutKey } = productionEnv;
+  expect(
+    updateEnv(
+      production,
+      withProduction({ ...withoutKey, EXPO_PUBLIC_TASTIK_INTEGRATIONS: "development" }),
+      {},
+    ).problems,
+  ).toEqual([
+    "The production profile in apps/tastik/mobile/eas.json doesn't set EXPO_PUBLIC_POSTHOG_KEY.",
+    expect.stringContaining(
+      "The production profile sets EXPO_PUBLIC_TASTIK_INTEGRATIONS=development; set it to posthog.",
+    ),
+  ]);
+});
+
 test("names a fingerprint that no build on the channel was made from", () => {
   expect(fingerprintProblem(preview, "abc", [{ runtime: { version: "abc" } }])).toBeUndefined();
   expect(fingerprintProblem(preview, "abc", [{ runtime: { version: "old" } }])).toContain(
@@ -151,10 +202,18 @@ test("publishes nothing when the fingerprint moved, unless told to skip the chec
   expect(skipped.calls.map(({ args }) => args[0])).toEqual(["update"]);
 });
 
-test("both phone apps' preview profiles pass", () => {
+test("both phone apps' preview and production profiles pass", () => {
   for (const app of ["tastik", "capshug"] as const) {
-    const options = parseOtaArgs(["--app", app, "--channel", "preview"]);
     const real = readEasJson(new URL(`../../apps/${app}/mobile/`, import.meta.url));
-    expect(updateEnv(options, real, {}).problems).toEqual([]);
+    const preview = parseOtaArgs(["--app", app, "--channel", "preview"]);
+    expect(updateEnv(preview, real, {}).problems).toEqual([]);
+    const production = parseOtaArgs([
+      "--app",
+      app,
+      "--channel",
+      "production",
+      "--owner-approved-production",
+    ]);
+    expect(updateEnv(production, real, {}).problems).toEqual([]);
   }
 });

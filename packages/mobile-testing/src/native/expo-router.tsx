@@ -64,6 +64,7 @@ interface RouterHistory {
   canGoBack: boolean;
   pathname: string;
   headerBack?: boolean;
+  params?: Record<string, string>;
 }
 
 let history: RouterHistory = { canGoBack: false, pathname: "/" };
@@ -83,6 +84,10 @@ export function setRouterHistory(next: Partial<RouterHistory>) {
 
 export function usePathname() {
   return history.pathname;
+}
+
+export function useLocalSearchParams() {
+  return history.params ?? {};
 }
 
 export const router = {

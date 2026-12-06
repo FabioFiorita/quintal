@@ -44,6 +44,20 @@ const keyboards = {
   },
 } as const satisfies Record<string, TextInputProps>;
 
+const lineStyles = {
+  one: { multiline: false, shape: "rounded-4xl" },
+  wrap: { multiline: true, shape: "rounded-4xl py-3" },
+  paragraph: { multiline: true, shape: "min-h-24 rounded-2xl py-3" },
+} as const;
+
+type Lines = keyof typeof lineStyles;
+
+function returnKey(lines: Lines, onSubmit: (() => void) | undefined) {
+  if (lines === "paragraph")
+    return { submitBehavior: "newline", returnKeyType: "default" } as const;
+  return { submitBehavior: onSubmit ? "submit" : "blurAndSubmit", returnKeyType: "done" } as const;
+}
+
 export function TextField({
   label,
   value,
@@ -54,7 +68,7 @@ export function TextField({
   keyboard = "default",
   autoFocus = false,
   hideLabel = false,
-  multiline = false,
+  lines = "one",
   trailing,
 }: {
   label: string;
@@ -66,7 +80,7 @@ export function TextField({
   keyboard?: keyof typeof keyboards;
   autoFocus?: boolean;
   hideLabel?: boolean;
-  multiline?: boolean;
+  lines?: Lines;
   trailing?: ReactNode;
 }) {
   const quiet = useCSSVariable("--color-muted-foreground");
@@ -81,12 +95,11 @@ export function TextField({
           placeholder={placeholder}
           placeholderTextColor={typeof quiet === "string" ? quiet : undefined}
           onSubmitEditing={onSubmit}
-          submitBehavior={onSubmit ? "submit" : "blurAndSubmit"}
-          returnKeyType={onSubmit ? "done" : "default"}
+          {...returnKey(lines, onSubmit)}
           {...keyboards[keyboard]}
           autoFocus={autoFocus}
-          multiline={multiline}
-          className={`min-h-12 border ${multiline ? "min-h-24 rounded-2xl py-3" : "rounded-4xl"} bg-input/30 pl-4 ${trailing ? "pr-12" : "pr-4"} font-sans text-[17px] text-foreground ${error ? "border-destructive" : "border-input"}`}
+          multiline={lineStyles[lines].multiline}
+          className={`min-h-12 border ${lineStyles[lines].shape} bg-input/30 pl-4 ${trailing ? "pr-12" : "pr-4"} font-sans text-[17px] text-foreground ${error ? "border-destructive" : "border-input"}`}
         />
         {trailing ? <View className="absolute right-1 flex-row">{trailing}</View> : null}
       </View>

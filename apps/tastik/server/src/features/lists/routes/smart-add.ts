@@ -5,7 +5,7 @@ import { aiFailedCode } from "@quintal/ai/contracts";
 import { AiError, generateForAccount } from "@quintal/ai/server";
 import { requireSubscription, subscriptionsContext } from "@quintal/subscriptions/server";
 import { smartAddRequest } from "../ai.ts";
-import { addItems, listWithRoomForItems } from "../domain.ts";
+import { addItems, listWithRoomForItems, tagIdNamed } from "../domain.ts";
 import {
   aiContext,
   aiErrorResponses,
@@ -40,11 +40,11 @@ export const smartAddRoute = listRoutes().openapi(route, async (context) => {
   const { note } = context.req.valid("json");
   const lists = await listChangeContext(context, listId);
   await requireSubscription(subscriptionsContext(context.env), lists.accountId);
-  const list = await listWithRoomForItems(lists, listId);
+  const { list, tags } = await listWithRoomForItems(lists, listId);
   const answer = await generateForAccount(
     aiContext(context),
     lists.accountId,
-    smartAddRequest(list, note),
+    smartAddRequest(list, tags, note),
   ).catch((error: unknown) => {
     if (error instanceof AiError && error.code === aiFailedCode) return undefined;
     throw error;
@@ -53,7 +53,7 @@ export const smartAddRoute = listRoutes().openapi(route, async (context) => {
     lists,
     listId,
     answer
-      ? answer.items.map((draft) => itemFromDraft(list.kind, draft))
+      ? answer.items.map((draft) => itemFromDraft(list.kind, draft, tagIdNamed(tags)))
       : [noteAsItem(list.kind, note)],
   );
   return context.json({ items, fallback: answer === undefined }, 201);

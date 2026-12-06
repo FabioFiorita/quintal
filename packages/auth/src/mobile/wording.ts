@@ -6,14 +6,12 @@ import type {
 
 export type AccountScreenKey =
   | "account.cancel"
-  | "account.close"
   | "account.security"
   | "account.signedInAs"
   | "account.signOut"
   | "deleteAccount.action"
   | "deleteAccount.confirm"
   | "deleteAccount.detail"
-  | "forgot.back"
   | "forgot.lead"
   | "forgot.sent"
   | "forgot.submit"

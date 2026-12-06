@@ -57,13 +57,7 @@ function EditListForm({ list }: { list: ListDetail }) {
 
   return (
     <FormScreen>
-      <TextField
-        label={t("lists.name")}
-        value={name}
-        onChange={setName}
-        onSubmit={save}
-        error={nameProblem}
-      />
+      <TextField label={t("lists.name")} value={name} onChange={setName} error={nameProblem} />
       <Text variant="label">{t("try.kinds")}</Text>
       <Choice
         label={t("try.kinds")}

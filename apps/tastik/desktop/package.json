@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "package": "VITE_REVENUECAT_KEY=test_XBakuIvlETSdgBuLJmKPMcWLUkQ node scripts/package.ts",
-    "package:production": "VITE_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS VITE_REVENUECAT_KEY=test_XBakuIvlETSdgBuLJmKPMcWLUkQ node scripts/package.ts --server production",
+    "package:production": "VITE_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS VITE_REVENUECAT_KEY=rcb_uTYNvzqOybPSuJjIzyEItwiLMKsZ node scripts/package.ts --server production",
     "typecheck": "tsc",
     "test": "vitest run"
   },

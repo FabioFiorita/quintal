@@ -7,6 +7,8 @@ describe("the site's addresses", () => {
     expect(sitePath("pt-BR", "privacy")).toBe("/pt-BR/privacy");
     expect(sitePath("en", "home")).toBe("/");
     expect(sitePath("pt-BR", "home")).toBe("/pt-BR");
+    expect(sitePath("en", "assistants")).toBe("/assistants");
+    expect(sitePath("pt-BR", "assistants")).toBe("/pt-BR/assistants");
   });
 
   it("link the footer to the pages in the reader's language", () => {
@@ -14,7 +16,7 @@ describe("the site's addresses", () => {
       { label: "nav.privacy", path: "/pt-BR/privacy" },
       { label: "nav.terms", path: "/pt-BR/terms" },
       { label: "nav.support", path: "/pt-BR/support" },
-      { label: "footer.assistants", path: "/llms.txt" },
+      { label: "footer.assistants", path: "/pt-BR/assistants" },
     ]);
   });
 });

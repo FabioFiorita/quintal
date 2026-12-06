@@ -3,7 +3,7 @@ import { DevSettings } from "react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
-import AccountRoute from "../../app/account.tsx";
+import AccountRoute from "../../app/account/index.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;

@@ -103,7 +103,7 @@ export function AddItem({
 
   function openDetails() {
     dictation.cancel();
-    router.push({
+    router.navigate({
       pathname: "/lists/[listId]/new-item",
       params: { listId, name, ...(tagId === undefined ? {} : { tagId }) },
     });
