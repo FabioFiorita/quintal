@@ -34,7 +34,7 @@ export function SwatchPicker<Value extends string>({
               accessibilityLabel={optionLabel(option)}
               accessibilityState={{ selected }}
               onPress={() => onChange(option)}
-              className={`size-12 items-center justify-center rounded-2xl border-2 ${selected ? "border-primary" : "border-transparent active:bg-muted"}`}
+              className={`size-12 items-center justify-center rounded-2xl border-2 ${selected ? "border-selected" : "border-transparent active:bg-muted"}`}
             >
               {children(option)}
             </Pressable>

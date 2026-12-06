@@ -50,7 +50,7 @@ export type IconName = keyof typeof icons;
 const tones = {
   text: "accent-foreground",
   quiet: "accent-muted-foreground",
-  brand: "accent-primary",
+  brand: "accent-selected",
   onTick: "accent-primary-foreground",
   onAction: "accent-primary-foreground",
 } as const;

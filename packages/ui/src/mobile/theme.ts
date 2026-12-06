@@ -4,6 +4,7 @@ export const themeTokens = [
   "--color-card",
   "--color-primary",
   "--color-primary-foreground",
+  "--color-selected",
   "--color-muted",
   "--color-muted-foreground",
   "--color-destructive",
