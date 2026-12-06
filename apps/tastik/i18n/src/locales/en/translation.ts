@@ -114,7 +114,8 @@ export default {
   "guide.signIn":
     "When your assistant asks, sign in to Tastik, pick what it can do and choose Allow. Then ask it something, like “Add milk and eggs to my groceries list.”",
   "guide.disconnect": "Disconnect an assistant",
-  "guide.disconnectHow": "In Tastik, open Account and choose Disconnect next to the assistant.",
+  "guide.disconnectHow":
+    "In Tastik, open Account, then Assistants, and choose Disconnect next to the assistant.",
   "guide.summary": "A plain-text summary of Tastik for AI tools",
   "legal.updated": "Last updated {{date}}",
   "privacy.title": "Privacy",

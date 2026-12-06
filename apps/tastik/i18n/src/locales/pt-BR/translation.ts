@@ -120,7 +120,8 @@ export default {
   "guide.signIn":
     "Quando o assistente pedir, entre no Tastik, decida o que ele pode fazer e escolha Permitir. Depois peça algo, como “Coloca leite e ovos na lista do mercado.”",
   "guide.disconnect": "Desconectar um assistente",
-  "guide.disconnectHow": "No Tastik, abra Conta e escolha Desconectar ao lado do assistente.",
+  "guide.disconnectHow":
+    "No Tastik, abra Conta, depois Assistentes, e escolha Desconectar ao lado do assistente.",
   "guide.summary": "Um resumo do Tastik em texto simples para ferramentas de IA",
   "legal.updated": "Atualizado em {{date}}",
   "privacy.title": "Privacidade",
