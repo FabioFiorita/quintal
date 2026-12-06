@@ -1,5 +1,5 @@
 import type { createLocalTastikClient, ListSeed } from "@tastik/client/local";
-import type { ItemDraft } from "@tastik/contracts";
+import type { ItemDraft, SmartAddDraft } from "@tastik/contracts";
 import { translator, type Locale } from "@tastik/i18n";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -9,6 +9,10 @@ type LocalClient = ReturnType<typeof createLocalTastikClient>;
 
 function draft(name: string): ItemDraft {
   return { name, kind: null, count: null, amount: null, stage: null };
+}
+
+function smartDraft(name: string): SmartAddDraft {
+  return { ...draft(name), notes: null, url: null, tag: null };
 }
 
 const groceries: ListSeed = { name: "Groceries", kind: "simple", items: [{ name: "Bread" }] };
@@ -57,7 +61,7 @@ describe.each([
     const sent: string[] = [];
     const { client, listId } = await openGroceries((local) => {
       countAiRequests(local, sent);
-      local.ai.answer({ items: [draft("Milk")] }, { items: [draft("Eggs")] });
+      local.ai.answer({ items: [smartDraft("Milk")] }, { items: [smartDraft("Eggs")] });
     });
     const names = async () => (await client.getList(listId)).items.map(({ name }) => name);
     await quickAdd().fill("milk");
