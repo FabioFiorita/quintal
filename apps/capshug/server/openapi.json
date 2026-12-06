@@ -2033,6 +2033,184 @@
         }
       }
     },
+    "/api/catalog/medicines": {
+      "get": {
+        "description": "Suggests medicine names from Brazil's Anvisa catalog while a name is typed, each with its active ingredient and catalog code. Works without a subscription.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "What has been typed of the medicine's name so far. Case, accents and extra spaces don't matter, and fewer than two letters suggest nothing."
+            },
+            "required": true,
+            "description": "What has been typed of the medicine's name so far. Case, accents and extra spaces don't matter, and fewer than two letters suggest nothing.",
+            "name": "name",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to six registered medicines whose names, or words in them, start with what was typed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "medicines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "activeIngredient": {
+                            "type": ["string", "null"],
+                            "minLength": 1,
+                            "maxLength": 120
+                          },
+                          "catalogCode": {
+                            "type": "string",
+                            "maxLength": 64
+                          }
+                        },
+                        "required": ["name", "activeIngredient", "catalogCode"]
+                      }
+                    }
+                  },
+                  "required": ["medicines"],
+                  "description": "Registered medicines in Brazil's Anvisa catalog whose names start with what was typed, then those holding a word that starts with each typed word, one per name, each group in alphabetical order. Empty when none match or the catalog can't be reached."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, a schedule can't be followed (its stable code says why), a dose can't take the asked status, or the first medicine needs the time zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/medicines/{medicineId}/activity": {
       "get": {
         "description": "The medicine's latest doses and refills, for any medicine of the account, archived ones included. Works without a subscription.",

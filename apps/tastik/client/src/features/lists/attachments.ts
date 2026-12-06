@@ -81,34 +81,41 @@ function attachProblemCode(error: unknown): AttachProblemCode | null {
   return "failed";
 }
 
-export function useAttachFiles(listId: string, itemId: string) {
+export function attachmentTooLarge(file: Blob) {
+  return file.size > limits.attachmentBytes;
+}
+
+export function useAttachFiles(listId: string) {
   const addition = useAddAttachment();
   const newId = useNewId();
   const [adding, setAdding] = useState<readonly { id: string; name: string }[]>([]);
   const [problems, setProblems] = useState<readonly AttachProblem[]>([]);
 
-  async function attachOne({ name: given, file }: FileToAttach) {
-    const name = given.trim() === "" ? "file" : given;
-    if (file.size > limits.attachmentBytes) {
+  async function attachOne(itemId: string, picked: FileToAttach) {
+    const name = picked.name.trim() === "" ? "file" : picked.name;
+    if (attachmentTooLarge(picked.file)) {
       setProblems((current) => [...current, { name, code: "too_large" }]);
-      return;
+      return true;
     }
     const id = newId();
     setAdding((current) => [...current, { id, name }]);
-    const failure = await addition
-      .mutateAsync({ listId, itemId, attachment: { id, name, file } })
+    const outcome = await addition
+      .mutateAsync({ listId, itemId, attachment: { id, name, file: picked.file } })
       .then(
-        () => null,
+        () => "added" as const,
         (error: unknown) => attachProblemCode(error),
       );
     setAdding((current) => current.filter((entry) => entry.id !== id));
-    if (failure !== null) setProblems((current) => [...current, { name, code: failure }]);
+    if (outcome === "added") return true;
+    if (outcome !== null) setProblems((current) => [...current, { name, code: outcome }]);
+    return false;
   }
 
-  function attach(files: readonly FileToAttach[]) {
-    if (files.length === 0) return;
+  async function attach(itemId: string, files: readonly FileToAttach[]) {
+    if (files.length === 0) return [];
     setProblems([]);
-    for (const file of files) void attachOne(file);
+    const added = await Promise.all(files.map((file) => attachOne(itemId, file)));
+    return files.filter((_, index) => !added[index]);
   }
 
   return { attach, adding, problems };

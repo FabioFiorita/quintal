@@ -4,6 +4,8 @@ import {
   backgroundColors,
   contrastRatio,
   hexColor,
+  launchBackgroundMessage,
+  launchBackgroundProblems,
   mobileTokenMessage,
   mobileTokenProblems,
   mobileTokens,
@@ -212,4 +214,31 @@ test("reports a dark background lifted so far that quiet text stops being readab
       /^--muted-foreground \(dark\) oklch\(0\.714 0\.014 41\.2\) is [\d.]+:1 on --background oklch\(0\.45 0\.004 49\.3\)\.$/,
     ),
   });
+});
+
+test("reads a hex --background as written, so a hex preset gives the same launch colour", () => {
+  const hex = phone.replace("--background: oklch(1 0 0)", "--background: #FBF8FF");
+  expect(backgroundColors(mobileTokens(hex), "theme.css").light).toBe("#fbf8ff");
+});
+
+test("refuses a launch or splash colour that isn't the theme's background", () => {
+  const backgrounds = { light: "#fbf8ff", dark: "#140f21" };
+  const splash = (light: string, dark: string) => [
+    "expo-splash-screen",
+    { backgroundColor: light, dark: { backgroundColor: dark } },
+  ];
+  expect(
+    launchBackgroundProblems(
+      "app.config.ts",
+      { backgroundColor: "#FBF8FF", plugins: ["expo-router", splash("#fbf8ff", "#140f21")] },
+      backgrounds,
+    ),
+  ).toEqual([]);
+  expect(
+    launchBackgroundProblems(
+      "app.config.ts",
+      { backgroundColor: "#fbf8ff", plugins: [splash("#fbf8ff", "#000000")] },
+      backgrounds,
+    ).map(({ message }) => message.replace(` ${launchBackgroundMessage}`, "")),
+  ).toEqual(["the dark splash is #000000, the theme's --background is #140f21."]);
 });

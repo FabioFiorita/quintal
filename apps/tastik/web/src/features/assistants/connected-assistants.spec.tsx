@@ -123,8 +123,20 @@ describe.each([1280, 320])("connected assistants in Account at %i pixels", (widt
   });
 
   test.each([
-    { locale: "en", copy: "Copy", copied: "Copied", guide: "For AI assistants" },
-    { locale: "pt-BR", copy: "Copiar", copied: "Copiado", guide: "Para assistentes de IA" },
+    {
+      locale: "en",
+      copy: "Copy",
+      copied: "Copied",
+      guide: "How to connect",
+      guidePage: "https://tastik.fabiofiorita.com/assistants",
+    },
+    {
+      locale: "pt-BR",
+      copy: "Copiar",
+      copied: "Copiado",
+      guide: "Como conectar",
+      guidePage: "https://tastik.fabiofiorita.com/pt-BR/assistants",
+    },
   ] as const)(
     "in $locale, shows the address to add to an assistant, copies it and links the guide",
     async ({ locale, ...words }) => {
@@ -143,7 +155,7 @@ describe.each([1280, 320])("connected assistants in Account at %i pixels", (widt
       expect(button.getBoundingClientRect().width).toBe(before);
       await expect
         .element(page.getByRole("link", { name: words.guide, exact: true }))
-        .toHaveAttribute("href", "https://tastik.fabiofiorita.com/llms.txt");
+        .toHaveAttribute("href", words.guidePage);
       expect(document.documentElement.scrollWidth).toBe(width);
       copied.mockRestore();
     },

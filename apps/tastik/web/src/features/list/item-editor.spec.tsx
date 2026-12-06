@@ -167,7 +167,7 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
     await field("Link").fill("ftp://x");
     await save();
     await expect.element(field("Link")).toHaveAttribute("aria-invalid", "true");
-    await dialog().getByRole("button", { name: "Cancel" }).click();
+    await dialog().getByRole("button", { name: "Close" }).click();
     await expect.element(dialog()).not.toBeInTheDocument();
     await page.getByRole("button", { name: "Edit Laundry" }).click();
     await expect.element(field("Item name")).toHaveValue("Laundry");

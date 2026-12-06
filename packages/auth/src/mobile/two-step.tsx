@@ -1,6 +1,7 @@
-import { Button, LinkRow, Sheet, Text, TextField } from "@quintal/ui/mobile";
+import { Button, FormScreen, Text, TextField } from "@quintal/ui/mobile";
+import { Stack, usePreventRemove } from "expo-router";
 import { useState } from "react";
-import { Linking, View } from "react-native";
+import { Linking } from "react-native";
 import type {
   PasswordCheck,
   Session,
@@ -10,55 +11,48 @@ import type {
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import type { AccountScreenProduct } from "./wording.ts";
 
-type Step = "idle" | "password" | "add" | "backup";
+type Step = "status" | "password" | "add" | "backup";
 
 function authenticatorKey(link: string) {
   return decodeURIComponent(/[?&]secret=([^&]+)/.exec(link)?.[1] ?? "");
 }
 
-export function TwoStepSignIn({
-  product,
-  enabled,
-  setUp,
-  confirm,
-  turnOff,
-}: {
+export interface TwoStepScreenProps {
   product: AccountScreenProduct;
-  enabled: boolean;
-  setUp: AccountMutation<PasswordCheck, TwoFactorSetup>;
-  confirm: AccountMutation<TwoFactorCode, Session>;
-  turnOff: AccountMutation<PasswordCheck>;
-}) {
+  session: Session | null | undefined;
+  setUpTwoFactor: AccountMutation<PasswordCheck, TwoFactorSetup>;
+  confirmTwoFactor: AccountMutation<TwoFactorCode, Session>;
+  turnOffTwoFactor: AccountMutation<PasswordCheck>;
+  onDone: () => void;
+}
+
+export function TwoStepScreen({
+  product,
+  session,
+  setUpTwoFactor,
+  confirmTwoFactor,
+  turnOffTwoFactor,
+  onDone,
+}: TwoStepScreenProps) {
   const t = wordsFor(product);
-  const [open, setOpen] = useState(false);
-  const [step, setStep] = useState<Step>("idle");
+  const enabled = session?.account.twoFactorEnabled ?? false;
+  const [step, setStep] = useState<Step>("status");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [setup, setSetup] = useState<TwoFactorSetup>();
   const [problem, setProblem] = useState<string>();
   const onError = (error: unknown) => setProblem(product.failure(error).message);
-  const busy = setUp.isPending || confirm.isPending || turnOff.isPending;
-
-  function reset() {
-    setStep("idle");
-    setPassword("");
-    setCode("");
-    setSetup(undefined);
-    setProblem(undefined);
-  }
-
-  function close() {
-    if (step !== "backup") reset();
-    setOpen(false);
-  }
+  const busy = setUpTwoFactor.isPending || confirmTwoFactor.isPending || turnOffTwoFactor.isPending;
+  const showingBackupCodes = step === "backup";
+  usePreventRemove(showingBackupCodes, () => undefined);
 
   function submitPassword() {
     setProblem(undefined);
     if (enabled) {
-      turnOff.mutate({ password }, { onSuccess: close, onError });
+      turnOffTwoFactor.mutate({ password }, { onSuccess: onDone, onError });
       return;
     }
-    setUp.mutate(
+    setUpTwoFactor.mutate(
       { password },
       {
         onSuccess: (result) => {
@@ -73,7 +67,7 @@ export function TwoStepSignIn({
 
   function submitCode() {
     setProblem(undefined);
-    confirm.mutate({ code }, { onSuccess: () => setStep("backup"), onError });
+    confirmTwoFactor.mutate({ code }, { onSuccess: () => setStep("backup"), onError });
   }
 
   function steps() {
@@ -88,7 +82,6 @@ export function TwoStepSignIn({
             keyboard="password"
             onSubmit={submitPassword}
             error={problem}
-            autoFocus
           />
           <Button
             label={enabled ? t("twoStep.turnOff") : t("twoStep.continue")}
@@ -133,8 +126,8 @@ export function TwoStepSignIn({
           <Button
             label={t("twoStep.done")}
             onPress={() => {
-              reset();
-              setOpen(false);
+              setStep("status");
+              onDone();
             }}
           />
         </>
@@ -153,15 +146,11 @@ export function TwoStepSignIn({
   }
 
   return (
-    <>
-      <LinkRow
-        label={t("twoStep.title")}
-        value={enabled ? t("twoStep.statusOn") : t("twoStep.statusOff")}
-        onPress={() => setOpen(true)}
+    <FormScreen>
+      <Stack.Screen
+        options={{ title: t("twoStep.title"), headerBackVisible: !showingBackupCodes }}
       />
-      <Sheet open={open} title={t("twoStep.title")} closeLabel={t("account.close")} onClose={close}>
-        <View className="gap-3 px-2">{open ? steps() : null}</View>
-      </Sheet>
-    </>
+      {steps()}
+    </FormScreen>
   );
 }

@@ -1,0 +1,75 @@
+---
+import { CopyField } from "@quintal/ui/web";
+import { translator, type Locale } from "@tastik/i18n";
+import { connectorUrl } from "../site.ts";
+import Layout from "./layout.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translator(locale);
+const access = [
+  { name: t("assistants.scope.read"), detail: t("connect.readDetail") },
+  { name: t("assistants.scope.read write"), detail: t("connect.readWriteDetail") },
+];
+const assistants = [
+  { name: "Claude", how: t("guide.claude") },
+  { name: "ChatGPT", how: t("guide.chatgpt") },
+  { name: t("guide.other"), how: t("guide.otherHow") },
+];
+const heading = "font-heading text-xl font-semibold";
+---
+
+<Layout locale={locale} page="assistants" title={`${t("assistants.connect")} · Tastik`} description={t("guide.description")}>
+  <article class="mx-auto max-w-[44rem] px-[max(5vw,16px)] pt-10 pb-20">
+    <h1 class="text-[clamp(40px,6vw,60px)] leading-[1.04] font-bold tracking-[-0.03em]">
+      {t("assistants.connect")}
+    </h1>
+    <p class="mt-6 text-lg">{t("assistant.lead")}</p>
+    <section class="mt-10" aria-labelledby="address">
+      <h2 id="address" class={heading}>{t("guide.address")}</h2>
+      <div class="mt-4">
+        <CopyField client:load text={connectorUrl} copy={t("assistants.copy")} copied={t("assistants.copied")} />
+      </div>
+    </section>
+    <section class="mt-10" aria-labelledby="access">
+      <h2 id="access" class={heading}>{t("connect.access")}</h2>
+      <dl class="mt-3 grid gap-3">
+        {
+          access.map(({ name, detail }) => (
+            <div>
+              <dt class="font-semibold">{name}</dt>
+              <dd class="text-muted-foreground">{detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="mt-3 text-muted-foreground">{t("connect.readOnlyNow")}</p>
+    </section>
+    <section class="mt-10" aria-labelledby="how">
+      <h2 id="how" class={heading}>{t("assistants.howToConnect")}</h2>
+      {
+        assistants.map(({ name, how }) => (
+          <>
+            <h3 class="mt-6 font-semibold">{name}</h3>
+            <p class="mt-1 text-muted-foreground">{how}</p>
+          </>
+        ))
+      }
+      <p class="mt-6">{t("guide.signIn")}</p>
+    </section>
+    <section class="mt-10" aria-labelledby="disconnect">
+      <h2 id="disconnect" class={heading}>{t("guide.disconnect")}</h2>
+      <p class="mt-3 text-muted-foreground">
+        {`${t("guide.disconnectHow")} ${t("assistants.disconnectDetail")}`}
+      </p>
+    </section>
+    <p class="mt-16 text-sm text-muted-foreground">
+      <a class="underline decoration-foreground/30 underline-offset-4 hover:text-foreground" href="/llms.txt">
+        {t("guide.summary")}
+      </a>
+    </p>
+  </article>
+</Layout>

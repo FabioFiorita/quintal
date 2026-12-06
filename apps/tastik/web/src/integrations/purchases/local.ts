@@ -11,10 +11,10 @@ export function createLocalPurchases({
 }) {
   const bought: { user: PurchasesUserId; planId: string }[] = [];
   let next: PurchaseOutcome | "failed" | undefined;
-  const { yearly, weekly } = pricing(locale);
+  const { yearly, monthly } = pricing(locale);
   const offered: Plan[] = [
     { id: "$rc_annual", period: "yearly", price: yearly, freeTrial: true },
-    { id: "$rc_weekly", period: "weekly", price: weekly, freeTrial: false },
+    { id: "$rc_monthly", period: "monthly", price: monthly, freeTrial: false },
   ];
   const purchases: Purchases = {
     async plans() {

@@ -13,7 +13,7 @@ export function createLocalPurchases({
   onBought?: () => void;
 }) {
   const t = translator(locale);
-  const { yearly, weekly } = pricing(locale);
+  const { yearly, monthly } = pricing(locale);
   const bought: { user: PurchasesUserId; period: PlanChoice["period"] }[] = [];
   let user: PurchasesUserId | undefined;
   let next: LocalOutcome | undefined;
@@ -21,7 +21,7 @@ export function createLocalPurchases({
 
   const plans = [
     { period: "yearly", freeTrial: true, label: t("paywall.yearlyTrial", { price: yearly }) },
-    { period: "weekly", freeTrial: false, label: t("paywall.weekly", { price: weekly }) },
+    { period: "monthly", freeTrial: false, label: t("paywall.monthly", { price: monthly }) },
   ] as const;
 
   function buy(plan: PlanChoice, events: PaywallEvents) {
@@ -68,7 +68,7 @@ export function createLocalPurchases({
   }
 
   const purchases: Purchases = {
-    async identify(account) {
+    async logIn(account) {
       user = account;
     },
     Paywall,

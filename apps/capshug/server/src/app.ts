@@ -7,6 +7,7 @@ import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contrac
 import {
   appleAppSiteAssociationRoute,
   authRoute,
+  resetPasswordRoute,
   type AuthDependencies,
 } from "@quintal/auth/server";
 import {
@@ -15,6 +16,7 @@ import {
   SubscriptionsError,
   subscriptionStatus,
 } from "@quintal/subscriptions/server";
+import { capshugResetPassword } from "./features/accounts/email.ts";
 import { listAchievementsRoute } from "./features/achievements/routes/list-achievements.ts";
 import { deleteDosesRoute } from "./features/doses/routes/delete-doses.ts";
 import { editDoseRoute } from "./features/doses/routes/edit-dose.ts";
@@ -42,6 +44,7 @@ import { recordStockRoute } from "./features/medicines/routes/record-stock.ts";
 import { restoreMedicineRoute } from "./features/medicines/routes/restore-medicine.ts";
 import { resumeMedicineRoute } from "./features/medicines/routes/resume-medicine.ts";
 import { setCourseEndRoute } from "./features/medicines/routes/set-course-end.ts";
+import { suggestCatalogMedicinesRoute } from "./features/medicines/routes/suggest-catalog-medicines.ts";
 import type { MedicinesDependencies } from "./features/medicines/routes/shared.ts";
 import { updateMedicineRoute } from "./features/medicines/routes/update-medicine.ts";
 import { getReminderPreferencesRoute } from "./features/reminders/routes/get-reminder-preferences.ts";
@@ -54,10 +57,9 @@ import { getReportPdfRoute } from "./features/reports/routes/get-report-pdf.ts";
 import { getReportRoute } from "./features/reports/routes/get-report.ts";
 
 export function createApp() {
-  const site = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>().route(
-    "/",
-    appleAppSiteAssociationRoute({ appIds: appleAppIds }),
-  );
+  const site = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>()
+    .route("/", appleAppSiteAssociationRoute({ appIds: appleAppIds }))
+    .route("/", resetPasswordRoute(capshugResetPassword));
   const app = site.basePath("/api");
   app.use(
     cors({
@@ -90,6 +92,7 @@ export function createApp() {
     .route("/", getSubscriptionManagementRoute)
     .route("/", listMedicinesRoute)
     .route("/", readMedicineInfoRoute)
+    .route("/", suggestCatalogMedicinesRoute)
     .route("/", readMedicineActivityRoute)
     .route("/", createMedicineRoute)
     .route("/", draftMedicinesRoute)

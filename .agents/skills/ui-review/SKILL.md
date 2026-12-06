@@ -18,14 +18,11 @@ spacing scale, colours, hover and selected styles), the preset wins, with the to
 product's theme sets (Tastik tightens the corner radii). Say so once in the
 report and don't flag it.
 
-- Never edit `src/ui/shadcn`. A fix to a shared piece (a component in `src/ui`, a token, a
-  string used on several screens) is one change that every screen gets, so check them all.
+- A fix to a shared piece (a component in `src/ui`, a token, a string used on several
+  screens) is one change that every screen gets, so check them all.
 - Copy lives in the product's `i18n` package. Fix it there, in every language, in the
   plain words people use.
-- Lint already refuses dashes, generic labels, AI vocabulary and trailing arrows in
-  translations, arrows at the end of web labels, eyebrow classes, `animate-pulse` outside
-  skeletons, one-sided accent stripes, and custom web animations that ignore reduced
-  motion (`tooling/lint/ui-rules.ts`, `tooling/lint/web-styles.ts`). This pass covers
+- `pnpm lint` (`ui-rules` and `web-styles`) refuses what a rule can see; this pass covers
   what lint can't judge.
 
 ## Procedure
@@ -143,6 +140,18 @@ always renders with fixed text is decoration.
   system's piece; actions in rows are real buttons.
 - **Motion.** Only where it shows a change; closing faster than opening; respects reduced
   motion (the web check enforces the stylesheet rule; check the phone by hand).
+
+## Phone navigation
+
+- **Push or replace.** Going deeper pushes a screen, so back returns; replace only when
+  the previous screen must not come back, such as after signing in.
+- **Presentation is meaning.** Push for a step in the same task, a sheet or modal for a
+  separate task that ends by returning.
+- **Native back.** Keep the platform's back button and swipe back; never a custom one.
+- **Tabs are peers.** Each tab keeps its own stack, and no tab opens another tab's screen.
+- **No modal on a modal.** A step inside a sheet pushes in the sheet's own stack.
+- **One screen per step.** A multi-step flow pushes a screen per step instead of swapping
+  content on one screen, so back and swipe back work.
 
 ## States
 

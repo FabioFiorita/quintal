@@ -55,7 +55,6 @@ function CorrectStockForm({ medicine }: { medicine: Medicine }) {
         onChange={setCount}
         keyboard="decimal"
         error={problem}
-        autoFocus
       />
       {savingProblem ? <Text variant="error">{savingProblem}</Text> : null}
       <Button label={t("correctStock.save")} disabled={recordStock.isPending} onPress={save} />

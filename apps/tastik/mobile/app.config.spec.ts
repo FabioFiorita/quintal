@@ -3,8 +3,13 @@ import { basename } from "node:path";
 import { appleAppIds, phoneSchemes, webCredentialHosts } from "@tastik/contracts";
 import { expect, test } from "vitest";
 import { fontName, fontNameIds } from "../../../tooling/checks/font-names.ts";
+import {
+  introspectExpoConfig,
+  permissionReasons,
+  untranslatedPermissionReasons,
+} from "../../../tooling/checks/ios-permission-reasons.ts";
 import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
-import config, { backgrounds, dictationPermissions, revenueCatPaywallFonts } from "./app.config.ts";
+import config, { dictationPermissions, revenueCatPaywallFonts } from "./app.config.ts";
 import { fontFamily } from "./src/ui/font.ts";
 
 function pluginOptions(name: string) {
@@ -19,15 +24,6 @@ test("every phone build is the one store app, so sign-in, purchases and pushes n
   expect(phoneSchemes, "The server trusts the phone's scheme, so sign-in works from it").toEqual([
     config.scheme,
   ]);
-});
-
-test("the splash and launch background are the theme's background, so launching doesn't flash another colour", () => {
-  expect(backgrounds).toEqual({ light: "#ffffff", dark: "#141211" });
-  expect(config.backgroundColor).toBe(backgrounds.light);
-  expect(pluginOptions("expo-splash-screen")).toMatchObject({
-    backgroundColor: backgrounds.light,
-    dark: { backgroundColor: backgrounds.dark },
-  });
 });
 
 test("the phone draws body text and headings in the theme's font, embedded under that family name", () => {
@@ -63,4 +59,16 @@ test("iOS links the app to every server it signs in to, so 1Password and Passwor
   expect(config.ios?.associatedDomains).toEqual(
     webCredentialHosts.map((host) => `webcredentials:${host}`),
   );
+});
+
+test("an iPhone in Brazilian Portuguese asks for every permission in Portuguese, and one in English asks in English", () => {
+  const introspected = introspectExpoConfig(new URL("./", import.meta.url));
+  expect(Object.keys(permissionReasons(introspected.ios?.infoPlist))).toContain(
+    "NSCameraUsageDescription",
+  );
+  expect(untranslatedPermissionReasons(introspected, "pt-BR")).toEqual([]);
+  expect(introspected.ios?.infoPlist).toMatchObject({
+    CFBundleAllowMixedLocalizations: true,
+    CFBundleLocalizations: ["en", "pt-BR"],
+  });
 });

@@ -10,7 +10,7 @@
     "typecheck": "tsc",
     "test": "vitest run && vitest run -c vitest.browser.config.ts && pnpm release:check",
     "release:check": "node scripts/check-release.ts",
-    "update:preview": "node scripts/update-preview.ts"
+    "update:preview": "node ../../../tooling/release/ota.ts --app tastik --channel preview"
   },
   "dependencies": {
     "@better-auth/expo": "catalog:",

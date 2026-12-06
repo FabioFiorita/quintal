@@ -19,6 +19,10 @@ export const uiMessages = {
     "No accent stripe on one side of a card, row or panel (ui-review, U24): it looks like it means something and encodes nothing, and its straight edge fights the preset's rounded corners. Use the container's own border, a neutral background, or an alert component when it marks a real state.",
   iconButtons:
     "Make an icon-only button with IconButton from @quintal/ui/web, the one way web screens label icon buttons: it names the button for screen readers and shows the same words in a tooltip that never catches the click in WebKit. A Button sized as an icon with a title or an sr-only span, or shadcn's SidebarTrigger with its English name, labels it a second way. Write <IconButton label={...}>, and inside a menu or dialog trigger pass render={<IconButton label={...} />}.",
+  dialogCancel:
+    "A dialog or side panel footer has no Cancel button (ui-review, consistency): the × in its header, Esc and a click outside already close it without saving, so Cancel is a second control for the same thing, and phone sheets close with their × alone. Delete the Cancel button and keep the button that saves. Inline forms and confirmations without a × keep their Cancel outside DialogFooter.",
+  formAutoFocus:
+    "A phone form or sheet opens with no field focused: on iOS the keyboard scrolls the focused field to the top while the sheet is still opening, and the controls above it slide under the translucent header. Remove autoFocus and let people tap the field they want. A search screen whose field is the first thing on screen keeps it.",
   rawColors:
     'Shared phone screens take every color from the product\'s theme tokens, so each product shows the same screen in its own colors. A color written in shared code would show in every product. Use a token class such as text-primary or bg-destructive, or read a token with useCSSVariable("--color-muted-foreground") inside @quintal/ui/mobile.',
 } as const;

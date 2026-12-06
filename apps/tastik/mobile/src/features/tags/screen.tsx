@@ -15,26 +15,18 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { changeProblem, validName } from "../lists/problems.ts";
-import { useAddTag } from "./add-tag.ts";
+import { NewTagRow } from "./new-tag-row.tsx";
 
 export function TagsScreen({ listId }: { listId: string }) {
   const { t } = useLanguage();
   const list = useList(listId);
-  const newTag = useAddTag(listId);
   const [editing, setEditing] = useState<Tag>();
   if (!list.data) return <Loading label={t("tags.title")} />;
   const tags = list.data.tags;
 
   return (
     <FormScreen>
-      <TextField
-        label={t("tags.new")}
-        value={newTag.name}
-        onChange={newTag.setName}
-        onSubmit={() => newTag.add()}
-        error={newTag.problem}
-      />
-      <Button label={t("tags.add")} onPress={() => newTag.add()} disabled={newTag.adding} />
+      <NewTagRow listId={listId} />
       {tags.length === 0 ? (
         <Text variant="quiet">{t("tags.empty")}</Text>
       ) : (

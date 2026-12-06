@@ -1,16 +1,16 @@
 import { translator } from "@capshug/i18n";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import PrivacyRoute from "../../app/privacy.tsx";
+import PrivacyRoute from "../../app/account/privacy.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const mentions = {
   en: {
     server: "stored on Capshug's server at capshug.fabiofiorita.com",
-    ai: "sends that photo or text to its AI provider",
+    ai: "sends that photo or text to Google Gemini, its AI provider",
     photos: "The photo is deleted right after it's read",
     analytics: "through PostHog",
-    noHealthData: "never carry medicine names, doses",
+    noHealthData: "never carry medicine names, amounts",
     lgpd: "LGPD",
     deletion: "choose Delete account in Account",
     contact: "support@capshug.fabiofiorita.com",
@@ -18,10 +18,10 @@ const mentions = {
   },
   "pt-BR": {
     server: "ficam no servidor do Capshug, em capshug.fabiofiorita.com",
-    ai: "envia essa foto ou texto ao provedor de IA",
+    ai: "envia essa foto ou texto ao Google Gemini, seu provedor de IA",
     photos: "A foto é apagada logo depois da leitura",
     analytics: "pelo PostHog",
-    noHealthData: "nunca levam nomes de remédios, doses",
+    noHealthData: "nunca levam nomes de remédios, quantidades",
     lgpd: "LGPD",
     deletion: "escolha Apagar conta em Conta",
     contact: "support@capshug.fabiofiorita.com",

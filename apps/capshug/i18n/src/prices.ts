@@ -1,12 +1,12 @@
 import type { Locale } from "./locales.ts";
 
 export const prices = {
-  en: { currency: "USD", yearly: 39.99, weekly: 1.99 },
-  "pt-BR": { currency: "BRL", yearly: 149.9, weekly: 9.9 },
-} as const satisfies Record<Locale, { currency: string; yearly: number; weekly: number }>;
+  en: { currency: "USD", yearly: 19.99, monthly: 3.99 },
+  "pt-BR": { currency: "BRL", yearly: 79.99, monthly: 19.9 },
+} as const satisfies Record<Locale, { currency: string; yearly: number; monthly: number }>;
 
 export function pricing(locale: Locale) {
-  const { currency, yearly, weekly } = prices[locale];
+  const { currency, yearly, monthly } = prices[locale];
   const money = new Intl.NumberFormat(locale, { style: "currency", currency });
-  return { yearly: money.format(yearly), weekly: money.format(weekly) };
+  return { yearly: money.format(yearly), monthly: money.format(monthly) };
 }

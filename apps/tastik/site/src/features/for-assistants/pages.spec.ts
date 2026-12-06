@@ -25,10 +25,10 @@ describe("the pages for AI assistants", () => {
   });
 
   it("prices each language in its own currency", () => {
-    expect(homeMarkdown("en", site)).toContain("$19.99 a year, first week free.");
-    expect(homeMarkdown("en", site)).toContain("Or $0.99 a week");
-    expect(homeMarkdown("pt-BR", site)).toContain("R$\u00a0129,90 por ano");
-    expect(homeMarkdown("pt-BR", site)).toContain("Ou R$\u00a06,90 por semana");
+    expect(homeMarkdown("en", site)).toContain("$14.99 a year, first week free.");
+    expect(homeMarkdown("en", site)).toContain("Or $2.99 a month. Everything is in both.");
+    expect(homeMarkdown("pt-BR", site)).toContain("R$\u00a059,90 por ano");
+    expect(homeMarkdown("pt-BR", site)).toContain("Ou R$\u00a014,90 por mês");
   });
 
   it("writes amounts and totals the way each language does", () => {
@@ -48,9 +48,12 @@ describe("the pages for AI assistants", () => {
     const text = llmsText(site);
     expect(text).toContain("https://tastik.fabiofiorita.com/index.md");
     expect(text).toContain("https://tastik.fabiofiorita.com/pt-BR.md");
-    expect(text).toContain("$19.99 a year (R$\u00a0129,90 in Brazil)");
+    expect(text).toContain("$14.99 a year (R$\u00a059,90 in Brazil)");
+    expect(text).toContain("$2.99 a month (R$\u00a014,90 in Brazil)");
     expect(text).toContain("https://tastik.fabiofiorita.com/privacy");
     expect(text).toContain("support@tastik.fabiofiorita.com");
+    expect(text).toContain("https://tastik.fabiofiorita.com/assistants");
+    expect(text).toContain("https://tastik.fabiofiorita.com/api/mcp");
   });
 
   it("points crawlers at both languages", () => {
@@ -59,7 +62,7 @@ describe("the pages for AI assistants", () => {
     expect(sitemap).toContain("<loc>https://tastik.fabiofiorita.com/</loc>");
     expect(sitemap).toContain("<loc>https://tastik.fabiofiorita.com/pt-BR</loc>");
     expect(sitemap).toContain('hreflang="pt-BR"');
-    for (const page of ["privacy", "terms", "support"]) {
+    for (const page of ["privacy", "terms", "support", "assistants"]) {
       expect(sitemap).toContain(`<loc>https://tastik.fabiofiorita.com/${page}</loc>`);
       expect(sitemap).toContain(`<loc>https://tastik.fabiofiorita.com/pt-BR/${page}</loc>`);
     }

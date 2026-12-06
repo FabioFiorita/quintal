@@ -3,6 +3,7 @@ import {
   newMedicineDefaults,
   unitForForm,
   type AlertKind,
+  type CatalogMedicine,
   type CourseEnd,
   type CreateMedicine,
   type DoseUnit,
@@ -350,6 +351,14 @@ export function createInput(
   const end = courseEndOf(check, draft.courseEnd, today, stock !== null);
   refuseStartsAfterEnd(check, fields.schedules, end, startsOnField);
   return result(check, { id, ...fields, stock, ...end });
+}
+
+export function withCatalogMatch(
+  input: CreateMedicine,
+  match: CatalogMedicine | null,
+): CreateMedicine {
+  if (match === null || match.name.trim() !== input.name) return input;
+  return { ...input, activeIngredient: match.activeIngredient, catalogCode: match.catalogCode };
 }
 
 export function updateInput(

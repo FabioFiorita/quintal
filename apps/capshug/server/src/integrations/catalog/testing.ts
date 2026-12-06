@@ -21,6 +21,36 @@ export const catalogEntries = {
     catalogCode: "109740383",
   },
   vitaminD: { name: "VITAMINA D", activeIngredient: "colecalciferol", catalogCode: "114620001" },
+  metformina: {
+    name: "CLORIDRATO DE METFORMINA",
+    activeIngredient: "cloridrato de metformina",
+    catalogCode: "105830421",
+  },
+  glifage: {
+    name: "GLIFAGE XR",
+    activeIngredient: "cloridrato de metformina",
+    catalogCode: "103650127",
+  },
+  sertralina: {
+    name: "CLORIDRATO DE SERTRALINA",
+    activeIngredient: "cloridrato de sertralina",
+    catalogCode: "105730471",
+  },
+  enalapril: {
+    name: "MALEATO DE ENALAPRIL",
+    activeIngredient: "maleato de enalapril",
+    catalogCode: "105830361",
+  },
+  anlodipino: {
+    name: "BESILATO DE ANLODIPINO",
+    activeIngredient: "besilato de anlodipino",
+    catalogCode: "105830533",
+  },
+  anlodipinoWithLosartana: {
+    name: "BESILATO DE ANLODIPINO+LOSARTANA POTÁSSICA",
+    activeIngredient: "besilato de anlodipino, losartana potássica",
+    catalogCode: "100430987",
+  },
 } as const satisfies Record<string, CatalogEntry>;
 
 export function testMedicineCatalog(
@@ -34,7 +64,15 @@ export function testMedicineCatalog(
     tylenol,
     vitaminB12,
     vitaminD,
+    metformina,
+    glifage,
+    sertralina,
+    enalapril,
+    anlodipino,
+    anlodipinoWithLosartana,
   } = catalogEntries;
+  const namesSuggested = async (catalog: MedicineCatalog, typed: string) =>
+    (await catalog.suggest(typed)).map(({ name }) => name);
   const known = [
     losartanaWithDiuretic,
     losartanaFromAnotherMaker,
@@ -42,6 +80,15 @@ export function testMedicineCatalog(
     tylenol,
     vitaminD,
     vitaminB12,
+  ];
+  const saltFirst = [
+    ...known,
+    metformina,
+    glifage,
+    sertralina,
+    enalapril,
+    anlodipino,
+    anlodipinoWithLosartana,
   ];
   const matchOf = (entry: CatalogEntry) => ({
     activeIngredient: entry.activeIngredient,
@@ -95,6 +142,94 @@ export function testMedicineCatalog(
       const catalog = await setup(known);
       expect(await catalog.match("Vitamina 1000 UI")).toBeNull();
       expect(await catalog.match("Vitamina D 2000 UI")).toEqual(matchOf(vitaminD));
+    });
+
+    test("suggests each product name once, written as on a box, while it's being typed", async () => {
+      const catalog = await setup(known);
+      const suggested = [
+        { ...matchOf(losartana), name: "Losartana Potássica" },
+        { ...matchOf(losartanaWithDiuretic), name: "Losartana Potássica + Hidroclorotiazida" },
+      ];
+      expect(await catalog.suggest("Lo")).toEqual(suggested);
+      expect(await catalog.suggest("  LOSARTANA   potas")).toEqual(suggested);
+      expect(await catalog.suggest("losartana potássica +")).toEqual(suggested.toReversed());
+      expect(await catalog.suggest("vitamina")).toEqual([
+        { ...matchOf(vitaminB12), name: "Vitamina B12" },
+        { ...matchOf(vitaminD), name: "Vitamina D" },
+      ]);
+    });
+
+    test("suggests a generic listed by its salt from the start of the medicine's own name", async () => {
+      const catalog = await setup(saltFirst);
+      expect(await catalog.suggest("metf")).toEqual([
+        { ...matchOf(metformina), name: "Cloridrato de Metformina" },
+      ]);
+      expect(await namesSuggested(catalog, "Sertral")).toEqual(["Cloridrato de Sertralina"]);
+      expect(await namesSuggested(catalog, "enalap")).toEqual(["Maleato de Enalapril"]);
+      expect(await namesSuggested(catalog, "ANLODIP")).toEqual([
+        "Besilato de Anlodipino",
+        "Besilato de Anlodipino+losartana Potássica",
+      ]);
+    });
+
+    test("suggests names starting with what was typed before names that only contain it", async () => {
+      const catalog = await setup(saltFirst);
+      expect(await namesSuggested(catalog, "losart")).toEqual([
+        "Losartana Potássica",
+        "Losartana Potássica + Hidroclorotiazida",
+        "Besilato de Anlodipino+losartana Potássica",
+      ]);
+      expect(await namesSuggested(catalog, "Losartana Potássica +")).toEqual([
+        "Losartana Potássica + Hidroclorotiazida",
+        "Besilato de Anlodipino+losartana Potássica",
+        "Losartana Potássica",
+      ]);
+    });
+
+    test("suggests names holding a word that starts with each word typed, in any order", async () => {
+      const catalog = await setup(saltFirst);
+      const withDiuretic = ["Losartana Potássica + Hidroclorotiazida"];
+      expect(await namesSuggested(catalog, "losart hidro")).toEqual(withDiuretic);
+      expect(await namesSuggested(catalog, "hidro losart")).toEqual(withDiuretic);
+      expect(await namesSuggested(catalog, "anlodip losart")).toEqual([
+        "Besilato de Anlodipino+losartana Potássica",
+      ]);
+      expect(await namesSuggested(catalog, "metformina sertralina")).toEqual([]);
+    });
+
+    test("reads quotes, operators and symbols as plain text", async () => {
+      const catalog = await setup(saltFirst);
+      for (const typed of ['"metf"', "metf*", "-metf", "(metf)", "metf'--", "metf:"]) {
+        expect(await namesSuggested(catalog, typed), typed).toEqual(["Cloridrato de Metformina"]);
+      }
+      for (const typed of ['"', "**", "()", "OR", "metf OR sertral", "NOT metf", "%_", "💊💊"]) {
+        expect(await catalog.suggest(typed), typed).toEqual([]);
+      }
+    });
+
+    test("suggests nothing for one letter or a name it doesn't know", async () => {
+      const catalog = await setup(known);
+      expect(await catalog.suggest("")).toEqual([]);
+      expect(await catalog.suggest("l")).toEqual([]);
+      expect(await catalog.suggest("Remédio Inventado")).toEqual([]);
+      expect(await catalog.suggest("Tylenol 750 mg")).toEqual([]);
+    });
+
+    test("suggests at most six names, in alphabetical order", async () => {
+      const brands = "ABCDEFGH".split("").map((letter, index) => ({
+        name: `ANTIGRIPAL ${letter}`,
+        activeIngredient: "paracetamol",
+        catalogCode: String(200000000 + index),
+      }));
+      const catalog = await setup([...brands].reverse());
+      expect((await catalog.suggest("antigripal")).map(({ name }) => name)).toEqual([
+        "Antigripal A",
+        "Antigripal B",
+        "Antigripal C",
+        "Antigripal D",
+        "Antigripal E",
+        "Antigripal F",
+      ]);
     });
   });
 }

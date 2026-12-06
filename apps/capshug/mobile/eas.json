@@ -25,6 +25,20 @@
         "EXPO_PUBLIC_REVENUECAT_KEY": "test_DThlZmQKgAhbaaHBwcPMOqGoxVT",
         "EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE": "true"
       }
+    },
+    "production": {
+      "node": "24.22.3",
+      "pnpm": "12.24.0",
+      "distribution": "store",
+      "environment": "production",
+      "channel": "production",
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_CAPSHUG_INTEGRATIONS": "posthog",
+        "EXPO_PUBLIC_CAPSHUG_SERVER": "https://capshug.fabiofiorita.com",
+        "EXPO_PUBLIC_POSTHOG_KEY": "phc_s79XJGn2LT6rPvKa8DAWN8KmvchHyfHJsMzvhXYQJ6dv",
+        "EXPO_PUBLIC_REVENUECAT_KEY": "appl_MSbcsuGgVLKfWsnKcNsorraTIcD"
+      }
     }
   }
 }

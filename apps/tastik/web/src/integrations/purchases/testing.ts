@@ -10,10 +10,10 @@ const accountTwo = purchasesUserId({
 });
 
 export function testPurchases(create: () => Purchases | Promise<Purchases>) {
-  test("offers a yearly and a weekly plan with their prices, yearly first", async () => {
+  test("offers a yearly and a monthly plan with their prices, yearly first", async () => {
     const purchases = await create();
     const plans = await purchases.plans(accountOne);
-    expect(plans.map((plan) => plan.period)).toEqual(["yearly", "weekly"]);
+    expect(plans.map((plan) => plan.period)).toEqual(["yearly", "monthly"]);
     for (const plan of plans) {
       expect(plan.id).not.toBe("");
       expect(plan.price).toMatch(/\d/);

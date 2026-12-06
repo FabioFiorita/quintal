@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { misplacedModulesIn, releaseProblem } from "./vite-check-production.ts";
@@ -34,9 +35,30 @@ describe("the release build check", () => {
     ).toContain("Set VITE_POSTHOG_KEY");
     expect(releaseProblem({ VITE_POSTHOG_KEY: "phc_real" })).toContain("Set VITE_REVENUECAT_KEY");
     expect(
-      releaseProblem({ VITE_POSTHOG_KEY: "phc_real", VITE_REVENUECAT_KEY: "test_key" }),
+      releaseProblem({ VITE_POSTHOG_KEY: "phc_real", VITE_REVENUECAT_KEY: "rcb_key" }),
     ).toBeUndefined();
     expect(releaseProblem({ VITE_TASTIK_INTEGRATIONS: "local" })).toBeUndefined();
+  });
+
+  it("refuses a production build that sells through RevenueCat's Test Store", () => {
+    expect(
+      releaseProblem({ VITE_POSTHOG_KEY: "phc_real", VITE_REVENUECAT_KEY: " test_key" }),
+    ).toContain("not a Test Store key (test_)");
+  });
+
+  it("builds web and desktop for production with RevenueCat's Web Billing key", () => {
+    const script = (path: string, name: string) =>
+      (
+        JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as {
+          scripts: Record<string, string>;
+        }
+      ).scripts[name];
+    for (const production of [
+      script("./package.json", "build:production"),
+      script("../desktop/package.json", "package:production"),
+    ]) {
+      expect(production).toMatch(/ VITE_REVENUECAT_KEY=rcb_\w+ /);
+    }
   });
 
   it("refuses a PostHog key in a development build and still needs RevenueCat", () => {

@@ -101,7 +101,7 @@ function DayRecords({
               medicine={medicine}
               detail={historyDoseText(t, locale, clock, dose, medicine)}
               onPress={whenSubscribed(() =>
-                router.push(`/history/${history.date}/doses/${dose.id}`),
+                router.navigate(`/history/${history.date}/doses/${dose.id}`),
               )}
             />
           ))}
@@ -115,7 +115,7 @@ function DayRecords({
               medicine={medicine}
               detail={refillText(t, locale, refill, medicine)}
               onPress={whenSubscribed(() =>
-                router.push(`/history/${history.date}/refills/${refill.id}`),
+                router.navigate(`/history/${history.date}/refills/${refill.id}`),
               )}
             />
           ))}

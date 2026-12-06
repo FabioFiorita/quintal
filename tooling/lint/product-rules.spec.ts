@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { lintAppSnippets } from "./lint-snippet.ts";
+import { lintAppSnippets, lintPackageSnippets } from "./lint-snippet.ts";
 
 const rejected = {
   "web/src/line.ts": [
@@ -121,4 +121,46 @@ test("product lint preserves tooling, compiler directives, local timer-shaped AP
       'import type { QueryClient } from "@tanstack/react-query";\nexport const signedIn = (queryClient: QueryClient) => queryClient.setQueryData(["example", "session"], null);',
   });
   expect(result.status, result.stdout).toBe(0);
+});
+
+const routerPush = {
+  "mobile/src/features/lists/open.tsx":
+    'import { useRouter } from "expo-router";\nexport const useOpen = () => { const router = useRouter(); return () => router.push("/lists"); };',
+  "mobile/src/features/lists/global.ts":
+    'import { router as nav } from "expo-router";\nexport const open = () => nav.push("/lists");',
+  "mobile/src/features/lists/inline.tsx":
+    'import { useRouter } from "expo-router";\nexport const useOpen = () => () => useRouter().push("/lists");',
+  "mobile/src/features/lists/destructured.tsx":
+    'import { useRouter } from "expo-router";\nexport const useOpen = () => { const { push } = useRouter(); return push; };',
+};
+
+const routerNavigate = {
+  "mobile/src/features/lists/open.tsx":
+    'import { useRouter } from "expo-router";\nexport const useOpen = () => { const router = useRouter(); return () => router.navigate("/lists"); };',
+  "mobile/src/features/lists/global.ts":
+    'import { router } from "expo-router";\nexport const open = () => router.navigate("/lists");',
+  "mobile/src/features/lists/items.ts":
+    'export const add = (items: string[]) => items.push("milk");',
+  "mobile/src/features/lists/open.spec.tsx":
+    'import { router } from "expo-router";\nexport const open = () => router.push("/lists");',
+};
+
+test("phone screens move with router.navigate, never router.push", () => {
+  const rejectedResult = lintAppSnippets(routerPush);
+  expect(rejectedResult.status, rejectedResult.stdout).toBe(1);
+  for (const path of Object.keys(routerPush)) {
+    expect(rejectedResult.stdout).toMatch(
+      new RegExp(
+        `${path.replaceAll(".", "\\.")}:\\d+:\\d+: .*router\\.navigate.*product-rules\\(router-navigate\\)`,
+      ),
+    );
+  }
+  const packageResult = lintPackageSnippets({
+    "src/mobile/sign-in.tsx":
+      'import { router } from "expo-router";\nexport const open = () => router.push("/forgot-password");',
+  });
+  expect(packageResult.stdout).toContain("product-rules(router-navigate)");
+
+  const acceptedResult = lintAppSnippets(routerNavigate);
+  expect(acceptedResult.status, acceptedResult.stdout).toBe(0);
 });

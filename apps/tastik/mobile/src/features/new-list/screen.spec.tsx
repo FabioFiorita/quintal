@@ -2,7 +2,7 @@ import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-test
 import { TastikApiError } from "@tastik/client";
 import type { ItemDraft } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { NewListScreen } from "./screen.tsx";
 
@@ -25,7 +25,7 @@ describe("a new list on the phone", () => {
   async function describeList(description: string, labels = english) {
     await page.getByRole("button", { name: labels.describe }).click();
     await page.getByRole("textbox", { name: labels.description }).fill(description);
-    await page.getByRole("button", { name: labels.create }).click();
+    await page.getByRole("button", { name: labels.create, exact: true }).click();
   }
 
   test("Describe a list opens the list it made, with its items", async () => {
@@ -69,13 +69,26 @@ describe("a new list on the phone", () => {
       .toBeVisible();
   });
 
-  test("still names a list by hand", async () => {
+  test("still names a list by hand, with a Create button that doesn't repeat the title", async () => {
     const { client } = await show(<NewListScreen />);
     await page.getByRole("textbox", { name: "List name" }).fill("Kitchen");
-    await page.getByRole("button", { name: "Create list" }).click();
+    expect(page.getByText("Create list").query()).toBeNull();
+    await page.getByRole("button", { name: "Create", exact: true }).click();
     await expect
       .poll(async () => (await client.listLists()).map(({ name }) => name))
       .toEqual(["Kitchen"]);
+  });
+
+  test("opens with no field focused, and Return doesn't create the list", async () => {
+    const { client } = await show(<NewListScreen />);
+    const name = page.getByRole("textbox", { name: "List name" });
+    await expect.element(name).toBeVisible();
+    expect(document.activeElement?.tagName).not.toMatch(/INPUT|TEXTAREA/);
+    await name.click();
+    await userEvent.keyboard("Kitchen{Enter}");
+    await new Promise(requestAnimationFrame);
+    expect(await client.listLists()).toEqual([]);
+    expect(routerNavigations()).toEqual([]);
   });
 
   test("names a list with the icon and colour picked for it", async () => {
@@ -83,7 +96,7 @@ describe("a new list on the phone", () => {
     await page.getByRole("textbox", { name: "List name" }).fill("Trip");
     await page.getByLabelText("Plane", { exact: true }).click();
     await page.getByLabelText("Teal", { exact: true }).click();
-    await page.getByRole("button", { name: "Create list" }).click();
+    await page.getByRole("button", { name: "Create", exact: true }).click();
     await expect
       .poll(async () =>
         (await client.listLists()).map(({ name, icon, color }) => ({ name, icon, color })),
@@ -100,9 +113,9 @@ describe("a new list on the phone", () => {
   });
 });
 
-const english = { describe: "Describe a list", description: "Description", create: "Create list" };
+const english = { describe: "Describe a list", description: "Description", create: "Create" };
 const portuguese = {
   describe: "Descrever uma lista",
   description: "Descrição",
-  create: "Criar lista",
+  create: "Criar",
 };

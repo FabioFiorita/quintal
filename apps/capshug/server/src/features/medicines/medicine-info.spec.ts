@@ -1,4 +1,6 @@
 import {
+  catalogMedicinesSchema,
+  limits,
   medicineInfoSchema,
   timeZoneHeader,
   type CreateMedicine,
@@ -166,4 +168,75 @@ test("MPG-2: another account's medicine answers 404, and signed out answers 401"
     status: 401,
     error: "not_signed_in",
   });
+});
+
+async function suggestions(token: string, typed: string) {
+  const response = await call(token, "GET", `/catalog/medicines?name=${encodeURIComponent(typed)}`);
+  expect(response.status).toBe(200);
+  return catalogMedicinesSchema.parse(await response.json()).medicines;
+}
+
+test("ADD-12: names from the catalog are suggested while typing, and one letter suggests nothing", async () => {
+  const { token } = await signUp();
+  server.catalog.add({
+    name: "DIPIRONA SÓDICA",
+    activeIngredient: "dipirona monoidratada",
+    catalogCode: "100000001",
+  });
+  server.catalog.add({
+    name: "DIPIRONA SÓDICA",
+    activeIngredient: "dipirona monoidratada",
+    catalogCode: "100000002",
+  });
+  expect(await suggestions(token, "dipi")).toEqual([
+    {
+      name: "Dipirona Sódica",
+      activeIngredient: "dipirona monoidratada",
+      catalogCode: "100000001",
+    },
+  ]);
+  expect(await suggestions(token, "LOSÁ")).toEqual([
+    {
+      name: "Losartana Potássica",
+      activeIngredient: "losartana",
+      catalogCode: losartanaInCatalog.catalogCode,
+    },
+  ]);
+  expect(await suggestions(token, "d")).toEqual([]);
+  expect(await suggestions(token, "Chá de camomila")).toEqual([]);
+  server.catalog.unreachable = true;
+  expect(await suggestions(token, "dipi")).toEqual([]);
+});
+
+test("ADD-12: a suggestion leaves out an ingredient too long to save with the medicine", async () => {
+  const { token } = await signUp();
+  const ingredients = Array.from({ length: 12 }, (_, index) => `vitamina ${index + 1}`).join(", ");
+  expect(ingredients.length).toBeGreaterThan(limits.ingredientLength);
+  server.catalog.add({
+    name: "POLIVITAMÍNICO",
+    activeIngredient: ingredients,
+    catalogCode: "100000003",
+  });
+  const [suggested] = await suggestions(token, "poli");
+  expect(suggested).toEqual({
+    name: "Polivitamínico",
+    activeIngredient: null,
+    catalogCode: "100000003",
+  });
+  const made = await create(token, losartana(suggested!));
+  expect(made).toMatchObject({ name: "Polivitamínico", catalogCode: "100000003" });
+});
+
+test("ADD-12: suggestions work without a subscription, and signed out answers 401", async () => {
+  server.store.subscribeEveryone = false;
+  const ana = await signUp();
+  expect(await suggestions(ana.token, "losartana")).toHaveLength(1);
+  expect(await errorOf(await server.fetch(`${testOrigin}/api/catalog/medicines?name=lo`))).toEqual({
+    status: 401,
+    error: "not_signed_in",
+  });
+  const tooLong = "a".repeat(limits.nameLength + 1);
+  expect(await errorOf(await call(ana.token, "GET", `/catalog/medicines?name=${tooLong}`))).toEqual(
+    { status: 400, error: "invalid_input" },
+  );
 });

@@ -26,7 +26,7 @@ import { openPaywall } from "../paywall/refusal.ts";
 import { RemindersBlocked } from "../reminders/blocked.tsx";
 import { useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
 import { DoseLine, Section } from "./dose-line.tsx";
-import { isLateBy, nextChangeAt, todayPlan, type LaterGroup } from "./plan.ts";
+import { isLateBy, laterOpenAtFirst, nextChangeAt, todayPlan, type LaterGroup } from "./plan.ts";
 import { loadProblem } from "./problems.ts";
 import { doneText, doseDetail, dueTime, laterText, leftText, undoText } from "./wording.ts";
 
@@ -119,7 +119,7 @@ function TodayList({
   const actions = useDoseActions(now);
   const lapsed = useLapsed();
   const whenSubscribed = useWhenSubscribed();
-  const [opened, setOpened] = useState<readonly string[]>([]);
+  const [toggled, setToggled] = useState<Readonly<Record<string, boolean>>>({});
   const byId = new Map(medicines.map((medicine) => [medicine.id, medicine]));
   const rows = (doses: readonly Dose[]): DoseRow[] =>
     doses.flatMap((dose) => {
@@ -139,10 +139,8 @@ function TodayList({
   const done = rows(plan.done);
   const nothingToday = plan.left === 0 && missed.length === 0 && done.length === 0;
   const hasMedicines = medicines.some(({ status }) => status !== "archived");
-  const toggle = (dueAt: string) =>
-    setOpened(
-      opened.includes(dueAt) ? opened.filter((open) => open !== dueAt) : [...opened, dueAt],
-    );
+  const openAtFirst = laterOpenAtFirst(plan);
+  const isOpen = (dueAt: string) => toggled[dueAt] ?? openAtFirst.has(dueAt);
 
   return (
     <View className="flex-1 bg-background">
@@ -163,7 +161,7 @@ function TodayList({
               <View className="mt-2 self-stretch">
                 <Button
                   label={t("medicines.add")}
-                  onPress={whenSubscribed(() => router.push("/medicines/add"))}
+                  onPress={whenSubscribed(() => router.navigate("/medicines/add"))}
                 />
               </View>
             </EmptyState>
@@ -230,8 +228,8 @@ function TodayList({
             key={group.dueAt}
             group={group}
             rows={rows(group.doses)}
-            open={opened.includes(group.dueAt)}
-            onToggle={() => toggle(group.dueAt)}
+            open={isOpen(group.dueAt)}
+            onToggle={() => setToggled({ ...toggled, [group.dueAt]: !isOpen(group.dueAt) })}
             actions={actions}
           />
         ))}
@@ -252,7 +250,7 @@ function TodayList({
                   accessibilityRole="button"
                   accessibilityLabel={`${row.medicine.name}, ${detail}`}
                   onPress={whenSubscribed(() =>
-                    router.push(`/history/${date}/doses/${row.dose.id}`),
+                    router.navigate(`/history/${date}/doses/${row.dose.id}`),
                   )}
                   className="active:opacity-70"
                 >

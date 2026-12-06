@@ -1,38 +1,13 @@
 import { fileURLToPath, URL } from "node:url";
-import { getPlatformProxy } from "wrangler";
 import { readMigrations } from "../../../../tooling/migrations/read.ts";
+import { inProcessD1 } from "./d1.ts";
 
 export { workerEnvironments } from "./worker-routes.ts";
 
-interface TestStatement {
-  bind(...values: unknown[]): TestStatement;
-  first<Row>(): Promise<Row | null>;
-  all<Row>(): Promise<{ results: Row[] }>;
-}
-
-interface TestDatabase {
-  prepare(sql: string): TestStatement;
-  batch(statements: TestStatement[]): Promise<unknown>;
-}
-
-export async function testDatabase<WorkerEnv extends { DB: TestDatabase }>(fileInServer: string) {
-  const platform = await getPlatformProxy<WorkerEnv>({
-    configPath: fileURLToPath(new URL("./wrangler.jsonc", fileInServer)),
-    persist: false,
-    remoteBindings: false,
-  });
-  const db: TestDatabase = platform.env.DB;
-  try {
-    for (const migration of await readMigrations(new URL("./migrations/", fileInServer))) {
-      const statements = migration.split("--> statement-breakpoint").filter((sql) => sql.trim());
-      await db.batch(statements.map((sql) => db.prepare(sql)));
-    }
-  } catch (error) {
-    await platform.dispose();
-    throw error;
-  }
+export function emptyTestDatabase<Database>() {
+  const { db, close } = inProcessD1();
   return {
-    env: platform.env,
+    db: db as Database,
     async rowsIn(table: string) {
       const row = await db
         .prepare(`SELECT count(*) AS rows FROM "${table}"`)
@@ -55,8 +30,36 @@ export async function testDatabase<WorkerEnv extends { DB: TestDatabase }>(fileI
         await db.batch([db.prepare("PRAGMA defer_foreign_keys = ON"), ...deletes]);
       }
     },
-    dispose: platform.dispose,
+    dispose: async () => close(),
+    async migrate(statements: readonly string[]) {
+      if (statements.length > 0) await db.batch(statements.map((sql) => db.prepare(sql)));
+    },
   };
+}
+
+export async function testDatabase<Database>(fileInServer: string) {
+  const database = emptyTestDatabase<Database>();
+  try {
+    for (const migration of await readMigrations(new URL("./migrations/", fileInServer))) {
+      await database.migrate(
+        migration.split("--> statement-breakpoint").filter((sql) => sql.trim()),
+      );
+    }
+  } catch (error) {
+    await database.dispose();
+    throw error;
+  }
+  return database;
+}
+
+export async function testWorkerBindings<WorkerEnv>(fileInServer: string) {
+  const { getPlatformProxy } = await import("wrangler");
+  const platform = await getPlatformProxy<WorkerEnv>({
+    configPath: fileURLToPath(new URL("./wrangler.jsonc", fileInServer)),
+    persist: false,
+    remoteBindings: false,
+  });
+  return { env: platform.env, dispose: platform.dispose };
 }
 
 export function testRateLimits() {
