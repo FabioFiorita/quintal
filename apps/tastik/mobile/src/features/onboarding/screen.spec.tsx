@@ -1,6 +1,6 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { tastikOnboarding } from "@tastik/client";
-import { beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { OnboardingScreen } from "./screen.tsx";
@@ -71,7 +71,14 @@ describe("onboarding on the phone", () => {
   const heading = () => page.getByRole("heading").first();
   const button = (name: string) => page.getByRole("button", { name, exact: true });
 
-  beforeEach(() => forgetRouterNavigations());
+  beforeEach(() => {
+    forgetRouterNavigations();
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   test.each(["en", "pt-BR"] as const)(
     "in %s, walks from the promise into the paywall, remembers it on the device and never sends an answer",
@@ -112,6 +119,7 @@ describe("onboarding on the phone", () => {
 
       await expect.element(heading()).toHaveTextContent(w.settingUp);
       await expect.element(button(w.continue)).not.toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(2400);
       for (const line of w.lines) await expect.element(page.getByText(line)).toBeVisible();
       await button(w.continue).click();
 

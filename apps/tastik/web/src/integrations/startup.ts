@@ -121,17 +121,17 @@ async function integrationsFor({
   }
   if (key === "") throw new Error("Set VITE_POSTHOG_KEY when building the web app for release.");
   const [
-    { createPostHogAnalytics },
-    { createPostHogErrorReporting },
+    { createAnalytics, eventSchemas },
+    { createPostHogAnalytics, createPostHogErrorReporting },
     { createRevenueCatPurchases },
   ] = await Promise.all([
-    import("./analytics/posthog.ts"),
-    import("./error-reporting/posthog.ts"),
+    import("./analytics/events.ts"),
+    import("@quintal/integrations/web/posthog"),
     import("./purchases/revenuecat.ts"),
   ]);
   return {
-    analytics: createPostHogAnalytics(key),
-    reporting: createPostHogErrorReporting(key),
+    analytics: createPostHogAnalytics(createAnalytics, key, eventSchemas, { keepVisitor: true }),
+    reporting: createPostHogErrorReporting(key, errorContextSchema, { keepVisitor: true }),
     purchases: createRevenueCatPurchases(requiredRevenueCatKey(revenueCatKey)),
     speech: browserSpeech(window),
   };

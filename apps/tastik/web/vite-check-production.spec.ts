@@ -10,8 +10,7 @@ const localErrors = fileURLToPath(
   import.meta.resolve("@quintal/integrations/error-reporting/local"),
 );
 const localPurchases = integration("purchases/local.ts");
-const postHogAnalytics = integration("analytics/posthog.ts");
-const postHogErrors = integration("error-reporting/posthog.ts");
+const postHog = fileURLToPath(import.meta.resolve("@quintal/integrations/web/posthog"));
 const localClient = fileURLToPath(import.meta.resolve("@tastik/client/local"));
 const localAccount = fileURLToPath(import.meta.resolve("@quintal/auth/client/local"));
 const localSpeech = fileURLToPath(import.meta.resolve("@quintal/integrations/speech/local"));
@@ -88,10 +87,8 @@ describe("the release build check", () => {
   });
 
   it("finds a local integration that made it into a production bundle", () => {
-    expect(misplacedModulesIn(chunk(localAnalytics, postHogAnalytics), {})).toEqual([
-      localAnalytics,
-    ]);
-    expect(misplacedModulesIn(chunk(localErrors, postHogErrors), {})).toEqual([localErrors]);
+    expect(misplacedModulesIn(chunk(localAnalytics, postHog), {})).toEqual([localAnalytics]);
+    expect(misplacedModulesIn(chunk(localErrors, postHog), {})).toEqual([localErrors]);
     expect(
       misplacedModulesIn(chunk(localAnalytics), { VITE_TASTIK_INTEGRATIONS: "local" }),
     ).toEqual([]);
@@ -100,9 +97,7 @@ describe("the release build check", () => {
   it("finds PostHog or the local purchases in a development bundle", () => {
     const development = { VITE_TASTIK_INTEGRATIONS: "development" };
     expect(misplacedModulesIn(chunk(localAnalytics, localErrors), development)).toEqual([]);
-    expect(
-      misplacedModulesIn(chunk(localAnalytics, postHogAnalytics, postHogErrors), development),
-    ).toEqual([postHogAnalytics, postHogErrors]);
+    expect(misplacedModulesIn(chunk(localAnalytics, postHog), development)).toEqual([postHog]);
     expect(misplacedModulesIn(chunk(localPurchases), development)).toEqual([localPurchases]);
   });
 
@@ -122,7 +117,7 @@ describe("the release build check", () => {
         type: "chunk" as const,
         modules: {
           [localAnalytics]: { renderedLength: 0 },
-          [postHogAnalytics]: { renderedLength: 900 },
+          [postHog]: { renderedLength: 900 },
         },
       },
     };

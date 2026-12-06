@@ -1,5 +1,6 @@
 import { PostHog } from "posthog-react-native";
 import type { ZodObject } from "zod";
+import { declaredProperties } from "../analytics/declared-properties.ts";
 import { createErrorReporting } from "../error-reporting/reports.ts";
 import { errorContextSchema, type ErrorReporting } from "./error-reporting.ts";
 
@@ -19,23 +20,6 @@ class WithoutRemoteConfigPostHog extends PostHog {
   override reloadRemoteConfigAsync() {
     return Promise.resolve(undefined);
   }
-}
-
-function declaredProperties(
-  eventSchemas: Readonly<Record<string, ZodObject>>,
-  event: string,
-  properties: unknown,
-) {
-  if (!Object.hasOwn(eventSchemas, event)) return;
-  const schema = eventSchemas[event];
-  const result = schema?.safeParse(properties);
-  if (!schema || !result?.success) return;
-  const parsed: Record<string, unknown> = result.data;
-  return Object.fromEntries(
-    Object.keys(schema.shape)
-      .filter((name) => Object.hasOwn(parsed, name))
-      .map((name) => [name, parsed[name]]),
-  );
 }
 
 export function createPostHogAnalytics<

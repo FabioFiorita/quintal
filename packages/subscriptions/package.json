@@ -9,7 +9,10 @@
     "./client": "./src/client/index.ts",
     "./client/local": "./src/client/local.ts",
     "./mobile": "./src/mobile/index.ts",
-    "./mobile/dev-tools": "./src/mobile/dev-tools.tsx"
+    "./mobile/dev-tools": "./src/mobile/dev-tools.tsx",
+    "./mobile/purchases/local": "./src/mobile/purchases/local.tsx",
+    "./mobile/purchases/revenuecat": "./src/mobile/purchases/revenuecat.ts",
+    "./mobile/purchases/testing": "./src/mobile/purchases/testing.ts"
   },
   "scripts": {
     "typecheck": "tsc && tsc -p tsconfig.mobile.json",
@@ -31,7 +34,21 @@
     "@rolldown/plugin-babel": "catalog:",
     "@types/react": "catalog:",
     "expo": "catalog:",
+    "react-native-purchases": "catalog:",
+    "react-native-purchases-ui": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "react-native-purchases": "catalog:",
+    "react-native-purchases-ui": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "react-native-purchases": {
+      "optional": true
+    },
+    "react-native-purchases-ui": {
+      "optional": true
+    }
   }
 }

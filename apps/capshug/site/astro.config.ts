@@ -1,6 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
-import { checkProductionBuild } from "./vite-check-production.ts";
+import { checkSiteProductionBuild } from "@quintal/integrations/build/check-site-production";
 
 export default defineConfig({
   site: "https://capshug.fabiofiorita.com",
@@ -8,5 +8,13 @@ export default defineConfig({
   trailingSlash: "never",
   build: { format: "file" },
   devToolbar: { enabled: false },
-  vite: { plugins: [tailwindcss(), checkProductionBuild()] },
+  vite: {
+    plugins: [
+      tailwindcss(),
+      checkSiteProductionBuild({
+        integrationsVariable: "PUBLIC_CAPSHUG_INTEGRATIONS",
+        localModules: [new URL("./src/integrations/analytics/local.ts", import.meta.url)],
+      }),
+    ],
+  },
 });

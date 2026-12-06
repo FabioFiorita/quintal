@@ -8,8 +8,7 @@
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "deploy": "PUBLIC_TASTIK_INTEGRATIONS=posthog PUBLIC_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS pnpm build && wrangler deploy",
     "typecheck": "tsc",
-    "test": "vitest run && vitest run -c vitest.browser.config.ts && PUBLIC_POSTHOG_KEY=phc_build_contract_test pnpm build",
-    "browser:install": "playwright install --only-shell chromium webkit"
+    "test": "vitest run && PUBLIC_POSTHOG_KEY=phc_build_contract_test pnpm build"
   },
   "dependencies": {
     "@astrojs/react": "catalog:",
@@ -35,8 +34,6 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@vitest/browser-playwright": "catalog:",
-    "playwright": "catalog:",
     "shadcn": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

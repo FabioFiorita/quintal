@@ -1,4 +1,5 @@
 import { socialProviders } from "@quintal/auth/contracts";
+import { reportUncaughtPageErrors } from "@quintal/integrations/web/uncaught-errors";
 import { onboardingOnDevice } from "@quintal/onboarding/client";
 import { translator } from "@tastik/i18n";
 import { createRoot } from "react-dom/client";
@@ -33,14 +34,11 @@ const router = createTastikRouter(integrations, locale, {
 
 window.tastikDesktop?.onOpen((path) => void router.router.navigate({ href: path }));
 
-window.addEventListener("error", (event) =>
-  integrations.reporting.report(event.error ?? event.message, {
-    where: "window",
+reportUncaughtPageErrors((error, from) =>
+  integrations.reporting.report(error, {
+    where: from === "error" ? "window" : "promise",
     screen: router.screen(),
   }),
-);
-window.addEventListener("unhandledrejection", (event) =>
-  integrations.reporting.report(event.reason, { where: "promise", screen: router.screen() }),
 );
 
 if (import.meta.env.PROD && /^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {

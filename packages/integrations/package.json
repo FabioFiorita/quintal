@@ -18,39 +18,58 @@
     "./speech/local": "./src/speech/local.ts",
     "./speech/mobile": "./src/speech/mobile.ts",
     "./speech/web": "./src/speech/web.ts",
-    "./testing": "./src/testing/index.ts"
+    "./testing": "./src/testing/index.ts",
+    "./mobile/unexpected-error": "./src/mobile/unexpected-error.tsx",
+    "./web/posthog": "./src/web/posthog.ts",
+    "./build/check-site-production": "./src/build/check-site-production.ts",
+    "./web/uncaught-errors": "./src/web/uncaught-errors.ts"
   },
   "scripts": {
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run && vitest run -c vitest.browser.config.ts && vitest run -c vitest.web.config.ts"
   },
   "dependencies": {
+    "@quintal/ui": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@quintal/mobile-testing": "workspace:*",
+    "@rolldown/plugin-babel": "catalog:",
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
     "expo": "catalog:",
     "expo-speech-recognition": "catalog:",
     "expo-store-review": "catalog:",
+    "playwright": "catalog:",
+    "posthog-js": "catalog:",
     "posthog-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
     "expo-speech-recognition": "catalog:",
     "expo-store-review": "catalog:",
+    "posthog-js": "catalog:",
     "posthog-react-native": "catalog:",
     "react": "catalog:",
-    "react-native": "catalog:"
+    "react-native": "catalog:",
+    "vite": "catalog:"
   },
   "peerDependenciesMeta": {
     "expo-speech-recognition": {
       "optional": true
     },
     "expo-store-review": {
+      "optional": true
+    },
+    "posthog-js": {
+      "optional": true
+    },
+    "vite": {
       "optional": true
     }
   }
