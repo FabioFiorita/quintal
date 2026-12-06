@@ -16,7 +16,7 @@ import { MenuSelect } from "../../ui/menu-select.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { IconButton } from "@quintal/ui/web";
 import { Input } from "@quintal/ui/shadcn/input";
-import { aiFailure, saveFailure } from "../saving.ts";
+import { aiFailure } from "../saving.ts";
 
 export function AddItemForm({
   listId,
@@ -95,13 +95,9 @@ export function AddItemForm({
 
   const problem = smartAdd.isError
     ? aiFailure(t, locale, smartAdd.error)
-    : creation.isError
-      ? t(saveFailure(creation.error))
-      : tagging.isError
-        ? t(saveFailure(tagging.error))
-        : dictation.problem
-          ? t(`dictation.error.${dictation.problem}`)
-          : undefined;
+    : dictation.problem
+      ? t(`dictation.error.${dictation.problem}`)
+      : undefined;
 
   const quiet = "text-muted-foreground hover:text-foreground";
   const empty = name.trim() === "";

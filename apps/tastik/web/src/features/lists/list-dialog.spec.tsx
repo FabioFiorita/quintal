@@ -13,7 +13,6 @@ const words = {
     colour: "Colour",
     create: "Create",
     save: "Save",
-    cancel: "Cancel",
     close: "Close",
     stepper: "Stepper",
     cart: "Cart",
@@ -29,7 +28,6 @@ const words = {
     colour: "Cor",
     create: "Criar",
     save: "Salvar",
-    cancel: "Cancelar",
     close: "Fechar",
     stepper: "Contador",
     cart: "Carrinho",
@@ -54,8 +52,11 @@ describe.each([1280, 320])("one list form for New list and Edit list at %i pixel
       await creating.getByRole("radio", { name: w.stepper }).click();
       await creating.getByRole("button", { name: w.cart }).click();
       await creating.getByRole("button", { name: w.green }).click();
-      const footer = [...creating.element().querySelectorAll("form button")].slice(-2);
-      expect(footer.map((button) => button.textContent)).toEqual([w.cancel, w.create]);
+      const footer = creating.element().querySelector('[data-slot="dialog-footer"]');
+      expect(
+        [...(footer?.querySelectorAll("button") ?? [])].map((button) => button.textContent),
+      ).toEqual([w.create]);
+      await expect.element(creating.getByRole("button", { name: w.close })).toBeVisible();
       await creating.getByRole("button", { name: w.create, exact: true }).click();
       await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Pantry");
       const [created] = await client.listLists();
@@ -86,7 +87,7 @@ describe.each([1280, 320])("one list form for New list and Edit list at %i pixel
       ).toEqual([]);
 
       await editing.getByRole("textbox", { name: w.name, exact: true }).fill("Larder");
-      await editing.getByRole("button", { name: w.cancel }).click();
+      await editing.getByRole("button", { name: w.close }).click();
       await expect.element(editing).not.toBeInTheDocument();
       expect((await client.listLists())[0]?.name).toBe("Pantry");
 
@@ -141,7 +142,7 @@ describe("the list form's checks", () => {
     await creating.getByRole("radio", { name: "Stepper" }).click();
     await creating.getByRole("button", { name: "Create", exact: true }).click();
     await expect.element(creating.getByRole("alert")).toBeVisible();
-    await creating.getByRole("button", { name: "Cancel" }).click();
+    await creating.getByRole("button", { name: "Close" }).click();
     await expect.element(creating).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: "New list" }).first().click();
