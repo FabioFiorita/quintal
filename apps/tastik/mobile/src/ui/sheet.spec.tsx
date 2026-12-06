@@ -1,0 +1,56 @@
+import { setPlatform } from "@quintal/mobile-testing/react-native";
+import { useScreenRoot } from "@quintal/mobile-testing/screen";
+import { HeaderHeightContext } from "expo-router/react-navigation";
+import { describe, expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import { Sheet, TextField } from "./index.ts";
+
+describe("a sheet with a text field", () => {
+  const { render } = useScreenRoot();
+
+  const showSheet = (onClose = () => {}) =>
+    render(
+      <HeaderHeightContext value={98}>
+        <Sheet open title="New tag" closeLabel="Close" onClose={onClose}>
+          <TextField label="Name" value="" onChange={() => {}} />
+        </Sheet>
+      </HeaderHeightContext>,
+    );
+
+  const avoiding = () => page.getByRole("dialog").getByTestId("keyboard-avoiding");
+  const closeButtons = () => page.getByRole("dialog").getByRole("button", { name: "Close" });
+
+  test("on the iPhone the sheet rises above the keyboard from the screen's bottom edge, whatever header sits behind it", async () => {
+    setPlatform("ios", "18.6");
+    showSheet();
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "true");
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-behavior", "padding");
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", "0");
+  });
+
+  test("on Android the sheet keeps its keyboard behaviour", async () => {
+    setPlatform("android");
+    showSheet();
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "false");
+  });
+
+  test("the dimmed backdrop fills the space above the risen sheet and closes it", async () => {
+    const onClose = vi.fn();
+    showSheet(onClose);
+    await avoiding().getByRole("button", { name: "Close" }).first().click();
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  test("the × sits before the title, on the left like the app's other sheets, and closes the sheet", async () => {
+    const onClose = vi.fn();
+    showSheet(onClose);
+    const title = page.getByRole("heading", { name: "New tag" });
+    await expect.element(title).toBeVisible();
+    const close = closeButtons().last().element();
+    expect(
+      close.compareDocumentPosition(title.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await closeButtons().last().click();
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+});

@@ -3,6 +3,8 @@ import { Modal, Pressable, ScrollView, Text as NativeText, View } from "react-na
 import { SafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import { Icon } from "./icon.tsx";
+import { IconButton } from "./icon-button.tsx";
+import { KeyboardSheetArea } from "./keyboard-screen.tsx";
 import { Text } from "./text.tsx";
 
 const Panel = withUniwind(SafeAreaView);
@@ -24,7 +26,7 @@ export function Sheet({
 }) {
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <View className="flex-1 justify-end">
+      <KeyboardSheetArea>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={closeLabel}
@@ -36,17 +38,11 @@ export function Sheet({
           accessibilityViewIsModal
           className="max-h-[85%] rounded-t-4xl border border-border bg-card px-4 pt-4 pb-3"
         >
-          <View className="flex-row items-center justify-between pb-2 pl-2">
-            <Text variant={titleVariant}>{title}</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={closeLabel}
-              hitSlop={10}
-              onPress={onClose}
-              className="size-10 items-center justify-center rounded-full active:bg-muted"
-            >
-              <Icon name="close" size={20} tone="quiet" />
-            </Pressable>
+          <View className="flex-row items-center gap-2 pb-2">
+            <IconButton icon="close" label={closeLabel} onPress={onClose} />
+            <View className="flex-1">
+              <Text variant={titleVariant}>{title}</Text>
+            </View>
           </View>
           <ScrollView
             keyboardShouldPersistTaps="handled"
@@ -56,7 +52,7 @@ export function Sheet({
             {children}
           </ScrollView>
         </Panel>
-      </View>
+      </KeyboardSheetArea>
     </Modal>
   );
 }
