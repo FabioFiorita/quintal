@@ -17,6 +17,19 @@ const backgrounds = backgroundColors(
 );
 const microphoneReason = "Capshug listens when you tap the microphone to say your medicine.";
 
+export const brazilianPermissionReasons = {
+  NSMicrophoneUsageDescription:
+    "O Capshug ouve quando você toca no microfone para dizer o seu remédio.",
+  NSSpeechRecognitionUsageDescription:
+    "O Capshug transforma o que você fala em texto para preencher o seu remédio.",
+  NSPhotoLibraryUsageDescription:
+    "O Capshug lê a caixa do remédio ou a receita na foto que você escolher.",
+  NSCameraUsageDescription: "O Capshug lê a caixa do remédio ou a receita na foto que você tirar.",
+  NSFaceIDUsageDescription: "Permita que o Capshug use o Face ID.",
+  NSLocalNetworkUsageDescription:
+    "O Expo Dev Launcher usa a rede local para encontrar os servidores de desenvolvimento no seu computador.",
+};
+
 const config: ExpoConfig = {
   name: "Capshug",
   slug: "capshug",
@@ -29,6 +42,7 @@ const config: ExpoConfig = {
   backgroundColor: backgrounds.light,
   ios: {
     bundleIdentifier: appId,
+    infoPlist: { CFBundleAllowMixedLocalizations: true },
     appStoreUrl,
     deploymentTarget: "27.0",
     supportsTablet: true,
@@ -48,7 +62,7 @@ const config: ExpoConfig = {
   },
   plugins: [
     "expo-router",
-    "expo-localization",
+    ["expo-localization", { supportedLocales: { ios: ["en", "pt-BR"] } }],
     "expo-secure-store",
     "expo-dev-client",
     ["expo-notifications", { enableBackgroundRemoteNotifications: true }],
@@ -96,6 +110,7 @@ const config: ExpoConfig = {
       },
     ],
   ],
+  locales: { "pt-BR": { ios: brazilianPermissionReasons } },
   experiments: { typedRoutes: true, reactCompiler: true },
   runtimeVersion: { policy: "fingerprint" },
   updates: { url: `https://u.expo.dev/${projectId}`, fallbackToCacheTimeout: 5000 },
