@@ -5,7 +5,7 @@ import { onlineManager } from "@tanstack/react-query";
 import { Linking } from "react-native";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import AccountRoute from "../../app/account.tsx";
+import AccountRoute from "../../app/account/index.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const callback = "https://assistant.example/callback";
@@ -106,16 +106,23 @@ describe("Tastik's account route", () => {
     ).toEqual(["Cancelar", "Apagar conta"]);
   });
 
-  test("names you from Account, and shows the name in the row", async () => {
-    const { client } = await show(<AccountRoute />);
+  test("opens Your name from Account, and shows the name in the row", async () => {
+    await show(<AccountRoute />);
     await page.getByRole("button", { name: "Add your name" }).click();
-    await page.getByRole("textbox", { name: "Name" }).fill("Bea");
-    expect(page.getByText("Save name").query()).toBeNull();
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    expect(routerNavigations()).toEqual(["/account/display-name"]);
+  });
+
+  test("shows the saved name in the row", async () => {
+    await show(<AccountRoute />, { name: "Bea" });
     await expect
       .element(page.getByRole("button", { name: "Change name" }))
       .toHaveAttribute("aria-valuetext", "Bea");
-    expect((await client.session())?.account.name).toBe("Bea");
+  });
+
+  test("opens Two-step sign-in from Account", async () => {
+    await show(<AccountRoute />);
+    await page.getByRole("button", { name: "Two-step sign-in", exact: true }).click();
+    expect(routerNavigations()).toEqual(["/account/two-step"]);
   });
 
   test("lists connected assistants, and Disconnect revokes one after confirming, on a lapsed subscription", async () => {
@@ -172,7 +179,8 @@ describe("Tastik's account route", () => {
       how: "Add this address as a connector in your AI assistant.",
       copy: "Copy connector address",
       copied: "Copied",
-      guide: "For AI assistants",
+      guide: "How to connect",
+      guidePage: "https://tastik.fabiofiorita.com/assistants",
     },
     {
       locale: "pt-BR",
@@ -180,11 +188,12 @@ describe("Tastik's account route", () => {
       how: "Adicione este endereço como conector no seu assistente de IA.",
       copy: "Copiar endereço do conector",
       copied: "Copiado",
-      guide: "Para assistentes de IA",
+      guide: "Como conectar",
+      guidePage: "https://tastik.fabiofiorita.com/pt-BR/assistants",
     },
   ] as const)(
     "with no assistants yet, copies the connector address and opens the guide ($locale)",
-    async ({ locale, empty, how, copy, copied, guide }) => {
+    async ({ locale, empty, how, copy, copied, guide, guidePage }) => {
       const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
       const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
       await show(<AccountRoute />, { locale });
@@ -196,7 +205,7 @@ describe("Tastik's account route", () => {
       expect(writeText).toHaveBeenCalledWith("http://tastik.local/api/mcp");
       await expect.element(page.getByRole("button", { name: copied, exact: true })).toBeVisible();
       await page.getByRole("button", { name: guide }).click();
-      expect(openURL).toHaveBeenCalledWith("https://tastik.fabiofiorita.com/llms.txt");
+      expect(openURL).toHaveBeenCalledWith(guidePage);
       writeText.mockRestore();
       openURL.mockRestore();
     },

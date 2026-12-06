@@ -39,7 +39,7 @@ function ListCard({ list }: { list: List }) {
   return (
     <Card
       label={t("lists.open", { name: list.name })}
-      onPress={() => router.push(`/lists/${list.id}`)}
+      onPress={() => router.navigate(`/lists/${list.id}`)}
     >
       <View className="flex-row items-center gap-3">
         <ListMark icon={list.icon} color={list.color} />
@@ -74,7 +74,7 @@ export function ListsScreen() {
   useWhenReady(lists.data && preferences.data ? "ready" : undefined, () => {
     if (!lists.data || !preferences.data) return;
     const reopen = reopenOnLaunch(lists.data, preferences.data);
-    if (reopen) router.push(`/lists/${reopen}`);
+    if (reopen) router.navigate(`/lists/${reopen}`);
   });
 
   return (
@@ -85,7 +85,7 @@ export function ListsScreen() {
             <IconButton
               icon="account"
               label={t("account.title")}
-              onPress={() => router.push("/account")}
+              onPress={() => router.navigate("/account")}
             />
           ),
           headerRight: () => (
@@ -93,13 +93,13 @@ export function ListsScreen() {
               <IconButton
                 icon="search"
                 label={t("search.title")}
-                onPress={() => router.push("/search")}
+                onPress={() => router.navigate("/search")}
               />
               <IconButton icon="sort" label={t("lists.sort")} onPress={() => setSorting(true)} />
               <IconButton
                 icon="plus"
                 label={t("lists.new")}
-                onPress={() => router.push("/new-list")}
+                onPress={() => router.navigate("/new-list")}
               />
             </View>
           ),
@@ -174,7 +174,7 @@ function ListsInView({
       empty={
         shown === "all" ? (
           <EmptyState title={t("lists.empty")}>
-            <Button label={t("lists.new")} onPress={() => router.push("/new-list")} />
+            <Button label={t("lists.new")} onPress={() => router.navigate("/new-list")} />
           </EmptyState>
         ) : (
           <EmptyState

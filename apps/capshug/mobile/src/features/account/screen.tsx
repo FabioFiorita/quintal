@@ -1,12 +1,5 @@
 import { AccountScreen as SharedAccountScreen } from "@quintal/auth/mobile";
-import {
-  useConfirmTwoFactor,
-  useDeleteAccount,
-  useMedicines,
-  useSession,
-  useSetUpTwoFactor,
-  useTurnOffTwoFactor,
-} from "@capshug/client";
+import { useDeleteAccount, useMedicines, useSession } from "@capshug/client";
 import { useRouter } from "expo-router";
 import { Linking, Share } from "react-native";
 import { InfoRow, LinkRow, Rows, useLanguage } from "../../ui/index.ts";
@@ -52,7 +45,7 @@ function ArchivedMedicinesSection() {
       <LinkRow
         label={t("archived.title")}
         value={archived > 0 ? String(archived) : undefined}
-        onPress={() => router.navigate("/archived-medicines")}
+        onPress={() => router.navigate("/account/archived")}
       />
     </Rows>
   );
@@ -78,8 +71,8 @@ function HelpSections() {
         />
       </Rows>
       <Rows title={t("account.privacy")}>
-        <LinkRow label={t("privacy.title")} onPress={() => router.navigate("/privacy")} />
-        <LinkRow label={t("terms.title")} onPress={() => router.navigate("/terms")} />
+        <LinkRow label={t("privacy.title")} onPress={() => router.navigate("/account/privacy")} />
+        <LinkRow label={t("terms.title")} onPress={() => router.navigate("/account/terms")} />
         <LinkRow
           label={t("account.systemSettings")}
           onPress={() => void notifications.openSystemSettings()}
@@ -92,6 +85,7 @@ function HelpSections() {
 export function AccountScreen() {
   const subscription = useManageSubscription();
   const { devTools } = useIntegrations();
+  const router = useRouter();
   return (
     <SharedAccountScreen
       product={useAccountScreenProduct()}
@@ -99,9 +93,7 @@ export function AccountScreen() {
       signOut={useSignOutHere()}
       signOutEverywhere={useSignOutEverywhereHere()}
       deleteAccount={useDeleteAccount()}
-      setUpTwoFactor={useSetUpTwoFactor()}
-      confirmTwoFactor={useConfirmTwoFactor()}
-      turnOffTwoFactor={useTurnOffTwoFactor()}
+      openTwoStep={() => router.navigate("/account/two-step")}
       settings={
         <>
           <SubscriptionSection subscription={subscription} />

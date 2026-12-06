@@ -692,7 +692,7 @@ export async function listWithRoomForItems(context: ListsContext, listId: string
   if ((await context.store.countItems(listId)) >= context.rules.limits.itemsPerList) {
     throw new ListsError("item_limit_reached");
   }
-  return list;
+  return { list, tags: await context.store.tags(listId) };
 }
 
 export async function addItems(
@@ -919,6 +919,10 @@ async function requireTag(context: ListsContext, listId: string, tagId: string |
 
 export function sameName(a: string, b: string) {
   return a.toLocaleLowerCase() === b.toLocaleLowerCase();
+}
+
+export function tagIdNamed(tags: readonly Tag[]) {
+  return (name: string) => tags.find((tag) => sameName(tag.name, name))?.id;
 }
 
 export async function createTag(

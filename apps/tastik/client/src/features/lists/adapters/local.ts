@@ -1079,7 +1079,13 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
         me,
         list,
         answer
-          ? answer.items.map((draft) => itemFromDraft(list.kind, draft))
+          ? answer.items.map((draft) =>
+              itemFromDraft(
+                list.kind,
+                draft,
+                (name) => list.tags.find((tag) => sameName(tag.name, name))?.id,
+              ),
+            )
           : [noteAsItem(list.kind, note)],
       );
       replaceList(next);

@@ -29,6 +29,11 @@ export default function AddMedicineLayout() {
           listeners={{ focus: () => analytics.screenViewed({ screen: "add-medicine", locale }) }}
         />
         <Stack.Screen name="review" options={step(t("aiAdd.check"))} />
+        <Stack.Screen
+          name="privacy"
+          options={step(t("privacy.title"))}
+          listeners={{ focus: () => analytics.screenViewed({ screen: "privacy", locale }) }}
+        />
       </Stack>
     </AddMedicineFlow>
   );

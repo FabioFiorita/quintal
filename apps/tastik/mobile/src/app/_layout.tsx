@@ -76,6 +76,14 @@ function Navigator() {
                 options={{ title: t("signIn.title") }}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
               />
+              <Stack.Screen
+                name="forgot-password"
+                options={{ title: t("forgot.title"), headerLargeTitle: false }}
+              />
+              <Stack.Screen
+                name="two-step-code"
+                options={{ title: t("twoStep.title"), headerLargeTitle: false }}
+              />
             </Stack.Protected>
             <Stack.Protected guard={confirmsEmail} redirectTo={firstScreen}>
               <Stack.Screen
@@ -98,7 +106,7 @@ function Navigator() {
             <Stack.Protected guard={reads} redirectTo={firstScreen}>
               <Stack.Screen
                 name="index"
-                options={{ title: t("lists.title") }}
+                options={{ title: t("lists.title"), gestureEnabled: false }}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "lists", locale }) }}
               />
               <Stack.Screen
@@ -127,6 +135,11 @@ function Navigator() {
                 listeners={{ focus: () => analytics.screenViewed({ screen: "tags", locale }) }}
               />
               <Stack.Screen
+                name="lists/[listId]/members"
+                options={{ title: t("sharing.title"), headerLargeTitle: false }}
+                listeners={{ focus: () => analytics.screenViewed({ screen: "members", locale }) }}
+              />
+              <Stack.Screen
                 name="lists/[listId]/new-item"
                 options={sheet(t("editItem.newTitle"))}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "new-item", locale }) }}
@@ -145,8 +158,7 @@ function Navigator() {
               />
               <Stack.Screen
                 name="account"
-                options={sheet(t("account.title"))}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "account", locale }) }}
+                options={{ ...sheet(t("account.title")), headerShown: false }}
               />
             </Stack.Protected>
           </Stack>

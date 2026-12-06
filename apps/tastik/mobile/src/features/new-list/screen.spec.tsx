@@ -2,7 +2,7 @@ import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-test
 import { TastikApiError } from "@tastik/client";
 import type { ItemDraft } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { NewListScreen } from "./screen.tsx";
 
@@ -77,6 +77,18 @@ describe("a new list on the phone", () => {
     await expect
       .poll(async () => (await client.listLists()).map(({ name }) => name))
       .toEqual(["Kitchen"]);
+  });
+
+  test("opens with no field focused, and Return doesn't create the list", async () => {
+    const { client } = await show(<NewListScreen />);
+    const name = page.getByRole("textbox", { name: "List name" });
+    await expect.element(name).toBeVisible();
+    expect(document.activeElement?.tagName).not.toMatch(/INPUT|TEXTAREA/);
+    await name.click();
+    await userEvent.keyboard("Kitchen{Enter}");
+    await new Promise(requestAnimationFrame);
+    expect(await client.listLists()).toEqual([]);
+    expect(routerNavigations()).toEqual([]);
   });
 
   test("names a list with the icon and colour picked for it", async () => {

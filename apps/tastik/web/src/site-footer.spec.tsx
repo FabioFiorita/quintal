@@ -7,13 +7,13 @@ const links = {
     ["Privacy", "https://tastik.fabiofiorita.com/privacy"],
     ["Terms", "https://tastik.fabiofiorita.com/terms"],
     ["Support", "https://tastik.fabiofiorita.com/support"],
-    ["For AI assistants", "https://tastik.fabiofiorita.com/llms.txt"],
+    ["For AI assistants", "https://tastik.fabiofiorita.com/assistants"],
   ],
   "pt-BR": [
     ["Privacidade", "https://tastik.fabiofiorita.com/pt-BR/privacy"],
     ["Termos", "https://tastik.fabiofiorita.com/pt-BR/terms"],
     ["Suporte", "https://tastik.fabiofiorita.com/pt-BR/support"],
-    ["Para assistentes de IA", "https://tastik.fabiofiorita.com/llms.txt"],
+    ["Para assistentes de IA", "https://tastik.fabiofiorita.com/pt-BR/assistants"],
   ],
 } as const;
 
@@ -45,7 +45,8 @@ describe.each([1280, 320])("the footer at %i pixels", (width) => {
       await state.router.router.navigate({ to: "/account" });
       await expect.element(heading()).toHaveTextContent(locale === "en" ? "Account" : "Conta");
       expect(footer().query()).toBeNull();
-      const [privacy, terms, support, guide] = links[locale];
+      const [privacy, terms, support, [, guidePath]] = links[locale];
+      const guide = [locale === "en" ? "How to connect" : "Como conectar", guidePath] as const;
       const linked = async ([name, href]: readonly [string, string]) => {
         const link = page.getByRole("main").getByRole("link", { name, exact: true });
         await expect.element(link).toHaveAttribute("href", href);

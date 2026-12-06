@@ -111,14 +111,14 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### PAY-2 Yearly plan with the first week free (site promises this)
 
-- Does: $19.99 a year (R$79.90) with a 7-day free trial.
+- Does: $14.99 a year (R$59.90) with a 7-day free trial.
 - Surfaces: web, ios, desktop
 - Check: the local purchases adapter offers the yearly plan with a trial → the paywall reads "…a year, first week free"; buy → the lists open.
   - Integration: the RevenueCat sandbox offering shows the trial.
 
 ### PAY-3 Monthly plan (site promises this)
 
-- Does: $2.99 a month (R$12.90), with no trial.
+- Does: $2.99 a month (R$14.90), with no trial.
 - Surfaces: web, ios, desktop
 - Check: local adapter → buy monthly → the lists open.
   - Integration: a sandbox purchase → the server reports active, ending one period out.
@@ -623,10 +623,11 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 ### AI-1 Connect an AI assistant (site promises this)
 
-- Does: An assistant connects to Tastik's MCP server with OAuth. The consent screen "Connect Tastik" lets the person choose read only, or read and change.
-- Surfaces: web, server
+- Does: An assistant connects to Tastik's MCP server with OAuth. The consent screen "Connect Tastik" lets the person choose read only, or read and change. The site's Connect an assistant page gives the address and the steps, and How to connect in Account opens it in the person's language.
+- Surfaces: web, ios, desktop, server, site
 - Check: server: an MCP client completes OAuth with read only → reads work and writes are refused; with read and change → writes work.
   - web: the consent screen shows both choices in both languages.
+  - site: verify-site --app tastik: `/assistants` and `/pt-BR/assistants` show the connector address, Copy turns into Copied, and the page ends with a link to `/llms.txt`.
 
 ### AI-2 Assistant makes a list from a message (site promises this)
 
@@ -807,9 +808,9 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 ### PLT-12 Marketing site
 
-- Does: Home, privacy, terms and support in en and pt-BR, `/llms.txt`, and a sitemap with hreflang. The copy matches what ships: sign-in with Apple, Google or a password, no emailed codes.
+- Does: Home, privacy, terms, support and the Connect an assistant guide in en and pt-BR, `/llms.txt`, and a sitemap with hreflang. The copy matches what ships: sign-in with Apple, Google or a password, no emailed codes.
 - Surfaces: site
-- Check: verify-site --app tastik: `/`, `/pt-BR`, `/privacy`, `/terms` and `/support` load in both themes and at both widths; privacy and terms describe password, Apple and Google sign-in.
+- Check: verify-site --app tastik: `/`, `/pt-BR`, `/privacy`, `/terms`, `/support` and `/assistants` load in both themes and at both widths; privacy and terms describe password, Apple and Google sign-in.
 
 ### PLT-13 Support by email
 

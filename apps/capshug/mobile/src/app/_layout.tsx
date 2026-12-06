@@ -80,6 +80,14 @@ function Navigator() {
               options={{ title: t("signIn.title") }}
               listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
             />
+            <Stack.Screen
+              name="forgot-password"
+              options={{ title: t("forgot.title"), headerLargeTitle: false }}
+            />
+            <Stack.Screen
+              name="two-step-code"
+              options={{ title: t("twoStep.title"), headerLargeTitle: false }}
+            />
           </Stack.Protected>
           <Stack.Protected guard={confirmsEmail} redirectTo={firstScreen}>
             <Stack.Screen
@@ -163,27 +171,9 @@ function Navigator() {
           <Stack.Protected guard={ready} redirectTo={firstScreen}>
             <Stack.Screen
               name="account"
-              options={sheet(t("account.title"))}
-              listeners={{ focus: () => analytics.screenViewed({ screen: "account", locale }) }}
-            />
-            <Stack.Screen
-              name="archived-medicines"
-              options={sheet(t("archived.title"))}
-              listeners={{
-                focus: () => analytics.screenViewed({ screen: "archived-medicines", locale }),
-              }}
+              options={{ ...sheet(t("account.title")), headerShown: false }}
             />
           </Stack.Protected>
-          <Stack.Screen
-            name="privacy"
-            options={sheet(t("privacy.title"))}
-            listeners={{ focus: () => analytics.screenViewed({ screen: "privacy", locale }) }}
-          />
-          <Stack.Screen
-            name="terms"
-            options={sheet(t("terms.title"))}
-            listeners={{ focus: () => analytics.screenViewed({ screen: "terms", locale }) }}
-          />
         </Stack>
       )}
     </EntryGate>
