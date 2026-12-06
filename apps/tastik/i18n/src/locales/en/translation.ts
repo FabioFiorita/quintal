@@ -110,8 +110,7 @@ export default {
   "guide.chatgpt":
     "On chatgpt.com, open Plugins, choose +, then Add custom MCP server. Paste the address, pick OAuth for sign-in and install it. In a chat, type @ and pick Tastik. ChatGPT adds these only on the web, and not on every plan.",
   "guide.other": "Other assistants",
-  "guide.otherHow":
-    "If your assistant accepts a connector address, add Tastik the same way: paste the address in its settings.",
+  "guide.otherHow": "If your assistant accepts a connector address, paste it in its settings.",
   "guide.signIn":
     "When your assistant asks, sign in to Tastik, pick what it can do and choose Allow. Then ask it something, like “Add milk and eggs to my groceries list.”",
   "guide.disconnect": "Disconnect an assistant",

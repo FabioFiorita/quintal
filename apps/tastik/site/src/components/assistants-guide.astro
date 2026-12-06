@@ -30,8 +30,9 @@ const heading = "font-heading text-xl font-semibold";
     <p class="mt-6 text-lg">{t("assistant.lead")}</p>
     <section class="mt-10" aria-labelledby="address">
       <h2 id="address" class={heading}>{t("guide.address")}</h2>
-      <p class="mt-3 mb-4 text-muted-foreground">{t("assistants.connectDetail")}</p>
-      <CopyField client:load text={connectorUrl} copy={t("assistants.copy")} copied={t("assistants.copied")} />
+      <div class="mt-4">
+        <CopyField client:load text={connectorUrl} copy={t("assistants.copy")} copied={t("assistants.copied")} />
+      </div>
     </section>
     <section class="mt-10" aria-labelledby="access">
       <h2 id="access" class={heading}>{t("connect.access")}</h2>
@@ -62,8 +63,7 @@ const heading = "font-heading text-xl font-semibold";
     <section class="mt-10" aria-labelledby="disconnect">
       <h2 id="disconnect" class={heading}>{t("guide.disconnect")}</h2>
       <p class="mt-3 text-muted-foreground">
-        {t("guide.disconnectHow")}
-        {t("assistants.disconnectDetail")}
+        {`${t("guide.disconnectHow")} ${t("assistants.disconnectDetail")}`}
       </p>
     </section>
     <p class="mt-16 text-sm text-muted-foreground">
