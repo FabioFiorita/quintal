@@ -362,6 +362,12 @@
       }
     },
     {
+      "files": ["packages/ui/src/mobile/provider-button.tsx"],
+      "rules": {
+        "ui-rules/no-raw-colors": "off"
+      }
+    },
+    {
       "files": ["apps/*/{web,site,desktop}/src/**/*.tsx", "packages/*/src/web/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx", "packages/ui/src/web/icon-button.tsx"],
       "rules": {

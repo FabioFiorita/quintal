@@ -5,6 +5,7 @@ import {
   TastikClientProvider,
   type TastikClient,
 } from "@tastik/client";
+import type { SocialProvider } from "@quintal/auth/contracts";
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { Locale } from "@tastik/i18n";
 import { hashKey, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
@@ -39,6 +40,7 @@ export interface TastikServices {
   queryClient: QueryClient;
   onboarding: OnboardingOnDevice;
   leave: (address: string) => void;
+  signInProviders: readonly SocialProvider[];
 }
 
 export interface TastikRouterContext extends TastikServices {

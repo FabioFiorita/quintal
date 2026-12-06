@@ -100,7 +100,10 @@ export async function testIdentityProviders({ audiences }: TestIdentityProviders
         const url = input instanceof Request ? input.url : String(input);
         if (Object.values(keyUrls).includes(url)) return Response.json({ keys: [publicKey] });
         if (!url.startsWith(appleOrigin)) return send(input, init);
-        const body = input instanceof Request ? await input.text() : String(init?.body ?? "");
+        const body = input instanceof Request ? await input.text() : init?.body;
+        if (!(body instanceof URLSearchParams) && typeof body !== "string") {
+          throw new Error(`The test Apple expects a form body for ${url}.`);
+        }
         return answerApple(url, Object.fromEntries(new URLSearchParams(body)));
       };
     },

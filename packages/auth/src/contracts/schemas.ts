@@ -77,6 +77,11 @@ export const idTokenSignInSchema = z.object({
 export const socialSignInLinkSchema = z.object({
   provider: socialProviderSchema,
   returnTo: z.string().min(1),
+  returnOnFailure: z
+    .string()
+    .min(1)
+    .optional()
+    .describe("Where the browser comes back when the person cancels or the sign-in fails."),
 });
 
 export const twoFactorCodeSchema = z.object({ code: z.string().trim().min(1).max(32) });

@@ -8,6 +8,7 @@ import type { WebAccountScreenProduct } from "./wording.ts";
 export interface SocialSignIn {
   providers: readonly SocialProvider[];
   returnTo: string;
+  returnOnFailure?: string;
   link: AccountMutation<SocialSignInLink, string>;
   open: (url: string) => void;
 }
@@ -33,7 +34,7 @@ export function SocialButtons({
     if (disabled || social.link.isPending) return;
     setProblem(undefined);
     social.link.mutate(
-      { provider, returnTo: social.returnTo },
+      { provider, returnTo: social.returnTo, returnOnFailure: social.returnOnFailure },
       {
         onSuccess: (url) => social.open(url),
         onError: (error) => setProblem(product.failure(error).message),

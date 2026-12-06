@@ -1,3 +1,4 @@
+import { socialProviders } from "@quintal/auth/contracts";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
 import { createTastikQueryClient, tastikOnboarding } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
@@ -62,6 +63,7 @@ export function useTestApp(width: number) {
       now,
       speech = {},
       firstRunOnThisDevice = false,
+      desktop = false,
     }: {
       locale?: Locale;
       lists?: LocalTastikClientOptions["lists"];
@@ -76,6 +78,7 @@ export function useTestApp(width: number) {
       speech?: LocalSpeechOptions | SpeechRecognition;
       before?: (client: ReturnType<typeof createLocalTastikClient>) => void;
       firstRunOnThisDevice?: boolean;
+      desktop?: boolean;
     } = {},
   ) {
     if (firstRunOnThisDevice) {
@@ -123,6 +126,7 @@ export function useTestApp(width: number) {
         queryClient,
         onboarding: state.onboarding,
         leave: (address) => state.left.push(address),
+        signInProviders: desktop ? [] : socialProviders,
       },
       createMemoryHistory({
         initialEntries: [typeof path === "string" ? path : path(state.client)],

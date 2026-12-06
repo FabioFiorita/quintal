@@ -26,6 +26,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: One tap creates or opens the account. Hide-my-email addresses work. Desktop signs in through the browser.
 - Surfaces: web, ios, desktop, server
 - Check: server: a stubbed Apple ID token creates a session and `GET /api/auth/get-session` returns the account; a second sign-in returns the same account.
+  - phone and web: the Apple button signs in with the local adapter on the phone, and starts Apple's page on the web (`sign-in/screen.spec.tsx` in each app). The desktop app shows no provider buttons until it can sign in through the browser.
   - iOS simulator: the native button signs in with the local adapter.
   - Integration: a real Apple ID on the web and on an iOS preview → the paywall or the lists open.
 
@@ -33,7 +34,8 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: One tap creates or opens the account with a Google account.
 - Surfaces: web, ios, desktop, server
-- Check: server: a stubbed Google ID token creates a session, and a second sign-in returns the same account.
+- Check: server: a stubbed Google ID token creates a session, and a second sign-in returns the same account; the iPhone app's own Google client ID is accepted.
+  - phone and web: the Google button signs in with the local adapter on the phone, and starts Google's page on the web.
   - Integration: a real Google account on the web and on an iOS preview → the paywall or the lists open.
 
 ### ACC-3 Sign up and sign in with email and password

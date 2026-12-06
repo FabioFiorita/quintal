@@ -113,7 +113,7 @@ const rejected = {
     'import "@quintal/integrations/speech/web";',
     "only web apps (apps/*/web",
   ],
-  "mobile/src/features/sign-in/screen.tsx": [
+  "mobile/src/features/sign-in/apple.tsx": [
     'import { signInAsync } from "expo-apple-authentication";',
     "packages/auth/src/native-sign-in/mobile.ts",
   ],

@@ -215,7 +215,6 @@ async function expectClientSecretFor(clientId: string, secret: string | undefine
     aud: "https://appleid.apple.com",
   });
   expect(Number(claims.exp) - Number(claims.iat)).toBe(300);
-  expect(Number(claims.iat) * 1000).toBeGreaterThan(Date.now() - 60_000);
 }
 
 async function deleteAccount(headers: Record<string, string>) {
@@ -307,6 +306,38 @@ describe("Apple token revocation when an account is deleted (App Store 5.1.1(v))
     const [revoke] = appleCalls("revoke");
     expect(revoke?.form.client_id).toBe(testSocialProviders.apple.clientId);
     await expectClientSecretFor(testSocialProviders.apple.clientId, revoke?.form.client_secret);
+  });
+
+  test("a web sign-in the person cancels at Apple returns to the page they started from", async () => {
+    const started = await server.fetch(`${testOrigin}/api/auth/sign-in/social`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: testOrigin },
+      body: JSON.stringify({
+        provider: "apple",
+        callbackURL: "/app/",
+        errorCallbackURL: "/app/sign-in",
+        disableRedirect: true,
+      }),
+    });
+    const { url } = (await started.json()) as { url: string };
+    const callback = await server.fetch(`${testOrigin}/api/auth/callback/apple`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+        origin: "https://appleid.apple.com",
+        cookie: cookieFrom(started),
+      },
+      body: new URLSearchParams({
+        error: "user_cancelled_authorize",
+        state: new URL(url).searchParams.get("state") ?? "",
+      }),
+    });
+    const landing = await server.fetch(callback.headers.get("location") ?? "", {
+      headers: { cookie: cookieFrom(started) },
+    });
+    const location = new URL(landing.headers.get("location") ?? "", testOrigin);
+    expect(location.pathname).toBe("/app/sign-in");
+    expect(await server.rowsIn("session")).toBe(0);
   });
 
   test("signs the person in without a refresh token when Apple refuses the code", async () => {

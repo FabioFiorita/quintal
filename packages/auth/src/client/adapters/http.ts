@@ -227,6 +227,7 @@ export function httpAccount({
       const response = await post("/sign-in/social", {
         provider: parsed.data.provider,
         callbackURL: parsed.data.returnTo,
+        errorCallbackURL: parsed.data.returnOnFailure,
         disableRedirect: true,
       });
       if (!response.ok) await refuseSocial(response);

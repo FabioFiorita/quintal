@@ -5,3 +5,5 @@ export const returnTo = z
   .regex(/^\/(?![/\\])/)
   .optional()
   .catch(undefined);
+
+export const appPath = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, "")}${path}`;
