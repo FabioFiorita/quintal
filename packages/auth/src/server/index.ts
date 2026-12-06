@@ -15,6 +15,13 @@ export {
   type SendAccountEmail,
   type TranslateAccountEmail,
 } from "./email.ts";
+export {
+  emailConfirmedPage,
+  emailConfirmedPath,
+  type EmailConfirmedPage,
+  type EmailConfirmedWording,
+  type TranslateEmailConfirmed,
+} from "./email-confirmed.ts";
 export { authRoute, type AuthDependencies } from "./routes/auth.ts";
 export { accountStore } from "./store.ts";
 export { account, session, twoFactor, user, verification } from "./tables.ts";

@@ -5,7 +5,7 @@ import { createApp, desktopOrigin } from "./app.ts";
 import { accountStore, createAuth } from "@quintal/auth/server";
 import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
-import { resendAccountEmails } from "./features/accounts/email.ts";
+import { resendAccountEmails, tastikEmailConfirmed } from "./features/accounts/email.ts";
 import { importStore } from "./features/imports/store.ts";
 import { listStore } from "./features/lists/store.ts";
 import { durableListRooms } from "./features/live/room.ts";
@@ -53,6 +53,7 @@ export default {
       baseURL: origin,
       trustedOrigins: [origin, desktopOrigin, ...phoneOrigins],
       sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
+      emailConfirmedPage: tastikEmailConfirmed,
       deleteAccountData: deleteAccountData(lists, revenueCat),
     });
     return app.fetch(request, {

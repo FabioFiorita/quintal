@@ -46,10 +46,9 @@ function askingForCode(response: Response, request: Request) {
   return challenge;
 }
 
-export const authRoute = new OpenAPIHono<{ Bindings: AuthDependencies }>().on(
-  ["GET", "POST"],
-  "/auth/*",
-  async (context) => {
+export const authRoute = new OpenAPIHono<{ Bindings: AuthDependencies }>()
+  .get("/auth/email-confirmed", (context) => context.env.auth.emailConfirmed(context.req.raw))
+  .on(["GET", "POST"], "/auth/*", async (context) => {
     const request = context.req.raw;
     if (
       limitedPaths.has(new URL(request.url).pathname) &&
@@ -58,5 +57,4 @@ export const authRoute = new OpenAPIHono<{ Bindings: AuthDependencies }>().on(
       return context.json({ error: "too_many_requests" }, 429);
     }
     return askingForCode(await context.env.auth.handler(withTwoFactorCookie(request)), request);
-  },
-);
+  });

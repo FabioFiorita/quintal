@@ -5,6 +5,7 @@ import { testDatabase, testRateLimits } from "@quintal/api/testing";
 import { testAccountEmails } from "../testing/account-emails.ts";
 import { createAuth, type SocialSignInOptions } from "./auth.ts";
 import type { AccountEmail } from "./email.ts";
+import { emailConfirmedPage, type EmailConfirmedWording } from "./email-confirmed.ts";
 import type { AuthDependencies } from "./routes/auth.ts";
 import { authTestApp } from "./routes/testing.ts";
 import { accountStore } from "./store.ts";
@@ -23,6 +24,21 @@ export const testSocialProviders = {
     clientSecret: "google-test-secret",
   },
 } satisfies SocialSignInOptions;
+
+export const exampleEmailConfirmedWording = {
+  en: {
+    "emailConfirmed.title": "Email confirmed",
+    "emailConfirmed.lead": "You can go back to Example now.",
+    "emailExpired.title": "This link has expired",
+    "emailExpired.lead": "Go back to Example and request a new one.",
+  },
+  "pt-BR": {
+    "emailConfirmed.title": "E-mail confirmado",
+    "emailConfirmed.lead": "Você já pode voltar para o Example.",
+    "emailExpired.title": "Este link expirou",
+    "emailExpired.lead": "Volte para o Example e peça um novo.",
+  },
+} satisfies Record<AccountEmail["locale"], Record<EmailConfirmedWording, string>>;
 
 async function authDatabaseFiles() {
   const folder = new URL(`../../.wrangler/test-database/${crypto.randomUUID()}/`, import.meta.url);
@@ -65,6 +81,10 @@ export async function createAuthTestServer({
     baseURL: testOrigin,
     trustedOrigins: [testOrigin, testPhoneOrigin],
     sendAccountEmail: emails.send,
+    emailConfirmedPage: emailConfirmedPage({
+      translate: (locale, key) => exampleEmailConfirmedWording[locale][key],
+      brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
+    }),
     deleteAccountData: async () => {},
     socialSignIn: testSocialProviders,
   });
