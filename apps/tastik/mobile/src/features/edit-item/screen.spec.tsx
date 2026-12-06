@@ -2,7 +2,7 @@ import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
-import { EditItemScreen } from "./screen.tsx";
+import { EditItemScreen, NewItemScreen } from "./screen.tsx";
 
 const nextPaint = () => new Promise(requestAnimationFrame);
 
@@ -169,5 +169,26 @@ describe("editing an item on the phone", () => {
     await add.click();
     await expect.element(page.getByRole("button", { name: "Tag: Launch" })).toBeVisible();
     expect((await client.getList(ids.list)).tags.map(({ name }) => name)).toEqual(["Launch"]);
+  });
+
+  test("adds a new item with a button that says Add under the New item title", async () => {
+    const ids = { list: "" };
+    function Screen() {
+      return <NewItemScreen listId={ids.list} />;
+    }
+    const { client } = await show(<Screen />, {
+      lists: [{ name: "Side project", kind: "simple" }],
+      before: async (local) => {
+        ids.list = (await local.listLists())[0]?.id ?? "";
+      },
+    });
+    await page.getByRole("textbox", { name: "Item name" }).fill("Pitch deck");
+    const add = page.getByRole("button", { name: "Add item" });
+    await expect.element(add).toBeVisible();
+    expect(add.element().textContent).toBe("Add");
+    await add.click();
+    await expect
+      .poll(async () => (await client.getList(ids.list)).items.map(({ name }) => name))
+      .toEqual(["Pitch deck"]);
   });
 });
