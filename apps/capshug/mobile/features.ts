@@ -87,6 +87,8 @@ export function features() {
             aiAdd: {
               title: t("medicineForm.newTitle"),
               photo: t("aiAdd.photo"),
+              describe: t("aiAdd.describe"),
+              otherMethod: t("aiAdd.otherMethod"),
               takePhoto: t("aiAdd.takePhoto"),
               choosePhoto: t("aiAdd.choosePhoto"),
               sentence: t("aiAdd.sentence"),

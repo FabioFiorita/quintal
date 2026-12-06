@@ -9,13 +9,14 @@ import type { PhotoSource } from "../../integrations/photo-picker/photos.ts";
 import {
   Button,
   FormScreen,
-  IconButton,
   OfflineNote,
   Text,
-  TextField,
+  TextLink,
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
+import { DescribeStep } from "./describe-step.tsx";
+import { MethodChoice, type Method } from "./method-choice.tsx";
 import { useAiNotice } from "./notice.ts";
 import { startReview, type Review, type ReviewedMedicine } from "./drafts.ts";
 import { readingProblem, speechProblem } from "./problems.ts";
@@ -34,6 +35,8 @@ export function AiAddScreen() {
   const [sentence, setSentence] = useState("");
   const [notice, setNotice] = useState<string>();
   const [review, setReview] = useState<Review | null>(null);
+  const [method, setMethod] = useState<Method>("photo");
+  const [step, setStep] = useState<"choose" | Exclude<Method, "byHand">>("choose");
   const reading = draftMedicines.isPending;
   const problem =
     draftMedicines.error === null ? null : readingProblem(t, locale, draftMedicines.error);
@@ -64,6 +67,14 @@ export function AiAddScreen() {
     } catch {
       setNotice(t("app.unexpectedError"));
     }
+  }
+
+  function chooseAgain() {
+    dictation.cancel();
+    dictation.dismiss();
+    draftMedicines.reset();
+    setNotice(undefined);
+    setStep("choose");
   }
 
   function listen() {
@@ -101,60 +112,54 @@ export function AiAddScreen() {
     );
   }
 
-  const typed = sentence.trim();
   const blocked = problem?.kind === "limit" || problem?.kind === "offline";
 
+  if (step === "choose") {
+    return (
+      <FormScreen key={step}>
+        {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
+        <MethodChoice
+          method={method}
+          onChange={setMethod}
+          onContinue={() => {
+            if (method === "byHand") router.replace("/medicines/new");
+            else setStep(method);
+          }}
+        />
+      </FormScreen>
+    );
+  }
+
   return (
-    <FormScreen>
+    <FormScreen key={step}>
       {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
-      <View className="gap-3">
-        <Text variant="heading">{t("aiAdd.photo")}</Text>
-        <Button
-          kind={typed === "" && !blocked ? "primary" : "secondary"}
-          label={t("aiAdd.takePhoto")}
-          disabled={reading}
-          onPress={() => void afterNotice(() => void pickPhoto("camera"))}
-        />
-        <Button
-          kind="secondary"
-          label={t("aiAdd.choosePhoto")}
-          disabled={reading}
-          onPress={() => void afterNotice(() => void pickPhoto("library"))}
-        />
-      </View>
-      <View className="gap-3">
-        <View className="flex-row items-end gap-2">
-          <View className="flex-1">
-            <TextField
-              label={t("aiAdd.sentence")}
-              value={sentence}
-              onChange={setSentence}
-              placeholder={t("aiAdd.sentenceExample")}
-              multiline
-            />
-          </View>
-          {dictation.supported ? (
-            <View className="min-h-12 justify-center">
-              {dictation.listening ? (
-                <IconButton
-                  icon="stop"
-                  label={t("aiAdd.stopListening")}
-                  onPress={() => dictation.stop()}
-                />
-              ) : (
-                <IconButton icon="mic" label={t("aiAdd.speak")} onPress={listen} />
-              )}
-            </View>
-          ) : null}
+      <TextLink inline label={t("aiAdd.otherMethod")} onPress={chooseAgain} />
+      <Text variant="heading">{t(step === "photo" ? "aiAdd.photo" : "aiAdd.describe")}</Text>
+      {step === "photo" ? (
+        <View className="gap-3">
+          <Button
+            kind={blocked ? "secondary" : "primary"}
+            label={t("aiAdd.takePhoto")}
+            disabled={reading}
+            onPress={() => void afterNotice(() => void pickPhoto("camera"))}
+          />
+          <Button
+            kind="secondary"
+            label={t("aiAdd.choosePhoto")}
+            disabled={reading}
+            onPress={() => void afterNotice(() => void pickPhoto("library"))}
+          />
         </View>
-        {dictation.listening ? <Text variant="quiet">{t("aiAdd.listening")}</Text> : null}
-        <Button
-          kind={typed === "" ? "secondary" : "primary"}
-          label={t("aiAdd.continue")}
-          disabled={reading || typed === ""}
-          onPress={() => void afterNotice(() => read({ text: typed }))}
+      ) : (
+        <DescribeStep
+          sentence={sentence}
+          onChange={setSentence}
+          dictation={dictation}
+          onListen={listen}
+          reading={reading}
+          onContinue={(typed) => void afterNotice(() => read({ text: typed }))}
         />
-      </View>
+      )}
       {reading ? <Text variant="quiet">{t("aiAdd.reading")}</Text> : null}
       {shown ? <Text variant="error">{shown}</Text> : null}
       {problem?.kind === "failed" && draftMedicines.variables ? (
@@ -165,11 +170,13 @@ export function AiAddScreen() {
           onPress={() => draftMedicines.variables && read(draftMedicines.variables)}
         />
       ) : null}
-      <Button
-        kind={blocked ? "primary" : "secondary"}
-        label={t("aiAdd.addManually")}
-        onPress={() => router.replace("/medicines/new")}
-      />
+      {problem === null ? null : (
+        <Button
+          kind={blocked ? "primary" : "secondary"}
+          label={t("aiAdd.addManually")}
+          onPress={() => router.replace("/medicines/new")}
+        />
+      )}
     </FormScreen>
   );
 }

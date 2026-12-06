@@ -44,12 +44,20 @@ const prescription = {
 
 const wording = {
   en: {
+    photo: "Photo of box or prescription",
+    describe: "Describe or dictate",
+    byHand: "Enter by hand",
+    continue: "Continue",
     missingTime: "Add a time",
     limit:
       "You've reached this month's limit for reading photos and sentences. It resets on January 1.",
     done: "Done",
   },
   "pt-BR": {
+    photo: "Foto da caixa ou receita",
+    describe: "Descrever ou falar",
+    byHand: "Adicionar à mão",
+    continue: "Continuar",
     missingTime: "Adicione um horário",
     limit: "Você chegou ao limite do mês para ler fotos e frases. Ele renova em 1 de janeiro.",
     done: "Concluído",
@@ -73,7 +81,16 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
   const t = translator(locale);
   const words = wording[locale];
 
+  async function openStep(title: string) {
+    await button(title).click();
+    await button(t("aiAdd.continue")).click();
+  }
+
+  const openPhoto = () => openStep(t("aiAdd.photo"));
+  const openDescribe = () => openStep(t("aiAdd.describe"));
+
   async function typeSentence() {
+    await openDescribe();
     await textbox(t("aiAdd.sentence")).fill(sentence);
     await button(t("aiAdd.continue")).click();
   }
@@ -83,12 +100,75 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
     await expect.poll(routerNavigations).toEqual(["back"]);
   }
 
+  test("offers three ways to add, with the photo chosen first", async () => {
+    await show(<AiAddRoute />, { locale });
+    for (const [title, detail] of [
+      [words.photo, t("aiAdd.photoDetail")],
+      [words.describe, t("aiAdd.describeDetail")],
+      [words.byHand, t("aiAdd.byHandDetail")],
+    ] as const) {
+      await expect.element(button(title)).toBeVisible();
+      await expect.element(button(title).getByText(detail, { exact: true })).toBeVisible();
+    }
+    await expect.element(button(words.photo)).toHaveAttribute("aria-selected", "true");
+    await expect.element(button(words.describe)).toHaveAttribute("aria-selected", "false");
+    await expect.element(button(words.continue)).toBeVisible();
+    expect(button(t("aiAdd.takePhoto")).elements()).toHaveLength(0);
+    expect(textbox(t("aiAdd.sentence")).elements()).toHaveLength(0);
+  });
+
+  test("Continue on the photo opens only the photo step, and Choose another way goes back", async () => {
+    await show(<AiAddRoute />, { locale });
+    await button(words.continue).click();
+    await expect.element(button(t("aiAdd.takePhoto"))).toBeVisible();
+    await expect.element(button(t("aiAdd.choosePhoto"))).toBeVisible();
+    expect(textbox(t("aiAdd.sentence")).elements()).toHaveLength(0);
+    expect(button(words.describe).elements()).toHaveLength(0);
+    await page.getByRole("link", { name: t("aiAdd.otherMethod") }).click();
+    await expect.element(button(words.photo)).toHaveAttribute("aria-selected", "true");
+    expect(button(t("aiAdd.takePhoto")).elements()).toHaveLength(0);
+  });
+
+  test("Continue on Describe or dictate opens only the sentence, and going back keeps that choice", async () => {
+    await show(<AiAddRoute />, { locale });
+    await button(words.describe).click();
+    await expect.element(button(words.describe)).toHaveAttribute("aria-selected", "true");
+    await expect.element(button(words.photo)).toHaveAttribute("aria-selected", "false");
+    await button(words.continue).click();
+    await expect.element(textbox(t("aiAdd.sentence"))).toBeVisible();
+    await expect.element(button(t("aiAdd.speak"))).toBeVisible();
+    expect(button(t("aiAdd.takePhoto")).elements()).toHaveLength(0);
+    await page.getByRole("link", { name: t("aiAdd.otherMethod") }).click();
+    await expect.element(button(words.describe)).toHaveAttribute("aria-selected", "true");
+    expect(textbox(t("aiAdd.sentence")).elements()).toHaveLength(0);
+  });
+
+  test("Continue on Enter by hand opens the manual form in place of this screen", async () => {
+    await show(<AiAddRoute />, { locale });
+    await button(words.byHand).click();
+    await button(words.continue).click();
+    expect(routerNavigations()).toEqual(["/medicines/new"]);
+  });
+
+  test("a problem on one step doesn't follow to the next", async () => {
+    const { photos } = await show(<AiAddRoute />, { locale });
+    photos.willPick("camera", "denied");
+    await openPhoto();
+    await button(t("aiAdd.takePhoto")).click();
+    await expect.element(page.getByText(t("aiAdd.cameraDenied"))).toBeVisible();
+    await page.getByRole("link", { name: t("aiAdd.otherMethod") }).click();
+    await openDescribe();
+    await expect.element(textbox(t("aiAdd.sentence"))).toBeVisible();
+    expect(page.getByText(t("aiAdd.cameraDenied")).elements()).toHaveLength(0);
+  });
+
   test("ADD-1: a box photo fills in the medicine, and Confirm adds it", async () => {
     const { client, photos } = await show(<AiAddRoute />, {
       locale,
       before: async (local) => local.ai.answer({ medicines: [read()] }),
     });
     photos.willPick("library", { base64: boxPhoto });
+    await openPhoto();
     await button(t("aiAdd.choosePhoto")).click();
     await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
     await expect.element(textbox(t("medicineForm.strength"))).toHaveValue("50 mg");
@@ -144,6 +224,7 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
       speech: { reply: { transcript: sentence } },
       before: async (local) => local.ai.answer({ medicines: [read()] }),
     });
+    await openDescribe();
     await button(t("aiAdd.speak")).click();
     await expect.element(textbox(t("aiAdd.sentence"))).toHaveValue(sentence);
     expect(speech.read()).toEqual([
@@ -157,6 +238,7 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
 
   test("ADD-3: without speech recognition there is no microphone, and typing still works", async () => {
     await show(<AiAddRoute />, { locale, speech: { supported: false } });
+    await openDescribe();
     await expect.element(textbox(t("aiAdd.sentence"))).toBeVisible();
     expect(button(t("aiAdd.speak")).elements()).toHaveLength(0);
   });
@@ -166,6 +248,7 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
       locale,
       speech: { reply: { error: "permission_denied" } },
     });
+    await openDescribe();
     await button(t("aiAdd.speak")).click();
     await expect.element(page.getByText(t("aiAdd.micDenied"))).toBeVisible();
     await expect.element(button(t("aiAdd.speak"))).toBeVisible();
@@ -177,6 +260,7 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
       before: async (local) => local.ai.answer(prescription),
     });
     photos.willPick("camera", { base64: boxPhoto });
+    await openPhoto();
     await button(t("aiAdd.takePhoto")).click();
     for (const name of ["Losartana", "Metformina", "Insulina"]) {
       await expect.element(page.getByRole("heading", { name, exact: true })).toBeVisible();
@@ -289,6 +373,7 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
   test("a refused camera says so, and a photo with no medicine says nothing was found", async () => {
     const { client, photos } = await show(<AiAddRoute />, { locale });
     photos.willPick("camera", "denied");
+    await openPhoto();
     await button(t("aiAdd.takePhoto")).click();
     await expect.element(page.getByText(t("aiAdd.cameraDenied"))).toBeVisible();
     client.ai.answer({ medicines: [] });
@@ -298,11 +383,11 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
     expect(page.getByText(t("aiAdd.cameraDenied")).elements()).toHaveLength(0);
   });
 
-  test("ADD-6: past the monthly limit it says when the limit resets, and Add manually opens the form", async () => {
+  test("ADD-6: past the monthly limit it says when the limit resets, and Enter by hand opens the form", async () => {
     await show(<AiAddRoute />, { locale, before: async (local) => local.ai.limitTo(0) });
     await typeSentence();
     await expect.element(page.getByText(words.limit)).toBeVisible();
-    await button(t("aiAdd.addManually")).click();
+    await button(words.byHand).click();
     expect(routerNavigations()).toEqual(["/medicines/new"]);
   });
 });
@@ -319,6 +404,8 @@ describe.each(["en", "pt-BR"] as const)("the notice before the first AI use (%s)
       before: async (local) => local.ai.answer({ medicines: [] }, { medicines: [read()] }),
     });
     photos.willPick("library", { base64: boxPhoto });
+    await button(t("aiAdd.describe")).click();
+    await button(t("aiAdd.continue")).click();
     await textbox(t("aiAdd.sentence")).fill(sentence);
     await button(t("aiAdd.continue")).click();
     await expect.element(notice().getByRole("paragraph")).toHaveTextContent(t("aiNotice.detail"));
@@ -336,6 +423,9 @@ describe.each(["en", "pt-BR"] as const)("the notice before the first AI use (%s)
     await expect.element(page.getByText(t("aiAdd.nothingFound"))).toBeVisible();
     expect(firstRun.aiNoticeSeen()).toBe(true);
 
+    await page.getByRole("link", { name: t("aiAdd.otherMethod") }).click();
+    await button(t("aiAdd.photo")).click();
+    await button(t("aiAdd.continue")).click();
     await button(t("aiAdd.choosePhoto")).click();
     await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
     expect(notice().elements()).toHaveLength(0);
@@ -344,6 +434,7 @@ describe.each(["en", "pt-BR"] as const)("the notice before the first AI use (%s)
   test("SET-6: the notice opens the Privacy Policy before a photo is taken", async () => {
     const { photos, firstRun } = await show(<AiAddRoute />, { locale, aiNoticeSeen: false });
     photos.willPick("camera", { base64: boxPhoto });
+    await button(t("aiAdd.continue")).click();
     await button(t("aiAdd.takePhoto")).click();
     await notice()
       .getByRole("button", { name: t("aiNotice.privacy") })
