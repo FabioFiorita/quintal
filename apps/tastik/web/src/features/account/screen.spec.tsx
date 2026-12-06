@@ -251,3 +251,44 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     expect(document.documentElement.scrollWidth).toBe(width);
   });
 });
+
+describe("the display name's checks", () => {
+  const { open } = useTestApp(1280);
+  const words = {
+    en: {
+      add: "Add your name",
+      name: "Name",
+      save: "Save",
+      refused: "Use a name with 1 to 60 characters.",
+    },
+    "pt-BR": {
+      add: "Adicionar seu nome",
+      name: "Nome",
+      save: "Salvar",
+      refused: "Use um nome com 1 a 60 caracteres.",
+    },
+  } as const;
+
+  test.each(["en", "pt-BR"] as const)(
+    "refuses a blank name on the field, clears the reason once typed, and saves, in %s",
+    async (locale) => {
+      const w = words[locale];
+      const client = open("/account", { locale });
+      await page.getByRole("button", { name: w.add }).click();
+      const name = page.getByRole("textbox", { name: w.name, exact: true });
+      await name.fill("   ");
+      await page.getByRole("button", { name: w.save, exact: true }).click();
+      await expect.element(page.getByRole("alert")).toHaveTextContent(w.refused);
+      await expect.element(name).toHaveAttribute("aria-invalid", "true");
+      await expect.element(name).toHaveAccessibleDescription(expect.stringContaining(w.refused));
+      expect((await client.session())?.account.name).toBe("");
+
+      await name.fill("Ana");
+      await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+      await expect.element(name).not.toHaveAttribute("aria-invalid");
+      await page.getByRole("button", { name: w.save, exact: true }).click();
+      await expect.element(name).not.toBeInTheDocument();
+      expect((await client.session())?.account.name).toBe("Ana");
+    },
+  );
+});

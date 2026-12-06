@@ -1,8 +1,12 @@
 import { useChangeName, useSession } from "@tastik/client";
-import { useState, type FormEvent } from "react";
+import { changeNameSchema } from "@quintal/auth/contracts";
+import { useForm, useStore } from "@tanstack/react-form";
+import { useId, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
+import { FieldError } from "@quintal/ui/shadcn/field";
 import { UserIcon } from "../../ui/icons.ts";
+import { fieldErrors, hasError } from "../../ui/form.ts";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
 import { TextField } from "@quintal/ui/web";
 import { accountFailure } from "../sign-in/failure.ts";
@@ -19,38 +23,51 @@ export function DisplayNameForm({
   const { t } = useLanguage();
   const session = useSession();
   const changeName = useChangeName();
-  const [name, setName] = useState(session.data?.account.name ?? "");
-
-  function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    changeName.mutate({ name }, { onSuccess: onSaved });
-  }
+  const errorId = useId();
+  const form = useForm({
+    defaultValues: { name: session.data?.account.name ?? "" },
+    validators: { onSubmit: ({ value }) => fieldErrors(changeNameSchema.safeParse(value)) },
+    onSubmit: ({ value }) => {
+      const parsed = changeNameSchema.safeParse(value);
+      if (parsed.success) changeName.mutate(parsed.data, { onSuccess: onSaved });
+    },
+  });
+  const refused = useStore(form.store, (state) => hasError(state.fieldMeta.name));
+  const problem = refused
+    ? t("signIn.error.invalid_name")
+    : changeName.isError
+      ? t(accountFailure(changeName.error))
+      : undefined;
 
   return (
     <form
       noValidate
-      onSubmit={save}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.handleSubmit();
+      }}
       aria-label={t("displayName.title")}
       className="grid w-full gap-4"
     >
-      <TextField
-        label={t("displayName.label")}
-        type="name"
-        autoComplete="name"
-        value={name}
-        onChange={(value) => {
-          setName(value);
-          changeName.reset();
-        }}
-        description={t("displayName.detail")}
-        invalid={changeName.isError}
-        focusOnMount
-      />
-      {changeName.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(accountFailure(changeName.error))}
-        </p>
-      ) : null}
+      <form.Field name="name">
+        {(name) => (
+          <TextField
+            label={t("displayName.label")}
+            type="name"
+            autoComplete="name"
+            value={name.state.value}
+            onChange={(value) => {
+              name.handleChange(value);
+              changeName.reset();
+            }}
+            description={t("displayName.detail")}
+            invalid={problem !== undefined}
+            errorId={problem === undefined ? undefined : errorId}
+            focusOnMount
+          />
+        )}
+      </form.Field>
+      {problem === undefined ? null : <FieldError id={errorId}>{problem}</FieldError>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={changeName.isPending}>
           {submit}

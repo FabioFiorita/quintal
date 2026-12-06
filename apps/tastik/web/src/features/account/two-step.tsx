@@ -4,12 +4,19 @@ import {
   useSetUpTwoFactor,
   useTurnOffTwoFactor,
 } from "@tastik/client";
-import type { TwoFactorSetup } from "@quintal/auth/contracts";
-import { useState, type FormEvent } from "react";
+import {
+  passwordCheckSchema,
+  twoFactorCodeSchema,
+  type TwoFactorSetup,
+} from "@quintal/auth/contracts";
+import { useForm, useStore } from "@tanstack/react-form";
+import { useId, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { QrCode } from "../../ui/qr-code.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
+import { FieldError } from "@quintal/ui/shadcn/field";
 import { ShieldCheckIcon } from "../../ui/icons.ts";
+import { fieldErrors, hasError } from "../../ui/form.ts";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
 import { TextField } from "@quintal/ui/web";
 import { accountFailure } from "../sign-in/failure.ts";
@@ -24,53 +31,13 @@ export function TwoStepSignIn() {
   const { t } = useLanguage();
   const session = useSession();
   const enabled = session.data?.account.twoFactorEnabled ?? false;
-  const setUp = useSetUpTwoFactor();
-  const confirm = useConfirmTwoFactor();
-  const turnOff = useTurnOffTwoFactor();
   const [step, setStep] = useState<Step>("idle");
-  const [password, setPassword] = useState("");
-  const [code, setCode] = useState("");
   const [setup, setSetup] = useState<TwoFactorSetup>();
-  const failure = [setUp, confirm, turnOff].find((mutation) => mutation.isError)?.error;
 
   function reset() {
     setStep("idle");
-    setPassword("");
-    setCode("");
     setSetup(undefined);
-    setUp.reset();
-    confirm.reset();
-    turnOff.reset();
   }
-
-  function submitPassword(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (enabled) {
-      turnOff.mutate({ password }, { onSuccess: reset });
-      return;
-    }
-    setUp.mutate(
-      { password },
-      {
-        onSuccess: (result) => {
-          setSetup(result);
-          setPassword("");
-          setStep("scan");
-        },
-      },
-    );
-  }
-
-  function submitCode(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    confirm.mutate({ code }, { onSuccess: () => setStep("backup") });
-  }
-
-  const problem = failure ? (
-    <p role="alert" className="text-sm text-destructive">
-      {t(accountFailure(failure))}
-    </p>
-  ) : null;
 
   if (step === "idle") {
     return (
@@ -96,72 +63,18 @@ export function TwoStepSignIn() {
     <SettingsBlock>
       <p className="font-medium">{t("twoStep.title")}</p>
       {step === "password" ? (
-        <form
-          noValidate
-          onSubmit={submitPassword}
-          aria-label={t("twoStep.title")}
-          className="grid w-full gap-4"
-        >
-          <p className="text-muted-foreground">{t("twoStep.passwordLead")}</p>
-          <TextField
-            label={t("twoStep.password")}
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(value) => {
-              setPassword(value);
-              setUp.reset();
-              turnOff.reset();
-            }}
-            focusOnMount
-          />
-          {problem}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="submit"
-              aria-label={enabled ? t("twoStep.turnOff") : undefined}
-              disabled={setUp.isPending || turnOff.isPending}
-            >
-              {enabled ? t("account.turnOff") : t("twoStep.continue")}
-            </Button>
-            <Button variant="ghost" type="button" onClick={reset}>
-              {t("list.cancel")}
-            </Button>
-          </div>
-        </form>
+        <PasswordStep
+          enabled={enabled}
+          onTurnedOff={reset}
+          onSetUp={(result) => {
+            setSetup(result);
+            setStep("scan");
+          }}
+          onCancel={reset}
+        />
       ) : null}
       {step === "scan" && setup ? (
-        <form
-          noValidate
-          onSubmit={submitCode}
-          aria-label={t("twoStep.title")}
-          className="grid w-full gap-4"
-        >
-          <p className="text-muted-foreground">{t("twoStep.scan")}</p>
-          <QrCode value={setup.authenticatorLink} label={t("twoStep.title")} />
-          <p className="text-sm break-all text-muted-foreground">
-            {t("twoStep.key", { key: authenticatorKey(setup.authenticatorLink) })}
-          </p>
-          <TextField
-            label={t("twoStep.code")}
-            type="code"
-            autoComplete="one-time-code"
-            value={code}
-            onChange={(value) => {
-              setCode(value);
-              confirm.reset();
-            }}
-          />
-          {problem}
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={confirm.isPending}>
-              {t("twoStep.confirm")}
-            </Button>
-            <Button variant="ghost" type="button" onClick={reset}>
-              {t("list.cancel")}
-            </Button>
-          </div>
-        </form>
+        <CodeStep setup={setup} onConfirmed={() => setStep("backup")} onCancel={reset} />
       ) : null}
       {step === "backup" && setup ? (
         <>
@@ -181,5 +94,155 @@ export function TwoStepSignIn() {
         </>
       ) : null}
     </SettingsBlock>
+  );
+}
+
+function PasswordStep({
+  enabled,
+  onTurnedOff,
+  onSetUp,
+  onCancel,
+}: {
+  enabled: boolean;
+  onTurnedOff: () => void;
+  onSetUp: (setup: TwoFactorSetup) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useLanguage();
+  const setUp = useSetUpTwoFactor();
+  const turnOff = useTurnOffTwoFactor();
+  const errorId = useId();
+  const form = useForm({
+    defaultValues: { password: "" },
+    validators: { onSubmit: ({ value }) => fieldErrors(passwordCheckSchema.safeParse(value)) },
+    onSubmit: ({ value }) => {
+      const parsed = passwordCheckSchema.safeParse(value);
+      if (!parsed.success) return;
+      if (enabled) turnOff.mutate(parsed.data, { onSuccess: onTurnedOff });
+      else setUp.mutate(parsed.data, { onSuccess: onSetUp });
+    },
+  });
+  const refused = useStore(form.store, (state) => hasError(state.fieldMeta.password));
+  const failure = [setUp, turnOff].find((mutation) => mutation.isError)?.error;
+  const problem = refused
+    ? t("signIn.error.wrong_password")
+    : failure
+      ? t(accountFailure(failure))
+      : undefined;
+
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.handleSubmit();
+      }}
+      aria-label={t("twoStep.title")}
+      className="grid w-full gap-4"
+    >
+      <p className="text-muted-foreground">{t("twoStep.passwordLead")}</p>
+      <form.Field name="password">
+        {(password) => (
+          <TextField
+            label={t("twoStep.password")}
+            type="password"
+            autoComplete="current-password"
+            value={password.state.value}
+            onChange={(value) => {
+              password.handleChange(value);
+              setUp.reset();
+              turnOff.reset();
+            }}
+            invalid={refused}
+            errorId={problem === undefined ? undefined : errorId}
+            focusOnMount
+          />
+        )}
+      </form.Field>
+      {problem === undefined ? null : <FieldError id={errorId}>{problem}</FieldError>}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="submit"
+          aria-label={enabled ? t("twoStep.turnOff") : undefined}
+          disabled={setUp.isPending || turnOff.isPending}
+        >
+          {enabled ? t("account.turnOff") : t("twoStep.continue")}
+        </Button>
+        <Button variant="ghost" type="button" onClick={onCancel}>
+          {t("list.cancel")}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function CodeStep({
+  setup,
+  onConfirmed,
+  onCancel,
+}: {
+  setup: TwoFactorSetup;
+  onConfirmed: () => void;
+  onCancel: () => void;
+}) {
+  const { t } = useLanguage();
+  const confirm = useConfirmTwoFactor();
+  const errorId = useId();
+  const form = useForm({
+    defaultValues: { code: "" },
+    validators: { onSubmit: ({ value }) => fieldErrors(twoFactorCodeSchema.safeParse(value)) },
+    onSubmit: ({ value }) => {
+      const parsed = twoFactorCodeSchema.safeParse(value);
+      if (parsed.success) confirm.mutate(parsed.data, { onSuccess: onConfirmed });
+    },
+  });
+  const refused = useStore(form.store, (state) => hasError(state.fieldMeta.code));
+  const problem = refused
+    ? t("signIn.error.wrong_code")
+    : confirm.isError
+      ? t(accountFailure(confirm.error))
+      : undefined;
+
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.handleSubmit();
+      }}
+      aria-label={t("twoStep.title")}
+      className="grid w-full gap-4"
+    >
+      <p className="text-muted-foreground">{t("twoStep.scan")}</p>
+      <QrCode value={setup.authenticatorLink} label={t("twoStep.title")} />
+      <p className="text-sm break-all text-muted-foreground">
+        {t("twoStep.key", { key: authenticatorKey(setup.authenticatorLink) })}
+      </p>
+      <form.Field name="code">
+        {(code) => (
+          <TextField
+            label={t("twoStep.code")}
+            type="code"
+            autoComplete="one-time-code"
+            value={code.state.value}
+            onChange={(value) => {
+              code.handleChange(value);
+              confirm.reset();
+            }}
+            invalid={refused}
+            errorId={problem === undefined ? undefined : errorId}
+          />
+        )}
+      </form.Field>
+      {problem === undefined ? null : <FieldError id={errorId}>{problem}</FieldError>}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={confirm.isPending}>
+          {t("twoStep.confirm")}
+        </Button>
+        <Button variant="ghost" type="button" onClick={onCancel}>
+          {t("list.cancel")}
+        </Button>
+      </div>
+    </form>
   );
 }

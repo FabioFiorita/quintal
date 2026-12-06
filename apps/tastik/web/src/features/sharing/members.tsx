@@ -9,7 +9,8 @@ import {
 } from "@tastik/client";
 import { inviteSchema, type Invitation, type ListDetail, type Member } from "@tastik/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
+import { useId, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { DisplayNameForm } from "../account/display-name.tsx";
 import { saveFailure } from "../saving.ts";
@@ -24,6 +25,8 @@ import {
 } from "../../ui/dialog.tsx";
 import { XIcon } from "../../ui/icons.ts";
 import { Button } from "@quintal/ui/shadcn/button";
+import { FieldError } from "@quintal/ui/shadcn/field";
+import { fieldErrors, hasError } from "../../ui/form.ts";
 import { IconButton } from "@quintal/ui/web";
 import { TextField } from "@quintal/ui/web";
 
@@ -65,9 +68,26 @@ function InviteForm({ listId }: { listId: string }) {
   const { t } = useLanguage();
   const account = useSession().data?.account;
   const invitation = useInvite();
-  const [email, setEmail] = useState("");
-  const [invalid, setInvalid] = useState(false);
   const [invited, setInvited] = useState<string>();
+  const errorId = useId();
+  const form = useForm({
+    defaultValues: { email: "" },
+    validators: { onSubmit: ({ value }) => fieldErrors(inviteSchema.safeParse(value)) },
+    onSubmit: ({ value, formApi }) => {
+      const parsed = inviteSchema.safeParse(value);
+      if (!parsed.success) return;
+      invitation.mutate(
+        { listId, invite: parsed.data },
+        {
+          onSuccess: (sent) => {
+            formApi.reset();
+            setInvited(sent.email);
+          },
+        },
+      );
+    },
+  });
+  const refused = useStore(form.store, (state) => hasError(state.fieldMeta.email));
 
   if (account && !account.emailVerified) {
     return <p className="text-sm text-muted-foreground">{t("sharing.verifyFirst")}</p>;
@@ -76,45 +96,41 @@ function InviteForm({ listId }: { listId: string }) {
     return <DisplayNameForm submit={t("sharing.nameContinue")} onSaved={() => undefined} />;
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const parsed = inviteSchema.safeParse({ email });
-    setInvalid(!parsed.success);
-    setInvited(undefined);
-    if (!parsed.success) return;
-    invitation.mutate(
-      { listId, invite: parsed.data },
-      {
-        onSuccess: (sent) => {
-          setEmail("");
-          setInvited(sent.email);
-        },
-      },
-    );
-  }
-
-  const failure = invalid ? "sharing.error.invalid_input" : undefined;
+  const problem = refused
+    ? t("sharing.error.invalid_input")
+    : invitation.isError
+      ? t(saveFailure(invitation.error))
+      : undefined;
   return (
-    <form noValidate onSubmit={submit} aria-label={t("sharing.invite")} className="grid gap-2">
-      <TextField
-        label={t("sharing.email")}
-        type="email"
-        autoComplete="off"
-        value={email}
-        onChange={(value) => {
-          setEmail(value);
-          setInvalid(false);
-          setInvited(undefined);
-          invitation.reset();
-        }}
-        description={t("sharing.inviteDetail")}
-        invalid={invalid || invitation.isError}
-      />
-      {failure || invitation.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(failure ?? saveFailure(invitation.error))}
-        </p>
-      ) : null}
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        setInvited(undefined);
+        void form.handleSubmit();
+      }}
+      aria-label={t("sharing.invite")}
+      className="grid gap-2"
+    >
+      <form.Field name="email">
+        {(email) => (
+          <TextField
+            label={t("sharing.email")}
+            type="email"
+            autoComplete="off"
+            value={email.state.value}
+            onChange={(value) => {
+              email.handleChange(value);
+              setInvited(undefined);
+              invitation.reset();
+            }}
+            description={t("sharing.inviteDetail")}
+            invalid={problem !== undefined}
+            errorId={problem === undefined ? undefined : errorId}
+          />
+        )}
+      </form.Field>
+      {problem === undefined ? null : <FieldError id={errorId}>{problem}</FieldError>}
       <p role="status" className="sr-only">
         {invited ? t("sharing.invited", { email: invited }) : ""}
       </p>
