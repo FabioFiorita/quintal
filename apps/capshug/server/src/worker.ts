@@ -2,11 +2,7 @@ import { limits } from "@capshug/contracts";
 import { aiUsageStore, createGeminiModel } from "@quintal/ai/server";
 import { rateLimits } from "@quintal/api/server";
 import { accountStore } from "@quintal/auth/server";
-import {
-  SubscriptionsError,
-  subscriptionStore,
-  type RevenueCat,
-} from "@quintal/subscriptions/server";
+import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { createApp } from "./app.ts";
 import { capshugAuth } from "./features/accounts/auth.ts";
 import { achievementStore } from "./features/achievements/store.ts";
@@ -23,27 +19,24 @@ import { runCron } from "./jobs.ts";
 
 const app = createApp();
 
-const noRevenueCatProjectYet: RevenueCat = {
-  entitlement: notProvisioned,
-  subscriptions: notProvisioned,
-  portalLink: notProvisioned,
-  cancel: notProvisioned,
-  deleteCustomer: notProvisioned,
-};
-
-function notProvisioned(): Promise<never> {
-  return Promise.reject(new SubscriptionsError("subscription_check_failed"));
+function connectRevenueCat(env: Env) {
+  return createRevenueCat({
+    apiKey: env.REVENUECAT_API_KEY,
+    projectId: env.REVENUECAT_PROJECT_ID,
+    entitlementId: env.REVENUECAT_ENTITLEMENT_ID,
+  });
 }
 
 export default {
   fetch(request, env) {
     const medicines = medicineStore(env.DB);
+    const revenueCat = connectRevenueCat(env);
     const auth = capshugAuth({
       database: accountStore(env.DB),
       secret: env.BETTER_AUTH_SECRET,
       origin: env.ORIGIN,
       sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
-      deleteAccountData: deleteAccountData(medicines, noRevenueCatProjectYet),
+      deleteAccountData: deleteAccountData(medicines, revenueCat),
     });
     const now = () => new Date().toISOString();
     return app.fetch(request, {
@@ -65,13 +58,13 @@ export default {
       },
       accountId: auth.accountId,
       subscriptions: subscriptionStore(env.DB),
-      revenueCat: noRevenueCatProjectYet,
+      revenueCat,
     });
   },
   async scheduled(controller, env) {
     await runCron(
       controller.cron,
-      { db: env.DB, push: expoPush(), revenueCat: noRevenueCatProjectYet, request: fetch },
+      { db: env.DB, push: expoPush(), revenueCat: connectRevenueCat(env), request: fetch },
       new Date(controller.scheduledTime).toISOString(),
     );
   },
