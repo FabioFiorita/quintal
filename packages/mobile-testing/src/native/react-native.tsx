@@ -1,4 +1,5 @@
 import type { KeyboardEvent, ReactNode, Ref } from "react";
+import { useAfterHiding } from "../ui/hooks/use-after-hiding.ts";
 
 type AccessibilityRole =
   | "button"
@@ -218,7 +219,18 @@ export function Image({
   return <img src={source.uri} alt={accessibilityLabel ?? ""} onError={onError} />;
 }
 
-export function Modal({ visible = true, children }: { visible?: boolean; children?: ReactNode }) {
+export function Modal({
+  visible = true,
+  onDismiss,
+  children,
+}: {
+  visible?: boolean;
+  onDismiss?: () => void;
+  children?: ReactNode;
+}) {
+  useAfterHiding(visible, () => {
+    if (Platform.OS === "ios") onDismiss?.();
+  });
   return visible ? <div role="dialog">{children}</div> : null;
 }
 

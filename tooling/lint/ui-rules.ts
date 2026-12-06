@@ -115,13 +115,22 @@ const dialogCancel: Rule = {
   },
 };
 
+const formElements = ["FormScreen", "Sheet"];
+
 const formAutoFocus: Rule = {
   create(context) {
+    const focused: Node[] = [];
+    let rendersForm = false;
     return {
+      JSXOpeningElement(node) {
+        if (formElements.includes(jsxName(node.name) ?? "")) rendersForm = true;
+      },
       JSXAttribute(node) {
-        if (jsxName(node.name) !== "autoFocus" || !insideElement(node, ["FormScreen", "Sheet"]))
-          return;
-        context.report({ node, message: uiMessages.formAutoFocus });
+        if (jsxName(node.name) === "autoFocus") focused.push(node);
+      },
+      "Program:exit"() {
+        if (!rendersForm) return;
+        for (const node of focused) context.report({ node, message: uiMessages.formAutoFocus });
       },
     };
   },

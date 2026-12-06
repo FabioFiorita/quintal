@@ -168,7 +168,6 @@ export function SignInScreen({
           keyboard="oneTimeCode"
           onSubmit={submitCode}
           error={problem}
-          autoFocus
         />
         <Button label={t("twoStep.continue")} onPress={submitCode} disabled={busy} />
         <TextLink label={t("forgot.back")} onPress={() => switchTo("signIn")} />
@@ -189,7 +188,6 @@ export function SignInScreen({
           keyboard="accountEmail"
           onSubmit={submit}
           error={emailProblem ?? problem}
-          autoFocus
         />
         {resetSentTo ? <Text>{t("forgot.sent", { email: resetSentTo })}</Text> : null}
         <Button label={t("forgot.submit")} onPress={submit} disabled={busy} />
@@ -225,7 +223,6 @@ export function SignInScreen({
         placeholder={t("signIn.emailPlaceholder")}
         keyboard="accountEmail"
         error={emailProblem}
-        autoFocus
       />
       <TextField
         label={t("signIn.password")}

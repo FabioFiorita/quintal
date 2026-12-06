@@ -586,6 +586,7 @@ export default {
   "attachments.open": "Open {{name}}",
   "attachments.download": "Download {{name}}",
   "attachments.delete": "Delete {{name}}",
+  "attachments.remove": "Remove {{name}}",
   "attachments.downloadButton": "Download",
   "attachments.tooLarge": "{{name}} is larger than 25 MB.",
   "attachments.storageFull": "There's no room left for {{name}}. Delete some files to make room.",

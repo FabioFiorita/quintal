@@ -85,4 +85,40 @@ describe("a list on the phone", () => {
     await asking.getByRole("button", { name: "Duplicate" }).click();
     await expect.poll(names).toEqual(["Landing", "Landing", "Logo", "Logo"]);
   });
+
+  test("adding the first and second items never blanks the list or replaces the add field", async () => {
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      { lists: [{ name: "Groceries", kind: "simple" }] },
+    );
+    const field = page.getByRole("textbox", { name: "Add an item" });
+    await expect.element(field).toBeVisible();
+    const input = field.element();
+    const shown = new Set<string>();
+    const blinks: string[] = [];
+    const watch = new MutationObserver(() => {
+      const text = document.body.textContent ?? "";
+      for (const name of ["Milk", "Eggs"]) {
+        if (text.includes(name)) shown.add(name);
+        else if (shown.has(name)) blinks.push(`${name} disappeared`);
+      }
+      if (!input.isConnected) blinks.push("the add field was replaced");
+    });
+    watch.observe(document.body, { childList: true, subtree: true, characterData: true });
+    for (const name of ["Milk", "Eggs"]) {
+      const answer = client.holdNext("createItem");
+      await field.fill(name);
+      await page.getByRole("button", { name: "Add", exact: true }).click();
+      await expect.element(page.getByText(name, { exact: true })).toBeVisible();
+      answer();
+      await expect
+        .poll(async () => (await client.getList((await client.listLists())[0]!.id)).items.length)
+        .toBe(name === "Milk" ? 1 : 2);
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+    }
+    watch.disconnect();
+    expect(blinks).toEqual([]);
+    expect(shown).toEqual(new Set(["Milk", "Eggs"]));
+  });
 });

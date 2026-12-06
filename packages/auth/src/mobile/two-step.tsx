@@ -88,7 +88,6 @@ export function TwoStepSignIn({
             keyboard="password"
             onSubmit={submitPassword}
             error={problem}
-            autoFocus
           />
           <Button
             label={enabled ? t("twoStep.turnOff") : t("twoStep.continue")}
