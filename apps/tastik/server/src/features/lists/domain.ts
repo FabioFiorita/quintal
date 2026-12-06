@@ -165,7 +165,8 @@ export type ListsErrorCode =
   | "collaborator_limit_reached"
   | "attachment_not_found"
   | "file_too_large"
-  | "storage_limit_exceeded";
+  | "storage_limit_exceeded"
+  | "owner_subscription_required";
 
 export class ListsError extends Error {
   readonly code: ListsErrorCode;

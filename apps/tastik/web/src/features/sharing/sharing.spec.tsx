@@ -1,3 +1,4 @@
+import { isDone } from "@tastik/client";
 import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -209,6 +210,61 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     await expect.element(dialog().getByText("Bea (you)", { exact: true })).toBeVisible();
     await expect.element(heading).toHaveTextContent("Camping");
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test.each([
+    {
+      locale: "en",
+      newItem: "New item",
+      readOnly: "This list is read-only until its owner subscribes again.",
+    },
+    {
+      locale: "pt-BR",
+      newItem: "Novo item",
+      readOnly: "Esta lista fica só para leitura até quem a criou assinar de novo.",
+    },
+  ] as const)(
+    "in $locale, an editor's change to a list whose owner lapsed says the list is read-only, without the paywall",
+    async ({ locale, newItem, readOnly }) => {
+      const { world, ana, list, invitation } = await sharedByAna();
+      const bea = open("/", { world, account: "bea@example.com", name: "Bea", locale });
+      await bea.acceptInvitation(invitation.id);
+      ana.lapse();
+      await state.router.router.navigate({ to: "/lists/$listId", params: { listId: list.id } });
+      await expect.element(page.getByText("Lemons")).toBeVisible();
+
+      await page.getByRole("checkbox", { name: "Lemons" }).click();
+      await expect.element(page.getByRole("alert")).toHaveTextContent(readOnly);
+      await page.getByRole("textbox", { name: newItem }).fill("Eggs");
+      await userEvent.keyboard("{Enter}");
+      await expect.element(page.getByText("Eggs", { exact: true })).not.toBeInTheDocument();
+      await expect.element(page.getByRole("alert").first()).toHaveTextContent(readOnly);
+
+      expect(state.router.router.state.location.pathname).toBe(`/lists/${list.id}`);
+      expect((await ana.getList(list.id)).items.map((item) => [item.name, isDone(item)])).toEqual([
+        ["Lemons", false],
+      ]);
+    },
+  );
+
+  test("the owner's own change to a shared list after their subscription lapsed opens the paywall", async () => {
+    const world = createLocalTastikWorld();
+    const ana = open("/", { world, account: "ana@example.com", name: "Ana" });
+    const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+    await ana.createItem(list.id, { id: ana.newId(), name: "Lemons" });
+    const invitation = await ana.invite(list.id, { email: "bea@example.com" });
+    const bea = createLocalTastikClient({ world, account: "bea@example.com", name: "Bea" });
+    await bea.acceptInvitation(invitation.id);
+    ana.lapse();
+    await state.router.router.navigate({ to: "/lists/$listId", params: { listId: list.id } });
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await page.getByRole("checkbox", { name: "Lemons" }).click();
+    await expect
+      .element(page.getByRole("heading", { level: 1 }))
+      .toHaveTextContent("Subscribe to keep your lists");
+    expect(
+      page.getByText("This list is read-only until its owner subscribes again.").query(),
+    ).toBeNull();
   });
 
   test("Shared with me and Shared by me show the right lists", async () => {

@@ -43,6 +43,8 @@ function attachProblem(t: Translate, { name, code }: AttachProblem) {
       return t("attachments.tooLarge", { name });
     case "storage_full":
       return t("attachments.storageFull", { name });
+    case "owner_lapsed":
+      return t("sharing.error.owner_subscription_required");
     case "failed":
       return t("attachments.failed", { name });
   }

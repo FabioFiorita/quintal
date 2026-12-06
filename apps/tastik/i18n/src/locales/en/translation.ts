@@ -648,6 +648,8 @@ export default {
   "sharing.error.invitation_not_found": "This invitation isn't open anymore.",
   "sharing.error.collaborator_not_found": "That person isn't on this list anymore.",
   "sharing.error.invalid_input": "That email address doesn't look right.",
+  "sharing.error.owner_subscription_required":
+    "This list is read-only until its owner subscribes again.",
   "dictation.start": "Dictate",
   "dictation.stop": "Stop dictating",
   "dictation.listening": "Listening…",

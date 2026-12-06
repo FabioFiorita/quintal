@@ -23,6 +23,7 @@ import {
 import {
   inFreeTrial,
   requireSubscription,
+  SubscriptionsError,
   subscriptionsContext,
   type SubscriptionsDependencies,
 } from "@quintal/subscriptions/server";
@@ -75,7 +76,7 @@ export const attachmentParams = z.object({
 export const errorResponses = describeErrors(apiErrorSchema, {
   400: "The input is invalid, or the item's kind doesn't belong in the list",
   401: "Not signed in",
-  402: "The account has no active subscription, or, for a change inside a list, the list's owner has none",
+  402: "The account has no active subscription (subscription_required), or, for someone else's change inside a list, the list's owner has none (owner_subscription_required)",
   403: "Only the list's owner can make this change, or the account's email isn't verified",
   404: "The list, item, tag, attachment, invitation or collaborator doesn't exist for this account",
   409: "A fair-use limit or the storage cap was reached, the id is already used, the item changed since the edit began, or the person is already on the list",
@@ -89,7 +90,7 @@ export const aiErrorResponses = describeErrors(apiErrorWithAiSchema, {
   503: "The subscription couldn't be checked, or the model failed (ai_failed); try again",
 });
 
-export const statusFor: Record<ListsErrorCode, 400 | 401 | 403 | 404 | 409 | 413 | 429> = {
+export const statusFor: Record<ListsErrorCode, 400 | 401 | 402 | 403 | 404 | 409 | 413 | 429> = {
   not_signed_in: 401,
   invalid_input: 400,
   item_kind_not_allowed: 400,
@@ -112,6 +113,7 @@ export const statusFor: Record<ListsErrorCode, 400 | 401 | 403 | 404 | 409 | 413
   attachment_not_found: 404,
   file_too_large: 413,
   storage_limit_exceeded: 409,
+  owner_subscription_required: 402,
 };
 
 export function declaredSize(contentLength: string | undefined) {
@@ -185,7 +187,17 @@ export async function requireOwnerSubscription(
   lists: ListsContext,
   listId: string,
 ) {
-  await requireSubscription(subscriptionsContext(env), await listOwner(lists, listId));
+  const ownerId = await listOwner(lists, listId);
+  try {
+    await requireSubscription(subscriptionsContext(env), ownerId);
+  } catch (error) {
+    const ownerLapsed =
+      error instanceof SubscriptionsError && error.code === "subscription_required";
+    if (ownerLapsed && ownerId !== lists.accountId) {
+      throw new ListsError("owner_subscription_required");
+    }
+    throw error;
+  }
 }
 
 export async function listChangeContext(

@@ -60,6 +60,8 @@ export function problemMessage(
       return t("sharing.error.already_on_list");
     case "collaborator_limit_reached":
       return t("sharing.error.collaborator_limit_reached");
+    case "owner_subscription_required":
+      return t("sharing.error.owner_subscription_required");
     case "invitation_not_found":
       return t("sharing.error.invitation_not_found");
     case "collaborator_not_found":

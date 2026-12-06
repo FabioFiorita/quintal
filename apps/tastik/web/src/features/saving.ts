@@ -20,6 +20,7 @@ const sharingErrors = [
   "collaborator_limit_reached",
   "invitation_not_found",
   "collaborator_not_found",
+  "owner_subscription_required",
 ] as const;
 
 type SharingError = (typeof sharingErrors)[number];

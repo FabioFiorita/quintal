@@ -536,8 +536,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: The owner's subscription covers a shared list. Someone invited to it sees the invitation, accepts or declines it, edits items, tags and attachments, and leaves it without subscribing. Their own lists, copies of the shared list, Describe a list and Smart Add still need their own subscription. When the owner's subscription lapses, the list is read-only for everyone on it.
 - Surfaces: web, ios, desktop, server
-- Check: server: B without a subscription accepts A's invitation and adds, edits and deletes items, tags and attachments; B's new list and B's copy of A's list answer 402 `subscription_required`; A lapses → B's change answers 402.
+- Check: server: B without a subscription accepts A's invitation and adds, edits and deletes items, tags and attachments; B's new list and B's copy of A's list answer 402 `subscription_required`; A lapses → B's change answers 402 `owner_subscription_required` and A's answers 402 `subscription_required`.
   - web and phone: B with no subscription, no lists and A's invitation opens the lists, not onboarding or the paywall, accepts and adds an item.
+  - web and phone: A lapses → B's change says the list is read-only until its owner subscribes again, without the paywall; A's change opens the paywall.
 
 ## Attachments
 

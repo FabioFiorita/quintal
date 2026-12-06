@@ -663,6 +663,8 @@ export default {
   "sharing.error.invitation_not_found": "Este convite não está mais aberto.",
   "sharing.error.collaborator_not_found": "Essa pessoa não está mais nesta lista.",
   "sharing.error.invalid_input": "Esse e-mail não parece certo.",
+  "sharing.error.owner_subscription_required":
+    "Esta lista fica só para leitura até quem a criou assinar de novo.",
   "dictation.start": "Ditar",
   "dictation.stop": "Parar de ditar",
   "dictation.listening": "Ouvindo…",

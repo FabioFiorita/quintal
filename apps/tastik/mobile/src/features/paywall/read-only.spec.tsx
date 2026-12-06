@@ -19,6 +19,7 @@ import { PaywallScreen } from "./screen.tsx";
 const wording = {
   en: {
     readOnly: "Your own lists are read-only until you subscribe.",
+    ownerLapsed: "This list is read-only until its owner subscribes again.",
     subscribe: "Subscribe",
     newItem: "Add an item",
     add: "Add",
@@ -28,6 +29,7 @@ const wording = {
   },
   "pt-BR": {
     readOnly: "Suas próprias listas ficam só para leitura até você assinar.",
+    ownerLapsed: "Esta lista fica só para leitura até quem a criou assinar de novo.",
     subscribe: "Assinar",
     newItem: "Adicione um item",
     add: "Adicionar",
@@ -119,6 +121,69 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
     ]);
     expect(page.getByText(wording.en.readOnly).elements()).toEqual([]);
     expect(paywallOpened()).toEqual([]);
+    expect(alerts()).toEqual([]);
+  });
+
+  test.each(["en", "pt-BR"] as const)(
+    "in %s, an editor's change to a list whose owner lapsed says the list is read-only, without the paywall",
+    async (locale) => {
+      const words = wording[locale];
+      const world = createLocalTastikWorld();
+      const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+      const groceries = await ana.createList({
+        id: ana.newId(),
+        name: "Groceries",
+        kind: "simple",
+      });
+      await ana.createItem(groceries.id, { id: ana.newId(), name: "Lemons" });
+      await ana.invite(groceries.id, { email: "you@example.com" });
+      await show(list, {
+        world,
+        locale,
+        before: async (local) => {
+          const [invitation] = await local.receivedInvitations();
+          await local.acceptInvitation(invitation!.id);
+        },
+      });
+      ana.lapse();
+      await expect.element(page.getByText("Lemons")).toBeVisible();
+
+      await page.getByLabelText("Lemons", { exact: true }).click();
+      await expect.element(page.getByText(words.ownerLapsed)).toBeVisible();
+      await page.getByRole("textbox", { name: words.newItem }).fill("Eggs");
+      await page.getByRole("button", { name: words.add, exact: true }).click();
+      await expect.element(page.getByText(words.ownerLapsed)).toBeVisible();
+
+      const detail = await ana.getList(groceries.id);
+      expect(detail.items.map((item) => ({ name: item.name, done: isDone(item) }))).toEqual([
+        { name: "Lemons", done: false },
+      ]);
+      expect(page.getByText(words.readOnly).elements()).toEqual([]);
+      expect(paywallOpened()).toEqual([]);
+    },
+  );
+
+  test("the owner's own change to a shared list after their subscription lapsed opens the paywall", async () => {
+    const world = createLocalTastikWorld();
+    const { client } = await show(list, {
+      world,
+      before: async (local) => {
+        const groceries = await local.createList({
+          id: local.newId(),
+          name: "Groceries",
+          kind: "simple",
+        });
+        await local.createItem(groceries.id, { id: local.newId(), name: "Lemons" });
+        const invitation = await local.invite(groceries.id, { email: "bea@example.com" });
+        const bea = createLocalTastikClient({ world, account: "bea@example.com", name: "Bea" });
+        await bea.acceptInvitation(invitation.id);
+      },
+    });
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    client.lapse();
+    await page.getByLabelText("Lemons", { exact: true }).click();
+    await expect.poll(paywallOpened).toEqual(["/subscribe"]);
+    expect(page.getByText(wording.en.ownerLapsed).elements()).toEqual([]);
     expect(alerts()).toEqual([]);
   });
 
