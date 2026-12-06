@@ -1,3 +1,5 @@
+import { localIdToken } from "@quintal/auth/client/local";
+import { sessionQueryOptions } from "@tastik/client";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
@@ -76,6 +78,25 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
     await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
     await state.router.router.navigate({ to: "/" });
     await expect.element(heading()).toHaveTextContent("Your lists");
+  });
+
+  test("never stops an account Google already confirmed", async () => {
+    const client = open("/sign-in", {
+      signedOut: true,
+      subscribed: false,
+      firstRunOnThisDevice: true,
+    });
+    await expect.element(heading()).toHaveTextContent("Sign in");
+    await client.signInWithIdToken({
+      provider: "google",
+      idToken: localIdToken("google", { subject: "g-1", email: "gia@example.com" }),
+    });
+    await state.router.router.options.context.queryClient.refetchQueries({
+      queryKey: sessionQueryOptions(client).queryKey,
+    });
+    await state.router.router.navigate({ to: "/" });
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
+    expect(state.router.router.state.location.pathname).toBe("/welcome");
   });
 
   test("sends the confirmation link again", async () => {

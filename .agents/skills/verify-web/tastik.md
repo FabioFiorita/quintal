@@ -114,7 +114,8 @@ v fill textbox Email ana@tastik.test
 v fill-label Password 'correct horse battery'
 v click button 'Create account'   # Check your email opens until the address is confirmed
 v email-link ana@tastik.test verify_email
-v open '<the printed link>'       # the server confirms it and sends the browser to /app/
+v open '/api/auth/verify-email?…' # the printed link's path, without http://tastik.test; the server
+                                  # confirms the address and sends the browser to /app/
                                   # no subscription, no lists and a new browser, so onboarding opens
 v open /app/subscribe             # or walk onboarding with Continue and choose; its last step opens the paywall
 v click button 'Subscribe'        # the yearly plan's button comes first
