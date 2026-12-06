@@ -49,3 +49,29 @@ export function previewEnvProblems(
     );
   return problems;
 }
+
+const productionMessage =
+  "Production builds and updates reach people's phones, so they send analytics and errors to PostHog and sell through the App Store and Google Play with RevenueCat's public app key, never its Test Store.";
+
+export function productionEnvProblems(
+  app: string,
+  env: Readonly<Record<string, string | undefined>>,
+): string[] {
+  const problems = [...requiredVariables(app), "EXPO_PUBLIC_POSTHOG_KEY"]
+    .filter((name) => !env[name])
+    .map((name) => `The production profile in apps/${app}/mobile/eas.json doesn't set ${name}.`);
+  const integrations = env[integrationsVariable(app)];
+  if (integrations && integrations !== "posthog")
+    problems.push(
+      `The production profile sets ${integrationsVariable(app)}=${integrations}; set it to posthog. ${productionMessage}`,
+    );
+  if (env.EXPO_PUBLIC_REVENUECAT_KEY?.startsWith("test_"))
+    problems.push(
+      `The production profile sets EXPO_PUBLIC_REVENUECAT_KEY to a Test Store key; use the app's public key from RevenueCat (appl_ or goog_). ${productionMessage}`,
+    );
+  if (env.EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE !== undefined)
+    problems.push(
+      `The production profile carries EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE. Remove it from apps/${app}/mobile/eas.json and from the shell that runs the update. ${productionMessage}`,
+    );
+  return problems;
+}
