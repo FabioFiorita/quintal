@@ -139,7 +139,6 @@ main { width: 100%; max-width: 420px; text-align: center; }
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-top: 4px solid var(--accent);
   border-radius: 12px;
   padding: 40px 24px;
 }
