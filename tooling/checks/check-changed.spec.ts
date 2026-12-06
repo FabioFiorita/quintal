@@ -1,14 +1,18 @@
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
 import {
   affectedPackages,
+  holdMachineCheckLock,
   planShards,
   readWorkspace,
   shardsOf,
   shards,
   type WorkspacePackage,
 } from "./check-changed.ts";
+import { readLock } from "./machine-lock.ts";
 
 const workspace: WorkspacePackage[] = [
   { name: "@example/desktop", directory: "apps/example/desktop", dependencies: ["@example/web"] },
@@ -46,11 +50,37 @@ test("an app change includes its dependents without selecting unrelated packages
 test.each([
   "pnpm-lock.yaml",
   "tooling/checks/shared.ts",
-  "apps/example/AGENTS.md",
+  ".github/workflows/check.yml",
   "apps/example/removed/package.json",
   "packages/data-extra/index.ts",
 ])("uses the full check for %s outside known package roots", (path) => {
   expect(affectedPackages(["apps/example/site/README.md", path], workspace)).toBe("full");
+});
+
+test.each([
+  "AGENTS.md",
+  "apps/example/AGENTS.md",
+  "apps/example/web/README.md",
+  "packages/data/README.md",
+  "tooling/README.md",
+  ".agents/skills/verify-web/SKILL.md",
+])("documentation in %s selects no packages, leaving lint and format checks", (path) => {
+  expect(affectedPackages([path], workspace)).toEqual([]);
+});
+
+test("documentation beside a code change only adds the code's packages", () => {
+  expect(
+    affectedPackages(
+      ["CLAUDE.md", "apps/example/AGENTS.md", "packages/data/src/index.ts"],
+      workspace,
+    ),
+  ).toEqual(["@example/desktop", "@example/web", "@example/server", "@example/data"]);
+});
+
+test("markdown in a marketing site is site content, so it checks the site", () => {
+  expect(affectedPackages(["apps/example/site/src/content/launch.md"], workspace)).toEqual([
+    "@example/site",
+  ]);
 });
 
 test("an empty diff selects no packages", () => {
@@ -170,4 +200,17 @@ test("the real web app is checked in both browser shards whenever a dependency c
       ]),
     );
   }
+});
+
+test("a check takes over the machine lock a crashed check left behind", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "check-lock-"));
+  const lock = join(directory, "check-changed.lock");
+  const crashed = spawnSync(process.execPath, ["--version"]).pid!;
+  writeFileSync(lock, JSON.stringify({ pid: crashed, owner: "crashed", command: "old check" }));
+  await holdMachineCheckLock(lock);
+  expect(readLock(lock)).toMatchObject({
+    pid: process.pid,
+    command: expect.stringContaining("pnpm check:changed in "),
+  });
+  rmSync(directory, { recursive: true });
 });

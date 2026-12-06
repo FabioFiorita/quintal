@@ -19,10 +19,10 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@quintal/api": "workspace:*",
     "@types/node": "catalog:",
     "drizzle-kit": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:",
-    "wrangler": "catalog:"
+    "vitest": "catalog:"
   }
 }
