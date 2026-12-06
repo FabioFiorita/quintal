@@ -3,6 +3,8 @@ import {
   isAnvisaRegistration,
   nameSearch,
   readableName,
+  searchedWords,
+  startingFirst,
   suggestedStart,
   suggestionsGiven,
   type MedicineCatalog,
@@ -39,7 +41,16 @@ export function anvisaCatalog(store: AnvisaCatalogStore): MedicineCatalog {
     async suggest(typed) {
       const start = suggestedStart(typed);
       if (start === null) return [];
-      const found = await store.firstOfEachNameFrom(start, suggestionsGiven);
+      const starting = await store.firstOfEachNameFrom(start, suggestionsGiven);
+      const searched = searchedWords(start);
+      const found =
+        starting.length === suggestionsGiven || searched.length === 0
+          ? starting
+          : startingFirst(
+              starting,
+              await store.firstOfEachNameWithWords(searched, suggestionsGiven),
+              (medicine) => medicine.normalizedName,
+            );
       return found.map((medicine) => ({
         name: readableName(medicine.name),
         activeIngredient: medicine.activeIngredient,

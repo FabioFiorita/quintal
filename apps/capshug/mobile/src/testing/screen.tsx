@@ -20,6 +20,7 @@ import type { ReactNode } from "react";
 import { capshugDevTools } from "../development-tools.ts";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
+import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { createAnalytics } from "../integrations/analytics/events.ts";
 import { createLocalFirstRun } from "../integrations/first-run/local.ts";
@@ -111,6 +112,7 @@ export function useTestScreen() {
           <CapshugClientProvider client={client}>
             <QueryClientProvider client={queryClient}>
               <AskForReview />
+              <RecordDosesTaken />
               {screen}
             </QueryClientProvider>
           </CapshugClientProvider>

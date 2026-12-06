@@ -632,7 +632,7 @@ export default {
   "aiNotice.privacy": "Política de Privacidade",
   "aiNotice.continue": "Continuar",
   "privacy.title": "Política de Privacidade",
-  "privacy.updated": "Atualizada em 5 de dezembro de 2026",
+  "privacy.updated": "Atualizada em 6 de dezembro de 2026",
   "privacy.intro":
     "Esta política explica o que o Capshug guarda sobre você, por quê, e o que você pode fazer a respeito. Ela segue a Lei Geral de Proteção de Dados (LGPD).",
   "privacy.who.title": "Quem é o responsável",
@@ -659,9 +659,9 @@ export default {
     "Quando você fala, o reconhecimento de voz do próprio celular transforma a fala em texto antes de o Capshug receber.",
   "privacy.analytics.title": "Estatísticas de uso e relatórios de erro",
   "privacy.analytics.1":
-    "O Capshug conta quais telas são abertas e registra erros pelo PostHog, para melhorar o app. Esses registros ficam ligados só a um número aleatório no seu celular, nunca à sua conta ou ao seu e-mail.",
+    "O Capshug conta quais telas são abertas e quais doses são tomadas, e registra erros, pelo PostHog, para melhorar o app. O PostHog recebe só um número aleatório guardado no seu celular, nunca sua conta ou seu e-mail.",
   "privacy.analytics.2":
-    "Eles nunca levam nomes de remédios, doses, suas respostas do início ou outras informações de saúde. Eles registram qual tela ou etapa você abriu, o idioma e o plano escolhido. Um erro registra a mensagem do erro e o sistema do seu celular.",
+    "Eles nunca levam nomes de remédios, quantidades, horários, suas respostas do início ou outras informações de saúde. Eles registram qual tela ou etapa você abriu, o idioma, o plano escolhido e, para cada dose tomada, só se foi na hora ou com atraso. Um erro registra a mensagem do erro e o sistema do seu celular.",
   "privacy.analytics.3": "Nenhum perfil seu é montado para publicidade.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":

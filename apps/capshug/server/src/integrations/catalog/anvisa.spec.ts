@@ -1,8 +1,10 @@
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { testDatabase } from "@quintal/api/testing";
 import { afterAll, beforeEach, expect, test } from "vitest";
 import { anvisaCatalog } from "./anvisa.ts";
 import { syncAnvisaCatalog } from "./anvisa-sync.ts";
-import { catalogKey } from "./catalog.pure.ts";
+import { catalogKey, catalogWords } from "./catalog.pure.ts";
 import { anvisaCatalogStore } from "./store.ts";
 import {
   anvisaFileText,
@@ -13,7 +15,8 @@ import {
 } from "./testing.ts";
 
 const database = await testDatabase<Env>(new URL("../../../testing.ts", import.meta.url).href);
-const store = anvisaCatalogStore(database.env.DB);
+const db = database.env.DB;
+const store = anvisaCatalogStore(db);
 afterAll(() => database.dispose());
 beforeEach(() => database.clear());
 
@@ -77,4 +80,69 @@ test("still links a well-formed registration before the first sync", async () =>
     leafletUrl: leafletOf("105830828"),
     activeIngredient: null,
   });
+});
+
+test("medicines stored before word search are found by any word as soon as the migration runs", async () => {
+  const migration = await readFile(
+    fileURLToPath(
+      new URL("../../../migrations/0011_anvisa_medicine_words.sql", import.meta.url).href,
+    ),
+    "utf8",
+  );
+  const backfill = migration
+    .split("--> statement-breakpoint")
+    .find((statement) => /^\s*WITH RECURSIVE/.test(statement));
+  const stored = [
+    "CLORIDRATO DE METFORMINA",
+    "CLORIDRATO DE SERTRALINA",
+    "MALEATO DE ENALAPRIL",
+    "BESILATO DE ANLODIPINO",
+    "AMOXICILINA+CLAVULANATO DE POTÁSSIO",
+    "ACETATO DE ZINCO 0,5 MEQ/ML",
+    "B.BRAUN SOLUÇÃO DE RINGER Nº3",
+    "VICK PYRENA GRIP – 7",
+    "ADEMPAS®",
+    "DE DE DE",
+  ].map((name, index) => ({
+    registrationNumber: String(100000001 + index),
+    name,
+    normalizedName: catalogKey(name),
+  }));
+  await db.batch(
+    stored.map(({ registrationNumber, name, normalizedName }) =>
+      db
+        .prepare(
+          "INSERT INTO anvisa_medicines (registration_number, name, normalized_name, active_ingredient) VALUES (?, ?, ?, ?)",
+        )
+        .bind(registrationNumber, name, normalizedName, normalizedName),
+    ),
+  );
+  const catalog = anvisaCatalog(store);
+  expect(await catalog.suggest("metf")).toEqual([]);
+
+  await db.prepare(backfill ?? "").run();
+
+  const { results } = await db
+    .prepare(
+      "SELECT registration_number AS registrationNumber, word FROM anvisa_medicine_words ORDER BY rowid",
+    )
+    .all<{ registrationNumber: string; word: string }>();
+  for (const { registrationNumber, normalizedName } of stored) {
+    expect(
+      results
+        .filter((row) => row.registrationNumber === registrationNumber)
+        .map(({ word }) => word)
+        .sort(),
+      normalizedName,
+    ).toEqual(catalogWords(normalizedName).sort());
+  }
+  for (const [typed, name] of [
+    ["metf", "Cloridrato de Metformina"],
+    ["sertral", "Cloridrato de Sertralina"],
+    ["enalap", "Maleato de Enalapril"],
+    ["anlodip", "Besilato de Anlodipino"],
+    ["clavul", "Amoxicilina+clavulanato de Potássio"],
+  ] as const) {
+    expect((await catalog.suggest(typed)).map((medicine) => medicine.name)).toEqual([name]);
+  }
 });

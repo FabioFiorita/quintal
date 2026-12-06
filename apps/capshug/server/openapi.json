@@ -2051,7 +2051,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Up to six registered medicines whose names start with what was typed",
+            "description": "Up to six registered medicines whose names, or words in them, start with what was typed",
             "content": {
               "application/json": {
                 "schema": {
@@ -2081,7 +2081,7 @@
                     }
                   },
                   "required": ["medicines"],
-                  "description": "Registered medicines in Brazil's Anvisa catalog whose names start with what was typed, one per name, in alphabetical order. Empty when none match or the catalog can't be reached."
+                  "description": "Registered medicines in Brazil's Anvisa catalog whose names start with what was typed, then those holding a word that starts with each typed word, one per name, each group in alphabetical order. Empty when none match or the catalog can't be reached."
                 }
               }
             }

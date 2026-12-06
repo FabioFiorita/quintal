@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { check, index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const anvisaMedicines = sqliteTable(
   "anvisa_medicines",
@@ -15,6 +15,20 @@ export const anvisaMedicines = sqliteTable(
       "anvisa_medicines_registration_number",
       sql`length(${table.registrationNumber}) = 9 and ${table.registrationNumber} not glob '*[^0-9]*'`,
     ),
+  ],
+);
+
+export const anvisaMedicineWords = sqliteTable(
+  "anvisa_medicine_words",
+  {
+    word: text().notNull(),
+    registrationNumber: text("registration_number")
+      .notNull()
+      .references(() => anvisaMedicines.registrationNumber, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.word, table.registrationNumber] }),
+    index("anvisa_medicine_words_registration_number").on(table.registrationNumber, table.word),
   ],
 );
 

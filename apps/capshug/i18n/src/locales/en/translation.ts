@@ -620,7 +620,7 @@ export default {
   "aiNotice.privacy": "Privacy Policy",
   "aiNotice.continue": "Continue",
   "privacy.title": "Privacy Policy",
-  "privacy.updated": "Updated December 5, 2026",
+  "privacy.updated": "Updated December 6, 2026",
   "privacy.intro":
     "This policy explains what Capshug keeps about you, why, and what you can do about it. It follows Brazil's data protection law, the LGPD.",
   "privacy.who.title": "Who is responsible",
@@ -647,9 +647,9 @@ export default {
     "When you speak, your phone's own speech recognition turns it into text before Capshug sees it.",
   "privacy.analytics.title": "Analytics and crash reports",
   "privacy.analytics.1":
-    "Capshug counts which screens are opened and records crashes through PostHog, to improve the app. These records are tied only to a random ID on your phone, never to your account or email.",
+    "Capshug counts which screens are opened and which doses are taken, and records crashes, through PostHog, to improve the app. PostHog gets only a random ID kept on your phone, never your account or email.",
   "privacy.analytics.2":
-    "They never carry medicine names, doses, your onboarding answers or other health details. They record which screen or step you opened, its language and which plan you chose. A crash records the error and your phone's system.",
+    "They never carry medicine names, amounts, times, your onboarding answers or other health details. They record which screen or step you opened, its language, which plan you chose and, for each dose taken, only whether it was on time or late. A crash records the error and your phone's system.",
   "privacy.analytics.3": "No profile of you is built for advertising.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":

@@ -68,6 +68,19 @@ async function storedMedicines() {
   return results;
 }
 
+async function storedWords() {
+  const { results } = await db
+    .prepare(
+      "SELECT registration_number AS registrationNumber, word FROM anvisa_medicine_words ORDER BY registration_number, word",
+    )
+    .all<{ registrationNumber: string; word: string }>();
+  const words: Record<string, string[]> = {};
+  for (const { registrationNumber, word } of results) {
+    (words[registrationNumber] ??= []).push(word);
+  }
+  return words;
+}
+
 async function syncState() {
   return db
     .prepare(
@@ -80,6 +93,10 @@ async function syncState() {
 function sync(site: ReturnType<typeof anvisa>, now: string, binding: D1Database = db) {
   return syncAnvisaCatalog(anvisaCatalogStore(binding), site.request, now);
 }
+
+const startOfNameSearch = expect.stringMatching(
+  /^SEARCH anvisa_medicines USING INDEX anvisa_medicines_normalized_name /,
+);
 
 describe("syncing the catalog from Anvisa's open data", () => {
   test("the first sync stores each active registration and remembers the file's version", async () => {
@@ -135,8 +152,12 @@ describe("syncing the catalog from Anvisa's open data", () => {
     });
 
     const writes = recording.writes();
-    expect(writes.filter(({ sql }) => /^delete/i.test(sql)).map(({ params }) => params)).toEqual([
-      ["100330234"],
+    const paramsOf = (statement: RegExp) =>
+      writes.filter(({ sql }) => statement.test(sql)).map(({ params }) => params);
+    expect(paramsOf(/^delete from "anvisa_medicines"/i)).toEqual([["100330234"]]);
+    expect(paramsOf(/^delete from "anvisa_medicine_words"/i)).toEqual([["157211214", "115600249"]]);
+    expect(paramsOf(/^insert into "anvisa_medicine_words"/i)).toEqual([
+      ["tylenol", "157211214", "dc", "157211214", "kedaxyl", "115600249"],
     ]);
     expect(
       writes
@@ -154,7 +175,7 @@ describe("syncing the catalog from Anvisa's open data", () => {
         "minoxidil",
       ],
     ]);
-    expect(writes).toHaveLength(3);
+    expect(writes).toHaveLength(5);
     expect(await storedMedicines()).toEqual(
       [
         ...anvisaSampleMedicines.filter(
@@ -177,6 +198,15 @@ describe("syncing the catalog from Anvisa's open data", () => {
     expect(await syncState()).toEqual([
       { etag: '"second"', lastModified: published, syncedAt: nextRun, rowCount: 7 },
     ]);
+    expect(await storedWords()).toEqual({
+      "105830828": ["losartana", "potassica"],
+      "115600249": ["kedaxyl"],
+      "116370168": ["ondansetrona"],
+      "121420672": ["7", "grip", "pyrena", "vick"],
+      "157211214": ["dc", "tylenol"],
+      "167730461": ["losartana", "potassica"],
+      "167730537": ["hidroclorotiazida", "losartana", "potassica"],
+    });
   });
 
   test("a download cut short, a changed layout or an error answer changes nothing", async () => {
@@ -236,7 +266,7 @@ describe("syncing the catalog from Anvisa's open data", () => {
     ).toEqual([]);
   });
 
-  test("name suggestions read one index range in name order, and a single letter asks nothing", async () => {
+  test("name suggestions read index ranges in name order, and a single letter asks nothing", async () => {
     await syncAnvisaCatalog(anvisaCatalogStore(db), anvisa(anvisaSample).request, firstRun);
     const recording = recordStatements(db);
     const catalog = anvisaCatalog(anvisaCatalogStore(recording.db));
@@ -256,13 +286,33 @@ describe("syncing the catalog from Anvisa's open data", () => {
         catalogCode: "167730537",
       },
     ]);
-    const plans = await recording.plans();
-    expect(plans).toHaveLength(1);
-    expect(plans[0]?.plan).toEqual([
-      expect.stringMatching(
-        /^SEARCH anvisa_medicines USING INDEX anvisa_medicines_normalized_name /,
-      ),
+    expect(await catalog.suggest("grip pyr")).toEqual([
+      {
+        name: "Vick Pyrena Grip – 7",
+        activeIngredient: "paracetamol, maleato de clorfeniramina, cloridrato de fenilefrina",
+        catalogCode: "121420672",
+      },
     ]);
+    const plans = await recording.plans();
+    const wordSearches = plans.filter(({ sql }) => sql.includes('from "anvisa_medicine_words"'));
+    expect(plans.filter((search) => !wordSearches.includes(search))).toEqual([
+      { sql: expect.any(String), plan: [startOfNameSearch] },
+      { sql: expect.any(String), plan: [startOfNameSearch] },
+    ]);
+    expect(wordSearches).toHaveLength(2);
+    for (const { plan } of wordSearches) {
+      expect(plan).toEqual(
+        expect.arrayContaining([
+          expect.stringMatching(
+            /^SEARCH anvisa_medicine_words USING COVERING INDEX sqlite_autoindex_anvisa_medicine_words_1 \(word>\? AND word<\?\)/,
+          ),
+          expect.stringMatching(
+            /^SEARCH anvisa_medicines USING INDEX sqlite_autoindex_anvisa_medicines_1 \(registration_number=\?\)/,
+          ),
+        ]),
+      );
+      expect(plan.filter((step) => step.startsWith("SCAN "))).toEqual([]);
+    }
   });
 });
 
