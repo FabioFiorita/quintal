@@ -190,6 +190,7 @@
         "packages/*/src/mobile/**/*.{ts,tsx}",
         "packages/*/src/speech/**/*.{ts,tsx}",
         "packages/*/src/review/**/*.{ts,tsx}",
+        "packages/*/src/native-sign-in/**/*.{ts,tsx}",
         "packages/*/src/web/**/*.{ts,tsx}"
       ],
       "rules": {
@@ -288,6 +289,7 @@
         "packages/*/src/mobile/**/*.{ts,tsx}",
         "packages/*/src/speech/**/*.{ts,tsx}",
         "packages/*/src/review/**/*.{ts,tsx}",
+        "packages/*/src/native-sign-in/**/*.{ts,tsx}",
         "packages/*/src/ui/hooks/**/*.{ts,tsx}"
       ],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "**/testing.ts"],
