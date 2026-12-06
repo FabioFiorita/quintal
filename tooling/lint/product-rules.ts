@@ -150,6 +150,32 @@ const noFormatToParts = {
   },
 } satisfies Rule;
 
+const webFormMessage =
+  "Build a web form with useForm from @tanstack/react-form, check it with the product's contract schemas and lay it out with shadcn Field, so every form keeps values, errors and submission the same way. Follow apps/tastik/web/src/features/lists/list-dialog.tsx.";
+
+const webFormsUseTanstackForm = {
+  create(context) {
+    let usesForm = false;
+    return {
+      Program(node) {
+        usesForm = node.body.some(
+          (statement) =>
+            statement.type === "ImportDeclaration" &&
+            statement.source.value === "@tanstack/react-form" &&
+            statement.specifiers.some(
+              (specifier) =>
+                specifier.type === "ImportSpecifier" && nodeName(specifier.imported) === "useForm",
+            ),
+        );
+      },
+      JSXOpeningElement(node) {
+        if (usesForm || node.name.type !== "JSXIdentifier" || node.name.name !== "form") return;
+        context.report({ node, message: webFormMessage });
+      },
+    };
+  },
+} satisfies Rule;
+
 export default {
   meta: { name: "product-rules" },
   rules: {
@@ -158,5 +184,6 @@ export default {
     "scroll-insets": scrollInsets,
     "cached-writes": cachedWrites,
     "no-format-to-parts": noFormatToParts,
+    "web-forms-use-tanstack-form": webFormsUseTanstackForm,
   },
 };

@@ -100,3 +100,55 @@ describe.each([1280, 320])("one list form for New list and Edit list at %i pixel
     },
   );
 });
+
+describe("the list form's checks", () => {
+  const { open } = useTestApp(1280);
+  const invalidName = {
+    en: "Give it a name, up to 120 characters.",
+    "pt-BR": "Dê um nome, com até 120 caracteres.",
+  } as const;
+
+  test.each(["en", "pt-BR"] as const)(
+    "refuses a blank name, clears the reason once typed, and creates the list, in %s",
+    async (locale) => {
+      const w = words[locale];
+      const client = open("/", { locale });
+      await page.getByRole("button", { name: w.newList }).first().click();
+      const creating = page.getByRole("dialog", { name: w.newList });
+      const name = creating.getByRole("textbox", { name: w.name, exact: true });
+      await name.fill("   ");
+      await creating.getByRole("button", { name: w.create, exact: true }).click();
+      await expect.element(creating.getByRole("alert")).toHaveTextContent(invalidName[locale]);
+      await expect.element(name).toHaveAttribute("aria-invalid", "true");
+      await expect.element(name).toHaveAccessibleDescription(invalidName[locale]);
+      expect(await client.listLists()).toEqual([]);
+
+      await name.fill("  Pantry   shelf ");
+      await expect.element(creating.getByRole("alert")).not.toBeInTheDocument();
+      await expect.element(name).not.toHaveAttribute("aria-invalid");
+      await creating.getByRole("button", { name: w.create, exact: true }).click();
+      await expect
+        .element(page.getByRole("heading", { level: 1 }))
+        .toHaveTextContent("Pantry shelf");
+      expect((await client.listLists())[0]?.name).toBe("Pantry shelf");
+    },
+  );
+
+  test("starts empty again when New list reopens after a refused name", async () => {
+    open("/");
+    await page.getByRole("button", { name: "New list" }).first().click();
+    const creating = page.getByRole("dialog", { name: "New list" });
+    await creating.getByRole("radio", { name: "Stepper" }).click();
+    await creating.getByRole("button", { name: "Create", exact: true }).click();
+    await expect.element(creating.getByRole("alert")).toBeVisible();
+    await creating.getByRole("button", { name: "Cancel" }).click();
+    await expect.element(creating).not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: "New list" }).first().click();
+    await expect
+      .element(creating.getByRole("textbox", { name: "Name", exact: true }))
+      .toHaveValue("");
+    await expect.element(creating.getByRole("radio", { name: "Simple" })).toBeChecked();
+    await expect.element(creating.getByRole("alert")).not.toBeInTheDocument();
+  });
+});

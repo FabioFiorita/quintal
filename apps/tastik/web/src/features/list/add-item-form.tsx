@@ -7,7 +7,8 @@ import {
   type ListKind,
 } from "@tastik/contracts";
 import { useDictation } from "@quintal/integrations/speech/dictation";
-import { useRef, useState, type FormEvent } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
+import { useRef, useState } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { LoaderCircleIcon, MicIcon, PlusIcon, SparklesIcon, SquareIcon } from "../../ui/icons.ts";
@@ -35,25 +36,24 @@ export function AddItemForm({
   const tagging = useBulkItems();
   const dictation = useDictation(speech, locale);
   const newId = useNewId();
-  const [name, setName] = useState("");
   const [typedBeforeDictating, setTypedBeforeDictating] = useState("");
   const field = useRef<HTMLInputElement>(null);
   useShortcut("n", () => field.current?.focus());
-  const [kind, setKind] = useState<ItemKind>("simple");
   const [smart, setSmart] = useState(false);
+  const defaultValues: { name: string; kind: ItemKind } = { name: "", kind: "simple" };
+  const form = useForm({
+    defaultValues,
+    onSubmit: ({ value }) => (smart ? addSmartly(value.name) : add(value)),
+  });
+  const name = useStore(form.store, (state) => state.values.name);
+  const setName = (next: string) => form.setFieldValue("name", next);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (smartAdd.isPending) return;
-    if (smart) {
-      addSmartly();
-      return;
-    }
+  function add(value: typeof defaultValues) {
     const parsed = createItemSchema.safeParse({
       id: newId(),
-      name,
+      name: value.name,
       tagId,
-      ...(listKind === "multi" ? { kind } : {}),
+      ...(listKind === "multi" ? { kind: value.kind } : {}),
     });
     if (!parsed.success) return;
     dictation.cancel();
@@ -62,9 +62,9 @@ export function AddItemForm({
     creation.mutate({ listId, item: parsed.data });
   }
 
-  function addSmartly() {
-    const parsed = smartAddSchema.safeParse({ note: name });
-    if (!parsed.success || smartAdd.isPending) return;
+  function addSmartly(note: string) {
+    const parsed = smartAddSchema.safeParse({ note });
+    if (!parsed.success) return;
     dictation.cancel();
     smartAdd.mutate(
       { listId, note: parsed.data.note },
@@ -93,12 +93,6 @@ export function AddItemForm({
     field.current?.focus();
   }
 
-  function rename(next: string) {
-    setName(next);
-    dictation.dismiss();
-    if (smartAdd.isError) smartAdd.reset();
-  }
-
   const problem = smartAdd.isError
     ? aiFailure(t, locale, smartAdd.error)
     : creation.isError
@@ -114,48 +108,69 @@ export function AddItemForm({
   const controls = dictation.supported ? "pr-26" : "pr-18";
 
   return (
-    <form noValidate onSubmit={submit} className="grid gap-2 px-4 pt-3 pb-2">
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!smartAdd.isPending) void form.handleSubmit();
+      }}
+      className="grid gap-2 px-4 pt-3 pb-2"
+    >
       <div className="flex flex-wrap items-center gap-2">
         {listKind === "multi" ? (
-          <MenuSelect
-            label={t("list.itemKind")}
-            value={kind}
-            options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
-            onValueChange={setKind}
-          />
+          <form.Field name="kind">
+            {(choice) => (
+              <MenuSelect
+                label={t("list.itemKind")}
+                value={choice.state.value}
+                options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
+                onValueChange={choice.handleChange}
+              />
+            )}
+          </form.Field>
         ) : null}
         <div className="relative min-w-56 flex-1">
-          <Input
-            ref={field}
-            aria-keyshortcuts="N Shift+Enter"
-            className={`h-10 rounded-md border-transparent bg-muted/60 pl-3 shadow-none focus-visible:border-ring focus-visible:bg-background dark:bg-muted/40 ${controls}`}
-            value={name}
-            readOnly={smartAdd.isPending}
-            onChange={(event) => rename(event.currentTarget.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && event.shiftKey) {
-                event.preventDefault();
-                dictation.cancel();
-                onDetails(name.trim());
-                setName("");
-                return;
-              }
-              if (event.key !== "Escape" || !dictation.listening) return;
-              event.preventDefault();
-              dictation.cancel();
-              setName(typedBeforeDictating);
-            }}
-            placeholder={t(
-              dictation.listening
-                ? "dictation.listening"
-                : smart
-                  ? "smartAdd.placeholder"
-                  : "try.addPlaceholder",
+          <form.Field name="name">
+            {(typed) => (
+              <Input
+                ref={field}
+                aria-keyshortcuts="N Shift+Enter"
+                className={`h-10 rounded-md border-transparent bg-muted/60 pl-3 shadow-none focus-visible:border-ring focus-visible:bg-background dark:bg-muted/40 ${controls}`}
+                name={typed.name}
+                value={typed.state.value}
+                readOnly={smartAdd.isPending}
+                onChange={(event) => {
+                  typed.handleChange(event.currentTarget.value);
+                  dictation.dismiss();
+                  if (smartAdd.isError) smartAdd.reset();
+                }}
+                onBlur={typed.handleBlur}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && event.shiftKey) {
+                    event.preventDefault();
+                    dictation.cancel();
+                    onDetails(name.trim());
+                    setName("");
+                    return;
+                  }
+                  if (event.key !== "Escape" || !dictation.listening) return;
+                  event.preventDefault();
+                  dictation.cancel();
+                  setName(typedBeforeDictating);
+                }}
+                placeholder={t(
+                  dictation.listening
+                    ? "dictation.listening"
+                    : smart
+                      ? "smartAdd.placeholder"
+                      : "try.addPlaceholder",
+                )}
+                aria-label={t("try.newItem")}
+                title={t("list.addHint")}
+                autoComplete="off"
+              />
             )}
-            aria-label={t("try.newItem")}
-            title={t("list.addHint")}
-            autoComplete="off"
-          />
+          </form.Field>
           <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center">
             {dictation.supported ? (
               <IconButton
