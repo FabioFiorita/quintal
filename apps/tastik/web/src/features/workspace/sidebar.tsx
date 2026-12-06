@@ -56,7 +56,7 @@ export function WorkspaceSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="flex-row items-center justify-between gap-2 px-3 pt-3 pb-1">
+      <SidebarHeader className="flex-row items-center justify-between gap-2 px-3 pt-3 pb-1 titlebar-inset:h-14 titlebar-inset:py-0 titlebar-inset:pl-20 titlebar-inset:[app-region:drag]">
         <Link
           to="/"
           onClick={closeOnPhone}

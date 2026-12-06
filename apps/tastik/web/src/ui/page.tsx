@@ -19,10 +19,14 @@ export function Page({
   return (
     <div
       className={cn(
-        "mx-auto flex min-h-dvh w-full flex-col px-4 sm:px-6",
+        "mx-auto flex min-h-dvh w-full flex-col px-4 titlebar-inset:pt-8 sm:px-6",
         wide ? "max-w-page" : "max-w-lead",
       )}
     >
+      <div
+        aria-hidden
+        className="fixed inset-x-0 top-0 hidden h-8 titlebar-inset:block titlebar-inset:[app-region:drag]"
+      />
       {header}
       <main
         className={cn(

@@ -167,10 +167,38 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
   });
 
-  test("signs out from Profile", async () => {
+  test("keeps Sign out out of Profile and signs out from any section of the page", async () => {
     const client = open("/account");
+    const signOut = page.getByRole("main").getByRole("button", { name: "Sign out", exact: true });
     await expect.element(tab("Profile")).toHaveAttribute("aria-selected", "true");
-    await page.getByRole("main").getByRole("button", { name: "Sign out", exact: true }).click();
+    await expect.element(signOut).toBeVisible();
+    await expect
+      .element(page.getByRole("tabpanel").getByRole("button", { name: "Sign out", exact: true }))
+      .not.toBeInTheDocument();
+    await tab("Security").click();
+    await signOut.click();
+    await expect.element(heading()).toHaveTextContent("Sign in");
+    expect(await client.session()).toBeNull();
+  });
+
+  test("signs out from the dialog while another section is open", async () => {
+    const client = open("/", { lists: [{ name: "Packing", kind: "simple" }] });
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Connected assistants" }).click();
+    const account = page.getByRole("dialog", { name: "Account" });
+    await expect
+      .element(account.getByRole("tab", { name: "Assistants" }))
+      .toHaveAttribute("aria-selected", "true");
+    const signOut = account.getByRole("button", { name: "Sign out", exact: true });
+    await expect.element(signOut).toBeVisible();
+    await account.getByRole("tab", { name: "Profile" }).click();
+    await expect.element(account.getByText("you@example.com", { exact: true })).toBeVisible();
+    await expect
+      .element(account.getByRole("tabpanel").getByRole("button", { name: "Sign out", exact: true }))
+      .not.toBeInTheDocument();
+    await expect.element(signOut).toBeVisible();
+    await account.getByRole("tab", { name: "Security" }).click();
+    await signOut.click();
     await expect.element(heading()).toHaveTextContent("Sign in");
     expect(await client.session()).toBeNull();
   });
@@ -206,6 +234,9 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       const section = account.getByRole("tab", { name });
       await section.click();
       await expect.element(section).toHaveAttribute("aria-selected", "true");
+      await expect
+        .element(account.getByRole("button", { name: "Sair", exact: true }))
+        .toBeVisible();
       const label = section.element().querySelector("span");
       expect(label?.scrollWidth).toBe(label?.clientWidth);
       const overflowing = [account.element(), ...account.element().querySelectorAll("*")].filter(

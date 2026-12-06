@@ -59,6 +59,14 @@ const rejected = {
     'import type { QueryClient } from "@tanstack/react-query";\nexport const subscribed = (queryClient: QueryClient) => queryClient["setQueriesData"]({ queryKey: ["example"] }, { active: true });',
     "settleCachedQuery",
   ],
+  "i18n/src/numbers.ts": [
+    'export const amount = (value: number) => new Intl.NumberFormat("en").formatToParts(value).map((part) => part.value).join("");',
+    "Hermes on iPhone",
+  ],
+  "mobile/src/count.tsx": [
+    'const format = new Intl.NumberFormat("pt-BR");\nexport const Count = ({ value }: { value: number }) => <>{format["formatToParts"](value).length}</>;',
+    "Hermes on iPhone",
+  ],
 } satisfies Record<string, [string, string]>;
 
 test("product lint rejects prose, ad hoc scheduling and unguarded cache writes", () => {
@@ -98,6 +106,10 @@ test("product lint preserves tooling, compiler directives, local timer-shaped AP
       'import { settleCachedQuery, type CachedChange } from "@quintal/api/client";\nimport type { QueryClient } from "@tanstack/react-query";\nexport const renamed = (queryClient: QueryClient, change: CachedChange<string>, name: string) => settleCachedQuery(queryClient, ["example", "session"], change, name);',
     "client/src/features/account/rename.spec.ts":
       'import { QueryClient } from "@tanstack/react-query";\nnew QueryClient().setQueryData(["example", "session"], null);',
+    "i18n/src/numbers.ts":
+      'export const amount = (value: number) => new Intl.NumberFormat("en").format(value).replace("-", "−");',
+    "server/src/features/occurrences.pure.ts":
+      'export const hour = (instant: Date) => new Intl.DateTimeFormat("en", { hour: "numeric" }).formatToParts(instant);',
     "client/src/features/account/testing.ts":
       'import type { QueryClient } from "@tanstack/react-query";\nexport const signedIn = (queryClient: QueryClient) => queryClient.setQueryData(["example", "session"], null);',
   });

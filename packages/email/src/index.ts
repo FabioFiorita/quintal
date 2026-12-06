@@ -1,5 +1,6 @@
 export {
   actionEmail,
+  escapeHtml,
   type ActionEmailContent,
   type EmailBrand,
   type RenderedEmail,

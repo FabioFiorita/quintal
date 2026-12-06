@@ -64,11 +64,21 @@ test("a wrong password gets the same answer as an email with no account", async 
 });
 
 test.each([
-  { language: "en-US", locale: "en" },
-  { language: "pt-BR,pt;q=0.9", locale: "pt-BR" },
+  {
+    language: "en-US",
+    locale: "en",
+    title: "Email confirmed",
+    lead: "You can go back to Capshug now.",
+  },
+  {
+    language: "pt-BR,pt;q=0.9",
+    locale: "pt-BR",
+    title: "E-mail confirmado",
+    lead: "Você já pode voltar para o Capshug.",
+  },
 ])(
-  "the verification email follows the $language device language and confirms the address",
-  async ({ language, locale }) => {
+  "the verification email follows the $language device language, confirms the address and says so",
+  async ({ language, locale, title, lead }) => {
     const token = await signUp({ "accept-language": language });
     const email = server.lastEmail(ana.email, "verify_email");
     expect(email).toMatchObject({
@@ -76,11 +86,41 @@ test.each([
       link: expect.stringMatching(/^http:\/\/capshug\.test\//),
     });
     const opened = await server.fetch(email?.link ?? "", { redirect: "manual" });
-    expect(opened.status).toBeLessThan(400);
+    expect(opened.status).toBe(302);
+    const landed = await server.fetch(new URL(opened.headers.get("location") ?? "", testOrigin));
+    expect(landed.status).toBe(200);
+    expect(landed.headers.get("content-type")).toBe("text/html; charset=utf-8");
+    const page = await landed.text();
+    expect(page).toContain(`<html lang="${locale}"`);
+    expect(page).toContain(`<h1>${title}</h1>`);
+    expect(page).toContain(`<p>${lead}</p>`);
+    expect(page).toContain("--accent: #6d3be6;");
     const session = await server.fetch(`${testOrigin}/api/auth/get-session`, {
       headers: signedIn(token),
     });
     expect(await session.json()).toMatchObject({ user: { emailVerified: true } });
+  },
+);
+
+test.each([
+  {
+    language: "en",
+    title: "This link has expired",
+    lead: "Go back to Capshug and request a new one.",
+  },
+  { language: "pt-BR", title: "Este link expirou", lead: "Volte para o Capshug e peça um novo." },
+])(
+  "a broken confirmation link says in $language to ask the app for a new one",
+  async ({ language, title, lead }) => {
+    await signUp({ "accept-language": language });
+    const link = new URL(server.lastEmail(ana.email, "verify_email")?.link ?? "");
+    link.searchParams.set("token", "not-a-token");
+    const opened = await server.fetch(link, { redirect: "manual" });
+    const landed = await server.fetch(new URL(opened.headers.get("location") ?? "", testOrigin));
+    expect(landed.status).toBe(200);
+    const page = await landed.text();
+    expect(page).toContain(`<h1>${title}</h1>`);
+    expect(page).toContain(`<p>${lead}</p>`);
   },
 );
 

@@ -1,6 +1,11 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
+const titleBarArgument = "--tastik-title-bar=";
+
 contextBridge.exposeInMainWorld("tastikDesktop", {
+  titleBar: process.argv
+    .find((argument) => argument.startsWith(titleBarArgument))
+    ?.slice(titleBarArgument.length),
   session: {
     get: () => ipcRenderer.invoke("session:get"),
     /** @param {string | null} token */

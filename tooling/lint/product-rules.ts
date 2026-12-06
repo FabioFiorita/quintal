@@ -170,6 +170,21 @@ const cachedWrites = {
   },
 } satisfies Rule;
 
+const noFormatToParts = {
+  create(context) {
+    return {
+      CallExpression(node) {
+        if (memberName(node.callee) !== "formatToParts") return;
+        context.report({
+          node,
+          message:
+            "Hermes on iPhone has no Intl.NumberFormat formatToParts, so this throws there: it crashed Tastik's list screen on every Stepper count. Format with format() and adjust the string.",
+        });
+      },
+    };
+  },
+} satisfies Rule;
+
 export default {
   meta: { name: "product-rules" },
   rules: {
@@ -179,5 +194,6 @@ export default {
     "sheet-presentation": sheetPresentation,
     "keyboard-screen": keyboardScreen,
     "cached-writes": cachedWrites,
+    "no-format-to-parts": noFormatToParts,
   },
 };

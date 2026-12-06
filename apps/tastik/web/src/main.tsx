@@ -10,6 +10,10 @@ import { startIntegrations } from "./integrations/startup.ts";
 import { preferredLocale } from "./language.tsx";
 
 followColorScheme(document.documentElement, matchMedia("(prefers-color-scheme: dark)"));
+document.documentElement.classList.toggle(
+  "titlebar-inset",
+  window.tastikDesktop?.titleBar === "inset",
+);
 onlineManager.setOnline(navigator.onLine);
 
 const locale = preferredLocale(navigator.languages);

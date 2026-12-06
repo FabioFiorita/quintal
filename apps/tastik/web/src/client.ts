@@ -7,7 +7,11 @@ declare global {
     __tastikLastEmail?: (email: string, kind: AccountEmailKind) => string | undefined;
     __tastikConfirmEmail?: (email: string) => Promise<void>;
     __tastikAi?: (...answers: unknown[]) => void;
-    tastikDesktop?: { session: SessionStore; onOpen: (listener: (path: string) => void) => void };
+    tastikDesktop?: {
+      titleBar?: "inset" | "system";
+      session: SessionStore;
+      onOpen: (listener: (path: string) => void) => void;
+    };
   }
 }
 
