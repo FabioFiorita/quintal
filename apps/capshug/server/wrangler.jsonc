@@ -68,7 +68,7 @@
           "pattern": "capshug.fabiofiorita.com/.well-known/apple-app-site-association",
           "zone_name": "fabiofiorita.com",
         },
-        { "pattern": "capshug.fabiofiorita.com/reset-password", "zone_name": "fabiofiorita.com" },
+        { "pattern": "capshug.fabiofiorita.com/reset-password*", "zone_name": "fabiofiorita.com" },
       ],
       "triggers": { "crons": ["* * * * *", "0 6 * * *"] },
       "vars": {
