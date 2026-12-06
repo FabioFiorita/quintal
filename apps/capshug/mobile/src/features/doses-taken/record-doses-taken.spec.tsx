@@ -13,10 +13,6 @@ function at(hours: number, minutes = 0) {
   return new Date(2026, 11, 4, hours, minutes);
 }
 
-function clock(hours: number) {
-  return new Intl.DateTimeFormat("en", { timeStyle: "short" }).format(at(hours));
-}
-
 function add(client: LocalCapshugClient, name: string, time: string) {
   return client.createMedicine({
     id: client.newId(),
@@ -79,7 +75,6 @@ describe("PLT-8: doses taken in analytics", () => {
     await notifications.respond("take", await reminderFor(client, metformina));
     await expect.poll(dosesTaken).toHaveLength(2);
 
-    await button(`${clock(10)} · 1 medicine`).click();
     await button("Take Atenolol").click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Take now" }).click();
     await expect.poll(dosesTaken).toHaveLength(3);
