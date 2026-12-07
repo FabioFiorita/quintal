@@ -1,42 +1,11 @@
-import {
-  appUpdateStateSchema,
-  type AppUpdateState,
-  type DesktopAppUpdates,
-} from "@tastik/contracts/desktop";
 import { Button } from "@quintal/ui/shadcn/button";
 import { useRouteContext } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { DownloadIcon, LoaderCircleIcon } from "../../ui/icons.ts";
 import { SettingsGroup, SettingsRow } from "../../ui/settings.tsx";
+import type { AppUpdateStore } from "./store.ts";
 
-/**
- * Follows the desktop app's updater. Opening it checks for a newer Tastik unless a check,
- * download or restart is already under way.
- */
-function useAppUpdate(updates: DesktopAppUpdates) {
-  const [state, setState] = useState<AppUpdateState>({ status: "idle" });
-  useEffect(() => {
-    let open = true;
-    const receive = (value: unknown) => {
-      const parsed = appUpdateStateSchema.safeParse(value);
-      if (open && parsed.success) setState(parsed.data);
-      return parsed.data;
-    };
-    const stop = updates.onState(receive);
-    void updates.read().then((value) => {
-      const status = receive(value)?.status;
-      if (open && (status === "idle" || status === "current")) void updates.check();
-    });
-    return () => {
-      open = false;
-      stop();
-    };
-  }, [updates]);
-  return state;
-}
-
-/** The version that is running and its update, shown only inside the desktop app. */
 export function AppUpdateSettings() {
   const updates = useRouteContext({ from: "__root__", select: (context) => context.appUpdates });
   return updates === undefined ? null : (
@@ -46,9 +15,9 @@ export function AppUpdateSettings() {
   );
 }
 
-function AppUpdateRow({ updates }: { updates: DesktopAppUpdates }) {
+function AppUpdateRow({ updates }: { updates: AppUpdateStore }) {
   const { t } = useLanguage();
-  const state = useAppUpdate(updates);
+  const state = useSyncExternalStore(updates.subscribe, updates.state);
   const retry = (
     <Button variant="outline" type="button" onClick={() => void updates.check()}>
       {t("app.retry")}

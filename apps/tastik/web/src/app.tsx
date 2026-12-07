@@ -7,7 +7,6 @@ import {
 } from "@tastik/client";
 import type { SocialProvider } from "@quintal/auth/contracts";
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
-import type { DesktopAppUpdates } from "@tastik/contracts/desktop";
 import type { Locale } from "@tastik/i18n";
 import { hashKey, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import {
@@ -17,6 +16,7 @@ import {
   stringifySearchWith,
   type RouterHistory,
 } from "@tanstack/react-router";
+import type { AppUpdateStore } from "./features/app-update/store.ts";
 import { IntegrationsProvider } from "./integrations/index.tsx";
 import type { Integrations } from "./integrations/startup.ts";
 import { LanguageProvider } from "./language.tsx";
@@ -42,8 +42,7 @@ export interface TastikServices {
   onboarding: OnboardingOnDevice;
   leave: (address: string) => void;
   signInProviders: readonly SocialProvider[];
-  /** The desktop app's update controls; the web app in a browser has none. */
-  appUpdates?: DesktopAppUpdates;
+  appUpdates?: AppUpdateStore;
 }
 
 export interface TastikRouterContext extends TastikServices {

@@ -23,7 +23,6 @@ function release(tag: string, files = ["latest-mac.yml", "latest-linux.yml"]): R
   return { tag_name: tag, files };
 }
 
-/** Serves a GitHub-like release list, newest first and paged, and each release's update files. */
 beforeEach(async () => {
   pages = [];
   listStatus = 200;
@@ -63,11 +62,7 @@ beforeEach(async () => {
 
 afterEach(() => new Promise((resolve) => server.close(resolve)));
 
-/**
- * Stands in for electron-updater's generic provider: it reads `latest-mac.yml` from the folder
- * it was pointed at, and offers the version there when it is newer than the running one.
- */
-function fakeUpdater(running: string) {
+function genericFeedUpdater(running: string) {
   const events = new EventEmitter();
   const calls = { feeds: [] as string[], downloads: 0, installs: 0 };
   let download = (): Promise<unknown> => Promise.resolve([]);
@@ -104,7 +99,7 @@ function fakeUpdater(running: string) {
 
 function open(running = "5.0.0", { feed = true }: { feed?: boolean } = {}) {
   const states: AppUpdateState[] = [];
-  const fake = fakeUpdater(running);
+  const fake = genericFeedUpdater(running);
   const updates = appUpdates({
     feed: feed
       ? { updater: fake.updater, releases: `${origin}/releases`, channel: "latest-mac.yml" }

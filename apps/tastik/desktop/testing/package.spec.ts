@@ -9,7 +9,6 @@ import {
   decodePrivateKey,
   developerIdTeam,
   githubReleases,
-  macUpdateProblem,
   notarizedBuild,
   notarizeProblem,
   platformTargets,
@@ -208,23 +207,3 @@ test("checks GitHub for updates only in production builds, unless a release list
   );
 });
 
-const latestMac = (...zips: string[]) =>
-  [
-    "version: 5.0.0",
-    "files:",
-    ...zips.flatMap((zip) => [`  - url: ${zip}`, "    sha512: abc==", "    size: 1"]),
-    `path: ${zips[0] ?? ""}`,
-  ].join("\n");
-
-test("refuses a Mac update file without one ZIP for Apple silicon and one for Intel", () => {
-  expect(
-    macUpdateProblem(latestMac("Tastik-5.0.0-mac.zip", "Tastik-5.0.0-arm64-mac.zip")),
-  ).toBeUndefined();
-  expect(macUpdateProblem(latestMac("Tastik-5.0.0-arm64-mac.zip"))).toMatch(
-    /one Apple silicon ZIP and one Intel ZIP, and lists Tastik-5.0.0-arm64-mac.zip\./,
-  );
-  expect(
-    macUpdateProblem(latestMac("Tastik-5.0.0-arm64-mac.zip", "Tastik-5.0.0-arm64-mac.zip")),
-  ).toBeDefined();
-  expect(macUpdateProblem(latestMac())).toMatch(/lists none\./);
-});

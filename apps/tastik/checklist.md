@@ -783,6 +783,14 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 - Surfaces: desktop
 - Check: verify-desktop --app tastik: sign in; the session survives a restart; an external link opens in the browser.
 
+### PLT-16 The Mac app updates itself
+
+- Does: Account shows the version that's running and checks Tastik's GitHub releases for a newer one. "Update and restart" downloads the signed Apple silicon ZIP and restarts into it, still signed in. It follows only `tastik-v…` releases, so another product's newer release is never offered and never shows an error. A failed check or download ends in "Try again" with the app unchanged. Development builds and packages made without the release feed say updates aren't available.
+- Surfaces: desktop
+- Check: desktop: `testing/updates.spec.ts` plants a newer `capshug-v9.9.9` release on top of the feed → up to date; a newer `tastik-v5.0.1` under it → offered, downloaded, restarted. `testing/package.spec.ts` packages the Mac app for Apple silicon only and publishes its update files to the release's download folder. `web/src/features/app-update/row.spec.tsx` walks each state in English and Portuguese.
+  - verify-desktop --app tastik: an AppImage packaged with `--releases` at a served feed finds the newer build, downloads it and restarts into it, still signed in.
+  - Integration: a notarized Mac build of the previous version updates to the new release on an Apple silicon Mac.
+
 ### PLT-6 Lists on every device (site promises this)
 
 - Does: The server keeps the lists, so every device sees the same ones.

@@ -20,10 +20,11 @@ export const servers = {
 
 export type DesktopServer = keyof typeof servers | "local";
 
-/**
- * Bundles the main process with its dependencies into one `main.mjs`, since the packaged app
- * has no `node_modules`. Electron and the generated `settings.mjs` stay outside it.
- */
+export const packagedAppImage = join(
+  desktopDirectory,
+  `dist/packages/Tastik-${appVersion}.AppImage`,
+);
+
 async function bundleMain(directory: string) {
   await build({
     configFile: false,
@@ -44,10 +45,6 @@ async function bundleMain(directory: string) {
   });
 }
 
-/**
- * Builds the desktop app into `directory`. `releases` is the GitHub release list a release
- * build checks for updates; without it the app says updates are unavailable.
- */
 export async function buildDesktop(
   directory: string,
   server: DesktopServer,

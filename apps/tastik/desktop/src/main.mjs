@@ -52,11 +52,6 @@ async function serve(request) {
   }
 }
 
-/**
- * Where a packaged release build looks for updates. A development build, a package made
- * without the release list's address, and a Linux build that isn't an AppImage have none, so
- * the app says updates are unavailable.
- */
 function releaseFeed() {
   const channel = channelFile(process.platform, process.arch);
   if (releases === null || channel === undefined) return undefined;

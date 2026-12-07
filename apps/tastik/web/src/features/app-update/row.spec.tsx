@@ -3,7 +3,6 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
-/** Stands in for the desktop app's updater bridge, with states the test sends. */
 function desktopUpdates(first: AppUpdateState) {
   const listeners = new Set<(state: unknown) => void>();
   let state: unknown = first;

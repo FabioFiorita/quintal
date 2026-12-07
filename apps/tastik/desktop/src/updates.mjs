@@ -1,12 +1,6 @@
 import semver from "semver";
 import { z } from "zod";
 
-/**
- * Tastik shares its GitHub repository with other products, so its releases are tagged
- * `tastik-v<version>` and the app looks only at those. electron-updater's GitHub provider
- * follows whichever release GitHub marks Latest, whatever product made it, so the app finds
- * its own release here and hands electron-updater that release's folder as a generic feed.
- */
 export const releaseTagPrefix = "tastik-v";
 
 /** @param {string} version */
@@ -15,7 +9,6 @@ export function releaseTag(version) {
 }
 
 /**
- * The update file electron-builder writes for this platform, which a release must carry.
  * @param {NodeJS.Platform} platform
  * @param {string} arch
  */
@@ -41,11 +34,10 @@ function nextPage(link) {
   return link?.match(/<([^>]+)>;\s*rel="next"/)?.[1];
 }
 
+/** @typedef {(url: string, init?: RequestInit) => Promise<Response>} Fetch */
+
 /**
- * Lists the repository's releases, newest first, and returns the newest published Tastik
- * release that carries the update file, with the folder electron-updater reads it from.
- * Other products' releases are skipped, however new and whichever GitHub marks Latest.
- * @param {{ releases: string, channel: string, fetch: (url: string, init?: RequestInit) => Promise<Response> }} options
+ * @param {{ releases: string, channel: string, fetch: Fetch }} options
  * @returns {Promise<{ version: string, feed: string } | undefined>}
  */
 export async function newestRelease({ releases, channel, fetch }) {
@@ -73,33 +65,16 @@ export async function newestRelease({ releases, channel, fetch }) {
   return newest;
 }
 
-/**
- * The part of electron-updater's `autoUpdater` the app uses.
- * @typedef {{
- *   setFeedURL(options: { provider: "generic", url: string }): void,
- *   checkForUpdates(): Promise<{ isUpdateAvailable: boolean, updateInfo: { version: string } } | null>,
- *   downloadUpdate(): Promise<unknown>,
- *   quitAndInstall(): void,
- *   on(event: "error", listener: (error: Error) => void): unknown,
- * }} Updater
- */
+/** @typedef {{ setFeedURL(options: { provider: "generic", url: string }): void, checkForUpdates(): Promise<{ isUpdateAvailable: boolean, updateInfo: { version: string } } | null>, downloadUpdate(): Promise<unknown>, quitAndInstall(): void, on(event: "error", listener: (error: Error) => void): unknown }} Updater */
 
 /** @typedef {import("@tastik/contracts/desktop").AppUpdateState} AppUpdateState */
 
-/** The argument that tells the window which version is running. */
 export const versionArgument = "--tastik-version=";
 
+/** @typedef {{ updater: Updater, releases: string, channel: string }} Feed */
+
 /**
- * Checks for a newer Tastik and, when the person asks, downloads it and restarts into it.
- * Without a feed (a development build, or a package made without the release list) it stays
- * `unavailable`. A failed check or download ends in `failed`, with the running app untouched,
- * and the next check starts over.
- * @param {{
- *   feed: { updater: Updater, releases: string, channel: string } | undefined,
- *   running: string,
- *   fetch: (url: string, init?: RequestInit) => Promise<Response>,
- *   receive: (state: AppUpdateState) => void,
- * }} options
+ * @param {{ feed: Feed | undefined, running: string, fetch: Fetch, receive: (state: AppUpdateState) => void }} options
  */
 export function appUpdates({ feed, running, fetch, receive }) {
   /** @type {AppUpdateState} */
