@@ -21,6 +21,14 @@ export {
   appleAppSiteAssociationRoute,
 } from "./routes/apple-app-site-association.ts";
 export {
+  desktopSignInPage,
+  desktopSignInPaths,
+  type DesktopSignInOptions,
+  type DesktopSignInPage,
+  type DesktopSignInWording,
+  type TranslateDesktopSignIn,
+} from "./desktop-sign-in.ts";
+export {
   emailConfirmedPage,
   emailConfirmedPath,
   type EmailConfirmedPage,

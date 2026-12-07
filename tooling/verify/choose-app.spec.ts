@@ -69,7 +69,10 @@ test("--server and --packaged still belong only to start", async () => {
     code: 1,
     stderr: "Use --server only with start.\n",
   });
-  await expect(
-    skill("verify-desktop", "--app", "tastik", "status", "--packaged"),
-  ).rejects.toMatchObject({ code: 1, stderr: "Use --packaged only with start.\n" });
+  for (const flag of ["--packaged", "--server"]) {
+    await expect(skill("verify-desktop", "--app", "tastik", "status", flag)).rejects.toMatchObject({
+      code: 1,
+      stderr: "Use --packaged or --server only with start.\n",
+    });
+  }
 });
