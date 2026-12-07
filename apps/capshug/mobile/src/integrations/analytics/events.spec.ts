@@ -30,9 +30,15 @@ test("records the paywall and onboarding funnels with how people found Capshug a
   expect(() =>
     analytics.onboarding({
       event: "onboarding_question_answered",
-      properties: { flow: "capshug_first_run", step: "trouble", answer: "stock" },
+      properties: { flow: "capshug_first_run", step: "trouble", answer: "google" },
     }),
-  ).toThrow("Question trouble isn't reported");
+  ).toThrow("Only found_us sends its answer to analytics");
+  expect(() =>
+    analytics.onboarding({
+      event: "onboarding_question_answered",
+      properties: { flow: "capshug_first_run", step: "trouble", answer: "google" },
+    }),
+  ).not.toThrow(/"google"/);
   analytics.onboarding({
     event: "onboarding_question_answered",
     properties: { flow: "capshug_first_run", step: "found_us", answer: "tiktok" },

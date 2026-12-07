@@ -623,7 +623,7 @@ export default {
   "onboarding.foundUs": "How did you find Capshug?",
   "onboarding.foundUsLead": "Capshug is made by one person, so this really helps.",
   "onboarding.foundUs.app_store": "App Store",
-  "onboarding.foundUs.friend_or_family": "A friend or family",
+  "onboarding.foundUs.friend_or_family": "A friend or family member",
   "onboarding.foundUs.instagram": "Instagram",
   "onboarding.foundUs.tiktok": "TikTok",
   "onboarding.foundUs.youtube": "YouTube",

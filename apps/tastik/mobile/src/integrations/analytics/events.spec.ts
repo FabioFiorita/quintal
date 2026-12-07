@@ -40,9 +40,15 @@ test("records the onboarding funnel with how people found Tastik and no other an
   expect(() =>
     analytics.onboarding({
       event: "onboarding_question_answered",
-      properties: { flow, step: "lists_most", answer: "groceries" },
+      properties: { flow, step: "lists_most", answer: "google" },
     }),
-  ).toThrow("Question lists_most isn't reported");
+  ).toThrow("Only found_us sends its answer to analytics");
+  expect(() =>
+    analytics.onboarding({
+      event: "onboarding_question_answered",
+      properties: { flow, step: "lists_most", answer: "google" },
+    }),
+  ).not.toThrow(/"google"/);
   analytics.onboarding({
     event: "onboarding_question_answered",
     properties: { flow, step: "found_us", answer: "instagram" },

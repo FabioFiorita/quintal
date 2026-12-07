@@ -13,5 +13,20 @@ export const foundUsQuestion = {
     "google",
     "somewhere_else",
   ],
-  reported: true,
 } as const satisfies QuestionStep;
+
+export type FoundUs = (typeof foundUsQuestion.options)[number];
+
+export function isFoundUs(code: string | undefined): code is FoundUs {
+  return foundUsQuestion.options.some((option) => option === code);
+}
+
+export function isSharedFoundUs(step: QuestionStep) {
+  return (
+    step.choice === foundUsQuestion.choice &&
+    step.min === undefined &&
+    step.max === undefined &&
+    step.options.length === foundUsQuestion.options.length &&
+    step.options.every((option, index) => option === foundUsQuestion.options[index])
+  );
+}

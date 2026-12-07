@@ -175,15 +175,23 @@ describe("an onboarding flow", () => {
     ]);
   });
 
-  test("reports no answer unless its question says so, and then only one code", () => {
+  test("takes found_us only as the shared question, so analytics gets one of its codes", () => {
     const steps = (question: object) => [promise, goal, question, account, paywall];
     expect(problems({ id: "found", steps: steps(foundUsQuestion) })).toEqual([]);
+    const shared =
+      "Question found_us is the one answer analytics accepts, as one of its shared codes. Put foundUsQuestion from @quintal/onboarding in the flow as it is.";
     expect(
-      problems({ id: "off", steps: steps({ ...goal, id: "lists", reported: false }) }),
-    ).toEqual(["Invalid input: expected true"]);
+      problems({
+        id: "radio",
+        steps: steps({ ...foundUsQuestion, options: [...foundUsQuestion.options, "radio"] }),
+      }),
+    ).toEqual([shared]);
     expect(problems({ id: "many", steps: steps({ ...foundUsQuestion, choice: "many" }) })).toEqual([
-      "Question found_us is reported to analytics, so it picks one option: its event carries a single code.",
+      shared,
     ]);
+    expect(
+      problems({ id: "own", steps: steps({ ...goal, id: "found_us", options: ["a", "b"] }) }),
+    ).toEqual([shared]);
   });
 
   test("asks how people found the product with the same codes in every app", () => {
@@ -200,7 +208,6 @@ describe("an onboarding flow", () => {
         "google",
         "somewhere_else",
       ],
-      reported: true,
     });
   });
 

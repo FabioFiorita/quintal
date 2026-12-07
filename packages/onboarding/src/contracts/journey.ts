@@ -1,4 +1,5 @@
 import { onboardingEvent, type OnboardingEvent } from "./events.ts";
+import { foundUsQuestion, isFoundUs } from "./found-us.ts";
 import {
   answerProblem,
   savedJourneySchema,
@@ -146,7 +147,8 @@ export function next(flow: OnboardingFlow, journey: Journey, now: number): Move 
     if (problem) {
       return { journey: { ...journey, problem, failures: journey.failures + 1 }, events };
     }
-    const answer = step.reported ? journey.answers[step.id]?.[0] : undefined;
+    const picked = journey.answers[step.id]?.[0];
+    const answer = step.id === foundUsQuestion.id && isFoundUs(picked) ? picked : undefined;
     events.push(
       onboardingEvent("onboarding_question_answered", {
         flow: flow.id,

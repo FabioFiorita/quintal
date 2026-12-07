@@ -2,7 +2,6 @@ import { onboardingEventSchemas, type OnboardingEvent } from "@quintal/onboardin
 import { listKinds } from "@tastik/contracts";
 import { locales } from "@tastik/i18n/locales";
 import { z } from "zod";
-import { tastikOnboarding } from "@tastik/client";
 
 export const screens = [
   "sign-in",
@@ -33,7 +32,7 @@ export const eventSchemas = {
   purchases_restored: z.object({}),
   subscription_checked: z.object({ active: z.boolean() }),
   assistant_disconnected: z.object({}),
-  ...onboardingEventSchemas(tastikOnboarding),
+  ...onboardingEventSchemas,
 };
 
 type EventName = keyof typeof eventSchemas;

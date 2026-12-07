@@ -733,7 +733,7 @@ export default {
   "onboarding.foundUs.title": "How did you find Tastik?",
   "onboarding.foundUs.lead": "Tastik is made by one person, so this really helps.",
   "onboarding.foundUs.appStore": "App Store",
-  "onboarding.foundUs.friendOrFamily": "A friend or family",
+  "onboarding.foundUs.friendOrFamily": "A friend or family member",
   "onboarding.foundUs.instagram": "Instagram",
   "onboarding.foundUs.tiktok": "TikTok",
   "onboarding.foundUs.youtube": "YouTube",

@@ -27,7 +27,7 @@ const words = {
     family: "With a partner or family",
     foundUs: "How did you find Tastik?",
     foundUsLead: "Tastik is made by one person, so this really helps.",
-    friend: "A friend or family",
+    friend: "A friend or family member",
     settingUp: "Setting up your first list",
     lines: ["Picking the right kind of list", "Adding a few items to start"],
     reveal: "Here's how your list could look",

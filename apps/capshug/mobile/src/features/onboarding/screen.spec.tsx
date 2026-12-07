@@ -196,7 +196,7 @@ describe("Capshug's onboarding on the phone", () => {
       "en",
       "How did you find Capshug?",
       "Capshug is made by one person, so this really helps.",
-      "A friend or family",
+      "A friend or family member",
       "Continue",
       "Preparing your routine",
     ],
