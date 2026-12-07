@@ -1,3 +1,4 @@
+import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DevSettings } from "react-native";
@@ -9,6 +10,7 @@ import { createImportDevTools } from "./dev-tools.tsx";
 
 afterEach(() => {
   vi.restoreAllMocks();
+  forgetRouterNavigations();
 });
 
 function memory() {
@@ -63,12 +65,13 @@ describe("the Developer section's old-app rows", () => {
     expect(await device.answer("ana")).toBeNull();
   });
 
-  test("Forget this phone's answer brings the offer back without a restart", async () => {
+  test("Forget this phone's answer opens the import again without a restart", async () => {
     const reload = vi.spyOn(DevSettings, "reload");
     const { device } = show();
     await device.remember("ana", "not-now");
     await page.getByRole("button", { name: "Forget this phone's answer" }).click();
     await expect.poll(() => device.answer("ana")).toBeNull();
+    await expect.poll(routerNavigations).toEqual(["/import"]);
     expect(reload).not.toHaveBeenCalled();
   });
 

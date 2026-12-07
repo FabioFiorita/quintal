@@ -41,19 +41,20 @@ export function ImportRoute<Payload, Summary, Receipt>({
   useReportOnce(state === null ? null : "shown", (shown) => {
     if (shown && state) record({ event: "import_offered", properties: { state } });
   });
-  useWhenReady(!checking && state === null && !leaving ? "/" : undefined, (home) =>
-    router.replace(home),
+  useWhenReady(!checking && state === null && !leaving ? "home" : undefined, () =>
+    router.replace("/"),
   );
+  useWhenReady(leaving && offer.opens === null ? "left" : undefined, () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  });
   if (checking) return <Loading label={words.offerTitle} />;
   if (state === null) return null;
   const held = found && found.kind !== "none" ? found : undefined;
   const report = held?.kind === "ready" ? held.report : undefined;
   const leave = (answer: ImportAnswer) => {
     setLeaving(true);
-    void remember(answer).then(() => {
-      if (router.canGoBack()) router.back();
-      else router.replace("/");
-    });
+    void remember(answer);
   };
   return (
     <ImportScreen
