@@ -1,7 +1,7 @@
 import { translator, type Translate } from "@tastik/i18n";
 import { describe, expect, test } from "vitest";
 import { opensOnOnboarding, opensOnPaywall, type AccountAtEntry } from "../subscription/entry.ts";
-import { helpWords, onboardingCopy, starterListWords } from "./copy.ts";
+import { helpsTitle, helpWords, onboardingCopy, starterListWords } from "./copy.ts";
 import { helpsWith, starterList, tastikOnboarding } from "./flow.ts";
 
 interface Words {
@@ -130,17 +130,21 @@ describe("Tastik's first run", () => {
   test.each([
     [
       "en",
-      "Setting up your Groceries list",
-      ["A list that ticks and counts", "A few things to start", "Ready to share with your family"],
+      "Setting up your Home projects list",
+      [
+        "A board that moves things along",
+        "A few things to start",
+        "Ready to share with friends or your team",
+      ],
       "Tick things off as you go",
     ],
     [
       "pt-BR",
-      "Preparando sua lista de Mercado",
+      "Preparando sua lista de Projetos da casa",
       [
-        "Uma lista que marca e conta",
+        "Um quadro que faz as coisas andarem",
         "Algumas coisas para começar",
-        "Pronta para dividir com a família",
+        "Pronta para dividir com amigos ou a equipe",
       ],
       "Marque conforme compra",
     ],
@@ -151,10 +155,23 @@ describe("Tastik's first run", () => {
       const settingUp = onboardingCopy(t).steps.setting_up;
       const words =
         typeof settingUp === "function"
-          ? settingUp({ lists_most: ["groceries"], shares_with: ["household"] })
+          ? settingUp({ lists_most: ["home"], shares_with: ["friends_or_team"] })
           : settingUp;
       expect(words).toEqual({ title, lines });
       expect(helpWords(t).forgetting_alone).toBe(alone);
+    },
+  );
+
+  test.each([
+    ["en", "How Tastik helps", "How Tastik helps with what you picked"],
+    ["pt-BR", "Como o Tastik ajuda", "Como o Tastik ajuda no que você escolheu"],
+  ] as const)(
+    "in %s, titles the help card by what was picked, never claiming a pick that wasn't made",
+    (locale, general, picked) => {
+      const t: Translate = translator(locale);
+      expect(helpsTitle(t, { gets_in_way: [] })).toBe(general);
+      expect(helpsTitle(t, {})).toBe(general);
+      expect(helpsTitle(t, { gets_in_way: ["losing_count"] })).toBe(picked);
     },
   );
 

@@ -763,6 +763,7 @@ export default {
   "onboarding.share.friendsOrTeam":
     "Share it with friends or your team, and everyone sees every change.",
   "onboarding.helps.title": "How Tastik helps with what you picked",
+  "onboarding.helps.titleNonePicked": "How Tastik helps",
   "onboarding.helps.scattered": "Every list in one place, on every device",
   "onboarding.helps.forgettingFamily": "Your family ticks things off as they buy them",
   "onboarding.helps.forgettingGroup": "Everyone ticks things off as they buy them",

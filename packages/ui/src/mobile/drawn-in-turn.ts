@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
 import { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
+import { useReducedMotion } from "./reduced-motion.ts";
 
 interface Drawing {
   parts: number;
@@ -17,6 +18,7 @@ export function useDrawnInTurn(parts: number, every: number) {
   const [from] = useState(() => Date.now());
   const drawing = { parts, every, from };
   const drawn = useSyncExternalStore(subscribeNever, () => partsDrawnAt(drawing, Date.now()));
-  useRenderAgainAt(drawn < parts ? from + drawn * every : null);
-  return drawn;
+  const whole = useReducedMotion();
+  useRenderAgainAt(!whole && drawn < parts ? from + drawn * every : null);
+  return whole ? parts : drawn;
 }

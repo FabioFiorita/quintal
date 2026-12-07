@@ -69,30 +69,31 @@ function SaveList({ answers, choose }: AccountProps<TastikOnboarding>) {
       {t("onboarding.saveList.invitation")}
     </Button>
   );
-  return form === "signIn" ? (
-    <div className="grid gap-4">
-      <SignInForm
-        pages={pages}
-        signIn={signIn}
-        social={social}
-        onStart={choose}
-        onSignedIn={onSignedIn}
-        onCodeNeeded={() => setForm("code")}
-      />
-      {switchTo("signUp", t("signIn.toSignUp"))}
-    </div>
-  ) : (
+  return (
     <div className="grid gap-6">
       <HowTastikHelps answers={answers} />
       <div className="grid gap-4">
-        <SignUpForm
-          product={pages.product}
-          signUp={signUp}
-          onSignedIn={onSignedIn}
-          social={social}
-          onStart={choose}
-        />
-        {switchTo("signIn", t("signUp.toSignIn"))}
+        {form === "signIn" ? (
+          <SignInForm
+            pages={pages}
+            signIn={signIn}
+            social={social}
+            onStart={choose}
+            onSignedIn={onSignedIn}
+            onCodeNeeded={() => setForm("code")}
+          />
+        ) : (
+          <SignUpForm
+            product={pages.product}
+            signUp={signUp}
+            onSignedIn={onSignedIn}
+            social={social}
+            onStart={choose}
+          />
+        )}
+        {form === "signIn"
+          ? switchTo("signUp", t("signIn.toSignUp"))
+          : switchTo("signIn", t("signUp.toSignIn"))}
         {invitation}
       </div>
     </div>
