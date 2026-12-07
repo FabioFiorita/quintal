@@ -30,6 +30,13 @@ sdk?.identify(account.id, { email });`),
   ]);
 });
 
+test("refuses tying a server's error report to an account through distinctId", () => {
+  expect(
+    problems(`sdk.captureExceptionImmediate(error, { distinctId: accountId, properties });
+sdk.captureExceptionImmediate(error, { properties: { where, task } });`),
+  ).toEqual(["apps/tastik/mobile/src/integrations/analytics.ts:1 passes PostHog a distinctId."]);
+});
+
 test("refuses person profiles other than never, in either SDK's spelling", () => {
   expect(
     problems(`new PostHog().init(key, { person_profiles: "identified_only" });

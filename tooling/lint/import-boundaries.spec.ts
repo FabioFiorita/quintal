@@ -66,6 +66,10 @@ const rejected = {
     'import "posthog-react-native";',
     "packages/integrations/src/mobile/posthog.ts",
   ],
+  "server/src/worker.ts": [
+    'import { PostHog } from "posthog-node";',
+    "packages/integrations/src/server/posthog.ts",
+  ],
   "web/src/features/paywall/screen.tsx": [
     'import "@revenuecat/purchases-js";',
     "purchases/revenuecat.ts",
