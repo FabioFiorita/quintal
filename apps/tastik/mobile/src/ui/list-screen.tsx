@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { Icon, KeyboardScreen, readableWidth, Text, usePullToRefresh } from "@quintal/ui/mobile";
 import { FlatList, Pressable, View } from "react-native";
 import ReorderableList, { useReorderableDrag } from "react-native-reorderable-list";
@@ -96,7 +96,7 @@ export function ReorderScreen<Entry>({
   footer?: ReactNode;
   empty?: ReactNode;
 }) {
-  const { rows, bounds } = useMemo(() => reorderRows(groups), [groups]);
+  const { rows, bounds } = reorderRows(groups);
   const refreshControl = usePullToRefresh(onRefresh);
   return (
     <KeyboardScreen>

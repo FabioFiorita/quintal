@@ -24,7 +24,7 @@ export default function ReorderableList<Item>({
   };
   return (
     <div data-testid="reorderable" ref={handle}>
-      <FlatList {...list} />
+      <FlatList {...list} contentInsetAdjustmentBehavior="automatic" />
     </div>
   );
 }

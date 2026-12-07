@@ -97,8 +97,7 @@ describe("a list on the phone", () => {
       await expect.element(page.getByRole("button", { name: `Move ${name}` })).toBeVisible();
 
     const names = async () => (await client.getList(ids.list)).items.map(({ name }) => name);
-    // Rows: Home, Dishes, Laundry, No tag, Lawn, Windows.
-    dragRow(5, 4);
+    dragRow(["Home", "Dishes", "Laundry", "No tag", "Lawn", "Windows"], "Windows", "Lawn");
     await expect.poll(names).toEqual(["Dishes", "Windows", "Lawn", "Laundry"]);
   });
 
@@ -136,15 +135,12 @@ describe("a list on the phone", () => {
     );
     await expect.element(page.getByRole("button", { name: "Move Roof" })).toBeVisible();
     const names = async () => (await client.getList(ids.list)).items.map(({ name }) => name);
-    // Rows: Home, Dishes, Laundry, No tag, Lawn, Windows, Roof.
-    // Roof is dropped over the "No tag" heading.
-    dragRow(6, 3);
+    dragRow(["Home", "Dishes", "Laundry", "No tag", "Lawn", "Windows", "Roof"], "Roof", "No tag");
     await expect.poll(names).toEqual(["Dishes", "Roof", "Lawn", "Laundry", "Windows"]);
-    // Rows: Home, Dishes, Laundry, No tag, Roof, Lawn, Windows. Roof is dropped over Dishes, in Home.
-    dragRow(4, 1);
+    const afterRoof = ["Home", "Dishes", "Laundry", "No tag", "Roof", "Lawn", "Windows"];
+    dragRow(afterRoof, "Roof", "Dishes");
     await expect.poll(names).toEqual(["Dishes", "Roof", "Lawn", "Laundry", "Windows"]);
-    // Dishes is dropped over Windows, past the "No tag" heading.
-    dragRow(1, 6);
+    dragRow(afterRoof, "Dishes", "Windows");
     await expect.poll(names).toEqual(["Laundry", "Dishes", "Roof", "Lawn", "Windows"]);
   });
 
@@ -250,7 +246,10 @@ describe("a list on the phone", () => {
   });
 });
 
-function dragRow(from: number, over: number) {
+function dragRow(rows: readonly string[], dragged: string, over: string) {
   const [list] = page.getByTestId("reorderable").elements();
-  (list as unknown as { drag: (from: number, over: number) => void }).drag(from, over);
+  (list as unknown as { drag: (from: number, over: number) => void }).drag(
+    rows.indexOf(dragged),
+    rows.indexOf(over),
+  );
 }
