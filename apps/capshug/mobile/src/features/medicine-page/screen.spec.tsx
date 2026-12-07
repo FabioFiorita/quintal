@@ -240,7 +240,7 @@ describe("Capshug's medicine page", () => {
     await expect.element(page.getByRole("heading", { name: "Últimos 30 dias" })).toBeVisible();
   });
 
-  test("SUB-12: after the subscription ends, the page still reads and every change opens the paywall", async () => {
+  test("SUB-12: after the subscription ends, the page still reads and every change but pausing and deleting opens the paywall", async () => {
     await show(<MedicinePageScreen medicineId={losartanaId} />, {
       timeZone: () => timeZone,
       before: async (client) => {
@@ -254,20 +254,12 @@ describe("Capshug's medicine page", () => {
       .element(chart("7 on time, 1 late, 1 missed, 0 skipped. 78% on time"))
       .toBeVisible();
     await button("Refill").click();
-    const actions = [
-      "Edit",
-      "Refill",
-      "Correct stock",
-      "Treatment limit",
-      "Pause",
-      "Archive",
-      "Delete",
-    ];
+    const actions = ["Edit", "Refill", "Correct stock", "Treatment limit", "Archive"];
     for (const action of actions) {
       await button("Actions for Losartana Potássica").click();
       await sheet().getByRole("button", { name: action, exact: true }).click();
     }
-    expect(routerNavigations()).toEqual(Array.from({ length: 8 }, () => "/subscribe"));
+    expect(routerNavigations()).toEqual(Array.from({ length: 6 }, () => "/subscribe"));
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
   });
 
