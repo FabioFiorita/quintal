@@ -824,7 +824,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 - Does: Settings links to the support address.
 - Surfaces: web, ios, desktop, site
-- Check: Settings → Support opens a mail draft to the support address.
+- Check: Settings → Support opens a mail draft to the support address: phone (`account/screen.spec.tsx`; with no email app it says where to write), web Account (`site-footer.spec.tsx`) and desktop, which hands the email link to the system (`desktop/testing/window.spec.ts`). The address comes from `supportEmail` in `@tastik/i18n/site`, which the site uses too. Privacy and Terms still open the site.
 
 ### PLT-14 Install the web app
 
