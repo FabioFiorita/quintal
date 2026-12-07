@@ -175,5 +175,10 @@ export async function readReportPdf(
   query: ReportPdfQuery,
   translate: TranslateReportPdf,
 ): Promise<ReportPdf> {
-  return reportPdf(await readReport(context, query), query.language, translate);
+  return reportPdf(
+    await readReport(context, query),
+    query.language,
+    translate,
+    context.rules.doseVerb,
+  );
 }

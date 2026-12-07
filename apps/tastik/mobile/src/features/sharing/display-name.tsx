@@ -1,3 +1,4 @@
+import { changeNameSchema } from "@quintal/auth/contracts";
 import { useChangeName, useSession } from "@tastik/client";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -18,7 +19,12 @@ export function NameForm({ submit, onSaved }: { submit: string; onSaved: () => v
   const session = useSession();
   const changeName = useChangeName();
   const [name, setName] = useState(session.data?.account.name ?? "");
-  const save = () => changeName.mutate({ name }, { onSuccess: onSaved });
+  const [refused, setRefused] = useState(false);
+  const save = () => {
+    const parsed = changeNameSchema.safeParse({ name });
+    setRefused(!parsed.success);
+    if (parsed.success) changeName.mutate(parsed.data, { onSuccess: onSaved });
+  };
 
   return (
     <View className="gap-3">
@@ -27,11 +33,16 @@ export function NameForm({ submit, onSaved }: { submit: string; onSaved: () => v
         value={name}
         onChange={(value) => {
           setName(value);
+          setRefused(false);
           changeName.reset();
         }}
         onSubmit={save}
         error={
-          changeName.isError ? problemMessage(t, changeName.error, "lists.saveFailure") : undefined
+          refused
+            ? t("signIn.error.invalid_name")
+            : changeName.isError
+              ? problemMessage(t, changeName.error, "lists.saveFailure")
+              : undefined
         }
       />
       <Text variant="quiet">{t("displayName.detail")}</Text>

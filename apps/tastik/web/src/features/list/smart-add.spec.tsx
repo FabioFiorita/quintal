@@ -41,6 +41,23 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     return { client, listId: summary?.id ?? "" };
   }
 
+  test("says when a note is over its 1,000 characters, keeps it, and adds nothing", async () => {
+    const { client, listId } = await openGroceries();
+    const long = "milk, eggs, ".repeat(84);
+    await field("New item").fill(long);
+    await page.getByRole("button", { name: "Smart Add" }).click();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect
+      .element(
+        page.getByText(
+          "Smart Add takes up to 1,000 characters at a time. Shorten the text or add it in parts.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(field("New item")).toHaveValue(long);
+    expect((await client.getList(listId)).items.map((item) => item.name)).toEqual(["Bread"]);
+  });
+
   test("turns a messy note into typed items with their values", async () => {
     const { client, listId } = await openGroceries("en", (local) =>
       local.ai.answer({

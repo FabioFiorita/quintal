@@ -49,7 +49,10 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
     const client = open("/sign-up", {
       signedOut: true,
       subscribed: false,
-      firstRunOnThisDevice: true,
+      onboardingLeftAt: {
+        step: "save_list",
+        answers: { lists_most: ["groceries"], shares_with: ["just_me"] },
+      },
     });
     await email().fill("ana@example.com");
     await password().fill("correct horse battery");
@@ -66,7 +69,7 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Check your email");
     await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
     document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
-    await expect.element(heading()).toHaveTextContent("Every list in one place");
+    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
   });
 
   test("opens the app right away when the email was confirmed on another device", async () => {
@@ -84,7 +87,10 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
     const client = open("/sign-in", {
       signedOut: true,
       subscribed: false,
-      firstRunOnThisDevice: true,
+      onboardingLeftAt: {
+        step: "save_list",
+        answers: { lists_most: ["groceries"], shares_with: ["just_me"] },
+      },
     });
     await expect.element(heading()).toHaveTextContent("Sign in");
     await client.signInWithIdToken({
@@ -95,8 +101,8 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
       queryKey: sessionQueryOptions(client).queryKey,
     });
     await state.router.router.navigate({ to: "/" });
-    await expect.element(heading()).toHaveTextContent("Every list in one place");
-    expect(state.router.router.state.location.pathname).toBe("/welcome");
+    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+    expect(state.router.router.state.location.pathname).toBe("/subscribe");
   });
 
   test("sends the confirmation link again", async () => {
@@ -121,7 +127,7 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
       .element(page.getByRole("button", { name: /^Your account:/ }))
       .not.toBeInTheDocument();
     await page.getByRole("button", { name: "Use a different email" }).click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
   });
 

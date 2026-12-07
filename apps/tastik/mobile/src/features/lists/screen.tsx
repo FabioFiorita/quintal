@@ -28,6 +28,7 @@ import {
   useWhenReady,
 } from "../../ui/index.ts";
 import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
+import { useMadeStarterList } from "../onboarding/made-list.ts";
 import { ReadOnlyNote } from "../paywall/read-only-note.tsx";
 import { Invitations } from "../sharing/invitations.tsx";
 import { problemMessage } from "./problems.ts";
@@ -62,6 +63,16 @@ function ListCard({ list }: { list: List }) {
   );
 }
 
+function StarterListNotMade({ onRetry }: { onRetry: () => void }) {
+  const { t } = useLanguage();
+  return (
+    <View className="gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+      <Text>{t("onboarding.made.failed")}</Text>
+      <Button kind="secondary" size="compact" label={t("app.retry")} onPress={onRetry} />
+    </View>
+  );
+}
+
 export function ListsScreen() {
   const { t } = useLanguage();
   const router = useRouter();
@@ -71,12 +82,20 @@ export function ListsScreen() {
   const [sorting, setSorting] = useState(false);
   const [view, setView] = useState<ListView>("all");
   const sort = preferences.data?.listSort ?? newAccountPreferences.listSort;
+  const made = useMadeStarterList();
 
-  useWhenReady(lists.data && preferences.data ? "ready" : undefined, () => {
-    if (!lists.data || !preferences.data) return;
-    const reopen = reopenOnLaunch(lists.data, preferences.data);
-    if (reopen) router.navigate(`/lists/${reopen}`);
+  useWhenReady(made.opens, (listId) => {
+    made.opened(listId);
+    router.navigate(`/lists/${listId}?started=1`);
   });
+  useWhenReady(
+    lists.data && preferences.data && made.settled && !made.opens ? "ready" : undefined,
+    () => {
+      if (!lists.data || !preferences.data) return;
+      const reopen = reopenOnLaunch(lists.data, preferences.data);
+      if (reopen) router.navigate(`/lists/${reopen}`);
+    },
+  );
 
   return (
     <>
@@ -108,7 +127,7 @@ export function ListsScreen() {
       />
       {lists.isPending && offline ? (
         <NotSavedYet />
-      ) : lists.isPending ? (
+      ) : lists.isPending || made.making ? (
         <Loading label={t("lists.title")} />
       ) : lists.data === undefined ? (
         <ErrorState
@@ -122,7 +141,13 @@ export function ListsScreen() {
           sort={sort}
           view={view}
           onViewChange={setView}
-          header={offline ? <OfflineNote /> : undefined}
+          header={
+            offline ? (
+              <OfflineNote />
+            ) : made.failed ? (
+              <StarterListNotMade onRetry={made.retry} />
+            ) : undefined
+          }
         />
       )}
       <ListSortSheet open={sorting} sort={sort} onClose={() => setSorting(false)} />

@@ -1,6 +1,22 @@
-import { and, asc, eq, exists, gt, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  exists,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
+import { user } from "@quintal/auth/server";
 import { boundParametersPerQuery, chunks } from "../doses/store.ts";
 import { doses } from "../doses/tables.ts";
 import { medicines, pauses, people, stockMovements } from "../medicines/tables.ts";
@@ -15,6 +31,7 @@ const deviceColumns = {
   platform: devices.platform,
   language: devices.language,
   criticalAlertsEnabled: devices.criticalAlertsEnabled,
+  reminderVerbs: devices.reminderVerbs,
   disabledAt: devices.disabledAt,
   createdAt: devices.createdAt,
   updatedAt: devices.updatedAt,
@@ -62,6 +79,7 @@ export function reminderStore(binding: D1Database): ReminderStore {
               platform: device.platform,
               language: device.language,
               criticalAlertsEnabled: device.criticalAlertsEnabled,
+              reminderVerbs: device.reminderVerbs,
               disabledAt: null,
               updatedAt: device.updatedAt,
             },
@@ -118,6 +136,10 @@ export function reminderStore(binding: D1Database): ReminderStore {
           accountId: people.accountId,
           medicineId: medicines.id,
           name: medicines.name,
+          form: medicines.form,
+          unit: medicines.unit,
+          amount: doses.amount,
+          timeZone: people.timeZone,
           alert: medicines.alert,
           dueAt: doses.dueAt,
           nextNotifyAt: doses.nextNotifyAt,
@@ -198,6 +220,66 @@ export function reminderStore(binding: D1Database): ReminderStore {
       );
       return new Set(claimed.flat().map(deliveryId));
     },
+    async recordTickets(sent) {
+      const parametersPerDelivery = 5;
+      await runBatch(
+        db,
+        chunks(sent, Math.floor(boundParametersPerQuery / parametersPerDelivery)).map((part) =>
+          db
+            .update(deliveries)
+            .set({
+              ticket: sql`case ${sql.join(
+                part.map(
+                  ({ deviceId, key, ticket }) =>
+                    sql`when ${deliveries.deviceId} = ${deviceId} and ${deliveries.key} = ${key} then ${ticket}`,
+                ),
+                sql` `,
+              )} end`,
+            })
+            .where(
+              or(
+                ...part.map(({ deviceId, key }) =>
+                  and(eq(deliveries.deviceId, deviceId), eq(deliveries.key, key)),
+                ),
+              ),
+            ),
+        ),
+      );
+    },
+    async unreadReceipts(sentFrom, sentBefore, limit) {
+      const unread = await db
+        .select({ deviceId: deliveries.deviceId, key: deliveries.key, ticket: deliveries.ticket })
+        .from(deliveries)
+        .where(
+          and(
+            gte(deliveries.createdAt, sentFrom),
+            lte(deliveries.createdAt, sentBefore),
+            isNotNull(deliveries.ticket),
+          ),
+        )
+        .orderBy(asc(deliveries.createdAt))
+        .limit(limit);
+      return unread.flatMap(({ ticket, ...delivery }) =>
+        ticket === null ? [] : [{ ...delivery, ticket }],
+      );
+    },
+    async receiptsRead(read) {
+      await runBatch(
+        db,
+        chunks(read, Math.floor(boundParametersPerQuery / 2)).map((part) =>
+          db
+            .update(deliveries)
+            .set({ ticket: null })
+            .where(
+              or(
+                ...part.map(({ deviceId, key }) =>
+                  and(eq(deliveries.deviceId, deviceId), eq(deliveries.key, key)),
+                ),
+              ),
+            ),
+        ),
+      );
+    },
     async disable(deviceIds, now) {
       await runBatch(
         db,
@@ -251,6 +333,14 @@ export function reminderStore(binding: D1Database): ReminderStore {
         .from(people)
         .where(and(eq(people.accountId, accountId), eq(people.isSelf, true)));
       return person?.lowStockAlerts;
+    },
+    async planReminderAccount(accountId) {
+      const [account] = await db
+        .select({ createdAt: user.createdAt, timeZone: people.timeZone })
+        .from(user)
+        .innerJoin(people, and(eq(people.accountId, user.id), eq(people.isSelf, true)))
+        .where(eq(user.id, accountId));
+      return account && { createdAt: account.createdAt.toISOString(), timeZone: account.timeZone };
     },
     async setLowStockAlerts(accountId, on) {
       await db

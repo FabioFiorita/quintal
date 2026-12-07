@@ -88,7 +88,7 @@ describe("a medicine's treatment limit", () => {
     expect((await client.listMedicines())[0]?.courseEndsAt).toBeNull();
   });
 
-  test("on iPhone, an empty last day opens in a sheet where only Done sets it", async () => {
+  test("on iPhone, an empty last day opens in a sheet that closes with its × alone, and only Done sets it", async () => {
     const { client } = await show(<TreatmentLimitScreen medicineId={medicineId} />, {
       before: (local) => addAmoxicilina(local),
     });
@@ -99,7 +99,8 @@ describe("a medicine's treatment limit", () => {
       .element(sheet.getByRole("heading"))
       .toHaveTextContent("Last day of treatment (optional)");
     await sheet.getByLabelText("Last day of treatment (optional)").fill("2026-12-10");
-    await sheet.getByRole("button", { name: "Cancel" }).last().click();
+    await expect.element(sheet.getByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
+    await sheet.getByRole("button", { name: "Close" }).last().click();
     await expect.element(sheet).not.toBeInTheDocument();
     await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Choose a date");
     await lastDay.click();

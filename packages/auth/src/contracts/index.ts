@@ -1,5 +1,6 @@
 export {
   accountErrorCodes,
+  accountRecoveryPaths,
   appOriginHeader,
   changeNameSchema,
   displayNameLength,

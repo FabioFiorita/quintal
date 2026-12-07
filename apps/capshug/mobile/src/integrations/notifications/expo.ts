@@ -1,11 +1,12 @@
 import * as ExpoNotifications from "expo-notifications";
 import * as TaskManager from "expo-task-manager";
+import { doseVerbs } from "@capshug/contracts";
 import { Linking, Platform } from "react-native";
 import {
   actionResponse,
   categoryActions,
   listeners,
-  reminderCategory,
+  reminderCategories,
   remindsOfAny,
   resolvedDoses,
   type ActionResponse,
@@ -121,14 +122,16 @@ export function createExpoNotifications({
           importance: ExpoNotifications.AndroidImportance.HIGH,
         });
       }
-      await ExpoNotifications.setNotificationCategoryAsync(
-        reminderCategory,
-        categoryActions(labels).map(({ id, label }) => ({
-          identifier: id,
-          buttonTitle: label,
-          options: { opensAppToForeground: false },
-        })),
-      );
+      for (const verb of doseVerbs) {
+        await ExpoNotifications.setNotificationCategoryAsync(
+          reminderCategories[verb],
+          categoryActions(labels, verb).map(({ id, label }) => ({
+            identifier: id,
+            buttonTitle: label,
+            options: { opensAppToForeground: false },
+          })),
+        );
+      }
     },
     onActionResponse(listener) {
       const stop = actions.add(listener);
@@ -148,6 +151,7 @@ export function createExpoNotifications({
           .map(({ request }) => ExpoNotifications.dismissNotificationAsync(request.identifier)),
       );
     },
+    clearOldAppReminders: () => ExpoNotifications.cancelAllScheduledNotificationsAsync(),
     openSystemSettings: () => Linking.openSettings(),
   };
 }

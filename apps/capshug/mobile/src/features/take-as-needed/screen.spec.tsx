@@ -96,4 +96,19 @@ describe("Capshug's Take screen for a medicine taken when needed", () => {
     await page.getByRole("button", { name: "Tomar" }).click();
     await expect.poll(async () => stock(client)).toBe(97.5);
   });
+
+  test("a cream asks how much was used, in g, and the button says Use", async () => {
+    const { client } = await show(<TakeAsNeededScreen medicineId={medicineId} />, {
+      timeZone: () => timeZone,
+      before: (client) =>
+        dipirona(client, { name: "Hidratante", form: "cream", unit: "g", stock: 50 }),
+    });
+    const amount = page.getByRole("textbox", { name: "How much did you use, in g?" });
+    await page.getByRole("button", { name: "Use" }).click();
+    await expect.element(page.getByText("Enter how much you used as a number.")).toBeVisible();
+    await amount.fill("2");
+    await page.getByRole("button", { name: "Use" }).click();
+    await expect.poll(async () => stock(client)).toBe(48);
+    expect(page.getByText(/\btak(e|en)\b/i).elements()).toHaveLength(0);
+  });
 });

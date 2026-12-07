@@ -1,13 +1,13 @@
 import {
   DarkTheme,
   DefaultTheme,
-  useRouter,
   type NativeStackNavigationOptions,
   type Theme,
 } from "expo-router";
 import type { ReactElement } from "react";
 import { Platform } from "react-native";
 import { ScopedVariables, useCSSVariable, useUniwind } from "uniwind";
+import { useGoBack } from "./first-screen-under.tsx";
 import { IconButton } from "./icon-button.tsx";
 import {
   navigationTheme,
@@ -50,8 +50,8 @@ export function useStackOptions({
 }
 
 function CloseSheet({ label }: { label: string }) {
-  const router = useRouter();
-  return <IconButton icon="close" label={label} onPress={() => router.back()} />;
+  const close = useGoBack();
+  return <IconButton icon="close" label={label} onPress={close} />;
 }
 
 function SheetSurface({ sheet, children }: { sheet: boolean; children: ReactElement }) {

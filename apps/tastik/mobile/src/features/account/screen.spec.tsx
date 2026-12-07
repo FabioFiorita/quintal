@@ -58,7 +58,7 @@ describe("Tastik's account route", () => {
       locale: "en",
       options: { subscribedPlan: "yearly", inFreeTrial: true },
       plan: "Yearly plan",
-      date: "Your free week ends on January 4, 2027. To avoid paying, cancel at least a day before.",
+      date: "Your free week ends on January 4, 2027, and your plan starts then.",
       manage: "Manage subscription",
     },
     {
@@ -72,7 +72,7 @@ describe("Tastik's account route", () => {
       locale: "pt-BR",
       options: { subscribedPlan: "yearly", inFreeTrial: true },
       plan: "Plano anual",
-      date: "Sua semana grátis termina em 4 de janeiro de 2027. Para não pagar, cancele pelo menos um dia antes.",
+      date: "Sua semana grátis termina em 4 de janeiro de 2027, e seu plano começa nesse dia.",
       manage: "Gerenciar assinatura",
     },
     {
@@ -279,7 +279,7 @@ describe("Tastik's account route", () => {
       headings: ["Help and feedback", "Legal"],
       rows: {
         "Rate Tastik": "https://apps.apple.com/app/id6459197048?action=write-review",
-        Support: "https://tastik.fabiofiorita.com/support",
+        Support: "mailto:support@tastik.fabiofiorita.com",
         Privacy: "https://tastik.fabiofiorita.com/privacy",
         Terms: "https://tastik.fabiofiorita.com/terms",
       },
@@ -289,13 +289,13 @@ describe("Tastik's account route", () => {
       headings: ["Ajuda e opinião", "Informações legais"],
       rows: {
         "Avaliar o Tastik": "https://apps.apple.com/app/id6459197048?action=write-review",
-        Suporte: "https://tastik.fabiofiorita.com/pt-BR/support",
+        Suporte: "mailto:support@tastik.fabiofiorita.com",
         Privacidade: "https://tastik.fabiofiorita.com/pt-BR/privacy",
         Termos: "https://tastik.fabiofiorita.com/pt-BR/terms",
       },
     },
   ] as const)(
-    "SET-1 and SET-2: Rate Tastik, Support, Privacy and Terms open their pages ($locale)",
+    "SET-1, SET-2 and PLT-13: Rate Tastik, Privacy and Terms open their pages and Support writes an email ($locale)",
     async ({ locale, headings, rows }) => {
       const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
       await show(<AccountRoute />, { locale });
@@ -307,6 +307,30 @@ describe("Tastik's account route", () => {
         expect(openURL).toHaveBeenLastCalledWith(url);
       }
       expect(openURL).toHaveBeenCalledTimes(4);
+      openURL.mockRestore();
+    },
+  );
+
+  test.each([
+    {
+      locale: "en",
+      support: "Support",
+      line: "No email app found. Write to support@tastik.fabiofiorita.com.",
+    },
+    {
+      locale: "pt-BR",
+      support: "Suporte",
+      line: "Nenhum app de email encontrado. Escreva para support@tastik.fabiofiorita.com.",
+    },
+  ] as const)(
+    "PLT-13: with no email app, Support says where to write ($locale)",
+    async ({ locale, support, line }) => {
+      const openURL = vi
+        .spyOn(Linking, "openURL")
+        .mockRejectedValue(new Error("No Activity found"));
+      await show(<AccountRoute />, { locale });
+      await page.getByRole("button", { name: support, exact: true }).click();
+      await expect.element(page.getByRole("alertdialog", { name: line })).toBeVisible();
       openURL.mockRestore();
     },
   );

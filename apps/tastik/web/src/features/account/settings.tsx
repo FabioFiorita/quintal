@@ -1,5 +1,4 @@
 import {
-  useDeleteAccount,
   useSession,
   useSignOut,
   useSignOutEverywhere,
@@ -7,10 +6,10 @@ import {
   useSubscriptionManagement,
 } from "@tastik/client";
 import { calendarDays } from "@tastik/i18n";
-import { siteLegalLinks, siteOrigin } from "@tastik/i18n/site";
+import { siteLegalLinks, siteOrigin, supportMail } from "@tastik/i18n/site";
 import { subscriptionSummary } from "@quintal/subscriptions/client";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useId, useState, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import {
@@ -29,10 +28,14 @@ import { useAiChoice } from "@quintal/ai/client";
 import { Switch } from "@quintal/ui/shadcn/switch";
 import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@quintal/ui/shadcn/tabs";
+import { AppUpdateSettings } from "../app-update/row.tsx";
 import { ConnectAssistant } from "../assistants/connect-assistant.tsx";
 import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
 import { accountSections, type AccountSection } from "../workspace/dialogs.ts";
+import { DeleteAccount } from "./delete-account.tsx";
 import { DisplayName } from "./display-name.tsx";
+import { LeaveFailure, useLeave } from "./leave.tsx";
+import { ManageSubscription } from "./manage-subscription.tsx";
 import { TwoStepSignIn } from "./two-step.tsx";
 
 const sectionIcons = {
@@ -153,7 +156,7 @@ export function AccountFooter({
         }`}
         disabled={signOut.isPending}
         onClick={() =>
-          signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/sign-in" }) })
+          signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/welcome" }) })
         }
       >
         <LogOutIcon aria-hidden="true" />
@@ -179,63 +182,20 @@ function LegalLinks({ className }: { className?: string }) {
           {t(label)}
         </a>
       ))}
+      <a
+        className="inline-flex min-h-8 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        href={supportMail}
+      >
+        {t("nav.support")}
+      </a>
     </nav>
-  );
-}
-
-function useLeave() {
-  const navigate = useNavigate();
-  const [failed, setFailed] = useState(false);
-
-  async function leave(action: () => Promise<unknown>) {
-    setFailed(false);
-    try {
-      await action();
-    } catch {
-      setFailed(true);
-      return;
-    }
-    await navigate({ to: "/sign-in", replace: true });
-  }
-
-  return { leave, failed };
-}
-
-function LeaveFailure({ failed }: { failed: boolean }) {
-  const { t } = useLanguage();
-  return failed ? (
-    <p role="alert" className="text-sm text-destructive">
-      {t("signIn.failure")}
-    </p>
-  ) : null;
-}
-
-function ManageSubscription({ url, label }: { url: string; label?: string }) {
-  const { t } = useLanguage();
-  return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={label === undefined ? undefined : t("subscription.manage")}
-      className={buttonVariants({ variant: "outline" })}
-    >
-      {label ?? t("subscription.manage")} <span aria-hidden="true">↗</span>
-    </a>
   );
 }
 
 function ProfilePanel() {
   const { t } = useLanguage();
-  const session = useSession();
-  const deletion = useDeleteAccount();
-  const { leave, failed } = useLeave();
-  const [finalStep, setFinalStep] = useState(false);
-  const management = useSubscriptionManagement().data;
-  const renewal = management?.renews
-    ? t(management.store === "web" ? "deleteAccount.cancelsWeb" : "deleteAccount.keepsRenewing")
-    : null;
-  const email = session.data?.account.email ?? "";
+  const navigate = useNavigate();
+  const email = useSession().data?.account.email ?? "";
 
   return (
     <>
@@ -244,44 +204,21 @@ function ProfilePanel() {
         <DisplayName />
       </SettingsGroup>
       <AiFeatures />
+      <AppUpdateSettings />
       <SettingsSection title={t("account.danger")} danger>
-        <SettingsRow
-          icon={<Trash2Icon />}
-          title={t("account.everything")}
-          description={t("account.deleteDetail")}
-          action={
-            <Confirm
-              trigger={t("deleteAccount.action")}
-              triggerVariant="destructive"
-              title={t("deleteAccount.confirm")}
-              description={t("deleteAccount.detail", { email })}
-              aside={
-                renewal ? (
-                  <div className="grid justify-items-start gap-2">
-                    <p className="font-medium">{renewal}</p>
-                    {management?.store === "web" || !management?.url ? null : (
-                      <ManageSubscription url={management.url} />
-                    )}
-                  </div>
-                ) : undefined
-              }
-              confirm={t("deleteAccount.action")}
-              cancel={t("list.cancel")}
-              onConfirm={async () => setFinalStep(true)}
+        <DeleteAccount
+          triggerVariant="destructive"
+          afterLeaving={() => navigate({ to: "/welcome", replace: true })}
+          row={(trigger) => (
+            <SettingsRow
+              icon={<Trash2Icon />}
+              title={t("account.everything")}
+              description={t("account.deleteDetail")}
+              action={trigger}
             />
-          }
+          )}
         />
       </SettingsSection>
-      <Confirm
-        open={finalStep}
-        onOpenChange={setFinalStep}
-        title={t("deleteAccount.finalTitle")}
-        description={t("deleteAccount.finalDetail", { email })}
-        confirm={t("deleteAccount.finalAction")}
-        cancel={t("deleteAccount.keep")}
-        onConfirm={() => leave(() => deletion.mutateAsync())}
-      />
-      <LeaveFailure failed={failed} />
     </>
   );
 }
@@ -290,7 +227,8 @@ function SecurityPanel() {
   const { t } = useLanguage();
   const email = useSession().data?.account.email ?? "";
   const signOutEverywhere = useSignOutEverywhere();
-  const { leave, failed } = useLeave();
+  const navigate = useNavigate();
+  const { leave, failed } = useLeave(() => navigate({ to: "/welcome", replace: true }));
   return (
     <>
       <SettingsGroup>

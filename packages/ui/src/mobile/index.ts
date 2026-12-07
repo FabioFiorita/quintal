@@ -6,6 +6,8 @@ declare module "uniwind" {
   }
 }
 
+export { useDrawnInTurn } from "./drawn-in-turn.ts";
+export { useReducedMotion } from "./reduced-motion.ts";
 export { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
 export { useReportOnce } from "../ui/hooks/use-report-once.ts";
 export { useSavedChanges } from "../ui/hooks/use-saved-changes.ts";
@@ -15,7 +17,9 @@ export { AppRoot } from "./app-root.tsx";
 export { Button } from "./button.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";
 export { EmptyState } from "./empty-state.tsx";
+export { entryDecision, firstAnswerPending, LoadingWhile } from "./entry-decision.tsx";
 export { ErrorState } from "./error-state.tsx";
+export { KeepFirstScreenUnder, useCloseWhenSubscribed, useGoBack } from "./first-screen-under.tsx";
 export { FormScreen } from "./form-screen.tsx";
 export { Icon, type IconName } from "./icon.tsx";
 export { IconButton } from "./icon-button.tsx";
@@ -29,7 +33,10 @@ export { KeyboardScreen } from "./keyboard-screen.tsx";
 export { useNavigationTheme, useSheets, useStackOptions } from "./stack-options.tsx";
 export { Sheet, SheetHeading, SheetOption } from "./sheet.tsx";
 export { SwatchPicker } from "./swatch-picker.tsx";
+export { SwipeRow, type SwipeAction } from "./swipe-row.tsx";
 export { SwitchRow } from "./switch-row.tsx";
 export { Text } from "./text.tsx";
 export { TextField } from "./text-field.tsx";
 export { TextLink } from "./text-link.tsx";
+export { UpdateRequired } from "./update-required.tsx";
+export { readableWidth, useWideScreen } from "./wide-screen.ts";

@@ -4,7 +4,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import { lintAppSnippets, lintPackageSnippets } from "./lint-snippet.ts";
+import { lintRepositoryFiles, lintSamples } from "./lint-snippet.ts";
+
+const lint = lintSamples();
 
 const rejected = {
   "mobile/src/features/analytics.ts": [
@@ -63,6 +65,10 @@ const rejected = {
   "mobile/src/integrations/error-reporting/posthog.ts": [
     'import "posthog-react-native";',
     "packages/integrations/src/mobile/posthog.ts",
+  ],
+  "server/src/worker.ts": [
+    'import { PostHog } from "posthog-node";',
+    "packages/integrations/src/server/posthog.ts",
   ],
   "web/src/features/paywall/screen.tsx": [
     'import "@revenuecat/purchases-js";',
@@ -192,6 +198,14 @@ const rejected = {
     "src/integrations/notifications/expo.ts",
   ],
   "mobile/src/integrations/share/local.ts": ['import "expo-file-system";', "share/expo.ts"],
+  "mobile/src/features/import/find.ts": [
+    'import "expo-sqlite";',
+    "packages/import/src/device/mobile.ts",
+  ],
+  "mobile/src/features/import/screen.tsx": [
+    'import "@quintal/import/device/mobile";',
+    "oldAppData integration",
+  ],
   "mobile/src/features/lists/screen.tsx": [
     'import "expo-network";',
     "packages/api/src/mobile/offline.ts",
@@ -326,6 +340,10 @@ const rejected = {
     "named React imports",
   ],
   "web/src/features/electron.ts": ['import { ipcRenderer } from "electron";', "preload"],
+  "desktop/src/updates.mjs": [
+    'import electronUpdater from "electron-updater";',
+    "Only a desktop app's src/main.mjs imports electron-updater",
+  ],
   "desktop/src/renderer.ts": ['export { App } from "@example/web/app";', "renderer"],
   "desktop/src/renderer-relative.ts": [
     'export const load = () => import("../../web/src/app.tsx");',
@@ -410,6 +428,7 @@ const accepted = {
   "mobile/src/integrations/notifications/expo.ts":
     'import "expo-notifications"; import "expo-task-manager";',
   "mobile/src/integrations/files/expo.ts": 'import "expo-file-system"; import "expo-image-picker";',
+  "mobile/src/features/import/find.spec.ts": 'import "@quintal/import/device/mobile";',
   "mobile/src/integrations/speech.ts":
     'export { createExpoSpeech } from "@quintal/integrations/speech/mobile";',
   "web/src/integrations/speech.ts":
@@ -422,7 +441,8 @@ const accepted = {
     'export { createExpoStoreReview } from "@quintal/integrations/review/mobile";',
   "mobile/src/features/lists/review.ts":
     'export { createReviewPrompt } from "@quintal/integrations/review";',
-  "mobile/src/integrations/startup.ts": 'import "@react-native-async-storage/async-storage";',
+  "mobile/src/integrations/startup.ts":
+    'import "@react-native-async-storage/async-storage"; import "@quintal/import/device/mobile";',
   "web/src/features/lists/query.ts": 'import "@tanstack/react-query";',
   "web/src/routes/index.tsx": 'import "@tanstack/react-router";',
   "i18n/src/index.ts": 'import "i18next";',
@@ -459,7 +479,8 @@ const accepted = {
   "mobile/src/react.ts": 'export { useSyncExternalStore } from "react";',
   "web/src/react-type.ts":
     'import type * as React from "react"; export type Child = React.ReactNode;',
-  "desktop/src/main.mjs": 'export { app } from "electron";',
+  "desktop/src/main.mjs":
+    'export { app } from "electron"; export { default as updater } from "electron-updater";',
   "desktop/src/preload.cjs": 'module.exports = require("electron").contextBridge;',
   "desktop/src/contracts.ts": 'export { greetingSchema } from "@example/contracts";',
   "desktop/testing/platform.spec.ts":
@@ -481,12 +502,12 @@ const accepted = {
   "site/src/features/sign-in.tsx": 'export type { AccountPages } from "@quintal/auth/web";',
 };
 
+const rejectedImports = lint.apps(
+  Object.fromEntries(Object.entries(rejected).map(([path, [source]]) => [path, source])),
+);
+
 test("the import boundary table rejects each forbidden import", () => {
-  const snippets = Object.fromEntries(
-    Object.entries(rejected).map(([path, [source]]) => [path, source]),
-  );
-  const result = lintAppSnippets(snippets);
-  expect(result.status, result.stdout).toBe(1);
+  const result = rejectedImports();
   const diagnostics = result.stdout.split("\n").filter((line) => line.includes("[Error/"));
   expect(diagnostics).toHaveLength(Object.keys(rejected).length);
   for (const [path, [, message]] of Object.entries(rejected)) {
@@ -494,168 +515,66 @@ test("the import boundary table rejects each forbidden import", () => {
   }
 });
 
+const acceptedImports = lint.apps(accepted);
+
 test("each import boundary allows its permitted forms", () => {
-  const result = lintAppSnippets(accepted);
-  expect(result.status, result.stdout).toBe(0);
+  const result = acceptedImports();
+  expect(result.stdout).toBe("");
 });
 
-test("the shared phone network module may import AsyncStorage and expo-network", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [oxlint, "--format", "unix", "packages/api/src/mobile/offline.ts"],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("the shared window background hook may import expo-system-ui", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [oxlint, "--format", "unix", "packages/ui/src/ui/hooks/use-window-background.ts"],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("only the shared keyboard module may import react-native-keyboard-controller", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [oxlint, "--format", "unix", "packages/ui/src/mobile/keyboard-screen.tsx"],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("only the shared phone speech module and its spec may import expo-speech-recognition", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
+const exemptions: Record<string, string[]> = {
+  "the shared phone network module may import AsyncStorage and expo-network": [
+    "packages/api/src/mobile/offline.ts",
+  ],
+  "the shared old-app reader may import expo-file-system and expo-sqlite": [
+    "packages/import/src/device/mobile.ts",
+  ],
+  "the shared window background hook may import expo-system-ui": [
+    "packages/ui/src/ui/hooks/use-window-background.ts",
+  ],
+  "only the shared keyboard module may import react-native-keyboard-controller": [
+    "packages/ui/src/mobile/keyboard-screen.tsx",
+  ],
+  "only the shared phone speech module and its spec may import expo-speech-recognition": [
+    "packages/integrations/src/speech/mobile.ts",
+    "packages/integrations/src/speech/mobile.spec.ts",
+  ],
+  "only the shared native sign-in module and its spec may import the Apple and Google sign-in SDKs":
     [
-      oxlint,
-      "--format",
-      "unix",
-      "packages/integrations/src/speech/mobile.ts",
-      "packages/integrations/src/speech/mobile.spec.ts",
-    ],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("only the shared native sign-in module and its spec may import the Apple and Google sign-in SDKs", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [
-      oxlint,
-      "--format",
-      "unix",
       "packages/auth/src/native-sign-in/mobile.ts",
       "packages/auth/src/native-sign-in/mobile.spec.ts",
     ],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
+  "apps/tastik/mobile/src/integrations/startup.ts may import the shared native sign-in module": [
+    "apps/tastik/mobile/src/integrations/startup.ts",
+  ],
+  "apps/capshug/mobile/src/integrations/startup.ts may import the shared native sign-in module": [
+    "apps/capshug/mobile/src/integrations/startup.ts",
+  ],
+  "only the shared phone store review module and its spec may import expo-store-review": [
+    "packages/integrations/src/review/mobile.ts",
+    "packages/integrations/src/review/mobile.spec.ts",
+  ],
+  "only the shared browser PostHog module and its spec may import PostHog's browser SDK": [
+    "packages/integrations/src/web/posthog.ts",
+    "packages/integrations/src/web/posthog.spec.ts",
+  ],
+  "only the shared phone RevenueCat module and its spec may import RevenueCat's phone SDK": [
+    "packages/subscriptions/src/mobile/purchases/revenuecat.ts",
+    "packages/subscriptions/src/mobile/purchases/revenuecat.spec.ts",
+  ],
+  "only the shared TanStack AI module and its spec may import TanStack AI": [
+    "packages/ai/src/server/tanstack.ts",
+    "packages/ai/src/server/tanstack.spec.ts",
+  ],
+  "the shared phone PostHog module may import the PostHog React Native SDK": [
+    "packages/integrations/src/mobile/posthog.ts",
+  ],
+};
 
-test.each([
-  "apps/tastik/mobile/src/integrations/startup.ts",
-  "apps/capshug/mobile/src/integrations/startup.ts",
-])("%s may import the shared native sign-in module", (file) => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(process.execPath, [oxlint, "--format", "unix", file], {
-    cwd: fileURLToPath(new URL("../..", import.meta.url)),
-    encoding: "utf8",
-  });
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
+const exemptFiles = lintRepositoryFiles(Object.values(exemptions).flat());
 
-test("only the shared phone store review module and its spec may import expo-store-review", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [
-      oxlint,
-      "--format",
-      "unix",
-      "packages/integrations/src/review/mobile.ts",
-      "packages/integrations/src/review/mobile.spec.ts",
-    ],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("only the shared browser PostHog module and its spec may import PostHog's browser SDK", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [
-      oxlint,
-      "--format",
-      "unix",
-      "packages/integrations/src/web/posthog.ts",
-      "packages/integrations/src/web/posthog.spec.ts",
-    ],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("only the shared phone RevenueCat module and its spec may import RevenueCat's phone SDK", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [
-      oxlint,
-      "--format",
-      "unix",
-      "packages/subscriptions/src/mobile/purchases/revenuecat.ts",
-      "packages/subscriptions/src/mobile/purchases/revenuecat.spec.ts",
-    ],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("only the shared TanStack AI module and its spec may import TanStack AI", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [
-      oxlint,
-      "--format",
-      "unix",
-      "packages/ai/src/server/tanstack.ts",
-      "packages/ai/src/server/tanstack.spec.ts",
-    ],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("the shared phone PostHog module may import the PostHog React Native SDK", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [oxlint, "--format", "unix", "packages/integrations/src/mobile/posthog.ts"],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
+test.each(Object.entries(exemptions))("%s", (_exemption, files) => {
+  expect(files.flatMap(exemptFiles)).toEqual([]);
 });
 
 const rejectedInPackages = {
@@ -796,30 +715,32 @@ const acceptedInPackages = {
   "src/error-reporting/local.spec.ts": 'export { test } from "vitest";',
 };
 
+const rejectedInSharedPackage = lint.packages(
+  Object.fromEntries(Object.entries(rejectedInPackages).map(([path, [source]]) => [path, source])),
+);
+const acceptedInSharedPackage = lint.packages(acceptedInPackages);
+
 test("a shared package's server code follows the product server's import rules", () => {
-  const snippets = Object.fromEntries(
-    Object.entries(rejectedInPackages).map(([path, [source]]) => [path, source]),
-  );
-  const result = lintPackageSnippets(snippets);
-  expect(result.status, result.stdout).toBe(1);
+  const result = rejectedInSharedPackage();
   const diagnostics = result.stdout.split("\n").filter((line) => line.includes("[Error/"));
   expect(diagnostics, result.stdout).toHaveLength(Object.keys(rejectedInPackages).length);
   for (const [path, [, message]] of Object.entries(rejectedInPackages)) {
     expect(diagnostics.find((line) => line.includes(`${path}:`))).toContain(message);
   }
-  const permitted = lintPackageSnippets(acceptedInPackages);
-  expect(permitted.status, permitted.stdout).toBe(0);
+  const permitted = acceptedInSharedPackage();
+  expect(permitted.stdout).toBe("");
+});
+
+const timerSource =
+  'import { setTimeout } from "node:timers/promises"; export const pause = setTimeout;';
+const timersInSpecs = lint.apps({
+  "server/timer.spec.ts": timerSource,
+  "client/timer.spec.ts": timerSource,
+  "web/timer.spec.ts": timerSource,
 });
 
 test("the test-file timer restriction still applies under server, client and web", () => {
-  const source =
-    'import { setTimeout } from "node:timers/promises"; export const pause = setTimeout;';
-  const result = lintAppSnippets({
-    "server/timer.spec.ts": source,
-    "client/timer.spec.ts": source,
-    "web/timer.spec.ts": source,
-  });
-  expect(result.status, result.stdout).toBe(1);
+  const result = timersInSpecs();
   const diagnostics = result.stdout.split("\n").filter((line) => line.includes("[Error/"));
   expect(diagnostics).toHaveLength(3);
   for (const diagnostic of diagnostics) {

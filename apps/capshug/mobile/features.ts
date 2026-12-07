@@ -1,3 +1,4 @@
+import { doseVerb } from "@capshug/contracts";
 import { locales, pricing, translator } from "@capshug/i18n";
 import { eventSchemas, screens } from "./src/integrations/analytics/events.ts";
 import { errorContextSchema } from "@quintal/integrations/mobile/error-context";
@@ -12,6 +13,7 @@ export function features() {
         return [
           locale,
           {
+            updateRequired: { title: t("update.title"), update: t("update.appStore") },
             signIn: {
               title: t("signIn.title"),
               submit: t("signIn.submit"),
@@ -30,6 +32,7 @@ export function features() {
               demoTake: t("onboarding.demoTake"),
               medicines: t("onboarding.medicines"),
               trouble: t("onboarding.trouble"),
+              foundUs: t("onboarding.foundUs"),
               preparing: t("onboarding.preparing"),
               reveal: t("onboarding.reveal"),
               continue: t("onboarding.continue"),
@@ -44,22 +47,25 @@ export function features() {
             },
             today: {
               title: t("today.title"),
-              dueNow: t("today.dueNow"),
-              missed: t("today.missed"),
+              dueNow: t("today.dueNow", { context: doseVerb() }),
+              missed: t("today.missed", { context: doseVerb() }),
               done: t("today.done"),
-              take: t("today.take"),
+              take: t("today.take", { context: doseVerb() }),
               skip: t("today.skip"),
-              tookAll: t("today.tookAll"),
-              tookIt: t("today.tookIt"),
+              tookAll: t("today.tookAll", { context: doseVerb() }),
+              tookIt: t("today.tookIt", { context: doseVerb() }),
               undo: t("today.undo"),
-              takeAnyway: t("today.takeAnyway"),
-              useNext: t("today.useNext"),
+              takeAnyway: t("today.takeAnyway", { context: doseVerb() }),
+              useNext: t("today.useNext", { context: doseVerb() }),
               willSync: t("today.willSync"),
               subscriptionEnded: t("paywall.ended"),
               remindersOff: t("reminders.off"),
               openSettings: t("reminders.openSettings"),
             },
-            tookIt: { title: t("tookIt.title"), when: t("tookIt.when") },
+            tookIt: {
+              title: t("tookIt.title", { context: doseVerb() }),
+              when: t("tookIt.when", { context: doseVerb() }),
+            },
             medicines: {
               title: t("medicines.title"),
               empty: t("medicines.empty"),
@@ -188,7 +194,7 @@ export function features() {
             },
             terms: { title: t("terms.title") },
             reminderActions: {
-              take: t("reminders.take"),
+              take: t("reminders.take", { context: doseVerb() }),
               snooze5: t("reminders.snooze5"),
               snooze15: t("reminders.snooze15"),
             },

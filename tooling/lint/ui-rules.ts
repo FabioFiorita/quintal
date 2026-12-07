@@ -84,6 +84,7 @@ const cancelKey = /(?:^|\.)cancel$/;
 
 function isCancelLabel(node: Node) {
   if (node.type === "JSXText") return cancelText.test(node.value);
+  if (node.type === "Literal") return typeof node.value === "string" && cancelText.test(node.value);
   if (node.type !== "JSXExpressionContainer" || node.expression.type !== "CallExpression")
     return false;
   const [key] = node.expression.arguments;
@@ -99,6 +100,8 @@ function insideElement(node: Node, names: readonly string[]) {
   return false;
 }
 
+const closedByTheirX = ["DialogFooter", "Sheet"];
+
 const dialogCancel: Rule = {
   create(context) {
     const check = (node: Node) => {
@@ -106,12 +109,20 @@ const dialogCancel: Rule = {
       if (
         parent?.type !== "JSXElement" ||
         !isCancelLabel(node) ||
-        !insideElement(node, ["DialogFooter"])
+        !insideElement(node, closedByTheirX)
       )
         return;
       context.report({ node, message: uiMessages.dialogCancel });
     };
-    return { JSXText: check, JSXExpressionContainer: check };
+    return {
+      JSXText: check,
+      JSXExpressionContainer: check,
+      JSXAttribute(node) {
+        if (jsxName(node.name) !== "label" || !node.value || !isCancelLabel(node.value)) return;
+        if (!insideElement(node, closedByTheirX)) return;
+        context.report({ node, message: uiMessages.dialogCancel });
+      },
+    };
   },
 };
 

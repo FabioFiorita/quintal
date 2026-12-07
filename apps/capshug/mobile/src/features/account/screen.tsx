@@ -9,9 +9,11 @@ import { useIntegrations } from "../../integrations/provider.ts";
 import { supportMailUrl } from "../../addresses.ts";
 import { appStoreUrl } from "@capshug/i18n/site";
 import { writeReviewUrl } from "../../store-listing.ts";
+import { ImportSection } from "../import/screen.tsx";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useSignOutEverywhereHere, useSignOutHere } from "../reminders/device.ts";
 import { RemindersSection } from "../reminders/settings.tsx";
+import { useDeleteChoices } from "./delete-choices.ts";
 import { useAccountScreenProduct } from "./product.ts";
 
 function ArchivedMedicinesSection() {
@@ -62,7 +64,7 @@ function HelpSections() {
 
 export function AccountScreen() {
   const subscription = useManageSubscription();
-  const { devTools, aiChoice } = useIntegrations();
+  const { devTools, importDevTools, aiChoice } = useIntegrations();
   const { t } = useLanguage();
   const router = useRouter();
   return (
@@ -79,19 +81,20 @@ export function AccountScreen() {
             subscription={subscription}
             onSubscribe={() => router.navigate("/subscribe")}
           />
+          <ImportSection />
           <RemindersSection />
           <AiFeaturesRows choice={aiChoice} label={t("account.aiFeatures")} />
           <ArchivedMedicinesSection />
         </>
       }
       help={<HelpSections />}
-      footer={devTools ? <devTools.Section /> : null}
-      deleteNotice={subscription.renewal}
-      deleteAlternative={
-        subscription.offerBeforeDeleting && subscription.open
-          ? { label: subscription.words.manage, onPress: subscription.open }
-          : undefined
+      footer={
+        <>
+          {devTools ? <devTools.Section /> : null}
+          {importDevTools ? <importDevTools.Section /> : null}
+        </>
       }
+      {...useDeleteChoices()}
     />
   );
 }

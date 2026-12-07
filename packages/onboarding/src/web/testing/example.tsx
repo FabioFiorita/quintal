@@ -1,18 +1,46 @@
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach } from "vitest";
-import type { OnboardingEvent } from "../../contracts/index.ts";
+import type { OnboardingEvent, SavedJourney } from "../../contracts/index.ts";
 import { exampleCopy, exampleFlow, type ExampleLocale } from "../../testing/example.ts";
-import { OnboardingFlow, type PaywallProps, type RevealProps } from "../index.ts";
+import {
+  OnboardingFlow,
+  type AccountProps,
+  type PaywallProps,
+  type ProgressProps,
+  type RevealProps,
+  type TipProps,
+} from "../index.ts";
+
+type Flow = typeof exampleFlow;
 
 function Demo() {
   return <p>Demo list</p>;
 }
 
-function Reveal({ answers }: RevealProps<typeof exampleFlow>) {
+function Tip({ step, answers }: TipProps<Flow>) {
+  return <p>{`${step} for ${answers.goal?.join(",") ?? "nobody"}`}</p>;
+}
+
+function Progress({ answers }: ProgressProps<Flow>) {
+  return <p>{`Tally for ${answers.goal?.join(",") ?? "nobody"}`}</p>;
+}
+
+function Reveal({ answers }: RevealProps<Flow>) {
   return <p>{`${answers.goal.join(",")} for ${answers.shared_with.join(" and ")}`}</p>;
 }
 
-function Paywall({ answers, complete }: PaywallProps<typeof exampleFlow>) {
+function Account({ answers, choose }: AccountProps<Flow>) {
+  return (
+    <>
+      <p>{`Account for ${answers.goal?.join(",") ?? "nobody"}`}</p>
+      <button type="button" onClick={() => choose("google")}>
+        Continue with Google
+      </button>
+    </>
+  );
+}
+
+function Paywall({ answers, complete }: PaywallProps<Flow>) {
   return (
     <>
       <p>{`Paywall for ${answers.goal?.join(",") ?? "nobody"}`}</p>
@@ -37,20 +65,53 @@ export function useExampleOnboarding() {
     state.container.remove();
   });
 
-  return function show({ locale = "en" }: { locale?: ExampleLocale } = {}) {
+  return function show({
+    locale = "en",
+    saved = null,
+  }: { locale?: ExampleLocale; saved?: SavedJourney | null } = {}) {
     const events: OnboardingEvent[] = [];
     const completions: unknown[] = [];
-    state.root.render(
-      <OnboardingFlow
-        flow={exampleFlow}
-        copy={exampleCopy[locale]}
-        Demo={Demo}
-        Reveal={Reveal}
-        Paywall={Paywall}
-        onEvent={(event) => events.push(event)}
-        onComplete={(answers) => completions.push(answers)}
-      />,
-    );
-    return { events, completions };
+    const device = { saved, signIns: 0 };
+    let opening = 0;
+    function draw(signedIn: boolean) {
+      state.root.render(
+        <OnboardingFlow
+          key={opening}
+          flow={exampleFlow}
+          copy={exampleCopy[locale]}
+          Demo={Demo}
+          Tip={Tip}
+          Progress={Progress}
+          Reveal={Reveal}
+          Account={Account}
+          Paywall={Paywall}
+          saved={device.saved}
+          onSave={(journey) => {
+            device.saved = journey;
+          }}
+          accountReady={signedIn}
+          onSignIn={() => {
+            device.signIns += 1;
+          }}
+          onEvent={(event) => events.push(event)}
+          onComplete={(answers) => completions.push(answers)}
+        />,
+      );
+    }
+    draw(false);
+    return {
+      events,
+      completions,
+      device,
+      signIn: () => draw(true),
+      signOut: ({ forget }: { forget: boolean }) => {
+        if (forget) device.saved = null;
+        draw(false);
+      },
+      reopen: ({ signedIn = false }: { signedIn?: boolean } = {}) => {
+        opening += 1;
+        draw(signedIn);
+      },
+    };
   };
 }

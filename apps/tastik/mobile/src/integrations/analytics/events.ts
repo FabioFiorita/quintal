@@ -1,3 +1,4 @@
+import { importEventSchemas, type ImportEvent } from "@quintal/import/contracts";
 import { onboardingEventSchemas, type OnboardingEvent } from "@quintal/onboarding/contracts";
 import { listKinds } from "@tastik/contracts";
 import { locales } from "@tastik/i18n/locales";
@@ -18,6 +19,7 @@ export const screens = [
   "account",
   "onboarding",
   "paywall",
+  "import",
 ] as const;
 export type ScreenName = (typeof screens)[number];
 
@@ -33,6 +35,7 @@ export const eventSchemas = {
   subscription_checked: z.object({ active: z.boolean() }),
   assistant_disconnected: z.object({}),
   ...onboardingEventSchemas,
+  ...importEventSchemas,
 };
 
 type EventName = keyof typeof eventSchemas;
@@ -52,6 +55,7 @@ export interface Analytics {
   subscriptionChecked(properties: Events["subscription_checked"]): void;
   assistantDisconnected(): void;
   onboarding(event: OnboardingEvent): void;
+  import(event: ImportEvent): void;
 }
 
 export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analytics {
@@ -69,5 +73,6 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
     subscriptionChecked: (properties) => emit("subscription_checked", properties),
     assistantDisconnected: () => emit("assistant_disconnected", {}),
     onboarding: ({ event, properties }) => emit(event, properties as never),
+    import: ({ event, properties }) => emit(event, properties as never),
   };
 }

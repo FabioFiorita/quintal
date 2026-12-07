@@ -195,7 +195,10 @@ async function settledStates(context: DosesContext, since: string) {
   return store.medicines(accountId, since);
 }
 
-export async function readToday(context: DosesContext, date: string): Promise<Today> {
+export async function readToday(
+  context: DosesContext,
+  date: string,
+): Promise<Omit<Today, "remindersStopOn" | "remindersStopReason">> {
   const person = await context.store.selfPerson(context.accountId);
   if (!person) return { date, timeZone: null, groups: [], missed: [], done: [], left: 0 };
   const now = context.now();

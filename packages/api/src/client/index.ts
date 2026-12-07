@@ -1,3 +1,4 @@
+export { appVersionGate, useUpdateRequired, type AppVersionGate } from "./app-version.ts";
 export {
   changeCachedQuery,
   changesSending,

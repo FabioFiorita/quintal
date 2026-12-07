@@ -1,6 +1,8 @@
 import {
   ForgotPasswordScreen as SharedForgotPasswordScreen,
+  SignInForm,
   SignInScreen as SharedSignInScreen,
+  type SignInMethod,
   TwoStepCodeScreen as SharedTwoStepCodeScreen,
 } from "@quintal/auth/mobile";
 import {
@@ -9,12 +11,15 @@ import {
   useSignInWithIdToken,
   useSignUp,
   useVerifyTwoFactor,
+  useSession,
 } from "@capshug/client";
 import { useRouter } from "expo-router";
+import type { ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useAccountScreenProduct } from "../account/product.ts";
+import { LoadingWhile, useLanguage } from "../../ui/index.ts";
 
-export function SignInScreen() {
+function SignInFields() {
   const { analytics, nativeSignIn } = useIntegrations();
   const router = useRouter();
   const signInWithIdToken = useSignInWithIdToken();
@@ -23,6 +28,31 @@ export function SignInScreen() {
       product={useAccountScreenProduct()}
       signIn={useSignIn()}
       signUp={useSignUp()}
+      onSignedIn={() => analytics.signedIn()}
+      onForgotPassword={(email) =>
+        router.navigate({ pathname: "/forgot-password", params: { email } })
+      }
+      onCodeNeeded={() => router.navigate("/two-step-code")}
+      social={
+        nativeSignIn.providers.length > 0
+          ? { ...nativeSignIn, signIn: signInWithIdToken }
+          : undefined
+      }
+    />
+  );
+}
+
+export function CreateAccountForm({ onStart }: { onStart: (method: SignInMethod) => void }) {
+  const { analytics, nativeSignIn } = useIntegrations();
+  const router = useRouter();
+  const signInWithIdToken = useSignInWithIdToken();
+  return (
+    <SignInForm
+      product={useAccountScreenProduct()}
+      signIn={useSignIn()}
+      signUp={useSignUp()}
+      startIn="signUp"
+      onStart={onStart}
       onSignedIn={() => analytics.signedIn()}
       onForgotPassword={(email) =>
         router.navigate({ pathname: "/forgot-password", params: { email } })
@@ -47,7 +77,7 @@ export function ForgotPasswordScreen({ email }: { email?: string }) {
   );
 }
 
-export function TwoStepCodeScreen() {
+function TwoStepCodeFields() {
   const { analytics } = useIntegrations();
   return (
     <SharedTwoStepCodeScreen
@@ -55,5 +85,31 @@ export function TwoStepCodeScreen() {
       verifyTwoFactor={useVerifyTwoFactor()}
       onSignedIn={() => analytics.signedIn()}
     />
+  );
+}
+
+function UntilSignedIn({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
+  const session = useSession();
+  return (
+    <LoadingWhile waiting={session.data != null} label={t("app.title")}>
+      {children}
+    </LoadingWhile>
+  );
+}
+
+export function SignInScreen() {
+  return (
+    <UntilSignedIn>
+      <SignInFields />
+    </UntilSignedIn>
+  );
+}
+
+export function TwoStepCodeScreen() {
+  return (
+    <UntilSignedIn>
+      <TwoStepCodeFields />
+    </UntilSignedIn>
   );
 }

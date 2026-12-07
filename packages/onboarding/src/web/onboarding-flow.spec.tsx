@@ -13,7 +13,7 @@ const flow = "example_first_run";
 function viewed(step: string, kind: string, position: number) {
   return {
     event: "onboarding_step_viewed",
-    properties: { flow, step, kind, position, step_count: 7 },
+    properties: { flow, step, kind, position, step_count: 9 },
   };
 }
 
@@ -40,8 +40,9 @@ describe("onboarding on the web", () => {
     vi.useRealTimers();
   });
 
-  async function waitForProgress() {
-    await expect.element(heading()).toHaveTextContent("Making your list");
+  async function waitForProgress(goal: string) {
+    await expect.element(heading()).toHaveTextContent(`Making your ${goal} list`);
+    await expect.element(page.getByText(`Tally for ${goal}`)).toBeVisible();
     await expect.element(button("Continue")).not.toBeInTheDocument();
     await vi.advanceTimersByTimeAsync(1000);
     await expect.element(page.getByText("Picking the first items")).toBeVisible();
@@ -50,18 +51,19 @@ describe("onboarding on the web", () => {
     await expect.element(page.getByText("Sorting them")).toBeVisible();
   }
 
-  test("walks from the promise to the paywall and reports each step without the answers", async () => {
-    const { events, completions } = show();
+  test("walks from the welcome through the account to the paywall, reporting each step without the answers", async () => {
+    const { events, completions, device, signIn } = show();
     const progress = page.getByRole("progressbar");
 
     await expect.element(heading()).toHaveTextContent("Lists that keep up with you");
     await expect.element(page.getByText("Set up in a minute.")).toBeVisible();
-    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 1 of 6");
+    await expect.element(progress).not.toBeInTheDocument();
     await expect.element(button("Back")).not.toBeInTheDocument();
-    await button("Continue").click();
+    await expect.element(button("Continue")).not.toBeInTheDocument();
+    await button("Get started").click();
 
     await expect.element(page.getByText("Demo list")).toBeVisible();
-    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 2 of 6");
+    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 2 of 8");
     await button("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("What's your first list for?");
@@ -72,6 +74,10 @@ describe("onboarding on the web", () => {
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
     await button("Continue").click();
 
+    await expect.element(heading()).toHaveTextContent("Good pick");
+    await expect.element(page.getByText("goal_tip for packing")).toBeVisible();
+    await button("Continue").click();
+
     await expect.element(heading()).toHaveTextContent("Who shares it with you?");
     for (const name of ["Partner", "Family", "Friends"]) await checkbox(name).click();
     await button("Continue").click();
@@ -80,8 +86,8 @@ describe("onboarding on the web", () => {
     await expect.element(checkbox("Friends")).not.toBeChecked();
     await button("Continue").click();
 
-    await waitForProgress();
-    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 5 of 6");
+    await waitForProgress("packing");
+    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 6 of 8");
     await expect.element(button("Back")).toBeInTheDocument();
     await button("Continue").click();
 
@@ -93,16 +99,32 @@ describe("onboarding on the web", () => {
     await expect.element(checkbox("Partner")).toBeChecked();
     await expect.element(checkbox("Family")).toBeChecked();
     await button("Back").click();
+    await button("Back").click();
     await expect.element(radio("Packing")).toBeChecked();
     await radio("Groceries").click();
     await button("Continue").click();
     await button("Continue").click();
+    await button("Continue").click();
 
-    await waitForProgress();
+    await waitForProgress("groceries");
     await button("Continue").click();
     await expect.element(page.getByText("groceries for partner and family")).toBeVisible();
-    await button("Continue").click();
+    await button("Keep this list").click();
 
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await expect.element(page.getByText("Create your account to keep it.")).toBeVisible();
+    await expect.element(page.getByText("Account for groceries")).toBeVisible();
+    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 8 of 8");
+    await expect.element(button("Continue")).not.toBeInTheDocument();
+    await button("Continue with Google").click();
+    expect(device.saved).toEqual({
+      step: "save_list",
+      answers: { goal: ["groceries"], shared_with: ["partner", "family"] },
+      method: "google",
+    });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+
+    signIn();
     await expect.element(page.getByText("Paywall for groceries")).toBeVisible();
     await expect.element(button("Back")).not.toBeInTheDocument();
     await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
@@ -114,23 +136,31 @@ describe("onboarding on the web", () => {
       .toEqual([{ goal: ["groceries"], shared_with: ["partner", "family"] }]);
 
     expect(events).toEqual([
-      { event: "onboarding_started", properties: { flow, step_count: 7 } },
+      { event: "onboarding_started", properties: { flow, step_count: 9 } },
       viewed("promise", "promise", 1),
       viewed("demo", "demo", 2),
       viewed("goal", "question", 3),
       answered("goal"),
-      viewed("shared_with", "question", 4),
+      viewed("goal_tip", "tip", 4),
+      viewed("shared_with", "question", 5),
       answered("shared_with"),
-      viewed("building", "progress", 5),
-      viewed("first_list", "reveal", 6),
-      viewed("shared_with", "question", 4),
+      viewed("building", "progress", 6),
+      viewed("first_list", "reveal", 7),
+      viewed("shared_with", "question", 5),
+      viewed("goal_tip", "tip", 4),
       viewed("goal", "question", 3),
       answered("goal"),
-      viewed("shared_with", "question", 4),
+      viewed("goal_tip", "tip", 4),
+      viewed("shared_with", "question", 5),
       answered("shared_with"),
-      viewed("building", "progress", 5),
-      viewed("first_list", "reveal", 6),
-      viewed("paywall", "paywall", 7),
+      viewed("building", "progress", 6),
+      viewed("first_list", "reveal", 7),
+      viewed("save_list", "account", 8),
+      {
+        event: "onboarding_account_completed",
+        properties: { flow, step: "save_list", method: "google" },
+      },
+      viewed("paywall", "paywall", 9),
       { event: "onboarding_completed", properties: { flow } },
     ]);
     expect(answerValuesIn(events)).toEqual([]);
@@ -139,10 +169,12 @@ describe("onboarding on the web", () => {
   test("speaks Portuguese with the product's words", async () => {
     show({ locale: "pt-BR" });
     await expect.element(heading()).toHaveTextContent("Listas que acompanham você");
+    await expect.element(page.getByText("Já tem conta? Entrar")).toBeVisible();
+    await expect.element(button("Entrar")).toBeVisible();
+    await button("Começar").click();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Etapa 1 de 6");
-    await button("Continuar").click();
+      .toHaveAttribute("aria-valuetext", "Etapa 2 de 8");
     await button("Continuar").click();
     await button("Continuar").click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("Escolha uma para continuar.");
@@ -151,25 +183,96 @@ describe("onboarding on the web", () => {
     await expect.element(button("Pular")).toBeVisible();
   });
 
-  test("skipping goes straight to the paywall with the answers so far", async () => {
+  test("lets people with an account or an invitation leave from the welcome without a question", async () => {
+    const { events, device } = show();
+    await button("Sign in").click();
+    expect(device.signIns).toBe(1);
+    expect(device.saved).toBeNull();
+    await expect.element(heading()).toHaveTextContent("Lists that keep up with you");
+    expect(events.map((event) => event.event)).toEqual([
+      "onboarding_started",
+      "onboarding_step_viewed",
+    ]);
+  });
+
+  test("skipping goes to the account step, never past it, with the answers so far", async () => {
     const { events } = show();
-    await button("Continue").click();
+    await button("Get started").click();
     await button("Continue").click();
     await radio("Chores").click();
     await button("Continue").click();
     await button("Skip").click();
 
-    await expect.element(page.getByText("Paywall for chores")).toBeVisible();
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await expect.element(page.getByText("Account for chores")).toBeVisible();
+    await expect.element(button("Skip")).not.toBeInTheDocument();
     expect(events).toEqual([
-      { event: "onboarding_started", properties: { flow, step_count: 7 } },
+      { event: "onboarding_started", properties: { flow, step_count: 9 } },
       viewed("promise", "promise", 1),
       viewed("demo", "demo", 2),
       viewed("goal", "question", 3),
       answered("goal"),
-      viewed("shared_with", "question", 4),
-      { event: "onboarding_skipped", properties: { flow, step: "shared_with", position: 4 } },
-      viewed("paywall", "paywall", 7),
+      viewed("goal_tip", "tip", 4),
+      { event: "onboarding_skipped", properties: { flow, step: "goal_tip", position: 4 } },
+      viewed("save_list", "account", 8),
     ]);
     expect(answerValuesIn(events)).toEqual([]);
+  });
+
+  test("reopens where the device left off, and only an account gets past the account step", async () => {
+    const { events, device, reopen } = show();
+    await button("Get started").click();
+    await button("Continue").click();
+    await radio("Packing").click();
+    expect(device.saved).toEqual({ step: "goal", answers: { goal: ["packing"] } });
+
+    reopen();
+    await expect.poll(() => events.length).toBe(5);
+    await expect.element(heading()).toHaveTextContent("What's your first list for?");
+    await expect.element(radio("Packing")).toBeChecked();
+
+    device.saved = {
+      step: "paywall",
+      answers: { goal: ["packing"], shared_with: ["family"] },
+      method: "email",
+    };
+    reopen();
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await expect.element(page.getByText("Account for packing")).toBeVisible();
+
+    device.saved = { ...device.saved, step: "save_list" };
+    reopen({ signedIn: true });
+    await expect.element(page.getByText("Paywall for packing")).toBeVisible();
+    expect(events.slice(4)).toEqual([
+      viewed("goal", "question", 3),
+      viewed("save_list", "account", 8),
+      viewed("save_list", "account", 8),
+      {
+        event: "onboarding_account_completed",
+        properties: { flow, step: "save_list", method: "email" },
+      },
+      viewed("paywall", "paywall", 9),
+    ]);
+    expect(events.filter((event) => event.event === "onboarding_started")).toHaveLength(1);
+  });
+
+  test("signing out over the paywall starts the next person on the welcome, or keeps the account step while the device remembers it", async () => {
+    const { events, device, signOut, reopen } = show({
+      saved: { step: "paywall", answers: { goal: ["packing"], shared_with: ["family"] } },
+    });
+    reopen({ signedIn: true });
+    await expect.element(page.getByText("Paywall for packing")).toBeVisible();
+
+    signOut({ forget: true });
+    await expect.element(heading()).toHaveTextContent("Lists that keep up with you");
+    await expect
+      .poll(() => events.at(-1))
+      .toMatchObject({ properties: { step: "promise", kind: "promise" } });
+
+    device.saved = { step: "paywall", answers: { goal: ["packing"], shared_with: ["family"] } };
+    reopen({ signedIn: true });
+    await expect.element(page.getByText("Paywall for packing")).toBeVisible();
+    signOut({ forget: false });
+    await expect.element(heading()).toHaveTextContent("Save your list");
   });
 });

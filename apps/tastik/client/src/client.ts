@@ -26,6 +26,7 @@ import type {
   Invite,
   ReceivedInvitation,
   DescribeList,
+  CreateStarterList,
   SmartAdd,
   SmartAddResult,
   V4ImportPayload,
@@ -70,6 +71,7 @@ export interface TastikClient extends AccountClient {
   bulkItems(listId: string, input: BulkItems): Promise<ListDetail>;
   smartAddItems(listId: string, input: SmartAdd): Promise<SmartAddResult>;
   describeList(input: DescribeList): Promise<ListDetail>;
+  createStarterList(input: CreateStarterList): Promise<ListDetail>;
   search(text: string, signal?: AbortSignal): Promise<SearchResults>;
   createTag(listId: string, input: CreateTag): Promise<Tag>;
   renameTag(listId: string, tagId: string, input: RenameTag): Promise<Tag>;

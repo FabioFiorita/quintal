@@ -8,8 +8,10 @@ export interface NotificationsPhone {
   respond(actionId: string, data: PushData): Promise<void>;
   silentPush(data: PushData): Promise<void>;
   delivered(): readonly unknown[];
-  categories(): readonly CategoryAction[];
+  categories(category: string): readonly CategoryAction[];
   settingsOpened(): number;
+  leftByOldApp(ids: readonly string[]): void;
+  scheduled(): readonly string[];
 }
 
 const doses = {
@@ -37,7 +39,12 @@ const dueAtNine: PushData = {
 
 const labels = {
   channel: "Reminders",
-  take: "Mark as taken",
+  take: {
+    take: "Mark as taken",
+    use: "Mark as used",
+    apply: "Mark as applied",
+    inject: "Mark as injected",
+  },
   snooze: { 5: "Snooze 5 min", 15: "Snooze 15 min" },
 };
 
@@ -69,11 +76,21 @@ export function testNotifications(
     await expect(notifications.deviceId()).resolves.toBe(first);
   });
 
-  test("REM-5: a dose reminder offers Mark as taken and both snoozes", async () => {
+  test("REM-5: a dose reminder offers Mark as taken and both snoozes, a cream's Mark as used and an injection's Mark as injected", async () => {
     const phone = await create("granted");
     await phone.notifications.registerCategories(labels);
-    expect(phone.categories()).toEqual([
+    expect(phone.categories("dose")).toEqual([
       { id: "take", label: "Mark as taken" },
+      { id: "snooze-5", label: "Snooze 5 min" },
+      { id: "snooze-15", label: "Snooze 15 min" },
+    ]);
+    expect(phone.categories("dose_use")).toEqual([
+      { id: "take", label: "Mark as used" },
+      { id: "snooze-5", label: "Snooze 5 min" },
+      { id: "snooze-15", label: "Snooze 15 min" },
+    ]);
+    expect(phone.categories("dose_inject")).toEqual([
+      { id: "take", label: "Mark as injected" },
       { id: "snooze-5", label: "Snooze 5 min" },
       { id: "snooze-15", label: "Snooze 15 min" },
     ]);
@@ -112,5 +129,18 @@ export function testNotifications(
     expect(cleared).toEqual([[doses.vitamin]]);
     await phone.notifications.dismissNotifications([doses.vitamin]);
     expect(phone.delivered()).toEqual([dueAtNine]);
+  });
+
+  test("REM-17: the reminders the old app left scheduled are cleared, and new pushes still arrive", async () => {
+    const phone = await create("granted");
+    phone.leftByOldApp([
+      "itsmedtime.7a2d9b5f-3b9c-4b68-8e1d-2a3f4e5d6c7b",
+      "6f1c8a4e-2a8b-4a57-9d0c-1f2e3d4c5b6a-next-reminder",
+      "consolidated-low-stock",
+    ]);
+    phone.deliver(dueAtEight);
+    await phone.notifications.clearOldAppReminders();
+    expect(phone.scheduled()).toEqual([]);
+    expect(phone.delivered()).toEqual([dueAtEight]);
   });
 }

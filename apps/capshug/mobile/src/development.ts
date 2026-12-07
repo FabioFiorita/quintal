@@ -8,14 +8,19 @@ import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import type { StoreReview } from "@quintal/integrations/review";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
-import type { CapshugClient } from "@capshug/client";
+import { useSession, type CapshugClient } from "@capshug/client";
+import type { ImportOnDevice, ImportStorage } from "@quintal/import/client";
+import type { OldAppData } from "@quintal/import/device";
+import { createDevelopmentOldAppData } from "@quintal/import/device/local";
+import { createImportDevTools } from "@quintal/import/mobile/dev-tools";
 import { createLocalCapshugClient, type LocalCapshugClient } from "@capshug/client/local";
 import type { Locale } from "@capshug/i18n";
 import { randomUUID } from "expo-crypto";
 import { sampleBoxPhoto, sampleReadings, sampleSentence } from "./development-drafts.ts";
 import { addSampleMedicines } from "./development-medicines.ts";
+import { oldCapshugPhones } from "./features/import/fixtures.ts";
 import { capshugDevTools } from "./development-tools.ts";
-import type { FirstRun } from "./integrations/first-run/first-run.ts";
+import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import { createLocalNotifications } from "./integrations/notifications/local.ts";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
@@ -32,13 +37,52 @@ export function developmentPurchases(locale: Locale) {
   }).purchases;
 }
 
-export function developmentDevTools(firstRun: FirstRun) {
-  return capshugDevTools(() => localClient, firstRun);
+export function developmentDevTools(onboarding: OnboardingOnDevice) {
+  return capshugDevTools(() => localClient, onboarding);
+}
+
+const oldCapshugPhoneLabels = {
+  everyday: "Medicines from before (5.0.1)",
+  fiveZeroZero: "Medicines from before (5.0.0)",
+  untidy: "Untidy medicines from before",
+  skippedMove: "Skipped the move to 5.0",
+  none: "No old app",
+} as const;
+
+export function developmentOldAppData(
+  phone: OldAppData,
+  importDevice: ImportOnDevice,
+  storage: ImportStorage,
+) {
+  const development = createDevelopmentOldAppData({
+    phone,
+    fixtures: oldCapshugPhones,
+    storage,
+    key: "capshug.development.old-app",
+  });
+  return {
+    oldAppData: development.data,
+    importDevTools: createImportDevTools({
+      oldAppData: development,
+      labels: oldCapshugPhoneLabels,
+      failNextImport: () =>
+        localClient?.failNext("importLegacyData", new TypeError("Network request failed")),
+      device: importDevice,
+      useAccountId: () => useSession().data?.account.id,
+    }),
+  };
 }
 
 export function developmentIntegrations(): Omit<
   Integrations,
-  "sharing" | "purchases" | "firstRun" | "aiChoice" | "reviewPrompt" | "nativeSignIn"
+  | "sharing"
+  | "purchases"
+  | "onboarding"
+  | "aiChoice"
+  | "reviewPrompt"
+  | "nativeSignIn"
+  | "oldAppData"
+  | "importDevice"
 > {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`CAPSHUG_ANALYTICS ${JSON.stringify(entry)}`),

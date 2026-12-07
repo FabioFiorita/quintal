@@ -71,7 +71,8 @@
       "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/mobile/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
-        "product-rules/switch-alignment": "error"
+        "product-rules/switch-alignment": "error",
+        "ui-rules/no-dialog-cancel": "error"
       }
     },
     {
@@ -93,6 +94,13 @@
       "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
         "product-rules/keyboard-screen": "error"
+      }
+    },
+    {
+      "files": ["apps/*/mobile/src/**/*.{ts,tsx}", "packages/*/src/mobile/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}", "packages/ui/src/mobile/wide-screen.ts"],
+      "rules": {
+        "product-rules/window-size": "error"
       }
     },
     {
@@ -305,6 +313,7 @@
         "packages/*/src/speech/**/*.{ts,tsx}",
         "packages/*/src/review/**/*.{ts,tsx}",
         "packages/*/src/native-sign-in/**/*.{ts,tsx}",
+        "packages/*/src/device/**/*.{ts,tsx}",
         "packages/*/src/ui/hooks/**/*.{ts,tsx}"
       ],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "**/testing.ts"],

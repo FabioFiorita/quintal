@@ -26,17 +26,19 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: One tap creates or opens the account. Hide-my-email addresses work. Desktop signs in through the browser.
 - Surfaces: web, ios, desktop, server
 - Check: server: a stubbed Apple ID token creates a session and `GET /api/auth/get-session` returns the account; a second sign-in returns the same account.
-  - phone and web: the Apple button signs in with the local adapter on the phone, and starts Apple's page on the web (`sign-in/screen.spec.tsx` in each app). The desktop app shows no provider buttons until it can sign in through the browser.
+  - phone and web: the Apple button signs in with the local adapter on the phone, and starts Apple's page on the web (`sign-in/screen.spec.tsx` in each app).
+  - desktop: the Mac app opens the sign-in in the person's own browser and waits with Cancel; the browser's last page hands back `tastik://sign-in`, and the app trades its one-time code for a session. `packages/auth/src/server/desktop-sign-in.spec.ts`: the round trip with Apple and Google, the browser's own Tastik session and other devices' sessions untouched, a code useless without the app's verifier, used once, dead after a minute. `desktop/testing/sign-in.spec.ts`: a link the app didn't start, a stray state, a replay, a late link, Cancel and trying again. verify-desktop `start --server` walks it with agent-browser as the browser (`verify-desktop/tastik.md`).
   - iOS simulator: the native button signs in with the local adapter.
-  - Integration: a real Apple ID on the web and on an iOS preview → the paywall or the lists open.
+  - Integration: a real Apple ID on the web, on an iOS preview and in the signed Mac app → the paywall or the lists open.
 
 ### ACC-2 Sign in with Google
 
-- Does: One tap creates or opens the account with a Google account.
+- Does: One tap creates or opens the account with a Google account. Desktop signs in through the browser.
 - Surfaces: web, ios, desktop, server
 - Check: server: a stubbed Google ID token creates a session, and a second sign-in returns the same account; the iPhone app's own Google client ID is accepted.
   - phone and web: the Google button signs in with the local adapter on the phone, and starts Google's page on the web.
-  - Integration: a real Google account on the web and on an iOS preview → the paywall or the lists open.
+  - desktop: as ACC-1, through the person's own browser.
+  - Integration: a real Google account on the web, on an iOS preview and in the signed Mac app → the paywall or the lists open.
 
 ### ACC-3 Sign up and sign in with email and password
 
@@ -54,7 +56,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ACC-13 Verify the email address
 
-- Does: A password account verifies its email through an emailed link. A link from a web sign-up opens the web app; one from the phone or the desktop app opens a Tastik page that says the email is confirmed, or that the link expired and to ask the app for a new one, in the account's language. Until then it stops on Check your email, before onboarding, the paywall and the lists, where it can send the link again or sign out to use a different email; it can't invite people or be invited. Apple and Google addresses count as verified and never see it.
+- Does: A password account verifies its email through an emailed link. A link from a web sign-up opens the web app; one from the phone or the desktop app opens a Tastik page that says the email is confirmed, or that the link expired and to ask the app for a new one, in the account's language. Until then it stops on Check your email, between the first run's account step and the paywall, before the lists, where it can send the link again or sign out to use a different email; it can't invite people or be invited. Apple and Google addresses count as verified and never see it.
 - Surfaces: web, ios, desktop, server
 - Check: server: an unverified account inviting someone → `email_not_verified`; after the link → the invite succeeds. `accounts/email-confirmed.spec.ts`: a phone or desktop link → Email confirmed in its language; a web link → `/app/`.
   - web: `sign-up/screen.spec.tsx`: sign up → Check your email; `/welcome`, `/subscribe`, `/` and `/account` stay on it; after the link → the app; resend; use a different email.
@@ -72,7 +74,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Ends this device's session. "Your lists stay in your account."
 - Surfaces: web, ios, desktop, server
-- Check: web: Sign out → `/app/sign-in`; opening `/app/lists/<id>` → sign-in.
+- Check: web: Sign out → the welcome (`/app/welcome`), with the device's first-run answers forgotten; opening `/app/lists/<id>` → sign-in.
 
 ### ACC-8 Sign out everywhere
 
@@ -184,6 +186,13 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: 1,000 lists per account, 5,000 items per list, 100 tags per list and about 60 changes a minute. Past that: "Delete one to make another" or "Wait a minute".
 - Surfaces: web, ios, desktop, server
 - Check: server: the 1,001st list → `list_limit_exceeded`; the 101st tag → `tag_limit_exceeded`; the 61st change in a minute → 429 `too_many_changes`.
+
+### PAY-15 A reminder before the free week ends
+
+- Does: Two days before the free week ends, one email in the account's language says the day it ends and that the plan starts then (the account's local date, no clock time), and where the subscription is managed: in Settings on the iPhone or iPad, or from Account for a web subscription. It never asks anyone to cancel. A cancelled, converted or ended trial gets nothing, and nobody gets it twice.
+- Surfaces: server
+- Check: server: the shared trial-reminder suite against local D1 with the hourly schedule → one email in English or Portuguese for a renewing trial ending within two days, none for cancelled, converted, ended or trial-less subscriptions, none twice across repeated or overlapping runs, and a failed send or RevenueCat outage retried on the next run.
+  - Integration: a sandbox trial on the iPhone and a Web Billing sandbox trial → each email arrives two days before the trial ends, including at a Hide My Email address.
 
 ## Lists
 
@@ -314,6 +323,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: Swipe, × or the editor deletes it, with a confirmation on the phone.
 - Surfaces: web, ios, desktop, server
 - Check: delete → the row is gone after a reload.
+  - phone: swipe a row left → Delete → "Delete <name>?" → the row is gone, and Cancel keeps it (`list/screen.spec.tsx`); the long-press menu and the editor ask the same question.
 
 ### ITM-7 Duplicate an item
 
@@ -597,8 +607,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### IMP-1 Bring my v4 lists into my account
 
-- Does: Once, on the iPhone or iPad that has the v4 data.
-  - Reads v4's local SQLite (lists, tags, items and their settings).
+- Does: Once, on the iPhone or iPad that has the v4 data, right after sign-in and before the rest of onboarding and the paywall.
+  - Reads v4's local SQLite (lists, tags, items and their settings) from a copy, so the old files stay untouched.
+  - People whose 3.x lists are still on the device, never moved by v4, bring their 4.x lists in now and are told the older ones come later; with no 4.x lists yet, they wait. The 3.x lists need the App Group import with its own import and receipt, since the account's one import holds the 4.x lists.
   - Shows "Lists: n / Items: n" and imports them with new IDs.
   - Negative stepper values become 0, and the import says how many rows changed.
   - A second try returns the first receipt ("You can import once into this account").
@@ -752,11 +763,20 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 ### ONB-1 New onboarding
 
-- Does: A new account without a subscription or lists, on a device that hasn't finished it, opens on a first-run flow before the paywall (approved by the owner on 2026-12-05): the promise (every list in one place, synced everywhere), a demo to tick an item, step a count and move a kanban card, two questions (what you list most; whether you share lists), a short "Setting up your first list" step, a starter list shaped by the answers (name, kind, items, a line about sharing), then Tastik's paywall with the yearly plan's free week. No rating prompt. Each step sends its funnel event to PostHog, never the answers. Once it reaches the paywall, the device remembers and opens on the paywall from then on.
+- Does: Someone signed out opens on a first-run flow (approved by the owner on 2026-12-05, account step on 2026-12-07): the promise (every list in one place, synced everywhere) with Get started and a quiet "Have an account or an invitation? Sign in" link, a demo to tick an item, step a count and move a kanban card, four questions (what the first list will be, which Tastik sets up; who else will use it, with "People you invite edit for free"; what gets in the way today, pick any or none; how you found Tastik), a short "Setting up your <list> list" step where the tally draws itself and three lines echo the answers (the kind of list, a few things to start, and who it's ready for), the starter list itself, "Your <list> list" (Groceries is a Stepper list with counts): rename it and its items, remove items, add new ones, then "Save my list"; the edits stay on the device, leaving and coming back keeps them, and a different first list answer starts that list fresh. Then "Save your list": a card "How Tastik helps with what you picked" with up to three lines from what gets in the way (the first three when nothing was picked; the store line says "Tick things off as you go" for Just me), Apple, then Google, then email, opening on creating an account, and "I have an invitation", which opens sign-in. A new email account stops on Check your email; Apple and Google go straight on. Then Tastik's paywall with the yearly plan's free week, bought signed in. The step, the answers and the sign-in method stay on the device and never reach the server. Each step sends its funnel event to PostHog, never the email; the only answer it carries is how the person found Tastik, as one of the codes of the shared `foundUsQuestion`: the event schema in `@quintal/onboarding` accepts an answer only from `found_us` and only with those codes, and a flow can't change that question; the account step reports `onboarding_account_completed` with the method as a code. A device that quit at the account step reopens there; one that reached the paywall reopens on it. Signing in through the welcome link skips the questions: subscribed → the lists, unsubscribed → the paywall, a pending invitation → the lists. Signing out forgets the device's answers and returns to the welcome. No rating prompt.
 - Surfaces: web, ios, desktop
-- Check: web: `web/src/features/onboarding/screen.spec.tsx` at 1280 and 320 pixels, in English and Portuguese: walk from the promise through the demo, both questions (with a missing answer and Back), the progress step and the starter list into the paywall → the onboarding events arrive in order, none carries an answer, and opening the app again goes straight to the paywall.
-  - phone: `mobile/src/features/onboarding/screen.spec.tsx` in English and Portuguese: the same walk hands over to `/subscribe` and the device remembers it.
-  - verify-web --app tastik: walk `/app/welcome` in both languages, light and dark, at desktop and phone widths.
+- Check: web: `web/src/features/onboarding/screen.spec.tsx` at 1280 and 320 pixels, in English and Portuguese: walk from the promise through the demo, the four questions (with a missing answer and Back), the progress step with the list's name and the lines from the answers, the starter list (rename an item to typed words, remove one, add one, Save my list → the device holds exactly that) and Save your list with the help line for the picked answer and a new email, confirm it, into the paywall and buy → the onboarding events arrive in order, only `found_us` carries its answer, as a code, and none carries another answer, the email or the typed item name, and no error report does either. Quit at the account step → reopens there; signed in with the device at the paywall → the paywall; the welcome link with a subscribed, unsubscribed or invited account; "I have an invitation" → sign-in; sign out → the welcome with no answers and no edited list. Signing in at the account step with "Already have an account? Sign in" reports `onboarding_account_completed` with method `email` and opens the paywall, on the web and the phone.
+  - phone: `mobile/src/features/onboarding/screen.spec.tsx` and `paywall/entry-gate.spec.tsx` in English and Portuguese: the same walk with the same edits, resume at the account step, the welcome link, "I have an invitation" with the Just me store line, and sign out forgetting the answers and the edited list.
+  - client: `client/src/features/onboarding/flow.spec.ts`: the first lists' order and kinds, what gets in the way may be left empty, the help lines (at most three, the first three when nothing was picked, the store line by who uses it), the setting-up and starter list words in both languages. `starter-list-draft.spec.ts`: the list starts in the person's language with its counts; renaming, removing and adding change what is saved, trimmed and without empty rows; a list with no name or a name over 120 characters isn't saved; a saved list comes back only while the first list answer is the same.
+  - shared: `packages/onboarding` specs: the account and tip steps' order rules, resuming, and the account step's events on the phone and the web. `events.spec.ts`, `flow.spec.ts` and `journey.spec.ts`: an answer reaches an event only from `found_us`, as one of its shared codes, a flow can't redefine `found_us`, and a refusal never names the refused value; the web and phone analytics refuse any other answer (`web/src/integrations/analytics/testing.ts`, `mobile/src/integrations/analytics/events.spec.ts`).
+  - verify-web --app tastik and verify-mobile --app tastik: walk the welcome to the paywall in both languages, light and dark. Apple and Google can't finish on the emulator; the local adapter covers them.
+
+### ONB-6 The starter list is made once, after the purchase
+
+- Does: The list someone shapes in the first run waits on the device, with the id the device gave it, until the account has a subscription. Then the app sends it once and forgets it. An account gets one starter list: the same list sent again, or another device's list, returns the list made first, and two devices finishing at the same moment still make one. A starter list the person deleted isn't made again. A request that fails keeps the list on the device for the next open, and a purchase completed while the app was closed is picked up then. Nothing reaches the account before the purchase. After the purchase, Lists waits while the list is made, then opens it with "Your free week has started. We'll email you on day 5, before anything is charged." (only in the free week) or "You're subscribed. Your list is ready.", and "Add anything. Type a few things at once and Smart Add splits them." When it doesn't reach the account, Lists says "Your first list didn't reach your account." with Try again, and the device keeps it; a list the account can never make is forgotten instead of tried on every open. An account without a subscription keeps it on the device and sees nothing; an account that was already subscribed gets the list it just edited beside its others.
+- Surfaces: server, web, ios, desktop
+- Check: client: `client/src/features/lists/adapters/starter-list-testing.ts`, through local D1 and in memory: items keep their order and counts; a repeat, a second device and two devices at once each leave one list; a deleted starter list answers `starter_list_made`; an id in use answers `id_taken`; no subscription answers `subscription_required` and makes nothing; items that don't fit the list's kind are refused on both; each of the five first-run lists, with an item renamed, one removed and one added, is made. `client/src/features/onboarding/starter-list.spec.ts`: a purchase completed while the app was closed, a failed request kept for the next open, an answer lost after the list was made, a deleted starter list forgotten, the query making it once into the cache, and a list the account can never make forgotten.
+  - web and phone: `web/src/features/onboarding/after-purchase.spec.tsx` and `mobile/src/features/onboarding/after-purchase.spec.tsx`, in English and Portuguese: the list opens once with the free week or subscribed line and the Smart Add hint; a failed request shows the note and Try again makes it; no subscription shows nothing (phone); an account already subscribed (web); leaving and coming back keeps the edits, and another first list answer starts fresh (web). The server's `starter_lists` table holds one row per account, written in the same batch as the list.
 
 ### ONB-5 Try a list on the site (site promises this)
 
@@ -776,13 +796,21 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 - Does: The Expo app, with a layout for iPad. It ships as the update of the existing App Store app (`com.fabiofiorita.Tastik`).
 - Surfaces: ios
-- Check: iOS simulator, iPhone and iPad: sign in, open a list, add an item.
+- Check: iOS simulator, iPhone and iPad: sign in, open a list, add an item. On iPad, an open list has your lists beside it and choosing another opens it in its place; Back goes to Your lists; in split-screen at a narrow width it is the phone layout. Android tablet (verify-mobile): the same at full width, portrait and landscape.
 
 ### PLT-4 Mac app (site promises this)
 
 - Does: Electron wraps the web app on macOS. The session is encrypted on disk, and links open in the browser.
 - Surfaces: desktop
 - Check: verify-desktop --app tastik: sign in; the session survives a restart; an external link opens in the browser.
+
+### PLT-16 The Mac app updates itself
+
+- Does: Account shows the version that's running and checks Tastik's GitHub releases for a newer one. "Update and restart" downloads the signed Apple silicon ZIP and restarts into it, still signed in. It follows only `tastik-v…` releases, so another product's newer release is never offered and never shows an error. A failed check or download ends in "Try again" with the app unchanged. When the Mac refuses to install a downloaded update, it says to move Tastik to the Applications folder, and "Try again" installs the same download again. Development builds, Linux and packages made without the release feed say updates aren't available.
+- Surfaces: desktop
+- Check: desktop: `testing/updates.spec.ts` plants a newer `capshug-v9.9.9` release on top of the feed → up to date; a newer `tastik-v5.0.1` under it → offered, downloaded, restarted. `updates.spec.ts` also covers a refused install → "couldn't install" and Try again installs without checking. `testing/package.spec.ts` reads `electron-builder.json` → Mac targets are arm64 only and the update files point at the `tastik-v${version}` download folder; production follows GitHub on the Mac only; `--releases` is refused in production and notarized builds; `pnpm package` refuses a Mac package whose `latest-mac.yml` is missing or doesn't name the one arm64 ZIP beside it. `web/src/features/app-update/row.spec.tsx` walks each state in English and Portuguese.
+  - verify-desktop --app tastik: an AppImage packaged with `--releases` at a served feed finds the newer build, downloads it and restarts into it, still signed in.
+  - Integration: a notarized Mac build of the previous version updates to the new release on an Apple silicon Mac, still signed in; opened from a mounted DMG or from Downloads, it says to move Tastik to the Applications folder.
 
 ### PLT-6 Lists on every device (site promises this)
 
@@ -825,7 +853,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 - Does: Settings links to the support address.
 - Surfaces: web, ios, desktop, site
-- Check: Settings → Support opens a mail draft to the support address.
+- Check: Settings → Support opens a mail draft to the support address: phone (`account/screen.spec.tsx`; with no email app it says where to write), web Account (`site-footer.spec.tsx`) and desktop, which hands the email link to the system (`desktop/testing/window.spec.ts`). The address comes from `supportEmail` in `@tastik/i18n/site`, which the site uses too. Privacy and Terms still open the site.
 
 ### PLT-14 Install the web app
 
@@ -838,6 +866,12 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 - Does: With no connection, ticks, steps and adds work and wait on the device. When the connection returns they're sent in order. A tick or step sent later replaces one made meanwhile. Everything else waits for a connection.
 - Surfaces: web, ios, desktop, server
 - Check: web: go offline, tick an item, step another, add one → back online → the server has all three; reload → still there. Phone: the same with the network off, then the app relaunched before reconnecting.
+
+### PLT-17 Update required
+
+- Does: The phone app and the Mac app send their version with every request. When it's below the minimum in Tastik's version file, the server answers `app_update_required`. The app then shows only "Update Tastik", with one button: the App Store on the phone, the download page on the Mac. Someone signed in also sees Sign out and Delete account below it, the same steps as in Account. Ticks, steps and adds waiting on the device stay there and are sent once the app is updated, if that happens within 7 days. A browser, a request with no version, sign-out and account deletion are never blocked, and a network error never shows the screen.
+- Surfaces: ios, desktop, server
+- Check: server: a version below the minimum gets 426 with the code, signed in or not; sign-out and account deletion don't. Phone: a development build against a local server with the minimum raised → tick an item → the screen in both languages, the button opens the App Store; lower the minimum and relaunch → the server has the tick. On the screen, Sign out signs out, and Delete account deletes after both confirmations. Mac: the same against the local server → the button opens the download page, and Sign out and Delete account work.
 
 ## Later
 

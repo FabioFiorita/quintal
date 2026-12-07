@@ -11,6 +11,8 @@ export const user = sqliteTable("user", {
   createdAt: timestamp("created_at").notNull(),
   updatedAt: timestamp("updated_at").notNull(),
   twoFactorEnabled: integer("two_factor_enabled", { mode: "boolean" }).notNull().default(false),
+  locale: text(),
+  timeZone: text("time_zone"),
 });
 
 export const session = sqliteTable(

@@ -37,7 +37,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Create an account with an email and a password, then sign in with them. A wrong password says so without revealing whether the email exists.
 - Surfaces: ios, server
-- Check: phone: sign up with a fresh email → Check your email; open the emailed link → Email confirmed (an old or broken link → This link has expired), back in the app I've confirmed → onboarding; sign out; a wrong password → error; the right password → Today. An unconfirmed email never reaches onboarding, the paywall or Today (`paywall/entry.spec.ts`, `verify-email/screen.spec.tsx`, server `accounts/accounts.spec.ts`).
+- Check: phone: sign up with a fresh email → Check your email; open the emailed link → Email confirmed (an old or broken link → This link has expired), back in the app I've confirmed → the paywall (the first run comes before the account, ONB-1); sign out; a wrong password → error; the right password → Today. An unconfirmed email never reaches onboarding, the paywall or Today (`paywall/entry.spec.ts`, `verify-email/screen.spec.tsx`, server `accounts/accounts.spec.ts`).
 
 ### ACC-4 Reset a forgotten password
 
@@ -49,14 +49,14 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Ends this device's session and stops this device's reminders.
 - Surfaces: ios, server
-- Check: phone: Sign out → the sign-in screen; server: `GET /api/devices` no longer lists the device.
+- Check: phone: Sign out → the welcome, with the device's first-run answers forgotten; server: `GET /api/devices` no longer lists the device.
 
 ### ACC-6 Delete account
 
 - Does: Confirmed twice. It deletes every medicine, dose, refill and device, ends all sessions and revokes Sign in with Apple tokens. Apple requires it in apps that create accounts.
 - Surfaces: ios, server
 - Check: server: DELETE the account → `GET /api/auth/get-session` returns no session and the account's rows are gone from the local D1. An Apple-signed account's refresh token is revoked at the stubbed Apple (`packages/auth/src/server/social-sign-in.spec.ts`).
-  - phone: Settings → Delete account → the sign-in screen.
+  - phone: Settings → Delete account → the welcome.
 
 ## Subscription and paywall
 
@@ -128,9 +128,16 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-12 When the subscription ends
 
-- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding and editing open the paywall. Reminders keep coming for the medicines already saved, so no dose is missed, and Today notes that the subscription ended. Apple's billing grace period is on.
+- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding, editing, pausing and deleting medicines open the paywall; deleting the account stays free. Dose reminders keep coming for 30 days after the plan's last known end (30 days after sign-up for an account that never had a plan), without Take or Snooze, each with the date they stop, and Today names the same date. After that nothing is sent and nothing is deleted; subscribing again resumes reminders. Apple's billing grace period is on and still counts as active.
 - Surfaces: ios, server
-- Check: server: an expired entitlement → reads succeed, changes return 402, the reminder job keeps sending dose reminders and follow-ups for active medicines and none for paused, archived or finished ones, and no "reminders stopped" notification goes out.
+- Check: server: an expired entitlement → reads succeed, changes return 402, dose reminders carry "Reminders stop on <date>." with no actions until 30 days after the stored end, then none are sent, and resubscribing brings back the actions; a never-paid account stops 30 days after it was created; a store check that finds the plan inactive keeps the last known end.
+
+### SUB-13 A reminder before the free week ends
+
+- Does: Two days before the free week ends, one email in the account's language says the day it ends and that the plan starts then (the account's local date, no clock time), and that the subscription is managed in Settings on the iPhone or iPad. It never asks anyone to cancel. A cancelled, converted or ended trial gets nothing, and nobody gets it twice.
+- Surfaces: server
+- Check: server: the shared trial-reminder suite against local D1 with the minute schedule → one email in English or Portuguese for a renewing trial ending within two days, none for cancelled, converted, ended or trial-less subscriptions, none twice across repeated or overlapping runs, and a failed send or RevenueCat outage retried on the next run.
+  - Integration: a sandbox trial on the iPhone → the email arrives two days before it ends, including at a Hide My Email address.
 
 ## Adding a medicine (AI-first)
 
@@ -526,7 +533,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### REM-17 Clear what the old app left scheduled
 
-- Does: On first launch after the update, remove the local notifications and AlarmKit alarms that the old app scheduled up to 30 days ahead, so they don't ring next to the server's reminders. Whether they survive an app update is unverified.
+- Does: After the import, remove the local notifications the old app scheduled up to 30 days ahead, so they don't ring next to the server's reminders; AlarmKit alarms wait for native code. Whether they survive an app update is unverified.
 - Surfaces: ios
 - Check: iOS simulator: install a build of the old app with an Alarm medicine due in 10 minutes, update to Capshug → only the server's reminder or Capshug's alarm arrives, and the debug list of pending local notifications is empty.
 
@@ -858,9 +865,10 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ONB-1 New onboarding
 
-- Does: A first-run flow designed anew to bring people to subscribe, with a PostHog funnel that shows where they drop. The flow is proposed to the owner and approved before it's built. It asks for no permissions; each is asked when it's needed (ONB-4, ONB-5, ONB-7).
+- Does: Someone signed out opens on the first run (account step approved by the owner on 2026-12-07): the promise with Get started and a quiet "Already have an account? Sign in" link, the blister-pack demo, three questions (how many medicines; what trips you up; how you found Capshug), "Preparing your routine", the routine reveal, then "Create your account to save your plan": Apple, then Google, then email, opening on creating an account. A new email account stops on Check your email; Apple and Google go straight on. Then the paywall, bought signed in. The step, the answers and the sign-in method stay on the device and never reach the server. Each step sends its funnel event to PostHog, never the email; the only answer it carries is how the person found Capshug, as one of the codes of the shared `foundUsQuestion`: the event schema in `@quintal/onboarding` accepts an answer only from `found_us` and only with those codes, and a flow can't change that question; the account step reports `onboarding_account_completed` with the method as a code. A device that quit at the account step reopens there; one that reached the paywall reopens on it. Signing in through the welcome link skips the questions: subscribed → Today, unsubscribed → the paywall. Signing out forgets the device's answers and returns to the welcome. It asks for no permissions; each is asked when it's needed (ONB-4, ONB-5, ONB-7).
 - Surfaces: ios
-- Check: written with the approved flow. Each step sends its funnel event.
+- Check: phone: `onboarding/screen.spec.tsx` in English and Portuguese: walk the welcome to the account step, create an account with email and buy → the events arrive in order, only `found_us` carries its answer, as a code, none carries another answer or the email, and the purchase belongs to the new account. Quit at the account step → reopens there; signed in at the paywall → the paywall; the welcome link → sign-in. `paywall/entry.spec.ts`: signed out → the welcome; a new account whose device reached the account step → the first run, else the paywall. Signing out over the first run's paywall → the welcome (`onboarding/screen.spec.tsx`). In English and Portuguese, the found-us question sends its code and nothing else (`onboarding/screen.spec.tsx`); the analytics schemas refuse any other answer (`integrations/analytics/events.spec.ts`).
+  - verify-mobile --app capshug: walk the welcome to the paywall in both languages, light and dark. Apple and Google can't finish on the emulator; the local adapter covers them.
 
 ### ONB-3 Start with the first medicine
 
@@ -870,9 +878,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ONB-4 Ask for notifications when they're needed
 
-- Does: Asked when the first scheduled medicine is saved, not during onboarding.
+- Does: Asked when the first scheduled medicine is saved, or on Continue after an import brings in one, not during onboarding.
 - Surfaces: ios
-- Check: phone: save the first scheduled medicine → the system prompt.
+- Check: phone: save the first scheduled medicine → the system prompt; on a phone that never answered it, import the old app's scheduled medicines from Account and press Continue → the system prompt.
 
 ### ONB-5 Ask for critical alerts and alarms when they're chosen
 
@@ -902,13 +910,13 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### IMP-1 The update leaves the old data alone
 
-- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails.
+- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People whose 4.x medicines are still on the device, never moved by 5.x, bring their 5.x medicines in now and are told the older ones come later; with no 5.x medicines yet, they wait. The 4.x medicines need the App Group import with its own import and receipt, since the account's one import holds the 5.x medicines.
 - Surfaces: ios
 - Check: iOS simulator: install a build of the old app, add a medicine, install Capshug over it → the old database file is still in the app's folder.
 
 ### IMP-2 Import 5.x data from the phone
 
-- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. Data that lived only in iCloud isn't imported.
+- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. A weekly plan keeps its start's weekday, named in the schedule. Data that lived only in iCloud isn't imported.
 - Surfaces: ios, server
 - Check: iOS simulator: the IMP-1 install → Import → the server has the seeded medicine and its doses.
 
@@ -938,7 +946,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: A sidebar in place of the tab bar.
 - Surfaces: ios
-- Check: iOS simulator: iPad simulator → the sidebar with Today, Medicines, History and Reports.
+- Check: iOS simulator: iPad simulator → the sidebar with Today, Medicines, History and Reports; iPhone keeps the tab bar, in landscape too. Android tablet (verify-mobile): the tab screens and forms keep a readable width, portrait and landscape.
 
 ### PLT-6 Server and addresses
 
@@ -964,6 +972,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Does: Its own integration, with a local version.
 - Surfaces: ios, server
 - Check: phone: trigger the debug crash → the local adapter records it.
+- Check: server: a request or a scheduled job (the dose and reminder job every minute, the daily catalog sync) that fails → the local adapter records it with the route pattern or job name, and the PostHog adapter sends no account, address or request detail.
 
 ### PLT-10 Release builds refuse local adapters
 
@@ -1001,6 +1010,12 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Does: Apple's model is one provider behind the same AI integration as the vendor model. On an iPhone that supports Apple Intelligence, typed and spoken adds run on Apple's model on the phone, and photos go through the phone's text recognition and then Apple's model. When Apple's model is unavailable, fails, or leaves the name or the times empty, the add goes to the vendor model on the server. The private-cloud-compute entitlement stays.
 - Surfaces: ios, server
 - Check: phone: the local AI adapter set to "Apple unavailable" → the add goes to the server; set to "available" → it doesn't; "available" but returning no times → the add goes to the server.
+
+### PLT-16 Update required
+
+- Does: The phone app sends its version with every request. When it's below the minimum in Capshug's version file, the server answers `app_update_required`, and the app shows only "Update Capshug", with one button to the App Store. Someone signed in also sees Sign out and Delete account below it, the same steps as in Account. Take, Skip and Snooze waiting on the phone stay there and are sent once the app is updated, if that happens within 7 days. A request with no version, sign-out and account deletion are never blocked, and a network error never shows the screen.
+- Surfaces: ios, server
+- Check: server: a version below the minimum gets 426 with the code, signed in or not; sign-out and account deletion don't. Phone: a development build against a local server with the minimum raised → the screen in both languages, and the button opens the App Store. On the screen, Sign out stops reminders on this phone and signs out, and Delete account deletes after both confirmations.
 
 ## After the first release
 

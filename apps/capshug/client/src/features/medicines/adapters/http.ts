@@ -35,6 +35,8 @@ import {
   type TakeDoses,
   type UpdateMedicine,
   type UpdateReminderPreferences,
+  personTimeZoneSchema,
+  type PersonTimeZone,
 } from "@capshug/contracts";
 import type { CapshugApp } from "@capshug/server";
 import { responseReader } from "@quintal/api/client";
@@ -74,6 +76,7 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
   return {
     ...httpAccount({ baseUrl, fetch: request, session: options.session, product: capshugAccount }),
     newId: options.newId,
+    timeZone: options.timeZone,
     async subscription(signal?: AbortSignal) {
       return read(await subscription.$get(undefined, { init: { signal } }), subscriptionSchema);
     },
@@ -236,6 +239,9 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
         }),
         reminderPreferencesSchema,
       );
+    },
+    async followTimeZone(input: PersonTimeZone) {
+      return read(await api["time-zone"].$put({ json: input }), personTimeZoneSchema);
     },
   };
 }

@@ -16,7 +16,7 @@ import {
   visibleItems,
   useRefreshLists,
 } from "@tastik/client";
-import { Stack, usePreventRemove, useRouter } from "expo-router";
+import { Stack, useNavigation, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import {
@@ -33,6 +33,7 @@ import {
 } from "../../ui/index.ts";
 import { changeProblem, problemMessage } from "../lists/problems.ts";
 import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
+import { MadeListNote } from "../onboarding/made-note.tsx";
 import { ReadOnlyNote } from "../paywall/read-only-note.tsx";
 import { AddItem } from "./add-item.tsx";
 import { Board } from "./board.tsx";
@@ -44,9 +45,18 @@ import { ListViewSheet } from "./view-sheet.tsx";
 
 const allItems = "all";
 
-export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: string }) {
+export function ListDetailScreen({
+  listId,
+  tagId,
+  started = false,
+}: {
+  listId: string;
+  tagId?: string;
+  started?: boolean;
+}) {
   const { t, locale } = useLanguage();
   const router = useRouter();
+  const navigation = useNavigation();
   const list = useList(listId);
   const me = useSession().data?.account.id;
   const changeFailure = changeProblem(t, useItemChangeFailure(listId));
@@ -66,7 +76,10 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   useWhenReady(list.data ? listId : undefined, (opened) => {
     if (preferences.data?.lastListId !== opened) updatePreferences.mutate({ lastListId: opened });
   });
-  usePreventRemove(selection !== undefined, () => setSelection(undefined));
+  usePreventRemove(selection !== undefined, ({ data }) => {
+    setSelection(undefined);
+    if (data.action.type === "REPLACE") navigation.dispatch(data.action);
+  });
 
   if (list.isPending && offline) return <NotSavedYet />;
   if (list.isPending) return <Loading label={t("lists.title")} />;
@@ -108,6 +121,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
       />
       <OfflineNote />
       <ReadOnlyNote />
+      {started ? <MadeListNote /> : null}
       {detail.itemCount === 0 ? null : (
         <Text variant="quiet">
           {t("try.progress", { done: detail.doneCount, total: detail.itemCount })}

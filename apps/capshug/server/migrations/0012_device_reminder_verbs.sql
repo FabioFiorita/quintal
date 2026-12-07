@@ -1,0 +1,1 @@
+ALTER TABLE `devices` ADD `reminder_verbs` text DEFAULT '["take"]' NOT NULL;

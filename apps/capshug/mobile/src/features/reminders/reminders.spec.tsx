@@ -180,7 +180,7 @@ describe("ONB-6: Today explains blocked reminders", () => {
     await expect.element(page.getByText("Reminders are off")).not.toBeInTheDocument();
   });
 
-  test("SUB-12: still shows after the subscription ended, since reminders keep coming", async () => {
+  test("SUB-12: still shows after the subscription ended, since reminders keep coming for 30 days", async () => {
     await show(<TodayRoute />, {
       timeZone: () => timeZone,
       notifications: { permission: "denied" },
@@ -260,6 +260,7 @@ describe("REM-2 and ACC-5: this phone gets reminders while signed in", () => {
           platform: "ios",
           language: "pt-BR",
           criticalAlertsEnabled: false,
+          reminderVerbs: ["take", "use", "apply", "inject"],
         }),
       ]);
   });
@@ -371,24 +372,46 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
   test("REM-5: the reminder's buttons read in English on an English phone", async () => {
     const english = await show(<TodayRoute />, { timeZone: () => timeZone });
     await expect
-      .poll(() => english.notifications.categories())
+      .poll(() => english.notifications.categories("dose"))
       .toEqual([
         { id: "take", label: "Mark as taken" },
         { id: "snooze-5", label: "Snooze 5 min" },
         { id: "snooze-15", label: "Snooze 15 min" },
       ]);
+    expect(english.notifications.categories("dose_use")).toEqual([
+      { id: "take", label: "Mark as used" },
+      { id: "snooze-5", label: "Snooze 5 min" },
+      { id: "snooze-15", label: "Snooze 15 min" },
+    ]);
+    expect(english.notifications.categories("dose_apply")?.[0]).toEqual({
+      id: "take",
+      label: "Mark as applied",
+    });
+    expect(english.notifications.categories("dose_inject")?.[0]).toEqual({
+      id: "take",
+      label: "Mark as injected",
+    });
     expect(english.notifications.channel()).toBe("Reminders");
   });
 
   test("REM-5: the reminder's buttons read in Portuguese on a Portuguese phone", async () => {
     const portuguese = await show(<TodayRoute />, { locale: "pt-BR", timeZone: () => timeZone });
     await expect
-      .poll(() => portuguese.notifications.categories())
+      .poll(() => portuguese.notifications.categories("dose"))
       .toEqual([
         { id: "take", label: "Marcar como tomado" },
         { id: "snooze-5", label: "Adiar 5 min" },
         { id: "snooze-15", label: "Adiar 15 min" },
       ]);
+    expect(portuguese.notifications.categories("dose_use")).toEqual([
+      { id: "take", label: "Marcar como usado" },
+      { id: "snooze-5", label: "Adiar 5 min" },
+      { id: "snooze-15", label: "Adiar 15 min" },
+    ]);
+    expect(portuguese.notifications.categories("dose_inject")?.[0]).toEqual({
+      id: "take",
+      label: "Marcar como aplicado",
+    });
     expect(portuguese.notifications.channel()).toBe("Lembretes");
   });
 });

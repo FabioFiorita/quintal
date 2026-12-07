@@ -1,3 +1,4 @@
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
@@ -39,6 +40,18 @@ describe("a list on the phone", () => {
       .toBeVisible();
   });
 
+  test("an item's checkbox is its own control beside the row, so VoiceOver can tick it", async () => {
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      lists: [{ name: "Groceries", kind: "simple", items: [{ name: "Lemons" }] }],
+    });
+    const checkbox = page.getByRole("checkbox", { name: "Lemons" });
+    await expect.element(checkbox).not.toBeChecked();
+    expect(checkbox.element().parentElement?.closest("button")).toBeNull();
+    await checkbox.click();
+    await expect.element(checkbox).toBeChecked();
+    expect(routerNavigations()).toEqual([]);
+  });
+
   test("a list filtered to one tag doesn't repeat the tag as a heading", async () => {
     const tags = { home: "" };
     function Screen() {
@@ -64,6 +77,29 @@ describe("a list on the phone", () => {
     await expect.element(page.getByText("Dishes")).toBeVisible();
     await expect.element(page.getByText("Lawn")).not.toBeInTheDocument();
     expect(page.getByText("Home", { exact: true }).elements()).toHaveLength(1);
+  });
+
+  test("swiping a row offers Delete, which asks first and then removes only that item", async () => {
+    const ids = { list: "" };
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }, { name: "Lawn" }] }],
+        before: async (local) => {
+          const [list] = await local.listLists();
+          ids.list = list?.id ?? "";
+        },
+      },
+    );
+    const names = async () => (await client.getList(ids.list)).items.map(({ name }) => name);
+    const asking = page.getByRole("alertdialog", { name: "Delete Lawn?" });
+    await page.getByRole("button", { name: "Delete", exact: true }).nth(1).click();
+    await asking.getByRole("button", { name: "Cancel" }).click();
+    expect(await names()).toEqual(["Dishes", "Lawn"]);
+    await page.getByRole("button", { name: "Delete", exact: true }).nth(1).click();
+    await asking.getByRole("button", { name: "Delete" }).click();
+    await expect.poll(names).toEqual(["Dishes"]);
+    await expect.element(page.getByText("Lawn")).not.toBeInTheDocument();
   });
 
   test("says the files stay with the originals before duplicating a selection that has some", async () => {

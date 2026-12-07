@@ -24,6 +24,7 @@ export function features() {
               resend: t("verifyEmail.resend"),
               useOther: t("verifyEmail.useOther"),
             },
+            updateRequired: { title: t("update.title"), update: t("update.appStore") },
             lists: { title: t("lists.title"), empty: t("lists.empty") },
             account: {
               title: t("account.title"),

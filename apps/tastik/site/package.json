@@ -6,12 +6,13 @@
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
-    "deploy": "PUBLIC_TASTIK_INTEGRATIONS=posthog PUBLIC_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS pnpm build && wrangler deploy",
+    "deploy": "PUBLIC_TASTIK_INTEGRATIONS=posthog PUBLIC_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS pnpm build && node ../../../tooling/release/deploy.ts site --app tastik",
     "typecheck": "tsc",
     "test": "vitest run && PUBLIC_POSTHOG_KEY=phc_build_contract_test pnpm build"
   },
   "dependencies": {
     "@astrojs/react": "catalog:",
+    "@octokit/request": "catalog:",
     "@quintal/integrations": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tailwindcss/vite": "catalog:",

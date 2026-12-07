@@ -80,7 +80,23 @@ function letTimersRun() {
   });
 }
 
-function appReturns() {
+function hoursBehind(zone: string) {
+  const wallClock = (inZone: string) =>
+    Date.parse(at(12).toLocaleString("en-US", { timeZone: inZone }));
+  return (wallClock(timeZone) - wallClock(zone)) / 3_600_000;
+}
+
+const away = ["America/New_York", "Pacific/Honolulu", "Asia/Kolkata", "Pacific/Pago_Pago"].find(
+  (zone) => hoursBehind(zone) >= 1 && hoursBehind(zone) <= 12,
+);
+if (away === undefined) throw new Error("No test zone is 1 to 12 hours behind this machine.");
+
+function dueNow() {
+  return page.getByRole("heading", { name: "Due now" });
+}
+
+function appReturns(time?: Date) {
+  if (time) vi.setSystemTime(time);
   focusManager.setFocused(false);
   focusManager.setFocused(true);
 }
@@ -186,6 +202,84 @@ describe("Capshug's Today screen", () => {
     await morningLine.click();
     await expect.element(page.getByText("Losartana")).not.toBeInTheDocument();
     await expect.element(page.getByText("Omeprazol")).toBeVisible();
+  });
+
+  test("SCH-15: when Today opens after the phone's zone changed, it tells the server and a 20:00 dose comes due at 20:00 on the phone's clock", async () => {
+    const phone = { timeZone: away };
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => phone.timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["20:00"]);
+        vi.setSystemTime(at(7));
+        phone.timeZone = timeZone;
+      },
+    });
+    await expect.poll(async () => (await client.day(today)).timeZone).toBe(timeZone);
+
+    appReturns(at(20, 1));
+
+    await expect.element(dueNow()).toBeVisible();
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+  });
+
+  test("SCH-15: when the app comes back after the phone's zone changed, Today follows it", async () => {
+    const phone = { timeZone: away };
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => phone.timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["20:00"]);
+        vi.setSystemTime(at(7));
+      },
+    });
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+
+    phone.timeZone = timeZone;
+    appReturns(at(7, 1));
+    await expect.poll(async () => (await client.day(today)).timeZone).toBe(timeZone);
+    appReturns(at(20, 1));
+
+    await expect.element(dueNow()).toBeVisible();
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+  });
+
+  test("SCH-15: a failed follow is reported, Today keeps the old zone, and the next return follows", async () => {
+    const phone = { timeZone: away };
+    const { client, reported } = await show(<TodayRoute />, {
+      timeZone: () => phone.timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["20:00"]);
+        vi.setSystemTime(at(7));
+      },
+    });
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+    client.failNext("followTimeZone", new Error("The connection dropped."));
+
+    phone.timeZone = timeZone;
+    appReturns(at(7, 1));
+    await expect
+      .poll(reported)
+      .toEqual([{ message: "The connection dropped.", where: "app", fatal: false }]);
+    expect((await client.day(today)).timeZone).toBe(away);
+
+    appReturns(at(7, 2));
+    await expect.poll(async () => (await client.day(today)).timeZone).toBe(timeZone);
+    appReturns(at(20, 1));
+
+    await expect.element(dueNow()).toBeVisible();
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+  });
+
+  test("SCH-15: without a follow, the same 20:00 dose isn't due yet at 20:01 on the phone's clock", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => away,
+      before: async (client) => {
+        await add(client, "Losartana", ["20:00"]);
+        vi.setSystemTime(at(20, 1));
+      },
+    });
+
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+    await expect.element(dueNow()).not.toBeInTheDocument();
   });
 
   test("a single later dose shows open, and tapping its time closes and reopens it", async () => {
@@ -307,7 +401,7 @@ describe("Capshug's Today screen", () => {
     });
     await expect.element(page.getByText(`${clock(8)} · 10 units`, { exact: true })).toBeVisible();
     await expect.element(page.getByText(clock(8), { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Take Lantus" }).click();
+    await page.getByRole("button", { name: "Inject Lantus" }).click();
     await expect.poll(() => stockOf(client, "Lantus")).toBe(290);
   });
 
@@ -330,6 +424,43 @@ describe("Capshug's Today screen", () => {
     await page.getByRole("button", { name: "Took Losartana" }).click();
     const [missedDose] = (await client.day(today)).missed;
     expect(routerNavigations().at(-1)).toBe(`/doses/${missedDose?.id}/taken`);
+  });
+
+  test("a cream reads as used, not taken: Use, the early question, the confirmation and Used it", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Hidratante", ["06:00", "10:00", "14:00"], { form: "cream", unit: "g" });
+        vi.setSystemTime(at(10, 15));
+      },
+    });
+    await expect.element(page.getByRole("button", { name: "Used Hidratante" })).toBeVisible();
+    await page.getByRole("button", { name: "Use Hidratante" }).last().click();
+    const asked = page.getByRole("alertdialog", { name: "Use Hidratante early?" });
+    await asked.getByRole("button", { name: "Use now" }).click();
+    await expect
+      .element(
+        page.getByRole("button", { name: `Hidratante, Used early, at ${clock(10, 15)} · 1 g` }),
+      )
+      .toBeVisible();
+    await expect.element(page.getByText("Hidratante used")).toBeVisible();
+    expect(page.getByRole("button", { name: /^(Take|Took)\b/ }).elements()).toHaveLength(0);
+    expect(page.getByText(/\b(taken|Taken)\b/).elements()).toHaveLength(0);
+  });
+
+  test("an injection reads as injected and a spray as used, each on its own row", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Ozempic", ["10:00"], { form: "injection", unit: "count" });
+        await add(client, "Nasal", ["10:00"], { form: "spray", unit: "spray" });
+        vi.setSystemTime(at(10, 5));
+      },
+    });
+    await page.getByRole("button", { name: "Inject Ozempic" }).click();
+    await expect.element(page.getByText("Ozempic injected")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Use Nasal" })).toBeVisible();
+    expect(page.getByRole("button", { name: /^(Take|Took)\b/ }).elements()).toHaveLength(0);
   });
 
   test("TOD-6: taking more than 30 minutes early asks first, and Cancel leaves it pending", async () => {
@@ -1055,6 +1186,65 @@ describe("Capshug's Today screen", () => {
     await early.getByRole("button", { name: "Tomar agora" }).click();
     await expect.element(page.getByText("Tomado antes da hora, às 08:15")).toBeVisible();
     expect((await client.day(today)).done).toMatchObject([{ status: "taken", timing: "early" }]);
+  });
+
+  test("in Portuguese, a day with only a cream used when needed says nothing to use", async () => {
+    await show(<TodayRoute />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await client.createMedicine({
+          id: client.newId(),
+          name: "Hidratante",
+          form: "cream",
+          unit: "g",
+          stock: 50,
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: today }],
+        });
+      },
+    });
+    await expect.element(page.getByText("Nada para usar hoje")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Usar Hidratante" })).toBeVisible();
+  });
+
+  test("in Portuguese, a cream reads as usado, not tomado, on a 24-hour phone", async () => {
+    setUses24hourClock(true);
+    await show(<TodayRoute />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Hidratante", ["06:00", "10:00", "14:00"], { form: "cream", unit: "g" });
+        vi.setSystemTime(at(10, 15));
+      },
+    });
+    await expect.element(page.getByRole("heading", { name: "Na hora de usar" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Não usados" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Usei Hidratante" })).toBeVisible();
+    await page.getByRole("button", { name: "Usar Hidratante" }).last().click();
+    const asked = page.getByRole("alertdialog", { name: "Usar Hidratante antes da hora?" });
+    await asked.getByRole("button", { name: "Usar agora" }).click();
+    await expect
+      .element(
+        page.getByRole("button", { name: "Hidratante, Usado antes da hora, às 10:15 · 1 g" }),
+      )
+      .toBeVisible();
+    await expect.element(page.getByText("Hidratante usado")).toBeVisible();
+    expect(page.getByText(/tom(ar|ei|ado)/i).elements()).toHaveLength(0);
+  });
+
+  test("in Portuguese, a patch reads as aplicado, not tomado", async () => {
+    await show(<TodayRoute />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Adesivo", ["10:00"], { form: "patch", unit: "count" });
+        vi.setSystemTime(at(10, 5));
+      },
+    });
+    await expect.element(page.getByRole("heading", { name: "Na hora de aplicar" })).toBeVisible();
+    await page.getByRole("button", { name: "Aplicar Adesivo" }).click();
+    await expect.element(page.getByText("Adesivo aplicado")).toBeVisible();
+    expect(page.getByText(/tom(ar|ei|ado)/i).elements()).toHaveLength(0);
   });
 
   test("in Portuguese, Took all, all done and Undo offline read in plain words", async () => {
