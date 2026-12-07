@@ -69,12 +69,12 @@ function Navigator() {
   }
   return (
     <EntryGate signedIn={signedIn} verified={verified}>
-      {({ confirmsEmail, ready, reads, welcomes, firstScreen }) => (
+      {({ signsIn, confirmsEmail, ready, reads, welcomes, firstScreen }) => (
         <>
           <OpenPaywallOnRefusal />
           <AskForReview />
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
-            <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
+            <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
               <Stack.Screen
                 name="sign-in"
                 options={{ title: t("signIn.title") }}

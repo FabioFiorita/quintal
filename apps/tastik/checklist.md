@@ -801,7 +801,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 - Does: New list, new item, find, save, refresh and Escape to close.
 - Surfaces: web, desktop, ios (iPad keyboard)
-- Check: web: press N on Your lists → the new-list field has focus; ⌘F or Ctrl+F → search.
+- Check: web: press N on Your lists → the new-list field has focus; ⌘F or Ctrl+F → search; R → the lists and the open list fetch what changed elsewhere, without reloading the page (`search/search-dialog.spec.tsx`; the desktop runs the same web app). iPad keyboard: not built yet, it needs a native module (see the PLT-8 pull request).
 
 ### PLT-9 App deep links
 

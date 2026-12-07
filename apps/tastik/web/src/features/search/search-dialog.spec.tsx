@@ -71,6 +71,24 @@ describe.each([1280, 320])("search and keyboard shortcuts at %i pixels", (width)
       .toEqual(["City map"]);
   });
 
+  test("R fetches what changed elsewhere, on Your lists and in an open list, without reloading the page", async () => {
+    const client = open("/", { lists: [{ name: "Groceries", kind: "simple" }] });
+    await expect.element(page.getByRole("link", { name: "Groceries" }).first()).toBeVisible();
+    const weekend = await client.createList({
+      id: crypto.randomUUID(),
+      name: "Weekend",
+      kind: "simple",
+    });
+    await userEvent.keyboard("r");
+    await expect.element(page.getByRole("link", { name: "Weekend" }).first()).toBeVisible();
+    await page.getByRole("link", { name: "Groceries" }).first().click();
+    await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Groceries");
+    const [groceries] = (await client.listLists()).filter((list) => list.id !== weekend.id);
+    await client.createItem(groceries?.id ?? "", { id: crypto.randomUUID(), name: "Lemons" });
+    await userEvent.keyboard("r");
+    await expect.element(page.getByText("Lemons", { exact: true })).toBeVisible();
+  });
+
   test("speaks Brazilian Portuguese", async () => {
     open("/", { locale: "pt-BR", lists: [{ name: "Mercado", kind: "simple" }] });
     await showLists("Mostrar ou esconder suas listas");

@@ -3,7 +3,7 @@ import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
-import { CapshugClientProvider, sessionQueryOptions } from "@capshug/client";
+import { CapshugClientProvider, sessionQueryOptions, useSession } from "@capshug/client";
 import {
   createLocalCapshugClient,
   type LocalCapshugClient,
@@ -25,6 +25,7 @@ import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { capshugDevTools } from "../development-tools.ts";
+import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
@@ -42,6 +43,19 @@ import { localPaywallLabels } from "../integrations/purchases/local.ts";
 import { startReviewPrompt } from "../integrations/review/prompt.ts";
 import { createLocalSharing } from "../integrations/share/local.ts";
 import { LanguageProvider } from "../ui/index.ts";
+
+function DecidedEntry({ children }: { children: ReactNode }) {
+  const session = useSession();
+  if (session.isPending) return session.fetchStatus === "paused" ? children : null;
+  return (
+    <EntryGate
+      account={session.data?.account.id}
+      verified={session.data?.account.emailVerified === true}
+    >
+      {() => children}
+    </EntryGate>
+  );
+}
 
 export function useTestScreen() {
   const { render } = useScreenRoot();
@@ -131,7 +145,7 @@ export function useTestScreen() {
             <QueryClientProvider client={queryClient}>
               <AskForReview />
               <RecordDosesTaken />
-              {screen}
+              <DecidedEntry>{screen}</DecidedEntry>
             </QueryClientProvider>
           </CapshugClientProvider>
         </IntegrationsProvider>

@@ -1,12 +1,13 @@
-import { useSession, useSignOut } from "@capshug/client";
+import { useSession, useSignIn, useSignOut } from "@capshug/client";
 import { localPassword } from "@quintal/auth/client/local";
-import { Pressable } from "react-native";
+import { Pressable, Text } from "react-native";
 import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import AccountRoute from "../../app/account/index.tsx";
 import OnboardingRoute from "../../app/onboarding.tsx";
+import { EntryGate } from "../paywall/entry-gate.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const flow = "capshug_first_run";
@@ -35,6 +36,32 @@ function CheckSession() {
       accessibilityLabel="Check the session"
       onPress={() => void session.refetch()}
     />
+  );
+}
+
+function OnboardingOrElsewhere() {
+  const session = useSession();
+  const signIn = useSignIn();
+  return (
+    <EntryGate
+      account={session.data?.account.id}
+      verified={session.data?.account.emailVerified === true}
+    >
+      {({ welcomes, firstScreen }) =>
+        welcomes ? (
+          <>
+            <OnboardingRoute />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Sign in as you"
+              onPress={() => signIn.mutate({ email: "you@example.com", password: localPassword })}
+            />
+          </>
+        ) : (
+          <Text>{`Opened ${firstScreen}`}</Text>
+        )
+      }
+    </EntryGate>
   );
 }
 
@@ -317,5 +344,19 @@ describe("Capshug's onboarding on the phone", () => {
       .element(page.getByRole("progressbar"))
       .toHaveAttribute("aria-valuetext", "Etapa 3 de 8");
     await expect.element(button("Para alguém de quem eu cuido")).toBeVisible();
+  });
+
+  test("#400: a subscribed account signing in at the account step opens Today, and the first run never completes", async () => {
+    const { analytics } = await show(<OnboardingOrElsewhere />, {
+      before: (client) => client.signOut(),
+      onboardingLeftAt: atAccount,
+    });
+    await expect.element(heading()).toHaveTextContent("Create your account to save your plan");
+    await button("Sign in as you").click();
+    await expect.element(page.getByText("Opened /")).toBeVisible();
+    const events = analytics.read().map((entry) => entry.event);
+    expect(events).not.toContain("onboarding_account_completed");
+    expect(events).not.toContain("onboarding_completed");
+    expect(routerNavigations()).toEqual([]);
   });
 });

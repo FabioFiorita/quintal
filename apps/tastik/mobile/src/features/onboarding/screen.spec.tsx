@@ -1,10 +1,11 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { localPassword } from "@quintal/auth/client/local";
-import { tastikOnboarding, useSession, useSignOut } from "@tastik/client";
+import { tastikOnboarding, useSession, useSignIn, useSignOut } from "@tastik/client";
 import { Pressable, Text } from "react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
+import { EntryGate } from "../paywall/entry-gate.tsx";
 import { useSavedOnboarding } from "./device.ts";
 import { OnboardingScreen } from "./screen.tsx";
 
@@ -100,6 +101,32 @@ function CheckSession() {
       accessibilityLabel="Check the session"
       onPress={() => void session.refetch()}
     />
+  );
+}
+
+function WelcomeOrElsewhere() {
+  const session = useSession();
+  const signIn = useSignIn();
+  return (
+    <EntryGate
+      signedIn={session.data != null}
+      verified={session.data?.account.emailVerified === true}
+    >
+      {({ welcomes, firstScreen }) =>
+        welcomes ? (
+          <>
+            <OnboardingScreen />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Sign in as you"
+              onPress={() => signIn.mutate({ email: "you@example.com", password: localPassword })}
+            />
+          </>
+        ) : (
+          <Text>{`Opened ${firstScreen}`}</Text>
+        )
+      }
+    </EntryGate>
   );
 }
 
@@ -324,5 +351,40 @@ describe("onboarding on the phone", () => {
     await expect.element(page.getByText("Saved: nothing")).toBeVisible();
     expect(await client.session()).toBeNull();
     expect(await onboarding.saved()).toBeNull();
+  });
+
+  test("#400: a subscribed account signing in at the account step opens its lists, and the first run never completes", async () => {
+    const { analytics } = await show(<WelcomeOrElsewhere />, {
+      signedOut: true,
+      onboardingLeftAt: {
+        step: "save_list",
+        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
+      },
+    });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await button("Sign in as you").click();
+    await expect.element(page.getByText("Opened /")).toBeVisible();
+    const events = analytics.read().map((entry) => entry.event);
+    expect(events).not.toContain("onboarding_account_completed");
+    expect(events).not.toContain("onboarding_completed");
+    expect(routerNavigations()).toEqual([]);
+  });
+
+  test("#400: an account with nothing yet, signing in at the account step, waits for the check, then completes once and opens the paywall", async () => {
+    const { analytics } = await show(<WelcomeOrElsewhere />, {
+      signedOut: true,
+      subscribed: false,
+      onboardingLeftAt: {
+        step: "save_list",
+        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
+      },
+    });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await button("Sign in as you").click();
+    await expect.poll(() => routerNavigations()).toEqual(["/subscribe"]);
+    const events = analytics.read().map((entry) => entry.event);
+    expect(events.filter((event) => event === "onboarding_account_completed")).toHaveLength(1);
+    expect(events).not.toContain("onboarding_started");
+    expect(page.getByText("Opened /").query()).toBeNull();
   });
 });

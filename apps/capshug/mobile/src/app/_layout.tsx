@@ -62,7 +62,6 @@ function Navigator() {
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
   const session = useSession();
-  const signedIn = session.data != null;
   const verified = session.data?.account.emailVerified === true;
   const screenOptions = useStackOptions({ headingFont });
   const { screenLayout, sheet } = useSheets({ closeLabel: t("medicines.close") });
@@ -79,6 +78,7 @@ function Navigator() {
   return (
     <EntryGate account={session.data?.account.id} verified={verified}>
       {({
+        signsIn,
         confirmsEmail,
         ready,
         lapsed,
@@ -90,7 +90,7 @@ function Navigator() {
         openedAddMedicine,
       }) => (
         <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
-          <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
+          <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
             <Stack.Screen
               name="sign-in"
               options={{ title: t("signIn.title") }}
