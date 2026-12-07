@@ -92,5 +92,19 @@ export function trialReminderStore(binding: AnyD1Database): TrialReminderStore {
         .set({ state, updatedAt: now })
         .where(reminder(accountId, periodEndsAt));
     },
+    async postpone(key, periodEndsAt) {
+      await db.batch([
+        db
+          .update(subscriptions)
+          .set({ expiresAt: periodEndsAt })
+          .where(
+            and(
+              eq(subscriptions.accountId, key.accountId),
+              eq(subscriptions.expiresAt, key.periodEndsAt),
+            ),
+          ),
+        db.delete(trialReminders).where(reminder(key.accountId, key.periodEndsAt)),
+      ]);
+    },
   };
 }

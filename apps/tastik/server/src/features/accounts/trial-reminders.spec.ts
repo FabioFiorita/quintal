@@ -35,7 +35,7 @@ test("the email names the end, the last moment to cancel and how, in the account
     subject: "Your Tastik free week ends on December 10",
     text: [
       "Your free week ends soon",
-      "Your free week of Tastik ends on December 10 at 2:30 PM. If Tastik isn't for you, cancel before December 9 at 2:30 PM and you won't be charged. You subscribed on an iPhone or iPad, so you cancel there: open Settings, tap your name, then Subscriptions.",
+      "Your free week of Tastik ends on December 10 at 2:30 PM GMT-3. If Tastik isn't for you, cancel before December 9 at 2:30 PM GMT-3 and you won't be charged. You subscribed on an iPhone or iPad, so you cancel there: open Settings, tap your name, then Subscriptions.",
       "Open Subscriptions:\nhttps://apps.apple.com/account/subscriptions",
       "If you'd like to keep Tastik, there's nothing to do.",
       "— Tastik",
@@ -45,7 +45,7 @@ test("the email names the end, the last moment to cancel and how, in the account
     subject: "Sua semana grátis do Tastik termina em 10 de dezembro",
     text: [
       "Sua semana grátis está acabando",
-      "Sua semana grátis do Tastik termina em 10 de dezembro às 14:30. Se o Tastik não for para você, cancele antes de 9 de dezembro às 14:30 e nada é cobrado. Você assinou pelo iPhone ou iPad, então o cancelamento é por lá: abra os Ajustes, toque no seu nome e depois em Assinaturas.",
+      "Sua semana grátis do Tastik termina em 10 de dezembro às 14:30 BRT. Se o Tastik não for para você, cancele antes de 9 de dezembro às 14:30 BRT e nada é cobrado. Você assinou pelo iPhone ou iPad, então o cancelamento é por lá: abra os Ajustes, toque no seu nome e depois em Assinaturas.",
       "Abrir Assinaturas:\nhttps://apps.apple.com/account/subscriptions",
       "Se quiser continuar com o Tastik, não precisa fazer nada.",
       "— Tastik",

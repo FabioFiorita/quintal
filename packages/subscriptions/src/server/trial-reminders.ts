@@ -41,6 +41,7 @@ export interface TrialReminderStore {
   claim(key: ReminderKey, now: string, claimsBefore: string): Promise<boolean>;
   release(key: ReminderKey): Promise<void>;
   settle(key: ReminderKey, state: "sent" | "not_a_trial", now: string): Promise<void>;
+  postpone(key: ReminderKey, periodEndsAt: string): Promise<void>;
 }
 
 export interface TrialEndingEmail {
@@ -71,8 +72,9 @@ async function endingTrial(
     if (!subscription.givesAccess || !subscription.trialing || !subscription.renews) continue;
     if (periodEndsAt === null || !stores.some((sold) => sold === store)) continue;
     const endsAt = Date.parse(periodEndsAt);
-    if (endsAt > Date.parse(after) && endsAt <= Date.parse(until)) {
-      return { store: store as TrialStore, endsAt: periodEndsAt };
+    if (endsAt > Date.parse(until)) return { due: false as const, endsAt: periodEndsAt };
+    if (endsAt > Date.parse(after)) {
+      return { due: true as const, store: store as TrialStore, endsAt: periodEndsAt };
     }
   }
   return null;
@@ -99,7 +101,7 @@ export async function remindTrialsEnding({
     until: iso(at + remindBeforeTrialEndsMs),
     claimsBefore: iso(at - claimLapsesAfterMs),
   };
-  const outcome = { sent: 0, notATrial: 0, failed: 0 };
+  const outcome = { sent: 0, notATrial: 0, later: 0, failed: 0 };
   let firstFailure: unknown;
   for (const candidate of await store.candidates(window, perRun)) {
     if (!(await store.claim(candidate, now, window.claimsBefore))) continue;
@@ -108,6 +110,11 @@ export async function remindTrialsEnding({
       if (!trial) {
         await store.settle(candidate, "not_a_trial", now);
         outcome.notATrial += 1;
+        continue;
+      }
+      if (!trial.due) {
+        await store.postpone(candidate, trial.endsAt);
+        outcome.later += 1;
         continue;
       }
       await send({
@@ -162,7 +169,7 @@ function formatDate(
     month: "long",
     day: "numeric",
     ...(withTime ? { hour: "numeric", minute: "2-digit" } : {}),
-    ...(timeZone === null && withTime ? { timeZoneName: "short" } : {}),
+    ...(withTime ? { timeZoneName: "short" } : {}),
     timeZone: timeZone ?? "UTC",
   }).format(new Date(at));
 }

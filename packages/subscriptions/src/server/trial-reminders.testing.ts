@@ -70,6 +70,7 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
         trialing?: boolean;
         locale?: "en" | "pt-BR";
         timeZone?: string | null;
+        storedEndsAt?: number;
       } = {},
     ) {
       const created = start - 5 * 24 * hour;
@@ -81,7 +82,11 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
         .run();
       revenueCat.subscribe(id, iso(endsAt), options.store ?? "app_store", options.trialing ?? true);
       const subscriptions = subscriptionStore(context.db);
-      await subscriptions.save(id, { active: true, expiresAt: iso(endsAt), checkedAt: iso(start) });
+      await subscriptions.save(id, {
+        active: true,
+        expiresAt: iso(options.storedEndsAt ?? endsAt),
+        checkedAt: iso(start),
+      });
       await subscriptions.rememberReader(id, {
         locale: options.locale ?? "en",
         timeZone: options.timeZone === undefined ? "America/Sao_Paulo" : options.timeZone,
@@ -103,7 +108,7 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
       const endsAt = start + 47 * hour + 30 * 60 * 1000;
       await account("ana", endsAt, { locale: "pt-BR", timeZone: "America/Sao_Paulo" });
       await account("ben", endsAt, { locale: "en", timeZone: null });
-      expect(await run(start)).toEqual({ sent: 2, notATrial: 0, failed: 0 });
+      expect(await run(start)).toEqual({ sent: 2, notATrial: 0, later: 0, failed: 0 });
       expect(sent).toEqual([
         expectedEmail("ana", {
           locale: "pt-BR",
@@ -137,7 +142,7 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
       await account("ended", endsAt);
       revenueCat.end("ended");
       await account("monthly", endsAt, { trialing: false });
-      expect(await run(start)).toEqual({ sent: 0, notATrial: 4, failed: 0 });
+      expect(await run(start)).toEqual({ sent: 0, notATrial: 4, later: 0, failed: 0 });
       await run(start + hour);
       expect(sent).toEqual([]);
       expect(lookups).toBe(4);
@@ -146,7 +151,7 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
     test("a free week that already ended, or ends too soon to cancel in time, gets nothing", async () => {
       await account("ended-yesterday", start - 24 * hour);
       await account("ends-tomorrow", start + 24 * hour);
-      expect(await run(start)).toEqual({ sent: 0, notATrial: 0, failed: 0 });
+      expect(await run(start)).toEqual({ sent: 0, notATrial: 0, later: 0, failed: 0 });
       expect(lookups).toBe(0);
     });
 
@@ -203,6 +208,23 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
       expect(remindedBefore).toBeGreaterThan(48 * hour - step);
       expect(await run(start + 2 * step)).toMatchObject({ sent: 1 });
       expect(sent.at(-1)?.to).toBe("next-run@example.com");
+    });
+
+    test("when RevenueCat says the free week ends later than the server remembered, the reminder waits for that end", async () => {
+      const endsAt = start + 49 * hour;
+      await account("ana", endsAt, { storedEndsAt: start + 47 * hour });
+      expect(await run(start)).toMatchObject({ sent: 0, later: 1 });
+      expect(await run(start + 30 * 60 * 1000)).toMatchObject({ sent: 0, later: 0 });
+      expect(await run(start + hour)).toMatchObject({ sent: 1 });
+      expect(sent).toEqual([
+        expectedEmail("ana", {
+          locale: "en",
+          timeZone: "America/Sao_Paulo",
+          store: "app_store",
+          endsAt: iso(endsAt),
+        }),
+      ]);
+      expect(lookups).toBe(2);
     });
 
     test("a reminder missed for most of a day still goes out while there's time to cancel", async () => {
