@@ -9,6 +9,8 @@ import {
 } from "@quintal/auth/native-sign-in/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { aiChoiceOnDevice, type AiChoice } from "@quintal/ai/client";
+import { importOnDevice } from "@quintal/import/client";
+import { createLocalOldAppData, noOldApp, type OldAppFixture } from "@quintal/import/device/local";
 import {
   forgetJourneyOnSignOut,
   memoryStorage,
@@ -70,6 +72,7 @@ export function useTestScreen() {
       devTools = false,
       nativeSignIn: nativeSignInOptions,
       aiChoice = { enabled: true, consented: true },
+      oldApp = noOldApp,
       onboardingLeftAt,
       starterListLeft,
       ...options
@@ -80,6 +83,7 @@ export function useTestScreen() {
       devTools?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
       aiChoice?: AiChoice;
+      oldApp?: OldAppFixture;
       signedOut?: boolean;
       speech?: LocalSpeechOptions;
       before?: (client: LocalClient) => Promise<void>;
@@ -108,7 +112,11 @@ export function useTestScreen() {
     const review = { actions: 0, recorded: Promise.resolve() };
     const nativeSignIn = createLocalNativeSignIn(nativeSignInOptions);
     const errors = createLocalErrorReporting(errorContextSchema);
+    const oldAppData = createLocalOldAppData(oldApp);
+    const importDevice = importOnDevice(memoryStorage(), "tastik");
     const integrations = {
+      oldAppData: oldAppData.data,
+      importDevice,
       nativeSignIn: nativeSignIn.nativeSignIn,
       onboarding,
       starterList,
@@ -155,6 +163,8 @@ export function useTestScreen() {
       onboarding,
       starterList,
       aiChoice: deviceAiChoice,
+      oldAppData,
+      importDevice,
       review: {
         clock,
         requests: storeReview.requests,
