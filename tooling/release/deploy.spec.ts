@@ -1,0 +1,242 @@
+import { expect, test } from "vitest";
+import {
+  deployRefusal,
+  deployServer,
+  deploySite,
+  parseDeployArgs,
+  type DeployOptions,
+  type Release,
+  type Result,
+  type Tools,
+} from "./deploy.ts";
+
+const apps = new URL("../../apps/", import.meta.url);
+const commit = "0123456789abcdef0123456789abcdef01234567";
+const tastik: Release = {
+  server: new URL("tastik/server/", apps),
+  site: new URL("tastik/site/", apps),
+  version: "5.0.1",
+  commit,
+  webIndex: '<script type="module" crossorigin src="/app/assets/index-abc123.js"></script>',
+};
+function serverOptions(argv: string[]) {
+  const options = parseDeployArgs(["server", ...argv]);
+  if (options.surface !== "server") throw new Error("expected server options");
+  return options;
+}
+
+function siteOptions(argv: string[]) {
+  const options = parseDeployArgs(["site", ...argv]);
+  if (options.surface !== "site") throw new Error("expected site options");
+  return options;
+}
+
+const production = serverOptions(["--app", "tastik", "--env", "production"]);
+const site = siteOptions(["--app", "tastik"]);
+
+interface Fake {
+  /** Commits /api/health answers, one per request; the last one repeats. */
+  health?: string[];
+  live?: string | undefined;
+  failing?: string;
+  siteStatus?: number;
+}
+
+function fakeTools(fake: Fake) {
+  const { health = [commit], failing, siteStatus = 200 } = fake;
+  // An explicit `live: undefined` is a Worker that never deployed.
+  const live = "live" in fake ? fake.live : "version-before";
+  const commands: string[] = [];
+  const summary: string[] = [];
+  let waited = 0;
+  let healthAnswers = 0;
+  let current = live;
+  const ok = (stdout = ""): Result => ({ status: 0, stdout, stderr: "" });
+  const tools: Tools = {
+    run: (_command, args) => {
+      const line = args.slice(2).join(" ");
+      commands.push(line);
+      if (failing !== undefined && line.startsWith(failing))
+        return { status: 1, stdout: "", stderr: "failed" };
+      if (line.startsWith("deployments status")) {
+        return current === undefined
+          ? { status: 1, stdout: "", stderr: "The Worker tastik-production has no deployments." }
+          : ok(JSON.stringify({ versions: [{ version_id: current, percentage: 100 }] }));
+      }
+      if (line.startsWith("d1 time-travel info")) return ok(JSON.stringify({ bookmark: "bm-1" }));
+      if (line.startsWith("rollback")) current = args[3];
+      if (line.startsWith("deploy ") && !line.includes("--dry-run")) current = "version-new";
+      return ok();
+    },
+    fetch: async (url) => {
+      const { pathname } = new URL(url);
+      if (pathname === "/api/health") {
+        const answer = health[Math.min(healthAnswers++, health.length - 1)];
+        const body = JSON.stringify({ status: "ok", version: "5.0.1", commit: answer });
+        return { status: 200, text: async () => body };
+      }
+      if (pathname === "/api/subscription") return { status: 401, text: async () => "" };
+      if (pathname === "/app/") return { status: 200, text: async () => tastik.webIndex ?? "" };
+      return { status: siteStatus, text: async () => "" };
+    },
+    wait: async (milliseconds) => {
+      waited += milliseconds;
+    },
+    log: () => {},
+    summary: (markdown) => summary.push(markdown),
+  };
+  return {
+    tools,
+    commands,
+    summary: () => summary.join("\n"),
+    waited: () => waited,
+  };
+}
+
+test("records the live version and a D1 restore point, migrates, then deploys with the commit", async () => {
+  const fake = fakeTools({});
+  expect(await deployServer(production, tastik, fake.tools)).toBe(0);
+  expect(fake.commands).toEqual([
+    "deployments status --env production --json",
+    "d1 time-travel info tastik --env production --json",
+    "d1 migrations apply DB --env production --remote",
+    `deploy --env production --define QUINTAL_RELEASE_COMMIT:"${commit}" --message tastik 5.0.1 at ${commit}`,
+  ]);
+  expect(fake.summary()).toContain(
+    "`pnpm exec wrangler d1 time-travel restore tastik --bookmark=bm-1 --env production`",
+  );
+  expect(fake.summary()).toContain("Smoke test passed");
+});
+
+test("waits for the new version to reach the edge before judging it", async () => {
+  const fake = fakeTools({ health: ["older", "older", commit] });
+  expect(await deployServer(production, tastik, fake.tools)).toBe(0);
+  expect(fake.waited()).toBe(10_000);
+  expect(fake.commands.some((line) => line.startsWith("rollback"))).toBe(false);
+});
+
+test("rolls the Worker back to the version that was live when the new one never answers", async () => {
+  const fake = fakeTools({ health: ["older"] });
+  expect(await deployServer(production, tastik, fake.tools)).toBe(1);
+  expect(fake.waited()).toBe(120_000);
+  expect(fake.commands.slice(4)).toEqual([
+    `rollback version-before --env production --yes --message Smoke test failed for 5.0.1 at ${commit}`,
+    "deployments status --env production --json",
+  ]);
+  expect(fake.summary()).toContain("Rolled the Worker back to version-before");
+  expect(fake.summary()).not.toContain("Cloudflare reports");
+});
+
+test("says so, with the command, when Wrangler leaves the new version live", async () => {
+  const fake = fakeTools({ health: ["older"], failing: "rollback" });
+  expect(await deployServer(production, tastik, fake.tools)).toBe(1);
+  expect(fake.summary()).toContain(
+    "The rollback to version-before didn't take: Cloudflare reports version-new live.",
+  );
+  expect(fake.summary()).toContain("`pnpm exec wrangler rollback version-before --env production`");
+});
+
+test("says the failing version stays live when the Worker had nothing to roll back to", async () => {
+  const fake = fakeTools({ health: ["older"], live: undefined });
+  expect(await deployServer(production, tastik, fake.tools)).toBe(1);
+  expect(fake.commands.some((line) => line.startsWith("rollback"))).toBe(false);
+  expect(fake.summary()).toContain("first deploy");
+  expect(fake.summary()).toContain("the failing version is still live");
+});
+
+test("a rehearsed failure on development deploys, fails its smoke test and rolls back for real", async () => {
+  const rehearsal = serverOptions([
+    "--app",
+    "tastik",
+    "--env",
+    "development",
+    "--rehearse-rollback",
+  ]);
+  const fake = fakeTools({});
+  expect(await deployServer(rehearsal, tastik, fake.tools)).toBe(1);
+  expect(fake.commands).toContain(
+    `rollback version-before --env development --yes --message Smoke test failed for 5.0.1 at ${commit}`,
+  );
+  expect(fake.summary()).toContain("(rehearsed failure)");
+});
+
+test("stops before deploying when a migration fails", async () => {
+  const fake = fakeTools({ failing: "d1 migrations apply" });
+  expect(await deployServer(production, tastik, fake.tools)).toBe(1);
+  expect(fake.commands.some((line) => line.startsWith("deploy "))).toBe(false);
+  expect(fake.summary()).toContain("Nothing was deployed");
+});
+
+test("changes nothing when it can't read the live version or record a restore point", async () => {
+  await expect(
+    deployServer(production, tastik, fakeTools({ failing: "deployments status" }).tools),
+  ).rejects.toThrow("nothing was changed");
+  const noBookmark = fakeTools({ failing: "d1 time-travel" });
+  await expect(deployServer(production, tastik, noBookmark.tools)).rejects.toThrow(
+    "Couldn't record a D1 restore point",
+  );
+  expect(noBookmark.commands).toHaveLength(2);
+});
+
+test("deploys the site and rolls it back when a page stops answering", async () => {
+  const passing = fakeTools({});
+  expect(await deploySite(site, tastik, passing.tools)).toBe(0);
+  const failing = fakeTools({ siteStatus: 500 });
+  expect(await deploySite(site, tastik, failing.tools)).toBe(1);
+  expect(failing.commands).toContain(
+    `rollback version-before --yes --message Smoke test failed for 5.0.1 at ${commit}`,
+  );
+  expect(failing.summary()).toContain("https://tastik.fabiofiorita.com/pt-BR answered 500");
+});
+
+test("a site rehearsal builds and checks the live site without deploying", async () => {
+  const fake = fakeTools({});
+  const capshug: Release = {
+    ...tastik,
+    server: new URL("capshug/server/", apps),
+    site: new URL("capshug/site/", apps),
+  };
+  const rehearsal = siteOptions(["--app", "capshug", "--rehearsal"]);
+  expect(await deploySite(rehearsal, capshug, fake.tools)).toBe(0);
+  expect(fake.commands).toEqual(["deploy --dry-run"]);
+  expect(fake.summary()).toContain("the live https://capshug.fabiofiorita.com passes");
+});
+
+test("production deploys come from the release workflow, or by hand only with the owner's emergency approval", () => {
+  const byHand = parseDeployArgs([
+    "server",
+    "--app",
+    "capshug",
+    "--env",
+    "production",
+    "--owner-approved-emergency",
+  ]);
+  expect(deployRefusal(production, {}, false)).toContain("--owner-approved-emergency");
+  expect(deployRefusal(site, {}, false)).toContain("release workflow");
+  expect(deployRefusal(production, { CI: "true" }, false)).toBeUndefined();
+  expect(deployRefusal(byHand, {}, false)).toBeUndefined();
+  expect(deployRefusal(production, { CI: "true" }, true)).toContain("uncommitted changes");
+  const development: DeployOptions = parseDeployArgs([
+    "server",
+    "--app=tastik",
+    "--env=development",
+  ]);
+  expect(deployRefusal(development, {}, true)).toBeUndefined();
+  expect(deployRefusal(development, { CI: "true" }, true)).toContain("uncommitted changes");
+});
+
+test("refuses a rehearsed failure against production and arguments it doesn't know", () => {
+  expect(() =>
+    parseDeployArgs(["server", "--app", "tastik", "--env", "production", "--rehearse-rollback"]),
+  ).toThrow("only against development");
+  expect(() => parseDeployArgs(["site", "--app", "tastik", "--env", "development"])).toThrow(
+    "A site has one environment",
+  );
+  expect(() => parseDeployArgs(["server", "--app", "tastik", "--env", "staging"])).toThrow(
+    "--env development or production",
+  );
+  expect(() => parseDeployArgs(["web", "--app", "tastik"])).toThrow("server or site");
+  expect(() => parseDeployArgs(["site", "--app", "tastik", "--force"])).toThrow(
+    "Unknown argument --force",
+  );
+});
