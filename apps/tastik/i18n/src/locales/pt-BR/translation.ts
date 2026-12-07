@@ -470,6 +470,7 @@ export default {
   "account.assistants": "Assistentes",
   "account.legal": "Termos e suporte",
   "account.help": "Ajuda e opinião",
+  "account.noMailApp": "Nenhum app de email encontrado. Escreva para {{email}}.",
   "account.rate": "Avaliar o Tastik",
   "account.policies": "Informações legais",
   "account.danger": "Zona de perigo",

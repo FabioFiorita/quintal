@@ -267,6 +267,51 @@ test("web UI passes with Cancel on inline forms and confirmations, and a footer 
   expect(result.status, result.stdout).toBe(0);
 });
 
+test("a phone sheet fails on a Cancel button, since its × already closes it, in phone apps and the shared phone UI", () => {
+  const sheet = (cancel: string, from: string) =>
+    [
+      `import { Button, Sheet } from "${from}";`,
+      "export const Picker = ({ t, close }: { t: (key: string) => string; close: () => void }) => (",
+      '  <Sheet open title="Date" closeLabel={t("picker.close")} onClose={close}>',
+      `    <Button kind="secondary" label=${cancel} onPress={close} />`,
+      '    <Button label={t("picker.done")} onPress={close} />',
+      "  </Sheet>",
+      ");",
+    ].join("\n");
+  const apps = lintAppSnippets({
+    "mobile/src/ui/date-picker.tsx": sheet('{t("picker.cancel")}', "./index.ts"),
+    "mobile/src/features/due/screen.tsx": sheet('"Cancelar"', "../../ui/index.ts"),
+  });
+  expect(apps.status, apps.stdout).toBe(1);
+  expect(diagnostics(apps.stdout, "no-dialog-cancel"), apps.stdout).toHaveLength(2);
+  expect(apps.stdout).toMatch(/or a phone Sheet, has no Cancel button/);
+  const shared = lintPackageSnippets({
+    "src/mobile/date-picker.tsx": sheet('"Cancel"', "./sheet.tsx"),
+  });
+  expect(shared.status, shared.stdout).toBe(1);
+  expect(diagnostics(shared.stdout, "no-dialog-cancel"), shared.stdout).toHaveLength(1);
+});
+
+test("phone UI passes with a sheet that closes with its × and saves with Done, and Cancel outside sheets", () => {
+  const result = lintAppSnippets({
+    "mobile/src/ui/date-picker.tsx": [
+      'import { Alert } from "react-native";',
+      'import { Button, IconButton, Sheet } from "./index.ts";',
+      "export const Picker = ({ t, close }: { t: (key: string) => string; close: () => void }) => (",
+      "  <>",
+      '    <Sheet open title="Date" closeLabel={t("picker.close")} onClose={close}>',
+      '      <Button label={t("picker.done")} onPress={close} />',
+      "    </Sheet>",
+      '    <IconButton icon="close" label={t("list.cancel")} onPress={close} />',
+      "  </>",
+      ");",
+      "export const ask = (t: (key: string) => string) =>",
+      '  Alert.alert("Delete?", undefined, [{ text: t("list.cancel"), style: "cancel" }]);',
+    ].join("\n"),
+  });
+  expect(diagnostics(result.stdout, "no-dialog-cancel"), result.stdout).toEqual([]);
+});
+
 test("phone forms and sheets fail on a field that focuses when they open", () => {
   const result = lintAppSnippets({
     "mobile/src/features/new-list/screen.tsx": [
@@ -322,4 +367,33 @@ test("phone forms pass without autoFocus, and a search field first on its screen
     ].join("\n"),
   });
   expect(result.status, result.stdout).toBe(0);
+});
+
+test("a phone control fails on a pill shape, and passes with the theme's rounded-4xl and a round dot inside", () => {
+  const planted = lintAppSnippets({
+    "mobile/src/ui/chip.tsx": [
+      'import { Pressable, View } from "react-native";',
+      "export const Chip = ({ on }: { on: boolean }) => (",
+      '  <Pressable className="min-h-9 rounded-full px-4" onPress={() => undefined} />',
+      ");",
+      "export const Toggle = ({ on }: { on: boolean }) => (",
+      '  <Pressable className={`size-10 rounded-full ${on ? "bg-primary" : ""}`} onPress={() => undefined} />',
+      ");",
+    ].join("\n"),
+  });
+  expect(planted.status, planted.stdout).toBe(1);
+  expect(diagnostics(planted.stdout, "no-pill-controls")).toHaveLength(2);
+  expect(planted.stdout).toMatch(/write rounded-4xl/);
+
+  const corrected = lintAppSnippets({
+    "mobile/src/ui/chip.tsx": [
+      'import { Pressable, View } from "react-native";',
+      "export const Chip = () => (",
+      '  <Pressable className="min-h-9 rounded-4xl px-4" onPress={() => undefined}>',
+      '    <View className="size-7 rounded-full bg-primary" />',
+      "  </Pressable>",
+      ");",
+    ].join("\n"),
+  });
+  expect(diagnostics(corrected.stdout, "no-pill-controls")).toEqual([]);
 });

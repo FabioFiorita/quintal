@@ -1,6 +1,6 @@
 import { locales, translator } from "@tastik/i18n";
 import { describe, expect, it } from "vitest";
-import { supportEmail } from "../../site.ts";
+import { supportEmail } from "@tastik/i18n/site";
 import { around } from "../../text.ts";
 import { legalPages, legalText } from "./sections.ts";
 
