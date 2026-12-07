@@ -1,8 +1,22 @@
 import type { OnboardingCopy } from "@quintal/onboarding/contracts";
 import type { Translate } from "@tastik/i18n";
-import type { SharedWith, StarterItem, StarterListName, TastikOnboarding } from "./flow.ts";
+import {
+  starterLists,
+  type HelpLine,
+  type SharedWith,
+  type StarterItem,
+  type StarterListName,
+  type TastikOnboarding,
+  type TastikOnboardingAnswers,
+} from "./flow.ts";
 
 export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
+  const starter = starterListWords(t);
+  const ready: Record<SharedWith, string> = {
+    just_me: t("onboarding.settingUp.share.justMe"),
+    household: t("onboarding.settingUp.share.household"),
+    friends_or_team: t("onboarding.settingUp.share.friendsOrTeam"),
+  };
   return {
     start: t("onboarding.start"),
     signIn: { prompt: t("onboarding.signIn.prompt"), link: t("onboarding.signIn.link") },
@@ -21,20 +35,34 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
       demo: { title: t("onboarding.demo.title"), lead: t("onboarding.demo.lead") },
       lists_most: {
         title: t("onboarding.listsMost.title"),
+        lead: t("onboarding.listsMost.lead"),
         options: {
           groceries: t("onboarding.listsMost.groceries"),
-          tasks: t("onboarding.listsMost.tasks"),
+          packing: t("onboarding.listsMost.packing"),
+          home: t("onboarding.listsMost.home"),
           counts: t("onboarding.listsMost.counts"),
           expenses: t("onboarding.listsMost.expenses"),
-          packing: t("onboarding.listsMost.packing"),
         },
       },
       shares_with: {
         title: t("onboarding.sharesWith.title"),
+        lead: t("onboarding.sharesWith.lead"),
         options: {
           just_me: t("onboarding.sharesWith.justMe"),
-          partner_or_family: t("onboarding.sharesWith.partnerOrFamily"),
-          small_team: t("onboarding.sharesWith.smallTeam"),
+          household: t("onboarding.sharesWith.household"),
+          friends_or_team: t("onboarding.sharesWith.friendsOrTeam"),
+        },
+      },
+      gets_in_way: {
+        title: t("onboarding.getsInWay.title"),
+        lead: t("onboarding.getsInWay.lead"),
+        options: {
+          scattered: t("onboarding.getsInWay.scattered"),
+          forgetting: t("onboarding.getsInWay.forgetting"),
+          losing_count: t("onboarding.getsInWay.losingCount"),
+          costs_by_hand: t("onboarding.getsInWay.costsByHand"),
+          nagging_apps: t("onboarding.getsInWay.naggingApps"),
+          who_does_what: t("onboarding.getsInWay.whoDoesWhat"),
         },
       },
       found_us: {
@@ -50,14 +78,24 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
           somewhere_else: t("onboarding.foundUs.somewhereElse"),
         },
       },
-      setting_up: {
-        title: t("onboarding.settingUp.title"),
-        lines: [t("onboarding.settingUp.kind"), t("onboarding.settingUp.items")],
+      setting_up: ({ lists_most, shares_with }) => {
+        const name = lists_most?.[0] ?? "groceries";
+        return {
+          title: t("onboarding.settingUp.title", { name: starter.names[name] }),
+          lines: [
+            t(`onboarding.settingUp.kind.${starterLists[name].kind}`),
+            t("onboarding.settingUp.items"),
+            ready[shares_with?.[0] ?? "just_me"],
+          ],
+        };
       },
-      starter_list: {
-        title: t("onboarding.starterList.title"),
+      starter_list: ({ lists_most }) => ({
+        title: t("onboarding.starterList.title", {
+          name: starter.names[lists_most?.[0] ?? "groceries"],
+        }),
         lead: t("onboarding.starterList.lead"),
-      },
+        action: t("onboarding.starterList.save"),
+      }),
       save_list: {
         title: t("onboarding.saveList.title"),
         lead: t("onboarding.saveList.lead"),
@@ -69,15 +107,15 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
 export function starterListWords(t: Translate) {
   const names: Record<StarterListName, string> = {
     groceries: t("onboarding.starter.groceries"),
-    tasks: t("onboarding.starter.tasks"),
+    packing: t("onboarding.starter.packing"),
+    home: t("onboarding.starter.home"),
     counts: t("onboarding.starter.counts"),
     expenses: t("onboarding.starter.expenses"),
-    packing: t("onboarding.starter.packing"),
   };
   const sharing: Record<SharedWith, string> = {
     just_me: t("onboarding.share.justMe"),
-    partner_or_family: t("onboarding.share.partnerOrFamily"),
-    small_team: t("onboarding.share.smallTeam"),
+    household: t("onboarding.share.household"),
+    friends_or_team: t("onboarding.share.friendsOrTeam"),
   };
   const items: Record<StarterItem, string> = {
     milk: t("onboarding.item.milk"),
@@ -99,4 +137,26 @@ export function starterListWords(t: Translate) {
     swimsuit: t("onboarding.item.swimsuit"),
   };
   return { names, sharing, items };
+}
+
+export function helpsTitle(
+  t: Translate,
+  answers: Partial<Pick<TastikOnboardingAnswers, "gets_in_way">>,
+): string {
+  return (answers.gets_in_way ?? []).length > 0
+    ? t("onboarding.helps.title")
+    : t("onboarding.helps.titleNonePicked");
+}
+
+export function helpWords(t: Translate): Record<HelpLine, string> {
+  return {
+    scattered: t("onboarding.helps.scattered"),
+    forgetting_family: t("onboarding.helps.forgettingFamily"),
+    forgetting_group: t("onboarding.helps.forgettingGroup"),
+    forgetting_alone: t("onboarding.helps.forgettingAlone"),
+    losing_count: t("onboarding.helps.losingCount"),
+    costs_by_hand: t("onboarding.helps.costsByHand"),
+    nagging_apps: t("onboarding.helps.naggingApps"),
+    who_does_what: t("onboarding.helps.whoDoesWhat"),
+  };
 }

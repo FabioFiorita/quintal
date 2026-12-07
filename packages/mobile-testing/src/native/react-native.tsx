@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode, Ref } from "react";
+import { useSyncExternalStore, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { useAfterHiding } from "../ui/hooks/use-after-hiding.ts";
 
 type AccessibilityRole =
@@ -249,23 +249,47 @@ export function FlatList<Item>({
   );
 }
 
+function followWindowSize(changed: () => void) {
+  window.addEventListener("resize", changed);
+  return () => window.removeEventListener("resize", changed);
+}
+
+function windowSize() {
+  return `${window.innerWidth}x${window.innerHeight}`;
+}
+
+export function useWindowDimensions() {
+  const [width, height] = useSyncExternalStore(followWindowSize, windowSize).split("x").map(Number);
+  return { width: width ?? 0, height: height ?? 0, scale: 1, fontScale: 1 };
+}
+
 type PlatformName = "ios" | "android";
 
-export const Platform: { OS: PlatformName; Version: string | number } = {
+export const Platform: { OS: PlatformName; Version: string | number; isPad: boolean } = {
   OS: "ios",
   Version: "26.0",
+  isPad: false,
 };
 
 export function setPlatform(
   os: PlatformName,
   version: string | number = os === "ios" ? "26.0" : 36,
+  { pad = false }: { pad?: boolean } = {},
 ) {
   Platform.OS = os;
   Platform.Version = version;
+  Platform.isPad = os === "ios" && pad;
 }
 
 export const Keyboard = {
   dismiss: () => {},
+};
+
+export const AccessibilityInfo = {
+  isReduceMotionEnabled: async () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  addEventListener: (_event: "reduceMotionChanged", _listener: (reduced: boolean) => void) => ({
+    remove: () => {},
+  }),
 };
 
 export const AppState = {

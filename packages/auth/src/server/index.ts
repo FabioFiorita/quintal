@@ -45,5 +45,6 @@ export {
 export type { AccountPageBrand } from "./page.ts";
 export { authRoute, type AuthDependencies } from "./routes/auth.ts";
 export { resetPasswordRoute } from "./routes/reset-password.ts";
-export { accountStore } from "./store.ts";
+export { readerOf, type Reader } from "./reader.ts";
+export { accountStore, rememberReader } from "./store.ts";
 export { account, session, twoFactor, user, verification } from "./tables.ts";

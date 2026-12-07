@@ -1,7 +1,11 @@
+import { appVersionGate, type AppVersionGate } from "@quintal/api/client";
 import type { SessionStore } from "@quintal/auth/client";
 import type { BrowserSignIn } from "@quintal/auth/web";
+import { accountRecoveryPaths } from "@quintal/auth/contracts";
+import appVersion from "@tastik/contracts/app-version.json";
 import type { AccountEmailKind } from "@quintal/auth/client/local";
 import { createTastikClient, type TastikClient } from "@tastik/client";
+import type { DesktopAppUpdates } from "@tastik/contracts/desktop";
 
 declare global {
   interface Window {
@@ -12,6 +16,7 @@ declare global {
       titleBar?: "inset" | "system";
       session: SessionStore;
       signIn?: BrowserSignIn;
+      updates: DesktopAppUpdates;
       onOpen: (listener: (path: string) => void) => void;
     };
   }
@@ -22,6 +27,7 @@ export async function startClient(): Promise<{
   subscribe?: () => void;
   keepsData: boolean;
   checkout?: string;
+  versionGate?: AppVersionGate;
 }> {
   const api = import.meta.env.VITE_TASTIK_API;
   if (api === "local" || (import.meta.env.DEV && api !== "http")) {
@@ -36,13 +42,16 @@ export async function startClient(): Promise<{
   const desktop = window.tastikDesktop;
   if (desktop) {
     const server = api ?? window.location.origin;
+    const versionGate = appVersionGate(appVersion.version, { open: accountRecoveryPaths });
     return {
       checkout: new URL("/app/subscribe", server).href,
       client: createTastikClient(server, {
         session: desktop.session,
         newId: () => crypto.randomUUID(),
+        fetch: versionGate.fetch,
       }),
       keepsData: true,
+      versionGate,
     };
   }
   return {

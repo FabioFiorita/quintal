@@ -7,7 +7,7 @@ import {
   useIsOffline,
   useMedicines,
 } from "@capshug/client";
-import { limits, type Dose, type Medicine } from "@capshug/contracts";
+import { doseVerb, limits, type Dose, type Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
@@ -168,7 +168,9 @@ function EditDoseForm({
     Alert.alert(
       t("editDose.deleteConfirm", { name: medicine.name }),
       [
-        t(reopens ? "editDose.deleteReopens" : "editDose.deleteGone"),
+        reopens
+          ? t("editDose.deleteReopens", { context: doseVerb(medicine.form) })
+          : t("editDose.deleteGone"),
         givesStock ? t("editDose.deleteStock") : null,
         t("history.cannotUndo"),
       ]
@@ -211,16 +213,23 @@ function EditDoseForm({
       {choices.length > 0 ? (
         <Choice
           label={t("editDose.status")}
-          options={choices.map((value) => ({ value, label: t(`editDose.status.${value}`) }))}
+          options={choices.map((value) => ({
+            value,
+            label: t(`editDose.status.${value}`, { context: doseVerb(medicine.form) }),
+          }))}
           value={status}
           onChange={setStatus}
         />
       ) : null}
       {status === "taken" ? (
         <>
-          <DateField label={t("editDose.takenOn")} value={date} onChange={setDate} />
+          <DateField
+            label={t("editDose.takenOn", { context: doseVerb(medicine.form) })}
+            value={date}
+            onChange={setDate}
+          />
           <TimeField
-            label={t("tookIt.when")}
+            label={t("tookIt.when", { context: doseVerb(medicine.form) })}
             value={time}
             onChange={setTime}
             error={problems.time}

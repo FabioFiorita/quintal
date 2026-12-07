@@ -183,6 +183,7 @@ export class VerifyDesktop extends VerifyCli {
         },
       },
       ...browser.commands(readRun),
+      ...browser.pageCommands(readRun),
       open: command("open <path>", 1, ([path]) => {
         if (!path?.startsWith("/")) throw new Error("Open an app path starting with /.");
         return ["eval", `(location.assign(${JSON.stringify(`${scheme}://app${path}`)}), "opened")`];

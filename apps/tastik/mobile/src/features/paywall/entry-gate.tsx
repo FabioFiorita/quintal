@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { entryDecision, firstAnswerPending, useLanguage } from "../../ui/index.ts";
 import { reachedAccount } from "@quintal/onboarding/contracts";
 import { useSavedOnboarding } from "../onboarding/device.ts";
+import { useTastikImport } from "../import/offer.ts";
 import { entry } from "./entry.ts";
 
 type Entry = ReturnType<typeof entry>;
@@ -37,8 +38,10 @@ export function EntryGate({
     enabled: unsubscribed,
   });
   const saved = useSavedOnboarding();
+  const oldLists = useTastikImport({ enabled: ready });
   const checking =
     saved === undefined ||
+    oldLists.checking ||
     (unsubscribed
       ? firstAnswerPending(lists) || firstAnswerPending(invitations)
       : firstAnswerPending(subscription));
@@ -51,6 +54,7 @@ export function EntryGate({
         lists: lists.data,
         invitations: invitations.data,
         reachedAccount: reachedAccount(tastikOnboarding, saved ?? null),
+        importing: oldLists.offer.opens !== null,
       });
   return (
     <KeepEntry decided={decided} label={t("app.title")}>

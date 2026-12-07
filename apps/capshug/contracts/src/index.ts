@@ -1,4 +1,10 @@
-export { appleAppIds, phoneOrigins, phoneSchemes, webCredentialHosts } from "./apps.ts";
+export {
+  appleAppIds,
+  capshugRecoveryPaths,
+  phoneOrigins,
+  phoneSchemes,
+  webCredentialHosts,
+} from "./apps.ts";
 export {
   alertKinds,
   apiErrorSchema,
@@ -14,6 +20,8 @@ export {
   medicineColors,
   medicineErrorCodes,
   medicineForms,
+  doseVerb,
+  doseVerbs,
   medicineSchema,
   medicineInfoSchema,
   catalogMedicinesSchema,
@@ -34,6 +42,7 @@ export {
   stockMovementKinds,
   timeZoneHeader,
   timeZoneSchema,
+  personTimeZoneSchema,
   unitFits,
   unitForForm,
   unitsForForm,
@@ -44,6 +53,7 @@ export {
   type CourseEnd,
   type CreateMedicine,
   type CreatedVia,
+  type PersonTimeZone,
   type DoseSource,
   type DoseStatus,
   type DoseUnit,
@@ -52,6 +62,7 @@ export {
   type MedicineColor,
   type MedicineErrorCode,
   type MedicineForm,
+  type DoseVerb,
   type MedicineInfo,
   type CatalogMedicine,
   type CatalogMedicines,
@@ -142,7 +153,7 @@ export {
   devicePlatforms,
   deviceSchema,
   devicesSchema,
-  doseCategory,
+  doseCategories,
   pushDataSchema,
   pushKinds,
   pushTokenSchema,

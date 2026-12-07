@@ -3,12 +3,22 @@ import { rateLimits } from "@quintal/api/server";
 import { limits, liveSocket, phoneOrigins } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
 import { accountStore, createAuth, socialSignInFromEnv } from "@quintal/auth/server";
-import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
+import { resendEmail } from "@quintal/email";
+import { runReportedJob } from "@quintal/integrations/server";
+import { startServerErrorReporting } from "@quintal/integrations/server/posthog";
+import {
+  createRevenueCat,
+  remindTrialsEnding,
+  subscriptionStore,
+  trialReminderStore,
+} from "@quintal/subscriptions/server";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import {
   resendAccountEmails,
   tastikDesktopSignIn,
+  tastikEmail,
   tastikEmailConfirmed,
+  tastikTrialEnding,
 } from "./features/accounts/email.ts";
 import { importStore } from "./features/imports/store.ts";
 import { listStore } from "./features/lists/store.ts";
@@ -26,6 +36,14 @@ import { assistantStore } from "./features/assistants/store.ts";
 export { ListRoom } from "./features/live/room.ts";
 
 const app = createApp();
+
+function connectRevenueCat(env: Env) {
+  return createRevenueCat({
+    apiKey: env.REVENUECAT_API_KEY,
+    projectId: env.REVENUECAT_PROJECT_ID,
+    entitlementId: env.REVENUECAT_ENTITLEMENT_ID,
+  });
+}
 
 export default {
   fetch(request, env, ctx) {
@@ -45,11 +63,7 @@ export default {
         rooms,
       });
     }
-    const revenueCat = createRevenueCat({
-      apiKey: env.REVENUECAT_API_KEY,
-      projectId: env.REVENUECAT_PROJECT_ID,
-      entitlementId: env.REVENUECAT_ENTITLEMENT_ID,
-    });
+    const revenueCat = connectRevenueCat(env);
     const auth = createAuth({
       issuer: "Tastik",
       database: accountStore(env.DB),
@@ -82,13 +96,32 @@ export default {
       ai: { model: createGeminiModel(env.GEMINI_API_KEY), usage: aiUsageStore(env.DB) },
       assistants: assistantStore(env.DB),
       origin,
+      reporting: startServerErrorReporting(env.POSTHOG_KEY, (work) => ctx.waitUntil(work)),
     });
   },
-  async scheduled(_controller, env) {
-    await removeDeletedFiles({ store: attachmentStore(env.DB), files: r2Files(env.FILES) });
-    await removeExpiredAccess({
-      store: assistantStore(env.DB),
-      now: () => new Date().toISOString(),
-    });
+  async scheduled(controller, env, ctx) {
+    const reporting = startServerErrorReporting(env.POSTHOG_KEY, (work) => ctx.waitUntil(work));
+    const jobs = await Promise.allSettled([
+      runReportedJob(reporting, "deleted-files", () =>
+        removeDeletedFiles({ store: attachmentStore(env.DB), files: r2Files(env.FILES) }),
+      ),
+      runReportedJob(reporting, "expired-access", () =>
+        removeExpiredAccess({
+          store: assistantStore(env.DB),
+          now: () => new Date().toISOString(),
+        }),
+      ),
+      runReportedJob(reporting, "trial-reminders", () =>
+        remindTrialsEnding({
+          store: trialReminderStore(env.DB),
+          revenueCat: connectRevenueCat(env),
+          send: resendEmail({ apiKey: env.RESEND_API_KEY, from: tastikEmail.from }),
+          email: tastikTrialEnding(env.ORIGIN),
+          now: new Date(controller.scheduledTime).toISOString(),
+        }),
+      ),
+    ]);
+    const failed = jobs.find((job) => job.status === "rejected");
+    if (failed) throw failed.reason;
   },
 } satisfies ExportedHandler<Env>;

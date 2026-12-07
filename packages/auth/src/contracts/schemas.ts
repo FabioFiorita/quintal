@@ -5,6 +5,12 @@ export const twoFactorCookieHeader = "two-factor-cookie";
 export const tokenSessionHeader = "token-session";
 export const appOriginHeader = "expo-origin";
 
+export const accountRecoveryPaths = [
+  "/api/auth/sign-out",
+  "/api/auth/revoke-sessions",
+  "/api/auth/delete-user",
+] as const;
+
 export const passwordLength = { min: 8, max: 128 } as const;
 
 export const accountErrorCodes = [

@@ -42,6 +42,7 @@ through `open-url` instead, which only a Mac can check. `click`, `fill`, `upload
 `paste-file` and `drop-file` work as in the [verify-web skill](../verify-web/SKILL.md).
 `download` doesn't work over the debugging port; the desktop tests check that a download
 saves the same bytes.
+`scheme light|dark` and `record <path|stop>` work as in the verify-web skill.
 
 ## Nothing opens a real browser
 

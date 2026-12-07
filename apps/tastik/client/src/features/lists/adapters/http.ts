@@ -28,6 +28,7 @@ import {
   type OAuthAuthorizeRequest,
   type CreateItem,
   type DescribeList,
+  type CreateStarterList,
   type SmartAdd,
   type CreateList,
   type BulkItems,
@@ -226,6 +227,9 @@ export function createTastikClient(
     },
     async describeList(input: DescribeList) {
       return readResponse(await lists.describe.$post({ json: input }), listDetailSchema);
+    },
+    async createStarterList(input: CreateStarterList) {
+      return readResponse(await lists.starter.$post({ json: input }), listDetailSchema);
     },
     async createTag(listId: string, input: CreateTag) {
       return readResponse(await list.tags.$post({ param: { listId }, json: input }), tagSchema);

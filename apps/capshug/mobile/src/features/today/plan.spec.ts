@@ -33,6 +33,7 @@ function day(doses: Dose[], rest: Partial<Today> = {}): Today {
     doses: doses.filter((entry) => entry.dueAt === dueAt),
   }));
   return {
+    remindersStopOn: null,
     date: "2026-12-04",
     timeZone: "UTC",
     groups,

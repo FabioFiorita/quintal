@@ -1,3 +1,4 @@
+import { doseVerb } from "@capshug/contracts";
 import { useState } from "react";
 import { View } from "react-native";
 import { Bubbles, Button, Text, useClock, useLanguage } from "../../ui/index.ts";
@@ -21,7 +22,9 @@ export function DemoPack() {
         <View className="gap-0.5">
           <Text variant="name">{t("onboarding.demoMedicine")}</Text>
           <Text variant="quiet">
-            {t(taken ? "today.takenAt" : "today.dueAt", { time: clock.writeTime(demoTime) })}
+            {taken
+              ? t("today.takenAt", { time: clock.writeTime(demoTime), context: doseVerb() })
+              : t("today.dueAt", { time: clock.writeTime(demoTime) })}
           </Text>
         </View>
         <Bubbles

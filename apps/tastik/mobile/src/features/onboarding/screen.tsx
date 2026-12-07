@@ -6,29 +6,46 @@ import {
   type TastikOnboarding,
 } from "@tastik/client";
 import { useRouter } from "expo-router";
+import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Loading, LoadingWhile, useLanguage, useReportOnce } from "../../ui/index.ts";
+import {
+  Loading,
+  LoadingWhile,
+  TallyDrawing,
+  TextLink,
+  useLanguage,
+  useReportOnce,
+} from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { OnboardingDemo } from "./demo.tsx";
 import { useSavedOnboarding } from "./device.ts";
-import { StarterListPreview } from "./starter-list.tsx";
+import { HowTastikHelps } from "./helps.tsx";
+import { StarterListEditor } from "./starter-list.tsx";
 
 function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
   useReportOnce("paywall", () => complete());
   return null;
 }
 
-function SaveList({ choose }: AccountProps<TastikOnboarding>) {
+function SaveList({ answers, choose }: AccountProps<TastikOnboarding>) {
   const { t } = useLanguage();
   const session = useSession();
+  const router = useRouter();
   const { ready } = useEntry();
   return (
     <LoadingWhile
       waiting={session.data?.account.emailVerified === true && !ready}
       label={t("app.title")}
     >
-      <CreateAccountForm onStart={choose} />
+      <View className="gap-6">
+        <HowTastikHelps answers={answers} />
+        <CreateAccountForm onStart={choose} />
+        <TextLink
+          label={t("onboarding.saveList.invitation")}
+          onPress={() => router.navigate("/sign-in")}
+        />
+      </View>
     </LoadingWhile>
   );
 }
@@ -46,7 +63,8 @@ export function OnboardingScreen() {
       flow={tastikOnboarding}
       copy={onboardingCopy(t)}
       Demo={OnboardingDemo}
-      Reveal={StarterListPreview}
+      Progress={TallyDrawing}
+      Reveal={StarterListEditor}
       Account={SaveList}
       Paywall={OnToPaywall}
       saved={saved}

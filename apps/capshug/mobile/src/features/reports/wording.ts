@@ -1,4 +1,4 @@
-import type { ReportBucket, ReportOutcomes, ReportPeriod } from "@capshug/contracts";
+import type { DoseVerb, ReportBucket, ReportOutcomes, ReportPeriod } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import type { ChartPart } from "../../ui/index.ts";
 
@@ -12,30 +12,48 @@ export const periodLabels = {
 } as const satisfies Record<ReportPeriod, string>;
 
 export const outcomeKinds = [
-  { key: "onTime", label: "reports.onTime", tone: "primary" },
-  { key: "late", label: "reports.late", tone: "running-low" },
-  { key: "missed", label: "reports.missed", tone: "destructive" },
-  { key: "skipped", label: "reports.skipped", tone: "skipped" },
+  { key: "onTime", tone: "primary" },
+  { key: "late", tone: "running-low" },
+  { key: "missed", tone: "destructive" },
+  { key: "skipped", tone: "skipped" },
 ] as const satisfies readonly {
   key: keyof Outcomes;
-  label: string;
   tone: ChartPart["tone"];
 }[];
+
+export function outcomeLabel(t: Translate, key: keyof Outcomes, verb: DoseVerb) {
+  switch (key) {
+    case "onTime":
+      return t("reports.onTime");
+    case "late":
+      return t("reports.late");
+    case "missed":
+      return t("reports.missed", { context: verb });
+    case "skipped":
+      return t("reports.skipped");
+  }
+}
 
 export function outcomeParts(outcomes: Outcomes): ChartPart[] {
   return outcomeKinds.map(({ key, tone }) => ({ value: outcomes[key], tone }));
 }
 
-export function outcomesText(t: Translate, { onTime, late, missed, skipped }: Outcomes) {
-  return t("reports.outcomes", { onTime, late, missed, skipped });
+export function outcomesText(
+  t: Translate,
+  { onTime, late, missed, skipped }: Outcomes,
+  verb: DoseVerb,
+) {
+  return t("reports.outcomes", { onTime, late, missed, skipped, context: verb });
 }
 
 export function dosesText(t: Translate, number: number) {
   return number === 1 ? t("reports.dosesOne") : t("reports.dosesMany", { number });
 }
 
-export function asNeededText(t: Translate, times: number) {
-  return times === 1 ? t("reports.asNeededOne") : t("reports.asNeededMany", { times });
+export function asNeededText(t: Translate, times: number, verb: DoseVerb) {
+  return times === 1
+    ? t("reports.asNeededOne", { context: verb })
+    : t("reports.asNeededMany", { times, context: verb });
 }
 
 function calendarDay(locale: Locale, date: string) {

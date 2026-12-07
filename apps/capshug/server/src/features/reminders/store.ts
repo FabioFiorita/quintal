@@ -1,6 +1,7 @@
 import { and, asc, eq, exists, gt, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
+import { user } from "@quintal/auth/server";
 import { boundParametersPerQuery, chunks } from "../doses/store.ts";
 import { doses } from "../doses/tables.ts";
 import { medicines, pauses, people, stockMovements } from "../medicines/tables.ts";
@@ -15,6 +16,7 @@ const deviceColumns = {
   platform: devices.platform,
   language: devices.language,
   criticalAlertsEnabled: devices.criticalAlertsEnabled,
+  reminderVerbs: devices.reminderVerbs,
   disabledAt: devices.disabledAt,
   createdAt: devices.createdAt,
   updatedAt: devices.updatedAt,
@@ -62,6 +64,7 @@ export function reminderStore(binding: D1Database): ReminderStore {
               platform: device.platform,
               language: device.language,
               criticalAlertsEnabled: device.criticalAlertsEnabled,
+              reminderVerbs: device.reminderVerbs,
               disabledAt: null,
               updatedAt: device.updatedAt,
             },
@@ -118,6 +121,7 @@ export function reminderStore(binding: D1Database): ReminderStore {
           accountId: people.accountId,
           medicineId: medicines.id,
           name: medicines.name,
+          form: medicines.form,
           alert: medicines.alert,
           dueAt: doses.dueAt,
           nextNotifyAt: doses.nextNotifyAt,
@@ -251,6 +255,14 @@ export function reminderStore(binding: D1Database): ReminderStore {
         .from(people)
         .where(and(eq(people.accountId, accountId), eq(people.isSelf, true)));
       return person?.lowStockAlerts;
+    },
+    async planReminderAccount(accountId) {
+      const [account] = await db
+        .select({ createdAt: user.createdAt, timeZone: people.timeZone })
+        .from(user)
+        .innerJoin(people, and(eq(people.accountId, user.id), eq(people.isSelf, true)))
+        .where(eq(user.id, accountId));
+      return account && { createdAt: account.createdAt.toISOString(), timeZone: account.timeZone };
     },
     async setLowStockAlerts(accountId, on) {
       await db

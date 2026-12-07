@@ -10,7 +10,9 @@ import { writeReviewUrl } from "../../store-listing.ts";
 import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
+import { ImportSection } from "../import/screen.tsx";
 import { NameRow } from "../sharing/display-name.tsx";
+import { useDeleteChoices } from "./delete-choices.ts";
 import { useAccountScreenProduct } from "./product.ts";
 
 function useOpenSitePage() {
@@ -46,7 +48,7 @@ function HelpSections() {
 
 export function AccountScreen() {
   const subscription = useManageSubscription();
-  const { devTools, aiChoice } = useIntegrations();
+  const { devTools, importDevTools, aiChoice } = useIntegrations();
   const { t } = useLanguage();
   const router = useRouter();
   return (
@@ -64,18 +66,19 @@ export function AccountScreen() {
             subscription={subscription}
             onSubscribe={() => router.navigate("/subscribe")}
           />
+          <ImportSection />
           <ConnectedAssistants />
           <AiFeaturesRows choice={aiChoice} label={t("account.aiFeatures")} />
         </>
       }
       help={<HelpSections />}
-      footer={devTools ? <devTools.Section /> : null}
-      deleteNotice={subscription.renewal}
-      deleteAlternative={
-        subscription.offerBeforeDeleting && subscription.open
-          ? { label: subscription.words.manage, onPress: subscription.open }
-          : undefined
+      footer={
+        <>
+          {devTools ? <devTools.Section /> : null}
+          {importDevTools ? <importDevTools.Section /> : null}
+        </>
       }
+      {...useDeleteChoices()}
     />
   );
 }

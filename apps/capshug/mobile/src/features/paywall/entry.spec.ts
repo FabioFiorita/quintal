@@ -7,10 +7,15 @@ const active = { active: true, expiresAt: "2027-01-04T10:00:00.000Z" };
 describe("where the phone app opens", () => {
   test("an unconfirmed email opens on Check your email, before onboarding, the paywall or Today", () => {
     for (const facts of [
-      { subscription: lapsed, medicineCount: 0, reachedAccount: false },
-      { subscription: lapsed, medicineCount: 0, reachedAccount: true },
-      { subscription: active, medicineCount: 3, reachedAccount: true },
-      { subscription: undefined, medicineCount: undefined, reachedAccount: false },
+      { subscription: lapsed, medicineCount: 0, reachedAccount: false, importing: false },
+      { subscription: lapsed, medicineCount: 0, reachedAccount: true, importing: false },
+      { subscription: active, medicineCount: 3, reachedAccount: true, importing: false },
+      {
+        subscription: undefined,
+        medicineCount: undefined,
+        reachedAccount: false,
+        importing: false,
+      },
     ]) {
       expect(entry({ signedIn: true, verified: false, ...facts })).toEqual({
         signsIn: false,
@@ -20,6 +25,7 @@ describe("where the phone app opens", () => {
         newcomer: false,
         welcomes: false,
         reads: false,
+        imports: false,
         firstScreen: "/verify-email",
       });
     }
@@ -33,6 +39,7 @@ describe("where the phone app opens", () => {
         subscription: undefined,
         medicineCount: undefined,
         reachedAccount: true,
+        importing: false,
       }),
     ).toEqual({
       signsIn: true,
@@ -42,13 +49,14 @@ describe("where the phone app opens", () => {
       newcomer: false,
       welcomes: true,
       reads: false,
+      imports: false,
       firstScreen: "/onboarding",
     });
   });
 
   test("SUB-1: a brand-new account without a subscription picks the first run up only where this device left it at the account step, else opens the paywall", () => {
     const first = { signedIn: true, verified: true, subscription: lapsed, medicineCount: 0 };
-    expect(entry({ ...first, reachedAccount: true })).toEqual({
+    expect(entry({ ...first, reachedAccount: true, importing: false })).toEqual({
       signsIn: false,
       confirmsEmail: false,
       ready: true,
@@ -56,9 +64,12 @@ describe("where the phone app opens", () => {
       newcomer: true,
       welcomes: true,
       reads: false,
+      imports: false,
       firstScreen: "/onboarding",
     });
-    expect(entry({ ...first, reachedAccount: false }).firstScreen).toBe("/subscribe");
+    expect(entry({ ...first, reachedAccount: false, importing: false }).firstScreen).toBe(
+      "/subscribe",
+    );
   });
 
   test("SUB-12: a lapsed subscriber with medicines keeps reading Today", () => {
@@ -69,6 +80,7 @@ describe("where the phone app opens", () => {
         subscription: lapsed,
         medicineCount: 3,
         reachedAccount: true,
+        importing: false,
       }),
     ).toEqual({
       signsIn: false,
@@ -78,6 +90,7 @@ describe("where the phone app opens", () => {
       newcomer: false,
       welcomes: false,
       reads: true,
+      imports: false,
       firstScreen: "/",
     });
   });
@@ -90,6 +103,7 @@ describe("where the phone app opens", () => {
         subscription: active,
         medicineCount: undefined,
         reachedAccount: true,
+        importing: false,
       }),
     ).toEqual({
       signsIn: false,
@@ -99,6 +113,7 @@ describe("where the phone app opens", () => {
       newcomer: false,
       welcomes: false,
       reads: true,
+      imports: false,
       firstScreen: "/",
     });
   });
@@ -111,6 +126,7 @@ describe("where the phone app opens", () => {
         subscription: undefined,
         medicineCount: 0,
         reachedAccount: true,
+        importing: false,
       }),
     ).toEqual({
       signsIn: false,
@@ -120,7 +136,39 @@ describe("where the phone app opens", () => {
       newcomer: false,
       welcomes: false,
       reads: true,
+      imports: false,
       firstScreen: "/",
     });
+  });
+
+  test("IMP-1: an account with old medicines on this phone opens on the import right after sign-in, before the rest of onboarding or the paywall", () => {
+    for (const facts of [
+      { subscription: lapsed, medicineCount: 0, reachedAccount: true },
+      { subscription: lapsed, medicineCount: 4, reachedAccount: false },
+      { subscription: active, medicineCount: 0, reachedAccount: true },
+    ]) {
+      expect(entry({ signedIn: true, verified: true, importing: true, ...facts })).toEqual({
+        signsIn: false,
+        confirmsEmail: false,
+        ready: true,
+        imports: true,
+        lapsed: false,
+        newcomer: false,
+        welcomes: false,
+        reads: false,
+        firstScreen: "/import",
+      });
+    }
+  });
+
+  test("IMP-1: the import never opens before sign-in or before the email is confirmed", () => {
+    const facts = {
+      subscription: undefined,
+      medicineCount: undefined,
+      reachedAccount: false,
+      importing: true,
+    };
+    expect(entry({ signedIn: false, verified: false, ...facts }).firstScreen).toBe("/onboarding");
+    expect(entry({ signedIn: true, verified: false, ...facts }).firstScreen).toBe("/verify-email");
   });
 });

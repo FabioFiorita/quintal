@@ -8,4 +8,14 @@ export default defineConfig({
     outputFormat: "ts",
     keySeparator: false,
   },
+  plugins: [
+    {
+      name: "take-is-the-base-wording",
+      onEnd: (keys) => {
+        for (const [id, { key, contextBaseKey }] of keys) {
+          if (contextBaseKey !== undefined && key === `${contextBaseKey}_take`) keys.delete(id);
+        }
+      },
+    },
+  ],
 });

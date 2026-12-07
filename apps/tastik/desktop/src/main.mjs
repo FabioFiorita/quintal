@@ -1,12 +1,14 @@
 import { appendFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { app, BrowserWindow, ipcMain, protocol, safeStorage, session, shell } from "electron";
+import { app, BrowserWindow, ipcMain, net, protocol, safeStorage, session, shell } from "electron";
+import electronUpdater from "electron-updater";
 import { rendererFile } from "./files.mjs";
 import { linkedPath, linkedPathIn } from "./links.mjs";
-import { server } from "./server.mjs";
 import { desktopSession, isToken } from "./session.mjs";
 import { desktopSignIn, isSignInLink, isSignInProvider } from "./sign-in.mjs";
+import { releases, server } from "./settings.mjs";
 import { titleBarArgument, titleBarFor } from "./title-bar.mjs";
+import { appUpdates, channelFile, versionArgument } from "./updates.mjs";
 
 const signInArgument = "--tastik-sign-in-in-browser";
 
@@ -51,6 +53,16 @@ async function serve(request) {
   } catch {
     return new Response(null, { status: 404 });
   }
+}
+
+function releaseFeed() {
+  const channel = channelFile(process.platform, process.arch);
+  if (releases === null || channel === undefined) return undefined;
+  if (!releases.platforms.includes(process.platform)) return undefined;
+  const updater = electronUpdater.autoUpdater;
+  if (!updater.isUpdaterActive()) return undefined;
+  updater.autoDownload = false;
+  return { updater, releases: releases.list, channel };
 }
 
 const primary = app.requestSingleInstanceLock();
@@ -146,6 +158,15 @@ void app
     ipcMain.handle("sign-in:cancel", (event) => {
       if (fromApp(event)) signIn?.cancel();
     });
+    const updates = appUpdates({
+      feed: releaseFeed(),
+      running: app.getVersion(),
+      fetch: (url, init) => net.fetch(url, init),
+      receive: (state) => window?.webContents.send("updates:state", state),
+    });
+    ipcMain.handle("updates:read", (event) => (fromApp(event) ? updates.read() : null));
+    ipcMain.handle("updates:check", (event) => (fromApp(event) ? updates.check() : undefined));
+    ipcMain.handle("updates:install", (event) => (fromApp(event) ? updates.install() : undefined));
     /**
      * @param {string} permission
      * @param {string} origin
@@ -179,6 +200,7 @@ void app
         additionalArguments: [
           `${titleBarArgument}${titleBar.titleBar}`,
           ...(signIn ? [signInArgument] : []),
+          `${versionArgument}${app.getVersion()}`,
         ],
       },
     });
