@@ -1,4 +1,4 @@
-import type { DoseUnit, MedicineForm, ScheduleView } from "../medicines/domain.ts";
+import type { DoseUnit, DoseVerb, MedicineForm, ScheduleView } from "../medicines/domain.ts";
 import { a4, pdfBytes, textWidth, wrapText, type PdfFont, type PdfMark } from "./pdf.pure.ts";
 import type { Report, ReportMedicine, ReportPeriod } from "./report.pure.ts";
 
@@ -68,13 +68,19 @@ const blankValues = {
   first: "",
 };
 
-type ReportPdfValues = Record<keyof typeof blankValues, string | number>;
+type ReportPdfValues = Record<keyof typeof blankValues, string | number> & {
+  context?: DoseVerb;
+};
+
+export type VerbOf = (...forms: readonly MedicineForm[]) => DoseVerb;
 
 export type TranslateReportPdf = (key: ReportPdfWording, values: ReportPdfValues) => string;
 
 interface Wording {
   t: (key: ReportPdfWording, values?: Partial<ReportPdfValues>) => string;
   language: ReportLanguage;
+  verbOf: VerbOf;
+  verb: DoseVerb;
 }
 
 const dateFormats: Record<ReportLanguage, Intl.DateTimeFormatOptions> = {
@@ -270,14 +276,14 @@ const detailSize = 8.5;
 const detailLeading = 11;
 const rowPadding = 8;
 
-function tableHeader(layout: Layout, { t }: Wording) {
+function tableHeader(layout: Layout, { t, verb }: Wording) {
   const [name, ...numbers] = [
     t("reportPdf.medicine"),
     t("reportPdf.onTime"),
     t("reportPdf.late"),
-    t("reportPdf.missed"),
+    t("reportPdf.missed", { context: verb }),
     t("reportPdf.skipped"),
-    t("reportPdf.share"),
+    t("reportPdf.share", { context: verb }),
   ] as const;
   const rights = columnRights();
   const cells = [
@@ -302,14 +308,21 @@ function tableHeader(layout: Layout, { t }: Wording) {
 }
 
 function medicineRow(layout: Layout, wording: Wording, medicine: ReportMedicine) {
-  const { t } = wording;
+  const { t, verbOf } = wording;
   const title = medicine.strength ? `${medicine.name} ${medicine.strength}` : medicine.name;
   const names = wrapText(title, nameWidth, nameSize, "bold");
   const details = [
     ...medicine.schedules.map((schedule) => scheduleWords(wording, schedule, medicine)),
-    ...(medicine.asNeeded === 1 ? [t("reportPdf.takenAsNeededOne")] : []),
+    ...(medicine.asNeeded === 1
+      ? [t("reportPdf.takenAsNeededOne", { context: verbOf(medicine.form) })]
+      : []),
     ...(medicine.asNeeded > 1
-      ? [t("reportPdf.takenAsNeededMany", { times: medicine.asNeeded })]
+      ? [
+          t("reportPdf.takenAsNeededMany", {
+            times: medicine.asNeeded,
+            context: verbOf(medicine.form),
+          }),
+        ]
       : []),
     ...(medicine.archived ? [t("reportPdf.archived")] : []),
   ].flatMap((detail) => wrapText(detail, detailWidth, detailSize, "regular"));
@@ -345,23 +358,26 @@ export interface ReportPdf {
   bytes: Uint8Array<ArrayBuffer>;
 }
 
-function onTimeLine({ t }: Wording, { onTimePercent, onTime, total }: Report["outcomes"]) {
+function onTimeLine({ t, verb }: Wording, { onTimePercent, onTime, total }: Report["outcomes"]) {
   if (onTimePercent === null) return t("reportPdf.noDoses");
   return total === 1
-    ? t("reportPdf.onTimeOne", { percent: onTimePercent, onTime })
-    : t("reportPdf.onTimeMany", { percent: onTimePercent, onTime, total });
+    ? t("reportPdf.onTimeOne", { percent: onTimePercent, onTime, context: verb })
+    : t("reportPdf.onTimeMany", { percent: onTimePercent, onTime, total, context: verb });
 }
 
 export function reportPdf(
   report: Report,
   language: ReportLanguage,
   translate: TranslateReportPdf,
+  verbOf: VerbOf,
 ): ReportPdf {
   const wording: Wording = {
     t: (key, values = {}) => translate(key, { ...blankValues, ...values }),
     language,
+    verbOf,
+    verb: verbOf(...report.byMedicine.filter(({ total }) => total > 0).map(({ form }) => form)),
   };
-  const { t } = wording;
+  const { t, verb } = wording;
   const title = t("reportPdf.title");
   const layout = new Layout();
   const { outcomes } = report;
@@ -381,9 +397,18 @@ export function reportPdf(
   layout.down(14);
   layout.line(13, "bold", t("reportPdf.summary"), ink, 18);
   layout.line(11, "regular", onTimeLine(wording, outcomes), ink, 18);
-  const counts = (["onTime", "late", "missed", "skipped"] as const)
-    .map((key) => `${t(`reportPdf.${key}`)} ${outcomes[key]}`)
-    .concat(outcomes.asNeeded > 0 ? [`${t("reportPdf.asNeeded")} ${outcomes.asNeeded}`] : []);
+  const counts = [
+    `${t("reportPdf.onTime")} ${outcomes.onTime}`,
+    `${t("reportPdf.late")} ${outcomes.late}`,
+    `${t("reportPdf.missed", { context: verb })} ${outcomes.missed}`,
+    `${t("reportPdf.skipped")} ${outcomes.skipped}`,
+  ].concat(
+    outcomes.asNeeded > 0
+      ? [
+          `${t("reportPdf.asNeeded", { context: verbOf(...report.byMedicine.filter(({ asNeeded }) => asNeeded > 0).map(({ form }) => form)) })} ${outcomes.asNeeded}`,
+        ]
+      : [],
+  );
   layout.line(10, "regular", counts.join(" · "), softInk, 16);
   layout.down(14);
   layout.line(13, "bold", t("reportPdf.byMedicine"), ink, 18);

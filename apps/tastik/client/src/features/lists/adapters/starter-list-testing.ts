@@ -1,5 +1,15 @@
 import type { CreateStarterList } from "@tastik/contracts";
+import { translator } from "@tastik/i18n";
 import { beforeEach, describe, expect, test } from "vitest";
+import { starterListWords } from "../../onboarding/copy.ts";
+import { starterList, starterLists, type StarterListName } from "../../onboarding/flow.ts";
+import {
+  draftFromAnswers,
+  draftToSave,
+  itemAdded,
+  itemRemoved,
+  itemRenamed,
+} from "../../onboarding/starter-list-draft.ts";
 import type { TastikClient } from "../../../client.ts";
 import type { TastikClientSources } from "./local.ts";
 import { rejectsWith, testLimits } from "./testing.ts";
@@ -118,6 +128,25 @@ export function testStarterList(
       expect(await phone.listLists()).toEqual([]);
       expect((await phone.createStarterList(groceries(phone))).itemCount).toBe(3);
     });
+
+    test.each(Object.keys(starterLists) as StarterListName[])(
+      "the first run's %s list, with an item renamed, one removed and one added, is one the account makes",
+      async (name) => {
+        let draft = draftFromAnswers(
+          starterList({ lists_most: [name], shares_with: ["just_me"] }),
+          starterListWords(translator("en")),
+          phone.newId(),
+        );
+        const [first, second] = draft.items;
+        draft = itemRemoved(itemRenamed(draft, first!.key, "Renamed"), second!.key);
+        draft = itemAdded(draft);
+        draft = itemRenamed(draft, draft.items.at(-1)!.key, "Added");
+        const request = draftToSave(draft)!;
+        const list = await phone.createStarterList(request);
+        expect(list.kind).toBe(starterLists[name].kind);
+        expect(list.items.map((item) => item.name)).toEqual(request.items.map((item) => item.name));
+      },
+    );
 
     test("a starter list deleted after it was made isn't made again", async () => {
       const list = await phone.createStarterList(groceries(phone));

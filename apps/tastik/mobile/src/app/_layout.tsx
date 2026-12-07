@@ -49,6 +49,7 @@ const { client, keepsData } = startClient();
 
 const queryClient = createTastikQueryClient(client);
 forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);
+forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.starterList);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 
 function Navigator() {

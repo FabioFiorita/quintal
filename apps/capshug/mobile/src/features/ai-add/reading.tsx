@@ -1,5 +1,5 @@
 import { useDraftMedicines, useNewId } from "@capshug/client";
-import type { DraftMedicines } from "@capshug/contracts";
+import type { CreatedVia, DraftMedicines } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, Text, useLanguage, useToday } from "../../ui/index.ts";
@@ -15,18 +15,20 @@ export function useDraftReading() {
   const draftMedicines = useDraftMedicines();
   const { setReview } = useAddMedicineFlow();
   const [notice, setNotice] = useState<string>();
+  const [lastVia, setLastVia] = useState<CreatedVia>("text");
   const problem =
     draftMedicines.error === null ? null : readingProblem(t, locale, draftMedicines.error);
 
-  function read(input: DraftMedicines) {
+  function read(input: DraftMedicines, via: CreatedVia) {
     setNotice(undefined);
+    setLastVia(via);
     draftMedicines.mutate(input, {
       onSuccess: ({ drafts }) => {
         if (drafts.length === 0) {
           setNotice(t("aiAdd.nothingFound"));
           return;
         }
-        setReview(startReview(drafts, "photo" in input ? "photo" : "text", newId, today, locale));
+        setReview(startReview(drafts, via, newId, today, locale));
         router.navigate("/medicines/add/review");
       },
     });
@@ -45,7 +47,7 @@ export function useDraftReading() {
     setNotice,
     problem,
     reading: draftMedicines.isPending,
-    retry: last === undefined ? undefined : () => read(last),
+    retry: last === undefined ? undefined : () => read(last, lastVia),
   };
 }
 

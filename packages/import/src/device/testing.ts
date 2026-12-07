@@ -155,6 +155,7 @@ export function phoneContainer() {
     root,
     documents: join(root, "Documents"),
     applicationSupport: join(root, "Library", "Application Support"),
+    appGroup: (group: string) => join(root, "AppGroups", group, "Library", "Application Support"),
     cache: join(root, "Library", "Caches"),
     remove: () => rmSync(root, { recursive: true, force: true }),
     snapshot(folder: string): Record<string, string> {
@@ -219,6 +220,12 @@ export function fileSystemOnDisk(root: () => string) {
     },
     get cache() {
       return new Directory(root(), "Library", "Caches");
+    },
+    get appleSharedContainers(): Record<string, Directory> {
+      return new Proxy(
+        {},
+        { get: (_, group) => new Directory(root(), "AppGroups", String(group)) },
+      );
     },
   };
   return { File, Directory, Paths };

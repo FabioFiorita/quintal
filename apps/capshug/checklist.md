@@ -132,6 +132,13 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Surfaces: ios, server
 - Check: server: an expired entitlement → reads succeed, changes return 402, the reminder job keeps sending dose reminders and follow-ups for active medicines and none for paused, archived or finished ones, and no "reminders stopped" notification goes out.
 
+### SUB-13 A reminder before the free week ends
+
+- Does: Two days before the free week ends, one email in the account's language says the day it ends and that the plan starts then (the account's local date, no clock time), and that the subscription is managed in Settings on the iPhone or iPad. It never asks anyone to cancel. A cancelled, converted or ended trial gets nothing, and nobody gets it twice.
+- Surfaces: server
+- Check: server: the shared trial-reminder suite against local D1 with the minute schedule → one email in English or Portuguese for a renewing trial ending within two days, none for cancelled, converted, ended or trial-less subscriptions, none twice across repeated or overlapping runs, and a failed send or RevenueCat outage retried on the next run.
+  - Integration: a sandbox trial on the iPhone → the email arrives two days before it ends, including at a Hide My Email address.
+
 ## Adding a medicine (AI-first)
 
 ### ADD-1 Add from a photo of the box or prescription
@@ -526,7 +533,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### REM-17 Clear what the old app left scheduled
 
-- Does: On first launch after the update, remove the local notifications and AlarmKit alarms that the old app scheduled up to 30 days ahead, so they don't ring next to the server's reminders. Whether they survive an app update is unverified.
+- Does: After the import, remove the local notifications the old app scheduled up to 30 days ahead, so they don't ring next to the server's reminders; AlarmKit alarms wait for native code. Whether they survive an app update is unverified.
 - Surfaces: ios
 - Check: iOS simulator: install a build of the old app with an Alarm medicine due in 10 minutes, update to Capshug → only the server's reminder or Capshug's alarm arrives, and the debug list of pending local notifications is empty.
 
@@ -903,7 +910,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### IMP-1 The update leaves the old data alone
 
-- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails.
+- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People whose 4.x medicines are still on the device, never moved by 5.x, wait for the App Group import.
 - Surfaces: ios
 - Check: iOS simulator: install a build of the old app, add a medicine, install Capshug over it → the old database file is still in the app's folder.
 
@@ -965,6 +972,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Does: Its own integration, with a local version.
 - Surfaces: ios, server
 - Check: phone: trigger the debug crash → the local adapter records it.
+- Check: server: a request or a scheduled job (the dose and reminder job every minute, the daily catalog sync) that fails → the local adapter records it with the route pattern or job name, and the PostHog adapter sends no account, address or request detail.
 
 ### PLT-10 Release builds refuse local adapters
 

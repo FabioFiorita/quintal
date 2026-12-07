@@ -19,9 +19,15 @@ export interface StoredSubscription extends Entitlement {
   checkedAt: string;
 }
 
+export interface Reader {
+  locale: string;
+  timeZone: string | null;
+}
+
 export interface SubscriptionStore {
   get(accountId: string): Promise<StoredSubscription | null>;
   save(accountId: string, subscription: StoredSubscription): Promise<void>;
+  rememberReader(accountId: string, reader: Reader): Promise<void>;
 }
 
 export interface StoreSubscription {
@@ -32,6 +38,7 @@ export interface StoreSubscription {
   trialing: boolean;
   managementUrl: string | null;
   productId: string | null;
+  periodEndsAt: string | null;
 }
 
 export interface RevenueCat {

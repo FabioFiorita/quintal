@@ -1,10 +1,14 @@
 import { nextPlanAt } from "../medicines/domain.ts";
+import { reportJobError, type ServerErrorReporting } from "@quintal/integrations/server";
 import { planAhead, type DosesContext } from "./domain.ts";
 
 export const missedDosesPerRun = 500;
 export const peoplePerRun = 20;
+export const doseJobName = "doses";
 
-export type DoseJobContext = Pick<DosesContext, "store" | "doses">;
+export type DoseJobContext = Pick<DosesContext, "store" | "doses"> & {
+  reporting: ServerErrorReporting;
+};
 
 export async function runDoseJob(context: DoseJobContext, now: string) {
   await context.doses.recordMissed(now, { limit: missedDosesPerRun });
@@ -17,7 +21,7 @@ export async function runDoseJob(context: DoseJobContext, now: string) {
     try {
       await planAhead(context, accountId, now);
     } catch (error) {
-      console.error("Couldn't plan an account's doses ahead", accountId, error);
+      reportJobError(context.reporting, doseJobName, error);
     }
   }
 }

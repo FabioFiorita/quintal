@@ -15,6 +15,7 @@ const phone = vi.hoisted(() => ({
   answer: "granted",
   projectId: "capshug-project" as string | null,
   shown: [] as Shown[],
+  scheduled: [] as string[],
   categories: new Map<string, unknown[]>(),
   channels: new Map<string, unknown>(),
   tasks: new Map<string, (body: { data: unknown }) => Promise<unknown>>(),
@@ -77,6 +78,9 @@ vi.mock("expo-notifications", () => ({
   },
   getPresentedNotificationsAsync: async () =>
     phone.shown.map(({ identifier, data }) => notification(identifier, data)),
+  cancelAllScheduledNotificationsAsync: async () => {
+    phone.scheduled = [];
+  },
   dismissNotificationAsync: async (identifier: string) => {
     phone.shown = phone.shown.filter((shown) => shown.identifier !== identifier);
   },
@@ -145,6 +149,7 @@ describe("expo notifications", () => {
       answer: "granted",
       projectId: "capshug-project",
       shown: [],
+      scheduled: [],
       registeredTasks: [],
       onResponse: [],
       onReceived: [],
@@ -170,25 +175,36 @@ describe("expo notifications", () => {
       silentPush: (data) =>
         runBackgroundTask({ notification: null, data: { dataString: JSON.stringify(data) } }),
       delivered: () => phone.shown.map(({ data }) => data),
-      categories: () =>
-        ((phone.categories.get("dose") ?? []) as { identifier: string; buttonTitle: string }[]).map(
-          ({ identifier, buttonTitle }) => ({ id: identifier, label: buttonTitle }),
-        ),
+      categories: (category) =>
+        (
+          (phone.categories.get(category) ?? []) as { identifier: string; buttonTitle: string }[]
+        ).map(({ identifier, buttonTitle }) => ({ id: identifier, label: buttonTitle })),
       settingsOpened: () => phone.settingsOpened,
+      leftByOldApp(ids) {
+        phone.scheduled.push(...ids);
+      },
+      scheduled: () => [...phone.scheduled],
     };
   });
 
   test("the reminder's buttons act from the lock screen without opening the app", async () => {
     await createExpoNotifications({ storage: memoryStorage(), newId }).registerCategories({
       channel: "Reminders",
-      take: "Mark as taken",
+      take: {
+        take: "Mark as taken",
+        use: "Mark as used",
+        apply: "Mark as applied",
+        inject: "Mark as injected",
+      },
       snooze: { 5: "Snooze 5 min", 15: "Snooze 15 min" },
     });
-    expect(phone.categories.get("dose")).toEqual(
-      ["take", "snooze-5", "snooze-15"].map((identifier) =>
-        expect.objectContaining({ identifier, options: { opensAppToForeground: false } }),
-      ),
-    );
+    for (const category of ["dose", "dose_use", "dose_apply", "dose_inject"]) {
+      expect(phone.categories.get(category)).toEqual(
+        ["take", "snooze-5", "snooze-15"].map((identifier) =>
+          expect.objectContaining({ identifier, options: { opensAppToForeground: false } }),
+        ),
+      );
+    }
     expect(phone.channels).toEqual(new Map());
   });
 
@@ -196,7 +212,12 @@ describe("expo notifications", () => {
     phone.os = "android";
     await createExpoNotifications({ storage: memoryStorage(), newId }).registerCategories({
       channel: "Lembretes",
-      take: "Marcar como tomado",
+      take: {
+        take: "Marcar como tomado",
+        use: "Marcar como usado",
+        apply: "Marcar como aplicado",
+        inject: "Marcar como aplicado",
+      },
       snooze: { 5: "Adiar 5 min", 15: "Adiar 15 min" },
     });
     expect(phone.channels.get("default")).toEqual({ name: "Lembretes", importance: 4 });

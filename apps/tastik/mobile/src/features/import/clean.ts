@@ -1,4 +1,9 @@
-import { nearestPaletteColor, packedRgba, type ImportReport } from "@quintal/import/client";
+import {
+  cutBetweenCharacters,
+  nearestPaletteColor,
+  packedRgba,
+  type ImportReport,
+} from "@quintal/import/client";
 import type { OldRow } from "@quintal/import/device";
 import {
   itemKinds,
@@ -60,6 +65,7 @@ const text = (value: OldRow[string] | undefined) => (typeof value === "string" ?
 const number = (value: OldRow[string] | undefined) => (typeof value === "number" ? value : null);
 const flag = (value: OldRow[string] | undefined) => value === 1;
 const toThousandths = (value: number) => Math.round(value * 1000) / 1000;
+const smallestStep = 0.001;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
@@ -88,7 +94,8 @@ export function cleanOldTastik(
   function name(value: string | null, fallback: string) {
     const spaced = (value ?? "").trim().replace(/\s+/g, " ");
     if (spaced === "") return change(fallback);
-    if (spaced.length > limits.nameLength) return change(spaced.slice(0, limits.nameLength).trim());
+    if (spaced.length > limits.nameLength)
+      return change(cutBetweenCharacters(spaced, limits.nameLength).trim());
     return spaced;
   }
 
@@ -108,7 +115,8 @@ export function cleanOldTastik(
         kept = change(kept === "" ? link : `${kept}\n${link}`);
       }
     }
-    if (kept.length > limits.notesLength) kept = change(kept.slice(0, limits.notesLength));
+    if (kept.length > limits.notesLength)
+      kept = change(cutBetweenCharacters(kept, limits.notesLength));
     return { url: validLink, notes: kept };
   }
 
@@ -129,7 +137,7 @@ export function cleanOldTastik(
       change(null);
       continue;
     }
-    const tagName = spaced.slice(0, limits.nameLength).trim();
+    const tagName = cutBetweenCharacters(spaced, limits.nameLength).trim();
     if (tagName !== spaced) change(null);
     const same = tags.names.find(
       (known) => known.toLocaleLowerCase() === tagName.toLocaleLowerCase(),
@@ -178,7 +186,14 @@ export function cleanOldTastik(
       const count = clamp(toThousandths(value), -limits.count, limits.count);
       if (count !== toThousandths(value)) change(null);
       const raw = number(item.step) ?? 1;
-      const step = raw <= 0 ? change(1) : raw > limits.step ? change(limits.step) : raw;
+      const step =
+        raw <= 0
+          ? change(1)
+          : toThousandths(raw) <= 0
+            ? change(smallestStep)
+            : raw > limits.step
+              ? change(limits.step)
+              : raw;
       return { ...base, kind, done, count, step };
     }
     if (kind === "calculator") {

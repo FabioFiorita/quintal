@@ -27,9 +27,11 @@
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/email": "workspace:*",
+    "@quintal/integrations": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
+    "posthog-node": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

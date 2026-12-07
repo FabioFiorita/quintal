@@ -76,6 +76,7 @@ export function developmentIntegrations(): Omit<
   | "purchases"
   | "files"
   | "onboarding"
+  | "starterList"
   | "aiChoice"
   | "reviewPrompt"
   | "nativeSignIn"

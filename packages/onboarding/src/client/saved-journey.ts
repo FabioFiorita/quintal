@@ -10,7 +10,7 @@ export function useSavedJourney(device: OnboardingOnDevice): SavedJourney | null
 export function forgetJourneyOnSignOut(
   queryClient: QueryClient,
   sessionKey: QueryKey,
-  device: OnboardingOnDevice,
+  device: Pick<OnboardingOnDevice, "forget">,
 ) {
   const session = hashKey(sessionKey);
   let signedIn = queryClient.getQueryData(sessionKey) != null;
