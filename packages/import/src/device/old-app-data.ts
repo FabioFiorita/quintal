@@ -4,6 +4,7 @@ export type OldRow = Readonly<Record<string, OldValue>>;
 
 export interface OldDatabaseFile {
   readonly name: string;
+  readonly group?: string;
   readonly tables: Readonly<Record<string, readonly string[]>>;
 }
 

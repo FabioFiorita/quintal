@@ -6,14 +6,21 @@ import { createPhoneOldAppData } from "@quintal/import/device/mobile";
 import { phoneContainer, writeOldDatabase } from "@quintal/import/device/testing";
 import { normalizeV4Import, v4ImportPayloadSchema } from "@tastik/contracts";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import appGroup from "../../../app-group.json" with { type: "json" };
 import {
   findOldTastik,
+  oldTastik3Store,
   oldTastikDatabase,
   oldTastikSyncFile,
   type FoundOldTastik,
 } from "./find.ts";
-import { edgeTastikPhone, oldTastikPhones } from "./fixtures.ts";
-import { oldTastikFunctions, tastik400Schema, tastik400SyncSchema } from "./testing.ts";
+import { edgeTastikPhone, oldTastikPhones, tastik3StillOnDevice } from "./fixtures.ts";
+import {
+  oldTastikFunctions,
+  tastik3StoreSchema,
+  tastik400Schema,
+  tastik400SyncSchema,
+} from "./testing.ts";
 
 const phone = vi.hoisted(() => ({ root: "", settings: null as Record<string, unknown> | null }));
 
@@ -34,6 +41,7 @@ afterEach(() => {
 const schemas: Record<string, string> = {
   [oldTastikDatabase]: tastik400Schema,
   [oldTastikSyncFile]: tastik400SyncSchema,
+  [oldTastik3Store]: tastik3StoreSchema,
 };
 
 let copies = 0;
@@ -51,7 +59,9 @@ function iPhoneWith(fixture: OldAppFixture): OldAppData {
       continue;
     }
     const database = { name, schema: schemas[name]!, tables };
-    writeOldDatabase(container.applicationSupport, database, {
+    const folder =
+      name === oldTastik3Store ? container.appGroup(appGroup.id) : container.applicationSupport;
+    writeOldDatabase(folder, database, {
       functions: oldTastikFunctions,
     }).abandon();
   }
@@ -186,6 +196,13 @@ describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phone
   test("waits when the person skipped 4.0.0's move of their 3.x lists, which are elsewhere", async () => {
     const found = await findOldTastik(phoneWith(oldTastikPhones.skippedMove), options);
     expect(found).toMatchObject({ kind: "waiting", stores: "current-and-older" });
+  });
+
+  test("waits when 3.x lists are still on the device and 4.0.0 never moved them, as after 4.1.0 or a restore", async () => {
+    const found = await findOldTastik(phoneWith(tastik3StillOnDevice), options);
+    expect(found).toMatchObject({ kind: "waiting", stores: "current-and-older" });
+    const without = { ...tastik3StillOnDevice, files: oldTastikPhones.everyday.files };
+    expect(await findOldTastik(phoneWith(without), options)).toMatchObject({ kind: "ready" });
   });
 
   test("waits when the old app's flags can't be read, rather than guessing", async () => {

@@ -65,6 +65,10 @@ export const tastik400SyncSchema = `
   ) STRICT;
 `;
 
+export const tastik3StoreSchema = `
+  CREATE TABLE "ZTASK" ("Z_PK" INTEGER PRIMARY KEY, "ZTITLE" VARCHAR);
+`;
+
 export const oldTastikFunctions = {
   uuid: () => "00000000-0000-4000-8000-000000000000",
   sqlitedata_icloud_didUpdate: () => 0,

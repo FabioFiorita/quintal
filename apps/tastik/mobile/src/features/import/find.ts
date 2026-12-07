@@ -6,12 +6,15 @@ import {
 } from "@quintal/import/client";
 import type { OldAppData, OldDatabaseFile } from "@quintal/import/device";
 import type { V4ImportPayload } from "@tastik/contracts";
+import appGroup from "../../../app-group.json" with { type: "json" };
 import { cleanOldTastik, type OldTastikSummary } from "./clean.ts";
 
 export const oldTastikDatabase = "SQLiteData.db";
 
 export const oldTastikSyncFile =
   ".SQLiteData.metadata-iCloud.FabioFiorita.TastikCloudContainer.sqlite";
+
+export const oldTastik3Store = "default.store";
 
 const ownOwner = "__defaultOwner__";
 
@@ -55,6 +58,7 @@ export const oldTastikFiles: readonly OldDatabaseFile[] = [
     name: oldTastikSyncFile,
     tables: { sqlitedata_icloud_metadata: ["recordType", "recordPrimaryKey", "ownerName"] },
   },
+  { name: oldTastik3Store, group: appGroup.id, tables: {} },
 ];
 
 export const oldTastikFlags: OldMoveFlags = {
@@ -85,7 +89,11 @@ export async function findOldTastik(
     },
     options,
   );
-  const stores = oldStores(await data.settings(Object.values(oldTastikFlags)), oldTastikFlags);
+  const stores = oldStores(
+    await data.settings(Object.values(oldTastikFlags)),
+    oldTastikFlags,
+    files[oldTastik3Store] != null,
+  );
   if (!canImportNow(stores)) return { kind: "waiting", stores, summary };
   if (summary.lists === 0 && report.leftBehind === 0) return { kind: "none" };
   return { kind: "ready", payload, summary, report };

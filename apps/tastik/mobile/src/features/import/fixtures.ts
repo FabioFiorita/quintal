@@ -1,6 +1,6 @@
 import type { OldAppFixture } from "@quintal/import/device/local";
 import type { OldRow } from "@quintal/import/device";
-import { oldTastikDatabase, oldTastikFlags, oldTastikSyncFile } from "./find.ts";
+import { oldTastik3Store, oldTastikDatabase, oldTastikFlags, oldTastikSyncFile } from "./find.ts";
 
 const june = (day: number, hour = 10) => Date.UTC(2026, 5, day, hour);
 
@@ -162,4 +162,13 @@ export type OldTastikPhone = keyof typeof oldTastikPhones;
 export const edgeTastikPhone: OldAppFixture = {
   files: { [oldTastikDatabase]: edgeLists },
   settings: settled,
+};
+
+export const tastik3StillOnDevice: OldAppFixture = {
+  files: {
+    [oldTastikDatabase]: everydayLists,
+    [oldTastikSyncFile]: everydaySync,
+    [oldTastik3Store]: { ZTASK: [{ Z_PK: 1, ZTITLE: "Groceries" }] },
+  },
+  settings: { [oldTastikFlags.moved]: false },
 };
