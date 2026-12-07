@@ -222,6 +222,38 @@ describe("Capshug's Reports tab", () => {
     expect(text).toContain("(Por medicamento)");
   });
 
+  test("in Portuguese, a report of only a cream reads usadas, not tomadas", async () => {
+    await show(<ReportsRoute />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: async (client) => {
+        vi.setSystemTime(on(12, 1, 7));
+        const cream = await client.createMedicine({
+          id: client.newId(),
+          name: "Hidratante",
+          form: "cream",
+          unit: "g",
+          stock: 50,
+          schedules: [daily(client, "08:00", "2026-12-01")],
+        });
+        for (const day of [1, 2, 3, 4]) {
+          vi.setSystemTime(on(12, day, 7));
+          await client.day(localDay(on(12, day, 7)));
+        }
+        vi.setSystemTime(on(12, 4, 10));
+        await take(client, cream.id, on(12, 2, 8));
+      },
+    });
+    await expect.element(page.getByText("Não usadas", { exact: true })).toBeVisible();
+    await expect
+      .element(chart("1 no horário, 0 com atraso, 2 não usadas, 0 puladas. 33% no horário"))
+      .toBeVisible();
+    await expect
+      .element(chart("Hidratante: 1 no horário, 0 com atraso, 2 não usadas, 0 puladas"))
+      .toBeInTheDocument();
+    expect(page.getByText("Não tomadas", { exact: true }).elements()).toHaveLength(0);
+  });
+
   test("a report that can't be made, or made offline, says so and shares nothing", async () => {
     const { client, shared } = await openReports(show);
     client.failNext("reportPdf", new Error("connection reset"));

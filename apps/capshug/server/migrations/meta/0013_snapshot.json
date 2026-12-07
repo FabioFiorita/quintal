@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "283a6114-60c3-4a96-bd66-d8ca5f0160ae",
-  "prevId": "53b9ddc8-ca92-44bd-b6f9-8c4f27f80bf6",
+  "id": "579cce7a-65c9-40ef-91d1-79c9089581fb",
+  "prevId": "48ddc153-b8c0-4e16-a925-d33b6ff1a219",
   "tables": {
     "achievements": {
       "name": "achievements",
@@ -1163,6 +1163,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "reminder_verbs": {
+          "name": "reminder_verbs",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[\"take\"]'"
         }
       },
       "indexes": {

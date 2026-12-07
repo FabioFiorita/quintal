@@ -2,6 +2,7 @@ import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { CapshugApiError } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CreateMedicine } from "@capshug/contracts";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { pick, pickerField } from "../../testing/pickers.ts";
@@ -20,7 +21,7 @@ function clock(locale: string, hours: number, minutes = 0) {
   return new Intl.DateTimeFormat(locale, { timeStyle: "short" }).format(at(hours, minutes));
 }
 
-async function missLosartana(client: LocalCapshugClient) {
+async function missLosartana(client: LocalCapshugClient, medicine: Partial<CreateMedicine> = {}) {
   await client.createMedicine({
     id: client.newId(),
     name: "Losartana",
@@ -40,6 +41,7 @@ async function missLosartana(client: LocalCapshugClient) {
         unit: "day",
       },
     ],
+    ...medicine,
   });
   vi.setSystemTime(at(9, 15));
 }
@@ -98,6 +100,21 @@ describe("Capshug's Took it screen", () => {
     await pick(field, "08:40");
     await expect.element(page.getByText("Escolha um horário até agora.")).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Tomei às 08:40" })).toBeVisible();
+  });
+
+  test("in Portuguese, a cream asks when it was used and saves as Usei", async () => {
+    setUses24hourClock(true);
+    const { client } = await show(<TookItScreen doseId={missedId} />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: (client) =>
+        missLosartana(client, { name: "Hidratante", form: "cream", unit: "g", strength: null }),
+    });
+    const field = pickerField("Que horas você usou?");
+    await pick(field, "08:40");
+    await page.getByRole("button", { name: "Usei às 08:40" }).click();
+    await expect.poll(() => missedDose(client)).toMatchObject({ status: "taken" });
+    expect(page.getByText(/tom(ar|ei|ou)/i).elements()).toHaveLength(0);
   });
 
   test("a refused save stays open and says why, with the time kept", async () => {

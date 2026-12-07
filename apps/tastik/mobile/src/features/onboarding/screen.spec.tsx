@@ -22,24 +22,32 @@ const words = {
     more: "Bottles of water, more",
     move: "Book the hotel: To do. Move to Doing",
     doing: "Doing",
-    listsMost: "What do you list most?",
-    expenses: "Shared expenses",
-    sharesWith: "Do you share your lists?",
-    family: "With a partner or family",
+    listsMost: "What will your first list be?",
+    listsMostLead: "Tastik sets it up for you.",
+    expenses: "Shared costs",
+    sharesWith: "Who else will use it?",
+    sharesWithLead: "People you invite edit for free.",
+    family: "My family or the people I live with",
+    inTheWay: "What gets in the way today?",
+    inTheWayPicks: ["Losing count", "Adding up costs by hand"],
     foundUs: "How did you find Tastik?",
     foundUsLead: "Tastik is made by one person, so this really helps.",
     friend: "A friend or family member",
-    settingUp: "Setting up your first list",
-    lines: ["Picking the right kind of list", "Adding a few items to start"],
+    settingUp: "Setting up your Shared costs list",
+    lines: ["A list that adds it up", "A few things to start", "Ready to share with your family"],
     reveal: "Here's how your list could look",
     starter: ["Calculator", "Dinner out", "Total", "186.5"],
-    shareLine: "Share it with your partner or family, and you both see every change.",
+    shareLine:
+      "Share it with your family or the people you live with, and everyone sees every change.",
     missing: "Pick one to go on.",
-    position: "Step 2 of 8",
+    position: "Step 2 of 9",
     start: "Get started",
     signIn: "Have an account or an invitation? Sign in",
     save: "Save your list",
     saveLead: "Create your account to keep it on your iPhone, iPad, Mac and the web.",
+    helps: "How Tastik helps with what you picked",
+    helpLines: ["Tap + and − to keep the count", "The list adds it up as you go"],
+    invitation: "I have an invitation",
     email: "Email",
     password: "Password",
     create: "Create account",
@@ -53,24 +61,35 @@ const words = {
     more: "Garrafas de água, mais",
     move: "Reservar o hotel: A fazer. Mover para Fazendo",
     doing: "Fazendo",
-    listsMost: "Que tipo de lista você mais usa?",
-    expenses: "Despesas divididas",
-    sharesWith: "Você divide suas listas?",
-    family: "Com parceiro ou família",
+    listsMost: "Qual vai ser sua primeira lista?",
+    listsMostLead: "O Tastik monta para você.",
+    expenses: "Contas divididas",
+    sharesWith: "Quem mais vai usar?",
+    sharesWithLead: "Quem você convidar edita de graça.",
+    family: "Minha família ou quem mora comigo",
+    inTheWay: "O que atrapalha hoje?",
+    inTheWayPicks: ["Perder a conta", "Somar gastos na mão"],
     foundUs: "Como você conheceu o Tastik?",
     foundUsLead: "O Tastik é feito por uma pessoa só, então isso ajuda muito.",
     friend: "Amigo ou família",
-    settingUp: "Preparando sua primeira lista",
-    lines: ["Escolhendo o tipo de lista certo", "Adicionando alguns itens para começar"],
+    settingUp: "Preparando sua lista de Contas divididas",
+    lines: [
+      "Uma lista que soma tudo",
+      "Algumas coisas para começar",
+      "Pronta para dividir com a família",
+    ],
     reveal: "Assim pode ficar sua lista",
     starter: ["Calculadora", "Jantar fora", "Total", "186,5"],
-    shareLine: "Divida com seu parceiro ou sua família, e vocês veem cada mudança.",
+    shareLine: "Divida com sua família ou quem mora com você, e todo mundo vê cada mudança.",
     missing: "Escolha uma opção para continuar.",
-    position: "Etapa 2 de 8",
+    position: "Etapa 2 de 9",
     start: "Começar",
     signIn: "Já tem conta ou um convite? Entrar",
     save: "Salve sua lista",
     saveLead: "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
+    helps: "Como o Tastik ajuda no que você escolheu",
+    helpLines: ["Toque em + e − para não perder a conta", "A lista soma enquanto você usa"],
+    invitation: "Tenho um convite",
     email: "E-mail",
     password: "Senha",
     create: "Criar conta",
@@ -82,7 +101,7 @@ const words = {
 function viewed(step: string, kind: string, position: number) {
   return {
     event: "onboarding_step_viewed",
-    properties: { flow, step, kind, position, step_count: 9 },
+    properties: { flow, step, kind, position, step_count: 10 },
   };
 }
 
@@ -194,6 +213,7 @@ describe("onboarding on the phone", () => {
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.listsMost);
+      await expect.element(page.getByText(w.listsMostLead)).toBeVisible();
       await button(w.continue).click();
       await expect.element(page.getByRole("alert")).toHaveTextContent(w.missing);
       await button(w.expenses).click();
@@ -203,7 +223,12 @@ describe("onboarding on the phone", () => {
       await page.getByRole("link", { name: w.back }).click();
       await expect.element(button(w.expenses)).toHaveAttribute("aria-selected", "true");
       await button(w.continue).click();
+      await expect.element(page.getByText(w.sharesWithLead)).toBeVisible();
       await button(w.family).click();
+      await button(w.continue).click();
+
+      await expect.element(heading()).toHaveTextContent(w.inTheWay);
+      for (const pick of w.inTheWayPicks) await button(pick).click();
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.foundUs);
@@ -226,12 +251,16 @@ describe("onboarding on the phone", () => {
 
       await expect.element(heading()).toHaveTextContent(w.save);
       await expect.element(page.getByText(w.saveLead)).toBeVisible();
+      await expect.element(page.getByText(w.helps)).toBeVisible();
+      for (const line of w.helpLines) await expect.element(page.getByText(line)).toBeVisible();
+      await expect.element(page.getByRole("link", { name: w.invitation })).toBeVisible();
       await expect.element(button(w.create)).toBeVisible();
       expect(await onboarding.saved()).toEqual({
         step: "save_list",
         answers: {
           lists_most: ["expenses"],
-          shares_with: ["partner_or_family"],
+          shares_with: ["household"],
+          gets_in_way: ["losing_count", "costs_by_hand"],
           found_us: ["friend_or_family"],
         },
       });
@@ -256,7 +285,7 @@ describe("onboarding on the phone", () => {
       expect(purchases.read()).toEqual([]);
       const funnel = analytics.read();
       expect(funnel.filter((entry) => entry.event.startsWith("onboarding_"))).toEqual([
-        { event: "onboarding_started", properties: { flow, step_count: 9 } },
+        { event: "onboarding_started", properties: { flow, step_count: 10 } },
         viewed("promise", "promise", 1),
         viewed("demo", "demo", 2),
         viewed("lists_most", "question", 3),
@@ -266,16 +295,18 @@ describe("onboarding on the phone", () => {
         answered("lists_most"),
         viewed("shares_with", "question", 4),
         answered("shares_with"),
-        viewed("found_us", "question", 5),
+        viewed("gets_in_way", "question", 5),
+        answered("gets_in_way"),
+        viewed("found_us", "question", 6),
         answered("found_us", "friend_or_family"),
-        viewed("setting_up", "progress", 6),
-        viewed("starter_list", "reveal", 7),
-        viewed("save_list", "account", 8),
+        viewed("setting_up", "progress", 7),
+        viewed("starter_list", "reveal", 8),
+        viewed("save_list", "account", 9),
         {
           event: "onboarding_account_completed",
           properties: { flow, step: "save_list", method: "email" },
         },
-        viewed("paywall", "paywall", 9),
+        viewed("paywall", "paywall", 10),
         { event: "onboarding_completed", properties: { flow } },
       ]);
       const sent = JSON.stringify(funnel);
@@ -294,18 +325,43 @@ describe("onboarding on the phone", () => {
     expect(await onboarding.saved()).toBeNull();
   });
 
+  test("I have an invitation, at the account step, leaves for sign-in with the answers kept", async () => {
+    const { onboarding } = await show(<OnboardingScreen />, {
+      signedOut: true,
+      subscribed: false,
+      onboardingLeftAt: {
+        step: "save_list",
+        answers: {
+          lists_most: ["packing"],
+          shares_with: ["just_me"],
+          gets_in_way: ["forgetting"],
+          found_us: ["google"],
+        },
+      },
+    });
+    await expect.element(page.getByText("Tick things off as you go")).toBeVisible();
+    await page.getByRole("link", { name: "I have an invitation" }).click();
+    expect(routerNavigations()).toEqual(["/sign-in"]);
+    expect(await onboarding.saved()).toMatchObject({ step: "save_list" });
+  });
+
   test("a device that quit at the account step reopens there, and the funnel counts one start", async () => {
     const { analytics } = await show(<OnboardingScreen />, {
       signedOut: true,
       subscribed: false,
       onboardingLeftAt: {
         step: "save_list",
-        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
+        answers: {
+          lists_most: ["packing"],
+          shares_with: ["just_me"],
+          gets_in_way: [],
+          found_us: ["google"],
+        },
       },
     });
     await expect.element(heading()).toHaveTextContent("Save your list");
     await expect.element(button("Continue with Apple")).toBeVisible();
-    await expect.poll(() => analytics.read()).toEqual([viewed("save_list", "account", 8)]);
+    await expect.poll(() => analytics.read()).toEqual([viewed("save_list", "account", 9)]);
   });
 
   test("a device that reached the paywall, signed out, reopens on the account step, never the paywall", async () => {
@@ -314,7 +370,12 @@ describe("onboarding on the phone", () => {
       subscribed: false,
       onboardingLeftAt: {
         step: "paywall",
-        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
+        answers: {
+          lists_most: ["packing"],
+          shares_with: ["just_me"],
+          gets_in_way: [],
+          found_us: ["google"],
+        },
       },
     });
     await expect.element(heading()).toHaveTextContent("Save your list");
@@ -328,7 +389,12 @@ describe("onboarding on the phone", () => {
       subscribed: false,
       onboardingLeftAt: {
         step: "save_list",
-        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
+        answers: {
+          lists_most: ["packing"],
+          shares_with: ["just_me"],
+          gets_in_way: [],
+          found_us: ["google"],
+        },
       },
     });
     await button("Continue with Apple").click();
@@ -343,7 +409,12 @@ describe("onboarding on the phone", () => {
     const { client, onboarding } = await show(<SignOutWatch />, {
       onboardingLeftAt: {
         step: "paywall",
-        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
+        answers: {
+          lists_most: ["packing"],
+          shares_with: ["just_me"],
+          gets_in_way: [],
+          found_us: ["google"],
+        },
       },
     });
     await expect.element(page.getByText("Saved: paywall")).toBeVisible();
@@ -358,7 +429,12 @@ describe("onboarding on the phone", () => {
       signedOut: true,
       onboardingLeftAt: {
         step: "save_list",
-        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
+        answers: {
+          lists_most: ["packing"],
+          shares_with: ["just_me"],
+          gets_in_way: [],
+          found_us: ["google"],
+        },
       },
     });
     await expect.element(heading()).toHaveTextContent("Save your list");
@@ -376,7 +452,12 @@ describe("onboarding on the phone", () => {
       subscribed: false,
       onboardingLeftAt: {
         step: "save_list",
-        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
+        answers: {
+          lists_most: ["packing"],
+          shares_with: ["just_me"],
+          gets_in_way: [],
+          found_us: ["google"],
+        },
       },
     });
     await expect.element(heading()).toHaveTextContent("Save your list");

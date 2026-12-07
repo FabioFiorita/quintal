@@ -2,6 +2,7 @@ import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { setPlatform } from "@quintal/mobile-testing/react-native";
 import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CreateMedicine } from "@capshug/contracts";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -26,7 +27,7 @@ function price(locale: string, cents: number) {
   return new Intl.NumberFormat(locale, { style: "currency", currency: "BRL" }).format(cents / 100);
 }
 
-async function yesterdayTaken(client: LocalCapshugClient) {
+async function yesterdayTaken(client: LocalCapshugClient, overrides: Partial<CreateMedicine> = {}) {
   vi.setSystemTime(at(3, 7));
   const medicine = await client.createMedicine({
     id: client.newId(),
@@ -46,6 +47,7 @@ async function yesterdayTaken(client: LocalCapshugClient) {
         unit: "day",
       },
     ],
+    ...overrides,
   });
   vi.setSystemTime(at(3, 8, 10));
   const [morning] = (await client.history(yesterday)).doses;
@@ -116,6 +118,19 @@ describe("Capshug's History screen", () => {
     await expect.element(dayField("Dia")).toHaveValue("2026-12-02");
     await button("Hoje").click();
     await expect.element(dayField("Dia")).toHaveValue(today);
+  });
+
+  test("in Portuguese, a cream's day reads usado and não usado", async () => {
+    setUses24hourClock(true);
+    await show(<HistoryRoute />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: (client) =>
+        yesterdayTaken(client, { name: "Hidratante", form: "cream", unit: "g", stock: 50 }),
+    });
+    await pick(dayField("Dia"), yesterday);
+    await expect.element(button("Hidratante, Usado às 08:10 · 1 g")).toBeVisible();
+    await expect.element(button("Hidratante, Não usado, era às 20:00 · 1 g")).toBeVisible();
   });
 
   test("a day still to come stays on today", async () => {

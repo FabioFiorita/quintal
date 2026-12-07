@@ -52,11 +52,19 @@ export function testCapshugReminders(
         platform: "ios",
         language: "pt-BR",
         criticalAlertsEnabled: false,
+        reminderVerbs: ["take"],
         disabledAt: null,
         createdAt: start,
         updatedAt: start,
       });
       expect(await client.listDevices()).toEqual([device]);
+    });
+
+    test("a device that registered the use buttons keeps them, and one that sends none has take", async () => {
+      expect(await client.registerDevice(phone({ reminderVerbs: ["take", "use"] }))).toMatchObject({
+        reminderVerbs: ["take", "use"],
+      });
+      expect(await client.registerDevice(phone())).toMatchObject({ reminderVerbs: ["take"] });
     });
 
     test("registering again updates the device instead of adding one", async () => {

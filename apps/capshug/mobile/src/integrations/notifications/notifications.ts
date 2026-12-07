@@ -1,7 +1,8 @@
 import {
-  doseCategory,
+  doseCategories,
   pushDataSchema,
   snoozeMinutes,
+  type DoseVerb,
   type PushData,
   type SnoozeMinutes,
 } from "@capshug/contracts";
@@ -19,7 +20,7 @@ export interface ActionResponse {
 
 export interface ReminderLabels {
   channel: string;
-  take: string;
+  take: Record<DoseVerb, string>;
   snooze: Record<SnoozeMinutes, string>;
 }
 
@@ -36,7 +37,7 @@ export interface Notifications {
   openSystemSettings(): Promise<void>;
 }
 
-export const reminderCategory = doseCategory;
+export const reminderCategories = doseCategories;
 
 export interface CategoryAction {
   id: string;
@@ -46,9 +47,9 @@ export interface CategoryAction {
 const takeActionId = "take";
 const snoozeActionId = (minutes: SnoozeMinutes) => `snooze-${minutes}`;
 
-export function categoryActions(labels: ReminderLabels): CategoryAction[] {
+export function categoryActions(labels: ReminderLabels, verb: DoseVerb): CategoryAction[] {
   return [
-    { id: takeActionId, label: labels.take },
+    { id: takeActionId, label: labels.take[verb] },
     ...snoozeMinutes.map((minutes) => ({
       id: snoozeActionId(minutes),
       label: labels.snooze[minutes],
