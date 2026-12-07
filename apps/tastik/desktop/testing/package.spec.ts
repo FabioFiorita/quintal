@@ -206,4 +206,3 @@ test("checks GitHub for updates only in production builds, unless a release list
     "http://127.0.0.1:4000/releases",
   );
 });
-

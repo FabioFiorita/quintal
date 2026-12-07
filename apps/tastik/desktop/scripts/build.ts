@@ -20,11 +20,6 @@ export const servers = {
 
 export type DesktopServer = keyof typeof servers | "local";
 
-export const packagedAppImage = join(
-  desktopDirectory,
-  `dist/packages/Tastik-${appVersion}.AppImage`,
-);
-
 async function bundleMain(directory: string) {
   await build({
     configFile: false,
