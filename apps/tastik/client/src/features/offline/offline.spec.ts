@@ -269,6 +269,25 @@ test("a copy saved for someone the server no longer has signed in opens no lists
   reopened.clear();
 });
 
+test("a copy saved when signed out picks up a new session after returning from external sign-in", async () => {
+  const storage = memoryOfflineStorage();
+  await client.signOut();
+  const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await vi.waitFor(() => expect(savedSession(storage)).toEqual({ saved: null }));
+  stop();
+
+  await client.signUp({ email: "ana@example.com", password: "correct horse battery staple" });
+
+  const reopened = createTastikQueryClient(client);
+  const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
+  expect(reopened.getQueryData(sessionKey)).toMatchObject({
+    account: { email: "ana@example.com" },
+  });
+  stopReopened();
+  reopened.clear();
+});
+
 test("a copy saved with nobody signed in restores no lists, even offline", async () => {
   const storage = memoryOfflineStorage();
   const stop = await savedWithLists(storage);
