@@ -79,3 +79,14 @@ export function nextChangeAt(day: Today, now: string): string | null {
   const next = Math.min(...changes);
   return Number.isFinite(next) ? new Date(next).toISOString() : null;
 }
+
+export function snoozedUntil(dueNow: readonly Dose[], now: string) {
+  const snoozed = dueNow
+    .flatMap((dose) =>
+      dose.snoozedUntil !== null && Date.parse(dose.snoozedUntil) > Date.parse(now)
+        ? [{ dose, until: dose.snoozedUntil }]
+        : [],
+    )
+    .sort((a, b) => Date.parse(a.until) - Date.parse(b.until));
+  return snoozed[0] ?? null;
+}

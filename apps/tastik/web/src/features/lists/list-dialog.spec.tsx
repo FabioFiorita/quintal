@@ -17,6 +17,11 @@ const words = {
     stepper: "Stepper",
     cart: "Cart",
     green: "Green",
+    calculator: "Calculator",
+    kanban: "Kanban",
+    multi: "Multi",
+    hideCheckboxes: "Hide checkboxes",
+    showTotal: "Show the total",
   },
   "pt-BR": {
     newList: "Nova lista",
@@ -32,6 +37,11 @@ const words = {
     stepper: "Contador",
     cart: "Carrinho",
     green: "Verde",
+    calculator: "Calculadora",
+    kanban: "Kanban",
+    multi: "Misto",
+    hideCheckboxes: "Esconder as caixas de marcar",
+    showTotal: "Mostrar o total",
   },
 } as const;
 
@@ -100,6 +110,60 @@ describe.each([1280, 320])("one list form for New list and Edit list at %i pixel
       expect(document.documentElement.scrollWidth).toBe(width);
     },
   );
+});
+
+describe("the list settings in New list match Edit list", () => {
+  const { open } = useTestApp(1280);
+
+  test.each(["en", "pt-BR"] as const)(
+    "offers each setting only for the kinds it means something for, and keeps it, in %s",
+    async (locale) => {
+      const w = words[locale];
+      const client = open("/", { locale });
+      await page.getByRole("button", { name: w.newList }).first().click();
+      const creating = page.getByRole("dialog", { name: w.newList });
+      const hide = creating.getByRole("switch", { name: w.hideCheckboxes });
+      const total = creating.getByRole("switch", { name: w.showTotal });
+      await expect.element(hide).not.toBeChecked();
+      await expect.element(total).not.toBeInTheDocument();
+
+      await creating.getByRole("radio", { name: w.kanban }).click();
+      await expect.element(hide).not.toBeInTheDocument();
+      await expect.element(total).not.toBeInTheDocument();
+
+      await creating.getByRole("radio", { name: w.multi }).click();
+      await expect.element(total).not.toBeChecked();
+      await creating.getByRole("radio", { name: w.calculator }).click();
+      await expect.element(total).toBeChecked();
+      await total.click();
+      await hide.click();
+      await creating.getByRole("textbox", { name: w.name, exact: true }).fill("Trip costs");
+      await creating.getByRole("button", { name: w.create, exact: true }).click();
+      await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Trip costs");
+      expect((await client.listLists())[0]).toMatchObject({
+        kind: "calculator",
+        hideCheckboxes: true,
+        showTotal: false,
+      });
+
+      await page.getByRole("button", { name: w.menu }).click();
+      await page.getByRole("menuitem", { name: w.editList }).click();
+      const editing = page.getByRole("dialog", { name: w.editList });
+      await expect.element(editing.getByRole("switch", { name: w.hideCheckboxes })).toBeChecked();
+      await expect.element(editing.getByRole("switch", { name: w.showTotal })).not.toBeChecked();
+    },
+  );
+
+  test("leaves a new list's settings to its kind when nobody touched them", async () => {
+    const client = open("/");
+    await page.getByRole("button", { name: "New list" }).first().click();
+    const creating = page.getByRole("dialog", { name: "New list" });
+    await creating.getByRole("radio", { name: "Calculator" }).click();
+    await creating.getByRole("textbox", { name: "Name", exact: true }).fill("Barbecue");
+    await creating.getByRole("button", { name: "Create", exact: true }).click();
+    await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Barbecue");
+    expect((await client.listLists())[0]).toMatchObject({ hideCheckboxes: false, showTotal: true });
+  });
 });
 
 describe("the list form's checks", () => {

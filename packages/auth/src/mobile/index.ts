@@ -2,6 +2,10 @@ export { AccountScreen, type AccountScreenProps } from "./account.tsx";
 export {
   ForgotPasswordScreen,
   type ForgotPasswordScreenProps,
+  SignInForm,
+  type SignInFormProps,
+  type SignInMethod,
+  type SignInMode,
   SignInScreen,
   type SignInScreenProps,
   type SocialCredential,

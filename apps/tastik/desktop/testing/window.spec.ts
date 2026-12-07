@@ -44,7 +44,7 @@ test("reopens any screen's address", async () => {
   await expect.poll(() => heading().textContent()).toBe("There's nothing here.");
 });
 
-test("keeps the window inside the app and hands web links to the browser", async () => {
+test("keeps the window inside the app and hands web and email links to the system", async () => {
   await expect.poll(() => heading().textContent()).toBe("Your lists");
   await desktop.evaluate(({ shell }) => {
     const opened: string[] = [];
@@ -56,6 +56,10 @@ test("keeps the window inside the app and hands web links to the browser", async
   await page.getByRole("button", { name: /^Your account:/ }).click();
   await page.getByRole("menuitem", { name: "Account" }).click();
   await page.getByRole("dialog").getByRole("link", { name: "Privacy" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("link", { name: "Support" })
+    .click({ noWaitAfter: true });
   await page.evaluate(() => location.assign("https://outside.invalid/"));
   await page.evaluate(() => window.open("https://outside.invalid/"));
   expect(page.url()).toBe("tastik://app/");
@@ -64,7 +68,11 @@ test("keeps the window inside the app and hands web links to the browser", async
     .poll(() =>
       desktop.evaluate(() => (globalThis as { openedInBrowser?: string[] }).openedInBrowser),
     )
-    .toEqual(["https://tastik.fabiofiorita.com/privacy", "https://outside.invalid/"]);
+    .toEqual([
+      "https://tastik.fabiofiorita.com/privacy",
+      "mailto:support@tastik.fabiofiorita.com",
+      "https://outside.invalid/",
+    ]);
   expect(await page.evaluate("window.__tastik.errors()")).toEqual([]);
 });
 
@@ -104,6 +112,8 @@ test("stops a new account on Check your email inside the window until it's confi
   await expect.poll(() => heading().textContent()).toBe("Your lists");
   await page.getByRole("button", { name: /^Your account:/ }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect.poll(() => heading().textContent()).toBe("Every list in one place");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("link", { name: "New to Tastik? Create an account" }).click();
   await page.getByRole("textbox", { name: "Email" }).fill("ana@example.com");
   await page.getByLabel("Password").fill("correct horse battery");
@@ -236,6 +246,9 @@ test("drags the Mac window by its top bars and leaves every control on them clic
 
   await page.getByRole("button", { name: /^Your account:/ }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect.poll(() => heading().textContent()).toBe("Every list in one place");
+  expect(await regions()).toEqual({ strips: ["div", "header"], dragging: [], cutOut: [] });
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect.poll(() => heading().textContent()).toBe("Sign in");
   expect(await regions()).toEqual({ strips: ["div", "header"], dragging: [], cutOut: [] });
 });

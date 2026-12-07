@@ -56,6 +56,10 @@ const planted: Record<string, Planted> = {
   "product-rules/router-navigate": {
     source: 'import { router } from "expo-router";\nrouter.push("/lists");',
   },
+  "product-rules/window-size": {
+    source:
+      'import { useWindowDimensions } from "react-native";\nexport const useSize = () => useWindowDimensions();',
+  },
   "product-rules/no-format-to-parts": {
     source: 'export const parts = new Intl.NumberFormat("en").formatToParts(1);',
   },
@@ -147,6 +151,7 @@ const planted: Record<string, Planted> = {
   "ui-rules/icon-buttons": jsx('<Button size="icon-sm" title="Search">S</Button>'),
   "ui-rules/no-dialog-cancel": jsx("<DialogFooter><Button>Cancel</Button></DialogFooter>"),
   "ui-rules/no-form-autofocus": jsx("<FormScreen><TextField autoFocus /></FormScreen>"),
+  "ui-rules/no-pill-controls": jsx('<Pressable className="rounded-full px-3" />'),
 };
 
 const entryLists: Record<string, (options: Record<string, unknown>) => string[]> = {

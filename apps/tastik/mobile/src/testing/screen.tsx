@@ -9,18 +9,26 @@ import {
 } from "@quintal/auth/native-sign-in/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { aiChoiceOnDevice, type AiChoice } from "@quintal/ai/client";
-import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
+import {
+  forgetJourneyOnSignOut,
+  memoryStorage,
+  onboardingOnDevice,
+} from "@quintal/onboarding/client";
+import type { SavedJourney } from "@quintal/onboarding/contracts";
 import {
   createTastikQueryClient,
+  sessionQueryOptions,
   tastikOnboarding,
   TastikClientProvider,
   useLists,
+  useSession,
 } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
 import type { Locale } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { tastikDevTools } from "../development-tools.ts";
+import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { createAnalytics } from "../integrations/analytics/events.ts";
@@ -33,6 +41,19 @@ import { startReviewPrompt } from "../integrations/review/prompt.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
 type LocalClient = ReturnType<typeof createLocalTastikClient>;
+
+function DecidedEntry({ children }: { children: ReactNode }) {
+  const session = useSession();
+  if (session.isPending) return session.fetchStatus === "paused" ? children : null;
+  return (
+    <EntryGate
+      signedIn={session.data != null}
+      verified={session.data?.account.emailVerified === true}
+    >
+      {() => children}
+    </EntryGate>
+  );
+}
 
 export function useTestScreen() {
   const { render } = useScreenRoot();
@@ -47,9 +68,11 @@ export function useTestScreen() {
       devTools = false,
       nativeSignIn: nativeSignInOptions,
       aiChoice = { enabled: true, consented: true },
+      onboardingLeftAt,
       ...options
     }: Omit<LocalTastikClientOptions, "signedIn"> & {
       locale?: Locale;
+      onboardingLeftAt?: SavedJourney;
       devTools?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
       aiChoice?: AiChoice;
@@ -69,6 +92,7 @@ export function useTestScreen() {
     const files = createLocalFiles();
     const speech = createLocalSpeech(speechOptions);
     const onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
+    if (onboardingLeftAt) await onboarding.save(onboardingLeftAt);
     const deviceAiChoice = aiChoiceOnDevice(memoryStorage());
     if (aiChoice.consented) await deviceAiChoice.allow();
     if (!aiChoice.enabled) await deviceAiChoice.setEnabled(false);
@@ -96,14 +120,16 @@ export function useTestScreen() {
       },
       devTools: devTools ? tastikDevTools(() => client, onboarding) : undefined,
     };
+    const queryClient = createTastikQueryClient(client);
+    forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, onboarding);
     render(
       <LanguageProvider locale={locale}>
         <IntegrationsProvider integrations={integrations}>
           <TastikClientProvider client={client}>
-            <QueryClientProvider client={createTastikQueryClient(client)}>
+            <QueryClientProvider client={queryClient}>
               <OpenPaywallOnRefusal />
               <AskForReview />
-              {screen}
+              <DecidedEntry>{screen}</DecidedEntry>
             </QueryClientProvider>
           </TastikClientProvider>
         </IntegrationsProvider>
