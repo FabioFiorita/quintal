@@ -7,7 +7,7 @@ describe.each([1280, 320])("resetting the password at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const heading = () => page.getByRole("heading", { level: 1 });
   const newPassword = () => page.getByLabelText("New password");
-  const save = () => page.getByRole("button", { name: "Save password" });
+  const save = () => page.getByRole("button", { name: "Save", exact: true });
 
   test("emails a link, saves a new password from it once, and signs in with the new one", async () => {
     const client = open("/sign-in", { signedOut: true });

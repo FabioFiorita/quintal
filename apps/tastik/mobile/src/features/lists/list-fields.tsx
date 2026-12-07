@@ -1,0 +1,98 @@
+import {
+  listKinds,
+  listSettingsFor,
+  newListDefaults,
+  type ListColor,
+  type ListDetail,
+  type ListIcon,
+  type ListKind,
+} from "@tastik/contracts";
+import { useState } from "react";
+import { Choice, SwitchRow, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { ListMarkFields } from "./mark-fields.tsx";
+
+export function useListFields(list?: ListDetail) {
+  const [name, setName] = useState(list?.name ?? "");
+  const [kind, setKind] = useState<ListKind>(list?.kind ?? "simple");
+  const [icon, setIcon] = useState<ListIcon>(list?.icon ?? newListDefaults.icon);
+  const [color, setColor] = useState<ListColor>(list?.color ?? newListDefaults.color);
+  const [hideCheckboxes, setHideCheckboxes] = useState(
+    list?.hideCheckboxes ?? newListDefaults.hideCheckboxes,
+  );
+  const [chosenShowTotal, setShowTotal] = useState<boolean | null>(list?.showTotal ?? null);
+  const applies = listSettingsFor(kind);
+  return {
+    name,
+    setName,
+    kind,
+    setKind,
+    icon,
+    setIcon,
+    color,
+    setColor,
+    hideCheckboxes,
+    setHideCheckboxes,
+    showTotal: chosenShowTotal ?? applies.showsTotalWhenNew,
+    setShowTotal,
+    applies,
+    newListSettings: {
+      hideCheckboxes: applies.hideCheckboxes ? hideCheckboxes : undefined,
+      showTotal: applies.showTotal ? (chosenShowTotal ?? undefined) : undefined,
+    },
+  };
+}
+
+export type ListFieldsState = ReturnType<typeof useListFields>;
+
+export function ListFields({
+  fields,
+  nameProblem,
+  namePlaceholder,
+  kindNote,
+}: {
+  fields: ListFieldsState;
+  nameProblem?: string;
+  namePlaceholder?: string;
+  kindNote: string;
+}) {
+  const { t } = useLanguage();
+  return (
+    <>
+      <TextField
+        label={t("lists.name")}
+        value={fields.name}
+        onChange={fields.setName}
+        placeholder={namePlaceholder}
+        error={nameProblem}
+      />
+      <Text variant="label">{t("try.kinds")}</Text>
+      <Choice
+        label={t("try.kinds")}
+        value={fields.kind}
+        onChange={fields.setKind}
+        options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
+      />
+      <Text variant="quiet">{kindNote}</Text>
+      <ListMarkFields
+        icon={fields.icon}
+        color={fields.color}
+        onIconChange={fields.setIcon}
+        onColorChange={fields.setColor}
+      />
+      {fields.applies.hideCheckboxes ? (
+        <SwitchRow
+          label={t("editList.hideCheckboxes")}
+          value={fields.hideCheckboxes}
+          onChange={fields.setHideCheckboxes}
+        />
+      ) : null}
+      {fields.applies.showTotal ? (
+        <SwitchRow
+          label={t("editList.showTotal")}
+          value={fields.showTotal}
+          onChange={fields.setShowTotal}
+        />
+      ) : null}
+    </>
+  );
+}

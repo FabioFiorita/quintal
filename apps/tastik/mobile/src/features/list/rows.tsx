@@ -12,13 +12,14 @@ import {
   Pill,
   Row,
   Stepper,
+  SwipeRow,
   Text,
   TextLink,
   useLanguage,
 } from "../../ui/index.ts";
 import { linkHost } from "../edit-item/draft.ts";
 import { AttachmentBadge } from "./attachment-badge.tsx";
-import { ItemMenu } from "./item-menu.tsx";
+import { ItemMenu, useAskToDeleteItem } from "./item-menu.tsx";
 
 export function nextStage(stage: Stage): Stage {
   return stages[(stages.indexOf(stage) + 1) % stages.length]!;
@@ -41,6 +42,7 @@ export function ItemRow({
   const updateItem = useUpdateItem();
   const moveItem = useMoveItem();
   const [menuOpen, setMenuOpen] = useState(false);
+  const askToDelete = useAskToDeleteItem(item);
   const number = numbers(locale);
   const firstNote = item.notes.split("\n").find((line) => line.trim() !== "");
   const change = (changes: Parameters<typeof updateItem.mutate>[0]["changes"]) =>
@@ -48,96 +50,100 @@ export function ItemRow({
   const edit = () => router.navigate(`/lists/${item.listId}/items/${item.id}`);
 
   return (
-    <Row
-      label={t("list.editItem", { name: item.name })}
-      onPress={edit}
-      onLongPress={() => setMenuOpen(true)}
-    >
-      {item.kind === "kanban" ? (
-        hideCheckbox ? null : (
-          <View className="size-11" />
-        )
-      ) : hideCheckbox ? null : (
-        <Checkbox
-          checked={item.done}
-          label={item.name}
-          onChange={(done) => {
-            haptics.tap("tick");
-            change({ done });
-          }}
-        />
-      )}
-      <View className={`flex-1 py-2 ${hideCheckbox ? "pl-1" : ""}`}>
-        <Text struck={item.kind !== "kanban" && isDone(item)} lines={3}>
-          {item.name}
-        </Text>
-        {item.kind === "kanban" ? (
-          <Text variant="quiet" lines={1}>
-            {t(`try.stage.${item.stage}`)}
-          </Text>
-        ) : null}
-        {firstNote ? (
-          <Text variant="quiet" lines={1}>
-            {firstNote}
-          </Text>
-        ) : null}
-        {addedBy ? (
-          <Text variant="quiet" lines={1}>
-            {t("sharing.addedBy", { name: addedBy })}
-          </Text>
-        ) : null}
-        {item.url ? (
-          <TextLink
-            label={linkHost(item.url)}
-            inline
-            accessibilityLabel={t("item.openLink", { host: linkHost(item.url) })}
-            onPress={() => void Linking.openURL(item.url!)}
-          />
-        ) : null}
-      </View>
-      <AttachmentBadge listId={item.listId} itemId={item.id} />
-      {item.kind === "stepper" ? (
-        <Stepper
-          value={item.count}
-          display={number(item.count)}
-          step={item.step}
-          min={0}
-          max={limits.count}
-          fewerLabel={t("try.fewer", { name: item.name })}
-          moreLabel={t("try.more", { name: item.name })}
-          onChange={(count) => {
-            haptics.tap("step");
-            change({ count });
-          }}
-        />
-      ) : null}
-      {item.kind === "calculator" ? (
-        <Pill
-          label={number(item.amount)}
-          accessibilityLabel={t("list.editItem", { name: item.name })}
+    <SwipeRow actions={[{ label: t("item.delete"), danger: true, onPress: askToDelete }]}>
+      <View className="bg-card">
+        <Row
+          label={t("list.editItem", { name: item.name })}
           onPress={edit}
-        />
-      ) : null}
-      {item.kind === "kanban" ? (
-        <IconButton
-          icon="advance"
-          label={t("try.moveTo", {
-            name: item.name,
-            stage: t(`try.stage.${item.stage}`),
-            next: t(`try.stage.${nextStage(item.stage)}`),
-          })}
-          onPress={() =>
-            moveItem.mutate({
-              listId: item.listId,
-              itemId: item.id,
-              move: { before: null, stage: nextStage(item.stage) },
-            })
-          }
-        />
-      ) : null}
-      {draggable ? <DragHandle label={t("list.reorder", { name: item.name })} /> : null}
-      <ItemMenu item={item} open={menuOpen} onClose={() => setMenuOpen(false)} />
-    </Row>
+          onLongPress={() => setMenuOpen(true)}
+        >
+          {item.kind === "kanban" ? (
+            hideCheckbox ? null : (
+              <View className="size-11" />
+            )
+          ) : hideCheckbox ? null : (
+            <Checkbox
+              checked={item.done}
+              label={item.name}
+              onChange={(done) => {
+                haptics.tap("tick");
+                change({ done });
+              }}
+            />
+          )}
+          <View className={`flex-1 py-2 ${hideCheckbox ? "pl-1" : ""}`}>
+            <Text struck={item.kind !== "kanban" && isDone(item)} lines={3}>
+              {item.name}
+            </Text>
+            {item.kind === "kanban" ? (
+              <Text variant="quiet" lines={1}>
+                {t(`try.stage.${item.stage}`)}
+              </Text>
+            ) : null}
+            {firstNote ? (
+              <Text variant="quiet" lines={1}>
+                {firstNote}
+              </Text>
+            ) : null}
+            {addedBy ? (
+              <Text variant="quiet" lines={1}>
+                {t("sharing.addedBy", { name: addedBy })}
+              </Text>
+            ) : null}
+            {item.url ? (
+              <TextLink
+                label={linkHost(item.url)}
+                inline
+                accessibilityLabel={t("item.openLink", { host: linkHost(item.url) })}
+                onPress={() => void Linking.openURL(item.url!)}
+              />
+            ) : null}
+          </View>
+          <AttachmentBadge listId={item.listId} itemId={item.id} />
+          {item.kind === "stepper" ? (
+            <Stepper
+              value={item.count}
+              display={number(item.count)}
+              step={item.step}
+              min={0}
+              max={limits.count}
+              fewerLabel={t("try.fewer", { name: item.name })}
+              moreLabel={t("try.more", { name: item.name })}
+              onChange={(count) => {
+                haptics.tap("step");
+                change({ count });
+              }}
+            />
+          ) : null}
+          {item.kind === "calculator" ? (
+            <Pill
+              label={number(item.amount)}
+              accessibilityLabel={t("list.editItem", { name: item.name })}
+              onPress={edit}
+            />
+          ) : null}
+          {item.kind === "kanban" ? (
+            <IconButton
+              icon="advance"
+              label={t("try.moveTo", {
+                name: item.name,
+                stage: t(`try.stage.${item.stage}`),
+                next: t(`try.stage.${nextStage(item.stage)}`),
+              })}
+              onPress={() =>
+                moveItem.mutate({
+                  listId: item.listId,
+                  itemId: item.id,
+                  move: { before: null, stage: nextStage(item.stage) },
+                })
+              }
+            />
+          ) : null}
+          {draggable ? <DragHandle label={t("list.reorder", { name: item.name })} /> : null}
+          <ItemMenu item={item} open={menuOpen} onClose={() => setMenuOpen(false)} />
+        </Row>
+      </View>
+    </SwipeRow>
   );
 }
 
