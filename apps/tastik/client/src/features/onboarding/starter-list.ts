@@ -28,6 +28,7 @@ export function starterListOnDevice(storage: DeviceStorage): StarterListOnDevice
       }
     },
     async save(list) {
+      createStarterListSchema.parse(list);
       await storage.setItem(key, JSON.stringify(list));
     },
     async forget() {

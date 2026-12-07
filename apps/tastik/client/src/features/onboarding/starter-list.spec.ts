@@ -78,3 +78,13 @@ test("a saved list that no longer reads is dropped", async () => {
   await storage.setItem("onboarding.tastik_first_run.starter_list", "{ not json");
   expect(await starterListOnDevice(storage).saved()).toBeNull();
 });
+
+test("a list the account would refuse is refused while it is being edited, and the last good copy stays", async () => {
+  const { device } = setup();
+  await device.save(groceries);
+  await expect(device.save({ ...groceries, name: "G".repeat(121) })).rejects.toThrow();
+  await expect(
+    device.save({ ...groceries, items: Array.from({ length: 5_001 }, () => ({ name: "Milk" })) }),
+  ).rejects.toThrow();
+  expect(await device.saved()).toEqual(groceries);
+});
