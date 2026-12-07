@@ -1,4 +1,4 @@
-import type { ListView } from "@tastik/client";
+import { useRefreshLists, type ListView } from "@tastik/client";
 import { Outlet } from "@tanstack/react-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
@@ -23,6 +23,8 @@ export function Workspace() {
   const { locale } = useLanguage();
   useShortcut("mod+k", () => setSearching(true));
   useShortcut("mod+f", () => setSearching(true));
+  const refreshLists = useRefreshLists();
+  useShortcut("r", () => void refreshLists());
 
   return (
     <WorkspaceDialogsContext

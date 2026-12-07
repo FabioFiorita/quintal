@@ -386,6 +386,44 @@ describe("REM-5 and TOD-9: snooze", () => {
     });
   }
 
+  test("PLT-14: a snooze sent late counts from when it was tapped, and one already past reminds at the next run", async () => {
+    const ana = await signUp();
+    const losartana = await create(ana.token, "Losartana");
+    await register(ana.token);
+    await runAt(eightAm);
+    sent();
+    const doses = await dueDoses(ana.token);
+    const versions = doses.map(({ id, version }) => ({ id, version }));
+    const snoozeAt = async (snoozedAt: string) => {
+      const response = await call(ana.token, "POST", "/doses/snooze", {
+        doses: versions,
+        minutes: 15,
+        snoozedAt,
+      });
+      expect(response.status).toBe(200);
+      return (await response.json()) as DoseChanges;
+    };
+
+    clock.now = minutesAfter(eightAm, 10);
+    const tapped = minutesAfter(eightAm, 2);
+    const snoozed = await snoozeAt(tapped);
+    expect(snoozed.doses).toMatchObject([{ snoozedUntil: minutesAfter(tapped, 15) }]);
+    await runAt(minutesAfter(tapped, 15));
+    expect(sent()).toMatchObject([{ title: "Time to take Losartana", kind: "doses_due" }]);
+
+    clock.now = minutesAfter(eightAm, 25);
+    const ahead = await snoozeAt(minutesAfter(eightAm, 90));
+    expect(ahead.doses).toMatchObject([{ snoozedUntil: minutesAfter(eightAm, 40) }]);
+
+    clock.now = minutesAfter(eightAm, 70);
+    const past = await snoozeAt(minutesAfter(eightAm, 41));
+    const [row] = (await server.doseRows(losartana.id)).filter(({ dueAt }) => dueAt === eightAm);
+    expect(past.doses).toMatchObject([{ snoozedUntil: minutesAfter(eightAm, 70) }]);
+    expect(row?.nextNotifyAt).toBe(minutesAfter(eightAm, 70));
+    await runAt(minutesAfter(eightAm, 71));
+    expect(sent()).toMatchObject([{ title: "Time to take Losartana", kind: "doses_due" }]);
+  });
+
   test("a snoozed reminder still opens Mark as taken with the version it carries", async () => {
     const ana = await signUp();
     await create(ana.token, "Losartana");

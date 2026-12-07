@@ -1,5 +1,5 @@
-import { useSkipDoses, useTakeDoses, useUndoDoses } from "@capshug/client";
-import type { Dose, Medicine } from "@capshug/contracts";
+import { useSkipDoses, useSnoozeDoses, useTakeDoses, useUndoDoses } from "@capshug/client";
+import { snoozeMinutes, type Dose, type Medicine, type SnoozeMinutes } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
@@ -34,6 +34,7 @@ export function useDoseActions(now: string) {
   const take = useTakeDoses();
   const skip = useSkipDoses();
   const undo = useUndoDoses();
+  const snooze = useSnoozeDoses();
   const whenSubscribed = useWhenSubscribed();
   const [offered, setOffered] = useState<Undoable>();
   const undoable =
@@ -108,6 +109,18 @@ export function useDoseActions(now: string) {
       Alert.alert(t("today.skipTitle", { name: row.medicine.name }), t("today.skipDetail"), [
         { text: t("today.cancel"), style: "cancel" },
         { text: t("today.skip"), style: "destructive", onPress: () => recordSkipped([row]) },
+      ]);
+    }),
+    snooze: whenSubscribed((rows: readonly DoseRow[]) => {
+      const doses = versions(rows.map(({ dose }) => dose));
+      const snoozeFor = (minutes: SnoozeMinutes) =>
+        snooze.mutate({ doses, minutes, snoozedAt: new Date().toISOString() }, { onError: failed });
+      Alert.alert(t("today.snoozeTitle"), undefined, [
+        ...snoozeMinutes.map((minutes) => ({
+          text: t(`today.snooze${minutes}`),
+          onPress: () => snoozeFor(minutes),
+        })),
+        { text: t("today.cancel"), style: "cancel" as const },
       ]);
     }),
     tookIt: whenSubscribed((row: DoseRow) => router.navigate(`/doses/${row.dose.id}/taken`)),

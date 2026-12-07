@@ -11,7 +11,7 @@ const route = createRoute({
   request: { body: jsonBody(snoozeDosesSchema) },
   responses: {
     200: doseChangesResponse(
-      "The doses come back as a reminder 5 or 15 minutes from now, with no follow-up. Snoozing keeps each dose's version.",
+      "The doses come back as a reminder 5 or 15 minutes after the snooze was tapped, with no follow-up. Snoozing keeps each dose's version.",
     ),
     400: errorResponses[400],
     401: errorResponses[401],
@@ -24,9 +24,9 @@ const route = createRoute({
 });
 
 export const snoozeDosesRoute = medicineRoutes().openapi(route, async (context) => {
-  const { doses, minutes } = context.req.valid("json");
+  const { doses, minutes, snoozedAt } = context.req.valid("json");
   return context.json(
-    await snoozeDoses(await medicinesContext(context, "change"), doses, minutes),
+    await snoozeDoses(await medicinesContext(context, "change"), doses, minutes, snoozedAt),
     200,
   );
 });

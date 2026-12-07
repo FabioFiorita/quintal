@@ -2,17 +2,20 @@ import {
   listsQueryOptions,
   receivedInvitationsQueryOptions,
   subscriptionQueryOptions,
+  tastikOnboarding,
   useTastikClient,
 } from "@tastik/client";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { Loading, useLanguage } from "../../ui/index.ts";
-import { useOnboardedOnDevice } from "../onboarding/device.ts";
+import { entryDecision, firstAnswerPending, useLanguage } from "../../ui/index.ts";
+import { reachedAccount } from "@quintal/onboarding/contracts";
+import { useSavedOnboarding } from "../onboarding/device.ts";
 import { entry } from "./entry.ts";
 
-function firstAnswerPending({ isPending, fetchStatus, isFetched }: UseQueryResult) {
-  return isPending && fetchStatus === "fetching" && !isFetched;
-}
+type Entry = ReturnType<typeof entry>;
+
+const { KeepEntry, useEntry } = entryDecision<Entry>();
+export { useEntry };
 
 export function EntryGate({
   signedIn,
@@ -21,7 +24,7 @@ export function EntryGate({
 }: {
   signedIn: boolean;
   verified: boolean;
-  children: (opens: ReturnType<typeof entry>) => ReactNode;
+  children: (opens: Entry) => ReactNode;
 }) {
   const { t } = useLanguage();
   const client = useTastikClient();
@@ -33,19 +36,25 @@ export function EntryGate({
     ...receivedInvitationsQueryOptions(client),
     enabled: unsubscribed,
   });
-  const onboarded = useOnboardedOnDevice();
-  const checking = unsubscribed
-    ? onboarded.isPending || firstAnswerPending(lists) || firstAnswerPending(invitations)
-    : firstAnswerPending(subscription);
-  if (checking) return <Loading label={t("app.title")} />;
-  return children(
-    entry({
-      signedIn,
-      verified,
-      subscription: subscription.data,
-      lists: lists.data,
-      invitations: invitations.data,
-      onboarded: onboarded.data,
-    }),
+  const saved = useSavedOnboarding();
+  const checking =
+    saved === undefined ||
+    (unsubscribed
+      ? firstAnswerPending(lists) || firstAnswerPending(invitations)
+      : firstAnswerPending(subscription));
+  const decided = checking
+    ? undefined
+    : entry({
+        signedIn,
+        verified,
+        subscription: subscription.data,
+        lists: lists.data,
+        invitations: invitations.data,
+        reachedAccount: reachedAccount(tastikOnboarding, saved ?? null),
+      });
+  return (
+    <KeepEntry decided={decided} label={t("app.title")}>
+      {children}
+    </KeepEntry>
   );
 }

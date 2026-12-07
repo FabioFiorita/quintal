@@ -4,6 +4,8 @@ import type { FirstRunFlow } from "./flow.ts";
 
 export function onboardingCopy(t: Translate): OnboardingCopy<FirstRunFlow> {
   return {
+    start: t("onboarding.start"),
+    signIn: { prompt: t("onboarding.signIn.prompt"), link: t("onboarding.signIn.link") },
     continue: t("onboarding.continue"),
     back: t("onboarding.back"),
     position: (position, count) => t("onboarding.position", { position, total: count }),
@@ -29,6 +31,19 @@ export function onboardingCopy(t: Translate): OnboardingCopy<FirstRunFlow> {
           stock: t("onboarding.trouble.stock"),
         },
       },
+      found_us: {
+        title: t("onboarding.foundUs"),
+        lead: t("onboarding.foundUsLead"),
+        options: {
+          app_store: t("onboarding.foundUs.app_store"),
+          friend_or_family: t("onboarding.foundUs.friend_or_family"),
+          instagram: t("onboarding.foundUs.instagram"),
+          tiktok: t("onboarding.foundUs.tiktok"),
+          youtube: t("onboarding.foundUs.youtube"),
+          google: t("onboarding.foundUs.google"),
+          somewhere_else: t("onboarding.foundUs.somewhere_else"),
+        },
+      },
       preparing: {
         title: t("onboarding.preparing"),
         lines: [
@@ -38,6 +53,7 @@ export function onboardingCopy(t: Translate): OnboardingCopy<FirstRunFlow> {
         ],
       },
       reveal: { title: t("onboarding.reveal") },
+      save_plan: { title: t("onboarding.savePlan"), lead: t("onboarding.savePlanLead") },
     },
   };
 }

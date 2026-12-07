@@ -5,6 +5,7 @@ export {
   type OnboardingEventName,
 } from "./events.ts";
 export {
+  accountMethods,
   answerLimits,
   answerProblem,
   answerProblems,
@@ -12,7 +13,9 @@ export {
   onboardingAnswersSchema,
   onboardingFlowSchema,
   onboardingStepSchema,
+  savedJourneySchema,
   stepKinds,
+  type AccountMethod,
   type AnswerProblem,
   type Answers,
   type OnboardingAnswers,
@@ -20,6 +23,9 @@ export {
   type OnboardingStep,
   type ProgressStep,
   type QuestionStep,
+  type SavedJourney,
   type StepKind,
 } from "./flow.ts";
+export { foundUsQuestion } from "./found-us.ts";
+export { reachedAccount } from "./journey.ts";
 export type { OnboardingCopy } from "./screen.ts";
