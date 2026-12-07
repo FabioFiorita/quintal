@@ -105,6 +105,10 @@ export {
   type StarterListDraft,
 } from "./features/onboarding/starter-list-draft.ts";
 export {
+  useStarterListEditing,
+  useStartingStarterList,
+} from "./features/onboarding/edit-starter-list.ts";
+export {
   duplicateItemMutationOptions,
   useDuplicateItem,
   type DuplicateItemVariables,

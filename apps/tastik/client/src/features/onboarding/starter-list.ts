@@ -43,10 +43,6 @@ export function starterListOnDevice(storage: DeviceStorage): StarterListOnDevice
 const madeElsewhere = new Set(["starter_list_made", "id_taken"]);
 const neverMade = new Set(["invalid_input", "item_kind_not_allowed", "item_limit_reached"]);
 
-function triesAgain(error: unknown) {
-  return !(error instanceof TastikApiError && neverMade.has(error.body.error));
-}
-
 export async function makeSavedStarterList(
   client: TastikClient,
   device: StarterListOnDevice,
@@ -84,6 +80,6 @@ export function madeStarterListQueryOptions(
       return list;
     },
     staleTime: Infinity,
-    retry: (failures, error) => triesAgain(error) && failures < 2,
+    retry: false,
   });
 }

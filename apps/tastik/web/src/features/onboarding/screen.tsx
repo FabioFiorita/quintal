@@ -25,7 +25,7 @@ import { SiteFooter } from "../../site-footer.tsx";
 import { OnboardingDemo } from "./demo.tsx";
 import { EveryList } from "./every-list.tsx";
 import { HowTastikHelps } from "./helps.tsx";
-import { StarterListPreview } from "./starter-list.tsx";
+import { StarterListEditor } from "./starter-list.tsx";
 import { TallyDrawing } from "../../ui/tally.tsx";
 
 const route = getRouteApi("/welcome");
@@ -122,7 +122,7 @@ export function OnboardingScreen() {
         Promise={EveryList}
         Demo={OnboardingDemo}
         Progress={TallyDrawing}
-        Reveal={StarterListPreview}
+        Reveal={StarterListEditor}
         Account={SaveList}
         Paywall={OnToPaywall}
         saved={saved}

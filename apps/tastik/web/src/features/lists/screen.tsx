@@ -17,6 +17,7 @@ import { Empty, EmptyContent, EmptyDescription } from "@quintal/ui/shadcn/empty"
 import { useMinWidth, workspaceWidths } from "../../ui/hooks/media-query.ts";
 import { PlusIcon } from "../../ui/icons.ts";
 import { useShortcut } from "../../ui/shortcuts.ts";
+import { StarterListNotMade } from "../onboarding/not-made-note.tsx";
 import { Invitations } from "../sharing/invitations.tsx";
 import { useWorkspace } from "../workspace/dialogs.ts";
 import { WorkspacePage } from "../workspace/page.tsx";
@@ -62,6 +63,7 @@ export function ListsScreen() {
       }
     >
       <div className="grid content-start pb-4">
+        <StarterListNotMade />
         {wide ? null : (
           <div className="px-4 pt-4 empty:hidden">
             <Invitations />

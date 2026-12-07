@@ -3,6 +3,7 @@ import {
   sessionQueryOptions,
   TastikApiError,
   TastikClientProvider,
+  type StarterListOnDevice,
   type TastikClient,
 } from "@tastik/client";
 import type { SocialProvider } from "@quintal/auth/contracts";
@@ -39,6 +40,7 @@ export interface TastikServices {
   client: TastikClient;
   queryClient: QueryClient;
   onboarding: OnboardingOnDevice;
+  starterList: StarterListOnDevice;
   leave: (address: string) => void;
   signInProviders: readonly SocialProvider[];
 }
@@ -104,6 +106,7 @@ export function createTastikRouter(
   }
   const session = sessionQueryOptions(context.client).queryKey;
   forgetJourneyOnSignOut(context.queryClient, session, context.onboarding);
+  forgetJourneyOnSignOut(context.queryClient, session, context.starterList);
   let signedIn = context.queryClient.getQueryData(session) != null;
   context.queryClient.getQueryCache().subscribe((event) => {
     if (event.type !== "updated") return;
