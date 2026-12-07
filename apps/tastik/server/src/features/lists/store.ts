@@ -13,7 +13,7 @@ import {
 import { attachmentColumns, itemOfAttachment } from "../attachments/store.ts";
 import { attachments } from "../attachments/tables.ts";
 import { listInvitations, listMembers } from "../sharing/tables.ts";
-import { accountPreferences, items, listPreferences, lists, tags } from "./tables.ts";
+import { accountPreferences, items, listPreferences, lists, starterLists, tags } from "./tables.ts";
 
 type ItemRow = typeof items.$inferSelect;
 
@@ -308,6 +308,34 @@ export function listStore(binding: D1Database): ListStore {
     async listIdTaken(listId) {
       const [row] = await db.select({ id: lists.id }).from(lists).where(eq(lists.id, listId));
       return row !== undefined;
+    },
+    async starterListId(accountId) {
+      const [row] = await db
+        .select({ listId: starterLists.listId })
+        .from(starterLists)
+        .where(eq(starterLists.accountId, accountId));
+      return row?.listId;
+    },
+    async insertStarterList(ownerId, list, records) {
+      try {
+        await db.batch([
+          db
+            .insert(starterLists)
+            .values({ accountId: ownerId, listId: list.id, createdAt: list.createdAt }),
+          db.insert(lists).values({ ...list, ownerId }),
+          ...records.map((record, index) =>
+            db.insert(items).values({ ...record, position: index + 1 }),
+          ),
+        ]);
+        return "saved";
+      } catch (error) {
+        const [made] = await db
+          .select({ listId: starterLists.listId })
+          .from(starterLists)
+          .where(eq(starterLists.accountId, ownerId));
+        if (made) return "already_made";
+        throw error;
+      }
     },
     async itemListId(itemId) {
       const [row] = await itemListIdQuery(itemId);

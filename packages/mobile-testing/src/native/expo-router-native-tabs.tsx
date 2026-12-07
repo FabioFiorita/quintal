@@ -13,6 +13,10 @@ function Label({ children }: { children?: ReactNode }) {
 }
 
 export const NativeTabs = Object.assign(
-  ({ children }: { children?: ReactNode }) => <div role="tablist">{children}</div>,
+  ({ children, sidebarAdaptable }: { children?: ReactNode; sidebarAdaptable?: boolean }) => (
+    <div role="tablist" aria-orientation={sidebarAdaptable ? "vertical" : "horizontal"}>
+      {children}
+    </div>
+  ),
   { Trigger: Object.assign(Trigger, { Icon, Label }) },
 );

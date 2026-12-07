@@ -19,6 +19,7 @@ import {
   Icon,
   Loading,
   OfflineNote,
+  readableWidth,
   Sheet,
   SheetOption,
   StackedBar,
@@ -54,7 +55,7 @@ export function ReportsScreen() {
       <TabHeader />
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerClassName="gap-3 px-4 pt-3 pb-10"
+        contentContainerClassName={`${readableWidth} gap-3 px-4 pt-3 pb-10`}
         contentInsetAdjustmentBehavior="automatic"
       >
         <Choice

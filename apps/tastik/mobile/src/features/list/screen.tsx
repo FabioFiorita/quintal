@@ -15,7 +15,7 @@ import {
   useUpdatePreferences,
   visibleItems,
 } from "@tastik/client";
-import { Stack, usePreventRemove, useRouter } from "expo-router";
+import { Stack, useNavigation, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import {
@@ -46,6 +46,7 @@ const allItems = "all";
 export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: string }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
+  const navigation = useNavigation();
   const list = useList(listId);
   const me = useSession().data?.account.id;
   const changeFailure = changeProblem(t, useItemChangeFailure(listId));
@@ -64,7 +65,10 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   useWhenReady(list.data ? listId : undefined, (opened) => {
     if (preferences.data?.lastListId !== opened) updatePreferences.mutate({ lastListId: opened });
   });
-  usePreventRemove(selection !== undefined, () => setSelection(undefined));
+  usePreventRemove(selection !== undefined, ({ data }) => {
+    setSelection(undefined);
+    if (data.action.type === "REPLACE") navigation.dispatch(data.action);
+  });
 
   if (list.isPending && offline) return <NotSavedYet />;
   if (list.isPending) return <Loading label={t("lists.title")} />;

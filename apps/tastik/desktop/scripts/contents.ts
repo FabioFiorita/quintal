@@ -18,7 +18,7 @@ export async function asarEntries(asar: string) {
 }
 
 export const noRuntimeDependencies =
-  "The desktop app runs only its own files: Vite builds the web app into renderer/, and the main process imports nothing but Electron and Node. electron-builder packs every package in @tastik/desktop's dependencies, with its whole tree, into each download. Keep the packages the build reads in devDependencies.";
+  "The desktop app runs only its own files: Vite builds the web app into renderer/ and bundles the main process, with the packages it imports, into main.mjs. electron-builder packs every package in @tastik/desktop's dependencies, with its whole tree, into each download. Keep the packages the build reads in devDependencies.";
 
 export async function appContentsProblem(asar: string) {
   const carried = [
