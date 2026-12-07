@@ -22,7 +22,7 @@ function App() {
   if (session.isPending) return null;
   return (
     <EntryGate
-      signedIn={session.data != null}
+      account={session.data?.account.id}
       verified={session.data?.account.emailVerified === true}
       onboarded
     >

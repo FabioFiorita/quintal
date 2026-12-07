@@ -1,6 +1,6 @@
 import { medicinesQueryOptions, subscriptionQueryOptions, useCapshugClient } from "@capshug/client";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { createContext, use, useState, type ReactNode } from "react";
 import { Loading, useLanguage } from "../../ui/index.ts";
 import { entry } from "./entry.ts";
 
@@ -8,17 +8,31 @@ function firstAnswerPending({ isPending, fetchStatus, isFetched }: UseQueryResul
   return isPending && fetchStatus === "fetching" && !isFetched;
 }
 
+const FirstPlanBought = createContext<() => void>(() => {});
+
+export function useNoteFirstPlanBought() {
+  return use(FirstPlanBought);
+}
+
 export function EntryGate({
-  signedIn,
+  account,
   verified,
   onboarded,
   children,
 }: {
-  signedIn: boolean;
+  account: string | undefined;
   verified: boolean;
   onboarded: boolean;
-  children: (opens: ReturnType<typeof entry>) => ReactNode;
+  children: (
+    opens: ReturnType<typeof entry> & {
+      opensAddMedicine: boolean;
+      openedAddMedicine: () => void;
+    },
+  ) => ReactNode;
 }) {
+  const signedIn = account !== undefined;
+  const [boughtBy, setBoughtBy] = useState<string>();
+  if (!signedIn && boughtBy !== undefined) setBoughtBy(undefined);
   const { t } = useLanguage();
   const client = useCapshugClient();
   const ready = signedIn && verified;
@@ -28,13 +42,21 @@ export function EntryGate({
   if (firstAnswerPending(lapsed ? medicines : subscription)) {
     return <Loading label={t("app.title")} />;
   }
-  return children(
-    entry({
-      signedIn,
-      verified,
-      subscription: subscription.data,
-      medicineCount: medicines.data?.length,
-      onboarded,
-    }),
+  const opens = entry({
+    signedIn,
+    verified,
+    subscription: subscription.data,
+    medicineCount: medicines.data?.length,
+    onboarded,
+  });
+  const noteFirstPlanBought = () => {
+    if (opens.newcomer) setBoughtBy(account);
+  };
+  const opensAddMedicine =
+    boughtBy !== undefined && boughtBy === account && subscription.data?.active === true;
+  return (
+    <FirstPlanBought value={noteFirstPlanBought}>
+      {children({ ...opens, opensAddMedicine, openedAddMedicine: () => setBoughtBy(undefined) })}
+    </FirstPlanBought>
   );
 }
