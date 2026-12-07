@@ -775,7 +775,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 - Does: The Expo app, with a layout for iPad. It ships as the update of the existing App Store app (`com.fabiofiorita.Tastik`).
 - Surfaces: ios
-- Check: iOS simulator, iPhone and iPad: sign in, open a list, add an item.
+- Check: iOS simulator, iPhone and iPad: sign in, open a list, add an item. On iPad, an open list has your lists beside it and choosing another opens it in its place; Back goes to Your lists; in split-screen at a narrow width it is the phone layout. Android tablet (verify-mobile): the same at full width, portrait and landscape.
 
 ### PLT-4 Mac app (site promises this)
 
