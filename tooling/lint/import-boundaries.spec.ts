@@ -328,6 +328,10 @@ const rejected = {
     "named React imports",
   ],
   "web/src/features/electron.ts": ['import { ipcRenderer } from "electron";', "preload"],
+  "desktop/src/updates.mjs": [
+    'import electronUpdater from "electron-updater";',
+    "Only a desktop app's src/main.mjs imports electron-updater",
+  ],
   "desktop/src/renderer.ts": ['export { App } from "@example/web/app";', "renderer"],
   "desktop/src/renderer-relative.ts": [
     'export const load = () => import("../../web/src/app.tsx");',
@@ -461,7 +465,8 @@ const accepted = {
   "mobile/src/react.ts": 'export { useSyncExternalStore } from "react";',
   "web/src/react-type.ts":
     'import type * as React from "react"; export type Child = React.ReactNode;',
-  "desktop/src/main.mjs": 'export { app } from "electron";',
+  "desktop/src/main.mjs":
+    'export { app } from "electron"; export { default as updater } from "electron-updater";',
   "desktop/src/preload.cjs": 'module.exports = require("electron").contextBridge;',
   "desktop/src/contracts.ts": 'export { greetingSchema } from "@example/contracts";',
   "desktop/testing/platform.spec.ts":
