@@ -1,14 +1,17 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { appVersion } from "@tastik/contracts";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { expect, inject, test } from "vitest";
-import { desktopDirectory } from "../scripts/build.ts";
+import { desktopDirectory, packagedAppImage } from "../scripts/build.ts";
+import { noRuntimeDependencies } from "../scripts/contents.ts";
 import {
   decodePrivateKey,
   developerIdTeam,
   notarizedBuild,
   notarizeProblem,
   platformTargets,
+  refuseBundledPackages,
 } from "../scripts/package.ts";
 
 interface MacConfig {
@@ -39,24 +42,89 @@ test("packages the desktop app at Tastik's shared app version", async () => {
   const manifest = JSON.parse(
     await readFile(join(inject("desktopApp"), "package.json"), "utf8"),
   ) as { version: string };
-  expect(manifest.version).toBe(appVersion);
+  expect(manifest.version).toBe(appVersion.version);
   expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
 });
 
-test("packages the Mac app as a DMG and a ZIP for Apple silicon and Intel", async () => {
+test("names the packaged AppImage after the shared app version", () => {
+  expect(packagedAppImage).toBe(
+    join(desktopDirectory, `dist/packages/Tastik-${appVersion.version}.AppImage`),
+  );
+});
+
+test("packages the Mac app as one DMG and one ZIP, for Apple silicon only", async () => {
   const { target } = await macConfig();
   expect(target).toEqual([
-    { target: "dmg", arch: ["arm64", "x64"] },
-    { target: "zip", arch: ["arm64", "x64"] },
+    { target: "dmg", arch: ["arm64"] },
+    { target: "zip", arch: ["arm64"] },
   ]);
 });
 
-test("builds the Mac ZIPs on Linux, where a DMG can't be made, and both on a Mac", () => {
+test("builds the Mac ZIP on Linux, where a DMG can't be made, and both on a Mac", () => {
   expect(platformTargets({}, "linux")).toEqual(["--linux"]);
-  expect(platformTargets({ mac: true }, "linux")).toEqual(["--mac", "zip:arm64", "zip:x64"]);
+  expect(platformTargets({ mac: true }, "linux")).toEqual(["--mac", "zip:arm64"]);
   expect(platformTargets({ mac: true }, "darwin")).toEqual(["--mac"]);
   expect(platformTargets({ notarize: true }, "darwin")).toEqual(["--mac"]);
   expect(platformTargets({ linux: true, mac: true }, "darwin")).toEqual(["--linux", "--mac"]);
+});
+
+test("gives the desktop package no runtime dependencies for electron-builder to pack", async () => {
+  const manifest = JSON.parse(await readFile(join(desktopDirectory, "package.json"), "utf8")) as {
+    dependencies?: Record<string, string>;
+  };
+  expect(manifest.dependencies ?? {}, noRuntimeDependencies).toEqual({});
+});
+
+function asar(entries: readonly string[]) {
+  const header = Buffer.from(
+    JSON.stringify({ files: Object.fromEntries(entries.map((name) => [name, { files: {} }])) }),
+  );
+  const sizes = Buffer.alloc(16);
+  sizes.writeUInt32LE(4, 0);
+  sizes.writeUInt32LE(header.length + 8, 4);
+  sizes.writeUInt32LE(header.length + 4, 8);
+  sizes.writeUInt32LE(header.length, 12);
+  return Buffer.concat([sizes, header]);
+}
+
+async function packaged(apps: Record<string, readonly string[]>, unpacked: string[] = []) {
+  const packages = await mkdtemp(join(tmpdir(), "tastik-packages-"));
+  for (const [path, entries] of Object.entries(apps)) {
+    await mkdir(dirname(join(packages, path)), { recursive: true });
+    await writeFile(join(packages, path), asar(entries));
+  }
+  for (const path of unpacked) await mkdir(join(packages, path), { recursive: true });
+  return packages;
+}
+
+const linuxApp = "linux-unpacked/resources/app.asar";
+const macApp = "mac-arm64/Tastik.app/Contents/Resources/app.asar";
+const appFiles = ["main.mjs", "preload.cjs", "renderer", "package.json"];
+
+test("accepts packaged apps that carry only Tastik's own files", async () => {
+  const packages = await packaged({ [linuxApp]: appFiles, [macApp]: appFiles });
+  await expect(refuseBundledPackages(packages, ["--linux", "--mac"])).resolves.toBeUndefined();
+  await rm(packages, { recursive: true });
+});
+
+test("refuses a packaged app that carries node_modules, saying why and what to do", async () => {
+  const packages = await packaged({
+    [linuxApp]: appFiles,
+    [macApp]: [...appFiles, "node_modules"],
+  });
+  await expect(refuseBundledPackages(packages, ["--linux"])).resolves.toBeUndefined();
+  await expect(refuseBundledPackages(packages, ["--linux", "--mac"])).rejects.toThrow(
+    `${join(packages, macApp)} carries node_modules. ${noRuntimeDependencies}`,
+  );
+  await rm(packages, { recursive: true });
+});
+
+test("refuses a packaged app with files unpacked beside it", async () => {
+  const packages = await packaged({ [linuxApp]: appFiles }, [`${linuxApp}.unpacked`]);
+  await expect(refuseBundledPackages(packages, ["--linux"])).rejects.toThrow(
+    "app.asar carries an app.asar.unpacked folder.",
+  );
+  await rm(packages, { recursive: true });
 });
 
 test("packages unsigned unless --notarize names the Developer ID", async () => {
