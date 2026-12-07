@@ -118,6 +118,72 @@ const scrollInsets = {
   },
 } satisfies Rule;
 
+function enclosingElement(node: Node) {
+  let parent = (node as { parent?: Node }).parent;
+  while (
+    parent &&
+    (parent.type === "JSXExpressionContainer" ||
+      parent.type === "ConditionalExpression" ||
+      parent.type === "LogicalExpression")
+  )
+    parent = (parent as { parent?: Node }).parent;
+  return parent;
+}
+
+const scrollRoot = {
+  create(context) {
+    return {
+      JSXOpeningElement(node) {
+        if (!scrollViews.has(jsxName(node.name))) return;
+        const horizontal = node.attributes.some(
+          (attribute) =>
+            attribute.type === "JSXAttribute" && jsxName(attribute.name) === "horizontal",
+        );
+        if (horizontal) return;
+        const parent = enclosingElement((node as { parent?: Node }).parent ?? node);
+        if (parent?.type !== "JSXElement" || jsxName(parent.openingElement.name) !== "View") return;
+        context.report({
+          node,
+          message:
+            "Render the screen's scroll view directly under the screen, with className=\"flex-1 bg-background\", instead of inside a View. On iPhone the large title collapses and the header blurs over content only when the scroll view is the screen's own child: wrapped in a View, Capshug's Today, History and Reports tabs scrolled under a header that stayed clear. Return a fragment and put overlays such as FloatingBar after the scroll view.",
+        });
+      },
+    };
+  },
+} satisfies Rule;
+
+const switchAlignment = {
+  create(context) {
+    const switches = new Set<string>();
+    return {
+      ImportDeclaration(node) {
+        if (node.source.value !== "react-native") return;
+        for (const specifier of node.specifiers) {
+          if (specifier.type === "ImportSpecifier" && nodeName(specifier.imported) === "Switch")
+            switches.add(specifier.local.name);
+        }
+      },
+      JSXOpeningElement(node) {
+        const name = jsxName(node.name);
+        if (name === undefined || !switches.has(name)) return;
+        const parent = enclosingElement((node as { parent?: Node }).parent ?? node);
+        const alone =
+          parent?.type === "JSXElement" &&
+          jsxName(parent.openingElement.name) === "View" &&
+          parent.openingElement.attributes.length === 0 &&
+          parent.children.filter((child) => child.type !== "JSXText" || child.value.trim() !== "")
+            .length === 1;
+        if (alone) return;
+        context.report({
+          node,
+          message:
+            "Wrap React Native's Switch in a View of its own, or use SwitchRow from @quintal/ui/mobile. On iPhone React Native sets alignSelf: \"flex-start\" on every Switch, which overrides the row's items-center and pinned the toggle to the top of its row; inside its own View the row centers the View instead. Uniwind types className on Switch as never, so it can't take self-center.",
+        });
+      },
+    };
+  },
+} satisfies Rule;
+
 const sheetPresentation = {
   create(context) {
     return {
@@ -263,6 +329,8 @@ export default {
     "no-source-comments": noSourceComments,
     "no-ad-hoc-timers": noAdHocTimers,
     "scroll-insets": scrollInsets,
+    "scroll-root": scrollRoot,
+    "switch-alignment": switchAlignment,
     "sheet-presentation": sheetPresentation,
     "keyboard-screen": keyboardScreen,
     "cached-writes": cachedWrites,

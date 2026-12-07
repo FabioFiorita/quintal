@@ -3,7 +3,7 @@ import { numbers } from "@tastik/i18n";
 import { useState } from "react";
 import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Checkbox, Pill, Row, Rows, Stepper, Text, useLanguage } from "../../ui/index.ts";
+import { Checkbox, IconButton, Row, Rows, Stepper, Text, useLanguage } from "../../ui/index.ts";
 import { nextStage as stageAfter } from "../list/rows.tsx";
 
 export function OnboardingDemo() {
@@ -57,9 +57,9 @@ export function OnboardingDemo() {
             <Text>{card}</Text>
             <Text variant="quiet">{t(`try.stage.${stage}`)}</Text>
           </View>
-          <Pill
-            label={t("try.moveNext", { next: t(`try.stage.${nextStage}`) })}
-            accessibilityLabel={t("try.moveTo", {
+          <IconButton
+            icon="advance"
+            label={t("try.moveTo", {
               name: card,
               stage: t(`try.stage.${stage}`),
               next: t(`try.stage.${nextStage}`),

@@ -143,9 +143,9 @@ function TodayList({
   const isOpen = (dueAt: string) => toggled[dueAt] ?? openAtFirst.has(dueAt);
 
   return (
-    <View className="flex-1 bg-background">
+    <>
       <ScrollView
-        className="flex-1"
+        className="flex-1 bg-background"
         contentContainerClassName="gap-3 px-4 pt-3 pb-28"
         contentInsetAdjustmentBehavior="automatic"
         onScrollBeginDrag={actions.dismissUndo}
@@ -275,7 +275,7 @@ function TodayList({
           />
         </FloatingBar>
       ) : null}
-    </View>
+    </>
   );
 }
 

@@ -22,15 +22,19 @@ export function SwitchRow({
   const androidThumb = value ? primaryForeground : mutedForeground;
   return (
     <View className="min-h-12 flex-row items-center justify-between gap-3">
-      <Text>{label}</Text>
-      <Switch
-        accessibilityLabel={label}
-        value={value}
-        onValueChange={onChange}
-        trackColor={{ true: primary, false: input }}
-        ios_backgroundColor={input}
-        thumbColor={Platform.OS === "android" ? androidThumb : undefined}
-      />
+      <View className="flex-1">
+        <Text>{label}</Text>
+      </View>
+      <View>
+        <Switch
+          accessibilityLabel={label}
+          value={value}
+          onValueChange={onChange}
+          trackColor={{ true: primary, false: input }}
+          ios_backgroundColor={input}
+          thumbColor={Platform.OS === "android" ? androidThumb : undefined}
+        />
+      </View>
     </View>
   );
 }

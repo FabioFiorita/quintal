@@ -50,10 +50,10 @@ export function ReportsScreen() {
   const medicine = choices.find((entry) => entry.id === chosen);
   const query: ReportQuery = medicine ? { period, medicineId: medicine.id } : { period };
   return (
-    <View className="flex-1 bg-background">
+    <>
       <TabHeader />
       <ScrollView
-        className="flex-1"
+        className="flex-1 bg-background"
         contentContainerClassName="gap-3 px-4 pt-3 pb-10"
         contentInsetAdjustmentBehavior="automatic"
       >
@@ -75,7 +75,7 @@ export function ReportsScreen() {
         <ReportBody query={query} />
         <Achievements />
       </ScrollView>
-    </View>
+    </>
   );
 }
 

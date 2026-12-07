@@ -164,3 +164,49 @@ test("phone screens move with router.navigate, never router.push", () => {
   const acceptedResult = lintAppSnippets(routerNavigate);
   expect(acceptedResult.status, acceptedResult.stdout).toBe(0);
 });
+
+test("phone screens keep their scroll view directly under the screen", () => {
+  const rejectedResult = lintAppSnippets({
+    "mobile/src/features/reports/screen.tsx":
+      'import { ScrollView, View } from "react-native";\nexport const Reports = () => <View className="flex-1 bg-background"><ScrollView className="flex-1" contentInsetAdjustmentBehavior="automatic" /></View>;',
+    "mobile/src/features/today/screen.tsx":
+      'import { FlatList, View } from "react-native";\nexport const Today = ({ ready }: { ready: boolean }) => <View className="flex-1">{ready ? <FlatList data={[]} renderItem={() => null} contentInsetAdjustmentBehavior="automatic" /> : null}</View>;',
+  });
+  expect(rejectedResult.status, rejectedResult.stdout).toBe(1);
+  for (const path of ["reports", "today"]) {
+    expect(rejectedResult.stdout).toMatch(
+      new RegExp(
+        `features/${path}/screen\\.tsx:\\d+:\\d+: .*directly under the screen.*product-rules\\(scroll-root\\)`,
+      ),
+    );
+  }
+
+  const acceptedResult = lintAppSnippets({
+    "mobile/src/features/reports/screen.tsx":
+      'import { ScrollView } from "react-native";\nexport const Reports = () => <><ScrollView className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic" /></>;',
+    "mobile/src/features/lists/tags.tsx":
+      'import { ScrollView, View } from "react-native";\nexport const Tags = () => <View><ScrollView horizontal contentInsetAdjustmentBehavior="automatic" /></View>;',
+  });
+  expect(acceptedResult.status, acceptedResult.stdout).toBe(0);
+});
+
+test("phone switches sit centered in their row", () => {
+  const rejectedResult = lintPackageSnippets({
+    "src/mobile/switch-row.tsx":
+      'import { Switch as Toggle, Text, View } from "react-native";\nexport const Row = () => <View className="min-h-12 flex-row items-center"><Text>Alerts</Text><Toggle value /></View>;',
+    "src/mobile/lone-switch.tsx":
+      'import { Switch, View } from "react-native";\nexport const Row = () => <View className="min-h-12 flex-row items-center"><Switch value /></View>;',
+  });
+  expect(rejectedResult.status, rejectedResult.stdout).toBe(1);
+  for (const path of ["switch-row", "lone-switch"]) {
+    expect(rejectedResult.stdout).toMatch(
+      new RegExp(`${path}\\.tsx:\\d+:\\d+: .*View of its own.*product-rules\\(switch-alignment\\)`),
+    );
+  }
+
+  const acceptedResult = lintPackageSnippets({
+    "src/mobile/switch-row.tsx":
+      'import { Switch, Text, View } from "react-native";\nexport const Row = () => <View className="flex-row items-center"><Text>Alerts</Text><View><Switch value /></View></View>;',
+  });
+  expect(acceptedResult.status, acceptedResult.stdout).toBe(0);
+});
