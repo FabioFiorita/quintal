@@ -65,6 +65,7 @@ function fakeTools(fake: Fake) {
       }
       if (line.startsWith("d1 time-travel info")) return ok(JSON.stringify({ bookmark: "bm-1" }));
       if (line.startsWith("rollback")) current = args[3];
+      if (line.startsWith("deploy ") && !line.includes("--dry-run")) current = "version-new";
       return ok();
     },
     fetch: async (url) => {
@@ -124,6 +125,15 @@ test("rolls the Worker back to the version that was live when the new one never 
   ]);
   expect(fake.summary()).toContain("Rolled the Worker back to version-before");
   expect(fake.summary()).not.toContain("Cloudflare reports");
+});
+
+test("says so, with the command, when Wrangler leaves the new version live", async () => {
+  const fake = fakeTools({ health: ["older"], failing: "rollback" });
+  expect(await deployServer(production, tastik, fake.tools)).toBe(1);
+  expect(fake.summary()).toContain(
+    "The rollback to version-before didn't take: Cloudflare reports version-new live.",
+  );
+  expect(fake.summary()).toContain("`pnpm exec wrangler rollback version-before --env production`");
 });
 
 test("says the failing version stays live when the Worker had nothing to roll back to", async () => {
@@ -212,6 +222,7 @@ test("production deploys come from the release workflow, or by hand only with th
     "--env=development",
   ]);
   expect(deployRefusal(development, {}, true)).toBeUndefined();
+  expect(deployRefusal(development, { CI: "true" }, true)).toContain("uncommitted changes");
 });
 
 test("refuses a rehearsed failure against production and arguments it doesn't know", () => {

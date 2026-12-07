@@ -95,11 +95,10 @@ export function deployRefusal(
 ): string | undefined {
   const production =
     options.surface === "server" ? options.env === "production" : !options.rehearsal;
-  if (!production) return undefined;
-  if (shell.CI !== "true" && !options.ownerApprovedEmergency)
+  if (production && shell.CI !== "true" && !options.ownerApprovedEmergency)
     return `A production deploy reaches people, so it runs from the release workflow after the owner approves it (see .agents/skills/release/SKILL.md). By hand it is the emergency route: pass --owner-approved-emergency only after the owner approved this deploy.`;
-  if (dirty)
-    return "The working tree has uncommitted changes, so /api/health would name a commit that isn't what's deployed. Deploy a clean checkout of the released commit.";
+  if (dirty && (production || shell.CI === "true"))
+    return "The working tree has uncommitted changes, so /api/health would name a commit that isn't what's deployed. Deploy a clean checkout of the released commit; in the workflow, find the step that changed a tracked file.";
   return undefined;
 }
 
@@ -232,10 +231,11 @@ function rollBack(
   if (live === undefined) {
     return "This was the Worker's first deploy, so there is no earlier version to roll back to: the failing version is still live. Fix forward, or remove its routes in the Cloudflare dashboard.";
   }
-  const result = wrangler(tools, cwd, ["rollback", live, ...envArgs, "--yes", "--message", reason]);
-  return result.status === 0
+  wrangler(tools, cwd, ["rollback", live, ...envArgs, "--yes", "--message", reason]);
+  const now = liveVersion(tools, cwd, envArgs);
+  return now === live
     ? `Rolled the Worker back to ${live}, the version that was live before.`
-    : `The rollback to ${live} failed too; run \`pnpm exec wrangler rollback ${live} ${envArgs.join(" ")}\` from the product's folder now.`;
+    : `The rollback to ${live} didn't take: Cloudflare reports ${now ?? "no version"} live. Wrangler refuses a rollback, for one, when a secret changed since that version. Run \`pnpm exec wrangler rollback ${live} ${envArgs.join(" ")}\` from the product's folder now.`;
 }
 
 export async function deployServer(
@@ -308,14 +308,7 @@ export async function deployServer(
     live,
     `Smoke test failed for ${product.version} at ${product.commit}`,
   );
-  const now = live === undefined ? undefined : liveVersion(tools, cwd, envArgs);
-  const after =
-    now === live ? undefined : `Cloudflare reports ${now ?? "no version"} live, not ${live}.`;
-  tools.summary(
-    [`- Smoke test failed: ${problem}`, `- ${outcome}`, ...(after ? [`- ${after}`] : [])].join(
-      "\n",
-    ),
-  );
+  tools.summary([`- Smoke test failed: ${problem}`, `- ${outcome}`].join("\n"));
   tools.log(`${problem}\n${outcome}\nD1 restore point, if data is wrong: ${restore}`);
   return 1;
 }

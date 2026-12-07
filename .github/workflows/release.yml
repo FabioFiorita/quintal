@@ -99,7 +99,6 @@ jobs:
     env:
       PRODUCT: ${{ needs.plan.outputs.product }}
       ENVIRONMENT: ${{ needs.plan.outputs.environment }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -116,7 +115,9 @@ jobs:
         run: pnpm --filter "@$PRODUCT/server" run "deploy:$ENVIRONMENT" $REHEARSE_ROLLBACK
         env:
           REHEARSE_ROLLBACK: ${{ inputs.rehearse_rollback && '--rehearse-rollback' || '' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Site, after the server
         run: pnpm --filter "@$PRODUCT/site" run deploy $SITE_REHEARSAL
         env:
           SITE_REHEARSAL: ${{ needs.plan.outputs.environment == 'development' && '--rehearsal' || '' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
