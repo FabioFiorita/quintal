@@ -192,6 +192,14 @@ const rejected = {
     "src/integrations/notifications/expo.ts",
   ],
   "mobile/src/integrations/share/local.ts": ['import "expo-file-system";', "share/expo.ts"],
+  "mobile/src/features/import/find.ts": [
+    'import "expo-sqlite";',
+    "packages/import/src/device/mobile.ts",
+  ],
+  "mobile/src/features/import/screen.tsx": [
+    'import "@quintal/import/device/mobile";',
+    "oldAppData integration",
+  ],
   "mobile/src/features/lists/screen.tsx": [
     'import "expo-network";',
     "packages/api/src/mobile/offline.ts",
@@ -410,6 +418,8 @@ const accepted = {
   "mobile/src/integrations/notifications/expo.ts":
     'import "expo-notifications"; import "expo-task-manager";',
   "mobile/src/integrations/files/expo.ts": 'import "expo-file-system"; import "expo-image-picker";',
+  "mobile/src/integrations/startup.ts": 'import "@quintal/import/device/mobile";',
+  "mobile/src/features/import/find.spec.ts": 'import "@quintal/import/device/mobile";',
   "mobile/src/integrations/speech.ts":
     'export { createExpoSpeech } from "@quintal/integrations/speech/mobile";',
   "web/src/integrations/speech.ts":
@@ -504,6 +514,17 @@ test("the shared phone network module may import AsyncStorage and expo-network",
   const result = spawnSync(
     process.execPath,
     [oxlint, "--format", "unix", "packages/api/src/mobile/offline.ts"],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
+test("the shared old-app reader may import expo-file-system and expo-sqlite", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [oxlint, "--format", "unix", "packages/import/src/device/mobile.ts"],
     { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
   );
   if (result.error) throw result.error;

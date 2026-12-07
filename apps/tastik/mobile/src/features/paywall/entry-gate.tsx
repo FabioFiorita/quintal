@@ -7,6 +7,7 @@ import {
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Loading, useLanguage } from "../../ui/index.ts";
+import { useTastikImport } from "../import/offer.ts";
 import { useOnboardedOnDevice } from "../onboarding/device.ts";
 import { entry } from "./entry.ts";
 
@@ -34,9 +35,12 @@ export function EntryGate({
     enabled: unsubscribed,
   });
   const onboarded = useOnboardedOnDevice();
-  const checking = unsubscribed
-    ? onboarded.isPending || firstAnswerPending(lists) || firstAnswerPending(invitations)
-    : firstAnswerPending(subscription);
+  const oldLists = useTastikImport({ enabled: ready });
+  const checking =
+    oldLists.checking ||
+    (unsubscribed
+      ? onboarded.isPending || firstAnswerPending(lists) || firstAnswerPending(invitations)
+      : firstAnswerPending(subscription));
   if (checking) return <Loading label={t("app.title")} />;
   return children(
     entry({
@@ -46,6 +50,7 @@ export function EntryGate({
       lists: lists.data,
       invitations: invitations.data,
       onboarded: onboarded.data,
+      importing: oldLists.offer.opens !== null,
     }),
   );
 }

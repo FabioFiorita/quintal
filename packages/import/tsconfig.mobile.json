@@ -1,0 +1,12 @@
+{
+  "extends": "../../tooling/tsconfig.base.json",
+  "compilerOptions": {
+    "moduleResolution": "Bundler",
+    "module": "ESNext",
+    "jsx": "react-jsx",
+    "lib": ["ES2024", "DOM"],
+    "types": ["react-native"],
+    "skipLibCheck": true
+  },
+  "include": ["src/mobile", "vitest.browser.config.ts"]
+}

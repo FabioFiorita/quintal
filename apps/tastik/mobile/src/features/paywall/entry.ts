@@ -9,6 +9,7 @@ export interface EntryFacts {
   readonly lists: Lists | undefined;
   readonly invitations: readonly ReceivedInvitation[] | undefined;
   readonly onboarded: boolean | undefined;
+  readonly importing: boolean;
 }
 
 export function entry({
@@ -18,29 +19,37 @@ export function entry({
   lists,
   invitations,
   onboarded,
+  importing,
 }: EntryFacts) {
   const confirmsEmail = signedIn && !verified;
   const ready = signedIn && verified;
+  const imports = ready && importing;
   const account =
     ready && subscription && lists && invitations
       ? { subscription, lists, invitations }
       : undefined;
   const welcomes =
-    account !== undefined && onboarded !== undefined && opensOnOnboarding(account, onboarded);
-  const paywall = account !== undefined && !welcomes && opensOnPaywall(account);
+    !imports &&
+    account !== undefined &&
+    onboarded !== undefined &&
+    opensOnOnboarding(account, onboarded);
+  const paywall = !imports && account !== undefined && !welcomes && opensOnPaywall(account);
   const firstScreen = !signedIn
     ? "/sign-in"
     : confirmsEmail
       ? "/verify-email"
-      : welcomes
-        ? "/welcome"
-        : paywall
-          ? "/subscribe"
-          : "/";
+      : imports
+        ? "/import"
+        : welcomes
+          ? "/welcome"
+          : paywall
+            ? "/subscribe"
+            : "/";
   return {
     confirmsEmail,
     ready,
-    reads: ready && !welcomes && !paywall,
+    reads: ready && !imports && !welcomes && !paywall,
+    imports,
     welcomes,
     firstScreen,
   } as const;
