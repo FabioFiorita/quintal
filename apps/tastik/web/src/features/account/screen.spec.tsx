@@ -35,13 +35,15 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       .toBeVisible();
     expect(await client.session()).not.toBeNull();
     await final.getByRole("button", { name: "Delete for good" }).click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
     expect(state.analytics.read().map((entry) => entry.properties)).toEqual([
       { screen: "lists", locale: "en" },
       ...(sidebar ? [{ screen: "list", locale: "en" }] : []),
       { screen: "account", locale: "en" },
-      { screen: "sign_in", locale: "en" },
+      { flow: "tastik_first_run", step_count: 9 },
+      { flow: "tastik_first_run", step: "promise", kind: "promise", position: 1, step_count: 9 },
+      { screen: "onboarding", locale: "en" },
     ]);
   });
 
@@ -58,7 +60,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       )
       .toBeVisible();
     await dialog.getByRole("button", { name: "Sign out everywhere" }).click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
   });
 
@@ -238,7 +240,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       .not.toBeInTheDocument();
     await tab("Security").click();
     await signOut.click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
   });
 
@@ -260,7 +262,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     await expect.element(signOut).toBeVisible();
     await account.getByRole("tab", { name: "Security" }).click();
     await signOut.click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
   });
 

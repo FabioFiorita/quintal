@@ -17,9 +17,10 @@ export interface ForeseenChange {
 export function medicineChangeOptions<Variables>(
   send: (variables: Variables) => Promise<Medicine>,
   foresee?: (variables: Variables) => ForeseenChange,
+  change: { readonly mutationKey: readonly unknown[] } = medicineChange,
 ) {
   return mutationOptions({
-    ...medicineChange,
+    mutationKey: change.mutationKey,
     mutationFn: send,
     onMutate: (variables: Variables, { client: queryClient }) => {
       if (!foresee) return startCachedChange(queryClient);

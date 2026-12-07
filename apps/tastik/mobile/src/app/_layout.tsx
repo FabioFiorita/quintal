@@ -4,9 +4,11 @@ import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import {
   createTastikQueryClient,
   keepOffline,
+  sessionQueryOptions,
   TastikClientProvider,
   useSession,
 } from "@tastik/client";
+import { forgetJourneyOnSignOut } from "@quintal/onboarding/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import { Suspense, use, type ReactNode } from "react";
@@ -30,6 +32,7 @@ import {
   useLanguage,
   useSheets,
   useStackOptions,
+  useWideScreen,
 } from "../ui/index.ts";
 
 export const unstable_settings = { initialRouteName: "index" };
@@ -42,6 +45,7 @@ followNetwork();
 const { client, keepsData } = startClient();
 
 const queryClient = createTastikQueryClient(client);
+forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 
 function Navigator() {
@@ -52,6 +56,7 @@ function Navigator() {
   const signedIn = session.data != null;
   const verified = session.data?.account.emailVerified === true;
   const screenOptions = useStackOptions({ headingFont: fontFamily });
+  const wide = useWideScreen();
   const { screenLayout, sheet } = useSheets({ closeLabel: t("app.close") });
   if (session.isPending) return <Loading label={t("app.title")} />;
   if (session.isError) {
@@ -65,12 +70,12 @@ function Navigator() {
   }
   return (
     <EntryGate signedIn={signedIn} verified={verified}>
-      {({ confirmsEmail, ready, reads, welcomes, firstScreen }) => (
+      {({ signsIn, confirmsEmail, ready, reads, welcomes, firstScreen }) => (
         <>
           <OpenPaywallOnRefusal />
           <AskForReview />
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
-            <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
+            <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
               <Stack.Screen
                 name="sign-in"
                 options={{ title: t("signIn.title") }}
@@ -111,7 +116,11 @@ function Navigator() {
               />
               <Stack.Screen
                 name="lists/[listId]/index"
-                options={{ title: "", headerLargeTitle: false }}
+                options={{
+                  title: "",
+                  headerLargeTitle: false,
+                  animation: wide ? "fade" : "default",
+                }}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "list", locale }) }}
               />
               <Stack.Screen
@@ -155,6 +164,11 @@ function Navigator() {
                 name="subscribe"
                 options={{ title: "", headerLargeTitle: false }}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
+              />
+              <Stack.Screen
+                name="import"
+                options={{ title: "", headerLargeTitle: false, gestureEnabled: false }}
+                listeners={{ focus: () => analytics.screenViewed({ screen: "import", locale }) }}
               />
               <Stack.Screen
                 name="account"

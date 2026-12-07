@@ -4,29 +4,39 @@ import { opensOnOnboarding, opensOnPaywall, type AccountAtEntry } from "../subsc
 import { onboardingCopy, starterListWords } from "./copy.ts";
 import { starterList, tastikOnboarding } from "./flow.ts";
 
+interface Words {
+  title: string;
+  lead?: string;
+  options?: Record<string, string>;
+  lines?: readonly string[];
+}
+
 const inactive = { active: false, expiresAt: null };
 const active = { active: true, expiresAt: "2027-01-01T00:00:00.000Z" };
 
 describe("Tastik's first run", () => {
-  test("follows the approved order and ends on the paywall, with no rating step", () => {
+  test("follows the approved order, creating the account right before the paywall, with no rating step", () => {
     expect(tastikOnboarding.steps.map((step) => step.kind)).toEqual([
       "promise",
       "demo",
       "question",
       "question",
+      "question",
       "progress",
       "reveal",
+      "account",
       "paywall",
     ]);
   });
 
-  test("opens for a new account on a device that hasn't been through it", () => {
+  test("picks up after sign-in only on a device that reached the account step, else opens the paywall", () => {
     const empty = { subscription: inactive, lists: [], invitations: [] };
-    expect(opensOnOnboarding(empty, false)).toBe(true);
-    expect(opensOnOnboarding(empty, true)).toBe(false);
-    expect(opensOnOnboarding({ ...empty, subscription: active }, false)).toBe(false);
+    expect(opensOnOnboarding(empty, true)).toBe(true);
+    expect(opensOnOnboarding(empty, false)).toBe(false);
+    expect(opensOnPaywall(empty)).toBe(true);
+    expect(opensOnOnboarding({ ...empty, subscription: active }, true)).toBe(false);
     expect(
-      opensOnOnboarding({ ...empty, lists: [{ id: "a" }] as AccountAtEntry["lists"] }, false),
+      opensOnOnboarding({ ...empty, lists: [{ id: "a" }] as AccountAtEntry["lists"] }, true),
     ).toBe(false);
   });
 
@@ -49,7 +59,7 @@ describe("Tastik's first run", () => {
         } as const,
       ],
     };
-    expect(opensOnOnboarding(invited, false)).toBe(false);
+    expect(opensOnOnboarding(invited, true)).toBe(false);
     expect(opensOnPaywall(invited)).toBe(false);
   });
 
@@ -86,12 +96,15 @@ describe("Tastik's first run", () => {
       copy.continue,
       copy.back,
       copy.position(1, 6),
-      ...Object.values(copy.steps).flatMap((step) => [
-        step.title,
-        ...("lead" in step && step.lead ? [step.lead] : []),
-        ...("options" in step ? Object.values(step.options) : []),
-        ...("lines" in step ? step.lines : []),
-      ]),
+      ...Object.values(copy.steps).flatMap((entry) => {
+        const step: Words = typeof entry === "function" ? entry({}) : entry;
+        return [
+          step.title,
+          ...(step.lead ? [step.lead] : []),
+          ...Object.values(step.options ?? {}),
+          ...(step.lines ?? []),
+        ];
+      }),
       ...Object.values(words.names),
       ...Object.values(words.sharing),
       ...Object.values(words.items),

@@ -605,6 +605,12 @@ export default {
   "deleteAccount.cancelsWeb": "Apagar a conta também cancela sua assinatura.",
   "onboarding.continue": "Continuar",
   "onboarding.back": "Voltar",
+  "onboarding.start": "Começar",
+  "onboarding.signIn.prompt": "Já tem conta?",
+  "onboarding.signIn.link": "Entrar",
+  "onboarding.savePlan": "Crie sua conta para guardar seu plano",
+  "onboarding.savePlanLead":
+    "Seus remédios ficam guardados com segurança e aparecem em todos os seus aparelhos.",
   "onboarding.position": "Etapa {{position}} de {{total}}",
   "onboarding.pickOne": "Escolha uma opção para continuar.",
   "onboarding.pickFromList": "Escolha uma opção da lista.",
@@ -625,6 +631,15 @@ export default {
   "onboarding.trouble.forgetting": "Esquecer doses",
   "onboarding.trouble.times": "Lembrar os horários",
   "onboarding.trouble.stock": "Ficar sem remédio",
+  "onboarding.foundUs": "Como você conheceu o Capshug?",
+  "onboarding.foundUsLead": "O Capshug é feito por uma pessoa só, então isso ajuda muito.",
+  "onboarding.foundUs.app_store": "App Store",
+  "onboarding.foundUs.friend_or_family": "Amigo ou família",
+  "onboarding.foundUs.instagram": "Instagram",
+  "onboarding.foundUs.tiktok": "TikTok",
+  "onboarding.foundUs.youtube": "YouTube",
+  "onboarding.foundUs.google": "Google",
+  "onboarding.foundUs.somewhere_else": "Outro lugar",
   "onboarding.preparing": "Preparando sua rotina",
   "onboarding.preparingToday": "Montando o Hoje",
   "onboarding.preparingReminders": "Preparando seus lembretes",
@@ -808,4 +823,43 @@ export default {
     "Estes termos seguem as leis do Brasil. Se você mora em outro país, as proteções ao consumidor de lá continuam valendo.",
   "terms.contact.title": "Contato",
   "terms.contact.1": "Dúvidas sobre estes termos: {{email}}.",
+  "import.offerTitle": "Seus remédios de antes da atualização",
+  "import.offerBody":
+    "O Capshug encontrou os remédios que você guardava neste aparelho antes da atualização. Traga para a sua conta com o histórico, as reposições e as conquistas.",
+  "import.bringIn": "Trazer os remédios",
+  "import.notNow": "Agora não",
+  "import.bringing": "Trazendo seus remédios",
+  "import.doneTitle": "Seus remédios chegaram",
+  "import.doneBody":
+    "Eles já estão na sua conta. Daqui em diante os lembretes vêm do Capshug, então os lembretes do app antigo neste aparelho foram desligados.",
+  "import.failedTitle": "Seus remédios não vieram",
+  "import.failedBody":
+    "Seus remédios continuam neste aparelho. Confira sua conexão e tente de novo.",
+  "import.tryAgain": "Tentar de novo",
+  "import.continue": "Continuar",
+  "import.waitingTitle": "Seus remédios estão seguros neste aparelho",
+  "import.waitingBody":
+    "Alguns estão guardados num lugar que esta versão do Capshug ainda não alcança. Uma próxima atualização traz todos juntos.",
+  "import.receiptTitle": "Seus remédios já estão aqui",
+  "import.receiptBody":
+    "Esta conta trouxe os remédios em {{date}}. Cada conta faz isso uma vez, então nada mais foi adicionado.",
+  "import.adjustedOne":
+    "1 nome, horário ou número mudou para caber, como um nome vazio que virou “Remédio sem nome”.",
+  "import.adjusted":
+    "{{number}} nomes, horários ou números mudaram para caber, como um nome vazio que virou “Remédio sem nome”.",
+  "import.leftBehindOne":
+    "1 registro do seu histórico antigo estava incompleto, repetido ou além dos limites do Capshug, então não veio.",
+  "import.leftBehind":
+    "{{number}} registros do seu histórico antigo estavam incompletos, repetidos ou além dos limites do Capshug, então não vieram.",
+  "import.medicines": "Remédios",
+  "import.doses": "Doses no histórico",
+  "import.refills": "Reposições",
+  "import.badges": "Conquistas",
+  "import.unnamed": "Remédio sem nome",
+  "import.section": "De antes da atualização",
+  "import.row": "Trazer seus remédios",
+  "import.rowDetail": "Remédios que você guardava neste aparelho antes da atualização.",
+  "import.rowWaiting": "Seus remédios estão seguros neste aparelho",
+  "import.rowWaitingDetail": "Uma próxima atualização traz eles.",
+  "import.rowImported": "Remédios trazidos",
 } as const satisfies Record<keyof typeof en, string>;

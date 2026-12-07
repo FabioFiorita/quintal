@@ -17,7 +17,7 @@ export function PhotoScreen() {
     drafts.clear();
     try {
       const picked = await photos.pick(source);
-      if ("photo" in picked) drafts.read({ photo: picked.photo });
+      if ("photo" in picked) drafts.read({ photo: picked.photo }, "photo");
       else if ("denied" in picked) drafts.setNotice(t("aiAdd.cameraDenied"));
       else if ("unusable" in picked) drafts.setNotice(t("aiAdd.photoUnusable"));
     } catch {

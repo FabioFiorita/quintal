@@ -29,6 +29,7 @@ import { useAiChoice } from "@quintal/ai/client";
 import { Switch } from "@quintal/ui/shadcn/switch";
 import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@quintal/ui/shadcn/tabs";
+import { AppUpdateSettings } from "../app-update/row.tsx";
 import { ConnectAssistant } from "../assistants/connect-assistant.tsx";
 import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
 import { accountSections, type AccountSection } from "../workspace/dialogs.ts";
@@ -153,7 +154,7 @@ export function AccountFooter({
         }`}
         disabled={signOut.isPending}
         onClick={() =>
-          signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/sign-in" }) })
+          signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/welcome" }) })
         }
       >
         <LogOutIcon aria-hidden="true" />
@@ -201,7 +202,7 @@ function useLeave() {
       setFailed(true);
       return;
     }
-    await navigate({ to: "/sign-in", replace: true });
+    await navigate({ to: "/welcome", replace: true });
   }
 
   return { leave, failed };
@@ -250,6 +251,7 @@ function ProfilePanel() {
         <DisplayName />
       </SettingsGroup>
       <AiFeatures />
+      <AppUpdateSettings />
       <SettingsSection title={t("account.danger")} danger>
         <SettingsRow
           icon={<Trash2Icon />}
