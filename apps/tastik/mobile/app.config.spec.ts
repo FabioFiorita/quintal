@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
-import { appleAppIds, phoneSchemes, webCredentialHosts } from "@tastik/contracts";
+import { appVersion, appleAppIds, phoneSchemes, webCredentialHosts } from "@tastik/contracts";
 import { expect, test } from "vitest";
 import { fontName, fontNameIds } from "../../../tooling/checks/font-names.ts";
 import {
@@ -24,6 +24,7 @@ test("every phone build is the one store app, so sign-in, purchases and pushes n
   expect(phoneSchemes, "The server trusts the phone's scheme, so sign-in works from it").toEqual([
     config.scheme,
   ]);
+  expect(config.version).toBe(appVersion);
 });
 
 test("the phone draws body text and headings in the theme's font, embedded under that family name", () => {

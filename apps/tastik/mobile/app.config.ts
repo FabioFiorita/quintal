@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { nativeSignInPlugins } from "@quintal/auth/native-sign-in/expo-plugins";
+import { appVersion } from "@tastik/contracts";
 import type { ExpoConfig } from "expo/config";
 import { backgroundColors, mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
 import { fontFamily } from "./src/ui/font.ts";
@@ -41,7 +42,7 @@ const config: ExpoConfig = {
   name: "Tastik",
   slug: "tastik",
   owner: "fabiofiorita",
-  version: "5.0.0",
+  version: appVersion,
   scheme: "tastik",
   platforms: ["ios", "android"],
   userInterfaceStyle: "automatic",

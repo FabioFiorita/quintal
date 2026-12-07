@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { expect, test } from "vitest";
+import { appVersion } from "@tastik/contracts";
+import { expect, inject, test } from "vitest";
 import { desktopDirectory } from "../scripts/build.ts";
 import {
   decodePrivateKey,
@@ -33,6 +34,14 @@ const ascKey = {
     "-----BEGIN PRIVATE KEY-----\nnot-a-real-key\n-----END PRIVATE KEY-----\n",
   ).toString("base64"),
 };
+
+test("packages the desktop app at Tastik's shared app version", async () => {
+  const manifest = JSON.parse(
+    await readFile(join(inject("desktopApp"), "package.json"), "utf8"),
+  ) as { version: string };
+  expect(manifest.version).toBe(appVersion);
+  expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
+});
 
 test("packages the Mac app as a DMG and a ZIP for Apple silicon and Intel", async () => {
   const { target } = await macConfig();
