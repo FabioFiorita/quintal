@@ -151,7 +151,10 @@ test("SYS-3: a dose taken leaves the widget, and a paused medicine isn't offered
   expect(taken.status).toBe(200);
   await call(token, "POST", `/medicines/${atenolol.id}/pause`, { until: null });
 
-  expect(await upcoming(token)).toEqual(["2026-12-04T08:00 Losartana", "2026-12-05T08:00 Losartana"]);
+  expect(await upcoming(token)).toEqual([
+    "2026-12-04T08:00 Losartana",
+    "2026-12-05T08:00 Losartana",
+  ]);
 });
 
 test("SYS-3: without a subscription the widget still reads, and its Take is refused with the code it words", async () => {

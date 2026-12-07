@@ -74,7 +74,7 @@ test("SYS-1: the widget gets the server and the doses at launch, again when the 
     expect(savedDoses(widgets)).toEqual(["2026-12-04T08:00", "2026-12-05T08:00"]),
   );
 
-  const [next] = (widgets.saved()?.snapshot as WidgetSnapshot).doses;
+  const [next] = (widgets.saved()?.snapshot as WidgetSnapshot | undefined)?.doses ?? [];
   if (!next) throw new Error("The widget got no dose.");
   await new MutationObserver(queryClient, takeDosesMutationOptions(client)).mutate({
     doses: [{ id: next.id, version: next.version }],

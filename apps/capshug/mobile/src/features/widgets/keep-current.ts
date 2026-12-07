@@ -19,7 +19,7 @@ export function keepWidgetsCurrent({
   server: string | null;
   ready: Promise<unknown>;
   reporting: ErrorReporting;
-  appReturns(onReturn: () => void): () => void;
+  appReturns: (onReturn: () => void) => () => void;
 }) {
   let running: Promise<void> | null = null;
   let again = false;

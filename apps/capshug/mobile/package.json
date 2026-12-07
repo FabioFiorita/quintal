@@ -16,11 +16,11 @@
     "widget:strings": "node scripts/widget-strings.ts"
   },
   "dependencies": {
+    "@bacons/apple-targets": "catalog:",
     "@capshug/client": "workspace:*",
     "@capshug/contracts": "workspace:*",
     "@capshug/i18n": "workspace:*",
     "@expo-google-fonts/outfit": "catalog:",
-    "@bacons/apple-targets": "catalog:",
     "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/apple": "workspace:*",

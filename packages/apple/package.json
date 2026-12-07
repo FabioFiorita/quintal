@@ -15,7 +15,6 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "expo": "catalog:",
-    "expo-file-system": "catalog:",
     "expo-secure-store": "catalog:",
     "react-native": "catalog:",
     "typescript": "catalog:",
@@ -23,7 +22,6 @@
   },
   "peerDependencies": {
     "expo": "catalog:",
-    "expo-file-system": "catalog:",
     "expo-secure-store": "catalog:"
   }
 }

@@ -24,7 +24,12 @@ test("a session saved before the app shared it stays signed in, and moves where 
 
   expect(await store.get()).toBe("token-from-before");
   expect(items()).toEqual([
-    { group: appGroup, key: "app.session", value: "token-from-before", accessible: afterFirstUnlock },
+    {
+      group: appGroup,
+      key: "app.session",
+      value: "token-from-before",
+      accessible: afterFirstUnlock,
+    },
   ]);
   expect(await store.get()).toBe("token-from-before");
 });
