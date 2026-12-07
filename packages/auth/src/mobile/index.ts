@@ -8,6 +8,10 @@ export {
 export {
   ForgotPasswordScreen,
   type ForgotPasswordScreenProps,
+  SignInForm,
+  type SignInFormProps,
+  type SignInMethod,
+  type SignInMode,
   SignInScreen,
   type SignInScreenProps,
   type SocialCredential,

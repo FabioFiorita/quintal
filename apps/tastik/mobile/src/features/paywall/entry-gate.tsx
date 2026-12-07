@@ -2,12 +2,14 @@ import {
   listsQueryOptions,
   receivedInvitationsQueryOptions,
   subscriptionQueryOptions,
+  tastikOnboarding,
   useTastikClient,
 } from "@tastik/client";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Loading, useLanguage } from "../../ui/index.ts";
-import { useOnboardedOnDevice } from "../onboarding/device.ts";
+import { reachedAccount } from "@quintal/onboarding/contracts";
+import { useSavedOnboarding } from "../onboarding/device.ts";
 import { entry } from "./entry.ts";
 
 function firstAnswerPending({ isPending, fetchStatus, isFetched }: UseQueryResult) {
@@ -33,10 +35,12 @@ export function EntryGate({
     ...receivedInvitationsQueryOptions(client),
     enabled: unsubscribed,
   });
-  const onboarded = useOnboardedOnDevice();
-  const checking = unsubscribed
-    ? onboarded.isPending || firstAnswerPending(lists) || firstAnswerPending(invitations)
-    : firstAnswerPending(subscription);
+  const saved = useSavedOnboarding();
+  const checking =
+    saved === undefined ||
+    (unsubscribed
+      ? firstAnswerPending(lists) || firstAnswerPending(invitations)
+      : firstAnswerPending(subscription));
   if (checking) return <Loading label={t("app.title")} />;
   return children(
     entry({
@@ -45,7 +49,7 @@ export function EntryGate({
       subscription: subscription.data,
       lists: lists.data,
       invitations: invitations.data,
-      onboarded: onboarded.data,
+      reachedAccount: reachedAccount(tastikOnboarding, saved ?? null),
     }),
   );
 }

@@ -75,6 +75,26 @@ describe("sign-in on the phone", () => {
     await expect.poll(() => client.session()).not.toBeNull();
   });
 
+  test("opens on creating an account when a flow asks, and says email was the way in", async () => {
+    const { client, signedIn, started } = await showSignIn({ startIn: "signUp" });
+    await expect.element(page.getByRole("button", { name: "Create account" })).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Forgot password?" }))
+      .not.toBeInTheDocument();
+    await page.getByRole("textbox", { name: "Email" }).fill("new@example.com");
+    await page.getByLabelText("Password").fill("short");
+    await page.getByRole("button", { name: "Create account" }).click();
+    expect(started).toEqual([]);
+    await page.getByLabelText("Password").fill(localPassword);
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect.poll(() => signedIn).toEqual(["signed_in"]);
+    expect(started).toEqual(["email"]);
+    expect((await client.session())?.account).toMatchObject({
+      email: "new@example.com",
+      emailVerified: false,
+    });
+  });
+
   test("signs in and reports it once", async () => {
     const { client, signedIn, steps } = await showSignIn();
     await signIn(localPassword);
@@ -242,10 +262,11 @@ describe("sign-in on the phone", () => {
 
     test("signs in with Google, in Portuguese", async () => {
       const { social, asked } = providers(signedInAs);
-      const { client, signedIn } = await showSignIn({ social, locale: "pt-BR" });
+      const { client, signedIn, started } = await showSignIn({ social, locale: "pt-BR" });
       await page.getByRole("button", { name: "Continuar com o Google" }).click();
       await expect.poll(() => signedIn).toEqual(["signed_in"]);
       expect(asked).toEqual(["google"]);
+      expect(started).toEqual(["google"]);
       expect((await client.session())?.account.email).toBe(google.email);
     });
 

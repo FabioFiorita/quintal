@@ -6,7 +6,7 @@ import {
   type TastikClient,
 } from "@tastik/client";
 import type { SocialProvider } from "@quintal/auth/contracts";
-import type { OnboardingOnDevice } from "@quintal/onboarding/client";
+import { forgetJourneyOnSignOut, type OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { Locale } from "@tastik/i18n";
 import { hashKey, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import {
@@ -107,6 +107,7 @@ export function createTastikRouter(
     }
   }
   const session = sessionQueryOptions(context.client).queryKey;
+  forgetJourneyOnSignOut(context.queryClient, session, context.onboarding);
   let signedIn = context.queryClient.getQueryData(session) != null;
   context.queryClient.getQueryCache().subscribe((event) => {
     if (event.type !== "updated") return;
@@ -114,7 +115,8 @@ export function createTastikRouter(
     if (event.query.queryHash !== hashKey(session) || event.action.type !== "success") return;
     const wasSignedIn = signedIn;
     signedIn = event.action.data != null;
-    if (wasSignedIn && !signedIn && !event.action.manual) sessionEnded();
+    if (!wasSignedIn || signedIn) return;
+    if (!event.action.manual) sessionEnded();
   });
   context.queryClient.getMutationCache().subscribe((event) => {
     if (event.type === "updated" && event.action.type === "error") redirectFor(event.action.error);
