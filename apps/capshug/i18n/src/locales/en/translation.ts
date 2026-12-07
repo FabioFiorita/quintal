@@ -196,8 +196,7 @@ export default {
   "today.snooze15": "15 minutes",
   "today.snoozedUntil": "Reminder again at {{time}}",
   "today.whenNeeded": "When needed",
-  "today.offline":
-    "You're offline. What you take, skip or snooze is saved and sent when you're back online.",
+  "today.willSync": "Will sync",
   "today.notSaved": "Today isn't on this phone yet. It shows up when you're back online.",
   "today.didntLoad": "Today didn't load.",
   "today.doseChanged": "This dose changed on another device. Check it and try again.",

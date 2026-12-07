@@ -1,4 +1,10 @@
-import { dayQueryOptions, useCapshugClient, useIsOffline, useMedicines } from "@capshug/client";
+import {
+  dayQueryOptions,
+  useCapshugClient,
+  useDosesWaiting,
+  useIsOffline,
+  useMedicines,
+} from "@capshug/client";
 import type { Dose, Medicine, Today } from "@capshug/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
@@ -12,7 +18,6 @@ import {
   Icon,
   IconButton,
   Loading,
-  OfflineNote,
   Text,
   useClock,
   useLanguage,
@@ -38,7 +43,15 @@ import {
   type LaterGroup,
 } from "./plan.ts";
 import { loadProblem } from "./problems.ts";
-import { doneText, doseDetail, dueTime, laterText, leftText, undoText } from "./wording.ts";
+import {
+  doneText,
+  doseDetail,
+  dueTime,
+  laterText,
+  leftText,
+  undoText,
+  withWillSync,
+} from "./wording.ts";
 
 const second = 1000;
 
@@ -106,7 +119,6 @@ function TodayContent() {
       day={day.data}
       readAt={new Date(day.dataUpdatedAt).toISOString()}
       medicines={medicines.data}
-      offline={offline}
     />
   );
 }
@@ -115,12 +127,10 @@ function TodayList({
   day,
   readAt,
   medicines,
-  offline,
 }: {
   day: Today;
   readAt: string;
   medicines: readonly Medicine[];
-  offline: boolean;
 }) {
   const { t, locale } = useLanguage();
   const clock = useClock();
@@ -128,6 +138,9 @@ function TodayList({
   const now = latest(useNow(), readAt);
   const actions = useDoseActions(now);
   const lapsed = useLapsed();
+  const waiting = useDosesWaiting();
+  const detailOf = (row: DoseRow, when: string | null) =>
+    withWillSync(t, doseDetail(t, locale, row.dose, row.medicine, when), waiting.has(row.dose.id));
   const whenSubscribed = useWhenSubscribed();
   const [toggled, setToggled] = useState<Readonly<Record<string, boolean>>>({});
   const byId = new Map(medicines.map((medicine) => [medicine.id, medicine]));
@@ -165,7 +178,6 @@ function TodayList({
         contentInsetAdjustmentBehavior="automatic"
         onScrollBeginDrag={actions.dismissUndo}
       >
-        {offline ? <OfflineNote>{t("today.offline")}</OfflineNote> : null}
         {lapsed ? <SubscriptionEnded /> : null}
         <RemindersBlocked medicines={medicines} />
         {nothingToday ? (
@@ -198,7 +210,7 @@ function TodayList({
                   key={row.dose.id}
                   medicine={row.medicine}
                   late={late ? { label: t("today.lateSince", { time }), time } : undefined}
-                  detail={doseDetail(t, locale, row.dose, row.medicine, late ? null : time)}
+                  detail={detailOf(row, late ? null : time)}
                 >
                   <OpenDoseButtons row={row} actions={actions} take="primary" />
                 </DoseLine>
@@ -237,7 +249,7 @@ function TodayList({
               <DoseLine
                 key={row.dose.id}
                 medicine={row.medicine}
-                detail={doseDetail(t, locale, row.dose, row.medicine, dueTime(clock, row.dose))}
+                detail={detailOf(row, dueTime(clock, row.dose))}
               >
                 <IconButton
                   icon="skip"
@@ -264,19 +276,14 @@ function TodayList({
             open={isOpen(group.dueAt)}
             onToggle={() => setToggled({ ...toggled, [group.dueAt]: !isOpen(group.dueAt) })}
             actions={actions}
+            detailOf={detailOf}
           />
         ))}
         {whenNeeded.length > 0 ? <WhenNeeded medicines={whenNeeded} /> : null}
         {done.length > 0 ? (
           <Section title={t("today.done")}>
             {done.map((row) => {
-              const detail = doseDetail(
-                t,
-                locale,
-                row.dose,
-                row.medicine,
-                doneText(t, clock, row.dose),
-              );
+              const detail = detailOf(row, doneText(t, clock, row.dose));
               const date = row.dose.localDue.slice(0, 10);
               return (
                 <Pressable
@@ -381,14 +388,16 @@ function LaterTime({
   open,
   onToggle,
   actions,
+  detailOf,
 }: {
   group: LaterGroup;
   rows: readonly DoseRow[];
   open: boolean;
   onToggle: () => void;
   actions: DoseActions;
+  detailOf: (row: DoseRow, when: string | null) => string;
 }) {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const clock = useClock();
   const line = laterText(t, clock, group);
   return (
@@ -407,11 +416,7 @@ function LaterTime({
       </Pressable>
       {open
         ? rows.map((row) => (
-            <DoseLine
-              key={row.dose.id}
-              medicine={row.medicine}
-              detail={doseDetail(t, locale, row.dose, row.medicine, null)}
-            >
+            <DoseLine key={row.dose.id} medicine={row.medicine} detail={detailOf(row, null)}>
               <OpenDoseButtons row={row} actions={actions} take="secondary" />
             </DoseLine>
           ))

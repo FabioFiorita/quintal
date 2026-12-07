@@ -1,5 +1,6 @@
 import { createTestApp } from "@capshug/server/testing";
 import { memorySessionStore } from "@quintal/auth/client";
+import { waitsOnThePhone } from "@quintal/api/client";
 import { onlineManager, type MutationOptions, type QueryClient } from "@tanstack/react-query";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { CapshugClient } from "../../client.ts";
@@ -25,6 +26,7 @@ const clock = { now: "2026-12-04T10:00:00.000Z" };
 let server: Awaited<ReturnType<typeof createTestApp>>;
 let client: CapshugClient;
 let queryClient: QueryClient;
+let takesHeld: Promise<void> | null = null;
 
 beforeAll(async () => {
   server = await createTestApp({ now: () => clock.now });
@@ -36,7 +38,10 @@ beforeEach(async () => {
   clock.now = "2026-12-04T10:00:00.000Z";
   await server.reset();
   client = createCapshugClient("http://capshug.test", {
-    fetch: server.fetch,
+    fetch: async (input, init) => {
+      if (takesHeld && new Request(input, init).url.endsWith("/doses/take")) await takesHeld;
+      return server.fetch(input, init);
+    },
     session: memorySessionStore(),
     newId: () => crypto.randomUUID(),
     timeZone: () => "America/Sao_Paulo",
@@ -46,6 +51,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  takesHeld = null;
   onlineManager.setOnline(true);
   queryClient.clear();
 });
@@ -103,6 +109,34 @@ test("PLT-14: a dose taken offline shows as taken, waits on the phone, and is se
     { id: morning.id, status: "taken", takenAt },
   ]);
   expect((await client.listMedicines()).find(({ id }) => id === made.id)?.stock).toBe(9);
+});
+
+test("PLT-14: a dose kept on the phone still waits after the app reopens, until the server has it", async () => {
+  const { morning } = await medicineWithTwoDoses();
+  const storage = memoryOfflineStorage();
+  const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+  onlineManager.setOnline(false);
+  void run(takeDosesMutationOptions(client), {
+    doses: [{ id: morning.id, version: morning.version }],
+    takenAt: "2026-12-04T11:03:00.000Z",
+  }).catch(() => undefined);
+  await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(1));
+  stop();
+  queryClient.clear();
+
+  let answer = () => {};
+  takesHeld = new Promise((resolve) => (answer = resolve));
+  onlineManager.setOnline(true);
+  const reopened = createCapshugQueryClient(client);
+  const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
+  const waiting = () => reopened.getMutationCache().findAll({ predicate: waitsOnThePhone });
+  await vi.waitFor(() => expect(reopened.isMutating()).toBe(1));
+  expect(waiting()).toHaveLength(1);
+  answer();
+  await vi.waitFor(() => expect(reopened.isMutating()).toBe(0));
+  expect(waiting()).toHaveLength(0);
+  stopReopened();
+  reopened.clear();
 });
 
 test("PLT-14 and TOD-9: a snooze tapped offline waits on the phone, and the reminder comes back counted from the tap", async () => {

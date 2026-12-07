@@ -29,5 +29,7 @@ export {
   type OfflineScope,
   type OfflineStorage,
   type QueuedChange,
+  waitsOnThePhone,
 } from "./offline.ts";
 export { useIsOffline } from "./online.ts";
+export { useChangesWaiting } from "./waiting.ts";

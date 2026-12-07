@@ -200,8 +200,7 @@ export default {
   "today.snooze15": "15 minutos",
   "today.snoozedUntil": "Novo lembrete às {{time}}",
   "today.whenNeeded": "Quando precisar",
-  "today.offline":
-    "Você está offline. O que você tomar, pular ou adiar fica salvo e é enviado quando voltar a ficar online.",
+  "today.willSync": "Vai sincronizar",
   "today.notSaved":
     "O dia de hoje ainda não está neste celular. Ele aparece quando você voltar a ficar online.",
   "today.didntLoad": "O dia de hoje não carregou.",
