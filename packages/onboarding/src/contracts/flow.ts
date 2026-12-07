@@ -43,6 +43,10 @@ export const questionStepSchema = z
     options: z.array(codeSchema).min(2).readonly(),
     min: z.number().int().min(0).optional(),
     max: z.number().int().min(1).optional(),
+    reported: z
+      .literal(true)
+      .optional()
+      .describe("Only an answer whose question says so reaches analytics, as its code."),
   })
   .readonly();
 export type QuestionStep = z.infer<typeof questionStepSchema>;
@@ -117,6 +121,11 @@ function flowProblems(steps: readonly OnboardingStep[]) {
     }
     if (step.choice === "one" && (step.min !== undefined || step.max !== undefined)) {
       problems.push(`Question ${step.id} picks one option, so it takes no min or max.`);
+    }
+    if (step.reported && step.choice !== "one") {
+      problems.push(
+        `Question ${step.id} is reported to analytics, so it picks one option: its event carries a single code.`,
+      );
     }
     const { min, max } = answerLimits(step);
     if (min > max || max > step.options.length) {

@@ -3,6 +3,7 @@ import {
   answerLimits,
   answerProblem,
   defineOnboarding,
+  foundUsQuestion,
   onboardingAnswersSchema,
   onboardingFlowSchema,
   type QuestionStep,
@@ -172,6 +173,35 @@ describe("an onboarding flow", () => {
       "Question limits asks for 3 to 2 of 2 options.",
       "Question single picks one option, so it takes no min or max.",
     ]);
+  });
+
+  test("reports no answer unless its question says so, and then only one code", () => {
+    const steps = (question: object) => [promise, goal, question, account, paywall];
+    expect(problems({ id: "found", steps: steps(foundUsQuestion) })).toEqual([]);
+    expect(
+      problems({ id: "off", steps: steps({ ...goal, id: "lists", reported: false }) }),
+    ).toEqual(["Invalid input: expected true"]);
+    expect(problems({ id: "many", steps: steps({ ...foundUsQuestion, choice: "many" }) })).toEqual([
+      "Question found_us is reported to analytics, so it picks one option: its event carries a single code.",
+    ]);
+  });
+
+  test("asks how people found the product with the same codes in every app", () => {
+    expect(foundUsQuestion).toEqual({
+      kind: "question",
+      id: "found_us",
+      choice: "one",
+      options: [
+        "app_store",
+        "friend_or_family",
+        "instagram",
+        "tiktok",
+        "youtube",
+        "google",
+        "somewhere_else",
+      ],
+      reported: true,
+    });
   });
 
   test("uses snake_case codes, so analytics and answers stay stable", () => {

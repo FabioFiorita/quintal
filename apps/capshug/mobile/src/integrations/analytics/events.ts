@@ -2,6 +2,7 @@ import { reportPeriods } from "@capshug/contracts";
 import { locales } from "@capshug/i18n/locales";
 import { onboardingEventSchemas, type OnboardingEvent } from "@quintal/onboarding/contracts";
 import { z } from "zod";
+import { firstRunFlow } from "../../features/onboarding/flow.ts";
 
 export const screens = [
   "sign-in",
@@ -43,7 +44,7 @@ export const eventSchemas = {
   purchases_restored: z.object({}),
   subscription_checked: z.object({ active: z.boolean() }),
   dose_taken: z.object({ timing: z.enum(doseTakenTimings) }),
-  ...onboardingEventSchemas,
+  ...onboardingEventSchemas(firstRunFlow),
 };
 
 type EventName = keyof typeof eventSchemas;

@@ -17,7 +17,7 @@ test("records the screens people open, signing in and sharing a report", async (
   ]);
 });
 
-test("records the paywall and onboarding funnels without any answers", async () => {
+test("records the paywall and onboarding funnels with how people found Capshug and no other answer", async () => {
   const { analytics, read } = createLocalAnalytics(createAnalytics);
   analytics.purchaseStarted({ period: "yearly" });
   analytics.purchaseCompleted({ period: "yearly", free_trial: true });
@@ -25,7 +25,17 @@ test("records the paywall and onboarding funnels without any answers", async () 
   analytics.subscriptionChecked({ active: false });
   analytics.onboarding({
     event: "onboarding_question_answered",
-    properties: { flow: "capshug_first_run", step: "trouble", answer: ["stock"] } as never,
+    properties: { flow: "capshug_first_run", step: "trouble", answers: ["stock"] } as never,
+  });
+  expect(() =>
+    analytics.onboarding({
+      event: "onboarding_question_answered",
+      properties: { flow: "capshug_first_run", step: "trouble", answer: "stock" },
+    }),
+  ).toThrow("Question trouble isn't reported");
+  analytics.onboarding({
+    event: "onboarding_question_answered",
+    properties: { flow: "capshug_first_run", step: "found_us", answer: "tiktok" },
   });
 
   await expect.poll(read).toEqual([
@@ -36,6 +46,10 @@ test("records the paywall and onboarding funnels without any answers", async () 
     {
       event: "onboarding_question_answered",
       properties: { flow: "capshug_first_run", step: "trouble" },
+    },
+    {
+      event: "onboarding_question_answered",
+      properties: { flow: "capshug_first_run", step: "found_us", answer: "tiktok" },
     },
   ]);
 });

@@ -29,19 +29,33 @@ test("records the screens people open, signing in and the kinds of list they cre
   ]);
 });
 
-test("records the onboarding funnel without the answers", async () => {
+test("records the onboarding funnel with how people found Tastik and no other answer", async () => {
   const { analytics, read } = createLocalAnalytics(createAnalytics);
   const flow = "tastik_first_run";
-  analytics.onboarding({ event: "onboarding_started", properties: { flow, step_count: 7 } });
+  analytics.onboarding({ event: "onboarding_started", properties: { flow, step_count: 9 } });
   analytics.onboarding({
     event: "onboarding_question_answered",
-    properties: { flow, step: "lists_most", answer: ["groceries"] } as never,
+    properties: { flow, step: "lists_most", answers: ["groceries"] } as never,
+  });
+  expect(() =>
+    analytics.onboarding({
+      event: "onboarding_question_answered",
+      properties: { flow, step: "lists_most", answer: "groceries" },
+    }),
+  ).toThrow("Question lists_most isn't reported");
+  analytics.onboarding({
+    event: "onboarding_question_answered",
+    properties: { flow, step: "found_us", answer: "instagram" },
   });
   analytics.onboarding({ event: "onboarding_completed", properties: { flow } });
 
   await expect.poll(read).toEqual([
-    { event: "onboarding_started", properties: { flow, step_count: 7 } },
+    { event: "onboarding_started", properties: { flow, step_count: 9 } },
     { event: "onboarding_question_answered", properties: { flow, step: "lists_most" } },
+    {
+      event: "onboarding_question_answered",
+      properties: { flow, step: "found_us", answer: "instagram" },
+    },
     { event: "onboarding_completed", properties: { flow } },
   ]);
 });

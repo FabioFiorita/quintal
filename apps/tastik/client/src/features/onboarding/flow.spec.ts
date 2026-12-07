@@ -14,6 +14,7 @@ describe("Tastik's first run", () => {
       "demo",
       "question",
       "question",
+      "question",
       "progress",
       "reveal",
       "account",
