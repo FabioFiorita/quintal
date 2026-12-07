@@ -78,7 +78,7 @@ export type OnboardingFlowProps<Of extends Flow> = {
   onComplete: (answers: Partial<OnboardingAnswers<Of>>) => void;
   saved: SavedJourney | null | undefined;
   onSave: (saved: SavedJourney) => void;
-  signedIn: boolean;
+  accountReady: boolean;
   onSignIn: () => void;
 } & Slots<Of>;
 
@@ -116,7 +116,7 @@ export function looseProps<Of extends Flow>(props: OnboardingFlowProps<Of>) {
     onComplete: props.onComplete as (answers: Answers) => void,
     saved: props.saved,
     onSave: props.onSave,
-    signedIn: props.signedIn,
+    accountReady: props.accountReady,
     onSignIn: props.onSignIn,
   };
 }

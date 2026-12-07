@@ -50,7 +50,7 @@ export function saved(flow: OnboardingFlow, journey: Journey): SavedJourney {
 export function resume(
   flow: OnboardingFlow,
   stored: unknown,
-  { signedIn, now }: { signedIn: boolean; now: number },
+  { accountReady, now }: { accountReady: boolean; now: number },
 ): Journey {
   const parsed = savedJourneySchema.safeParse(stored);
   if (!parsed.success) return begin();
@@ -65,7 +65,7 @@ export function resume(
     else if (index < position) position = index;
   }
   const account = accountPosition(flow);
-  if (!signedIn) position = Math.min(position, account);
+  if (!accountReady) position = Math.min(position, account);
   else if (reachedAccount(flow, stored)) position = Math.max(position, account);
   return {
     ...begin(),
@@ -120,7 +120,7 @@ export function choose(journey: Journey, method: AccountMethod): Journey {
   return { ...journey, method };
 }
 
-export function signedIn(flow: OnboardingFlow, journey: Journey, now: number): Move {
+export function finishAccount(flow: OnboardingFlow, journey: Journey, now: number): Move {
   const step = stepAt(flow, journey.position);
   if (step.kind !== "account") return { journey, events: [] };
   const position = journey.position + 1;

@@ -186,6 +186,9 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await button(w.create).click();
 
       await expect.element(heading()).toHaveTextContent(w.checkEmail);
+      expect(onboardingEvents().map((entry) => entry.event)).not.toContain(
+        "onboarding_account_completed",
+      );
       await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
       document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
       await expect.element(heading()).toHaveTextContent(w.paywall);
@@ -201,6 +204,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
         answered("shares_with"),
         viewed("setting_up", "progress", 5),
         viewed("starter_list", "reveal", 6),
+        viewed("save_list", "account", 7),
         viewed("save_list", "account", 7),
         {
           event: "onboarding_account_completed",

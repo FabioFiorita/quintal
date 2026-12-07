@@ -1,4 +1,6 @@
+import { useSession } from "@capshug/client";
 import { localPassword } from "@quintal/auth/client/local";
+import { Pressable } from "react-native";
 import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -22,6 +24,17 @@ function answered(step: string) {
   return { event: "onboarding_question_answered", properties: { flow, step } };
 }
 
+function CheckSession() {
+  const session = useSession();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Check the session"
+      onPress={() => void session.refetch()}
+    />
+  );
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
 });
@@ -42,7 +55,13 @@ describe("Capshug's onboarding on the phone", () => {
   };
 
   test("ONB-1: walks someone new from the welcome through the account to the paywall, buying signed in and reporting each step without the answers or the email", async () => {
-    const { client, analytics, onboarding, purchases } = await show(<OnboardingRoute />, signedOut);
+    const { client, analytics, onboarding, purchases } = await show(
+      <>
+        <OnboardingRoute />
+        <CheckSession />
+      </>,
+      signedOut,
+    );
 
     await expect
       .element(heading())
@@ -99,6 +118,13 @@ describe("Capshug's onboarding on the phone", () => {
     await page.getByRole("textbox", { name: "Email" }).fill("ana@example.com");
     await page.getByLabelText("Password").fill(localPassword);
     await button("Create account").click();
+    await expect.poll(async () => (await client.session())?.account.emailVerified).toBe(false);
+    await expect.element(heading()).toHaveTextContent("Create your account to save your plan");
+    expect(analytics.read().map((entry) => entry.event)).not.toContain(
+      "onboarding_account_completed",
+    );
+    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+    await button("Check the session").click();
 
     await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);

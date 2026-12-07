@@ -83,6 +83,17 @@ function answered(step: string) {
   return { event: "onboarding_question_answered", properties: { flow, step } };
 }
 
+function CheckSession() {
+  const session = useSession();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Check the session"
+      onPress={() => void session.refetch()}
+    />
+  );
+}
+
 function SignOutWatch() {
   useSession();
   const saved = useSavedOnboarding();
@@ -117,11 +128,17 @@ describe("onboarding on the phone", () => {
     "in %s, walks from the welcome to the account, creates it by email and hands over to the paywall signed in, never sending an answer or the email",
     async (locale) => {
       const w = words[locale];
-      const { analytics, onboarding, client, purchases } = await show(<OnboardingScreen />, {
-        subscribed: false,
-        signedOut: true,
-        locale,
-      });
+      const { analytics, onboarding, client, purchases } = await show(
+        <>
+          <OnboardingScreen />
+          <CheckSession />
+        </>,
+        {
+          subscribed: false,
+          signedOut: true,
+          locale,
+        },
+      );
 
       await expect.element(heading()).toHaveTextContent(w.promise);
       await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
@@ -177,11 +194,19 @@ describe("onboarding on the phone", () => {
       await page.getByLabelText(w.password).fill(localPassword);
       await button(w.create).click();
 
+      await expect
+        .poll(async () => (await client.session())?.account)
+        .toMatchObject({ email: "ana@example.com", emailVerified: false });
+      await expect.element(heading()).toHaveTextContent(w.save);
+      expect(routerNavigations()).toEqual([]);
+      expect(analytics.read().map((entry) => entry.event)).not.toContain(
+        "onboarding_account_completed",
+      );
+      expect(await onboarding.saved()).toMatchObject({ step: "save_list", method: "email" });
+
+      await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+      await button("Check the session").click();
       await expect.poll(() => routerNavigations()).toEqual(["/subscribe"]);
-      expect((await client.session())?.account).toMatchObject({
-        email: "ana@example.com",
-        emailVerified: false,
-      });
       expect(await onboarding.saved()).toBeNull();
       expect(purchases.read()).toEqual([]);
       const funnel = analytics.read();

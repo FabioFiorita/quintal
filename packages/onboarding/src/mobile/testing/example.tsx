@@ -76,7 +76,7 @@ export function useExampleOnboarding() {
           onSave={(journey) => {
             device.saved = journey;
           }}
-          signedIn={signedIn}
+          accountReady={signedIn}
           onSignIn={() => {
             device.signIns += 1;
           }}

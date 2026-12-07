@@ -23,7 +23,7 @@ import {
   progressSchedule,
   resume,
   saved,
-  signedIn as accountReady,
+  finishAccount,
   skip,
   stepAt,
   type Journey,
@@ -80,10 +80,11 @@ function StepBar({ position, count, label }: { position: number; count: number; 
 }
 
 export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
-  const { flow, copy, slots, onEvent, onComplete, onSave, signedIn, onSignIn } = looseProps(props);
+  const { flow, copy, slots, onEvent, onComplete, onSave, accountReady, onSignIn } =
+    looseProps(props);
   const [start] = useState(() => ({
     resumed: props.saved != null,
-    journey: resume(flow, props.saved, { signedIn, now: Date.now() }),
+    journey: resume(flow, props.saved, { accountReady, now: Date.now() }),
   }));
   const [journey, setJourney] = useState<Journey>(start.journey);
   useReportOnce(flow.id, () => {
@@ -101,8 +102,8 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
   }
 
   const step = stepAt(flow, journey.position);
-  useReportOnce(step.kind === "account" && signedIn, (ready) => {
-    if (ready) apply(accountReady(flow, journey, Date.now()));
+  useReportOnce(step.kind === "account" && accountReady, (ready) => {
+    if (ready) apply(finishAccount(flow, journey, Date.now()));
   });
 
   if (step.kind === "paywall") {

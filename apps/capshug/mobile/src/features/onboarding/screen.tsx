@@ -39,7 +39,7 @@ export function OnboardingScreen() {
         Paywall={OnboardingPaywall}
         saved={saved}
         onSave={(journey) => void onboarding.save(journey)}
-        signedIn={signedIn}
+        accountReady={session.data?.account.emailVerified === true}
         onSignIn={() => router.navigate("/sign-in")}
         onEvent={(event) => analytics.onboarding(event)}
         onComplete={() => void onboarding.forget()}

@@ -1,4 +1,5 @@
 import { SignUpForm } from "@quintal/auth/web";
+import { useSavedJourney } from "@quintal/onboarding/client";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/web";
 import { useReportOnce } from "@quintal/ui/web";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
@@ -32,12 +33,13 @@ function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
 function SaveList({ choose }: AccountProps<TastikOnboarding>) {
   const { t } = useLanguage();
   const { product } = useAccountPages();
+  const router = useRouter();
   return (
     <div className="grid gap-4">
       <SignUpForm
         product={product}
         signUp={useSignUp()}
-        onSignedIn={() => undefined}
+        onSignedIn={() => void router.invalidate()}
         social={useSocialSignIn("/welcome")}
         onStart={choose}
       />
@@ -56,9 +58,10 @@ export function OnboardingScreen() {
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
   const { onboarding } = route.useRouteContext();
-  const saved = route.useLoaderData();
+  const saved = useSavedJourney(onboarding);
   const session = useSession();
   const router = useRouter();
+  if (saved === undefined) return null;
 
   return (
     <Page
@@ -78,7 +81,7 @@ export function OnboardingScreen() {
         Paywall={OnToPaywall}
         saved={saved}
         onSave={(journey) => void onboarding.save(journey)}
-        signedIn={session.data != null}
+        accountReady={session.data?.account.emailVerified === true}
         onSignIn={() => void router.navigate({ to: "/sign-in" })}
         onEvent={(event) => analytics.onboarding(event)}
         onComplete={() =>

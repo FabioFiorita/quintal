@@ -13,7 +13,7 @@ import {
   reachedAccount,
   resume,
   saved,
-  signedIn,
+  finishAccount,
   skip,
   viewed,
   type Journey,
@@ -126,7 +126,7 @@ describe("the account step", () => {
 
   test("moves to the paywall once an account exists, naming how it was made", () => {
     const chosen = choose(at(4, { goal: ["a"] }), "google");
-    expect(signedIn(flow, chosen, 80)).toEqual({
+    expect(finishAccount(flow, chosen, 80)).toEqual({
       journey: { ...chosen, position: 5, enteredAt: 80 },
       events: [
         {
@@ -136,11 +136,11 @@ describe("the account step", () => {
         viewed(flow, 5),
       ],
     });
-    expect(signedIn(flow, at(4), 80).events[0]).toEqual({
+    expect(finishAccount(flow, at(4), 80).events[0]).toEqual({
       event: "onboarding_account_completed",
       properties: { flow: "plan", step: "save" },
     });
-    expect(signedIn(flow, at(3), 80)).toEqual({ journey: at(3), events: [] });
+    expect(finishAccount(flow, at(3), 80)).toEqual({ journey: at(3), events: [] });
   });
 });
 
@@ -161,7 +161,7 @@ describe("a device that left the flow", () => {
     const back = resume(
       flow,
       { step: "plan", answers: { goal: ["a"] } },
-      { signedIn: false, ...now },
+      { accountReady: false, ...now },
     );
     expect(back).toEqual({ ...at(3, { goal: ["a"] }), enteredAt: 90 });
     expect(opened(flow, back, true)).toEqual([viewed(flow, 3)]);
@@ -169,19 +169,19 @@ describe("a device that left the flow", () => {
 
   test("reopens on the account step when it reached it, and on the paywall only with an account", () => {
     const atPaywall = { step: "paywall", answers: { goal: ["a"] }, method: "apple" };
-    expect(resume(flow, atPaywall, { signedIn: false, ...now })).toMatchObject({
+    expect(resume(flow, atPaywall, { accountReady: false, ...now })).toMatchObject({
       position: 4,
       method: "apple",
     });
-    expect(resume(flow, atPaywall, { signedIn: true, ...now })).toMatchObject({ position: 5 });
+    expect(resume(flow, atPaywall, { accountReady: true, ...now })).toMatchObject({ position: 5 });
     expect(
-      resume(flow, { step: "save", answers: { goal: ["a"] } }, { signedIn: false, ...now }),
+      resume(flow, { step: "save", answers: { goal: ["a"] } }, { accountReady: false, ...now }),
     ).toMatchObject({ position: 4 });
   });
 
   test("starts over from nothing, an unknown step or a value an earlier version kept", () => {
     for (const stored of [null, undefined, "finished", { step: "gone", answers: {} }]) {
-      expect(resume(flow, stored, { signedIn: false, ...now })).toEqual(begin());
+      expect(resume(flow, stored, { accountReady: false, ...now })).toEqual(begin());
     }
   });
 
@@ -190,7 +190,7 @@ describe("a device that left the flow", () => {
       resume(
         flow,
         { step: "save", answers: { goal: ["z"], old: ["x"] } },
-        { signedIn: false, ...now },
+        { accountReady: false, ...now },
       ),
     ).toEqual({ ...at(1), enteredAt: 90 });
   });
