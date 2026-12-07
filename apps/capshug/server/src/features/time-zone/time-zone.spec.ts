@@ -179,6 +179,36 @@ test("a dose kept at its old time after the move goes away when the medicine is 
   expect(await doses(made.id)).not.toContain("2026-12-04T22:30 2026-12-05T01:30Z pending");
 });
 
+test("a dose kept at its old time after the move goes away when the medicine is paused", async () => {
+  clock.now = "2026-12-04T10:00:00.000Z";
+  const token = await signUp();
+  const made = await create(token, saoPaulo, daily(["08:00", "22:30"]));
+  clock.now = "2026-12-05T01:00:00.000Z";
+  await moveTo(token, lisbon);
+
+  const paused = await call(token, "POST", `/medicines/${made.id}/pause`, { until: null });
+
+  expect(paused.status).toBe(200);
+  expect(await doses(made.id)).not.toContain("2026-12-04T22:30 2026-12-05T01:30Z pending");
+});
+
+test("a dose kept at its old time after the move goes away when its schedule changes", async () => {
+  clock.now = "2026-12-04T10:00:00.000Z";
+  const token = await signUp();
+  const schedule = daily(["08:00", "22:30"]);
+  const made = await create(token, saoPaulo, schedule);
+  clock.now = "2026-12-05T01:00:00.000Z";
+  await moveTo(token, lisbon);
+
+  const edited = await call(token, "PATCH", `/medicines/${made.id}`, {
+    version: made.version,
+    schedules: [{ ...schedule, times: [{ time: "09:00", amount: 1 }] }],
+  });
+
+  expect(edited.status).toBe(200);
+  expect(await doses(made.id)).not.toContain("2026-12-04T22:30 2026-12-05T01:30Z pending");
+});
+
 test("west across midnight: a dose taken before leaving isn't offered again, and the next one moves to the new 08:00", async () => {
   clock.now = "2026-12-04T10:00:00.000Z";
   const token = await signUp();
