@@ -76,10 +76,12 @@ function methodsFrom(accounts: z.infer<typeof linkedAccounts>) {
   return signInMethods.filter((method) => held.has(method));
 }
 
+const cancelledOnProviderPage = new Set(["access_denied", "user_cancelled_authorize"]);
+
 export function addSignInMethodProblem(
   error: string | null,
 ): "sign_in_method_taken" | "sign_in_expired" | undefined {
-  if (error === null || error === "") return undefined;
+  if (error === null || error === "" || cancelledOnProviderPage.has(error)) return undefined;
   return error === "account_already_linked_to_different_user"
     ? "sign_in_method_taken"
     : "sign_in_expired";

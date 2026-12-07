@@ -54,6 +54,22 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
       );
   });
 
+  test.each(["access_denied", "user_cancelled_authorize"])(
+    "says nothing when the person cancels on the provider's page (%s)",
+    async (error) => {
+      open(`${security}&adding=google&error=${error}`);
+      await expect.element(button("Add Google")).toBeVisible();
+      expect(page.getByRole("alert").elements()).toHaveLength(0);
+    },
+  );
+
+  test("asks to try again when adding comes back with another failure", async () => {
+    open(`${security}&adding=apple&error=invalid_code`);
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("That took too long. Sign in again.");
+  });
+
   test("adds a password through the reset email, after saying what happens", async () => {
     const client = open(security, { before: signsInWith(["google"]) });
     await button("Add a password").click();
