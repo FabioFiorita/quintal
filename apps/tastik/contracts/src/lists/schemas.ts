@@ -116,6 +116,7 @@ export const apiErrorCodes = [
   "file_too_large",
   "storage_limit_exceeded",
   "owner_subscription_required",
+  "starter_list_made",
 ] as const;
 
 export const versionedItemFields = [
@@ -476,6 +477,18 @@ export const describeListSchema = z.object({
     .describe('The list the person wants, such as "Packing for a beach weekend".'),
 });
 
+export const createStarterListSchema = createListSchema
+  .pick({ name: true, kind: true, icon: true, color: true })
+  .extend({
+    id: newId.describe(
+      "An account gets one starter list: sending it again, with this id or another, returns the list made first.",
+    ),
+    items: z
+      .array(createItemSchema.omit({ id: true, tagId: true }))
+      .max(limits.itemsPerList)
+      .describe("The list's first items, in order."),
+  });
+
 const itemDraftSchema = z.object({
   name: nameSchema.describe(
     "The item's name in the note's language, without the count or amount held in other fields.",
@@ -662,6 +675,7 @@ export type BulkItems = z.input<typeof bulkItemsSchema>;
 export type SmartAdd = z.input<typeof smartAddSchema>;
 export type SmartAddResult = z.infer<typeof smartAddResultSchema>;
 export type DescribeList = z.input<typeof describeListSchema>;
+export type CreateStarterList = z.input<typeof createStarterListSchema>;
 export type Tag = z.infer<typeof tagSchema>;
 export type CreateTag = z.input<typeof createTagSchema>;
 export type RenameTag = z.input<typeof renameTagSchema>;

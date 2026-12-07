@@ -149,6 +149,7 @@ export async function createTestApp(
           | "attachments"
           | "ai_usage"
           | "v4_imports"
+          | "starter_lists"
           | "oauth_clients"
           | "oauth_codes"
           | "assistants"

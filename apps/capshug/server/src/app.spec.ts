@@ -1,3 +1,4 @@
+import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import { workerEnvironments } from "@quintal/api/testing";
@@ -15,7 +16,11 @@ afterAll(() => server.dispose());
 test("the server answers its health check under /api", async () => {
   const response = await server.fetch("/api/health");
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ status: "ok" });
+  expect(await response.json()).toEqual({
+    status: "ok",
+    version: appVersion.version,
+    commit: "local",
+  });
 });
 
 test("paths outside /api are not the server's", async () => {

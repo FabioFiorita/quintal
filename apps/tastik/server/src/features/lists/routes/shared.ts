@@ -82,7 +82,7 @@ export const errorResponses = describeErrors(apiErrorSchema, {
   402: "The account has no active subscription (subscription_required), or, for someone else's change inside a list, the list's owner has none (owner_subscription_required)",
   403: "Only the list's owner can make this change, or the account's email isn't verified",
   404: "The list, item, tag, attachment, invitation or collaborator doesn't exist for this account",
-  409: "A fair-use limit or the storage cap was reached, the id is already used, the item changed since the edit began, or the person is already on the list",
+  409: "A fair-use limit or the storage cap was reached, the id is already used, the starter list was made and deleted, the item changed since the edit began, or the person is already on the list",
   413: "The file is larger than 25 MiB",
   429: "Too many changes in the last minute",
   503: "The subscription couldn't be checked; try again",
@@ -117,6 +117,7 @@ export const statusFor: Record<ListsErrorCode, 400 | 401 | 402 | 403 | 404 | 409
   file_too_large: 413,
   storage_limit_exceeded: 409,
   owner_subscription_required: 402,
+  starter_list_made: 409,
 };
 
 export function declaredSize(contentLength: string | undefined) {

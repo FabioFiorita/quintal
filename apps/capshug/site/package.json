@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
-    "deploy": "PUBLIC_CAPSHUG_INTEGRATIONS=posthog PUBLIC_POSTHOG_KEY=phc_s79XJGn2LT6rPvKa8DAWN8KmvchHyfHJsMzvhXYQJ6dv pnpm build && wrangler deploy",
+    "deploy": "PUBLIC_CAPSHUG_INTEGRATIONS=posthog PUBLIC_POSTHOG_KEY=phc_s79XJGn2LT6rPvKa8DAWN8KmvchHyfHJsMzvhXYQJ6dv pnpm build && node ../../../tooling/release/deploy.ts site --app capshug",
     "typecheck": "tsc",
     "test": "vitest run && PUBLIC_POSTHOG_KEY=phc_build_contract_test pnpm build"
   },

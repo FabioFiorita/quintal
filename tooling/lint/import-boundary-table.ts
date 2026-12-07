@@ -179,11 +179,30 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/src/integrations/{files,share}/expo.ts" },
+    unless: {
+      files:
+        "{apps/*/mobile/src/integrations/{files,share}/expo.ts,packages/import/src/device/mobile.ts}",
+    },
     mode: "deny",
     modules: /^expo-(?:file-system|sharing)(?:\/|$)/,
     message:
-      "Only a phone app's src/integrations/files/expo.ts or src/integrations/share/expo.ts imports expo-file-system or expo-sharing. Screens share a file through the integrations (files.share or sharing.share), so the local adapter records what was shared in tests and the app clears its cached copies on start.",
+      "Only a phone app's src/integrations/files/expo.ts or src/integrations/share/expo.ts, and packages/import/src/device/mobile.ts, import expo-file-system or expo-sharing. Screens share a file through the integrations (files.share or sharing.share), so the local adapter records what was shared in tests and the app clears its cached copies on start; the old app's files are read only through @quintal/import/device.",
+  },
+  {
+    files: "**/*",
+    unless: { files: "packages/import/src/device/mobile.ts" },
+    mode: "deny",
+    modules: /^expo-sqlite(?:\/|$)/,
+    message:
+      "Only packages/import/src/device/mobile.ts imports expo-sqlite. It opens a copy of the old app's database and returns plain rows, so the product's mapping runs the same against fixtures in tests and development builds. Read old data through the oldAppData integration from useIntegrations.",
+  },
+  {
+    files: "**/*",
+    unless: { files: "apps/*/mobile/src/{integrations/startup.ts,**/*.spec.ts}" },
+    mode: "deny",
+    modules: /^@quintal\/import\/device\/mobile$/,
+    message:
+      "Only a phone app's src/integrations/startup.ts creates the phone's old-app reader from @quintal/import/device/mobile. Screens and features read the old app through the oldAppData integration, so tests and development builds can hand them a fixture instead; a spec may run the reader against files on disk.",
   },
   {
     files: "**/*",
@@ -405,6 +424,14 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^electron(?:\/|$)/,
     message: "Use the platform interface and preload bridge. Electron belongs to main and preload.",
+  },
+  {
+    files: "**/*",
+    unless: { files: "apps/*/desktop/src/main.mjs" },
+    mode: "deny",
+    modules: /^electron-updater(?:\/|$)/,
+    message:
+      "Only a desktop app's src/main.mjs imports electron-updater, and it hands the updater to appUpdates in src/updates.mjs, so the update rules run against a fake updater in testing/updates.spec.ts. Pass the updater in instead of importing it.",
   },
   {
     files: `apps/*/desktop/**/${source}`,

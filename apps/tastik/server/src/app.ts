@@ -3,6 +3,7 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import { healthRoute } from "@quintal/api/server";
+import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import {
   appleAppSiteAssociationRoute,
@@ -45,6 +46,7 @@ import { liveTicketRoute } from "./features/live/routes/live-ticket.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
 import { describeListRoute } from "./features/lists/routes/describe-list.ts";
+import { createStarterListRoute } from "./features/lists/routes/create-starter-list.ts";
 import { smartAddRoute } from "./features/lists/routes/smart-add.ts";
 import { bulkItemsRoute } from "./features/lists/routes/bulk-items.ts";
 import { searchRoute } from "./features/lists/routes/search.ts";
@@ -132,13 +134,14 @@ export function createApp() {
       reportRequestError(context.env.reporting, context.req, error);
       throw error;
     })
-    .route("/", healthRoute)
+    .route("/", healthRoute(appVersion.version))
     .route("/", authRoute)
     .route("/", getSubscriptionRoute)
     .route("/", getSubscriptionManagementRoute)
     .route("/", listListsRoute)
     .route("/", createListRoute)
     .route("/", describeListRoute)
+    .route("/", createStarterListRoute)
     .route("/", getListRoute)
     .route("/", liveTicketRoute)
     .route("/", updateListRoute)

@@ -1,3 +1,4 @@
+import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import { expect, test } from "vitest";
@@ -15,7 +16,11 @@ import { createApp, desktopOrigin, openApiDocument } from "./app.ts";
 test("the server answers its health check under /api", async () => {
   const response = await createApp().request("/api/health");
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ status: "ok" });
+  expect(await response.json()).toEqual({
+    status: "ok",
+    version: appVersion.version,
+    commit: "local",
+  });
 });
 
 test("paths outside /api are not the server's", async () => {
