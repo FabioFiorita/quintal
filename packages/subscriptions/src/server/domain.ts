@@ -1,4 +1,4 @@
-import type { Store, SubscriptionErrorCode } from "../contracts/codes.pure.ts";
+import type { PlanPeriod, Store, SubscriptionErrorCode } from "../contracts/codes.pure.ts";
 
 export class SubscriptionsError extends Error {
   readonly code: SubscriptionErrorCode;
@@ -31,11 +31,13 @@ export interface StoreSubscription {
   renews: boolean;
   trialing: boolean;
   managementUrl: string | null;
+  productId: string | null;
 }
 
 export interface RevenueCat {
   entitlement: (accountId: string) => Promise<Entitlement>;
   subscriptions: (accountId: string) => Promise<StoreSubscription[]>;
+  plan: (productId: string) => Promise<PlanPeriod | null>;
   portalLink: (subscriptionId: string) => Promise<string>;
   cancel: (subscriptionId: string) => Promise<void>;
   deleteCustomer: (accountId: string) => Promise<void>;
@@ -102,15 +104,27 @@ async function managementUrl(revenueCat: RevenueCat, subscription: StoreSubscrip
   return subscription.managementUrl;
 }
 
+// The plan only names the subscription on Account. When RevenueCat can't say, Account still
+// shows the date and Manage subscription, so a failed lookup isn't a failed check.
+async function planOf(revenueCat: RevenueCat, { productId }: StoreSubscription) {
+  if (productId === null) return null;
+  try {
+    return await revenueCat.plan(productId);
+  } catch (error) {
+    if (error instanceof SubscriptionsError) return null;
+    throw error;
+  }
+}
+
 export async function subscriptionManagement(revenueCat: RevenueCat, accountId: string) {
   const subscriptions = await revenueCat.subscriptions(accountId);
   const current = subscriptions.find((subscription) => subscription.givesAccess);
-  if (!current) return { store: null, renews: false, url: null };
-  return {
-    store: current.store,
-    renews: current.renews,
-    url: await managementUrl(revenueCat, current),
-  };
+  if (!current) return { store: null, renews: false, url: null, plan: null, trial: false };
+  const [url, plan] = await Promise.all([
+    managementUrl(revenueCat, current),
+    planOf(revenueCat, current),
+  ]);
+  return { store: current.store, renews: current.renews, url, plan, trial: current.trialing };
 }
 
 export async function inFreeTrial(revenueCat: RevenueCat, accountId: string) {

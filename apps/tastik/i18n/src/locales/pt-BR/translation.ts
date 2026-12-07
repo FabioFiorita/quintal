@@ -378,6 +378,11 @@ export default {
   "account.signedInAs": "Você entrou como",
   "deleteAccount.action": "Apagar conta",
   "deleteAccount.confirm": "Apagar sua conta?",
+  "deleteAccount.finalTitle": "Apagar tudo de vez?",
+  "deleteAccount.finalDetail":
+    "Suas listas de {{email}}, e tudo o que há nelas, vão sumir. O Tastik não consegue recuperar.",
+  "deleteAccount.finalAction": "Apagar de vez",
+  "deleteAccount.keep": "Manter minha conta",
   "deleteAccount.detail":
     "O Tastik apaga a conta {{email}} e todas as listas dela. Não dá para desfazer.",
   "deleteAccount.keepsRenewing": "Sua assinatura continua sendo renovada até você cancelar.",
@@ -386,6 +391,10 @@ export default {
   "subscription.renews": "Sua assinatura renova em {{date}}.",
   "subscription.ends": "Sua assinatura termina em {{date}}.",
   "subscription.forGood": "Sua assinatura não tem data para terminar.",
+  "subscription.yearly": "Plano anual",
+  "subscription.monthly": "Plano mensal",
+  "subscription.trialEnds":
+    "Sua semana grátis termina em {{date}}. O primeiro pagamento é nesse dia.",
   "signIn.password": "Senha",
   "signIn.forgot": "Esqueceu a senha?",
   "signIn.toSignUp": "Ainda não usa o Tastik? Crie uma conta",
@@ -452,7 +461,6 @@ export default {
   "account.security": "Segurança",
   "account.signOutEverywhereDetail": "Encerra a sessão em todos os aparelhos, inclusive neste.",
   "account.subscription": "Assinatura",
-  "account.subscriptionDetail": "Mude de plano ou cancele.",
   "account.subscribed": "Sua assinatura está ativa.",
   "account.notSubscribed": "Você não tem uma assinatura.",
   "account.change": "Alterar",

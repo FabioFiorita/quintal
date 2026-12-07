@@ -52,6 +52,11 @@ export default {
   "account.systemSettings": "Ajustes do sistema",
   "deleteAccount.action": "Apagar conta",
   "deleteAccount.confirm": "Apagar sua conta?",
+  "deleteAccount.finalTitle": "Apagar tudo de vez?",
+  "deleteAccount.finalDetail":
+    "Seus remédios, todas as doses que você marcou e todas as reposições de {{email}} vão sumir. O Capshug não consegue recuperar.",
+  "deleteAccount.finalAction": "Apagar de vez",
+  "deleteAccount.keep": "Manter minha conta",
   "deleteAccount.detail":
     "O Capshug apaga a conta {{email}} e todos os remédios, doses e reposições dela. Não dá para desfazer.",
   "forgot.lead": "O Capshug envia um link para o seu e-mail para você criar uma senha nova.",
@@ -583,6 +588,10 @@ export default {
   "subscription.renews": "Sua assinatura renova em {{date}}.",
   "subscription.ends": "Sua assinatura termina em {{date}}.",
   "subscription.forGood": "Sua assinatura não tem data para terminar.",
+  "subscription.yearly": "Plano anual",
+  "subscription.monthly": "Plano mensal",
+  "subscription.trialEnds":
+    "Sua semana grátis termina em {{date}}. O primeiro pagamento é nesse dia.",
   "subscription.none": "Você não tem uma assinatura.",
   "deleteAccount.keepsRenewing": "Sua assinatura continua sendo renovada até você cancelar.",
   "deleteAccount.cancelsWeb": "Apagar a conta também cancela sua assinatura.",

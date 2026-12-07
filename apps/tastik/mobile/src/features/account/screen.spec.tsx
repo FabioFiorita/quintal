@@ -53,26 +53,55 @@ describe("Tastik's account route", () => {
     expect(openURL).toHaveBeenCalledTimes(2);
   });
 
-  test("says under Manage subscription when the subscription renews", async () => {
-    await show(<AccountRoute />, { subscribedUntil: "2027-01-04T15:00:00.000Z" });
-    await expect
-      .element(
-        page
-          .getByRole("button", { name: "Manage subscription" })
-          .getByText("Your subscription renews on January 4, 2027."),
-      )
-      .toBeVisible();
-  });
+  test.each([
+    {
+      locale: "en",
+      options: { subscribedPlan: "yearly", inFreeTrial: true },
+      plan: "Yearly plan",
+      date: "Your free week ends on January 4, 2027. Your first payment is that day.",
+      manage: "Manage subscription",
+    },
+    {
+      locale: "en",
+      options: { subscribedPlan: "monthly" },
+      plan: "Monthly plan",
+      date: "Your subscription renews on January 4, 2027.",
+      manage: "Manage subscription",
+    },
+    {
+      locale: "pt-BR",
+      options: { subscribedPlan: "yearly", inFreeTrial: true },
+      plan: "Plano anual",
+      date: "Sua semana grátis termina em 4 de janeiro de 2027. O primeiro pagamento é nesse dia.",
+      manage: "Gerenciar assinatura",
+    },
+    {
+      locale: "pt-BR",
+      options: { subscribedPlan: "monthly" },
+      plan: "Plano mensal",
+      date: "Sua assinatura renova em 4 de janeiro de 2027.",
+      manage: "Gerenciar assinatura",
+    },
+  ] as const)(
+    "SET-1: shows $plan and $date above $manage ($locale)",
+    async ({ locale, options, plan, date, manage }) => {
+      await show(<AccountRoute />, {
+        locale,
+        subscribedUntil: "2027-01-04T15:00:00.000Z",
+        ...options,
+      });
+      await expect.element(page.getByText(plan, { exact: true })).toBeVisible();
+      await expect.element(page.getByText(date, { exact: true })).toBeVisible();
+      await expect.element(page.getByRole("button", { name: manage })).toBeVisible();
+    },
+  );
 
   test("a subscription without an end date says so, in Portuguese", async () => {
     await show(<AccountRoute />, { locale: "pt-BR" });
     await expect
-      .element(
-        page
-          .getByRole("button", { name: "Gerenciar assinatura" })
-          .getByText("Sua assinatura não tem data para terminar."),
-      )
+      .element(page.getByText("Sua assinatura não tem data para terminar."))
       .toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Gerenciar assinatura" })).toBeVisible();
   });
 
   test.each([

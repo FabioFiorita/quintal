@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import type { Store } from "../contracts/codes.pure.ts";
-import { forgetCustomer } from "./domain.ts";
+import type { PlanPeriod, Store } from "../contracts/codes.pure.ts";
+import { forgetCustomer, subscriptionManagement } from "./domain.ts";
 import { createLocalRevenueCat } from "./local.ts";
 import { createRevenueCat } from "./revenuecat.ts";
 import { testRevenueCat } from "./testing.ts";
@@ -16,7 +16,25 @@ interface Customer {
     auto_renewal_status: string;
     status: string;
     management_url: string | null;
+    product_id: string | null;
   }[];
+}
+
+interface Product {
+  store_identifier: string;
+  subscription: { duration: string | null };
+}
+
+const durations: Record<PlanPeriod, string> = { yearly: "P1Y", monthly: "P1M" };
+
+// As RevenueCat answers today: App Store products carry no duration, web products do.
+function productFor(store: Store, plan: PlanPeriod): [string, Product] {
+  if (store === "app_store") {
+    const id = `com.example.app.pro.${plan}`;
+    return [`prod-${id}`, { store_identifier: id, subscription: { duration: null } }];
+  }
+  const id = `app_pro_${plan}`;
+  return [`prod-${id}`, { store_identifier: id, subscription: { duration: durations[plan] } }];
 }
 
 const rawStores: Record<Store, string> = {
@@ -27,6 +45,7 @@ const rawStores: Record<Store, string> = {
 
 function revenueCatApi() {
   const customers = new Map<string, Customer>();
+  const products = new Map<string, Product>();
   const requests: Request[] = [];
   const state = { down: false };
   const notFound = () =>
@@ -37,6 +56,11 @@ function revenueCatApi() {
     requests.push(incoming);
     if (state.down) return Response.json({ type: "server_error" }, { status: 500 });
     const path = decodeURIComponent(new URL(incoming.url).pathname);
+    const [, productId] = /^\/v2\/projects\/proj1\/products\/([^/]+)$/.exec(path) ?? [];
+    if (productId !== undefined) {
+      const product = products.get(productId);
+      return product ? Response.json({ object: "product", id: productId, ...product }) : notFound();
+    }
     const [, customerId, resource] =
       /^\/v2\/projects\/proj1\/customers\/([^/]+)(?:\/(\w+))?$/.exec(path) ?? [];
     if (customerId !== undefined) {
@@ -77,7 +101,10 @@ function revenueCatApi() {
     expiresAt: string | null,
     store: Store = "app_store",
     trialing = false,
+    plan: PlanPeriod = "yearly",
   ) {
+    const [productId, product] = productFor(store, plan);
+    products.set(productId, product);
     customers.set(accountId, {
       entitlements: [
         { entitlement_id: "entl_other", expires_at: null },
@@ -95,12 +122,20 @@ function revenueCatApi() {
           status: trialing ? "trialing" : "active",
           management_url:
             store === "app_store" ? "https://apps.apple.com/account/subscriptions" : null,
+          product_id: expiresAt === null ? null : productId,
         },
       ],
     });
   }
 
-  return { customers, requests, state, subscribe, revenueCat: createRevenueCat(project, request) };
+  return {
+    customers,
+    products,
+    requests,
+    state,
+    subscribe,
+    revenueCat: createRevenueCat(project, request),
+  };
 }
 
 testRevenueCat("RevenueCat's REST API", () => {
@@ -169,4 +204,29 @@ test("forgetting a customer leaves App Store subscriptions to the App Store", as
   await forgetCustomer(local.revenueCat, "phone-buyer");
   expect(local.cancelled.size).toBe(0);
   expect(local.deleted).toEqual(["phone-buyer"]);
+});
+
+test("SET-1: when RevenueCat can't name the plan, Account still learns the store, renewal and link", async () => {
+  const api = revenueCatApi();
+  api.subscribe("unnamed", "2027-01-01T00:00:00.000Z");
+  const [subscription] = api.customers.get("unnamed")?.subscriptions ?? [];
+  if (subscription) subscription.product_id = "prod-without-access";
+  expect(await subscriptionManagement(api.revenueCat, "unnamed")).toEqual({
+    store: "app_store",
+    renews: true,
+    url: "https://apps.apple.com/account/subscriptions",
+    plan: null,
+    trial: false,
+  });
+});
+
+test("asks RevenueCat for a product's plan once", async () => {
+  const api = revenueCatApi();
+  api.subscribe("monthly-once", "2027-01-01T00:00:00.000Z", "web", false, "monthly");
+  const [subscription] = await api.revenueCat.subscriptions("monthly-once");
+  const productId = subscription?.productId ?? "";
+  expect(await api.revenueCat.plan(productId)).toBe("monthly");
+  expect(await api.revenueCat.plan(productId)).toBe("monthly");
+  const productRequests = api.requests.filter(({ url }) => url.includes("/products/"));
+  expect(productRequests.length).toBeLessThanOrEqual(1);
 });

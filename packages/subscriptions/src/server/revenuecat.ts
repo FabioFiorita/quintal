@@ -1,4 +1,4 @@
-import type { Store } from "../contracts/codes.pure.ts";
+import type { PlanPeriod, Store } from "../contracts/codes.pure.ts";
 import { z } from "zod";
 import {
   SubscriptionsError,
@@ -26,11 +26,31 @@ const customerSubscriptions = z.object({
       auto_renewal_status: z.string(),
       status: z.string(),
       management_url: z.string().nullable().optional(),
+      product_id: z.string().nullable().optional(),
     }),
   ),
 });
 
 const portal = z.object({ management_url: z.string() });
+
+const product = z.object({
+  store_identifier: z.string(),
+  subscription: z.object({ duration: z.string().nullable() }).nullable().optional(),
+});
+
+// Products rarely change, and a Worker builds a client per request, so the plans outlive it.
+const plans = new Map<string, PlanPeriod | null>();
+
+const durations: Record<string, PlanPeriod> = { P1Y: "yearly", P12M: "yearly", P1M: "monthly" };
+
+// RevenueCat leaves the duration empty on App Store products, so the store's product ID,
+// which ends in its period (com.fabiofiorita.capshug.pro.yearly), names the plan there.
+function periodOf({ store_identifier, subscription }: z.infer<typeof product>) {
+  const duration = subscription?.duration;
+  if (duration) return durations[duration] ?? null;
+  const named = /(?:^|[._-])(yearly|monthly)$/.exec(store_identifier)?.[1];
+  return named === "yearly" || named === "monthly" ? named : null;
+}
 
 const stores: Record<string, Store> = {
   app_store: "app_store",
@@ -87,7 +107,16 @@ export function createRevenueCat(
         renews: item.auto_renewal_status === "will_renew",
         trialing: item.status === "trialing",
         managementUrl: item.management_url ?? null,
+        productId: item.product_id ?? null,
       }));
+    },
+    async plan(productId) {
+      const url = `${project}/products/${encodeURIComponent(productId)}`;
+      const known = plans.get(url);
+      if (known !== undefined) return known;
+      const plan = periodOf(await read(await call(url), product));
+      plans.set(url, plan);
+      return plan;
     },
     async portalLink(subscriptionId) {
       const response = await call(`${subscription(subscriptionId)}/authenticated_management_url`);

@@ -51,6 +51,11 @@ export default {
   "account.systemSettings": "System Settings",
   "deleteAccount.action": "Delete account",
   "deleteAccount.confirm": "Delete your account?",
+  "deleteAccount.finalTitle": "Delete everything for good?",
+  "deleteAccount.finalDetail":
+    "Your medicines, every dose you marked and every refill in {{email}} will be gone. Capshug can't bring them back.",
+  "deleteAccount.finalAction": "Delete for good",
+  "deleteAccount.keep": "Keep my account",
   "deleteAccount.detail":
     "Capshug deletes {{email}} and every medicine, dose and refill in it. This can't be undone.",
   "forgot.lead": "Capshug emails you a link to set a new password.",
@@ -571,6 +576,9 @@ export default {
   "subscription.renews": "Your subscription renews on {{date}}.",
   "subscription.ends": "Your subscription ends on {{date}}.",
   "subscription.forGood": "Your subscription has no end date.",
+  "subscription.yearly": "Yearly plan",
+  "subscription.monthly": "Monthly plan",
+  "subscription.trialEnds": "Your free week ends on {{date}}. Your first payment is that day.",
   "subscription.none": "You don't have a subscription.",
   "deleteAccount.keepsRenewing": "Your subscription keeps renewing until you cancel it.",
   "deleteAccount.cancelsWeb": "Deleting also cancels your subscription.",

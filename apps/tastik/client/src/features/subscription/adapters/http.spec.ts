@@ -39,7 +39,14 @@ testTastikSubscription("HTTP subscription with local D1", async () => {
   const periodEnd = start + minutes(60);
   return {
     client,
-    subscribe: () => server.store.subscribe(accountId, new Date(periodEnd).toISOString()),
+    subscribe: (plan) =>
+      server.store.subscribe(
+        accountId,
+        new Date(periodEnd).toISOString(),
+        "app_store",
+        plan?.trial,
+        plan?.plan,
+      ),
     lapse: () => {
       server.store.subscribers.delete(accountId);
       now = periodEnd + minutes(1);

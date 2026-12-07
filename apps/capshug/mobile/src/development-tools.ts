@@ -1,14 +1,15 @@
-import { useMedicines, useSubscription } from "@capshug/client";
+import { useMedicines, useSubscription, useSubscriptionManagement } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
-import { createDevTools, type DevSubscriptionState } from "@quintal/subscriptions/mobile/dev-tools";
+import { createDevTools, devSubscriptionState } from "@quintal/subscriptions/mobile/dev-tools";
 import type { FirstRun } from "./integrations/first-run/first-run.ts";
 
-function useSubscriptionState(): DevSubscriptionState | undefined {
-  const active = useSubscription().data?.active;
-  const medicines = useMedicines().data?.length;
-  if (active === undefined || medicines === undefined) return undefined;
-  if (active) return "subscribed";
-  return medicines === 0 ? "new-account" : "lapsed";
+function useSubscriptionState() {
+  const count = useMedicines().data?.length;
+  return devSubscriptionState({
+    subscription: useSubscription().data,
+    management: useSubscriptionManagement().data,
+    empty: count === undefined ? undefined : count === 0,
+  });
 }
 
 export function capshugDevTools(client: () => LocalCapshugClient | undefined, firstRun: FirstRun) {

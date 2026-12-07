@@ -1,11 +1,17 @@
 import type { CreateMedicine } from "@capshug/contracts";
+import type { PlanPeriod } from "@quintal/subscriptions/contracts";
 import { describe, expect, test } from "vitest";
 import type { CapshugClient } from "../../../client.ts";
 import { daily, rejectsWith } from "../../medicines/adapters/testing.ts";
 
+export interface SuitePlan {
+  plan: PlanPeriod;
+  trial?: boolean;
+}
+
 export interface SubscriptionSetup {
   client: CapshugClient;
-  subscribe: () => void | Promise<void>;
+  subscribe: (plan?: SuitePlan) => void | Promise<void>;
   lapse: () => void | Promise<void>;
 }
 
@@ -132,13 +138,25 @@ export function testCapshugSubscription(
         store: null,
         renews: false,
         url: null,
+        plan: null,
+        trial: false,
       });
       await subscribe();
       expect(await client.subscriptionManagement()).toEqual({
         store: "app_store",
         renews: true,
         url: "https://apps.apple.com/account/subscriptions",
+        plan: "yearly",
+        trial: false,
       });
+    });
+
+    test("SET-1: a subscriber learns the plan, and whether it's in the free week", async () => {
+      const { client, subscribe } = await signedInWithoutSubscription();
+      await subscribe({ plan: "yearly", trial: true });
+      expect(await client.subscriptionManagement()).toMatchObject({ plan: "yearly", trial: true });
+      await subscribe({ plan: "monthly" });
+      expect(await client.subscriptionManagement()).toMatchObject({ plan: "monthly", trial: false });
     });
 
     test("asks for a sign-in before checking a subscription", async () => {
