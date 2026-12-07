@@ -264,6 +264,19 @@ describe("REM-2 and ACC-5: this phone gets reminders while signed in", () => {
       ]);
   });
 
+  test("SUB-12: the app tells the server each time it's opened, in its language, even without notifications", async () => {
+    const { client } = await show(<TabsLayout />, { locale: "pt-BR" });
+    await expect.poll(() => client.openings()).toEqual([{ language: "pt-BR" }]);
+    for (const visibilityState of ["hidden", "visible"]) {
+      Object.defineProperty(document, "visibilityState", {
+        value: visibilityState,
+        configurable: true,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }
+    await expect.poll(() => client.openings()).toHaveLength(2);
+  });
+
   test("REM-2: a phone that hasn't allowed notifications registers nothing until it does", async () => {
     const { client, notifications } = await show(
       <>

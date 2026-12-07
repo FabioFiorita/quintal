@@ -39,6 +39,7 @@ export { Bubbles, ColorDot, Level, type PackColor } from "./blister.tsx";
 export { LateTime } from "./late-time.tsx";
 export { MedicineMark, type MarkForm } from "./medicine-mark.tsx";
 export { useNow, useToday } from "./hooks/use-today.ts";
+export { useWhenOpened } from "./hooks/use-when-opened.ts";
 export { LanguageProvider, useLanguage } from "./language.ts";
 export { StockText } from "./stock-text.tsx";
 export { SwipeRow, type SwipeAction } from "./swipe-row.tsx";

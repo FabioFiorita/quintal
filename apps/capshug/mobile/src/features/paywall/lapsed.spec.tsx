@@ -59,7 +59,7 @@ describe("when the subscription ends", () => {
     await expect
       .element(
         page.getByText(
-          "Reminders keep coming. Subscribe again to mark doses as taken or change your medicines.",
+          "Reminders keep coming while you open Capshug at least once a month. Subscribe again to mark doses as taken or edit your medicines.",
         ),
       )
       .toBeVisible();
@@ -78,6 +78,31 @@ describe("when the subscription ends", () => {
     await page.getByRole("button", { name: "Ações de Losartana" }).click();
     await page.getByRole("button", { name: "Editar" }).click();
     expect(routerNavigations()).toEqual(["/subscribe", "/subscribe"]);
+  });
+
+  test("SUB-12: pausing and deleting a medicine work without a subscription, and resuming opens the paywall", async () => {
+    const { client } = await show(<MedicinesRoute />, { before: lapsedWithLosartana });
+    await page.getByRole("button", { name: "Actions for Losartana" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Pause" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Pause Losartana?" })
+      .getByRole("button", { name: "Until I resume" })
+      .click();
+    await expect.element(page.getByText("Paused", { exact: true })).toBeVisible();
+    expect(routerNavigations()).toEqual([]);
+
+    await page.getByRole("button", { name: "Actions for Losartana" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Resume" }).click();
+    expect(routerNavigations()).toEqual(["/subscribe"]);
+
+    await page.getByRole("button", { name: "Actions for Losartana" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete Losartana?" })
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await expect.poll(() => client.listMedicines()).toEqual([]);
+    expect(routerNavigations()).toEqual(["/subscribe"]);
   });
 
   test("a subscription that ends while Today is open opens the paywall on the next change", async () => {

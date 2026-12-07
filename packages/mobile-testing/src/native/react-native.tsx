@@ -268,9 +268,16 @@ export const Keyboard = {
   dismiss: () => {},
 };
 
+/** Follows the page's visibility, so a test hides and shows the document to leave and return to the app. */
 export const AppState = {
-  currentState: "active",
-  addEventListener: () => ({ remove: () => {} }),
+  get currentState() {
+    return document.visibilityState === "hidden" ? "background" : "active";
+  },
+  addEventListener: (_type: "change", listener: (state: string) => void) => {
+    const changed = () => listener(AppState.currentState);
+    document.addEventListener("visibilitychange", changed);
+    return { remove: () => document.removeEventListener("visibilitychange", changed) };
+  },
 };
 
 interface AlertButton {

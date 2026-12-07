@@ -40,9 +40,9 @@ export function useMedicineActions() {
     canPause: (medicine: Medicine) => !medicine.finished,
     pauseLabel: (medicine: Medicine) =>
       medicine.status === "paused" ? t("medicines.resume") : t("medicines.pause"),
-    togglePause: whenSubscribed((medicine: Medicine) =>
+    togglePause: (medicine: Medicine) =>
       medicine.status === "paused"
-        ? resume.mutate(medicine.id, { onError: failed })
+        ? whenSubscribed(() => resume.mutate(medicine.id, { onError: failed }))()
         : Alert.alert(t("medicines.pauseHow", { name: medicine.name }), undefined, [
             { text: t("medicines.cancel"), style: "cancel" },
             {
@@ -55,11 +55,10 @@ export function useMedicineActions() {
               onPress: () => router.navigate(`/medicines/${medicine.id}/pause`),
             },
           ]),
-    ),
     archive: whenSubscribed((medicine: Medicine, onArchived?: () => void) =>
       archive.mutate(medicine.id, { onSuccess: onArchived, onError: failed }),
     ),
-    remove: whenSubscribed((medicine: Medicine, onDeleted?: () => void) =>
+    remove: (medicine: Medicine, onDeleted?: () => void) =>
       Alert.alert(
         t("medicines.deleteConfirm", { name: medicine.name }),
         t("medicines.deleteDetail"),
@@ -72,7 +71,6 @@ export function useMedicineActions() {
           },
         ],
       ),
-    ),
   };
 }
 

@@ -12,7 +12,7 @@ const route = createRoute({
   responses: {
     200: {
       description:
-        "The device gets this account's reminders. Registering again updates its token, language and critical alert permission, and turns a rejected device back on. Works without a subscription, so a lapsed subscriber keeps getting reminders for the medicines already saved.",
+        "The device gets this account's reminders. Registering again updates its token, language and critical alert permission, and turns a rejected device back on. Works without a subscription, so a lapsed subscriber keeps getting reminders for the medicines already saved while the app is opened at least once every 30 days.",
       content: { "application/json": { schema: deviceSchema } },
     },
     400: errorResponses[400],

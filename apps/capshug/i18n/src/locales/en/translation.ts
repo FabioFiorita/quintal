@@ -592,7 +592,7 @@ export default {
   "paywall.required": "Subscribe to make changes.",
   "paywall.ended": "Your subscription ended",
   "paywall.endedBody":
-    "Reminders keep coming. Subscribe again to mark doses as taken or change your medicines.",
+    "Reminders keep coming while you open Capshug at least once a month. Subscribe again to mark doses as taken or edit your medicines.",
   "subscription.checkFailed": "Capshug couldn't check your subscription just now. Try again.",
   "subscription.manage": "Manage subscription",
   "subscription.renews": "Your subscription renews on {{date}}.",
@@ -697,7 +697,7 @@ export default {
     "In Brazil, Capshug suggests medicine names from Anvisa's catalog as you type and opens each medicine's leaflet.",
   "price.title": "One subscription, with everything in it.",
   "price.cancel":
-    "Cancel anytime in your Apple Account settings. If you cancel, reminders for the medicines you saved keep coming.",
+    "Cancel anytime in your Apple Account settings. If you cancel, reminders for the medicines you saved keep coming while you open Capshug at least once a month.",
   "price.where": "Prices in US dollars. The App Store shows the price where you live.",
   "footer.publisher": "Made by Fábio Fiorita",
   "footer.assistants": "For AI assistants",
@@ -713,7 +713,7 @@ export default {
   "terms.account.2":
     "You can delete your account at any time in Account. That deletes every medicine, dose and refill in it. An App Store subscription keeps renewing until you cancel it.",
   "terms.subscription.2":
-    "When a subscription ends, reminders for the medicines you saved keep coming and you can still read your history. Subscribe again to mark doses as taken or change your medicines.",
+    "When a subscription ends, reminders for the medicines you saved keep coming while you open Capshug at least once a month, and you can still read your history, pause or delete a medicine. Subscribe again to mark doses as taken or edit your medicines. An account without a subscription that isn't opened for a year is deleted, after two emails.",
   "terms.site.title": "This website",
   "terms.site.1":
     "These terms also cover this website. You can read, share and link to it. Don't present its text or design as your own.",
@@ -726,7 +726,7 @@ export default {
     "Open Account and check that Notifications under Reminders says On. If it doesn't, allow notifications for Capshug in Settings. Reminders come from Capshug's server, so your phone needs a connection when a dose is due.",
   "support.cancel.title": "Cancel your subscription",
   "support.cancel.1":
-    "In Capshug, open Account and choose Manage subscription, or open Settings on your iPhone, tap your name, then Subscriptions. Reminders for the medicines you saved keep coming after it ends.",
+    "In Capshug, open Account and choose Manage subscription, or open Settings on your iPhone, tap your name, then Subscriptions. Reminders for the medicines you saved keep coming after it ends, while you open Capshug at least once a month.",
   "support.leaflet.title": "Find a medicine's leaflet",
   "support.leaflet.1":
     "For a medicine from Anvisa's catalog, open it and choose Leaflet on Anvisa.",
@@ -754,6 +754,13 @@ export default {
     "For each phone you sign in on, the server keeps a sign-in record with its IP address and system, to protect your account, plus the phone's notification address and time zone, so reminders reach it at the right hour. Signing out deletes them.",
   "privacy.server.5":
     "If you start the free week, Capshug emails you once, two days before it ends, to say when it ends and how to cancel. To write it in your language and local time, the server keeps your phone's language and the time zone it connects from, as of the last time it checked your subscription. The email has no advertising.",
+  "privacy.server.6":
+    "The server also keeps when you last opened Capshug, with the app's language and your time zone, to know whether the account is still in use and to write the emails below in your language.",
+  "privacy.idle.title": "If you stop using Capshug",
+  "privacy.idle.1":
+    "Without a subscription, if you don't open Capshug for 30 days, it sends one last notification asking whether you still take your medicines, and stops your reminders. Opening Capshug turns them back on.",
+  "privacy.idle.2":
+    "Without a subscription, if you don't open Capshug for a year, your account and every medicine, dose and refill in it are deleted. Capshug emails you 30 days and 7 days before. Opening Capshug or subscribing before then keeps your account. With a subscription, nothing is stopped or deleted.",
   "privacy.reminders.title": "Reminders",
   "privacy.reminders.1":
     "The server sends reminders through Expo's push service and Apple's notification service. A reminder includes the medicine's name, so you know what to take.",
@@ -772,7 +779,7 @@ export default {
   "privacy.analytics.3": "No profile of you is built for advertising.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
-    "Cloudflare runs the server and stores your account and medicines. Resend sends account emails and the reminder before your free week ends, and handles support email. Expo and Apple deliver reminders. PostHog stores analytics and crash reports, in the United States. RevenueCat keeps track of your subscription with your account's ID and what you bought, never your medicines. The App Store handles payment.",
+    "Cloudflare runs the server and stores your account and medicines. Resend sends account emails, the reminder before your free week ends and the emails before an unused account is deleted, and handles support email. Expo and Apple deliver reminders. PostHog stores analytics and crash reports, in the United States. RevenueCat keeps track of your subscription with your account's ID and what you bought, never your medicines. The App Store handles payment.",
   "privacy.rights.title": "Your rights",
   "privacy.rights.1":
     "Under the LGPD, you can ask what data about you exists, get a copy, correct it or have it deleted. Write to {{email}}.",
@@ -781,7 +788,7 @@ export default {
   "privacy.changes.title": "Changes",
   "privacy.changes.1": "When this policy changes, the date at the top changes too.",
   "terms.title": "Terms of Use",
-  "terms.updated": "Updated December 6, 2026",
+  "terms.updated": "Updated December 7, 2026",
   "terms.intro": "These terms cover using Capshug on your phone and its server.",
   "terms.what.title": "What Capshug is",
   "terms.what.1":

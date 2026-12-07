@@ -128,9 +128,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-12 When the subscription ends
 
-- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding and editing open the paywall. Reminders keep coming for the medicines already saved, so no dose is missed, and Today notes that the subscription ended. Apple's billing grace period is on.
+- Does: An account without a subscription keeps reading Today, Medicines, History and Reports, and can always pause or delete a medicine. Taking, adding, editing, resuming and archiving open the paywall. Reminders keep coming for the medicines already saved, and Today notes that the subscription ended. Not opened for 30 days, it gets one last push asking whether the person still takes these medicines, and reminders stop until the app is opened again. Not opened for 12 months, the account is deleted through Delete account's own steps, after an email 30 days and another 7 days before; opening the app or subscribing in between cancels it. A subscriber is never touched. Apple's billing grace period is on.
 - Surfaces: ios, server
-- Check: server: an expired entitlement → reads succeed, changes return 402, the reminder job keeps sending dose reminders and follow-ups for active medicines and none for paused, archived or finished ones, and no "reminders stopped" notification goes out.
+- Check: server: an expired entitlement → reads, pausing and deleting succeed, other changes return 402, and the reminder job keeps sending dose reminders and follow-ups for active medicines and none for paused, archived or finished ones. The hourly idle-account job against local D1 → the last push once at 30 days and no reminders after it until the app reports an opening; the first email 30 days and the final one 7 days before the deletion date, each once, a late email moving the date; deletion only after both, with Apple's token revoked and the data gone; and nothing at all for a subscriber, an account RevenueCat can't check, or an account the job hasn't seen opened yet.
 
 ### SUB-13 A reminder before the free week ends
 

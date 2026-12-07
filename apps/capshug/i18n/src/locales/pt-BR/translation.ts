@@ -603,7 +603,7 @@ export default {
   "paywall.required": "Assine para fazer alterações.",
   "paywall.ended": "Sua assinatura terminou",
   "paywall.endedBody":
-    "Os lembretes continuam chegando. Assine de novo para marcar doses como tomadas ou mudar seus remédios.",
+    "Os lembretes continuam chegando se você abrir o Capshug pelo menos uma vez por mês. Assine de novo para marcar doses como tomadas ou editar seus remédios.",
   "subscription.checkFailed":
     "O Capshug não conseguiu verificar sua assinatura agora. Tente de novo.",
   "subscription.manage": "Gerenciar assinatura",
@@ -709,7 +709,7 @@ export default {
     "No Brasil, o Capshug sugere nomes de remédios do catálogo da Anvisa enquanto você digita e abre a bula de cada remédio.",
   "price.title": "Uma assinatura, com tudo dentro.",
   "price.cancel":
-    "Cancele quando quiser nos ajustes da sua Conta Apple. Se cancelar, os lembretes dos remédios que você salvou continuam chegando.",
+    "Cancele quando quiser nos ajustes da sua Conta Apple. Se cancelar, os lembretes dos remédios que você salvou continuam chegando se você abrir o Capshug pelo menos uma vez por mês.",
   "price.where": "Preços em reais. A App Store mostra o preço do lugar onde você mora.",
   "footer.publisher": "Feito por Fábio Fiorita",
   "footer.assistants": "Para assistentes de IA",
@@ -726,7 +726,7 @@ export default {
   "terms.account.2":
     "Você pode apagar sua conta quando quiser, em Conta. Isso apaga todos os remédios, doses e reposições dela. Uma assinatura da App Store continua sendo renovada até você cancelar.",
   "terms.subscription.2":
-    "Quando a assinatura termina, os lembretes dos remédios que você salvou continuam chegando e você ainda pode ver seu histórico. Assine de novo para marcar doses como tomadas ou mudar seus remédios.",
+    "Quando a assinatura termina, os lembretes dos remédios que você salvou continuam chegando se você abrir o Capshug pelo menos uma vez por mês, e você ainda pode ver seu histórico, pausar ou apagar um remédio. Assine de novo para marcar doses como tomadas ou editar seus remédios. Uma conta sem assinatura que fica um ano sem ser aberta é apagada, depois de dois e-mails.",
   "terms.site.title": "Este site",
   "terms.site.1":
     "Estes termos também valem para este site. Você pode ler, compartilhar e colocar links para ele. Não apresente o texto ou o design dele como seus.",
@@ -739,7 +739,7 @@ export default {
     "Abra Conta e confira se Notificações, em Lembretes, está como Ativadas. Se não estiver, permita as notificações do Capshug nos Ajustes. Os lembretes vêm do servidor do Capshug, então o celular precisa de conexão na hora da dose.",
   "support.cancel.title": "Cancelar a assinatura",
   "support.cancel.1":
-    "No Capshug, abra Conta e escolha Gerenciar assinatura, ou abra os Ajustes do iPhone, toque no seu nome e depois em Assinaturas. Os lembretes dos remédios que você salvou continuam chegando depois que ela termina.",
+    "No Capshug, abra Conta e escolha Gerenciar assinatura, ou abra os Ajustes do iPhone, toque no seu nome e depois em Assinaturas. Os lembretes dos remédios que você salvou continuam chegando depois que ela termina, se você abrir o Capshug pelo menos uma vez por mês.",
   "support.leaflet.title": "Encontrar a bula de um remédio",
   "support.leaflet.1":
     "Para um remédio do catálogo da Anvisa, abra o remédio e escolha Bula na Anvisa.",
@@ -767,6 +767,13 @@ export default {
     "Para cada celular em que você entra, o servidor guarda um registro de acesso com o endereço IP e o sistema, para proteger sua conta, além do endereço de notificações e do fuso horário do celular, para os lembretes chegarem na hora certa. Sair da conta apaga esses dados.",
   "privacy.server.5":
     "Se você começar a semana grátis, o Capshug manda um e-mail, uma vez, dois dias antes de ela terminar, dizendo quando termina e como cancelar. Para escrever no seu idioma e no seu horário, o servidor guarda o idioma do seu celular e o fuso horário de onde ele se conecta, da última vez que conferiu a sua assinatura. O e-mail não tem publicidade.",
+  "privacy.server.6":
+    "O servidor também guarda quando você abriu o Capshug pela última vez, com o idioma do app e o seu fuso horário, para saber se a conta ainda está em uso e escrever os e-mails abaixo no seu idioma.",
+  "privacy.idle.title": "Se você parar de usar o Capshug",
+  "privacy.idle.1":
+    "Sem assinatura, se você ficar 30 dias sem abrir o Capshug, ele manda uma última notificação perguntando se você ainda toma seus remédios e para os lembretes. Abrir o Capshug faz eles voltarem.",
+  "privacy.idle.2":
+    "Sem assinatura, se você ficar um ano sem abrir o Capshug, sua conta e todos os remédios, doses e reposições dela são apagados. O Capshug manda um e-mail 30 dias e 7 dias antes. Abrir o Capshug ou assinar antes disso mantém sua conta. Com assinatura, nada é parado nem apagado.",
   "privacy.reminders.title": "Lembretes",
   "privacy.reminders.1":
     "O servidor envia os lembretes pelo serviço de notificações da Expo e da Apple. Cada lembrete traz o nome do remédio, para você saber o que tomar.",
@@ -785,7 +792,7 @@ export default {
   "privacy.analytics.3": "Nenhum perfil seu é montado para publicidade.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
-    "A Cloudflare roda o servidor e guarda sua conta e seus remédios. O Resend envia os e-mails da conta e o aviso antes do fim da semana grátis, e recebe os e-mails de suporte. A Expo e a Apple entregam os lembretes. O PostHog guarda as estatísticas e os relatórios de erro, nos Estados Unidos. O RevenueCat acompanha sua assinatura com o identificador da sua conta e o que você comprou, nunca seus remédios. A App Store cuida do pagamento.",
+    "A Cloudflare roda o servidor e guarda sua conta e seus remédios. O Resend envia os e-mails da conta, o aviso antes do fim da semana grátis e os e-mails antes de uma conta sem uso ser apagada, e recebe os e-mails de suporte. A Expo e a Apple entregam os lembretes. O PostHog guarda as estatísticas e os relatórios de erro, nos Estados Unidos. O RevenueCat acompanha sua assinatura com o identificador da sua conta e o que você comprou, nunca seus remédios. A App Store cuida do pagamento.",
   "privacy.rights.title": "Seus direitos",
   "privacy.rights.1":
     "Pela LGPD, você pode perguntar quais dados seus existem, pedir uma cópia, corrigir ou pedir que sejam apagados. Escreva para {{email}}.",
@@ -794,7 +801,7 @@ export default {
   "privacy.changes.title": "Mudanças",
   "privacy.changes.1": "Quando esta política mudar, a data no topo também muda.",
   "terms.title": "Termos de Uso",
-  "terms.updated": "Atualizados em 6 de dezembro de 2026",
+  "terms.updated": "Atualizados em 7 de dezembro de 2026",
   "terms.intro": "Estes termos valem para o uso do Capshug no seu celular e no servidor dele.",
   "terms.what.title": "O que é o Capshug",
   "terms.what.1":
