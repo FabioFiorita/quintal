@@ -829,10 +829,8 @@ export default {
   "import.receiptTitle": "Your lists are already in",
   "import.receiptBody":
     "This account brought in its lists on {{date}}. Each account does this once, so nothing more was added.",
-  "import.adjustedOne":
-    "1 name, note or number was changed to fit, like a blank name that became “Untitled list”.",
-  "import.adjusted":
-    "{{number}} names, notes or numbers were changed to fit, like a blank name that became “Untitled list”.",
+  "import.adjustedOne": "1 name, note or number was changed to fit.",
+  "import.adjusted": "{{number}} names, notes or numbers were changed to fit.",
   "import.leftBehindOne": "1 list, item or tag went past Tastik's limits and wasn't brought in.",
   "import.leftBehind":
     "{{number}} lists, items or tags went past Tastik's limits and weren't brought in.",

@@ -1008,10 +1008,8 @@ export default {
   "import.receiptTitle": "Seus remédios já estão aqui",
   "import.receiptBody":
     "Esta conta trouxe os remédios em {{date}}. Cada conta faz isso uma vez, então nada mais foi adicionado.",
-  "import.adjustedOne":
-    "1 nome, horário ou número mudou para caber, como um nome vazio que virou “Remédio sem nome”.",
-  "import.adjusted":
-    "{{number}} nomes, horários ou números mudaram para caber, como um nome vazio que virou “Remédio sem nome”.",
+  "import.adjustedOne": "1 nome, horário ou número mudou para caber.",
+  "import.adjusted": "{{number}} nomes, horários ou números mudaram para caber.",
   "import.leftBehindOne":
     "1 registro do seu histórico antigo estava incompleto, repetido ou além dos limites do Capshug, então não veio.",
   "import.leftBehind":

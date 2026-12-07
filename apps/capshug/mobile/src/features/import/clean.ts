@@ -1,4 +1,9 @@
-import { nearestPaletteColor, packedRgba, type ImportReport } from "@quintal/import/client";
+import {
+  cutBetweenCharacters,
+  nearestPaletteColor,
+  packedRgba,
+  type ImportReport,
+} from "@quintal/import/client";
 import type { OldRow, OldValue } from "@quintal/import/device";
 import {
   alertKinds,
@@ -141,7 +146,7 @@ export function cleanOldCapshug(
 
   function limitedText(value: OldValue | undefined, max: number) {
     const spaced = text(value);
-    const kept = spaced.slice(0, max).trim();
+    const kept = cutBetweenCharacters(spaced, max).trim();
     if (kept !== spaced) changed();
     return kept;
   }
