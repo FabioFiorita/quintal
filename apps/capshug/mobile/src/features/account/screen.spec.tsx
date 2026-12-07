@@ -46,7 +46,7 @@ describe("Capshug's account route", () => {
       locale: "en",
       options: { subscribedPlan: "yearly", inFreeTrial: true },
       plan: "Yearly plan",
-      date: "Your free week ends on Jan 4, 2027. Your first payment is that day.",
+      date: "Your free week ends on Jan 4, 2027. To avoid paying, cancel at least a day before.",
     },
     {
       locale: "en",
@@ -64,7 +64,7 @@ describe("Capshug's account route", () => {
       locale: "pt-BR",
       options: { subscribedPlan: "yearly", inFreeTrial: true },
       plan: "Plano anual",
-      date: "Sua semana grátis termina em 4 de jan. de 2027. O primeiro pagamento é nesse dia.",
+      date: "Sua semana grátis termina em 4 de jan. de 2027. Para não pagar, cancele pelo menos um dia antes.",
     },
     {
       locale: "pt-BR",

@@ -382,7 +382,8 @@ export default {
   "subscription.forGood": "Your subscription has no end date.",
   "subscription.yearly": "Yearly plan",
   "subscription.monthly": "Monthly plan",
-  "subscription.trialEnds": "Your free week ends on {{date}}. Your first payment is that day.",
+  "subscription.trialEnds":
+    "Your free week ends on {{date}}. To avoid paying, cancel at least a day before.",
   "signIn.password": "Password",
   "signIn.forgot": "Forgot password?",
   "signIn.toSignUp": "New to Tastik? Create an account",

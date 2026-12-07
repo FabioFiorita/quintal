@@ -394,7 +394,7 @@ export default {
   "subscription.yearly": "Plano anual",
   "subscription.monthly": "Plano mensal",
   "subscription.trialEnds":
-    "Sua semana grátis termina em {{date}}. O primeiro pagamento é nesse dia.",
+    "Sua semana grátis termina em {{date}}. Para não pagar, cancele pelo menos um dia antes.",
   "signIn.password": "Senha",
   "signIn.forgot": "Esqueceu a senha?",
   "signIn.toSignUp": "Ainda não usa o Tastik? Crie uma conta",

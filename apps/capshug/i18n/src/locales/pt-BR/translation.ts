@@ -591,7 +591,7 @@ export default {
   "subscription.yearly": "Plano anual",
   "subscription.monthly": "Plano mensal",
   "subscription.trialEnds":
-    "Sua semana grátis termina em {{date}}. O primeiro pagamento é nesse dia.",
+    "Sua semana grátis termina em {{date}}. Para não pagar, cancele pelo menos um dia antes.",
   "subscription.none": "Você não tem uma assinatura.",
   "deleteAccount.keepsRenewing": "Sua assinatura continua sendo renovada até você cancelar.",
   "deleteAccount.cancelsWeb": "Apagar a conta também cancela sua assinatura.",

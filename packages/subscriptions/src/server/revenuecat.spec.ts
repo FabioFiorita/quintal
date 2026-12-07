@@ -133,7 +133,7 @@ function revenueCatApi() {
     requests,
     state,
     subscribe,
-    revenueCat: createRevenueCat(project, request),
+    revenueCat: createRevenueCat(project, request, new Map()),
   };
 }
 
@@ -227,5 +227,5 @@ test("asks RevenueCat for a product's plan once", async () => {
   expect(await api.revenueCat.plan(productId)).toBe("monthly");
   expect(await api.revenueCat.plan(productId)).toBe("monthly");
   const productRequests = api.requests.filter(({ url }) => url.includes("/products/"));
-  expect(productRequests.length).toBeLessThanOrEqual(1);
+  expect(productRequests).toHaveLength(1);
 });

@@ -67,6 +67,7 @@ function failed(): never {
 export function createRevenueCat(
   { apiKey, projectId, entitlementId }: RevenueCatProject,
   request: typeof fetch = fetch,
+  plans: Map<string, PlanPeriod | null> = plansAcrossRequests,
 ): RevenueCat {
   const project = `https://api.revenuecat.com/v2/projects/${projectId}`;
   const customer = (accountId: string) => `${project}/customers/${encodeURIComponent(accountId)}`;
@@ -112,10 +113,10 @@ export function createRevenueCat(
     },
     async plan(productId) {
       const url = `${project}/products/${encodeURIComponent(productId)}`;
-      const known = plansAcrossRequests.get(url);
+      const known = plans.get(url);
       if (known !== undefined) return known;
       const plan = periodFromDurationOrAppStoreId(await read(await call(url), product));
-      plansAcrossRequests.set(url, plan);
+      plans.set(url, plan);
       return plan;
     },
     async portalLink(subscriptionId) {
