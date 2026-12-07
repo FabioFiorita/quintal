@@ -7,7 +7,8 @@ import {
 } from "@tastik/client";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Loading, useLanguage, useReportOnce } from "../../ui/index.ts";
+import { Loading, LoadingWhile, useLanguage, useReportOnce } from "../../ui/index.ts";
+import { useEntry } from "../paywall/entry-gate.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { OnboardingDemo } from "./demo.tsx";
 import { useSavedOnboarding } from "./device.ts";
@@ -19,14 +20,24 @@ function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
 }
 
 function SaveList({ choose }: AccountProps<TastikOnboarding>) {
-  return <CreateAccountForm onStart={choose} />;
+  const { t } = useLanguage();
+  const session = useSession();
+  const { ready } = useEntry();
+  return (
+    <LoadingWhile
+      waiting={session.data?.account.emailVerified === true && !ready}
+      label={t("app.title")}
+    >
+      <CreateAccountForm onStart={choose} />
+    </LoadingWhile>
+  );
 }
 
 export function OnboardingScreen() {
   const { t } = useLanguage();
   const { analytics, onboarding } = useIntegrations();
   const router = useRouter();
-  const session = useSession();
+  const { ready } = useEntry();
   const saved = useSavedOnboarding();
   if (saved === undefined) return <Loading label={t("app.title")} />;
 
@@ -40,7 +51,7 @@ export function OnboardingScreen() {
       Paywall={OnToPaywall}
       saved={saved}
       onSave={(journey) => void onboarding.save(journey)}
-      accountReady={session.data?.account.emailVerified === true}
+      accountReady={ready}
       onSignIn={() => router.navigate("/sign-in")}
       onEvent={(event) => analytics.onboarding(event)}
       onComplete={() => {

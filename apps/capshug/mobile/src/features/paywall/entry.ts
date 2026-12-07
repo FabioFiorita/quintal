@@ -28,6 +28,7 @@ export function entry({
         ? "/subscribe"
         : "/";
   return {
+    signsIn: !signedIn,
     confirmsEmail,
     ready,
     lapsed,
