@@ -531,6 +531,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: Shared lists refresh on focus and with pull to refresh.
 - Surfaces: web, ios, desktop
 - Check: B adds an item → A switches back to the tab → the item is there.
+  - phone: pull down on Your lists or an open list → lists and items added elsewhere appear; when the pull fails or there's no connection, the rows on screen stay (`lists/screen.spec.tsx`, `list/screen.spec.tsx`), through `usePullToRefresh` in `@quintal/ui/mobile`.
 
 ### SHR-12 "Shared with Me" and "Shared by Me"
 

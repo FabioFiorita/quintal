@@ -132,3 +132,10 @@ allowBuilds:
   electron-winstaller: false # Its postinstall only stages Squirrel.Windows installer tools, which no app builds.
   "@google/genai": false # Its preinstall only echoes "no-op".
   protobufjs: false # Its postinstall only warns about version ranges in the parent package.
+
+patchedDependencies:
+  # On Android, gesture-handler 3 attaches the list's drag to the scroll view inside the pull-to-refresh
+  # wrapper, so with a refreshControl an item lifts but never follows the finger. The patch puts the drag
+  # outside the wrapper, as gesture-handler 2 did. Upstream: omahili/react-native-reorderable-list#78.
+  # Drop it once a release fixes that issue.
+  react-native-reorderable-list@0.18.3: patches/react-native-reorderable-list@0.18.3.patch
