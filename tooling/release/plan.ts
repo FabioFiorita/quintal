@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
-import { products, readWrangler, type Environment, type Product } from "./deploy.ts";
+import { products, type Environment, type Product } from "./products.ts";
 
 /**
  * The release workflow's first job: what this run releases, where, and whether it may. A product
@@ -101,10 +101,7 @@ if (import.meta.main) {
       throw new Error(
         `The Check workflow hasn't passed on ${commit} on main yet. Wait for it, then re-run this workflow.`,
       );
-    const origin = readWrangler(new URL(`apps/${target.product}/server/`, root)).env?.[
-      target.environment
-    ]?.vars?.ORIGIN;
-    const outputs = { ...target, commit, url: origin ?? "" };
+    const outputs = { ...target, commit };
     if (env.GITHUB_OUTPUT)
       appendFileSync(
         env.GITHUB_OUTPUT,
