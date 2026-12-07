@@ -1,8 +1,9 @@
 import { ActionRow, Choice, Row, Rows } from "@quintal/ui/mobile";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ComponentType } from "react";
 import { DevSettings, View } from "react-native";
 import type { ImportOnDevice } from "../client/device.ts";
+import { importQueryKey } from "./use-import-offer.ts";
 import { fromThisPhone, type DevelopmentOldAppData } from "../device/local.ts";
 
 export interface ImportDevTools {
@@ -27,7 +28,11 @@ export function createImportDevTools<Phone extends string>({
     ...(Object.entries(labels) as [Phone, string][]).map(([value, label]) => ({ value, label })),
   ];
   function ImportDevToolsSection() {
+    const queryClient = useQueryClient();
     const accountId = useAccountId();
+    const forgetHere = async () => {
+      if (accountId) await device.forget(accountId);
+    };
     const choice = useQuery({
       queryKey: ["quintal", "import", "development-choice"],
       queryFn: () => oldAppData.choice(),
@@ -35,13 +40,16 @@ export function createImportDevTools<Phone extends string>({
     });
     const choose = useMutation({
       networkMode: "always",
-      mutationFn: (next: Phone | typeof fromThisPhone) => oldAppData.choose(next),
+      mutationFn: async (next: Phone | typeof fromThisPhone) => {
+        await forgetHere();
+        await oldAppData.choose(next);
+      },
       onSuccess: () => DevSettings.reload(),
     });
     const forget = useMutation({
       networkMode: "always",
-      mutationFn: () => (accountId ? device.forget(accountId) : Promise.resolve()),
-      onSuccess: () => DevSettings.reload(),
+      mutationFn: forgetHere,
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: importQueryKey }),
     });
     return (
       <Rows title="Old app data">

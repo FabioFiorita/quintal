@@ -418,7 +418,6 @@ const accepted = {
   "mobile/src/integrations/notifications/expo.ts":
     'import "expo-notifications"; import "expo-task-manager";',
   "mobile/src/integrations/files/expo.ts": 'import "expo-file-system"; import "expo-image-picker";',
-  "mobile/src/integrations/startup.ts": 'import "@quintal/import/device/mobile";',
   "mobile/src/features/import/find.spec.ts": 'import "@quintal/import/device/mobile";',
   "mobile/src/integrations/speech.ts":
     'export { createExpoSpeech } from "@quintal/integrations/speech/mobile";',
@@ -432,7 +431,8 @@ const accepted = {
     'export { createExpoStoreReview } from "@quintal/integrations/review/mobile";',
   "mobile/src/features/lists/review.ts":
     'export { createReviewPrompt } from "@quintal/integrations/review";',
-  "mobile/src/integrations/startup.ts": 'import "@react-native-async-storage/async-storage";',
+  "mobile/src/integrations/startup.ts":
+    'import "@react-native-async-storage/async-storage"; import "@quintal/import/device/mobile";',
   "web/src/features/lists/query.ts": 'import "@tanstack/react-query";',
   "web/src/routes/index.tsx": 'import "@tanstack/react-router";',
   "i18n/src/index.ts": 'import "i18next";',

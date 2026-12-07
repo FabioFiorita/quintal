@@ -1,17 +1,11 @@
-import {
-  ImportRow,
-  ImportScreen as SharedImportScreen,
-  type ImportCount,
-  type ImportWords,
-} from "@quintal/import/mobile";
+import { ImportRoute, ImportRow, type ImportCount, type ImportWords } from "@quintal/import/mobile";
 import { importV4DataMutationOptions, TastikApiError, useTastikClient } from "@tastik/client";
 import type { V4ImportReceipt } from "@tastik/contracts";
 import { calendarDays, numbers, type Translate } from "@tastik/i18n";
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Loading, useLanguage, useReportOnce, useWhenReady } from "../../ui/index.ts";
+import { useLanguage } from "../../ui/index.ts";
 import type { OldTastikSummary } from "./clean.ts";
 import { useTastikImport } from "./offer.ts";
 
@@ -66,69 +60,33 @@ function failureCode(error: unknown) {
 
 export function ImportScreen() {
   const { t, locale } = useLanguage();
-  const router = useRouter();
   const { analytics } = useIntegrations();
   const client = useTastikClient();
-  const { offer, found, receipt, checking, remember } = useTastikImport({ enabled: true });
+  const importing = useTastikImport({ enabled: true });
   const send = useMutation({ ...importV4DataMutationOptions(client), networkMode: "always" });
   const number = numbers(locale);
   const day = calendarDays(locale);
-  const [leaving, setLeaving] = useState(false);
-  const state = offer.screen;
-  useReportOnce(state === null ? null : "shown", (shown) => {
-    if (shown && state) analytics.import({ event: "import_offered", properties: { state } });
-  });
-  useWhenReady(!checking && state === null && !leaving ? "/" : undefined, (home) =>
-    router.replace(home),
-  );
-  if (checking) return <Loading label={t("import.offerTitle")} />;
-  if (state === null) return null;
-  const held = found && found.kind !== "none" ? found : undefined;
-  const report = held?.kind === "ready" ? held.report : undefined;
-  const leave = (answer: "not-now" | "seen") => {
-    setLeaving(true);
-    void remember(answer).then(() => router.replace("/"));
-  };
   return (
-    <SharedImportScreen
-      state={state}
+    <ImportRoute
+      importing={importing}
       words={importWords(t, number)}
-      summary={held ? counts(t, number, held.summary) : []}
-      report={report}
-      note={held && held.summary.shared > 0 ? t("import.sharedNote") : undefined}
-      receipt={
+      summary={(summary) => counts(t, number, summary)}
+      note={(summary) => (summary.shared > 0 ? t("import.sharedNote") : undefined)}
+      receiptView={(receipt) =>
         receipt
           ? { counts: receiptCounts(t, number, receipt), importedOn: day(receipt.importedAt) }
           : undefined
       }
-      send={async () => {
-        if (held?.kind !== "ready") throw new Error("There is nothing on this phone to bring in.");
-        const result = await send.mutateAsync(held.payload);
+      send={async (payload) => {
+        const result = await send.mutateAsync(payload);
         return {
           alreadyImported: result.alreadyImported,
           importedOn: day(result.importedAt),
           counts: receiptCounts(t, number, result),
         };
       }}
-      onNotNow={() => {
-        analytics.import({ event: "import_declined", properties: {} });
-        leave("not-now");
-      }}
-      onDone={() => leave(state === "waiting" ? "not-now" : "seen")}
-      events={{
-        onStarted: () => analytics.import({ event: "import_started", properties: {} }),
-        onCompleted: (sent) =>
-          analytics.import({
-            event: "import_completed",
-            properties: {
-              already_imported: sent.alreadyImported,
-              adjusted: sent.alreadyImported ? 0 : (report?.adjusted ?? 0),
-              left_behind: sent.alreadyImported ? 0 : (report?.leftBehind ?? 0),
-            },
-          }),
-        onFailed: (error) =>
-          analytics.import({ event: "import_failed", properties: { code: failureCode(error) } }),
-      }}
+      record={(event) => analytics.import(event)}
+      failureCode={failureCode}
     />
   );
 }

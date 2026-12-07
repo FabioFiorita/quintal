@@ -30,6 +30,7 @@
     "@vitest/browser-playwright": "catalog:",
     "expo": "catalog:",
     "expo-file-system": "catalog:",
+    "expo-router": "catalog:",
     "expo-sqlite": "catalog:",
     "playwright": "catalog:",
     "react": "catalog:",
@@ -40,6 +41,7 @@
   },
   "peerDependencies": {
     "expo-file-system": "catalog:",
+    "expo-router": "catalog:",
     "expo-sqlite": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:"

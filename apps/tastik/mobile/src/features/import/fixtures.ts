@@ -100,13 +100,11 @@ export const everydayLists = {
 
 export const everydaySync = {
   sqlitedata_icloud_metadata: [
-    ...everydayLists.lists
-      .slice(0, 6)
-      .map((row) => ({
-        recordType: "lists",
-        recordPrimaryKey: row.id!,
-        ownerName: "__defaultOwner__",
-      })),
+    ...everydayLists.lists.slice(0, 6).map((row) => ({
+      recordType: "lists",
+      recordPrimaryKey: row.id!,
+      ownerName: "__defaultOwner__",
+    })),
     { recordType: "lists", recordPrimaryKey: id(7), ownerName: "_9c1b2a" },
   ],
 };
