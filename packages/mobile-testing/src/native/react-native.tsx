@@ -268,6 +268,13 @@ export const Keyboard = {
   dismiss: () => {},
 };
 
+export const AccessibilityInfo = {
+  isReduceMotionEnabled: async () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  addEventListener: (_event: "reduceMotionChanged", _listener: (reduced: boolean) => void) => ({
+    remove: () => {},
+  }),
+};
+
 export const AppState = {
   currentState: "active",
   addEventListener: () => ({ remove: () => {} }),

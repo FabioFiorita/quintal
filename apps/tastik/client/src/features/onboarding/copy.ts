@@ -7,6 +7,7 @@ import {
   type StarterItem,
   type StarterListName,
   type TastikOnboarding,
+  type TastikOnboardingAnswers,
 } from "./flow.ts";
 
 export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
@@ -136,6 +137,15 @@ export function starterListWords(t: Translate) {
     swimsuit: t("onboarding.item.swimsuit"),
   };
   return { names, sharing, items };
+}
+
+export function helpsTitle(
+  t: Translate,
+  answers: Partial<Pick<TastikOnboardingAnswers, "gets_in_way">>,
+): string {
+  return (answers.gets_in_way ?? []).length > 0
+    ? t("onboarding.helps.title")
+    : t("onboarding.helps.titleNonePicked");
 }
 
 export function helpWords(t: Translate): Record<HelpLine, string> {

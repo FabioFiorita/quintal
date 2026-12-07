@@ -216,7 +216,12 @@ export {
   opensOnPaywall,
   type AccountAtEntry,
 } from "./features/subscription/entry.ts";
-export { helpWords, onboardingCopy, starterListWords } from "./features/onboarding/copy.ts";
+export {
+  helpsTitle,
+  helpWords,
+  onboardingCopy,
+  starterListWords,
+} from "./features/onboarding/copy.ts";
 export {
   helpsWith,
   starterList,

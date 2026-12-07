@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@quintal/ui/shadcn/card";
 import type { AccountProps } from "@quintal/onboarding/web";
-import { helpsWith, helpWords, type TastikOnboarding } from "@tastik/client";
+import { helpsTitle, helpsWith, helpWords, type TastikOnboarding } from "@tastik/client";
 import { useLanguage } from "../../language.tsx";
 import { CheckIcon } from "../../ui/icons.ts";
 
@@ -10,7 +10,7 @@ export function HowTastikHelps({ answers }: Pick<AccountProps<TastikOnboarding>,
   return (
     <Card size="sm">
       <CardHeader>
-        <CardTitle>{t("onboarding.helps.title")}</CardTitle>
+        <CardTitle>{helpsTitle(t, answers)}</CardTitle>
       </CardHeader>
       <CardContent>
         <ul className="grid gap-2">

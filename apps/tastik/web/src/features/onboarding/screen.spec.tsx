@@ -417,6 +417,46 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     ]);
   });
 
+  test("an invited account signing in at the account step opens the invitation, not the paywall", async () => {
+    const world = createLocalTastikWorld();
+    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+    await ana.invite(list.id, { email: "bea@example.com" });
+    open("/", {
+      world,
+      account: "bea@example.com",
+      signedOut: true,
+      subscribed: false,
+      onboardingLeftAt: atAccount,
+    });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await button("Already have an account? Sign in").click();
+    await expect.element(page.getByText("How Tastik helps", { exact: true })).toBeVisible();
+    await expect.element(button("I have an invitation")).toBeVisible();
+    await page.getByRole("textbox", { name: "Email" }).fill("bea@example.com");
+    await page.getByLabelText("Password").fill(localPassword);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect.element(page.getByRole("button", { name: "Accept Groceries" })).toBeVisible();
+    expect(page.getByRole("heading", { name: "Subscribe to keep your lists" }).query()).toBeNull();
+  });
+
+  test("an invited person with no account can create one from sign-in and opens the invitation", async () => {
+    const world = createLocalTastikWorld();
+    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+    await ana.invite(list.id, { email: "cleo@example.com" });
+    const client = open("/sign-in", { world, signedOut: true, subscribed: false });
+    await page.getByRole("link", { name: "New to Tastik? Create an account" }).click();
+    await page.getByRole("textbox", { name: "Email" }).fill("cleo@example.com");
+    await page.getByLabelText("Password").fill(localPassword);
+    await button("Create account").click();
+    await expect.element(heading()).toHaveTextContent("Check your email");
+    await client.openLink(client.lastEmail("cleo@example.com", "verify_email")!.link);
+    await button("I've confirmed").click();
+    await expect.element(page.getByRole("button", { name: "Accept Groceries" })).toBeVisible();
+    expect(page.getByRole("heading", { name: "Subscribe to keep your lists" }).query()).toBeNull();
+  });
+
   test("signing out returns to the welcome, and the next person starts with no answers", async () => {
     const client = open("/", { signedOut: true, subscribed: false });
     await walkToAccount(words.en);

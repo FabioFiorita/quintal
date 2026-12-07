@@ -1,8 +1,9 @@
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 const strokes = [347, 457, 567, 677];
 
-function drawn(delay: number, duration: number) {
+function drawn(whole: boolean, delay: number, duration: number) {
+  if (whole) return {};
   return {
     initial: { pathLength: 0, opacity: 0 },
     animate: { pathLength: 1, opacity: 1 },
@@ -14,6 +15,7 @@ function drawn(delay: number, duration: number) {
 }
 
 export function TallyDrawing() {
+  const whole = useReducedMotion() === true;
   return (
     <svg aria-hidden="true" viewBox="220 270 584 484" className="h-16 w-auto self-start">
       {strokes.map((x, index) => (
@@ -26,7 +28,7 @@ export function TallyDrawing() {
           className="stroke-foreground"
           strokeWidth={60}
           strokeLinecap="round"
-          {...drawn(index * 0.3, 0.25)}
+          {...drawn(whole, index * 0.3, 0.25)}
         />
       ))}
       <motion.line
@@ -37,7 +39,7 @@ export function TallyDrawing() {
         className="stroke-selected"
         strokeWidth={68}
         strokeLinecap="round"
-        {...drawn(strokes.length * 0.3, 0.4)}
+        {...drawn(whole, strokes.length * 0.3, 0.4)}
       />
     </svg>
   );
