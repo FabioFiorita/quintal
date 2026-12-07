@@ -104,6 +104,11 @@ function flowProblems(steps: readonly OnboardingStep[]) {
       "Add an account step right before the paywall, so people buy signed in to the account the server checks.",
     );
   }
+  if (steps[0]?.kind !== "promise") {
+    problems.push(
+      "Start with the promise step: it carries the Sign in link that people with an account or an invitation use to skip the questions. Put a promise step first.",
+    );
+  }
   if (steps.at(-1)?.kind !== "paywall") problems.push("End with the paywall step.");
   for (const step of steps) {
     if (step.kind !== "question") continue;
