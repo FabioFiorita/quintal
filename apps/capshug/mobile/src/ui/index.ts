@@ -7,6 +7,7 @@ export {
   ErrorState,
   FormScreen,
   KeepFirstScreenUnder,
+  useCloseWhenSubscribed,
   Icon,
   IconButton,
   Loading,
