@@ -314,6 +314,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: Swipe, × or the editor deletes it, with a confirmation on the phone.
 - Surfaces: web, ios, desktop, server
 - Check: delete → the row is gone after a reload.
+  - phone: swipe a row left → Delete → "Delete <name>?" → the row is gone, and Cancel keeps it (`list/screen.spec.tsx`); the long-press menu and the editor ask the same question.
 
 ### ITM-7 Duplicate an item
 
