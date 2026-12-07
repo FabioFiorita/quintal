@@ -53,11 +53,11 @@ export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlo
         lead: "Pick up to two.",
         options: { partner: "Partner", family: "Family", friends: "Friends" },
       },
-      building: {
-        title: "Making your list",
+      building: ({ goal }) => ({
+        title: `Making your ${goal?.[0] ?? "first"} list`,
         lines: ["Picking the first items", "Sorting them"],
-      },
-      first_list: { title: "Your first list is ready" },
+      }),
+      first_list: { title: "Your first list is ready", action: "Keep this list" },
       save_list: { title: "Save your list", lead: "Create your account to keep it." },
     },
   },
@@ -88,11 +88,11 @@ export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlo
         lead: "Escolha até duas.",
         options: { partner: "Parceiro", family: "Família", friends: "Amigos" },
       },
-      building: {
-        title: "Montando sua lista",
+      building: ({ goal }) => ({
+        title: `Montando sua lista de ${goal?.[0] ?? "começo"}`,
         lines: ["Escolhendo os primeiros itens", "Organizando"],
-      },
-      first_list: { title: "Sua primeira lista está pronta" },
+      }),
+      first_list: { title: "Sua primeira lista está pronta", action: "Guardar esta lista" },
       save_list: { title: "Salve sua lista", lead: "Crie sua conta para guardá-la." },
     },
   },

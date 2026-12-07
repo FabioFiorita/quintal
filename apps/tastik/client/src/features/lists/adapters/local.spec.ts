@@ -20,6 +20,7 @@ import { testTastikSharing } from "./sharing-testing.ts";
 import { testAttachments } from "./attachments-testing.ts";
 import { testTastikClient } from "./testing.ts";
 import { testSmartLists } from "./ai-testing.ts";
+import { testStarterList } from "./starter-list-testing.ts";
 
 testTastikClient("in-memory client", createLocalTastikClient);
 testAttachments("in-memory attachments", createLocalTastikClient);
@@ -67,6 +68,24 @@ testSmartLists("in-memory Smart Add and Describe a list", (sources) => {
       repair: () => {
         world.ai.unreachable = false;
       },
+    },
+  };
+});
+
+testStarterList("in-memory starter list", (sources) => {
+  const world = createLocalTastikWorld();
+  const device = () =>
+    createLocalTastikClient({
+      ...sources,
+      world,
+      account: "ana@example.com",
+      newAccountId: () => "local-ana",
+    });
+  return {
+    device: async () => device(),
+    anotherDevice: async () => device(),
+    async lapse(client) {
+      (client as LocalTastikClient).lapse();
     },
   };
 });

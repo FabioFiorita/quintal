@@ -9,6 +9,7 @@ import {
   IconButton,
   Loading,
   OfflineNote,
+  readableWidth,
   useLanguage,
 } from "../../ui/index.ts";
 import { TabHeader } from "../account/tab-header.tsx";
@@ -73,7 +74,7 @@ export function MedicinesScreen() {
             </EmptyState>
           }
           ItemSeparatorComponent={() => <View className="h-2.5" />}
-          contentContainerClassName="px-4 pt-3 pb-8"
+          contentContainerClassName={`${readableWidth} px-4 pt-3 pb-8`}
           contentInsetAdjustmentBehavior="automatic"
           className="flex-1 bg-background"
         />

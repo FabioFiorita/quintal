@@ -6,6 +6,7 @@ import {
   OnboardingFlow,
   type AccountProps,
   type PaywallProps,
+  type ProgressProps,
   type RevealProps,
   type TipProps,
 } from "../index.ts";
@@ -18,6 +19,10 @@ function Demo() {
 
 function Tip({ step, answers }: TipProps<Flow>) {
   return <Text>{`${step} for ${answers.goal?.join(",") ?? "nobody"}`}</Text>;
+}
+
+function Progress({ answers }: ProgressProps<Flow>) {
+  return <Text>{`Tally for ${answers.goal?.join(",") ?? "nobody"}`}</Text>;
 }
 
 function Reveal({ answers }: RevealProps<Flow>) {
@@ -69,6 +74,7 @@ export function useExampleOnboarding() {
           copy={exampleCopy[locale]}
           Demo={Demo}
           Tip={Tip}
+          Progress={Progress}
           Reveal={Reveal}
           Account={Account}
           Paywall={Paywall}

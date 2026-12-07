@@ -6,6 +6,6 @@ test("deploys a build with the PostHog integrations, whatever a local .env file 
     scripts: Record<string, string>;
   };
   expect(manifest.scripts["deploy"]).toMatch(
-    /^PUBLIC_CAPSHUG_INTEGRATIONS=posthog .*pnpm build && wrangler deploy$/,
+    /^PUBLIC_CAPSHUG_INTEGRATIONS=posthog .*pnpm build && node \.\.\/\.\.\/\.\.\/tooling\/release\/deploy\.ts site --app capshug$/,
   );
 });

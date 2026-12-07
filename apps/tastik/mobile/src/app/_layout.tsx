@@ -170,6 +170,11 @@ function Navigator() {
                 listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
               />
               <Stack.Screen
+                name="import"
+                options={{ title: "", headerLargeTitle: false, gestureEnabled: false }}
+                listeners={{ focus: () => analytics.screenViewed({ screen: "import", locale }) }}
+              />
+              <Stack.Screen
                 name="account"
                 options={{ ...sheet(t("account.title")), headerShown: false }}
               />

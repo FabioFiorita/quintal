@@ -597,8 +597,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### IMP-1 Bring my v4 lists into my account
 
-- Does: Once, on the iPhone or iPad that has the v4 data.
-  - Reads v4's local SQLite (lists, tags, items and their settings).
+- Does: Once, on the iPhone or iPad that has the v4 data, right after sign-in and before the rest of onboarding and the paywall.
+  - Reads v4's local SQLite (lists, tags, items and their settings) from a copy, so the old files stay untouched.
+  - People who skipped v4's move of their 3.x lists wait for the App Group import.
   - Shows "Lists: n / Items: n" and imports them with new IDs.
   - Negative stepper values become 0, and the import says how many rows changed.
   - A second try returns the first receipt ("You can import once into this account").
@@ -758,6 +759,12 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
   - phone: `mobile/src/features/onboarding/screen.spec.tsx` and `paywall/entry-gate.spec.tsx` in English and Portuguese: the same walk, resume at the account step, the welcome link and sign out.
   - shared: `packages/onboarding` specs: the account and tip steps' order rules, resuming, and the account step's events on the phone and the web. `events.spec.ts`, `flow.spec.ts` and `journey.spec.ts`: an answer reaches an event only from `found_us`, as one of its shared codes, a flow can't redefine `found_us`, and a refusal never names the refused value; the web and phone analytics refuse any other answer (`web/src/integrations/analytics/testing.ts`, `mobile/src/integrations/analytics/events.spec.ts`).
   - verify-web --app tastik and verify-mobile --app tastik: walk the welcome to the paywall in both languages, light and dark. Apple and Google can't finish on the emulator; the local adapter covers them.
+
+### ONB-6 The starter list is made once, after the purchase
+
+- Does: The list someone shapes in the first run waits on the device, with the id the device gave it, until the account has a subscription. Then the app sends it once and forgets it. An account gets one starter list: the same list sent again, or another device's list, returns the list made first, and two devices finishing at the same moment still make one. A starter list the person deleted isn't made again. A request that fails keeps the list on the device for the next open, and a purchase completed while the app was closed is picked up then. Nothing reaches the account before the purchase. The screens that edit the list and open it after the purchase come in their own entry.
+- Surfaces: server, web, ios, desktop
+- Check: client: `client/src/features/lists/adapters/starter-list-testing.ts`, through local D1 and in memory: items keep their order and counts; a repeat, a second device and two devices at once each leave one list; a deleted starter list answers `starter_list_made`; an id in use answers `id_taken`; no subscription answers `subscription_required` and makes nothing. `client/src/features/onboarding/starter-list.spec.ts`: a purchase completed while the app was closed, a failed request kept for the next open, an answer lost after the list was made, and a deleted starter list forgotten. The server's `starter_lists` table holds one row per account, written in the same batch as the list.
 
 ### ONB-5 Try a list on the site (site promises this)
 
