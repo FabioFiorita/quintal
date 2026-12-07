@@ -297,6 +297,51 @@ const routerNavigate = {
   },
 } satisfies Rule;
 
+const windowSizeMessage =
+  "Ask whether the screen is wide with useWideScreen from @quintal/ui/mobile, and cap text at a readable width with readableWidth. One rule draws the line, at 700 wide and 500 tall, so a large phone in landscape and iPad split-screen at a narrow width keep the phone layout. Reading the window size elsewhere, or Uniwind's sm:, md: or landscape: classes, would draw it somewhere else.";
+const windowSizeImports = new Set<string | undefined>(["useWindowDimensions", "Dimensions"]);
+const sizeVariant =
+  /(?:^|[\s"'`])(?:max-)?(?:sm|md|lg|xl|2xl|\d?xl|portrait|landscape|min-\[[^\]]*\]|max-\[[^\]]*\]):/;
+
+function classText(value: Node | null | undefined): string {
+  if (!value) return "";
+  if (value.type === "Literal") return typeof value.value === "string" ? value.value : "";
+  if (value.type === "JSXExpressionContainer") return classText(value.expression);
+  if (value.type === "TemplateLiteral")
+    return [
+      ...value.quasis.map((quasi) => quasi.value.raw),
+      ...value.expressions.map((expression) => classText(expression)),
+    ].join(" ");
+  if (value.type === "ConditionalExpression")
+    return `${classText(value.consequent)} ${classText(value.alternate)}`;
+  if (value.type === "LogicalExpression")
+    return `${classText(value.left)} ${classText(value.right)}`;
+  return "";
+}
+
+const windowSize = {
+  create(context) {
+    return {
+      ImportDeclaration(node) {
+        if (node.source.value !== "react-native") return;
+        for (const specifier of node.specifiers) {
+          if (
+            specifier.type === "ImportSpecifier" &&
+            windowSizeImports.has(nodeName(specifier.imported))
+          )
+            context.report({ node: specifier, message: windowSizeMessage });
+        }
+      },
+      JSXAttribute(node) {
+        const name = jsxName(node.name);
+        if (name === undefined || !/(?:^c|C)lassName$/.test(name)) return;
+        if (sizeVariant.test(classText(node.value)))
+          context.report({ node, message: windowSizeMessage });
+      },
+    };
+  },
+} satisfies Rule;
+
 const webFormMessage =
   "Build a web form with useForm from @tanstack/react-form, check it with the product's contract schemas and lay it out with shadcn Field, so every form keeps values, errors and submission the same way. Follow apps/tastik/web/src/features/lists/list-dialog.tsx.";
 
@@ -336,6 +381,7 @@ export default {
     "cached-writes": cachedWrites,
     "no-format-to-parts": noFormatToParts,
     "router-navigate": routerNavigate,
+    "window-size": windowSize,
     "web-forms-use-tanstack-form": webFormsUseTanstackForm,
   },
 };

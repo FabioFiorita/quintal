@@ -5,6 +5,7 @@ import { testCapshugDrafts } from "../../drafts/adapters/testing.ts";
 import { testCapshugHistory } from "../../history/adapters/testing.ts";
 import { testCapshugReminders } from "../../reminders/adapters/testing.ts";
 import { testCapshugReports } from "../../reports/adapters/testing.ts";
+import { testCapshugTimeZone } from "../../time-zone/adapters/testing.ts";
 import { createLocalCapshugClient } from "./local.ts";
 import { asNeeded, testCapshugCatalog, testCapshugMedicines } from "./testing.ts";
 
@@ -20,6 +21,7 @@ testCapshugDrafts("in-memory client", async (sources) => {
 testCapshugReports("in-memory client", createLocalCapshugClient);
 testCapshugAchievements("in-memory client", createLocalCapshugClient);
 testCapshugReminders("in-memory client", createLocalCapshugClient);
+testCapshugTimeZone("in-memory client", createLocalCapshugClient);
 testCapshugCatalog("in-memory client", async (catalog) =>
   createLocalCapshugClient({ newId, catalog }),
 );

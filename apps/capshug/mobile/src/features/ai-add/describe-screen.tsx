@@ -16,6 +16,7 @@ export function DescribeScreen() {
   const afterNotice = useAiNotice();
   const drafts = useDraftReading();
   const [sentence, setSentence] = useState("");
+  const [spoken, setSpoken] = useState(false);
   const shown =
     drafts.notice ??
     drafts.problem?.message ??
@@ -23,7 +24,10 @@ export function DescribeScreen() {
 
   function listen() {
     drafts.clear();
-    dictation.start(setSentence);
+    dictation.start((text) => {
+      setSentence(text);
+      setSpoken(true);
+    });
   }
 
   return (
@@ -31,14 +35,17 @@ export function DescribeScreen() {
       {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
       <DescribeStep
         sentence={sentence}
-        onChange={setSentence}
+        onChange={(typed) => {
+          setSentence(typed);
+          if (typed.trim() === "") setSpoken(false);
+        }}
         dictation={dictation}
         onListen={listen}
         reading={drafts.reading}
         onContinue={(typed) =>
           void afterNotice(() => {
             dictation.stop();
-            drafts.read({ text: typed });
+            drafts.read({ text: typed }, spoken ? "voice" : "text");
           })
         }
       />

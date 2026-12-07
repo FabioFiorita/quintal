@@ -80,7 +80,23 @@ function letTimersRun() {
   });
 }
 
-function appReturns() {
+function hoursBehind(zone: string) {
+  const wallClock = (inZone: string) =>
+    Date.parse(at(12).toLocaleString("en-US", { timeZone: inZone }));
+  return (wallClock(timeZone) - wallClock(zone)) / 3_600_000;
+}
+
+const away = ["America/New_York", "Pacific/Honolulu", "Asia/Kolkata", "Pacific/Pago_Pago"].find(
+  (zone) => hoursBehind(zone) >= 1 && hoursBehind(zone) <= 12,
+);
+if (away === undefined) throw new Error("No test zone is 1 to 12 hours behind this machine.");
+
+function dueNow() {
+  return page.getByRole("heading", { name: "Due now" });
+}
+
+function appReturns(time?: Date) {
+  if (time) vi.setSystemTime(time);
   focusManager.setFocused(false);
   focusManager.setFocused(true);
 }
@@ -186,6 +202,84 @@ describe("Capshug's Today screen", () => {
     await morningLine.click();
     await expect.element(page.getByText("Losartana")).not.toBeInTheDocument();
     await expect.element(page.getByText("Omeprazol")).toBeVisible();
+  });
+
+  test("SCH-15: when Today opens after the phone's zone changed, it tells the server and a 20:00 dose comes due at 20:00 on the phone's clock", async () => {
+    const phone = { timeZone: away };
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => phone.timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["20:00"]);
+        vi.setSystemTime(at(7));
+        phone.timeZone = timeZone;
+      },
+    });
+    await expect.poll(async () => (await client.day(today)).timeZone).toBe(timeZone);
+
+    appReturns(at(20, 1));
+
+    await expect.element(dueNow()).toBeVisible();
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+  });
+
+  test("SCH-15: when the app comes back after the phone's zone changed, Today follows it", async () => {
+    const phone = { timeZone: away };
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => phone.timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["20:00"]);
+        vi.setSystemTime(at(7));
+      },
+    });
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+
+    phone.timeZone = timeZone;
+    appReturns(at(7, 1));
+    await expect.poll(async () => (await client.day(today)).timeZone).toBe(timeZone);
+    appReturns(at(20, 1));
+
+    await expect.element(dueNow()).toBeVisible();
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+  });
+
+  test("SCH-15: a failed follow is reported, Today keeps the old zone, and the next return follows", async () => {
+    const phone = { timeZone: away };
+    const { client, reported } = await show(<TodayRoute />, {
+      timeZone: () => phone.timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["20:00"]);
+        vi.setSystemTime(at(7));
+      },
+    });
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+    client.failNext("followTimeZone", new Error("The connection dropped."));
+
+    phone.timeZone = timeZone;
+    appReturns(at(7, 1));
+    await expect
+      .poll(reported)
+      .toEqual([{ message: "The connection dropped.", where: "app", fatal: false }]);
+    expect((await client.day(today)).timeZone).toBe(away);
+
+    appReturns(at(7, 2));
+    await expect.poll(async () => (await client.day(today)).timeZone).toBe(timeZone);
+    appReturns(at(20, 1));
+
+    await expect.element(dueNow()).toBeVisible();
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+  });
+
+  test("SCH-15: without a follow, the same 20:00 dose isn't due yet at 20:01 on the phone's clock", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => away,
+      before: async (client) => {
+        await add(client, "Losartana", ["20:00"]);
+        vi.setSystemTime(at(20, 1));
+      },
+    });
+
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+    await expect.element(dueNow()).not.toBeInTheDocument();
   });
 
   test("a single later dose shows open, and tapping its time closes and reopens it", async () => {

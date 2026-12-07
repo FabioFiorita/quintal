@@ -1,4 +1,5 @@
 import { NativeTabs } from "expo-router/native-tabs";
+import { Platform } from "react-native";
 import { useRemindersOnThisDevice } from "../../features/reminders/device.ts";
 import { useLanguage, useTabColors } from "../../ui/index.ts";
 
@@ -8,7 +9,7 @@ export default function TabsLayout() {
   const { t } = useLanguage();
   useRemindersOnThisDevice();
   return (
-    <NativeTabs {...useTabColors()}>
+    <NativeTabs {...useTabColors()} sidebarAdaptable={Platform.OS === "ios" && Platform.isPad}>
       <NativeTabs.Trigger name="(today)">
         <NativeTabs.Trigger.Icon sf="checklist" md="checklist" />
         <NativeTabs.Trigger.Label>{t("today.title")}</NativeTabs.Trigger.Label>
