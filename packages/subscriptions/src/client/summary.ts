@@ -11,11 +11,8 @@ export interface SubscriptionWords {
 }
 
 export interface SubscriptionSummary {
-  /** Undefined until the subscription is known. */
   active: boolean | undefined;
-  /** The plan's name, such as "Yearly plan", when the store says which it is. */
   plan: string | null;
-  /** When it renews, ends or the free trial ends; null until that is known. */
   status: string | null;
 }
 

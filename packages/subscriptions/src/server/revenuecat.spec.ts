@@ -27,8 +27,7 @@ interface Product {
 
 const durations: Record<PlanPeriod, string> = { yearly: "P1Y", monthly: "P1M" };
 
-// As RevenueCat answers today: App Store products carry no duration, web products do.
-function productFor(store: Store, plan: PlanPeriod): [string, Product] {
+function productAsRevenueCatAnswersToday(store: Store, plan: PlanPeriod): [string, Product] {
   if (store === "app_store") {
     const id = `com.example.app.pro.${plan}`;
     return [`prod-${id}`, { store_identifier: id, subscription: { duration: null } }];
@@ -103,7 +102,7 @@ function revenueCatApi() {
     trialing = false,
     plan: PlanPeriod = "yearly",
   ) {
-    const [productId, product] = productFor(store, plan);
+    const [productId, product] = productAsRevenueCatAnswersToday(store, plan);
     products.set(productId, product);
     customers.set(accountId, {
       entitlements: [

@@ -38,14 +38,11 @@ const product = z.object({
   subscription: z.object({ duration: z.string().nullable() }).nullable().optional(),
 });
 
-// Products rarely change, and a Worker builds a client per request, so the plans outlive it.
-const plans = new Map<string, PlanPeriod | null>();
+const plansAcrossRequests = new Map<string, PlanPeriod | null>();
 
 const durations: Record<string, PlanPeriod> = { P1Y: "yearly", P12M: "yearly", P1M: "monthly" };
 
-// RevenueCat leaves the duration empty on App Store products, so the store's product ID,
-// which ends in its period (com.fabiofiorita.capshug.pro.yearly), names the plan there.
-function periodOf({ store_identifier, subscription }: z.infer<typeof product>) {
+function periodFromDurationOrAppStoreId({ store_identifier, subscription }: z.infer<typeof product>) {
   const duration = subscription?.duration;
   if (duration) return durations[duration] ?? null;
   const named = /(?:^|[._-])(yearly|monthly)$/.exec(store_identifier)?.[1];
@@ -112,10 +109,10 @@ export function createRevenueCat(
     },
     async plan(productId) {
       const url = `${project}/products/${encodeURIComponent(productId)}`;
-      const known = plans.get(url);
+      const known = plansAcrossRequests.get(url);
       if (known !== undefined) return known;
-      const plan = periodOf(await read(await call(url), product));
-      plans.set(url, plan);
+      const plan = periodFromDurationOrAppStoreId(await read(await call(url), product));
+      plansAcrossRequests.set(url, plan);
       return plan;
     },
     async portalLink(subscriptionId) {

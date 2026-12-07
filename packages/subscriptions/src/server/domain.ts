@@ -104,9 +104,7 @@ async function managementUrl(revenueCat: RevenueCat, subscription: StoreSubscrip
   return subscription.managementUrl;
 }
 
-// The plan only names the subscription on Account. When RevenueCat can't say, Account still
-// shows the date and Manage subscription, so a failed lookup isn't a failed check.
-async function planOf(revenueCat: RevenueCat, { productId }: StoreSubscription) {
+async function planIfRevenueCatSays(revenueCat: RevenueCat, { productId }: StoreSubscription) {
   if (productId === null) return null;
   try {
     return await revenueCat.plan(productId);
@@ -122,7 +120,7 @@ export async function subscriptionManagement(revenueCat: RevenueCat, accountId: 
   if (!current) return { store: null, renews: false, url: null, plan: null, trial: false };
   const [url, plan] = await Promise.all([
     managementUrl(revenueCat, current),
-    planOf(revenueCat, current),
+    planIfRevenueCatSays(revenueCat, current),
   ]);
   return { store: current.store, renews: current.renews, url, plan, trial: current.trialing };
 }
