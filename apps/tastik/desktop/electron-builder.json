@@ -15,6 +15,10 @@
       "schemes": ["tastik"]
     }
   ],
+  "publish": {
+    "provider": "generic",
+    "url": "https://github.com/FabioFiorita/quintal/releases/download/tastik-v${version}"
+  },
   "linux": {
     "target": ["AppImage", "tar.gz"],
     "category": "Utility",
