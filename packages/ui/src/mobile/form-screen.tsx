@@ -3,6 +3,7 @@ import { ScrollView, View, type HostInstance, type ScrollViewInstance } from "re
 import { useRevealProblems } from "../ui/hooks/use-reveal-problems.ts";
 import { ProblemSpotsContext, type ProblemSpots } from "./form-problems.ts";
 import { KeyboardScreen } from "./keyboard-screen.tsx";
+import { readableWidth } from "./wide-screen.ts";
 
 export function FormScreen({
   children,
@@ -25,7 +26,7 @@ export function FormScreen({
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
       >
-        <View ref={content} className="gap-5">
+        <View ref={content} className={`${readableWidth} gap-5`}>
           <ProblemSpotsContext value={spots}>{children}</ProblemSpotsContext>
         </View>
       </ScrollView>

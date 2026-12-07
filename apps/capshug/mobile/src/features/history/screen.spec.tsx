@@ -213,6 +213,18 @@ describe("Capshug's History screen", () => {
     await expect.element(button("Reports")).not.toBeInTheDocument();
   });
 
+  test.each([
+    { device: "iPad", os: "ios" as const, pad: true, orientation: "vertical" },
+    { device: "iPhone", os: "ios" as const, pad: false, orientation: "horizontal" },
+    { device: "Android", os: "android" as const, pad: false, orientation: "horizontal" },
+  ])("PLT-2: on $device the tabs show as a $orientation list", async ({ os, pad, orientation }) => {
+    setPlatform(os, undefined, { pad });
+    await show(<TabsLayout />);
+    await expect
+      .element(page.getByRole("tablist"))
+      .toHaveAttribute("aria-orientation", orientation);
+  });
+
   test("REP-7 in Portuguese: the tabs read Hoje, Remédios, Histórico and Relatórios", async () => {
     await show(<TabsLayout />, { locale: "pt-BR" });
     await expect.element(page.getByRole("tab", { name: "Relatórios" })).toBeVisible();

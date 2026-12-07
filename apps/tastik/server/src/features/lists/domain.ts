@@ -166,7 +166,8 @@ export type ListsErrorCode =
   | "attachment_not_found"
   | "file_too_large"
   | "storage_limit_exceeded"
-  | "owner_subscription_required";
+  | "owner_subscription_required"
+  | "starter_list_made";
 
 export class ListsError extends Error {
   readonly code: ListsErrorCode;
@@ -265,6 +266,12 @@ export interface ListStore {
   accountPreferences(accountId: string): Promise<AccountPreferences | undefined>;
   saveAccountPreferences(accountId: string, preferences: AccountPreferences): Promise<void>;
   listIdTaken(listId: string): Promise<boolean>;
+  starterListId(accountId: string): Promise<string | undefined>;
+  insertStarterList(
+    accountId: string,
+    list: List,
+    records: ItemRecord[],
+  ): Promise<"saved" | "already_made">;
   updateItem(record: ItemRecord): Promise<void>;
   tags(listId: string): Promise<Tag[]>;
   tagListId(tagId: string): Promise<string | undefined>;
@@ -728,13 +735,13 @@ export async function ensureRoomForList({ store, rules, accountId }: ListsContex
   }
 }
 
-export async function createListWithItems(
+function newListWithItems(
   context: ListsContext,
   input: { id: string; name: string; kind: ListKind; icon: ListIcon; color?: ListColor },
   newItems: NewItem[],
-  tags: Tag[] = [],
-): Promise<ListDetail> {
-  const { store, rules, accountId } = context;
+  tags: Tag[],
+) {
+  const { rules } = context;
   if (newItems.length > rules.limits.itemsPerList) throw new ListsError("item_limit_reached");
   if (tags.length > rules.limits.tagsPerList) throw new ListsError("tag_limit_reached");
   const firstNamed = (tag: Tag) => tags.findIndex((other) => sameName(other.name, tag.name));
@@ -743,8 +750,6 @@ export async function createListWithItems(
   if (newItems.some(({ tagId }) => typeof tagId === "string" && !tagIds.has(tagId))) {
     throw new ListsError("tag_not_found");
   }
-  if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
-  await ensureRoomForList(context);
   const createdAt = context.now();
   const list: List = {
     ...input,
@@ -757,7 +762,50 @@ export async function createListWithItems(
   const records = freshItems(context, list, newItems, createdAt).map((item) =>
     recordOf(item, { ...item, done: null, count: null, step: null, amount: null, stage: null }),
   );
-  await store.insertListCopy(accountId, list, tags, records, undefined, []);
+  return { list, records };
+}
+
+export async function createListWithItems(
+  context: ListsContext,
+  input: { id: string; name: string; kind: ListKind; icon: ListIcon; color?: ListColor },
+  newItems: NewItem[],
+  tags: Tag[] = [],
+): Promise<ListDetail> {
+  const { list, records } = newListWithItems(context, input, newItems, tags);
+  if (await context.store.listIdTaken(input.id)) throw new ListsError("id_taken");
+  await ensureRoomForList(context);
+  await context.store.insertListCopy(context.accountId, list, tags, records, undefined, []);
+  return getList(context, list.id);
+}
+
+async function madeStarterList(context: ListsContext, listId: string) {
+  const list = await context.store.list(context.accountId, listId);
+  if (list?.role !== "owner") throw new ListsError("starter_list_made");
+  return getList(context, listId);
+}
+
+export async function createStarterList(
+  context: ListsContext,
+  input: { id: string; name: string; kind: ListKind; icon?: ListIcon; color?: ListColor },
+  newItems: NewItem[],
+): Promise<ListDetail> {
+  const { store, accountId, rules } = context;
+  const made = await store.starterListId(accountId);
+  if (made !== undefined) return madeStarterList(context, made);
+  const { list, records } = newListWithItems(
+    context,
+    { ...input, icon: input.icon ?? rules.newListDefaults.icon },
+    newItems,
+    [],
+  );
+  if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
+  await ensureRoomForList(context);
+  const saved = await store.insertStarterList(accountId, list, records);
+  if (saved === "already_made") {
+    const first = await store.starterListId(accountId);
+    if (first === undefined) throw new ListsError("starter_list_made");
+    return madeStarterList(context, first);
+  }
   return getList(context, list.id);
 }
 
