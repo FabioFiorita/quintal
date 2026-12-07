@@ -184,6 +184,46 @@ const rootScroll = lint.apps({
     'import { ScrollView, View } from "react-native";\nexport const Tags = () => <View><ScrollView horizontal contentInsetAdjustmentBehavior="automatic" /></View>;',
 });
 
+const windowSizeInApps = {
+  "mobile/src/features/lists/split.tsx":
+    'import { useWindowDimensions } from "react-native";\nexport const useSplit = () => useWindowDimensions().width > 800;',
+  "mobile/src/features/lists/size.ts":
+    'import { Dimensions } from "react-native";\nexport const wide = () => Dimensions.get("window").width > 800;',
+  "mobile/src/features/lists/card.tsx":
+    'import { View } from "react-native";\nexport const Card = () => <View className="w-full md:w-1/2" />;',
+  "mobile/src/features/lists/rows.tsx":
+    'import { FlatList } from "react-native";\nexport const Rows = ({ dense }: { dense: boolean }) => <FlatList data={[]} renderItem={() => null} contentInsetAdjustmentBehavior="automatic" contentContainerClassName={`px-4 ${dense ? "landscape:px-2" : ""}`} />;',
+};
+
+const sizedInApps = lint.apps(windowSizeInApps);
+const sizedInPackage = lint.packages({
+  "src/mobile/panel.tsx":
+    'import { useWindowDimensions } from "react-native";\nexport const usePanel = () => useWindowDimensions();',
+});
+const wideScreen = lint.apps({
+  "mobile/src/features/lists/split.tsx":
+    'import { readableWidth, useWideScreen } from "../../ui/index.ts";\nimport { View } from "react-native";\nexport const Split = () => <View className={useWideScreen() ? `flex-row ${readableWidth}` : "rounded-md"} />;',
+  "mobile/src/features/lists/split.spec.tsx":
+    'import { useWindowDimensions } from "react-native";\nexport const useSize = () => useWindowDimensions();',
+});
+
+test("phone apps and mobile packages ask whether the screen is wide only through useWideScreen", () => {
+  const rejectedResult = sizedInApps();
+  for (const path of Object.keys(windowSizeInApps)) {
+    expect(rejectedResult.stdout).toMatch(
+      new RegExp(
+        `${path.replaceAll(".", "\\.")}:\\d+:\\d+: .*useWideScreen.*product-rules\\(window-size\\)`,
+      ),
+    );
+  }
+  expect(sizedInPackage().stdout).toMatch(
+    /panel\.tsx:\d+:\d+: .*useWideScreen.*product-rules\(window-size\)/,
+  );
+
+  const acceptedResult = wideScreen();
+  expect(acceptedResult.stdout).toBe("");
+});
+
 test("phone screens keep their scroll view directly under the screen", () => {
   const rejectedResult = nestedScroll();
   for (const path of ["reports", "today"]) {
