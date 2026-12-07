@@ -193,6 +193,15 @@ const browserAccount = (browser: Browser) =>
   });
 
 describe("ACC-1 and ACC-2 on the Mac: signing in through the person's own browser", () => {
+  test("sends Apple and Google back to the same addresses web sign-in already uses", async () => {
+    for (const provider of ["apple", "google"] as const) {
+      const { page } = await openProvider(new Browser(), provider, await macApp());
+      expect(page.searchParams.get("redirect_uri")).toBe(
+        `${testOrigin}/api/auth/callback/${provider}`,
+      );
+    }
+  });
+
   test("Google signs the app in, and the browser is left as it was", async () => {
     const app = await macApp();
     const browser = new Browser();

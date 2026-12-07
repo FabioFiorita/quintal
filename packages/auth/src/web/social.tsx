@@ -78,7 +78,12 @@ export function SocialButtons({
             <p role="status" className="text-center text-sm text-muted-foreground">
               {t("signIn.inBrowser")}
             </p>
-            <Button type="button" size="lg" variant="outline" onClick={social.inBrowser.cancel}>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={() => social.inBrowser?.cancel()}
+            >
               {t("signIn.inBrowserCancel")}
             </Button>
           </>

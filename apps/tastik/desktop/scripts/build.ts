@@ -17,10 +17,20 @@ export const servers = {
   production: "https://tastik.fabiofiorita.com",
 } as const;
 
-export type DesktopServer = keyof typeof servers | "local";
+export type DesktopServer = keyof typeof servers | "local" | `http://127.0.0.1:${number}`;
+
+function serverOrigin(server: DesktopServer) {
+  if (server === "local") return null;
+  if (server === "development" || server === "production") return servers[server];
+  if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(server)) {
+    throw new Error(`A desktop build talks to a named server or one on this machine, not ${server}.`);
+  }
+  return server;
+}
 
 export async function buildDesktop(directory: string, server: DesktopServer) {
-  const origin = server === "local" ? null : servers[server];
+  const origin = serverOrigin(server);
+  const integrations = server === "production" ? "" : server === "development" ? server : "local";
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
   await exec(
@@ -32,7 +42,7 @@ export async function buildDesktop(directory: string, server: DesktopServer) {
         ...process.env,
         NODE_ENV: "production",
         TASTIK_WEB_BASE: "/",
-        VITE_TASTIK_INTEGRATIONS: server === "production" ? "" : server,
+        VITE_TASTIK_INTEGRATIONS: integrations,
         VITE_TASTIK_API: origin ?? "local",
       },
     },

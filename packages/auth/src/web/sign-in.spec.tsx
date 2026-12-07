@@ -218,7 +218,10 @@ describe("signing in on the web", () => {
           started.push(provider);
           return new Promise((resolve) => (settle = resolve));
         },
-        cancel: () => settle("cancelled"),
+        cancel: (...copied: unknown[]) => {
+          if (copied.length > 0) throw new Error("A desktop bridge can't copy a click event.");
+          settle("cancelled");
+        },
       };
       return { inBrowser, started, finish: (outcome: BrowserSignInOutcome) => settle(outcome) };
     }
