@@ -1,6 +1,6 @@
 import {
+  ActionScreen,
   Choice,
-  FormScreen,
   Icon,
   IconButton,
   MainAction,
@@ -206,9 +206,8 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   }
 
   return (
-    <FormScreen
+    <ActionScreen
       failedSaves={journey.failures}
-      pinsMainAction
       header={
         welcome ? undefined : (
           <View className="-ml-2 h-11 flex-row items-center gap-3">
@@ -253,6 +252,6 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
       {flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
         <TextLink label={copy.skip} onPress={() => apply(skip(flow, journey, Date.now()))} />
       ) : null}
-    </FormScreen>
+    </ActionScreen>
   );
 }
