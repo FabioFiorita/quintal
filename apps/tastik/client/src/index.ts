@@ -87,14 +87,23 @@ export {
 export { deleteListMutationOptions, useDeleteList } from "./features/lists/delete-list.ts";
 export { describeListMutationOptions, useDescribeList } from "./features/lists/describe-list.ts";
 export {
+  madeStarterListQueryOptions,
   makeSavedStarterList,
   starterListOnDevice,
   type StarterListOnDevice,
 } from "./features/onboarding/starter-list.ts";
 export {
-  createStarterListMutationOptions,
-  useCreateStarterList,
-} from "./features/lists/create-starter-list.ts";
+  draftFromAnswers,
+  draftFromSaved,
+  draftToSave,
+  fitsAnswers,
+  itemAdded,
+  itemRemoved,
+  itemRenamed,
+  renamed,
+  type DraftItem,
+  type StarterListDraft,
+} from "./features/onboarding/starter-list-draft.ts";
 export {
   duplicateItemMutationOptions,
   useDuplicateItem,
