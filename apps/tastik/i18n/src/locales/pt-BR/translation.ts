@@ -777,7 +777,7 @@ export default {
   "onboarding.made.subscribed": "Assinatura feita. Sua lista está pronta.",
   "onboarding.made.smartAdd":
     "Adicione qualquer coisa. Digite várias de uma vez e a adição inteligente separa.",
-  "onboarding.made.failed": "Sua primeira lista ainda não está na sua conta.",
+  "onboarding.made.failed": "Sua primeira lista não chegou à sua conta.",
   "onboarding.starter.groceries": "Mercado",
   "onboarding.starter.packing": "Viagem",
   "onboarding.starter.home": "Projetos da casa",

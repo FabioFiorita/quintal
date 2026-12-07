@@ -762,7 +762,7 @@ export default {
     "Your free week has started. We'll email you on day 5, before anything is charged.",
   "onboarding.made.subscribed": "You're subscribed. Your list is ready.",
   "onboarding.made.smartAdd": "Add anything. Type a few things at once and Smart Add splits them.",
-  "onboarding.made.failed": "Your first list isn't in your account yet.",
+  "onboarding.made.failed": "Your first list didn't reach your account.",
   "onboarding.starter.groceries": "Groceries",
   "onboarding.starter.packing": "Packing",
   "onboarding.starter.home": "Home projects",

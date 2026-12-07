@@ -107,13 +107,13 @@ describe("the first list, after the purchase, on the web", () => {
       before: (client) => client.failNext("createStarterList", new TypeError("Failed to fetch")),
     });
     await expect
-      .element(page.getByText("Your first list isn't in your account yet."))
+      .element(page.getByText("Your first list didn't reach your account."))
       .toBeVisible();
     expect(await state.starterList.saved()).toEqual(edited);
     await page.getByRole("button", { name: "Try again" }).click();
     await expect.element(page.getByText("Weekly shop")).toBeVisible();
     await expect
-      .element(page.getByText("Your first list isn't in your account yet."))
+      .element(page.getByText("Your first list didn't reach your account."))
       .not.toBeInTheDocument();
     expect(await state.starterList.saved()).toBeNull();
   });

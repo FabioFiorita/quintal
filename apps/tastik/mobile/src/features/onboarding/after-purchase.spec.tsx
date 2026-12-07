@@ -85,14 +85,14 @@ describe("the first list, after the purchase, on the phone", () => {
         client.failNext("createStarterList", new TypeError("Network request failed")),
     });
     await expect
-      .element(page.getByText("Your first list isn't in your account yet."))
+      .element(page.getByText("Your first list didn't reach your account."))
       .toBeVisible();
     expect(await starterList.saved()).toEqual(list);
     expect(routerNavigations()).toEqual([]);
     await page.getByRole("button", { name: "Try again", exact: true }).click();
     await expect.element(page.getByText("Weekly shop")).toBeVisible();
     await expect
-      .element(page.getByText("Your first list isn't in your account yet."))
+      .element(page.getByText("Your first list didn't reach your account."))
       .not.toBeInTheDocument();
     expect(await starterList.saved()).toBeNull();
   });
@@ -106,7 +106,7 @@ describe("the first list, after the purchase, on the phone", () => {
     });
     await expect.element(page.getByText("Lisbon trip")).toBeVisible();
     await expect.element(page.getByText("Simple", { exact: true })).toBeVisible();
-    expect(page.getByText("Your first list isn't in your account yet.").query()).toBeNull();
+    expect(page.getByText("Your first list didn't reach your account.").query()).toBeNull();
     expect((await client.listLists()).map((each) => each.name)).toEqual(["Lisbon trip"]);
     expect(await starterList.saved()).toEqual(list);
     expect(routerNavigations()).not.toContain(`/lists/${list.id}?started=1`);
