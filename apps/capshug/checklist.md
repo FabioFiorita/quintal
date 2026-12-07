@@ -128,9 +128,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-12 When the subscription ends
 
-- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding and editing open the paywall. Reminders keep coming for the medicines already saved, so no dose is missed, and Today notes that the subscription ended. Apple's billing grace period is on.
+- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding, editing, pausing and deleting medicines open the paywall; deleting the account stays free. Dose reminders keep coming for 30 days after the plan's last known end (30 days after sign-up for an account that never had a plan), without Take or Snooze, each with the date they stop, and Today names the same date. After that nothing is sent and nothing is deleted; subscribing again resumes reminders. Apple's billing grace period is on and still counts as active.
 - Surfaces: ios, server
-- Check: server: an expired entitlement → reads succeed, changes return 402, the reminder job keeps sending dose reminders and follow-ups for active medicines and none for paused, archived or finished ones, and no "reminders stopped" notification goes out.
+- Check: server: an expired entitlement → reads succeed, changes return 402, dose reminders carry "Reminders stop on <date>." with no actions until 30 days after the stored end, then none are sent, and resubscribing brings back the actions; a never-paid account stops 30 days after it was created; a store check that finds the plan inactive keeps the last known end.
 
 ### SUB-13 A reminder before the free week ends
 
@@ -910,13 +910,13 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### IMP-1 The update leaves the old data alone
 
-- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People whose 4.x medicines are still on the device, never moved by 5.x, wait for the App Group import.
+- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People whose 4.x medicines are still on the device, never moved by 5.x, bring their 5.x medicines in now and are told the older ones come later; with no 5.x medicines yet, they wait. The 4.x medicines need the App Group import with its own import and receipt, since the account's one import holds the 5.x medicines.
 - Surfaces: ios
 - Check: iOS simulator: install a build of the old app, add a medicine, install Capshug over it → the old database file is still in the app's folder.
 
 ### IMP-2 Import 5.x data from the phone
 
-- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. Data that lived only in iCloud isn't imported.
+- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. A weekly plan keeps its start's weekday, named in the schedule. Data that lived only in iCloud isn't imported.
 - Surfaces: ios, server
 - Check: iOS simulator: the IMP-1 install → Import → the server has the seeded medicine and its doses.
 
@@ -1010,6 +1010,12 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Does: Apple's model is one provider behind the same AI integration as the vendor model. On an iPhone that supports Apple Intelligence, typed and spoken adds run on Apple's model on the phone, and photos go through the phone's text recognition and then Apple's model. When Apple's model is unavailable, fails, or leaves the name or the times empty, the add goes to the vendor model on the server. The private-cloud-compute entitlement stays.
 - Surfaces: ios, server
 - Check: phone: the local AI adapter set to "Apple unavailable" → the add goes to the server; set to "available" → it doesn't; "available" but returning no times → the add goes to the server.
+
+### PLT-16 Update required
+
+- Does: The phone app sends its version with every request. When it's below the minimum in Capshug's version file, the server answers `app_update_required`, and the app shows only "Update Capshug", with one button to the App Store. Someone signed in also sees Sign out and Delete account below it, the same steps as in Account. Take, Skip and Snooze waiting on the phone stay there and are sent once the app is updated, if that happens within 7 days. A request with no version, sign-out and account deletion are never blocked, and a network error never shows the screen.
+- Surfaces: ios, server
+- Check: server: a version below the minimum gets 426 with the code, signed in or not; sign-out and account deletion don't. Phone: a development build against a local server with the minimum raised → the screen in both languages, and the button opens the App Store. On the screen, Sign out stops reminders on this phone and signs out, and Delete account deletes after both confirmations.
 
 ## After the first release
 

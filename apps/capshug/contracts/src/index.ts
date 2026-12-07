@@ -1,4 +1,10 @@
-export { appleAppIds, phoneOrigins, phoneSchemes, webCredentialHosts } from "./apps.ts";
+export {
+  appleAppIds,
+  capshugRecoveryPaths,
+  phoneOrigins,
+  phoneSchemes,
+  webCredentialHosts,
+} from "./apps.ts";
 export {
   alertKinds,
   apiErrorSchema,

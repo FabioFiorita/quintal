@@ -25,10 +25,11 @@ document.documentElement.classList.toggle(
 onlineManager.setOnline(navigator.onLine);
 
 const locale = preferredLocale(navigator.languages);
-const { client, subscribe, keepsData, checkout } = await startClient();
+const { client, subscribe, keepsData, checkout, versionGate } = await startClient();
 const integrations = await startIntegrations({ locale, onLocalPurchase: subscribe, checkout });
 const queryClient = createTastikQueryClient(client);
-if (keepsData) await keepOffline(queryClient, localStorage);
+const askedToUpdate = versionGate ? [versionGate.whenRequired] : [];
+if (keepsData) await Promise.race([keepOffline(queryClient, localStorage), ...askedToUpdate]);
 const onboarding = onboardingOnDevice(localStorage, tastikOnboarding);
 const router = createTastikRouter(integrations, locale, {
   client,
@@ -64,5 +65,11 @@ createRoot(root).render(
     locale={locale}
     queryClient={queryClient}
     router={router}
+    updateRequired={
+      versionGate && {
+        gate: versionGate,
+        openInBrowser: (url) => void window.open(url, "_blank", "noopener"),
+      }
+    }
   />,
 );

@@ -107,6 +107,10 @@ function oneOf<Value extends string>(options: readonly Value[], value: OldValue 
   return options.find((option) => option === value);
 }
 
+function isoWeekday(date: string) {
+  return ((new Date(`${date}T00:00:00.000Z`).getUTCDay() + 6) % 7) + 1;
+}
+
 function clockAt(instant: string, timeZone: string) {
   const at = Date.parse(instant);
   return {
@@ -231,7 +235,7 @@ export function cleanOldCapshug(
           times: [{ time, amount }],
           every: step.every,
           unit: step.unit,
-          weekdays: null,
+          weekdays: step.unit === "week" ? [isoWeekday(date)] : null,
           startsOn: date,
           label,
         };

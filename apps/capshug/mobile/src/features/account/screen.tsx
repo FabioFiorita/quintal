@@ -13,6 +13,7 @@ import { ImportSection } from "../import/screen.tsx";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useSignOutEverywhereHere, useSignOutHere } from "../reminders/device.ts";
 import { RemindersSection } from "../reminders/settings.tsx";
+import { useDeleteChoices } from "./delete-choices.ts";
 import { useAccountScreenProduct } from "./product.ts";
 
 function ArchivedMedicinesSection() {
@@ -93,12 +94,7 @@ export function AccountScreen() {
           {importDevTools ? <importDevTools.Section /> : null}
         </>
       }
-      deleteNotice={subscription.renewal}
-      deleteAlternative={
-        subscription.offerBeforeDeleting && subscription.open
-          ? { label: subscription.words.manage, onPress: subscription.open }
-          : undefined
-      }
+      {...useDeleteChoices()}
     />
   );
 }

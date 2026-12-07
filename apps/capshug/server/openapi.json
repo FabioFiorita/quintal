@@ -11629,9 +11629,22 @@
                       "type": "integer",
                       "minimum": 0,
                       "description": "How many doses are still to take, the count of every group's doses."
+                    },
+                    "remindersStopOn": {
+                      "type": ["string", "null"],
+                      "format": "date",
+                      "description": "Without a subscription, the local date dose reminders stop: 30 days after the plan ended, or after the account was created when it never had one. Null while subscribed."
                     }
                   },
-                  "required": ["date", "timeZone", "groups", "missed", "done", "left"]
+                  "required": [
+                    "date",
+                    "timeZone",
+                    "groups",
+                    "missed",
+                    "done",
+                    "left",
+                    "remindersStopOn"
+                  ]
                 }
               }
             }

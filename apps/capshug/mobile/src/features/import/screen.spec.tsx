@@ -6,7 +6,7 @@ import AccountRoute from "../../app/account/index.tsx";
 import ImportRoute from "../../app/import.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { findOldCapshug } from "./find.ts";
-import { oldCapshugPhones } from "./fixtures.ts";
+import { oldCapshugPhones, skippedMoveNothingYet } from "./fixtures.ts";
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const imports = (entries: readonly { event: string }[]) =>
@@ -133,13 +133,25 @@ describe("bringing the old app's medicines into the account", () => {
     expect(await client.listMedicines()).toHaveLength(before);
   });
 
-  test("medicines kept where this version can't read yet wait, and nothing is sent", async () => {
+  test("after a skipped move, the current medicines come in now and the older ones are said to come later", async () => {
+    const { client } = await show(<ImportRoute />, { oldApp: oldCapshugPhones.skippedMove });
+    const later = page.getByText(
+      "Older medicines that haven't been moved yet come in with a coming update.",
+    );
+    await expect.element(later).toBeVisible();
+    await button("Bring them in").click();
+    await expect.element(later).toBeVisible();
+    expect(await client.legacyImportReceipt()).not.toBeNull();
+    expect((await client.listMedicines()).length).toBeGreaterThan(0);
+  });
+
+  test("after a skipped move with nothing current yet, the medicines wait and nothing is sent", async () => {
     const { client } = await show(
       <>
         <ImportRoute />
         <AccountRoute />
       </>,
-      { oldApp: oldCapshugPhones.skippedMove },
+      { oldApp: skippedMoveNothingYet },
     );
     await expect
       .element(page.getByText("Your medicines are safe on this device").first())

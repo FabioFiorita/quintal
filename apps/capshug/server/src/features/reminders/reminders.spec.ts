@@ -10,7 +10,7 @@ import {
   type Today,
 } from "@capshug/contracts";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
-import { afterAll, beforeEach, describe, expect, test } from "vitest";
+import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
 
 const start = "2026-12-04T10:00:00.000Z";
@@ -171,15 +171,15 @@ describe("REM-1 and REM-2: devices and reminders from the server", () => {
     expect(sent()).toEqual([
       {
         to: phone.pushToken,
-        title: "Time to take Losartana",
-        body: null,
+        title: "It's time to take Losartana",
+        body: "Take 1 pill of Losartana.",
         level: "time-sensitive",
         kind: "doses_due",
       },
       {
         to: tablet.pushToken,
-        title: "Hora de tomar Losartana",
-        body: null,
+        title: "Está na hora de tomar Losartana",
+        body: "Tomar 1 comprimido de Losartana.",
         level: "time-sensitive",
         kind: "doses_due",
       },
@@ -201,21 +201,91 @@ describe("REM-1 and REM-2: devices and reminders from the server", () => {
 
     await runAt(eightAm);
     expect(titles()).toEqual([
-      [phone.pushToken, "Time to use Hidratante", "dose_use"],
-      [tablet.pushToken, "Hora de usar Hidratante", "dose_use"],
+      [phone.pushToken, "It's time to use Hidratante", "dose_use"],
+      [tablet.pushToken, "Está na hora de usar Hidratante", "dose_use"],
     ]);
     await runAt(minutesAfter(eightAm, 30));
     expect(titles()).toEqual([
-      [phone.pushToken, "Did you use Hidratante?", "dose_use"],
-      [tablet.pushToken, "Você usou Hidratante?", "dose_use"],
+      [phone.pushToken, "Have you used Hidratante?", "dose_use"],
+      [tablet.pushToken, "Você já usou Hidratante?", "dose_use"],
     ]);
 
     await create(ana.token, "Losartana");
     await runAt("2026-12-05T11:00:00.000Z");
     expect(titles()).toEqual([
       [phone.pushToken, "It's time to take your medicines", "dose"],
-      [tablet.pushToken, "Hora de tomar seus remédios", "dose"],
+      [tablet.pushToken, "Está na hora de tomar seus remédios", "dose"],
     ]);
+  });
+
+  test("each reminder says what to take, how much and in what form, with the form's own verb, and its follow-up says when it was due", async () => {
+    const ana = await signUp();
+    const at = (time: string, amount: number): ScheduleInput => ({
+      id: crypto.randomUUID(),
+      kind: "times",
+      startsOn: "2026-12-01",
+      times: [{ time, amount }],
+      every: 1,
+      unit: "day",
+    });
+    await create(ana.token, "Amoxicilina", { form: "capsule", schedules: [at("08:00", 1)] });
+    await create(ana.token, "Colírio", { form: "drops", schedules: [at("09:00", 2)] });
+    await create(ana.token, "Hidratante", { form: "cream", schedules: [at("10:00", 1)] });
+    await create(ana.token, "Nicotinell", { form: "patch", schedules: [at("11:00", 1)] });
+    await create(ana.token, "Lantus", {
+      form: "injection",
+      unit: "iu",
+      schedules: [at("12:00", 10)],
+    });
+    await create(ana.token, "Xarope", { form: "liquid", schedules: [at("13:00", 5)] });
+    const verbs: RegisterDevice["reminderVerbs"] = ["take", "use", "apply", "inject"];
+    await register(ana.token, { reminderVerbs: verbs });
+    await register(ana.token, { language: "pt-BR", reminderVerbs: verbs });
+    const words = (kind: string) =>
+      server.push.sent
+        .splice(0)
+        .flatMap((message) =>
+          message.kind === "alert" && message.data.kind === kind
+            ? [[message.title, message.body]]
+            : [],
+        );
+
+    await runAt(eightAm);
+    expect(words("doses_due")).toEqual([
+      ["It's time to take Amoxicilina", "Take 1 capsule of Amoxicilina."],
+      ["Está na hora de tomar Amoxicilina", "Tomar 1 cápsula de Amoxicilina."],
+    ]);
+    await runAt(minutesAfter(eightAm, 30));
+    expect(words("doses_follow_up")).toEqual([
+      ["Have you taken Amoxicilina?", "1 capsule was due at 8:00 AM."],
+      ["Você já tomou Amoxicilina?", "Era para tomar 1 cápsula às 8:00."],
+    ]);
+    const hours = [
+      [
+        ["It's time to use Colírio", "Use 2 drops of Colírio."],
+        ["Está na hora de usar Colírio", "Usar 2 gotas de Colírio."],
+      ],
+      [
+        ["It's time to use Hidratante", "Use 1 g of Hidratante."],
+        ["Está na hora de usar Hidratante", "Usar 1 g de Hidratante."],
+      ],
+      [
+        ["It's time to apply Nicotinell", "Apply 1 patch of Nicotinell."],
+        ["Está na hora de aplicar Nicotinell", "Aplicar 1 adesivo de Nicotinell."],
+      ],
+      [
+        ["It's time to inject Lantus", "Inject 10 units of Lantus."],
+        ["Está na hora de aplicar Lantus", "Aplicar 10 UI de Lantus."],
+      ],
+      [
+        ["It's time to take Xarope", "Take 5 mL of Xarope."],
+        ["Está na hora de tomar Xarope", "Tomar 5 mL de Xarope."],
+      ],
+    ];
+    for (const [index, expected] of hours.entries()) {
+      await runAt(minutesAfter(eightAm, 60 * (index + 1)));
+      expect(words("doses_due")).toEqual(expected);
+    }
   });
 
   test("an app that registered only the take buttons gets a cream's reminder with them, so no reminder loses its buttons", async () => {
@@ -230,8 +300,8 @@ describe("REM-1 and REM-2: devices and reminders from the server", () => {
         message.kind === "silent" ? null : [message.token, message.title, message.category],
       ),
     ).toEqual([
-      [older.pushToken, "Time to use Hidratante", "dose"],
-      [newer.pushToken, "Time to use Hidratante", "dose_use"],
+      [older.pushToken, "It's time to use Hidratante", "dose"],
+      [newer.pushToken, "It's time to use Hidratante", "dose_use"],
     ]);
   });
 
@@ -279,7 +349,7 @@ describe("REM-1 and REM-2: devices and reminders from the server", () => {
 
     expect(await devices(ana.token)).toEqual([]);
     await runAt(eightAm);
-    expect(sent()).toMatchObject([{ to: phone.pushToken, title: "Time to take Metformina" }]);
+    expect(sent()).toMatchObject([{ to: phone.pushToken, title: "It's time to take Metformina" }]);
   });
 
   test("refuses a token that isn't an Expo push token, and devices without an account", async () => {
@@ -310,13 +380,13 @@ test("REM-3: three doses at 08:00 share one push that lists all three", async ()
     {
       to: phone.pushToken,
       title: "It's time to take your medicines",
-      body: "Atorvastatina, Losartana and Metformina",
+      body: "1 pill of Atorvastatina\n1 pill of Losartana\n1 pill of Metformina",
       level: "time-sensitive",
       kind: "doses_due",
     },
     expect.objectContaining({
-      title: "Hora de tomar seus remédios",
-      body: "Atorvastatina, Losartana e Metformina",
+      title: "Está na hora de tomar seus remédios",
+      body: "1 comprimido de Atorvastatina\n1 comprimido de Losartana\n1 comprimido de Metformina",
     }),
   ]);
 });
@@ -340,8 +410,8 @@ describe("REM-4: one follow-up 30 minutes later", () => {
     await runAt(minutesAfter(eightAm, 30));
     expect(sent()).toEqual([
       expect.objectContaining({
-        title: "Did you take them?",
-        body: "Atorvastatina and Metformina",
+        title: "Have you taken your medicines?",
+        body: "1 pill of Atorvastatina\n1 pill of Metformina",
         kind: "doses_follow_up",
       }),
     ]);
@@ -373,7 +443,7 @@ describe("REM-4: one follow-up 30 minutes later", () => {
     expect(sent()).toHaveLength(2);
 
     await runAt(minutesAfter(eightAm, 30));
-    expect(sent()).toMatchObject([{ title: "Did you take Losartana?", kind: "doses_follow_up" }]);
+    expect(sent()).toMatchObject([{ title: "Have you taken Losartana?", kind: "doses_follow_up" }]);
   });
 
   test("comes back after Undo, as long as its time is still ahead", async () => {
@@ -391,7 +461,7 @@ describe("REM-4: one follow-up 30 minutes later", () => {
     sent();
 
     await runAt(minutesAfter(eightAm, 30));
-    expect(sent()).toMatchObject([{ title: "Did you take Losartana?" }]);
+    expect(sent()).toMatchObject([{ title: "Have you taken Losartana?" }]);
   });
 
   test("is skipped when the next dose is less than 30 minutes away", async () => {
@@ -404,7 +474,7 @@ describe("REM-4: one follow-up 30 minutes later", () => {
     await runAt(minutesAfter(eightAm, 30));
     expect(sent()).toEqual([]);
     await runAt(minutesAfter(eightAm, 50));
-    expect(sent()).toMatchObject([{ title: "Time to take Losartana", kind: "doses_due" }]);
+    expect(sent()).toMatchObject([{ title: "It's time to take Losartana", kind: "doses_due" }]);
   });
 });
 
@@ -427,7 +497,7 @@ describe("REM-5 and TOD-9: snooze", () => {
       await runAt(minutesAfter(until, -1));
       expect(sent()).toEqual([]);
       await runAt(until);
-      expect(sent()).toMatchObject([{ title: "Time to take Losartana", kind: "doses_due" }]);
+      expect(sent()).toMatchObject([{ title: "It's time to take Losartana", kind: "doses_due" }]);
       await runAt(minutesAfter(eightAm, 30));
       await runAt(minutesAfter(eightAm, 45));
       expect(sent()).toEqual([]);
@@ -457,7 +527,7 @@ describe("REM-5 and TOD-9: snooze", () => {
     const snoozed = await snoozeAt(tapped);
     expect(snoozed.doses).toMatchObject([{ snoozedUntil: minutesAfter(tapped, 15) }]);
     await runAt(minutesAfter(tapped, 15));
-    expect(sent()).toMatchObject([{ title: "Time to take Losartana", kind: "doses_due" }]);
+    expect(sent()).toMatchObject([{ title: "It's time to take Losartana", kind: "doses_due" }]);
 
     clock.now = minutesAfter(eightAm, 25);
     const ahead = await snoozeAt(minutesAfter(eightAm, 90));
@@ -469,7 +539,7 @@ describe("REM-5 and TOD-9: snooze", () => {
     expect(past.doses).toMatchObject([{ snoozedUntil: minutesAfter(eightAm, 70) }]);
     expect(row?.nextNotifyAt).toBe(minutesAfter(eightAm, 70));
     await runAt(minutesAfter(eightAm, 71));
-    expect(sent()).toMatchObject([{ title: "Time to take Losartana", kind: "doses_due" }]);
+    expect(sent()).toMatchObject([{ title: "It's time to take Losartana", kind: "doses_due" }]);
   });
 
   test("a snoozed reminder still opens Mark as taken with the version it carries", async () => {
@@ -570,7 +640,9 @@ describe("REM-9: alarm mode", () => {
     expect(sent()).toEqual([]);
 
     await runAt("2026-12-04T23:00:00.000Z");
-    expect(sent()).toMatchObject([{ title: "Time to take Varfarina", level: "time-sensitive" }]);
+    expect(sent()).toMatchObject([
+      { title: "It's time to take Varfarina", level: "time-sensitive" },
+    ]);
   });
 
   test("an alarm reported by a device whose token was rejected covers nothing", async () => {
@@ -796,9 +868,9 @@ test("REM-14: a paused medicine gets no reminders, and Mark as taken answers 409
   expect(await server.movementRows(paused.id)).toEqual([]);
   expect((await server.doseRows(paused.id)).map(({ status }) => status)).not.toContain("taken");
   await runAt(minutesAfter(eightAm, 30));
-  expect(sent()).toMatchObject([{ title: "Did you take Metformina?" }]);
+  expect(sent()).toMatchObject([{ title: "Have you taken Metformina?" }]);
   await runAt("2026-12-05T11:00:00.000Z");
-  expect(sent()).toMatchObject([{ title: "Time to take Metformina" }]);
+  expect(sent()).toMatchObject([{ title: "It's time to take Metformina" }]);
 });
 
 test("REM-14: an old reminder of an archived or finished medicine answers 409 and records no dose", async () => {
@@ -856,33 +928,113 @@ describe("SUB-8 and SUB-12: reminders and the subscription", () => {
 
     await runAt(eightAm);
 
-    expect(sent()).toMatchObject([{ title: "Time to take Losartana", kind: "doses_due" }]);
+    expect(pushed()).toEqual([
+      {
+        title: "It's time to take Losartana",
+        body: "Take 1 pill of Losartana.",
+        category: "dose",
+        kind: "doses_due",
+      },
+    ]);
   });
 
-  test("SUB-12: a lapsed subscriber keeps getting reminders for saved medicines, with no notice that they stopped", async () => {
+  function pushed() {
+    return server.push.sent.splice(0).map((message) =>
+      message.kind === "silent"
+        ? { silent: message.data.kind }
+        : {
+            title: message.title,
+            body: message.body,
+            category: message.category,
+            kind: message.data.kind,
+          },
+    );
+  }
+
+  test("SUB-12: after the plan ends, reminders come for 30 days with no buttons and the day they stop, then stop", async () => {
     const ana = await subscriberUntil(periodEnd);
     server.store.subscribers.delete(ana.accountId);
-    const reminder = (title: string, kind: string) => ({
-      to: ana.phone.pushToken,
+    const lastDays = (title: string, kind: string, what: string) => ({
       title,
-      body: null,
-      level: "time-sensitive",
+      body: `${what}\nReminders stop on January 3.`,
+      category: null,
       kind,
     });
 
     await runAt(eightAm);
-    expect(sent()).toEqual([reminder("Time to take Losartana", "doses_due")]);
+    expect(pushed()).toEqual([
+      lastDays("It's time to take Losartana", "doses_due", "Take 1 pill of Losartana."),
+    ]);
     const taking = await call(ana.token, "POST", "/doses/take", {
       doses: (await dueDoses(ana.token)).map(({ id, version }) => ({ id, version })),
     });
     expect(taking.status).toBe(402);
     expect(await taking.json()).toEqual({ error: "subscription_required" });
     await runAt(minutesAfter(eightAm, 30));
-    expect(sent()).toEqual([reminder("Did you take Losartana?", "doses_follow_up")]);
-    await runAt("2026-12-04T23:00:00.000Z");
-    expect(sent()).toEqual([reminder("Time to take Losartana", "doses_due")]);
-    await runAt("2026-12-08T11:00:00.000Z");
-    expect(sent()).toMatchObject([{ kind: "doses_due", title: "Time to take Losartana" }]);
+    expect(pushed()).toEqual([
+      lastDays("Have you taken Losartana?", "doses_follow_up", "1 pill was due at 8:00 AM."),
+    ]);
+    await runAt("2027-01-02T23:00:00.000Z");
+    expect(pushed()).toContainEqual(
+      lastDays("It's time to take Losartana", "doses_due", "Take 1 pill of Losartana."),
+    );
+    await runAt("2027-01-03T11:00:00.000Z");
+    expect(pushed()).toEqual([]);
+    await runAt("2027-01-03T23:00:00.000Z");
+    expect(pushed()).toEqual([]);
+
+    server.store.subscribe(ana.accountId, "2028-01-01T00:00:00.000Z");
+    await runAt("2027-01-04T11:00:00.000Z");
+    expect(pushed()).toContainEqual({
+      title: "It's time to take Losartana",
+      body: "Take 1 pill of Losartana.",
+      category: "dose",
+      kind: "doses_due",
+    });
+  });
+
+  async function stopsOn(token: string) {
+    const response = await call(token, "GET", "/today?date=2026-12-04");
+    expect(response.status).toBe(200);
+    return ((await response.json()) as Today).remindersStopOn;
+  }
+
+  test("SUB-12: Today names the day reminders stop, for an ended plan and for an account that never paid", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(start) });
+    const bia = await signUp("bia@example.com");
+    vi.useRealTimers();
+    await create(bia.token, "Losartana", { schedules: [daily(["08:00"])] });
+    expect(await stopsOn(bia.token)).toBeNull();
+    server.store.subscribeEveryone = false;
+    await server.forgetSubscription(bia.accountId);
+    expect(await stopsOn(bia.token)).toBe("2027-01-03");
+
+    const ana = await subscriberUntil(periodEnd);
+    expect(await stopsOn(ana.token)).toBeNull();
+    clock.now = eightAm;
+    expect(await stopsOn(ana.token)).toBe("2027-01-03");
+  });
+
+  test("SUB-12: an account that never had a plan gets reminders for 30 days from when it was created", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(start) });
+    const ana = await signUp();
+    vi.useRealTimers();
+    await create(ana.token, "Losartana", { schedules: [daily(["08:00"])] });
+    await register(ana.token, { language: "pt-BR" });
+    server.store.subscribeEveryone = false;
+    await server.forgetSubscription(ana.accountId);
+
+    await runAt(eightAm);
+    expect(pushed()).toEqual([
+      {
+        title: "Está na hora de tomar Losartana",
+        body: "Tomar 1 comprimido de Losartana.\nOs lembretes param em 3 de janeiro.",
+        category: null,
+        kind: "doses_due",
+      },
+    ]);
+    await runAt("2027-01-03T11:00:00.000Z");
+    expect(pushed()).toEqual([]);
   });
 
   test("SUB-12: after the subscription lapses, paused, archived and finished medicines still get no reminders", async () => {
@@ -906,9 +1058,9 @@ describe("SUB-8 and SUB-12: reminders and the subscription", () => {
     server.store.subscribers.delete(ana.accountId);
 
     await runAt(eightAm);
-    expect(sent()).toMatchObject([{ kind: "doses_due", title: "Time to take Losartana" }]);
+    expect(sent()).toMatchObject([{ kind: "doses_due", title: "It's time to take Losartana" }]);
     await runAt(minutesAfter(eightAm, 30));
-    expect(sent()).toMatchObject([{ kind: "doses_follow_up", title: "Did you take Losartana?" }]);
+    expect(sent()).toMatchObject([{ kind: "doses_follow_up", title: "Have you taken Losartana?" }]);
   });
 });
 

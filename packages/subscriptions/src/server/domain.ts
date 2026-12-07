@@ -65,11 +65,25 @@ function stillActive(subscription: Entitlement, now: number) {
   );
 }
 
+async function lastKnownEnd(context: SubscriptionsContext, accountId: string, now: string) {
+  const stored = await context.store.get(accountId);
+  if (!stored) return null;
+  if (stored.expiresAt === null) return stored.active ? now : null;
+  return Date.parse(stored.expiresAt) <= Date.parse(now) ? stored.expiresAt : now;
+}
+
 async function checkStore(context: SubscriptionsContext, accountId: string) {
   const entitlement = await context.revenueCat.entitlement(accountId);
-  const checked = { ...entitlement, checkedAt: context.now() };
-  await context.store.save(accountId, checked);
+  const now = context.now();
+  const kept = entitlement.active
+    ? entitlement
+    : { active: false, expiresAt: await lastKnownEnd(context, accountId, now) };
+  await context.store.save(accountId, { ...kept, checkedAt: now });
   return entitlement;
+}
+
+export function entitled(subscription: Entitlement | null, now: string) {
+  return subscription !== null && stillActive(subscription, Date.parse(now));
 }
 
 export async function freshSubscription(context: SubscriptionsContext, accountId: string) {

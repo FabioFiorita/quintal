@@ -19,6 +19,7 @@ export {
   listDevices,
   registerDevice,
   reminderPreferences,
+  remindersStopAt,
   removeDevice,
   reportAlarms,
   updateReminderPreferences,
@@ -31,6 +32,7 @@ export {
 export type { ReminderDevice } from "./src/features/reminders/notices.pure.ts";
 export { followTimeZone } from "./src/features/time-zone/domain.ts";
 export { isMissedBy } from "./src/features/doses/status.pure.ts";
+export { localDateOf } from "./src/features/medicines/occurrences.pure.ts";
 export {
   archiveMedicine,
   createMedicine,

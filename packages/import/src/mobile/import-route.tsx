@@ -63,6 +63,7 @@ export function ImportRoute<Payload, Summary, Receipt>({
       summary={held ? summary(held.summary) : []}
       report={report}
       note={held ? note?.(held.summary) : undefined}
+      olderLater={held?.kind === "ready" && held.olderLater}
       receipt={receipt === undefined ? undefined : receiptView(receipt)}
       send={() => {
         if (held?.kind !== "ready") {

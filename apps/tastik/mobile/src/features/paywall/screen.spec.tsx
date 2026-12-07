@@ -1,3 +1,4 @@
+import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -72,5 +73,22 @@ describe("the paywall on the phone", () => {
     await expect
       .element(page.getByRole("link", { name: "Já assinou? Verificar de novo" }))
       .toBeVisible();
+  });
+
+  test("buying on the paywall in front opens Your lists", async () => {
+    setRouterHistory({ canGoBack: false, focused: true });
+    const { client } = await show(<PaywallScreen />, { subscribed: false });
+    await page.getByRole("button", { name: "$14.99 a year, first week free" }).click();
+    await expect.poll(async () => (await client.subscription()).active).toBe(true);
+    await expect.poll(() => routerNavigations()).toEqual(["/"]);
+  });
+
+  test("with Account open over the paywall, becoming subscribed leaves Account open", async () => {
+    setRouterHistory({ canGoBack: true, focused: false });
+    const { client } = await show(<PaywallScreen />, { subscribed: false });
+    await page.getByRole("button", { name: "$14.99 a year, first week free" }).click();
+    await expect.poll(async () => (await client.subscription()).active).toBe(true);
+    await expect.element(page.getByRole("button", { name: "Restore purchases" })).toBeVisible();
+    expect(routerNavigations()).toEqual([]);
   });
 });

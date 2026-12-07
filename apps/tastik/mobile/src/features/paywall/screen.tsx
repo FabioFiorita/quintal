@@ -5,9 +5,16 @@ import {
   useSession,
   useSubscription,
 } from "@tastik/client";
-import { Stack, useRouter } from "expo-router";
+import { Stack, useIsFocused, useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { ErrorState, IconButton, Loading, useLanguage, useWhenReady } from "../../ui/index.ts";
+import {
+  ErrorState,
+  IconButton,
+  Loading,
+  useGoBack,
+  useLanguage,
+  useWhenReady,
+} from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
 
 const wording = {
@@ -24,10 +31,9 @@ export function PaywallScreen() {
   const session = useSession().data;
   const check = useRefreshSubscription();
   const subscribed = useSubscription().data?.active === true;
-  useWhenReady(subscribed ? "subscribed" : undefined, () => {
-    if (router.canGoBack()) router.back();
-    else router.replace("/");
-  });
+  const goBack = useGoBack();
+  const inFront = useIsFocused();
+  useWhenReady(subscribed && inFront ? "subscribed" : undefined, goBack);
   const header = (
     <Stack.Screen
       options={{

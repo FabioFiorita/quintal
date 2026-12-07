@@ -33,6 +33,7 @@ test("a late dose carried over from yesterday leaves today's list without joinin
     "2026-12-04T11:00:00.000Z",
   );
   const day: Today = {
+    remindersStopOn: null,
     date: "2026-12-04",
     timeZone: "America/Sao_Paulo",
     groups: [

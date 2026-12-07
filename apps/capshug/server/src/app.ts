@@ -1,10 +1,11 @@
 import { reportRequestError } from "@quintal/integrations/server";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
-import { appleAppIds, type ApiError } from "@capshug/contracts";
+import { appleAppIds, capshugRecoveryPaths, type ApiError } from "@capshug/contracts";
+import capshugAppVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
-import { healthRoute } from "@quintal/api/server";
-import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
+import type { AppVersionFile } from "@quintal/api/contracts";
+import { healthRoute, requireAppVersion } from "@quintal/api/server";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import {
   appleAppSiteAssociationRoute,
@@ -59,7 +60,9 @@ import { followTimeZoneRoute } from "./features/time-zone/routes/follow-time-zon
 import { getReportPdfRoute } from "./features/reports/routes/get-report-pdf.ts";
 import { getReportRoute } from "./features/reports/routes/get-report.ts";
 
-export function createApp() {
+export function createApp({
+  appVersion = capshugAppVersion,
+}: { appVersion?: AppVersionFile } = {}) {
   const site = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>()
     .route("/", appleAppSiteAssociationRoute({ appIds: appleAppIds }))
     .route("/", resetPasswordRoute(capshugResetPassword));
@@ -73,6 +76,7 @@ export function createApp() {
       maxAge: 600,
     }),
   );
+  app.use(requireAppVersion(appVersion, { open: capshugRecoveryPaths }));
   return app
     .onError((error, context) => {
       if (error instanceof MedicinesError) {

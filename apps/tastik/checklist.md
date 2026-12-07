@@ -606,7 +606,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Once, on the iPhone or iPad that has the v4 data, right after sign-in and before the rest of onboarding and the paywall.
   - Reads v4's local SQLite (lists, tags, items and their settings) from a copy, so the old files stay untouched.
-  - People whose 3.x lists are still on the device, never moved by v4, wait for the App Group import.
+  - People whose 3.x lists are still on the device, never moved by v4, bring their 4.x lists in now and are told the older ones come later; with no 4.x lists yet, they wait. The 3.x lists need the App Group import with its own import and receipt, since the account's one import holds the 4.x lists.
   - Shows "Lists: n / Items: n" and imports them with new IDs.
   - Negative stepper values become 0, and the import says how many rows changed.
   - A second try returns the first receipt ("You can import once into this account").
@@ -863,6 +863,12 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 - Does: With no connection, ticks, steps and adds work and wait on the device. When the connection returns they're sent in order. A tick or step sent later replaces one made meanwhile. Everything else waits for a connection.
 - Surfaces: web, ios, desktop, server
 - Check: web: go offline, tick an item, step another, add one → back online → the server has all three; reload → still there. Phone: the same with the network off, then the app relaunched before reconnecting.
+
+### PLT-17 Update required
+
+- Does: The phone app and the Mac app send their version with every request. When it's below the minimum in Tastik's version file, the server answers `app_update_required`. The app then shows only "Update Tastik", with one button: the App Store on the phone, the download page on the Mac. Someone signed in also sees Sign out and Delete account below it, the same steps as in Account. Ticks, steps and adds waiting on the device stay there and are sent once the app is updated, if that happens within 7 days. A browser, a request with no version, sign-out and account deletion are never blocked, and a network error never shows the screen.
+- Surfaces: ios, desktop, server
+- Check: server: a version below the minimum gets 426 with the code, signed in or not; sign-out and account deletion don't. Phone: a development build against a local server with the minimum raised → tick an item → the screen in both languages, the button opens the App Store; lower the minimum and relaunch → the server has the tick. On the screen, Sign out signs out, and Delete account deletes after both confirmations. Mac: the same against the local server → the button opens the download page, and Sign out and Delete account work.
 
 ## Later
 

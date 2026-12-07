@@ -82,6 +82,7 @@ export function testCapshugSubscription(
       expect(await client.day(today)).toMatchObject({
         groups: [{ doses: [{ id: evening!.id, status: "pending" }] }],
         done: [{ id: morning!.id, status: "taken" }],
+        remindersStopOn: "2027-01-03",
       });
       expect(await client.history(today)).toMatchObject({
         doses: [{ id: morning!.id }, { id: evening!.id }],

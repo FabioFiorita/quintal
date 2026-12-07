@@ -218,6 +218,11 @@ export default {
   "app.notFoundDetail":
     "This address doesn't lead to a list. It may have been deleted, or the link has a typo.",
   "app.signOut": "Sign out",
+  "update.title": "Update Tastik",
+  "update.detail": "This version is too old to sync your lists.",
+  "update.appStore": "Open the App Store",
+  "update.cannotOpen": "Open the App Store app and search for Tastik.",
+  "update.download": "Download the new version",
   "signIn.title": "Sign in",
   "signIn.email": "Email",
   "signIn.emailPlaceholder": "you@example.com",
@@ -490,6 +495,8 @@ export default {
   "list.addHint": "Enter adds the item. Shift+Enter opens it with more details.",
   "smartAdd.hint": "Smart Add turns what you type into items",
   "smartAdd.placeholder": "Describe your items…",
+  "smartAdd.tooLong":
+    "Smart Add takes up to {{number}} characters at a time. Shorten the text or add it in parts.",
   "list.addShortcut": "Add (Enter)",
   "account.devices": "Signed-in devices",
   "account.everything": "Your account and lists",
@@ -867,6 +874,7 @@ export default {
   "import.leftBehindOne": "1 list, item or tag went past Tastik's limits and wasn't brought in.",
   "import.leftBehind":
     "{{number}} lists, items or tags went past Tastik's limits and weren't brought in.",
+  "import.olderLater": "Older lists that haven't been moved yet come in with a coming update.",
   "import.sharedNote":
     "Lists other people shared with you stay with them. Ask them to share again.",
   "import.lists": "Lists",

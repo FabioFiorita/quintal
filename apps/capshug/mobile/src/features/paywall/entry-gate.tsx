@@ -1,6 +1,7 @@
 import { medicinesQueryOptions, subscriptionQueryOptions, useCapshugClient } from "@capshug/client";
 import { reachedAccount } from "@quintal/onboarding/contracts";
 import { useQuery } from "@tanstack/react-query";
+import { usePathname } from "expo-router";
 import { createContext, use, useState, type ReactNode } from "react";
 import { entryDecision, firstAnswerPending, useLanguage } from "../../ui/index.ts";
 import { firstRunFlow } from "../onboarding/flow.ts";
@@ -43,6 +44,7 @@ export function EntryGate({
   const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: ready && lapsed });
   const saved = useSavedOnboarding();
   const oldMedicines = useCapshugImport({ enabled: ready });
+  const onImport = usePathname() === "/import";
   const checking =
     saved === undefined ||
     oldMedicines.checking ||
@@ -60,7 +62,7 @@ export function EntryGate({
   const opensAddMedicine =
     boughtBy !== undefined && boughtBy === account && subscription.data?.active === true;
   return (
-    <KeepEntry decided={decided} label={t("app.title")}>
+    <KeepEntry decided={decided} hold={(last) => onImport && !last.imports} label={t("app.title")}>
       {(opens) => (
         <FirstPlanBought
           value={() => {

@@ -21,6 +21,10 @@ import type { AppUpdateStore } from "./features/app-update/store.ts";
 import { IntegrationsProvider } from "./integrations/index.tsx";
 import type { Integrations } from "./integrations/startup.ts";
 import { LanguageProvider } from "./language.tsx";
+import {
+  UpdateRequiredScreen,
+  type UpdateRequiredServices,
+} from "./features/update-required/screen.tsx";
 import { routeTree } from "./routeTree.gen.ts";
 import { MotionRoot } from "./ui/motion.tsx";
 import { isSignedOutScreen, type Screen } from "./screens.ts";
@@ -131,12 +135,14 @@ export function TastikWeb({
   locale,
   queryClient,
   router,
+  updateRequired,
 }: {
   client: TastikClient;
   integrations: Integrations;
   locale: Locale;
   queryClient: QueryClient;
   router: TastikRouter;
+  updateRequired?: UpdateRequiredServices;
 }) {
   return (
     <LanguageProvider locale={locale}>
@@ -145,6 +151,7 @@ export function TastikWeb({
           <QueryClientProvider client={queryClient}>
             <MotionRoot>
               <RouterProvider router={router.router} />
+              {updateRequired ? <UpdateRequiredScreen {...updateRequired} /> : null}
             </MotionRoot>
           </QueryClientProvider>
         </TastikClientProvider>

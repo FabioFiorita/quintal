@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import { expect, test } from "vitest";
 import { phoneOrigins, webCredentialHosts } from "@tastik/contracts";
+import { appVersionHeader } from "@quintal/api/contracts";
 import { workerEnvironments } from "@quintal/api/testing";
 import {
   appOriginHeader,
@@ -38,7 +39,7 @@ test("lets the desktop app call the API with its token from tastik://app", async
     headers: {
       origin: desktopOrigin,
       "access-control-request-method": "POST",
-      "access-control-request-headers": `authorization, content-type, ${tokenSessionHeader}, ${twoFactorCookieHeader}`,
+      "access-control-request-headers": `authorization, content-type, ${tokenSessionHeader}, ${twoFactorCookieHeader}, ${appVersionHeader}`,
     },
   });
   expect(response.headers.get("access-control-allow-origin")).toBe(desktopOrigin);
@@ -46,10 +47,51 @@ test("lets the desktop app call the API with its token from tastik://app", async
     expect.arrayContaining(["POST", "PUT", "DELETE"]),
   );
   expect(response.headers.get("access-control-allow-headers")?.split(",")).toEqual(
-    expect.arrayContaining(["authorization", tokenSessionHeader, twoFactorCookieHeader]),
+    expect.arrayContaining([
+      "authorization",
+      tokenSessionHeader,
+      twoFactorCookieHeader,
+      appVersionHeader,
+    ]),
   );
   const signIn = await createApp().request("/api/health", { headers: { origin: desktopOrigin } });
   expect(signIn.headers.get("access-control-expose-headers")).toContain("set-auth-token");
+});
+
+test("asks a build older than the minimum to update before it signs in, and still lets it sign out or delete the account", async () => {
+  const server = await createTestApp({ appVersion: { version: "5.1.0", minimum: "5.1.0" } });
+  try {
+    const old = { [appVersionHeader]: "5.0.0", origin: desktopOrigin };
+    for (const [method, path] of [
+      ["GET", "/api/auth/get-session"],
+      ["POST", "/api/auth/sign-in/email"],
+      ["POST", "/api/invitations/00000000-0000-4000-8000-000000000000/accept"],
+      ["GET", "/api/lists"],
+    ] as const) {
+      const response = await server.fetch(`${testOrigin}${path}`, { method, headers: old });
+      expect(response.status, path).toBe(426);
+      expect(await response.json()).toEqual({ error: "app_update_required" });
+      expect(response.headers.get("access-control-allow-origin")).toBe(desktopOrigin);
+    }
+    for (const path of [
+      "/api/auth/sign-out",
+      "/api/auth/revoke-sessions",
+      "/api/auth/delete-user",
+    ]) {
+      const response = await server.fetch(`${testOrigin}${path}`, {
+        method: "POST",
+        headers: { ...old, "content-type": "application/json" },
+        body: "{}",
+      });
+      expect(response.status, path).not.toBe(426);
+    }
+    const current = await server.fetch(`${testOrigin}/api/auth/get-session`, {
+      headers: { [appVersionHeader]: "5.1.0" },
+    });
+    expect(current.status).toBe(200);
+  } finally {
+    await server.dispose();
+  }
 });
 
 test("doesn't open the API to other sites", async () => {
