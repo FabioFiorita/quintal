@@ -170,6 +170,21 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText(clock(8), { exact: false }).first()).toBeVisible();
   });
 
+  test("SCH-15: when the app comes back after the phone's time zone changed, Today tells the server", async () => {
+    const phone = { timeZone };
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => phone.timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        vi.setSystemTime(at(6));
+      },
+    });
+    await expect.element(page.getByText("Losartana")).toBeVisible();
+    phone.timeZone = timeZone === "Asia/Tokyo" ? "Europe/Lisbon" : "Asia/Tokyo";
+    appReturns();
+    await expect.poll(async () => (await client.day(today)).timeZone).toBe(phone.timeZone);
+  });
+
   test("a single later dose shows open, and tapping its time closes and reopens it", async () => {
     await show(<TodayRoute />, {
       timeZone: () => timeZone,

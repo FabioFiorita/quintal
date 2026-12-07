@@ -6,7 +6,6 @@ import {
   dayNumber,
   localDateOf,
   localDay,
-  localDueOf,
   nextOccurrence,
   startOfDay,
   type DoseTime,
@@ -487,21 +486,10 @@ export function nextDoseAt(state: MedicineState, now: string) {
   if (medicine.status === "archived" || isFinished(state, now)) return null;
   const pause = pauseInForce(state.latestPause, now);
   if (pause && pause.endsAt === null) return null;
-  const nowLocal = localDueOf(now, state.timeZone);
-  const keptAfterMove = state.doses
-    .filter(
-      (dose) =>
-        dose.source === "schedule" &&
-        dose.status === "pending" &&
-        dose.dueAt >= now &&
-        dose.localDue < nowLocal,
-    )
-    .map(({ dueAt }) => dueAt);
   const planned = planMedicineDoses(state, now, now).wanted.find(
     ({ dueAt, existing }) => dueAt >= now && (existing === null || existing.status === "pending"),
   );
-  const soonest = [...keptAfterMove, ...(planned ? [planned.dueAt] : [])].sort()[0];
-  if (soonest) return soonest;
+  if (planned) return planned.dueAt;
   const horizon = planAheadUntil(state.timeZone, now);
   const after = pause?.endsAt && pause.endsAt > horizon ? pause.endsAt : horizon;
   const next = state.schedules

@@ -189,14 +189,32 @@ function afterLast(input: PlanInput, revision: PlanRevision, until: string): Pla
   ];
 }
 
-export function planDoses(input: PlanInput): DosePlan {
+function dosesKeptAtTheirOldTimeAfterAMove(
+  input: PlanInput,
+  upcoming: DoseRecord[],
+): PlannedDose[] {
   const windowStart = localDueOf(input.from, input.timeZone);
+  return upcoming.flatMap((dose) => {
+    const revision = input.revisions.find(({ id }) => id === dose.scheduleId);
+    if (dose.localDue >= windowStart || !revision || revision.rule.kind === "after_last") return [];
+    if (stopped(input.stops, dose.dueAt)) return [];
+    return [
+      {
+        scheduleId: revision.id,
+        seriesId: revision.seriesId,
+        localDue: dose.localDue,
+        dueAt: dose.dueAt,
+        amount: dose.amount,
+        missedAfter: dose.missedAfter ?? missedAfter(revision.rule, input.timeZone, dose.dueAt),
+        existing: dose,
+      },
+    ];
+  });
+}
+
+export function planDoses(input: PlanInput): DosePlan {
   const upcoming = input.doses.filter(
-    (dose) =>
-      dose.source === "schedule" &&
-      dose.status === "pending" &&
-      dose.dueAt >= input.now &&
-      dose.localDue >= windowStart,
+    (dose) => dose.source === "schedule" && dose.status === "pending" && dose.dueAt >= input.now,
   );
   const until = [input.until, ...upcoming.map(({ dueAt }) => later(dueAt, minute))].sort().at(-1);
   const bySlot = new Map(
@@ -204,9 +222,9 @@ export function planDoses(input: PlanInput): DosePlan {
       dose.seriesId === null ? [] : [[`${dose.seriesId}#${dose.localDue}`, dose] as const],
     ),
   );
-  const wanted: PlannedDose[] = [];
+  const wanted = dosesKeptAtTheirOldTimeAfterAMove(input, upcoming);
   const insert: PlannedDose[] = [];
-  const kept = new Set<string>();
+  const kept = new Set(wanted.map(({ existing }) => existing?.id));
   for (const revision of input.revisions) {
     const planned =
       revision.rule.kind === "after_last"

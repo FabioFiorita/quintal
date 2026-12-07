@@ -165,6 +165,20 @@ test("east across midnight: a dose from yesterday's evening is still offered at 
   ]);
 });
 
+test("a dose kept at its old time after the move goes away when the medicine is archived", async () => {
+  clock.now = "2026-12-04T10:00:00.000Z";
+  const token = await signUp();
+  const made = await create(token, saoPaulo, daily(["08:00", "22:30"]));
+  clock.now = "2026-12-05T01:00:00.000Z";
+  await moveTo(token, lisbon);
+  expect(await doses(made.id)).toContain("2026-12-04T22:30 2026-12-05T01:30Z pending");
+
+  const archived = await call(token, "POST", `/medicines/${made.id}/archive`);
+
+  expect(archived.status).toBe(200);
+  expect(await doses(made.id)).not.toContain("2026-12-04T22:30 2026-12-05T01:30Z pending");
+});
+
 test("west across midnight: a dose taken before leaving isn't offered again, and the next one moves to the new 08:00", async () => {
   clock.now = "2026-12-04T10:00:00.000Z";
   const token = await signUp();
