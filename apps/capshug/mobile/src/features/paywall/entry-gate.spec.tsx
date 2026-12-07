@@ -100,3 +100,32 @@ describe("opening the app while the server can't answer", () => {
     expect(subscription.calls.count).toBe(0);
   });
 });
+
+describe("SUB-12: telling the server the app opened", () => {
+  const { show } = useTestScreen();
+
+  function leaveAndReturn() {
+    for (const visibilityState of ["hidden", "visible"]) {
+      Object.defineProperty(document, "visibilityState", {
+        value: visibilityState,
+        configurable: true,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }
+  }
+
+  test("each launch and return counts, even when the app opens on the paywall", async () => {
+    const { client } = await show(<App />, { before: async (client) => client.lapse() });
+    await expect.element(page.getByText("Opened /subscribe")).toBeVisible();
+    await expect.poll(() => client.openings()).toBe(1);
+    leaveAndReturn();
+    await expect.poll(() => client.openings()).toBe(2);
+  });
+
+  test("a signed-out phone tells the server nothing", async () => {
+    const { client } = await show(<App />, { before: async (client) => client.signOut() });
+    await expect.element(page.getByText("Opened /sign-in")).toBeVisible();
+    leaveAndReturn();
+    expect(client.openings()).toBe(0);
+  });
+});

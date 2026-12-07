@@ -1,5 +1,4 @@
 import { NativeTabs } from "expo-router/native-tabs";
-import { useReportOpened } from "../../features/account/opened.ts";
 import { useRemindersOnThisDevice } from "../../features/reminders/device.ts";
 import { useLanguage, useTabColors } from "../../ui/index.ts";
 
@@ -8,7 +7,6 @@ export const unstable_settings = { initialRouteName: "(today)" };
 export default function TabsLayout() {
   const { t } = useLanguage();
   useRemindersOnThisDevice();
-  useReportOpened();
   return (
     <NativeTabs {...useTabColors()}>
       <NativeTabs.Trigger name="(today)">

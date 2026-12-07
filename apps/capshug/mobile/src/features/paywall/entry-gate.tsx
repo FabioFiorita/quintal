@@ -2,6 +2,7 @@ import { medicinesQueryOptions, subscriptionQueryOptions, useCapshugClient } fro
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { createContext, use, useState, type ReactNode } from "react";
 import { Loading, useLanguage } from "../../ui/index.ts";
+import { useReportOpened } from "../account/opened.ts";
 import { entry } from "./entry.ts";
 
 function firstAnswerPending({ isPending, fetchStatus, isFetched }: UseQueryResult) {
@@ -30,6 +31,7 @@ export function EntryGate({
     },
   ) => ReactNode;
 }) {
+  useReportOpened(account);
   const signedIn = account !== undefined;
   const [boughtBy, setBoughtBy] = useState<string>();
   if (!signedIn && boughtBy !== undefined) setBoughtBy(undefined);
