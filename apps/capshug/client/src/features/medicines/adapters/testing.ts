@@ -539,6 +539,7 @@ export function testCapshugMedicines(
         done: [],
         left: 0,
         remindersStopOn: null,
+        remindersStopReason: null,
       });
       await client.createMedicine(medicine());
       expect(await client.day("2026-12-04")).toMatchObject({ timeZone: saoPaulo, left: 0 });

@@ -918,23 +918,33 @@ describe("SUB-8 and SUB-12: reminders and the subscription", () => {
   async function stopsOn(token: string) {
     const response = await call(token, "GET", "/today?date=2026-12-04");
     expect(response.status).toBe(200);
-    return ((await response.json()) as Today).remindersStopOn;
+    const { remindersStopOn, remindersStopReason } = (await response.json()) as Today;
+    return { on: remindersStopOn, reason: remindersStopReason };
   }
 
-  test("SUB-12: Today names the day reminders stop, for an ended plan and for an account that never paid", async () => {
+  test("SUB-12: Today names the day reminders stop, and whether a plan ended or the account never had one", async () => {
     vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(start) });
     const bia = await signUp("bia@example.com");
     vi.useRealTimers();
     await create(bia.token, "Losartana", { schedules: [daily(["08:00"])] });
-    expect(await stopsOn(bia.token)).toBeNull();
+    expect(await stopsOn(bia.token)).toEqual({ on: null, reason: null });
     server.store.subscribeEveryone = false;
     await server.forgetSubscription(bia.accountId);
-    expect(await stopsOn(bia.token)).toBe("2027-01-03");
+    expect(await stopsOn(bia.token)).toEqual({ on: "2027-01-03", reason: "never_subscribed" });
+    clock.now = minutesAfter(start, 2);
+    const refused = await call(bia.token, "POST", "/medicines", {
+      id: crypto.randomUUID(),
+      name: "Metformina",
+      form: "pill",
+      schedules: [daily(["20:00"])],
+    } satisfies CreateMedicine);
+    expect(refused.status).toBe(402);
+    expect(await stopsOn(bia.token)).toEqual({ on: "2027-01-03", reason: "never_subscribed" });
 
     const ana = await subscriberUntil(periodEnd);
-    expect(await stopsOn(ana.token)).toBeNull();
+    expect(await stopsOn(ana.token)).toEqual({ on: null, reason: null });
     clock.now = eightAm;
-    expect(await stopsOn(ana.token)).toBe("2027-01-03");
+    expect(await stopsOn(ana.token)).toEqual({ on: "2027-01-03", reason: "plan_ended" });
   });
 
   test("SUB-12: an account that never had a plan gets reminders for 30 days from when it was created", async () => {

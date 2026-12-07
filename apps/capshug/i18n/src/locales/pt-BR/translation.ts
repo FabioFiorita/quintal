@@ -772,6 +772,10 @@ export default {
   "paywall.endedChanges": "Assine de novo para marcar doses como tomadas ou mudar seus remédios.",
   "paywall.endedStopped":
     "Os lembretes pararam. Assine de novo para voltar a recebê-los, marcar doses como tomadas ou mudar seus remédios.",
+  "paywall.noPlan": "Você ainda não tem um plano",
+  "paywall.noPlanBody": "Os lembretes continuam até {{date}}. Assine para mantê-los depois disso.",
+  "paywall.noPlanStopped":
+    "Os lembretes pararam. Assine para voltar a recebê-los, marcar doses como tomadas ou mudar seus remédios.",
   "subscription.checkFailed":
     "O Capshug não conseguiu verificar sua assinatura agora. Tente de novo.",
   "subscription.manage": "Gerenciar assinatura",

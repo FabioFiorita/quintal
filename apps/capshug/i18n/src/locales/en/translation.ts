@@ -759,6 +759,10 @@ export default {
   "paywall.endedChanges": "Subscribe again to mark doses as taken or change your medicines.",
   "paywall.endedStopped":
     "Reminders have stopped. Subscribe again to get them back, mark doses as taken or change your medicines.",
+  "paywall.noPlan": "You don't have a plan yet",
+  "paywall.noPlanBody": "Reminders keep coming until {{date}}. Subscribe to keep them after that.",
+  "paywall.noPlanStopped":
+    "Reminders have stopped. Subscribe to get them back, mark doses as taken or change your medicines.",
   "subscription.checkFailed": "Capshug couldn't check your subscription just now. Try again.",
   "subscription.manage": "Manage subscription",
   "subscription.renews": "Your subscription renews on {{date}}.",
