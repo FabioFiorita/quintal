@@ -1,6 +1,6 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { localPassword } from "@quintal/auth/client/local";
-import { tastikOnboarding, useSignOut } from "@tastik/client";
+import { tastikOnboarding, useSession, useSignOut } from "@tastik/client";
 import { Pressable, Text } from "react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -84,6 +84,7 @@ function answered(step: string) {
 }
 
 function SignOutWatch() {
+  useSession();
   const saved = useSavedOnboarding();
   const signOut = useSignOut();
   return (
@@ -229,7 +230,7 @@ describe("onboarding on the phone", () => {
     });
     await expect.element(heading()).toHaveTextContent("Save your list");
     await expect.element(button("Continue with Apple")).toBeVisible();
-    expect(analytics.read()).toEqual([viewed("save_list", "account", 7)]);
+    await expect.poll(() => analytics.read()).toEqual([viewed("save_list", "account", 7)]);
   });
 
   test("a device that reached the paywall, signed out, reopens on the account step, never the paywall", async () => {

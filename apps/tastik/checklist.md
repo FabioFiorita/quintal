@@ -54,7 +54,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ACC-13 Verify the email address
 
-- Does: A password account verifies its email through an emailed link. A link from a web sign-up opens the web app; one from the phone or the desktop app opens a Tastik page that says the email is confirmed, or that the link expired and to ask the app for a new one, in the account's language. Until then it stops on Check your email, before onboarding, the paywall and the lists, where it can send the link again or sign out to use a different email; it can't invite people or be invited. Apple and Google addresses count as verified and never see it.
+- Does: A password account verifies its email through an emailed link. A link from a web sign-up opens the web app; one from the phone or the desktop app opens a Tastik page that says the email is confirmed, or that the link expired and to ask the app for a new one, in the account's language. Until then it stops on Check your email, between the first run's account step and the paywall, before the lists, where it can send the link again or sign out to use a different email; it can't invite people or be invited. Apple and Google addresses count as verified and never see it.
 - Surfaces: web, ios, desktop, server
 - Check: server: an unverified account inviting someone → `email_not_verified`; after the link → the invite succeeds. `accounts/email-confirmed.spec.ts`: a phone or desktop link → Email confirmed in its language; a web link → `/app/`.
   - web: `sign-up/screen.spec.tsx`: sign up → Check your email; `/welcome`, `/subscribe`, `/` and `/account` stay on it; after the link → the app; resend; use a different email.

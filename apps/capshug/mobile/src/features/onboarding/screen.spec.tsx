@@ -150,7 +150,7 @@ describe("Capshug's onboarding on the phone", () => {
     });
     await expect.element(heading()).toHaveTextContent("Create your account to save your plan");
     await expect.element(button("Continue with Apple")).toBeVisible();
-    expect(analytics.read()).toEqual([viewed("save_plan", "account", 7)]);
+    await expect.poll(() => analytics.read()).toEqual([viewed("save_plan", "account", 7)]);
     expect(purchases.read()).toEqual([]);
   });
 
