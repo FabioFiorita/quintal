@@ -1,10 +1,15 @@
+import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import { expect, test } from "vitest";
-import { webCredentialHosts } from "@tastik/contracts";
+import { phoneOrigins, webCredentialHosts } from "@tastik/contracts";
 import { appVersionHeader } from "@quintal/api/contracts";
 import { workerEnvironments } from "@quintal/api/testing";
-import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
+import {
+  appOriginHeader,
+  tokenSessionHeader,
+  twoFactorCookieHeader,
+} from "@quintal/auth/contracts";
 import { appleAppSiteAssociationPath } from "@quintal/auth/server";
 import { createTestApp, testOrigin } from "../testing.ts";
 import { createApp, desktopOrigin, openApiDocument } from "./app.ts";
@@ -12,7 +17,11 @@ import { createApp, desktopOrigin, openApiDocument } from "./app.ts";
 test("the server answers its health check under /api", async () => {
   const response = await createApp().request("/api/health");
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ status: "ok" });
+  expect(await response.json()).toEqual({
+    status: "ok",
+    version: appVersion.version,
+    commit: "local",
+  });
 });
 
 test("paths outside /api are not the server's", async () => {
@@ -131,4 +140,50 @@ test("every environment names the public Apple and Google sign-in IDs, so social
   expect(environments.map(({ env, vars }) => ({ env, vars }))).toEqual(
     environments.map(({ env }) => ({ env, vars: expect.objectContaining(apple) })),
   );
+});
+
+test("a request that fails unexpectedly is reported with its route pattern, not its address or account", async () => {
+  const server = await createTestApp();
+  try {
+    const signUp = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        [tokenSessionHeader]: "true",
+        [appOriginHeader]: phoneOrigins[0] ?? "",
+      },
+      body: JSON.stringify({
+        email: "ada@example.com",
+        password: "correct horse battery",
+        name: "",
+      }),
+    });
+    const token = signUp.headers.get("set-auth-token") ?? "";
+    const broken = new Proxy(server.lists, {
+      get: () => () => Promise.reject(new Error("D1_ERROR: database is locked")),
+    });
+
+    await expect(
+      Promise.resolve(
+        server.fetchWith({ lists: broken }, `${testOrigin}/api/lists`, {
+          headers: { authorization: `Bearer ${token}` },
+        }),
+      ),
+    ).rejects.toThrow("database is locked");
+    expect(server.errorReports()).toEqual([
+      { type: "Error", causes: [], where: "request", task: "GET /api/lists" },
+    ]);
+  } finally {
+    await server.dispose();
+  }
+});
+
+test("production sends server errors to PostHog; development and local runs keep them in the log", () => {
+  const keys = Object.fromEntries(
+    workerEnvironments(new URL("../wrangler.jsonc", import.meta.url).href).map(({ env, vars }) => [
+      env,
+      vars["POSTHOG_KEY"],
+    ]),
+  );
+  expect(keys).toEqual({ development: undefined, production: expect.stringMatching(/^phc_/) });
 });

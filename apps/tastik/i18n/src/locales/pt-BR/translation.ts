@@ -802,4 +802,43 @@ export default {
   "onboarding.item.charger": "Carregador",
   "onboarding.item.sunscreen": "Protetor solar",
   "onboarding.item.swimsuit": "Roupa de banho",
+  "import.offerTitle": "Suas listas de antes da atualização",
+  "import.offerBody":
+    "O Tastik encontrou as listas que você tinha neste celular antes da atualização. Traga para a sua conta e tenha elas onde você entrar.",
+  "import.bringIn": "Trazer as listas",
+  "import.notNow": "Agora não",
+  "import.bringing": "Trazendo suas listas",
+  "import.doneTitle": "Suas listas chegaram",
+  "import.doneBody": "Agora elas estão na sua conta, em todos os aparelhos onde você entrar.",
+  "import.failedTitle": "Suas listas não chegaram",
+  "import.failedBody":
+    "Nada mudou na sua conta, e suas listas continuam neste celular. Confira sua conexão e tente de novo.",
+  "import.tryAgain": "Tentar de novo",
+  "import.continue": "Continuar",
+  "import.waitingTitle": "Suas listas estão seguras neste celular",
+  "import.waitingBody":
+    "Algumas estão guardadas onde esta versão do Tastik ainda não alcança. Uma próxima atualização traz todas juntas.",
+  "import.receiptTitle": "Suas listas já chegaram",
+  "import.receiptBody":
+    "Esta conta trouxe as listas em {{date}}. Cada conta faz isso uma vez, então nada mais foi adicionado.",
+  "import.adjustedOne":
+    "1 nome, nota ou número mudou um pouco para caber, como um nome vazio que virou “Lista sem nome”.",
+  "import.adjusted":
+    "{{number}} nomes, notas ou números mudaram um pouco para caber, como um nome vazio que virou “Lista sem nome”.",
+  "import.leftBehindOne": "1 lista, item ou etiqueta passou dos limites do Tastik e não veio.",
+  "import.leftBehind":
+    "{{number}} listas, itens ou etiquetas passaram dos limites do Tastik e não vieram.",
+  "import.sharedNote":
+    "Listas que outras pessoas compartilharam com você ficam com elas. Peça para compartilharem de novo.",
+  "import.lists": "Listas",
+  "import.items": "Itens",
+  "import.tags": "Etiquetas",
+  "import.untitledList": "Lista sem nome",
+  "import.untitledItem": "Item sem nome",
+  "import.section": "De antes da atualização",
+  "import.row": "Trazer suas listas",
+  "import.rowDetail": "Listas que você tinha neste celular antes da atualização.",
+  "import.rowWaiting": "Suas listas estão seguras neste celular",
+  "import.rowWaitingDetail": "Uma próxima atualização traz elas.",
+  "import.rowImported": "Listas trazidas",
 } as const satisfies Record<keyof typeof en, string>;

@@ -5,6 +5,7 @@ import { createContext, use, useState, type ReactNode } from "react";
 import { entryDecision, firstAnswerPending, useLanguage } from "../../ui/index.ts";
 import { firstRunFlow } from "../onboarding/flow.ts";
 import { useSavedOnboarding } from "../onboarding/device.ts";
+import { useCapshugImport } from "../import/offer.ts";
 import { entry } from "./entry.ts";
 
 type Entry = ReturnType<typeof entry>;
@@ -41,7 +42,11 @@ export function EntryGate({
   const lapsed = subscription.data?.active === false;
   const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: ready && lapsed });
   const saved = useSavedOnboarding();
-  const checking = saved === undefined || firstAnswerPending(lapsed ? medicines : subscription);
+  const oldMedicines = useCapshugImport({ enabled: ready });
+  const checking =
+    saved === undefined ||
+    oldMedicines.checking ||
+    firstAnswerPending(lapsed ? medicines : subscription);
   const decided = checking
     ? undefined
     : entry({
@@ -50,6 +55,7 @@ export function EntryGate({
         subscription: subscription.data,
         medicineCount: medicines.data?.length,
         reachedAccount: reachedAccount(firstRunFlow, saved ?? null),
+        importing: oldMedicines.offer.opens !== null,
       });
   const opensAddMedicine =
     boughtBy !== undefined && boughtBy === account && subscription.data?.active === true;

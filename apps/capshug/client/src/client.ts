@@ -39,6 +39,7 @@ import type {
 
 export interface CapshugClient extends AccountClient {
   readonly newId: () => string;
+  readonly timeZone: () => string;
   subscription(signal?: AbortSignal): Promise<Subscription>;
   subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
   listMedicines(signal?: AbortSignal): Promise<Medicines>;

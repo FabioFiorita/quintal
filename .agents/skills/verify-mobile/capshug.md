@@ -36,6 +36,27 @@ The Developer section in Account switches:
 The app holds the samples in memory, so restarting it, as Reset onboarding does, brings
 them back.
 
+## Medicines from before the update
+
+The Developer section's **Old app data** rows stand in for what the medication app
+(5.0.0 or 5.0.1) left on the phone. Until a fixture is picked the app reads the phone
+itself, which on Android, and on an iPhone without the old app, holds nothing.
+
+- **On this phone**: This phone; Medicines from before (5.0.1): 5 medicines, 9 doses in
+  history, 2 refills and 2 badges, with one row changed to fit and one left behind;
+  Medicines from before (5.0.0): the same medicines in the older layout; Untidy
+  medicines from before (10 change to fit, 5 left behind); Skipped the move to 5.0
+  (medicines wait on the phone; nothing is sent); and No old app. Picking one forgets
+  this phone's answer and restarts the app, which opens the offer before onboarding,
+  the paywall or Today.
+- **Fail the next import**: the next Bring them in fails as if the connection dropped;
+  Try again sends it.
+- **Forget this phone's answer**: brings the offer back at once, so an account that
+  already brought its medicines in shows that import instead.
+
+Not now leaves a row under From before the update in Account. Android has no old-app
+reminders to clear, so REM-17 is checked on an iPhone.
+
 ## Preview builds and updates
 
 The iPhone preview is an EAS build with internal distribution (`eas.json` profile
