@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
-import { lintAppSnippets, lintPackageSnippets } from "./lint-snippet.ts";
+import { lintSamples } from "./lint-snippet.ts";
+
+const lint = lintSamples();
 
 const rejected = {
   "web/src/line.ts": [
@@ -73,12 +75,12 @@ const rejected = {
   ],
 } satisfies Record<string, [string, string]>;
 
+const rejectedResult = lint.apps(
+  Object.fromEntries(Object.entries(rejected).map(([path, [source]]) => [path, source])),
+);
+
 test("product lint rejects prose, ad hoc scheduling and unguarded cache writes", () => {
-  const sources = Object.fromEntries(
-    Object.entries(rejected).map(([path, [source]]) => [path, source]),
-  );
-  const result = lintAppSnippets(sources);
-  expect(result.status, result.stdout).toBe(1);
+  const result = rejectedResult();
   const diagnostics = result.stdout.split("\n").filter((line) => line.includes("[Error/"));
   for (const [path, [, message]] of Object.entries(rejected)) {
     expect(
@@ -88,39 +90,41 @@ test("product lint rejects prose, ad hoc scheduling and unguarded cache writes",
   }
 });
 
+const preserved = lint.apps({
+  "mobile/scripts/android.ts": 'export { setTimeout as backoff } from "node:timers/promises";',
+  "server/scripts/cli.mjs": '#!/usr/bin/env node\nconsole.log("running");',
+  "desktop/src/main.mjs": "/** @param {URL} url */\nexport const location = (url) => url.href;",
+  "desktop/src/preload.cjs": '/** @type {string} */\nexports.name = "example";',
+  "web/src/env.d.ts": '/// <reference types="vite/client" />',
+  "web/src/abort.ts": "export const deadline = AbortSignal.timeout(500);",
+  "web/src/shadow.ts": "export const start = (setTimeout: () => void) => setTimeout();",
+  "web/src/owner.ts":
+    "export const start = (clock: { setInterval(): void }) => clock.setInterval();",
+  "web/src/string.ts": 'export const literal = "/* oxlint-disable */";',
+  "mobile/src/form.tsx":
+    'import { ScrollView } from "react-native";\nexport const Form = () => <ScrollView contentInsetAdjustmentBehavior="automatic" />;',
+  "mobile/src/app/sheets.tsx":
+    'export const options = (sheet: (title: string) => object) => ({ ...sheet("New list"), presentation: undefined });',
+  "mobile/src/ui/quick-add.tsx":
+    'import { KeyboardScreen } from "@quintal/ui/mobile";\nexport const QuickAdd = () => <KeyboardScreen>{null}</KeyboardScreen>;',
+  "client/src/features/account/rename.ts":
+    'import { settleCachedQuery, type CachedChange } from "@quintal/api/client";\nimport type { QueryClient } from "@tanstack/react-query";\nexport const renamed = (queryClient: QueryClient, change: CachedChange<string>, name: string) => settleCachedQuery(queryClient, ["example", "session"], change, name);',
+  "client/src/features/account/rename.spec.ts":
+    'import { QueryClient } from "@tanstack/react-query";\nnew QueryClient().setQueryData(["example", "session"], null);',
+  "i18n/src/numbers.ts":
+    'export const amount = (value: number) => new Intl.NumberFormat("en").format(value).replace("-", "−");',
+  "server/src/features/occurrences.pure.ts":
+    'export const hour = (instant: Date) => new Intl.DateTimeFormat("en", { hour: "numeric" }).formatToParts(instant);',
+  "web/src/features/notes/rename.tsx":
+    'import { useForm } from "@tanstack/react-form";\nexport const Rename = () => { const form = useForm({ defaultValues: { name: "" } }); return <form onSubmit={() => void form.handleSubmit()} />; };',
+  "web/src/features/notes/rename.spec.tsx": "export const Plain = () => <form />;",
+  "client/src/features/account/testing.ts":
+    'import type { QueryClient } from "@tanstack/react-query";\nexport const signedIn = (queryClient: QueryClient) => queryClient.setQueryData(["example", "session"], null);',
+});
+
 test("product lint preserves tooling, compiler directives, local timer-shaped APIs and guarded cache writes", () => {
-  const result = lintAppSnippets({
-    "mobile/scripts/android.ts": 'export { setTimeout as backoff } from "node:timers/promises";',
-    "server/scripts/cli.mjs": '#!/usr/bin/env node\nconsole.log("running");',
-    "desktop/src/main.mjs": "/** @param {URL} url */\nexport const location = (url) => url.href;",
-    "desktop/src/preload.cjs": '/** @type {string} */\nexports.name = "example";',
-    "web/src/env.d.ts": '/// <reference types="vite/client" />',
-    "web/src/abort.ts": "export const deadline = AbortSignal.timeout(500);",
-    "web/src/shadow.ts": "export const start = (setTimeout: () => void) => setTimeout();",
-    "web/src/owner.ts":
-      "export const start = (clock: { setInterval(): void }) => clock.setInterval();",
-    "web/src/string.ts": 'export const literal = "/* oxlint-disable */";',
-    "mobile/src/form.tsx":
-      'import { ScrollView } from "react-native";\nexport const Form = () => <ScrollView contentInsetAdjustmentBehavior="automatic" />;',
-    "mobile/src/app/sheets.tsx":
-      'export const options = (sheet: (title: string) => object) => ({ ...sheet("New list"), presentation: undefined });',
-    "mobile/src/ui/quick-add.tsx":
-      'import { KeyboardScreen } from "@quintal/ui/mobile";\nexport const QuickAdd = () => <KeyboardScreen>{null}</KeyboardScreen>;',
-    "client/src/features/account/rename.ts":
-      'import { settleCachedQuery, type CachedChange } from "@quintal/api/client";\nimport type { QueryClient } from "@tanstack/react-query";\nexport const renamed = (queryClient: QueryClient, change: CachedChange<string>, name: string) => settleCachedQuery(queryClient, ["example", "session"], change, name);',
-    "client/src/features/account/rename.spec.ts":
-      'import { QueryClient } from "@tanstack/react-query";\nnew QueryClient().setQueryData(["example", "session"], null);',
-    "i18n/src/numbers.ts":
-      'export const amount = (value: number) => new Intl.NumberFormat("en").format(value).replace("-", "−");',
-    "server/src/features/occurrences.pure.ts":
-      'export const hour = (instant: Date) => new Intl.DateTimeFormat("en", { hour: "numeric" }).formatToParts(instant);',
-    "web/src/features/notes/rename.tsx":
-      'import { useForm } from "@tanstack/react-form";\nexport const Rename = () => { const form = useForm({ defaultValues: { name: "" } }); return <form onSubmit={() => void form.handleSubmit()} />; };',
-    "web/src/features/notes/rename.spec.tsx": "export const Plain = () => <form />;",
-    "client/src/features/account/testing.ts":
-      'import type { QueryClient } from "@tanstack/react-query";\nexport const signedIn = (queryClient: QueryClient) => queryClient.setQueryData(["example", "session"], null);',
-  });
-  expect(result.status, result.stdout).toBe(0);
+  const result = preserved();
+  expect(result.stdout).toBe("");
 });
 
 const routerPush = {
@@ -145,9 +149,15 @@ const routerNavigate = {
     'import { router } from "expo-router";\nexport const open = () => router.push("/lists");',
 };
 
+const pushed = lint.apps(routerPush);
+const pushedInPackage = lint.packages({
+  "src/mobile/sign-in.tsx":
+    'import { router } from "expo-router";\nexport const open = () => router.push("/forgot-password");',
+});
+const navigated = lint.apps(routerNavigate);
+
 test("phone screens move with router.navigate, never router.push", () => {
-  const rejectedResult = lintAppSnippets(routerPush);
-  expect(rejectedResult.status, rejectedResult.stdout).toBe(1);
+  const rejectedResult = pushed();
   for (const path of Object.keys(routerPush)) {
     expect(rejectedResult.stdout).toMatch(
       new RegExp(
@@ -155,24 +165,27 @@ test("phone screens move with router.navigate, never router.push", () => {
       ),
     );
   }
-  const packageResult = lintPackageSnippets({
-    "src/mobile/sign-in.tsx":
-      'import { router } from "expo-router";\nexport const open = () => router.push("/forgot-password");',
-  });
-  expect(packageResult.stdout).toContain("product-rules(router-navigate)");
+  expect(pushedInPackage().stdout).toContain("product-rules(router-navigate)");
 
-  const acceptedResult = lintAppSnippets(routerNavigate);
-  expect(acceptedResult.status, acceptedResult.stdout).toBe(0);
+  const acceptedResult = navigated();
+  expect(acceptedResult.stdout).toBe("");
+});
+
+const nestedScroll = lint.apps({
+  "mobile/src/features/reports/screen.tsx":
+    'import { ScrollView, View } from "react-native";\nexport const Reports = () => <View className="flex-1 bg-background"><ScrollView className="flex-1" contentInsetAdjustmentBehavior="automatic" /></View>;',
+  "mobile/src/features/today/screen.tsx":
+    'import { FlatList, View } from "react-native";\nexport const Today = ({ ready }: { ready: boolean }) => <View className="flex-1">{ready ? <FlatList data={[]} renderItem={() => null} contentInsetAdjustmentBehavior="automatic" /> : null}</View>;',
+});
+const rootScroll = lint.apps({
+  "mobile/src/features/reports/screen.tsx":
+    'import { ScrollView } from "react-native";\nexport const Reports = () => <><ScrollView className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic" /></>;',
+  "mobile/src/features/lists/tags.tsx":
+    'import { ScrollView, View } from "react-native";\nexport const Tags = () => <View><ScrollView horizontal contentInsetAdjustmentBehavior="automatic" /></View>;',
 });
 
 test("phone screens keep their scroll view directly under the screen", () => {
-  const rejectedResult = lintAppSnippets({
-    "mobile/src/features/reports/screen.tsx":
-      'import { ScrollView, View } from "react-native";\nexport const Reports = () => <View className="flex-1 bg-background"><ScrollView className="flex-1" contentInsetAdjustmentBehavior="automatic" /></View>;',
-    "mobile/src/features/today/screen.tsx":
-      'import { FlatList, View } from "react-native";\nexport const Today = ({ ready }: { ready: boolean }) => <View className="flex-1">{ready ? <FlatList data={[]} renderItem={() => null} contentInsetAdjustmentBehavior="automatic" /> : null}</View>;',
-  });
-  expect(rejectedResult.status, rejectedResult.stdout).toBe(1);
+  const rejectedResult = nestedScroll();
   for (const path of ["reports", "today"]) {
     expect(rejectedResult.stdout).toMatch(
       new RegExp(
@@ -181,32 +194,29 @@ test("phone screens keep their scroll view directly under the screen", () => {
     );
   }
 
-  const acceptedResult = lintAppSnippets({
-    "mobile/src/features/reports/screen.tsx":
-      'import { ScrollView } from "react-native";\nexport const Reports = () => <><ScrollView className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic" /></>;',
-    "mobile/src/features/lists/tags.tsx":
-      'import { ScrollView, View } from "react-native";\nexport const Tags = () => <View><ScrollView horizontal contentInsetAdjustmentBehavior="automatic" /></View>;',
-  });
-  expect(acceptedResult.status, acceptedResult.stdout).toBe(0);
+  const acceptedResult = rootScroll();
+  expect(acceptedResult.stdout).toBe("");
+});
+
+const switchInRow = lint.packages({
+  "src/mobile/switch-row.tsx":
+    'import { Switch as Toggle, Text, View } from "react-native";\nexport const Row = () => <View className="min-h-12 flex-row items-center"><Text>Alerts</Text><Toggle value /></View>;',
+  "src/mobile/lone-switch.tsx":
+    'import { Switch, View } from "react-native";\nexport const Row = () => <View className="min-h-12 flex-row items-center"><Switch value /></View>;',
+});
+const switchInOwnView = lint.packages({
+  "src/mobile/switch-row.tsx":
+    'import { Switch, Text, View } from "react-native";\nexport const Row = () => <View className="flex-row items-center"><Text>Alerts</Text><View><Switch value /></View></View>;',
 });
 
 test("phone switches sit centered in their row", () => {
-  const rejectedResult = lintPackageSnippets({
-    "src/mobile/switch-row.tsx":
-      'import { Switch as Toggle, Text, View } from "react-native";\nexport const Row = () => <View className="min-h-12 flex-row items-center"><Text>Alerts</Text><Toggle value /></View>;',
-    "src/mobile/lone-switch.tsx":
-      'import { Switch, View } from "react-native";\nexport const Row = () => <View className="min-h-12 flex-row items-center"><Switch value /></View>;',
-  });
-  expect(rejectedResult.status, rejectedResult.stdout).toBe(1);
+  const rejectedResult = switchInRow();
   for (const path of ["switch-row", "lone-switch"]) {
     expect(rejectedResult.stdout).toMatch(
       new RegExp(`${path}\\.tsx:\\d+:\\d+: .*View of its own.*product-rules\\(switch-alignment\\)`),
     );
   }
 
-  const acceptedResult = lintPackageSnippets({
-    "src/mobile/switch-row.tsx":
-      'import { Switch, Text, View } from "react-native";\nexport const Row = () => <View className="flex-row items-center"><Text>Alerts</Text><View><Switch value /></View></View>;',
-  });
-  expect(acceptedResult.status, acceptedResult.stdout).toBe(0);
+  const acceptedResult = switchInOwnView();
+  expect(acceptedResult.stdout).toBe("");
 });
