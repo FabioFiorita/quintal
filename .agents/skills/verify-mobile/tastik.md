@@ -9,7 +9,10 @@ prompts the local integrations recorded.
 Development builds start subscribed with the sample lists in
 `apps/tastik/mobile/src/development.ts`. The Developer section in Account switches:
 
-- **Subscription → Subscribed**: the state the app starts in.
+- **Subscription → Free week, Yearly, Monthly**: an App Store subscription in the
+  yearly plan's free week (ending in 7 days), or on the yearly or monthly plan. Account
+  shows the plan, the day it renews or the free week ends, and Manage subscription.
+- **Subscription → No end date**: the state the app starts in, like an old Pro purchase.
 - **Subscription → Lapsed**: keeps the lists and ends the subscription. Lists says "Your
   lists are read-only until you subscribe." with Subscribe, which opens the paywall.
   Adding or checking off an item opens the paywall instead of saving, while sorting and

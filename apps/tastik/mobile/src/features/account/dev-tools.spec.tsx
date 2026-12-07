@@ -17,7 +17,7 @@ afterEach(() => {
 describe("the Developer section in a development build", () => {
   const { show } = useTestScreen();
 
-  test("Lapsed keeps the lists and makes them read-only, and Subscribed brings changes back", async () => {
+  test("Lapsed keeps the lists and makes them read-only, and No end date brings changes back", async () => {
     const { client } = await show(
       <>
         <AccountRoute />
@@ -26,7 +26,7 @@ describe("the Developer section in a development build", () => {
       { devTools: true, lists: [packing] },
     );
     await expect.element(page.getByRole("heading", { name: "Developer" })).toBeVisible();
-    await expect.element(state("Subscribed")).toHaveAttribute("aria-selected", "true");
+    await expect.element(state("No end date")).toHaveAttribute("aria-selected", "true");
     await expect.element(readOnly()).not.toBeInTheDocument();
 
     await state("Lapsed").click();
@@ -35,8 +35,8 @@ describe("the Developer section in a development build", () => {
     await expect.element(page.getByRole("button", { name: "Open Packing" })).toBeVisible();
     expect((await client.subscription()).active).toBe(false);
 
-    await state("Subscribed").click();
-    await expect.element(state("Subscribed")).toHaveAttribute("aria-selected", "true");
+    await state("No end date").click();
+    await expect.element(state("No end date")).toHaveAttribute("aria-selected", "true");
     await expect.element(readOnly()).not.toBeInTheDocument();
     expect((await client.subscription()).active).toBe(true);
   });

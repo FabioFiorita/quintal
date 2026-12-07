@@ -1,8 +1,10 @@
 import { Linking } from "react-native";
+import { subscriptionSummary, type SubscriptionWords } from "../client/summary.ts";
 import type { Subscription, SubscriptionManagement } from "../contracts/schemas.ts";
-import { subscriptionStatusLine, type SubscriptionStatusWords } from "./status-line.ts";
 
-export interface ManageSubscriptionWords extends SubscriptionStatusWords {
+export interface ManageSubscriptionWords extends SubscriptionWords {
+  section: string;
+  subscribe: string;
   manage: string;
   cancelsWeb: string;
   keepsRenewing: string;
@@ -21,9 +23,8 @@ export function manageSubscription({
 }) {
   const url = management?.url ?? null;
   return {
-    active: subscription?.active,
-    status: subscriptionStatusLine({ subscription, management, words, writeDate }),
-    label: words.manage,
+    ...subscriptionSummary({ subscription, management, words, writeDate }),
+    words,
     open: url ? () => void Linking.openURL(url) : undefined,
     renewal: management?.renews
       ? management.store === "web"
@@ -33,3 +34,5 @@ export function manageSubscription({
     offerBeforeDeleting: management?.renews === true && management.store !== "web" && url !== null,
   };
 }
+
+export type ManagedSubscription = ReturnType<typeof manageSubscription>;

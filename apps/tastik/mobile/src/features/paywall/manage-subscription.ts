@@ -9,7 +9,11 @@ export function useManageSubscription() {
     subscription: useSubscription().data,
     management: useSubscriptionManagement().data,
     words: {
+      section: t("account.subscription"),
+      subscribe: t("paywall.subscribe"),
+      plans: { yearly: t("subscription.yearly"), monthly: t("subscription.monthly") },
       renews: (date) => t("subscription.renews", { date }),
+      trialEnds: (date) => t("subscription.trialEnds", { date }),
       ends: (date) => t("subscription.ends", { date }),
       forGood: t("subscription.forGood"),
       none: t("account.notSubscribed"),
