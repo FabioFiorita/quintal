@@ -46,7 +46,7 @@ import { LanguageProvider } from "../ui/index.ts";
 
 function DecidedEntry({ children }: { children: ReactNode }) {
   const session = useSession();
-  if (session.isPending) return null;
+  if (session.isPending) return session.fetchStatus === "paused" ? children : null;
   return (
     <EntryGate
       account={session.data?.account.id}

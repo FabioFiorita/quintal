@@ -44,7 +44,7 @@ type LocalClient = ReturnType<typeof createLocalTastikClient>;
 
 function DecidedEntry({ children }: { children: ReactNode }) {
   const session = useSession();
-  if (session.isPending) return null;
+  if (session.isPending) return session.fetchStatus === "paused" ? children : null;
   return (
     <EntryGate
       signedIn={session.data != null}
