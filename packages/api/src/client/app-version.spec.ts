@@ -48,6 +48,7 @@ test("after the server asks for an update, holds every request so nothing fails 
   );
   expect(gate.updateRequired()).toBe(true);
   expect(heard).toHaveBeenCalledOnce();
+  await expect(gate.whenRequired).resolves.toBeUndefined();
 
   expect(await settles(request("https://server.test/api/lists"))).toBe(false);
   expect(server.sent).toHaveLength(1);

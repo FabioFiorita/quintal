@@ -12,6 +12,7 @@ export function features() {
         return [
           locale,
           {
+            updateRequired: { title: t("update.title"), update: t("update.appStore") },
             signIn: {
               title: t("signIn.title"),
               submit: t("signIn.submit"),

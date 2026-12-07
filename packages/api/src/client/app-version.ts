@@ -5,6 +5,7 @@ export interface AppVersionGate {
   readonly fetch: typeof fetch;
   readonly subscribe: (listener: () => void) => () => void;
   readonly updateRequired: () => boolean;
+  readonly whenRequired: Promise<void>;
 }
 
 async function asksForUpdate(response: Response) {
@@ -29,6 +30,8 @@ export function appVersionGate(
 ): AppVersionGate {
   let required = false;
   const listeners = new Set<() => void>();
+  let settleRequired = () => undefined as void;
+  const whenRequired = new Promise<void>((resolve) => (settleRequired = resolve));
   return {
     fetch: async (input, init) => {
       if (required) return heldUntilUpdated(init?.signal);
@@ -38,6 +41,7 @@ export function appVersionGate(
       if (!(await asksForUpdate(response))) return response;
       if (!required) {
         required = true;
+        settleRequired();
         for (const listener of listeners) listener();
       }
       return heldUntilUpdated(init?.signal);
@@ -47,6 +51,7 @@ export function appVersionGate(
       return () => listeners.delete(listener);
     },
     updateRequired: () => required,
+    whenRequired,
   };
 }
 
@@ -54,6 +59,7 @@ const neverRequired: AppVersionGate = {
   fetch: (input, init) => fetch(input, init),
   subscribe: () => () => undefined,
   updateRequired: () => false,
+  whenRequired: new Promise<void>(() => undefined),
 };
 
 export function useUpdateRequired(gate: AppVersionGate = neverRequired) {
