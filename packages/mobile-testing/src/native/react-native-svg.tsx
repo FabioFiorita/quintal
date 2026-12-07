@@ -7,8 +7,8 @@ export default function Svg({
   return <svg {...props}>{children}</svg>;
 }
 
-export function G(props: SVGProps<SVGGElement>) {
-  return <g {...props} />;
+export function G({ matrix, ...props }: SVGProps<SVGGElement> & { matrix?: number[] }) {
+  return <g transform={matrix ? `matrix(${matrix.join(" ")})` : undefined} {...props} />;
 }
 
 export function Circle(props: SVGProps<SVGCircleElement>) {

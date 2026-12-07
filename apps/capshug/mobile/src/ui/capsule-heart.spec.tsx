@@ -9,7 +9,7 @@ import { CapsuleHeart } from "./capsule-heart.tsx";
 
 const capsules = () => [...document.querySelectorAll("g")];
 const poses = () => capsules().map((capsule) => capsule.getAttribute("transform"));
-const together = ["translate(0 0) rotate(0 290 215)", "translate(0 0) rotate(0 290 215)"];
+const together = ["matrix(1 0 0 1 0 0)", "matrix(1 0 0 1 0 0)"];
 
 describe("the capsule-heart on Capshug's welcome", () => {
   const { render } = useScreenRoot();

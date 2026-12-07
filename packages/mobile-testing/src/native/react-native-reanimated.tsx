@@ -49,7 +49,13 @@ export function useSharedValue<Value>(initial: Value) {
 }
 
 export function useAnimatedProps<Props>(props: () => Props) {
-  return props();
+  const values = props();
+  if (typeof (values as { transform?: unknown }).transform === "string") {
+    throw new Error(
+      "Reanimated on the phone refuses a text transform in animated props; animate the native matrix instead.",
+    );
+  }
+  return values;
 }
 
 const identity = (value: number) => value;

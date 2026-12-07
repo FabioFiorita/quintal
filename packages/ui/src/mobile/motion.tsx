@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { View } from "react-native";
 import Animated, {
   Easing,
@@ -8,11 +8,12 @@ import Animated, {
   withDelay,
   withTiming,
 } from "react-native-reanimated";
-import Svg, { G, Line } from "react-native-svg";
+import Svg, { G, Line, type GProps } from "react-native-svg";
 import { useOnOpening } from "../ui/hooks/use-on-opening.ts";
 
 const AnimatedLine = Animated.createAnimatedComponent(Line);
-const AnimatedGroup = Animated.createAnimatedComponent(G);
+type NativeGroupProps = GProps & { matrix?: number[] };
+const AnimatedGroup = Animated.createAnimatedComponent(G as ComponentType<NativeGroupProps>);
 
 export function useReducedMotion(): boolean {
   return useSystemReducedMotion();
@@ -69,6 +70,21 @@ export function DrawnStroke({
   );
 }
 
+function swungOut(shift: number, degrees: number, centreX: number, centreY: number) {
+  "worklet";
+  const angle = (degrees * Math.PI) / 180;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return [
+    cos,
+    sin,
+    -sin,
+    cos,
+    centreX - cos * centreX + sin * centreY + shift,
+    centreY - sin * centreX - cos * centreY,
+  ];
+}
+
 export interface HugProps {
   left: ReactNode;
   right: ReactNode;
@@ -81,14 +97,15 @@ export interface HugProps {
 export function Hug({ left, right, width, height, viewBox, delay = 0 }: HugProps) {
   const progress = useProgress(delay, 700, Easing.out(Easing.back(1.6)));
   const apart = viewBox.width * 0.16;
-  const centre = `${viewBox.width / 2} ${viewBox.height / 2}`;
+  const centreX = viewBox.width / 2;
+  const centreY = viewBox.height / 2;
   const leftProps = useAnimatedProps(() => {
     const away = 1 - progress.get();
-    return { transform: `translate(${-apart * away} 0) rotate(${-14 * away} ${centre})` };
+    return { matrix: swungOut(-apart * away, -14 * away, centreX, centreY) };
   });
   const rightProps = useAnimatedProps(() => {
     const away = 1 - progress.get();
-    return { transform: `translate(${apart * away} 0) rotate(${14 * away} ${centre})` };
+    return { matrix: swungOut(apart * away, 14 * away, centreX, centreY) };
   });
   return (
     <View aria-hidden>
