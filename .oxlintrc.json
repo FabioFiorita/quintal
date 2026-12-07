@@ -96,6 +96,13 @@
       }
     },
     {
+      "files": ["apps/*/mobile/src/**/*.{ts,tsx}", "packages/*/src/mobile/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}", "packages/ui/src/mobile/wide-screen.ts"],
+      "rules": {
+        "product-rules/window-size": "error"
+      }
+    },
+    {
       "files": ["apps/*/web/src/**/*.tsx", "packages/*/src/web/**/*.tsx"],
       "excludeFiles": [
         "**/*.spec.tsx",

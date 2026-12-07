@@ -1,0 +1,63 @@
+import { routerReplacements } from "@quintal/mobile-testing/expo-router";
+import { describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { FirstList, useTestScreen } from "../../testing/screen.tsx";
+import { ListDetailScreen } from "../list/screen.tsx";
+import { ListsBeside } from "./beside.tsx";
+
+function OpenList() {
+  return (
+    <FirstList
+      screen={(listId) => (
+        <ListsBeside openListId={listId}>
+          <ListDetailScreen listId={listId} />
+        </ListsBeside>
+      )}
+    />
+  );
+}
+
+const lists = [
+  { name: "Groceries", kind: "simple" as const, items: [{ name: "Lemons" }] },
+  { name: "Lisbon trip", kind: "simple" as const, items: [{ name: "Passport" }] },
+];
+
+describe("an open list on a wide screen", () => {
+  const { show } = useTestScreen();
+
+  test("shows the lists beside it, and choosing another opens that one in its place", async () => {
+    await page.viewport(1280, 800);
+    const ids = { trip: "" };
+    await show(<OpenList />, {
+      lists,
+      before: async (local) => {
+        const all = await local.listLists();
+        ids.trip = all.find((list) => list.name === "Lisbon trip")?.id ?? "";
+      },
+    });
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Open Groceries" }))
+      .toHaveAttribute("aria-selected", "true");
+    await page.getByRole("button", { name: "Open Lisbon trip" }).click();
+    expect(routerReplacements()).toEqual([`/lists/${ids.trip}`]);
+  });
+
+  test("keeps the phone layout on a phone, on a large phone turned sideways and in narrow split-screen", async () => {
+    await page.viewport(1280, 800);
+    await show(<OpenList />, { lists });
+    await expect.element(page.getByRole("button", { name: "Open Lisbon trip" })).toBeVisible();
+
+    await page.viewport(600, 800);
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Open Lisbon trip" }))
+      .not.toBeInTheDocument();
+
+    await page.viewport(932, 430);
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Open Lisbon trip" }))
+      .not.toBeInTheDocument();
+  });
+});
