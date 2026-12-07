@@ -91,6 +91,19 @@ interface LayoutEvent {
   nativeEvent: { layout: { x: number; y: number; width: number; height: number } };
 }
 
+export interface NativeScroll {
+  contentOffset: { x: number; y: number };
+  contentSize: { width: number; height: number };
+  layoutMeasurement: { width: number; height: number };
+  contentInset: { top: number; left: number; bottom: number; right: number };
+}
+
+const nativeScroll = "native-scroll";
+
+export function reportScroll(scrollView: Element, nativeEvent: NativeScroll) {
+  scrollView.dispatchEvent(new CustomEvent(nativeScroll, { detail: nativeEvent }));
+}
+
 export function ScrollView({
   ref,
   children,
@@ -98,6 +111,7 @@ export function ScrollView({
   scrollToOverflowEnabled = false,
   onLayout,
   onContentSizeChange,
+  onScroll,
 }: {
   ref?: Ref<HTMLDivElement>;
   children?: ReactNode;
@@ -105,6 +119,8 @@ export function ScrollView({
   scrollToOverflowEnabled?: boolean;
   onLayout?: (event: LayoutEvent) => void;
   onContentSizeChange?: (width: number, height: number) => void;
+  onScroll?: (event: { nativeEvent: NativeScroll }) => void;
+  scrollEventThrottle?: number;
 }) {
   const scroller = (node: HTMLDivElement | null) => {
     if (node !== null) Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
@@ -121,7 +137,10 @@ export function ScrollView({
     });
     sizes.observe(node);
     for (const child of node.children) sizes.observe(child);
+    const scrolled = (event: Event) => onScroll?.({ nativeEvent: (event as CustomEvent).detail });
+    node.addEventListener(nativeScroll, scrolled);
     return () => {
+      node.removeEventListener(nativeScroll, scrolled);
       sizes.disconnect();
       if (typeof release === "function") release();
     };
@@ -338,9 +357,26 @@ export function setPlatform(
   Platform.isPad = os === "ios" && pad;
 }
 
+type KeyboardEventName = "keyboardWillShow" | "keyboardWillHide";
+
+const keyboardListeners = new Map<KeyboardEventName, Set<() => void>>();
+
 export const Keyboard = {
   dismiss: () => {},
+  addListener: (event: KeyboardEventName, listener: () => void) => {
+    const listeners = keyboardListeners.get(event) ?? new Set();
+    keyboardListeners.set(event, listeners.add(listener));
+    return { remove: () => listeners.delete(listener) };
+  },
 };
+
+export function keyboardListened(event: KeyboardEventName) {
+  return (keyboardListeners.get(event)?.size ?? 0) > 0;
+}
+
+export function emitKeyboard(event: KeyboardEventName) {
+  for (const listener of keyboardListeners.get(event) ?? []) listener();
+}
 
 export const AccessibilityInfo = {
   isReduceMotionEnabled: async () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
