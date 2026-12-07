@@ -107,13 +107,19 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
       .toBeVisible();
   });
 
-  test("the desktop app shows the ways the account has and offers only a password", async () => {
-    open(security, { desktop: true, before: signsInWith(["google"]) });
-    const ways = page.getByRole("region", { name: "Ways to sign in" });
-    await expect.element(ways.getByText("Google")).toBeVisible();
-    await expect.element(button("Add a password")).toBeVisible();
-    expect(ways.getByText("Apple").elements()).toHaveLength(0);
-  });
+  test.each([
+    ["without", undefined],
+    ["with", { start: () => new Promise<never>(() => undefined), cancel: () => undefined }],
+  ] as const)(
+    "the Mac app %s browser sign-in shows the ways the account has and offers only a password",
+    async (_with, signInInBrowser) => {
+      open(security, { desktop: true, signInInBrowser, before: signsInWith(["google"]) });
+      const ways = page.getByRole("region", { name: "Ways to sign in" });
+      await expect.element(ways.getByText("Google")).toBeVisible();
+      await expect.element(button("Add a password")).toBeVisible();
+      expect(ways.getByText("Apple").elements()).toHaveLength(0);
+    },
+  );
 
   test("speaks Brazilian Portuguese", async () => {
     open(security, { locale: "pt-BR", before: signsInWith(["apple"]) });

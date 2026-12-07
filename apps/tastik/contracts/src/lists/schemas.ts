@@ -71,7 +71,7 @@ export const limits = {
   storageBytes: 5_000_000_000,
   trialStorageBytes: 500_000_000,
   aiRequestsPerMonth: 50,
-  smartAddNoteLength: 1_000,
+  smartAddNoteLength: 4_000,
   smartAddItems: 50,
   descriptionLength: 500,
   describedItems: { min: 4, max: 12 },
@@ -463,6 +463,12 @@ export const smartAddResultSchema = z.object({
   fallback: z
     .boolean()
     .describe("The model couldn't read the note, so the note became one item as written."),
+  cut: z
+    .boolean()
+    .default(false)
+    .describe(
+      "The note held more items than Smart Add adds at once, so only the first ones were added.",
+    ),
 });
 
 export const describeListSchema = z.object({
@@ -529,7 +535,7 @@ const smartAddDraftSchema = itemDraftSchema.extend({
 });
 
 export const smartAddAnswerSchema = z.object({
-  items: z.array(smartAddDraftSchema).min(1).max(limits.smartAddItems),
+  items: z.array(smartAddDraftSchema).min(1),
 });
 
 export const describedListAnswerSchema = z.object({
@@ -590,6 +596,13 @@ export function itemFromDraft(
   tagIdNamed: TagIdNamed = () => undefined,
 ): NewItem {
   return { ...kindFromDraft(listKind, draft), ...detailsFromDraft(draft, tagIdNamed) };
+}
+
+export function firstSmartAddDrafts(drafts: readonly SmartAddDraft[]) {
+  return {
+    drafts: drafts.slice(0, limits.smartAddItems),
+    cut: drafts.length > limits.smartAddItems,
+  };
 }
 
 export function noteAsItem(listKind: ListKind, note: string): NewItem {

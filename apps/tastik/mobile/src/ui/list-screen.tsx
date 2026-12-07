@@ -1,13 +1,16 @@
 import type { ReactElement, ReactNode } from "react";
-import { Icon, KeyboardScreen, readableWidth } from "@quintal/ui/mobile";
+import { Icon, KeyboardScreen, readableWidth, usePullToRefresh } from "@quintal/ui/mobile";
 import { FlatList, Pressable, View } from "react-native";
 import ReorderableList, { useReorderableDrag } from "react-native-reorderable-list";
+
+const dragDelay = 150;
 
 export function ListScreen<Entry>({
   entries,
   keyOf,
   render,
   onReorder,
+  onRefresh,
   header,
   footer,
   empty,
@@ -16,12 +19,14 @@ export function ListScreen<Entry>({
   keyOf: (entry: Entry) => string;
   render: (entry: Entry, index: number) => ReactElement;
   onReorder?: (from: number, to: number) => void;
+  onRefresh?: () => Promise<unknown>;
   header?: ReactNode;
   footer?: ReactNode;
   empty?: ReactNode;
 }) {
   const listHeader = header ? <View className="gap-4 pb-3">{header}</View> : undefined;
   const listEmpty = empty ? <View>{empty}</View> : undefined;
+  const refreshControl = usePullToRefresh(onRefresh);
   return (
     <KeyboardScreen>
       {onReorder ? (
@@ -29,6 +34,7 @@ export function ListScreen<Entry>({
           data={[...entries]}
           keyExtractor={keyOf}
           onReorder={({ from, to }) => onReorder(from, to)}
+          panActivateAfterLongPress={dragDelay + 20}
           renderItem={({ item, index }) => (
             <View
               className={`border-x border-border bg-card ${index === 0 ? "rounded-tl-2xl rounded-tr-2xl border-t" : ""} ${index === entries.length - 1 ? "rounded-br-2xl rounded-bl-2xl border-b" : ""} overflow-hidden`}
@@ -44,6 +50,7 @@ export function ListScreen<Entry>({
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
+          refreshControl={refreshControl}
           className="flex-1"
         />
       ) : (
@@ -58,6 +65,7 @@ export function ListScreen<Entry>({
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
+          refreshControl={refreshControl}
           className="flex-1"
         />
       )}
@@ -76,7 +84,7 @@ export function DragHandle({ label }: { label: string }) {
       accessibilityLabel={label}
       hitSlop={6}
       onLongPress={drag}
-      delayLongPress={150}
+      delayLongPress={dragDelay}
       className="size-11 items-center justify-center"
     >
       <Icon name="grip" size={20} tone="quiet" />

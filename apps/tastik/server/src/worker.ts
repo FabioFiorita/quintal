@@ -15,6 +15,7 @@ import {
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import {
   resendAccountEmails,
+  tastikDesktopSignIn,
   tastikEmail,
   tastikEmailConfirmed,
   tastikTrialEnding,
@@ -73,6 +74,7 @@ export default {
       emailConfirmedPage: tastikEmailConfirmed,
       deleteAccountData: deleteAccountData(lists, revenueCat),
       socialSignIn: socialSignInFromEnv(env),
+      desktopSignIn: tastikDesktopSignIn,
     });
     return app.fetch(request, {
       auth,

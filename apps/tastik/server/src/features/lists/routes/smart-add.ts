@@ -1,4 +1,10 @@
-import { itemFromDraft, noteAsItem, smartAddResultSchema, smartAddSchema } from "@tastik/contracts";
+import {
+  firstSmartAddDrafts,
+  itemFromDraft,
+  noteAsItem,
+  smartAddResultSchema,
+  smartAddSchema,
+} from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { aiFailedCode } from "@quintal/ai/contracts";
@@ -49,12 +55,13 @@ export const smartAddRoute = listRoutes().openapi(route, async (context) => {
     if (error instanceof AiError && error.code === aiFailedCode) return undefined;
     throw error;
   });
+  const first = answer ? firstSmartAddDrafts(answer.items) : undefined;
   const items = await addItems(
     lists,
     listId,
-    answer
-      ? answer.items.map((draft) => itemFromDraft(list.kind, draft, tagIdNamed(tags)))
+    first
+      ? first.drafts.map((draft) => itemFromDraft(list.kind, draft, tagIdNamed(tags)))
       : [noteAsItem(list.kind, note)],
   );
-  return context.json({ items, fallback: answer === undefined }, 201);
+  return context.json({ items, fallback: first === undefined, cut: first?.cut ?? false }, 201);
 });

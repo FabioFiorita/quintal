@@ -10234,7 +10234,7 @@
                   "note": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 1000,
+                    "maxLength": 4000,
                     "description": "What the person typed or pasted, such as \"milk, a dozen eggs, 2 coffee 8.90\"."
                   }
                 },
@@ -10543,6 +10543,11 @@
                     "fallback": {
                       "type": "boolean",
                       "description": "The model couldn't read the note, so the note became one item as written."
+                    },
+                    "cut": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "The note held more items than Smart Add adds at once, so only the first ones were added."
                     }
                   },
                   "required": ["items", "fallback"]

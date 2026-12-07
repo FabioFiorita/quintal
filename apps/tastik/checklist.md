@@ -26,17 +26,19 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: One tap creates or opens the account. Hide-my-email addresses work. Desktop signs in through the browser.
 - Surfaces: web, ios, desktop, server
 - Check: server: a stubbed Apple ID token creates a session and `GET /api/auth/get-session` returns the account; a second sign-in returns the same account.
-  - phone and web: the Apple button signs in with the local adapter on the phone, and starts Apple's page on the web (`sign-in/screen.spec.tsx` in each app). The desktop app shows no provider buttons until it can sign in through the browser.
+  - phone and web: the Apple button signs in with the local adapter on the phone, and starts Apple's page on the web (`sign-in/screen.spec.tsx` in each app).
+  - desktop: the Mac app opens the sign-in in the person's own browser and waits with Cancel; the browser's last page hands back `tastik://sign-in`, and the app trades its one-time code for a session. `packages/auth/src/server/desktop-sign-in.spec.ts`: the round trip with Apple and Google, the browser's own Tastik session and other devices' sessions untouched, a code useless without the app's verifier, used once, dead after a minute. `desktop/testing/sign-in.spec.ts`: a link the app didn't start, a stray state, a replay, a late link, Cancel and trying again. verify-desktop `start --server` walks it with agent-browser as the browser (`verify-desktop/tastik.md`).
   - iOS simulator: the native button signs in with the local adapter.
-  - Integration: a real Apple ID on the web and on an iOS preview → the paywall or the lists open.
+  - Integration: a real Apple ID on the web, on an iOS preview and in the signed Mac app → the paywall or the lists open.
 
 ### ACC-2 Sign in with Google
 
-- Does: One tap creates or opens the account with a Google account.
+- Does: One tap creates or opens the account with a Google account. Desktop signs in through the browser.
 - Surfaces: web, ios, desktop, server
 - Check: server: a stubbed Google ID token creates a session, and a second sign-in returns the same account; the iPhone app's own Google client ID is accepted.
   - phone and web: the Google button signs in with the local adapter on the phone, and starts Google's page on the web.
-  - Integration: a real Google account on the web and on an iOS preview → the paywall or the lists open.
+  - desktop: as ACC-1, through the person's own browser.
+  - Integration: a real Google account on the web, on an iOS preview and in the signed Mac app → the paywall or the lists open.
 
 ### ACC-3 Sign up and sign in with email and password
 
@@ -538,6 +540,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: Shared lists refresh on focus and with pull to refresh.
 - Surfaces: web, ios, desktop
 - Check: B adds an item → A switches back to the tab → the item is there.
+  - phone: pull down on Your lists or an open list → lists and items added elsewhere appear; when the pull fails or there's no connection, the rows on screen stay (`lists/screen.spec.tsx`, `list/screen.spec.tsx`), through `usePullToRefresh` in `@quintal/ui/mobile`.
 
 ### SHR-12 "Shared with Me" and "Shared by Me"
 

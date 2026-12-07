@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/sign-in.mjs", "testing/sign-in.spec.ts"],
+  "exclude": [],
+  "files": ["../server/.wrangler/worker.d.ts"]
+}

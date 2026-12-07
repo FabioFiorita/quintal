@@ -51,7 +51,8 @@ export function SignInMethods() {
   const { t } = useLanguage();
   const email = useSession().data?.account.email ?? "";
   const methods = useSignInMethods().data;
-  const { leave, signInProviders } = useRouteContext({ from: "__root__" });
+  const { leave, signInProviders, signInInBrowser } = useRouteContext({ from: "__root__" });
+  const addable = signInInBrowser ? [] : signInProviders;
   const returned = useSearch({ strict: false });
   const link = useAddSignInMethodLink();
   const [starting, setStarting] = useState<SocialProvider>();
@@ -82,7 +83,7 @@ export function SignInMethods() {
     <SettingsSection title={t("signInMethods.title")}>
       {socialProviders.map((provider) => {
         const added = methods.includes(provider);
-        if (!added && !signInProviders.includes(provider)) return null;
+        if (!added && !addable.includes(provider)) return null;
         const problem = added ? undefined : problemFor(provider);
         let description: ReactNode;
         if (added) description = t("signInMethods.added");

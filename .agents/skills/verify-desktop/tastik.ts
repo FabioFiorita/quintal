@@ -17,7 +17,8 @@ export const tastik: DesktopApp = {
   packageCommand: "pnpm --filter @tastik/desktop package",
   features: new URL("../../../apps/tastik/web/features.ts", import.meta.url),
   ensureElectron,
-  build: (directory) => buildDesktop(directory, "local"),
+  build: (directory, server) => buildDesktop(directory, server ?? "local"),
+  server: new URL("./tastik-server.ts", import.meta.url),
   sandboxMode,
   handOverLink,
   commands: (browser, readRun) => {

@@ -1,4 +1,6 @@
+import { once } from "node:events";
 import { access, readFile, writeFile } from "node:fs/promises";
+import { createServer } from "node:net";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BrowserDriver, type ReadRun } from "./browser.ts";
@@ -16,8 +18,10 @@ export interface DesktopApp {
   /** The features.ts of the web app inside the window; see `featuresCommand`. */
   readonly features: URL;
   ensureElectron(): Promise<void>;
-  /** Builds a development bundle with the local integrations into the folder. */
-  build(directory: string): Promise<void>;
+  /** Builds a development bundle with the local integrations into the folder, talking to `server` when given. */
+  build(directory: string, server?: `http://127.0.0.1:${number}`): Promise<void>;
+  /** A script that takes --port, serves the product's test server there, and runs the command after `--`. */
+  readonly server?: URL;
   sandboxMode(app: string): Promise<{ mode: "sandboxed" | "unsandboxed" }>;
   /** Launches the app a second time with a link, the way the operating system hands one over. */
   handOverLink(app: string, options: { profile: string; link: string }): Promise<void>;
@@ -34,11 +38,22 @@ function profileOf(directory: string) {
   return join(dirname(directory), "profiles", basename(directory));
 }
 
+async function freePort() {
+  const listener = createServer().listen(0, "127.0.0.1");
+  await once(listener, "listening");
+  const address = listener.address();
+  listener.close();
+  if (!address || typeof address === "string") throw new Error("Could not allocate a local port.");
+  return address.port;
+}
+
+type DesktopBuild = "development" | "packaged" | "server";
+
 export class VerifyDesktop extends VerifyCli {
   readonly #app: DesktopApp;
-  readonly #build: "development" | "packaged";
+  readonly #build: DesktopBuild;
 
-  constructor(name: string, app: DesktopApp, build: "development" | "packaged") {
+  constructor(name: string, app: DesktopApp, build: DesktopBuild) {
     super(join(root, ".verify", `${name}-desktop`));
     this.#app = app;
     this.#build = build;
@@ -46,17 +61,23 @@ export class VerifyDesktop extends VerifyCli {
 
   static async cli(name: string, app: DesktopApp, args: string[]) {
     const isPackaged = args.includes("--packaged");
-    if (isPackaged && args[0] !== "start") {
-      console.error("Use --packaged only with start.");
+    const withServer = args.includes("--server");
+    if ((isPackaged || withServer) && args[0] !== "start") {
+      console.error("Use --packaged or --server only with start.");
       return 1;
     }
-    return new VerifyDesktop(name, app, isPackaged ? "packaged" : "development").run(
-      args.filter((arg) => arg !== "--packaged"),
+    if (withServer && (isPackaged || !app.server)) {
+      console.error(app.server ? "Use --server without --packaged." : `${name} has no --server.`);
+      return 1;
+    }
+    const build = isPackaged ? "packaged" : withServer ? "server" : "development";
+    return new VerifyDesktop(name, app, build).run(
+      args.filter((arg) => arg !== "--packaged" && arg !== "--server"),
     );
   }
 
   protected override get startUsage() {
-    return "start [--packaged]";
+    return this.#app.server ? "start [--packaged | --server]" : "start [--packaged]";
   }
 
   protected async checkDependencies() {
@@ -87,17 +108,32 @@ export class VerifyDesktop extends VerifyCli {
       };
     }
     const app = join(run.directory, "app");
-    await this.#app.build(app);
+    const serverPort = this.#build === "server" ? await freePort() : undefined;
+    const server =
+      serverPort === undefined ? undefined : (`http://127.0.0.1:${serverPort}` as const);
+    await this.#app.build(app, server);
     const { mode } = await this.#app.sandboxMode(app);
     await writeFile(
       join(run.directory, "desktop.json"),
-      JSON.stringify({ build: "development", sandbox: mode }),
+      JSON.stringify({ build: "development", sandbox: mode, ...(server && { server }) }),
     );
-    return {
-      file: join(this.#app.directory, "node_modules/electron/dist/electron"),
-      args: [...debugging, ...(mode === "unsandboxed" ? ["--no-sandbox"] : []), app],
-      cwd: run.directory,
-    };
+    const electron = join(this.#app.directory, "node_modules/electron/dist/electron");
+    const electronArgs = [...debugging, ...(mode === "unsandboxed" ? ["--no-sandbox"] : []), app];
+    if (this.#app.server && serverPort !== undefined) {
+      return {
+        file: process.execPath,
+        args: [
+          fileURLToPath(this.#app.server),
+          "--port",
+          String(serverPort),
+          "--",
+          electron,
+          ...electronArgs,
+        ],
+        cwd: run.directory,
+      };
+    }
+    return { file: electron, args: electronArgs, cwd: run.directory };
   }
 
   protected override async runDetails(directory: string) {
@@ -156,6 +192,18 @@ export class VerifyDesktop extends VerifyCli {
         "eval",
         '(location.assign("https://outside.invalid/"), window.open("https://outside.invalid/"), location.href)',
       ]),
+      opened: {
+        usage: "opened",
+        run: async (_args: string[], id: string) => {
+          const run = await readRun(id);
+          if (!run) throw new Error("Start a run first.");
+          const recorded = await readFile(
+            join(profileOf(run.directory), "opened-in-browser.txt"),
+            "utf8",
+          ).catch(() => "");
+          return recorded.split("\n").filter(Boolean);
+        },
+      },
       posthog: command("posthog", 0, () => [
         "eval",
         `performance.getEntriesByType("resource").filter((entry) => entry.name.includes("posthog")).map((entry) => ({ url: entry.name.split("?")[0], status: entry.responseStatus }))`,

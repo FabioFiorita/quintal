@@ -18,6 +18,11 @@ import {
   type AppleSignInOptions,
 } from "./apple.ts";
 import { localeFrom, type AccountEmailLocale, type SendAccountEmail } from "./email.ts";
+import {
+  desktopSignIn,
+  type DesktopSignInOptions,
+  type StartSocialSignIn,
+} from "./desktop-sign-in.ts";
 import { emailConfirmedLanding, type EmailConfirmedPage } from "./email-confirmed.ts";
 
 export type { AppleSignInOptions } from "./apple.ts";
@@ -43,6 +48,7 @@ export interface AuthOptions {
   emailConfirmedPage: EmailConfirmedPage;
   deleteAccountData: (accountId: string) => Promise<void>;
   socialSignIn?: SocialSignInOptions;
+  desktopSignIn?: DesktopSignInOptions;
 }
 
 const resetLinkLifetime = 60 * 60;
@@ -136,6 +142,7 @@ export function createAuth({
   emailConfirmedPage,
   deleteAccountData,
   socialSignIn = {},
+  desktopSignIn: desktop,
 }: AuthOptions) {
   const locale = (request: Request | undefined) =>
     localeFrom(request?.headers.get("accept-language"));
@@ -183,6 +190,16 @@ export function createAuth({
       console.error("Apple still holds the sign-in of a deleted account", userId, error);
     }
   }
+
+  const startSocial: StartSocialSignIn = async (body, headers) => {
+    const { headers: answer, response } = await auth.api.signInSocial({
+      body: { ...body, disableRedirect: true },
+      headers,
+      returnHeaders: true,
+    });
+    if (!response.url) throw new Error(`${body.provider} gave no sign-in address.`);
+    return { url: response.url, cookies: answer.getSetCookie() };
+  };
 
   const auth = betterAuth({
     database,
@@ -247,7 +264,12 @@ export function createAuth({
         },
       },
     },
-    plugins: [expo(), bearer(), twoFactor({ issuer, backupCodeOptions: { amount: 10 } })],
+    plugins: [
+      expo(),
+      bearer(),
+      twoFactor({ issuer, backupCodeOptions: { amount: 10 } }),
+      ...(desktop ? [desktopSignIn(desktop, startSocial)] : []),
+    ],
   });
   return {
     handler: async (request: Request) => {
