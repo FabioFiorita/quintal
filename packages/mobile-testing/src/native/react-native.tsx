@@ -85,7 +85,14 @@ export function Text({ ref, ...props }: Accessible & { ref?: Ref<HTMLSpanElement
   );
 }
 
-export function ScrollView({ ref, children }: { ref?: Ref<HTMLDivElement>; children?: ReactNode }) {
+export function ScrollView({
+  ref,
+  children,
+}: {
+  ref?: Ref<HTMLDivElement>;
+  children?: ReactNode;
+  contentInsetAdjustmentBehavior?: "automatic" | "never";
+}) {
   const scroller = (node: HTMLDivElement | null) => {
     if (node !== null) Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
     return hostRef(ref, {

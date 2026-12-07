@@ -223,8 +223,10 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
 
   function actions(ready: boolean) {
     return (
-      <div className="flex min-h-10 items-center gap-3">
-        {goBack}
+      <div
+        data-pinned-action
+        className="flex min-h-10 items-center max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-10 max-sm:bg-background max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
+      >
         {ready ? (
           <Button type="submit" size="lg" className="flex-1 sm:ml-auto sm:min-w-36 sm:flex-none">
             {welcome ? copy.start : (words.action ?? copy.continue)}
@@ -287,11 +289,16 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   }
 
   const bar = welcome ? null : (
-    <StepBar
-      position={journey.position}
-      count={steps}
-      label={copy.position(journey.position + 1, steps)}
-    />
+    <div className="-ms-2 flex h-10 items-center gap-2">
+      <div className="flex size-10 shrink-0 items-center justify-center">{goBack}</div>
+      <div className="flex-1">
+        <StepBar
+          position={journey.position}
+          count={steps}
+          label={copy.position(journey.position + 1, steps)}
+        />
+      </div>
+    </div>
   );
   const header = (
     <header className="grid gap-3">
@@ -316,14 +323,13 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
           <div className="grid flex-1 content-start gap-6">
             <Account answers={journey.answers} choose={(method) => keep(choose(journey, method))} />
           </div>
-          {goBack ? <div className="flex min-h-10 items-center">{goBack}</div> : null}
         </div>
       </section>
     );
   }
 
   return (
-    <form noValidate onSubmit={submit} aria-label={words.title} className={frame}>
+    <form noValidate onSubmit={submit} aria-label={words.title} className={`${frame} max-sm:pb-24`}>
       {bar}
       <div key={journey.position} className={stage}>
         {header}

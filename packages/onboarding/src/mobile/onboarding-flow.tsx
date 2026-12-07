@@ -1,8 +1,9 @@
 import {
-  Button,
   Choice,
   FormScreen,
   Icon,
+  IconButton,
+  MainAction,
   MultiChoice,
   Text,
   TextLink,
@@ -129,7 +130,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   const steps = flow.steps.length - 1;
   const welcome = step.kind === "promise";
   const continueButton = (
-    <Button
+    <MainAction
       label={welcome ? copy.start : (words.action ?? copy.continue)}
       onPress={() => apply(next(flow, journey, Date.now()))}
     />
@@ -205,23 +206,30 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   }
 
   return (
-    <FormScreen failedSaves={journey.failures}>
-      {welcome ? null : (
-        <View className="min-h-10 flex-row items-center gap-4">
-          {canGoBack(flow, journey) ? (
-            <TextLink
-              inline
-              label={copy.back}
-              onPress={() => apply(back(flow, journey, Date.now()))}
+    <FormScreen
+      failedSaves={journey.failures}
+      pinsMainAction
+      header={
+        welcome ? undefined : (
+          <View className="-ml-2 h-11 flex-row items-center gap-3">
+            <View className="size-11 items-center justify-center">
+              {canGoBack(flow, journey) ? (
+                <IconButton
+                  icon="back"
+                  label={copy.back}
+                  onPress={() => apply(back(flow, journey, Date.now()))}
+                />
+              ) : null}
+            </View>
+            <StepBar
+              position={journey.position}
+              count={steps}
+              label={copy.position(journey.position + 1, steps)}
             />
-          ) : null}
-          <StepBar
-            position={journey.position}
-            count={steps}
-            label={copy.position(journey.position + 1, steps)}
-          />
-        </View>
-      )}
+          </View>
+        )
+      }
+    >
       <View className="gap-2">
         <Text variant="title">{words.title}</Text>
         {words.lead ? <Text variant="quiet">{words.lead}</Text> : null}
