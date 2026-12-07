@@ -3,6 +3,7 @@ import { socialProviders } from "@quintal/auth/contracts";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
 import { createTastikQueryClient, tastikOnboarding } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
+import type { DesktopAppUpdates } from "@tastik/contracts/desktop";
 import type { Locale } from "@tastik/i18n";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { createRoot, type Root } from "react-dom/client";
@@ -66,6 +67,7 @@ export function useTestApp(width: number) {
       speech = {},
       firstRunOnThisDevice = false,
       desktop = false,
+      appUpdates,
       aiChoice = { enabled: true, consented: true },
     }: {
       locale?: Locale;
@@ -82,6 +84,7 @@ export function useTestApp(width: number) {
       before?: (client: ReturnType<typeof createLocalTastikClient>) => void;
       firstRunOnThisDevice?: boolean;
       desktop?: boolean;
+      appUpdates?: DesktopAppUpdates;
       aiChoice?: AiChoice;
     } = {},
   ) {
@@ -135,6 +138,7 @@ export function useTestApp(width: number) {
         onboarding: state.onboarding,
         leave: (address) => state.left.push(address),
         signInProviders: desktop ? [] : socialProviders,
+        appUpdates,
       },
       createMemoryHistory({
         initialEntries: [typeof path === "string" ? path : path(state.client)],

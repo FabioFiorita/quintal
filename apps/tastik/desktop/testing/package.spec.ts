@@ -8,11 +8,15 @@ import { noRuntimeDependencies } from "../scripts/contents.ts";
 import {
   decodePrivateKey,
   developerIdTeam,
+  githubReleases,
+  macUpdateProblem,
   notarizedBuild,
   notarizeProblem,
   platformTargets,
   refuseBundledPackages,
+  releaseList,
 } from "../scripts/package.ts";
+import { releaseTag } from "../src/updates.mjs";
 
 interface MacConfig {
   target: { target: string; arch: string[] }[];
@@ -23,11 +27,15 @@ interface MacConfig {
   entitlementsInherit: string;
 }
 
+async function builderConfig() {
+  return JSON.parse(await readFile(join(desktopDirectory, "electron-builder.json"), "utf8")) as {
+    mac: MacConfig;
+    publish: { provider: string; url: string };
+  };
+}
+
 async function macConfig() {
-  const config = JSON.parse(
-    await readFile(join(desktopDirectory, "electron-builder.json"), "utf8"),
-  ) as { mac: MacConfig };
-  return config.mac;
+  return (await builderConfig()).mac;
 }
 
 const ascKey = {
@@ -180,4 +188,43 @@ test("signs with the Developer ID, fails instead of shipping unsigned, and notar
   });
   expect(build.env).not.toHaveProperty("APPLE_ID");
   expect(build.env).not.toHaveProperty("APPLE_APP_SPECIFIC_PASSWORD");
+});
+
+test("writes update files that point each version at its own Tastik release", async () => {
+  expect((await builderConfig()).publish).toEqual({
+    provider: "generic",
+    url: `https://github.com/FabioFiorita/quintal/releases/download/${releaseTag("${version}")}`,
+  });
+});
+
+test("checks GitHub for updates only in production builds, unless a release list is named", () => {
+  expect(releaseList("production", undefined)).toBe(githubReleases);
+  expect(githubReleases).toBe(
+    "https://api.github.com/repos/FabioFiorita/quintal/releases?per_page=100",
+  );
+  expect(releaseList("development", undefined)).toBeNull();
+  expect(releaseList("development", "http://127.0.0.1:4000/releases")).toBe(
+    "http://127.0.0.1:4000/releases",
+  );
+});
+
+const latestMac = (...zips: string[]) =>
+  [
+    "version: 5.0.0",
+    "files:",
+    ...zips.flatMap((zip) => [`  - url: ${zip}`, "    sha512: abc==", "    size: 1"]),
+    `path: ${zips[0] ?? ""}`,
+  ].join("\n");
+
+test("refuses a Mac update file without one ZIP for Apple silicon and one for Intel", () => {
+  expect(
+    macUpdateProblem(latestMac("Tastik-5.0.0-mac.zip", "Tastik-5.0.0-arm64-mac.zip")),
+  ).toBeUndefined();
+  expect(macUpdateProblem(latestMac("Tastik-5.0.0-arm64-mac.zip"))).toMatch(
+    /one Apple silicon ZIP and one Intel ZIP, and lists Tastik-5.0.0-arm64-mac.zip\./,
+  );
+  expect(
+    macUpdateProblem(latestMac("Tastik-5.0.0-arm64-mac.zip", "Tastik-5.0.0-arm64-mac.zip")),
+  ).toBeDefined();
+  expect(macUpdateProblem(latestMac())).toMatch(/lists none\./);
 });

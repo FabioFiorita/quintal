@@ -3,6 +3,7 @@ import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promi
 import { join, resolve } from "node:path";
 import { parseArgs, promisify } from "node:util";
 import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
+import { build } from "vite";
 
 const exec = promisify(execFile);
 export const desktopDirectory = resolve(import.meta.dirname, "..");
@@ -19,7 +20,39 @@ export const servers = {
 
 export type DesktopServer = keyof typeof servers | "local";
 
-export async function buildDesktop(directory: string, server: DesktopServer) {
+/**
+ * Bundles the main process with its dependencies into one `main.mjs`, since the packaged app
+ * has no `node_modules`. Electron and the generated `settings.mjs` stay outside it.
+ */
+async function bundleMain(directory: string) {
+  await build({
+    configFile: false,
+    root: desktopDirectory,
+    logLevel: "warn",
+    build: {
+      ssr: join(desktopDirectory, "src/main.mjs"),
+      outDir: directory,
+      emptyOutDir: false,
+      minify: false,
+      copyPublicDir: false,
+      rolldownOptions: {
+        external: ["electron", "./settings.mjs"],
+        output: { format: "es", entryFileNames: "main.mjs" },
+      },
+    },
+    ssr: { noExternal: true, target: "node" },
+  });
+}
+
+/**
+ * Builds the desktop app into `directory`. `releases` is the GitHub release list a release
+ * build checks for updates; without it the app says updates are unavailable.
+ */
+export async function buildDesktop(
+  directory: string,
+  server: DesktopServer,
+  { releases = null }: { releases?: string | null } = {},
+) {
   const origin = server === "local" ? null : servers[server];
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
@@ -37,19 +70,11 @@ export async function buildDesktop(directory: string, server: DesktopServer) {
       },
     },
   );
-  for (const file of [
-    "main.mjs",
-    "files.mjs",
-    "links.mjs",
-    "session.mjs",
-    "title-bar.mjs",
-    "preload.cjs",
-  ]) {
-    await copyFile(join(desktopDirectory, "src", file), join(directory, file));
-  }
+  await bundleMain(directory);
+  await copyFile(join(desktopDirectory, "src/preload.cjs"), join(directory, "preload.cjs"));
   await writeFile(
-    join(directory, "server.mjs"),
-    `export const server = ${JSON.stringify(origin)};\n`,
+    join(directory, "settings.mjs"),
+    `export const server = ${JSON.stringify(origin)};\nexport const releases = ${JSON.stringify(releases)};\n`,
   );
   await writeFile(
     join(directory, "package.json"),

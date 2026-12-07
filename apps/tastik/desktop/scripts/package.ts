@@ -59,6 +59,32 @@ export function notarizedBuild(env: Env, keyPath: string) {
 
 const zipWithoutMacDiskImageTools = ["zip:arm64"];
 
+/** The repository's releases, newest first, where a release build looks for a newer Tastik. */
+export const githubReleases =
+  "https://api.github.com/repos/FabioFiorita/quintal/releases?per_page=100";
+
+/**
+ * The release list a build checks for updates. Production builds check GitHub's; other builds
+ * check none and say updates are unavailable, unless `--releases` names a list to check, as
+ * the desktop verification does with one it serves.
+ */
+export function releaseList(server: "development" | "production", releases: string | undefined) {
+  return releases ?? (server === "production" ? githubReleases : null);
+}
+
+/**
+ * Refuses a Mac update file that doesn't offer a ZIP for each architecture. electron-updater
+ * on an Apple silicon Mac takes the file whose name has `arm64`, and on an Intel Mac the one
+ * without, so the release needs exactly one of each.
+ */
+export function macUpdateProblem(latestMac: string) {
+  const files = [...latestMac.matchAll(/^\s*-\s+url:\s*(\S+)\s*$/gm)].map(([, url]) => url ?? "");
+  const zips = files.filter((url) => url.endsWith(".zip"));
+  const arm = zips.filter((url) => url.includes("arm64"));
+  if (arm.length === 1 && zips.length === 2) return undefined;
+  return `latest-mac.yml must list one Apple silicon ZIP and one Intel ZIP, and lists ${zips.join(", ") || "none"}. Package the Mac app with both architectures.`;
+}
+
 interface PackageFlags {
   readonly mac?: boolean;
   readonly linux?: boolean;
@@ -94,6 +120,7 @@ async function packageDesktop() {
       linux: { type: "boolean" },
       notarize: { type: "boolean" },
       server: { type: "string", default: "development" },
+      releases: { type: "string" },
     },
   });
   const targets = platformTargets(values, process.platform);
@@ -114,7 +141,9 @@ async function packageDesktop() {
     await readFile(join(desktopDirectory, "node_modules/electron/package.json"), "utf8"),
   ) as { version: string };
 
-  await buildDesktop(join(desktopDirectory, "dist/app"), server);
+  await buildDesktop(join(desktopDirectory, "dist/app"), server, {
+    releases: releaseList(server, values.releases),
+  });
   await refuseInMemoryClient(join(desktopDirectory, "dist/app"));
 
   const keyDirectory = privateKey ? await mkdtemp(join(tmpdir(), "tastik-notarize-")) : null;
@@ -146,6 +175,14 @@ async function packageDesktop() {
     if (keyDirectory) await rm(keyDirectory, { recursive: true, force: true });
   }
   await refuseBundledPackages(join(desktopDirectory, "dist/packages"), targets);
+  if (targets.includes("--mac")) {
+    const latestMac = await readFile(
+      join(desktopDirectory, "dist/packages/latest-mac.yml"),
+      "utf8",
+    );
+    const problem = macUpdateProblem(latestMac);
+    if (problem) throw new Error(problem);
+  }
   console.log("Packaged Tastik desktop in dist/packages.");
 }
 

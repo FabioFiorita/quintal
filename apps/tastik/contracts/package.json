@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./app-version.json": "./src/app-version.json"
+    "./app-version.json": "./src/app-version.json",
+    "./desktop": "./src/desktop/schemas.ts"
   },
   "scripts": {
     "typecheck": "tsc"
