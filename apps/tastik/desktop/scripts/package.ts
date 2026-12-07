@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs, promisify } from "node:util";
 import { buildDesktop, desktopDirectory, refuseInMemoryClient } from "./build.ts";
+import { appContentsProblem } from "./contents.ts";
 
 const exec = promisify(execFile);
 
@@ -56,7 +57,7 @@ export function notarizedBuild(env: Env, keyPath: string) {
   };
 }
 
-const zipsWithoutMacDiskImageTools = ["zip:arm64", "zip:x64"];
+const zipWithoutMacDiskImageTools = ["zip:arm64"];
 
 interface PackageFlags {
   readonly mac?: boolean;
@@ -64,11 +65,25 @@ interface PackageFlags {
   readonly notarize?: boolean;
 }
 
+const packagedApps: Readonly<Record<string, string>> = {
+  "--linux": "linux-unpacked/resources/app.asar",
+  "--mac": "mac-arm64/Tastik.app/Contents/Resources/app.asar",
+};
+
+export async function refuseBundledPackages(packages: string, targets: readonly string[]) {
+  for (const target of targets) {
+    const asar = packagedApps[target];
+    if (!asar) continue;
+    const problem = await appContentsProblem(join(packages, asar));
+    if (problem) throw new Error(problem);
+  }
+}
+
 export function platformTargets({ mac, linux, notarize }: PackageFlags, platform: NodeJS.Platform) {
   const forMac = mac || notarize;
   return [
     ...(linux || !forMac ? ["--linux"] : []),
-    ...(forMac ? ["--mac", ...(platform === "darwin" ? [] : zipsWithoutMacDiskImageTools)] : []),
+    ...(forMac ? ["--mac", ...(platform === "darwin" ? [] : zipWithoutMacDiskImageTools)] : []),
   ];
 }
 
@@ -130,6 +145,7 @@ async function packageDesktop() {
   } finally {
     if (keyDirectory) await rm(keyDirectory, { recursive: true, force: true });
   }
+  await refuseBundledPackages(join(desktopDirectory, "dist/packages"), targets);
   console.log("Packaged Tastik desktop in dist/packages.");
 }
 

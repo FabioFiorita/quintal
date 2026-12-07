@@ -25,13 +25,25 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       .element(dialog.getByText(/Tastik deletes you@example.com and every list in it\./))
       .toBeVisible();
     await dialog.getByRole("button", { name: "Delete account" }).click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
+    const final = page.getByRole("alertdialog", { name: "Delete everything for good?" });
+    await expect
+      .element(
+        final.getByText(
+          "Your lists in you@example.com, and everything in them, will be gone. Tastik can't bring them back.",
+        ),
+      )
+      .toBeVisible();
+    expect(await client.session()).not.toBeNull();
+    await final.getByRole("button", { name: "Delete for good" }).click();
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
     expect(state.analytics.read().map((entry) => entry.properties)).toEqual([
       { screen: "lists", locale: "en" },
       ...(sidebar ? [{ screen: "list", locale: "en" }] : []),
       { screen: "account", locale: "en" },
-      { screen: "sign_in", locale: "en" },
+      { flow: "tastik_first_run", step_count: 9 },
+      { flow: "tastik_first_run", step: "promise", kind: "promise", position: 1, step_count: 9 },
+      { screen: "onboarding", locale: "en" },
     ]);
   });
 
@@ -48,7 +60,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       )
       .toBeVisible();
     await dialog.getByRole("button", { name: "Sign out everywhere" }).click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
   });
 
@@ -92,11 +104,23 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     expect(await client.session()).not.toBeNull();
   });
 
+  test("ACC-12: the second confirmation keeps the account when asked to", async () => {
+    const client = open("/account");
+    await deleteAccount().click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete account" }).click();
+    const final = page.getByRole("alertdialog", { name: "Delete everything for good?" });
+    await final.getByRole("button", { name: "Keep my account" }).click();
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+    await expect.element(heading()).toHaveTextContent("Account");
+    expect(await client.session()).not.toBeNull();
+  });
+
   test("says when deleting didn't work, and stays signed in", async () => {
     const client = open("/account");
     client.failNext("deleteAccount", new Error("The network dropped."));
     await deleteAccount().click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Delete account" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete for good" }).click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("That didn't work. Try again.");
     await expect.element(heading()).toHaveTextContent("Account");
     expect(await client.session()).not.toBeNull();
@@ -115,7 +139,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
   test("an App Store subscriber manages it in the App Store, and hears it keeps renewing before deleting", async () => {
     open("/account");
     await tab("Subscription").click();
-    await expect.element(page.getByText("Your subscription is active.")).toBeVisible();
+    await expect.element(page.getByText("Your subscription has no end date.")).toBeVisible();
     const manage = page.getByRole("main").getByRole("link", { name: "Manage subscription" });
     await expect
       .element(manage)
@@ -130,6 +154,48 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       .element(dialog.getByRole("link", { name: "Manage subscription" }))
       .toHaveAttribute("href", "https://apps.apple.com/account/subscriptions");
   });
+
+  test.each([
+    {
+      locale: "en",
+      tab: "Subscription",
+      trial: [
+        "Yearly plan",
+        "Your free week ends on January 4, 2027. To avoid paying, cancel at least a day before.",
+      ],
+      monthly: ["Monthly plan", "Your subscription renews on January 4, 2027."],
+    },
+    {
+      locale: "pt-BR",
+      tab: "Assinatura",
+      trial: [
+        "Plano anual",
+        "Sua semana grátis termina em 4 de janeiro de 2027. Para não pagar, cancele pelo menos um dia antes.",
+      ],
+      monthly: ["Plano mensal", "Sua assinatura renova em 4 de janeiro de 2027."],
+    },
+  ] as const)(
+    "SET-1: names the plan and the day the free week ends or it renews ($locale)",
+    async ({ locale, tab: section, trial, monthly }) => {
+      const until = "2027-01-04T15:00:00.000Z";
+      open("/account", {
+        locale,
+        before: (client) => client.subscribe({ plan: "yearly", trial: true, until }),
+      });
+      await tab(section).click();
+      for (const text of trial) {
+        await expect.element(page.getByRole("tabpanel").getByText(text)).toBeVisible();
+      }
+      open("/account", {
+        locale,
+        before: (client) => client.subscribe({ plan: "monthly", until }),
+      });
+      await tab(section).click();
+      for (const text of monthly) {
+        await expect.element(page.getByRole("tabpanel").getByText(text)).toBeVisible();
+      }
+    },
+  );
 
   test("a web subscriber manages it in the billing portal, and deleting cancels it", async () => {
     open("/account", { subscribedThrough: "web" });
@@ -177,7 +243,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       .not.toBeInTheDocument();
     await tab("Security").click();
     await signOut.click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
   });
 
@@ -199,7 +265,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     await expect.element(signOut).toBeVisible();
     await account.getByRole("tab", { name: "Security" }).click();
     await signOut.click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
   });
 

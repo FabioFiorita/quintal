@@ -41,6 +41,61 @@ describe("Capshug's account route", () => {
     openURL.mockRestore();
   });
 
+  test.each([
+    {
+      locale: "en",
+      options: { subscribedPlan: "yearly", inFreeTrial: true },
+      plan: "Yearly plan",
+      date: "Your free week ends on Jan 4, 2027. To avoid paying, cancel at least a day before.",
+    },
+    {
+      locale: "en",
+      options: { subscribedPlan: "yearly" },
+      plan: "Yearly plan",
+      date: "Your subscription renews on Jan 4, 2027.",
+    },
+    {
+      locale: "en",
+      options: { subscribedPlan: "monthly" },
+      plan: "Monthly plan",
+      date: "Your subscription renews on Jan 4, 2027.",
+    },
+    {
+      locale: "pt-BR",
+      options: { subscribedPlan: "yearly", inFreeTrial: true },
+      plan: "Plano anual",
+      date: "Sua semana grátis termina em 4 de jan. de 2027. Para não pagar, cancele pelo menos um dia antes.",
+    },
+    {
+      locale: "pt-BR",
+      options: { subscribedPlan: "monthly" },
+      plan: "Plano mensal",
+      date: "Sua assinatura renova em 4 de jan. de 2027.",
+    },
+  ] as const)("SET-1: shows $plan and $date ($locale)", async ({ locale, options, plan, date }) => {
+    await show(<AccountRoute />, {
+      locale,
+      subscribedUntil: "2027-01-04T15:00:00.000Z",
+      ...options,
+    });
+    await expect.element(page.getByText(plan, { exact: true })).toBeVisible();
+    await expect.element(page.getByText(date, { exact: true })).toBeVisible();
+  });
+
+  test.each([
+    { locale: "en", subscribe: "Subscribe", none: "You don't have a subscription." },
+    { locale: "pt-BR", subscribe: "Assinar", none: "Você não tem uma assinatura." },
+  ] as const)(
+    "a lapsed account offers Subscribe, which opens the paywall ($locale)",
+    async ({ locale, subscribe, none }) => {
+      await show(<AccountRoute />, { subscribed: false, locale });
+      const row = page.getByRole("button", { name: subscribe, exact: true });
+      await expect.element(row.getByText(none)).toBeVisible();
+      await row.click();
+      expect(routerNavigations()).toEqual(["/subscribe"]);
+    },
+  );
+
   test("SUB-5: an old Pro purchase reads as a subscription with no end date, in Portuguese", async () => {
     await show(<AccountRoute />, { locale: "pt-BR" });
     await expect
@@ -48,7 +103,7 @@ describe("Capshug's account route", () => {
       .toBeVisible();
   });
 
-  test("a lapsed account deletes after saying what goes with it, and offers nothing to manage", async () => {
+  test("ACC-6: a lapsed account deletes after confirming twice, and offers nothing to manage", async () => {
     const { client } = await show(<AccountRoute />, { subscribed: false });
     await expect.element(page.getByText("You don't have a subscription.")).toBeVisible();
     await expect
@@ -69,6 +124,18 @@ describe("Capshug's account route", () => {
         .map((button) => button.textContent),
     ).toEqual(["Cancel", "Delete account"]);
     await asked.getByRole("button", { name: "Delete account" }).click();
+    await expect
+      .element(page.getByRole("heading", { name: "Delete everything for good?" }))
+      .toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          "Your medicines, every dose you marked and every refill in you@example.com will be gone. Capshug can't bring them back.",
+        ),
+      )
+      .toBeVisible();
+    expect(await client.session()).not.toBeNull();
+    await page.getByRole("button", { name: "Delete for good" }).click();
     await expect.poll(() => client.session()).toBeNull();
   });
 

@@ -1,13 +1,14 @@
 import { readFileSync } from "node:fs";
 import { nativeSignInPlugins } from "@quintal/auth/native-sign-in/expo-plugins";
+import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
+import appGroup from "./app-group.json" with { type: "json" };
 import type { ExpoConfig } from "expo/config";
 import { backgroundColors, mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
-import { appStoreUrl } from "@capshug/i18n/site";
-import { headingFont } from "./src/ui/font.ts";
 
 const appId = "com.fabiofiorita.meuMedicamento";
 const projectId = "ac43764d-27e0-4347-8650-96dba387a95f";
 const violet = "#6d3be6";
+const headingFont = "Outfit";
 const font = (weight: string) =>
   `node_modules/@expo-google-fonts/outfit/${weight}/Outfit_${weight}.ttf`;
 const weights = ["400Regular", "500Medium", "600SemiBold", "700Bold"];
@@ -35,7 +36,7 @@ const config: ExpoConfig = {
   name: "Capshug",
   slug: "capshug",
   owner: "fabiofiorita",
-  version: "6.0.0",
+  version: appVersion.version,
   scheme: "capshug",
   platforms: ["ios", "android"],
   userInterfaceStyle: "automatic",
@@ -44,7 +45,7 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: appId,
     infoPlist: { CFBundleAllowMixedLocalizations: true },
-    appStoreUrl,
+    appStoreUrl: "https://apps.apple.com/app/id1580757092",
     deploymentTarget: "27.0",
     supportsTablet: true,
     associatedDomains: [
@@ -52,6 +53,7 @@ const config: ExpoConfig = {
       "webcredentials:dev.capshug.fabiofiorita.com",
     ],
     config: { usesNonExemptEncryption: false },
+    entitlements: { "com.apple.security.application-groups": [appGroup.id] },
   },
   android: {
     package: appId,

@@ -2,7 +2,8 @@ import type { PurchasesUserId } from "../../client/purchases-user.ts";
 import { createElement } from "react";
 import Purchases, { type PurchasesPackage } from "react-native-purchases";
 import RevenueCatUI from "react-native-purchases-ui";
-import type { PaywallEvents, PlanChoice, PlanPeriod, Purchases as Sell } from "./purchases.ts";
+import type { PlanPeriod } from "../../contracts/codes.pure.ts";
+import type { PaywallEvents, PlanChoice, Purchases as Sell } from "./purchases.ts";
 
 const periods: Partial<Record<PurchasesPackage["packageType"], PlanPeriod>> = {
   [Purchases.PACKAGE_TYPE.ANNUAL]: "yearly",

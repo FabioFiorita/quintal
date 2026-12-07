@@ -1,5 +1,5 @@
 import type { PurchasesUserId } from "@tastik/client";
-import type { PlanPeriod } from "./periods.ts";
+import type { PlanPeriod } from "@quintal/subscriptions/contracts";
 
 export interface Plan {
   id: string;

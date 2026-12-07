@@ -1,18 +1,11 @@
 import { useCreateList, useDescribeList, useNewId } from "@tastik/client";
-import {
-  describeListSchema,
-  listKinds,
-  newListDefaults,
-  type ListColor,
-  type ListIcon,
-  type ListKind,
-} from "@tastik/contracts";
+import { describeListSchema, type ListKind } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Button, Choice, FormScreen, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { Button, Choice, FormScreen, TextField, useLanguage } from "../../ui/index.ts";
 import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
-import { ListMarkFields } from "../lists/mark-fields.tsx";
+import { ListFields, useListFields } from "../lists/list-fields.tsx";
 import { aiProblemMessage, changeProblem, validName } from "../lists/problems.ts";
 
 const ways = ["name", "describe"] as const;
@@ -29,11 +22,8 @@ export function NewListScreen() {
   const afterConsent = useAiConsent();
   const [chosenWay, setWay] = useState<Way>("name");
   const way: Way = aiFeatures ? chosenWay : "name";
-  const [name, setName] = useState("");
+  const fields = useListFields();
   const [description, setDescription] = useState("");
-  const [kind, setKind] = useState<ListKind>("simple");
-  const [icon, setIcon] = useState<ListIcon>(newListDefaults.icon);
-  const [color, setColor] = useState<ListColor>(newListDefaults.color);
   const [problem, setProblem] = useState<string>();
   const pending = createList.isPending || describeList.isPending;
 
@@ -57,14 +47,21 @@ export function NewListScreen() {
       );
       return;
     }
-    const valid = validName(name);
+    const valid = validName(fields.name);
     if (!valid) {
       setProblem(t("lists.invalidName"));
       return;
     }
     setProblem(undefined);
     createList.mutate(
-      { id: newId(), name: valid, kind, icon, color },
+      {
+        id: newId(),
+        name: valid,
+        kind: fields.kind,
+        icon: fields.icon,
+        color: fields.color,
+        ...fields.newListSettings,
+      },
       {
         onSuccess: open,
         onError: (error) => setProblem(changeProblem(t, error, "app.unexpectedError")),
@@ -102,29 +99,12 @@ export function NewListScreen() {
           error={problem}
         />
       ) : (
-        <>
-          <TextField
-            label={t("lists.name")}
-            value={name}
-            onChange={setName}
-            placeholder={t("lists.namePlaceholder")}
-            error={problem}
-          />
-          <Text variant="label">{t("try.kinds")}</Text>
-          <Choice
-            label={t("try.kinds")}
-            value={kind}
-            onChange={setKind}
-            options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
-          />
-          <Text variant="quiet">{t(`lists.kindHint.${kind}`)}</Text>
-          <ListMarkFields
-            icon={icon}
-            color={color}
-            onIconChange={setIcon}
-            onColorChange={setColor}
-          />
-        </>
+        <ListFields
+          fields={fields}
+          nameProblem={problem}
+          namePlaceholder={t("lists.namePlaceholder")}
+          kindNote={t(`lists.kindHint.${fields.kind}`)}
+        />
       )}
       <Button label={t("listForm.create")} onPress={create} disabled={pending} />
     </FormScreen>

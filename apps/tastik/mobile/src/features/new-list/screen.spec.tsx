@@ -104,6 +104,51 @@ describe("a new list on the phone", () => {
       .toEqual([{ name: "Trip", icon: "plane", color: "teal" }]);
   });
 
+  test.each([
+    {
+      locale: "en",
+      name: "List name",
+      kanban: "Kanban",
+      multi: "Multi",
+      calculator: "Calculator",
+      hide: "Hide checkboxes",
+      total: "Show the total",
+      create: "Create",
+    },
+    {
+      locale: "pt-BR",
+      name: "Nome da lista",
+      kanban: "Kanban",
+      multi: "Misto",
+      calculator: "Calculadora",
+      hide: "Esconder as caixas de marcar",
+      total: "Mostrar o total",
+      create: "Criar",
+    },
+  ] as const)(
+    "offers Edit list's settings for the kinds they mean something for, in $locale",
+    async (w) => {
+      const { client } = await show(<NewListScreen />, { locale: w.locale });
+      const hide = page.getByRole("switch", { name: w.hide });
+      const total = page.getByRole("switch", { name: w.total });
+      await expect.element(hide).toBeVisible();
+      expect(total.elements()).toEqual([]);
+      await page.getByLabelText(w.kanban, { exact: true }).click();
+      await expect.element(hide).not.toBeInTheDocument();
+      await page.getByLabelText(w.multi, { exact: true }).click();
+      await expect.element(total).not.toBeChecked();
+      await page.getByLabelText(w.calculator, { exact: true }).click();
+      await expect.element(total).toBeChecked();
+      await total.click();
+      await hide.click();
+      await page.getByRole("textbox", { name: w.name }).fill("Trip costs");
+      await page.getByRole("button", { name: w.create, exact: true }).click();
+      await expect
+        .poll(async () => (await client.listLists())[0])
+        .toMatchObject({ kind: "calculator", hideCheckboxes: true, showTotal: false });
+    },
+  );
+
   test("speaks Brazilian Portuguese", async () => {
     await show(<NewListScreen />, { locale: "pt-BR" });
     await describeList("Mala para a praia", portuguese);

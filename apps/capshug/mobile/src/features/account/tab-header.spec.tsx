@@ -35,7 +35,7 @@ describe("Account in every tab's header", () => {
 
   test("Medicines keeps Add on the trailing side, after Account", async () => {
     await show(<MedicinesRoute />);
-    await expect.element(page.getByRole("button", { name: "Add medicine" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Add medicine" }).first()).toBeVisible();
     expect(headerButtons().slice(0, 2)).toEqual(["Account", "Add medicine"]);
   });
 

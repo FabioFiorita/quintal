@@ -115,7 +115,7 @@ function SheetPicker({ mode, label, value, onChange, error }: PickerProps) {
         error={error !== undefined}
         onPress={() => setPending(picker.shown)}
       />
-      <Sheet open={pending !== null} title={label} closeLabel={t("picker.cancel")} onClose={close}>
+      <Sheet open={pending !== null} title={label} closeLabel={t("picker.close")} onClose={close}>
         {pending === null ? null : (
           <View className="gap-3">
             <DateTimePicker
@@ -127,20 +127,13 @@ function SheetPicker({ mode, label, value, onChange, error }: PickerProps) {
               accessibilityLabel={label}
               onValueChange={(_, picked) => setPending(picked)}
             />
-            <View className="flex-row gap-3">
-              <View className="flex-1">
-                <Button kind="secondary" label={t("picker.cancel")} onPress={close} />
-              </View>
-              <View className="flex-1">
-                <Button
-                  label={t("picker.done")}
-                  onPress={() => {
-                    onChange(picker.read(pending));
-                    close();
-                  }}
-                />
-              </View>
-            </View>
+            <Button
+              label={t("picker.done")}
+              onPress={() => {
+                onChange(picker.read(pending));
+                close();
+              }}
+            />
           </View>
         )}
       </Sheet>

@@ -53,10 +53,50 @@ describe("account on the phone", () => {
     expect(await client.session()).not.toBeNull();
     await page.getByRole("button", { name: "Delete account" }).click();
     await alert("Delete your account?").getByRole("button", { name: "Delete account" }).click();
+    await page.getByRole("button", { name: "Delete for good" }).click();
     await expect.poll(() => client.session()).toBeNull();
     await expect(
       client.signIn({ email: "you@example.com", password: localPassword }),
     ).rejects.toThrow();
+  });
+
+  test("ACC-6: deleting asks twice, and the second time says what goes and offers to keep the account first", async () => {
+    const { client } = await showAccount();
+    await page.getByRole("button", { name: "Delete account" }).click();
+    await alert("Delete your account?").getByRole("button", { name: "Delete account" }).click();
+    await expect
+      .element(page.getByRole("heading", { name: "Delete everything for good?" }))
+      .toBeVisible();
+    await expect
+      .element(
+        page.getByText("Everything in you@example.com will be gone. Example can't bring it back."),
+      )
+      .toBeVisible();
+    expect(
+      page
+        .getByRole("button")
+        .elements()
+        .map((button) => button.textContent),
+    ).toEqual(["Keep my account", "Delete for good"]);
+    expect(await client.session()).not.toBeNull();
+
+    await page.getByRole("button", { name: "Keep my account" }).click();
+    await expect.element(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
+    expect(await client.session()).not.toBeNull();
+
+    await page.getByRole("button", { name: "Delete account" }).click();
+    await alert("Delete your account?").getByRole("button", { name: "Delete account" }).click();
+    await page.getByRole("button", { name: "Delete for good" }).click();
+    await expect.poll(() => client.session()).toBeNull();
+  });
+
+  test("ACC-6: asks twice in Portuguese", async () => {
+    await showAccount({ locale: "pt-BR" });
+    await page.getByRole("button", { name: "Excluir conta" }).click();
+    await alert("Excluir sua conta?").getByRole("button", { name: "Excluir conta" }).click();
+    await expect.element(page.getByRole("heading", { name: "Excluir tudo de vez?" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Manter minha conta" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Excluir de vez" })).toBeVisible();
   });
 
   test("places the product's rows with the account, before Security, and after it", async () => {

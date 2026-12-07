@@ -23,18 +23,25 @@ const invitation = {
 describe("where the phone app opens", () => {
   test("an unconfirmed email opens on Check your email, before onboarding, the paywall or the lists", () => {
     for (const facts of [
-      { subscription: lapsed, lists: [], invitations: [], onboarded: false, importing: false },
-      { subscription: lapsed, lists: [], invitations: [], onboarded: true, importing: false },
-      { subscription: active, lists: packing, invitations: [], onboarded: true, importing: false },
+      { subscription: lapsed, lists: [], invitations: [], reachedAccount: false, importing: false },
+      { subscription: lapsed, lists: [], invitations: [], reachedAccount: true, importing: false },
+      {
+        subscription: active,
+        lists: packing,
+        invitations: [],
+        reachedAccount: true,
+        importing: false,
+      },
       {
         subscription: undefined,
         lists: undefined,
         invitations: undefined,
-        onboarded: undefined,
+        reachedAccount: false,
         importing: false,
       },
     ]) {
       expect(entry({ signedIn: true, verified: false, ...facts })).toEqual({
+        signsIn: false,
         confirmsEmail: true,
         ready: false,
         reads: false,
@@ -45,7 +52,7 @@ describe("where the phone app opens", () => {
     }
   });
 
-  test("signed out, on sign in", () => {
+  test("ONB-1: signed out, on the welcome, the first step of the first run", () => {
     expect(
       entry({
         signedIn: false,
@@ -53,20 +60,21 @@ describe("where the phone app opens", () => {
         subscription: undefined,
         lists: undefined,
         invitations: undefined,
-        onboarded: undefined,
+        reachedAccount: false,
         importing: false,
       }),
     ).toEqual({
+      signsIn: true,
       confirmsEmail: false,
       ready: false,
       reads: false,
       imports: false,
-      welcomes: false,
-      firstScreen: "/sign-in",
+      welcomes: true,
+      firstScreen: "/welcome",
     });
   });
 
-  test("ONB-1: an account with no subscription and no lists sees onboarding once, then the paywall", () => {
+  test("ONB-1: an account with no subscription and no lists picks the first run up only where this device left it at the account step, else opens the paywall", () => {
     const first = {
       signedIn: true,
       verified: true,
@@ -74,7 +82,8 @@ describe("where the phone app opens", () => {
       lists: [],
       invitations: [],
     };
-    expect(entry({ ...first, onboarded: false, importing: false })).toEqual({
+    expect(entry({ ...first, reachedAccount: true, importing: false })).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: false,
@@ -82,7 +91,8 @@ describe("where the phone app opens", () => {
       welcomes: true,
       firstScreen: "/welcome",
     });
-    expect(entry({ ...first, onboarded: true, importing: false })).toEqual({
+    expect(entry({ ...first, reachedAccount: false, importing: false })).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: false,
@@ -100,10 +110,11 @@ describe("where the phone app opens", () => {
         subscription: lapsed,
         lists: packing,
         invitations: [],
-        onboarded: false,
+        reachedAccount: true,
         importing: false,
       }),
     ).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: true,
@@ -121,10 +132,11 @@ describe("where the phone app opens", () => {
         subscription: lapsed,
         lists: [],
         invitations: [invitation],
-        onboarded: false,
+        reachedAccount: true,
         importing: false,
       }),
     ).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: true,
@@ -142,7 +154,7 @@ describe("where the phone app opens", () => {
         subscription: lapsed,
         lists: [],
         invitations: undefined,
-        onboarded: true,
+        reachedAccount: true,
         importing: false,
       }),
     ).toMatchObject({ reads: true, firstScreen: "/" });
@@ -156,10 +168,11 @@ describe("where the phone app opens", () => {
         subscription: lapsed,
         lists: undefined,
         invitations: undefined,
-        onboarded: true,
+        reachedAccount: true,
         importing: false,
       }),
     ).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: true,
@@ -177,10 +190,11 @@ describe("where the phone app opens", () => {
         subscription: active,
         lists: undefined,
         invitations: undefined,
-        onboarded: false,
+        reachedAccount: true,
         importing: false,
       }),
     ).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: true,
@@ -198,10 +212,11 @@ describe("where the phone app opens", () => {
         subscription: undefined,
         lists: undefined,
         invitations: undefined,
-        onboarded: false,
+        reachedAccount: false,
         importing: false,
       }),
     ).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: true,
@@ -211,14 +226,20 @@ describe("where the phone app opens", () => {
     });
   });
 
-  test("IMP-1: Tastik 4's lists on the phone open the offer right after sign-in, before onboarding or the paywall", () => {
+  test("IMP-1: Tastik 4's lists on the phone open the offer right after sign-in, before the rest of onboarding or the paywall", () => {
     for (const facts of [
-      { subscription: lapsed, lists: [], invitations: [], onboarded: false },
-      { subscription: lapsed, lists: [], invitations: [], onboarded: true },
-      { subscription: active, lists: packing, invitations: [], onboarded: true },
-      { subscription: undefined, lists: undefined, invitations: undefined, onboarded: undefined },
+      { subscription: lapsed, lists: [], invitations: [], reachedAccount: false },
+      { subscription: lapsed, lists: [], invitations: [], reachedAccount: true },
+      { subscription: active, lists: packing, invitations: [], reachedAccount: true },
+      {
+        subscription: undefined,
+        lists: undefined,
+        invitations: undefined,
+        reachedAccount: false,
+      },
     ]) {
       expect(entry({ signedIn: true, verified: true, importing: true, ...facts })).toEqual({
+        signsIn: false,
         confirmsEmail: false,
         ready: true,
         reads: false,
@@ -230,12 +251,19 @@ describe("where the phone app opens", () => {
   });
 
   test("the offer waits for sign-in and a confirmed email", () => {
-    const facts = { subscription: undefined, lists: undefined, invitations: undefined };
-    expect(
-      entry({ signedIn: false, verified: false, importing: true, onboarded: undefined, ...facts }),
-    ).toMatchObject({ imports: false, firstScreen: "/sign-in" });
-    expect(
-      entry({ signedIn: true, verified: false, importing: true, onboarded: undefined, ...facts }),
-    ).toMatchObject({ imports: false, firstScreen: "/verify-email" });
+    const facts = {
+      subscription: undefined,
+      lists: undefined,
+      invitations: undefined,
+      reachedAccount: false,
+    };
+    expect(entry({ signedIn: false, verified: false, importing: true, ...facts })).toMatchObject({
+      imports: false,
+      firstScreen: "/welcome",
+    });
+    expect(entry({ signedIn: true, verified: false, importing: true, ...facts })).toMatchObject({
+      imports: false,
+      firstScreen: "/verify-email",
+    });
   });
 });

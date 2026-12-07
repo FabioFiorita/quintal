@@ -44,7 +44,7 @@ afterEach(() => {
 describe("the Developer section in a development build", () => {
   const { show } = useTestScreen();
 
-  test("Lapsed keeps the medicines and makes Today read-only, and Subscribed brings it back", async () => {
+  test("Lapsed keeps the medicines and makes Today read-only, and No end date brings it back", async () => {
     const { client } = await show(
       <>
         <AccountRoute />
@@ -53,7 +53,7 @@ describe("the Developer section in a development build", () => {
       { devTools: true, timeZone: () => timeZone, before: addLosartana },
     );
     await expect.element(page.getByRole("heading", { name: "Developer" })).toBeVisible();
-    await expect.element(state("Subscribed")).toHaveAttribute("aria-selected", "true");
+    await expect.element(state("No end date")).toHaveAttribute("aria-selected", "true");
     await expect.element(subscriptionEnded()).not.toBeInTheDocument();
 
     await state("Lapsed").click();
@@ -63,8 +63,8 @@ describe("the Developer section in a development build", () => {
     expect((await client.subscription()).active).toBe(false);
     expect(await client.listMedicines()).toHaveLength(1);
 
-    await state("Subscribed").click();
-    await expect.element(state("Subscribed")).toHaveAttribute("aria-selected", "true");
+    await state("No end date").click();
+    await expect.element(state("No end date")).toHaveAttribute("aria-selected", "true");
     await expect.element(subscriptionEnded()).not.toBeInTheDocument();
     expect((await client.subscription()).active).toBe(true);
   });
@@ -77,12 +77,15 @@ describe("the Developer section in a development build", () => {
     expect((await client.subscription()).active).toBe(false);
   });
 
-  test("Reset onboarding forgets that this device saw it and restarts the app", async () => {
+  test("Reset onboarding forgets where this device left the first run and restarts the app", async () => {
     const reload = vi.spyOn(DevSettings, "reload");
-    const { firstRun } = await show(<AccountRoute />, { devTools: true });
+    const { onboarding } = await show(<AccountRoute />, {
+      devTools: true,
+      onboardingLeftAt: { step: "save_plan", answers: { medicines: ["one_or_two"] } },
+    });
     await page.getByRole("button", { name: "Reset onboarding" }).click();
     await expect.poll(() => reload.mock.calls.length).toBe(1);
-    expect(firstRun.onboarded()).toBe(false);
+    expect(await onboarding.saved()).toBeNull();
   });
 
   test("without devTools, as in preview and release builds, Account has no Developer section", async () => {
