@@ -1,7 +1,13 @@
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
-import { setPlatform } from "@quintal/mobile-testing/react-native";
+import {
+  emitKeyboard,
+  keyboardListened,
+  reportScroll,
+  setPlatform,
+} from "@quintal/mobile-testing/react-native";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { describe, expect, test } from "vitest";
+import { View } from "react-native";
 import { page } from "vitest/browser";
 import { FormScreen, Text } from "./index.ts";
 import { ListScreen } from "./list-screen.tsx";
@@ -61,6 +67,44 @@ describe("keyboard on the phone", () => {
       .element(page.getByTestId("scroll-view"))
       .toHaveAttribute("data-keyboard-insets", "true");
     expect(avoiding().query()).toBeNull();
+  });
+
+  test("on the iPhone the keyboard leaves a form where it is, instead of pushing it under the header", async () => {
+    setPlatform("ios", "26.1");
+    render(
+      <FormScreen>
+        <Text>Name</Text>
+      </FormScreen>,
+    );
+    await expect
+      .element(page.getByTestId("scroll-view"))
+      .toHaveAttribute("data-scroll-to-overflow", "true");
+  });
+
+  test("on the iPhone a form the keyboard left past its end goes back to where it was once the keyboard closes", async () => {
+    setPlatform("ios", "26.1");
+    render(
+      <FormScreen>
+        {Array.from({ length: 150 }, (_, line) => (
+          <View key={line}>
+            <Text>Notes</Text>
+          </View>
+        ))}
+      </FormScreen>,
+    );
+    await expect.poll(() => keyboardListened("keyboardWillHide")).toBe(true);
+    const scrollView = page.getByTestId("scroll-view").element() as HTMLElement;
+    const place = (y: number, keyboard: number) => ({
+      contentOffset: { x: 0, y },
+      contentSize: { width: 390, height: 1600 },
+      layoutMeasurement: { width: 390, height: 852 },
+      contentInset: { top: 0, left: 0, bottom: keyboard, right: 0 },
+    });
+    reportScroll(scrollView, place(766, 0));
+    emitKeyboard("keyboardWillShow");
+    reportScroll(scrollView, place(886, 336));
+    emitKeyboard("keyboardWillHide");
+    await expect.poll(() => scrollView.scrollTop).toBe(766);
   });
 
   test("on Android a form keeps padding itself above the keyboard", async () => {
