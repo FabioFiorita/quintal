@@ -266,6 +266,13 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
         accountId: async () => "ana",
       });
       expect(response.status).toBe(200);
+      expect(
+        await context.db
+          .prepare('SELECT locale, time_zone AS timeZone FROM "user" WHERE id = ?')
+          .bind("ana")
+          .first(),
+        "the language and time zone live on the account, for every email the product sends",
+      ).toEqual({ locale: "pt-BR", timeZone: "America/Manaus" });
       await run(start);
       expect(sent).toEqual([
         expectedEmail("ana", {

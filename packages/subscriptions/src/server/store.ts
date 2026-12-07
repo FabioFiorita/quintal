@@ -1,6 +1,6 @@
 import { and, asc, eq, gt, isNull, lt, lte, or } from "drizzle-orm";
 import { drizzle, type AnyD1Database } from "drizzle-orm/d1";
-import { user } from "@quintal/auth/server";
+import { rememberReader, user } from "@quintal/auth/server";
 import type { SubscriptionStore } from "./domain.ts";
 import { subscriptions, trialReminders } from "./tables.ts";
 import type { TrialReminderStore } from "./trial-reminders.ts";
@@ -24,7 +24,7 @@ export function subscriptionStore(binding: AnyD1Database): SubscriptionStore {
         .onConflictDoUpdate({ target: subscriptions.accountId, set: subscription });
     },
     async rememberReader(accountId, reader) {
-      await db.update(subscriptions).set(reader).where(eq(subscriptions.accountId, accountId));
+      await rememberReader(binding, accountId, reader);
     },
   };
 }
@@ -43,8 +43,8 @@ export function trialReminderStore(binding: AnyD1Database): TrialReminderStore {
           accountId: subscriptions.accountId,
           email: user.email,
           periodEndsAt: subscriptions.expiresAt,
-          locale: subscriptions.locale,
-          timeZone: subscriptions.timeZone,
+          locale: user.locale,
+          timeZone: user.timeZone,
         })
         .from(subscriptions)
         .innerJoin(user, eq(user.id, subscriptions.accountId))

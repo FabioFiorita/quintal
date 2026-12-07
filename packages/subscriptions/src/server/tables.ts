@@ -11,8 +11,6 @@ export const subscriptions = sqliteTable(
     active: integer({ mode: "boolean" }).notNull(),
     expiresAt: text("expires_at"),
     checkedAt: text("checked_at").notNull(),
-    locale: text(),
-    timeZone: text("time_zone"),
   },
   (table) => [index("subscriptions_expires_at").on(table.expiresAt)],
 );

@@ -1,5 +1,9 @@
-import { localeFrom } from "@quintal/auth/server";
-import type { Reader } from "./domain.ts";
+import { localeFrom } from "./email.ts";
+
+export interface Reader {
+  locale: string;
+  timeZone: string | null;
+}
 
 function knownTimeZone(value: unknown) {
   if (typeof value !== "string" || value === "") return null;

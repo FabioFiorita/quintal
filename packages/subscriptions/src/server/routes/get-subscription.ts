@@ -1,8 +1,8 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { describeErrors } from "@quintal/api/server";
+import { readerOf } from "@quintal/auth/server";
 import { subscriptionCheckErrorSchema, subscriptionSchema } from "../../contracts/schemas.ts";
 import { freshSubscription } from "../domain.ts";
-import { readerOf } from "../reader.ts";
 import { subscriptionsContext, type SubscriptionsDependencies } from "./shared.ts";
 
 const route = createRoute({

@@ -8,6 +8,6 @@ CREATE TABLE `trial_reminders` (
 	CONSTRAINT "trial_reminders_state" CHECK("trial_reminders"."state" in ('sending', 'sent', 'not_a_trial'))
 );
 --> statement-breakpoint
-ALTER TABLE `subscriptions` ADD `locale` text;--> statement-breakpoint
-ALTER TABLE `subscriptions` ADD `time_zone` text;--> statement-breakpoint
+ALTER TABLE `user` ADD `locale` text;--> statement-breakpoint
+ALTER TABLE `user` ADD `time_zone` text;--> statement-breakpoint
 CREATE INDEX `subscriptions_expires_at` ON `subscriptions` (`expires_at`);

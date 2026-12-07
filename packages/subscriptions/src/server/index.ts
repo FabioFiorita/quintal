@@ -9,7 +9,6 @@ export {
   requireSubscription,
   SubscriptionsError,
   type Entitlement,
-  type Reader,
   type RevenueCat,
   type StoreSubscription,
   type StoredSubscription,
