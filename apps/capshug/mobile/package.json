@@ -12,15 +12,18 @@
     "typecheck": "tsc",
     "test": "vitest run && vitest run -c vitest.browser.config.ts && pnpm release:check",
     "release:check": "node scripts/check-release.ts",
-    "update:preview": "node ../../../tooling/release/ota.ts --app capshug --channel preview"
+    "update:preview": "node ../../../tooling/release/ota.ts --app capshug --channel preview",
+    "widget:strings": "node scripts/widget-strings.ts"
   },
   "dependencies": {
     "@capshug/client": "workspace:*",
     "@capshug/contracts": "workspace:*",
     "@capshug/i18n": "workspace:*",
     "@expo-google-fonts/outfit": "catalog:",
+    "@bacons/apple-targets": "catalog:",
     "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
+    "@quintal/apple": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/integrations": "workspace:*",
     "@quintal/onboarding": "workspace:*",

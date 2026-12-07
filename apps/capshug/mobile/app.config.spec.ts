@@ -10,7 +10,11 @@ import {
   untranslatedPermissionReasons,
 } from "../../../tooling/checks/ios-permission-reasons.ts";
 import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
+import { appleAppIds as appleRegistrations } from "../../../tooling/release/apple-app-ids.ts";
+import appGroup from "./app-group.json" with { type: "json" };
 import config, { headingFontFiles } from "./app.config.ts";
+import { widgetStrings } from "./src/features/widgets/strings.ts";
+import { sessionKey } from "./src/session-key.ts";
 import { headingFont } from "./src/ui/font.ts";
 
 function pluginOptions(name: string) {
@@ -63,7 +67,7 @@ test("the phone asks for the camera, photos and microphone with Capshug's reason
 });
 
 test("iOS links the app to every server it signs in to, so 1Password and Passwords offer that site's logins", () => {
-  expect(appleAppIds).toEqual([`9QH8M89WF9.${config.ios?.bundleIdentifier}`]);
+  expect(appleAppIds).toEqual([`${config.ios?.appleTeamId}.${config.ios?.bundleIdentifier}`]);
   expect(config.ios?.associatedDomains).toEqual(
     webCredentialHosts.map((host) => `webcredentials:${host}`),
   );
@@ -86,4 +90,27 @@ test("the native app can sign in with Apple and return from Google's sign-in", (
   expect(pluginOptions("@react-native-google-signin/google-signin").iosUrlScheme).toMatch(
     /^com\.googleusercontent\.apps\.[\w-]+$/,
   );
+});
+
+test("SYS-1: the Next medicine widget takes the old widget's bundle ID and shares the app's App Group, session and wording", async () => {
+  const target = JSON.parse(
+    readFileSync(new URL("./targets/widget/expo-target.config.json", import.meta.url), "utf8"),
+  ) as { type: string; bundleIdentifier: string; entitlements: Record<string, unknown> };
+  expect(config.plugins).toContain("@bacons/apple-targets");
+  expect(target.type).toBe("widget");
+  expect(
+    appleRegistrations.capshug.extensions.map(({ bundleIdentifier }) => bundleIdentifier),
+    "The widget builds under the old widget extension's registered ID",
+  ).toEqual([`${config.ios?.bundleIdentifier}${target.bundleIdentifier}`]);
+  expect(
+    target.entitlements,
+    "With no App Groups of its own, the widget gets the app's, so the two read one folder",
+  ).toEqual({});
+  const swift = readFileSync(new URL("./targets/widget/Capshug.swift", import.meta.url), "utf8");
+  expect(swift).toContain(`static let appGroup = "${appGroup.id}"`);
+  expect(swift).toContain(`static let sessionKey = "${sessionKey}"`);
+  expect(
+    readFileSync(new URL("./targets/widget/Localizable.xcstrings", import.meta.url), "utf8"),
+    "Run pnpm --filter @capshug/mobile widget:strings after changing the widget's wording",
+  ).toBe(widgetStrings());
 });

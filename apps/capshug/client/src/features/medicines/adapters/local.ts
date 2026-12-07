@@ -46,6 +46,7 @@ import {
   todayQuerySchema,
   updateReminderPreferencesSchema,
   todaySchema,
+  widgetSnapshotSchema,
   unitFits,
   unitForForm,
   updateMedicineSchema,
@@ -98,6 +99,7 @@ import {
   readReport,
   readReportPdf,
   readToday,
+  readUpcoming,
   recordStock,
   registerDevice,
   reminderPreferences,
@@ -947,6 +949,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await begin("day");
       const query = parse(todayQuerySchema, { date });
       return checked(todaySchema, await refusing(() => readToday(context, query.date)));
+    },
+    async widgetSnapshot(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("widgetSnapshot");
+      return checked(widgetSnapshotSchema, await refusing(() => readUpcoming(context)));
     },
     async takeDoses(input: TakeDoses) {
       await beginChange("takeDoses");

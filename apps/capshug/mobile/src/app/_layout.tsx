@@ -14,6 +14,7 @@ import { listenForReminders } from "../features/reminders/listen.ts";
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
+import { startWidgets } from "../features/widgets/start.ts";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { startClient } from "../server.ts";
@@ -37,7 +38,7 @@ const integrations = startIntegrations(locale);
 reportUncaughtErrors(integrations.reporting);
 refetchWhenAppReturns();
 followNetwork();
-const { client, keepsData } = startClient();
+const { client, server, keepsData } = startClient();
 const queryClient = createAppQueryClient(client);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 const onboardedAtLaunch = integrations.firstRun.onboarded().catch(() => false);
@@ -49,6 +50,7 @@ listenForReminders({
   ready: restored,
   reporting: integrations.reporting,
 });
+startWidgets({ client, queryClient, server, ready: restored, reporting: integrations.reporting });
 
 function Navigator() {
   use(restored);

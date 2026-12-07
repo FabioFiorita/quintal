@@ -1,0 +1,101 @@
+import SwiftUI
+import WidgetKit
+
+@main
+struct CapshugWidgets: WidgetBundle {
+  var body: some Widget {
+    NextMedicineWidget()
+  }
+}
+
+struct NextMedicineWidget: Widget {
+  var body: some WidgetConfiguration {
+    StaticConfiguration(kind: NextMedicine.kind, provider: NextMedicineProvider()) { entry in
+      NextMedicineView(entry: entry)
+        .containerBackground(.background, for: .widget)
+    }
+    .configurationDisplayName("widget.name")
+    .description("widget.description")
+    .supportedFamilies([.systemSmall])
+  }
+}
+
+struct NextMedicineProvider: TimelineProvider {
+  func placeholder(in context: Context) -> NextMedicineEntry {
+    NextMedicineEntry(date: .now, state: .nothingToTake)
+  }
+
+  func getSnapshot(in context: Context, completion: @escaping (NextMedicineEntry) -> Void) {
+    completion(NextMedicine.entries(from: .now)[0])
+  }
+
+  func getTimeline(in context: Context, completion: @escaping (Timeline<NextMedicineEntry>) -> Void) {
+    Task {
+      let now = Date.now
+      await NextMedicine.refreshIfOld(now: now)
+      completion(
+        Timeline(
+          entries: NextMedicine.entries(from: now),
+          policy: .after(now.addingTimeInterval(60 * 60))))
+    }
+  }
+}
+
+struct NextMedicineView: View {
+  let entry: NextMedicineEntry
+
+  var body: some View {
+    switch entry.state {
+    case .signedOut:
+      message("widget.signIn")
+    case .nothingToTake:
+      message("widget.nothingToTake")
+    case let .dose(dose, more, tomorrow, timeZone, problem):
+      VStack(alignment: .leading, spacing: 4) {
+        if tomorrow {
+          Text("widget.tomorrow")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        Text(dose.dueAt, format: Date.FormatStyle(date: .omitted, time: .shortened, timeZone: timeZone))
+          .font(.title2.bold())
+        Text(dose.name)
+          .font(.headline)
+          .lineLimit(2)
+        if more > 0 {
+          Text(String(format: String(localized: "widget.more"), String(more)))
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        Spacer(minLength: 0)
+        if let problem {
+          Text(problemText(problem))
+            .font(.caption)
+            .lineLimit(3)
+        } else {
+          Button(intent: TakeDoseIntent(doseId: dose.id, version: dose.version)) {
+            Text("widget.take")
+              .frame(maxWidth: .infinity)
+          }
+          .buttonStyle(.borderedProminent)
+        }
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+  }
+
+  private func message(_ key: LocalizedStringKey) -> some View {
+    Text(key)
+      .font(.subheadline)
+      .foregroundStyle(.secondary)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+  }
+
+  private func problemText(_ problem: TakeProblem) -> LocalizedStringKey {
+    switch problem {
+    case .subscribe: "widget.subscribe"
+    case .offline: "widget.offline"
+    case .failed: "widget.failed"
+    }
+  }
+}

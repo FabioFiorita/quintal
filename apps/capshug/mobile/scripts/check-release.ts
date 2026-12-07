@@ -23,6 +23,7 @@ checkPhoneRelease({
     "mobile/src/integrations/first-run/device.ts",
     "mobile/src/integrations/notifications/expo.ts",
     "integrations/src/review/mobile.ts",
+    "apple/src/mobile.ts",
   ],
   excludes: [
     "mobile/src/development.ts",
@@ -38,6 +39,7 @@ checkPhoneRelease({
     "api/src/client/local.ts",
     "auth/src/client/adapters/local.ts",
     "integrations/src/speech/local.ts",
+    "apple/src/local.ts",
     "mobile/src/integrations/photo-picker/local.ts",
     "mobile/src/development-drafts.ts",
     "subscriptions/src/mobile/purchases/local.tsx",

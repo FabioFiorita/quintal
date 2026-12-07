@@ -1,0 +1,181 @@
+import {
+  timeZoneHeader,
+  type CreateMedicine,
+  type Medicine,
+  type ScheduleInput,
+  type WidgetSnapshot,
+} from "@capshug/contracts";
+import { tokenSessionHeader } from "@quintal/auth/contracts";
+import { afterAll, beforeEach, expect, test } from "vitest";
+import { createTestApp, testOrigin } from "../../../testing.ts";
+
+const clock = { now: "2026-12-04T10:00:00.000Z" };
+const server = await createTestApp({ now: () => clock.now });
+afterAll(() => server.dispose());
+beforeEach(async () => {
+  clock.now = "2026-12-04T10:00:00.000Z";
+  await server.reset();
+});
+
+const saoPaulo = "America/Sao_Paulo";
+const tokyo = "Asia/Tokyo";
+
+async function signUp() {
+  const response = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
+    method: "POST",
+    headers: { "content-type": "application/json", [tokenSessionHeader]: "true" },
+    body: JSON.stringify({ email: "ana@example.com", password: "correct horse battery", name: "" }),
+  });
+  expect(response.status).toBe(200);
+  return response.headers.get("set-auth-token") ?? "";
+}
+
+async function accountIdOf(token: string) {
+  const response = await call(token, "GET", "/auth/get-session");
+  return ((await response.json()) as { user: { id: string } }).user.id;
+}
+
+function call(token: string, method: string, path: string, body?: unknown) {
+  return server.fetch(`${testOrigin}/api${path}`, {
+    method,
+    headers: {
+      authorization: `Bearer ${token}`,
+      ...(body === undefined ? {} : { "content-type": "application/json" }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+function daily(times: string[]): ScheduleInput {
+  return {
+    id: crypto.randomUUID(),
+    kind: "times",
+    startsOn: "2026-12-01",
+    times: times.map((time) => ({ time, amount: 1 })),
+    every: 1,
+    unit: "day",
+  };
+}
+
+async function create(token: string, name: string, times: string[], timeZone = saoPaulo) {
+  const response = await server.fetch(`${testOrigin}/api/medicines`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${token}`,
+      "content-type": "application/json",
+      [timeZoneHeader]: timeZone,
+    },
+    body: JSON.stringify({
+      id: crypto.randomUUID(),
+      name,
+      form: "pill",
+      stock: 30,
+      schedules: [daily(times)],
+    } satisfies CreateMedicine),
+  });
+  expect(response.status).toBe(201);
+  return (await response.json()) as Medicine;
+}
+
+async function snapshot(token: string) {
+  const response = await call(token, "GET", "/widgets/snapshot");
+  expect(response.status).toBe(200);
+  return (await response.json()) as WidgetSnapshot;
+}
+
+async function upcoming(token: string) {
+  return (await snapshot(token)).doses.map(({ name, localDue }) => `${localDue} ${name}`);
+}
+
+test("SYS-1: the widget gets every dose still to take through the end of tomorrow, earliest first, with its name", async () => {
+  const token = await signUp();
+  await create(token, "Losartana", ["08:00", "20:00"]);
+  await create(token, "Atenolol", ["08:00"]);
+
+  const read = await snapshot(token);
+  expect(read.timeZone).toBe(saoPaulo);
+  expect(read.doses.map(({ name, localDue }) => `${localDue} ${name}`)).toEqual([
+    "2026-12-04T08:00 Atenolol",
+    "2026-12-04T08:00 Losartana",
+    "2026-12-04T20:00 Losartana",
+    "2026-12-05T08:00 Atenolol",
+    "2026-12-05T08:00 Losartana",
+    "2026-12-05T20:00 Losartana",
+  ]);
+  expect(read.doses[0]).toMatchObject({
+    dueAt: "2026-12-04T11:00:00.000Z",
+    missedAt: "2026-12-05T11:00:00.000Z",
+    version: 1,
+  });
+  expect(read.doses[2]?.missedAt).toBe("2026-12-05T11:00:00.000Z");
+});
+
+test("SYS-1: 'tomorrow' ends at midnight on the person's wall clock, not the server's", async () => {
+  const token = await signUp();
+  await create(token, "Losartana", ["08:00", "20:00"]);
+  clock.now = "2026-12-05T02:30:00.000Z";
+
+  expect(await upcoming(token)).toEqual([
+    "2026-12-04T20:00 Losartana",
+    "2026-12-05T08:00 Losartana",
+    "2026-12-05T20:00 Losartana",
+  ]);
+});
+
+test("SYS-1: in Tokyo the same instant is the next late morning, so its 08:00 is late and tomorrow runs through the 6th", async () => {
+  const token = await signUp();
+  await create(token, "Losartana", ["08:00", "20:00"], tokyo);
+  clock.now = "2026-12-05T02:30:00.000Z";
+
+  const read = await snapshot(token);
+  expect(read.timeZone).toBe(tokyo);
+  expect(read.doses.map(({ localDue }) => localDue)).toEqual([
+    "2026-12-05T08:00",
+    "2026-12-05T20:00",
+    "2026-12-06T08:00",
+    "2026-12-06T20:00",
+  ]);
+  expect(read.doses[0]?.dueAt).toBe("2026-12-04T23:00:00.000Z");
+});
+
+test("SYS-3: a dose taken leaves the widget, and a paused medicine isn't offered", async () => {
+  const token = await signUp();
+  await create(token, "Losartana", ["08:00"]);
+  const atenolol = await create(token, "Atenolol", ["08:00"]);
+  const [first] = (await snapshot(token)).doses;
+  if (!first) throw new Error("Expected a dose to take.");
+
+  const taken = await call(token, "POST", "/doses/take", {
+    doses: [{ id: first.id, version: first.version }],
+  });
+  expect(taken.status).toBe(200);
+  await call(token, "POST", `/medicines/${atenolol.id}/pause`, { until: null });
+
+  expect(await upcoming(token)).toEqual(["2026-12-04T08:00 Losartana", "2026-12-05T08:00 Losartana"]);
+});
+
+test("SYS-3: without a subscription the widget still reads, and its Take is refused with the code it words", async () => {
+  server.store.subscribeEveryone = false;
+  const token = await signUp();
+  const accountId = await accountIdOf(token);
+  server.store.subscribe(accountId, "2026-12-04T10:30:00.000Z");
+  await create(token, "Losartana", ["08:00"]);
+  server.store.subscribers.delete(accountId);
+  clock.now = "2026-12-04T11:05:00.000Z";
+
+  const [dose] = (await snapshot(token)).doses;
+  if (!dose) throw new Error("Expected a dose to take.");
+  const refused = await call(token, "POST", "/doses/take", {
+    doses: [{ id: dose.id, version: dose.version }],
+  });
+  expect(refused.status).toBe(402);
+  expect(await refused.json()).toEqual({ error: "subscription_required" });
+});
+
+test("a new account's widget has nothing to show, and a signed-out widget is asked to sign in", async () => {
+  const token = await signUp();
+  expect(await snapshot(token)).toEqual({ timeZone: null, doses: [] });
+
+  const signedOut = await server.fetch(`${testOrigin}/api/widgets/snapshot`);
+  expect(signedOut.status).toBe(401);
+});

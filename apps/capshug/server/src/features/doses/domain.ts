@@ -249,6 +249,44 @@ export async function readToday(context: DosesContext, date: string): Promise<To
   };
 }
 
+export interface UpcomingDose {
+  id: string;
+  version: number;
+  medicineId: string;
+  name: string;
+  localDue: string;
+  dueAt: string;
+  missedAt: string | null;
+}
+
+export async function readUpcoming(
+  context: DosesContext,
+): Promise<{ timeZone: string | null; doses: UpcomingDose[] }> {
+  const person = await context.store.selfPerson(context.accountId);
+  if (!person) return { timeZone: null, doses: [] };
+  const now = context.now();
+  const { timeZone } = person;
+  const until = startOfDay(addDays(localDateOf(now, timeZone), 2), timeZone);
+  const doses: UpcomingDose[] = [];
+  for (const state of await settledStates(context, dosesSince(now))) {
+    if (takingRefused(state, now) !== null) continue;
+    for (const record of state.doses) {
+      const dose = doseOf(record, context, now);
+      if (dose.status !== "pending" && dose.status !== "late") continue;
+      if (dose.dueAt >= until) continue;
+      const { id, version, medicineId, localDue, dueAt, missedAt } = dose;
+      doses.push({ id, version, medicineId, name: state.medicine.name, localDue, dueAt, missedAt });
+    }
+  }
+  doses.sort(
+    (a, b) =>
+      a.dueAt.localeCompare(b.dueAt) ||
+      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
+      a.id.localeCompare(b.id),
+  );
+  return { timeZone, doses };
+}
+
 export async function readHistory(context: DosesContext, date: string): Promise<History> {
   const person = await context.store.selfPerson(context.accountId);
   if (!person) return { date, timeZone: null, doses: [], refills: [] };

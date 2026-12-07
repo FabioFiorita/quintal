@@ -195,3 +195,9 @@ export {
   type LegacyRefill,
   type LegacySourceVersion,
 } from "./imports/schemas.ts";
+export {
+  widgetDoseSchema,
+  widgetSnapshotSchema,
+  type WidgetDose,
+  type WidgetSnapshot,
+} from "./widgets/schemas.ts";
