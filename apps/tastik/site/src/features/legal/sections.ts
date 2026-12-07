@@ -22,7 +22,7 @@ export const legalPages: Record<LegalPage, LegalContent> = {
     title: "privacy.title",
     description: "privacy.description",
     intro: "privacy.intro",
-    updated: "2026-12-06",
+    updated: "2026-12-07",
     sections: [
       { title: "privacy.who.title", paragraphs: ["privacy.who.1"] },
       {
@@ -43,7 +43,7 @@ export const legalPages: Record<LegalPage, LegalContent> = {
           "privacy.collect.4",
         ],
       },
-      { title: "privacy.email.title", paragraphs: ["privacy.email.1"] },
+      { title: "privacy.email.title", paragraphs: ["privacy.email.1", "privacy.email.2"] },
       { title: "privacy.services.title", paragraphs: ["privacy.services.1"] },
       { title: "privacy.keep.title", paragraphs: ["privacy.keep.1"] },
       { title: "privacy.rights.title", paragraphs: ["privacy.rights.1", "privacy.rights.2"] },

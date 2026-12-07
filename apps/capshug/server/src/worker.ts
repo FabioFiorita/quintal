@@ -2,12 +2,13 @@ import { limits } from "@capshug/contracts";
 import { aiUsageStore, createGeminiModel } from "@quintal/ai/server";
 import { rateLimits } from "@quintal/api/server";
 import { accountStore, socialSignInFromEnv } from "@quintal/auth/server";
+import { resendEmail } from "@quintal/email";
 import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { createApp } from "./app.ts";
 import { capshugAuth } from "./features/accounts/auth.ts";
 import { achievementStore } from "./features/achievements/store.ts";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
-import { resendAccountEmails } from "./features/accounts/email.ts";
+import { capshugEmail, resendAccountEmails } from "./features/accounts/email.ts";
 import { doseStore } from "./features/doses/store.ts";
 import { importStore } from "./features/imports/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
@@ -65,7 +66,13 @@ export default {
   async scheduled(controller, env) {
     await runCron(
       controller.cron,
-      { db: env.DB, push: expoPush(), revenueCat: connectRevenueCat(env), request: fetch },
+      {
+        db: env.DB,
+        push: expoPush(),
+        revenueCat: connectRevenueCat(env),
+        sendEmail: resendEmail({ apiKey: env.RESEND_API_KEY, from: capshugEmail.from }),
+        request: fetch,
+      },
       new Date(controller.scheduledTime).toISOString(),
     );
   },

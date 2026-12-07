@@ -1904,6 +1904,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../auth
+      '@quintal/email':
+        specifier: workspace:*
+        version: link:../email
       '@quintal/ui':
         specifier: workspace:*
         version: link:../ui

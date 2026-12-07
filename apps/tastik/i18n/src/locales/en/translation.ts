@@ -145,9 +145,11 @@ export default {
   "privacy.email.title": "Email",
   "privacy.email.1":
     "If you write to {{email}}, Resend receives and keeps the message, and Fábio answers it from there. Your address and message are used only to answer you, and are deleted once they're no longer needed.",
+  "privacy.email.2":
+    "If you start the free week, Tastik emails you once, two days before it ends, to say when it ends and how to cancel. To write it in your language and local time, Tastik keeps your device's language and the time zone it connects from, as of the last time it checked your subscription. The email has no advertising.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
-    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address or reset your password, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions. It gets your account's ID and what you bought, never your lists. When you start a list from a description or add items from a note, Google Gemini reads what you wrote, and for a note the list's name and kind, to suggest the list or its items. Google doesn't use it to train its models. Payments go through Apple's App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
+    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address, reset your password or remind you before your free week ends, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions. It gets your account's ID and what you bought, never your lists. When you start a list from a description or add items from a note, Google Gemini reads what you wrote, and for a note the list's name and kind, to suggest the list or its items. Google doesn't use it to train its models. Payments go through Apple's App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
   "privacy.keep.title": "How long it's kept",
   "privacy.keep.1":
     "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",
@@ -432,6 +434,19 @@ export default {
   "resetEmail.ignore":
     "If you didn't ask for this, you can ignore this email. Your password stays the same.",
   "email.fallback": "If the button doesn't work, copy and paste this link into your browser:",
+  "trialEmail.subject": "Your Tastik free week ends on {{day}}",
+  "trialEmail.preheader":
+    "If Tastik isn't for you, cancel before {{cancelBy}} and you won't be charged.",
+  "trialEmail.heading": "Your free week ends soon",
+  "trialEmail.intro":
+    "Your free week of Tastik ends on {{endsAt}}. If Tastik isn't for you, cancel before {{cancelBy}} and you won't be charged.",
+  "trialEmail.cancelOnPhone":
+    "You subscribed on an iPhone or iPad, so you cancel there: open Settings, tap your name, then Subscriptions.",
+  "trialEmail.openSubscriptions": "Open Subscriptions",
+  "trialEmail.cancelOnWeb":
+    "You subscribed on the web, so you cancel in Tastik: open Account and choose Manage subscription.",
+  "trialEmail.openAccount": "Open Account",
+  "trialEmail.keep": "If you'd like to keep Tastik, there's nothing to do.",
   "emailConfirmed.title": "Email confirmed",
   "emailConfirmed.lead": "You can go back to Tastik now.",
   "emailExpired.title": "This link has expired",

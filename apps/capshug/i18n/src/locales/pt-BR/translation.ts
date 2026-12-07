@@ -16,6 +16,16 @@ export default {
   "resetEmail.action": "Redefinir senha",
   "resetEmail.ignore": "Se você não pediu, pode ignorar este e-mail. Sua senha continua a mesma.",
   "email.fallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
+  "trialEmail.subject": "Sua semana grátis do Capshug termina em {{day}}",
+  "trialEmail.preheader":
+    "Se o Capshug não for para você, cancele antes de {{cancelBy}} e nada é cobrado.",
+  "trialEmail.heading": "Sua semana grátis está acabando",
+  "trialEmail.intro":
+    "Sua semana grátis do Capshug termina em {{endsAt}}. Se o Capshug não for para você, cancele antes de {{cancelBy}} e nada é cobrado.",
+  "trialEmail.cancelOnPhone":
+    "Você assinou pelo iPhone ou iPad, então o cancelamento é por lá: abra os Ajustes, toque no seu nome e depois em Assinaturas.",
+  "trialEmail.openSubscriptions": "Abrir Assinaturas",
+  "trialEmail.keep": "Se quiser continuar com o Capshug, não precisa fazer nada.",
   "emailConfirmed.title": "E-mail confirmado",
   "emailConfirmed.lead": "Você já pode voltar para o Capshug.",
   "emailExpired.title": "Este link expirou",
@@ -728,7 +738,7 @@ export default {
   "support.delete.1":
     "Em Conta, escolha Apagar conta. Sua conta e todos os remédios, doses e reposições dela são apagados. Uma assinatura da App Store continua sendo renovada até você cancelar.",
   "privacy.title": "Política de Privacidade",
-  "privacy.updated": "Atualizada em 6 de dezembro de 2026",
+  "privacy.updated": "Atualizada em 7 de dezembro de 2026",
   "privacy.intro":
     "Esta política explica o que o Capshug guarda sobre você, por quê, e o que você pode fazer a respeito. Ela segue a Lei Geral de Proteção de Dados (LGPD).",
   "privacy.who.title": "Quem é o responsável",
@@ -743,6 +753,8 @@ export default {
     "Remédios e doses são informações de saúde, que a LGPD trata como dados sensíveis. O Capshug usa esses dados só para lembrar você, mostrar seu histórico e relatórios e acompanhar seu estoque. Eles nunca são vendidos nem usados para publicidade.",
   "privacy.server.4":
     "Para cada celular em que você entra, o servidor guarda um registro de acesso com o endereço IP e o sistema, para proteger sua conta, além do endereço de notificações e do fuso horário do celular, para os lembretes chegarem na hora certa. Sair da conta apaga esses dados.",
+  "privacy.server.5":
+    "Se você começar a semana grátis, o Capshug manda um e-mail, uma vez, dois dias antes de ela terminar, dizendo quando termina e como cancelar. Para escrever no seu idioma e no seu horário, o servidor guarda o idioma do seu celular e o fuso horário de onde ele se conecta, da última vez que conferiu a sua assinatura. O e-mail não tem publicidade.",
   "privacy.reminders.title": "Lembretes",
   "privacy.reminders.1":
     "O servidor envia os lembretes pelo serviço de notificações da Expo e da Apple. Cada lembrete traz o nome do remédio, para você saber o que tomar.",
@@ -761,7 +773,7 @@ export default {
   "privacy.analytics.3": "Nenhum perfil seu é montado para publicidade.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
-    "A Cloudflare roda o servidor e guarda sua conta e seus remédios. O Resend envia os e-mails da conta e recebe os e-mails de suporte. A Expo e a Apple entregam os lembretes. O PostHog guarda as estatísticas e os relatórios de erro, nos Estados Unidos. O RevenueCat acompanha sua assinatura com o identificador da sua conta e o que você comprou, nunca seus remédios. A App Store cuida do pagamento.",
+    "A Cloudflare roda o servidor e guarda sua conta e seus remédios. O Resend envia os e-mails da conta e o aviso antes do fim da semana grátis, e recebe os e-mails de suporte. A Expo e a Apple entregam os lembretes. O PostHog guarda as estatísticas e os relatórios de erro, nos Estados Unidos. O RevenueCat acompanha sua assinatura com o identificador da sua conta e o que você comprou, nunca seus remédios. A App Store cuida do pagamento.",
   "privacy.rights.title": "Seus direitos",
   "privacy.rights.1":
     "Pela LGPD, você pode perguntar quais dados seus existem, pedir uma cópia, corrigir ou pedir que sejam apagados. Escreva para {{email}}.",

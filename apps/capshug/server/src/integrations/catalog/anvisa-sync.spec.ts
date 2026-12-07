@@ -339,7 +339,13 @@ describe("the daily catalog cron", () => {
     const push = createLocalPush();
     const { revenueCat } = createLocalRevenueCat();
     const recording = recordStatements(db);
-    const dependencies = { db: recording.db, push: push.push, revenueCat, request: site.request };
+    const dependencies = {
+      db: recording.db,
+      push: push.push,
+      revenueCat,
+      sendEmail: async () => {},
+      request: site.request,
+    };
 
     await runCron("* * * * *", dependencies, firstRun);
     expect(site.asked).toEqual([]);
