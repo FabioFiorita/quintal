@@ -36,6 +36,7 @@ export {
   itemFromDraft,
   noteAsItem,
   smartAddAnswerSchema,
+  firstSmartAddDrafts,
   smartAddResultSchema,
   smartAddSchema,
   type DescribeList,
