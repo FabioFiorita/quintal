@@ -5,7 +5,7 @@ import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { AppHeader } from "../../ui/app-header.tsx";
-import { SignOut } from "../sign-in/sign-out.tsx";
+import { AccountMenu } from "../account/account-menu.tsx";
 import { Page } from "../../ui/page.tsx";
 import { SiteFooter } from "../../site-footer.tsx";
 import { OnboardingDemo } from "./demo.tsx";
@@ -27,7 +27,7 @@ export function OnboardingScreen() {
 
   return (
     <Page
-      header={<AppHeader homeLabel={t("app.home")} account={<SignOut />} />}
+      header={<AppHeader homeLabel={t("app.home")} account={<AccountMenu />} />}
       footer={<SiteFooter />}
       title={null}
       wide

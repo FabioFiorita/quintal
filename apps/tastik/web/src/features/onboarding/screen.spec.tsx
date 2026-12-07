@@ -221,7 +221,8 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
   test("someone in the wrong account can sign out from the flow", async () => {
     const client = open("/", { subscribed: false, firstRunOnThisDevice: true });
     await expect.element(heading()).toHaveTextContent("Every list in one place");
-    await button("Sign out").click();
+    await page.getByRole("button", { name: /^Your account/ }).click();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect.element(heading()).toHaveTextContent("Sign in");
     expect(await client.session()).toBeNull();
   });
