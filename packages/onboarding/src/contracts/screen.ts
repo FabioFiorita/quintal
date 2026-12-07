@@ -13,6 +13,7 @@ import type {
 interface Words {
   readonly title: string;
   readonly lead?: string;
+  readonly action?: string;
 }
 
 type StepIn<Of extends Flow> = Of["steps"][number];
@@ -34,7 +35,9 @@ export type OnboardingCopy<Of extends Flow> = {
   readonly position: (position: number, count: number) => string;
   readonly problem: (problem: AnswerProblem, limits: { min: number; max: number }) => string;
   readonly steps: {
-    readonly [Step in Exclude<StepIn<Of>, { kind: "paywall" }> as Step["id"]]: StepWords<Step>;
+    readonly [Step in Exclude<StepIn<Of>, { kind: "paywall" }> as Step["id"]]:
+      | StepWords<Step>
+      | ((answers: Partial<OnboardingAnswers<Of>>) => StepWords<Step>);
   };
 } & (Of extends { skippable: true } ? { readonly skip: string } : unknown);
 
@@ -50,6 +53,10 @@ export interface PaywallProps<Of extends Flow> {
 export interface AccountProps<Of extends Flow> {
   answers: Partial<OnboardingAnswers<Of>>;
   choose: (method: AccountMethod) => void;
+}
+
+export interface ProgressProps<Of extends Flow> {
+  answers: Partial<OnboardingAnswers<Of>>;
 }
 
 export interface TipProps<Of extends Flow> {
@@ -69,6 +76,7 @@ type Slots<Of extends Flow> = {
 } & (Has<Of, "tip"> extends true ? { Tip?: ComponentType<TipProps<Of>> } : unknown) &
   (Has<Of, "promise"> extends true ? { Promise?: ComponentType } : unknown) &
   (Has<Of, "demo"> extends true ? { Demo: ComponentType } : unknown) &
+  (Has<Of, "progress"> extends true ? { Progress?: ComponentType<ProgressProps<Of>> } : unknown) &
   (Has<Of, "reveal"> extends true ? { Reveal: ComponentType<RevealProps<Of>> } : unknown);
 
 export type OnboardingFlowProps<Of extends Flow> = {
@@ -95,7 +103,7 @@ export interface Copy {
   readonly skip?: string;
   readonly position: (position: number, count: number) => string;
   readonly problem: (problem: AnswerProblem, limits: { min: number; max: number }) => string;
-  readonly steps: Readonly<Record<string, StepCopy>>;
+  readonly steps: Readonly<Record<string, StepCopy | ((answers: Answers) => StepCopy)>>;
 }
 
 export interface AnySlots {
@@ -104,6 +112,7 @@ export interface AnySlots {
   Tip?: ComponentType<{ step: string; answers: Answers }>;
   Promise?: ComponentType;
   Demo?: ComponentType;
+  Progress?: ComponentType<{ answers: Answers }>;
   Reveal?: ComponentType<{ answers: Answers }>;
 }
 
@@ -121,10 +130,10 @@ export function looseProps<Of extends Flow>(props: OnboardingFlowProps<Of>) {
   };
 }
 
-export function wordsFor(copy: Copy, step: string) {
+export function wordsFor(copy: Copy, step: string, answers: Answers): StepCopy {
   const words = copy.steps[step];
   if (!words) throw new Error(`The onboarding copy has no words for step ${step}.`);
-  return words;
+  return typeof words === "function" ? words(answers) : words;
 }
 
 export function optionsFor(words: StepCopy, step: QuestionStep) {

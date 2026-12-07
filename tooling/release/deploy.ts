@@ -2,19 +2,16 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
 import { parse } from "jsonc-parser";
+import { environments, products, type Environment, type Product } from "./products.ts";
 
 /**
  * The one way to deploy a product's server (with Tastik's web app) or site, used by the release
  * workflow and, for production only in an emergency, by hand. A server deploy records a D1 restore
  * point and the live version, applies the migrations, deploys with the commit in /api/health, and
  * proves the new code answers. When the proof fails it rolls the Worker back to the version that
- * was live; the database stays as it is, because a restore erases every write after it.
+ * was live, if that version answered before the migration; the database stays as it is, because a
+ * restore erases every write after it.
  */
-
-export const products = ["tastik", "capshug"] as const;
-export type Product = (typeof products)[number];
-export const environments = ["development", "production"] as const;
-export type Environment = (typeof environments)[number];
 
 export type DeployOptions =
   | {
@@ -119,6 +116,8 @@ export interface Tools {
   readonly wait: (milliseconds: number) => Promise<void>;
   readonly log: (line: string) => void;
   readonly summary: (markdown: string) => void;
+  /** Sets a step output, such as the URL the GitHub environment links to. */
+  readonly output: (name: string, value: string) => void;
 }
 
 export interface Release {
@@ -221,21 +220,56 @@ export async function siteSmokeProblem(tools: Tools, origin: string) {
   });
 }
 
+/** Where a failed deploy goes back to: the version that was live, when it was known to work. */
+type RollbackTarget = { readonly version: string } | { readonly none: string };
+
+const firstDeploy: RollbackTarget = {
+  none: "This was the Worker's first deploy, so there is no earlier version to roll back to: the failing version is still live. Fix forward, or remove its routes in the Cloudflare dashboard.",
+};
+
 function rollBack(
   tools: Tools,
   cwd: URL,
   envArgs: readonly string[],
-  live: string | undefined,
+  target: RollbackTarget,
   reason: string,
 ) {
-  if (live === undefined) {
-    return "This was the Worker's first deploy, so there is no earlier version to roll back to: the failing version is still live. Fix forward, or remove its routes in the Cloudflare dashboard.";
-  }
+  if ("none" in target) return target.none;
+  const live = target.version;
   wrangler(tools, cwd, ["rollback", live, ...envArgs, "--yes", "--message", reason]);
   const now = liveVersion(tools, cwd, envArgs);
   return now === live
     ? `Rolled the Worker back to ${live}, the version that was live before.`
-    : `The rollback to ${live} didn't take: Cloudflare reports ${now ?? "no version"} live. Wrangler refuses a rollback, for one, when a secret changed since that version. Run \`pnpm exec wrangler rollback ${live} ${envArgs.join(" ")}\` from the product's folder now.`;
+    : `The rollback to ${live} didn't take: Cloudflare reports ${now ?? "no version"} live. Wrangler can't roll back across a Durable Object migration, so if this release added one, fix forward; otherwise an API error stopped it (the log above says which), so run \`pnpm exec wrangler rollback ${live} ${envArgs.join(" ")}\` from the product's folder now.`;
+}
+
+/**
+ * Handles a deploy that exited non-zero. `wrangler deploy` activates the new version before it
+ * attaches routes, custom domains and cron triggers, so the new version may be live anyway: then
+ * this returns undefined, and the caller checks and rolls it back like a failed smoke test.
+ * Otherwise it returns the summary line.
+ */
+function failedDeploy(
+  tools: Tools,
+  cwd: URL,
+  envArgs: readonly string[],
+  live: string | undefined,
+  stillServes: string,
+) {
+  let now: string | undefined;
+  try {
+    now = liveVersion(tools, cwd, envArgs);
+  } catch {
+    return `- Deploy failed, and Cloudflare didn't say which version is live now. Run \`pnpm exec wrangler deployments status ${envArgs.join(" ")}\` from the product's folder: if it isn't ${live ?? "empty"}, the new version went live without its routes or triggers.`;
+  }
+  if (now === live)
+    return live === undefined
+      ? "- Deploy failed before anything went live: the Worker still has no version."
+      : `- Deploy failed before the new version went live: ${live} still serves${stillServes}.`;
+  tools.summary(
+    `- Deploy failed after ${now ?? "the new version"} went live (Wrangler activates a new version before it attaches routes, custom domains and cron triggers), so it is handled like a failed smoke test.`,
+  );
+  return undefined;
 }
 
 export async function deployServer(
@@ -251,8 +285,24 @@ export async function deployServer(
     throw new Error(
       `apps/${options.app}/server/wrangler.jsonc has no ORIGIN or D1 database for ${options.env}.`,
     );
+  tools.output("url", origin);
   const envArgs = ["--env", options.env];
   const live = liveVersion(tools, cwd, envArgs);
+  // Roll back only onto a version that answered before the migration, never onto a broken one.
+  const healthy =
+    live !== undefined &&
+    (await tools
+      .fetch(`${origin}/api/health`)
+      .then((response) => response.status === 200)
+      .catch(() => false));
+  const target: RollbackTarget =
+    live === undefined
+      ? firstDeploy
+      : healthy
+        ? { version: live }
+        : {
+            none: `Nothing safe to roll back to, so the failing version is still live: ${live} didn't answer ${origin}/api/health before the migration either. Fix forward, or, if you know ${live} works, run \`pnpm exec wrangler rollback ${live} ${envArgs.join(" ")}\` from the product's folder.`,
+          };
   const bookmark = wrangler(
     tools,
     cwd,
@@ -265,7 +315,7 @@ export async function deployServer(
   tools.summary(
     [
       `### ${options.app} server, ${options.env}: ${product.version} at ${product.commit}`,
-      `- Live before: ${live ?? "nothing (first deploy)"}`,
+      `- Live before: ${live === undefined ? "nothing (first deploy)" : healthy ? live : `${live}, which didn't answer ${origin}/api/health, so it isn't a safe version to roll back to`}`,
       `- D1 restore point, only for corrupted data, erasing every write after it: \`${restore}\``,
     ].join("\n"),
   );
@@ -286,10 +336,17 @@ export async function deployServer(
     `${options.app} ${product.version} at ${product.commit}`,
   ]);
   if (deploy.status !== 0) {
-    tools.summary(
-      "- Deploy failed: the previous version still serves, on the migrated schema, which only added.",
+    const stopped = failedDeploy(
+      tools,
+      cwd,
+      envArgs,
+      live,
+      ", on the migrated schema, which only added",
     );
-    return 1;
+    if (stopped !== undefined) {
+      tools.summary(stopped);
+      return 1;
+    }
   }
 
   const expected = {
@@ -297,19 +354,24 @@ export async function deployServer(
     commit: options.rehearseRollback ? `${product.commit} (rehearsed failure)` : product.commit,
   };
   const problem = await serverSmokeProblem(tools, origin, expected, product.webIndex);
-  if (problem === undefined) {
-    tools.summary(`- Smoke test passed: ${origin}/api/health answers ${product.commit}.`);
+  const passed = `- Smoke test passed: ${origin}/api/health answers ${product.commit}.`;
+  if (problem === undefined && deploy.status === 0) {
+    tools.summary(passed);
     return 0;
   }
   const outcome = rollBack(
     tools,
     cwd,
     envArgs,
-    live,
-    `Smoke test failed for ${product.version} at ${product.commit}`,
+    target,
+    `${deploy.status === 0 ? "Smoke test" : "Deploy"} failed for ${product.version} at ${product.commit}`,
   );
-  tools.summary([`- Smoke test failed: ${problem}`, `- ${outcome}`].join("\n"));
-  tools.log(`${problem}\n${outcome}\nD1 restore point, if data is wrong: ${restore}`);
+  tools.summary(
+    [problem === undefined ? passed : `- Smoke test failed: ${problem}`, `- ${outcome}`].join("\n"),
+  );
+  tools.log(
+    `${problem ?? "Deploy failed"}\n${outcome}\nD1 restore point, if data is wrong: ${restore}`,
+  );
   return 1;
 }
 
@@ -336,24 +398,30 @@ export async function deploySite(
     "--message",
     `${options.app} ${product.version} at ${product.commit}`,
   ]);
+  tools.summary(`### ${options.app} site`);
   if (deploy.status !== 0) {
-    tools.summary(`### ${options.app} site\n- Deploy failed: the previous version still serves.`);
-    return 1;
+    const stopped = failedDeploy(tools, cwd, [], live, "");
+    if (stopped !== undefined) {
+      tools.summary(stopped);
+      return 1;
+    }
   }
   const problem = await siteSmokeProblem(tools, origin);
-  if (problem === undefined) {
-    tools.summary(`### ${options.app} site\n- Deployed; ${origin} passes the smoke test.`);
+  if (problem === undefined && deploy.status === 0) {
+    tools.summary(`- Deployed; ${origin} passes the smoke test.`);
     return 0;
   }
   const outcome = rollBack(
     tools,
     cwd,
     [],
-    live,
-    `Smoke test failed for ${product.version} at ${product.commit}`,
+    live === undefined ? firstDeploy : { version: live },
+    `${deploy.status === 0 ? "Smoke test" : "Deploy"} failed for ${product.version} at ${product.commit}`,
   );
-  tools.summary(`### ${options.app} site\n- Smoke test failed: ${problem}\n- ${outcome}`);
-  tools.log(`${problem}\n${outcome}`);
+  tools.summary(
+    `- ${problem === undefined ? `${origin} passes the smoke test` : `Smoke test failed: ${problem}`}\n- ${outcome}`,
+  );
+  tools.log(`${problem ?? "Deploy failed"}\n${outcome}`);
   return 1;
 }
 
@@ -386,6 +454,10 @@ if (import.meta.main) {
       summary: (markdown) => {
         console.log(markdown);
         if (summaryFile) appendFileSync(summaryFile, `${markdown}\n`);
+      },
+      output: (name, value) => {
+        if (process.env.GITHUB_OUTPUT)
+          appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
       },
     };
     const product: Release = {
