@@ -1,13 +1,18 @@
 import { isDeepStrictEqual } from "node:util";
-import { appleAppIds, type AppleAppId } from "../release/apple-app-ids.ts";
+import {
+  appleAppIds,
+  declaredEntitlements,
+  type AppleAppId,
+  type UndeclaredCapability,
+} from "../release/apple-app-ids.ts";
 import { readEasJson, type PhoneApp } from "../release/eas-profile.ts";
 import { introspectExpoConfig } from "./ios-permission-reasons.ts";
 
 const list = "tooling/release/apple-app-ids.ts";
 
-export const capabilitySyncDecision = `iOS builds run with EAS capability sync off (EXPO_NO_CAPABILITY_SYNC=1, set by \`pnpm build:ios\`), and the owner manages each App ID's capabilities by hand in the Apple Developer portal. A synced build turns off every capability the App ID holds that the build doesn't declare, which would strip the old apps' iCloud containers; with sync off, nothing turns on what a build declares, so a build that declares what the App ID lacks fails to sign. ${list} records what each build declares and what each App ID holds.`;
+export const capabilitySyncDecision = `iOS builds and credentials run with EAS capability sync off (EXPO_NO_CAPABILITY_SYNC=1, set by \`pnpm build:ios\` and \`pnpm credentials:ios\`), and the owner manages each App ID's capabilities by hand in the Apple Developer portal. A synced build or credentials setup turns off every capability the App ID holds that the build doesn't declare, which would strip the old apps' iCloud containers; with sync off, nothing turns on what a build declares, so a build that declares what the App ID lacks fails to sign. ${list} records what each build declares and what each App ID holds.`;
 
-const fix = `To change what a build declares, change app.config.ts (or the config plugin that adds the entitlement) and ${list} in the same change; a capability the App ID doesn't hold yet also goes under missingFromAppId, for the owner to enable in the Apple Developer portal before the next build.`;
+const fix = `To change what a build declares, change app.config.ts (or the config plugin that adds the entitlement) and ${list} in the same change. A capability the App ID doesn't hold yet waits for the owner to enable it in the Apple Developer portal before the next build; then add it to ${list} under its App Store Connect capability type.`;
 
 /** Resolves a build's iOS entitlements as eas-cli does: `expo config --type introspect` with the build profile's env and no .env files. */
 export function resolveIosEntitlements(
@@ -24,20 +29,24 @@ export function entitlementProblems(
   actual: Readonly<Record<string, unknown>>,
   appId: AppleAppId,
 ): string[] {
+  const declared = declaredEntitlements(appId);
   const problems: string[] = [];
-  for (const [key, expected] of Object.entries(appId.declares)) {
+  for (const [key, expected] of Object.entries(declared)) {
     if (!(key in actual)) problems.push(`${where} doesn't declare ${key}, which ${list} lists.`);
     else if (!isDeepStrictEqual(actual[key], expected))
       problems.push(
         `${where} declares ${key} as ${JSON.stringify(actual[key])}, but ${list} lists ${JSON.stringify(expected)}.`,
       );
   }
-  for (const key of Object.keys(actual).filter((name) => !(name in appId.declares))) {
-    const held = appId.holdsUndeclared.find(({ entitlements }) => entitlements.includes(key));
+  const undeclared = Object.entries(appId.capabilities).filter(
+    (entry): entry is [string, UndeclaredCapability] => "entitlements" in entry[1],
+  );
+  for (const key of Object.keys(actual).filter((name) => !(name in declared))) {
+    const held = undeclared.find(([, { entitlements }]) => entitlements.includes(key));
     problems.push(
       held
-        ? `${where} declares ${key} (${held.capability}), which the ${appId.bundleIdentifier} App ID holds but builds deliberately don't declare: ${held.reason}`
-        : `${where} declares ${key}, which ${list} doesn't list.`,
+        ? `${where} declares ${key} (${held[0]}), which the ${appId.bundleIdentifier} App ID holds but builds deliberately don't declare: ${held[1].reason}`
+        : `${where} declares ${key}, which ${list} doesn't list, so the ${appId.bundleIdentifier} App ID may not hold it.`,
     );
   }
   return problems;

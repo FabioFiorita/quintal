@@ -1,12 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { iosEntitlementMismatches, withDecision } from "../checks/ios-entitlements.ts";
-import { appleAppIds, type AppleAppId } from "./apple-app-ids.ts";
 import { phoneApps, readEasJson, type EasJson, type PhoneApp } from "./eas-profile.ts";
 
 /**
- * The one way to start an iOS build. eas-cli reads EXPO_NO_CAPABILITY_SYNC once, when it loads,
- * from the environment of the machine that starts the build; an `env` block in eas.json only
- * reaches the config and the cloud builder, so it can't turn the sync off.
+ * The one way to start an iOS build; credentials.ts does the same for iOS credentials. eas-cli
+ * reads EXPO_NO_CAPABILITY_SYNC once, when it loads, from the environment of the machine that
+ * starts the build; an `env` block in eas.json only reaches the config and the cloud builder, so
+ * it can't turn the sync off.
  */
 export const noCapabilitySync = { EXPO_NO_CAPABILITY_SYNC: "1" } as const;
 
@@ -43,13 +43,6 @@ export function parseBuildArgs(argv: readonly string[]): BuildOptions {
   return { app: app as PhoneApp, profile, easArgs };
 }
 
-export function missingFromAppIdProblems(appId: AppleAppId): string[] {
-  return appId.missingFromAppId.map(
-    ({ capability, entitlement }) =>
-      `The builds declare ${entitlement}, but the ${appId.bundleIdentifier} App ID doesn't hold ${capability} yet. Ask the owner to enable it in the Apple Developer portal, then remove it from missingFromAppId.`,
-  );
-}
-
 export interface Run {
   (
     command: string,
@@ -58,7 +51,7 @@ export interface Run {
   ): { status: number | null };
 }
 
-const runCommand: Run = (command, args, { cwd, env }) => ({
+export const runCommand: Run = (command, args, { cwd, env }) => ({
   status: spawnSync(command, args, { cwd, env, stdio: "inherit" }).status,
 });
 
@@ -82,10 +75,7 @@ export function startBuild(
     throw new Error(
       `apps/${options.app}/mobile/eas.json has no ${options.profile} build profile. ${usage}`,
     );
-  const problems = withDecision([
-    ...missingFromAppIdProblems(appleAppIds[options.app]),
-    ...entitlementMismatches(),
-  ]);
+  const problems = withDecision(entitlementMismatches());
   if (problems.length) throw new Error(problems.join("\n"));
   return (
     run("eas", ["build", "--platform", "ios", "--profile", options.profile, ...options.easArgs], {

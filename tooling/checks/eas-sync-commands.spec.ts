@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
-import { bareEasBuilds, easBuildCommandProblems } from "./eas-build-command.ts";
+import { bareEasSyncCommands, easSyncCommandProblems } from "./eas-sync-commands.ts";
 
 test.each([
   "secret expo -- eas build --platform ios --profile preview",
@@ -13,7 +13,7 @@ test.each([
   "npx eas-cli build --platform ios",
   "pnpm dlx eas-cli@latest build -p ios",
 ])("refuses %j", (line) => {
-  expect(bareEasBuilds("docs.md", 3, line)).toEqual([
+  expect(bareEasSyncCommands("docs.md", 3, line)).toEqual([
     expect.stringMatching(/^docs\.md:3 starts an iOS build .*pnpm build:ios --profile/),
   ]);
 });
@@ -27,8 +27,21 @@ test.each([
   "overseas building",
   "@expo/eas-build-job",
   "npx eas-cli build:list",
+  "secret expo -- pnpm credentials:ios",
+  "Store credentials in 1Password",
 ])("allows %j", (line) => {
-  expect(bareEasBuilds("docs.md", 1, line)).toEqual([]);
+  expect(bareEasSyncCommands("docs.md", 1, line)).toEqual([]);
+});
+
+test.each([
+  "secret expo -- eas credentials",
+  "EXPO_NO_CAPABILITY_SYNC=1 eas credentials -p ios",
+  "npx eas-cli credentials:configure-build",
+  "eas credentials:configure-build --profile preview",
+])("refuses %j", (line) => {
+  expect(bareEasSyncCommands("docs.md", 3, line)).toEqual([
+    expect.stringMatching(/^docs\.md:3 sets up credentials .*pnpm credentials:ios/),
+  ]);
 });
 
 const scratch = new URL("../.verify/", import.meta.url);
@@ -39,12 +52,16 @@ afterEach(() => {
 
 test("finds a bare command in tracked and new files of a repository", () => {
   mkdirSync(scratch, { recursive: true });
-  repo = mkdtempSync(join(scratch.pathname, "eas-build-"));
+  repo = mkdtempSync(join(scratch.pathname, "eas-sync-"));
   execFileSync("git", ["init", "-q"], { cwd: repo });
   writeFileSync(join(repo, "README.md"), "Run `eas build:list` to see builds.\n");
-  expect(easBuildCommandProblems(repo)).toEqual([]);
-  writeFileSync(join(repo, "notes.md"), "One line.\nsecret expo -- eas build --profile preview\n");
-  expect(easBuildCommandProblems(repo)).toEqual([
+  expect(easSyncCommandProblems(repo)).toEqual([]);
+  writeFileSync(
+    join(repo, "notes.md"),
+    "One line.\nsecret expo -- eas build --profile preview\nThen eas credentials.\n",
+  );
+  expect(easSyncCommandProblems(repo)).toEqual([
     expect.stringMatching(/^notes\.md:2 starts an iOS build/),
+    expect.stringMatching(/^notes\.md:3 sets up credentials/),
   ]);
 });

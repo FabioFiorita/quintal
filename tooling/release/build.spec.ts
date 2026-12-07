@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
-import { appleAppIds } from "./apple-app-ids.ts";
-import { missingFromAppIdProblems, parseBuildArgs, startBuild, type Run } from "./build.ts";
+import { parseBuildArgs, startBuild, type Run } from "./build.ts";
 import type { EasJson } from "./eas-profile.ts";
 
 const eas: EasJson = { build: { preview: { channel: "preview" } } };
@@ -69,7 +68,9 @@ test("starts no build when the entitlements differ from the App ID's list, and s
       entitlementMismatches: () => ["The preview iOS build of tastik declares something new."],
       run,
     }),
-  ).toThrow(/declares something new\.\niOS builds run with EAS capability sync off/);
+  ).toThrow(
+    /declares something new\.\niOS builds and credentials run with EAS capability sync off/,
+  );
   expect(() =>
     startBuild(
       { ...options, profile: "staging" },
@@ -77,17 +78,4 @@ test("starts no build when the entitlements differ from the App ID's list, and s
     ),
   ).toThrow("has no staging build profile");
   expect(calls).toEqual([]);
-});
-
-test("starts no build while the App ID lacks a capability the build declares", () => {
-  const appId = {
-    ...appleAppIds.capshug,
-    missingFromAppId: [
-      { capability: "Sign in with Apple", entitlement: "com.apple.developer.applesignin" },
-    ],
-  };
-  expect(missingFromAppIdProblems(appId)).toEqual([
-    "The builds declare com.apple.developer.applesignin, but the com.fabiofiorita.meuMedicamento App ID doesn't hold Sign in with Apple yet. Ask the owner to enable it in the Apple Developer portal, then remove it from missingFromAppId.",
-  ]);
-  expect(missingFromAppIdProblems({ ...appId, missingFromAppId: [] })).toEqual([]);
 });

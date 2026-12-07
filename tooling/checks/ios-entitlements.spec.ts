@@ -1,12 +1,13 @@
 import { expect, test } from "vitest";
-import { appleAppIds } from "../release/apple-app-ids.ts";
+import { appleAppIds, declaredEntitlements } from "../release/apple-app-ids.ts";
 import { entitlementProblems, withDecision } from "./ios-entitlements.ts";
 
 const tastik = appleAppIds.tastik;
+const declared = declaredEntitlements(tastik);
 const where = "The preview iOS build of tastik";
 
 test("passes a build that declares exactly what the App ID's list says", () => {
-  expect(entitlementProblems(where, { ...tastik.declares }, tastik)).toEqual([]);
+  expect(entitlementProblems(where, { ...declared }, tastik)).toEqual([]);
 });
 
 test("names an App Group the build lost and a value that changed", () => {
@@ -14,7 +15,7 @@ test("names an App Group the build lost and a value that changed", () => {
     "com.apple.security.application-groups": _group,
     "com.apple.developer.associated-domains": _domains,
     ...rest
-  } = tastik.declares;
+  } = declared;
   expect(
     entitlementProblems(
       where,
@@ -31,7 +32,7 @@ test("refuses iCloud with the reason the App ID keeps it undeclared, and an unli
   const problems = entitlementProblems(
     where,
     {
-      ...tastik.declares,
+      ...declared,
       "com.apple.developer.icloud-container-identifiers": [
         "iCloud.FabioFiorita.TastikCloudContainer",
       ],
@@ -41,9 +42,9 @@ test("refuses iCloud with the reason the App ID keeps it undeclared, and an unli
   );
   expect(problems).toEqual([
     expect.stringContaining(
-      "declares com.apple.developer.icloud-container-identifiers (iCloud), which the com.fabiofiorita.Tastik App ID holds but builds deliberately don't declare: The old Swift app kept its data in this iCloud container.",
+      "declares com.apple.developer.icloud-container-identifiers (ICLOUD), which the com.fabiofiorita.Tastik App ID holds but builds deliberately don't declare: The old Swift app kept its data in this iCloud container.",
     ),
-    `${where} declares com.apple.developer.healthkit, which tooling/release/apple-app-ids.ts doesn't list.`,
+    `${where} declares com.apple.developer.healthkit, which tooling/release/apple-app-ids.ts doesn't list, so the com.fabiofiorita.Tastik App ID may not hold it.`,
   ]);
 });
 
@@ -58,11 +59,13 @@ test("ends a failure with the decision, the reason and the fix, once", () => {
 
 test("every App ID keeps iCloud undeclared and never lists one entitlement as both", () => {
   for (const appId of Object.values(appleAppIds)) {
-    const iCloud = appId.holdsUndeclared.find(({ capability }) => capability === "iCloud");
-    expect(iCloud?.entitlements).toContain("com.apple.developer.icloud-container-identifiers");
-    for (const { entitlements } of appId.holdsUndeclared)
-      for (const key of entitlements) expect(appId.declares).not.toHaveProperty(key);
-    for (const { entitlement } of appId.missingFromAppId)
-      expect(appId.declares).toHaveProperty(entitlement);
+    const iCloud = appId.capabilities.ICLOUD;
+    expect(iCloud && "entitlements" in iCloud ? iCloud.entitlements : []).toContain(
+      "com.apple.developer.icloud-container-identifiers",
+    );
+    const declaredKeys = Object.keys(declaredEntitlements(appId));
+    for (const capability of Object.values(appId.capabilities))
+      if ("entitlements" in capability)
+        for (const key of capability.entitlements) expect(declaredKeys).not.toContain(key);
   }
 });

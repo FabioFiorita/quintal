@@ -7,6 +7,7 @@
   "scripts": {
     "android:build": "node ../../../tooling/verify/android.ts .",
     "build:ios": "node ../../../tooling/release/build.ts --app tastik",
+    "credentials:ios": "node ../../../tooling/release/credentials.ts --app tastik",
     "dev": "expo start --dev-client",
     "typecheck": "tsc",
     "test": "vitest run && vitest run -c vitest.browser.config.ts && pnpm release:check",
