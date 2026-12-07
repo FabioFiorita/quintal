@@ -17,7 +17,6 @@ export interface TrialEnding {
   timeZone: string | null;
   store: TrialStore;
   endsAt: string;
-  cancelBy: string;
 }
 
 export interface TrialReminderCandidate {
@@ -125,7 +124,6 @@ export async function remindTrialsEnding({
           timeZone: candidate.timeZone,
           store: trial.store,
           endsAt: trial.endsAt,
-          cancelBy: iso(Date.parse(trial.endsAt) - cancelBeforeTrialEndsMs),
         }),
       });
       await store.settle(candidate, "sent", now);
@@ -141,9 +139,7 @@ export async function remindTrialsEnding({
 }
 
 export interface TrialDates {
-  day: string;
-  endsAt: string;
-  cancelBy: string;
+  endsOn: string;
 }
 
 export interface TrialEndingWords {
@@ -160,18 +156,12 @@ export interface CancelTrial {
   words: (locale: AccountEmailLocale) => { how: string; action: string };
 }
 
-function formatDate(
-  { locale, timeZone }: Pick<TrialEnding, "locale" | "timeZone">,
-  at: string,
-  withTime: boolean,
-) {
+function formatDate({ locale, timeZone, endsAt }: TrialEnding) {
   return new Intl.DateTimeFormat(locale, {
     month: "long",
     day: "numeric",
-    ...(withTime ? { hour: "numeric", minute: "2-digit" } : {}),
-    ...(withTime ? { timeZoneName: "short" } : {}),
     timeZone: timeZone ?? "UTC",
-  }).format(new Date(at));
+  }).format(new Date(endsAt));
 }
 
 export function trialEndingEmail({
@@ -189,11 +179,7 @@ export function trialEndingEmail({
     write(trial) {
       const how = cancel[trial.store];
       if (!how) throw new Error(`This product doesn't sell subscriptions on ${trial.store}.`);
-      const said = words(trial.locale, {
-        day: formatDate(trial, trial.endsAt, false),
-        endsAt: formatDate(trial, trial.endsAt, true),
-        cancelBy: formatDate(trial, trial.cancelBy, true),
-      });
+      const said = words(trial.locale, { endsOn: formatDate(trial) });
       const cancelling = how.words(trial.locale);
       return actionEmail(brand, {
         locale: trial.locale,

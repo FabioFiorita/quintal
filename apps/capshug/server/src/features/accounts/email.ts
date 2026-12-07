@@ -39,13 +39,13 @@ export function resendAccountEmails(
 export function capshugTrialEnding() {
   return trialEndingEmail({
     brand: capshugEmail.brand,
-    words: (locale, { day, endsAt, cancelBy }) => {
+    words: (locale, { endsOn }) => {
       const t = translator(locale);
       return {
-        subject: t("trialEmail.subject", { day }),
-        preheader: t("trialEmail.preheader", { cancelBy }),
+        subject: t("trialEmail.subject", { date: endsOn }),
+        preheader: t("trialEmail.preheader"),
         heading: t("trialEmail.heading"),
-        intro: t("trialEmail.intro", { endsAt, cancelBy }),
+        intro: t("trialEmail.intro", { date: endsOn }),
         keep: t("trialEmail.keep"),
         fallback: t("email.fallback"),
       };

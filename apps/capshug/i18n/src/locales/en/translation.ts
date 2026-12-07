@@ -15,12 +15,12 @@ export default {
   "resetEmail.ignore":
     "If you didn't ask for this, you can ignore this email. Your password stays the same.",
   "email.fallback": "If the button doesn't work, copy and paste this link into your browser:",
-  "trialEmail.subject": "Your Capshug free week ends on {{day}}",
+  "trialEmail.subject": "Your Capshug free week ends on {{date}}",
   "trialEmail.preheader":
-    "If Capshug isn't for you, cancel before {{cancelBy}} and you won't be charged.",
+    "If Capshug isn't for you, cancel at least 24 hours before your free week ends and you won't be charged.",
   "trialEmail.heading": "Your free week ends soon",
   "trialEmail.intro":
-    "Your free week of Capshug ends on {{endsAt}}. If Capshug isn't for you, cancel before {{cancelBy}} and you won't be charged.",
+    "Your free week of Capshug ends on {{date}}. If Capshug isn't for you, cancel at least 24 hours before and you won't be charged.",
   "trialEmail.cancelOnPhone":
     "You subscribed on an iPhone or iPad, so you cancel there: open Settings, tap your name, then Subscriptions.",
   "trialEmail.openSubscriptions": "Open Subscriptions",
@@ -741,7 +741,7 @@ export default {
   "privacy.server.4":
     "For each phone you sign in on, the server keeps a sign-in record with its IP address and system, to protect your account, plus the phone's notification address and time zone, so reminders reach it at the right hour. Signing out deletes them.",
   "privacy.server.5":
-    "If you start the free week, Capshug emails you once, two days before it ends, to say when it ends and how to cancel. To write it in your language and local time, the server keeps your phone's language and the time zone it connects from, as of the last time it checked your subscription. The email has no advertising.",
+    "If you start the free week, Capshug emails you once, two days before it ends, to say when it ends and how to cancel. To write it in your language, with the date where you are, the server keeps your phone's language and the time zone it connects from, as of the last time it checked your subscription. The email has no advertising.",
   "privacy.reminders.title": "Reminders",
   "privacy.reminders.1":
     "The server sends reminders through Expo's push service and Apple's notification service. A reminder includes the medicine's name, so you know what to take.",

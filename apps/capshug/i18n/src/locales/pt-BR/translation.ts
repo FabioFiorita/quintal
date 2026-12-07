@@ -16,12 +16,12 @@ export default {
   "resetEmail.action": "Redefinir senha",
   "resetEmail.ignore": "Se você não pediu, pode ignorar este e-mail. Sua senha continua a mesma.",
   "email.fallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
-  "trialEmail.subject": "Sua semana grátis do Capshug termina em {{day}}",
+  "trialEmail.subject": "Sua semana grátis do Capshug termina em {{date}}",
   "trialEmail.preheader":
-    "Se o Capshug não for para você, cancele antes de {{cancelBy}} e nada é cobrado.",
+    "Se o Capshug não for para você, cancele pelo menos 24 horas antes do fim da semana grátis e nada será cobrado.",
   "trialEmail.heading": "Sua semana grátis está acabando",
   "trialEmail.intro":
-    "Sua semana grátis do Capshug termina em {{endsAt}}. Se o Capshug não for para você, cancele antes de {{cancelBy}} e nada é cobrado.",
+    "Sua semana grátis do Capshug termina em {{date}}. Se o Capshug não for para você, cancele pelo menos 24 horas antes e nada será cobrado.",
   "trialEmail.cancelOnPhone":
     "Você assinou pelo iPhone ou iPad, então o cancelamento é por lá: abra os Ajustes, toque no seu nome e depois em Assinaturas.",
   "trialEmail.openSubscriptions": "Abrir Assinaturas",
@@ -754,7 +754,7 @@ export default {
   "privacy.server.4":
     "Para cada celular em que você entra, o servidor guarda um registro de acesso com o endereço IP e o sistema, para proteger sua conta, além do endereço de notificações e do fuso horário do celular, para os lembretes chegarem na hora certa. Sair da conta apaga esses dados.",
   "privacy.server.5":
-    "Se você começar a semana grátis, o Capshug manda um e-mail, uma vez, dois dias antes de ela terminar, dizendo quando termina e como cancelar. Para escrever no seu idioma e no seu horário, o servidor guarda o idioma do seu celular e o fuso horário de onde ele se conecta, da última vez que conferiu a sua assinatura. O e-mail não tem publicidade.",
+    "Se você começar a semana grátis, o Capshug manda um e-mail, uma vez, dois dias antes de ela terminar, dizendo quando termina e como cancelar. Para escrever no seu idioma, com a data de onde você está, o servidor guarda o idioma do seu celular e o fuso horário de onde ele se conecta, da última vez que conferiu a sua assinatura. O e-mail não tem publicidade.",
   "privacy.reminders.title": "Lembretes",
   "privacy.reminders.1":
     "O servidor envia os lembretes pelo serviço de notificações da Expo e da Apple. Cada lembrete traz o nome do remédio, para você saber o que tomar.",

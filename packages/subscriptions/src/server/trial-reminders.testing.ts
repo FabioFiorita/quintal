@@ -93,14 +93,11 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
       });
     }
 
-    function expectedEmail(id: string, trial: Omit<TrialEnding, "cancelBy">) {
+    function expectedEmail(id: string, trial: TrialEnding) {
       return {
         to: `${id}@example.com`,
         onceKey: `trial-ending/${id}/${trial.endsAt}`,
-        ...context.email.write({
-          ...trial,
-          cancelBy: iso(Date.parse(trial.endsAt) - 24 * hour),
-        }),
+        ...context.email.write(trial),
       };
     }
 
