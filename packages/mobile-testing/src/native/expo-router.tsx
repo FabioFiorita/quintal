@@ -115,7 +115,6 @@ export const router = {
   },
   dismissTo: (path: string) => navigations.push(path),
   dismiss: (count = 1) => navigations.push(count === 1 ? "back" : `dismiss ${count}`),
-  dismissAll: () => navigations.push("dismiss all"),
   back: () => navigations.push("back"),
   canGoBack: () => history.canGoBack,
 };

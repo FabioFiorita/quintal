@@ -6,7 +6,6 @@ import {
   useRouter,
   type Href,
 } from "expo-router";
-import { useState } from "react";
 import { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 
 export function useGoBack() {
@@ -29,29 +28,20 @@ export function useCloseWhenSubscribed(subscribed: boolean, alsoClose: string) {
 export function KeepFirstScreenUnder({
   sheets,
   firstScreen,
+  allowed,
 }: {
   sheets: readonly (Href & string)[];
   firstScreen: Href & string;
+  allowed: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const canGoBack = useCanGoBack();
   const sheet = sheets.find((path) => path === pathname);
-  const alone = sheet !== undefined && !canGoBack;
+  const alone = allowed && sheet !== undefined && !canGoBack;
   useWhenReady(alone ? `${sheet} over ${firstScreen}` : undefined, () => {
     router.replace(firstScreen);
     router.navigate(sheet!);
-  });
-  return null;
-}
-
-export function StartOverWhenSignedOut({ signedOut }: { signedOut: boolean }) {
-  const router = useRouter();
-  const [wasSignedIn, setWasSignedIn] = useState(!signedOut);
-  if (!signedOut && !wasSignedIn) setWasSignedIn(true);
-  useWhenReady(signedOut && wasSignedIn ? "signed out" : undefined, () => {
-    setWasSignedIn(false);
-    router.dismissAll();
   });
   return null;
 }
