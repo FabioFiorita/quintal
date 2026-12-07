@@ -418,6 +418,14 @@ export const importBoundaries: readonly Boundary[] = [
     message: "Use the platform interface and preload bridge. Electron belongs to main and preload.",
   },
   {
+    files: "**/*",
+    unless: { files: "apps/*/desktop/src/main.mjs" },
+    mode: "deny",
+    modules: /^electron-updater(?:\/|$)/,
+    message:
+      "Only a desktop app's src/main.mjs imports electron-updater, and it hands the updater to appUpdates in src/updates.mjs, so the update rules run against a fake updater in testing/updates.spec.ts. Pass the updater in instead of importing it.",
+  },
+  {
     files: `apps/*/desktop/**/${source}`,
     // The desktop spec exercises the same export contract as the in-memory web implementation.
     unless: {

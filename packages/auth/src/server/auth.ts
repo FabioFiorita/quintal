@@ -111,6 +111,17 @@ async function appleAuthorizationCode(request: Request) {
   return body.success ? body.data.authorizationCode : null;
 }
 
+function withoutSessionInAppAddress(response: Response) {
+  const location = URL.parse(response.headers.get("location") ?? "");
+  if (!location || /^https?:$/.test(location.protocol) || !location.searchParams.has("cookie")) {
+    return response;
+  }
+  location.searchParams.delete("cookie");
+  const answer = new Response(response.body, response);
+  answer.headers.set("location", location.href);
+  return answer;
+}
+
 export function createAuth({
   issuer,
   database,
@@ -229,7 +240,7 @@ export function createAuth({
   return {
     handler: async (request: Request) => {
       const code = socialSignIn.apple ? await appleAuthorizationCode(request) : null;
-      const response = await auth.handler(request);
+      const response = withoutSessionInAppAddress(await auth.handler(request));
       if (code !== null && socialSignIn.apple && response.ok) {
         await keepAppleRefreshToken(socialSignIn.apple, response, code);
       }

@@ -939,7 +939,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: A sidebar in place of the tab bar.
 - Surfaces: ios
-- Check: iOS simulator: iPad simulator → the sidebar with Today, Medicines, History and Reports.
+- Check: iOS simulator: iPad simulator → the sidebar with Today, Medicines, History and Reports; iPhone keeps the tab bar, in landscape too. Android tablet (verify-mobile): the tab screens and forms keep a readable width, portrait and landscape.
 
 ### PLT-6 Server and addresses
 

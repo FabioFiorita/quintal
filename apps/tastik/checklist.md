@@ -760,6 +760,12 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
   - shared: `packages/onboarding` specs: the account and tip steps' order rules, resuming, and the account step's events on the phone and the web. `events.spec.ts`, `flow.spec.ts` and `journey.spec.ts`: an answer reaches an event only from `found_us`, as one of its shared codes, a flow can't redefine `found_us`, and a refusal never names the refused value; the web and phone analytics refuse any other answer (`web/src/integrations/analytics/testing.ts`, `mobile/src/integrations/analytics/events.spec.ts`).
   - verify-web --app tastik and verify-mobile --app tastik: walk the welcome to the paywall in both languages, light and dark. Apple and Google can't finish on the emulator; the local adapter covers them.
 
+### ONB-6 The starter list is made once, after the purchase
+
+- Does: The list someone shapes in the first run waits on the device, with the id the device gave it, until the account has a subscription. Then the app sends it once and forgets it. An account gets one starter list: the same list sent again, or another device's list, returns the list made first, and two devices finishing at the same moment still make one. A starter list the person deleted isn't made again. A request that fails keeps the list on the device for the next open, and a purchase completed while the app was closed is picked up then. Nothing reaches the account before the purchase. The screens that edit the list and open it after the purchase come in their own entry.
+- Surfaces: server, web, ios, desktop
+- Check: client: `client/src/features/lists/adapters/starter-list-testing.ts`, through local D1 and in memory: items keep their order and counts; a repeat, a second device and two devices at once each leave one list; a deleted starter list answers `starter_list_made`; an id in use answers `id_taken`; no subscription answers `subscription_required` and makes nothing. `client/src/features/onboarding/starter-list.spec.ts`: a purchase completed while the app was closed, a failed request kept for the next open, an answer lost after the list was made, and a deleted starter list forgotten. The server's `starter_lists` table holds one row per account, written in the same batch as the list.
+
 ### ONB-5 Try a list on the site (site promises this)
 
 - Does: One demo per kind. You can tick, step, edit amounts, add and drag. "Try it. Nothing here is saved."
@@ -778,13 +784,21 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 - Does: The Expo app, with a layout for iPad. It ships as the update of the existing App Store app (`com.fabiofiorita.Tastik`).
 - Surfaces: ios
-- Check: iOS simulator, iPhone and iPad: sign in, open a list, add an item.
+- Check: iOS simulator, iPhone and iPad: sign in, open a list, add an item. On iPad, an open list has your lists beside it and choosing another opens it in its place; Back goes to Your lists; in split-screen at a narrow width it is the phone layout. Android tablet (verify-mobile): the same at full width, portrait and landscape.
 
 ### PLT-4 Mac app (site promises this)
 
 - Does: Electron wraps the web app on macOS. The session is encrypted on disk, and links open in the browser.
 - Surfaces: desktop
 - Check: verify-desktop --app tastik: sign in; the session survives a restart; an external link opens in the browser.
+
+### PLT-16 The Mac app updates itself
+
+- Does: Account shows the version that's running and checks Tastik's GitHub releases for a newer one. "Update and restart" downloads the signed Apple silicon ZIP and restarts into it, still signed in. It follows only `tastik-v…` releases, so another product's newer release is never offered and never shows an error. A failed check or download ends in "Try again" with the app unchanged. When the Mac refuses to install a downloaded update, it says to move Tastik to the Applications folder, and "Try again" installs the same download again. Development builds, Linux and packages made without the release feed say updates aren't available.
+- Surfaces: desktop
+- Check: desktop: `testing/updates.spec.ts` plants a newer `capshug-v9.9.9` release on top of the feed → up to date; a newer `tastik-v5.0.1` under it → offered, downloaded, restarted. `updates.spec.ts` also covers a refused install → "couldn't install" and Try again installs without checking. `testing/package.spec.ts` reads `electron-builder.json` → Mac targets are arm64 only and the update files point at the `tastik-v${version}` download folder; production follows GitHub on the Mac only; `--releases` is refused in production and notarized builds; `pnpm package` refuses a Mac package whose `latest-mac.yml` is missing or doesn't name the one arm64 ZIP beside it. `web/src/features/app-update/row.spec.tsx` walks each state in English and Portuguese.
+  - verify-desktop --app tastik: an AppImage packaged with `--releases` at a served feed finds the newer build, downloads it and restarts into it, still signed in.
+  - Integration: a notarized Mac build of the previous version updates to the new release on an Apple silicon Mac, still signed in; opened from a mounted DMG or from Downloads, it says to move Tastik to the Applications folder.
 
 ### PLT-6 Lists on every device (site promises this)
 
@@ -802,7 +816,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 - Does: New list, new item, find, save, refresh and Escape to close.
 - Surfaces: web, desktop, ios (iPad keyboard)
-- Check: web: press N on Your lists → the new-list field has focus; ⌘F or Ctrl+F → search.
+- Check: web: press N on Your lists → the new-list field has focus; ⌘F or Ctrl+F → search; R → the lists and the open list fetch what changed elsewhere, without reloading the page (`search/search-dialog.spec.tsx`; the desktop runs the same web app). iPad keyboard: not built yet, it needs a native module (see the PLT-8 pull request).
 
 ### PLT-9 App deep links
 
