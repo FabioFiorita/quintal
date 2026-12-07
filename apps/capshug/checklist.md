@@ -526,7 +526,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### REM-17 Clear what the old app left scheduled
 
-- Does: On first launch after the update, remove the local notifications and AlarmKit alarms that the old app scheduled up to 30 days ahead, so they don't ring next to the server's reminders. Whether they survive an app update is unverified.
+- Does: After the import, remove the local notifications the old app scheduled up to 30 days ahead, so they don't ring next to the server's reminders; AlarmKit alarms wait for native code. Whether they survive an app update is unverified.
 - Surfaces: ios
 - Check: iOS simulator: install a build of the old app with an Alarm medicine due in 10 minutes, update to Capshug → only the server's reminder or Capshug's alarm arrives, and the debug list of pending local notifications is empty.
 
@@ -903,7 +903,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### IMP-1 The update leaves the old data alone
 
-- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails.
+- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People who skipped 5.x's move of their 4.x medicines wait for the App Group import.
 - Surfaces: ios
 - Check: iOS simulator: install a build of the old app, add a medicine, install Capshug over it → the old database file is still in the app's folder.
 
