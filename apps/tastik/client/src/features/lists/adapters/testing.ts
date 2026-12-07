@@ -126,6 +126,17 @@ export function testTastikClient(
       expect(await client.listLists()).toEqual([changed]);
     });
 
+    test("gives a new list its kind's settings when a form leaves them unset", async () => {
+      const list = await client.createList({
+        id: client.newId(),
+        name: "Barbecue",
+        kind: "calculator",
+        hideCheckboxes: undefined,
+        showTotal: undefined,
+      });
+      expect(list).toMatchObject({ hideCheckboxes: false, showTotal: true });
+    });
+
     test("refuses an icon or colour outside the set", async () => {
       const list = await listOf("simple");
       await rejectsWith(

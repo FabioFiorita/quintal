@@ -4,7 +4,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import { lintAppSnippets, lintPackageSnippets } from "./lint-snippet.ts";
+import { lintSamples } from "./lint-snippet.ts";
+
+const lint = lintSamples();
 
 const rejected = {
   "mobile/src/features/analytics.ts": [
@@ -485,12 +487,12 @@ const accepted = {
   "site/src/features/sign-in.tsx": 'export type { AccountPages } from "@quintal/auth/web";',
 };
 
+const rejectedImports = lint.apps(
+  Object.fromEntries(Object.entries(rejected).map(([path, [source]]) => [path, source])),
+);
+
 test("the import boundary table rejects each forbidden import", () => {
-  const snippets = Object.fromEntries(
-    Object.entries(rejected).map(([path, [source]]) => [path, source]),
-  );
-  const result = lintAppSnippets(snippets);
-  expect(result.status, result.stdout).toBe(1);
+  const result = rejectedImports();
   const diagnostics = result.stdout.split("\n").filter((line) => line.includes("[Error/"));
   expect(diagnostics).toHaveLength(Object.keys(rejected).length);
   for (const [path, [, message]] of Object.entries(rejected)) {
@@ -498,9 +500,11 @@ test("the import boundary table rejects each forbidden import", () => {
   }
 });
 
+const acceptedImports = lint.apps(accepted);
+
 test("each import boundary allows its permitted forms", () => {
-  const result = lintAppSnippets(accepted);
-  expect(result.status, result.stdout).toBe(0);
+  const result = acceptedImports();
+  expect(result.stdout).toBe("");
 });
 
 test("the shared phone network module may import AsyncStorage and expo-network", () => {
@@ -800,30 +804,32 @@ const acceptedInPackages = {
   "src/error-reporting/local.spec.ts": 'export { test } from "vitest";',
 };
 
+const rejectedInSharedPackage = lint.packages(
+  Object.fromEntries(Object.entries(rejectedInPackages).map(([path, [source]]) => [path, source])),
+);
+const acceptedInSharedPackage = lint.packages(acceptedInPackages);
+
 test("a shared package's server code follows the product server's import rules", () => {
-  const snippets = Object.fromEntries(
-    Object.entries(rejectedInPackages).map(([path, [source]]) => [path, source]),
-  );
-  const result = lintPackageSnippets(snippets);
-  expect(result.status, result.stdout).toBe(1);
+  const result = rejectedInSharedPackage();
   const diagnostics = result.stdout.split("\n").filter((line) => line.includes("[Error/"));
   expect(diagnostics, result.stdout).toHaveLength(Object.keys(rejectedInPackages).length);
   for (const [path, [, message]] of Object.entries(rejectedInPackages)) {
     expect(diagnostics.find((line) => line.includes(`${path}:`))).toContain(message);
   }
-  const permitted = lintPackageSnippets(acceptedInPackages);
-  expect(permitted.status, permitted.stdout).toBe(0);
+  const permitted = acceptedInSharedPackage();
+  expect(permitted.stdout).toBe("");
+});
+
+const timerSource =
+  'import { setTimeout } from "node:timers/promises"; export const pause = setTimeout;';
+const timersInSpecs = lint.apps({
+  "server/timer.spec.ts": timerSource,
+  "client/timer.spec.ts": timerSource,
+  "web/timer.spec.ts": timerSource,
 });
 
 test("the test-file timer restriction still applies under server, client and web", () => {
-  const source =
-    'import { setTimeout } from "node:timers/promises"; export const pause = setTimeout;';
-  const result = lintAppSnippets({
-    "server/timer.spec.ts": source,
-    "client/timer.spec.ts": source,
-    "web/timer.spec.ts": source,
-  });
-  expect(result.status, result.stdout).toBe(1);
+  const result = timersInSpecs();
   const diagnostics = result.stdout.split("\n").filter((line) => line.includes("[Error/"));
   expect(diagnostics).toHaveLength(3);
   for (const diagnostic of diagnostics) {

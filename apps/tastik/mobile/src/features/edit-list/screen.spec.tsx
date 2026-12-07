@@ -26,6 +26,26 @@ describe("editing a list on the phone", () => {
     ).toBeTruthy();
   });
 
+  test("offers the same settings as New list, each only for the kinds it means something for", async () => {
+    const { client } = await show(
+      <FirstList screen={(listId) => <EditListScreen listId={listId} />} />,
+      { lists: [{ name: "Chores", kind: "simple" }] },
+    );
+    const hide = page.getByRole("switch", { name: "Hide checkboxes" });
+    const total = page.getByRole("switch", { name: "Show the total" });
+    await expect.element(hide).toBeVisible();
+    expect(total.elements()).toEqual([]);
+    await page.getByLabelText("Kanban", { exact: true }).click();
+    await expect.element(hide).not.toBeInTheDocument();
+    await page.getByLabelText("Calculator", { exact: true }).click();
+    await expect.element(total).not.toBeChecked();
+    await total.click();
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect
+      .poll(async () => (await client.listLists())[0])
+      .toMatchObject({ kind: "calculator", showTotal: true });
+  });
+
   test("keeps to the list's settings, with tags, Duplicate and Delete in the list menu", async () => {
     await show(<FirstList screen={(listId) => <EditListScreen listId={listId} />} />, {
       lists: [{ name: "Chores", kind: "simple" }],
