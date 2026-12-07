@@ -257,19 +257,36 @@ describe("Apple token revocation when an account is deleted (App Store 5.1.1(v))
     });
   });
 
-  test("deleting the account revokes Apple's refresh token before the account goes", async () => {
-    const session = await signInOnIPhone();
-    await deleteAccount(session);
-    const [revoke, ...more] = appleCalls("revoke");
-    expect(more).toEqual([]);
-    expect(revoke?.form).toMatchObject({
-      client_id: app,
-      token: `apple-refresh-${relay.subject}`,
-      token_type_hint: "refresh_token",
-    });
-    await expectClientSecretFor(app, revoke?.form.client_secret);
-    expect(await server.rowsIn("user")).toBe(0);
-  });
+  test.each([
+    ["the person's Delete account", (session: Record<string, string>) => deleteAccount(session)],
+    [
+      "a job's deleteAccount",
+      async (session: Record<string, string>) => {
+        const user = await sessionFor(session);
+        expect(await server.deleteAccount(user?.id ?? "")).toBe(true);
+        expect(await server.deleteAccount(user?.id ?? "")).toBe(false);
+      },
+    ],
+  ])(
+    "%s revokes Apple's refresh token and deletes the data, the account and its sessions",
+    async (_, remove) => {
+      const session = await signInOnIPhone();
+      const user = await sessionFor(session);
+      await remove(session);
+      expect(server.deletedData()).toEqual([user?.id]);
+      expect(await server.rowsIn("session")).toBe(0);
+      expect(await server.rowsIn("account")).toBe(0);
+      const [revoke, ...more] = appleCalls("revoke");
+      expect(more).toEqual([]);
+      expect(revoke?.form).toMatchObject({
+        client_id: app,
+        token: `apple-refresh-${relay.subject}`,
+        token_type_hint: "refresh_token",
+      });
+      await expectClientSecretFor(app, revoke?.form.client_secret);
+      expect(await server.rowsIn("user")).toBe(0);
+    },
+  );
 
   test("revokes a token Apple issued to the web sign-in with the web client ID", async () => {
     const started = await server.fetch(`${testOrigin}/api/auth/sign-in/social`, {

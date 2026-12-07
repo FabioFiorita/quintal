@@ -164,6 +164,11 @@ export function createAuth({
     }
   }
 
+  async function removeAccountData(userId: string) {
+    if (socialSignIn.apple) await revokeApple(socialSignIn.apple, userId);
+    await deleteAccountData(userId);
+  }
+
   const auth = betterAuth({
     database,
     secret,
@@ -218,10 +223,7 @@ export function createAuth({
     user: {
       deleteUser: {
         enabled: true,
-        beforeDelete: async (user) => {
-          if (socialSignIn.apple) await revokeApple(socialSignIn.apple, user.id);
-          await deleteAccountData(user.id);
-        },
+        beforeDelete: (user) => removeAccountData(user.id),
       },
     },
     plugins: [expo(), bearer(), twoFactor({ issuer, backupCodeOptions: { amount: 10 } })],
@@ -239,6 +241,19 @@ export function createAuth({
     accountId: async (request: Request) => {
       const result = await auth.api.getSession({ headers: request.headers });
       return result?.user.id ?? null;
+    },
+    /**
+     * Deletes an account without its session, for a job the owner's rules allow to delete it.
+     * It takes the same steps as the person's own Delete account: Apple's token, the product's
+     * data, then the account and its sessions. Returns false when the account is already gone.
+     */
+    deleteAccount: async (accountId: string) => {
+      const { internalAdapter } = await auth.$context;
+      if (!(await internalAdapter.findUserById(accountId))) return false;
+      await removeAccountData(accountId);
+      await internalAdapter.deleteUser(accountId);
+      await internalAdapter.deleteUserSessions(accountId);
+      return true;
     },
   };
 }

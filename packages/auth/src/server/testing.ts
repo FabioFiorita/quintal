@@ -96,6 +96,7 @@ export async function createAuthTestServer({
   await database.migrate(authTables());
   const emails = testAccountEmails(onAccountEmail);
   const rateLimits = testRateLimits();
+  const deletedData: string[] = [];
   const auth = createAuth({
     issuer: "Example",
     database: accountStore(database.db),
@@ -107,13 +108,17 @@ export async function createAuthTestServer({
       translate: (locale, key) => exampleEmailConfirmedWording[locale][key],
       brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
     }),
-    deleteAccountData: async () => {},
+    deleteAccountData: async (accountId) => {
+      deletedData.push(accountId);
+    },
     socialSignIn,
   });
   const app = authTestApp();
   const dependencies: AuthDependencies = { auth, allowAuthAttempt: rateLimits.allowAuthAttempt };
   return {
     blocked: rateLimits.blocked,
+    deletedData: () => [...deletedData],
+    deleteAccount: (accountId: string) => auth.deleteAccount(accountId),
     lastEmail: emails.last,
     rowsIn: (table: "user" | "session" | "account") => database.rowsIn(table),
     providerTokens: (provider: "apple" | "google") =>
@@ -125,6 +130,7 @@ export async function createAuthTestServer({
         .first<{ refreshToken: string | null; idToken: string | null }>(),
     async reset() {
       emails.clear();
+      deletedData.length = 0;
       rateLimits.reset();
       await database.clear();
     },
