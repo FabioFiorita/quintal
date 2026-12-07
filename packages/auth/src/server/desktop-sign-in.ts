@@ -18,7 +18,7 @@ export const desktopSignInPaths = {
   token: "/api/auth/desktop-sign-in/token",
 } as const;
 
-export const desktopSignInLifetimes = { flowMs: 15 * 60_000, codeMs: 60_000 } as const;
+export const desktopSignInLifetimes = { flowMs: 15 * 60_000, codeMs: 5 * 60_000 } as const;
 
 const randomValue = /^[\w-]{43,128}$/;
 const flowPrefix = "desktop-sign-in-flow:";

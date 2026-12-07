@@ -39,9 +39,9 @@ function theApp() {
   const signIn = desktopSignIn({
     server: testOrigin,
     openInBrowser: (url) => opened.push(url),
-    send: async (input, init) => {
-      trades.push(input instanceof Request ? input.url : input.toString());
-      return server.fetch(input instanceof Request ? input : String(input), init);
+    send: async (url, init) => {
+      trades.push(url);
+      return server.fetch(url, init);
     },
     keep: async (token) => {
       kept.push(token);

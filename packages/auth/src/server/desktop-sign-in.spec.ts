@@ -54,24 +54,41 @@ async function macApp() {
   return { state: randomValue(), verifier, challenge: await codeChallenge(verifier) };
 }
 
+const browserClock = () => vi.getMockedSystemTime()?.getTime() ?? 0;
+
+function cookieExpiry(attributes: readonly string[]) {
+  for (const attribute of attributes) {
+    const [key = "", value = ""] = attribute.trim().split("=");
+    if (/^max-age$/i.test(key)) return browserClock() + Number(value) * 1000;
+    if (/^expires$/i.test(key)) return Date.parse(value);
+  }
+  return Infinity;
+}
+
 class Browser {
-  readonly cookies = new Map<string, string>();
+  readonly cookies = new Map<string, { value: string; expires: number }>();
   language = "en";
 
   async fetch(url: string, init: RequestInit = {}) {
     const headers = new Headers(init.headers);
     headers.set("accept-language", this.language);
-    const cookie = [...this.cookies].map(([name, value]) => `${name}=${value}`).join("; ");
+    const cookie = this.cookieHeader();
     if (cookie) headers.set("cookie", cookie);
     const response = await server.fetch(url, { ...init, headers });
     for (const line of response.headers.getSetCookie()) {
       const [pair = "", ...attributes] = line.split(";");
       const name = pair.slice(0, pair.indexOf("="));
-      const gone = attributes.some((attribute) => /^\s*max-age=0$/i.test(attribute));
-      if (gone) this.cookies.delete(name);
-      else this.cookies.set(name, pair.slice(pair.indexOf("=") + 1));
+      const expires = cookieExpiry(attributes);
+      if (expires <= browserClock()) this.cookies.delete(name);
+      else this.cookies.set(name, { value: pair.slice(pair.indexOf("=") + 1), expires });
     }
     return response;
+  }
+
+  cookieHeader() {
+    for (const [name, { expires }] of this.cookies)
+      if (expires <= browserClock()) this.cookies.delete(name);
+    return [...this.cookies].map(([name, { value }]) => `${name}=${value}`).join("; ");
   }
 
   async follow(response: Response) {
@@ -189,7 +206,7 @@ async function signInOnPhone(identity: SocialIdentity) {
 
 const browserAccount = (browser: Browser) =>
   accountWith({
-    cookie: [...browser.cookies].map(([name, value]) => `${name}=${value}`).join("; "),
+    cookie: browser.cookieHeader(),
   });
 
 describe("ACC-1 and ACC-2 on the Mac: signing in through the person's own browser", () => {
@@ -250,8 +267,8 @@ describe("ACC-1 and ACC-2 on the Mac: signing in through the person's own browse
     const app = await macApp();
     await signInInBrowser(browser, "google", ana, app);
     expect(await browserAccount(browser)).toBe(ana.email);
-    expect(browser.cookies.get("better-auth.session_token")).toBe(
-      before.get("better-auth.session_token"),
+    expect(browser.cookies.get("better-auth.session_token")?.value).toBe(
+      before.get("better-auth.session_token")?.value,
     );
   });
 
@@ -300,11 +317,20 @@ describe("A code that reaches another app is worth nothing", () => {
     expect(await server.rowsIn("session")).toBe(1);
   });
 
-  test("a code stops working a minute after the browser got it", async () => {
+  test("a code still works after someone leaves the browser's Open Tastik prompt for a few minutes", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const app = await macApp();
     const { link } = await signInInBrowser(new Browser(), "google", ana, app);
-    vi.advanceTimersByTime(61_000);
+    vi.advanceTimersByTime(4.5 * 60_000);
+    const answer = await exchange(link?.searchParams.get("code") ?? "", app.verifier);
+    expect(answer.status).toBe(200);
+  });
+
+  test("a code stops working five minutes after the browser got it", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const app = await macApp();
+    const { link } = await signInInBrowser(new Browser(), "google", ana, app);
+    vi.advanceTimersByTime(5 * 60_000 + 1_000);
     const answer = await exchange(link?.searchParams.get("code") ?? "", app.verifier);
     expect(answer.status).toBe(400);
     expect(await server.rowsIn("session")).toBe(0);
@@ -364,7 +390,7 @@ describe("When the sign-in doesn't finish in the browser", () => {
     const app = await macApp();
     const browser = new Browser();
     const { state } = await openProvider(browser, "google", app);
-    vi.advanceTimersByTime(9.5 * 60_000);
+    vi.advanceTimersByTime(4.5 * 60_000);
     const finished = await returnFromProvider(browser, "google", ana, state);
     expect(appLink(await finished.text())?.searchParams.has("code")).toBe(true);
     expect(await server.rowsIn("session")).toBe(0);

@@ -34,7 +34,7 @@ export function isSignInProvider(provider) {
   return typeof provider === "string" && signInProviders.includes(provider);
 }
 
-/** @param {{ server: string, openInBrowser: (url: string) => unknown, send: typeof fetch, keep: (token: string) => Promise<void>, now: () => number }} options */
+/** @param {{ server: string, openInBrowser: (url: string) => unknown, send: (url: string, init: RequestInit) => Promise<Response>, keep: (token: string) => Promise<void>, now: () => number }} options */
 export function desktopSignIn({ server, openInBrowser, send, keep, now }) {
   /** @type {{ state: string, verifier: string, startedAt: number, settle: (outcome: SignInOutcome) => void } | undefined} */
   let pending;
@@ -42,7 +42,7 @@ export function desktopSignIn({ server, openInBrowser, send, keep, now }) {
   /** @param {string} code @param {string} verifier */
   async function trade(code, verifier) {
     try {
-      const answer = await send(new URL(tokenPath, server), {
+      const answer = await send(new URL(tokenPath, server).href, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ code, code_verifier: verifier }),

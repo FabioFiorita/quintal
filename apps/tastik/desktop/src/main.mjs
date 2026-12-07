@@ -134,7 +134,7 @@ void app
       signIn = desktopSignIn({
         server,
         openInBrowser,
-        send: (input, init) => fetch(input, init),
+        send: (input, init) => net.fetch(input, init),
         keep: (token) => stored.set(token),
         now: () => Date.now(),
       });

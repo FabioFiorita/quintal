@@ -213,17 +213,26 @@ describe("signing in on the web", () => {
     function desktopBrowser() {
       const started: string[] = [];
       let settle: (outcome: BrowserSignInOutcome) => void = () => undefined;
+      let breaks: (error: Error) => void = () => undefined;
       const inBrowser: BrowserSignIn = {
         start: (provider) => {
           started.push(provider);
-          return new Promise((resolve) => (settle = resolve));
+          return new Promise((resolve, reject) => {
+            settle = resolve;
+            breaks = reject;
+          });
         },
         cancel: (...copied: unknown[]) => {
           if (copied.length > 0) throw new Error("A desktop bridge can't copy a click event.");
           settle("cancelled");
         },
       };
-      return { inBrowser, started, finish: (outcome: BrowserSignInOutcome) => settle(outcome) };
+      return {
+        inBrowser,
+        started,
+        finish: (outcome: BrowserSignInOutcome) => settle(outcome),
+        breaks: () => breaks(new Error("The app couldn't open the browser.")),
+      };
     }
 
     const google = () => page.getByRole("button", { name: "Continue with Google" });
@@ -286,6 +295,17 @@ describe("signing in on the web", () => {
       await expect
         .element(page.getByRole("alert"))
         .toHaveTextContent("Signing in didn't finish. Try again.");
+    });
+
+    test("says it didn't finish when the app can't start the sign-in, and lets the person try again", async () => {
+      const browser = desktopBrowser();
+      await show("signIn", { social: ["google"], inBrowser: browser.inBrowser });
+      await google().click();
+      browser.breaks();
+      await expect
+        .element(page.getByRole("alert"))
+        .toHaveTextContent("Signing in didn't finish. Try again.");
+      await expect.element(google()).toBeEnabled();
     });
   });
 });

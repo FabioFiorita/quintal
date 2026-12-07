@@ -48,11 +48,17 @@ export function SocialButtons({
 
   function continueInBrowser(inBrowser: BrowserSignIn, provider: SocialProvider) {
     setWaiting(true);
-    void inBrowser.start(provider).then((outcome) => {
-      setWaiting(false);
-      if (outcome === "signed_in") social.open(social.returnTo);
-      if (outcome === "failed") setProblem(t("signIn.inBrowserFailed"));
-    });
+    void inBrowser.start(provider).then(
+      (outcome) => {
+        setWaiting(false);
+        if (outcome === "signed_in") social.open(social.returnTo);
+        if (outcome === "failed") setProblem(t("signIn.inBrowserFailed"));
+      },
+      () => {
+        setWaiting(false);
+        setProblem(t("signIn.inBrowserFailed"));
+      },
+    );
   }
 
   function continueWith(provider: SocialProvider) {
