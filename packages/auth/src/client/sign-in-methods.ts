@@ -1,0 +1,33 @@
+import { mutationOptions, queryOptions } from "@tanstack/react-query";
+import type { IdTokenSignIn, SocialSignInLink } from "../contracts/schemas.ts";
+import type { AccountClient } from "./account.ts";
+import type { AccountScope } from "./session.ts";
+
+export function signInMethodsKey<Prefix extends string>(prefix: Prefix) {
+  return [prefix, "sign-in-methods"] as const;
+}
+
+export function signInMethodsQueryOptions(
+  account: Pick<AccountClient, "signInMethods">,
+  scope: AccountScope,
+) {
+  return queryOptions({
+    queryKey: signInMethodsKey(scope.prefix),
+    queryFn: () => account.signInMethods(),
+  });
+}
+
+export function addSignInMethodMutationOptions(account: AccountClient, scope: AccountScope) {
+  return mutationOptions({
+    mutationFn: (input: IdTokenSignIn) => account.addSignInMethod(input),
+    onSuccess: (methods, _input, _result, { client: queryClient }) => {
+      queryClient.setQueryData(signInMethodsKey(scope.prefix), methods);
+    },
+  });
+}
+
+export function addSignInMethodLinkMutationOptions(account: AccountClient) {
+  return mutationOptions({
+    mutationFn: (input: SocialSignInLink) => account.addSignInMethodLink(input),
+  });
+}
