@@ -49,11 +49,6 @@ export const allowedCopies: readonly { path: string; reason: string }[] = [
       "Passes the product's error reporting and wording to @quintal/integrations/mobile's crash screen.",
   },
   {
-    path: "mobile/src/features/update-required/screen.tsx",
-    reason:
-      "Passes the product's version gate, wording and App Store address to @quintal/ui/mobile's update screen.",
-  },
-  {
     path: "i18n/src/index.ts",
     reason:
       "Types i18next with the product's own keys; only a product's i18n package imports i18next.",

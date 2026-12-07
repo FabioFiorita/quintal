@@ -6,10 +6,10 @@ import { useTestApp } from "../../testing.tsx";
 const downloads = "https://github.com/FabioFiorita/quintal/releases?q=tastik-v&expanded=true";
 
 const askingToUpdate = () =>
-  appVersionGate(
-    "5.0.0",
-    async () => new Response(JSON.stringify({ error: "app_update_required" }), { status: 426 }),
-  );
+  appVersionGate("5.0.0", {
+    send: async () =>
+      new Response(JSON.stringify({ error: "app_update_required" }), { status: 426 }),
+  });
 const askToUpdate = (gate: ReturnType<typeof appVersionGate>) =>
   void gate.fetch("https://tastik.test/api/lists");
 
@@ -47,5 +47,40 @@ describe.each([1100, 320])("the Mac app asked to update at %i pixels", (width) =
     await expect.element(screen).toBeVisible();
     await screen.getByRole("button", { name: "Baixar a nova versão" }).click();
     expect(state.opened).toEqual([downloads]);
+  });
+});
+
+describe("the way out of the Mac app asked to update", () => {
+  const { state, open } = useTestApp(1100);
+
+  test("PLT-17: signing out still works, and the screen stays for the old build", async () => {
+    const gate = askingToUpdate();
+    open("/", { desktop: true, versionGate: gate });
+    await expect.element(page.getByRole("button", { name: "New list" }).first()).toBeVisible();
+    askToUpdate(gate);
+    const screen = page.getByRole("alertdialog", { name: "Update Tastik" });
+    await screen.getByRole("button", { name: "Sign out" }).click();
+    await expect.poll(() => state.client.session()).toBeNull();
+    await expect.element(screen.getByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
+    await expect.element(screen).toBeVisible();
+  });
+
+  test("PLT-17: deleting the account still works through both confirmations, in Portuguese", async () => {
+    const gate = askingToUpdate();
+    open("/", { desktop: true, versionGate: gate, locale: "pt-BR" });
+    await expect.element(page.getByRole("button", { name: "Nova lista" }).first()).toBeVisible();
+    askToUpdate(gate);
+    const screen = page.getByRole("alertdialog", { name: "Atualize o Tastik" });
+    await screen.getByRole("button", { name: "Apagar conta" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Apagar sua conta?" })
+      .getByRole("button", { name: "Apagar conta" })
+      .click();
+    const last = page.getByRole("alertdialog", { name: "Apagar tudo de vez?" });
+    await expect.element(last).toBeVisible();
+    expect(await state.client.session()).not.toBeNull();
+    await last.getByRole("button", { name: "Apagar de vez" }).click();
+    await expect.poll(() => state.client.session()).toBeNull();
+    await expect.element(screen).toBeVisible();
   });
 });

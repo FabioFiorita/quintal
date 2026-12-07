@@ -1,5 +1,6 @@
 import { createTestApp } from "@capshug/server/testing";
 import { appVersionGate } from "@quintal/api/client";
+import { capshugRecoveryPaths } from "@capshug/contracts";
 import { memorySessionStore } from "@quintal/auth/client";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
@@ -24,7 +25,7 @@ test("PLT-16: a dose taken offline stays on the phone while an update is require
   try {
     const session = memorySessionStore();
     const build = (version: string) => {
-      const gate = appVersionGate(version, server.fetch);
+      const gate = appVersionGate(version, { send: server.fetch });
       const client = createCapshugClient("http://capshug.test", {
         fetch: gate.fetch,
         session,
@@ -78,6 +79,45 @@ test("PLT-16: a dose taken offline stays on the phone while an update is require
     expect((await updated.day(today)).done).toMatchObject([
       { id: morning!.id, status: "taken", takenAt },
     ]);
+  } finally {
+    await server.dispose();
+  }
+});
+
+test("PLT-16: an old build asked to update can still stop reminders here, sign out and delete the account on the server", async () => {
+  const server = await createTestApp({ appVersion: { version: "6.1.0", minimum: "6.1.0" } });
+  try {
+    const session = memorySessionStore();
+    const build = (version: string) => {
+      const gate = appVersionGate(version, { open: capshugRecoveryPaths, send: server.fetch });
+      const client = createCapshugClient("http://capshug.test", {
+        fetch: gate.fetch,
+        session,
+        newId: () => crypto.randomUUID(),
+        timeZone: () => "America/Sao_Paulo",
+      });
+      return { gate, client };
+    };
+    const updated = build("6.1.0").client;
+    const old = build("6.0.0");
+    await updated.signUp({ email: "ana@example.com", password: "correct horse battery" });
+    const device = await updated.registerDevice({
+      id: crypto.randomUUID(),
+      pushToken: "ExponentPushToken[phone-1]",
+      platform: "ios",
+      language: "en",
+      criticalAlertsEnabled: false,
+    });
+    void old.client.listMedicines().catch(() => undefined);
+    await vi.waitFor(() => expect(old.gate.updateRequired()).toBe(true));
+    await old.client.removeDevice(device.id);
+    await old.client.signOut();
+    expect(await server.rowsIn("session")).toBe(0);
+
+    await updated.signIn({ email: "ana@example.com", password: "correct horse battery" });
+    expect(await updated.listDevices()).toEqual([]);
+    await old.client.deleteAccount();
+    expect(await server.rowsIn("user")).toBe(0);
   } finally {
     await server.dispose();
   }

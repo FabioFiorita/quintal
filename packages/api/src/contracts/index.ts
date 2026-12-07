@@ -14,6 +14,7 @@ export {
   appVersionFileSchema,
   appVersionHeader,
   isOlderVersion,
+  isOpenPath,
   parseAppVersion,
   type AppVersionFile,
 } from "./app-version.ts";

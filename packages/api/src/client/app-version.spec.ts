@@ -30,7 +30,7 @@ async function settles(promise: Promise<unknown>) {
 
 test("sends the app's version with each request, keeping the request's own headers", async () => {
   const server = answering();
-  const request = appVersionGate("5.0.0", server.send).fetch;
+  const request = appVersionGate("5.0.0", { send: server.send }).fetch;
   await request("https://server.test/api/lists", { headers: { authorization: "Bearer token" } });
   expect(server.sent[0]?.get("app-version")).toBe("5.0.0");
   expect(server.sent[0]?.get("authorization")).toBe("Bearer token");
@@ -38,7 +38,7 @@ test("sends the app's version with each request, keeping the request's own heade
 
 test("after the server asks for an update, holds every request so nothing fails or is dropped", async () => {
   const server = answering(updateRequired());
-  const gate = appVersionGate("5.0.0", server.send);
+  const gate = appVersionGate("5.0.0", { send: server.send });
   const heard = vi.fn();
   gate.subscribe(heard);
   const request = gate.fetch;
@@ -55,7 +55,7 @@ test("after the server asks for an update, holds every request so nothing fails 
 });
 
 test("a held request still ends when its caller cancels it", async () => {
-  const request = appVersionGate("5.0.0", answering(updateRequired()).send).fetch;
+  const request = appVersionGate("5.0.0", { send: answering(updateRequired()).send }).fetch;
   const cancel = new AbortController();
   const held = request("https://server.test/api/lists", { signal: cancel.signal });
   cancel.abort();
@@ -71,7 +71,7 @@ test("never asks for an update on a network error, a server error or another ref
       new Response(JSON.stringify({ error: "not_signed_in" }), { status: 401 }),
       new Response("Upgrade", { status: 426 }),
       new Response(JSON.stringify({ error: "something_else" }), { status: 426 }),
-    ).send,
+    ),
   );
   const request = gate.fetch;
   await expect(request("https://server.test/api/lists")).rejects.toThrow("Network request failed");
@@ -80,4 +80,25 @@ test("never asks for an update on a network error, a server error or another ref
   expect((await request("https://server.test/api/lists")).status).toBe(426);
   expect((await request("https://server.test/api/lists")).status).toBe(426);
   expect(gate.updateRequired()).toBe(false);
+});
+
+test("lets sign-out and account deletion through after an update is required, with the header", async () => {
+  const server = answering(updateRequired(), new Response("{}"), new Response("{}"));
+  const gate = appVersionGate("5.0.0", {
+    open: ["/api/auth/sign-out", "/api/devices/*"],
+    send: server.send,
+  });
+  expect(await settles(gate.fetch("https://server.test/api/lists"))).toBe(false);
+  expect(gate.updateRequired()).toBe(true);
+  expect((await gate.fetch("https://server.test/api/auth/sign-out", { method: "POST" })).ok).toBe(
+    true,
+  );
+  expect(
+    (await gate.fetch(new Request("https://server.test/api/devices/phone-1", { method: "DELETE" })))
+      .ok,
+  ).toBe(true);
+  expect(server.sent[1]?.get("app-version")).toBe("5.0.0");
+  expect(await settles(gate.fetch("https://server.test/api/auth/sign-outside"))).toBe(false);
+  expect(await settles(gate.fetch("https://server.test/api/devices"))).toBe(false);
+  expect(server.sent).toHaveLength(3);
 });

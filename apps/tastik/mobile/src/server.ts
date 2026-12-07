@@ -1,5 +1,6 @@
 import { appVersionGate, type AppVersionGate } from "@quintal/api/client";
 import type { SessionStore } from "@quintal/auth/client";
+import { accountRecoveryPaths } from "@quintal/auth/contracts";
 import appVersion from "@tastik/contracts/app-version.json";
 import { createTastikClient, type TastikClient } from "@tastik/client";
 import { randomUUID } from "expo-crypto";
@@ -27,7 +28,7 @@ export function startClient(): {
   if (!server) {
     throw new Error("Set EXPO_PUBLIC_TASTIK_SERVER when building the Tastik app for release.");
   }
-  const versionGate = appVersionGate(appVersion.version);
+  const versionGate = appVersionGate(appVersion.version, { open: accountRecoveryPaths });
   return {
     client: createTastikClient(server, {
       fetch: versionGate.fetch,

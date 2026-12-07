@@ -214,6 +214,7 @@ export default {
   "update.title": "Atualize o Tastik",
   "update.detail": "Esta versão é antiga demais para sincronizar as suas listas.",
   "update.appStore": "Abrir a App Store",
+  "update.cannotOpen": "Abra o app da App Store e procure por Tastik.",
   "update.download": "Baixar a nova versão",
   "signIn.title": "Entrar",
   "signIn.email": "E-mail",

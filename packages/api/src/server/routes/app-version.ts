@@ -4,6 +4,7 @@ import {
   appVersionFileSchema,
   appVersionHeader,
   isOlderVersion,
+  isOpenPath,
   parseAppVersion,
   type AppVersionFile,
 } from "../../contracts/app-version.ts";
@@ -19,7 +20,7 @@ export function requireAppVersion(
       minimum === undefined ||
       version === undefined ||
       !isOlderVersion(version, minimum) ||
-      open.includes(context.req.path)
+      isOpenPath(context.req.path, open)
     ) {
       return next();
     }

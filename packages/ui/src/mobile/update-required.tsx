@@ -1,4 +1,5 @@
-import { Linking, Modal, View } from "react-native";
+import type { ReactNode } from "react";
+import { Alert, Linking, Modal, View } from "react-native";
 import { ErrorState } from "./error-state.tsx";
 
 const stayOpen = () => undefined;
@@ -9,12 +10,18 @@ export function UpdateRequired({
   detail,
   actionLabel,
   appStoreUrl,
+  cannotOpen,
+  actions,
+  replacement,
 }: {
   visible: boolean;
   title: string;
   detail: string;
   actionLabel: string;
   appStoreUrl: string;
+  cannotOpen: string;
+  actions?: ReactNode;
+  replacement?: ReactNode;
 }) {
   return (
     <Modal
@@ -25,12 +32,16 @@ export function UpdateRequired({
       onRequestClose={stayOpen}
     >
       <View accessibilityViewIsModal className="flex-1 bg-background">
-        <ErrorState
-          title={title}
-          detail={detail}
-          retryLabel={actionLabel}
-          onRetry={() => void Linking.openURL(appStoreUrl)}
-        />
+        {replacement ?? (
+          <ErrorState
+            title={title}
+            detail={detail}
+            retryLabel={actionLabel}
+            onRetry={() => void Linking.openURL(appStoreUrl).catch(() => Alert.alert(cannotOpen))}
+          >
+            {actions}
+          </ErrorState>
+        )}
       </View>
     </Modal>
   );

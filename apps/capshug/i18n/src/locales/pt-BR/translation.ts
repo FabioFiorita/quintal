@@ -32,6 +32,7 @@ export default {
   "update.title": "Atualize o Capshug",
   "update.detail": "Esta versão é antiga demais para sincronizar os seus remédios.",
   "update.appStore": "Abrir a App Store",
+  "update.cannotOpen": "Abra o app da App Store e procure por Capshug.",
   "app.unexpectedError": "Algo deu errado.",
   "picker.chooseDate": "Escolher data",
   "picker.done": "Concluído",

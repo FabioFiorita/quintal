@@ -1,9 +1,22 @@
 import { useUpdateRequired, type AppVersionGate } from "@quintal/api/client";
+import { AccountExitLinks, useAccountExit } from "@quintal/auth/mobile";
+import { useDeleteAccount, useSession, useSignOut } from "@tastik/client";
 import { appStoreUrl } from "../../store-listing.ts";
 import { UpdateRequired, useLanguage } from "../../ui/index.ts";
+import { useDeleteChoices } from "../account/delete-choices.ts";
+import { useAccountScreenProduct } from "../account/product.ts";
 
 export function UpdateRequiredScreen({ gate }: { gate?: AppVersionGate }) {
   const { t } = useLanguage();
+  const product = useAccountScreenProduct();
+  const session = useSession().data;
+  const exit = useAccountExit({
+    product,
+    email: session?.account.email ?? "",
+    signOut: useSignOut(),
+    deleteAccount: useDeleteAccount(),
+    ...useDeleteChoices(),
+  });
   return (
     <UpdateRequired
       visible={useUpdateRequired(gate)}
@@ -11,6 +24,9 @@ export function UpdateRequiredScreen({ gate }: { gate?: AppVersionGate }) {
       detail={t("update.detail")}
       actionLabel={t("update.appStore")}
       appStoreUrl={appStoreUrl}
+      cannotOpen={t("update.cannotOpen")}
+      actions={session ? <AccountExitLinks product={product} exit={exit} /> : null}
+      replacement={exit.finalStep}
     />
   );
 }

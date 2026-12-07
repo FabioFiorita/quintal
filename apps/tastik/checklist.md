@@ -841,9 +841,9 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 ### PLT-17 Update required
 
-- Does: The phone app and the Mac app send their version with every request. When it's below the minimum in Tastik's version file, the server answers `app_update_required`. The app then shows only "Update Tastik", with one button: the App Store on the phone, the download page on the Mac. Ticks, steps and adds waiting on the device stay there and are sent once the app is updated. A browser, a request with no version, sign-out and account deletion are never blocked, and a network error never shows the screen.
+- Does: The phone app and the Mac app send their version with every request. When it's below the minimum in Tastik's version file, the server answers `app_update_required`. The app then shows only "Update Tastik", with one button: the App Store on the phone, the download page on the Mac. Someone signed in also sees Sign out and Delete account below it, the same steps as in Account. Ticks, steps and adds waiting on the device stay there and are sent once the app is updated, if that happens within 7 days. A browser, a request with no version, sign-out and account deletion are never blocked, and a network error never shows the screen.
 - Surfaces: ios, desktop, server
-- Check: server: a version below the minimum gets 426 with the code, signed in or not; sign-out and account deletion don't. Phone: a development build against a local server with the minimum raised → tick an item → the screen in both languages, the button opens the App Store; lower the minimum and relaunch → the server has the tick. Mac: the same against the local server → the button opens the download page.
+- Check: server: a version below the minimum gets 426 with the code, signed in or not; sign-out and account deletion don't. Phone: a development build against a local server with the minimum raised → tick an item → the screen in both languages, the button opens the App Store; lower the minimum and relaunch → the server has the tick. On the screen, Sign out signs out, and Delete account deletes after both confirmations. Mac: the same against the local server → the button opens the download page, and Sign out and Delete account work.
 
 ## Later
 

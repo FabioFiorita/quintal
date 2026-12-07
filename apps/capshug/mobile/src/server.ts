@@ -1,6 +1,7 @@
 import { appVersionGate, type AppVersionGate } from "@quintal/api/client";
 import type { SessionStore } from "@quintal/auth/client";
 import appVersion from "@capshug/contracts/app-version.json";
+import { capshugRecoveryPaths } from "@capshug/contracts";
 import { createCapshugClient, type CapshugClient } from "@capshug/client";
 import { randomUUID } from "expo-crypto";
 import { createURL } from "expo-linking";
@@ -37,7 +38,7 @@ export function startClient(): {
   if (!server) {
     throw new Error("Set EXPO_PUBLIC_CAPSHUG_SERVER when building the Capshug app for release.");
   }
-  const versionGate = appVersionGate(appVersion.version);
+  const versionGate = appVersionGate(appVersion.version, { open: capshugRecoveryPaths });
   return {
     client: createCapshugClient(server, {
       fetch: versionGate.fetch,

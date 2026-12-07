@@ -6,16 +6,39 @@ import {
   AlertDialogDescription,
   AlertDialogTitle,
 } from "@quintal/ui/shadcn/alert-dialog";
+import { Button } from "@quintal/ui/shadcn/button";
+import { useSession, useSignOut } from "@tastik/client";
 import { macDownloads } from "@tastik/i18n/site";
 import { useLanguage } from "../../language.tsx";
+import { DeleteAccount } from "../account/delete-account.tsx";
 
 export interface UpdateRequiredServices {
   gate: AppVersionGate;
   openInBrowser: (url: string) => void;
 }
 
+function WayOut() {
+  const { t } = useLanguage();
+  const signOut = useSignOut();
+  return (
+    <div className="flex flex-wrap justify-center gap-1">
+      <Button
+        variant="ghost"
+        type="button"
+        className="text-muted-foreground"
+        disabled={signOut.isPending}
+        onClick={() => signOut.mutate()}
+      >
+        {t("app.signOut")}
+      </Button>
+      <DeleteAccount triggerVariant="ghost" afterLeaving={() => undefined} />
+    </div>
+  );
+}
+
 export function UpdateRequiredScreen({ gate, openInBrowser }: UpdateRequiredServices) {
   const { t } = useLanguage();
+  const signedIn = Boolean(useSession().data);
   return (
     <AlertDialog open={useUpdateRequired(gate)}>
       <AlertDialogContent className="inset-0 top-0 left-0 h-dvh translate-x-0 translate-y-0 place-content-center justify-items-center rounded-none bg-background ring-0 data-[size=default]:max-w-none data-[size=default]:sm:max-w-none">
@@ -27,6 +50,7 @@ export function UpdateRequiredScreen({ gate, openInBrowser }: UpdateRequiredServ
           <AlertDialogAction size="lg" onClick={() => openInBrowser(macDownloads)}>
             {t("update.download")}
           </AlertDialogAction>
+          {signedIn ? <WayOut /> : null}
         </div>
       </AlertDialogContent>
     </AlertDialog>

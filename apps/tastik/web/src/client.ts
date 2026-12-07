@@ -1,5 +1,6 @@
 import { appVersionGate, type AppVersionGate } from "@quintal/api/client";
 import type { SessionStore } from "@quintal/auth/client";
+import { accountRecoveryPaths } from "@quintal/auth/contracts";
 import appVersion from "@tastik/contracts/app-version.json";
 import type { AccountEmailKind } from "@quintal/auth/client/local";
 import { createTastikClient, type TastikClient } from "@tastik/client";
@@ -37,7 +38,7 @@ export async function startClient(): Promise<{
   const desktop = window.tastikDesktop;
   if (desktop) {
     const server = api ?? window.location.origin;
-    const versionGate = appVersionGate(appVersion.version);
+    const versionGate = appVersionGate(appVersion.version, { open: accountRecoveryPaths });
     return {
       checkout: new URL("/app/subscribe", server).href,
       client: createTastikClient(server, {

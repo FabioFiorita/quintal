@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { appUpdateRequiredSchema, appVersionHeader } from "../contracts/app-version.ts";
+import { appUpdateRequiredSchema, appVersionHeader, isOpenPath } from "../contracts/app-version.ts";
 
 export interface AppVersionGate {
   readonly fetch: typeof fetch;
@@ -24,9 +24,17 @@ function heldUntilUpdated(signal: AbortSignal | null | undefined) {
   });
 }
 
+function pathOf(input: RequestInfo | URL) {
+  const address = input instanceof Request ? input.url : String(input);
+  return URL.parse(address, "http://app.invalid")?.pathname ?? "";
+}
+
 export function appVersionGate(
   version: string,
-  send: typeof fetch = (input, init) => fetch(input, init),
+  {
+    open = [],
+    send = (input, init) => fetch(input, init),
+  }: { open?: readonly string[]; send?: typeof fetch } = {},
 ): AppVersionGate {
   let required = false;
   const listeners = new Set<() => void>();
@@ -34,11 +42,12 @@ export function appVersionGate(
   const whenRequired = new Promise<void>((resolve) => (settleRequired = resolve));
   return {
     fetch: async (input, init) => {
-      if (required) return heldUntilUpdated(init?.signal);
+      const stays = isOpenPath(pathOf(input), open);
+      if (required && !stays) return heldUntilUpdated(init?.signal);
       const headers = new Headers(init?.headers);
       headers.set(appVersionHeader, version);
       const response = await send(input, { ...init, headers });
-      if (!(await asksForUpdate(response))) return response;
+      if (stays || !(await asksForUpdate(response))) return response;
       if (!required) {
         required = true;
         settleRequired();

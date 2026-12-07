@@ -45,3 +45,9 @@ export const appVersionFileSchema = z
 export type AppVersionFile = z.infer<typeof appVersionFileSchema>;
 
 export const appUpdateRequiredSchema = z.object({ error: z.literal(appUpdateRequiredCode) });
+
+export function isOpenPath(path: string, open: readonly string[]) {
+  return open.some((entry) =>
+    entry.endsWith("/*") ? path.startsWith(entry.slice(0, -1)) : path === entry,
+  );
+}

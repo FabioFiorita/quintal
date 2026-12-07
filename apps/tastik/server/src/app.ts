@@ -3,9 +3,12 @@ import { cors } from "hono/cors";
 import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import { appVersionHeader, type AppVersionFile } from "@quintal/api/contracts";
 import { healthRoute, requireAppVersion } from "@quintal/api/server";
-import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import {
   accountRecoveryPaths,
+  tokenSessionHeader,
+  twoFactorCookieHeader,
+} from "@quintal/auth/contracts";
+import {
   appleAppSiteAssociationRoute,
   authRoute,
   type AuthDependencies,

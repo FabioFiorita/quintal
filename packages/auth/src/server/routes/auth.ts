@@ -18,12 +18,6 @@ const limitedPaths = new Set([
   "/api/auth/two-factor/verify-backup-code",
 ]);
 
-export const accountRecoveryPaths = [
-  "/api/auth/sign-out",
-  "/api/auth/revoke-sessions",
-  "/api/auth/delete-user",
-] as const;
-
 const twoFactorCookie = /^(?:__Secure-)?better-auth\.two_factor=[^;]+/;
 
 function withTwoFactorCookie(request: Request) {
