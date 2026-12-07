@@ -375,7 +375,8 @@
       "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/mobile/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
-        "ui-rules/no-form-autofocus": "error"
+        "ui-rules/no-form-autofocus": "error",
+        "ui-rules/no-pill-controls": "error"
       }
     },
     {
