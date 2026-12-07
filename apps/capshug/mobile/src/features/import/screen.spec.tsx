@@ -34,7 +34,7 @@ describe("bringing the old app's medicines into the account", () => {
     await expect
       .element(
         page.getByText(
-          "1 name, schedule or number was changed slightly to fit, like a blank name that became “Unnamed medicine”.",
+          "1 name, schedule or number was changed to fit, like a blank name that became “Unnamed medicine”.",
         ),
       )
       .toBeVisible();
@@ -68,7 +68,7 @@ describe("bringing the old app's medicines into the account", () => {
   test("IMP-2: rows that had to change are counted before and after sending", async () => {
     await show(<ImportRoute />, { oldApp: oldCapshugPhones.untidy });
     const adjusted =
-      "10 names, schedules or numbers were changed slightly to fit, like a blank name that became “Unnamed medicine”.";
+      "10 names, schedules or numbers were changed to fit, like a blank name that became “Unnamed medicine”.";
     await expect.element(page.getByText(adjusted)).toBeVisible();
     await button("Bring them in").click();
     await expect.element(page.getByText("Your medicines are in")).toBeVisible();
@@ -147,7 +147,7 @@ describe("bringing the old app's medicines into the account", () => {
       { oldApp: oldCapshugPhones.skippedMove },
     );
     await expect
-      .element(page.getByText("Your medicines are safe on this phone").first())
+      .element(page.getByText("Your medicines are safe on this device").first())
       .toBeVisible();
     await expect.element(page.getByText("Bring them in")).not.toBeInTheDocument();
     expect(await client.legacyImportReceipt()).toBeNull();
