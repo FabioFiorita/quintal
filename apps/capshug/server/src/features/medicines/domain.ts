@@ -39,7 +39,7 @@ export type MedicineColor =
   | "stone";
 export type MedicineStatus = "active" | "paused" | "archived";
 export type AlertKind = "notification" | "critical" | "alarm";
-export type CreatedVia = "manual" | "photo" | "text";
+export type CreatedVia = "manual" | "photo" | "text" | "voice";
 
 export interface Person {
   id: string;

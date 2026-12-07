@@ -94,6 +94,7 @@ export {
 } from "./features/time-zone/follow-time-zone.ts";
 export { dayKey, doseChange } from "./features/doses/keys.ts";
 export { isDoseTaken, takenDoseTimings } from "./features/doses/dose-taken.ts";
+export { addedMedicineVia } from "./features/medicines/medicine-added.ts";
 export { skipDosesMutationOptions, useSkipDoses } from "./features/doses/skip-doses.ts";
 export {
   takeAsNeededMutationOptions,
