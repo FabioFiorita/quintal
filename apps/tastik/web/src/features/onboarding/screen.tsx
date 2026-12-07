@@ -24,7 +24,9 @@ import { Page } from "../../ui/page.tsx";
 import { SiteFooter } from "../../site-footer.tsx";
 import { OnboardingDemo } from "./demo.tsx";
 import { EveryList } from "./every-list.tsx";
+import { HowTastikHelps } from "./helps.tsx";
 import { StarterListPreview } from "./starter-list.tsx";
+import { TallyDrawing } from "../../ui/tally.tsx";
 
 const route = getRouteApi("/welcome");
 
@@ -33,7 +35,7 @@ function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
   return null;
 }
 
-function SaveList({ choose }: AccountProps<TastikOnboarding>) {
+function SaveList({ answers, choose }: AccountProps<TastikOnboarding>) {
   const { t } = useLanguage();
   const pages = useAccountPages();
   const router = useRouter();
@@ -57,6 +59,16 @@ function SaveList({ choose }: AccountProps<TastikOnboarding>) {
       />
     );
   }
+  const invitation = (
+    <Button
+      type="button"
+      variant="link"
+      className="w-fit px-0"
+      onClick={() => void router.navigate({ to: "/sign-in" })}
+    >
+      {t("onboarding.saveList.invitation")}
+    </Button>
+  );
   return form === "signIn" ? (
     <div className="grid gap-4">
       <SignInForm
@@ -70,15 +82,19 @@ function SaveList({ choose }: AccountProps<TastikOnboarding>) {
       {switchTo("signUp", t("signIn.toSignUp"))}
     </div>
   ) : (
-    <div className="grid gap-4">
-      <SignUpForm
-        product={pages.product}
-        signUp={signUp}
-        onSignedIn={onSignedIn}
-        social={social}
-        onStart={choose}
-      />
-      {switchTo("signIn", t("signUp.toSignIn"))}
+    <div className="grid gap-6">
+      <HowTastikHelps answers={answers} />
+      <div className="grid gap-4">
+        <SignUpForm
+          product={pages.product}
+          signUp={signUp}
+          onSignedIn={onSignedIn}
+          social={social}
+          onStart={choose}
+        />
+        {switchTo("signIn", t("signUp.toSignIn"))}
+        {invitation}
+      </div>
     </div>
   );
 }
@@ -105,6 +121,7 @@ export function OnboardingScreen() {
         copy={onboardingCopy(t)}
         Promise={EveryList}
         Demo={OnboardingDemo}
+        Progress={TallyDrawing}
         Reveal={StarterListPreview}
         Account={SaveList}
         Paywall={OnToPaywall}

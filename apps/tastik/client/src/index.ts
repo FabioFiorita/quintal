@@ -203,11 +203,13 @@ export {
   opensOnPaywall,
   type AccountAtEntry,
 } from "./features/subscription/entry.ts";
-export { onboardingCopy, starterListWords } from "./features/onboarding/copy.ts";
+export { helpWords, onboardingCopy, starterListWords } from "./features/onboarding/copy.ts";
 export {
+  helpsWith,
   starterList,
   starterLists,
   tastikOnboarding,
+  type HelpLine,
   type SharedWith,
   type StarterList,
   type StarterListName,
