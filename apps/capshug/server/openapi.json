@@ -13770,7 +13770,12 @@
                         "enum": [15]
                       }
                     ],
-                    "description": "The reminder comes again this many minutes from now, instead of the follow-up. A dose already taken or skipped is left as it is."
+                    "description": "The reminder comes again this many minutes after `snoozedAt`, instead of the follow-up. A dose already taken or skipped is left as it is."
+                  },
+                  "snoozedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the person asked, so a snooze sent after the phone was offline counts from the tap; defaults to now, and a time ahead of the server's clock counts as now. A reminder whose time has already passed comes at the next run."
                   }
                 },
                 "required": ["doses", "minutes"]
@@ -13780,7 +13785,7 @@
         },
         "responses": {
           "200": {
-            "description": "The doses come back as a reminder 5 or 15 minutes from now, with no follow-up. Snoozing keeps each dose's version.",
+            "description": "The doses come back as a reminder 5 or 15 minutes after the snooze was tapped, with no follow-up. Snoozing keeps each dose's version.",
             "content": {
               "application/json": {
                 "schema": {

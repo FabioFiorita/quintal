@@ -71,7 +71,8 @@
       "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/mobile/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
-        "product-rules/switch-alignment": "error"
+        "product-rules/switch-alignment": "error",
+        "ui-rules/no-dialog-cancel": "error"
       }
     },
     {
@@ -375,7 +376,8 @@
       "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/mobile/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
-        "ui-rules/no-form-autofocus": "error"
+        "ui-rules/no-form-autofocus": "error",
+        "ui-rules/no-pill-controls": "error"
       }
     },
     {

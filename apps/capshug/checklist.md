@@ -37,7 +37,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Create an account with an email and a password, then sign in with them. A wrong password says so without revealing whether the email exists.
 - Surfaces: ios, server
-- Check: phone: sign up with a fresh email → Check your email; open the emailed link → Email confirmed (an old or broken link → This link has expired), back in the app I've confirmed → onboarding; sign out; a wrong password → error; the right password → Today. An unconfirmed email never reaches onboarding, the paywall or Today (`paywall/entry.spec.ts`, `verify-email/screen.spec.tsx`, server `accounts/accounts.spec.ts`).
+- Check: phone: sign up with a fresh email → Check your email; open the emailed link → Email confirmed (an old or broken link → This link has expired), back in the app I've confirmed → the paywall (the first run comes before the account, ONB-1); sign out; a wrong password → error; the right password → Today. An unconfirmed email never reaches onboarding, the paywall or Today (`paywall/entry.spec.ts`, `verify-email/screen.spec.tsx`, server `accounts/accounts.spec.ts`).
 
 ### ACC-4 Reset a forgotten password
 
@@ -49,14 +49,14 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Ends this device's session and stops this device's reminders.
 - Surfaces: ios, server
-- Check: phone: Sign out → the sign-in screen; server: `GET /api/devices` no longer lists the device.
+- Check: phone: Sign out → the welcome, with the device's first-run answers forgotten; server: `GET /api/devices` no longer lists the device.
 
 ### ACC-6 Delete account
 
 - Does: Confirmed twice. It deletes every medicine, dose, refill and device, ends all sessions and revokes Sign in with Apple tokens. Apple requires it in apps that create accounts.
 - Surfaces: ios, server
 - Check: server: DELETE the account → `GET /api/auth/get-session` returns no session and the account's rows are gone from the local D1. An Apple-signed account's refresh token is revoked at the stubbed Apple (`packages/auth/src/server/social-sign-in.spec.ts`).
-  - phone: Settings → Delete account → the sign-in screen.
+  - phone: Settings → Delete account → the welcome.
 
 ## Subscription and paywall
 
@@ -865,9 +865,10 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ONB-1 New onboarding
 
-- Does: A first-run flow designed anew to bring people to subscribe, with a PostHog funnel that shows where they drop. The flow is proposed to the owner and approved before it's built. It asks for no permissions; each is asked when it's needed (ONB-4, ONB-5, ONB-7).
+- Does: Someone signed out opens on the first run (account step approved by the owner on 2026-12-07): the promise with Get started and a quiet "Already have an account? Sign in" link, the blister-pack demo, three questions (how many medicines; what trips you up; how you found Capshug), "Preparing your routine", the routine reveal, then "Create your account to save your plan": Apple, then Google, then email, opening on creating an account. A new email account stops on Check your email; Apple and Google go straight on. Then the paywall, bought signed in. The step, the answers and the sign-in method stay on the device and never reach the server. Each step sends its funnel event to PostHog, never the email; the only answer it carries is how the person found Capshug, as one of the codes of the shared `foundUsQuestion`: the event schema in `@quintal/onboarding` accepts an answer only from `found_us` and only with those codes, and a flow can't change that question; the account step reports `onboarding_account_completed` with the method as a code. A device that quit at the account step reopens there; one that reached the paywall reopens on it. Signing in through the welcome link skips the questions: subscribed → Today, unsubscribed → the paywall. Signing out forgets the device's answers and returns to the welcome. It asks for no permissions; each is asked when it's needed (ONB-4, ONB-5, ONB-7).
 - Surfaces: ios
-- Check: written with the approved flow. Each step sends its funnel event.
+- Check: phone: `onboarding/screen.spec.tsx` in English and Portuguese: walk the welcome to the account step, create an account with email and buy → the events arrive in order, only `found_us` carries its answer, as a code, none carries another answer or the email, and the purchase belongs to the new account. Quit at the account step → reopens there; signed in at the paywall → the paywall; the welcome link → sign-in. `paywall/entry.spec.ts`: signed out → the welcome; a new account whose device reached the account step → the first run, else the paywall. Signing out over the first run's paywall → the welcome (`onboarding/screen.spec.tsx`). In English and Portuguese, the found-us question sends its code and nothing else (`onboarding/screen.spec.tsx`); the analytics schemas refuse any other answer (`integrations/analytics/events.spec.ts`).
+  - verify-mobile --app capshug: walk the welcome to the paywall in both languages, light and dark. Apple and Google can't finish on the emulator; the local adapter covers them.
 
 ### ONB-3 Start with the first medicine
 

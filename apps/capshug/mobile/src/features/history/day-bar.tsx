@@ -16,7 +16,7 @@ function DayStep({
       accessibilityLabel={label}
       hitSlop={10}
       onPress={onPress}
-      className="size-10 items-center justify-center rounded-full active:bg-muted"
+      className="size-10 items-center justify-center rounded-4xl active:bg-muted"
     >
       <View className={earlier ? "rotate-180" : ""}>
         <Icon name="next" size={22} />

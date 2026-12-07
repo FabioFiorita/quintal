@@ -187,6 +187,7 @@ export interface ListRules {
     collaboratorsPerList: number;
   };
   newListDefaults: ListSettings;
+  listSettingsFor: (kind: ListKind) => { showsTotalWhenNew: boolean };
   newListPreferences: ListPreferences;
   newAccountPreferences: AccountPreferences;
   itemFields: Record<ItemKind, readonly string[]>;
@@ -476,7 +477,7 @@ export async function createList(
     icon: input.icon ?? rules.newListDefaults.icon,
     color: input.color ?? rules.newListDefaults.color,
     hideCheckboxes: input.hideCheckboxes ?? rules.newListDefaults.hideCheckboxes,
-    showTotal: input.showTotal ?? input.kind === "calculator",
+    showTotal: input.showTotal ?? rules.listSettingsFor(input.kind).showsTotalWhenNew,
     createdAt,
     updatedAt: createdAt,
   };
@@ -749,7 +750,7 @@ export async function createListWithItems(
     ...input,
     color: input.color ?? rules.newListDefaults.color,
     hideCheckboxes: rules.newListDefaults.hideCheckboxes,
-    showTotal: input.kind === "calculator",
+    showTotal: rules.listSettingsFor(input.kind).showsTotalWhenNew,
     createdAt,
     updatedAt: createdAt,
   };

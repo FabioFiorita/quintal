@@ -14,18 +14,22 @@ import { View } from "react-native";
 import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts";
 import {
   back,
-  begin,
   canGoBack,
+  choose,
   finish,
   next,
+  opened,
   pick,
   progressSchedule,
+  resume,
+  saved,
+  finishAccount,
   skip,
-  opened,
   stepAt,
   type Journey,
   type Move,
 } from "../contracts/journey.ts";
+import { useSignOuts } from "../client/saved-journey.ts";
 import { looseProps, optionsFor, wordsFor, type OnboardingFlowProps } from "../contracts/screen.ts";
 
 const subscribeNever = () => () => {};
@@ -77,18 +81,35 @@ function StepBar({ position, count, label }: { position: number; count: number; 
 }
 
 export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
-  const { flow, copy, slots, onEvent, onComplete } = looseProps(props);
-  const [journey, setJourney] = useState<Journey>(begin);
+  return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
+}
+
+function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
+  const { flow, copy, slots, onEvent, onComplete, onSave, accountReady, onSignIn } =
+    looseProps(props);
+  const [start] = useState(() => ({
+    resumed: props.saved != null,
+    journey: resume(flow, props.saved, { accountReady, now: Date.now() }),
+  }));
+  const [journey, setJourney] = useState<Journey>(start.journey);
   useReportOnce(flow.id, () => {
-    for (const event of opened(flow)) onEvent(event);
+    for (const event of opened(flow, start.journey, start.resumed)) onEvent(event);
   });
 
+  function keep(next: Journey) {
+    setJourney(next);
+    onSave(saved(flow, next));
+  }
+
   function apply(move: Move) {
-    setJourney(move.journey);
+    keep(move.journey);
     for (const event of move.events) onEvent(event);
   }
 
   const step = stepAt(flow, journey.position);
+  useReportOnce(step.kind === "account" && accountReady, (ready) => {
+    if (ready) apply(finishAccount(flow, journey, Date.now()));
+  });
 
   if (step.kind === "paywall") {
     const { Paywall } = slots;
@@ -106,8 +127,12 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
 
   const words = wordsFor(copy, step.id);
   const steps = flow.steps.length - 1;
+  const welcome = step.kind === "promise";
   const continueButton = (
-    <Button label={copy.continue} onPress={() => apply(next(flow, journey, Date.now()))} />
+    <Button
+      label={welcome ? copy.start : copy.continue}
+      onPress={() => apply(next(flow, journey, Date.now()))}
+    />
   );
 
   function body() {
@@ -120,24 +145,38 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
         const { Demo } = slots;
         return Demo ? <Demo /> : null;
       }
+      case "tip": {
+        const { Tip } = slots;
+        return Tip ? <Tip step={step.id} answers={journey.answers} /> : null;
+      }
       case "reveal": {
         const { Reveal } = slots;
         return Reveal ? <Reveal answers={journey.answers} /> : null;
       }
+      case "account": {
+        const { Account } = slots;
+        return (
+          <Account answers={journey.answers} choose={(method) => keep(choose(journey, method))} />
+        );
+      }
       case "question": {
         const options = optionsFor(words, step);
         const picked = journey.answers[step.id] ?? [];
-        const choose = (values: readonly string[]) =>
-          setJourney((current) => pick(current, step.id, values));
+        const choosePicked = (values: readonly string[]) => keep(pick(journey, step.id, values));
         return step.choice === "one" ? (
           <Choice
             label={words.title}
             options={options}
             value={picked[0] ?? ""}
-            onChange={(value) => choose([value])}
+            onChange={(value) => choosePicked([value])}
           />
         ) : (
-          <MultiChoice label={words.title} options={options} value={picked} onChange={choose} />
+          <MultiChoice
+            label={words.title}
+            options={options}
+            value={picked}
+            onChange={choosePicked}
+          />
         );
       }
       default:
@@ -145,22 +184,40 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
     }
   }
 
+  function action() {
+    if (step.kind === "account") return null;
+    if (step.kind === "progress") {
+      return (
+        <ProgressLines
+          key={journey.enteredAt}
+          lines={words.lines ?? []}
+          from={journey.enteredAt}
+          milliseconds={step.milliseconds}
+          ready={continueButton}
+        />
+      );
+    }
+    return continueButton;
+  }
+
   return (
     <FormScreen failedSaves={journey.failures}>
-      <View className="min-h-10 flex-row items-center gap-4">
-        {canGoBack(flow, journey) ? (
-          <TextLink
-            inline
-            label={copy.back}
-            onPress={() => apply(back(flow, journey, Date.now()))}
+      {welcome ? null : (
+        <View className="min-h-10 flex-row items-center gap-4">
+          {canGoBack(flow, journey) ? (
+            <TextLink
+              inline
+              label={copy.back}
+              onPress={() => apply(back(flow, journey, Date.now()))}
+            />
+          ) : null}
+          <StepBar
+            position={journey.position}
+            count={steps}
+            label={copy.position(journey.position + 1, steps)}
           />
-        ) : null}
-        <StepBar
-          position={journey.position}
-          count={steps}
-          label={copy.position(journey.position + 1, steps)}
-        />
-      </View>
+        </View>
+      )}
       <View className="gap-2">
         <Text variant="title">{words.title}</Text>
         {words.lead ? <Text variant="quiet">{words.lead}</Text> : null}
@@ -169,18 +226,19 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
       {journey.problem && step.kind === "question" ? (
         <Text variant="error">{copy.problem(journey.problem, answerLimits(step))}</Text>
       ) : null}
-      {step.kind === "progress" ? (
-        <ProgressLines
-          key={journey.enteredAt}
-          lines={words.lines ?? []}
-          from={journey.enteredAt}
-          milliseconds={step.milliseconds}
-          ready={continueButton}
-        />
-      ) : (
-        continueButton
-      )}
-      {flow.skippable && copy.skip ? (
+      {action()}
+      {welcome ? (
+        <View className="flex-row flex-wrap items-center justify-center gap-x-1">
+          <Text variant="quiet">{copy.signIn.prompt}</Text>
+          <TextLink
+            inline
+            label={copy.signIn.link}
+            accessibilityLabel={`${copy.signIn.prompt} ${copy.signIn.link}`}
+            onPress={onSignIn}
+          />
+        </View>
+      ) : null}
+      {flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
         <TextLink label={copy.skip} onPress={() => apply(skip(flow, journey, Date.now()))} />
       ) : null}
     </FormScreen>
