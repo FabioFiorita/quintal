@@ -59,8 +59,10 @@ function stillActive(subscription: Entitlement, now: number) {
 }
 
 async function lastKnownEnd(context: SubscriptionsContext, accountId: string, now: string) {
-  const ended = (await context.store.get(accountId))?.expiresAt ?? null;
-  return ended === null || Date.parse(ended) <= Date.parse(now) ? ended : now;
+  const stored = await context.store.get(accountId);
+  if (!stored) return null;
+  if (stored.expiresAt === null) return stored.active ? now : null;
+  return Date.parse(stored.expiresAt) <= Date.parse(now) ? stored.expiresAt : now;
 }
 
 async function checkStore(context: SubscriptionsContext, accountId: string) {

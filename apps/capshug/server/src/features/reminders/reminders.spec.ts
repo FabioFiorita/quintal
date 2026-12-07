@@ -915,6 +915,28 @@ describe("SUB-8 and SUB-12: reminders and the subscription", () => {
     });
   });
 
+  async function stopsOn(token: string) {
+    const response = await call(token, "GET", "/today?date=2026-12-04");
+    expect(response.status).toBe(200);
+    return ((await response.json()) as Today).remindersStopOn;
+  }
+
+  test("SUB-12: Today names the day reminders stop, for an ended plan and for an account that never paid", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(start) });
+    const bia = await signUp("bia@example.com");
+    vi.useRealTimers();
+    await create(bia.token, "Losartana", { schedules: [daily(["08:00"])] });
+    expect(await stopsOn(bia.token)).toBeNull();
+    server.store.subscribeEveryone = false;
+    await server.forgetSubscription(bia.accountId);
+    expect(await stopsOn(bia.token)).toBe("2027-01-03");
+
+    const ana = await subscriberUntil(periodEnd);
+    expect(await stopsOn(ana.token)).toBeNull();
+    clock.now = eightAm;
+    expect(await stopsOn(ana.token)).toBe("2027-01-03");
+  });
+
   test("SUB-12: an account that never had a plan gets reminders for 30 days from when it was created", async () => {
     vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(start) });
     const ana = await signUp();

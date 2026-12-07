@@ -744,6 +744,7 @@ export default {
   "paywall.ended": "Your subscription ended",
   "paywall.endedBody":
     "Reminders stop on {{date}}. Subscribe again to mark doses as taken or change your medicines.",
+  "paywall.endedChanges": "Subscribe again to mark doses as taken or change your medicines.",
   "paywall.endedStopped":
     "Reminders have stopped. Subscribe again to get them back, mark doses as taken or change your medicines.",
   "subscription.checkFailed": "Capshug couldn't check your subscription just now. Try again.",

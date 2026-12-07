@@ -85,6 +85,46 @@ describe("when the subscription ends", () => {
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
   });
 
+  test("SUB-12: once the stop date has passed, Today says reminders have stopped", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await lapsedWithLosartana(client);
+        vi.setSystemTime(new Date(2027, 0, 4, 9, 0));
+      },
+    });
+    await expect
+      .element(
+        page.getByText(
+          "Reminders have stopped. Subscribe again to get them back, mark doses as taken or change your medicines.",
+        ),
+      )
+      .toBeVisible();
+  });
+
+  test("SUB-12: a Today read before the plan ended makes no claim about reminders", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: addLosartana,
+    });
+    await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
+    client.lapse();
+    client.holdNext("day");
+    await page.getByRole("button", { name: "Take Losartana" }).click();
+    await expect.poll(routerNavigations).toEqual(["/subscribe"]);
+    await expect.element(page.getByText("Your subscription ended")).toBeVisible();
+    await expect
+      .element(
+        page.getByText("Subscribe again to mark doses as taken or change your medicines.", {
+          exact: true,
+        }),
+      )
+      .toBeVisible();
+    await expect
+      .element(page.getByText(/Reminders (stop on|have stopped)/))
+      .not.toBeInTheDocument();
+  });
+
   test("a subscription that ends while Today is open opens the paywall on the next change", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,

@@ -82,3 +82,16 @@ test("a failed store check writes nothing", async () => {
   await expect(check("dani")).resolves.toBe(true);
   expect(rows.get("dani")?.expiresAt).toBe(iso(start + day));
 });
+
+test("a plan with no end date that is taken away keeps the moment it was first seen gone", async () => {
+  const { local, rows, check, open, later } = setup();
+  local.subscribe("edu", null);
+  expect(await open("edu")).toMatchObject({ active: true, expiresAt: null });
+  local.subscribers.delete("edu");
+  later(day);
+  expect(await open("edu")).toEqual({ active: false, expiresAt: null });
+  expect(rows.get("edu")).toMatchObject({ active: false, expiresAt: iso(start + day) });
+  later(recheckInactiveAfterMs + 1);
+  expect(await check("edu")).toBe(true);
+  expect(rows.get("edu")?.expiresAt).toBe(iso(start + day));
+});
