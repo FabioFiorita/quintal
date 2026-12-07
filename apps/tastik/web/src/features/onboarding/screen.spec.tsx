@@ -244,6 +244,20 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     );
   });
 
+  test("signing in at the account step, as on the phone, reports it as email and goes on to the paywall", async () => {
+    open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await button("Already have an account? Sign in").click();
+    await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
+    await page.getByLabelText("Password").fill(localPassword);
+    await button("Sign in").click();
+    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+    expect(onboardingEvents()).toContainEqual({
+      event: "onboarding_account_completed",
+      properties: { flow, step: "save_list", method: "email" },
+    });
+  });
+
   test("coming back from Apple or Google with a new account goes on to the paywall", async () => {
     open("/", {
       subscribed: false,

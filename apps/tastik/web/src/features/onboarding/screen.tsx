@@ -1,16 +1,19 @@
-import { SignUpForm } from "@quintal/auth/web";
+import { SignInForm, SignUpForm, TwoStepCodeForm } from "@quintal/auth/web";
 import { useSavedJourney } from "@quintal/onboarding/client";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/web";
 import { useReportOnce } from "@quintal/ui/web";
-import { buttonVariants } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/shadcn/button";
 import {
   onboardingCopy,
   tastikOnboarding,
   useSession,
+  useSignIn,
   useSignUp,
+  useVerifyTwoFactor,
   type TastikOnboarding,
 } from "@tastik/client";
-import { getRouteApi, Link, useRouter } from "@tanstack/react-router";
+import { getRouteApi, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { AppHeader } from "../../ui/app-header.tsx";
@@ -32,24 +35,50 @@ function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
 
 function SaveList({ choose }: AccountProps<TastikOnboarding>) {
   const { t } = useLanguage();
-  const { product } = useAccountPages();
+  const pages = useAccountPages();
   const router = useRouter();
-  return (
+  const social = useSocialSignIn("/welcome");
+  const signIn = useSignIn();
+  const signUp = useSignUp();
+  const verifyTwoFactor = useVerifyTwoFactor();
+  const [form, setForm] = useState<"signUp" | "signIn" | "code">("signUp");
+  const onSignedIn = () => void router.invalidate();
+  const switchTo = (to: "signUp" | "signIn", label: string) => (
+    <Button type="button" variant="link" className="w-fit px-0" onClick={() => setForm(to)}>
+      {label}
+    </Button>
+  );
+  if (form === "code") {
+    return (
+      <TwoStepCodeForm
+        product={pages.product}
+        verifyTwoFactor={verifyTwoFactor}
+        onSignedIn={onSignedIn}
+      />
+    );
+  }
+  return form === "signIn" ? (
+    <div className="grid gap-4">
+      <SignInForm
+        pages={pages}
+        signIn={signIn}
+        social={social}
+        onStart={choose}
+        onSignedIn={onSignedIn}
+        onCodeNeeded={() => setForm("code")}
+      />
+      {switchTo("signUp", t("signIn.toSignUp"))}
+    </div>
+  ) : (
     <div className="grid gap-4">
       <SignUpForm
-        product={product}
-        signUp={useSignUp()}
-        onSignedIn={() => void router.invalidate()}
-        social={useSocialSignIn("/welcome")}
+        product={pages.product}
+        signUp={signUp}
+        onSignedIn={onSignedIn}
+        social={social}
         onStart={choose}
       />
-      <Link
-        to="/sign-in"
-        search={{ next: "/welcome" }}
-        className={buttonVariants({ variant: "link", className: "w-fit px-0" })}
-      >
-        {t("signUp.toSignIn")}
-      </Link>
+      {switchTo("signIn", t("signUp.toSignIn"))}
     </div>
   );
 }
