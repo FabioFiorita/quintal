@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { appVersion } from "@tastik/contracts";
+import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { expect, inject, test } from "vitest";
 import { desktopDirectory } from "../scripts/build.ts";
 import {
@@ -39,7 +39,7 @@ test("packages the desktop app at Tastik's shared app version", async () => {
   const manifest = JSON.parse(
     await readFile(join(inject("desktopApp"), "package.json"), "utf8"),
   ) as { version: string };
-  expect(manifest.version).toBe(appVersion);
+  expect(manifest.version).toBe(appVersion.version);
   expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
 });
 

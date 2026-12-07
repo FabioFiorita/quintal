@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs, promisify } from "node:util";
-import { appVersion } from "@tastik/contracts";
+import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 
 const exec = promisify(execFile);
 export const desktopDirectory = resolve(import.meta.dirname, "..");
@@ -52,7 +52,7 @@ export async function buildDesktop(directory: string, server: DesktopServer) {
     JSON.stringify({
       name: "tastik",
       productName: "Tastik",
-      version: appVersion,
+      version: appVersion.version,
       description: "Lists that tick, count, add up and move along.",
       author: "Fábio Fiorita",
       license: "PolyForm-Strict-1.0.0",

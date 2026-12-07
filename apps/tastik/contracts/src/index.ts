@@ -1,4 +1,4 @@
-export { appVersion, appleAppIds, phoneOrigins, phoneSchemes, webCredentialHosts } from "./apps.ts";
+export { appleAppIds, phoneOrigins, phoneSchemes, webCredentialHosts } from "./apps.ts";
 export {
   accountPreferencesSchema,
   invitationSchema,
