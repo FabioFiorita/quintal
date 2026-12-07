@@ -29,6 +29,7 @@ import {
   type Journey,
   type Move,
 } from "../contracts/journey.ts";
+import { useSignOuts } from "../client/saved-journey.ts";
 import { looseProps, optionsFor, wordsFor, type OnboardingFlowProps } from "../contracts/screen.ts";
 
 const subscribeNever = () => () => {};
@@ -80,6 +81,10 @@ function StepBar({ position, count, label }: { position: number; count: number; 
 }
 
 export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
+  return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
+}
+
+function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
   const { flow, copy, slots, onEvent, onComplete, onSave, accountReady, onSignIn } =
     looseProps(props);
   const [start] = useState(() => ({

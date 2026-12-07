@@ -98,6 +98,10 @@ export function useExampleOnboarding() {
       completions,
       device,
       signIn: () => draw(true),
+      signOut: ({ forget }: { forget: boolean }) => {
+        if (forget) device.saved = null;
+        draw(false);
+      },
       reopen: ({ signedIn = false }: { signedIn?: boolean } = {}) => {
         opening += 1;
         draw(signedIn);

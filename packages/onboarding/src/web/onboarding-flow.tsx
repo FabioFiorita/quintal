@@ -23,6 +23,7 @@ import {
   type Journey,
   type Move,
 } from "../contracts/journey.ts";
+import { useSignOuts } from "../client/saved-journey.ts";
 import { looseProps, optionsFor, wordsFor, type OnboardingFlowProps } from "../contracts/screen.ts";
 
 const subscribeNever = () => () => {};
@@ -163,6 +164,10 @@ const frame =
   "flex w-full max-w-xl flex-col gap-8 justify-self-center sm:min-h-[min(38rem,calc(100dvh-14rem))] sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10";
 
 export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
+  return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
+}
+
+function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
   const { flow, copy, slots, onEvent, onComplete, onSave, accountReady, onSignIn } =
     looseProps(props);
   const [start] = useState(() => ({

@@ -1,4 +1,4 @@
-import { useSession } from "@capshug/client";
+import { useSession, useSignOut } from "@capshug/client";
 import { localPassword } from "@quintal/auth/client/local";
 import { Pressable } from "react-native";
 import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
@@ -32,6 +32,20 @@ function CheckSession() {
       accessibilityLabel="Check the session"
       onPress={() => void session.refetch()}
     />
+  );
+}
+
+function OnboardingWithSignOut() {
+  const signOut = useSignOut();
+  return (
+    <>
+      <OnboardingRoute />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Sign out from Account"
+        onPress={() => signOut.mutate()}
+      />
+    </>
   );
 }
 
@@ -217,6 +231,19 @@ describe("Capshug's onboarding on the phone", () => {
       .click();
     await expect.poll(() => client.session()).toBeNull();
     expect(await onboarding.saved()).toBeNull();
+  });
+
+  test("ACC-5: signing out over the first run's paywall opens the welcome for the next person", async () => {
+    await show(<OnboardingWithSignOut />, {
+      subscribed: false,
+      onboardingLeftAt: { ...atAccount, step: "paywall" },
+    });
+    await expect.element(button("$3.99 a month")).toBeVisible();
+    await button("Sign out from Account").click();
+    await expect
+      .element(heading())
+      .toHaveTextContent("Never wonder if you already took your medicine");
+    await expect.element(button("Get started")).toBeVisible();
   });
 
   test("speaks Portuguese, on a 24-hour phone", async () => {

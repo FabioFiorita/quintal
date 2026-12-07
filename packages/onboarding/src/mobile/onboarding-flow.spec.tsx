@@ -177,4 +177,24 @@ describe("onboarding on the phone", () => {
     await expect.element(page.getByText("Paywall for packing")).toBeVisible();
     expect(device.saved).toMatchObject({ step: "paywall" });
   });
+
+  test("signing out over the paywall starts the next person on the welcome, or keeps the account step while the device remembers it", async () => {
+    const { events, device, signOut, reopen } = show({
+      saved: { step: "paywall", answers: { goal: ["packing"], shared_with: ["family"] } },
+    });
+    reopen({ signedIn: true });
+    await expect.element(page.getByText("Paywall for packing")).toBeVisible();
+
+    signOut({ forget: true });
+    await expect.element(heading()).toHaveTextContent("Lists that keep up with you");
+    await expect
+      .poll(() => events.at(-1))
+      .toMatchObject({ properties: { step: "promise", kind: "promise" } });
+
+    device.saved = { step: "paywall", answers: { goal: ["packing"], shared_with: ["family"] } };
+    reopen({ signedIn: true });
+    await expect.element(page.getByText("Paywall for packing")).toBeVisible();
+    signOut({ forget: false });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+  });
 });

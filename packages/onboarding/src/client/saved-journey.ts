@@ -1,5 +1,5 @@
 import { hashKey, type QueryClient, type QueryKey } from "@tanstack/react-query";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { SavedJourney } from "../contracts/flow.ts";
 import type { OnboardingOnDevice } from "./device.ts";
 
@@ -20,4 +20,12 @@ export function forgetJourneyOnSignOut(
     signedIn = event.query.state.data != null;
     if (wasSignedIn && !signedIn) void device.forget();
   });
+}
+
+export function useSignOuts(accountReady: boolean) {
+  const [seen, setSeen] = useState({ accountReady, signOuts: 0 });
+  if (seen.accountReady !== accountReady) {
+    setSeen({ accountReady, signOuts: seen.signOuts + (accountReady ? 0 : 1) });
+  }
+  return seen.signOuts;
 }
