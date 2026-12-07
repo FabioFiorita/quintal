@@ -37,7 +37,7 @@ describe.each([1280, 320])("the footer at %i pixels", (width) => {
   );
 
   test.each(["en", "pt-BR"] as const)(
-    "in %s, leaves the lists without a footer and links to the same pages from Account",
+    "in %s, leaves the lists without a footer, links to the same pages from Account, and Support writes an email",
     async (locale) => {
       open("/", { locale });
       await expect.element(heading()).toBeVisible();
@@ -52,7 +52,10 @@ describe.each([1280, 320])("the footer at %i pixels", (width) => {
         await expect.element(link).toHaveAttribute("href", href);
         await expect.element(link).toHaveAttribute("target", "_blank");
       };
-      for (const link of [privacy, terms, support]) await linked(link);
+      for (const link of [privacy, terms]) await linked(link);
+      const write = page.getByRole("main").getByRole("link", { name: support[0], exact: true });
+      await expect.element(write).toHaveAttribute("href", "mailto:support@tastik.fabiofiorita.com");
+      await expect.element(write).not.toHaveAttribute("target");
       await page.getByRole("tab", { name: locale === "en" ? "Assistants" : "Assistentes" }).click();
       await linked(guide);
       expect(document.documentElement.scrollWidth).toBe(width);

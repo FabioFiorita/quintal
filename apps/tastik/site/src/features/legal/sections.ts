@@ -1,6 +1,6 @@
 import { limits } from "@tastik/contracts";
 import { numbers, type Locale, type Translate, type TranslationKey } from "@tastik/i18n";
-import { supportEmail } from "../../site.ts";
+import { supportEmail } from "@tastik/i18n/site";
 
 export type LegalPage = "privacy" | "terms" | "support";
 

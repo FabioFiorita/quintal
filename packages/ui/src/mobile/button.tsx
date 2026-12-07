@@ -14,7 +14,7 @@ const kinds = {
 
 const sizes = {
   regular: { box: "min-h-12 rounded-4xl px-5", label: "text-[17px]", hitSlop: 0 },
-  compact: { box: "min-h-9 rounded-full px-4", label: "text-[15px]", hitSlop: 6 },
+  compact: { box: "min-h-9 rounded-4xl px-4", label: "text-[15px]", hitSlop: 6 },
 } as const;
 
 export function Button({
