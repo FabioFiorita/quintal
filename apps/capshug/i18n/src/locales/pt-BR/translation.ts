@@ -508,7 +508,7 @@ export default {
   "form.suppository": "Supositório",
   "form.drops": "Gotas",
   "form.spray": "Spray",
-  "form.cream": "Pomada",
+  "form.cream": "Creme",
   "form.powder": "Pó",
   "color.red": "Vermelho",
   "color.orange": "Laranja",
@@ -756,6 +756,7 @@ export default {
   "paywall.ended": "Sua assinatura terminou",
   "paywall.endedBody":
     "Os lembretes param em {{date}}. Assine de novo para marcar doses como tomadas ou mudar seus remédios.",
+  "paywall.endedChanges": "Assine de novo para marcar doses como tomadas ou mudar seus remédios.",
   "paywall.endedStopped":
     "Os lembretes pararam. Assine de novo para voltar a recebê-los, marcar doses como tomadas ou mudar seus remédios.",
   "subscription.checkFailed":
