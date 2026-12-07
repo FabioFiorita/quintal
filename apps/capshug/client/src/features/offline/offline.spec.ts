@@ -8,6 +8,8 @@ import { sessionQueryOptions } from "../account/session.ts";
 import { signOutMutationOptions } from "../account/sign-out.ts";
 import { dayQueryOptions } from "../doses/day.ts";
 import { skipDosesMutationOptions } from "../doses/skip-doses.ts";
+import { snoozeDosesMutationOptions } from "../doses/snooze-doses.ts";
+import { takeAsNeededMutationOptions } from "../doses/take-as-needed.ts";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
 import { undoDosesMutationOptions } from "../doses/undo-doses.ts";
 import { createCapshugClient } from "../medicines/adapters/http.ts";
@@ -101,6 +103,79 @@ test("PLT-14: a dose taken offline shows as taken, waits on the phone, and is se
     { id: morning.id, status: "taken", takenAt },
   ]);
   expect((await client.listMedicines()).find(({ id }) => id === made.id)?.stock).toBe(9);
+});
+
+test("PLT-14 and TOD-9: a snooze tapped offline waits on the phone, and the reminder comes back counted from the tap", async () => {
+  const { morning } = await medicineWithTwoDoses();
+  clock.now = "2026-12-04T11:01:00.000Z";
+  const storage = memoryOfflineStorage();
+  const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+  onlineManager.setOnline(false);
+  const snoozedAt = "2026-12-04T11:01:00.000Z";
+  void run(snoozeDosesMutationOptions(client), {
+    doses: [{ id: morning.id, version: morning.version }],
+    minutes: 15,
+    snoozedAt,
+  }).catch(() => undefined);
+
+  await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(1));
+  const shown = queryClient.getQueryData(dayQueryOptions(client, today).queryKey);
+  expect(shown?.groups.flatMap(({ doses }) => doses)).toContainEqual(
+    expect.objectContaining({ id: morning.id, snoozedUntil: "2026-12-04T11:16:00.000Z" }),
+  );
+  stop();
+  queryClient.clear();
+
+  clock.now = "2026-12-04T11:10:00.000Z";
+  onlineManager.setOnline(true);
+  const reopened = createCapshugQueryClient(client);
+  const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
+  await vi.waitFor(() => expect(reopened.isMutating()).toBe(0));
+  stopReopened();
+  reopened.clear();
+  expect((await client.day(today)).groups.flatMap(({ doses }) => doses)).toContainEqual(
+    expect.objectContaining({ id: morning.id, snoozedUntil: "2026-12-04T11:16:00.000Z" }),
+  );
+});
+
+test("SCH-11 and PLT-14: an as-needed dose taken offline waits on the phone and is sent at the time it was taken", async () => {
+  const made = await client.createMedicine({
+    id: client.newId(),
+    name: "Dipirona",
+    form: "pill",
+    stock: 10,
+    schedules: [{ id: client.newId(), kind: "as_needed", startsOn: today }],
+  });
+  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await queryClient.fetchQuery(medicinesQueryOptions(client));
+  await queryClient.fetchQuery(dayQueryOptions(client, today));
+  const storage = memoryOfflineStorage();
+  const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+  onlineManager.setOnline(false);
+  const takenAt = "2026-12-04T10:00:00.000Z";
+  const dose = { id: client.newId(), amount: 2, takenAt };
+  void run(takeAsNeededMutationOptions(client), { medicineId: made.id, dose }).catch(
+    () => undefined,
+  );
+
+  await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(1));
+  expect(queryClient.getQueryData(dayQueryOptions(client, today).queryKey)?.done).toMatchObject([
+    { id: dose.id, source: "as_needed", amount: 2, takenAt },
+  ]);
+  stop();
+  queryClient.clear();
+
+  clock.now = "2026-12-04T13:00:00.000Z";
+  onlineManager.setOnline(true);
+  const reopened = createCapshugQueryClient(client);
+  const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
+  await vi.waitFor(() => expect(reopened.isMutating()).toBe(0));
+  stopReopened();
+  reopened.clear();
+  expect((await client.day(today)).done).toMatchObject([
+    { id: dose.id, source: "as_needed", amount: 2, takenAt },
+  ]);
+  expect((await client.listMedicines()).find(({ id }) => id === made.id)?.stock).toBe(8);
 });
 
 test("a skip waits offline too, but Undo needs a connection and changes nothing", async () => {

@@ -151,6 +151,10 @@ export function testCapshugReminders(
       const { doses: snoozed } = await client.snoozeDoses({ doses, minutes: 15 });
 
       expect(snoozed).toMatchObject([{ snoozedUntil: "2026-12-04T11:15:00.000Z", version: 1 }]);
+      const tapped = (
+        await client.snoozeDoses({ doses, minutes: 5, snoozedAt: "2026-12-04T10:58:00.000Z" })
+      ).doses;
+      expect(tapped).toMatchObject([{ snoozedUntil: "2026-12-04T11:03:00.000Z", version: 1 }]);
       await rejectsWith(client.snoozeDoses({ doses, minutes: 10 as 5 }), 400, "invalid_input");
       await client.takeDoses({ doses });
       const [taken] = (await client.snoozeDoses({ doses, minutes: 5 })).doses;
