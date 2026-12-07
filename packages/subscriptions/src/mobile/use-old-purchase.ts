@@ -47,6 +47,7 @@ export function useOldPurchase<Key extends readonly unknown[]>({
   });
   return {
     checking: enabled && check.isPending,
+    returning: check.data?.returning === true,
     carriedOver: check.data?.carriedOver === true,
     acknowledge: () => acknowledge.mutateAsync(),
   };

@@ -37,42 +37,49 @@ function phone({ before, after }: { before: Subscription; after: Subscription })
 describe("the old app's purchase, checked once per account on this phone", () => {
   test("an old buyer's purchase comes over once, and says so until it is acknowledged", async () => {
     const { device, calls, check } = phone({ before: none, after: forGood });
-    expect(await check(true)).toEqual({ carriedOver: true });
+    expect(await check(true)).toEqual({ returning: true, carriedOver: true });
     expect(calls).toEqual(["subscription", "sync", "subscription"]);
-    expect(await check(true)).toEqual({ carriedOver: true });
-    expect(await check(false)).toEqual({ carriedOver: true });
+    expect(await check(true)).toEqual({ returning: true, carriedOver: true });
+    expect(await check(false)).toEqual({ returning: true, carriedOver: true });
     await device.acknowledge("account-one");
-    expect(await check(true)).toEqual({ carriedOver: false });
+    expect(await check(true)).toEqual({ returning: true, carriedOver: false });
     expect(calls).toEqual(["subscription", "sync", "subscription"]);
   });
 
   test("someone who never bought it is synced once and gets nothing", async () => {
     const { calls, check } = phone({ before: none, after: none });
-    expect(await check(true)).toEqual({ carriedOver: false });
-    expect(await check(true)).toEqual({ carriedOver: false });
+    expect(await check(true)).toEqual({ returning: true, carriedOver: false });
+    expect(await check(true)).toEqual({ returning: true, carriedOver: false });
+    expect(calls).toEqual(["subscription", "sync", "subscription"]);
+  });
+
+  test("someone who came from the old app is still known as such once the old data is no longer read", async () => {
+    const { calls, check } = phone({ before: none, after: none });
+    expect(await check(true)).toEqual({ returning: true, carriedOver: false });
+    expect(await check(false)).toEqual({ returning: true, carriedOver: false });
     expect(calls).toEqual(["subscription", "sync", "subscription"]);
   });
 
   test("an account that is already subscribed is never synced", async () => {
     const { calls, check } = phone({ before: forGood, after: forGood });
-    expect(await check(true)).toEqual({ carriedOver: false });
-    expect(await check(true)).toEqual({ carriedOver: false });
+    expect(await check(true)).toEqual({ returning: true, carriedOver: false });
+    expect(await check(true)).toEqual({ returning: true, carriedOver: false });
     expect(calls).toEqual(["subscription"]);
   });
 
   test("a phone without the old app's data never syncs", async () => {
     const { calls, check } = phone({ before: none, after: forGood });
-    expect(await check(false)).toEqual({ carriedOver: false });
+    expect(await check(false)).toEqual({ returning: false, carriedOver: false });
     expect(calls).toEqual([]);
   });
 
-  test("a sync that fails is tried again on the next check", async () => {
+  test("a sync that fails is tried again on the next launch, when the old data is no longer read", async () => {
     const device = oldPurchaseOnDevice(memoryStorage(), "app");
     let attempts = 0;
-    const check = () =>
+    const check = (returning: boolean) =>
       checkOldPurchase({
         account: "account-one",
-        returning: true,
+        returning,
         device,
         subscription: async () => (attempts > 1 ? forGood : none),
         sync: async () => {
@@ -80,8 +87,8 @@ describe("the old app's purchase, checked once per account on this phone", () =>
           if (attempts === 1) throw new TypeError("Network request failed");
         },
       });
-    await expect(check()).rejects.toThrow("Network request failed");
-    expect(await check()).toEqual({ carriedOver: true });
+    await expect(check(true)).rejects.toThrow("Network request failed");
+    expect(await check(false)).toEqual({ returning: true, carriedOver: true });
   });
 
   test("each account on the phone is checked on its own", async () => {

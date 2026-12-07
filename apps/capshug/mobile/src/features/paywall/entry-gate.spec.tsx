@@ -6,6 +6,9 @@ import {
   useSubscription,
 } from "@capshug/client";
 import { localPassword } from "@quintal/auth/client/local";
+import { importOnDevice } from "@quintal/import/client";
+import { memoryStorage, type DeviceStorage } from "@quintal/onboarding/client";
+import { oldPurchaseOnDevice } from "@quintal/subscriptions/mobile";
 import { forgetRouterNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { useState } from "react";
@@ -281,5 +284,47 @@ describe("SUB-5: coming back from the old app", () => {
     });
     await expect.element(page.getByText("Under the import: /subscribe")).toBeVisible();
     expect((await client.subscription()).active).toBe(false);
+  });
+});
+
+async function afterTheImport(
+  client: LocalCapshugClient,
+  phone: DeviceStorage,
+  synced?: "nothing",
+) {
+  client.lapse();
+  const account = (await client.session())?.account.id ?? "";
+  await importOnDevice(phone, "capshug").remember(account, "seen");
+  const oldPurchase = oldPurchaseOnDevice(phone, "capshug");
+  await oldPurchase.returning(account);
+  if (synced) await oldPurchase.synced(account, false);
+}
+
+describe("SUB-5: the next launch, once the import is answered and the old data is no longer read", () => {
+  const { show } = useTestScreen();
+
+  test("a check that did not finish runs again and carries the old purchase over", async () => {
+    const phone = memoryStorage();
+    await show(<ReturningApp />, {
+      oldApp: oldCapshugPhones.everyday,
+      storeHoldsPurchase: true,
+      phone,
+      before: (client) => afterTheImport(client, phone),
+    });
+    await expect.element(page.getByText("Your Pro purchase still counts.")).toBeVisible();
+  });
+
+  test("someone from the old app who never bought Pro still lands on the paywall, not the first run", async () => {
+    const phone = memoryStorage();
+    await show(<ReturningApp />, {
+      oldApp: oldCapshugPhones.everyday,
+      phone,
+      onboardingLeftAt: {
+        step: "paywall",
+        answers: { medicines: ["one_or_two"], trouble: ["forgetting"], found_us: ["google"] },
+      },
+      before: (client) => afterTheImport(client, phone, "nothing"),
+    });
+    await expect.element(page.getByText("Under the import: /subscribe")).toBeVisible();
   });
 });

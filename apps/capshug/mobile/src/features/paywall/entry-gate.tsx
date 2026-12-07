@@ -58,18 +58,19 @@ export function EntryGate({
   const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: ready && lapsed });
   const saved = useSavedOnboarding();
   const oldMedicines = useCapshugImport({ enabled: ready });
-  const returning = oldMedicines.oldDataOnPhone === true;
+  const oldDataOnPhone = oldMedicines.oldDataOnPhone === true;
   const { purchases, oldPurchase: oldPurchaseDevice } = useIntegrations();
   const session = useSession().data;
   const oldPurchase = useOldPurchase({
     account: ready ? account : undefined,
     user: ready && session ? purchasesUserId(session) : undefined,
     known: !oldMedicines.checking,
-    returning,
+    returning: oldDataOnPhone,
     purchases,
     device: oldPurchaseDevice,
     subscription: subscriptionQueryOptions(client),
   });
+  const returning = oldDataOnPhone || oldPurchase.returning;
   const onImport = usePathname() === "/import";
   const checking =
     saved === undefined ||

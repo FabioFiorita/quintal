@@ -6,6 +6,7 @@ export interface OldPurchaseStorage {
 }
 
 interface Remembered {
+  returning?: true;
   synced?: "carried_over" | "nothing";
   acknowledged?: true;
 }
@@ -30,6 +31,7 @@ export function oldPurchaseOnDevice(storage: OldPurchaseStorage, app: string) {
   }
   return {
     read,
+    returning: (accountId: string) => write(accountId, { returning: true }),
     synced: (accountId: string, carriedOver: boolean) =>
       write(accountId, { synced: carriedOver ? "carried_over" : "nothing" }),
     acknowledge: (accountId: string) => write(accountId, { acknowledged: true }),
@@ -53,15 +55,19 @@ export async function checkOldPurchase({
 }) {
   const saved = await device.read(account);
   if (saved.synced !== undefined) {
-    return { carriedOver: saved.synced === "carried_over" && saved.acknowledged !== true };
+    return {
+      returning: true,
+      carriedOver: saved.synced === "carried_over" && saved.acknowledged !== true,
+    };
   }
-  if (!returning) return { carriedOver: false };
+  if (!returning && saved.returning !== true) return { returning: false, carriedOver: false };
+  if (saved.returning !== true) await device.returning(account);
   if ((await subscription()).active) {
     await device.synced(account, false);
-    return { carriedOver: false };
+    return { returning: true, carriedOver: false };
   }
   await sync();
   const carriedOver = (await subscription()).active;
   await device.synced(account, carriedOver);
-  return { carriedOver };
+  return { returning: true, carriedOver };
 }

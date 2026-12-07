@@ -31,6 +31,7 @@ import {
   forgetJourneyOnSignOut,
   memoryStorage,
   onboardingOnDevice,
+  type DeviceStorage,
 } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { focusManager, QueryClientProvider } from "@tanstack/react-query";
@@ -91,6 +92,7 @@ export function useTestScreen() {
       alarms: alarmOptions = { access: "unsupported" },
       oldApp = noOldApp,
       storeHoldsPurchase = false,
+      phone = memoryStorage(),
       ...options
     }: Partial<LocalCapshugClientOptions> & {
       locale?: Locale;
@@ -103,6 +105,7 @@ export function useTestScreen() {
       alarms?: Parameters<typeof createLocalAlarmClock>[0];
       oldApp?: OldAppFixture;
       storeHoldsPurchase?: boolean;
+      phone?: DeviceStorage;
       before?: (client: LocalCapshugClient) => Promise<unknown>;
       speech?: LocalSpeechOptions;
       apple?: LocalAppleModelOptions;
@@ -134,8 +137,8 @@ export function useTestScreen() {
     const notifications = createLocalNotifications(notificationOptions);
     const alarms = createLocalAlarmClock(alarmOptions);
     const oldAppData = createLocalOldAppData(oldApp);
-    const importDevice = importOnDevice(memoryStorage(), "capshug");
-    const oldPurchase = oldPurchaseOnDevice(memoryStorage(), "capshug");
+    const importDevice = importOnDevice(phone, "capshug");
+    const oldPurchase = oldPurchaseOnDevice(phone, "capshug");
     if (storeHoldsPurchase) purchases.storeHoldsPurchase();
     const errorReporting = createLocalErrorReporting(errorContextSchema);
     const reporting = errorReporting.reporting;
