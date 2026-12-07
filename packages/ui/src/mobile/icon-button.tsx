@@ -31,7 +31,7 @@ export function IconButton({
       hitSlop={10}
       onPress={onPress}
       disabled={disabled}
-      className={`size-10 items-center justify-center rounded-full ${kinds[kind].box} ${selected ? kinds[kind].selected : ""} ${disabled ? "opacity-50" : ""}`}
+      className={`size-10 items-center justify-center rounded-4xl ${kinds[kind].box} ${selected ? kinds[kind].selected : ""} ${disabled ? "opacity-50" : ""}`}
     >
       <Icon
         name={icon}
