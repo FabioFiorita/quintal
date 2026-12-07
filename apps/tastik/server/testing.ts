@@ -2,10 +2,15 @@ import { limits, phoneOrigins } from "@tastik/contracts";
 import { testDatabase, testRateLimits, testWorkerBindings } from "@quintal/api/testing";
 import { testAccountEmails } from "@quintal/auth/testing";
 import { createApp, desktopOrigin } from "./src/app.ts";
-import { accountStore, createAuth, type AccountEmail } from "@quintal/auth/server";
+import {
+  accountStore,
+  createAuth,
+  type AccountEmail,
+  type SocialSignInOptions,
+} from "@quintal/auth/server";
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
-import { tastikEmailConfirmed } from "./src/features/accounts/email.ts";
+import { tastikDesktopSignIn, tastikEmailConfirmed } from "./src/features/accounts/email.ts";
 import { importStore } from "./src/features/imports/store.ts";
 import { listStore } from "./src/features/lists/store.ts";
 import { localListRooms } from "./src/features/live/local-rooms.ts";
@@ -56,6 +61,7 @@ export async function createTestApp(
   overrides: Partial<Pick<ListsDependencies, "now">> & {
     limits?: () => Partial<ListsDependencies["limits"]> | undefined;
     onAccountEmail?: (message: AccountEmail) => void;
+    socialSignIn?: SocialSignInOptions;
   } = {},
 ) {
   const [database, worker] = await Promise.all([
@@ -89,6 +95,8 @@ export async function createTestApp(
       sendAccountEmail: emails.send,
       emailConfirmedPage: tastikEmailConfirmed,
       deleteAccountData: deleteAccountData(lists, store.revenueCat),
+      socialSignIn: overrides.socialSignIn,
+      desktopSignIn: tastikDesktopSignIn,
     });
     const app = createApp();
     const dependencies = {

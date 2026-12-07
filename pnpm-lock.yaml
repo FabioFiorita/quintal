@@ -1008,9 +1008,15 @@ importers:
 
   apps/tastik/desktop:
     devDependencies:
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
       '@tastik/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@tastik/server':
+        specifier: workspace:*
+        version: link:../server
       '@tastik/web':
         specifier: workspace:*
         version: link:../web

@@ -12,7 +12,7 @@ export {
 } from "./password-reset.tsx";
 export { SignInScreen, type SignInScreenProps } from "./sign-in.tsx";
 export { SignUpScreen, type SignUpScreenProps } from "./sign-up.tsx";
-export type { SocialSignIn } from "./social.tsx";
+export type { BrowserSignIn, BrowserSignInOutcome, SocialSignIn } from "./social.tsx";
 export type { SessionCheck } from "../client/verify-email.ts";
 export { VerifyEmailScreen, type VerifyEmailScreenProps } from "./verify-email.tsx";
 export type {

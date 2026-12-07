@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import type { BrowserSignIn, BrowserSignInOutcome } from "./social.tsx";
 import { page } from "vitest/browser";
 import type { AccountClient } from "../client/account.ts";
 import { localAuthenticatorCode, localPassword } from "../client/adapters/local.ts";
@@ -205,6 +206,83 @@ describe("signing in on the web", () => {
       await apple.click();
       await expect.poll(() => opened).toHaveLength(1);
       expect(page.getByRole("alert").elements()).toHaveLength(0);
+    });
+  });
+
+  describe("in the person's own browser, from a desktop app", () => {
+    function desktopBrowser() {
+      const started: string[] = [];
+      let settle: (outcome: BrowserSignInOutcome) => void = () => undefined;
+      const inBrowser: BrowserSignIn = {
+        start: (provider) => {
+          started.push(provider);
+          return new Promise((resolve) => (settle = resolve));
+        },
+        cancel: () => settle("cancelled"),
+      };
+      return { inBrowser, started, finish: (outcome: BrowserSignInOutcome) => settle(outcome) };
+    }
+
+    const google = () => page.getByRole("button", { name: "Continue with Google" });
+
+    test("waits for the browser with only Cancel, then goes where the product asked", async () => {
+      const browser = desktopBrowser();
+      const { opened } = await show("signIn", {
+        social: ["apple", "google"],
+        inBrowser: browser.inBrowser,
+      });
+      await google().click();
+      await expect.element(page.getByRole("status")).toHaveTextContent("Continue in your browser.");
+      expect(page.getByRole("button", { name: /Continue with/ }).elements()).toHaveLength(0);
+      expect(browser.started).toEqual(["google"]);
+      browser.finish("signed_in");
+      await expect.poll(() => opened).toEqual(["/after-sign-in"]);
+    });
+
+    test("Cancel brings the buttons back, and trying again starts a new sign-in", async () => {
+      const browser = desktopBrowser();
+      const { opened } = await show("signIn", { social: ["google"], inBrowser: browser.inBrowser });
+      await google().click();
+      await page.getByRole("button", { name: "Cancel" }).click();
+      await expect.element(google()).toBeEnabled();
+      expect(page.getByRole("status").elements()).toHaveLength(0);
+      expect(page.getByRole("alert").elements()).toHaveLength(0);
+      await google().click();
+      expect(browser.started).toEqual(["google", "google"]);
+      browser.finish("signed_in");
+      await expect.poll(() => opened).toEqual(["/after-sign-in"]);
+    });
+
+    test("says when signing in didn't finish, in both languages, and lets the person try again", async () => {
+      const browser = desktopBrowser();
+      const { opened } = await show("signIn", {
+        social: ["apple"],
+        inBrowser: browser.inBrowser,
+        locale: "pt-BR",
+      });
+      await page.getByRole("button", { name: "Continuar com a Apple" }).click();
+      await expect
+        .element(page.getByRole("status"))
+        .toHaveTextContent("Continue no seu navegador.");
+      await expect.element(page.getByRole("button", { name: "Cancelar" })).toBeVisible();
+      browser.finish("failed");
+      await expect
+        .element(page.getByRole("alert"))
+        .toHaveTextContent("Não deu para entrar. Tente de novo.");
+      await expect
+        .element(page.getByRole("button", { name: "Continuar com a Apple" }))
+        .toBeEnabled();
+      expect(opened).toEqual([]);
+    });
+
+    test("says when signing in didn't finish, in English", async () => {
+      const browser = desktopBrowser();
+      await show("signIn", { social: ["google"], inBrowser: browser.inBrowser });
+      await google().click();
+      browser.finish("failed");
+      await expect
+        .element(page.getByRole("alert"))
+        .toHaveTextContent("Signing in didn't finish. Try again.");
     });
   });
 });

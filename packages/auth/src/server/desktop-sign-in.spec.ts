@@ -147,7 +147,7 @@ async function signInInBrowser(
 function exchange(code: string, verifier: string) {
   return server.fetch(`${testOrigin}${desktopSignInPaths.token}`, {
     method: "POST",
-    headers: { "content-type": "application/json", origin: testOrigin },
+    headers: { "content-type": "application/json" },
     body: JSON.stringify({ code, code_verifier: verifier }),
   });
 }

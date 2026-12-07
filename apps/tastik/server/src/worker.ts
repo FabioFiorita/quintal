@@ -5,7 +5,11 @@ import { createApp, desktopOrigin } from "./app.ts";
 import { accountStore, createAuth, socialSignInFromEnv } from "@quintal/auth/server";
 import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
-import { resendAccountEmails, tastikEmailConfirmed } from "./features/accounts/email.ts";
+import {
+  resendAccountEmails,
+  tastikDesktopSignIn,
+  tastikEmailConfirmed,
+} from "./features/accounts/email.ts";
 import { importStore } from "./features/imports/store.ts";
 import { listStore } from "./features/lists/store.ts";
 import { durableListRooms } from "./features/live/room.ts";
@@ -56,6 +60,7 @@ export default {
       emailConfirmedPage: tastikEmailConfirmed,
       deleteAccountData: deleteAccountData(lists, revenueCat),
       socialSignIn: socialSignInFromEnv(env),
+      desktopSignIn: tastikDesktopSignIn,
     });
     return app.fetch(request, {
       auth,
