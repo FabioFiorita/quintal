@@ -1,31 +1,19 @@
+import {
+  macUpdateFile,
+  newestRelease as newestListed,
+  releasesSchema,
+} from "@tastik/contracts/releases";
 import semver from "semver";
-import { z } from "zod";
-
-export const releaseTagPrefix = "tastik-v";
-
-/** @param {string} version */
-export function releaseTag(version) {
-  return `${releaseTagPrefix}${version}`;
-}
 
 /**
  * @param {NodeJS.Platform} platform
  * @param {string} arch
  */
 export function channelFile(platform, arch) {
-  if (platform === "darwin") return "latest-mac.yml";
+  if (platform === "darwin") return macUpdateFile;
   if (platform === "linux") return arch === "x64" ? "latest-linux.yml" : `latest-linux-${arch}.yml`;
   return undefined;
 }
-
-const releasesSchema = z.array(
-  z.object({
-    tag_name: z.string(),
-    draft: z.boolean(),
-    prerelease: z.boolean(),
-    assets: z.array(z.object({ name: z.string(), browser_download_url: z.url() })),
-  }),
-);
 
 const mostPages = 10;
 
@@ -41,28 +29,21 @@ function nextPage(link) {
  * @returns {Promise<{ version: string, feed: string } | undefined>}
  */
 export async function newestRelease({ releases, channel, fetch }) {
-  /** @type {{ version: string, feed: string } | undefined} */
-  let newest;
   /** @type {string | undefined} */
   let page = releases;
   for (let count = 0; page !== undefined && count < mostPages; count++) {
     const response = await fetch(page, { headers: { accept: "application/vnd.github+json" } });
     if (!response.ok) throw new Error(`The release list answered ${response.status}.`);
-    for (const release of releasesSchema.parse(await response.json())) {
-      if (release.draft || release.prerelease) continue;
-      if (!release.tag_name.startsWith(releaseTagPrefix)) continue;
-      const version = semver.valid(release.tag_name.slice(releaseTagPrefix.length));
-      if (version === null || semver.prerelease(version) !== null) continue;
-      const file = release.assets.find((asset) => asset.name === channel);
-      if (file === undefined) continue;
-      if (newest === undefined || semver.gt(version, newest.version)) {
-        newest = { version, feed: new URL(".", file.browser_download_url).href };
-      }
+    const newest = newestListed(releasesSchema.parse(await response.json()), channel);
+    if (newest !== undefined) {
+      return {
+        version: newest.version,
+        feed: new URL(".", newest.updateFile.browser_download_url).href,
+      };
     }
-    if (newest !== undefined) return newest;
     page = nextPage(response.headers.get("link"));
   }
-  return newest;
+  return undefined;
 }
 
 /** @typedef {{ setFeedURL(options: { provider: "generic", url: string }): void, checkForUpdates(): Promise<{ isUpdateAvailable: boolean, updateInfo: { version: string } } | null>, downloadUpdate(): Promise<unknown>, quitAndInstall(): void, on(event: "error" | "update-downloaded", listener: (error: Error) => void): unknown }} Updater */

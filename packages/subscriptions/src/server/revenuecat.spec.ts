@@ -17,6 +17,7 @@ interface Customer {
     status: string;
     management_url: string | null;
     product_id: string | null;
+    current_period_ends_at: number | null;
   }[];
 }
 
@@ -122,9 +123,30 @@ function revenueCatApi() {
           management_url:
             store === "app_store" ? "https://apps.apple.com/account/subscriptions" : null,
           product_id: expiresAt === null ? null : productId,
+          current_period_ends_at: expiresAt === null ? null : Date.parse(expiresAt),
         },
       ],
     });
+  }
+
+  function onlySubscription(accountId: string) {
+    const [subscription] = customers.get(accountId)?.subscriptions ?? [];
+    if (!subscription) throw new Error(`${accountId} has no subscription`);
+    return subscription;
+  }
+
+  function stopRenewing(accountId: string) {
+    onlySubscription(accountId).auto_renewal_status = "will_not_renew";
+  }
+
+  function end(accountId: string) {
+    Object.assign(onlySubscription(accountId), {
+      gives_access: false,
+      status: "expired",
+      auto_renewal_status: "will_not_renew",
+    });
+    const customer = customers.get(accountId);
+    if (customer) customer.entitlements = [];
   }
 
   return {
@@ -133,6 +155,8 @@ function revenueCatApi() {
     requests,
     state,
     subscribe,
+    stopRenewing,
+    end,
     revenueCat: createRevenueCat(project, request, new Map()),
   };
 }
@@ -142,6 +166,8 @@ testRevenueCat("RevenueCat's REST API", () => {
   return {
     revenueCat: api.revenueCat,
     subscribe: api.subscribe,
+    stopRenewing: api.stopRenewing,
+    end: api.end,
     breakDown: () => void (api.state.down = true),
   };
 });
@@ -151,6 +177,8 @@ testRevenueCat("the local RevenueCat", () => {
   return {
     revenueCat: local.revenueCat,
     subscribe: local.subscribe,
+    stopRenewing: local.stopRenewing,
+    end: local.end,
     breakDown: () => void (local.unreachable = true),
   };
 });

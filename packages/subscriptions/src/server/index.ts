@@ -25,5 +25,15 @@ export {
   subscriptionStatus,
   type SubscriptionsDependencies,
 } from "./routes/shared.ts";
-export { subscriptionStore } from "./store.ts";
-export { subscriptions } from "./tables.ts";
+export { subscriptionStore, trialReminderStore } from "./store.ts";
+export { subscriptions, trialReminders } from "./tables.ts";
+export {
+  cancelBeforeTrialEndsMs,
+  remindBeforeTrialEndsMs,
+  remindTrialsEnding,
+  trialEndingEmail,
+  TrialRemindersError,
+  type TrialEnding,
+  type TrialEndingEmail,
+  type TrialReminderDependencies,
+} from "./trial-reminders.ts";

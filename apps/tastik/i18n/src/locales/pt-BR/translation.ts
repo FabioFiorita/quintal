@@ -151,9 +151,11 @@ export default {
   "privacy.email.title": "E-mail",
   "privacy.email.1":
     "Se você escrever para {{email}}, o Resend recebe e guarda a mensagem, e o Fábio responde por lá. Seu endereço e sua mensagem servem só para responder você e são apagados quando não forem mais necessários.",
+  "privacy.email.2":
+    "Se você começar a semana grátis, o Tastik manda um e-mail, uma vez, dois dias antes de ela terminar, dizendo quando termina e onde gerenciar a assinatura. Para escrever no seu idioma, com a data de onde você está, o Tastik guarda o idioma do seu aparelho e o fuso horário de onde ele se conecta, da última vez que conferiu a sua assinatura. O e-mail não tem publicidade.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
-    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço ou redefinem a sua senha, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas. Quando você cria uma lista a partir de uma descrição ou adiciona itens a partir de uma anotação, o Google Gemini lê o que você escreveu e, numa anotação, o nome e o tipo da lista, para sugerir a lista ou os itens dela. O Google não usa isso para treinar os modelos dele. Os pagamentos passam pela App Store da Apple, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
+    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço, redefinem a sua senha ou avisam antes do fim da semana grátis, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas. Quando você cria uma lista a partir de uma descrição ou adiciona itens a partir de uma anotação, o Google Gemini lê o que você escreveu e, numa anotação, o nome e o tipo da lista, para sugerir a lista ou os itens dela. O Google não usa isso para treinar os modelos dele. Os pagamentos passam pela App Store da Apple, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
   "privacy.keep.title": "Por quanto tempo fica guardado",
   "privacy.keep.1":
     "Suas listas ficam guardadas até você apagá-las. Uma lista apagada pode continuar nas cópias de recuperação da Cloudflare por até 30 dias. Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",
@@ -201,6 +203,17 @@ export default {
   "support.pro.1": "A assinatura é grátis para você.",
   "support.site.title": "Algo quebrado neste site?",
   "support.site.1": "Conte qual página, qual navegador e o que aconteceu.",
+  "download.title": "Tastik para Mac",
+  "download.description": "Baixe o Tastik para o seu Mac.",
+  "download.lead": "Suas listas no Mac, iguais às do celular e da web.",
+  "download.checking": "Procurando a versão mais recente…",
+  "download.button": "Baixar o Tastik {{version}}",
+  "download.requirement": "Para Macs com Apple Silicon.",
+  "download.install": "Abra o arquivo baixado e mova o Tastik para a pasta Aplicativos.",
+  "download.notYet.title": "O app para Mac ainda não saiu",
+  "download.notYet.lead": "Enquanto isso, use o Tastik no navegador.",
+  "download.notYet.web": "Abrir o Tastik na web",
+  "download.failed": "O Tastik não conseguiu encontrar a versão mais recente agora.",
   "app.title": "Tastik",
   "app.home": "Tastik, suas listas",
   "app.unexpectedError": "Algo deu errado.",
@@ -393,8 +406,7 @@ export default {
   "subscription.forGood": "Sua assinatura não tem data para terminar.",
   "subscription.yearly": "Plano anual",
   "subscription.monthly": "Plano mensal",
-  "subscription.trialEnds":
-    "Sua semana grátis termina em {{date}}. Para não pagar, cancele pelo menos um dia antes.",
+  "subscription.trialEnds": "Sua semana grátis termina em {{date}}, e seu plano começa nesse dia.",
   "signIn.password": "Senha",
   "signIn.forgot": "Esqueceu a senha?",
   "signIn.toSignUp": "Ainda não usa o Tastik? Crie uma conta",
@@ -441,6 +453,17 @@ export default {
   "resetEmail.action": "Redefinir senha",
   "resetEmail.ignore": "Se você não pediu, pode ignorar este e-mail. Sua senha continua a mesma.",
   "email.fallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
+  "trialEmail.subject": "Sua semana grátis do Tastik termina em {{date}}",
+  "trialEmail.preheader": "Seu plano começa em {{date}}.",
+  "trialEmail.heading": "Sua semana grátis está acabando",
+  "trialEmail.intro":
+    "Sua semana grátis do Tastik termina em {{date}}, e seu plano começa nesse dia.",
+  "trialEmail.manageOnPhone":
+    "Você gerencia sua assinatura nos Ajustes do iPhone ou iPad: toque no seu nome e depois em Assinaturas.",
+  "trialEmail.openSubscriptions": "Abrir Assinaturas",
+  "trialEmail.manageOnWeb": "Você gerencia sua assinatura em Conta, no Tastik.",
+  "trialEmail.openAccount": "Abrir Conta",
+  "trialEmail.keep": "Se quiser continuar com o Tastik, não precisa fazer nada.",
   "emailConfirmed.title": "E-mail confirmado",
   "emailConfirmed.lead": "Você já pode voltar para o Tastik.",
   "emailExpired.title": "Este link expirou",
@@ -776,8 +799,20 @@ export default {
   "onboarding.settingUp.share.justMe": "Pronta em todos os seus aparelhos",
   "onboarding.settingUp.share.household": "Pronta para dividir com a família",
   "onboarding.settingUp.share.friendsOrTeam": "Pronta para dividir com amigos ou a equipe",
-  "onboarding.starterList.title": "Assim pode ficar sua lista",
-  "onboarding.starterList.lead": "Feita a partir das suas respostas. Crie uma assim quando entrar.",
+  "onboarding.starterList.title": "Sua lista de {{name}}",
+  "onboarding.starterList.lead": "Mude o que quiser agora ou depois.",
+  "onboarding.starterList.save": "Salvar minha lista",
+  "onboarding.starterList.listName": "Nome da lista",
+  "onboarding.starterList.itemName": "Item {{position}}",
+  "onboarding.starterList.add": "Adicionar item",
+  "onboarding.starterList.remove": "Remover {{name}}",
+  "onboarding.starterList.removeEmpty": "Remover o item {{position}}",
+  "onboarding.made.trial":
+    "Sua semana grátis começou. Vamos te mandar um e-mail no 5º dia, antes de qualquer cobrança.",
+  "onboarding.made.subscribed": "Assinatura feita. Sua lista está pronta.",
+  "onboarding.made.smartAdd":
+    "Adicione qualquer coisa. Digite várias de uma vez e a adição inteligente separa.",
+  "onboarding.made.failed": "Sua primeira lista não chegou à sua conta.",
   "onboarding.starter.groceries": "Mercado",
   "onboarding.starter.packing": "Viagem",
   "onboarding.starter.home": "Projetos da casa",
@@ -843,10 +878,8 @@ export default {
   "import.receiptTitle": "Suas listas já chegaram",
   "import.receiptBody":
     "Esta conta trouxe as listas em {{date}}. Cada conta faz isso uma vez, então nada mais foi adicionado.",
-  "import.adjustedOne":
-    "1 nome, nota ou número mudou para caber, como um nome vazio que virou “Lista sem nome”.",
-  "import.adjusted":
-    "{{number}} nomes, notas ou números mudaram para caber, como um nome vazio que virou “Lista sem nome”.",
+  "import.adjustedOne": "1 nome, nota ou número mudou para caber.",
+  "import.adjusted": "{{number}} nomes, notas ou números mudaram para caber.",
   "import.leftBehindOne": "1 lista, item ou etiqueta passou dos limites do Tastik e não veio.",
   "import.leftBehind":
     "{{number}} listas, itens ou etiquetas passaram dos limites do Tastik e não vieram.",

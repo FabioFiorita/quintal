@@ -1,5 +1,6 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { describeErrors } from "@quintal/api/server";
+import { readerOf } from "@quintal/auth/server";
 import { subscriptionCheckErrorSchema, subscriptionSchema } from "../../contracts/schemas.ts";
 import { freshSubscription } from "../domain.ts";
 import { subscriptionsContext, type SubscriptionsDependencies } from "./shared.ts";
@@ -8,7 +9,7 @@ const route = createRoute({
   method: "get",
   path: "/subscription",
   description:
-    "Asks the store again and remembers the answer. Call it after a purchase so the app opens right away.",
+    "Asks the store again and remembers the answer, with the language and time zone to write the account's subscription emails in. Call it after a purchase so the app opens right away.",
   responses: {
     200: {
       description: "Whether the account's subscription is active",
@@ -26,5 +27,7 @@ export const getSubscriptionRoute = new OpenAPIHono<{
 }>().openapi(route, async (context) => {
   const accountId = await context.env.accountId(context.req.raw);
   if (!accountId) return context.json({ error: "not_signed_in" as const }, 401);
-  return context.json(await freshSubscription(subscriptionsContext(context.env), accountId), 200);
+  const subscription = await freshSubscription(subscriptionsContext(context.env), accountId);
+  await context.env.subscriptions.rememberReader(accountId, readerOf(context.req.raw));
+  return context.json(subscription, 200);
 });

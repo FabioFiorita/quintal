@@ -145,9 +145,11 @@ export default {
   "privacy.email.title": "Email",
   "privacy.email.1":
     "If you write to {{email}}, Resend receives and keeps the message, and Fábio answers it from there. Your address and message are used only to answer you, and are deleted once they're no longer needed.",
+  "privacy.email.2":
+    "If you start the free week, Tastik emails you once, two days before it ends, to say when it ends and where to manage the subscription. To write it in your language, with the date where you are, Tastik keeps your device's language and the time zone it connects from, as of the last time it checked your subscription. The email has no advertising.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
-    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address or reset your password, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions. It gets your account's ID and what you bought, never your lists. When you start a list from a description or add items from a note, Google Gemini reads what you wrote, and for a note the list's name and kind, to suggest the list or its items. Google doesn't use it to train its models. Payments go through Apple's App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
+    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address, reset your password or remind you before your free week ends, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions. It gets your account's ID and what you bought, never your lists. When you start a list from a description or add items from a note, Google Gemini reads what you wrote, and for a note the list's name and kind, to suggest the list or its items. Google doesn't use it to train its models. Payments go through Apple's App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
   "privacy.keep.title": "How long it's kept",
   "privacy.keep.1":
     "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",
@@ -196,6 +198,17 @@ export default {
   "support.pro.1": "The subscription is free for you.",
   "support.site.title": "Something on this site broken?",
   "support.site.1": "Tell us which page, which browser and what happened.",
+  "download.title": "Tastik for Mac",
+  "download.description": "Download Tastik for your Mac.",
+  "download.lead": "Your lists on your Mac, the same as on your phone and the web.",
+  "download.checking": "Finding the latest version…",
+  "download.button": "Download Tastik {{version}}",
+  "download.requirement": "For Macs with Apple silicon.",
+  "download.install": "Open the file you downloaded, then move Tastik to your Applications folder.",
+  "download.notYet.title": "The Mac app isn't out yet",
+  "download.notYet.lead": "Until it is, use Tastik in your browser.",
+  "download.notYet.web": "Open Tastik on the web",
+  "download.failed": "Tastik couldn't find the latest version just now.",
   "app.title": "Tastik",
   "app.home": "Tastik, your lists",
   "app.unexpectedError": "Something went wrong.",
@@ -382,8 +395,7 @@ export default {
   "subscription.forGood": "Your subscription has no end date.",
   "subscription.yearly": "Yearly plan",
   "subscription.monthly": "Monthly plan",
-  "subscription.trialEnds":
-    "Your free week ends on {{date}}. To avoid paying, cancel at least a day before.",
+  "subscription.trialEnds": "Your free week ends on {{date}}, and your plan starts then.",
   "signIn.password": "Password",
   "signIn.forgot": "Forgot password?",
   "signIn.toSignUp": "New to Tastik? Create an account",
@@ -432,6 +444,16 @@ export default {
   "resetEmail.ignore":
     "If you didn't ask for this, you can ignore this email. Your password stays the same.",
   "email.fallback": "If the button doesn't work, copy and paste this link into your browser:",
+  "trialEmail.subject": "Your Tastik free week ends on {{date}}",
+  "trialEmail.preheader": "Your plan starts on {{date}}.",
+  "trialEmail.heading": "Your free week ends soon",
+  "trialEmail.intro": "Your free week of Tastik ends on {{date}}, and your plan starts then.",
+  "trialEmail.manageOnPhone":
+    "You can manage your subscription in Settings on your iPhone or iPad: tap your name, then Subscriptions.",
+  "trialEmail.openSubscriptions": "Open Subscriptions",
+  "trialEmail.manageOnWeb": "You can manage your subscription from Account in Tastik.",
+  "trialEmail.openAccount": "Open Account",
+  "trialEmail.keep": "If you'd like to keep Tastik, there's nothing to do.",
   "emailConfirmed.title": "Email confirmed",
   "emailConfirmed.lead": "You can go back to Tastik now.",
   "emailExpired.title": "This link has expired",
@@ -762,8 +784,19 @@ export default {
   "onboarding.settingUp.share.justMe": "Ready on all your devices",
   "onboarding.settingUp.share.household": "Ready to share with your family",
   "onboarding.settingUp.share.friendsOrTeam": "Ready to share with friends or your team",
-  "onboarding.starterList.title": "Here's how your list could look",
-  "onboarding.starterList.lead": "Shaped by your answers. Make one like it once you're in.",
+  "onboarding.starterList.title": "Your {{name}} list",
+  "onboarding.starterList.lead": "Change anything now or later.",
+  "onboarding.starterList.save": "Save my list",
+  "onboarding.starterList.listName": "List name",
+  "onboarding.starterList.itemName": "Item {{position}}",
+  "onboarding.starterList.add": "Add an item",
+  "onboarding.starterList.remove": "Remove {{name}}",
+  "onboarding.starterList.removeEmpty": "Remove item {{position}}",
+  "onboarding.made.trial":
+    "Your free week has started. We'll email you on day 5, before anything is charged.",
+  "onboarding.made.subscribed": "You're subscribed. Your list is ready.",
+  "onboarding.made.smartAdd": "Add anything. Type a few things at once and Smart Add splits them.",
+  "onboarding.made.failed": "Your first list didn't reach your account.",
   "onboarding.starter.groceries": "Groceries",
   "onboarding.starter.packing": "Packing",
   "onboarding.starter.home": "Home projects",
@@ -829,10 +862,8 @@ export default {
   "import.receiptTitle": "Your lists are already in",
   "import.receiptBody":
     "This account brought in its lists on {{date}}. Each account does this once, so nothing more was added.",
-  "import.adjustedOne":
-    "1 name, note or number was changed to fit, like a blank name that became “Untitled list”.",
-  "import.adjusted":
-    "{{number}} names, notes or numbers were changed to fit, like a blank name that became “Untitled list”.",
+  "import.adjustedOne": "1 name, note or number was changed to fit.",
+  "import.adjusted": "{{number}} names, notes or numbers were changed to fit.",
   "import.leftBehindOne": "1 list, item or tag went past Tastik's limits and wasn't brought in.",
   "import.leftBehind":
     "{{number}} lists, items or tags went past Tastik's limits and weren't brought in.",

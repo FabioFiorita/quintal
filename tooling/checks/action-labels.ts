@@ -32,6 +32,10 @@ export const longerActions: Readonly<Record<string, Readonly<Record<string, stri
     "attachments.add":
       "Screen-reader name for the + button beside Files, and the title of the sheet it opens.",
     "attachments.delete": "Screen-reader name for each file's remove button, naming the file.",
+    "onboarding.starterList.save":
+      "The first run's step button: the agreed first-run words, saying the list is now the person's.",
+    "onboarding.starterList.add":
+      "Sits below the starter list's items with no field beside it, in the agreed first-run words.",
   },
 };
 

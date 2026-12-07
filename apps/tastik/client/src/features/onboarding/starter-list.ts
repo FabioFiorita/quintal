@@ -4,8 +4,11 @@ import {
   type CreateStarterList,
   type ListDetail,
 } from "@tastik/contracts";
+import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
+import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { TastikApiError } from "../../errors.ts";
+import { listKey, settleCachedLists, summaryOf, withListAdded } from "../lists/keys.ts";
 
 const key = "onboarding.tastik_first_run.starter_list";
 
@@ -38,6 +41,7 @@ export function starterListOnDevice(storage: DeviceStorage): StarterListOnDevice
 }
 
 const madeElsewhere = new Set(["starter_list_made", "id_taken"]);
+const neverMade = new Set(["invalid_input", "item_kind_not_allowed", "item_limit_reached"]);
 
 export async function makeSavedStarterList(
   client: TastikClient,
@@ -54,6 +58,28 @@ export async function makeSavedStarterList(
       await device.forget();
       return undefined;
     }
+    if (error instanceof TastikApiError && neverMade.has(error.body.error)) await device.forget();
     throw error;
   }
+}
+
+export function madeStarterListQueryOptions(
+  client: TastikClient,
+  queryClient: QueryClient,
+  device: StarterListOnDevice,
+  accountId: string,
+) {
+  return queryOptions({
+    queryKey: ["tastik", "starter-list", accountId],
+    queryFn: async () => {
+      const started = startCachedChange(queryClient);
+      const list = await makeSavedStarterList(client, device);
+      if (list === undefined) return null;
+      settleCachedQuery(queryClient, listKey(list.id), started, list);
+      settleCachedLists(queryClient, started, withListAdded(summaryOf(list)));
+      return list;
+    },
+    staleTime: Infinity,
+    retry: false,
+  });
 }

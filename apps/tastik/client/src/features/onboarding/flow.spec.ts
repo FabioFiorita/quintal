@@ -163,6 +163,21 @@ describe("Tastik's first run", () => {
   );
 
   test.each([
+    ["en", "Your Groceries list", "Change anything now or later.", "Save my list"],
+    ["pt-BR", "Sua lista de Mercado", "Mude o que quiser agora ou depois.", "Salvar minha lista"],
+  ] as const)(
+    "in %s, names the starter list the person can change and save",
+    (locale, title, lead, action) => {
+      const starter = onboardingCopy(translator(locale)).steps.starter_list;
+      const words =
+        typeof starter === "function"
+          ? starter({ lists_most: ["groceries"], shares_with: ["household"] })
+          : starter;
+      expect(words).toEqual({ title, lead, action });
+    },
+  );
+
+  test.each([
     ["en", "How Tastik helps", "How Tastik helps with what you picked"],
     ["pt-BR", "Como o Tastik ajuda", "Como o Tastik ajuda no que você escolheu"],
   ] as const)(
