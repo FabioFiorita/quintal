@@ -35,7 +35,7 @@ const config: ExpoConfig = {
   name: "Capshug",
   slug: "capshug",
   owner: "fabiofiorita",
-  version: "1.0.0",
+  version: "6.0.0",
   scheme: "capshug",
   platforms: ["ios", "android"],
   userInterfaceStyle: "automatic",
