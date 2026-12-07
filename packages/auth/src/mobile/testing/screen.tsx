@@ -26,7 +26,7 @@ import {
   SignInForm,
   SignInScreen,
   TwoStepCodeScreen,
-  type SignInMethod,
+  type SignInStart,
   type SignInMode,
   type SignInScreenProps,
   type SocialSignIn,
@@ -67,7 +67,7 @@ function ExampleSignIn({
   brand?: SignInScreenProps["brand"];
   social?: SocialProviders;
   startIn?: SignInMode;
-  onStart: (method: SignInMethod) => void;
+  onStart: (method: SignInStart) => void;
 }) {
   const socialSignIn = useMutation(signInWithIdTokenMutationOptions(client, scope));
   const form = {
@@ -220,7 +220,7 @@ export function useAccountTestScreen() {
     const { client, locale, show } = await start(rest, true);
     const signedIn: string[] = [];
     const steps: SignedOutStep[] = [];
-    const started: SignInMethod[] = [];
+    const started: SignInStart[] = [];
     show(
       <ExampleSignIn
         client={client}

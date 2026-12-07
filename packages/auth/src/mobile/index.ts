@@ -10,7 +10,7 @@ export {
   type ForgotPasswordScreenProps,
   SignInForm,
   type SignInFormProps,
-  type SignInMethod,
+  type SignInStart,
   type SignInMode,
   SignInScreen,
   type SignInScreenProps,

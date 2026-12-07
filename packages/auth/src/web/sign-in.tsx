@@ -7,7 +7,7 @@ import { wordsFor, type AccountFailure, type AccountMutation } from "../client/s
 import type { Credentials, Session, SignInResult, TwoFactorCode } from "../contracts/schemas.ts";
 import type { AccountPages } from "./pages.ts";
 import { failsOnEmail, FormProblem } from "./problem.tsx";
-import type { SignInMethod } from "./sign-up.tsx";
+import type { SignInStart } from "./sign-up.tsx";
 import { SocialButtons, type SocialSignIn } from "./social.tsx";
 import type { WebAccountScreenProduct } from "./wording.ts";
 
@@ -79,7 +79,7 @@ export interface SignInFormProps {
   onSignedIn: () => void;
   onCodeNeeded: () => void;
   social?: SocialSignIn;
-  onStart?: (method: SignInMethod) => void;
+  onStart?: (method: SignInStart) => void;
 }
 
 export function SignInForm({

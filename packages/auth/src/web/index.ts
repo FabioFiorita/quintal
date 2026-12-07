@@ -21,7 +21,7 @@ export {
 export {
   SignUpForm,
   SignUpScreen,
-  type SignInMethod,
+  type SignInStart,
   type SignUpFormProps,
   type SignUpScreenProps,
 } from "./sign-up.tsx";

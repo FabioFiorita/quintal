@@ -47,6 +47,7 @@ export interface AuthOptions {
 
 const resetLinkLifetime = 60 * 60;
 const socialSignInPath = "/api/auth/sign-in/social";
+const addSignInMethodPath = "/api/auth/link-social";
 
 function displayName(name: unknown) {
   const parsed = displayNameSchema.safeParse(typeof name === "string" ? name : "");
@@ -99,16 +100,18 @@ const appleCodeRequest = z.object({
 });
 const signedInUser = z.object({ user: z.object({ id: z.string() }) });
 
+/** The Apple code a phone sends when it signs in with Apple, or adds Apple to its account. */
 async function appleAuthorizationCode(request: Request) {
   const { pathname } = new URL(request.url);
-  if (request.method !== "POST" || pathname !== socialSignInPath) return null;
+  if (request.method !== "POST") return null;
+  if (pathname !== socialSignInPath && pathname !== addSignInMethodPath) return null;
   const body = appleCodeRequest.safeParse(
     await request
       .clone()
       .json()
       .catch(() => null),
   );
-  return body.success ? body.data.authorizationCode : null;
+  return body.success ? { code: body.data.authorizationCode, adding: pathname === addSignInMethodPath } : null;
 }
 
 function withoutSessionInAppAddress(response: Response) {
@@ -141,15 +144,9 @@ export function createAuth({
     return accounts.find((account) => account.providerId === "apple");
   };
 
-  async function keepAppleRefreshToken(
-    apple: AppleSignInOptions,
-    response: Response,
-    code: string,
-  ) {
+  async function keepAppleRefreshToken(apple: AppleSignInOptions, userId: string, code: string) {
     try {
-      const signedIn = signedInUser.safeParse(await response.clone().json());
-      if (!signedIn.success) return;
-      const account = await appleAccount(signedIn.data.user.id);
+      const account = await appleAccount(userId);
       if (!account) return;
       const tokens = await exchangeAppleCode(apple, code);
       if (tokenClaimsOf(tokens.idToken)?.sub !== account.accountId) {
@@ -160,6 +157,18 @@ export function createAuth({
     } catch (error) {
       console.error("Couldn't keep Apple's refresh token for a sign-in", error);
     }
+  }
+
+  /** Who now holds the Apple identity: the account signed in, or the one Apple was added to. */
+  async function appleHolder(request: Request, response: Response, adding: boolean) {
+    if (adding) return (await auth.api.getSession({ headers: request.headers }))?.user.id;
+    const signedIn = signedInUser.safeParse(
+      await response
+        .clone()
+        .json()
+        .catch(() => null),
+    );
+    return signedIn.success ? signedIn.data.user.id : undefined;
   }
 
   async function revokeApple(apple: AppleSignInOptions, userId: string) {
@@ -184,6 +193,12 @@ export function createAuth({
     socialProviders: socialProviders(socialSignIn),
     advanced: { disableOriginCheck: false },
     session: { freshAge: 0 },
+    account: {
+      // A way to sign in added from Account may carry another email (Hide My Email always does).
+      // Better Auth reads this only when a signed-in account adds a method; signing in still
+      // matches accounts by email alone. The account's email stays the one it started with.
+      accountLinking: { allowDifferentEmails: true },
+    },
     emailAndPassword: {
       enabled: true,
       autoSignIn: true,
@@ -239,10 +254,11 @@ export function createAuth({
   });
   return {
     handler: async (request: Request) => {
-      const code = socialSignIn.apple ? await appleAuthorizationCode(request) : null;
+      const apple = socialSignIn.apple ? await appleAuthorizationCode(request) : null;
       const response = withoutSessionInAppAddress(await auth.handler(request));
-      if (code !== null && socialSignIn.apple && response.ok) {
-        await keepAppleRefreshToken(socialSignIn.apple, response, code);
+      if (apple !== null && socialSignIn.apple && response.ok) {
+        const userId = await appleHolder(request, response, apple.adding);
+        if (userId) await keepAppleRefreshToken(socialSignIn.apple, userId, apple.code);
       }
       return response;
     },
