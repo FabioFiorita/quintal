@@ -1,5 +1,6 @@
 import {
   alertKinds,
+  doseVerb,
   limits,
   medicineColors,
   medicineForms,
@@ -8,6 +9,7 @@ import {
   unitForForm,
   unitsForForm,
   type DoseUnit,
+  type DoseVerb,
 } from "@capshug/contracts";
 import type { ReactNode } from "react";
 import { View } from "react-native";
@@ -129,11 +131,13 @@ function DoseRows({
 function Repeat({
   number,
   schedule,
+  verb,
   problem,
   onChange,
 }: {
   number: number;
   schedule: ScheduleDraft;
+  verb: DoseVerb;
   problem: ProblemText;
   onChange: (changes: Partial<ScheduleDraft>) => void;
 }) {
@@ -192,7 +196,7 @@ function Repeat({
             <View className="flex-row gap-3">
               <View className="flex-1">
                 <TextField
-                  label={t("schedule.daysOn")}
+                  label={t("schedule.daysOn", { context: verb })}
                   value={schedule.daysOn}
                   onChange={(daysOn) => onChange({ daysOn })}
                   keyboard="number"
@@ -220,6 +224,7 @@ function ScheduleBlock({
   number,
   schedule,
   unit,
+  verb,
   problem,
   onChange,
   onRemove,
@@ -228,6 +233,7 @@ function ScheduleBlock({
   number: number;
   schedule: ScheduleDraft;
   unit: DoseUnit;
+  verb: DoseVerb;
   problem: ProblemText;
   onChange: (schedule: ScheduleDraft) => void;
   onRemove?: () => void;
@@ -261,7 +267,13 @@ function ScheduleBlock({
             onChange={(times) => set({ times })}
             newKey={newKey}
           />
-          <Repeat number={number} schedule={schedule} problem={problem} onChange={set} />
+          <Repeat
+            number={number}
+            schedule={schedule}
+            verb={verb}
+            problem={problem}
+            onChange={set}
+          />
         </>
       ) : null}
       {schedule.kind === "interval" || schedule.kind === "after_last" ? (
@@ -462,13 +474,16 @@ export function MedicineFields({
       >
         {(color) => <ColorDot color={color} />}
       </SwatchPicker>
-      <Text variant="heading">{t("medicineForm.schedules")}</Text>
+      <Text variant="heading">
+        {t("medicineForm.schedules", { context: doseVerb(draft.form) })}
+      </Text>
       {schedules.map((schedule, index) => (
         <ScheduleBlock
           key={schedule.id}
           number={index + 1}
           schedule={schedule}
           unit={unit}
+          verb={doseVerb(draft.form)}
           problem={problem}
           newKey={newId}
           onChange={(changed) =>

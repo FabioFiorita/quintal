@@ -9,6 +9,23 @@ export interface PersonForDailyNotice {
   lowStockAlerts: boolean;
 }
 
+export const remindersAfterPlanEndsMs = 30 * 24 * 60 * 60 * 1000;
+
+export function remindersStopAt(planEndedAt: string) {
+  return new Date(Date.parse(planEndedAt) + remindersAfterPlanEndsMs).toISOString();
+}
+
+export interface PlanReminderAccount {
+  createdAt: string;
+  timeZone: string;
+}
+
+export interface SentDelivery {
+  deviceId: string;
+  key: string;
+  ticket: string;
+}
+
 export interface ReminderStore {
   devices(accountId: string): Promise<ReminderDevice[]>;
   saveDevice(device: ReminderDevice): Promise<void>;
@@ -19,12 +36,16 @@ export interface ReminderStore {
   activeDevices(accountIds: string[]): Promise<ReminderDevice[]>;
   coveredDoses(doseIds: string[]): Promise<Set<string>>;
   claim(deliveries: Delivery[], now: string): Promise<Set<string>>;
+  recordTickets(tickets: SentDelivery[]): Promise<void>;
+  unreadReceipts(sentFrom: string, sentBefore: string, limit: number): Promise<SentDelivery[]>;
+  receiptsRead(read: Pick<SentDelivery, "deviceId" | "key">[]): Promise<void>;
   disable(deviceIds: string[], now: string): Promise<void>;
   forgetDeliveriesBefore(before: string): Promise<void>;
   peopleForDailyNotices(now: string, limit: number): Promise<PersonForDailyNotice[]>;
   setNextDailyNotices(next: { personId: string; at: string }[]): Promise<void>;
   lowStockAlerts(accountId: string): Promise<boolean | undefined>;
   setLowStockAlerts(accountId: string, on: boolean): Promise<void>;
+  planReminderAccount(accountId: string): Promise<PlanReminderAccount | undefined>;
 }
 
 export type DeviceStore = Pick<
@@ -37,7 +58,7 @@ export type Device = Omit<ReminderDevice, "accountId" | "pushToken">;
 export type RegisterDevice = Pick<
   ReminderDevice,
   "id" | "pushToken" | "platform" | "language" | "criticalAlertsEnabled"
->;
+> & { reminderVerbs?: ReminderDevice["reminderVerbs"] };
 
 export interface DevicesContext {
   reminders: DeviceStore;
@@ -51,6 +72,7 @@ function deviceOf(device: ReminderDevice): Device {
     platform: device.platform,
     language: device.language,
     criticalAlertsEnabled: device.criticalAlertsEnabled,
+    reminderVerbs: device.reminderVerbs,
     disabledAt: device.disabledAt,
     createdAt: device.createdAt,
     updatedAt: device.updatedAt,
@@ -72,6 +94,7 @@ export async function registerDevice(
   );
   await context.reminders.saveDevice({
     ...input,
+    reminderVerbs: input.reminderVerbs ?? ["take"],
     accountId: context.accountId,
     disabledAt: null,
     createdAt: known?.createdAt ?? now,

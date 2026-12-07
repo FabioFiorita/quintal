@@ -57,7 +57,11 @@ function daily(times: string[], startsOn: string): ScheduleInput {
   };
 }
 
-async function create(token: string, at: string, medicine: Omit<CreateMedicine, "id" | "form">) {
+async function create(
+  token: string,
+  at: string,
+  medicine: Omit<CreateMedicine, "id" | "form"> & Partial<Pick<CreateMedicine, "form">>,
+) {
   clock.now = at;
   const made = await json<Medicine>(
     await call(token, "POST", "/medicines", {
@@ -449,6 +453,58 @@ describe("a seeded account", () => {
       ]),
     );
     expect(lines.some((line) => line.includes("Não tomadas"))).toBe(true);
+  });
+
+  test("HIS-5: a cream used when needed reads as used, not taken, in both languages", async () => {
+    const cia = await signUp("cia@example.com");
+    const cream = await json<Medicine>(
+      await call(cia, "POST", "/medicines", {
+        id: crypto.randomUUID(),
+        name: "Hidratante",
+        form: "cream",
+        unit: "g",
+        schedules: [{ id: crypto.randomUUID(), kind: "as_needed", startsOn: "2026-11-28" }],
+      } satisfies CreateMedicine),
+      201,
+    );
+    await json<DoseChanges>(
+      await call(cia, "POST", `/medicines/${cream.id}/doses`, {
+        id: crypto.randomUUID(),
+        amount: 2,
+        takenAt: "2026-12-02T15:00:00-03:00",
+      }),
+      201,
+    );
+    const english = await pdfLines(await call(cia, "GET", "/reports/pdf?period=month&language=en"));
+    expect(english).toContain("Used as needed: 1 time");
+    expect(english.join("\n")).toMatch(/Used as needed 1$/m);
+    expect(english.join("\n")).not.toMatch(/Taken as needed: 1 time/);
+    const portuguese = await pdfLines(
+      await call(cia, "GET", "/reports/pdf?period=month&language=pt-BR"),
+    );
+    expect(portuguese).toContain("Usado quando precisou: 1 vez");
+  });
+
+  test("HIS-5: a PDF of only a scheduled cream says used on time and not used", async () => {
+    const cid = await signUp("cid@example.com");
+    const cream = await create(cid, "2026-12-02T07:00:00-03:00", {
+      name: "Hidratante",
+      form: "cream",
+      unit: "g",
+      schedules: [daily(["08:00"], "2026-12-02")],
+    });
+    await settle(cid, cream.id, "2026-12-02T08:00", { status: "taken", at: "2026-12-02T08:00" });
+    const english = (
+      await pdfLines(await call(cid, "GET", "/reports/pdf?period=month&language=en"))
+    ).join("\n");
+    expect(english).toMatch(/^Used on time: \d+%/m);
+    expect(english).not.toMatch(/Taken on time/);
+    const portuguese = (
+      await pdfLines(await call(cid, "GET", "/reports/pdf?period=month&language=pt-BR"))
+    ).join("\n");
+    expect(portuguese).toMatch(/^Usadas no horário: \d+%/m);
+    expect(portuguese).toMatch(/Não usadas/);
+    expect(portuguese).not.toMatch(/tomadas/i);
   });
 
   test("HIS-5: a PDF for one medicine lists only it", async () => {

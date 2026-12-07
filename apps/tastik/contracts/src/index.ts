@@ -1,4 +1,10 @@
-export { appleAppIds, phoneOrigins, phoneSchemes, webCredentialHosts } from "./apps.ts";
+export {
+  appleAppIds,
+  desktopSignInReturn,
+  phoneOrigins,
+  phoneSchemes,
+  webCredentialHosts,
+} from "./apps.ts";
 export {
   accountPreferencesSchema,
   invitationSchema,
@@ -26,12 +32,15 @@ export {
   bulkItemsSchema,
   describedListAnswerSchema,
   describeListSchema,
+  createStarterListSchema,
   itemFromDraft,
   noteAsItem,
   smartAddAnswerSchema,
+  firstSmartAddDrafts,
   smartAddResultSchema,
   smartAddSchema,
   type DescribeList,
+  type CreateStarterList,
   type ItemDraft,
   type NewItem,
   type SmartAdd,

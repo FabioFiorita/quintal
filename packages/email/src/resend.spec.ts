@@ -41,3 +41,20 @@ test("an email Resend refuses fails with the HTTP status", async () => {
     send({ to: "ana@example.com", subject: "Hello", html: "<p>Hi</p>", text: "Hi" }),
   ).rejects.toThrow("Resend refused the email with HTTP 422.");
 });
+
+test("an email with a once key carries it to Resend, so a retry of the same email isn't sent twice", async () => {
+  const { requests, send } = answering(200);
+  await send({ to: "ana@example.com", subject: "Hello", html: "<p>Hi</p>", text: "Hi" });
+  await send({
+    to: "ana@example.com",
+    subject: "Hello",
+    html: "<p>Hi</p>",
+    text: "Hi",
+    onceKey: "trial-ending/account-1/2026-12-10T17:30:00.000Z",
+  });
+  expect(requests.map((sent) => sent.headers.get("idempotency-key"))).toEqual([
+    null,
+    "trial-ending/account-1/2026-12-10T17:30:00.000Z",
+  ]);
+  expect(await requests[1]?.json()).not.toHaveProperty("onceKey");
+});

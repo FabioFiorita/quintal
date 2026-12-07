@@ -3,10 +3,12 @@ import {
   sessionQueryOptions,
   TastikApiError,
   TastikClientProvider,
+  type StarterListOnDevice,
   type TastikClient,
 } from "@tastik/client";
 import type { SocialProvider } from "@quintal/auth/contracts";
-import type { OnboardingOnDevice } from "@quintal/onboarding/client";
+import type { BrowserSignIn } from "@quintal/auth/web";
+import { forgetJourneyOnSignOut, type OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { Locale } from "@tastik/i18n";
 import { hashKey, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import {
@@ -16,9 +18,14 @@ import {
   stringifySearchWith,
   type RouterHistory,
 } from "@tanstack/react-router";
+import type { AppUpdateStore } from "./features/app-update/store.ts";
 import { IntegrationsProvider } from "./integrations/index.tsx";
 import type { Integrations } from "./integrations/startup.ts";
 import { LanguageProvider } from "./language.tsx";
+import {
+  UpdateRequiredScreen,
+  type UpdateRequiredServices,
+} from "./features/update-required/screen.tsx";
 import { routeTree } from "./routeTree.gen.ts";
 import { MotionRoot } from "./ui/motion.tsx";
 import { isSignedOutScreen, type Screen } from "./screens.ts";
@@ -39,8 +46,11 @@ export interface TastikServices {
   client: TastikClient;
   queryClient: QueryClient;
   onboarding: OnboardingOnDevice;
+  starterList: StarterListOnDevice;
   leave: (address: string) => void;
   signInProviders: readonly SocialProvider[];
+  signInInBrowser?: BrowserSignIn;
+  appUpdates?: AppUpdateStore;
 }
 
 export interface TastikRouterContext extends TastikServices {
@@ -103,6 +113,8 @@ export function createTastikRouter(
     }
   }
   const session = sessionQueryOptions(context.client).queryKey;
+  forgetJourneyOnSignOut(context.queryClient, session, context.onboarding);
+  forgetJourneyOnSignOut(context.queryClient, session, context.starterList);
   let signedIn = context.queryClient.getQueryData(session) != null;
   context.queryClient.getQueryCache().subscribe((event) => {
     if (event.type !== "updated") return;
@@ -110,7 +122,8 @@ export function createTastikRouter(
     if (event.query.queryHash !== hashKey(session) || event.action.type !== "success") return;
     const wasSignedIn = signedIn;
     signedIn = event.action.data != null;
-    if (wasSignedIn && !signedIn && !event.action.manual) sessionEnded();
+    if (!wasSignedIn || signedIn) return;
+    if (!event.action.manual) sessionEnded();
   });
   context.queryClient.getMutationCache().subscribe((event) => {
     if (event.type === "updated" && event.action.type === "error") redirectFor(event.action.error);
@@ -124,12 +137,14 @@ export function TastikWeb({
   locale,
   queryClient,
   router,
+  updateRequired,
 }: {
   client: TastikClient;
   integrations: Integrations;
   locale: Locale;
   queryClient: QueryClient;
   router: TastikRouter;
+  updateRequired?: UpdateRequiredServices;
 }) {
   return (
     <LanguageProvider locale={locale}>
@@ -138,6 +153,7 @@ export function TastikWeb({
           <QueryClientProvider client={queryClient}>
             <MotionRoot>
               <RouterProvider router={router.router} />
+              {updateRequired ? <UpdateRequiredScreen {...updateRequired} /> : null}
             </MotionRoot>
           </QueryClientProvider>
         </TastikClientProvider>

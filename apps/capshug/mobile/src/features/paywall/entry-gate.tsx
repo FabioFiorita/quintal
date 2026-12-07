@@ -1,14 +1,19 @@
 import { medicinesQueryOptions, subscriptionQueryOptions, useCapshugClient } from "@capshug/client";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { reachedAccount } from "@quintal/onboarding/contracts";
+import { useQuery } from "@tanstack/react-query";
+import { usePathname } from "expo-router";
 import { createContext, use, useState, type ReactNode } from "react";
-import { Loading, useLanguage } from "../../ui/index.ts";
+import { entryDecision, firstAnswerPending, useLanguage } from "../../ui/index.ts";
+import { firstRunFlow } from "../onboarding/flow.ts";
+import { useSavedOnboarding } from "../onboarding/device.ts";
+import { useCapshugImport } from "../import/offer.ts";
 import { entry } from "./entry.ts";
 
-function firstAnswerPending({ isPending, fetchStatus, isFetched }: UseQueryResult) {
-  return isPending && fetchStatus === "fetching" && !isFetched;
-}
+type Entry = ReturnType<typeof entry>;
 
 const FirstPlanBought = createContext<() => void>(() => {});
+const { KeepEntry, useEntry } = entryDecision<Entry>();
+export { useEntry };
 
 export function useNoteFirstPlanBought() {
   return use(FirstPlanBought);
@@ -17,14 +22,12 @@ export function useNoteFirstPlanBought() {
 export function EntryGate({
   account,
   verified,
-  onboarded,
   children,
 }: {
   account: string | undefined;
   verified: boolean;
-  onboarded: boolean;
   children: (
-    opens: ReturnType<typeof entry> & {
+    opens: Entry & {
       opensAddMedicine: boolean;
       openedAddMedicine: () => void;
     },
@@ -39,24 +42,40 @@ export function EntryGate({
   const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: ready });
   const lapsed = subscription.data?.active === false;
   const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: ready && lapsed });
-  if (firstAnswerPending(lapsed ? medicines : subscription)) {
-    return <Loading label={t("app.title")} />;
-  }
-  const opens = entry({
-    signedIn,
-    verified,
-    subscription: subscription.data,
-    medicineCount: medicines.data?.length,
-    onboarded,
-  });
-  const noteFirstPlanBought = () => {
-    if (opens.newcomer) setBoughtBy(account);
-  };
+  const saved = useSavedOnboarding();
+  const oldMedicines = useCapshugImport({ enabled: ready });
+  const onImport = usePathname() === "/import";
+  const checking =
+    saved === undefined ||
+    oldMedicines.checking ||
+    firstAnswerPending(lapsed ? medicines : subscription);
+  const decided = checking
+    ? undefined
+    : entry({
+        signedIn,
+        verified,
+        subscription: subscription.data,
+        medicineCount: medicines.data?.length,
+        reachedAccount: reachedAccount(firstRunFlow, saved ?? null),
+        importing: oldMedicines.offer.opens !== null,
+      });
   const opensAddMedicine =
     boughtBy !== undefined && boughtBy === account && subscription.data?.active === true;
   return (
-    <FirstPlanBought value={noteFirstPlanBought}>
-      {children({ ...opens, opensAddMedicine, openedAddMedicine: () => setBoughtBy(undefined) })}
-    </FirstPlanBought>
+    <KeepEntry decided={decided} hold={(last) => onImport && !last.imports} label={t("app.title")}>
+      {(opens) => (
+        <FirstPlanBought
+          value={() => {
+            if (opens.newcomer) setBoughtBy(account);
+          }}
+        >
+          {children({
+            ...opens,
+            opensAddMedicine,
+            openedAddMedicine: () => setBoughtBy(undefined),
+          })}
+        </FirstPlanBought>
+      )}
+    </KeepEntry>
   );
 }

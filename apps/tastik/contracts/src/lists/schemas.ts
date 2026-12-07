@@ -71,7 +71,7 @@ export const limits = {
   storageBytes: 5_000_000_000,
   trialStorageBytes: 500_000_000,
   aiRequestsPerMonth: 50,
-  smartAddNoteLength: 1_000,
+  smartAddNoteLength: 4_000,
   smartAddItems: 50,
   descriptionLength: 500,
   describedItems: { min: 4, max: 12 },
@@ -116,6 +116,7 @@ export const apiErrorCodes = [
   "file_too_large",
   "storage_limit_exceeded",
   "owner_subscription_required",
+  "starter_list_made",
 ] as const;
 
 export const versionedItemFields = [
@@ -462,6 +463,12 @@ export const smartAddResultSchema = z.object({
   fallback: z
     .boolean()
     .describe("The model couldn't read the note, so the note became one item as written."),
+  cut: z
+    .boolean()
+    .default(false)
+    .describe(
+      "The note held more items than Smart Add adds at once, so only the first ones were added.",
+    ),
 });
 
 export const describeListSchema = z.object({
@@ -475,6 +482,18 @@ export const describeListSchema = z.object({
     .max(limits.descriptionLength)
     .describe('The list the person wants, such as "Packing for a beach weekend".'),
 });
+
+export const createStarterListSchema = createListSchema
+  .pick({ name: true, kind: true, icon: true, color: true })
+  .extend({
+    id: newId.describe(
+      "An account gets one starter list: sending it again, with this id or another, returns the list made first.",
+    ),
+    items: z
+      .array(createItemSchema.omit({ id: true, tagId: true }))
+      .max(limits.itemsPerList)
+      .describe("The list's first items, in order."),
+  });
 
 const itemDraftSchema = z.object({
   name: nameSchema.describe(
@@ -516,7 +535,7 @@ const smartAddDraftSchema = itemDraftSchema.extend({
 });
 
 export const smartAddAnswerSchema = z.object({
-  items: z.array(smartAddDraftSchema).min(1).max(limits.smartAddItems),
+  items: z.array(smartAddDraftSchema).min(1),
 });
 
 export const describedListAnswerSchema = z.object({
@@ -577,6 +596,13 @@ export function itemFromDraft(
   tagIdNamed: TagIdNamed = () => undefined,
 ): NewItem {
   return { ...kindFromDraft(listKind, draft), ...detailsFromDraft(draft, tagIdNamed) };
+}
+
+export function firstSmartAddDrafts(drafts: readonly SmartAddDraft[]) {
+  return {
+    drafts: drafts.slice(0, limits.smartAddItems),
+    cut: drafts.length > limits.smartAddItems,
+  };
 }
 
 export function noteAsItem(listKind: ListKind, note: string): NewItem {
@@ -662,6 +688,7 @@ export type BulkItems = z.input<typeof bulkItemsSchema>;
 export type SmartAdd = z.input<typeof smartAddSchema>;
 export type SmartAddResult = z.infer<typeof smartAddResultSchema>;
 export type DescribeList = z.input<typeof describeListSchema>;
+export type CreateStarterList = z.input<typeof createStarterListSchema>;
 export type Tag = z.infer<typeof tagSchema>;
 export type CreateTag = z.input<typeof createTagSchema>;
 export type RenameTag = z.input<typeof renameTagSchema>;

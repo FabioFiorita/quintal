@@ -60,11 +60,14 @@ export const Stack = { Screen };
 export function usePreventRemove() {}
 
 const navigations: string[] = [];
+const replacements: string[] = [];
 interface RouterHistory {
   canGoBack: boolean;
   pathname: string;
   headerBack?: boolean;
+  focused?: boolean;
   params?: Record<string, string>;
+  below?: string;
 }
 
 let history: RouterHistory = { canGoBack: false, pathname: "/" };
@@ -73,13 +76,26 @@ export function routerNavigations(): readonly string[] {
   return [...navigations];
 }
 
+export function routerReplacements(): readonly string[] {
+  return [...replacements];
+}
+
 export function forgetRouterNavigations() {
   navigations.length = 0;
+  replacements.length = 0;
   history = { canGoBack: false, pathname: "/" };
 }
 
 export function setRouterHistory(next: Partial<RouterHistory>) {
   history = { ...history, ...next };
+}
+
+export function useIsFocused() {
+  return history.focused ?? true;
+}
+
+export function useCanGoBack() {
+  return history.canGoBack;
 }
 
 export function usePathname() {
@@ -93,8 +109,12 @@ export function useLocalSearchParams() {
 export const router = {
   push: (path: string) => navigations.push(path),
   navigate: (path: string) => navigations.push(path),
-  replace: (path: string) => navigations.push(path),
+  replace: (path: string) => {
+    replacements.push(path);
+    return navigations.push(path);
+  },
   dismissTo: (path: string) => navigations.push(path),
+  dismiss: (count = 1) => navigations.push(count === 1 ? "back" : `dismiss ${count}`),
   back: () => navigations.push("back"),
   canGoBack: () => history.canGoBack,
 };
@@ -103,7 +123,13 @@ export function useRouter() {
   return router;
 }
 
-const navigation = { goBack: () => navigations.push("navigation.goBack") };
+const navigation = {
+  goBack: () => navigations.push("navigation.goBack"),
+  getState: () =>
+    history.canGoBack
+      ? { index: 1, routes: [{ name: history.below ?? "index" }, { name: "here" }] }
+      : { index: 0, routes: [{ name: "here" }] },
+};
 
 export function useNavigation() {
   return navigation;

@@ -1,12 +1,38 @@
-import type { PushMessage, PushOutcome, PushSender } from "./messages.ts";
+import {
+  pushProblem,
+  pushServiceUnreachable,
+  unreachable,
+  type PushMessage,
+  type PushOutcome,
+  type PushReceipt,
+  type PushSender,
+} from "./messages.ts";
 
 export const expoPushUrl = "https://exp.host/--/api/v2/push/send";
+export const expoReceiptsUrl = "https://exp.host/--/api/v2/push/getReceipts";
 export const expoMessagesPerRequest = 100;
+export const expoReceiptsPerRequest = 1000;
 export const expoTimeoutMs = 10_000;
 
-interface ExpoTicket {
-  status?: string;
-  details?: { error?: string };
+interface ExpoResult {
+  status?: unknown;
+  details?: { error?: unknown; apns?: { reason?: unknown } };
+}
+
+interface ExpoTicket extends ExpoResult {
+  id?: unknown;
+}
+
+const notRegistered = "DeviceNotRegistered";
+
+function inBatches<Item>(items: readonly Item[], size: number) {
+  return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
+    items.slice(index * size, (index + 1) * size),
+  );
+}
+
+function problemOf(result: ExpoResult | undefined) {
+  return pushProblem(result?.details?.error, result?.details?.apns?.reason);
 }
 
 function expoMessage(message: PushMessage) {
@@ -27,8 +53,17 @@ function expoMessage(message: PushMessage) {
 }
 
 function outcomeOf(ticket: ExpoTicket | undefined): PushOutcome {
-  if (ticket?.status === "ok") return "sent";
-  return ticket?.details?.error === "DeviceNotRegistered" ? "rejected" : "failed";
+  if (ticket?.status === "ok" && typeof ticket.id === "string") {
+    return { status: "sent", ticket: ticket.id };
+  }
+  if (ticket?.details?.error === notRegistered) return { status: "rejected" };
+  return { status: "failed", problem: problemOf(ticket) };
+}
+
+function receiptOf(receipt: ExpoResult): PushReceipt {
+  if (receipt.status === "ok") return { status: "delivered" };
+  if (receipt.details?.error === notRegistered) return { status: "rejected" };
+  return { status: "failed", problem: problemOf(receipt) };
 }
 
 async function sendBatch(
@@ -36,7 +71,7 @@ async function sendBatch(
   batch: readonly PushMessage[],
   timeoutMs: number,
 ): Promise<PushOutcome[]> {
-  const failed = batch.map((): PushOutcome => "failed");
+  const failed = batch.map(unreachable);
   try {
     const response = await request(expoPushUrl, {
       method: "POST",
@@ -56,18 +91,46 @@ async function sendBatch(
   }
 }
 
+async function receiptBatch(request: typeof fetch, tickets: readonly string[], timeoutMs: number) {
+  const response = await request(expoReceiptsUrl, {
+    method: "POST",
+    headers: { accept: "application/json", "content-type": "application/json" },
+    body: JSON.stringify({ ids: tickets }),
+    signal: AbortSignal.timeout(timeoutMs),
+  }).catch((error: unknown) => {
+    throw Object.assign(new Error("Couldn't reach Expo to read push receipts", { cause: error }), {
+      name: pushServiceUnreachable,
+    });
+  });
+  if (!response.ok) {
+    throw Object.assign(new Error(`Expo refused to read push receipts (${response.status})`), {
+      name: pushServiceUnreachable,
+    });
+  }
+  const { data } = (await response.json()) as { data?: Record<string, ExpoResult> };
+  return tickets.flatMap((ticket): [string, PushReceipt][] => {
+    const receipt = data?.[ticket];
+    return receipt === undefined ? [] : [[ticket, receiptOf(receipt)]];
+  });
+}
+
 export function expoPush(request: typeof fetch = fetch, timeoutMs = expoTimeoutMs): PushSender {
   return {
     async send(messages) {
-      const batches = Array.from(
-        { length: Math.ceil(messages.length / expoMessagesPerRequest) },
-        (_, index) =>
-          messages.slice(index * expoMessagesPerRequest, (index + 1) * expoMessagesPerRequest),
-      );
       const outcomes = await Promise.all(
-        batches.map((batch) => sendBatch(request, batch, timeoutMs)),
+        inBatches(messages, expoMessagesPerRequest).map((batch) =>
+          sendBatch(request, batch, timeoutMs),
+        ),
       );
       return outcomes.flat();
+    },
+    async receipts(tickets) {
+      const read = await Promise.all(
+        inBatches(tickets, expoReceiptsPerRequest).map((batch) =>
+          receiptBatch(request, batch, timeoutMs),
+        ),
+      );
+      return new Map(read.flat());
     },
   };
 }

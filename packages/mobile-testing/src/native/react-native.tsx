@@ -1,8 +1,9 @@
-import type { KeyboardEvent, ReactNode, Ref } from "react";
+import { useSyncExternalStore, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { useAfterHiding } from "../ui/hooks/use-after-hiding.ts";
 
 type AccessibilityRole =
   | "button"
+  | "checkbox"
   | "link"
   | "header"
   | "alert"
@@ -26,6 +27,7 @@ const domRoles: Record<AccessibilityRole, string> = {
   alert: "alert",
   progressbar: "progressbar",
   switch: "switch",
+  checkbox: "checkbox",
   image: "img",
 };
 
@@ -85,7 +87,15 @@ export function Text({ ref, ...props }: Accessible & { ref?: Ref<HTMLSpanElement
   );
 }
 
-export function ScrollView({ ref, children }: { ref?: Ref<HTMLDivElement>; children?: ReactNode }) {
+export function ScrollView({
+  ref,
+  children,
+  automaticallyAdjustKeyboardInsets = false,
+}: {
+  ref?: Ref<HTMLDivElement>;
+  children?: ReactNode;
+  automaticallyAdjustKeyboardInsets?: boolean;
+}) {
   const scroller = (node: HTMLDivElement | null) => {
     if (node !== null) Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
     return hostRef(ref, {
@@ -94,7 +104,15 @@ export function ScrollView({ ref, children }: { ref?: Ref<HTMLDivElement>; child
       },
     })(node);
   };
-  return <div ref={scroller}>{children}</div>;
+  return (
+    <div
+      ref={scroller}
+      data-testid="scroll-view"
+      data-keyboard-insets={String(automaticallyAdjustKeyboardInsets)}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function ActivityIndicator(props: Accessible) {
@@ -227,6 +245,7 @@ export function FlatList<Item>({
   ListEmptyComponent,
   ListFooterComponent,
   keyboardDismissMode,
+  refreshControl,
 }: {
   data: readonly Item[];
   renderItem: (entry: { item: Item; index: number }) => ReactNode;
@@ -235,9 +254,11 @@ export function FlatList<Item>({
   ListEmptyComponent?: ReactNode;
   ListFooterComponent?: ReactNode;
   keyboardDismissMode?: "none" | "on-drag" | "interactive";
+  refreshControl?: ReactNode;
 }) {
   return (
     <div data-testid="list" data-keyboard-dismiss={keyboardDismissMode}>
+      {refreshControl}
       {ListHeaderComponent}
       {data.length === 0
         ? ListEmptyComponent
@@ -249,23 +270,60 @@ export function FlatList<Item>({
   );
 }
 
+export function RefreshControl({
+  refreshing,
+  onRefresh,
+}: {
+  refreshing: boolean;
+  onRefresh?: () => void;
+}) {
+  const control = (node: HTMLDivElement | null) => {
+    if (node !== null) Object.assign(node, { pull: () => onRefresh?.() });
+  };
+  return <div ref={control} data-testid="refresh-control" data-refreshing={String(refreshing)} />;
+}
+
+function followWindowSize(changed: () => void) {
+  window.addEventListener("resize", changed);
+  return () => window.removeEventListener("resize", changed);
+}
+
+function windowSize() {
+  return `${window.innerWidth}x${window.innerHeight}`;
+}
+
+export function useWindowDimensions() {
+  const [width, height] = useSyncExternalStore(followWindowSize, windowSize).split("x").map(Number);
+  return { width: width ?? 0, height: height ?? 0, scale: 1, fontScale: 1 };
+}
+
 type PlatformName = "ios" | "android";
 
-export const Platform: { OS: PlatformName; Version: string | number } = {
+export const Platform: { OS: PlatformName; Version: string | number; isPad: boolean } = {
   OS: "ios",
   Version: "26.0",
+  isPad: false,
 };
 
 export function setPlatform(
   os: PlatformName,
   version: string | number = os === "ios" ? "26.0" : 36,
+  { pad = false }: { pad?: boolean } = {},
 ) {
   Platform.OS = os;
   Platform.Version = version;
+  Platform.isPad = os === "ios" && pad;
 }
 
 export const Keyboard = {
   dismiss: () => {},
+};
+
+export const AccessibilityInfo = {
+  isReduceMotionEnabled: async () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  addEventListener: (_event: "reduceMotionChanged", _listener: (reduced: boolean) => void) => ({
+    remove: () => {},
+  }),
 };
 
 export const AppState = {

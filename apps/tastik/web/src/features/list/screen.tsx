@@ -16,6 +16,7 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { numbers } from "@tastik/i18n";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
+import { MadeListNote } from "../onboarding/made-note.tsx";
 import { loadFailure, saveFailure } from "../saving.ts";
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
@@ -41,7 +42,9 @@ export function ListScreen() {
 function ListCanvas({ listId }: { listId: string }) {
   const { t, locale } = useLanguage();
   const offline = useIsOffline();
-  const { item: foundItem } = route.useSearch();
+  const search = route.useSearch();
+  const foundItem = search.item;
+  const started = search.started === true;
   const navigate = route.useNavigate();
   const list = useList(listId);
   const me = useSession().data?.account.id;
@@ -154,6 +157,7 @@ function ListCanvas({ listId }: { listId: string }) {
             {t(saveFailure(listFailure))}
           </p>
         ) : null}
+        {started ? <MadeListNote /> : null}
         {selected !== null ? (
           <div className="px-4 pt-3 pb-3">
             <SelectionBar

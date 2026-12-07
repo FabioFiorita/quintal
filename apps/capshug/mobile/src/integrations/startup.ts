@@ -1,5 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
+import { importOnDevice, type ImportOnDevice } from "@quintal/import/client";
+import type { OldAppData } from "@quintal/import/device";
+import { createPhoneOldAppData } from "@quintal/import/device/mobile";
+import type { ImportDevTools } from "@quintal/import/mobile/dev-tools";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
 import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
 import { Platform } from "react-native";
@@ -16,8 +20,8 @@ import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { randomUUID } from "expo-crypto";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
-import { createDeviceFirstRun } from "./first-run/device.ts";
-import type { FirstRun } from "./first-run/first-run.ts";
+import { onboardingOnDevice, type OnboardingOnDevice } from "@quintal/onboarding/client";
+import { firstRunFlow } from "../features/onboarding/flow.ts";
 import { createExpoNotifications } from "./notifications/expo.ts";
 import type { Notifications } from "./notifications/notifications.ts";
 import { createExpoPhotos } from "./photo-picker/expo.ts";
@@ -38,11 +42,14 @@ export interface Integrations {
   sharing: FileSharing;
   purchases: Purchases;
   nativeSignIn: NativeSignIn;
-  firstRun: FirstRun;
+  onboarding: OnboardingOnDevice;
   aiChoice: AiChoiceOnDevice;
   notifications: Notifications;
   reviewPrompt: ReviewPrompt;
+  oldAppData: OldAppData;
+  importDevice: ImportOnDevice;
   devTools?: DevTools;
+  importDevTools?: ImportDevTools;
   errorDetail?: (error: Error) => string;
 }
 
@@ -75,6 +82,14 @@ function phoneNotifications() {
   return createExpoNotifications({ storage: AsyncStorage, newId: randomUUID });
 }
 
+function phoneOldAppData() {
+  return createPhoneOldAppData({ newId: () => randomUUID() });
+}
+
+function onDevice() {
+  return importOnDevice(AsyncStorage, "capshug");
+}
+
 function keptOnDevice(
   key: string | undefined,
 ): Pick<Integrations, "analytics" | "reporting" | "reviewPrompt" | "errorDetail"> {
@@ -99,18 +114,27 @@ function keptOnDevice(
 
 export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
-  const firstRun = createDeviceFirstRun(AsyncStorage);
+  const onboarding = onboardingOnDevice(AsyncStorage, firstRunFlow);
   const aiChoice = aiChoiceOnDevice(AsyncStorage);
   if (__DEV__ && !key) {
+    const importDevice = onDevice();
+    const oldApp = development().developmentOldAppData(
+      phoneOldAppData(),
+      importDevice,
+      AsyncStorage,
+    );
     return {
       ...development().developmentIntegrations(),
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
       nativeSignIn: startNativeSignIn(),
-      firstRun,
+      onboarding,
       aiChoice,
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
-      devTools: development().developmentDevTools(firstRun),
+      devTools: development().developmentDevTools(onboarding),
+      oldAppData: oldApp.oldAppData,
+      importDevice,
+      importDevTools: oldApp.importDevTools,
     };
   }
   if (process.env.EXPO_PUBLIC_CAPSHUG_INTEGRATIONS === "development") {
@@ -121,9 +145,11 @@ export function startIntegrations(locale: Locale): Integrations {
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
       nativeSignIn: startNativeSignIn(),
-      firstRun,
+      onboarding,
       aiChoice,
       notifications: phoneNotifications(),
+      oldAppData: phoneOldAppData(),
+      importDevice: onDevice(),
     };
   }
   if (!key) {
@@ -142,9 +168,11 @@ export function startIntegrations(locale: Locale): Integrations {
     sharing: createExpoSharing(),
     purchases: startPurchases(locale),
     nativeSignIn: startNativeSignIn(),
-    firstRun,
+    onboarding,
     aiChoice,
     notifications: phoneNotifications(),
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
+    oldAppData: phoneOldAppData(),
+    importDevice: onDevice(),
   };
 }

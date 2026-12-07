@@ -2,10 +2,12 @@ import { useBulkItems, useCreateItem, useNewId, useSmartAddItems } from "@tastik
 import {
   createItemSchema,
   itemKinds,
+  limits,
   smartAddSchema,
   type ItemKind,
   type ListKind,
 } from "@tastik/contracts";
+import { numbers } from "@tastik/i18n";
 import { useDictation } from "@quintal/integrations/speech/dictation";
 import { useForm, useStore } from "@tanstack/react-form";
 import { useRef, useState } from "react";
@@ -43,6 +45,7 @@ export function AddItemForm({
   const aiFeatures = useAiFeatures();
   const consent = useAiConsent();
   const [smartChosen, setSmart] = useState(false);
+  const [tooLong, setTooLong] = useState(false);
   const smart = aiFeatures && smartChosen;
   const defaultValues: { name: string; kind: ItemKind } = { name: "", kind: "simple" };
   const form = useForm({
@@ -68,6 +71,7 @@ export function AddItemForm({
 
   function addSmartly(note: string) {
     const parsed = smartAddSchema.safeParse({ note });
+    setTooLong(!parsed.success && parsed.error.issues.some((issue) => issue.code === "too_big"));
     if (!parsed.success) return;
     dictation.cancel();
     void consent.afterConsent(() => sendToSmartAdd(parsed.data.note));
@@ -101,11 +105,13 @@ export function AddItemForm({
     field.current?.focus();
   }
 
-  const problem = smartAdd.isError
-    ? aiFailure(t, locale, smartAdd.error)
-    : dictation.problem
-      ? t(`dictation.error.${dictation.problem}`)
-      : undefined;
+  const problem = tooLong
+    ? t("smartAdd.tooLong", { number: numbers(locale)(limits.smartAddNoteLength) })
+    : smartAdd.isError
+      ? aiFailure(t, locale, smartAdd.error)
+      : dictation.problem
+        ? t(`dictation.error.${dictation.problem}`)
+        : undefined;
 
   const quiet = "text-muted-foreground hover:text-foreground";
   const empty = name.trim() === "";
@@ -147,6 +153,7 @@ export function AddItemForm({
                   readOnly={smartAdd.isPending}
                   onChange={(event) => {
                     typed.handleChange(event.currentTarget.value);
+                    setTooLong(false);
                     dictation.dismiss();
                     if (smartAdd.isError) smartAdd.reset();
                   }}
@@ -230,11 +237,15 @@ export function AddItemForm({
             </div>
           </div>
         </div>
-        {problem === undefined ? null : (
+        {problem !== undefined ? (
           <p role="alert" className="text-sm text-destructive">
             {problem}
           </p>
-        )}
+        ) : smartAdd.data?.cut ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t("smartAdd.cut", { number: numbers(locale)(limits.smartAddItems) })}
+          </p>
+        ) : null}
       </form>
       {consent.dialog}
     </>

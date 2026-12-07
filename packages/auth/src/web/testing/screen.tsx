@@ -24,11 +24,17 @@ import {
 import type { AccountPageName, AccountPages } from "../pages.ts";
 import { ForgotPasswordScreen, ResetPasswordScreen } from "../password-reset.tsx";
 import { SignInScreen } from "../sign-in.tsx";
-import { SignUpScreen } from "../sign-up.tsx";
+import { SignUpForm, SignUpScreen } from "../sign-up.tsx";
+import type { BrowserSignIn } from "../social.tsx";
 import { VerifyEmailScreen } from "../verify-email.tsx";
 import type { WebAccountScreenKey } from "../wording.ts";
 
-export type ExamplePlace = AccountPageName | "resetPassword" | "signedIn" | "verifyEmail";
+export type ExamplePlace =
+  | AccountPageName
+  | "resetPassword"
+  | "signedIn"
+  | "verifyEmail"
+  | "accountStep";
 
 type LocalClient = ReturnType<typeof localAccount>["methods"];
 
@@ -45,11 +51,13 @@ interface ExampleOptions {
   token?: string;
   ended?: boolean;
   social?: readonly SocialProvider[];
+  inBrowser?: BrowserSignIn;
 }
 
 interface Recorded {
   places: ExamplePlace[];
   opened: string[];
+  started: string[];
 }
 
 function ExampleAccountPages({
@@ -96,12 +104,17 @@ function ExampleAccountPages({
     setPlace("signedIn");
   };
   const link = useMutation(socialSignInLinkMutationOptions(client));
-  const social = options.social && {
-    providers: options.social,
-    returnTo: "/after-sign-in",
-    link,
-    open: (url: string) => recorded.opened.push(url),
-  };
+  const open = (url: string) => void recorded.opened.push(url);
+  const social =
+    options.social &&
+    (options.inBrowser
+      ? {
+          providers: options.social,
+          returnTo: "/after-sign-in",
+          inBrowser: options.inBrowser,
+          open,
+        }
+      : { providers: options.social, returnTo: "/after-sign-in", link, open });
   const signIn = useMutation(signInMutationOptions(client, scope));
   const verifyTwoFactor = useMutation(verifyTwoFactorMutationOptions(client, scope));
   const signUp = useMutation(signUpMutationOptions(client, scope));
@@ -127,6 +140,17 @@ function ExampleAccountPages({
           recorded.places.push("signIn");
           setPlace("signIn");
         }}
+      />
+    );
+  }
+  if (place === "accountStep") {
+    return (
+      <SignUpForm
+        product={pages.product}
+        signUp={signUp}
+        onSignedIn={signedIn}
+        social={social}
+        onStart={(method) => recorded.started.push(method)}
       />
     );
   }
@@ -177,7 +201,7 @@ export function useAccountPagesTest() {
 
   async function show(
     start: ExamplePlace,
-    { before, locale = "en", token, ended, social, ...options }: ShowOptions = {},
+    { before, locale = "en", token, ended, social, inBrowser, ...options }: ShowOptions = {},
   ) {
     const failures = new Map<AccountOperation, Error>();
     const account = localAccount({ ...options, signedIn: true }, exampleAccount, async (op) => {
@@ -187,7 +211,7 @@ export function useAccountPagesTest() {
     });
     await before?.(account.methods);
     if (start !== "verifyEmail") await account.methods.signOut();
-    const recorded: Recorded = { places: [], opened: [] };
+    const recorded: Recorded = { places: [], opened: [], started: [] };
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     state.root.render(
       <QueryClientProvider client={queryClient}>
@@ -199,6 +223,7 @@ export function useAccountPagesTest() {
             token: typeof token === "function" ? token(account) : token,
             ended,
             social,
+            inBrowser,
           }}
           recorded={recorded}
         />

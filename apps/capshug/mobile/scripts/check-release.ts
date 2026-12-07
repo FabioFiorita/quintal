@@ -20,10 +20,11 @@ checkPhoneRelease({
     "integrations/src/speech/mobile.ts",
     "mobile/src/integrations/photo-picker/expo.ts",
     "subscriptions/src/mobile/purchases/revenuecat.ts",
-    "mobile/src/integrations/first-run/device.ts",
+    "onboarding/src/client/device.ts",
     "mobile/src/integrations/notifications/expo.ts",
     "integrations/src/review/mobile.ts",
     "apple/src/mobile/native.ts",
+    "import/src/device/mobile.ts",
   ],
   excludes: [
     "mobile/src/development.ts",
@@ -44,11 +45,13 @@ checkPhoneRelease({
     "mobile/src/development-drafts.ts",
     "subscriptions/src/mobile/purchases/local.tsx",
     "mobile/src/integrations/purchases/local.ts",
-    "mobile/src/integrations/first-run/local.ts",
     "mobile/src/integrations/notifications/local.ts",
     "integrations/src/review/local.ts",
+    "import/src/device/local.ts",
+    "import/src/mobile/dev-tools.tsx",
+    "mobile/src/features/import/fixtures.ts",
   ],
 });
 console.log(
-  "Verified the iOS and Android release bundles include PostHog, RevenueCat, the phone's speech recognizer, photo picker, file sharing, first-run memory, notifications and the store's review prompt, and the server client, and exclude the local adapters and the server's domain code, and that the preview and production profiles and launch colours are right, and that the native fingerprint covers no app code, contracts, wording or version number, and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.",
+  "Verified the iOS and Android release bundles include PostHog, RevenueCat, the phone's speech recognizer, photo picker, file sharing, first-run memory, notifications, the store's review prompt and the old-app reader, and the server client, and exclude the local adapters and the server's domain code, and that the preview and production profiles and launch colours are right, and that the native fingerprint covers no app code, contracts, wording or version number, and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.",
 );

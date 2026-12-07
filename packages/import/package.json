@@ -1,0 +1,57 @@
+{
+  "name": "@quintal/import",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "exports": {
+    "./client": "./src/client/index.ts",
+    "./contracts": "./src/contracts/index.ts",
+    "./device": "./src/device/old-app-data.ts",
+    "./device/local": "./src/device/local.ts",
+    "./device/mobile": "./src/device/mobile.ts",
+    "./device/testing": "./src/device/testing.ts",
+    "./mobile": "./src/mobile/index.ts",
+    "./mobile/dev-tools": "./src/mobile/dev-tools.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc && tsc -p tsconfig.mobile.json",
+    "test": "vitest run && vitest run -c vitest.browser.config.ts"
+  },
+  "dependencies": {
+    "@quintal/ui": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@quintal/mobile-testing": "workspace:*",
+    "@rolldown/plugin-babel": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "expo": "catalog:",
+    "expo-file-system": "catalog:",
+    "expo-router": "catalog:",
+    "expo-sqlite": "catalog:",
+    "playwright": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "expo-file-system": "catalog:",
+    "expo-router": "catalog:",
+    "expo-sqlite": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "expo-file-system": {
+      "optional": true
+    },
+    "expo-sqlite": {
+      "optional": true
+    }
+  }
+}

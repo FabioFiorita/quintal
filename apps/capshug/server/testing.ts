@@ -1,6 +1,9 @@
+import type { AppVersionFile } from "@quintal/api/contracts";
+import { createLocalServerErrorReporting } from "@quintal/integrations/server/local";
 import { limits } from "@capshug/contracts";
 import { aiUsageStore, createLocalAiModel, type AiContext } from "@quintal/ai/server";
 import { accountStore, type AccountEmail } from "@quintal/auth/server";
+import type { Email } from "@quintal/email";
 import { testDatabase, testRateLimits } from "@quintal/api/testing";
 import { testAccountEmails } from "@quintal/auth/testing";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
@@ -13,7 +16,7 @@ import { importStore } from "./src/features/imports/store.ts";
 import { reminderStore } from "./src/features/reminders/store.ts";
 import { createLocalCatalog } from "./src/integrations/catalog/local.pure.ts";
 import { createLocalPush } from "./src/integrations/push/local.ts";
-import { runScheduledJobs } from "./src/jobs.ts";
+import { runScheduledJobs, type JobDependencies } from "./src/jobs.ts";
 import type { MedicinesDependencies } from "./src/features/medicines/routes/shared.ts";
 import { medicineStore } from "./src/features/medicines/store.ts";
 
@@ -80,6 +83,7 @@ export function recordStatements(db: D1Database) {
 export async function createTestApp(
   overrides: Partial<Pick<MedicinesDependencies, "now">> & {
     onAccountEmail?: (message: AccountEmail) => void;
+    appVersion?: AppVersionFile;
   } = {},
 ) {
   const database = await testDatabase<D1Database>(import.meta.url);
@@ -87,12 +91,13 @@ export async function createTestApp(
   try {
     const emails = testAccountEmails(overrides.onAccountEmail);
     const rateLimits = testRateLimits();
-    const app = createApp();
+    const app = createApp({ appVersion: overrides.appVersion });
     const store = createLocalRevenueCat();
     store.subscribeEveryone = true;
     const medicines = medicineStore(db);
     const doses = doseStore(db);
     const push = createLocalPush();
+    const trialEmails: Email[] = [];
     const catalog = createLocalCatalog();
     const auth = capshugAuth({
       database: accountStore(db),
@@ -109,6 +114,7 @@ export async function createTestApp(
       monthlyLimit: limits.aiDraftsPerMonth,
       now,
     };
+    const errors = createLocalServerErrorReporting(() => {});
     const dependencies = {
       auth,
       allowAuthAttempt: rateLimits.allowAuthAttempt,
@@ -125,9 +131,17 @@ export async function createTestApp(
       allowChange: rateLimits.allowChange,
       subscriptions: subscriptionStore(db),
       revenueCat: store.revenueCat,
+      reporting: errors.reporting,
     };
     return {
       app,
+      db,
+      errorReports: errors.read,
+      fetchWith: (
+        changes: Partial<typeof dependencies>,
+        input: RequestInfo | URL,
+        init?: RequestInit,
+      ) => app.request(input, init, { ...dependencies, ...changes }),
       store,
       push,
       catalog,
@@ -139,6 +153,7 @@ export async function createTestApp(
       imports: dependencies.imports,
       blocked: rateLimits.blocked,
       lastEmail: emails.last,
+      trialEmails,
       async rowsIn(
         table:
           | "user"
@@ -160,6 +175,9 @@ export async function createTestApp(
           | "legacy_imports",
       ) {
         return database.rowsIn(table);
+      },
+      async forgetSubscription(accountId: string) {
+        await db.prepare("DELETE FROM subscriptions WHERE account_id = ?").bind(accountId).run();
       },
       async people() {
         const { results } = await db
@@ -195,8 +213,22 @@ export async function createTestApp(
           }>();
         return results.map((row) => ({ ...row, times: JSON.parse(row.times) as unknown }));
       },
-      async runJob(at = dependencies.now(), binding: D1Database = db) {
-        await runScheduledJobs({ db: binding, push: push.push, revenueCat: store.revenueCat }, at);
+      async runJob(
+        at = dependencies.now(),
+        binding: D1Database = db,
+        instead: Partial<Pick<JobDependencies, "push" | "reporting">> = {},
+      ) {
+        await runScheduledJobs(
+          {
+            db: binding,
+            push: push.push,
+            revenueCat: store.revenueCat,
+            sendEmail: async (email) => void trialEmails.push(email),
+            reporting: errors.reporting,
+            ...instead,
+          },
+          at,
+        );
       },
       async jobQueryPlans(at = dependencies.now()) {
         const recording = recordStatements(db);
@@ -246,6 +278,7 @@ export async function createTestApp(
       },
       async reset() {
         emails.clear();
+        trialEmails.length = 0;
         rateLimits.reset();
         ai.reset();
         push.reset();

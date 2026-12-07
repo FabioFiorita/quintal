@@ -1,5 +1,6 @@
 import { useBulkItems, useCreateItem, useNewId, useSmartAddItems } from "@tastik/client";
-import { itemKinds, smartAddSchema, type ItemKind, type ListKind } from "@tastik/contracts";
+import { itemKinds, limits, smartAddSchema, type ItemKind, type ListKind } from "@tastik/contracts";
+import { numbers } from "@tastik/i18n";
 import { useDictation } from "@quintal/integrations/speech/dictation";
 import { useState } from "react";
 import { View } from "react-native";
@@ -81,7 +82,12 @@ export function AddItem({
 
   function addSmartly() {
     const parsed = smartAddSchema.safeParse({ note: name });
-    if (!parsed.success) return;
+    if (!parsed.success) {
+      if (parsed.error.issues.some((issue) => issue.code === "too_big")) {
+        setProblem(t("smartAdd.tooLong", { number: numbers(locale)(limits.smartAddNoteLength) }));
+      }
+      return;
+    }
     dictation.cancel();
     setProblem(undefined);
     void afterConsent(() => sendToSmartAdd(parsed.data.note));
@@ -208,7 +214,13 @@ export function AddItem({
           onPress={submit}
         />
       </View>
-      {note === undefined ? null : <Text variant="error">{note}</Text>}
+      {note !== undefined ? (
+        <Text variant="error">{note}</Text>
+      ) : smartAdd.data?.cut ? (
+        <Text variant="quiet">
+          {t("smartAdd.cut", { number: numbers(locale)(limits.smartAddItems) })}
+        </Text>
+      ) : null}
     </View>
   );
 }

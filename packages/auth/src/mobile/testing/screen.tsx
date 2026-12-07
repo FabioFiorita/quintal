@@ -20,10 +20,14 @@ import {
   verifyTwoFactorMutationOptions,
 } from "../../client/index.ts";
 import { AccountScreen, type AccountScreenProps } from "../account.tsx";
+import { FormScreen } from "@quintal/ui/mobile";
 import {
   ForgotPasswordScreen,
+  SignInForm,
   SignInScreen,
   TwoStepCodeScreen,
+  type SignInMethod,
+  type SignInMode,
   type SignInScreenProps,
   type SocialSignIn,
 } from "../sign-in.tsx";
@@ -53,6 +57,8 @@ function ExampleSignIn({
   onStep,
   brand,
   social,
+  startIn,
+  onStart,
 }: {
   client: LocalClient;
   locale: ExampleLocale;
@@ -60,20 +66,28 @@ function ExampleSignIn({
   onStep: (step: SignedOutStep) => void;
   brand?: SignInScreenProps["brand"];
   social?: SocialProviders;
+  startIn?: SignInMode;
+  onStart: (method: SignInMethod) => void;
 }) {
   const socialSignIn = useMutation(signInWithIdTokenMutationOptions(client, scope));
-  return (
-    <SignInScreen
-      product={exampleProduct<AccountScreenKey>(locale)}
-      signIn={useMutation(signInMutationOptions(client, scope))}
-      signUp={useMutation(signUpMutationOptions(client, scope))}
-      onSignedIn={onSignedIn}
-      onForgotPassword={(email) => onStep({ screen: "forgot-password", email })}
-      onCodeNeeded={() => onStep({ screen: "two-step-code" })}
-      brand={brand}
-      social={social && { ...social, signIn: socialSignIn }}
-    />
-  );
+  const form = {
+    product: exampleProduct<AccountScreenKey>(locale),
+    signIn: useMutation(signInMutationOptions(client, scope)),
+    signUp: useMutation(signUpMutationOptions(client, scope)),
+    onSignedIn,
+    onForgotPassword: (email: string) => onStep({ screen: "forgot-password", email }),
+    onCodeNeeded: () => onStep({ screen: "two-step-code" }),
+    social: social && { ...social, signIn: socialSignIn },
+    onStart,
+  };
+  if (startIn) {
+    return (
+      <FormScreen>
+        <SignInForm {...form} startIn={startIn} />
+      </FormScreen>
+    );
+  }
+  return <SignInScreen {...form} brand={brand} />;
 }
 
 function ExampleForgotPassword({
@@ -196,12 +210,17 @@ export function useAccountTestScreen() {
   }
 
   async function showSignIn(
-    options: ShowOptions & { brand?: SignInScreenProps["brand"]; social?: SocialProviders } = {},
+    options: ShowOptions & {
+      brand?: SignInScreenProps["brand"];
+      social?: SocialProviders;
+      startIn?: SignInMode;
+    } = {},
   ) {
-    const { brand, social, ...rest } = options;
+    const { brand, social, startIn, ...rest } = options;
     const { client, locale, show } = await start(rest, true);
     const signedIn: string[] = [];
     const steps: SignedOutStep[] = [];
+    const started: SignInMethod[] = [];
     show(
       <ExampleSignIn
         client={client}
@@ -210,6 +229,8 @@ export function useAccountTestScreen() {
         onStep={(step) => steps.push(step)}
         brand={brand}
         social={social}
+        startIn={startIn}
+        onStart={(method) => started.push(method)}
       />,
     );
     const showNextStep = () => {
@@ -226,7 +247,7 @@ export function useAccountTestScreen() {
         );
       }
     };
-    return { client, signedIn, steps, showNextStep };
+    return { client, signedIn, steps, started, showNextStep };
   }
 
   async function showForgotPassword(options: ShowOptions & { email?: string } = {}) {

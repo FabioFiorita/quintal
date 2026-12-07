@@ -11,6 +11,8 @@ export interface RevenueCatSetup {
     trialing?: boolean,
     plan?: PlanPeriod,
   ) => void;
+  stopRenewing: (accountId: string) => void;
+  end: (accountId: string) => void;
   breakDown: () => void;
 }
 
@@ -91,6 +93,28 @@ export function testRevenueCat(name: string, setup: () => RevenueCatSetup) {
       expect(await inFreeTrial(revenueCat, "trying")).toBe(true);
       expect(await inFreeTrial(revenueCat, "paying")).toBe(false);
       expect(await inFreeTrial(revenueCat, "never-seen")).toBe(false);
+    });
+
+    test("a free trial says when it ends, and stops renewing when it's cancelled", async () => {
+      const { revenueCat, subscribe, stopRenewing } = setup();
+      subscribe("trying", nextYear, "app_store", true);
+      expect(await revenueCat.subscriptions("trying")).toMatchObject([
+        { trialing: true, renews: true, givesAccess: true, periodEndsAt: nextYear },
+      ]);
+      stopRenewing("trying");
+      expect(await revenueCat.subscriptions("trying")).toMatchObject([
+        { trialing: true, renews: false, givesAccess: true, periodEndsAt: nextYear },
+      ]);
+    });
+
+    test("a subscription that ended gives no access and is no longer a trial", async () => {
+      const { revenueCat, subscribe, end } = setup();
+      subscribe("gone", nextYear, "web", true);
+      end("gone");
+      expect(await revenueCat.subscriptions("gone")).toMatchObject([
+        { trialing: false, renews: false, givesAccess: false },
+      ]);
+      expect(await revenueCat.entitlement("gone")).toEqual({ active: false, expiresAt: null });
     });
 
     test("SET-1: says whether the plan is yearly or monthly, on the App Store and on the web", async () => {

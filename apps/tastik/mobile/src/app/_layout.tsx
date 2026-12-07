@@ -4,9 +4,11 @@ import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import {
   createTastikQueryClient,
   keepOffline,
+  sessionQueryOptions,
   TastikClientProvider,
   useSession,
 } from "@tastik/client";
+import { forgetJourneyOnSignOut } from "@quintal/onboarding/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import { Suspense, use, type ReactNode } from "react";
@@ -18,10 +20,12 @@ import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
+import { UpdateRequiredScreen } from "../features/update-required/screen.tsx";
 import { startClient } from "../server.ts";
 import { fontFamily } from "../ui/font.ts";
 import {
   AppRoot,
+  KeepFirstScreenUnder,
   ErrorState,
   LanguageProvider,
   Loading,
@@ -30,18 +34,23 @@ import {
   useLanguage,
   useSheets,
   useStackOptions,
+  useWideScreen,
 } from "../ui/index.ts";
 
 export const unstable_settings = { initialRouteName: "index" };
+
+const sheetsOverFirstScreen = ["/account"] as const;
 
 const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
 const integrations = startIntegrations(locale);
 reportUncaughtErrors(integrations.reporting);
 refetchWhenAppReturns();
 followNetwork();
-const { client, keepsData } = startClient();
+const { client, keepsData, versionGate } = startClient();
 
 const queryClient = createTastikQueryClient(client);
+forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);
+forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.starterList);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 
 function Navigator() {
@@ -52,6 +61,7 @@ function Navigator() {
   const signedIn = session.data != null;
   const verified = session.data?.account.emailVerified === true;
   const screenOptions = useStackOptions({ headingFont: fontFamily });
+  const wide = useWideScreen();
   const { screenLayout, sheet } = useSheets({ closeLabel: t("app.close") });
   if (session.isPending) return <Loading label={t("app.title")} />;
   if (session.isError) {
@@ -65,12 +75,13 @@ function Navigator() {
   }
   return (
     <EntryGate signedIn={signedIn} verified={verified}>
-      {({ confirmsEmail, ready, reads, welcomes, firstScreen }) => (
+      {({ signsIn, confirmsEmail, ready, reads, welcomes, firstScreen }) => (
         <>
           <OpenPaywallOnRefusal />
+          <KeepFirstScreenUnder sheets={sheetsOverFirstScreen} firstScreen={firstScreen} />
           <AskForReview />
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
-            <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
+            <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
               <Stack.Screen
                 name="sign-in"
                 options={{ title: t("signIn.title") }}
@@ -111,7 +122,11 @@ function Navigator() {
               />
               <Stack.Screen
                 name="lists/[listId]/index"
-                options={{ title: "", headerLargeTitle: false }}
+                options={{
+                  title: "",
+                  headerLargeTitle: false,
+                  animation: wide ? "fade" : "default",
+                }}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "list", locale }) }}
               />
               <Stack.Screen
@@ -157,6 +172,11 @@ function Navigator() {
                 listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
               />
               <Stack.Screen
+                name="import"
+                options={{ title: "", headerLargeTitle: false, gestureEnabled: false }}
+                listeners={{ focus: () => analytics.screenViewed({ screen: "import", locale }) }}
+              />
+              <Stack.Screen
                 name="account"
                 options={{ ...sheet(t("account.title")), headerShown: false }}
               />
@@ -193,6 +213,7 @@ export default function RootLayout() {
       <Suspense fallback={<Starting />}>
         <Navigator />
       </Suspense>
+      <UpdateRequiredScreen gate={versionGate} />
     </Providers>
   );
 }

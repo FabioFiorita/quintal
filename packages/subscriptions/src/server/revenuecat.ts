@@ -27,6 +27,7 @@ const customerSubscriptions = z.object({
       status: z.string(),
       management_url: z.string().nullable().optional(),
       product_id: z.string().nullable().optional(),
+      current_period_ends_at: z.number().nullable().optional(),
     }),
   ),
 });
@@ -109,6 +110,10 @@ export function createRevenueCat(
         trialing: item.status === "trialing",
         managementUrl: item.management_url ?? null,
         productId: item.product_id ?? null,
+        periodEndsAt:
+          item.current_period_ends_at == null
+            ? null
+            : new Date(item.current_period_ends_at).toISOString(),
       }));
     },
     async plan(productId) {

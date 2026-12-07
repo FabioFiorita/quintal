@@ -10,9 +10,22 @@ export {
   type ForgotPasswordScreenProps,
   type ResetPasswordScreenProps,
 } from "./password-reset.tsx";
-export { SignInScreen, type SignInScreenProps } from "./sign-in.tsx";
-export { SignUpScreen, type SignUpScreenProps } from "./sign-up.tsx";
-export type { SocialSignIn } from "./social.tsx";
+export {
+  SignInForm,
+  SignInScreen,
+  TwoStepCodeForm,
+  type SignInFormProps,
+  type SignInScreenProps,
+  type TwoStepCodeFormProps,
+} from "./sign-in.tsx";
+export {
+  SignUpForm,
+  SignUpScreen,
+  type SignInMethod,
+  type SignUpFormProps,
+  type SignUpScreenProps,
+} from "./sign-up.tsx";
+export type { BrowserSignIn, BrowserSignInOutcome, SocialSignIn } from "./social.tsx";
 export type { SessionCheck } from "../client/verify-email.ts";
 export { VerifyEmailScreen, type VerifyEmailScreenProps } from "./verify-email.tsx";
 export type {

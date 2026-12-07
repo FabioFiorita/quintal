@@ -15,6 +15,10 @@ export function Circle(props: SVGProps<SVGCircleElement>) {
   return <circle {...props} />;
 }
 
+export function Line(props: SVGProps<SVGLineElement>) {
+  return <line {...props} />;
+}
+
 export function Path(props: SVGProps<SVGPathElement>) {
   return <path {...props} />;
 }

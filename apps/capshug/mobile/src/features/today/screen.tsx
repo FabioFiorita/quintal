@@ -5,7 +5,7 @@ import {
   useIsOffline,
   useMedicines,
 } from "@capshug/client";
-import type { Dose, Medicine, Today } from "@capshug/contracts";
+import { doseVerb, type Dose, type Medicine, type Today } from "@capshug/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -18,6 +18,7 @@ import {
   Icon,
   IconButton,
   Loading,
+  readableWidth,
   Text,
   useClock,
   useLanguage,
@@ -32,6 +33,7 @@ import { RemindersBlocked } from "../reminders/blocked.tsx";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
 import { useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
+import { useFollowPhoneTimeZone } from "./follow-time-zone.ts";
 import { DoseLine, Section } from "./dose-line.tsx";
 import { wallTimeOf } from "./clock-time.ts";
 import {
@@ -91,6 +93,7 @@ function TodayContent() {
   const { t } = useLanguage();
   const today = useToday();
   const day = useDayAsItChanges(today);
+  useFollowPhoneTimeZone(day.data, day.dataUpdatedAt);
   const medicines = useMedicines();
   const offline = useIsOffline();
 
@@ -172,17 +175,29 @@ function TodayList({
     <>
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerClassName="gap-3 px-4 pt-3 pb-28"
+        contentContainerClassName={`${readableWidth} gap-3 px-4 pt-3 pb-28`}
         contentInsetAdjustmentBehavior="automatic"
         onScrollBeginDrag={actions.dismissUndo}
       >
-        {lapsed ? <SubscriptionEnded /> : null}
+        {lapsed ? (
+          <SubscriptionEnded
+            today={day.date}
+            stopsOn={day.remindersStopOn}
+            neverSubscribed={day.remindersStopReason === "never_subscribed"}
+          />
+        ) : null}
         <RemindersBlocked medicines={medicines} />
         {nothingToday ? (
           whenNeeded.length > 0 ? (
-            <Text variant="quiet">{t("today.nothingToday")}</Text>
+            <Text variant="quiet">
+              {t("today.nothingToday", { context: doseVerb(...medicines.map(({ form }) => form)) })}
+            </Text>
           ) : hasMedicines ? (
-            <EmptyState title={t("today.nothingToday")} />
+            <EmptyState
+              title={t("today.nothingToday", {
+                context: doseVerb(...medicines.map(({ form }) => form)),
+              })}
+            />
           ) : (
             <EmptyState title={t("medicines.empty")}>
               <View className="mt-2 self-stretch">
@@ -199,7 +214,11 @@ function TodayList({
           <Text variant="quiet">{t("today.allDone")}</Text>
         ) : null}
         {dueNow.length > 0 ? (
-          <Section title={t("today.dueNow")}>
+          <Section
+            title={t("today.dueNow", {
+              context: doseVerb(...dueNow.map(({ medicine }) => medicine.form)),
+            })}
+          >
             {dueNow.map((row) => {
               const time = dueTime(clock, row.dose);
               const late = isLateBy(row.dose, now);
@@ -237,7 +256,9 @@ function TodayList({
                 <View className="flex-1">
                   <Button
                     kind="secondary"
-                    label={t("today.tookAll")}
+                    label={t("today.tookAll", {
+                      context: doseVerb(...dueNow.map(({ medicine }) => medicine.form)),
+                    })}
                     onPress={() => actions.takeAll(dueNow)}
                   />
                 </View>
@@ -246,7 +267,11 @@ function TodayList({
           </Section>
         ) : null}
         {missed.length > 0 ? (
-          <Section title={t("today.missed")}>
+          <Section
+            title={t("today.missed", {
+              context: doseVerb(...missed.map(({ medicine }) => medicine.form)),
+            })}
+          >
             {missed.map((row) => (
               <DoseLine
                 key={row.dose.id}
@@ -262,8 +287,11 @@ function TodayList({
                 <Button
                   kind="secondary"
                   size="compact"
-                  label={t("today.tookIt")}
-                  accessibilityLabel={t("today.tookItNamed", { name: row.medicine.name })}
+                  label={t("today.tookIt", { context: doseVerb(row.medicine.form) })}
+                  accessibilityLabel={t("today.tookItNamed", {
+                    name: row.medicine.name,
+                    context: doseVerb(row.medicine.form),
+                  })}
                   onPress={() => actions.tookIt(row)}
                 />
               </DoseLine>
@@ -289,7 +317,7 @@ function TodayList({
                 locale,
                 row.dose,
                 row.medicine,
-                doneText(t, clock, row.dose),
+                doneText(t, clock, row.dose, row.medicine),
               );
               const willSync = waiting.has(row.dose.id);
               const date = row.dose.localDue.slice(0, 10);
@@ -332,13 +360,38 @@ function TodayList({
   );
 }
 
-function SubscriptionEnded() {
-  const { t } = useLanguage();
+function SubscriptionEnded({
+  today,
+  stopsOn,
+  neverSubscribed,
+}: {
+  today: string;
+  stopsOn: string | null;
+  neverSubscribed: boolean;
+}) {
+  const { t, locale } = useLanguage();
+  const date =
+    stopsOn === null
+      ? ""
+      : new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" }).format(
+          Date.parse(`${stopsOn}T00:00:00Z`),
+        );
+  const stopped = stopsOn !== null && stopsOn < today;
+  const body =
+    stopsOn === null
+      ? t("paywall.endedChanges")
+      : neverSubscribed
+        ? stopped
+          ? t("paywall.noPlanStopped")
+          : t("paywall.noPlanBody", { date })
+        : stopped
+          ? t("paywall.endedStopped")
+          : t("paywall.endedBody", { date });
   return (
     <View className="gap-3 rounded-2xl border border-border bg-card px-4 py-3">
       <View className="gap-1">
-        <Text variant="label">{t("paywall.ended")}</Text>
-        <Text variant="quiet">{t("paywall.endedBody")}</Text>
+        <Text variant="label">{t(neverSubscribed ? "paywall.noPlan" : "paywall.ended")}</Text>
+        <Text variant="quiet">{body}</Text>
       </View>
       <Button label={t("paywall.subscribe")} onPress={openPaywall} />
     </View>
@@ -355,8 +408,11 @@ function WhenNeeded({ medicines }: { medicines: readonly Medicine[] }) {
           <Button
             kind="secondary"
             size="compact"
-            label={t("today.take")}
-            accessibilityLabel={t("today.takeNamed", { name: medicine.name })}
+            label={t("today.take", { context: doseVerb(medicine.form) })}
+            accessibilityLabel={t("today.takeNamed", {
+              name: medicine.name,
+              context: doseVerb(medicine.form),
+            })}
             onPress={() => take(medicine)}
           />
         </DoseLine>
@@ -386,8 +442,11 @@ function OpenDoseButtons({
       <Button
         kind={take}
         size="compact"
-        label={t("today.take")}
-        accessibilityLabel={t("today.takeNamed", { name: row.medicine.name })}
+        label={t("today.take", { context: doseVerb(row.medicine.form) })}
+        accessibilityLabel={t("today.takeNamed", {
+          name: row.medicine.name,
+          context: doseVerb(row.medicine.form),
+        })}
         onPress={() => actions.take(row)}
       />
     </>

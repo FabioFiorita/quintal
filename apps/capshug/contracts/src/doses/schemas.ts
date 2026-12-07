@@ -82,6 +82,9 @@ export const doseGroupSchema = z.object({
   doses: z.array(doseSchema).min(1),
 });
 
+export const remindersStopReasons = ["plan_ended", "never_subscribed"] as const;
+export type RemindersStopReason = (typeof remindersStopReasons)[number];
+
 export const todaySchema = z.object({
   date: localDate,
   timeZone: z
@@ -101,6 +104,17 @@ export const todaySchema = z.object({
     .int()
     .min(0)
     .describe("How many doses are still to take, the count of every group's doses."),
+  remindersStopOn: localDate
+    .nullable()
+    .describe(
+      "Without a subscription, the local date dose reminders stop: 30 days after the plan ended, or after the account was created when it never had one. Null while subscribed.",
+    ),
+  remindersStopReason: z
+    .enum(remindersStopReasons)
+    .nullable()
+    .describe(
+      "Why reminders stop on remindersStopOn: plan_ended when the account had a plan that ended, never_subscribed when it never had one. Null while subscribed.",
+    ),
 });
 
 const doseVersions = z

@@ -12,7 +12,8 @@
     "./mobile/dev-tools": "./src/mobile/dev-tools.tsx",
     "./mobile/purchases/local": "./src/mobile/purchases/local.tsx",
     "./mobile/purchases/revenuecat": "./src/mobile/purchases/revenuecat.ts",
-    "./mobile/purchases/testing": "./src/mobile/purchases/testing.ts"
+    "./mobile/purchases/testing": "./src/mobile/purchases/testing.ts",
+    "./server/testing": "./src/server/trial-reminders.testing.ts"
   },
   "scripts": {
     "typecheck": "tsc && tsc -p tsconfig.mobile.json",
@@ -22,6 +23,7 @@
     "@hono/zod-openapi": "catalog:",
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
+    "@quintal/email": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "drizzle-orm": "catalog:",

@@ -21,7 +21,13 @@ export const privacyPolicy: LegalDocument = {
     { title: "privacy.who.title", paragraphs: ["privacy.who.1"] },
     {
       title: "privacy.server.title",
-      paragraphs: ["privacy.server.1", "privacy.server.2", "privacy.server.3", "privacy.server.4"],
+      paragraphs: [
+        "privacy.server.1",
+        "privacy.server.2",
+        "privacy.server.3",
+        "privacy.server.4",
+        "privacy.server.5",
+      ],
     },
     { title: "privacy.reminders.title", paragraphs: ["privacy.reminders.1"] },
     {

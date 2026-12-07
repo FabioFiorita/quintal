@@ -58,17 +58,8 @@ export const allowedCopies: readonly { path: string; reason: string }[] = [
     reason: "Checks each product's own account email wording, sender and colour.",
   },
   {
-    path: "site/astro.config.ts",
-    reason: "The product's own site configuration: its address and its local analytics module.",
-  },
-  {
     path: "site/src/integrations/analytics/events.ts",
     reason: "Declares the events the product's site sends.",
-  },
-  {
-    path: "site/src/integrations/startup.ts",
-    reason:
-      "Picks the site's local or PostHog integrations from the product's own build variable and window name. The adapters, error listeners and build check live in @quintal/integrations/web; a shared site start-up is an open question for the owner.",
   },
 ];
 

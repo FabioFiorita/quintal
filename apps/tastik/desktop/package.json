@@ -7,17 +7,23 @@
     "build": "node scripts/build.ts",
     "package": "VITE_REVENUECAT_KEY=test_XBakuIvlETSdgBuLJmKPMcWLUkQ node scripts/package.ts",
     "package:production": "VITE_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS VITE_REVENUECAT_KEY=rcb_uTYNvzqOybPSuJjIzyEItwiLMKsZ node scripts/package.ts --server production",
-    "typecheck": "tsc",
+    "typecheck": "pnpm --filter @tastik/server prepare:types && tsc && tsc -p tsconfig.server.json",
     "test": "vitest run"
   },
   "devDependencies": {
+    "@quintal/auth": "workspace:*",
     "@tastik/contracts": "workspace:*",
+    "@tastik/server": "workspace:*",
     "@tastik/web": "workspace:*",
     "@types/node": "catalog:",
+    "@types/semver": "catalog:",
     "electron": "catalog:",
     "electron-builder": "catalog:",
+    "electron-updater": "catalog:",
     "playwright": "catalog:",
+    "semver": "catalog:",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   }
 }

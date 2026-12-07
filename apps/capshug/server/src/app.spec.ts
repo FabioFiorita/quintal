@@ -1,12 +1,15 @@
+import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
+import { appVersionHeader } from "@quintal/api/contracts";
 import { workerEnvironments } from "@quintal/api/testing";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { appleAppSiteAssociationPath } from "@quintal/auth/server";
 import { afterAll, expect, test } from "vitest";
 import { webCredentialHosts } from "@capshug/contracts";
-import { createTestApp } from "../testing.ts";
+import { createTestApp, testOrigin } from "../testing.ts";
 import { openApiDocument } from "./app.ts";
+import { medicineStore } from "./features/medicines/store.ts";
 
 const server = await createTestApp();
 afterAll(() => server.dispose());
@@ -14,7 +17,11 @@ afterAll(() => server.dispose());
 test("the server answers its health check under /api", async () => {
   const response = await server.fetch("/api/health");
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ status: "ok" });
+  expect(await response.json()).toEqual({
+    status: "ok",
+    version: appVersion.version,
+    commit: "local",
+  });
 });
 
 test("paths outside /api are not the server's", async () => {
@@ -25,6 +32,40 @@ test("paths outside /api are not the server's", async () => {
 test("the committed OpenAPI document matches the routes", async () => {
   const committed = await readFile(new URL("../openapi.json", import.meta.url), "utf8");
   expect(JSON.parse(committed), "Run pnpm openapi:generate").toEqual(openApiDocument());
+});
+
+test("asks a build older than the minimum to update before it signs in, and still lets it sign out or delete the account", async () => {
+  const raised = await createTestApp({ appVersion: { version: "6.1.0", minimum: "6.1.0" } });
+  try {
+    const old = { [appVersionHeader]: "6.0.0" };
+    for (const [method, path] of [
+      ["GET", "/api/auth/get-session"],
+      ["POST", "/api/auth/sign-in/email"],
+      ["GET", "/api/medicines"],
+    ] as const) {
+      const response = await raised.fetch(path, { method, headers: old });
+      expect(response.status, path).toBe(426);
+      expect(await response.json()).toEqual({ error: "app_update_required" });
+    }
+    for (const path of [
+      "/api/auth/sign-out",
+      "/api/auth/revoke-sessions",
+      "/api/auth/delete-user",
+    ]) {
+      const response = await raised.fetch(path, {
+        method: "POST",
+        headers: { ...old, "content-type": "application/json" },
+        body: "{}",
+      });
+      expect(response.status, path).not.toBe(426);
+    }
+    expect(
+      (await raised.fetch("/api/auth/get-session", { headers: { [appVersionHeader]: "6.1.0" } }))
+        .status,
+    ).toBe(200);
+  } finally {
+    await raised.dispose();
+  }
 });
 
 test("names the sign-in headers for CORS but opens the API to no other site", async () => {
@@ -88,4 +129,48 @@ test("every environment names the public Apple and Google sign-in IDs, so social
   expect(environments.map(({ env, vars }) => ({ env, vars }))).toEqual(
     environments.map(({ env }) => ({ env, vars: expect.objectContaining(apple) })),
   );
+});
+
+test("a request that fails unexpectedly is reported with its route pattern, not its address or account", async () => {
+  const signUp = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
+    method: "POST",
+    headers: { "content-type": "application/json", [tokenSessionHeader]: "true" },
+    body: JSON.stringify({ email: "ana@example.com", password: "correct horse battery", name: "" }),
+  });
+  const token = signUp.headers.get("set-auth-token") ?? "";
+  const medicineId = crypto.randomUUID();
+  const broken = new Proxy(medicineStore(server.db), {
+    get: () => () => Promise.reject(new Error("D1_ERROR: database is locked")),
+  });
+  const before = server.errorReports().length;
+
+  await expect(
+    Promise.resolve(
+      server.fetchWith(
+        { medicines: broken },
+        `${testOrigin}/api/medicines/${medicineId}/activity`,
+        {
+          headers: { authorization: `Bearer ${token}` },
+        },
+      ),
+    ),
+  ).rejects.toThrow("database is locked");
+  expect(server.errorReports().slice(before)).toEqual([
+    {
+      type: "Error",
+      causes: [],
+      where: "request",
+      task: "GET /api/medicines/:medicineId/activity",
+    },
+  ]);
+});
+
+test("production sends server errors to PostHog; development and local runs keep them in the log", () => {
+  const keys = Object.fromEntries(
+    workerEnvironments(new URL("../wrangler.jsonc", import.meta.url).href).map(({ env, vars }) => [
+      env,
+      vars["POSTHOG_KEY"],
+    ]),
+  );
+  expect(keys).toEqual({ development: undefined, production: expect.stringMatching(/^phc_/) });
 });

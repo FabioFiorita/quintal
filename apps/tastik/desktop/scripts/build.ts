@@ -3,6 +3,7 @@ import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promi
 import { join, resolve } from "node:path";
 import { parseArgs, promisify } from "node:util";
 import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
+import { build } from "vite";
 
 const exec = promisify(execFile);
 export const desktopDirectory = resolve(import.meta.dirname, "..");
@@ -17,10 +18,51 @@ export const servers = {
   production: "https://tastik.fabiofiorita.com",
 } as const;
 
-export type DesktopServer = keyof typeof servers | "local";
+export type DesktopServer = keyof typeof servers | "local" | `http://127.0.0.1:${number}`;
 
-export async function buildDesktop(directory: string, server: DesktopServer) {
-  const origin = server === "local" ? null : servers[server];
+function serverOrigin(server: DesktopServer) {
+  if (server === "local") return null;
+  if (server === "development" || server === "production") return servers[server];
+  if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(server)) {
+    throw new Error(
+      `A desktop build talks to a named server or one on this machine, not ${server}.`,
+    );
+  }
+  return server;
+}
+
+async function bundleMain(directory: string) {
+  await build({
+    configFile: false,
+    root: desktopDirectory,
+    logLevel: "warn",
+    build: {
+      ssr: join(desktopDirectory, "src/main.mjs"),
+      outDir: directory,
+      emptyOutDir: false,
+      minify: false,
+      copyPublicDir: false,
+      rolldownOptions: {
+        external: ["electron", "./settings.mjs"],
+        output: { format: "es", entryFileNames: "main.mjs" },
+      },
+    },
+    ssr: { noExternal: true, target: "node" },
+  });
+}
+
+export interface ReleaseFeed {
+  readonly list: string;
+  readonly platforms: readonly NodeJS.Platform[];
+}
+
+export async function buildDesktop(
+  directory: string,
+  server: DesktopServer,
+  { releases = null }: { releases?: ReleaseFeed | null } = {},
+) {
+  const origin = serverOrigin(server);
+  const integrations = server === "production" ? "" : server === "development" ? server : "local";
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
   await exec(
@@ -32,24 +74,16 @@ export async function buildDesktop(directory: string, server: DesktopServer) {
         ...process.env,
         NODE_ENV: "production",
         TASTIK_WEB_BASE: "/",
-        VITE_TASTIK_INTEGRATIONS: server === "production" ? "" : server,
+        VITE_TASTIK_INTEGRATIONS: integrations,
         VITE_TASTIK_API: origin ?? "local",
       },
     },
   );
-  for (const file of [
-    "main.mjs",
-    "files.mjs",
-    "links.mjs",
-    "session.mjs",
-    "title-bar.mjs",
-    "preload.cjs",
-  ]) {
-    await copyFile(join(desktopDirectory, "src", file), join(directory, file));
-  }
+  await bundleMain(directory);
+  await copyFile(join(desktopDirectory, "src/preload.cjs"), join(directory, "preload.cjs"));
   await writeFile(
-    join(directory, "server.mjs"),
-    `export const server = ${JSON.stringify(origin)};\n`,
+    join(directory, "settings.mjs"),
+    `export const server = ${JSON.stringify(origin)};\nexport const releases = ${JSON.stringify(releases)};\n`,
   );
   await writeFile(
     join(directory, "package.json"),

@@ -154,7 +154,10 @@ describe.each([1280, 320])("connecting an assistant at %i pixels", (width) => {
   test("works without a subscription on a new device, saying the assistant can only read for now", async () => {
     const client = open((local) => consentAddress(local, { scope: "read write" }), {
       subscribed: false,
-      firstRunOnThisDevice: true,
+      onboardingLeftAt: {
+        step: "save_list",
+        answers: { lists_most: ["groceries"], shares_with: ["just_me"] },
+      },
     });
     await expect.element(heading()).toHaveTextContent("Connect Tastik");
     await expect

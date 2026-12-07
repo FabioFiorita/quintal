@@ -27,6 +27,7 @@ export function tastikDevTools(
         forgetOnboarding: () => onboarding.forget(),
         deleteEverything: async () => {
           for (const { id } of await local.listLists()) await local.deleteList(id);
+          local.forgetStarterList();
         },
       };
     },

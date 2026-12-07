@@ -13,6 +13,7 @@ catalog:
   "@fontsource-variable/figtree": 5.3.0
   "@fontsource-variable/outfit": 5.3.0
   "@hono/zod-openapi": 1.6.3
+  "@octokit/request": 10.0.16
   "@revenuecat/purchases-js": 1.79.0
   "@rolldown/plugin-babel": 0.3.2
   "@shadcn/lint": 0.2.0
@@ -43,6 +44,7 @@ catalog:
   drizzle-orm: 0.45.4
   electron: 45.5.0
   electron-builder: 26.18.0
+  electron-updater: 6.8.12
   expo: 58.1.0
   expo-apple-authentication: 58.0.3
   expo-constants: 58.0.16
@@ -65,6 +67,7 @@ catalog:
   expo-sharing: 58.0.24
   expo-speech-recognition: 58.1.2
   expo-splash-screen: 58.0.15
+  expo-sqlite: 58.0.18
   expo-status-bar: 58.0.5
   expo-store-review: 58.0.3
   expo-symbols: 58.0.5
@@ -96,6 +99,7 @@ catalog:
   oxlint: 1.95.0
   oxlint-tsgolint: 7.0.2009
   posthog-js: 1.455.4
+  posthog-node: 6.7.0
   qrcode: 1.5.4
   "@types/qrcode": 1.5.6
   posthog-react-native: 4.87.3
@@ -129,3 +133,10 @@ allowBuilds:
   electron-winstaller: false # Its postinstall only stages Squirrel.Windows installer tools, which no app builds.
   "@google/genai": false # Its preinstall only echoes "no-op".
   protobufjs: false # Its postinstall only warns about version ranges in the parent package.
+
+patchedDependencies:
+  # On Android, gesture-handler 3 attaches the list's drag to the scroll view inside the pull-to-refresh
+  # wrapper, so with a refreshControl an item lifts but never follows the finger. The patch puts the drag
+  # outside the wrapper, as gesture-handler 2 did. Upstream: omahili/react-native-reorderable-list#78.
+  # Drop it once a release fixes that issue.
+  react-native-reorderable-list@0.18.3: patches/react-native-reorderable-list@0.18.3.patch

@@ -18,6 +18,11 @@ import {
   type AppleSignInOptions,
 } from "./apple.ts";
 import { localeFrom, type AccountEmailLocale, type SendAccountEmail } from "./email.ts";
+import {
+  desktopSignIn,
+  type DesktopSignInOptions,
+  type StartSocialSignIn,
+} from "./desktop-sign-in.ts";
 import { emailConfirmedLanding, type EmailConfirmedPage } from "./email-confirmed.ts";
 
 export type { AppleSignInOptions } from "./apple.ts";
@@ -43,6 +48,7 @@ export interface AuthOptions {
   emailConfirmedPage: EmailConfirmedPage;
   deleteAccountData: (accountId: string) => Promise<void>;
   socialSignIn?: SocialSignInOptions;
+  desktopSignIn?: DesktopSignInOptions;
 }
 
 const resetLinkLifetime = 60 * 60;
@@ -111,6 +117,17 @@ async function appleAuthorizationCode(request: Request) {
   return body.success ? body.data.authorizationCode : null;
 }
 
+function withoutSessionInAppAddress(response: Response) {
+  const location = URL.parse(response.headers.get("location") ?? "");
+  if (!location || /^https?:$/.test(location.protocol) || !location.searchParams.has("cookie")) {
+    return response;
+  }
+  location.searchParams.delete("cookie");
+  const answer = new Response(response.body, response);
+  answer.headers.set("location", location.href);
+  return answer;
+}
+
 export function createAuth({
   issuer,
   database,
@@ -121,6 +138,7 @@ export function createAuth({
   emailConfirmedPage,
   deleteAccountData,
   socialSignIn = {},
+  desktopSignIn: desktop,
 }: AuthOptions) {
   const locale = (request: Request | undefined) =>
     localeFrom(request?.headers.get("accept-language"));
@@ -163,6 +181,16 @@ export function createAuth({
       console.error("Apple still holds the sign-in of a deleted account", userId, error);
     }
   }
+
+  const startSocial: StartSocialSignIn = async (body, headers) => {
+    const { headers: answer, response } = await auth.api.signInSocial({
+      body: { ...body, disableRedirect: true },
+      headers,
+      returnHeaders: true,
+    });
+    if (!response.url) throw new Error(`${body.provider} gave no sign-in address.`);
+    return { url: response.url, cookies: answer.getSetCookie() };
+  };
 
   const auth = betterAuth({
     database,
@@ -224,12 +252,17 @@ export function createAuth({
         },
       },
     },
-    plugins: [expo(), bearer(), twoFactor({ issuer, backupCodeOptions: { amount: 10 } })],
+    plugins: [
+      expo(),
+      bearer(),
+      twoFactor({ issuer, backupCodeOptions: { amount: 10 } }),
+      ...(desktop ? [desktopSignIn(desktop, startSocial)] : []),
+    ],
   });
   return {
     handler: async (request: Request) => {
       const code = socialSignIn.apple ? await appleAuthorizationCode(request) : null;
-      const response = await auth.handler(request);
+      const response = withoutSessionInAppAddress(await auth.handler(request));
       if (code !== null && socialSignIn.apple && response.ok) {
         await keepAppleRefreshToken(socialSignIn.apple, response, code);
       }
