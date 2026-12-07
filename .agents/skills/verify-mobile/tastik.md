@@ -26,6 +26,24 @@ Development builds start subscribed with the sample lists in
   sign out: the app opens on the welcome, whose Get started leads through the questions
   to Save your list and then the paywall.
 
+## Lists from before the update
+
+The Developer section's **Old app data** rows stand in for what Tastik 4 left on the
+phone. Until a fixture is picked the app reads the phone itself, which on Android, and
+on an iPhone without Tastik 4, holds nothing.
+
+- **On this phone**: This phone, Tastik 4 lists (6 lists, 12 items, 3 tags and one
+  list someone shared), Untidy Tastik 4 lists (rows that need cleaning: 12 change to
+  fit), Skipped the move to Tastik 4 (lists wait on the phone; nothing is sent) and No
+  old app. Picking one forgets this phone's answer and restarts the app, which opens
+  the offer before anything else.
+- **Fail the next import**: the next Bring them in fails as if the connection dropped;
+  Try again sends it.
+- **Forget this phone's answer**: brings the offer back at once, so an account that
+  already brought its lists in shows that import instead.
+
+Not now leaves a row under From before the update in Account.
+
 ## Preview builds and updates
 
 The iPhone preview is an EAS build with internal distribution (`eas.json` profile
