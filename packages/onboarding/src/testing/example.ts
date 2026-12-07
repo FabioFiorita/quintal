@@ -8,6 +8,7 @@ export const exampleFlow = defineOnboarding({
     { kind: "promise", id: "promise" },
     { kind: "demo", id: "demo" },
     { kind: "question", id: "goal", choice: "one", options: ["groceries", "packing", "chores"] },
+    { kind: "tip", id: "goal_tip" },
     {
       kind: "question",
       id: "shared_with",
@@ -17,6 +18,7 @@ export const exampleFlow = defineOnboarding({
     },
     { kind: "progress", id: "building", milliseconds: 2000 },
     { kind: "reveal", id: "first_list" },
+    { kind: "account", id: "save_list" },
     { kind: "paywall", id: "paywall" },
   ],
 });
@@ -25,6 +27,8 @@ export type ExampleLocale = "en" | "pt-BR";
 
 export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlow>> = {
   en: {
+    start: "Get started",
+    signIn: { prompt: "Have an account?", link: "Sign in" },
     continue: "Continue",
     back: "Back",
     skip: "Skip",
@@ -43,6 +47,7 @@ export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlo
         title: "What's your first list for?",
         options: { groceries: "Groceries", packing: "Packing", chores: "Chores" },
       },
+      goal_tip: { title: "Good pick", lead: "Most people start with one list." },
       shared_with: {
         title: "Who shares it with you?",
         lead: "Pick up to two.",
@@ -53,9 +58,12 @@ export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlo
         lines: ["Picking the first items", "Sorting them"],
       },
       first_list: { title: "Your first list is ready" },
+      save_list: { title: "Save your list", lead: "Create your account to keep it." },
     },
   },
   "pt-BR": {
+    start: "Começar",
+    signIn: { prompt: "Já tem conta?", link: "Entrar" },
     continue: "Continuar",
     back: "Voltar",
     skip: "Pular",
@@ -74,6 +82,7 @@ export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlo
         title: "Para que é sua primeira lista?",
         options: { groceries: "Mercado", packing: "Mala", chores: "Tarefas" },
       },
+      goal_tip: { title: "Boa escolha", lead: "Quase todo mundo começa com uma lista." },
       shared_with: {
         title: "Quem divide com você?",
         lead: "Escolha até duas.",
@@ -84,6 +93,7 @@ export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlo
         lines: ["Escolhendo os primeiros itens", "Organizando"],
       },
       first_list: { title: "Sua primeira lista está pronta" },
+      save_list: { title: "Salve sua lista", lead: "Crie sua conta para guardá-la." },
     },
   },
 };

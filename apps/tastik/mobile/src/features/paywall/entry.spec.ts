@@ -23,10 +23,15 @@ const invitation = {
 describe("where the phone app opens", () => {
   test("an unconfirmed email opens on Check your email, before onboarding, the paywall or the lists", () => {
     for (const facts of [
-      { subscription: lapsed, lists: [], invitations: [], onboarded: false },
-      { subscription: lapsed, lists: [], invitations: [], onboarded: true },
-      { subscription: active, lists: packing, invitations: [], onboarded: true },
-      { subscription: undefined, lists: undefined, invitations: undefined, onboarded: undefined },
+      { subscription: lapsed, lists: [], invitations: [], reachedAccount: false },
+      { subscription: lapsed, lists: [], invitations: [], reachedAccount: true },
+      { subscription: active, lists: packing, invitations: [], reachedAccount: true },
+      {
+        subscription: undefined,
+        lists: undefined,
+        invitations: undefined,
+        reachedAccount: false,
+      },
     ]) {
       expect(entry({ signedIn: true, verified: false, ...facts })).toEqual({
         confirmsEmail: true,
@@ -38,7 +43,7 @@ describe("where the phone app opens", () => {
     }
   });
 
-  test("signed out, on sign in", () => {
+  test("ONB-1: signed out, on the welcome, the first step of the first run", () => {
     expect(
       entry({
         signedIn: false,
@@ -46,18 +51,18 @@ describe("where the phone app opens", () => {
         subscription: undefined,
         lists: undefined,
         invitations: undefined,
-        onboarded: undefined,
+        reachedAccount: false,
       }),
     ).toEqual({
       confirmsEmail: false,
       ready: false,
       reads: false,
-      welcomes: false,
-      firstScreen: "/sign-in",
+      welcomes: true,
+      firstScreen: "/welcome",
     });
   });
 
-  test("ONB-1: an account with no subscription and no lists sees onboarding once, then the paywall", () => {
+  test("ONB-1: an account with no subscription and no lists picks the first run up only where this device left it at the account step, else opens the paywall", () => {
     const first = {
       signedIn: true,
       verified: true,
@@ -65,14 +70,14 @@ describe("where the phone app opens", () => {
       lists: [],
       invitations: [],
     };
-    expect(entry({ ...first, onboarded: false })).toEqual({
+    expect(entry({ ...first, reachedAccount: true })).toEqual({
       confirmsEmail: false,
       ready: true,
       reads: false,
       welcomes: true,
       firstScreen: "/welcome",
     });
-    expect(entry({ ...first, onboarded: true })).toEqual({
+    expect(entry({ ...first, reachedAccount: false })).toEqual({
       confirmsEmail: false,
       ready: true,
       reads: false,
@@ -89,7 +94,7 @@ describe("where the phone app opens", () => {
         subscription: lapsed,
         lists: packing,
         invitations: [],
-        onboarded: false,
+        reachedAccount: true,
       }),
     ).toEqual({
       confirmsEmail: false,
@@ -108,7 +113,7 @@ describe("where the phone app opens", () => {
         subscription: lapsed,
         lists: [],
         invitations: [invitation],
-        onboarded: false,
+        reachedAccount: true,
       }),
     ).toEqual({
       confirmsEmail: false,
@@ -127,7 +132,7 @@ describe("where the phone app opens", () => {
         subscription: lapsed,
         lists: [],
         invitations: undefined,
-        onboarded: true,
+        reachedAccount: true,
       }),
     ).toMatchObject({ reads: true, firstScreen: "/" });
   });
@@ -140,7 +145,7 @@ describe("where the phone app opens", () => {
         subscription: lapsed,
         lists: undefined,
         invitations: undefined,
-        onboarded: true,
+        reachedAccount: true,
       }),
     ).toEqual({
       confirmsEmail: false,
@@ -159,7 +164,7 @@ describe("where the phone app opens", () => {
         subscription: active,
         lists: undefined,
         invitations: undefined,
-        onboarded: false,
+        reachedAccount: true,
       }),
     ).toEqual({
       confirmsEmail: false,
@@ -178,7 +183,7 @@ describe("where the phone app opens", () => {
         subscription: undefined,
         lists: undefined,
         invitations: undefined,
-        onboarded: false,
+        reachedAccount: false,
       }),
     ).toEqual({
       confirmsEmail: false,

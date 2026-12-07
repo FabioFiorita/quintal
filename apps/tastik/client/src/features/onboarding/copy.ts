@@ -4,6 +4,8 @@ import type { SharedWith, StarterItem, StarterListName, TastikOnboarding } from 
 
 export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
   return {
+    start: t("onboarding.start"),
+    signIn: { prompt: t("onboarding.signIn.prompt"), link: t("onboarding.signIn.link") },
     continue: t("onboarding.continue"),
     back: t("onboarding.back"),
     position: (position, count) => t("onboarding.position", { position, total: count }),
@@ -42,6 +44,10 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
       starter_list: {
         title: t("onboarding.starterList.title"),
         lead: t("onboarding.starterList.lead"),
+      },
+      save_list: {
+        title: t("onboarding.saveList.title"),
+        lead: t("onboarding.saveList.lead"),
       },
     },
   };

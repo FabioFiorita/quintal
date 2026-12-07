@@ -24,7 +24,6 @@ function App() {
     <EntryGate
       account={session.data?.account.id}
       verified={session.data?.account.emailVerified === true}
-      onboarded
     >
       {({ firstScreen }) =>
         firstScreen === "/" ? <Today /> : <Text>{`Opened ${firstScreen}`}</Text>

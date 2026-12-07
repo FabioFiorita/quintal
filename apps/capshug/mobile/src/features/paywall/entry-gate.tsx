@@ -1,7 +1,10 @@
 import { medicinesQueryOptions, subscriptionQueryOptions, useCapshugClient } from "@capshug/client";
+import { reachedAccount } from "@quintal/onboarding/contracts";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { createContext, use, useState, type ReactNode } from "react";
 import { Loading, useLanguage } from "../../ui/index.ts";
+import { firstRunFlow } from "../onboarding/flow.ts";
+import { useSavedOnboarding } from "../onboarding/device.ts";
 import { entry } from "./entry.ts";
 
 function firstAnswerPending({ isPending, fetchStatus, isFetched }: UseQueryResult) {
@@ -17,12 +20,10 @@ export function useNoteFirstPlanBought() {
 export function EntryGate({
   account,
   verified,
-  onboarded,
   children,
 }: {
   account: string | undefined;
   verified: boolean;
-  onboarded: boolean;
   children: (
     opens: ReturnType<typeof entry> & {
       opensAddMedicine: boolean;
@@ -39,7 +40,8 @@ export function EntryGate({
   const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: ready });
   const lapsed = subscription.data?.active === false;
   const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: ready && lapsed });
-  if (firstAnswerPending(lapsed ? medicines : subscription)) {
+  const saved = useSavedOnboarding();
+  if (saved === undefined || firstAnswerPending(lapsed ? medicines : subscription)) {
     return <Loading label={t("app.title")} />;
   }
   const opens = entry({
@@ -47,7 +49,7 @@ export function EntryGate({
     verified,
     subscription: subscription.data,
     medicineCount: medicines.data?.length,
-    onboarded,
+    reachedAccount: reachedAccount(firstRunFlow, saved),
   });
   const noteFirstPlanBought = () => {
     if (opens.newcomer) setBoughtBy(account);

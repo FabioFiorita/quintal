@@ -1,15 +1,19 @@
 import { onboardingEvent, type OnboardingEvent } from "./events.ts";
 import {
   answerProblem,
+  savedJourneySchema,
+  type AccountMethod,
   type AnswerProblem,
   type Answers,
   type OnboardingFlow,
   type OnboardingStep,
+  type SavedJourney,
 } from "./flow.ts";
 
 export interface Journey {
   readonly position: number;
   readonly answers: Answers;
+  readonly method?: AccountMethod;
   readonly enteredAt: number;
   readonly problem?: AnswerProblem;
   readonly failures: number;
@@ -31,10 +35,59 @@ export function stepAt(flow: OnboardingFlow, position: number): OnboardingStep {
   return step;
 }
 
-export function opened(flow: OnboardingFlow): readonly OnboardingEvent[] {
+function accountPosition(flow: OnboardingFlow) {
+  return flow.steps.findIndex((step) => step.kind === "account");
+}
+
+export function saved(flow: OnboardingFlow, journey: Journey): SavedJourney {
+  return {
+    step: stepAt(flow, journey.position).id,
+    answers: journey.answers,
+    ...(journey.method ? { method: journey.method } : {}),
+  };
+}
+
+export function resume(
+  flow: OnboardingFlow,
+  stored: unknown,
+  { accountReady, now }: { accountReady: boolean; now: number },
+): Journey {
+  const parsed = savedJourneySchema.safeParse(stored);
+  if (!parsed.success) return begin();
+  const { step, answers, method } = parsed.data;
+  let position = flow.steps.findIndex((candidate) => candidate.id === step);
+  if (position < 0) return begin();
+  const kept: Record<string, readonly string[]> = {};
+  for (const [index, candidate] of flow.steps.entries()) {
+    if (candidate.kind !== "question") continue;
+    const picked = answers[candidate.id];
+    if (picked && answerProblem(candidate, picked) === undefined) kept[candidate.id] = picked;
+    else if (index < position) position = index;
+  }
+  const account = accountPosition(flow);
+  if (!accountReady) position = Math.min(position, account);
+  else if (reachedAccount(flow, stored)) position = Math.max(position, account);
+  return {
+    ...begin(),
+    position,
+    answers: kept,
+    enteredAt: now,
+    ...(method ? { method } : {}),
+  };
+}
+
+export function reachedAccount(flow: OnboardingFlow, stored: unknown) {
+  const parsed = savedJourneySchema.safeParse(stored);
+  if (!parsed.success) return false;
+  const position = flow.steps.findIndex((step) => step.id === parsed.data.step);
+  return position >= accountPosition(flow);
+}
+
+export function opened(flow: OnboardingFlow, journey: Journey, resumed: boolean) {
+  if (resumed) return [viewed(flow, journey.position)];
   return [
     onboardingEvent("onboarding_started", { flow: flow.id, step_count: flow.steps.length }),
-    viewed(flow, 0),
+    viewed(flow, journey.position),
   ];
 }
 
@@ -63,9 +116,30 @@ export function pick(journey: Journey, question: string, picked: readonly string
   return { ...journey, answers: { ...journey.answers, [question]: picked }, problem: undefined };
 }
 
+export function choose(journey: Journey, method: AccountMethod): Journey {
+  return { ...journey, method };
+}
+
+export function finishAccount(flow: OnboardingFlow, journey: Journey, now: number): Move {
+  const step = stepAt(flow, journey.position);
+  if (step.kind !== "account") return { journey, events: [] };
+  const position = journey.position + 1;
+  return {
+    journey: { ...journey, position, enteredAt: now, problem: undefined },
+    events: [
+      onboardingEvent("onboarding_account_completed", {
+        flow: flow.id,
+        step: step.id,
+        ...(journey.method ? { method: journey.method } : {}),
+      }),
+      viewed(flow, position),
+    ],
+  };
+}
+
 export function next(flow: OnboardingFlow, journey: Journey, now: number): Move {
   const step = stepAt(flow, journey.position);
-  if (step.kind === "paywall") return { journey, events: [] };
+  if (step.kind === "paywall" || step.kind === "account") return { journey, events: [] };
   const events: OnboardingEvent[] = [];
   if (step.kind === "question") {
     const problem = answerProblem(step, journey.answers[step.id] ?? []);
@@ -104,17 +178,17 @@ export function back(flow: OnboardingFlow, journey: Journey, now: number): Move 
 
 export function skip(flow: OnboardingFlow, journey: Journey, now: number): Move {
   const step = stepAt(flow, journey.position);
-  if (!flow.skippable || step.kind === "paywall") return { journey, events: [] };
-  const paywall = flow.steps.length - 1;
+  const account = accountPosition(flow);
+  if (!flow.skippable || journey.position >= account) return { journey, events: [] };
   return {
-    journey: { ...journey, position: paywall, enteredAt: now, problem: undefined },
+    journey: { ...journey, position: account, enteredAt: now, problem: undefined },
     events: [
       onboardingEvent("onboarding_skipped", {
         flow: flow.id,
         step: step.id,
         position: journey.position + 1,
       }),
-      viewed(flow, paywall),
+      viewed(flow, account),
     ],
   };
 }

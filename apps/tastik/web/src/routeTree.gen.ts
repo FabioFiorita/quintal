@@ -15,10 +15,10 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as SignedInWorkspaceRouteImport } from './routes/_signedIn/_workspace'
 import { Route as SignedInConnectRouteImport } from './routes/_signedIn/connect'
 import { Route as SignedInSubscribeRouteImport } from './routes/_signedIn/subscribe'
-import { Route as SignedInWelcomeRouteImport } from './routes/_signedIn/welcome'
 import { Route as SignedInWorkspaceIndexRouteImport } from './routes/_signedIn/_workspace/index'
 import { Route as SignedInWorkspaceAccountRouteImport } from './routes/_signedIn/_workspace/account'
 import { Route as SignedInWorkspaceListsListIdRouteImport } from './routes/_signedIn/_workspace/lists.$listId'
@@ -52,6 +52,11 @@ const VerifyEmailRoute = VerifyEmailRouteImport.update({
   path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignedInWorkspaceRoute = SignedInWorkspaceRouteImport.update({
   id: '/_workspace',
   getParentRoute: () => SignedInRoute,
@@ -64,11 +69,6 @@ const SignedInConnectRoute = SignedInConnectRouteImport.update({
 const SignedInSubscribeRoute = SignedInSubscribeRouteImport.update({
   id: '/subscribe',
   path: '/subscribe',
-  getParentRoute: () => SignedInRoute,
-} as any)
-const SignedInWelcomeRoute = SignedInWelcomeRouteImport.update({
-  id: '/welcome',
-  path: '/welcome',
   getParentRoute: () => SignedInRoute,
 } as any)
 const SignedInWorkspaceIndexRoute = SignedInWorkspaceIndexRouteImport.update({
@@ -96,9 +96,9 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/welcome': typeof WelcomeRoute
   '/connect': typeof SignedInConnectRoute
   '/subscribe': typeof SignedInSubscribeRoute
-  '/welcome': typeof SignedInWelcomeRoute
   '/account': typeof SignedInWorkspaceAccountRoute
   '/lists/$listId': typeof SignedInWorkspaceListsListIdRoute
 }
@@ -109,9 +109,9 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/welcome': typeof WelcomeRoute
   '/connect': typeof SignedInConnectRoute
   '/subscribe': typeof SignedInSubscribeRoute
-  '/welcome': typeof SignedInWelcomeRoute
   '/account': typeof SignedInWorkspaceAccountRoute
   '/lists/$listId': typeof SignedInWorkspaceListsListIdRoute
 }
@@ -123,10 +123,10 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/welcome': typeof WelcomeRoute
   '/_signedIn/_workspace': typeof SignedInWorkspaceRouteWithChildren
   '/_signedIn/connect': typeof SignedInConnectRoute
   '/_signedIn/subscribe': typeof SignedInSubscribeRoute
-  '/_signedIn/welcome': typeof SignedInWelcomeRoute
   '/_signedIn/_workspace/account': typeof SignedInWorkspaceAccountRoute
   '/_signedIn/_workspace/': typeof SignedInWorkspaceIndexRoute
   '/_signedIn/_workspace/lists/$listId': typeof SignedInWorkspaceListsListIdRoute
@@ -140,9 +140,9 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/verify-email'
+    | '/welcome'
     | '/connect'
     | '/subscribe'
-    | '/welcome'
     | '/account'
     | '/lists/$listId'
   fileRoutesByTo: FileRoutesByTo
@@ -153,9 +153,9 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/verify-email'
+    | '/welcome'
     | '/connect'
     | '/subscribe'
-    | '/welcome'
     | '/account'
     | '/lists/$listId'
   id:
@@ -166,10 +166,10 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/verify-email'
+    | '/welcome'
     | '/_signedIn/_workspace'
     | '/_signedIn/connect'
     | '/_signedIn/subscribe'
-    | '/_signedIn/welcome'
     | '/_signedIn/_workspace/account'
     | '/_signedIn/_workspace/'
     | '/_signedIn/_workspace/lists/$listId'
@@ -182,6 +182,7 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  WelcomeRoute: typeof WelcomeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -228,6 +229,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_signedIn/_workspace': {
       id: '/_signedIn/_workspace'
       path: ''
@@ -247,13 +255,6 @@ declare module '@tanstack/react-router' {
       path: '/subscribe'
       fullPath: '/subscribe'
       preLoaderRoute: typeof SignedInSubscribeRouteImport
-      parentRoute: typeof SignedInRoute
-    }
-    '/_signedIn/welcome': {
-      id: '/_signedIn/welcome'
-      path: '/welcome'
-      fullPath: '/welcome'
-      preLoaderRoute: typeof SignedInWelcomeRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/_workspace/': {
@@ -299,14 +300,12 @@ interface SignedInRouteChildren {
   SignedInWorkspaceRoute: typeof SignedInWorkspaceRouteWithChildren
   SignedInConnectRoute: typeof SignedInConnectRoute
   SignedInSubscribeRoute: typeof SignedInSubscribeRoute
-  SignedInWelcomeRoute: typeof SignedInWelcomeRoute
 }
 
 const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInWorkspaceRoute: SignedInWorkspaceRouteWithChildren,
   SignedInConnectRoute: SignedInConnectRoute,
   SignedInSubscribeRoute: SignedInSubscribeRoute,
-  SignedInWelcomeRoute: SignedInWelcomeRoute,
 }
 
 const SignedInRouteWithChildren = SignedInRoute._addFileChildren(
@@ -320,6 +319,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  WelcomeRoute: WelcomeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
