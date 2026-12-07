@@ -25,6 +25,7 @@ import {
   IconButton,
   ListScreen,
   Loading,
+  ReorderScreen,
   Rows,
   Text,
   useLanguage,
@@ -193,9 +194,8 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   const sections = tagSections(items, detail.tags);
   const grouped = sections.some((section) => section.tag !== null);
   const manual = detail.preferences.itemSort.by === "manual";
-  if (manual && !selection && !grouped) {
-    const reorder = (from: number, to: number) => {
-      const shown = items.map((item) => item.id);
+  if (manual && !selection) {
+    const reorder = (shown: readonly string[], from: number, to: number) => {
       const dragged = shown[from];
       if (dragged === undefined) return;
       const rest = shown.filter((_, index) => index !== from);
@@ -209,15 +209,25 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
       if (moved) moveItem.mutate({ listId, ...moved });
     };
     return (
-      <ListScreen
-        entries={items}
+      <ReorderScreen
+        groups={sections.map((section) => ({
+          key: section.tag?.id ?? "untagged",
+          title: grouped && !filter ? (section.tag?.name ?? t("tags.none")) : undefined,
+          entries: section.items,
+        }))}
         keyOf={(item) => item.id}
-        onReorder={reorder}
-        render={(item) => (
+        onReorder={(group, from, to) =>
+          reorder(
+            group.entries.map((item) => item.id),
+            from,
+            to,
+          )
+        }
+        render={(item, group) => (
           <ItemRow
             item={item}
             hideCheckbox={detail.hideCheckboxes}
-            draggable={items.length > 1}
+            draggable={group.entries.length > 1}
             addedBy={addedByName(detail, item, me)}
           />
         )}

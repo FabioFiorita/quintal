@@ -47,6 +47,45 @@ describe("a list on the phone", () => {
     expect(page.getByText("Home", { exact: true }).elements()).toHaveLength(1);
   });
 
+  test("in a list with tags on Manual, every row has a handle and moves within its tag", async () => {
+    const ids = { list: "" };
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [
+          {
+            name: "Chores",
+            kind: "simple",
+            items: [{ name: "Dishes" }, { name: "Lawn" }, { name: "Laundry" }, { name: "Windows" }],
+          },
+        ],
+        before: async (local) => {
+          const [list] = await local.listLists();
+          ids.list = list?.id ?? "";
+          const home = crypto.randomUUID();
+          await local.createTag(ids.list, { id: home, name: "Home" });
+          const [dishes, , laundry] = (await local.getList(ids.list)).items;
+          await local.bulkItems(ids.list, {
+            action: "tag",
+            itemIds: [dishes?.id ?? "", laundry?.id ?? ""],
+            tagId: home,
+          });
+        },
+      },
+    );
+    await expect.element(page.getByText("No tag", { exact: true })).toBeVisible();
+    for (const name of ["Dishes", "Laundry", "Lawn", "Windows"])
+      await expect.element(page.getByRole("button", { name: `Move ${name}` })).toBeVisible();
+
+    const [, untagged] = page.getByTestId("reorderable").elements();
+    (untagged as unknown as { reorder: (event: { from: number; to: number }) => void }).reorder({
+      from: 1,
+      to: 0,
+    });
+    const names = async () => (await client.getList(ids.list)).items.map(({ name }) => name);
+    await expect.poll(names).toEqual(["Dishes", "Windows", "Lawn", "Laundry"]);
+  });
+
   test("says the files stay with the originals before duplicating a selection that has some", async () => {
     const ids = { list: "" };
     const { client } = await show(
