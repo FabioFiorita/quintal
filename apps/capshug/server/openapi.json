@@ -122,13 +122,22 @@
                       "type": "boolean",
                       "description": "The current subscription renews unless the person cancels it."
                     },
+                    "plan": {
+                      "type": ["string", "null"],
+                      "enum": ["yearly", "monthly", null],
+                      "description": "How often the current subscription is paid for. Null without a subscription, for a purchase that never ends, or when the store doesn't say."
+                    },
+                    "trial": {
+                      "type": "boolean",
+                      "description": "The current subscription is in its free trial: when the period ends, the first payment is taken unless the person cancels."
+                    },
                     "url": {
                       "type": ["string", "null"],
                       "format": "uri",
                       "description": "Where the person manages or cancels it: the App Store, or RevenueCat's billing portal for a web subscription (a single-use link). Null when there is nothing to manage."
                     }
                   },
-                  "required": ["store", "renews", "url"]
+                  "required": ["store", "renews", "plan", "trial", "url"]
                 }
               }
             }

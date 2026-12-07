@@ -5,7 +5,7 @@ import { CapshugClientProvider, keepOffline, useSession } from "@capshug/client"
 import { translator } from "@capshug/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
-import { Stack, type ErrorBoundaryProps } from "expo-router";
+import { router, Stack, type ErrorBoundaryProps } from "expo-router";
 import { Suspense, use, type ReactNode } from "react";
 import { problemMessage } from "../features/account/problems.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
@@ -71,8 +71,17 @@ function Navigator() {
     );
   }
   return (
-    <EntryGate signedIn={signedIn} verified={verified} onboarded={onboarded}>
-      {({ confirmsEmail, ready, lapsed, newcomer, reads, firstScreen }) => (
+    <EntryGate account={session.data?.account.id} verified={verified} onboarded={onboarded}>
+      {({
+        confirmsEmail,
+        ready,
+        lapsed,
+        newcomer,
+        reads,
+        firstScreen,
+        opensAddMedicine,
+        openedAddMedicine,
+      }) => (
         <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
           <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
             <Stack.Screen
@@ -116,6 +125,13 @@ function Navigator() {
             <Stack.Screen
               name="(tabs)"
               options={{ headerShown: false, gestureEnabled: false, title: t("today.title") }}
+              listeners={{
+                focus: () => {
+                  if (!opensAddMedicine) return;
+                  openedAddMedicine();
+                  router.navigate("/medicines/add");
+                },
+              }}
             />
             <Stack.Screen
               name="doses/[doseId]/taken"

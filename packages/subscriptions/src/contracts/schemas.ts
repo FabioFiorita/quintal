@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { stores, subscriptionErrorCodes } from "./codes.pure.ts";
+import { planPeriods, stores, subscriptionErrorCodes } from "./codes.pure.ts";
 
 export const subscriptionSchema = z.object({
   active: z.boolean(),
@@ -17,6 +17,17 @@ export const subscriptionManagementSchema = z.object({
     .nullable()
     .describe("Where the current subscription was bought; null without one."),
   renews: z.boolean().describe("The current subscription renews unless the person cancels it."),
+  plan: z
+    .enum(planPeriods)
+    .nullable()
+    .describe(
+      "How often the current subscription is paid for. Null without a subscription, for a purchase that never ends, or when the store doesn't say.",
+    ),
+  trial: z
+    .boolean()
+    .describe(
+      "The current subscription is in its free trial: when the period ends, the first payment is taken unless the person cancels.",
+    ),
   url: z
     .url()
     .nullable()

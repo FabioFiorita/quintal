@@ -1,6 +1,10 @@
-export { manageSubscription, type ManageSubscriptionWords } from "./manage-subscription.ts";
-export type { PaywallEvents, PlanChoice, PlanPeriod, Purchases } from "./purchases/purchases.ts";
-export { subscriptionStatusLine, type SubscriptionStatusWords } from "./status-line.ts";
+export {
+  manageSubscription,
+  type ManagedSubscription,
+  type ManageSubscriptionWords,
+} from "./manage-subscription.ts";
+export type { PaywallEvents, PlanChoice, Purchases } from "./purchases/purchases.ts";
+export { SubscriptionSection } from "./subscription-section.tsx";
 export {
   StorePaywall,
   type PaywallFunnel,

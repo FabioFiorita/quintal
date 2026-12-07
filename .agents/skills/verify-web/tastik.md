@@ -134,9 +134,10 @@ which doesn't open the list's WebSocket, so an open list never hears another
 person's change and only refreshes on focus. Check live updates with two browsers
 on the development deployment.
 
-`subscription <app-store|web> <email>` gives one account a renewing store
-subscription in the server's local RevenueCat. Create the account or sign in to
-it on this run's server first. Account's Subscription tab then shows Manage: the
+`subscription <app-store|web> <email> [yearly|monthly|free-week]` gives one account a
+renewing store subscription in the server's local RevenueCat, on the yearly plan unless
+you name another; `free-week` is the yearly plan in its free week. Create the account or sign in to
+it on this run's server first. Account's Subscription tab then shows the plan, its date and Manage: the
 App Store's subscriptions page for `app-store`, RevenueCat's portal for `web`.
 Delete account warns that the subscription keeps renewing. `off` removes these
 subscriptions too.

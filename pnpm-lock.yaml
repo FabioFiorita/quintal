@@ -1408,6 +1408,9 @@ importers:
       '@quintal/onboarding':
         specifier: workspace:*
         version: link:../../../packages/onboarding
+      '@quintal/subscriptions':
+        specifier: workspace:*
+        version: link:../../../packages/subscriptions
       '@quintal/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
