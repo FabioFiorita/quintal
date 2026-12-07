@@ -886,9 +886,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ONB-4 Ask for notifications when they're needed
 
-- Does: Asked when the first scheduled medicine is saved, not during onboarding.
+- Does: Asked when the first scheduled medicine is saved, or on Continue after an import brings in one, not during onboarding.
 - Surfaces: ios
-- Check: phone: save the first scheduled medicine → the system prompt.
+- Check: phone: save the first scheduled medicine → the system prompt; on a phone that never answered it, import the old app's scheduled medicines from Account and press Continue → the system prompt.
 
 ### ONB-5 Ask for critical alerts and alarms when they're chosen
 

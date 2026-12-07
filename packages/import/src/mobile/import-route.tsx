@@ -23,6 +23,7 @@ export function ImportRoute<Payload, Summary, Receipt>({
   note,
   receiptView,
   send,
+  onContinueAfterSend,
   record,
   failureCode,
 }: {
@@ -32,11 +33,13 @@ export function ImportRoute<Payload, Summary, Receipt>({
   note?: (summary: Summary) => string | undefined;
   receiptView: (receipt: Receipt) => ImportReceiptView | undefined;
   send: (payload: Payload) => Promise<ImportSent>;
+  onContinueAfterSend?: (payload: Payload) => void;
   record: (event: ImportEvent) => void;
   failureCode: (error: unknown) => string;
 }) {
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
+  const [sent, setSent] = useState<{ payload: Payload }>();
   const state = offer.screen;
   useReportOnce(state === null ? null : "shown", (shown) => {
     if (shown && state) record({ event: "import_offered", properties: { state } });
@@ -69,13 +72,20 @@ export function ImportRoute<Payload, Summary, Receipt>({
         if (held?.kind !== "ready") {
           return Promise.reject(new Error("There is nothing on this phone to bring in."));
         }
-        return send(held.payload);
+        const { payload } = held;
+        return send(payload).then((result) => {
+          setSent({ payload });
+          return result;
+        });
       }}
       onNotNow={() => {
         record({ event: "import_declined", properties: {} });
         leave("not-now");
       }}
-      onDone={() => leave(state === "waiting" ? "not-now" : "seen")}
+      onDone={() => {
+        if (sent) onContinueAfterSend?.(sent.payload);
+        leave(state === "waiting" ? "not-now" : "seen");
+      }}
       events={{
         onStarted: () => record({ event: "import_started", properties: {} }),
         onCompleted: (sent) =>

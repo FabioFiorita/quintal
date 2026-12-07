@@ -11,6 +11,7 @@ const device = vi.hoisted(() => ({
   cameraAllowed: true,
   shared: [] as { uri: string; type: string }[],
   reads: 0,
+  uploads: [] as { sessionType?: string }[],
   server: (async () => new Response(null, { status: 500 })) as (
     request: Request,
   ) => Promise<Response>,
@@ -89,8 +90,10 @@ vi.mock("expo-file-system", () => {
     }
     async upload(
       url: string,
-      { httpMethod, headers }: { httpMethod: string; headers: Record<string, string> },
+      options: { httpMethod: string; headers: Record<string, string>; sessionType?: string },
     ) {
+      const { httpMethod, headers } = options;
+      device.uploads.push(options);
       const answer = await device.server(
         new Request(url, { method: httpMethod, headers, body: device.stored.get(this.uri) }),
       );
@@ -197,11 +200,21 @@ describe("expo file transport", () => {
   beforeEach(() => {
     device.stored.clear();
     device.folders.clear();
+    device.uploads.length = 0;
     vi.stubGlobal("FileReader", NodeFileReader);
   });
 
   testFileTransport((server: FileServer) => {
     device.server = server;
     return createExpoFileTransport();
+  });
+
+  test("uploads in a foreground session, since expo-file-system 58.0.15 crashes on iOS when the first upload builds the background one", async () => {
+    device.server = async () => Response.json({ id: "c" }, { status: 201 });
+    await createExpoFileTransport().upload("http://tastik.test/upload", {
+      method: "PUT",
+      body: new Blob(["photo"], { type: "image/jpeg" }),
+    });
+    expect(device.uploads).toMatchObject([{ sessionType: "foreground" }]);
   });
 });

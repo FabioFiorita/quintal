@@ -7,7 +7,7 @@ import { dosesSince, medicineOf, type MedicineStore } from "../medicines/domain.
 import type { PersonForDailyNotice, ReminderStore } from "./domain.ts";
 import { courseEndNotice, doseNotice, lowStockNotice } from "./messages.ts";
 import { remindersStop, type RemindersStop } from "./plan-ended.ts";
-import { sendPushes, type PushContext } from "./push.ts";
+import { readReceipts, sendPushes, type PushContext } from "./push.ts";
 import {
   blankReminderValues,
   deliveryId,
@@ -31,6 +31,8 @@ export const noticesPerRun = 500;
 export const dailyNoticePeoplePerRun = 20;
 export const keepDeliveriesDays = 7;
 export const reminderJobName = "reminders";
+export const pushStep = { where: "job", task: `${reminderJobName} push` } as const;
+export const receiptStep = { where: "job", task: `${reminderJobName} receipts` } as const;
 
 export interface ReminderJobContext extends PushContext {
   reminders: ReminderStore;
@@ -55,10 +57,13 @@ async function claimAndSend(context: ReminderJobContext, outgoing: Outgoing[], n
     outgoing.map(({ deviceId, accountId, kind, key }) => ({ deviceId, accountId, kind, key })),
     now,
   );
-  await sendPushes(
-    context,
-    outgoing.filter((delivery) => claimed.has(deliveryId(delivery))),
-    now,
+  const sending = outgoing.filter((delivery) => claimed.has(deliveryId(delivery)));
+  const outcomes = await sendPushes(context, sending, now, pushStep);
+  await context.reminders.recordTickets(
+    sending.flatMap(({ deviceId, key }, index) => {
+      const outcome = outcomes[index];
+      return outcome?.status === "sent" ? [{ deviceId, key, ticket: outcome.ticket }] : [];
+    }),
   );
 }
 
@@ -216,6 +221,11 @@ export async function sendDailyNotices(context: ReminderJobContext, now: string)
 export async function runReminderJob(context: ReminderJobContext, now: string) {
   await sendDoseNotices(context, now);
   await sendDailyNotices(context, now);
+  try {
+    await readReceipts(context, now, receiptStep);
+  } catch (error) {
+    context.reporting.report(error, receiptStep);
+  }
   await context.reminders.forgetDeliveriesBefore(
     new Date(Date.parse(now) - keepDeliveriesDays * 86_400_000).toISOString(),
   );

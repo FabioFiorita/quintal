@@ -86,8 +86,6 @@ function Navigator() {
         signsIn,
         confirmsEmail,
         ready,
-        lapsed,
-        newcomer,
         welcomes,
         reads,
         firstScreen,
@@ -128,13 +126,6 @@ function Navigator() {
                 listeners={{
                   focus: () => analytics.screenViewed({ screen: "onboarding", locale }),
                 }}
-              />
-            </Stack.Protected>
-            <Stack.Protected guard={lapsed} redirectTo={firstScreen}>
-              <Stack.Screen
-                name="subscribe"
-                options={newcomer ? { title: "", headerLargeTitle: false } : sheet("")}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
               />
             </Stack.Protected>
             <Stack.Protected guard={reads} redirectTo={firstScreen}>
@@ -212,6 +203,13 @@ function Navigator() {
               />
             </Stack.Protected>
             <Stack.Protected guard={ready} redirectTo={firstScreen}>
+              <Stack.Screen
+                name="subscribe"
+                options={({ navigation }) =>
+                  navigation.canGoBack() ? sheet("") : { title: "", headerLargeTitle: false }
+                }
+                listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
+              />
               <Stack.Screen
                 name="import"
                 options={{ title: "", headerLargeTitle: false, gestureEnabled: false }}

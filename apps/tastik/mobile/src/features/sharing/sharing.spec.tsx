@@ -207,6 +207,15 @@ describe("sharing a list on the phone", () => {
     await expect.poll(() => routerNavigations()).toEqual(["back"]);
     expect((await client.session())?.account.name).toBe("Bea");
   });
+
+  test("saving an empty name says a name is needed instead of a failed save", async () => {
+    const { client } = await show(<DisplayNameRoute />, { account: "bea@example.com" });
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect.element(page.getByText("Use a name with 1 to 60 characters.")).toBeVisible();
+    expect(page.getByText("That didn't save. Try again.").query()).toBeNull();
+    expect(routerNavigations()).toEqual([]);
+    expect((await client.session())?.account.name).toBe("");
+  });
 });
 
 function EditorMenu({ listId }: { listId: string }) {
