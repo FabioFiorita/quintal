@@ -85,24 +85,33 @@ function InvitedApp() {
 
 const opened: string[] = [];
 
+function SignInButton() {
+  const signIn = useSignIn();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Sign in"
+      onPress={() => signIn.mutate({ email: "you@example.com", password: localPassword })}
+    />
+  );
+}
+
 function SigningInApp() {
   const session = useSession();
-  const signIn = useSignIn();
   if (session.isPending) return null;
-  if (session.data == null) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Sign in"
-        onPress={() => signIn.mutate({ email: "you@example.com", password: localPassword })}
-      />
-    );
-  }
   return (
-    <EntryGate signedIn verified={session.data.account.emailVerified === true}>
+    <EntryGate
+      signedIn={session.data != null}
+      verified={session.data?.account.emailVerified === true}
+    >
       {({ firstScreen }) => {
         opened.push(firstScreen);
-        return <Text>{`Opened ${firstScreen}`}</Text>;
+        return (
+          <>
+            <Text>{`Opened ${firstScreen}`}</Text>
+            {session.data == null ? <SignInButton /> : null}
+          </>
+        );
       }}
     </EntryGate>
   );
