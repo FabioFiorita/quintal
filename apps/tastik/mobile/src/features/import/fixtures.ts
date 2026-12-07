@@ -172,3 +172,8 @@ export const tastik3StillOnDevice: OldAppFixture = {
   },
   settings: { [oldTastikFlags.moved]: false },
 };
+
+export const tastik3EmptyStore: OldAppFixture = {
+  ...tastik3StillOnDevice,
+  files: { ...tastik3StillOnDevice.files, [oldTastik3Store]: {} },
+};

@@ -58,7 +58,11 @@ export const oldTastikFiles: readonly OldDatabaseFile[] = [
     name: oldTastikSyncFile,
     tables: { sqlitedata_icloud_metadata: ["recordType", "recordPrimaryKey", "ownerName"] },
   },
-  { name: oldTastik3Store, group: appGroup.id, tables: {} },
+  {
+    name: oldTastik3Store,
+    group: appGroup.id,
+    tables: { ZTASK: ["Z_PK"], ZITEM: ["Z_PK"], ZTAG: ["Z_PK"] },
+  },
 ];
 
 export const oldTastikFlags: OldMoveFlags = {
@@ -92,7 +96,7 @@ export async function findOldTastik(
   const stores = oldStores(
     await data.settings(Object.values(oldTastikFlags)),
     oldTastikFlags,
-    files[oldTastik3Store] != null,
+    Object.values(files[oldTastik3Store] ?? {}).some((rows) => rows.length > 0),
   );
   if (!canImportNow(stores)) return { kind: "waiting", stores, summary };
   if (summary.lists === 0 && report.leftBehind === 0) return { kind: "none" };

@@ -14,7 +14,12 @@ import {
   oldTastikSyncFile,
   type FoundOldTastik,
 } from "./find.ts";
-import { edgeTastikPhone, oldTastikPhones, tastik3StillOnDevice } from "./fixtures.ts";
+import {
+  edgeTastikPhone,
+  oldTastikPhones,
+  tastik3EmptyStore,
+  tastik3StillOnDevice,
+} from "./fixtures.ts";
 import {
   oldTastikFunctions,
   tastik3StoreSchema,
@@ -203,6 +208,11 @@ describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phone
     expect(found).toMatchObject({ kind: "waiting", stores: "current-and-older" });
     const without = { ...tastik3StillOnDevice, files: oldTastikPhones.everyday.files };
     expect(await findOldTastik(phoneWith(without), options)).toMatchObject({ kind: "ready" });
+  });
+
+  test("goes ahead when the 3.x store 4.0.0 opens on every launch is empty", async () => {
+    const found = await findOldTastik(phoneWith(tastik3EmptyStore), options);
+    expect(found).toMatchObject({ kind: "ready" });
   });
 
   test("waits when the old app's flags can't be read, rather than guessing", async () => {

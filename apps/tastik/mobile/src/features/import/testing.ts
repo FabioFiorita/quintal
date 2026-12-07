@@ -67,6 +67,8 @@ export const tastik400SyncSchema = `
 
 export const tastik3StoreSchema = `
   CREATE TABLE "ZTASK" ("Z_PK" INTEGER PRIMARY KEY, "ZTITLE" VARCHAR);
+  CREATE TABLE "ZITEM" ("Z_PK" INTEGER PRIMARY KEY, "ZTITLE" VARCHAR);
+  CREATE TABLE "ZTAG" ("Z_PK" INTEGER PRIMARY KEY, "ZTITLE" VARCHAR);
 `;
 
 export const oldTastikFunctions = {
