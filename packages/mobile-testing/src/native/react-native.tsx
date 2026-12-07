@@ -87,7 +87,15 @@ export function Text({ ref, ...props }: Accessible & { ref?: Ref<HTMLSpanElement
   );
 }
 
-export function ScrollView({ ref, children }: { ref?: Ref<HTMLDivElement>; children?: ReactNode }) {
+export function ScrollView({
+  ref,
+  children,
+  automaticallyAdjustKeyboardInsets = false,
+}: {
+  ref?: Ref<HTMLDivElement>;
+  children?: ReactNode;
+  automaticallyAdjustKeyboardInsets?: boolean;
+}) {
   const scroller = (node: HTMLDivElement | null) => {
     if (node !== null) Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
     return hostRef(ref, {
@@ -96,7 +104,15 @@ export function ScrollView({ ref, children }: { ref?: Ref<HTMLDivElement>; child
       },
     })(node);
   };
-  return <div ref={scroller}>{children}</div>;
+  return (
+    <div
+      ref={scroller}
+      data-testid="scroll-view"
+      data-keyboard-insets={String(automaticallyAdjustKeyboardInsets)}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function ActivityIndicator(props: Accessible) {
