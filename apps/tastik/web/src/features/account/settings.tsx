@@ -7,7 +7,7 @@ import {
   useSubscriptionManagement,
 } from "@tastik/client";
 import { calendarDays } from "@tastik/i18n";
-import { siteLegalLinks, siteOrigin } from "@tastik/i18n/site";
+import { siteLegalLinks, siteOrigin, supportMail } from "@tastik/i18n/site";
 import { subscriptionSummary } from "@quintal/subscriptions/client";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useId, useState, type ReactNode } from "react";
@@ -179,6 +179,12 @@ function LegalLinks({ className }: { className?: string }) {
           {t(label)}
         </a>
       ))}
+      <a
+        className="inline-flex min-h-8 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        href={supportMail}
+      >
+        {t("nav.support")}
+      </a>
     </nav>
   );
 }
