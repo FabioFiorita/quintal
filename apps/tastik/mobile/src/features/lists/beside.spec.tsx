@@ -44,8 +44,13 @@ describe("an open list on a wide screen", () => {
   });
 
   test("keeps the phone layout on a phone, on a large phone turned sideways and in narrow split-screen", async () => {
-    await page.viewport(1280, 800);
     await show(<OpenList />, { lists });
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Open Lisbon trip" }))
+      .not.toBeInTheDocument();
+
+    await page.viewport(1280, 800);
     await expect.element(page.getByRole("button", { name: "Open Lisbon trip" })).toBeVisible();
 
     await page.viewport(600, 800);
@@ -59,5 +64,21 @@ describe("an open list on a wide screen", () => {
     await expect
       .element(page.getByRole("button", { name: "Open Lisbon trip" }))
       .not.toBeInTheDocument();
+  });
+
+  test("keeps what you were typing when split-screen crosses the wide line", async () => {
+    await page.viewport(600, 800);
+    await show(<OpenList />, { lists });
+    await page.getByPlaceholder("Add an item").fill("Basil");
+
+    await page.viewport(1280, 800);
+    await expect.element(page.getByRole("button", { name: "Open Lisbon trip" })).toBeVisible();
+    await expect.element(page.getByPlaceholder("Add an item")).toHaveValue("Basil");
+
+    await page.viewport(600, 800);
+    await expect
+      .element(page.getByRole("button", { name: "Open Lisbon trip" }))
+      .not.toBeInTheDocument();
+    await expect.element(page.getByPlaceholder("Add an item")).toHaveValue("Basil");
   });
 });

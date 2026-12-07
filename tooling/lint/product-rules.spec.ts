@@ -71,6 +71,22 @@ const rejected = {
     'import { useState } from "react";\nexport const Rename = () => { const [name, setName] = useState(""); return <form onSubmit={() => setName("")}><input value={name} /></form>; };',
     "@tanstack/react-form",
   ],
+  "mobile/src/features/lists/split.tsx": [
+    'import { useWindowDimensions } from "react-native";\nexport const useSplit = () => useWindowDimensions().width > 800;',
+    "useWideScreen",
+  ],
+  "mobile/src/features/lists/size.ts": [
+    'import { Dimensions } from "react-native";\nexport const wide = () => Dimensions.get("window").width > 800;',
+    "useWideScreen",
+  ],
+  "mobile/src/features/lists/card.tsx": [
+    'import { View } from "react-native";\nexport const Card = () => <View className="w-full md:w-1/2" />;',
+    "useWideScreen",
+  ],
+  "mobile/src/features/lists/rows.tsx": [
+    'import { FlatList } from "react-native";\nexport const Rows = ({ dense }: { dense: boolean }) => <FlatList data={[]} renderItem={() => null} contentInsetAdjustmentBehavior="automatic" contentContainerClassName={`px-4 ${dense ? "landscape:px-2" : ""}`} />;',
+    "useWideScreen",
+  ],
 } satisfies Record<string, [string, string]>;
 
 test("product lint rejects prose, ad hoc scheduling and unguarded cache writes", () => {
@@ -117,6 +133,10 @@ test("product lint preserves tooling, compiler directives, local timer-shaped AP
     "web/src/features/notes/rename.tsx":
       'import { useForm } from "@tanstack/react-form";\nexport const Rename = () => { const form = useForm({ defaultValues: { name: "" } }); return <form onSubmit={() => void form.handleSubmit()} />; };',
     "web/src/features/notes/rename.spec.tsx": "export const Plain = () => <form />;",
+    "mobile/src/features/lists/split.tsx":
+      'import { readableWidth, useWideScreen } from "../../ui/index.ts";\nimport { View } from "react-native";\nexport const Split = () => <View className={useWideScreen() ? `flex-row ${readableWidth}` : "rounded-md"} />;',
+    "mobile/src/features/lists/split.spec.tsx":
+      'import { useWindowDimensions } from "react-native";\nexport const useSize = () => useWindowDimensions();',
     "client/src/features/account/testing.ts":
       'import type { QueryClient } from "@tanstack/react-query";\nexport const signedIn = (queryClient: QueryClient) => queryClient.setQueryData(["example", "session"], null);',
   });
@@ -165,39 +185,15 @@ test("phone screens move with router.navigate, never router.push", () => {
   expect(acceptedResult.status, acceptedResult.stdout).toBe(0);
 });
 
-test("phone screens ask whether they are wide only through useWideScreen", () => {
-  const rejected = {
-    "mobile/src/features/lists/split.tsx":
-      'import { useWindowDimensions } from "react-native";\nexport const useSplit = () => useWindowDimensions().width > 800;',
-    "mobile/src/features/lists/size.ts":
-      'import { Dimensions } from "react-native";\nexport const wide = () => Dimensions.get("window").width > 800;',
-    "mobile/src/features/lists/card.tsx":
-      'import { View } from "react-native";\nexport const Card = () => <View className="w-full md:w-1/2" />;',
-    "mobile/src/features/lists/rows.tsx":
-      'import { FlatList } from "react-native";\nexport const Rows = ({ dense }: { dense: boolean }) => <FlatList data={[]} renderItem={() => null} contentInsetAdjustmentBehavior="automatic" contentContainerClassName={`px-4 ${dense ? "landscape:px-2" : ""}`} />;',
-  };
-  const rejectedResult = lintAppSnippets(rejected);
-  expect(rejectedResult.status, rejectedResult.stdout).toBe(1);
-  for (const path of Object.keys(rejected)) {
-    expect(rejectedResult.stdout).toMatch(
-      new RegExp(
-        `${path.replaceAll(".", "\\.")}:\\d+:\\d+: .*useWideScreen.*product-rules\\(window-size\\)`,
-      ),
-    );
-  }
-  const packageResult = lintPackageSnippets({
+test("mobile packages ask whether the screen is wide only through useWideScreen", () => {
+  const result = lintPackageSnippets({
     "src/mobile/panel.tsx":
       'import { useWindowDimensions } from "react-native";\nexport const usePanel = () => useWindowDimensions();',
   });
-  expect(packageResult.stdout).toContain("product-rules(window-size)");
-
-  const acceptedResult = lintAppSnippets({
-    "mobile/src/features/lists/split.tsx":
-      'import { readableWidth, useWideScreen } from "../../ui/index.ts";\nimport { View } from "react-native";\nexport const Split = () => <View className={useWideScreen() ? `flex-row ${readableWidth}` : "rounded-md"} />;',
-    "mobile/src/features/lists/split.spec.tsx":
-      'import { useWindowDimensions } from "react-native";\nexport const useSize = () => useWindowDimensions();',
-  });
-  expect(acceptedResult.status, acceptedResult.stdout).toBe(0);
+  expect(result.status, result.stdout).toBe(1);
+  expect(result.stdout).toMatch(
+    /panel\.tsx:\d+:\d+: .*useWideScreen.*product-rules\(window-size\)/,
+  );
 });
 
 test("phone screens keep their scroll view directly under the screen", () => {

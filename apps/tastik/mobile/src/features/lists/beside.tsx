@@ -7,11 +7,11 @@ import { FlatList, Pressable, View } from "react-native";
 import { ListMark, Text, useLanguage, useWideScreen } from "../../ui/index.ts";
 
 export function ListsBeside({ openListId, children }: { openListId: string; children: ReactNode }) {
-  if (!useWideScreen()) return children;
+  const wide = useWideScreen();
   return (
-    <View className="flex-1 flex-row-reverse bg-background">
+    <View className={`flex-1 flex-row-reverse ${wide ? "bg-background" : ""}`}>
       <View className="flex-1">{children}</View>
-      <ListsSidebar openListId={openListId} />
+      {wide ? <ListsSidebar openListId={openListId} /> : null}
     </View>
   );
 }

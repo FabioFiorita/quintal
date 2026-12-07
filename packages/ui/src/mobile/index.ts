@@ -32,4 +32,4 @@ export { SwitchRow } from "./switch-row.tsx";
 export { Text } from "./text.tsx";
 export { TextField } from "./text-field.tsx";
 export { TextLink } from "./text-link.tsx";
-export { isWideScreen, readableWidth, useWideScreen } from "./wide-screen.ts";
+export { readableWidth, useWideScreen } from "./wide-screen.ts";
