@@ -21,7 +21,7 @@ function StepButton({
       disabled={disabled}
       hitSlop={4}
       onPress={onPress}
-      className={`size-10 items-center justify-center rounded-full border border-border bg-input/30 active:bg-muted ${disabled ? "opacity-40" : ""}`}
+      className={`size-10 items-center justify-center rounded-4xl border border-border bg-input/30 active:bg-muted ${disabled ? "opacity-40" : ""}`}
     >
       {children}
     </Pressable>

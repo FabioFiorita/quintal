@@ -1,8 +1,6 @@
 import type { Locale } from "@tastik/i18n";
 import { siteOrigin } from "@tastik/i18n/site";
 
-export const supportEmail = "support@tastik.fabiofiorita.com";
-
 export function siteUrl(site: URL | undefined): URL {
   return site ?? new URL(siteOrigin);
 }

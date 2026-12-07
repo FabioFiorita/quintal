@@ -20,7 +20,9 @@ export const uiMessages = {
   iconButtons:
     "Make an icon-only button with IconButton from @quintal/ui/web, the one way web screens label icon buttons: it names the button for screen readers and shows the same words in a tooltip that never catches the click in WebKit. A Button sized as an icon with a title or an sr-only span, or shadcn's SidebarTrigger with its English name, labels it a second way. Write <IconButton label={...}>, and inside a menu or dialog trigger pass render={<IconButton label={...} />}.",
   dialogCancel:
-    "A dialog or side panel footer has no Cancel button (ui-review, consistency): the × in its header, Esc and a click outside already close it without saving, so Cancel is a second control for the same thing, and phone sheets close with their × alone. Delete the Cancel button and keep the button that saves. Inline forms and confirmations without a × keep their Cancel outside DialogFooter.",
+    "A dialog or side panel footer, or a phone Sheet, has no Cancel button (ui-review, consistency): the × in its header, Esc, a click outside or the system back gesture already close it without saving, so Cancel is a second control for the same thing. Delete the Cancel button and keep the button that saves. Inline forms and confirmations without a × keep their Cancel outside DialogFooter and Sheet, and native alerts keep theirs.",
+  pillControls:
+    "A phone control takes its corners from the product's theme: write rounded-4xl, which Tastik maps to its crisp --radius and Capshug keeps as a capsule, so one shared component fits both products as the owner asked. rounded-full makes every product a pill. A dot, tick circle or avatar inside the control keeps rounded-full on its own View.",
   formAutoFocus:
     "A phone form or sheet opens with no field focused: on iOS the keyboard scrolls the focused field to the top while the sheet is still opening, and the controls above it slide under the translucent header. Remove autoFocus and let people tap the field they want. A search screen whose field is the first thing on screen keeps it.",
   rawColors:

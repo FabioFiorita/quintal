@@ -32,7 +32,7 @@ export default {
   "app.unexpectedError": "Algo deu errado.",
   "picker.chooseDate": "Escolher data",
   "picker.done": "Concluído",
-  "picker.cancel": "Cancelar",
+  "picker.close": "Fechar",
   "picker.clearDate": "Limpar data",
   "error.notSignedIn": "Você saiu da conta. Entre de novo.",
   "account.title": "Conta",
