@@ -227,6 +227,7 @@ export function FlatList<Item>({
   ListEmptyComponent,
   ListFooterComponent,
   keyboardDismissMode,
+  refreshControl,
 }: {
   data: readonly Item[];
   renderItem: (entry: { item: Item; index: number }) => ReactNode;
@@ -235,9 +236,11 @@ export function FlatList<Item>({
   ListEmptyComponent?: ReactNode;
   ListFooterComponent?: ReactNode;
   keyboardDismissMode?: "none" | "on-drag" | "interactive";
+  refreshControl?: ReactNode;
 }) {
   return (
     <div data-testid="list" data-keyboard-dismiss={keyboardDismissMode}>
+      {refreshControl}
       {ListHeaderComponent}
       {data.length === 0
         ? ListEmptyComponent
@@ -247,6 +250,19 @@ export function FlatList<Item>({
       {ListFooterComponent}
     </div>
   );
+}
+
+export function RefreshControl({
+  refreshing,
+  onRefresh,
+}: {
+  refreshing: boolean;
+  onRefresh?: () => void;
+}) {
+  const control = (node: HTMLDivElement | null) => {
+    if (node !== null) Object.assign(node, { pull: () => onRefresh?.() });
+  };
+  return <div ref={control} data-testid="refresh-control" data-refreshing={String(refreshing)} />;
 }
 
 type PlatformName = "ios" | "android";

@@ -523,6 +523,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: Shared lists refresh on focus and with pull to refresh.
 - Surfaces: web, ios, desktop
 - Check: B adds an item → A switches back to the tab → the item is there.
+  - phone: pull down on Your lists or an open list → lists and items added elsewhere appear; when the pull fails or there's no connection, the rows on screen stay (`lists/screen.spec.tsx`, `list/screen.spec.tsx`), through `usePullToRefresh` in `@quintal/ui/mobile`.
 
 ### SHR-12 "Shared with Me" and "Shared by Me"
 
@@ -802,7 +803,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 - Does: New list, new item, find, save, refresh and Escape to close.
 - Surfaces: web, desktop, ios (iPad keyboard)
-- Check: web: press N on Your lists → the new-list field has focus; ⌘F or Ctrl+F → search.
+- Check: web: press N on Your lists → the new-list field has focus; ⌘F or Ctrl+F → search; R → the lists and the open list fetch what changed elsewhere, without reloading the page (`search/search-dialog.spec.tsx`; the desktop runs the same web app). iPad keyboard: not built yet, it needs a native module (see the PLT-8 pull request).
 
 ### PLT-9 App deep links
 
