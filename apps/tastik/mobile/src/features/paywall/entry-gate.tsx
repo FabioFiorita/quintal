@@ -6,6 +6,7 @@ import {
   useTastikClient,
 } from "@tastik/client";
 import { useQuery } from "@tanstack/react-query";
+import { usePathname } from "expo-router";
 import type { ReactNode } from "react";
 import { entryDecision, firstAnswerPending, useLanguage } from "../../ui/index.ts";
 import { reachedAccount } from "@quintal/onboarding/contracts";
@@ -39,6 +40,7 @@ export function EntryGate({
   });
   const saved = useSavedOnboarding();
   const oldLists = useTastikImport({ enabled: ready });
+  const onImport = usePathname() === "/import";
   const checking =
     saved === undefined ||
     oldLists.checking ||
@@ -57,7 +59,7 @@ export function EntryGate({
         importing: oldLists.offer.opens !== null,
       });
   return (
-    <KeepEntry decided={decided} label={t("app.title")}>
+    <KeepEntry decided={decided} hold={(last) => onImport && !last.imports} label={t("app.title")}>
       {children}
     </KeepEntry>
   );
