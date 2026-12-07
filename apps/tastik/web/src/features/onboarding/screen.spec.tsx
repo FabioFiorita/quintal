@@ -1,11 +1,13 @@
+import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
+import { localPassword } from "@quintal/auth/client/local";
 import { tastikOnboarding } from "@tastik/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { useTestApp } from "../../testing.tsx";
+import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
 const flow = "tastik_first_run";
 const answers = tastikOnboarding.steps.flatMap((step) =>
-  step.kind === "question" ? step.options : [],
+  step.kind === "question" && step.id !== "found_us" ? step.options : [],
 );
 
 const words = {
@@ -22,6 +24,9 @@ const words = {
     sharesWith: "Do you share your lists?",
     team: "With a small team",
     justMe: "Just me",
+    foundUs: "How did you find Tastik?",
+    foundUsLead: "Tastik is made by one person, so this really helps.",
+    instagram: "Instagram",
     settingUp: "Setting up your first list",
     lines: ["Picking the right kind of list", "Adding a few items to start"],
     reveal: "Here's how your list could look",
@@ -29,7 +34,13 @@ const words = {
     team_line: "Share it with your team, and everyone sees every change.",
     just_me_line: "Just for you, on all your devices.",
     missing: "Pick one to go on.",
-    position: "Step 1 of 6",
+    position: "Step 2 of 8",
+    start: "Get started",
+    signIn: "Sign in",
+    save: "Save your list",
+    saveLead: "Create your account to keep it on your iPhone, iPad, Mac and the web.",
+    create: "Create account",
+    checkEmail: "Check your email",
     paywall: "Subscribe to keep your lists",
     yearly: "a year",
     subscribe: "Subscribe",
@@ -50,6 +61,9 @@ const words = {
     sharesWith: "Você divide suas listas?",
     team: "Com uma equipe pequena",
     justMe: "Só eu",
+    foundUs: "Como você conheceu o Tastik?",
+    foundUsLead: "O Tastik é feito por uma pessoa só, então isso ajuda muito.",
+    instagram: "Instagram",
     settingUp: "Preparando sua primeira lista",
     lines: ["Escolhendo o tipo de lista certo", "Adicionando alguns itens para começar"],
     reveal: "Assim pode ficar sua lista",
@@ -57,7 +71,13 @@ const words = {
     team_line: "Divida com sua equipe, e todo mundo vê cada mudança.",
     just_me_line: "Só para você, em todos os seus aparelhos.",
     missing: "Escolha uma opção para continuar.",
-    position: "Etapa 1 de 6",
+    position: "Etapa 2 de 8",
+    start: "Começar",
+    signIn: "Entrar",
+    save: "Salve sua lista",
+    saveLead: "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
+    create: "Criar conta",
+    checkEmail: "Confirme seu e-mail",
     paywall: "Assine para guardar suas listas",
     yearly: "por ano",
     subscribe: "Assinar",
@@ -70,19 +90,29 @@ const words = {
 function viewed(step: string, kind: string, position: number) {
   return {
     event: "onboarding_step_viewed",
-    properties: { flow, step, kind, position, step_count: 7 },
+    properties: { flow, step, kind, position, step_count: 9 },
   };
 }
 
-function answered(step: string) {
-  return { event: "onboarding_question_answered", properties: { flow, step } };
+function answered(step: string, answer?: string) {
+  return {
+    event: "onboarding_question_answered",
+    properties: { flow, step, ...(answer ? { answer } : {}) },
+  };
 }
+
+const atAccount = {
+  step: "save_list",
+  answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
+} as const;
 
 describe.each([1280, 320])("onboarding at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const heading = () => page.getByRole("heading", { level: 1 });
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const radio = (name: string) => page.getByRole("radio", { name, exact: true });
+  const onboardingEvents = () =>
+    state.analytics.read().filter((entry) => entry.event.startsWith("onboarding_"));
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
@@ -92,20 +122,37 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     vi.useRealTimers();
   });
 
+  async function walkToAccount(w: (typeof words)["en" | "pt-BR"]) {
+    await button(w.start).click();
+    await button(w.continue).click();
+    await radio(w.counts).click();
+    await button(w.continue).click();
+    await radio(w.team).click();
+    await button(w.continue).click();
+    await radio(w.instagram).click();
+    await button(w.continue).click();
+    await vi.advanceTimersByTimeAsync(2400);
+    await button(w.continue).click();
+    await button(w.continue).click();
+    await expect.element(heading()).toHaveTextContent(w.save);
+  }
+
   test.each(["en", "pt-BR"] as const)(
-    "in %s, a new account walks from the promise to the paywall and the funnel never sees an answer",
+    "in %s, someone new walks from the welcome to the account, confirms the email, then buys signed in, and the funnel sees only how they found Tastik, never another answer or the email",
     async (locale) => {
       const w = words[locale];
-      open("/", { subscribed: false, locale, firstRunOnThisDevice: true });
+      const client = open("/", { signedOut: true, subscribed: false, locale });
 
       await expect.element(heading()).toHaveTextContent(w.promise);
+      await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
+      await expect.element(button(w.signIn)).toBeVisible();
+      expect(document.documentElement.scrollWidth).toBe(width);
+      await button(w.start).click();
+
+      await expect.element(heading()).toHaveTextContent(w.demo);
       await expect
         .element(page.getByRole("progressbar"))
         .toHaveAttribute("aria-valuetext", w.position);
-      expect(document.documentElement.scrollWidth).toBe(width);
-      await button(w.continue).click();
-
-      await expect.element(heading()).toHaveTextContent(w.demo);
       await page.getByRole("checkbox", { name: w.tick }).click();
       await expect.element(page.getByRole("checkbox", { name: w.tick })).toBeChecked();
       await button(w.more).click();
@@ -125,6 +172,11 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await radio(w.team).click();
       await button(w.continue).click();
 
+      await expect.element(heading()).toHaveTextContent(w.foundUs);
+      await expect.element(page.getByText(w.foundUsLead)).toBeVisible();
+      await radio(w.instagram).click();
+      await button(w.continue).click();
+
       await expect.element(heading()).toHaveTextContent(w.settingUp);
       await expect.element(button(w.continue)).not.toBeInTheDocument();
       await vi.advanceTimersByTimeAsync(2400);
@@ -137,42 +189,54 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       }
       await expect.element(page.getByText(w.team_line)).toBeVisible();
       expect(document.documentElement.scrollWidth).toBe(width);
-
-      await button(w.back).click();
-      await expect.element(heading()).toHaveTextContent(w.sharesWith);
-      await expect.element(radio(w.team)).toBeChecked();
-      await radio(w.justMe).click();
-      await button(w.continue).click();
-      await expect.element(heading()).toHaveTextContent(w.settingUp);
-      await vi.advanceTimersByTimeAsync(2400);
-      await button(w.continue).click();
-      await expect.element(page.getByText(w.just_me_line)).toBeVisible();
       await button(w.continue).click();
 
+      await expect.element(heading()).toHaveTextContent(w.save);
+      await expect.element(page.getByText(w.saveLead)).toBeVisible();
+      expect(document.documentElement.scrollWidth).toBe(width);
+      expect(state.purchases.read()).toEqual([]);
+      await page
+        .getByRole("textbox", { name: locale === "en" ? "Email" : "E-mail" })
+        .fill("ana@example.com");
+      await page.getByLabelText(locale === "en" ? "Password" : "Senha").fill(localPassword);
+      await button(w.create).click();
+
+      await expect.element(heading()).toHaveTextContent(w.checkEmail);
+      expect(onboardingEvents().map((entry) => entry.event)).not.toContain(
+        "onboarding_account_completed",
+      );
+      await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+      document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
       await expect.element(heading()).toHaveTextContent(w.paywall);
-      expect(await state.onboarding.finished()).toBe(true);
-      const funnel = state.analytics.read();
-      expect(funnel).toEqual([
-        { event: "onboarding_started", properties: { flow, step_count: 7 } },
+      expect(await state.onboarding.saved()).toBeNull();
+
+      expect(onboardingEvents()).toEqual([
+        { event: "onboarding_started", properties: { flow, step_count: 9 } },
         viewed("promise", "promise", 1),
-        { event: "screen_viewed", properties: { screen: "onboarding", locale } },
         viewed("demo", "demo", 2),
         viewed("lists_most", "question", 3),
         answered("lists_most"),
         viewed("shares_with", "question", 4),
         answered("shares_with"),
-        viewed("setting_up", "progress", 5),
-        viewed("starter_list", "reveal", 6),
-        viewed("shares_with", "question", 4),
-        answered("shares_with"),
-        viewed("setting_up", "progress", 5),
-        viewed("starter_list", "reveal", 6),
-        viewed("paywall", "paywall", 7),
+        viewed("found_us", "question", 5),
+        answered("found_us", "instagram"),
+        viewed("setting_up", "progress", 6),
+        viewed("starter_list", "reveal", 7),
+        viewed("save_list", "account", 8),
+        viewed("save_list", "account", 8),
+        {
+          event: "onboarding_account_completed",
+          properties: { flow, step: "save_list", method: "email" },
+        },
+        viewed("paywall", "paywall", 9),
         { event: "onboarding_completed", properties: { flow } },
-        { event: "screen_viewed", properties: { screen: "paywall", locale } },
       ]);
-      const sent = JSON.stringify(funnel);
+      const sent = JSON.stringify(state.analytics.read());
       expect(answers.filter((answer) => sent.includes(answer))).toEqual([]);
+      expect(state.analytics.read().filter((entry) => "answer" in entry.properties)).toEqual([
+        answered("found_us", "instagram"),
+      ]);
+      expect(sent).not.toContain("ana@example.com");
 
       await page
         .getByRole("listitem")
@@ -180,61 +244,134 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
         .getByRole("button", { name: w.subscribe })
         .click();
       await expect.element(heading()).toHaveTextContent(w.lists);
+      const account = await client.session();
+      expect(state.purchases.read()).toEqual([
+        { user: expect.stringContaining(account!.account.id), planId: "$rc_annual" },
+      ]);
     },
   );
 
-  test("once finished on this device, opening the app again goes straight to the paywall", async () => {
-    open("/", { subscribed: false, firstRunOnThisDevice: true });
-    await expect.element(heading()).toHaveTextContent("Every list in one place");
-    await button("Continue").click();
-    await button("Continue").click();
-    await radio("Trips and packing").click();
-    await button("Continue").click();
-    await radio("With a partner or family").click();
-    await button("Continue").click();
-    await expect.element(heading()).toHaveTextContent("Setting up your first list");
-    await vi.advanceTimersByTimeAsync(2400);
-    await button("Continue").click();
-    await expect.element(page.getByText("Trip packing")).toBeVisible();
-    await expect.element(page.getByText("Passport")).toBeVisible();
-    await button("Continue").click();
-    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+  test("quitting at the account step reopens there, and the funnel counts one start", async () => {
+    open("/", { signedOut: true, subscribed: false });
+    await walkToAccount(words.en);
 
-    open("/", { subscribed: false });
-    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
-    open("/welcome", { subscribed: false });
-    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
-    expect(
-      state.analytics.read().filter((entry) => entry.event === "onboarding_started"),
-    ).toHaveLength(1);
+    open("/", { signedOut: true, subscribed: false });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect.element(page.getByText("Groceries")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Habits", { exact: true })).toBeVisible();
+    expect(onboardingEvents().filter((entry) => entry.event === "onboarding_started")).toHaveLength(
+      1,
+    );
   });
 
-  test("leaving before the paywall shows the flow again next time", async () => {
-    open("/", { subscribed: false, firstRunOnThisDevice: true });
-    await button("Continue").click();
-    await expect.element(heading()).toHaveTextContent("Try it right here");
-
-    open("/", { subscribed: false });
-    await expect.element(heading()).toHaveTextContent("Every list in one place");
+  test("signing in at the account step, as on the phone, reports it as email and goes on to the paywall", async () => {
+    open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await button("Already have an account? Sign in").click();
+    await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
+    await page.getByLabelText("Password").fill(localPassword);
+    await button("Sign in").click();
+    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+    expect(onboardingEvents()).toContainEqual({
+      event: "onboarding_account_completed",
+      properties: { flow, step: "save_list", method: "email" },
+    });
   });
 
-  test("someone in the wrong account can sign out from the flow", async () => {
-    const client = open("/", { subscribed: false, firstRunOnThisDevice: true });
+  test("coming back from Apple or Google with a new account goes on to the paywall", async () => {
+    open("/", {
+      subscribed: false,
+      onboardingLeftAt: { ...atAccount, method: "google" },
+    });
+    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+    expect(onboardingEvents()).toEqual([
+      viewed("save_list", "account", 8),
+      {
+        event: "onboarding_account_completed",
+        properties: { flow, step: "save_list", method: "google" },
+      },
+      viewed("paywall", "paywall", 9),
+      { event: "onboarding_completed", properties: { flow } },
+    ]);
+  });
+
+  test("an account that already exists, signed in at the account step, opens what it has", async () => {
+    open("/", { subscribed: true, onboardingLeftAt: atAccount });
+    await expect.element(heading()).toHaveTextContent("Your lists");
+    open("/welcome", { subscribed: true, onboardingLeftAt: atAccount });
+    await expect.element(heading()).toHaveTextContent("Your lists");
+  });
+
+  test.each([
+    ["with a subscription opens the lists", true, "Your lists"],
+    ["without one opens the paywall", false, "Subscribe to keep your lists"],
+  ])("signing in from the welcome link %s, without a question", async (_, subscribed, landing) => {
+    open("/", { signedOut: true, subscribed });
     await expect.element(heading()).toHaveTextContent("Every list in one place");
-    await page.getByRole("button", { name: /^Your account/ }).click();
-    await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await button("Sign in").click();
     await expect.element(heading()).toHaveTextContent("Sign in");
+    await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
+    await page.getByLabelText("Password").fill(localPassword);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect.element(heading()).toHaveTextContent(landing);
+    expect(onboardingEvents().map((entry) => entry.event)).toEqual([
+      "onboarding_started",
+      "onboarding_step_viewed",
+    ]);
+  });
+
+  test("an invited person signing in from the welcome link opens the invitation, without a question or the paywall", async () => {
+    const world = createLocalTastikWorld();
+    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+    await ana.invite(list.id, { email: "bea@example.com" });
+    open("/", { world, account: "bea@example.com", signedOut: true, subscribed: false });
+    await button("Sign in").click();
+    await page.getByRole("textbox", { name: "Email" }).fill("bea@example.com");
+    await page.getByLabelText("Password").fill(localPassword);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect.element(page.getByRole("button", { name: "Accept Groceries" })).toBeVisible();
+    expect(onboardingEvents().map((entry) => entry.event)).toEqual([
+      "onboarding_started",
+      "onboarding_step_viewed",
+    ]);
+  });
+
+  test("signing out returns to the welcome, and the next person starts with no answers", async () => {
+    const client = open("/", { signedOut: true, subscribed: false });
+    await walkToAccount(words.en);
+    await page.getByRole("textbox", { name: "Email" }).fill("ana@example.com");
+    await page.getByLabelText("Password").fill(localPassword);
+    await button("Create account").click();
+    await expect.element(heading()).toHaveTextContent("Check your email");
+
+    await page.getByRole("button", { name: "Use a different email" }).click();
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
+    expect(await client.session()).toBeNull();
+    expect(await state.onboarding.saved()).toBeNull();
+    await button("Get started").click();
+    await button("Continue").click();
+    await expect.element(radio("Counts and habits")).not.toBeChecked();
+  });
+
+  test("signing out of the app returns to the welcome", async () => {
+    const client = open("/", { onboardingLeftAt: atAccount });
+    await expect.element(heading()).toHaveTextContent("Your lists");
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
   });
 
   test("an account with lists or a subscription never sees it", async () => {
     open("/", {
       subscribed: false,
-      firstRunOnThisDevice: true,
+      onboardingLeftAt: atAccount,
       lists: [{ name: "Packing", kind: "simple" }],
     });
     await expect.element(heading()).toHaveTextContent(width >= 768 ? "Packing" : "Your lists");
-    open("/welcome", { firstRunOnThisDevice: true });
+    open("/welcome", { onboardingLeftAt: atAccount });
     await expect.element(heading()).toHaveTextContent("Your lists");
     expect(state.analytics.read()).not.toContainEqual(
       expect.objectContaining({ event: "onboarding_started" }),

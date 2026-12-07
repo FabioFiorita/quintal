@@ -4,8 +4,10 @@ import {
   useLists,
   useReceivedInvitations,
   useSession,
+  useSignIn,
   useSubscription,
 } from "@tastik/client";
+import { localPassword } from "@quintal/auth/client/local";
 import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
 import { useState } from "react";
 import { Pressable, Text } from "react-native";
@@ -77,6 +79,65 @@ function InvitedApp() {
         openedElsewhere.push(firstScreen);
         return <Text>{`Opened ${firstScreen}`}</Text>;
       }}
+    </EntryGate>
+  );
+}
+
+const opened: string[] = [];
+
+function SignInButton() {
+  const signIn = useSignIn();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Sign in"
+      onPress={() => signIn.mutate({ email: "you@example.com", password: localPassword })}
+    />
+  );
+}
+
+function SigningInApp() {
+  const session = useSession();
+  if (session.isPending) return null;
+  return (
+    <EntryGate
+      signedIn={session.data != null}
+      verified={session.data?.account.emailVerified === true}
+    >
+      {({ firstScreen }) => {
+        opened.push(firstScreen);
+        return (
+          <>
+            <Text>{`Opened ${firstScreen}`}</Text>
+            {session.data == null ? <SignInButton /> : null}
+          </>
+        );
+      }}
+    </EntryGate>
+  );
+}
+
+let shownMounts = 0;
+
+function Shown({ firstScreen }: { firstScreen: string }) {
+  const [mount] = useState(() => (shownMounts += 1));
+  return <Text>{`Showing ${firstScreen}, mount ${mount}`}</Text>;
+}
+
+function KeptApp() {
+  const session = useSession();
+  if (session.isPending) return null;
+  return (
+    <EntryGate
+      signedIn={session.data != null}
+      verified={session.data?.account.emailVerified === true}
+    >
+      {({ firstScreen }) => (
+        <>
+          <Shown firstScreen={firstScreen} />
+          {session.data == null ? <SignInButton /> : null}
+        </>
+      )}
     </EntryGate>
   );
 }
@@ -176,8 +237,50 @@ describe("opening the app with an invitation and no subscription", () => {
     expect(openedElsewhere).toEqual([]);
   });
 
-  test("ONB-1: the same account without the invitation opens onboarding", async () => {
+  test("ONB-1: the same account without the invitation opens the paywall", async () => {
     await show(<App />, { subscribed: false });
-    await expect.element(page.getByText(/Opened \/(welcome|subscribe)/)).toBeVisible();
+    await expect.element(page.getByText("Opened /subscribe")).toBeVisible();
+  });
+
+  test("ONB-1: the same account picks the first run up where this device left it at the account step", async () => {
+    await show(<App />, {
+      subscribed: false,
+      onboardingLeftAt: { step: "save_list", answers: { lists_most: ["packing"] } },
+    });
+    await expect.element(page.getByText("Opened /welcome")).toBeVisible();
+  });
+
+  test("ONB-1: signing in at the account step reopens the welcome where the first run left it, not Lists", async () => {
+    opened.length = 0;
+    await show(<SigningInApp />, {
+      signedOut: true,
+      subscribed: false,
+      onboardingLeftAt: { step: "save_list", answers: { lists_most: ["packing"] } },
+    });
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect.element(page.getByText("Opened /welcome")).toBeVisible();
+    expect(opened).not.toContain("/");
+  });
+
+  test("ONB-1: signed out, the app opens on the welcome", async () => {
+    await show(<App />, { signedOut: true });
+    await expect.element(page.getByText("Opened /welcome")).toBeVisible();
+  });
+});
+
+describe("signing in while the app is open", () => {
+  const { show } = useTestScreen();
+
+  test("#400: keeps the screen mounted while the account is checked, then opens what the check decides", async () => {
+    shownMounts = 0;
+    const { client } = await show(<KeptApp />, { signedOut: true });
+    await expect.element(page.getByText("Showing /welcome, mount 1")).toBeVisible();
+    const release = client.holdNext("subscription");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect.poll(async () => (await client.session()) != null).toBe(true);
+    await expect.element(page.getByText("Showing /welcome, mount 1")).toBeVisible();
+    release();
+    await expect.element(page.getByText("Showing /, mount 1")).toBeVisible();
+    expect(shownMounts).toBe(1);
   });
 });

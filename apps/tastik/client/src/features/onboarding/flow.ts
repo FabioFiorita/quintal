@@ -1,4 +1,8 @@
-import { defineOnboarding, type OnboardingAnswers } from "@quintal/onboarding/contracts";
+import {
+  defineOnboarding,
+  foundUsQuestion,
+  type OnboardingAnswers,
+} from "@quintal/onboarding/contracts";
 import type { ListColor, ListIcon, ListKind } from "@tastik/contracts";
 
 export const tastikOnboarding = defineOnboarding({
@@ -18,8 +22,10 @@ export const tastikOnboarding = defineOnboarding({
       choice: "one",
       options: ["just_me", "partner_or_family", "small_team"],
     },
+    foundUsQuestion,
     { kind: "progress", id: "setting_up", milliseconds: 2400 },
     { kind: "reveal", id: "starter_list" },
+    { kind: "account", id: "save_list" },
     { kind: "paywall", id: "paywall" },
   ],
 });
@@ -84,7 +90,7 @@ export const starterLists = {
   { kind: ListKind; icon: ListIcon; color: ListColor; items: readonly StarterItem[] }
 >;
 
-export function starterList(answers: TastikOnboardingAnswers) {
+export function starterList(answers: Pick<TastikOnboardingAnswers, "lists_most" | "shares_with">) {
   const name = answers.lists_most[0] ?? "groceries";
   const sharedWith = answers.shares_with[0] ?? "just_me";
   const { kind, icon, color, items } = starterLists[name];
