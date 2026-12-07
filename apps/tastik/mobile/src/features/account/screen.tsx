@@ -18,7 +18,6 @@ function useOpenSitePage() {
   return (page: SitePage) => void Linking.openURL(new URL(sitePath(locale, page), siteOrigin).href);
 }
 
-
 function HelpSections() {
   const { t } = useLanguage();
   const openSitePage = useOpenSitePage();

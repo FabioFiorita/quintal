@@ -14,7 +14,6 @@ import { useSignOutEverywhereHere, useSignOutHere } from "../reminders/device.ts
 import { RemindersSection } from "../reminders/settings.tsx";
 import { useAccountScreenProduct } from "./product.ts";
 
-
 function ArchivedMedicinesSection() {
   const { t } = useLanguage();
   const router = useRouter();

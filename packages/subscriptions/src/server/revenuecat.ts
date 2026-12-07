@@ -42,7 +42,10 @@ const plansAcrossRequests = new Map<string, PlanPeriod | null>();
 
 const durations: Record<string, PlanPeriod> = { P1Y: "yearly", P12M: "yearly", P1M: "monthly" };
 
-function periodFromDurationOrAppStoreId({ store_identifier, subscription }: z.infer<typeof product>) {
+function periodFromDurationOrAppStoreId({
+  store_identifier,
+  subscription,
+}: z.infer<typeof product>) {
   const duration = subscription?.duration;
   if (duration) return durations[duration] ?? null;
   const named = /(?:^|[._-])(yearly|monthly)$/.exec(store_identifier)?.[1];

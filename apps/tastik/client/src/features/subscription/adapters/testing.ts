@@ -158,7 +158,10 @@ export function testTastikSubscription(
       await subscribe({ plan: "yearly", trial: true });
       expect(await client.subscriptionManagement()).toMatchObject({ plan: "yearly", trial: true });
       await subscribe({ plan: "monthly" });
-      expect(await client.subscriptionManagement()).toMatchObject({ plan: "monthly", trial: false });
+      expect(await client.subscriptionManagement()).toMatchObject({
+        plan: "monthly",
+        trial: false,
+      });
     });
 
     test("asks for a sign-in before checking a subscription", async () => {
