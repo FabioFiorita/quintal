@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import { Icon, KeyboardScreen, Text } from "@quintal/ui/mobile";
 import { FlatList, Pressable, View } from "react-native";
 import {
@@ -6,6 +6,7 @@ import {
   ScrollViewContainer,
   useReorderableDrag,
 } from "react-native-reorderable-list";
+import { scheduleOnRN } from "react-native-worklets";
 
 export function ListScreen<Entry>({
   entries,
@@ -65,6 +66,7 @@ export function ReorderScreen<Entry>({
   footer?: ReactNode;
   empty?: ReactNode;
 }) {
+  const [dragging, setDragging] = useState<string>();
   return (
     <KeyboardScreen>
       <ScrollViewContainer
@@ -78,18 +80,28 @@ export function ReorderScreen<Entry>({
         {groups.length === 0 ? empty : null}
         <View className="gap-4">
           {groups.map((group) => (
-            <View key={group.key} className="gap-2">
+            <View key={group.key} className={dragging === group.key ? "z-10 gap-2" : "gap-2"}>
               {group.title ? <Text variant="label">{group.title}</Text> : null}
               <NestedReorderableList
                 data={[...group.entries]}
                 keyExtractor={keyOf}
                 onReorder={({ from, to }) => onReorder(group, from, to)}
+                onDragStart={() => {
+                  "worklet";
+                  scheduleOnRN(setDragging, group.key);
+                }}
+                onDragEnd={() => {
+                  "worklet";
+                  scheduleOnRN(setDragging, undefined);
+                }}
+                className="overflow-visible"
                 renderItem={({ item, index }) => (
                   <ReorderCell first={index === 0} last={index === group.entries.length - 1}>
                     {render(item, group)}
                   </ReorderCell>
                 )}
                 scrollable={false}
+                scrollEnabled={false}
               />
             </View>
           ))}
