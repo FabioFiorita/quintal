@@ -31,7 +31,7 @@ export default {
   "app.unexpectedError": "Something went wrong.",
   "picker.chooseDate": "Choose a date",
   "picker.done": "Done",
-  "picker.cancel": "Cancel",
+  "picker.close": "Close",
   "picker.clearDate": "Clear date",
   "error.notSignedIn": "You were signed out. Sign in again.",
   "account.title": "Account",

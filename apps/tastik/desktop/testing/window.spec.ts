@@ -44,7 +44,7 @@ test("reopens any screen's address", async () => {
   await expect.poll(() => heading().textContent()).toBe("There's nothing here.");
 });
 
-test("keeps the window inside the app and hands web links to the browser", async () => {
+test("keeps the window inside the app and hands web and email links to the system", async () => {
   await expect.poll(() => heading().textContent()).toBe("Your lists");
   await desktop.evaluate(({ shell }) => {
     const opened: string[] = [];
@@ -56,6 +56,10 @@ test("keeps the window inside the app and hands web links to the browser", async
   await page.getByRole("button", { name: /^Your account:/ }).click();
   await page.getByRole("menuitem", { name: "Account" }).click();
   await page.getByRole("dialog").getByRole("link", { name: "Privacy" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("link", { name: "Support" })
+    .click({ noWaitAfter: true });
   await page.evaluate(() => location.assign("https://outside.invalid/"));
   await page.evaluate(() => window.open("https://outside.invalid/"));
   expect(page.url()).toBe("tastik://app/");
@@ -64,7 +68,11 @@ test("keeps the window inside the app and hands web links to the browser", async
     .poll(() =>
       desktop.evaluate(() => (globalThis as { openedInBrowser?: string[] }).openedInBrowser),
     )
-    .toEqual(["https://tastik.fabiofiorita.com/privacy", "https://outside.invalid/"]);
+    .toEqual([
+      "https://tastik.fabiofiorita.com/privacy",
+      "mailto:support@tastik.fabiofiorita.com",
+      "https://outside.invalid/",
+    ]);
   expect(await page.evaluate("window.__tastik.errors()")).toEqual([]);
 });
 

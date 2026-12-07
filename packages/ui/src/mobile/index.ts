@@ -28,6 +28,7 @@ export { KeyboardScreen } from "./keyboard-screen.tsx";
 export { useNavigationTheme, useSheets, useStackOptions } from "./stack-options.tsx";
 export { Sheet, SheetHeading, SheetOption } from "./sheet.tsx";
 export { SwatchPicker } from "./swatch-picker.tsx";
+export { SwipeRow, type SwipeAction } from "./swipe-row.tsx";
 export { SwitchRow } from "./switch-row.tsx";
 export { Text } from "./text.tsx";
 export { TextField } from "./text-field.tsx";
