@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { nativeSignInPlugins } from "@quintal/auth/native-sign-in/expo-plugins";
 import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
+import appGroup from "./app-group.json" with { type: "json" };
 import type { ExpoConfig } from "expo/config";
 import { backgroundColors, mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
 
@@ -52,6 +53,7 @@ const config: ExpoConfig = {
       "webcredentials:dev.capshug.fabiofiorita.com",
     ],
     config: { usesNonExemptEncryption: false },
+    entitlements: { "com.apple.security.application-groups": [appGroup.id] },
   },
   android: {
     package: appId,
