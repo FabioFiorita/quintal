@@ -1,7 +1,4 @@
-import {
-  createLocalErrorReporting,
-  errorDetail,
-} from "@quintal/integrations/error-reporting/local";
+import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
@@ -30,7 +27,8 @@ import { createAnalytics } from "../integrations/analytics/events.ts";
 import { createLocalFiles } from "../integrations/files/local.ts";
 import { createLocalHaptics } from "../integrations/haptics/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
-import { createLocalPurchases } from "../integrations/purchases/local.tsx";
+import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
+import { localPaywallLabels } from "../integrations/purchases/local.ts";
 import { startReviewPrompt } from "../integrations/review/prompt.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
@@ -47,14 +45,12 @@ export function useTestScreen() {
       before,
       speech: speechOptions = {},
       devTools = false,
-      showsErrorDetail = false,
       nativeSignIn: nativeSignInOptions,
       aiChoice = { enabled: true, consented: true },
       ...options
     }: Omit<LocalTastikClientOptions, "signedIn"> & {
       locale?: Locale;
       devTools?: boolean;
-      showsErrorDetail?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
       aiChoice?: AiChoice;
       signedOut?: boolean;
@@ -66,7 +62,10 @@ export function useTestScreen() {
     await before?.(client);
     if (signedOut) await client.signOut();
     const analytics = createLocalAnalytics(createAnalytics);
-    const purchases = createLocalPurchases({ locale, onBought: client.subscribe });
+    const purchases = createLocalPurchases({
+      labels: localPaywallLabels(locale),
+      onBought: client.subscribe,
+    });
     const files = createLocalFiles();
     const speech = createLocalSpeech(speechOptions);
     const onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
@@ -96,7 +95,6 @@ export function useTestScreen() {
         },
       },
       devTools: devTools ? tastikDevTools(() => client, onboarding) : undefined,
-      errorDetail: showsErrorDetail ? errorDetail : undefined,
     };
     render(
       <LanguageProvider locale={locale}>

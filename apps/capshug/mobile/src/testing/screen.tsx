@@ -1,7 +1,4 @@
-import {
-  createLocalErrorReporting,
-  errorDetail,
-} from "@quintal/integrations/error-reporting/local";
+import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
@@ -35,7 +32,8 @@ import {
 } from "../integrations/notifications/local.ts";
 import { createLocalPhotos } from "../integrations/photo-picker/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
-import { createLocalPurchases } from "../integrations/purchases/local.tsx";
+import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
+import { localPaywallLabels } from "../integrations/purchases/local.ts";
 import { startReviewPrompt } from "../integrations/review/prompt.ts";
 import { createLocalSharing } from "../integrations/share/local.ts";
 import { LanguageProvider } from "../ui/index.ts";
@@ -52,7 +50,6 @@ export function useTestScreen() {
       onboarded = true,
       aiChoice = { enabled: true, consented: true },
       devTools = false,
-      showsErrorDetail = false,
       nativeSignIn: nativeSignInOptions,
       notifications: notificationOptions,
       ...options
@@ -61,7 +58,6 @@ export function useTestScreen() {
       onboarded?: boolean;
       aiChoice?: AiChoice;
       devTools?: boolean;
-      showsErrorDetail?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
       notifications?: LocalNotificationsOptions;
       before?: (client: LocalCapshugClient) => Promise<unknown>;
@@ -76,7 +72,10 @@ export function useTestScreen() {
     const speech = createLocalSpeech(speechOptions);
     const photos = createLocalPhotos();
     const sharing = createLocalSharing();
-    const purchases = createLocalPurchases({ locale, onBought: client.subscribe });
+    const purchases = createLocalPurchases({
+      labels: localPaywallLabels(locale),
+      onBought: client.subscribe,
+    });
     const firstRun = createLocalFirstRun({ onboarded });
     const deviceAiChoice = aiChoiceOnDevice(memoryStorage());
     if (aiChoice.consented) await deviceAiChoice.allow();
@@ -109,7 +108,6 @@ export function useTestScreen() {
         },
       },
       devTools: devTools ? capshugDevTools(() => client, firstRun.firstRun) : undefined,
-      errorDetail: showsErrorDetail ? errorDetail : undefined,
     };
     listenForReminders({
       notifications: notifications.notifications,

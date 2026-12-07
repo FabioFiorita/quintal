@@ -344,6 +344,8 @@ test("the Hermes rule covers every workspace package the mobile apps bundle", ()
               !entry.endsWith("/server") &&
               !entry.endsWith("/testing") &&
               !entry.endsWith("/web") &&
+              !entry.startsWith("./web/") &&
+              !entry.startsWith("./build/") &&
               !entry.startsWith("./shadcn/"),
           )
           .map(([, target]) => join(directory, dirname(target), "sample.ts"));

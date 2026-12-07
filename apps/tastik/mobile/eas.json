@@ -23,7 +23,9 @@
         "EXPO_PUBLIC_TASTIK_INTEGRATIONS": "development",
         "EXPO_PUBLIC_TASTIK_SERVER": "https://dev.tastik.fabiofiorita.com",
         "EXPO_PUBLIC_REVENUECAT_KEY": "test_XBakuIvlETSdgBuLJmKPMcWLUkQ",
-        "EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE": "true"
+        "EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE": "true",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "209115797759-5tomrg2u0eipa2e6vruoluscmd1dp136.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "209115797759-l23gc61gd6761b76asg5ong6sg6jr5nr.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -37,7 +39,9 @@
         "EXPO_PUBLIC_TASTIK_INTEGRATIONS": "posthog",
         "EXPO_PUBLIC_TASTIK_SERVER": "https://tastik.fabiofiorita.com",
         "EXPO_PUBLIC_POSTHOG_KEY": "phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS",
-        "EXPO_PUBLIC_REVENUECAT_KEY": "appl_wYcuJWZwZAgvJCVWvOwIEXzHdvU"
+        "EXPO_PUBLIC_REVENUECAT_KEY": "appl_wYcuJWZwZAgvJCVWvOwIEXzHdvU",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "209115797759-5tomrg2u0eipa2e6vruoluscmd1dp136.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "209115797759-l23gc61gd6761b76asg5ong6sg6jr5nr.apps.googleusercontent.com"
       }
     }
   }

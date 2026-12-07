@@ -21,8 +21,8 @@ import { createExpoFiles } from "./files/expo.ts";
 import type { DeviceFiles } from "./files/files.ts";
 import { createExpoHaptics } from "./haptics/expo.ts";
 import type { Haptics } from "./haptics/haptics.ts";
-import type { Purchases } from "./purchases/plans.ts";
-import { createRevenueCatPurchases } from "./purchases/revenuecat.ts";
+import type { Purchases } from "@quintal/subscriptions/mobile";
+import { createRevenueCatPurchases } from "@quintal/subscriptions/mobile/purchases/revenuecat";
 import { startReviewPrompt } from "./review/prompt.ts";
 
 const postHogHost = "https://us.i.posthog.com";

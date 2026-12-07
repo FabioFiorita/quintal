@@ -6,7 +6,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       include: ["*.spec.ts", "src/**/*.spec.ts"],
-      exclude: ["src/integrations/**/posthog.spec.ts", "src/integrations/**/revenuecat.spec.ts"],
+      exclude: ["src/integrations/**/revenuecat.spec.ts"],
     },
   }),
 );

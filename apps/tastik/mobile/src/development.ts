@@ -15,7 +15,8 @@ import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import { randomUUID } from "expo-crypto";
 import { tastikDevTools } from "./development-tools.ts";
 import { createLocalHaptics } from "./integrations/haptics/local.ts";
-import { createLocalPurchases } from "./integrations/purchases/local.tsx";
+import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
+import { localPaywallLabels } from "./integrations/purchases/local.ts";
 import type { Integrations } from "./integrations/startup.ts";
 
 const developmentDictation = "Oat milk";
@@ -23,7 +24,10 @@ const developmentDictation = "Oat milk";
 let localClient: ReturnType<typeof createLocalTastikClient> | undefined;
 
 export function developmentPurchases(locale: Locale) {
-  return createLocalPurchases({ locale, onBought: () => localClient?.subscribe() }).purchases;
+  return createLocalPurchases({
+    labels: localPaywallLabels(locale),
+    onBought: () => localClient?.subscribe(),
+  }).purchases;
 }
 
 export function developmentDevTools(onboarding: OnboardingOnDevice) {

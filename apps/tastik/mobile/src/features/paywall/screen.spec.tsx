@@ -1,13 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
-import { createLocalPurchases } from "../../integrations/purchases/local.tsx";
-import { testPurchases } from "../../integrations/purchases/testing.ts";
 import { PaywallScreen } from "./screen.tsx";
-
-describe("local purchases", () => {
-  testPurchases(() => createLocalPurchases({ locale: "en" }).purchases);
-});
 
 describe("the paywall on the phone", () => {
   const { show } = useTestScreen();
