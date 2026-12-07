@@ -711,6 +711,12 @@ export default {
   "ai.limitReached": "You've reached this month's limit. It resets on {{date}}.",
   "onboarding.continue": "Continue",
   "onboarding.back": "Back",
+  "onboarding.start": "Get started",
+  "onboarding.signIn.prompt": "Have an account or an invitation?",
+  "onboarding.signIn.link": "Sign in",
+  "onboarding.saveList.title": "Save your list",
+  "onboarding.saveList.lead":
+    "Create your account to keep it on your iPhone, iPad, Mac and the web.",
   "onboarding.position": "Step {{position}} of {{total}}",
   "onboarding.problem.missing": "Pick one to go on.",
   "onboarding.problem.tooFew": "Pick a few more.",

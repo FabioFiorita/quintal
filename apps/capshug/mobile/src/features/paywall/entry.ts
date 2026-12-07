@@ -5,28 +5,34 @@ export interface EntryFacts {
   readonly verified: boolean;
   readonly subscription: Subscription | undefined;
   readonly medicineCount: number | undefined;
-  readonly onboarded: boolean;
+  readonly reachedAccount: boolean;
 }
 
-export function entry({ signedIn, verified, subscription, medicineCount, onboarded }: EntryFacts) {
+export function entry({
+  signedIn,
+  verified,
+  subscription,
+  medicineCount,
+  reachedAccount,
+}: EntryFacts) {
   const confirmsEmail = signedIn && !verified;
   const ready = signedIn && verified;
   const lapsed = ready && subscription?.active === false;
   const newcomer = lapsed && medicineCount === 0;
-  const firstScreen = !signedIn
-    ? "/sign-in"
+  const welcomes = !signedIn || (newcomer && reachedAccount);
+  const firstScreen = welcomes
+    ? "/onboarding"
     : confirmsEmail
       ? "/verify-email"
       : newcomer
-        ? onboarded
-          ? "/subscribe"
-          : "/onboarding"
+        ? "/subscribe"
         : "/";
   return {
     confirmsEmail,
     ready,
     lapsed,
     newcomer,
+    welcomes,
     reads: ready && !newcomer,
     firstScreen,
   } as const;

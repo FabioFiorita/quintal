@@ -1,6 +1,8 @@
 import {
   ForgotPasswordScreen as SharedForgotPasswordScreen,
+  SignInForm,
   SignInScreen as SharedSignInScreen,
+  type SignInMethod,
   TwoStepCodeScreen as SharedTwoStepCodeScreen,
 } from "@quintal/auth/mobile";
 import {
@@ -23,6 +25,31 @@ export function SignInScreen() {
       product={useAccountScreenProduct()}
       signIn={useSignIn()}
       signUp={useSignUp()}
+      onSignedIn={() => analytics.signedIn()}
+      onForgotPassword={(email) =>
+        router.navigate({ pathname: "/forgot-password", params: { email } })
+      }
+      onCodeNeeded={() => router.navigate("/two-step-code")}
+      social={
+        nativeSignIn.providers.length > 0
+          ? { ...nativeSignIn, signIn: signInWithIdToken }
+          : undefined
+      }
+    />
+  );
+}
+
+export function CreateAccountForm({ onStart }: { onStart: (method: SignInMethod) => void }) {
+  const { analytics, nativeSignIn } = useIntegrations();
+  const router = useRouter();
+  const signInWithIdToken = useSignInWithIdToken();
+  return (
+    <SignInForm
+      product={useAccountScreenProduct()}
+      signIn={useSignIn()}
+      signUp={useSignUp()}
+      startIn="signUp"
+      onStart={onStart}
       onSignedIn={() => analytics.signedIn()}
       onForgotPassword={(email) =>
         router.navigate({ pathname: "/forgot-password", params: { email } })

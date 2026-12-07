@@ -34,10 +34,12 @@ export function SocialButtons({
   social,
   product,
   disabled,
+  onStart,
 }: {
   social: SocialSignIn;
   product: WebAccountScreenProduct;
   disabled: boolean;
+  onStart?: (provider: SocialProvider) => void;
 }) {
   const t = wordsFor(product);
   const [problem, setProblem] = useState<string>();
@@ -56,6 +58,7 @@ export function SocialButtons({
   function continueWith(provider: SocialProvider) {
     if (busy) return;
     setProblem(undefined);
+    onStart?.(provider);
     if (social.inBrowser) {
       continueInBrowser(social.inBrowser, provider);
       return;

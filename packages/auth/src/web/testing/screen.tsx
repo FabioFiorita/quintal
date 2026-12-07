@@ -24,12 +24,17 @@ import {
 import type { AccountPageName, AccountPages } from "../pages.ts";
 import { ForgotPasswordScreen, ResetPasswordScreen } from "../password-reset.tsx";
 import { SignInScreen } from "../sign-in.tsx";
-import { SignUpScreen } from "../sign-up.tsx";
+import { SignUpForm, SignUpScreen } from "../sign-up.tsx";
 import type { BrowserSignIn } from "../social.tsx";
 import { VerifyEmailScreen } from "../verify-email.tsx";
 import type { WebAccountScreenKey } from "../wording.ts";
 
-export type ExamplePlace = AccountPageName | "resetPassword" | "signedIn" | "verifyEmail";
+export type ExamplePlace =
+  | AccountPageName
+  | "resetPassword"
+  | "signedIn"
+  | "verifyEmail"
+  | "accountStep";
 
 type LocalClient = ReturnType<typeof localAccount>["methods"];
 
@@ -52,6 +57,7 @@ interface ExampleOptions {
 interface Recorded {
   places: ExamplePlace[];
   opened: string[];
+  started: string[];
 }
 
 function ExampleAccountPages({
@@ -137,6 +143,17 @@ function ExampleAccountPages({
       />
     );
   }
+  if (place === "accountStep") {
+    return (
+      <SignUpForm
+        product={pages.product}
+        signUp={signUp}
+        onSignedIn={signedIn}
+        social={social}
+        onStart={(method) => recorded.started.push(method)}
+      />
+    );
+  }
   if (place === "signUp") {
     return <SignUpScreen pages={pages} signUp={signUp} onSignedIn={signedIn} social={social} />;
   }
@@ -194,7 +211,7 @@ export function useAccountPagesTest() {
     });
     await before?.(account.methods);
     if (start !== "verifyEmail") await account.methods.signOut();
-    const recorded: Recorded = { places: [], opened: [] };
+    const recorded: Recorded = { places: [], opened: [], started: [] };
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     state.root.render(
       <QueryClientProvider client={queryClient}>

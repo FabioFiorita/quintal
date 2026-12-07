@@ -606,6 +606,12 @@ export default {
   "deleteAccount.cancelsWeb": "Apagar a conta também cancela sua assinatura.",
   "onboarding.continue": "Continuar",
   "onboarding.back": "Voltar",
+  "onboarding.start": "Começar",
+  "onboarding.signIn.prompt": "Já tem conta?",
+  "onboarding.signIn.link": "Entrar",
+  "onboarding.savePlan": "Crie sua conta para guardar seu plano",
+  "onboarding.savePlanLead":
+    "Seus remédios ficam guardados com segurança e aparecem em todos os seus aparelhos.",
   "onboarding.position": "Etapa {{position}} de {{total}}",
   "onboarding.pickOne": "Escolha uma opção para continuar.",
   "onboarding.pickFromList": "Escolha uma opção da lista.",

@@ -20,6 +20,7 @@ export const tastikOnboarding = defineOnboarding({
     },
     { kind: "progress", id: "setting_up", milliseconds: 2400 },
     { kind: "reveal", id: "starter_list" },
+    { kind: "account", id: "save_list" },
     { kind: "paywall", id: "paywall" },
   ],
 });
