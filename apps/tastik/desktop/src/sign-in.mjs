@@ -34,25 +34,9 @@ export function isSignInProvider(provider) {
   return typeof provider === "string" && signInProviders.includes(provider);
 }
 
-/**
- * @param {{
- *   server: string,
- *   openInBrowser: (url: string) => unknown,
- *   send: typeof fetch,
- *   keep: (token: string) => Promise<void>,
- *   setTimer?: (run: () => void, ms: number) => unknown,
- *   clearTimer?: (timer: unknown) => void,
- * }} options
- */
-export function desktopSignIn({
-  server,
-  openInBrowser,
-  send,
-  keep,
-  setTimer = (run, ms) => setTimeout(run, ms),
-  clearTimer = (timer) => clearTimeout(/** @type {NodeJS.Timeout} */ (timer)),
-}) {
-  /** @type {{ state: string, verifier: string, settle: (outcome: SignInOutcome) => void } | undefined} */
+/** @param {{ server: string, openInBrowser: (url: string) => unknown, send: typeof fetch, keep: (token: string) => Promise<void>, now: () => number }} options */
+export function desktopSignIn({ server, openInBrowser, send, keep, now }) {
+  /** @type {{ state: string, verifier: string, startedAt: number, settle: (outcome: SignInOutcome) => void } | undefined} */
   let pending;
 
   /** @param {string} code @param {string} verifier */
@@ -93,13 +77,12 @@ export function desktopSignIn({
       }).toString();
       /** @type {Promise<SignInOutcome>} */
       const outcome = new Promise((resolve) => {
-        const timer = setTimer(() => flow.settle("cancelled"), signInLifetimeMs);
         const flow = {
           state,
           verifier,
+          startedAt: now(),
           /** @param {SignInOutcome} result */
           settle(result) {
-            clearTimer(timer);
             if (pending === flow) pending = undefined;
             resolve(result);
           },
@@ -124,7 +107,8 @@ export function desktopSignIn({
       if (!url || !flow || url.searchParams.get("state") !== flow.state) return;
       pending = undefined;
       const code = url.searchParams.get("code");
-      flow.settle(code ? await trade(code, flow.verifier) : "failed");
+      const late = now() - flow.startedAt > signInLifetimeMs;
+      flow.settle(code && !late ? await trade(code, flow.verifier) : "failed");
     },
   };
 }

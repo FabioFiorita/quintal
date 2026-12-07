@@ -26,7 +26,11 @@ afterAll(async () => {
 });
 
 beforeEach(async () => server.reset());
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  clock.now = 0;
+});
+
+const clock = { now: 0 };
 
 function theApp() {
   const opened: string[] = [];
@@ -36,12 +40,13 @@ function theApp() {
     server: testOrigin,
     openInBrowser: (url) => opened.push(url),
     send: async (input, init) => {
-      trades.push(String(input));
+      trades.push(input instanceof Request ? input.url : input.toString());
       return server.fetch(input instanceof Request ? input : String(input), init);
     },
     keep: async (token) => {
       kept.push(token);
     },
+    now: () => clock.now,
   });
   return { signIn, opened, kept, trades };
 }
@@ -209,16 +214,26 @@ test("starting again replaces the sign-in left open in the browser", async () =>
   expect(await current).toBe("signed_in");
 });
 
-test("when the person never comes back, the wait ends on its own after ten minutes", async () => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+test("a link that comes back after ten minutes ends the wait without signing in", async () => {
+  const { signIn, opened, kept, trades } = theApp();
+  const outcome = signIn.start("google");
+  await vi.waitUntil(() => opened.length === 1);
+  const { link } = await browserReturns(opened[0] ?? "");
+  clock.now = signInLifetimeMs + 1;
+  await signIn.finish(link);
+  expect(await outcome).toBe("failed");
+  expect(kept).toEqual([]);
+  expect(trades).toEqual([]);
+});
+
+test("a link just inside ten minutes still signs in", async () => {
   const { signIn, opened } = theApp();
   const outcome = signIn.start("google");
   await vi.waitUntil(() => opened.length === 1);
-  await vi.advanceTimersByTimeAsync(signInLifetimeMs - 1000);
-  const settled = await Promise.race([outcome, Promise.resolve("waiting")]);
-  expect(settled).toBe("waiting");
-  await vi.advanceTimersByTimeAsync(1000);
-  expect(await outcome).toBe("cancelled");
+  const { link } = await browserReturns(opened[0] ?? "");
+  clock.now = signInLifetimeMs;
+  await signIn.finish(link);
+  expect(await outcome).toBe("signed_in");
 });
 
 test("speaks the server's return address and providers", () => {

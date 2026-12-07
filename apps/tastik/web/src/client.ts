@@ -1,4 +1,5 @@
 import type { SessionStore } from "@quintal/auth/client";
+import type { BrowserSignIn } from "@quintal/auth/web";
 import type { AccountEmailKind } from "@quintal/auth/client/local";
 import { createTastikClient, type TastikClient } from "@tastik/client";
 
@@ -10,6 +11,7 @@ declare global {
     tastikDesktop?: {
       titleBar?: "inset" | "system";
       session: SessionStore;
+      signIn?: BrowserSignIn;
       onOpen: (listener: (path: string) => void) => void;
     };
   }

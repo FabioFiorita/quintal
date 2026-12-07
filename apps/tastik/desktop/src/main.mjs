@@ -1,11 +1,14 @@
-import { readFile } from "node:fs/promises";
+import { appendFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { app, BrowserWindow, ipcMain, protocol, safeStorage, session, shell } from "electron";
 import { rendererFile } from "./files.mjs";
 import { linkedPath, linkedPathIn } from "./links.mjs";
 import { server } from "./server.mjs";
 import { desktopSession, isToken } from "./session.mjs";
+import { desktopSignIn, isSignInLink, isSignInProvider } from "./sign-in.mjs";
 import { titleBarArgument, titleBarFor } from "./title-bar.mjs";
+
+const signInArgument = "--tastik-sign-in-in-browser";
 
 const scheme = "tastik";
 const appUrl = `${scheme}://app/`;
@@ -57,6 +60,24 @@ if (!primary) app.quit();
 let window;
 let startPath = linkedPathIn(process.argv);
 
+/** @param {string} url */
+async function recordInsteadOfOpening(url) {
+  await appendFile(join(app.getPath("userData"), "opened-in-browser.txt"), `${url}\n`);
+  console.info(`Recorded instead of opening the browser: ${url}`);
+}
+
+/** @param {string} url */
+const openInBrowser = (url) =>
+  app.isPackaged ? shell.openExternal(url) : recordInsteadOfOpening(url);
+
+/** @type {ReturnType<typeof desktopSignIn> | undefined} */
+let signIn;
+
+/** @param {readonly string[]} argv */
+function signInLinkIn(argv) {
+  return argv.find((argument) => isSignInLink(argument));
+}
+
 /** @param {string | undefined} path */
 function openPath(path) {
   if (!window) {
@@ -68,11 +89,22 @@ function openPath(path) {
   if (path !== undefined) window.webContents.send("app:open", path);
 }
 
+/** @param {string} link */
+function finishSignIn(link) {
+  openPath(undefined);
+  void signIn?.finish(link);
+}
+
 app.on("open-url", (event, link) => {
   event.preventDefault();
-  openPath(linkedPath(link));
+  if (isSignInLink(link)) finishSignIn(link);
+  else openPath(linkedPath(link));
 });
-app.on("second-instance", (_event, argv) => openPath(linkedPathIn(argv)));
+app.on("second-instance", (_event, argv) => {
+  const link = signInLinkIn(argv);
+  if (link) finishSignIn(link);
+  else openPath(linkedPathIn(argv));
+});
 app.on("window-all-closed", () => app.quit());
 
 void app
@@ -81,20 +113,38 @@ void app
     if (!primary) return;
     if (app.isPackaged) app.setAsDefaultProtocolClient(scheme);
     protocol.handle(scheme, serve);
-    const signIn = desktopSession({
+    const stored = desktopSession({
       file: join(app.getPath("userData"), "session"),
       encryptor: safeStorage,
       platform: process.platform,
     });
+    if (server) {
+      signIn = desktopSignIn({
+        server,
+        openInBrowser,
+        send: (input, init) => fetch(input, init),
+        keep: (token) => stored.set(token),
+        now: () => Date.now(),
+      });
+    }
     /** @param {Electron.IpcMainInvokeEvent} event */
     const fromApp = (event) => {
       const url = URL.parse(event.senderFrame?.url ?? "");
       return url !== null && isAppUrl(url);
     };
-    ipcMain.handle("session:get", (event) => (fromApp(event) ? signIn.get() : null));
+    ipcMain.handle("session:get", (event) => (fromApp(event) ? stored.get() : null));
     ipcMain.handle("session:set", (event, token) => {
       if (!fromApp(event) || !isToken(token)) throw new Error("Refused a session change.");
-      return signIn.set(token);
+      return stored.set(token);
+    });
+    ipcMain.handle("sign-in:start", (event, provider) => {
+      if (!fromApp(event) || !signIn || !isSignInProvider(provider)) {
+        throw new Error("Refused a sign-in.");
+      }
+      return signIn.start(provider);
+    });
+    ipcMain.handle("sign-in:cancel", (event) => {
+      if (fromApp(event)) signIn?.cancel();
     });
     /**
      * @param {string} permission
@@ -126,19 +176,22 @@ void app
         sandbox: true,
         webviewTag: false,
         preload: join(import.meta.dirname, "preload.cjs"),
-        additionalArguments: [`${titleBarArgument}${titleBar.titleBar}`],
+        additionalArguments: [
+          `${titleBarArgument}${titleBar.titleBar}`,
+          ...(signIn ? [signInArgument] : []),
+        ],
       },
     });
     window.webContents.setWindowOpenHandler(({ url }) => {
       const protocol = URL.parse(url)?.protocol;
-      if (protocol === "https:" || protocol === "http:") void shell.openExternal(url);
+      if (protocol === "https:" || protocol === "http:") void openInBrowser(url);
       return { action: "deny" };
     });
     window.webContents.on("will-frame-navigate", (event) => {
       const target = URL.parse(event.url);
       if (target?.protocol === "mailto:") {
         event.preventDefault();
-        void shell.openExternal(target.href);
+        void openInBrowser(target.href);
       } else if (!event.isMainFrame || !target || !isAppUrl(target)) {
         event.preventDefault();
         console.info("Blocked navigation outside the app.");

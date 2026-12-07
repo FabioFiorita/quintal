@@ -42,6 +42,7 @@ export async function buildDesktop(directory: string, server: DesktopServer) {
     "files.mjs",
     "links.mjs",
     "session.mjs",
+    "sign-in.mjs",
     "title-bar.mjs",
     "preload.cjs",
   ]) {

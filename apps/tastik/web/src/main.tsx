@@ -29,7 +29,8 @@ const router = createTastikRouter(integrations, locale, {
   queryClient,
   onboarding,
   leave: (address) => window.location.assign(address),
-  signInProviders: window.tastikDesktop ? [] : socialProviders,
+  signInProviders: window.tastikDesktop && !window.tastikDesktop.signIn ? [] : socialProviders,
+  signInInBrowser: window.tastikDesktop?.signIn,
 });
 
 window.tastikDesktop?.onOpen((path) => void router.router.navigate({ href: path }));

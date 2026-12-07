@@ -24,6 +24,12 @@ afterEach(() => desktop.close());
 
 const heading = () => page.getByRole("heading", { level: 1 });
 
+const openedInBrowser = () =>
+  readFile(join(profile, "opened-in-browser.txt"), "utf8").then(
+    (text) => text.split("\n").filter(Boolean),
+    () => [],
+  );
+
 async function newList(name: string) {
   await page.getByRole("button", { name: "New list" }).first().click();
   await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
@@ -46,13 +52,6 @@ test("reopens any screen's address", async () => {
 
 test("keeps the window inside the app and hands web and email links to the system", async () => {
   await expect.poll(() => heading().textContent()).toBe("Your lists");
-  await desktop.evaluate(({ shell }) => {
-    const opened: string[] = [];
-    shell.openExternal = async (url) => {
-      opened.push(url);
-    };
-    Object.assign(globalThis, { openedInBrowser: opened });
-  });
   await page.getByRole("button", { name: /^Your account:/ }).click();
   await page.getByRole("menuitem", { name: "Account" }).click();
   await page.getByRole("dialog").getByRole("link", { name: "Privacy" }).click();
@@ -65,9 +64,7 @@ test("keeps the window inside the app and hands web and email links to the syste
   expect(page.url()).toBe("tastik://app/");
   expect(desktop.windows()).toHaveLength(1);
   await expect
-    .poll(() =>
-      desktop.evaluate(() => (globalThis as { openedInBrowser?: string[] }).openedInBrowser),
-    )
+    .poll(() => openedInBrowser())
     .toEqual([
       "https://tastik.fabiofiorita.com/privacy",
       "mailto:support@tastik.fabiofiorita.com",
@@ -134,6 +131,27 @@ test("lets the app copy text to the clipboard", async () => {
   );
   expect(copied).toBe("copied");
   expect(await desktop.evaluate(({ clipboard }) => clipboard.readText())).toBe("Passport");
+});
+
+test("ignores a sign-in link the app didn't start, and a build with no server offers no browser sign-in", async () => {
+  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  await handOverLink(inject("desktopApp"), {
+    profile,
+    link: `tastik://sign-in?code=${"c".repeat(43)}&state=${"s".repeat(43)}`,
+  });
+  await handOverLink(inject("desktopApp"), { profile, link: "tastik://lists/sign-in" });
+  expect(page.url()).toBe("tastik://app/");
+  expect(desktop.windows()).toHaveLength(1);
+  const bridge = await page.evaluate(async () => {
+    const desktop = (
+      window as {
+        tastikDesktop?: { signIn?: unknown; session: { get(): Promise<string | null> } };
+      }
+    ).tastikDesktop;
+    return { signIn: desktop?.signIn ?? null, token: await desktop?.session.get() };
+  });
+  expect(bridge).toEqual({ signIn: null, token: null });
+  expect(await openedInBrowser()).toEqual([]);
 });
 
 test("lets the app keep a sign-in token through the desktop bridge only", async () => {
