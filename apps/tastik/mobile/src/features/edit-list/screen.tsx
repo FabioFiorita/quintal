@@ -1,18 +1,9 @@
 import { useList, useUpdateList } from "@tastik/client";
-import { listKinds, type ListDetail, type ListKind } from "@tastik/contracts";
+import type { ListDetail } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import {
-  Button,
-  Choice,
-  FormScreen,
-  Loading,
-  SwitchRow,
-  Text,
-  TextField,
-  useLanguage,
-} from "../../ui/index.ts";
-import { ListMarkFields } from "../lists/mark-fields.tsx";
+import { Button, FormScreen, Loading, Text, useLanguage } from "../../ui/index.ts";
+import { ListFields, useListFields } from "../lists/list-fields.tsx";
 import { changeProblem, validName } from "../lists/problems.ts";
 
 export function EditListScreen({ listId }: { listId: string }) {
@@ -26,23 +17,19 @@ function EditListForm({ list }: { list: ListDetail }) {
   const { t } = useLanguage();
   const router = useRouter();
   const updateList = useUpdateList();
-  const [name, setName] = useState(list.name);
-  const [kind, setKind] = useState<ListKind>(list.kind);
-  const [icon, setIcon] = useState(list.icon);
-  const [color, setColor] = useState(list.color);
-  const [hideCheckboxes, setHideCheckboxes] = useState(list.hideCheckboxes);
-  const [showTotal, setShowTotal] = useState(list.showTotal);
+  const fields = useListFields(list);
   const [nameProblem, setNameProblem] = useState<string>();
   const [saveProblem, setSaveProblem] = useState<string>();
 
   function save() {
-    const valid = validName(name);
+    const valid = validName(fields.name);
     if (!valid) {
       setNameProblem(t("lists.invalidName"));
       return;
     }
     setNameProblem(undefined);
     setSaveProblem(undefined);
+    const { kind, icon, color, hideCheckboxes, showTotal } = fields;
     updateList.mutate(
       {
         listId: list.id,
@@ -57,26 +44,13 @@ function EditListForm({ list }: { list: ListDetail }) {
 
   return (
     <FormScreen>
-      <TextField label={t("lists.name")} value={name} onChange={setName} error={nameProblem} />
-      <Text variant="label">{t("try.kinds")}</Text>
-      <Choice
-        label={t("try.kinds")}
-        value={kind}
-        onChange={setKind}
-        options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
+      <ListFields
+        fields={fields}
+        nameProblem={nameProblem}
+        kindNote={
+          fields.kind === list.kind ? t(`lists.kindHint.${fields.kind}`) : t("editList.kindChange")
+        }
       />
-      <Text variant="quiet">
-        {kind === list.kind ? t(`lists.kindHint.${kind}`) : t("editList.kindChange")}
-      </Text>
-      <ListMarkFields icon={icon} color={color} onIconChange={setIcon} onColorChange={setColor} />
-      {kind === "kanban" ? null : (
-        <SwitchRow
-          label={t("editList.hideCheckboxes")}
-          value={hideCheckboxes}
-          onChange={setHideCheckboxes}
-        />
-      )}
-      <SwitchRow label={t("editList.showTotal")} value={showTotal} onChange={setShowTotal} />
       <Button label={t("list.save")} onPress={save} disabled={updateList.isPending} />
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
     </FormScreen>

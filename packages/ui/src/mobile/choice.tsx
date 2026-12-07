@@ -24,7 +24,7 @@ function Chip({
       accessibilityLabel={label}
       accessibilityState={role === "radio" ? { selected } : { checked: selected }}
       onPress={onPress}
-      className={`min-h-10 items-center justify-center rounded-full border ${fill ? "flex-1 px-1" : "px-4"} ${selected ? "border-primary bg-primary" : "border-border bg-input/30 active:bg-muted"}`}
+      className={`min-h-10 items-center justify-center rounded-4xl border ${fill ? "flex-1 px-1" : "px-4"} ${selected ? "border-primary bg-primary" : "border-border bg-input/30 active:bg-muted"}`}
     >
       <Text
         numberOfLines={1}

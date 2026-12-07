@@ -460,6 +460,7 @@ export default {
   "account.assistants": "Assistants",
   "account.legal": "Legal and support",
   "account.help": "Help and feedback",
+  "account.noMailApp": "No email app found. Write to {{email}}.",
   "account.rate": "Rate Tastik",
   "account.policies": "Legal",
   "account.danger": "Danger zone",

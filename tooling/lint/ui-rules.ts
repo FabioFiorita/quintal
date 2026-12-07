@@ -84,6 +84,7 @@ const cancelKey = /(?:^|\.)cancel$/;
 
 function isCancelLabel(node: Node) {
   if (node.type === "JSXText") return cancelText.test(node.value);
+  if (node.type === "Literal") return typeof node.value === "string" && cancelText.test(node.value);
   if (node.type !== "JSXExpressionContainer" || node.expression.type !== "CallExpression")
     return false;
   const [key] = node.expression.arguments;
@@ -99,6 +100,8 @@ function insideElement(node: Node, names: readonly string[]) {
   return false;
 }
 
+const closedByTheirX = ["DialogFooter", "Sheet"];
+
 const dialogCancel: Rule = {
   create(context) {
     const check = (node: Node) => {
@@ -106,12 +109,20 @@ const dialogCancel: Rule = {
       if (
         parent?.type !== "JSXElement" ||
         !isCancelLabel(node) ||
-        !insideElement(node, ["DialogFooter"])
+        !insideElement(node, closedByTheirX)
       )
         return;
       context.report({ node, message: uiMessages.dialogCancel });
     };
-    return { JSXText: check, JSXExpressionContainer: check };
+    return {
+      JSXText: check,
+      JSXExpressionContainer: check,
+      JSXAttribute(node) {
+        if (jsxName(node.name) !== "label" || !node.value || !isCancelLabel(node.value)) return;
+        if (!insideElement(node, closedByTheirX)) return;
+        context.report({ node, message: uiMessages.dialogCancel });
+      },
+    };
   },
 };
 
@@ -136,6 +147,32 @@ const formAutoFocus: Rule = {
   },
 };
 
+const pill = /(?:^|\s)rounded-full(?:\s|$)/;
+
+function classTexts(node: Node): string[] {
+  if (node.type === "Literal") return typeof node.value === "string" ? [node.value] : [];
+  if (node.type === "JSXExpressionContainer") return classTexts(node.expression);
+  if (node.type === "TemplateLiteral") return node.quasis.map((quasi: Node) => textOf(quasi) ?? "");
+  return [];
+}
+
+const pillControls: Rule = {
+  create(context) {
+    return {
+      JSXOpeningElement(node) {
+        if (jsxName(node.name) !== "Pressable") return;
+        for (const attribute of node.attributes) {
+          if (attribute.type !== "JSXAttribute" || jsxName(attribute.name) !== "className")
+            continue;
+          const value = attribute.value;
+          if (value && classTexts(value).some((text) => pill.test(text)))
+            context.report({ node: attribute, message: uiMessages.pillControls });
+        }
+      },
+    };
+  },
+};
+
 function classRule(problem: UiProblem): Rule {
   return textRule((text) => classProblems(text).includes(problem), problem);
 }
@@ -155,5 +192,6 @@ export default {
     "icon-buttons": iconButtons,
     "no-dialog-cancel": dialogCancel,
     "no-form-autofocus": formAutoFocus,
+    "no-pill-controls": pillControls,
   },
 };
