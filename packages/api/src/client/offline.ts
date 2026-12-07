@@ -209,7 +209,10 @@ export async function keepOffline(
   });
   rememberStoredCopy(queryClient, () => void storage.removeItem(product.storageKey));
   await restoring;
-  if (onlineManager.isOnline() && queryClient.getQueryData(product.account.sessionKey)) {
+  if (
+    onlineManager.isOnline() &&
+    queryClient.getQueryData(product.account.sessionKey) !== undefined
+  ) {
     await checkSession(queryClient)?.catch(() => undefined);
   }
   void queryClient.resumePausedMutations();
