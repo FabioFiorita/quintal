@@ -45,9 +45,15 @@ change to native modules or `app.config.ts` needs a new build. Run both from
 `apps/capshug/mobile` through the `secret` skill:
 
 ```sh
-secret expo -- eas build --platform ios --profile preview --non-interactive --no-wait
+secret expo -- pnpm build:ios --profile preview --non-interactive --no-wait
 secret expo -- pnpm update:preview --message "What changed"
 ```
+
+`build:ios` runs `tooling/release/build.ts`, the only way to start an iOS build. It turns
+EAS capability sync off, so a build never changes the App ID, and refuses to start when the
+build's entitlements differ from `tooling/release/apple-app-ids.ts`. An entitlement the App ID
+doesn't hold yet waits for the owner to enable it in the Apple Developer portal. Set up iOS
+credentials with `secret expo -- pnpm credentials:ios`, which also keeps sync off.
 
 `update:preview` runs `tooling/release/ota.ts`. It refuses to publish when the code's
 native fingerprint differs from the latest iOS preview build's, since the update would
