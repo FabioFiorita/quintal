@@ -701,8 +701,7 @@ export default {
   "features.anvisa.1":
     "In Brazil, Capshug suggests medicine names from Anvisa's catalog as you type and opens each medicine's leaflet.",
   "price.title": "One subscription, with everything in it.",
-  "price.cancel":
-    "Cancel anytime in your Apple Account settings.",
+  "price.cancel": "Cancel anytime in your Apple Account settings.",
   "price.where": "Prices in US dollars. The App Store shows the price where you live.",
   "footer.publisher": "Made by Fábio Fiorita",
   "footer.assistants": "For AI assistants",

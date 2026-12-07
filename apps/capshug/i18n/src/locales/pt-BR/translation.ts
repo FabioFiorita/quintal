@@ -713,8 +713,7 @@ export default {
   "features.anvisa.1":
     "No Brasil, o Capshug sugere nomes de remédios do catálogo da Anvisa enquanto você digita e abre a bula de cada remédio.",
   "price.title": "Uma assinatura, com tudo dentro.",
-  "price.cancel":
-    "Cancele quando quiser nos ajustes da sua Conta Apple.",
+  "price.cancel": "Cancele quando quiser nos ajustes da sua Conta Apple.",
   "price.where": "Preços em reais. A App Store mostra o preço do lugar onde você mora.",
   "footer.publisher": "Feito por Fábio Fiorita",
   "footer.assistants": "Para assistentes de IA",

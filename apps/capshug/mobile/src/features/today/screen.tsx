@@ -334,7 +334,7 @@ function TodayList({
 
 function SubscriptionEnded({ today, stopsOn }: { today: string; stopsOn: string | null }) {
   const { t, locale } = useLanguage();
-  const stopped = stopsOn === null || stopsOn <= today;
+  const stopped = stopsOn === null || stopsOn < today;
   return (
     <View className="gap-3 rounded-2xl border border-border bg-card px-4 py-3">
       <View className="gap-1">

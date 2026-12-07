@@ -808,7 +808,14 @@ describe("SUB-8 and SUB-12: reminders and the subscription", () => {
 
     await runAt(eightAm);
 
-    expect(sent()).toMatchObject([{ title: "Time to take Losartana", kind: "doses_due" }]);
+    expect(pushed()).toEqual([
+      {
+        title: "Time to take Losartana",
+        body: expect.any(String),
+        category: "dose",
+        kind: "doses_due",
+      },
+    ]);
   });
 
   function pushed() {
