@@ -41,7 +41,7 @@ const config: ExpoConfig = {
   name: "Tastik",
   slug: "tastik",
   owner: "fabiofiorita",
-  version: "1.0.0",
+  version: "5.0.0",
   scheme: "tastik",
   platforms: ["ios", "android"],
   userInterfaceStyle: "automatic",
