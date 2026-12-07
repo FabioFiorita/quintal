@@ -1,6 +1,6 @@
-import { sitePages, sitePath } from "@tastik/i18n/site";
+import { sitePages, sitePath, supportEmail } from "@tastik/i18n/site";
 import { locales, translator, pricing } from "@tastik/i18n";
-import { connectorUrl, supportEmail } from "../../site.ts";
+import { connectorUrl } from "../../site.ts";
 import { listTypes } from "../try-a-list/list.ts";
 import { markdownPath } from "./pages.ts";
 
