@@ -51,7 +51,9 @@ secret expo -- pnpm update:preview --message "What changed"
 
 `update:preview` runs `tooling/release/ota.ts`. It refuses to publish when the code's
 native fingerprint differs from the latest iOS preview build's, since the update would
-reach no phone; make a new build first.
+reach no phone; make a new build first. The version number (`apps/capshug/contracts/src/app-version.json`),
+contracts, wording and app code stay out of the fingerprint, so changing them needs no new
+build; `pnpm release:check` fails if `app.config.ts` starts loading them.
 
 ## Feature map
 

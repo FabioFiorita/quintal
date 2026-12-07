@@ -1,10 +1,8 @@
 import { readFileSync } from "node:fs";
 import { nativeSignInPlugins } from "@quintal/auth/native-sign-in/expo-plugins";
-import { appVersion } from "@tastik/contracts";
+import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import type { ExpoConfig } from "expo/config";
 import { backgroundColors, mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
-import { fontFamily } from "./src/ui/font.ts";
-import { appStoreUrl } from "./src/store-listing.ts";
 
 export const dictationPermissions = {
   microphonePermission: "Tastik listens while you dictate an item.",
@@ -26,6 +24,7 @@ export const brazilianPermissionReasons = {
 
 const appId = "com.fabiofiorita.Tastik";
 const projectId = "4a325180-d8c3-4541-b7f8-a92f1ab8d3ae";
+const fontFamily = "Figtree";
 const font = (weight: string) =>
   `node_modules/@expo-google-fonts/figtree/${weight}/Figtree_${weight}.ttf`;
 const weights = ["400Regular", "500Medium", "600SemiBold", "700Bold"];
@@ -42,7 +41,7 @@ const config: ExpoConfig = {
   name: "Tastik",
   slug: "tastik",
   owner: "fabiofiorita",
-  version: appVersion,
+  version: appVersion.version,
   scheme: "tastik",
   platforms: ["ios", "android"],
   userInterfaceStyle: "automatic",
@@ -51,7 +50,7 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: appId,
     infoPlist: { CFBundleAllowMixedLocalizations: true },
-    appStoreUrl,
+    appStoreUrl: "https://apps.apple.com/app/id6459197048",
     supportsTablet: true,
     associatedDomains: [
       "webcredentials:tastik.fabiofiorita.com",

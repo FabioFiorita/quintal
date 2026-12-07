@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { globSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { basename, join, relative } from "node:path";
+import { basename, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   backgroundColors,
@@ -98,6 +98,63 @@ function configProblems({ mobile, config }: Pick<PhoneRelease, "mobile" | "confi
   ];
 }
 
+/**
+ * Files outside node_modules that app.config.ts may load. Expo's fingerprint hashes every such
+ * file, so each must be one whose every change needs a new store build, such as a config plugin.
+ */
+export const nativeConfigFiles = ["packages/auth/src/native-sign-in/expo-plugins.ts"];
+
+export interface FingerprintSource {
+  readonly type: string;
+  readonly filePath?: string;
+  readonly id?: string;
+  readonly reasons?: readonly string[];
+}
+
+export function fingerprintProblems(
+  sources: readonly FingerprintSource[],
+  mobile: string,
+  allowed: readonly string[] = nativeConfigFiles,
+) {
+  const config = `${mobile}/app.config.ts`;
+  if (!sources.some(({ type, id }) => type === "contents" && id === "expoConfig"))
+    return [
+      `Expo's fingerprint has no app config, so ${config} failed to load and the fingerprint can't tell a native change from a JavaScript one. Run \`pnpm exec expo config\` in ${mobile} to see why.`,
+    ];
+  const loaded = sources
+    .filter(({ type, reasons }) => type !== "package" && reasons?.includes("expoConfigPlugins"))
+    .map(({ type, filePath, id }) =>
+      type === "file" && filePath ? posix.join(mobile, filePath) : (id ?? "an unnamed module"),
+    )
+    .filter((path) => !allowed.includes(path));
+  if (!loaded.length) return [];
+  return [
+    `${config} loads files that change with ordinary work:\n${loaded.map((path) => `  - ${path}`).join("\n")}\nExpo's fingerprint hashes every file app.config.ts loads, so a change to any of them counts as a native change, and an over-the-air update made after it reaches no store build. Keep app.config.ts to config plugins, so app code, contracts, wording and the version number can change without a new binary: write the value into app.config.ts with a test that ties it to its source (as ios.appStoreUrl), or import it from a JSON file, which the fingerprint doesn't hash (as app-version.json). Add a file to nativeConfigFiles in tooling/checks/phone-release.ts only if every change to it needs a new store build.`,
+  ];
+}
+
+function checkFingerprint({ mobile, env }: Pick<PhoneRelease, "mobile" | "env">) {
+  const root = fileURLToPath(new URL("../../../", mobile));
+  // Updates ship to iOS only (tooling/release/ota.ts), and both platforms load the same config.
+  const output = execFileSync(
+    "pnpm",
+    ["exec", "expo-updates", "runtimeversion:resolve", "--platform", "ios", "--debug"],
+    {
+      cwd: mobile,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "inherit"],
+      env: { ...process.env, EXPO_NO_TELEMETRY: "1", ...env },
+    },
+  );
+  const { fingerprintSources } = JSON.parse(output) as {
+    fingerprintSources: FingerprintSource[] | null;
+  };
+  return fingerprintProblems(
+    fingerprintSources ?? [],
+    relative(root, fileURLToPath(mobile)).replace(/\/+$/, ""),
+  );
+}
+
 export function checkFeaturesLoadInNode(mobile: URL) {
   const features = new URL("features.ts", mobile).href;
   try {
@@ -118,6 +175,7 @@ export function checkPhoneRelease(release: PhoneRelease) {
   checkFeaturesLoadInNode(release.mobile);
   const before = [
     ...configProblems(release),
+    ...checkFingerprint(release),
     ...unknownExcludes(release.excludes, productAndPackageFiles(release.mobile)),
   ];
   if (before.length) throw new Error(before.join("\n"));
