@@ -72,7 +72,6 @@ export const signInMethodsSchema = z
 
 const appleRelayDomain = "@privaterelay.appleid.com";
 
-/** Whether the account's email is an address Apple made up for Hide My Email. */
 export function isAppleRelayEmail(email: string) {
   return email.toLowerCase().endsWith(appleRelayDomain);
 }

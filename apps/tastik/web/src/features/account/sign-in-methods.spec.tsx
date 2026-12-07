@@ -1,0 +1,102 @@
+import type { SignInMethod, SocialSignInLink } from "@quintal/auth/contracts";
+import { describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { useTestApp } from "../../testing.tsx";
+
+describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
+  const { state, open } = useTestApp(width);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const security = "/account?section=security";
+
+  function signsInWith(methods: SignInMethod[]) {
+    return (client: { signInMethods: () => Promise<SignInMethod[]> }) => {
+      client.signInMethods = async () => methods;
+    };
+  }
+
+  test("shows how the account signs in and opens Google to add it", async () => {
+    const asked: SocialSignInLink[] = [];
+    open(security, {
+      before: (client) => {
+        const link = client.addSignInMethodLink.bind(client);
+        client.addSignInMethodLink = async (input) => {
+          asked.push(input);
+          return link(input);
+        };
+      },
+    });
+    await expect
+      .element(page.getByRole("tab", { name: "Security" }))
+      .toHaveAttribute("aria-selected", "true");
+    const ways = page.getByRole("region", { name: "Ways to sign in" });
+    await expect.element(ways.getByText("Password")).toBeVisible();
+    await expect.element(ways.getByText("Added")).toBeVisible();
+    await expect.element(button("Add Apple")).toBeVisible();
+    expect(document.documentElement.scrollWidth).toBe(width);
+    await button("Add Google").click();
+    await expect.poll(() => state.left).toHaveLength(1);
+    expect(new URL(state.left[0] ?? "").pathname).toBe("/local-sign-in/google");
+    expect(asked).toEqual([
+      {
+        provider: "google",
+        returnTo: `${import.meta.env.BASE_URL}account?section=security`,
+        returnOnFailure: `${import.meta.env.BASE_URL}account?section=security&adding=google`,
+      },
+    ]);
+  });
+
+  test("says how to get out when the Google account already has its own account", async () => {
+    open(`${security}&adding=google&error=account_already_linked_to_different_user`);
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(
+        "This Google account already has its own Tastik account. To use it here, sign in with Google, delete that account in Account, then come back and add it.",
+      );
+  });
+
+  test("adds a password through the reset email, after saying what happens", async () => {
+    const client = open(security, { before: signsInWith(["google"]) });
+    await button("Add a password").click();
+    const asked = page.getByRole("alertdialog", { name: "Add a password?" });
+    await expect
+      .element(
+        asked.getByText(
+          "We'll email a link to you@example.com. After you choose the password, sign in again on each of your devices.",
+        ),
+      )
+      .toBeVisible();
+    await asked.getByRole("button", { name: "Send the link" }).click();
+    await expect.element(page.getByText("We sent the link to you@example.com.")).toBeVisible();
+    expect(page.getByRole("button", { name: "Add a password" }).elements()).toHaveLength(0);
+    expect(await client.session()).not.toBeNull();
+  });
+
+  test("leaves the password out for a Hide My Email account", async () => {
+    open(security, {
+      account: "hidden@privaterelay.appleid.com",
+      before: signsInWith(["apple"]),
+    });
+    const ways = page.getByRole("region", { name: "Ways to sign in" });
+    await expect.element(ways.getByText("Apple")).toBeVisible();
+    await expect.element(button("Add Google")).toBeVisible();
+    expect(ways.getByText("Password").elements()).toHaveLength(0);
+  });
+
+  test("the desktop app shows the ways the account has and offers only a password", async () => {
+    open(security, { desktop: true, before: signsInWith(["google"]) });
+    const ways = page.getByRole("region", { name: "Ways to sign in" });
+    await expect.element(ways.getByText("Google")).toBeVisible();
+    await expect.element(button("Add a password")).toBeVisible();
+    expect(ways.getByText("Apple").elements()).toHaveLength(0);
+  });
+
+  test("speaks Brazilian Portuguese", async () => {
+    open(security, { locale: "pt-BR", before: signsInWith(["apple"]) });
+    await expect
+      .element(page.getByRole("region", { name: "Formas de entrar" }).getByText("Adicionado"))
+      .toBeVisible();
+    await expect.element(button("Adicionar Google")).toBeVisible();
+    await button("Criar uma senha").click();
+    await expect.element(page.getByRole("alertdialog", { name: "Criar uma senha?" })).toBeVisible();
+  });
+});

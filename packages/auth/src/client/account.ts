@@ -21,11 +21,8 @@ export interface AccountClient {
   signIn(input: Credentials): Promise<SignInResult>;
   signInWithIdToken(input: IdTokenSignIn): Promise<Session>;
   socialSignInLink(input: SocialSignInLink): Promise<string>;
-  /** The ways the signed-in account can sign in. */
   signInMethods(): Promise<SignInMethod[]>;
-  /** Adds Apple or Google to the signed-in account with the token the phone's sheet returned. */
   addSignInMethod(input: IdTokenSignIn): Promise<SignInMethod[]>;
-  /** Starts adding Apple or Google in the browser; it comes back to `returnTo`. */
   addSignInMethodLink(input: SocialSignInLink): Promise<string>;
   verifyTwoFactor(input: TwoFactorCode): Promise<Session>;
   setUpTwoFactor(input: PasswordCheck): Promise<TwoFactorSetup>;

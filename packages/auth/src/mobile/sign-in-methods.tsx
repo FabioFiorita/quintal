@@ -14,12 +14,9 @@ import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
 import type { AccountScreenProduct } from "./wording.ts";
 
 export interface AccountSignInMethods {
-  /** The ways the account signs in now; undefined while they load. */
   methods: readonly SignInMethod[] | undefined;
-  /** The sheets this phone offers, which add Apple or Google. */
   nativeSignIn: NativeSignIn;
   add: AccountMutation<IdTokenSignIn, SignInMethod[]>;
-  /** The password reset email, whose link sets a password on an account that has none. */
   addPassword: AccountMutation<RequestPasswordReset>;
 }
 
@@ -94,8 +91,6 @@ export function SignInMethodsRows({
     ]);
   }
 
-  // Until the owner decides how a Hide My Email account would learn its address, it gets no
-  // password row: signing in with a password needs an email the person knows.
   const offersPassword = !isAppleRelayEmail(email);
   return (
     <>

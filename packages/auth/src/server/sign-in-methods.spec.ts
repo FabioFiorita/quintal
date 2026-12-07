@@ -113,47 +113,45 @@ const counts = async () => ({
 });
 
 describe("signing in while signed out works as before this screen existed", () => {
-  // Adding a way to sign in from Account must not loosen what a signed-out person can do. A
-  // setting that lets Google open an account whose own email nobody confirmed fails the third row.
   test.each([
     {
       first: "Apple with the same email",
       start: () => signIn("apple", appleShared),
-      then: () => signIn("google", google),
+      second: () => signIn("google", google),
       status: 200,
       after: { users: 1, methods: 2 },
     },
     {
       first: "Apple with Hide My Email",
       start: () => signIn("apple", appleHidden),
-      then: () => signIn("google", google),
+      second: () => signIn("google", google),
       status: 200,
       after: { users: 2, methods: 2 },
     },
     {
       first: "a password whose email isn't confirmed",
       start: () => signUp(),
-      then: () => signIn("google", google),
+      second: () => signIn("google", google),
       status: 401,
       after: { users: 1, methods: 1 },
     },
     {
       first: "Google",
       start: () => signIn("google", google),
-      then: () => signUp(),
+      second: () => signUp(),
       status: 422,
       after: { users: 1, methods: 1 },
     },
     {
       first: "Google",
       start: () => signIn("google", google),
-      then: () => signIn("apple", appleShared),
+      second: () => signIn("apple", appleShared),
       status: 200,
       after: { users: 1, methods: 2 },
     },
   ])("an account made with $first, then a sign-in with the same address", async (row) => {
     expect((await row.start()).status).toBe(200);
-    expect((await row.then()).status).toBe(row.status);
+    expect((await row.second()).status).toBe(row.status);
     expect(await counts()).toEqual(row.after);
   });
 

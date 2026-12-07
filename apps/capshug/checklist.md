@@ -45,6 +45,14 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: ios, server
 - Check: server: request a reset → the local mail adapter holds a link → POST a new password → the new one signs in and the old one fails.
 
+### ACC-7 Add a way to sign in
+
+- Does: Settings lists the ways the account signs in (Apple, Google, password) and adds a missing one. The account's email stays the same, even when the added Apple or Google account uses another address. An Apple or Google account that already has its own Capshug account is refused with a sentence that says how to get out of it; nothing is merged. "Add a password" sends the reset link (ACC-4) to the account's email and is left out for a Hide My Email account.
+- Surfaces: ios, server
+- Check: server: signed-out sign-in keeps matching by email exactly as before, and adding needs a session, refuses an identity another account holds, is rate limited, and revokes an added Apple identity on Delete account (`packages/auth/src/server/sign-in-methods.spec.ts`).
+  - phone: add Google, the refusal sentence, the password through the reset email, no password row for Hide My Email, in both languages (`packages/auth/src/mobile/sign-in-methods.spec.tsx`).
+  - Integration: Add Apple on the preview build opens the native sheet and the row turns to Added.
+
 ### ACC-5 Sign out
 
 - Does: Ends this device's session and stops this device's reminders.

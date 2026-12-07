@@ -100,7 +100,6 @@ const appleCodeRequest = z.object({
 });
 const signedInUser = z.object({ user: z.object({ id: z.string() }) });
 
-/** The Apple code a phone sends when it signs in with Apple, or adds Apple to its account. */
 async function appleAuthorizationCode(request: Request) {
   const { pathname } = new URL(request.url);
   if (request.method !== "POST") return null;
@@ -161,7 +160,6 @@ export function createAuth({
     }
   }
 
-  /** Who now holds the Apple identity: the account signed in, or the one Apple was added to. */
   async function appleHolder(request: Request, response: Response, adding: boolean) {
     if (adding) return (await auth.api.getSession({ headers: request.headers }))?.user.id;
     const signedIn = signedInUser.safeParse(
@@ -196,9 +194,6 @@ export function createAuth({
     advanced: { disableOriginCheck: false },
     session: { freshAge: 0 },
     account: {
-      // A way to sign in added from Account may carry another email (Hide My Email always does).
-      // Better Auth reads this only when a signed-in account adds a method; signing in still
-      // matches accounts by email alone. The account's email stays the one it started with.
       accountLinking: { allowDifferentEmails: true },
     },
     emailAndPassword: {

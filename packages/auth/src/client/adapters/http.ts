@@ -71,17 +71,14 @@ const methodOfProvider: Record<string, SignInMethod> = {
   google: "google",
 };
 
-/** The ways to sign in an account's linked providers give, in the contract's order. */
 function methodsFrom(accounts: z.infer<typeof linkedAccounts>) {
   const held = new Set(accounts.map(({ providerId }) => methodOfProvider[providerId]));
   return signInMethods.filter((method) => held.has(method));
 }
 
-/**
- * What went wrong when a browser comes back from adding Apple or Google, read from the `error`
- * the server puts in the return address; undefined when nothing did.
- */
-export function addSignInMethodProblem(error: string | null): AccountFailureCode | undefined {
+export function addSignInMethodProblem(
+  error: string | null,
+): "sign_in_method_in_use" | "sign_in_expired" | undefined {
   if (error === null || error === "") return undefined;
   return error === "account_already_linked_to_different_user"
     ? "sign_in_method_in_use"

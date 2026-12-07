@@ -14,6 +14,7 @@ export {
   FileTextIcon,
   GripVerticalIcon,
   ImageIcon,
+  KeyRoundIcon,
   ListChecksIcon,
   ListRestartIcon,
   LoaderCircleIcon,

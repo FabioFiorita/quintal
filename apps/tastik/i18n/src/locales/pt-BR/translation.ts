@@ -525,6 +525,7 @@ export default {
   "signInMethods.apple": "Apple",
   "signInMethods.google": "Google",
   "signInMethods.password": "Senha",
+  "signInMethods.add": "Adicionar",
   "signInMethods.added": "Adicionado",
   "signInMethods.passwordAdded": "Adicionada",
   "signInMethods.addApple": "Adicionar Apple",

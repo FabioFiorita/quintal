@@ -1,3 +1,4 @@
+import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import type { IdTokenSignIn, SocialSignInLink } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
@@ -20,8 +21,9 @@ export function signInMethodsQueryOptions(
 export function addSignInMethodMutationOptions(account: AccountClient, scope: AccountScope) {
   return mutationOptions({
     mutationFn: (input: IdTokenSignIn) => account.addSignInMethod(input),
-    onSuccess: (methods, _input, _result, { client: queryClient }) => {
-      queryClient.setQueryData(signInMethodsKey(scope.prefix), methods);
+    onMutate: (_input, { client: queryClient }) => startCachedChange(queryClient),
+    onSuccess: (methods, _input, change, { client: queryClient }) => {
+      settleCachedQuery(queryClient, signInMethodsKey(scope.prefix), change, methods);
     },
   });
 }
