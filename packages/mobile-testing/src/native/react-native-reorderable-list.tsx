@@ -1,42 +1,30 @@
-import type { ReactNode } from "react";
-export function ScrollViewContainer({
-  keyboardDismissMode,
-  children,
-}: {
-  keyboardDismissMode?: "none" | "on-drag" | "interactive";
-  children?: ReactNode;
-}) {
-  return (
-    <div data-testid="list" data-keyboard-dismiss={keyboardDismissMode}>
-      {children}
-    </div>
-  );
-}
+import type { ComponentProps } from "react";
+import { FlatList } from "./react-native.tsx";
 
 export interface ReorderEvent {
   from: number;
   to: number;
 }
 
-export function NestedReorderableList<Item>({
-  data,
-  keyExtractor,
-  renderItem,
+export default function ReorderableList<Item>({
   onReorder,
-}: {
-  data: readonly Item[];
-  keyExtractor: (item: Item, index: number) => string;
-  renderItem: (entry: { item: Item; index: number }) => ReactNode;
+  dragBounds,
+  ...list
+}: ComponentProps<typeof FlatList<Item>> & {
   onReorder: (event: ReorderEvent) => void;
+  dragBounds?: ReadonlyArray<readonly [first: number, last: number]>;
 }) {
-  const drop = (node: HTMLDivElement | null) => {
-    if (node !== null) Object.assign(node, { reorder: onReorder });
+  const drag = (from: number, over: number) => {
+    const [first, last] = dragBounds?.[from] ?? [0, list.data.length - 1];
+    const to = Math.min(last, Math.max(first, over));
+    if (to !== from) onReorder({ from, to });
+  };
+  const handle = (node: HTMLDivElement | null) => {
+    if (node !== null) Object.assign(node, { drag });
   };
   return (
-    <div data-testid="reorderable" ref={drop}>
-      {data.map((item, index) => (
-        <div key={keyExtractor(item, index)}>{renderItem({ item, index })}</div>
-      ))}
+    <div data-testid="reorderable" ref={handle}>
+      <FlatList {...list} />
     </div>
   );
 }

@@ -1,5 +1,21 @@
+diff --git a/lib/typescript/types/props.d.ts b/lib/typescript/types/props.d.ts
+index 009f1a70408cc2c27ca4d9efd303b10312ab8254..1d28bc857cf3c5caef328791d2e7b5ba9067620c 100644
+--- a/lib/typescript/types/props.d.ts
++++ b/lib/typescript/types/props.d.ts
+@@ -101,6 +101,11 @@ export interface ReorderableListProps<T> extends Omit<FlatListProps<T>, OmittedP
+      * Whether dragging items is enabled. Default: `true`.
+      */
+     dragEnabled?: boolean;
++    /**
++     * For each item index, the first and last index that item may be dragged to. Items outside that
++     * range never move while it is dragged. Default: the whole list.
++     */
++    dragBounds?: ReadonlyArray<readonly [first: number, last: number]>;
+     /**
+      * Whether the active item should be updated. Enables usage of `useIsActive` hook. Default: `false`.
+      */
 diff --git a/src/components/ReorderableListCore.tsx b/src/components/ReorderableListCore.tsx
-index 1ed661b30013aa0d1dc676de41c39271591b412f..e008d6b4f8df2aeb1a27b140299af8998091ae4b 100644
+index 1ed661b30013aa0d1dc676de41c39271591b412f..d727a7ab6cf99d8ac8182f2031d7d01b9d994cae 100644
 --- a/src/components/ReorderableListCore.tsx
 +++ b/src/components/ReorderableListCore.tsx
 @@ -15,6 +15,7 @@ import {
@@ -10,7 +26,49 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..e008d6b4f8df2aeb1a27b140299af899
  } from 'react-native';
  
  import {
-@@ -1139,24 +1140,34 @@ const ReorderableListCore = <T,>(
+@@ -98,6 +99,7 @@ const ReorderableListCore = <T,>(
+     outerScrollGesture,
+     cellAnimations,
+     dragEnabled = true,
++    dragBounds,
+     shouldUpdateActiveItem,
+     itemLayoutAnimation,
+     panGesture,
+@@ -170,6 +172,7 @@ const ReorderableListCore = <T,>(
+     autoscrollActivationDelta,
+   );
+   const dragEnabledProp = usePropAsSharedValue(dragEnabled ?? true);
++  const dragBoundsProp = usePropAsSharedValue(dragBounds);
+   const horizontalProp = usePropAsSharedValue(!!rest.horizontal);
+ 
+   // Position of the list relative to the scroll container
+@@ -561,11 +564,13 @@ const ReorderableListCore = <T,>(
+     const currentSize = itemSize.value[currentIndex.value];
+     const currentCenter = currentOffset + currentSize * 0.5;
+ 
+-    const max = itemCount.value;
++    const bounds = dragBoundsProp.value?.[draggedIndex.value];
++    const first = bounds ? bounds[0] : 0;
++    const last = bounds ? bounds[1] : itemCount.value - 1;
+     const possibleIndex =
+       relativeDragCenterXY < currentCenter
+-        ? Math.max(0, currentIndex.value - 1)
+-        : Math.min(max - 1, currentIndex.value + 1);
++        ? Math.max(first, currentIndex.value - 1)
++        : Math.min(last, currentIndex.value + 1);
+ 
+     if (currentIndex.value !== possibleIndex) {
+       let possibleOffset = itemOffset.value[possibleIndex];
+@@ -590,6 +595,8 @@ const ReorderableListCore = <T,>(
+   }, [
+     currentIndex,
+     currentItemDragCenterXY,
++    dragBoundsProp,
++    draggedIndex,
+     itemCount,
+     itemOffset,
+     itemSize,
+@@ -1139,24 +1146,34 @@ const ReorderableListCore = <T,>(
      ),
    );
  
@@ -61,3 +119,19 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..e008d6b4f8df2aeb1a27b140299af899
      </ReorderableListContext.Provider>
    );
  };
+diff --git a/src/types/props.ts b/src/types/props.ts
+index cc69dcb71234007b18b39b51f1a7a4efadd8dc3b..fd757b9c04e38c1ab049372b16036a17961ea1e6 100644
+--- a/src/types/props.ts
++++ b/src/types/props.ts
+@@ -139,6 +139,11 @@ export interface ReorderableListProps<T>
+    * Whether dragging items is enabled. Default: `true`.
+    */
+   dragEnabled?: boolean;
++  /**
++   * For each item index, the first and last index that item may be dragged to. Items outside that
++   * range never move while it is dragged. Default: the whole list.
++   */
++  dragBounds?: ReadonlyArray<readonly [first: number, last: number]>;
+   /**
+    * Whether the active item should be updated. Enables usage of `useIsActive` hook. Default: `false`.
+    */

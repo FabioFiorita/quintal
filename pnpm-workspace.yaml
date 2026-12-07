@@ -134,4 +134,9 @@ patchedDependencies:
   # wrapper, so with a refreshControl an item lifts but never follows the finger. The patch puts the drag
   # outside the wrapper, as gesture-handler 2 did. Upstream: omahili/react-native-reorderable-list#78.
   # Drop it once a release fixes that issue.
+  # It also adds `dragBounds`: for each row, the first and last index it may be dragged to. The phone
+  # shows a Manual list with tags as one virtualized list with the tag headings as rows, and a dragged
+  # row must stay inside its own tag, as on the web. The library has no way to keep a drag inside a
+  # range of rows. The pull request that added it has the text offered upstream. Drop this part once a
+  # release can bound a drag.
   react-native-reorderable-list@0.18.3: patches/react-native-reorderable-list@0.18.3.patch
