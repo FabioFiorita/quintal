@@ -26,7 +26,6 @@ export interface NewestRelease {
   readonly updateFile: ReleaseAsset;
 }
 
-/** The newest published Tastik release, by version, that carries the given update file. */
 export function newestRelease(
   releases: readonly Release[],
   updateFile: string,
