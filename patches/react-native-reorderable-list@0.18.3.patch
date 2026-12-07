@@ -1,21 +1,22 @@
 diff --git a/lib/typescript/types/props.d.ts b/lib/typescript/types/props.d.ts
-index 009f1a70408cc2c27ca4d9efd303b10312ab8254..1d28bc857cf3c5caef328791d2e7b5ba9067620c 100644
+index 009f1a70408cc2c27ca4d9efd303b10312ab8254..d561cb314accc8b848135f89894463200dc13b52 100644
 --- a/lib/typescript/types/props.d.ts
 +++ b/lib/typescript/types/props.d.ts
-@@ -101,6 +101,11 @@ export interface ReorderableListProps<T> extends Omit<FlatListProps<T>, OmittedP
+@@ -101,6 +101,12 @@ export interface ReorderableListProps<T> extends Omit<FlatListProps<T>, OmittedP
       * Whether dragging items is enabled. Default: `true`.
       */
      dragEnabled?: boolean;
 +    /**
 +     * For each item index, the first and last index that item may be dragged to. Items outside that
-+     * range never move while it is dragged. Default: the whole list.
++     * range never move while it is dragged, the dragged item is drawn only within the range, and
++     * autoscroll stops once the range's edge is on screen. Default: the whole list.
 +     */
 +    dragBounds?: ReadonlyArray<readonly [first: number, last: number]>;
      /**
       * Whether the active item should be updated. Enables usage of `useIsActive` hook. Default: `false`.
       */
 diff --git a/src/components/ReorderableListCore.tsx b/src/components/ReorderableListCore.tsx
-index 1ed661b30013aa0d1dc676de41c39271591b412f..d727a7ab6cf99d8ac8182f2031d7d01b9d994cae 100644
+index 1ed661b30013aa0d1dc676de41c39271591b412f..6d076e704dcbd58de86aa1d59ab8d9b3bdfbb6c0 100644
 --- a/src/components/ReorderableListCore.tsx
 +++ b/src/components/ReorderableListCore.tsx
 @@ -15,6 +15,7 @@ import {
@@ -34,15 +35,63 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..d727a7ab6cf99d8ac8182f2031d7d01b
      shouldUpdateActiveItem,
      itemLayoutAnimation,
      panGesture,
-@@ -170,6 +172,7 @@ const ReorderableListCore = <T,>(
+@@ -170,6 +172,24 @@ const ReorderableListCore = <T,>(
      autoscrollActivationDelta,
    );
    const dragEnabledProp = usePropAsSharedValue(dragEnabled ?? true);
 +  const dragBoundsProp = usePropAsSharedValue(dragBounds);
++  // The dragged item's dragBounds range as [start, end] in list coordinates, or null when it may go
++  // anywhere, and the item's offset when the drag started.
++  const dragRangeXY = useSharedValue<readonly [number, number] | null>(null);
++  const draggedStartOffsetXY = useSharedValue(0);
++  const boundDragXY = useCallback(
++    (value: number) => {
++      'worklet';
++      const range = dragRangeXY.value;
++      if (range === null) {
++        return value;
++      }
++      const start = range[0] - draggedStartOffsetXY.value;
++      const end = range[1] - draggedSize.value - draggedStartOffsetXY.value;
++      return Math.min(Math.max(value, start), end);
++    },
++    [dragRangeXY, draggedStartOffsetXY, draggedSize],
++  );
    const horizontalProp = usePropAsSharedValue(!!rest.horizontal);
  
    // Position of the list relative to the scroll container
-@@ -561,11 +564,13 @@ const ReorderableListCore = <T,>(
+@@ -373,10 +393,11 @@ const ReorderableListCore = <T,>(
+ 
+             currentXY.value = startXY.value + translationXY;
+             currentTranslationXY.value = translationXY;
+-            dragXY.value =
++            dragXY.value = boundDragXY(
+               translationXY +
+-              dragScrollTranslationXY.value +
+-              scrollViewDragScrollTranslationXY.value;
++                dragScrollTranslationXY.value +
++                scrollViewDragScrollTranslationXY.value,
++            );
+             gestureState.value = e.state;
+           }
+         })
+@@ -403,6 +424,7 @@ const ReorderableListCore = <T,>(
+       setDragDirection,
+       setCurrentItemDragCenterXY,
+       horizontalProp,
++      boundDragXY,
+     ],
+   );
+ 
+@@ -466,6 +488,7 @@ const ReorderableListCore = <T,>(
+ 
+     state.value = ReorderableListState.IDLE;
+     draggedIndex.value = -1;
++    dragRangeXY.value = null;
+     dragXY.value = 0;
+     dragScrollTranslationXY.value = 0;
+     scrollViewDragScrollTranslationXY.value = 0;
+@@ -561,11 +584,13 @@ const ReorderableListCore = <T,>(
      const currentSize = itemSize.value[currentIndex.value];
      const currentCenter = currentOffset + currentSize * 0.5;
  
@@ -59,7 +108,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..d727a7ab6cf99d8ac8182f2031d7d01b
  
      if (currentIndex.value !== possibleIndex) {
        let possibleOffset = itemOffset.value[possibleIndex];
-@@ -590,6 +595,8 @@ const ReorderableListCore = <T,>(
+@@ -590,6 +615,8 @@ const ReorderableListCore = <T,>(
    }, [
      currentIndex,
      currentItemDragCenterXY,
@@ -68,7 +117,83 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..d727a7ab6cf99d8ac8182f2031d7d01b
      itemCount,
      itemOffset,
      itemSize,
-@@ -1139,24 +1146,34 @@ const ReorderableListCore = <T,>(
+@@ -917,7 +944,30 @@ const ReorderableListCore = <T,>(
+             listRef =
+               scrollViewContainerRef as unknown as AnimatedRef<Animated.ScrollView>;
+           }
+-          const scrollToValue = scrollOffset + autoscrollIncrement;
++          let scrollToValue = scrollOffset + autoscrollIncrement;
++
++          // Stop once the edge of the dragged item's range is on screen.
++          const range = dragRangeXY.value;
++          if (range !== null && scrollOffset === flatListScrollOffsetXY.value) {
++            const hiddenStart = Math.max(
++              0,
++              autoscrollThresholdOffset?.start || autoscrollThresholdOffset?.top || 0,
++            );
++            const hiddenEnd = Math.max(
++              0,
++              autoscrollThresholdOffset?.end || autoscrollThresholdOffset?.bottom || 0,
++            );
++            scrollToValue =
++              autoscrollIncrement > 0
++                ? Math.min(
++                    scrollToValue,
++                    Math.max(scrollOffset, range[1] - flatListSize.value + hiddenEnd),
++                  )
++                : Math.max(scrollToValue, Math.min(scrollOffset, range[0] - hiddenStart));
++            if (scrollToValue === scrollOffset) {
++              return;
++            }
++          }
+ 
+           scrollTo(
+             listRef,
+@@ -951,10 +1001,11 @@ const ReorderableListCore = <T,>(
+       // See issue #68 for details.
+       setCurrentIndex();
+ 
+-      dragXY.value =
++      dragXY.value = boundDragXY(
+         currentTranslationXY.value +
+-        dragScrollTranslationXY.value +
+-        scrollViewDragScrollTranslationXY.value;
++          dragScrollTranslationXY.value +
++          scrollViewDragScrollTranslationXY.value,
++      );
+ 
+       lastAutoscrollTrigger.value = autoscrollTrigger.value;
+       autoscrollTrigger.value = withDelay(
+@@ -984,9 +1035,10 @@ const ReorderableListCore = <T,>(
+           // See issue #68 for details.
+           setCurrentIndex();
+ 
+-          dragXY.value =
++          dragXY.value = boundDragXY(
+             currentTranslationXY.value +
+-            scrollViewDragScrollTranslationXY.value;
++              scrollViewDragScrollTranslationXY.value,
++          );
+ 
+           lastAutoscrollTrigger.value = autoscrollTrigger.value;
+           autoscrollTrigger.value = withDelay(
+@@ -1023,6 +1075,15 @@ const ReorderableListCore = <T,>(
+         draggedSize.value = itemSize.value[index];
+         dropIndicatorTranslationXY.value = itemOffset.value[index];
+         draggedIndex.value = index;
++        const bounds = dragBoundsProp.value?.[index];
++        dragRangeXY.value =
++          bounds && (bounds[0] > 0 || bounds[1] < itemCount.value - 1)
++            ? [
++                itemOffset.value[bounds[0]],
++                itemOffset.value[bounds[1]] + itemSize.value[bounds[1]],
++              ]
++            : null;
++        draggedStartOffsetXY.value = itemOffset.value[index];
+         currentIndex.value = index;
+         state.value = ReorderableListState.DRAGGED;
+ 
+@@ -1139,24 +1200,34 @@ const ReorderableListCore = <T,>(
      ),
    );
  
@@ -120,16 +245,17 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..d727a7ab6cf99d8ac8182f2031d7d01b
    );
  };
 diff --git a/src/types/props.ts b/src/types/props.ts
-index cc69dcb71234007b18b39b51f1a7a4efadd8dc3b..fd757b9c04e38c1ab049372b16036a17961ea1e6 100644
+index cc69dcb71234007b18b39b51f1a7a4efadd8dc3b..5c51a1cc865cca35e172282ffe01f1f0ef229d05 100644
 --- a/src/types/props.ts
 +++ b/src/types/props.ts
-@@ -139,6 +139,11 @@ export interface ReorderableListProps<T>
+@@ -139,6 +139,12 @@ export interface ReorderableListProps<T>
     * Whether dragging items is enabled. Default: `true`.
     */
    dragEnabled?: boolean;
 +  /**
 +   * For each item index, the first and last index that item may be dragged to. Items outside that
-+   * range never move while it is dragged. Default: the whole list.
++   * range never move while it is dragged, the dragged item is drawn only within the range, and
++   * autoscroll stops once the range's edge is on screen. Default: the whole list.
 +   */
 +  dragBounds?: ReadonlyArray<readonly [first: number, last: number]>;
    /**

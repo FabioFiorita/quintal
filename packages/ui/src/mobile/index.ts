@@ -29,7 +29,7 @@ export { Loading } from "./loading.tsx";
 export { OfflineNote } from "./offline-note.tsx";
 export { usePullToRefresh } from "./pull-to-refresh.tsx";
 export { ActionRow, InfoRow, LinkRow, Row, Rows } from "./rows.tsx";
-export { KeyboardScreen } from "./keyboard-screen.tsx";
+export { KeyboardScreen, useHeaderOverlap } from "./keyboard-screen.tsx";
 export { useNavigationTheme, useSheets, useStackOptions } from "./stack-options.tsx";
 export { Sheet, SheetHeading, SheetOption } from "./sheet.tsx";
 export { SwatchPicker } from "./swatch-picker.tsx";

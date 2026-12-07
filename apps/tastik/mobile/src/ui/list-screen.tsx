@@ -1,5 +1,12 @@
 import type { ReactElement, ReactNode } from "react";
-import { Icon, KeyboardScreen, readableWidth, Text, usePullToRefresh } from "@quintal/ui/mobile";
+import {
+  Icon,
+  KeyboardScreen,
+  readableWidth,
+  Text,
+  useHeaderOverlap,
+  usePullToRefresh,
+} from "@quintal/ui/mobile";
 import { FlatList, Pressable, View } from "react-native";
 import ReorderableList, { useReorderableDrag } from "react-native-reorderable-list";
 
@@ -98,11 +105,13 @@ export function ReorderScreen<Entry>({
 }) {
   const { rows, bounds } = reorderRows(groups);
   const refreshControl = usePullToRefresh(onRefresh);
+  const hiddenTop = useHeaderOverlap();
   return (
     <KeyboardScreen>
       <ReorderableList
         data={rows}
         dragBounds={bounds}
+        autoscrollThresholdOffset={{ top: hiddenTop }}
         keyExtractor={(row) => (row.kind === "heading" ? row.key : keyOf(row.entry))}
         onReorder={({ from, to }) => {
           const row = rows[from];

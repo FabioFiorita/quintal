@@ -108,3 +108,13 @@ export function keyboardOffset({
   if (liquidGlassHeader(device)) return 0;
   return headerHeight ?? 0;
 }
+
+export function headerOverlap({
+  device,
+  headerHeight,
+}: {
+  device: Device;
+  headerHeight: number | undefined;
+}): number {
+  return liquidGlassHeader(device) ? (headerHeight ?? 0) : 0;
+}
