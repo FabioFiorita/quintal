@@ -101,6 +101,24 @@ export function testStarterList(
       expect(await phone.listLists()).toHaveLength(1);
     });
 
+    test("a starter list whose items don't fit its kind is refused, and the account can still make one", async () => {
+      await rejectsWith(
+        phone.createStarterList({ ...groceries(phone), kind: "simple" }),
+        400,
+        "invalid_input",
+      );
+      await rejectsWith(
+        phone.createStarterList({
+          ...groceries(phone),
+          items: [{ name: "Passport", kind: "simple" }],
+        }),
+        400,
+        "item_kind_not_allowed",
+      );
+      expect(await phone.listLists()).toEqual([]);
+      expect((await phone.createStarterList(groceries(phone))).itemCount).toBe(3);
+    });
+
     test("a starter list deleted after it was made isn't made again", async () => {
       const list = await phone.createStarterList(groceries(phone));
       await phone.deleteList(list.id);
