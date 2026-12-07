@@ -3,16 +3,16 @@ import { View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedProps,
-  useAnimatedStyle,
   useReducedMotion as useSystemReducedMotion,
   useSharedValue,
   withDelay,
   withTiming,
 } from "react-native-reanimated";
-import { Line } from "react-native-svg";
+import Svg, { G, Line } from "react-native-svg";
 import { useOnOpening } from "../ui/hooks/use-on-opening.ts";
 
 const AnimatedLine = Animated.createAnimatedComponent(Line);
+const AnimatedGroup = Animated.createAnimatedComponent(G);
 
 export function useReducedMotion(): boolean {
   return useSystemReducedMotion();
@@ -38,7 +38,16 @@ export interface DrawnStrokeProps {
   duration: number;
 }
 
-export function DrawnStroke({ x1, y1, x2, y2, stroke, strokeWidth, delay, duration }: DrawnStrokeProps) {
+export function DrawnStroke({
+  x1,
+  y1,
+  x2,
+  y2,
+  stroke,
+  strokeWidth,
+  delay,
+  duration,
+}: DrawnStrokeProps) {
   const length = Math.hypot(x2 - x1, y2 - y1);
   const progress = useProgress(delay, duration, Easing.out(Easing.cubic));
   const animatedProps = useAnimatedProps(() => ({
@@ -65,25 +74,28 @@ export interface HugProps {
   right: ReactNode;
   width: number;
   height: number;
+  viewBox: { width: number; height: number };
   delay?: number;
 }
 
-export function Hug({ left, right, width, height, delay = 0 }: HugProps) {
+export function Hug({ left, right, width, height, viewBox, delay = 0 }: HugProps) {
   const progress = useProgress(delay, 700, Easing.out(Easing.back(1.6)));
-  const apart = width * 0.16;
-  const leftStyle = useAnimatedStyle(() => {
+  const apart = viewBox.width * 0.16;
+  const centre = `${viewBox.width / 2} ${viewBox.height / 2}`;
+  const leftProps = useAnimatedProps(() => {
     const away = 1 - progress.get();
-    return { transform: [{ translateX: -apart * away }, { rotate: `${-14 * away}deg` }] };
+    return { transform: `translate(${-apart * away} 0) rotate(${-14 * away} ${centre})` };
   });
-  const rightStyle = useAnimatedStyle(() => {
+  const rightProps = useAnimatedProps(() => {
     const away = 1 - progress.get();
-    return { transform: [{ translateX: apart * away }, { rotate: `${14 * away}deg` }] };
+    return { transform: `translate(${apart * away} 0) rotate(${14 * away} ${centre})` };
   });
-  const layer = { position: "absolute", top: 0, left: 0, width, height } as const;
   return (
-    <View aria-hidden style={{ width, height }}>
-      <Animated.View style={[layer, leftStyle]}>{left}</Animated.View>
-      <Animated.View style={[layer, rightStyle]}>{right}</Animated.View>
+    <View aria-hidden>
+      <Svg width={width} height={height} viewBox={`0 0 ${viewBox.width} ${viewBox.height}`}>
+        <AnimatedGroup animatedProps={leftProps}>{left}</AnimatedGroup>
+        <AnimatedGroup animatedProps={rightProps}>{right}</AnimatedGroup>
+      </Svg>
     </View>
   );
 }

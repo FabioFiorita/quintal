@@ -1,23 +1,23 @@
-import Svg, { Circle, Line } from "react-native-svg";
+import { Circle, Line } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
 import { Hug } from "@quintal/ui/mobile";
 
-const width = 580;
-const height = 430;
+const box = { width: 580, height: 430 };
 const thickness = 280;
 const meeting = { x: 290, y: 290 };
-const shown = { width: 150, height: 111 };
 
-interface CapsuleProps {
+function Capsule({
+  lobe,
+  cap,
+  body,
+}: {
   lobe: { x: number; y: number };
   cap: string | undefined;
   body: string | undefined;
-}
-
-function Capsule({ lobe, cap, body }: CapsuleProps) {
+}) {
   const middle = { x: (lobe.x + meeting.x) / 2, y: (lobe.y + meeting.y) / 2 };
   return (
-    <Svg width={shown.width} height={shown.height} viewBox={`0 0 ${width} ${height}`}>
+    <>
       <Line
         x1={lobe.x}
         y1={lobe.y}
@@ -36,7 +36,7 @@ function Capsule({ lobe, cap, body }: CapsuleProps) {
         strokeWidth={thickness}
       />
       <Circle cx={meeting.x} cy={meeting.y} r={thickness / 2} fill={body} />
-    </Svg>
+    </>
   );
 }
 
@@ -49,8 +49,9 @@ export function CapsuleHeart() {
 
   return (
     <Hug
-      width={shown.width}
-      height={shown.height}
+      width={150}
+      height={111}
+      viewBox={box}
       left={<Capsule lobe={{ x: 140, y: 140 }} cap={cap} body={left} />}
       right={<Capsule lobe={{ x: 440, y: 140 }} cap={cap} body={right} />}
     />

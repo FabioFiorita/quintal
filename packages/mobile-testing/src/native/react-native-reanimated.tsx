@@ -1,7 +1,4 @@
-import { useState, type ComponentType, type ReactNode } from "react";
-
-// Reanimated stand-in for the phone browser tests: every animation lands on its end value at
-// once, and each timing it was asked for is recorded so a test can check the order of a drawing.
+import { useState, type ComponentType } from "react";
 
 export interface RecordedTiming {
   to: number;
@@ -55,10 +52,6 @@ export function useAnimatedProps<Props>(props: () => Props) {
   return props();
 }
 
-export function useAnimatedStyle<Style>(style: () => Style) {
-  return style();
-}
-
 const identity = (value: number) => value;
 
 export const Easing = {
@@ -76,9 +69,5 @@ export function createAnimatedComponent<Props extends object>(Component: Compone
   };
 }
 
-function AnimatedView({ children, style }: { children?: ReactNode; style?: unknown }) {
-  return <div data-style={JSON.stringify(style)}>{children}</div>;
-}
-
-const Animated = { View: AnimatedView, createAnimatedComponent };
+const Animated = { createAnimatedComponent };
 export default Animated;
