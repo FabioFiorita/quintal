@@ -8,7 +8,7 @@ export function MadeListNote() {
   return (
     <div className="px-4 pt-3">
       <Alert role="status">
-        <AlertDescription className="grid gap-1">
+        <AlertDescription className="grid gap-1 [&_p:not(:last-child)]:mb-0">
           {trial === undefined ? null : (
             <p className="text-foreground">
               {trial ? t("onboarding.made.trial") : t("onboarding.made.subscribed")}
