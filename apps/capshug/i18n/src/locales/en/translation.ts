@@ -831,10 +831,8 @@ export default {
   "import.receiptTitle": "Your medicines are already in",
   "import.receiptBody":
     "This account brought in its medicines on {{date}}. Each account does this once, so nothing more was added.",
-  "import.adjustedOne":
-    "1 name, schedule or number was changed to fit, like a blank name that became “Unnamed medicine”.",
-  "import.adjusted":
-    "{{number}} names, schedules or numbers were changed to fit, like a blank name that became “Unnamed medicine”.",
+  "import.adjustedOne": "1 name, schedule or number was changed to fit.",
+  "import.adjusted": "{{number}} names, schedules or numbers were changed to fit.",
   "import.leftBehindOne":
     "1 entry from your old history was incomplete, repeated or past Capshug's limits, so it wasn't brought in.",
   "import.leftBehind":

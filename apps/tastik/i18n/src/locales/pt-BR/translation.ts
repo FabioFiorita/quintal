@@ -843,10 +843,8 @@ export default {
   "import.receiptTitle": "Suas listas já chegaram",
   "import.receiptBody":
     "Esta conta trouxe as listas em {{date}}. Cada conta faz isso uma vez, então nada mais foi adicionado.",
-  "import.adjustedOne":
-    "1 nome, nota ou número mudou para caber, como um nome vazio que virou “Lista sem nome”.",
-  "import.adjusted":
-    "{{number}} nomes, notas ou números mudaram para caber, como um nome vazio que virou “Lista sem nome”.",
+  "import.adjustedOne": "1 nome, nota ou número mudou para caber.",
+  "import.adjusted": "{{number}} nomes, notas ou números mudaram para caber.",
   "import.leftBehindOne": "1 lista, item ou etiqueta passou dos limites do Tastik e não veio.",
   "import.leftBehind":
     "{{number}} listas, itens ou etiquetas passaram dos limites do Tastik e não vieram.",

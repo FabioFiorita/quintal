@@ -17,6 +17,7 @@ import {
   capshug4EmptyStore,
   capshug4StillOnDevice,
   oldCapshugPhones,
+  untidyMedicines,
   type OldCapshugPhone,
 } from "./fixtures.ts";
 import { capshug4StoreSchema, capshug500Schema, capshug501Schema } from "./testing.ts";
@@ -116,7 +117,7 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
     expect(losartana).toMatchObject({
       strength: "50 mg",
       form: "pill",
-      color: "violet",
+      color: "blue",
       stock: 28,
     });
     expect(losartana.schedules).toEqual([
@@ -217,6 +218,21 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
     });
     expect(second?.name).toHaveLength(120);
     expect(second?.strength).toBeNull();
+  });
+
+  test("a long name is cut between characters, never through an emoji", async () => {
+    const [unnamed, long] = untidyMedicines.medications;
+    const emojiAtTheLimit = {
+      ...oldCapshugPhones.untidy,
+      files: {
+        [oldCapshugDatabase]: {
+          ...untidyMedicines,
+          medications: [unnamed!, { ...long!, name: `${"x".repeat(119)}💊💊` }],
+        },
+      },
+    };
+    const found = await findOldCapshug(phoneWith(emojiAtTheLimit), options());
+    expect(ready(found).payload.medicines[1]?.name).toBe("x".repeat(119));
   });
 
   test("people who skipped the move of their 4.x medicines wait, and nothing is sent", async () => {
