@@ -134,7 +134,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-13 A reminder before the free week ends
 
-- Does: Two days before the free week ends, one email in the account's language says when it ends, the last moment to cancel without being charged (a day before, in the account's time zone), and how to cancel in Settings on the iPhone or iPad. A cancelled, converted or ended trial gets nothing, and nobody gets it twice.
+- Does: Two days before the free week ends, one email in the account's language says the day it ends and that the plan starts then (the account's local date, no clock time), and that the subscription is managed in Settings on the iPhone or iPad. It never asks anyone to cancel. A cancelled, converted or ended trial gets nothing, and nobody gets it twice.
 - Surfaces: server
 - Check: server: the shared trial-reminder suite against local D1 with the minute schedule → one email in English or Portuguese for a renewing trial ending within two days, none for cancelled, converted, ended or trial-less subscriptions, none twice across repeated or overlapping runs, and a failed send or RevenueCat outage retried on the next run.
   - Integration: a sandbox trial on the iPhone → the email arrives two days before it ends, including at a Hide My Email address.

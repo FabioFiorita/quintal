@@ -152,7 +152,7 @@ export default {
   "privacy.email.1":
     "Se você escrever para {{email}}, o Resend recebe e guarda a mensagem, e o Fábio responde por lá. Seu endereço e sua mensagem servem só para responder você e são apagados quando não forem mais necessários.",
   "privacy.email.2":
-    "Se você começar a semana grátis, o Tastik manda um e-mail, uma vez, dois dias antes de ela terminar, dizendo quando termina e como cancelar. Para escrever no seu idioma, com a data de onde você está, o Tastik guarda o idioma do seu aparelho e o fuso horário de onde ele se conecta, da última vez que conferiu a sua assinatura. O e-mail não tem publicidade.",
+    "Se você começar a semana grátis, o Tastik manda um e-mail, uma vez, dois dias antes de ela terminar, dizendo quando termina e onde gerenciar a assinatura. Para escrever no seu idioma, com a data de onde você está, o Tastik guarda o idioma do seu aparelho e o fuso horário de onde ele se conecta, da última vez que conferiu a sua assinatura. O e-mail não tem publicidade.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
     "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço, redefinem a sua senha ou avisam antes do fim da semana grátis, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas. Quando você cria uma lista a partir de uma descrição ou adiciona itens a partir de uma anotação, o Google Gemini lê o que você escreveu e, numa anotação, o nome e o tipo da lista, para sugerir a lista ou os itens dela. O Google não usa isso para treinar os modelos dele. Os pagamentos passam pela App Store da Apple, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
@@ -444,16 +444,14 @@ export default {
   "resetEmail.ignore": "Se você não pediu, pode ignorar este e-mail. Sua senha continua a mesma.",
   "email.fallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
   "trialEmail.subject": "Sua semana grátis do Tastik termina em {{date}}",
-  "trialEmail.preheader":
-    "Se o Tastik não for para você, cancele pelo menos 24 horas antes do fim da semana grátis e nada será cobrado.",
+  "trialEmail.preheader": "Seu plano começa em {{date}}.",
   "trialEmail.heading": "Sua semana grátis está acabando",
   "trialEmail.intro":
-    "Sua semana grátis do Tastik termina em {{date}}. Se o Tastik não for para você, cancele pelo menos 24 horas antes e nada será cobrado.",
-  "trialEmail.cancelOnPhone":
-    "Você assinou pelo iPhone ou iPad, então o cancelamento é por lá: abra os Ajustes, toque no seu nome e depois em Assinaturas.",
+    "Sua semana grátis do Tastik termina em {{date}}, e seu plano começa nesse dia.",
+  "trialEmail.manageOnPhone":
+    "Você gerencia sua assinatura nos Ajustes do iPhone ou iPad: toque no seu nome e depois em Assinaturas.",
   "trialEmail.openSubscriptions": "Abrir Assinaturas",
-  "trialEmail.cancelOnWeb":
-    "Você assinou pela web, então o cancelamento é no Tastik: abra Conta e escolha Gerenciar assinatura.",
+  "trialEmail.manageOnWeb": "Você gerencia sua assinatura em Conta, no Tastik.",
   "trialEmail.openAccount": "Abrir Conta",
   "trialEmail.keep": "Se quiser continuar com o Tastik, não precisa fazer nada.",
   "emailConfirmed.title": "E-mail confirmado",

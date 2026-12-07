@@ -31,25 +31,25 @@ export function tastikTrialEnding(origin: string) {
       const t = translator(locale);
       return {
         subject: t("trialEmail.subject", { date: endsOn }),
-        preheader: t("trialEmail.preheader"),
+        preheader: t("trialEmail.preheader", { date: endsOn }),
         heading: t("trialEmail.heading"),
         intro: t("trialEmail.intro", { date: endsOn }),
         keep: t("trialEmail.keep"),
         fallback: t("email.fallback"),
       };
     },
-    cancel: {
+    manage: {
       app_store: {
         url: appStoreSubscriptionsUrl,
         words: (locale) => ({
-          how: translator(locale)("trialEmail.cancelOnPhone"),
+          how: translator(locale)("trialEmail.manageOnPhone"),
           action: translator(locale)("trialEmail.openSubscriptions"),
         }),
       },
       web: {
         url: `${origin}/app/account`,
         words: (locale) => ({
-          how: translator(locale)("trialEmail.cancelOnWeb"),
+          how: translator(locale)("trialEmail.manageOnWeb"),
           action: translator(locale)("trialEmail.openAccount"),
         }),
       },

@@ -93,6 +93,30 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
       });
     }
 
+    test("the email says when the free week ends and where to manage the plan, with no clock time and no nudge to cancel", () => {
+      for (const locale of ["en", "pt-BR"] as const) {
+        for (const store of context.email.stores) {
+          const { subject, html, text } = context.email.write({
+            locale,
+            timeZone: "America/Sao_Paulo",
+            store,
+            endsAt: "2026-12-10T17:30:00.000Z",
+          });
+          const everything = `${subject}\n${html}\n${text}`;
+          expect(
+            everything,
+            `${locale} ${store}: the end is the person's local date, with no clock time`,
+          ).not.toMatch(/\d:\d\d|\b(?:GMT|UTC|BRT|AM|PM)\b/);
+          expect(
+            everything,
+            `${locale} ${store}: the owner decided on 7 December that this email states the facts in neutral words; it never invites cancelling or mentions avoiding a charge`,
+          ).not.toMatch(
+            /cancel|charged|cobrad|avoid paying|evitar pagar|não pagar|isn['’]t for you|não for para você/i,
+          );
+        }
+      }
+    });
+
     function expectedEmail(id: string, trial: TrialEnding) {
       return {
         to: `${id}@example.com`,

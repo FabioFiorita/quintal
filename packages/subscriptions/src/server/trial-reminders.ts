@@ -151,7 +151,7 @@ export interface TrialEndingWords {
   fallback: string;
 }
 
-export interface CancelTrial {
+export interface ManageSubscription {
   url: string;
   words: (locale: AccountEmailLocale) => { how: string; action: string };
 }
@@ -167,27 +167,27 @@ function formatDate({ locale, timeZone, endsAt }: TrialEnding) {
 export function trialEndingEmail({
   brand,
   words,
-  cancel,
+  manage,
 }: {
   brand: EmailBrand;
   words: (locale: AccountEmailLocale, dates: TrialDates) => TrialEndingWords;
-  cancel: Partial<Record<TrialStore, CancelTrial>>;
+  manage: Partial<Record<TrialStore, ManageSubscription>>;
 }): TrialEndingEmail {
-  const stores = (["app_store", "web"] as const).filter((store) => cancel[store]);
+  const stores = (["app_store", "web"] as const).filter((store) => manage[store]);
   return {
     stores,
     write(trial) {
-      const how = cancel[trial.store];
-      if (!how) throw new Error(`This product doesn't sell subscriptions on ${trial.store}.`);
+      const where = manage[trial.store];
+      if (!where) throw new Error(`This product doesn't sell subscriptions on ${trial.store}.`);
       const said = words(trial.locale, { endsOn: formatDate(trial) });
-      const cancelling = how.words(trial.locale);
+      const managing = where.words(trial.locale);
       return actionEmail(brand, {
         locale: trial.locale,
         subject: said.subject,
         preheader: said.preheader,
         heading: said.heading,
-        intro: `${said.intro} ${cancelling.how}`,
-        action: { label: cancelling.action, url: how.url },
+        intro: `${said.intro} ${managing.how}`,
+        action: { label: managing.action, url: where.url },
         fallback: said.fallback,
         ignore: said.keep,
       });
