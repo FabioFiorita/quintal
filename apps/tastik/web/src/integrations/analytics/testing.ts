@@ -44,7 +44,7 @@ export function testAnalytics(create: () => Recorder | Promise<Recorder>) {
         properties: { flow, step: "lists_most", answer: "google" },
       });
     expect(refused).toThrow("Only found_us sends its answer to analytics");
-    expect(refused).not.toThrow(/"google"/);
+    expect(refused).not.toThrow(/google/);
     analytics.onboarding({
       event: "onboarding_question_answered",
       properties: { flow, step: "found_us", answer: "instagram" },

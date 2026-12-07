@@ -38,7 +38,7 @@ test("records the paywall and onboarding funnels with how people found Capshug a
       event: "onboarding_question_answered",
       properties: { flow: "capshug_first_run", step: "trouble", answer: "google" },
     }),
-  ).not.toThrow(/"google"/);
+  ).not.toThrow(/google/);
   analytics.onboarding({
     event: "onboarding_question_answered",
     properties: { flow: "capshug_first_run", step: "found_us", answer: "tiktok" },

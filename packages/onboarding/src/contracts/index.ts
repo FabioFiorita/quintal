@@ -26,6 +26,6 @@ export {
   type SavedJourney,
   type StepKind,
 } from "./flow.ts";
-export { foundUsQuestion, type FoundUs } from "./found-us.ts";
+export { foundUsQuestion } from "./found-us.ts";
 export { reachedAccount } from "./journey.ts";
 export type { OnboardingCopy } from "./screen.ts";
