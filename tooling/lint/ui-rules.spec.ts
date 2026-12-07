@@ -323,3 +323,32 @@ test("phone forms pass without autoFocus, and a search field first on its screen
   });
   expect(result.status, result.stdout).toBe(0);
 });
+
+test("a phone control fails on a pill shape, and passes with the theme's rounded-4xl and a round dot inside", () => {
+  const planted = lintAppSnippets({
+    "mobile/src/ui/chip.tsx": [
+      'import { Pressable, View } from "react-native";',
+      "export const Chip = ({ on }: { on: boolean }) => (",
+      '  <Pressable className="min-h-9 rounded-full px-4" onPress={() => undefined} />',
+      ");",
+      "export const Toggle = ({ on }: { on: boolean }) => (",
+      '  <Pressable className={`size-10 rounded-full ${on ? "bg-primary" : ""}`} onPress={() => undefined} />',
+      ");",
+    ].join("\n"),
+  });
+  expect(planted.status, planted.stdout).toBe(1);
+  expect(diagnostics(planted.stdout, "no-pill-controls")).toHaveLength(2);
+  expect(planted.stdout).toMatch(/write rounded-4xl/);
+
+  const corrected = lintAppSnippets({
+    "mobile/src/ui/chip.tsx": [
+      'import { Pressable, View } from "react-native";',
+      "export const Chip = () => (",
+      '  <Pressable className="min-h-9 rounded-4xl px-4" onPress={() => undefined}>',
+      '    <View className="size-7 rounded-full bg-primary" />',
+      "  </Pressable>",
+      ");",
+    ].join("\n"),
+  });
+  expect(diagnostics(corrected.stdout, "no-pill-controls")).toEqual([]);
+});

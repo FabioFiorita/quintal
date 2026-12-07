@@ -136,6 +136,32 @@ const formAutoFocus: Rule = {
   },
 };
 
+const pill = /(?:^|\s)rounded-full(?:\s|$)/;
+
+function classTexts(node: Node): string[] {
+  if (node.type === "Literal") return typeof node.value === "string" ? [node.value] : [];
+  if (node.type === "JSXExpressionContainer") return classTexts(node.expression);
+  if (node.type === "TemplateLiteral") return node.quasis.map((quasi: Node) => textOf(quasi) ?? "");
+  return [];
+}
+
+const pillControls: Rule = {
+  create(context) {
+    return {
+      JSXOpeningElement(node) {
+        if (jsxName(node.name) !== "Pressable") return;
+        for (const attribute of node.attributes) {
+          if (attribute.type !== "JSXAttribute" || jsxName(attribute.name) !== "className")
+            continue;
+          const value = attribute.value;
+          if (value && classTexts(value).some((text) => pill.test(text)))
+            context.report({ node: attribute, message: uiMessages.pillControls });
+        }
+      },
+    };
+  },
+};
+
 function classRule(problem: UiProblem): Rule {
   return textRule((text) => classProblems(text).includes(problem), problem);
 }
@@ -155,5 +181,6 @@ export default {
     "icon-buttons": iconButtons,
     "no-dialog-cancel": dialogCancel,
     "no-form-autofocus": formAutoFocus,
+    "no-pill-controls": pillControls,
   },
 };
