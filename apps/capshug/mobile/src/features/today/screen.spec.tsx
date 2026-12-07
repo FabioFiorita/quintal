@@ -707,7 +707,9 @@ describe("Capshug's Today screen", () => {
       .getByRole("alertdialog", { name: "Snooze for how long?" })
       .getByRole("button", { name: "5 minutes" })
       .click();
-    await expect.element(page.getByText(`Reminder again at ${clock(8, 15)}`)).toBeVisible();
+    await expect
+      .element(page.getByText(`Reminder again at ${clock(8, 15)} · Will sync`))
+      .toBeVisible();
     expect((await client.day(today)).groups[0]?.doses[0]?.snoozedUntil).toBeNull();
 
     vi.setSystemTime(at(8, 12));
@@ -715,6 +717,9 @@ describe("Capshug's Today screen", () => {
     await expect
       .poll(async () => (await client.day(today)).groups[0]?.doses[0]?.snoozedUntil?.slice(0, 16))
       .toBe(at(8, 15).toISOString().slice(0, 16));
+    await expect
+      .element(page.getByText(`Reminder again at ${clock(8, 15)}`, { exact: true }))
+      .toBeVisible();
   });
 
   test("SUB-12: after the subscription ends, Snooze opens the paywall without changing the dose", async () => {
@@ -798,7 +803,9 @@ describe("Capshug's Today screen", () => {
       .getByRole("alertdialog", { name: "Snooze for how long?" })
       .getByRole("button", { name: "5 minutes" })
       .click();
-    await expect.element(page.getByText(`${clock(8, 0)} · Will sync`)).toBeVisible();
+    await expect
+      .element(page.getByText(`Reminder again at ${clock(8, 15)} · Will sync`))
+      .toBeVisible();
     await page.getByRole("button", { name: "Take 2 now" }).click();
     await expect
       .element(
@@ -811,7 +818,9 @@ describe("Capshug's Today screen", () => {
     onlineManager.setOnline(true);
     await expect.poll(async () => (await client.day(today)).done).toHaveLength(2);
     await expect.element(page.getByText(/Will sync/)).not.toBeInTheDocument();
-    await expect.element(page.getByText(`${clock(8, 0)}`, { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByText(`Reminder again at ${clock(8, 15)}`, { exact: true }))
+      .toBeVisible();
     await expect.element(page.getByRole("button", { name: "Metformina, Skipped" })).toBeVisible();
   });
 

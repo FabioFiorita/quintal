@@ -44,8 +44,8 @@ export function doseDetail(
     .join(" · ");
 }
 
-export function withWillSync(t: Translate, detail: string, waiting: boolean) {
-  return waiting ? [detail, t("today.willSync")].filter(Boolean).join(" · ") : detail;
+export function withWillSync(t: Translate, text: string, waiting: boolean) {
+  return waiting ? `${text} · ${t("today.willSync")}` : text;
 }
 
 export function doneText(t: Translate, clock: Clock, dose: Dose) {

@@ -7,20 +7,27 @@ export function DoseLine({
   medicine,
   detail,
   late,
+  status,
   children,
 }: {
   medicine: Medicine;
   detail: string;
   late?: { label: string; time: string };
+  status?: string;
   children?: ReactNode;
 }) {
   return (
     <View className="min-h-16 flex-row items-center gap-3 py-2">
       <MedicineMark form={medicine.form} color={medicine.color} />
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text variant="label" lines={2}>
-          {medicine.name}
-        </Text>
+        <View className="flex-row items-start gap-2">
+          <View className="min-w-0 flex-1">
+            <Text variant="label" lines={2}>
+              {medicine.name}
+            </Text>
+          </View>
+          {status ? <Text variant="quiet">{status}</Text> : null}
+        </View>
         {late ? (
           <LateTime label={late.label} time={late.time} detail={detail} />
         ) : detail ? (
