@@ -242,11 +242,6 @@ export function createAuth({
       const result = await auth.api.getSession({ headers: request.headers });
       return result?.user.id ?? null;
     },
-    /**
-     * Deletes an account without its session, for a job the owner's rules allow to delete it.
-     * It takes the same steps as the person's own Delete account: Apple's token, the product's
-     * data, then the account and its sessions. Returns false when the account is already gone.
-     */
     deleteAccount: async (accountId: string) => {
       const { internalAdapter } = await auth.$context;
       if (!(await internalAdapter.findUserById(accountId))) return false;

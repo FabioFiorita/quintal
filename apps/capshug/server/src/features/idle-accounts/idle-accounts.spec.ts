@@ -42,7 +42,6 @@ async function open(token: string, at: string, language: DeviceLanguage = "en") 
   expect((await call(token, "POST", "/opened", { language })).status).toBe(204);
 }
 
-/** An account that subscribed for its first half hour, saved a medicine and a phone, then lapsed. */
 async function lapsedAccount({ opened = true } = {}) {
   const response = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
     method: "POST",

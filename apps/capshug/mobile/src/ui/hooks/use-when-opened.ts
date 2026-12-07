@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { AppState } from "react-native";
 
-/** Runs when the app is on the screen, then each time it comes back, while the key stays the same. */
 export function useWhenOpened(key: string | undefined, run: (key: string) => void) {
   useEffect(() => {
     if (key === undefined) return;

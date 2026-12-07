@@ -1,13 +1,10 @@
 const hour = 60 * 60 * 1000;
 const day = 24 * hour;
 
-/** An account without a subscription that nobody opens for this long gets one last push, and its reminders stop. */
 export const askAfterIdleMs = 30 * day;
-/** …and is deleted after this long, with two emails before. */
 export const deleteAfterIdleMs = 365 * day;
 export const firstWarningBeforeMs = 30 * day;
 export const finalWarningBeforeMs = 7 * day;
-/** Opening the app writes at most once an hour, unless the language or time zone changed. */
 export const recordOpenedEveryMs = hour;
 export const claimLapsesAfterMs = 15 * 60 * 1000;
 
@@ -16,7 +13,6 @@ export interface Opened {
   timeZone: string | null;
 }
 
-/** One stretch without opening the app, counted from the last opening. */
 export interface IdleStretch {
   accountId: string;
   openedAt: string;
@@ -72,7 +68,6 @@ export function idleWindow(now: string): IdleWindow {
   };
 }
 
-/** The deletion date can only move later, so each email gives at least the notice it promises. */
 export function deletesAtAfter(
   account: IdleAccount,
   step: "first_warning" | "final_warning",
@@ -83,7 +78,6 @@ export function deletesAtAfter(
   return iso(Math.max(at(planned), at(now) + notice));
 }
 
-/** Both emails went out, each with its full notice, and the date has come. */
 export function mayDelete(account: IdleAccount, now: string) {
   const { firstWarningAt, finalWarningAt, deletesAt } = account;
   if (firstWarningAt === null || finalWarningAt === null || deletesAt === null) return false;

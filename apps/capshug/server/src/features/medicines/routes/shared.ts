@@ -72,7 +72,6 @@ export function medicineRoutes() {
   return validatedRoutes<MedicinesEnv, ApiErrorCode>(scheduleErrorCodes);
 }
 
-/** Reading and stopping a medicine (pausing or deleting it) are free; every other change needs a subscription. */
 export type MedicinesAccess = "read" | "stop" | "change";
 
 export async function signedInAccess(context: Context<MedicinesEnv>, access: MedicinesAccess) {

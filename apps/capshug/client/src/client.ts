@@ -74,7 +74,6 @@ export interface CapshugClient extends AccountClient {
   importLegacyData(input: LegacyImportPayload): Promise<LegacyImportResult>;
   listDevices(signal?: AbortSignal): Promise<Devices>;
   registerDevice(input: RegisterDevice): Promise<Device>;
-  /** The app came to the screen; the server keeps an account it sees opened. */
   recordOpened(input: AppOpened): Promise<void>;
   removeDevice(deviceId: string): Promise<void>;
   reportAlarmCoverage(deviceId: string, input: AlarmCoverage): Promise<void>;

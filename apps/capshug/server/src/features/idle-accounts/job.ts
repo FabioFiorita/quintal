@@ -31,7 +31,6 @@ export interface IdleAccountsContext {
   push: PushSender;
   send: SendEmail;
   email: IdleAccountEmail;
-  /** The same deletion as the person's own Delete account. */
   deleteAccount: (accountId: string) => Promise<boolean>;
   now: string;
   perRun?: number;
@@ -46,7 +45,6 @@ export class IdleAccountsError extends Error {
   }
 }
 
-/** Any doubt counts as a subscriber: when RevenueCat can't answer, nothing happens to the account. */
 async function subscribed(context: IdleAccountsContext, accountId: string) {
   try {
     return (await freshSubscription(context.subscriptions, accountId)).active;

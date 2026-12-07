@@ -4,7 +4,7 @@ import { testDatabase } from "@quintal/api/testing";
 import { createLocalRevenueCat } from "@quintal/subscriptions/server";
 import { afterAll, beforeEach, describe, expect, test } from "vitest";
 import { recordStatements } from "../../../testing.ts";
-import { catalogSyncCron, runCron } from "../../jobs.ts";
+import { catalogSyncCron, idleAccountsCron, runCron } from "../../jobs.ts";
 import { createLocalPush } from "../push/local.ts";
 import { anvisaCatalog } from "./anvisa.ts";
 import { AnvisaFileError } from "./anvisa-file.pure.ts";
@@ -319,7 +319,7 @@ describe("syncing the catalog from Anvisa's open data", () => {
 });
 
 describe("the daily catalog cron", () => {
-  test("is scheduled beside the minute cron in every environment", () => {
+  test("is scheduled beside the minute and the idle-account crons in every environment", () => {
     const config = readFileSync(
       fileURLToPath(new URL("../../../wrangler.jsonc", import.meta.url).href),
       "utf8",
@@ -328,9 +328,9 @@ describe("the daily catalog cron", () => {
       ([, list]) => JSON.parse(list ?? "[]") as unknown,
     );
     expect(crons).toEqual([
-      ["* * * * *", catalogSyncCron],
-      ["* * * * *", catalogSyncCron],
-      ["* * * * *", catalogSyncCron],
+      ["* * * * *", catalogSyncCron, idleAccountsCron],
+      ["* * * * *", catalogSyncCron, idleAccountsCron],
+      ["* * * * *", catalogSyncCron, idleAccountsCron],
     ]);
   });
 

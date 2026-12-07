@@ -268,7 +268,6 @@ export const Keyboard = {
   dismiss: () => {},
 };
 
-/** Follows the page's visibility, so a test hides and shows the document to leave and return to the app. */
 export const AppState = {
   get currentState() {
     return document.visibilityState === "hidden" ? "background" : "active";
