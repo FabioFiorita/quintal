@@ -136,7 +136,10 @@ void app
     });
     window.webContents.on("will-frame-navigate", (event) => {
       const target = URL.parse(event.url);
-      if (!event.isMainFrame || !target || !isAppUrl(target)) {
+      if (target?.protocol === "mailto:") {
+        event.preventDefault();
+        void shell.openExternal(target.href);
+      } else if (!event.isMainFrame || !target || !isAppUrl(target)) {
         event.preventDefault();
         console.info("Blocked navigation outside the app.");
       }
