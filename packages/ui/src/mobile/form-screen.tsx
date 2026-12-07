@@ -33,7 +33,7 @@ export function FormScreen({
   if (pinned) {
     return (
       <KeyboardFooterScreen
-        scroll={scroll}
+        scrollRef={scroll}
         header={top}
         footer={
           <View className={readableWidth}>

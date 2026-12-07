@@ -58,12 +58,12 @@ export function FixedHeader({ children }: { children: ReactNode }) {
 }
 
 export function KeyboardFooterScreen({
-  scroll,
+  scrollRef,
   header,
   children,
   footer,
 }: {
-  scroll: RefObject<ScrollViewInstance | null>;
+  scrollRef: RefObject<ScrollViewInstance | null>;
   header?: ReactNode;
   children: ReactNode;
   footer: ReactNode;
@@ -75,7 +75,7 @@ export function KeyboardFooterScreen({
       {header ? <FixedHeader>{header}</FixedHeader> : null}
       <KeyboardAwareScroll
         ref={(node) => {
-          scroll.current = node;
+          scrollRef.current = node;
         }}
         className="flex-1"
         contentContainerClassName="px-5 pt-5 pb-6"
