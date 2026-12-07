@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import { lintSamples } from "./lint-snippet.ts";
+import { lintRepositoryFiles, lintSamples } from "./lint-snippet.ts";
 
 const lint = lintSamples();
 
@@ -518,174 +518,59 @@ test("each import boundary allows its permitted forms", () => {
   expect(result.stdout).toBe("");
 });
 
-test("the shared phone network module may import AsyncStorage and expo-network", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [oxlint, "--format", "unix", "packages/api/src/mobile/offline.ts"],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("the shared old-app reader may import expo-file-system and expo-sqlite", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [oxlint, "--format", "unix", "packages/import/src/device/mobile.ts"],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("the shared window background hook may import expo-system-ui", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [oxlint, "--format", "unix", "packages/ui/src/ui/hooks/use-window-background.ts"],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("only the shared keyboard module may import react-native-keyboard-controller", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [oxlint, "--format", "unix", "packages/ui/src/mobile/keyboard-screen.tsx"],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("only the shared phone speech module and its spec may import expo-speech-recognition", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
+const exemptions: Record<string, string[]> = {
+  "the shared phone network module may import AsyncStorage and expo-network": [
+    "packages/api/src/mobile/offline.ts",
+  ],
+  "the shared old-app reader may import expo-file-system and expo-sqlite": [
+    "packages/import/src/device/mobile.ts",
+  ],
+  "the shared window background hook may import expo-system-ui": [
+    "packages/ui/src/ui/hooks/use-window-background.ts",
+  ],
+  "only the shared keyboard module may import react-native-keyboard-controller": [
+    "packages/ui/src/mobile/keyboard-screen.tsx",
+  ],
+  "only the shared phone speech module and its spec may import expo-speech-recognition": [
+    "packages/integrations/src/speech/mobile.ts",
+    "packages/integrations/src/speech/mobile.spec.ts",
+  ],
+  "only the shared native sign-in module and its spec may import the Apple and Google sign-in SDKs":
     [
-      oxlint,
-      "--format",
-      "unix",
-      "packages/integrations/src/speech/mobile.ts",
-      "packages/integrations/src/speech/mobile.spec.ts",
-    ],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("only the shared native sign-in module and its spec may import the Apple and Google sign-in SDKs", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [
-      oxlint,
-      "--format",
-      "unix",
       "packages/auth/src/native-sign-in/mobile.ts",
       "packages/auth/src/native-sign-in/mobile.spec.ts",
     ],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
+  "apps/tastik/mobile/src/integrations/startup.ts may import the shared native sign-in module": [
+    "apps/tastik/mobile/src/integrations/startup.ts",
+  ],
+  "apps/capshug/mobile/src/integrations/startup.ts may import the shared native sign-in module": [
+    "apps/capshug/mobile/src/integrations/startup.ts",
+  ],
+  "only the shared phone store review module and its spec may import expo-store-review": [
+    "packages/integrations/src/review/mobile.ts",
+    "packages/integrations/src/review/mobile.spec.ts",
+  ],
+  "only the shared browser PostHog module and its spec may import PostHog's browser SDK": [
+    "packages/integrations/src/web/posthog.ts",
+    "packages/integrations/src/web/posthog.spec.ts",
+  ],
+  "only the shared phone RevenueCat module and its spec may import RevenueCat's phone SDK": [
+    "packages/subscriptions/src/mobile/purchases/revenuecat.ts",
+    "packages/subscriptions/src/mobile/purchases/revenuecat.spec.ts",
+  ],
+  "only the shared TanStack AI module and its spec may import TanStack AI": [
+    "packages/ai/src/server/tanstack.ts",
+    "packages/ai/src/server/tanstack.spec.ts",
+  ],
+  "the shared phone PostHog module may import the PostHog React Native SDK": [
+    "packages/integrations/src/mobile/posthog.ts",
+  ],
+};
 
-test.each([
-  "apps/tastik/mobile/src/integrations/startup.ts",
-  "apps/capshug/mobile/src/integrations/startup.ts",
-])("%s may import the shared native sign-in module", (file) => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(process.execPath, [oxlint, "--format", "unix", file], {
-    cwd: fileURLToPath(new URL("../..", import.meta.url)),
-    encoding: "utf8",
-  });
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
+const exemptFiles = lintRepositoryFiles(Object.values(exemptions).flat());
 
-test("only the shared phone store review module and its spec may import expo-store-review", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [
-      oxlint,
-      "--format",
-      "unix",
-      "packages/integrations/src/review/mobile.ts",
-      "packages/integrations/src/review/mobile.spec.ts",
-    ],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("only the shared browser PostHog module and its spec may import PostHog's browser SDK", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [
-      oxlint,
-      "--format",
-      "unix",
-      "packages/integrations/src/web/posthog.ts",
-      "packages/integrations/src/web/posthog.spec.ts",
-    ],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("only the shared phone RevenueCat module and its spec may import RevenueCat's phone SDK", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [
-      oxlint,
-      "--format",
-      "unix",
-      "packages/subscriptions/src/mobile/purchases/revenuecat.ts",
-      "packages/subscriptions/src/mobile/purchases/revenuecat.spec.ts",
-    ],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("only the shared TanStack AI module and its spec may import TanStack AI", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [
-      oxlint,
-      "--format",
-      "unix",
-      "packages/ai/src/server/tanstack.ts",
-      "packages/ai/src/server/tanstack.spec.ts",
-    ],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
-});
-
-test("the shared phone PostHog module may import the PostHog React Native SDK", () => {
-  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
-  const result = spawnSync(
-    process.execPath,
-    [oxlint, "--format", "unix", "packages/integrations/src/mobile/posthog.ts"],
-    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
-  );
-  if (result.error) throw result.error;
-  expect(result.status, result.stdout).toBe(0);
+test.each(Object.entries(exemptions))("%s", (_exemption, files) => {
+  expect(files.flatMap(exemptFiles)).toEqual([]);
 });
 
 const rejectedInPackages = {
