@@ -3,7 +3,8 @@ import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
-const downloads = "https://github.com/FabioFiorita/quintal/releases?q=tastik-v&expanded=true";
+const downloads = "https://tastik.fabiofiorita.com/download";
+const downloadsPtBr = "https://tastik.fabiofiorita.com/pt-BR/download";
 
 const askingToUpdate = () =>
   appVersionGate("5.0.0", {
@@ -46,7 +47,7 @@ describe.each([1100, 320])("the Mac app asked to update at %i pixels", (width) =
     const screen = page.getByRole("alertdialog", { name: "Atualize o Tastik" });
     await expect.element(screen).toBeVisible();
     await screen.getByRole("button", { name: "Baixar a nova versão" }).click();
-    expect(state.opened).toEqual([downloads]);
+    expect(state.opened).toEqual([downloadsPtBr]);
   });
 });
 

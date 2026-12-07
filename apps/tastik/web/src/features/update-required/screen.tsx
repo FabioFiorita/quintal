@@ -37,7 +37,7 @@ function WayOut() {
 }
 
 export function UpdateRequiredScreen({ gate, openInBrowser }: UpdateRequiredServices) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const signedIn = Boolean(useSession().data);
   return (
     <AlertDialog open={useUpdateRequired(gate)}>
@@ -47,7 +47,7 @@ export function UpdateRequiredScreen({ gate, openInBrowser }: UpdateRequiredServ
             <AlertDialogTitle className="text-2xl">{t("update.title")}</AlertDialogTitle>
             <AlertDialogDescription>{t("update.detail")}</AlertDialogDescription>
           </div>
-          <AlertDialogAction size="lg" onClick={() => openInBrowser(macDownloads)}>
+          <AlertDialogAction size="lg" onClick={() => openInBrowser(macDownloads[locale])}>
             {t("update.download")}
           </AlertDialogAction>
           {signedIn ? <WayOut /> : null}
