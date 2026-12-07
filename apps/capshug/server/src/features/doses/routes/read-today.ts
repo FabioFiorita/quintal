@@ -2,7 +2,7 @@ import { todayQuerySchema, todaySchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { subscriptionsContext } from "@quintal/subscriptions/server";
 import { readToday } from "../domain.ts";
-import { remindersStopOn } from "../../reminders/plan-ended.ts";
+import { remindersStopFor } from "../../reminders/plan-ended.ts";
 import { errorResponses, medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
 
 const route = createRoute({
@@ -23,10 +23,17 @@ const route = createRoute({
 export const readTodayRoute = medicineRoutes().openapi(route, async (context) => {
   const { date } = context.req.valid("query");
   const doses = await medicinesContext(context, "read");
-  const stopsOn = await remindersStopOn(
+  const stop = await remindersStopFor(
     { subscriptions: subscriptionsContext(context.env), reminders: context.env.reminders },
     doses.accountId,
     context.env.now(),
   );
-  return context.json({ ...(await readToday(doses, date)), remindersStopOn: stopsOn }, 200);
+  return context.json(
+    {
+      ...(await readToday(doses, date)),
+      remindersStopOn: stop?.on ?? null,
+      remindersStopReason: stop?.reason ?? null,
+    },
+    200,
+  );
 });

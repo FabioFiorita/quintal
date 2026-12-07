@@ -786,7 +786,8 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     { ...capshugAccount, origin: "http://capshug.local" },
     controls.runNext,
   );
-  let planEndedAt = now();
+  const createdAt = now();
+  let planEndedAt: string | null = null;
   const subscription = localSubscription(options, {
     refused: (status, error) => new CapshugApiError(status, { error }),
     runNext: controls.runNext,
@@ -863,8 +864,8 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     openLink: account.openLink,
     requireAccount: () => account.requireAccount(),
     subscribe: subscription.subscribe,
-    lapse: () => {
-      planEndedAt = now();
+    lapse: ({ hadPlan = true }: { hadPlan?: boolean } = {}) => {
+      planEndedAt = hadPlan ? now() : null;
       subscription.lapse();
     },
     holdNext: controls.holdNext,
@@ -975,7 +976,12 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
         ...today,
         remindersStopOn: subscription.active()
           ? null
-          : localDateOf(remindersStopAt(planEndedAt), today.timeZone ?? "UTC"),
+          : localDateOf(remindersStopAt(planEndedAt ?? createdAt), today.timeZone ?? "UTC"),
+        remindersStopReason: subscription.active()
+          ? null
+          : planEndedAt === null
+            ? "never_subscribed"
+            : "plan_ended",
       });
     },
     async takeDoses(input: TakeDoses) {

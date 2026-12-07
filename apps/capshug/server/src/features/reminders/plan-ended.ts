@@ -1,3 +1,4 @@
+import type { RemindersStopReason } from "@capshug/contracts";
 import {
   confirmedLapsed,
   entitled,
@@ -14,6 +15,7 @@ export interface PlanEndedContext {
 export interface RemindersStop {
   at: string;
   on: string;
+  reason: RemindersStopReason;
 }
 
 async function stopAfterPlan(
@@ -22,9 +24,13 @@ async function stopAfterPlan(
 ): Promise<RemindersStop | null> {
   const account = await context.reminders.planReminderAccount(accountId);
   if (!account) return null;
-  const ended = (await context.subscriptions.store.get(accountId))?.expiresAt ?? account.createdAt;
-  const at = remindersStopAt(ended);
-  return { at, on: localDateOf(at, account.timeZone) };
+  const ended = (await context.subscriptions.store.get(accountId))?.expiresAt ?? null;
+  const at = remindersStopAt(ended ?? account.createdAt);
+  return {
+    at,
+    on: localDateOf(at, account.timeZone),
+    reason: ended === null ? "never_subscribed" : "plan_ended",
+  };
 }
 
 export async function remindersStop(context: PlanEndedContext, accountId: string) {
@@ -32,7 +38,11 @@ export async function remindersStop(context: PlanEndedContext, accountId: string
   return stopAfterPlan(context, accountId);
 }
 
-export async function remindersStopOn(context: PlanEndedContext, accountId: string, now: string) {
+export async function remindersStopFor(
+  context: PlanEndedContext,
+  accountId: string,
+  now: string,
+): Promise<Pick<RemindersStop, "on" | "reason"> | null> {
   if (entitled(await context.subscriptions.store.get(accountId), now)) return null;
-  return (await stopAfterPlan(context, accountId))?.on ?? null;
+  return stopAfterPlan(context, accountId);
 }

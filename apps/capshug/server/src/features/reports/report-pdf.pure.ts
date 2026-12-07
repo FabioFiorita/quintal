@@ -1,12 +1,11 @@
-import type { DoseUnit, DoseVerb, MedicineForm, ScheduleView } from "../medicines/domain.ts";
+import { amountWords, type AmountWording } from "../medicines/amount.pure.ts";
+import type { DoseVerb, MedicineForm, ScheduleView } from "../medicines/domain.ts";
 import { a4, pdfBytes, textWidth, wrapText, type PdfFont, type PdfMark } from "./pdf.pure.ts";
 import type { Report, ReportMedicine, ReportPeriod } from "./report.pure.ts";
 
 export type ReportLanguage = "en" | "pt-BR";
 
 type RepeatUnit = Extract<ScheduleView, { kind: "times" }>["unit"];
-type CountedForm = "capsule" | "pill" | "injection" | "patch" | "suppository";
-type NamedUnit = "puff" | "drop" | "spray" | "iu";
 
 export type ReportPdfWording =
   | "reportPdf.fileName"
@@ -31,8 +30,7 @@ export type ReportPdfWording =
   | "reportPdf.takenAsNeededMany"
   | "reportPdf.page"
   | "reportPdf.list"
-  | `reportPdf.${CountedForm | "unit"}`
-  | `reportPdf.${CountedForm | "unit"}One`
+  | AmountWording
   | `reportPdf.every.${RepeatUnit}`
   | `reportPdf.every.${RepeatUnit}s`
   | "reportPdf.onWeekdays"
@@ -43,8 +41,6 @@ export type ReportPdfWording =
   | "reportPdf.intervalMany"
   | "reportPdf.afterLastOne"
   | "reportPdf.afterLastMany"
-  | `unit.${Exclude<DoseUnit, "count">}`
-  | `unit.${NamedUnit}One`
   | "schedule.kind.as_needed";
 
 const blankValues = {
@@ -88,27 +84,6 @@ const dateFormats: Record<ReportLanguage, Intl.DateTimeFormatOptions> = {
   "pt-BR": { day: "2-digit", month: "2-digit", year: "numeric" },
 };
 
-const singularBelow: Record<ReportLanguage, (amount: number) => boolean> = {
-  en: (amount) => amount === 1,
-  "pt-BR": (amount) => amount < 2,
-};
-
-const countedForms: readonly MedicineForm[] = [
-  "capsule",
-  "pill",
-  "injection",
-  "patch",
-  "suppository",
-] satisfies CountedForm[];
-
-function isCounted(form: MedicineForm): form is CountedForm {
-  return countedForms.includes(form);
-}
-
-function isNamed(unit: DoseUnit): unit is NamedUnit {
-  return unit === "puff" || unit === "drop" || unit === "spray" || unit === "iu";
-}
-
 function listed({ t }: Wording, items: readonly string[]) {
   if (items.length <= 1) return items.join("");
   return t("reportPdf.list", { rest: items.slice(0, -1).join(", "), last: items.at(-1) ?? "" });
@@ -131,14 +106,7 @@ function amountOf(
   amount: number,
   medicine: Pick<ReportMedicine, "form" | "unit">,
 ) {
-  const one = singularBelow[language](amount);
-  const value = new Intl.NumberFormat(language, { maximumFractionDigits: 2 }).format(amount);
-  const { form, unit } = medicine;
-  if (unit !== "count") {
-    return `${value} ${one && isNamed(unit) ? t(`unit.${unit}One`) : t(`unit.${unit}`)}`;
-  }
-  const noun = isCounted(form) ? form : "unit";
-  return `${value} ${one ? t(`reportPdf.${noun}One`) : t(`reportPdf.${noun}`)}`;
+  return amountWords(t, language, amount, medicine);
 }
 
 export function scheduleWords(

@@ -12,14 +12,16 @@ export function entryDecision<Entry extends Readonly<Record<string, unknown>>>()
 
   function KeepEntry({
     decided,
+    hold,
     label,
     children,
   }: {
     decided: Entry | undefined;
+    hold?: (last: Entry) => boolean;
     label: string;
     children: (opens: Entry) => ReactNode;
   }) {
-    const opens = useLastDecision(decided);
+    const opens = useLastDecision(decided, hold);
     if (!opens) return <Loading label={label} />;
     return <Decided value={opens}>{children(opens)}</Decided>;
   }
