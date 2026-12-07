@@ -19,6 +19,12 @@ describe("which of the old app's databases to read", () => {
     ).toBe("current");
   });
 
+  test("an older database still on the device holds the import even when the old app never offered the move", () => {
+    const unset = { has_migrated_legacy_data: null, has_seen_legacy_migration_prompt: null };
+    expect(oldStores(unset, flags, true)).toBe("current-and-older");
+    expect(oldStores({ ...unset, has_migrated_legacy_data: true }, flags, true)).toBe("current");
+  });
+
   test("a skipped move leaves data in the older database, so the import waits for it", () => {
     const stores = oldStores(
       { has_migrated_legacy_data: false, has_seen_legacy_migration_prompt: 1 },

@@ -15,8 +15,12 @@ const settingsWitness = "AppleLanguages";
 
 const quoted = (name: string) => `"${name.replaceAll('"', '""')}"`;
 
-function oldAppFolder() {
-  return new Directory(Paths.document.parentDirectory, "Library", "Application Support");
+function oldAppFolder(group: string | undefined) {
+  if (group === undefined) {
+    return new Directory(Paths.document.parentDirectory, "Library", "Application Support");
+  }
+  const shared = Paths.appleSharedContainers[group];
+  return shared && new Directory(shared, "Library", "Application Support");
 }
 
 async function readTables(
@@ -65,7 +69,8 @@ export function createPhoneOldAppData({ newId }: { newId: () => string }): OldAp
     async read(files) {
       const found: Record<string, OldFileContents | null> = {};
       for (const file of files) {
-        const source = Platform.OS === "ios" ? new File(oldAppFolder(), file.name) : undefined;
+        const folder = Platform.OS === "ios" ? oldAppFolder(file.group) : undefined;
+        const source = folder && new File(folder, file.name);
         found[file.name] = source?.exists ? await readCopy(source, file, newId) : null;
       }
       return found as OldFiles;

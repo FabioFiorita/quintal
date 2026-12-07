@@ -7,10 +7,14 @@ export interface OldMoveFlags {
 
 export type OldStores = "current" | "current-and-older" | "unknown";
 
-export function oldStores(settings: OldSettings, flags: OldMoveFlags): OldStores {
+export function oldStores(
+  settings: OldSettings,
+  flags: OldMoveFlags,
+  olderStoreOnDevice = false,
+): OldStores {
   if (settings === null) return "unknown";
   if (savedFlag(settings, flags.moved)) return "current";
-  return savedFlag(settings, flags.offered) ? "current-and-older" : "current";
+  return savedFlag(settings, flags.offered) || olderStoreOnDevice ? "current-and-older" : "current";
 }
 
 export function canImportNow(stores: OldStores) {

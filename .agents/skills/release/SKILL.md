@@ -60,7 +60,7 @@ step that fails and follow its "When it fails".
    built in, and checks that `/api/health` answers this version and commit, that
    `/api/subscription` without a session answers 401 and, for Tastik, that `/app/` serves the
    web app just built. When the check fails, it rolls the Worker back to the version that was
-   live and the job turns red.
+   live, if that version answered `/api/health` before the migration, and the job turns red.
 5. **Deploys the site** the same way, checking the home page, `/pt-BR` and `/privacy`.
 
 Rules that make the way back safe:
@@ -70,10 +70,11 @@ Rules that make the way back safe:
   deployed code reads it; then list it for that version in `removals.json` beside the
   product's migrations, as the check's message shows, and name it in the release pull request.
 - **A Durable Object migration ships alone.** `wrangler rollback` can't go back past one.
-- **Capshug's first production deploy** needs its Worker secrets set first (see
-  `apps/capshug/AGENTS.md`).
-- **A Worker's first deploy has nothing to roll back to.** If its check fails, the failing
-  version stays live: fix forward.
+- **A Worker's first deploy needs its secrets set first**, for Tastik and Capshug alike:
+  every name in that environment's `secrets.required` in `apps/<product>/server/wrangler.jsonc`.
+- **A Worker's first deploy has nothing to roll back to**, and neither does a deploy whose
+  live version didn't answer `/api/health` before the migration. If its check fails, the
+  failing version stays live: fix forward.
 
 When it fails:
 
@@ -81,10 +82,14 @@ When it fails:
   fix the cause on `main`, and tag the fixed commit.
 - **A migration fails.** D1 rolls back the failing file; earlier files stay applied, and
   nothing deploys. Fix it with a new migration in a new version.
-- **The deploy fails.** The previous code still serves, now on the migrated schema, which
-  works because migrations only add. Re-run the job once the cause is fixed.
+- **The deploy fails.** Wrangler activates the new version before it attaches routes, custom
+  domains and cron triggers, so the workflow reads the live version again. If the new version
+  went live anyway, it is checked and rolled back like a failed check below. Otherwise the
+  previous code still serves, now on the migrated schema, which works because migrations only
+  add. The summary says which; re-run the job once the cause is fixed.
 - **The check fails.** The workflow already rolled back; its summary says to which version.
-  If the rollback failed too, run the command the summary prints. Tell the owner.
+  If the rollback failed, it's a Durable Object migration (fix forward) or an API error (run
+  the command the summary prints). Tell the owner.
 - **Data is wrong.** The summary prints the restore command,
   `pnpm exec wrangler d1 time-travel restore <database> --bookmark=<bookmark> --env production`,
   which erases every write after the bookmark: only the owner decides it, and never to undo a
