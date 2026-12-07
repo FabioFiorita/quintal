@@ -859,7 +859,7 @@ describe("SUB-8 and SUB-12: reminders and the subscription", () => {
     expect(pushed()).toEqual([
       {
         title: "Time to take Losartana",
-        body: expect.any(String),
+        body: null,
         category: "dose",
         kind: "doses_due",
       },

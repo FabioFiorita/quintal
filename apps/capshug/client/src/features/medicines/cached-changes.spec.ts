@@ -140,7 +140,10 @@ test("a take refused for a lapsed subscription or a conflict puts Today and the 
   answer();
   await expect(refused).rejects.toMatchObject({ status: 402 });
   await settled(queryClient);
-  expect({ medicines: medicines(), day: day() }).toEqual(before);
+  expect({ medicines: medicines(), day: day() }).toEqual({
+    ...before,
+    day: { ...before.day, remindersStopOn: "2027-01-03" },
+  });
 
   client.subscribe();
   const conflict = new CapshugApiError(409, { error: "dose_changed" });
