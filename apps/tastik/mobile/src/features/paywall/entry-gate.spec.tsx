@@ -4,8 +4,10 @@ import {
   useLists,
   useReceivedInvitations,
   useSession,
+  useSignIn,
   useSubscription,
 } from "@tastik/client";
+import { localPassword } from "@quintal/auth/client/local";
 import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
 import { useState } from "react";
 import { Pressable, Text } from "react-native";
@@ -75,6 +77,31 @@ function InvitedApp() {
       {({ firstScreen }) => {
         if (firstScreen === "/") return <InvitedLists />;
         openedElsewhere.push(firstScreen);
+        return <Text>{`Opened ${firstScreen}`}</Text>;
+      }}
+    </EntryGate>
+  );
+}
+
+const opened: string[] = [];
+
+function SigningInApp() {
+  const session = useSession();
+  const signIn = useSignIn();
+  if (session.isPending) return null;
+  if (session.data == null) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Sign in"
+        onPress={() => signIn.mutate({ email: "you@example.com", password: localPassword })}
+      />
+    );
+  }
+  return (
+    <EntryGate signedIn verified={session.data.account.emailVerified === true}>
+      {({ firstScreen }) => {
+        opened.push(firstScreen);
         return <Text>{`Opened ${firstScreen}`}</Text>;
       }}
     </EntryGate>
@@ -187,6 +214,18 @@ describe("opening the app with an invitation and no subscription", () => {
       onboardingLeftAt: { step: "save_list", answers: { lists_most: ["packing"] } },
     });
     await expect.element(page.getByText("Opened /welcome")).toBeVisible();
+  });
+
+  test("ONB-1: signing in at the account step reopens the welcome where the first run left it, not Lists", async () => {
+    opened.length = 0;
+    await show(<SigningInApp />, {
+      signedOut: true,
+      subscribed: false,
+      onboardingLeftAt: { step: "save_list", answers: { lists_most: ["packing"] } },
+    });
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect.element(page.getByText("Opened /welcome")).toBeVisible();
+    expect(opened).not.toContain("/");
   });
 
   test("ONB-1: signed out, the app opens on the welcome", async () => {

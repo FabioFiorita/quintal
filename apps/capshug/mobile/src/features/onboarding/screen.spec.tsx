@@ -190,6 +190,21 @@ describe("Capshug's onboarding on the phone", () => {
     expect(routerNavigations()).toEqual(["/account"]);
   });
 
+  test("signing in with Apple at the account step reports it as Apple and opens the paywall, with no email to confirm", async () => {
+    const { analytics, purchases } = await show(<OnboardingRoute />, {
+      ...signedOut,
+      onboardingLeftAt: atAccount,
+    });
+    await button("Continue with Apple").click();
+    await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
+    expect(analytics.read()).toContainEqual({
+      event: "onboarding_account_completed",
+      properties: { flow, step: "save_plan", method: "apple" },
+    });
+    expect(analytics.read()).toContainEqual(viewed("paywall", "paywall", 8));
+    expect(purchases.read()).toEqual([]);
+  });
+
   test("ACC-5: signing out forgets this device's answers, so the next person starts on the welcome", async () => {
     const { client, onboarding } = await show(<AccountRoute />, {
       subscribed: false,
