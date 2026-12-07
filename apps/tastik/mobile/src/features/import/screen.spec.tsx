@@ -61,8 +61,7 @@ describe("bringing Tastik 4's lists into the account", () => {
 
   test("IMP-2: rows that had to change are counted before and after sending", async () => {
     await show(<ImportRoute />, { oldApp: oldTastikPhones.untidy });
-    const adjusted =
-      "12 names, notes or numbers were changed to fit, like a blank name that became “Untitled list”.";
+    const adjusted = "12 names, notes or numbers were changed to fit.";
     await expect.element(page.getByText(adjusted)).toBeVisible();
     await button("Bring them in").click();
     await expect.element(page.getByText("Your lists are in")).toBeVisible();

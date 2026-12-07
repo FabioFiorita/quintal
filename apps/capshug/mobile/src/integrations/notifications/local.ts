@@ -1,4 +1,4 @@
-import type { PushData } from "@capshug/contracts";
+import { doseCategories, doseVerbs, type PushData } from "@capshug/contracts";
 import {
   actionResponse,
   categoryActions,
@@ -31,7 +31,7 @@ export function createLocalNotifications({
 }: LocalNotificationsOptions = {}) {
   let status = permission;
   let delivered: DeliveredNotification[] = [];
-  let categories: CategoryAction[] = [];
+  let categories = new Map<string, CategoryAction[]>();
   let channel: string | null = null;
   let requests = 0;
   let settingsOpened = 0;
@@ -51,7 +51,9 @@ export function createLocalNotifications({
     getPushToken: async () => (status === "granted" ? pushToken : null),
     async registerCategories(labels) {
       channel = labels.channel;
-      categories = categoryActions(labels);
+      categories = new Map(
+        doseVerbs.map((verb) => [doseCategories[verb], categoryActions(labels, verb)]),
+      );
     },
     onActionResponse: actions.add,
     onSilentClear: clears.add,
@@ -90,7 +92,9 @@ export function createLocalNotifications({
     },
     scheduled: (): readonly string[] => [...scheduled],
     delivered: (): readonly DeliveredNotification[] => [...delivered],
-    categories: (): readonly CategoryAction[] => [...categories],
+    categories: (category: string): readonly CategoryAction[] => [
+      ...(categories.get(category) ?? []),
+    ],
     channel: () => channel,
     permissionRequests: () => requests,
     settingsOpened: () => settingsOpened,

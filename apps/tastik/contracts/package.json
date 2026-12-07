@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./app-version.json": "./src/app-version.json",
-    "./desktop": "./src/desktop/schemas.ts"
+    "./desktop": "./src/desktop/schemas.ts",
+    "./releases": "./src/desktop/releases.ts"
   },
   "scripts": {
     "typecheck": "tsc"
@@ -16,9 +17,11 @@
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
+    "semver": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@types/semver": "catalog:",
     "typescript": "catalog:"
   }
 }

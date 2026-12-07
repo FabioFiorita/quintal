@@ -4,7 +4,8 @@ import type { AddressInfo } from "node:net";
 import type { AppUpdateState } from "@tastik/contracts/desktop";
 import semver from "semver";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { appUpdates, channelFile, releaseTag, type Updater } from "../src/updates.mjs";
+import { releaseTag } from "@tastik/contracts/releases";
+import { appUpdates, channelFile, type Updater } from "../src/updates.mjs";
 
 interface Release {
   tag_name: string;

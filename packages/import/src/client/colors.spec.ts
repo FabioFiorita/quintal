@@ -29,11 +29,15 @@ describe("colours from the old apps", () => {
     expect(near(0x00c7beff)).toBe("teal");
     expect(near(0x32ade6ff)).toBe("sky");
     expect(near(0x007affff)).toBe("blue");
-    expect(near(0x5856d6ff)).toBe("violet");
     expect(near(0xaf52deff)).toBe("violet");
     expect(near(0xff2d55ff)).toBe("pink");
     expect(near(0xa2845eff)).toBe("amber");
     expect(near(0x8e8e93ff)).toBe("stone");
+  });
+
+  test("Apple's indigo comes in as blue, the way people saw it", () => {
+    expect(near(0x5856d6ff)).toBe("blue");
+    expect(near(0x6155f5ff)).toBe("blue");
   });
 
   test("any other colour goes to the nearest hue, and greys to stone", () => {

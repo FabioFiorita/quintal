@@ -32,11 +32,7 @@ describe("bringing the old app's medicines into the account", () => {
     await expect.element(page.getByText("Doses in history")).toBeVisible();
     await expect.element(page.getByText("9", { exact: true })).toBeVisible();
     await expect
-      .element(
-        page.getByText(
-          "1 name, schedule or number was changed to fit, like a blank name that became “Unnamed medicine”.",
-        ),
-      )
+      .element(page.getByText("1 name, schedule or number was changed to fit."))
       .toBeVisible();
 
     await button("Bring them in").click();
@@ -67,8 +63,7 @@ describe("bringing the old app's medicines into the account", () => {
 
   test("IMP-2: rows that had to change are counted before and after sending", async () => {
     await show(<ImportRoute />, { oldApp: oldCapshugPhones.untidy });
-    const adjusted =
-      "10 names, schedules or numbers were changed to fit, like a blank name that became “Unnamed medicine”.";
+    const adjusted = "10 names, schedules or numbers were changed to fit.";
     await expect.element(page.getByText(adjusted)).toBeVisible();
     await button("Bring them in").click();
     await expect.element(page.getByText("Your medicines are in")).toBeVisible();

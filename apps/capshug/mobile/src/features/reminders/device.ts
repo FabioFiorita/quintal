@@ -6,6 +6,7 @@ import {
   useSession,
   type CapshugClient,
 } from "@capshug/client";
+import { doseVerbs } from "@capshug/contracts";
 import { useMutation } from "@tanstack/react-query";
 import { Platform } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -34,6 +35,7 @@ export function useRemindersOnThisDevice() {
       platform: Platform.OS === "android" ? "android" : "ios",
       language: locale,
       criticalAlertsEnabled: false,
+      reminderVerbs: [...doseVerbs],
     });
     registeredAs.set(client, registration);
   }

@@ -1,5 +1,12 @@
+import type { SendEmail } from "@quintal/email";
 import { runReportedJob, type ServerErrorReporting } from "@quintal/integrations/server";
-import { subscriptionStore, type RevenueCat } from "@quintal/subscriptions/server";
+import {
+  remindTrialsEnding,
+  subscriptionStore,
+  trialReminderStore,
+  type RevenueCat,
+} from "@quintal/subscriptions/server";
+import { capshugTrialEnding } from "./features/accounts/email.ts";
 import type { PushSender } from "./integrations/push/messages.ts";
 import { doseJobName, runDoseJob } from "./features/doses/job.ts";
 import { doseStore } from "./features/doses/store.ts";
@@ -13,25 +20,26 @@ export interface JobDependencies {
   db: D1Database;
   push: PushSender;
   revenueCat: RevenueCat;
+  sendEmail: SendEmail;
   reporting: ServerErrorReporting;
 }
 
 export const catalogSyncCron = "0 6 * * *";
 export const catalogJobName = "catalog";
+export const trialJobName = "trial-reminders";
+
+const caught = (error: unknown) => ({ error });
 
 export async function runScheduledJobs(
-  { db, push, revenueCat, reporting }: JobDependencies,
+  { db, push, revenueCat, sendEmail, reporting }: JobDependencies,
   now: string,
 ) {
   const medicines = medicineStore(db);
   const doses = doseStore(db);
   const doseJob = await runReportedJob(reporting, doseJobName, () =>
     runDoseJob({ store: medicines, doses, reporting }, now),
-  ).then(
-    () => null,
-    (error: unknown) => ({ error }),
-  );
-  await runReportedJob(reporting, reminderJobName, () =>
+  ).then(() => null, caught);
+  const reminderJob = await runReportedJob(reporting, reminderJobName, () =>
     runReminderJob(
       {
         reminders: reminderStore(db),
@@ -43,8 +51,18 @@ export async function runScheduledJobs(
       },
       now,
     ),
-  );
-  if (doseJob) throw doseJob.error;
+  ).then(() => null, caught);
+  const trialJob = await runReportedJob(reporting, trialJobName, () =>
+    remindTrialsEnding({
+      store: trialReminderStore(db),
+      revenueCat,
+      send: sendEmail,
+      email: capshugTrialEnding(),
+      now,
+    }),
+  ).then(() => null, caught);
+  const failed = doseJob ?? reminderJob ?? trialJob;
+  if (failed) throw failed.error;
 }
 
 export async function runCron(

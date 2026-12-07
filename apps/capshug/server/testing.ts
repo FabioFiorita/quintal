@@ -2,6 +2,7 @@ import { createLocalServerErrorReporting } from "@quintal/integrations/server/lo
 import { limits } from "@capshug/contracts";
 import { aiUsageStore, createLocalAiModel, type AiContext } from "@quintal/ai/server";
 import { accountStore, type AccountEmail } from "@quintal/auth/server";
+import type { Email } from "@quintal/email";
 import { testDatabase, testRateLimits } from "@quintal/api/testing";
 import { testAccountEmails } from "@quintal/auth/testing";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
@@ -94,6 +95,7 @@ export async function createTestApp(
     const medicines = medicineStore(db);
     const doses = doseStore(db);
     const push = createLocalPush();
+    const trialEmails: Email[] = [];
     const catalog = createLocalCatalog();
     const auth = capshugAuth({
       database: accountStore(db),
@@ -149,6 +151,7 @@ export async function createTestApp(
       imports: dependencies.imports,
       blocked: rateLimits.blocked,
       lastEmail: emails.last,
+      trialEmails,
       async rowsIn(
         table:
           | "user"
@@ -211,6 +214,7 @@ export async function createTestApp(
             db: binding,
             push: push.push,
             revenueCat: store.revenueCat,
+            sendEmail: async (email) => void trialEmails.push(email),
             reporting: errors.reporting,
           },
           at,
@@ -264,6 +268,7 @@ export async function createTestApp(
       },
       async reset() {
         emails.clear();
+        trialEmails.length = 0;
         rateLimits.reset();
         ai.reset();
         push.reset();
