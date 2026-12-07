@@ -969,8 +969,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     },
     async snoozeDoses(input: SnoozeDoses) {
       await beginChange("snoozeDoses");
-      const { doses, minutes } = parse(snoozeDosesSchema, input);
-      return checked(doseChangesSchema, await refusing(() => snoozeDoses(context, doses, minutes)));
+      const { doses, minutes, snoozedAt } = parse(snoozeDosesSchema, input);
+      return checked(
+        doseChangesSchema,
+        await refusing(() => snoozeDoses(context, doses, minutes, snoozedAt)),
+      );
     },
     async takeAsNeeded(medicineId: string, input: TakeAsNeeded) {
       await beginChange("takeAsNeeded");

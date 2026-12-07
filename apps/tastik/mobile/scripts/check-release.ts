@@ -41,5 +41,5 @@ checkPhoneRelease({
   ],
 });
 console.log(
-  "Verified the iOS and Android release bundles include PostHog, RevenueCat, the phone's speech recognition, the store's review prompt, the old-app reader and the server client and exclude the local adapters, and that the preview and production profiles and launch colours are right.",
+  "Verified the iOS and Android release bundles include PostHog, RevenueCat, the phone's speech recognition, the store's review prompt, the old-app reader and the server client and exclude the local adapters, and that the preview and production profiles and launch colours are right, and that the native fingerprint covers no app code, contracts, wording or version number, and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.",
 );

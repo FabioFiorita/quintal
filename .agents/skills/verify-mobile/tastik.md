@@ -9,18 +9,22 @@ prompts the local integrations recorded.
 Development builds start subscribed with the sample lists in
 `apps/tastik/mobile/src/development.ts`. The Developer section in Account switches:
 
-- **Subscription → Subscribed**: the state the app starts in.
+- **Subscription → Free week, Yearly, Monthly**: an App Store subscription in the
+  yearly plan's free week (ending in 7 days), or on the yearly or monthly plan. Account
+  shows the plan, the day it renews or the free week ends, and Manage subscription.
+- **Subscription → No end date**: the state the app starts in, like an old Pro purchase.
 - **Subscription → Lapsed**: keeps the lists and ends the subscription. Lists says "Your
   lists are read-only until you subscribe." with Subscribe, which opens the paywall.
   Adding or checking off an item opens the paywall instead of saving, while sorting and
   Show completed still work.
 - **Subscription → New account**: deletes every list and ends the subscription, like a
-  new account. The app opens the first-run onboarding if this device hasn't finished it,
-  otherwise the paywall. Buying a plan on the paywall (the local one charges nothing)
+  new account. The app opens the paywall, or the first run's account step when this
+  device left the first run there. Buying a plan on the paywall (the local one charges nothing)
   opens the empty Lists.
-- **Reset onboarding**: forgets that this device finished onboarding and restarts the
-  app, which brings back the sample lists and the subscription. Choose New account after
-  it to walk onboarding again.
+- **Reset onboarding**: forgets where this device left the first run and restarts the
+  app, which brings back the sample lists and the subscription. To walk the first run,
+  sign out: the app opens on the welcome, whose Get started leads through the questions
+  to Save your list and then the paywall.
 
 ## Lists from before the update
 
@@ -49,10 +53,18 @@ change to native modules or `app.config.ts` needs a new build. Run both from `ap
 `secret` skill:
 
 ```sh
-secret expo -- eas build --platform ios --profile preview --non-interactive --no-wait
+secret expo -- pnpm build:ios --profile preview --non-interactive --no-wait
 secret expo -- pnpm update:preview --message "What changed"
 ```
 
+`build:ios` runs `tooling/release/build.ts`, the only way to start an iOS build. It turns
+EAS capability sync off, so a build never changes the App ID, and refuses to start when the
+build's entitlements differ from `tooling/release/apple-app-ids.ts`. An entitlement the App ID
+doesn't hold yet waits for the owner to enable it in the Apple Developer portal. Set up iOS
+credentials with `secret expo -- pnpm credentials:ios`, which also keeps sync off.
+
 `update:preview` runs `tooling/release/ota.ts`. It refuses to publish when the code's
 native fingerprint differs from the latest iOS preview build's, since the update would
-reach no phone; make a new build first.
+reach no phone; make a new build first. The version number (`apps/tastik/contracts/src/app-version.json`),
+contracts, wording and app code stay out of the fingerprint, so changing them needs no new
+build; `pnpm release:check` fails if `app.config.ts` starts loading them.

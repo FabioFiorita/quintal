@@ -18,6 +18,7 @@ export const screens = [
   "took-it",
   "refill",
   "correct-stock",
+  "take-as-needed",
   "treatment-limit",
   "pause-until",
   "history",

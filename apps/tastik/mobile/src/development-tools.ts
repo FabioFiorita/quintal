@@ -1,14 +1,15 @@
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
-import { createDevTools, type DevSubscriptionState } from "@quintal/subscriptions/mobile/dev-tools";
-import { useLists, useSubscription } from "@tastik/client";
+import { createDevTools, devSubscriptionState } from "@quintal/subscriptions/mobile/dev-tools";
+import { useLists, useSubscription, useSubscriptionManagement } from "@tastik/client";
 import type { LocalTastikClient } from "@tastik/client/local";
 
-function useSubscriptionState(): DevSubscriptionState | undefined {
-  const active = useSubscription().data?.active;
-  const lists = useLists().data?.length;
-  if (active === undefined || lists === undefined) return undefined;
-  if (active) return "subscribed";
-  return lists === 0 ? "new-account" : "lapsed";
+function useSubscriptionState() {
+  const count = useLists().data?.length;
+  return devSubscriptionState({
+    subscription: useSubscription().data,
+    management: useSubscriptionManagement().data,
+    empty: count === undefined ? undefined : count === 0,
+  });
 }
 
 export function tastikDevTools(

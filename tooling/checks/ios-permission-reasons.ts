@@ -5,16 +5,19 @@ import { fileURLToPath } from "node:url";
 type InfoPlist = Record<string, unknown>;
 
 export type IntrospectedConfig = {
-  ios?: { infoPlist?: InfoPlist };
+  ios?: { infoPlist?: InfoPlist; entitlements?: Record<string, unknown> };
   locales?: Record<string, unknown>;
 };
 
-export function introspectExpoConfig(projectRoot: URL): IntrospectedConfig {
+export function introspectExpoConfig(
+  projectRoot: URL,
+  env: Readonly<Record<string, string | undefined>> = {},
+): IntrospectedConfig {
   const cli = createRequire(new URL("package.json", projectRoot)).resolve("expo/bin/cli");
   const output = execFileSync(process.execPath, [cli, "config", "--type", "introspect", "--json"], {
     cwd: fileURLToPath(projectRoot),
     encoding: "utf8",
-    env: { ...process.env, EXPO_NO_TELEMETRY: "1" },
+    env: { ...process.env, EXPO_NO_TELEMETRY: "1", ...env },
   });
   return JSON.parse(output) as IntrospectedConfig;
 }

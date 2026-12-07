@@ -1,10 +1,11 @@
 import { AiFeaturesRows } from "@quintal/ai/mobile";
 import { AccountScreen as SharedAccountScreen } from "@quintal/auth/mobile";
+import { SubscriptionSection } from "@quintal/subscriptions/mobile";
 import { useDeleteAccount, useSession, useSignOut, useSignOutEverywhere } from "@tastik/client";
-import { siteOrigin, sitePath, type SitePage } from "@tastik/i18n/site";
+import { siteOrigin, sitePath, supportEmail, supportMail, type SitePage } from "@tastik/i18n/site";
 import { useRouter } from "expo-router";
-import { Linking } from "react-native";
-import { InfoRow, LinkRow, Rows, useLanguage } from "../../ui/index.ts";
+import { Alert, Linking } from "react-native";
+import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
 import { writeReviewUrl } from "../../store-listing.ts";
 import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -18,47 +19,23 @@ function useOpenSitePage() {
   return (page: SitePage) => void Linking.openURL(new URL(sitePath(locale, page), siteOrigin).href);
 }
 
-function SubscriptionSection({
-  subscription,
-}: {
-  subscription: ReturnType<typeof useManageSubscription>;
-}) {
+function useWriteToSupport() {
   const { t } = useLanguage();
-  const router = useRouter();
-  if (subscription.active === undefined) return null;
-  let row;
-  if (!subscription.active) {
-    row = (
-      <LinkRow
-        label={t("paywall.subscribe")}
-        detail={subscription.status}
-        onPress={() => router.navigate("/subscribe")}
-      />
+  return () =>
+    void Linking.openURL(supportMail).catch(() =>
+      Alert.alert(t("account.noMailApp", { email: supportEmail })),
     );
-  } else if (subscription.open) {
-    row = (
-      <LinkRow
-        label={subscription.label}
-        detail={subscription.status}
-        onPress={subscription.open}
-      />
-    );
-  } else if (subscription.status) {
-    row = <InfoRow label={subscription.status} />;
-  } else {
-    return null;
-  }
-  return <Rows title={t("account.subscription")}>{row}</Rows>;
 }
 
 function HelpSections() {
   const { t } = useLanguage();
   const openSitePage = useOpenSitePage();
+  const writeToSupport = useWriteToSupport();
   return (
     <>
       <Rows title={t("account.help")}>
         <LinkRow label={t("account.rate")} onPress={() => void Linking.openURL(writeReviewUrl)} />
-        <LinkRow label={t("nav.support")} onPress={() => openSitePage("support")} />
+        <LinkRow label={t("nav.support")} onPress={writeToSupport} />
       </Rows>
       <Rows title={t("account.policies")}>
         <LinkRow label={t("nav.privacy")} onPress={() => openSitePage("privacy")} />
@@ -84,7 +61,10 @@ export function AccountScreen() {
       profile={<NameRow />}
       settings={
         <>
-          <SubscriptionSection subscription={subscription} />
+          <SubscriptionSection
+            subscription={subscription}
+            onSubscribe={() => router.navigate("/subscribe")}
+          />
           <ImportSection />
           <ConnectedAssistants />
           <AiFeaturesRows choice={aiChoice} label={t("account.aiFeatures")} />
@@ -100,7 +80,7 @@ export function AccountScreen() {
       deleteNotice={subscription.renewal}
       deleteAlternative={
         subscription.offerBeforeDeleting && subscription.open
-          ? { label: subscription.label, onPress: subscription.open }
+          ? { label: subscription.words.manage, onPress: subscription.open }
           : undefined
       }
     />

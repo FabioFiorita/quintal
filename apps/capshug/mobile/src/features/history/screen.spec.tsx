@@ -209,6 +209,23 @@ describe("Capshug's History screen", () => {
     ).toEqual(["Hoje", "Remédios", "Histórico", "Relatórios"]);
   });
 
+  test("SCH-11: a dose taken when needed shows how many were taken", async () => {
+    await show(<HistoryRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        const medicine = await client.createMedicine({
+          id: client.newId(),
+          name: "Dipirona",
+          form: "pill",
+          stock: 10,
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: today }],
+        });
+        await client.takeAsNeeded(medicine.id, { id: client.newId(), amount: 2 });
+      },
+    });
+    await expect.element(button(`Dipirona, Taken at ${clock(10)} · 2 at once`)).toBeVisible();
+  });
+
   test("a day with nothing on it says so", async () => {
     await show(<HistoryRoute />);
     await expect.element(page.getByText("Nothing recorded on this day")).toBeVisible();

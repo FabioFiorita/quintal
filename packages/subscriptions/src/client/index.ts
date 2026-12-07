@@ -8,3 +8,8 @@ export {
   type ReadSubscription,
   type ReadSubscriptionManagement,
 } from "./subscription.ts";
+export {
+  subscriptionSummary,
+  type SubscriptionSummary,
+  type SubscriptionWords,
+} from "./summary.ts";

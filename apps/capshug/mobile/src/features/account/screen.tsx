@@ -1,9 +1,10 @@
 import { AiFeaturesRows } from "@quintal/ai/mobile";
 import { AccountScreen as SharedAccountScreen } from "@quintal/auth/mobile";
+import { SubscriptionSection } from "@quintal/subscriptions/mobile";
 import { useDeleteAccount, useMedicines, useSession } from "@capshug/client";
 import { useRouter } from "expo-router";
 import { Linking, Share } from "react-native";
-import { InfoRow, LinkRow, Rows, useLanguage } from "../../ui/index.ts";
+import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { supportMailUrl } from "../../addresses.ts";
 import { appStoreUrl } from "@capshug/i18n/site";
@@ -13,31 +14,6 @@ import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useSignOutEverywhereHere, useSignOutHere } from "../reminders/device.ts";
 import { RemindersSection } from "../reminders/settings.tsx";
 import { useAccountScreenProduct } from "./product.ts";
-
-function SubscriptionSection({
-  subscription,
-}: {
-  subscription: ReturnType<typeof useManageSubscription>;
-}) {
-  const { t } = useLanguage();
-  if (subscription.open) {
-    return (
-      <Rows title={t("account.subscription")}>
-        <LinkRow
-          label={subscription.label}
-          detail={subscription.status}
-          onPress={subscription.open}
-        />
-      </Rows>
-    );
-  }
-  if (!subscription.status) return null;
-  return (
-    <Rows title={t("account.subscription")}>
-      <InfoRow label={subscription.status} />
-    </Rows>
-  );
-}
 
 function ArchivedMedicinesSection() {
   const { t } = useLanguage();
@@ -100,7 +76,10 @@ export function AccountScreen() {
       openTwoStep={() => router.navigate("/account/two-step")}
       settings={
         <>
-          <SubscriptionSection subscription={subscription} />
+          <SubscriptionSection
+            subscription={subscription}
+            onSubscribe={() => router.navigate("/subscribe")}
+          />
           <ImportSection />
           <RemindersSection />
           <AiFeaturesRows choice={aiChoice} label={t("account.aiFeatures")} />
@@ -117,7 +96,7 @@ export function AccountScreen() {
       deleteNotice={subscription.renewal}
       deleteAlternative={
         subscription.offerBeforeDeleting && subscription.open
-          ? { label: subscription.label, onPress: subscription.open }
+          ? { label: subscription.words.manage, onPress: subscription.open }
           : undefined
       }
     />

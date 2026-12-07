@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { appleAppIds, phoneSchemes, webCredentialHosts } from "@capshug/contracts";
+import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
+import { appStoreUrl } from "@capshug/i18n/site";
 import { expect, test } from "vitest";
 import { familyName } from "../../../tooling/checks/font-names.ts";
 import {
@@ -23,6 +25,8 @@ test("every phone build is the one store app, so sign-in, purchases and pushes n
   expect(phoneSchemes, "The server trusts the phone's scheme, so sign-in works from it").toEqual([
     config.scheme,
   ]);
+  expect(config.version).toBe(appVersion.version);
+  expect(config.ios?.appStoreUrl).toBe(appStoreUrl);
 });
 
 test("the phone draws headings in the theme's heading font, embedded under that family name", () => {

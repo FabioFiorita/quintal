@@ -20,7 +20,7 @@ import { sampleBoxPhoto, sampleReadings, sampleSentence } from "./development-dr
 import { addSampleMedicines } from "./development-medicines.ts";
 import { oldCapshugPhones } from "./features/import/fixtures.ts";
 import { capshugDevTools } from "./development-tools.ts";
-import type { FirstRun } from "./integrations/first-run/first-run.ts";
+import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import { createLocalNotifications } from "./integrations/notifications/local.ts";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
@@ -37,8 +37,8 @@ export function developmentPurchases(locale: Locale) {
   }).purchases;
 }
 
-export function developmentDevTools(firstRun: FirstRun) {
-  return capshugDevTools(() => localClient, firstRun);
+export function developmentDevTools(onboarding: OnboardingOnDevice) {
+  return capshugDevTools(() => localClient, onboarding);
 }
 
 const oldCapshugPhoneLabels = {
@@ -77,7 +77,7 @@ export function developmentIntegrations(): Omit<
   Integrations,
   | "sharing"
   | "purchases"
-  | "firstRun"
+  | "onboarding"
   | "aiChoice"
   | "reviewPrompt"
   | "nativeSignIn"
