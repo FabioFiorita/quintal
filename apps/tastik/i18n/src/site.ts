@@ -5,7 +5,7 @@ export const appPath = "/app/";
 export const supportEmail = "support@tastik.fabiofiorita.com";
 export const supportMail = `mailto:${supportEmail}`;
 
-export const sitePages = ["home", "privacy", "terms", "support", "assistants"] as const;
+export const sitePages = ["home", "privacy", "terms", "support", "assistants", "download"] as const;
 export type SitePage = (typeof sitePages)[number];
 
 export function sitePath(locale: Locale, page: SitePage): string {

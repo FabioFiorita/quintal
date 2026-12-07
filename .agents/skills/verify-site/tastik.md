@@ -22,3 +22,17 @@ v integrations
 `doing` or `done`), the way a person drags. `card` focuses a card for the keyboard
 path. `board` prints each column's cards. The run builds with the local integrations:
 `integrations` prints what analytics and error reporting recorded in `window.__tastik`.
+
+## The Mac download page
+
+`/download` (and `/pt-BR/download`) offers the newest published Tastik release that has
+the Mac file. The local build reads sample releases instead of GitHub: a published 5.1.0
+by default, `?releases=none` for no releases at all, and `?releases=draft` for a draft
+only. Both of the last two show that the Mac app isn't out yet.
+
+```sh
+v open /download
+v wait "Download Tastik 5.1.0"
+v open "/pt-BR/download?releases=none"
+v wait "O app para Mac ainda não saiu"
+```
