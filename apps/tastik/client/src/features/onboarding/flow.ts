@@ -14,13 +14,27 @@ export const tastikOnboarding = defineOnboarding({
       kind: "question",
       id: "lists_most",
       choice: "one",
-      options: ["groceries", "tasks", "counts", "expenses", "packing"],
+      options: ["groceries", "packing", "home", "counts", "expenses"],
     },
     {
       kind: "question",
       id: "shares_with",
       choice: "one",
-      options: ["just_me", "partner_or_family", "small_team"],
+      options: ["just_me", "household", "friends_or_team"],
+    },
+    {
+      kind: "question",
+      id: "gets_in_way",
+      choice: "many",
+      min: 0,
+      options: [
+        "scattered",
+        "forgetting",
+        "losing_count",
+        "costs_by_hand",
+        "nagging_apps",
+        "who_does_what",
+      ],
     },
     foundUsQuestion,
     { kind: "progress", id: "setting_up", milliseconds: 2400 },
@@ -34,12 +48,34 @@ export type TastikOnboarding = typeof tastikOnboarding;
 export type TastikOnboardingAnswers = OnboardingAnswers<TastikOnboarding>;
 export type StarterListName = TastikOnboardingAnswers["lists_most"][number];
 export type SharedWith = TastikOnboardingAnswers["shares_with"][number];
+export type InTheWay = TastikOnboardingAnswers["gets_in_way"][number];
+export type HelpLine =
+  | Exclude<InTheWay, "forgetting">
+  | "forgetting_alone"
+  | "forgetting_family"
+  | "forgetting_group";
+
+export function helpsWith(
+  answers: Partial<Pick<TastikOnboardingAnswers, "shares_with" | "gets_in_way">>,
+): HelpLine[] {
+  const options = tastikOnboarding.steps.flatMap((step) =>
+    step.id === "gets_in_way" ? step.options : [],
+  );
+  const picked = answers.gets_in_way ?? [];
+  const shown = picked.length > 0 ? options.filter((option) => picked.includes(option)) : options;
+  return shown.slice(0, 3).map((option) => {
+    if (option !== "forgetting") return option;
+    const sharedWith = answers.shares_with?.[0];
+    if (sharedWith === "just_me") return "forgetting_alone";
+    return sharedWith === "friends_or_team" ? "forgetting_group" : "forgetting_family";
+  });
+}
 
 export const starterItems = {
-  milk: {},
-  bread: {},
-  apples: {},
-  coffee: {},
+  milk: { count: 2 },
+  bread: { count: 1 },
+  apples: { count: 6 },
+  coffee: { count: 1 },
   plan_week: { stage: "done" },
   fix_shelf: { stage: "doing" },
   call_plumber: { stage: "todo" },
@@ -61,14 +97,20 @@ export type StarterItem = keyof typeof starterItems;
 
 export const starterLists = {
   groceries: {
-    kind: "simple",
+    kind: "stepper",
     icon: "cart",
     color: "green",
     items: ["milk", "bread", "apples", "coffee"],
   },
-  tasks: {
+  packing: {
+    kind: "simple",
+    icon: "luggage",
+    color: "sky",
+    items: ["passport", "charger", "sunscreen", "swimsuit"],
+  },
+  home: {
     kind: "kanban",
-    icon: "briefcase",
+    icon: "wrench",
     color: "blue",
     items: ["plan_week", "fix_shelf", "call_plumber"],
   },
@@ -78,12 +120,6 @@ export const starterLists = {
     icon: "house",
     color: "teal",
     items: ["groceries", "dinner", "gas"],
-  },
-  packing: {
-    kind: "simple",
-    icon: "luggage",
-    color: "sky",
-    items: ["passport", "charger", "sunscreen", "swimsuit"],
   },
 } as const satisfies Record<
   StarterListName,

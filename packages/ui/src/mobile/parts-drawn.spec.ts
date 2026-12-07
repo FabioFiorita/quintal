@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { partsDrawnAt } from "./drawn-in-turn.ts";
+import { partsDrawnAt } from "./parts-drawn.ts";
 
 test("draws the first part at once, then one more each interval, and stops at the last", () => {
   const from = 1_000;
