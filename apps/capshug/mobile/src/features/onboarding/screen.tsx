@@ -1,4 +1,4 @@
-import { useSession } from "@capshug/client";
+import { useRefreshSubscription, useSession } from "@capshug/client";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/mobile";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -25,6 +25,7 @@ export function OnboardingScreen() {
   const router = useRouter();
   const session = useSession();
   const saved = useSavedOnboarding();
+  const refresh = useRefreshSubscription();
   if (saved === undefined) return <Loading label={t("app.title")} />;
   const signedIn = session.data != null;
   return (
@@ -42,7 +43,10 @@ export function OnboardingScreen() {
         accountReady={session.data?.account.emailVerified === true}
         onSignIn={() => router.navigate("/sign-in")}
         onEvent={(event) => analytics.onboarding(event)}
-        onComplete={() => void onboarding.forget()}
+        onComplete={() => {
+          const forget = () => onboarding.forget();
+          void refresh.mutateAsync().then(forget, forget);
+        }}
       />
     </>
   );
