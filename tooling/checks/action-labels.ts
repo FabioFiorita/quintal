@@ -52,8 +52,8 @@ export function staleLongerActions(english: Wording, longer: Readonly<Record<str
 
 export async function productWording(root: string) {
   const apps = join(root, "apps");
-  const products = readdirSync(apps).filter((product) =>
-    existsSync(join(apps, product, "i18n/src/locales")),
+  const products = readdirSync(apps).filter(
+    (product) => !product.startsWith(".") && existsSync(join(apps, product, "i18n/src/locales")),
   );
   return Promise.all(
     products.map(async (product) => {
