@@ -1,0 +1,63 @@
+diff --git a/src/components/ReorderableListCore.tsx b/src/components/ReorderableListCore.tsx
+index 1ed661b30013aa0d1dc676de41c39271591b412f..e008d6b4f8df2aeb1a27b140299af8998091ae4b 100644
+--- a/src/components/ReorderableListCore.tsx
++++ b/src/components/ReorderableListCore.tsx
+@@ -15,6 +15,7 @@ import {
+   LayoutChangeEvent,
+   Platform,
+   ScrollView,
++  View,
+ } from 'react-native';
+ 
+ import {
+@@ -1139,24 +1140,34 @@ const ReorderableListCore = <T,>(
+     ),
+   );
+ 
++  const list = (
++    <AnimatedFlatList
++      {...rest}
++      ref={handleRef}
++      data={data}
++      keyExtractor={keyExtractor}
++      CellRendererComponent={renderAnimatedCell}
++      onLayout={handleFlatListLayout}
++      onScroll={composedScrollHandler}
++      scrollEventThrottle={1}
++      removeClippedSubviews={false}
++      numColumns={1}
++      // We force disable scroll or let the component prop control it.
++      scrollEnabled={forceDisableScroll ? false : scrollEnabled}
++    />
++  );
++
+   return (
+     <ReorderableListContext.Provider value={listContextValue}>
+-      <GestureDetector gesture={combinedGesture}>
+-        <AnimatedFlatList
+-          {...rest}
+-          ref={handleRef}
+-          data={data}
+-          keyExtractor={keyExtractor}
+-          CellRendererComponent={renderAnimatedCell}
+-          onLayout={handleFlatListLayout}
+-          onScroll={composedScrollHandler}
+-          scrollEventThrottle={1}
+-          removeClippedSubviews={false}
+-          numColumns={1}
+-          // We force disable scroll or let the component prop control it.
+-          scrollEnabled={forceDisableScroll ? false : scrollEnabled}
+-        />
+-      </GestureDetector>
++      {Platform.OS === 'android' && rest.refreshControl ? (
++        <GestureDetector gesture={panGestureHandlerWithPropOptions}>
++          <View collapsable={false} style={{flex: 1}}>
++            {list}
++          </View>
++        </GestureDetector>
++      ) : (
++        <GestureDetector gesture={combinedGesture}>{list}</GestureDetector>
++      )}
+     </ReorderableListContext.Provider>
+   );
+ };
