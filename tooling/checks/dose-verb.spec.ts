@@ -45,6 +45,34 @@ const skip = t("today.skip");`,
   ).toEqual([]);
 });
 
+test("refuses a hard-coded verb, a key chosen by a ternary, and a template of verb keys", () => {
+  const all = new Set([
+    "today.take",
+    "today.skip",
+    "status.open",
+    "status.done",
+    "unit.g",
+    "unit.ml",
+  ]);
+  const verbs = new Set(["today.take", "status.open", "status.done"]);
+  expect(
+    callsWithoutVerb(
+      "apps/capshug/mobile/src/features/today/screen.tsx",
+      `const a = t("today.take", { context: "take" });
+const b = t(late ? "today.take" : "today.skip", { name });
+const c = t(\`status.\${status}\`);
+const d = t(\`status.\${status}\`, { context: verb });
+const e = t(\`unit.\${unit}\`);`,
+      verbs,
+      all,
+    ),
+  ).toEqual([
+    "apps/capshug/mobile/src/features/today/screen.tsx:1 today.take",
+    "apps/capshug/mobile/src/features/today/screen.tsx:2 today.take",
+    "apps/capshug/mobile/src/features/today/screen.tsx:3 status.open, status.done",
+  ]);
+});
+
 test("every product's sentences with a _use variant pass the verb", async () => {
   expect(await doseVerbProblems(root)).toEqual([]);
 });

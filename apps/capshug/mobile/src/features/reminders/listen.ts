@@ -19,7 +19,7 @@ export function reminderLabels(t: Translate): ReminderLabels {
     channel: t("reminders.channel"),
     take: {
       take: t("reminders.take", { context: doseVerb() }),
-      use: t("reminders.take", { context: "use" }),
+      use: t("reminders.take", { context: doseVerb("cream") }),
     },
     snooze: { 5: t("reminders.snooze5"), 15: t("reminders.snooze15") },
   };

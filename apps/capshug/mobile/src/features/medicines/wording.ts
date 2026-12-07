@@ -1,4 +1,4 @@
-import type { Medicine, Schedule } from "@capshug/contracts";
+import type { DoseVerb, Medicine, Schedule } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { formatAmount } from "./amounts.ts";
 import { localDate, writeTime } from "../../ui/dates.ts";
@@ -54,15 +54,20 @@ export function howMuchLabel(
       | "refill.howMany"
       | "correctStock.howMany"
       | "medicineForm.stockHowMany"
-      | "courseEnd.stopAtMany";
+      | "courseEnd.stopAtMany"
+      | "takeAsNeeded.howMany";
     much:
       | "refill.howMuch"
       | "correctStock.howMuch"
       | "medicineForm.stockHowMuch"
-      | "courseEnd.stopAtMuch";
+      | "courseEnd.stopAtMuch"
+      | "takeAsNeeded.howMuch";
   },
+  context?: DoseVerb,
 ) {
-  return unit === "count" ? t(keys.many) : t(keys.much, { unit: t(`unit.${unit}`) });
+  return unit === "count"
+    ? t(keys.many, { context })
+    : t(keys.much, { unit: t(`unit.${unit}`), context });
 }
 
 export function doseLabel(t: Translate, unit: Medicine["unit"]) {

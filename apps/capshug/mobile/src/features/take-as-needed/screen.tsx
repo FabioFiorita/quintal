@@ -4,6 +4,7 @@ import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, FormScreen, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
+import { howMuchLabel } from "../medicines/wording.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../today/problems.ts";
 
@@ -46,11 +47,12 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
       <Stack.Screen options={{ title: t("takeAsNeeded.title", { context }) }} />
       <Text variant="name">{medicine.name}</Text>
       <TextField
-        label={
-          medicine.unit === "count"
-            ? t("takeAsNeeded.howMany", { context })
-            : t("takeAsNeeded.howMuch", { unit: t(`unit.${medicine.unit}`), context })
-        }
+        label={howMuchLabel(
+          t,
+          medicine.unit,
+          { many: "takeAsNeeded.howMany", much: "takeAsNeeded.howMuch" },
+          context,
+        )}
         value={amount}
         onChange={(value) => {
           setAmount(value);

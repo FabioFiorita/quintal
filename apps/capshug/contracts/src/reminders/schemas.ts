@@ -46,7 +46,10 @@ export const deviceSchema = z.object({
   criticalAlertsEnabled: z.boolean(),
   reminderVerbs: z
     .array(z.enum(doseVerbs))
-    .describe("The verbs whose reminder buttons the device has; take when it registered none."),
+    .default(["take"])
+    .describe(
+      "The verbs whose reminder buttons the device has; take when it registered none or the server is older than this field.",
+    ),
   disabledAt: instant
     .nullable()
     .describe(

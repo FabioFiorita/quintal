@@ -5,7 +5,7 @@ import { productWording } from "./action-labels.ts";
 import { trackedFiles } from "./privacy-guards.ts";
 
 export const doseVerbMessage =
-  'A sentence with a _use variant says what someone does with a medicine, and the owner decided a cream is used, not taken. The verb comes from one rule, doseVerb in the product\'s contracts, so each call to such a key passes it: t(key, { context: doseVerb(medicine.form) }), or doseVerb() with no forms, which is "take", where no medicine is known yet.';
+  'A sentence with a _use variant says what someone does with a medicine, and the owner decided a cream is used, not taken. The verb comes from one rule, doseVerb in the product\'s contracts, so each call to such a key passes it: t(key, { context: doseVerb(medicine.form) }), or doseVerb() with no forms, which is "take", where no medicine is known yet. A hard-coded verb is refused, since only doseVerb knows which forms are used. A key built from a template needs the verb when every key it can name has a _use variant.';
 
 type Wording = Readonly<Record<string, string>>;
 
@@ -33,15 +33,57 @@ function callArguments(source: string, from: number) {
   return source.slice(from);
 }
 
-export function callsWithoutVerb(path: string, source: string, keys: ReadonlySet<string>) {
-  const call = /\bt\(\s*"([^"]+)"/g;
-  return [...source.matchAll(call)].flatMap((found) => {
-    const key = found[1] ?? "";
-    if (!keys.has(key)) return [];
-    const rest = callArguments(source, found.index + found[0].length);
-    if (/\bcontext\b/.test(rest)) return [];
+function firstArgument(text: string) {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let at = 0; at < text.length; at += 1) {
+    const char = text[at];
+    if (quote !== null) {
+      if (char === "\\") at += 1;
+      else if (char === quote) quote = null;
+    } else if (char === '"' || char === "'" || char === "`") quote = char;
+    else if (char === "(" || char === "{" || char === "[") depth += 1;
+    else if (char === ")" || char === "}" || char === "]") depth -= 1;
+    else if (char === "," && depth === 0)
+      return { key: text.slice(0, at), options: text.slice(at) };
+  }
+  return { key: text, options: "" };
+}
+
+function keysNamed(argument: string, keys: ReadonlySet<string>, allKeys: ReadonlySet<string>) {
+  const literals = [...argument.matchAll(/"([^"]+)"/g)].flatMap(([, key]) =>
+    key !== undefined && keys.has(key) ? [key] : [],
+  );
+  const templates = [...argument.matchAll(/`([^`]+)`/g)].flatMap(([, template]) => {
+    if (template === undefined || !template.includes("${")) return [];
+    const pattern = new RegExp(
+      `^${template
+        .split(/\$\{[^}]*\}/)
+        .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+        .join(".+")}$`,
+    );
+    const matched = [...allKeys].filter((key) => pattern.test(key));
+    return matched.length > 0 && matched.every((key) => keys.has(key)) ? matched : [];
+  });
+  return [...literals, ...templates];
+}
+
+const passesVerb = /\bcontext\s*(?::\s*[^\s"'`]|[,}\n])/;
+const literalVerb = /\bcontext\s*:\s*["'`]/;
+
+export function callsWithoutVerb(
+  path: string,
+  source: string,
+  keys: ReadonlySet<string>,
+  allKeys: ReadonlySet<string> = keys,
+) {
+  return [...source.matchAll(/\bt\(/g)].flatMap((found) => {
+    const { key, options } = firstArgument(callArguments(source, found.index + found[0].length));
+    const named = keysNamed(key, keys, allKeys);
+    if (named.length === 0) return [];
+    if (passesVerb.test(options) && !literalVerb.test(options)) return [];
     const line = source.slice(0, found.index).split("\n").length;
-    return [`${path}:${line} ${key}`];
+    return [`${path}:${line} ${named.join(", ")}`];
   });
 }
 
@@ -49,11 +91,15 @@ export async function doseVerbProblems(root: string) {
   const files = trackedFiles(root);
   const products = await productWording(root);
   return products.flatMap(({ product, wording }) => {
-    const keys = keysWithVerb(wording.en ?? {});
+    const english = wording.en ?? {};
+    const keys = keysWithVerb(english);
     if (keys.size === 0) return [];
+    const allKeys = new Set(Object.keys(english));
     return files
       .filter((path) => path.startsWith(`apps/${product}/`) && !path.includes("/i18n/"))
-      .flatMap((path) => callsWithoutVerb(path, readFileSync(join(root, path), "utf8"), keys));
+      .flatMap((path) =>
+        callsWithoutVerb(path, readFileSync(join(root, path), "utf8"), keys, allKeys),
+      );
   });
 }
 
