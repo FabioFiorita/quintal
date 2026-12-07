@@ -102,6 +102,7 @@ export function developmentIntegrations(
   | "nativeSignIn"
   | "oldAppData"
   | "importDevice"
+  | "oldPurchase"
 > {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`CAPSHUG_ANALYTICS ${JSON.stringify(entry)}`),

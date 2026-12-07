@@ -99,10 +99,12 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-5 Old Pro buyers get the subscription free
 
-- Does: An Apple ID that bought the old app's one-time Pro upgrade gets the subscription for good, on iPhone and iPad, once it restores in the app. RevenueCat maps the old product to the subscription, proven with a sandbox purchase first.
+- Does: An Apple ID that bought the old app's one-time Pro upgrade gets the subscription for good, on iPhone and iPad, with no tap and no Apple ID prompt. When the phone holds the old app's data, the app checks the store silently once per account on that phone, right after sign-in, and opening the app waits for that check. The server's answer decides: an old buyer goes to Hoje with no paywall; anyone else lands where a new account with no plan lands. RevenueCat maps the old product to the subscription, proven with a sandbox purchase first.
 - Surfaces: ios, server
 - Check: server: a RevenueCat stub returning a lifetime entitlement → active with no expiry.
-  - Integration: a sandbox Apple ID owning the old product → Restore → full access.
+  - mobile: the check runs once per account on the phone, only with the old app's data, and a failed check runs again on the next launch.
+  - mobile: an old buyer reaches Hoje with no paywall; someone who never bought reaches the paywall.
+  - Integration: a sandbox Apple ID owning the old product → sign in on a phone with the old app's data → full access, with no Restore.
 
 ### SUB-6 Restore purchases
 
@@ -1047,9 +1049,10 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### PLT-12 The Capshug name only
 
-- Does: No copy uses the old app's names.
+- Does: No copy uses the old app's names, with one exception: the welcome-back title, word for word "ItsMedTime is now Capshug" and "O Meu Medicamento agora é Capshug".
 - Surfaces: ios, server
 - Check: a repository check fails on an old name in the product's copy and passes without it.
+  - The same check passes the welcome-back title only as written, and fails it under any other key or with other words.
 
 ### PLT-13 Accessibility
 

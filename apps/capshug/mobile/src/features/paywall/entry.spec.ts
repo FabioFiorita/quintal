@@ -1,8 +1,16 @@
 import { describe, expect, test } from "vitest";
-import { entry } from "./entry.ts";
+import { entry as decide, type EntryFacts } from "./entry.ts";
+
+function entry(
+  facts: Omit<EntryFacts, "returning" | "carriedOver"> &
+    Partial<Pick<EntryFacts, "returning" | "carriedOver">>,
+) {
+  return decide({ returning: false, carriedOver: false, ...facts });
+}
 
 const lapsed = { active: false, expiresAt: null };
 const active = { active: true, expiresAt: "2027-01-04T10:00:00.000Z" };
+const forGood = { active: true, expiresAt: null };
 
 describe("where the phone app opens", () => {
   test("an unconfirmed email opens on Check your email, before the paywall or Today, when this device's first run never reached the account step", () => {
@@ -25,6 +33,8 @@ describe("where the phone app opens", () => {
         welcomes: false,
         reads: false,
         imports: false,
+        welcomesBack: false,
+        carriedOver: false,
         firstScreen: "/verify-email",
       });
     }
@@ -74,6 +84,8 @@ describe("where the phone app opens", () => {
       welcomes: true,
       reads: false,
       imports: false,
+      welcomesBack: false,
+      carriedOver: false,
       firstScreen: "/onboarding",
     });
   });
@@ -89,6 +101,8 @@ describe("where the phone app opens", () => {
       welcomes: true,
       reads: false,
       imports: false,
+      welcomesBack: false,
+      carriedOver: false,
       firstScreen: "/onboarding",
     });
     expect(entry({ ...first, reachedAccount: false, importing: false }).firstScreen).toBe(
@@ -115,6 +129,8 @@ describe("where the phone app opens", () => {
       welcomes: false,
       reads: true,
       imports: false,
+      welcomesBack: false,
+      carriedOver: false,
       firstScreen: "/",
     });
   });
@@ -138,6 +154,8 @@ describe("where the phone app opens", () => {
       welcomes: false,
       reads: true,
       imports: false,
+      welcomesBack: false,
+      carriedOver: false,
       firstScreen: "/",
     });
   });
@@ -161,6 +179,8 @@ describe("where the phone app opens", () => {
       welcomes: false,
       reads: true,
       imports: false,
+      welcomesBack: false,
+      carriedOver: false,
       firstScreen: "/",
     });
   });
@@ -180,6 +200,8 @@ describe("where the phone app opens", () => {
         newcomer: false,
         welcomes: false,
         reads: false,
+        welcomesBack: false,
+        carriedOver: false,
         firstScreen: "/import",
       });
     }
@@ -194,5 +216,102 @@ describe("where the phone app opens", () => {
     };
     expect(entry({ signedIn: false, verified: false, ...facts }).firstScreen).toBe("/onboarding");
     expect(entry({ signedIn: true, verified: false, ...facts }).firstScreen).toBe("/verify-email");
+  });
+
+  test("signed out with the old app's data on the phone, the welcome back opens in place of the first run", () => {
+    expect(
+      entry({
+        signedIn: false,
+        verified: false,
+        subscription: undefined,
+        medicineCount: undefined,
+        reachedAccount: false,
+        importing: false,
+        returning: true,
+      }),
+    ).toEqual({
+      signsIn: true,
+      confirmsEmail: false,
+      ready: false,
+      lapsed: false,
+      newcomer: false,
+      welcomes: true,
+      welcomesBack: true,
+      carriedOver: false,
+      reads: false,
+      imports: false,
+      firstScreen: "/onboarding",
+    });
+  });
+
+  test("SUB-5: an old buyer, after the import, hears once that the purchase still counts, then opens Today and never the paywall", () => {
+    const facts = {
+      signedIn: true,
+      verified: true,
+      subscription: forGood,
+      medicineCount: 3,
+      reachedAccount: false,
+      returning: true,
+    };
+    expect(entry({ ...facts, importing: true, carriedOver: true }).firstScreen).toBe("/import");
+    expect(entry({ ...facts, importing: false, carriedOver: true })).toEqual({
+      signsIn: false,
+      confirmsEmail: false,
+      ready: true,
+      lapsed: false,
+      newcomer: false,
+      welcomes: false,
+      welcomesBack: false,
+      carriedOver: true,
+      reads: false,
+      imports: false,
+      firstScreen: "/kept-purchase",
+    });
+    expect(entry({ ...facts, importing: false, carriedOver: false })).toMatchObject({
+      lapsed: false,
+      reads: true,
+      firstScreen: "/",
+    });
+  });
+
+  test("SUB-5: only the server grants an old purchase: until it says active, the person stays on the no-plan path", () => {
+    const facts = {
+      signedIn: true,
+      verified: true,
+      subscription: lapsed,
+      reachedAccount: false,
+      importing: false,
+      returning: true,
+      carriedOver: true,
+    };
+    expect(entry({ ...facts, medicineCount: 3 })).toMatchObject({
+      carriedOver: false,
+      lapsed: true,
+      firstScreen: "/",
+    });
+    expect(entry({ ...facts, medicineCount: 0 }).firstScreen).toBe("/subscribe");
+  });
+
+  test("someone coming back from the old app without a purchase lands where a new account with no plan lands, and skipping the import opens the paywall", () => {
+    const facts = {
+      signedIn: true,
+      verified: true,
+      subscription: lapsed,
+      importing: false,
+      returning: true,
+      carriedOver: false,
+    };
+    expect(entry({ ...facts, medicineCount: 3, reachedAccount: false })).toMatchObject({
+      lapsed: true,
+      reads: true,
+      firstScreen: "/",
+    });
+    for (const reachedAccount of [false, true]) {
+      expect(entry({ ...facts, medicineCount: 0, reachedAccount })).toMatchObject({
+        newcomer: true,
+        welcomes: false,
+        firstScreen: "/subscribe",
+      });
+    }
   });
 });

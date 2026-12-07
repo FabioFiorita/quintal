@@ -43,7 +43,7 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
   const found = useQuery({
     queryKey: foundKey,
     queryFn: find,
-    enabled: signedIn && answer.data !== undefined && !seen,
+    enabled: !signedIn || (answer.data !== undefined && !seen),
     networkMode: "always",
     staleTime: Infinity,
     gcTime: Infinity,
@@ -81,13 +81,15 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
     firstOpenedAt: firstOpened.data,
     now: new Date(),
   });
-  const checking =
-    signedIn &&
-    (answer.isPending ||
+  const checking = signedIn
+    ? answer.isPending ||
       firstOpened.isPending ||
       (answer.data !== undefined && !seen && found.isPending) ||
-      (kind !== undefined && kind !== "none" && firstAnswerPending(server)));
+      (kind !== undefined && kind !== "none" && firstAnswerPending(server))
+    : found.isPending;
+  const onPhone = found.isError ? false : found.data && found.data.kind !== "none";
   return {
+    oldDataOnPhone: onPhone,
     found: found.data,
     receipt: server.data,
     offer,

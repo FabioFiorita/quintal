@@ -78,23 +78,27 @@ export function createRevenueCatPurchases(
     });
   }
 
+  async function logIn(user: PurchasesUserId) {
+    if (current === undefined) {
+      Purchases.configure({
+        apiKey,
+        appUserID: user,
+        dangerousSettings: allowTestStore ? { forceAllowTestStoreInReleaseBuilds: true } : undefined,
+      });
+      if (!(await Purchases.isConfigured())) throw new Error("RevenueCat didn't start.");
+      current = user;
+    } else if (current !== user) {
+      await Purchases.logIn(user);
+      current = user;
+    }
+    if (preview && !offering) offering = await offeringNamed(preview);
+  }
+
   return {
-    async logIn(user) {
-      if (current === undefined) {
-        Purchases.configure({
-          apiKey,
-          appUserID: user,
-          dangerousSettings: allowTestStore
-            ? { forceAllowTestStoreInReleaseBuilds: true }
-            : undefined,
-        });
-        if (!(await Purchases.isConfigured())) throw new Error("RevenueCat didn't start.");
-        current = user;
-      } else if (current !== user) {
-        await Purchases.logIn(user);
-        current = user;
-      }
-      if (preview && !offering) offering = await offeringNamed(preview);
+    logIn,
+    async sync(user) {
+      await logIn(user);
+      await Purchases.syncPurchasesForResult();
     },
     Paywall,
   };

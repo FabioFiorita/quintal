@@ -14,5 +14,6 @@ export type PaywallProps = StorePaywallProps<PlanChoice>;
 
 export interface Purchases {
   logIn(user: PurchasesUserId): Promise<void>;
+  sync(user: PurchasesUserId): Promise<void>;
   Paywall: ComponentType<PaywallProps>;
 }

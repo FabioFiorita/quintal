@@ -1,4 +1,11 @@
-import { medicinesQueryOptions, subscriptionQueryOptions, useCapshugClient } from "@capshug/client";
+import {
+  medicinesQueryOptions,
+  purchasesUserId,
+  subscriptionQueryOptions,
+  useCapshugClient,
+  useSession,
+} from "@capshug/client";
+import { useOldPurchase } from "@quintal/subscriptions/mobile";
 import { reachedAccount } from "@quintal/onboarding/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { usePathname } from "expo-router";
@@ -7,17 +14,23 @@ import { entryDecision, firstAnswerPending, useLanguage } from "../../ui/index.t
 import { firstRunFlow } from "../onboarding/flow.ts";
 import { useSavedOnboarding } from "../onboarding/device.ts";
 import { useMakeFirstMedicine } from "../onboarding/first-medicine.ts";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useCapshugImport } from "../import/offer.ts";
 import { entry } from "./entry.ts";
 
 type Entry = ReturnType<typeof entry>;
 
 const FirstPlanBought = createContext<() => void>(() => {});
+const KeptPurchaseSeen = createContext<() => Promise<void>>(async () => {});
 const { KeepEntry, useEntry } = entryDecision<Entry>();
 export { useEntry };
 
 export function useNoteFirstPlanBought() {
   return use(FirstPlanBought);
+}
+
+export function useKeptPurchaseSeen() {
+  return use(KeptPurchaseSeen);
 }
 
 export function EntryGate({
@@ -45,10 +58,23 @@ export function EntryGate({
   const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: ready && lapsed });
   const saved = useSavedOnboarding();
   const oldMedicines = useCapshugImport({ enabled: ready });
+  const returning = oldMedicines.oldDataOnPhone === true;
+  const { purchases, oldPurchase: oldPurchaseDevice } = useIntegrations();
+  const session = useSession().data;
+  const oldPurchase = useOldPurchase({
+    account: ready ? account : undefined,
+    user: ready && session ? purchasesUserId(session) : undefined,
+    known: !oldMedicines.checking,
+    returning,
+    purchases,
+    device: oldPurchaseDevice,
+    subscription: subscriptionQueryOptions(client),
+  });
   const onImport = usePathname() === "/import";
   const checking =
     saved === undefined ||
     oldMedicines.checking ||
+    oldPurchase.checking ||
     firstAnswerPending(lapsed ? medicines : subscription);
   const decided = checking
     ? undefined
@@ -59,6 +85,8 @@ export function EntryGate({
         medicineCount: medicines.data?.length,
         reachedAccount: reachedAccount(firstRunFlow, saved ?? null),
         importing: oldMedicines.offer.opens !== null,
+        returning,
+        carriedOver: oldPurchase.carriedOver,
       });
   const subscribed = subscription.data?.active === true;
   const firstMedicine = useMakeFirstMedicine(ready ? account : undefined, subscribed);
@@ -71,11 +99,13 @@ export function EntryGate({
             if (opens.newcomer && firstMedicine == null) setBoughtBy(account);
           }}
         >
-          {children({
-            ...opens,
-            opensAddMedicine,
-            openedAddMedicine: () => setBoughtBy(undefined),
-          })}
+          <KeptPurchaseSeen value={oldPurchase.acknowledge}>
+            {children({
+              ...opens,
+              opensAddMedicine,
+              openedAddMedicine: () => setBoughtBy(undefined),
+            })}
+          </KeptPurchaseSeen>
         </FirstPlanBought>
       )}
     </KeepEntry>
