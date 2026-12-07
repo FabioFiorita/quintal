@@ -260,6 +260,7 @@ describe("REM-2 and ACC-5: this phone gets reminders while signed in", () => {
           platform: "ios",
           language: "pt-BR",
           criticalAlertsEnabled: false,
+          reminderVerbs: ["take", "use"],
         }),
       ]);
   });

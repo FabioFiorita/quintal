@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { deviceIdSchema, versionSchema } from "@quintal/api/contracts";
 import { doseVersionsSchema } from "../doses/schemas.ts";
-import { instant, limits, timestamp, type DoseVerb } from "../medicines/schemas.ts";
+import { doseVerbs, instant, limits, timestamp, type DoseVerb } from "../medicines/schemas.ts";
 import { reportLanguages } from "../reports/schemas.ts";
 
 export const devicePlatforms = ["ios", "android"] as const;
@@ -31,6 +31,12 @@ export const registerDeviceSchema = z.object({
     .describe(
       "Whether the person allowed critical alerts. Without it, a Critical medicine's reminder is sent as Time Sensitive.",
     ),
+  reminderVerbs: z
+    .array(z.enum(doseVerbs))
+    .optional()
+    .describe(
+      "The verbs whose reminder buttons this app registered, each a category in doseCategories. An app that sends none only knows the take buttons, so every reminder it gets uses the dose category.",
+    ),
 });
 
 export const deviceSchema = z.object({
@@ -38,6 +44,9 @@ export const deviceSchema = z.object({
   platform: z.enum(devicePlatforms),
   language: z.enum(deviceLanguages),
   criticalAlertsEnabled: z.boolean(),
+  reminderVerbs: z
+    .array(z.enum(doseVerbs))
+    .describe("The verbs whose reminder buttons the device has; take when it registered none."),
   disabledAt: instant
     .nullable()
     .describe(

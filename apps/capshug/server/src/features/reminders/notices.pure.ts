@@ -44,6 +44,7 @@ export interface ReminderDevice {
   platform: "ios" | "android";
   language: "en" | "pt-BR";
   criticalAlertsEnabled: boolean;
+  reminderVerbs: DoseVerb[];
   disabledAt: string | null;
   createdAt: string;
   updatedAt: string;

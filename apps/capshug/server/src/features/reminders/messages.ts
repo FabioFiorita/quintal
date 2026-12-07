@@ -47,7 +47,7 @@ export function doseNotice(
       notices.map(({ alert }) => alert),
       device,
     ),
-    category: doseCategories[verb],
+    category: doseCategories[device.reminderVerbs.includes(verb) ? verb : "take"],
     data,
   };
 }
