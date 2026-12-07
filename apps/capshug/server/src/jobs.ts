@@ -5,10 +5,12 @@ import {
   trialReminderStore,
   type RevenueCat,
 } from "@quintal/subscriptions/server";
-import { capshugTrialEnding } from "./features/accounts/email.ts";
+import { capshugIdleAccount, capshugTrialEnding } from "./features/accounts/email.ts";
 import type { PushSender } from "./integrations/push/messages.ts";
 import { runDoseJob } from "./features/doses/job.ts";
 import { doseStore } from "./features/doses/store.ts";
+import { runIdleAccountJob } from "./features/idle-accounts/job.ts";
+import { idleAccountStore } from "./features/idle-accounts/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
 import { runReminderJob } from "./features/reminders/job.ts";
 import { reminderStore } from "./features/reminders/store.ts";
@@ -20,14 +22,16 @@ export interface JobDependencies {
   push: PushSender;
   revenueCat: RevenueCat;
   sendEmail: SendEmail;
+  deleteAccount: (accountId: string) => Promise<boolean>;
 }
 
 export const catalogSyncCron = "0 6 * * *";
+export const idleAccountsCron = "30 * * * *";
 
 const caught = (error: unknown) => ({ error });
 
 export async function runScheduledJobs(
-  { db, push, revenueCat, sendEmail }: JobDependencies,
+  { db, push, revenueCat, sendEmail }: Omit<JobDependencies, "deleteAccount">,
   now: string,
 ) {
   const medicines = medicineStore(db);
@@ -40,6 +44,7 @@ export async function runScheduledJobs(
       medicines,
       push,
       subscriptions: { store: subscriptionStore(db), revenueCat, now: () => now },
+      idleAccounts: idleAccountStore(db),
     },
     now,
   ).then(() => null, caught);
@@ -54,11 +59,31 @@ export async function runScheduledJobs(
   if (failed) throw failed.error;
 }
 
+export async function runIdleAccounts(
+  { db, push, revenueCat, sendEmail, deleteAccount }: JobDependencies,
+  now: string,
+) {
+  return runIdleAccountJob({
+    store: idleAccountStore(db),
+    subscriptions: { store: subscriptionStore(db), revenueCat, now: () => now },
+    reminders: reminderStore(db),
+    push,
+    send: sendEmail,
+    email: capshugIdleAccount(),
+    deleteAccount,
+    now,
+  });
+}
+
 export async function runCron(
   cron: string,
   dependencies: JobDependencies & { request: typeof fetch },
   now: string,
 ) {
+  if (cron === idleAccountsCron) {
+    await runIdleAccounts(dependencies, now);
+    return;
+  }
   if (cron === catalogSyncCron) {
     await syncAnvisaCatalog(anvisaCatalogStore(dependencies.db), dependencies.request, now);
     return;

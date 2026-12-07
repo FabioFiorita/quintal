@@ -25,6 +25,18 @@ export default {
   "trialEmail.cancelOnPhone":
     "Você assinou pelo iPhone ou iPad, então o cancelamento é por lá: abra os Ajustes, toque no seu nome e depois em Assinaturas.",
   "trialEmail.openSubscriptions": "Abrir Assinaturas",
+  "idleAccount.pushTitle": "Ainda toma seus remédios?",
+  "idleAccount.pushBody":
+    "Você não abre o Capshug há um mês, então paramos seus lembretes. Abra o app para voltar a recebê-los.",
+  "idleAccount.firstSubject": "Sua conta do Capshug será apagada em {{day}}",
+  "idleAccount.finalSubject": "Último aviso: sua conta do Capshug será apagada em {{day}}",
+  "idleAccount.preheader": "Abra o Capshug antes disso para mantê-la.",
+  "idleAccount.firstHeading": "Sua conta será apagada em {{day}}",
+  "idleAccount.finalHeading": "Último aviso antes de apagarmos sua conta",
+  "idleAccount.intro":
+    "Você não abre o Capshug há quase um ano e não tem assinatura, então em {{day}} vamos apagar sua conta, com seus remédios e o histórico deles. Para mantê-la, abra o Capshug no iPhone ou iPad antes disso.",
+  "idleAccount.getApp": "Baixar o Capshug",
+  "idleAccount.ignore": "Se não precisa mais do Capshug, não precisa fazer nada.",
   "trialEmail.keep": "Se quiser continuar com o Capshug, não precisa fazer nada.",
   "emailConfirmed.title": "E-mail confirmado",
   "emailConfirmed.lead": "Você já pode voltar para o Capshug.",

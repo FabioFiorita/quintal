@@ -11,12 +11,13 @@ export async function sendPushes(
   messages: readonly { deviceId: string; message: PushMessage }[],
   now: string,
 ) {
-  if (messages.length === 0) return;
+  if (messages.length === 0) return [];
   const outcomes = await context.push.send(messages.map(({ message }) => message));
   const rejected = messages.flatMap(({ deviceId }, index) =>
     outcomes[index] === "rejected" ? [deviceId] : [],
   );
   if (rejected.length > 0) await context.reminders.disable(rejected, now);
+  return outcomes;
 }
 
 export async function clearReminders(

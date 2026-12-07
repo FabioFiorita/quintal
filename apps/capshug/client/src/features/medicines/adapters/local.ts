@@ -1,4 +1,6 @@
 import {
+  appOpenedSchema,
+  type AppOpened,
   catalogMedicinesSchema,
   catalogSearchSchema,
   achievementsSchema,
@@ -906,11 +908,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       );
     },
     async deleteMedicine(medicineId: string) {
-      await beginChange("deleteMedicine");
+      await begin("deleteMedicine");
       await refusing(() => deleteMedicine(context, medicineId));
     },
     async pauseMedicine(medicineId: string, input: PauseMedicine) {
-      await beginChange("pauseMedicine");
+      await begin("pauseMedicine");
       const { until } = parse(pauseMedicineSchema, input);
       return checked(
         medicineSchema,
@@ -1052,6 +1054,10 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await begin("registerDevice");
       const device = parse(registerDeviceSchema, input);
       return checked(deviceSchema, await refusing(() => registerDevice(devicesContext, device)));
+    },
+    async recordOpened(input: AppOpened) {
+      await begin("recordOpened");
+      parse(appOpenedSchema, input);
     },
     async removeDevice(deviceId: string) {
       await begin("removeDevice");

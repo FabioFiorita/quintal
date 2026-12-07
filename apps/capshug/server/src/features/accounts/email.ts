@@ -4,9 +4,11 @@ import {
   resetPasswordPage,
   type SendAccountEmail,
 } from "@quintal/auth/server";
-import { resendEmail } from "@quintal/email";
 import { appStoreSubscriptionsUrl, trialEndingEmail } from "@quintal/subscriptions/server";
 import { translator } from "@capshug/i18n";
+import { siteOrigin } from "@capshug/i18n/site";
+import { actionEmail, resendEmail } from "@quintal/email";
+import type { IdleAccountEmail } from "../idle-accounts/job.ts";
 
 export const capshugEmail = {
   from: "Capshug <account@capshug.fabiofiorita.com>",
@@ -60,4 +62,28 @@ export function capshugTrialEnding() {
       },
     },
   });
+}
+
+export function capshugIdleAccount(): IdleAccountEmail {
+  return {
+    write(step, { locale, timeZone, deletesAt }) {
+      const t = translator(locale);
+      const day = new Intl.DateTimeFormat(locale, {
+        month: "long",
+        day: "numeric",
+        timeZone: timeZone ?? "UTC",
+      }).format(new Date(deletesAt));
+      const first = step === "first_warning";
+      return actionEmail(capshugEmail.brand, {
+        locale,
+        subject: t(first ? "idleAccount.firstSubject" : "idleAccount.finalSubject", { day }),
+        preheader: t("idleAccount.preheader"),
+        heading: first ? t("idleAccount.firstHeading", { day }) : t("idleAccount.finalHeading"),
+        intro: t("idleAccount.intro", { day }),
+        action: { label: t("idleAccount.getApp"), url: siteOrigin },
+        fallback: t("email.fallback"),
+        ignore: t("idleAccount.ignore"),
+      });
+    },
+  };
 }

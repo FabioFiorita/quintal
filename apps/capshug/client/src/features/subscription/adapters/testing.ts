@@ -46,6 +46,14 @@ export function testCapshugSubscription(
       );
     });
 
+    test("SUB-12: telling the server the app opened works without a subscription, and asks for a sign-in", async () => {
+      const { client } = await signedInWithoutSubscription();
+      await client.recordOpened({ language: "pt-BR" });
+      await rejectsWith(client.recordOpened({ language: "fr" as "en" }), 400, "invalid_input");
+      await client.signOut();
+      await rejectsWith(client.recordOpened({ language: "en" }), 401, "not_signed_in");
+    });
+
     test("a change asks for sign-in, then a subscription, before saying whether the medicine exists", async () => {
       const { client } = await signedInWithoutSubscription();
       await rejectsWith(client.archiveMedicine(missing), 402, "subscription_required");
@@ -63,7 +71,7 @@ export function testCapshugSubscription(
       );
     });
 
-    test("SUB-12: after a subscription lapses, Today, Medicines, History, medicine activity, reports and badges still read, and every change asks for a subscription", async () => {
+    test("SUB-12: after a subscription lapses, Today, Medicines, History, medicine activity, reports and badges still read, pausing and deleting a medicine still work, and every other change asks for a subscription", async () => {
       const { client, subscribe, lapse } = await signedInWithoutSubscription();
       await subscribe();
       const made = await client.createMedicine(losartana(client));
@@ -103,8 +111,6 @@ export function testCapshugSubscription(
         () => client.createMedicine(losartana(client)),
         () => client.draftMedicines({ text: "Dipirona 500 mg" }),
         () => client.updateMedicine(made.id, { version: made.version, name: "Losartan" }),
-        () => client.deleteMedicine(made.id),
-        () => client.pauseMedicine(made.id, { until: null }),
         () => client.resumeMedicine(made.id),
         () => client.archiveMedicine(made.id),
         () => client.restoreMedicine(made.id),
@@ -122,6 +128,13 @@ export function testCapshugSubscription(
         await rejectsWith(change(), 402, "subscription_required");
       }
       expect(await client.listMedicines()).toEqual([medicine]);
+
+      expect(await client.pauseMedicine(made.id, { until: null })).toMatchObject({
+        status: "paused",
+      });
+      await rejectsWith(client.resumeMedicine(made.id), 402, "subscription_required");
+      await client.deleteMedicine(made.id);
+      expect(await client.listMedicines()).toEqual([]);
     });
 
     test("subscribing lets changes through as soon as the subscription is checked again", async () => {

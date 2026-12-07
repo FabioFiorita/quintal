@@ -29,6 +29,7 @@ import {
 import type { MedicineCatalog } from "../../../integrations/catalog/catalog.pure.ts";
 import type { PushSender } from "../../../integrations/push/messages.ts";
 import type { AchievementStore } from "../../achievements/domain.ts";
+import type { IdleAccountStore } from "../../idle-accounts/domain.ts";
 import type { ImportStore } from "../../imports/domain.ts";
 import { createDosesContext, type DoseStore, type DosesContext } from "../../doses/domain.ts";
 import type { ReminderStore } from "../../reminders/domain.ts";
@@ -40,6 +41,7 @@ export interface MedicinesDependencies extends SubscriptionsDependencies, Signed
   reminders: ReminderStore;
   achievements: AchievementStore<Badge>;
   imports: ImportStore<Badge>;
+  idleAccounts: IdleAccountStore;
   push: PushSender;
   catalog: MedicineCatalog;
   now: () => string;
@@ -70,7 +72,8 @@ export function medicineRoutes() {
   return validatedRoutes<MedicinesEnv, ApiErrorCode>(scheduleErrorCodes);
 }
 
-export type MedicinesAccess = "read" | "change";
+/** Reading and stopping a medicine (pausing or deleting it) are free; every other change needs a subscription. */
+export type MedicinesAccess = "read" | "stop" | "change";
 
 export async function signedInAccess(context: Context<MedicinesEnv>, access: MedicinesAccess) {
   const accountId = await signedInAccount(

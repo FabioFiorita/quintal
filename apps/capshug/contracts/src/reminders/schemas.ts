@@ -89,6 +89,7 @@ export const pushDataSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("doses_resolved"), doseIds: z.array(z.uuid()).min(1) }),
   z.object({ kind: z.literal("low_stock"), medicineIds: z.array(z.uuid()).min(1) }),
   z.object({ kind: z.literal("course_end"), medicineId: z.uuid() }),
+  z.object({ kind: z.literal("still_taking") }),
 ]);
 
 export const reminderPreferencesSchema = z.object({

@@ -25,6 +25,18 @@ export default {
     "You subscribed on an iPhone or iPad, so you cancel there: open Settings, tap your name, then Subscriptions.",
   "trialEmail.openSubscriptions": "Open Subscriptions",
   "trialEmail.keep": "If you'd like to keep Capshug, there's nothing to do.",
+  "idleAccount.pushTitle": "Still taking your medicines?",
+  "idleAccount.pushBody":
+    "You haven't opened Capshug in a month, so we've stopped your reminders. Open it to turn them back on.",
+  "idleAccount.firstSubject": "Your Capshug account will be deleted on {{day}}",
+  "idleAccount.finalSubject": "Last notice: your Capshug account will be deleted on {{day}}",
+  "idleAccount.preheader": "Open Capshug before then to keep it.",
+  "idleAccount.firstHeading": "Your account will be deleted on {{day}}",
+  "idleAccount.finalHeading": "Last notice before we delete your account",
+  "idleAccount.intro":
+    "You haven't opened Capshug in almost a year and you don't have a subscription, so on {{day}} we'll delete your account with your medicines and their history. To keep it, open Capshug on your iPhone or iPad before then.",
+  "idleAccount.getApp": "Get Capshug",
+  "idleAccount.ignore": "If you no longer need Capshug, there's nothing to do.",
   "emailConfirmed.title": "Email confirmed",
   "emailConfirmed.lead": "You can go back to Capshug now.",
   "emailExpired.title": "This link has expired",

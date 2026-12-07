@@ -111,6 +111,7 @@ export {
   updateReminderPreferencesMutationOptions,
   useUpdateReminderPreferences,
 } from "./features/reminders/update-reminder-preferences.ts";
+export { recordOpenedMutationOptions, useRecordOpened } from "./features/account/record-opened.ts";
 export {
   registerDeviceMutationOptions,
   useRegisterDevice,

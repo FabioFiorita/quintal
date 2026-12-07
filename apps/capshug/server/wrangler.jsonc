@@ -6,7 +6,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "placement": { "mode": "smart" },
-  "triggers": { "crons": ["* * * * *", "0 6 * * *"] },
+  "triggers": { "crons": ["* * * * *", "0 6 * * *", "30 * * * *"] },
   "vars": {
     "ORIGIN": "http://localhost:8787",
     "REVENUECAT_PROJECT_ID": "proj76868acc",
@@ -36,7 +36,7 @@
   "env": {
     "development": {
       "routes": [{ "pattern": "dev.capshug.fabiofiorita.com", "custom_domain": true }],
-      "triggers": { "crons": ["* * * * *", "0 6 * * *"] },
+      "triggers": { "crons": ["* * * * *", "0 6 * * *", "30 * * * *"] },
       "vars": {
         "ORIGIN": "https://dev.capshug.fabiofiorita.com",
         "REVENUECAT_PROJECT_ID": "proj76868acc",
@@ -82,7 +82,7 @@
         },
         { "pattern": "capshug.fabiofiorita.com/reset-password*", "zone_name": "fabiofiorita.com" },
       ],
-      "triggers": { "crons": ["* * * * *", "0 6 * * *"] },
+      "triggers": { "crons": ["* * * * *", "0 6 * * *", "30 * * * *"] },
       "vars": {
         "ORIGIN": "https://capshug.fabiofiorita.com",
         "REVENUECAT_PROJECT_ID": "proj76868acc",

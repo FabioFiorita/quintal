@@ -3,6 +3,7 @@ import { translator } from "@capshug/i18n";
 import { confirmedLapsed, type SubscriptionsContext } from "@quintal/subscriptions/server";
 import type { PushMessage } from "../../integrations/push/messages.ts";
 import type { DoseStore } from "../doses/domain.ts";
+import type { IdleAccountStore } from "../idle-accounts/domain.ts";
 import { dosesSince, medicineOf, type MedicineStore } from "../medicines/domain.ts";
 import type { PersonForDailyNotice, ReminderStore } from "./domain.ts";
 import { courseEndNotice, doseNotice, lowStockNotice } from "./messages.ts";
@@ -34,6 +35,7 @@ export interface ReminderJobContext extends PushContext {
   doses: Pick<DoseStore, "dosesDue">;
   medicines: Pick<MedicineStore, "medicines">;
   subscriptions: SubscriptionsContext;
+  idleAccounts: Pick<IdleAccountStore, "asked">;
 }
 
 interface Outgoing extends Delivery {
@@ -114,10 +116,14 @@ export async function sendDoseNotices(context: ReminderJobContext, now: string) 
     .flatMap(({ notices: due }) => due.filter(({ alert }) => alert === "alarm"))
     .map(({ doseId }) => doseId);
   const covered = await context.reminders.coveredDoses(alarmDoses);
+  const asked = await context.idleAccounts.asked([...byAccount.keys()]);
   const outgoing: Outgoing[] = [];
   const retry = new Set<string>();
   for (const [accountId, accountGroups] of byAccount) {
     try {
+      if (asked.has(accountId) && (await confirmedLapsed(context.subscriptions, accountId))) {
+        continue;
+      }
       outgoing.push(
         ...(await accountNotices(context, accountGroups, devices.get(accountId) ?? [], covered)),
       );

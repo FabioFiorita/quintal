@@ -10,11 +10,12 @@ import { capshugAuth } from "./src/features/accounts/auth.ts";
 import { achievementStore } from "./src/features/achievements/store.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
 import { doseStore } from "./src/features/doses/store.ts";
+import { idleAccountStore } from "./src/features/idle-accounts/store.ts";
 import { importStore } from "./src/features/imports/store.ts";
 import { reminderStore } from "./src/features/reminders/store.ts";
 import { createLocalCatalog } from "./src/integrations/catalog/local.pure.ts";
 import { createLocalPush } from "./src/integrations/push/local.ts";
-import { runScheduledJobs } from "./src/jobs.ts";
+import { runIdleAccounts, runScheduledJobs } from "./src/jobs.ts";
 import type { MedicinesDependencies } from "./src/features/medicines/routes/shared.ts";
 import { medicineStore } from "./src/features/medicines/store.ts";
 
@@ -95,6 +96,7 @@ export async function createTestApp(
     const doses = doseStore(db);
     const push = createLocalPush();
     const trialEmails: Email[] = [];
+    const email = { outage: false };
     const catalog = createLocalCatalog();
     const auth = capshugAuth({
       database: accountStore(db),
@@ -119,6 +121,7 @@ export async function createTestApp(
       reminders: reminderStore(db),
       achievements: achievementStore(db),
       imports: importStore(db),
+      idleAccounts: idleAccountStore(db),
       push: push.push,
       catalog: catalog.catalog,
       now,
@@ -142,6 +145,14 @@ export async function createTestApp(
       blocked: rateLimits.blocked,
       lastEmail: emails.last,
       trialEmails,
+      email,
+      async lastOpened(accountId: string) {
+        const row = await db
+          .prepare("SELECT opened_at AS openedAt, language FROM app_opens WHERE account_id = ?")
+          .bind(accountId)
+          .first<{ openedAt: string; language: string | null }>();
+        return row;
+      },
       async rowsIn(
         table:
           | "user"
@@ -160,7 +171,9 @@ export async function createTestApp(
           | "deliveries"
           | "alarm_coverage"
           | "achievements"
-          | "legacy_imports",
+          | "legacy_imports"
+          | "app_opens"
+          | "idle_accounts",
       ) {
         return database.rowsIn(table);
       },
@@ -205,6 +218,21 @@ export async function createTestApp(
             push: push.push,
             revenueCat: store.revenueCat,
             sendEmail: async (email) => void trialEmails.push(email),
+          },
+          at,
+        );
+      },
+      async runIdleAccounts(at = dependencies.now(), binding: D1Database = db) {
+        return runIdleAccounts(
+          {
+            db: binding,
+            push: push.push,
+            revenueCat: store.revenueCat,
+            sendEmail: async (sent) => {
+              if (email.outage) throw new Error("The email service is down.");
+              trialEmails.push(sent);
+            },
+            deleteAccount: (accountId) => auth.deleteAccount(accountId),
           },
           at,
         );
@@ -258,6 +286,7 @@ export async function createTestApp(
       async reset() {
         emails.clear();
         trialEmails.length = 0;
+        email.outage = false;
         rateLimits.reset();
         ai.reset();
         push.reset();

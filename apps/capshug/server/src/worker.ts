@@ -10,6 +10,7 @@ import { achievementStore } from "./features/achievements/store.ts";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import { capshugEmail, resendAccountEmails } from "./features/accounts/email.ts";
 import { doseStore } from "./features/doses/store.ts";
+import { idleAccountStore } from "./features/idle-accounts/store.ts";
 import { importStore } from "./features/imports/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
 import { reminderStore } from "./features/reminders/store.ts";
@@ -28,18 +29,22 @@ function connectRevenueCat(env: Env) {
   });
 }
 
+function connectAuth(env: Env, revenueCat = connectRevenueCat(env)) {
+  return capshugAuth({
+    database: accountStore(env.DB),
+    secret: env.BETTER_AUTH_SECRET,
+    origin: env.ORIGIN,
+    sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
+    deleteAccountData: deleteAccountData(medicineStore(env.DB), revenueCat),
+    socialSignIn: socialSignInFromEnv(env),
+  });
+}
+
 export default {
   fetch(request, env) {
     const medicines = medicineStore(env.DB);
     const revenueCat = connectRevenueCat(env);
-    const auth = capshugAuth({
-      database: accountStore(env.DB),
-      secret: env.BETTER_AUTH_SECRET,
-      origin: env.ORIGIN,
-      sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
-      deleteAccountData: deleteAccountData(medicines, revenueCat),
-      socialSignIn: socialSignInFromEnv(env),
-    });
+    const auth = connectAuth(env, revenueCat);
     const now = () => new Date().toISOString();
     return app.fetch(request, {
       auth,
@@ -49,6 +54,7 @@ export default {
       reminders: reminderStore(env.DB),
       achievements: achievementStore(env.DB),
       imports: importStore(env.DB),
+      idleAccounts: idleAccountStore(env.DB),
       push: expoPush(),
       catalog: anvisaCatalog(anvisaCatalogStore(env.DB)),
       now,
@@ -64,12 +70,14 @@ export default {
     });
   },
   async scheduled(controller, env) {
+    const revenueCat = connectRevenueCat(env);
     await runCron(
       controller.cron,
       {
         db: env.DB,
         push: expoPush(),
-        revenueCat: connectRevenueCat(env),
+        revenueCat,
+        deleteAccount: (accountId) => connectAuth(env, revenueCat).deleteAccount(accountId),
         sendEmail: resendEmail({ apiKey: env.RESEND_API_KEY, from: capshugEmail.from }),
         request: fetch,
       },

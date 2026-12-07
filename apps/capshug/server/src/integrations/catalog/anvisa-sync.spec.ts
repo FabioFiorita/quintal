@@ -344,6 +344,7 @@ describe("the daily catalog cron", () => {
       push: push.push,
       revenueCat,
       sendEmail: async () => {},
+      deleteAccount: async () => false,
       request: site.request,
     };
 
