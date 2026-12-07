@@ -3,7 +3,6 @@ import { drizzle } from "drizzle-orm/d1";
 import { user } from "@quintal/auth/server";
 import { subscriptions } from "@quintal/subscriptions/server";
 import { boundParametersPerQuery, chunks } from "../doses/store.ts";
-import { devices } from "../reminders/tables.ts";
 import { finalWarningBeforeMs, type IdleAccountStore, type IdleStretch } from "./domain.ts";
 import { appOpens, idleAccounts } from "./tables.ts";
 
@@ -15,18 +14,14 @@ export function idleAccountStore(binding: D1Database): IdleAccountStore {
     or(isNull(idleAccounts.claimedAt), lt(idleAccounts.claimedAt, claimsBefore));
 
   return {
-    async recordOpened(accountId, { language, timeZone }, now, unchangedSince) {
+    async recordOpened(accountId, now, unchangedSince) {
       await db
         .insert(appOpens)
-        .values({ accountId, openedAt: now, language, timeZone })
+        .values({ accountId, openedAt: now })
         .onConflictDoUpdate({
           target: appOpens.accountId,
-          set: { openedAt: now, language, timeZone },
-          setWhere: or(
-            lt(appOpens.openedAt, unchangedSince),
-            sql`${appOpens.language} is not ${language}`,
-            sql`${appOpens.timeZone} is not ${timeZone}`,
-          ),
+          set: { openedAt: now },
+          setWhere: lt(appOpens.openedAt, unchangedSince),
         });
     },
     async startClocks(now) {
@@ -46,10 +41,8 @@ export function idleAccountStore(binding: D1Database): IdleAccountStore {
           accountId: appOpens.accountId,
           openedAt: appOpens.openedAt,
           email: user.email,
-          language: sql<
-            string | null
-          >`coalesce(${appOpens.language}, (select ${devices.language} from ${devices} where ${devices.accountId} = ${appOpens.accountId} order by ${devices.updatedAt} desc limit 1))`,
-          timeZone: appOpens.timeZone,
+          locale: subscriptions.locale,
+          timeZone: subscriptions.timeZone,
           askedAt: idleAccounts.askedAt,
           firstWarningAt: idleAccounts.firstWarningAt,
           finalWarningAt: idleAccounts.finalWarningAt,

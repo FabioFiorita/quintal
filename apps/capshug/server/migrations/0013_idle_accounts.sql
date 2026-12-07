@@ -1,8 +1,6 @@
 CREATE TABLE `app_opens` (
 	`account_id` text PRIMARY KEY NOT NULL,
 	`opened_at` text NOT NULL,
-	`language` text,
-	`time_zone` text,
 	FOREIGN KEY (`account_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint

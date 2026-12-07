@@ -1,9 +1,4 @@
-import {
-  timeZoneHeader,
-  type CreateMedicine,
-  type DeviceLanguage,
-  type RegisterDevice,
-} from "@capshug/contracts";
+import { timeZoneHeader, type CreateMedicine, type RegisterDevice } from "@capshug/contracts";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
@@ -37,12 +32,22 @@ function call(token: string, method: string, path: string, body?: unknown) {
   });
 }
 
-async function open(token: string, at: string, language: DeviceLanguage = "en") {
+async function open(token: string, at: string) {
   clock.now = at;
-  expect((await call(token, "POST", "/opened", { language })).status).toBe(204);
+  expect((await call(token, "POST", "/opened")).status).toBe(204);
 }
 
-async function lapsedAccount({ opened = true } = {}) {
+async function launch(token: string, locale: string, timeZone: string) {
+  const request = Object.assign(
+    new Request(`${testOrigin}/api/subscription`, {
+      headers: { authorization: `Bearer ${token}`, "accept-language": locale },
+    }),
+    { cf: { timezone: timeZone } },
+  );
+  expect((await server.fetch(request)).status).toBe(200);
+}
+
+async function lapsedAccount({ opened = true, locale = "en", timeZone = saoPaulo } = {}) {
   const response = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
     method: "POST",
     headers: { "content-type": "application/json", [tokenSessionHeader]: "true" },
@@ -52,6 +57,7 @@ async function lapsedAccount({ opened = true } = {}) {
   const { user } = (await response.json()) as { user: { id: string } };
   const token = response.headers.get("set-auth-token") ?? "";
   server.store.subscribe(user.id, later(start, 0, 0.5));
+  await launch(token, locale, timeZone);
   const medicine = await call(token, "POST", "/medicines", {
     id: crypto.randomUUID(),
     name: "Losartana",
@@ -246,19 +252,60 @@ describe("SUB-12: an account without a subscription that nobody opens", () => {
     expect(pushes()).toEqual([lastPush]);
   });
 
-  test("opening the app writes at most once an hour, or when the language changes", async () => {
+  test("the emails name the day in the language and time zone the app last checked the subscription from", async () => {
+    const ana = await lapsedAccount({ locale: "pt-BR", timeZone: saoPaulo });
+    const lateEvening = "2026-12-05T01:30:00.000Z";
+    await open(ana.token, lateEvening);
+    await idleRun(later(lateEvening, 31));
+    await idleRun(later(lateEvening, 335, 1));
+    expect(emails()).toEqual([
+      { to: "ana@example.com", subject: "Sua conta do Capshug será apagada em 4 de dezembro" },
+    ]);
+  });
+
+  test("opening the app while the job runs stops the step it was about to take", async () => {
+    const ana = await lapsedAccount();
+    const ask = server.store.revenueCat.entitlement.bind(server.store.revenueCat);
+    const openWhileChecking = (at: string) => {
+      server.store.revenueCat.entitlement = async (accountId) => {
+        await open(ana.token, at);
+        return ask(accountId);
+      };
+    };
+    try {
+      openWhileChecking(later(start, 31));
+      await idleRun(later(start, 31));
+      expect(pushes()).toEqual([]);
+
+      server.store.revenueCat.entitlement = ask;
+      await idleRun(later(start, 62));
+      await idleRun(later(start, 397));
+      await idleRun(later(start, 420));
+      expect(emails()).toHaveLength(2);
+      openWhileChecking(later(start, 427));
+      await idleRun(later(start, 427));
+    } finally {
+      server.store.revenueCat.entitlement = ask;
+    }
+    expect(await server.rowsIn("user")).toBe(1);
+    expect(server.store.deleted).toEqual([]);
+  });
+
+  test("someone who subscribes elsewhere after the last push gets their reminders back without opening the app", async () => {
+    const ana = await lapsedAccount();
+    await idleRun(later(start, 31));
+    expect(pushes()).toEqual([lastPush]);
+
+    server.store.subscribe(ana.accountId, "2031-01-01T00:00:00.000Z");
+    await reminderRun(later(eightAm, 33));
+    expect(pushes()).toEqual([reminder]);
+  });
+
+  test("opening the app writes at most once an hour", async () => {
     const ana = await lapsedAccount();
     await open(ana.token, later(start, 0, 0.5));
-    expect(await server.lastOpened(ana.accountId)).toEqual({ openedAt: start, language: "en" });
-    await open(ana.token, later(start, 0, 0.75), "pt-BR");
-    expect(await server.lastOpened(ana.accountId)).toEqual({
-      openedAt: later(start, 0, 0.75),
-      language: "pt-BR",
-    });
-    await open(ana.token, later(start, 0, 1.8), "pt-BR");
-    expect(await server.lastOpened(ana.accountId)).toEqual({
-      openedAt: later(start, 0, 1.8),
-      language: "pt-BR",
-    });
+    expect(await server.lastOpened(ana.accountId)).toBe(start);
+    await open(ana.token, later(start, 0, 1.2));
+    expect(await server.lastOpened(ana.accountId)).toBe(later(start, 0, 1.2));
   });
 });

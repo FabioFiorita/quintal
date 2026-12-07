@@ -1,6 +1,4 @@
 import {
-  appOpenedSchema,
-  type AppOpened,
   catalogMedicinesSchema,
   catalogSearchSchema,
   achievementsSchema,
@@ -823,7 +821,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     account.requireAccount();
   }
 
-  const openings: AppOpened[] = [];
+  let openings = 0;
 
   async function beginChange(operation: Operation) {
     await begin(operation);
@@ -842,7 +840,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       forgetImport();
     },
     alarmsOf,
-    openings: () => [...openings],
+    openings: () => openings,
     lastEmail: account.lastEmail,
     openLink: account.openLink,
     requireAccount: () => account.requireAccount(),
@@ -1058,9 +1056,9 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       const device = parse(registerDeviceSchema, input);
       return checked(deviceSchema, await refusing(() => registerDevice(devicesContext, device)));
     },
-    async recordOpened(input: AppOpened) {
+    async recordOpened() {
       await begin("recordOpened");
-      openings.push(parse(appOpenedSchema, input));
+      openings += 1;
     },
     async removeDevice(deviceId: string) {
       await begin("removeDevice");
@@ -1097,7 +1095,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     subscribe(): void;
     lapse(): void;
     alarmsOf(deviceId: string): string[];
-    openings(): AppOpened[];
+    openings(): number;
   };
 }
 

@@ -1,5 +1,4 @@
 import {
-  type AppOpened,
   achievementsSchema,
   apiErrorSchema,
   catalogMedicinesSchema,
@@ -220,10 +219,8 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     async removeDevice(deviceId: string) {
       await empty(await device.$delete({ param: { deviceId } }));
     },
-    async recordOpened(input: AppOpened) {
-      await empty(
-        await api.opened.$post({ json: input, header: { [timeZoneHeader]: options.timeZone() } }),
-      );
+    async recordOpened() {
+      await empty(await api.opened.$post());
     },
     async reportAlarmCoverage(deviceId: string, input: AlarmCoverage) {
       await empty(await device.alarms.$put({ param: { deviceId }, json: input }));

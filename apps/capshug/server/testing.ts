@@ -148,10 +148,10 @@ export async function createTestApp(
       email,
       async lastOpened(accountId: string) {
         const row = await db
-          .prepare("SELECT opened_at AS openedAt, language FROM app_opens WHERE account_id = ?")
+          .prepare("SELECT opened_at AS openedAt FROM app_opens WHERE account_id = ?")
           .bind(accountId)
-          .first<{ openedAt: string; language: string | null }>();
-        return row;
+          .first<{ openedAt: string }>();
+        return row?.openedAt ?? null;
       },
       async rowsIn(
         table:

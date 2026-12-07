@@ -90,7 +90,7 @@ async function warn(
     to: account.email,
     onceKey: `idle-account/${account.accountId}/${account.openedAt}/${step}`,
     ...context.email.write(step, {
-      locale: localeFrom(account.language),
+      locale: localeFrom(account.locale),
       timeZone: account.timeZone,
       deletesAt,
     }),
@@ -119,13 +119,16 @@ export async function runIdleAccountJob(context: IdleAccountsContext) {
         outcome.subscribed += 1;
         continue;
       }
+      if ((await store.openedAt(account.accountId)) !== account.openedAt) {
+        await store.release(account);
+        continue;
+      }
       if (step === "ask") {
         await askIfStillTaking(context, account);
         await store.settle(account, { askedAt: now });
         outcome.asked += 1;
       } else if (step === "delete") {
-        const stillIdle = (await store.openedAt(account.accountId)) === account.openedAt;
-        if (!stillIdle || !mayDelete(account, now)) {
+        if (!mayDelete(account, now)) {
           await store.release(account);
           continue;
         }

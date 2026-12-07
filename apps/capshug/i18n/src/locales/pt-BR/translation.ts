@@ -768,7 +768,7 @@ export default {
   "privacy.server.5":
     "Se você começar a semana grátis, o Capshug manda um e-mail, uma vez, dois dias antes de ela terminar, dizendo quando termina e como cancelar. Para escrever no seu idioma e no seu horário, o servidor guarda o idioma do seu celular e o fuso horário de onde ele se conecta, da última vez que conferiu a sua assinatura. O e-mail não tem publicidade.",
   "privacy.server.6":
-    "O servidor também guarda quando você abriu o Capshug pela última vez, com o idioma do app e o seu fuso horário, para saber se a conta ainda está em uso e escrever os e-mails abaixo no seu idioma.",
+    "O servidor também guarda quando você abriu o Capshug pela última vez, para saber se a conta ainda está em uso. Os e-mails abaixo usam o idioma e o fuso horário guardados para o e-mail da semana grátis.",
   "privacy.idle.title": "Se você parar de usar o Capshug",
   "privacy.idle.1":
     "Sem assinatura, se você ficar 30 dias sem abrir o Capshug, ele manda uma última notificação perguntando se você ainda toma seus remédios e para os lembretes. Abrir o Capshug faz eles voltarem.",

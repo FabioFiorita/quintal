@@ -48,10 +48,9 @@ export function testCapshugSubscription(
 
     test("SUB-12: telling the server the app opened works without a subscription, and asks for a sign-in", async () => {
       const { client } = await signedInWithoutSubscription();
-      await client.recordOpened({ language: "pt-BR" });
-      await rejectsWith(client.recordOpened({ language: "fr" as "en" }), 400, "invalid_input");
+      await client.recordOpened();
       await client.signOut();
-      await rejectsWith(client.recordOpened({ language: "en" }), 401, "not_signed_in");
+      await rejectsWith(client.recordOpened(), 401, "not_signed_in");
     });
 
     test("a change asks for sign-in, then a subscription, before saying whether the medicine exists", async () => {

@@ -195,4 +195,3 @@ export {
   type LegacyRefill,
   type LegacySourceVersion,
 } from "./imports/schemas.ts";
-export { appOpenedSchema, type AppOpened } from "./accounts/schemas.ts";

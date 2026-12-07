@@ -8,11 +8,6 @@ export const finalWarningBeforeMs = 7 * day;
 export const recordOpenedEveryMs = hour;
 export const claimLapsesAfterMs = 15 * 60 * 1000;
 
-export interface Opened {
-  language: string;
-  timeZone: string | null;
-}
-
 export interface IdleStretch {
   accountId: string;
   openedAt: string;
@@ -20,7 +15,7 @@ export interface IdleStretch {
 
 export interface IdleAccount extends IdleStretch {
   email: string;
-  language: string | null;
+  locale: string | null;
   timeZone: string | null;
   askedAt: string | null;
   firstWarningAt: string | null;
@@ -36,12 +31,7 @@ export interface IdleWindow {
 }
 
 export interface IdleAccountStore {
-  recordOpened(
-    accountId: string,
-    opened: Opened,
-    now: string,
-    unchangedSince: string,
-  ): Promise<void>;
+  recordOpened(accountId: string, now: string, unchangedSince: string): Promise<void>;
   startClocks(now: string): Promise<void>;
   due(window: IdleWindow, limit: number): Promise<IdleAccount[]>;
   claim(stretch: IdleStretch, now: string, claimsBefore: string): Promise<boolean>;

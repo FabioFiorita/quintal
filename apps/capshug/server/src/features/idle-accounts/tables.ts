@@ -8,8 +8,6 @@ export const appOpens = sqliteTable(
       .primaryKey()
       .references(() => user.id, { onDelete: "cascade" }),
     openedAt: text("opened_at").notNull(),
-    language: text(),
-    timeZone: text("time_zone"),
   },
   (table) => [index("app_opens_opened_at").on(table.openedAt)],
 );

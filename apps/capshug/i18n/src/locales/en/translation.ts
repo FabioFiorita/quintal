@@ -755,7 +755,7 @@ export default {
   "privacy.server.5":
     "If you start the free week, Capshug emails you once, two days before it ends, to say when it ends and how to cancel. To write it in your language and local time, the server keeps your phone's language and the time zone it connects from, as of the last time it checked your subscription. The email has no advertising.",
   "privacy.server.6":
-    "The server also keeps when you last opened Capshug, with the app's language and your time zone, to know whether the account is still in use and to write the emails below in your language.",
+    "The server also keeps when you last opened Capshug, to know whether the account is still in use. The emails below use the language and time zone kept for the free-week email.",
   "privacy.idle.title": "If you stop using Capshug",
   "privacy.idle.1":
     "Without a subscription, if you don't open Capshug for 30 days, it sends one last notification asking whether you still take your medicines, and stops your reminders. Opening Capshug turns them back on.",
