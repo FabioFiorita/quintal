@@ -10,6 +10,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../ui/index.ts";
+import { useAskForReminders } from "../reminders/permission.ts";
 import type { OldCapshugSummary } from "./clean.ts";
 import { useCapshugImport } from "./offer.ts";
 
@@ -88,6 +89,7 @@ export function ImportScreen() {
   const client = useCapshugClient();
   const importing = useCapshugImport({ enabled: true });
   const send = useMutation({ ...importLegacyDataMutationOptions(client), networkMode: "always" });
+  const askForReminders = useAskForReminders();
   const { number, day } = formats(locale);
   return (
     <ImportRoute
@@ -110,6 +112,9 @@ export function ImportScreen() {
           counts: receiptCounts(t, number, result),
         };
       }}
+      onContinueAfterSend={(payload) =>
+        void askForReminders(payload.medicines.flatMap(({ schedules }) => schedules))
+      }
       record={(event) => analytics.import(event)}
       failureCode={failureCode}
     />
