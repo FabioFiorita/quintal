@@ -506,6 +506,8 @@ export default {
   "list.addHint": "Enter adiciona o item. Shift+Enter abre com mais detalhes.",
   "smartAdd.hint": "A adição inteligente transforma o que você digitar em itens",
   "smartAdd.placeholder": "Descreva os itens…",
+  "smartAdd.tooLong":
+    "A adição inteligente aceita até {{number}} caracteres por vez. Encurte o texto ou adicione em partes.",
   "list.addShortcut": "Adicionar (Enter)",
   "account.devices": "Aparelhos conectados",
   "account.everything": "Sua conta e suas listas",
