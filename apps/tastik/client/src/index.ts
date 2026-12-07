@@ -154,6 +154,7 @@ export {
 } from "./features/lists/preferences.ts";
 export { listQueryOptions, useList } from "./features/lists/list.ts";
 export { listsQueryOptions, useLists } from "./features/lists/lists.ts";
+export { useRefreshLists } from "./features/lists/refresh.ts";
 export {
   moveItemMutationOptions,
   useMoveItem,

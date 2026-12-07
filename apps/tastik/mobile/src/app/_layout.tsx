@@ -32,6 +32,7 @@ import {
   useLanguage,
   useSheets,
   useStackOptions,
+  useWideScreen,
 } from "../ui/index.ts";
 
 export const unstable_settings = { initialRouteName: "index" };
@@ -56,6 +57,7 @@ function Navigator() {
   const signedIn = session.data != null;
   const verified = session.data?.account.emailVerified === true;
   const screenOptions = useStackOptions({ headingFont: fontFamily });
+  const wide = useWideScreen();
   const { screenLayout, sheet } = useSheets({ closeLabel: t("app.close") });
   if (session.isPending) return <Loading label={t("app.title")} />;
   if (session.isError) {
@@ -115,7 +117,11 @@ function Navigator() {
               />
               <Stack.Screen
                 name="lists/[listId]/index"
-                options={{ title: "", headerLargeTitle: false }}
+                options={{
+                  title: "",
+                  headerLargeTitle: false,
+                  animation: wide ? "fade" : "default",
+                }}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "list", locale }) }}
               />
               <Stack.Screen
