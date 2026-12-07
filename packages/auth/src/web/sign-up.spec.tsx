@@ -90,4 +90,19 @@ describe("creating an account on the web", () => {
     ).toBeTruthy();
     expect(or.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+
+  test("creates the account inside another flow, saying which way the person started", async () => {
+    const { client, places, opened, started } = await show("accountStep", {
+      social: ["apple", "google"],
+    });
+    await page.getByRole("button", { name: "Continue with Google" }).click();
+    await expect.poll(() => opened).toHaveLength(1);
+    expect(started).toEqual(["google"]);
+    await email().fill("ana@example.com");
+    await password().fill("correct horse battery");
+    await create().click();
+    await expect.poll(() => places).toEqual(["signedIn"]);
+    expect(started).toEqual(["google", "email"]);
+    expect((await client.session())?.account.emailVerified).toBe(false);
+  });
 });

@@ -8,18 +8,22 @@ import { useId, useState, useSyncExternalStore, type FormEvent, type ReactNode }
 import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts";
 import {
   back,
-  begin,
   canGoBack,
+  choose,
   finish,
   next,
+  opened,
   pick,
   progressSchedule,
+  resume,
+  saved,
+  finishAccount,
   skip,
-  opened,
   stepAt,
   type Journey,
   type Move,
 } from "../contracts/journey.ts";
+import { useSignOuts } from "../client/saved-journey.ts";
 import { looseProps, optionsFor, wordsFor, type OnboardingFlowProps } from "../contracts/screen.ts";
 
 const subscribeNever = () => () => {};
@@ -156,19 +160,39 @@ function ManyChoices({
   );
 }
 
+const frame =
+  "flex w-full max-w-xl flex-col gap-8 justify-self-center sm:min-h-[min(38rem,calc(100dvh-14rem))] sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10";
+
 export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
-  const { flow, copy, slots, onEvent, onComplete } = looseProps(props);
-  const [journey, setJourney] = useState<Journey>(begin);
+  return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
+}
+
+function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
+  const { flow, copy, slots, onEvent, onComplete, onSave, accountReady, onSignIn } =
+    looseProps(props);
+  const [start] = useState(() => ({
+    resumed: props.saved != null,
+    journey: resume(flow, props.saved, { accountReady, now: Date.now() }),
+  }));
+  const [journey, setJourney] = useState<Journey>(start.journey);
   useReportOnce(flow.id, () => {
-    for (const event of opened(flow)) onEvent(event);
+    for (const event of opened(flow, start.journey, start.resumed)) onEvent(event);
   });
 
+  function keep(next: Journey) {
+    setJourney(next);
+    onSave(saved(flow, next));
+  }
+
   function apply(move: Move) {
-    setJourney(move.journey);
+    keep(move.journey);
     for (const event of move.events) onEvent(event);
   }
 
   const step = stepAt(flow, journey.position);
+  useReportOnce(step.kind === "account" && accountReady, (ready) => {
+    if (ready) apply(finishAccount(flow, journey, Date.now()));
+  });
 
   if (step.kind === "paywall") {
     const { Paywall } = slots;
@@ -186,21 +210,24 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
 
   const words = wordsFor(copy, step.id);
   const steps = flow.steps.length - 1;
+  const welcome = step.kind === "promise";
+  const goBack = canGoBack(flow, journey) ? (
+    <IconButton
+      label={copy.back}
+      size="icon-lg"
+      onClick={() => apply(back(flow, journey, Date.now()))}
+    >
+      <ChevronLeftIcon aria-hidden="true" />
+    </IconButton>
+  ) : null;
+
   function actions(ready: boolean) {
     return (
       <div className="flex min-h-10 items-center gap-3">
-        {canGoBack(flow, journey) ? (
-          <IconButton
-            label={copy.back}
-            size="icon-lg"
-            onClick={() => apply(back(flow, journey, Date.now()))}
-          >
-            <ChevronLeftIcon aria-hidden="true" />
-          </IconButton>
-        ) : null}
+        {goBack}
         {ready ? (
           <Button type="submit" size="lg" className="flex-1 sm:ml-auto sm:min-w-36 sm:flex-none">
-            {copy.continue}
+            {welcome ? copy.start : copy.continue}
           </Button>
         ) : null}
       </div>
@@ -222,6 +249,10 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
         const { Demo } = slots;
         return Demo ? <Demo /> : null;
       }
+      case "tip": {
+        const { Tip } = slots;
+        return Tip ? <Tip step={step.id} answers={journey.answers} /> : null;
+      }
       case "reveal": {
         const { Reveal } = slots;
         return Reveal ? <Reveal answers={journey.answers} /> : null;
@@ -229,17 +260,21 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
       case "question": {
         const options = optionsFor(words, step);
         const picked = journey.answers[step.id] ?? [];
-        const choose = (values: readonly string[]) =>
-          setJourney((current) => pick(current, step.id, values));
+        const choosePicked = (values: readonly string[]) => keep(pick(journey, step.id, values));
         return step.choice === "one" ? (
           <OneChoice
             label={words.title}
             options={options}
             value={picked[0] ?? ""}
-            onChange={(value) => choose([value])}
+            onChange={(value) => choosePicked([value])}
           />
         ) : (
-          <ManyChoices label={words.title} options={options} value={picked} onChange={choose} />
+          <ManyChoices
+            label={words.title}
+            options={options}
+            value={picked}
+            onChange={choosePicked}
+          />
         );
       }
       default:
@@ -247,30 +282,47 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
     }
   }
 
+  const bar = welcome ? null : (
+    <StepBar
+      position={journey.position}
+      count={steps}
+      label={copy.position(journey.position + 1, steps)}
+    />
+  );
+  const header = (
+    <header className="grid gap-3">
+      <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+        {words.title}
+      </h1>
+      {words.lead ? (
+        <p className="text-pretty text-muted-foreground sm:text-lg">{words.lead}</p>
+      ) : null}
+    </header>
+  );
+  const stage =
+    "flex flex-1 flex-col gap-8 transition-[opacity,translate] duration-200 ease-out starting:translate-x-2 starting:opacity-0";
+
+  if (step.kind === "account") {
+    const { Account } = slots;
+    return (
+      <section aria-label={words.title} className={frame}>
+        {bar}
+        <div key={journey.position} className={stage}>
+          {header}
+          <div className="grid flex-1 content-start gap-6">
+            <Account answers={journey.answers} choose={(method) => keep(choose(journey, method))} />
+          </div>
+          {goBack ? <div className="flex min-h-10 items-center">{goBack}</div> : null}
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <form
-      noValidate
-      onSubmit={submit}
-      aria-label={words.title}
-      className="flex w-full max-w-xl flex-col gap-8 justify-self-center sm:min-h-[min(38rem,calc(100dvh-14rem))] sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10"
-    >
-      <StepBar
-        position={journey.position}
-        count={steps}
-        label={copy.position(journey.position + 1, steps)}
-      />
-      <div
-        key={journey.position}
-        className="flex flex-1 flex-col gap-8 transition-[opacity,translate] duration-200 ease-out starting:translate-x-2 starting:opacity-0"
-      >
-        <header className="grid gap-3">
-          <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            {words.title}
-          </h1>
-          {words.lead ? (
-            <p className="text-pretty text-muted-foreground sm:text-lg">{words.lead}</p>
-          ) : null}
-        </header>
+    <form noValidate onSubmit={submit} aria-label={words.title} className={frame}>
+      {bar}
+      <div key={journey.position} className={stage}>
+        {header}
         {step.kind === "progress" ? (
           <ProgressLines
             key={journey.enteredAt}
@@ -292,8 +344,16 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
             {actions(true)}
           </>
         )}
+        {welcome ? (
+          <p className="text-center text-sm text-muted-foreground sm:text-start">
+            {copy.signIn.prompt}{" "}
+            <Button type="button" variant="link" className="h-auto px-0" onClick={onSignIn}>
+              {copy.signIn.link}
+            </Button>
+          </p>
+        ) : null}
       </div>
-      {flow.skippable && copy.skip ? (
+      {flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
         <Button
           type="button"
           variant="link"

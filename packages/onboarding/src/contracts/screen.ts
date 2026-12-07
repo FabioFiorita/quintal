@@ -1,11 +1,13 @@
 import type { ComponentType } from "react";
 import type { OnboardingEvent } from "./events.ts";
 import type {
+  AccountMethod,
   AnswerProblem,
   Answers,
   OnboardingAnswers,
   OnboardingFlow as Flow,
   QuestionStep,
+  SavedJourney,
 } from "./flow.ts";
 
 interface Words {
@@ -25,6 +27,8 @@ type StepWords<Step> = Step extends {
     : Words;
 
 export type OnboardingCopy<Of extends Flow> = {
+  readonly start: string;
+  readonly signIn: { readonly prompt: string; readonly link: string };
   readonly continue: string;
   readonly back: string;
   readonly position: (position: number, count: number) => string;
@@ -43,18 +47,27 @@ export interface PaywallProps<Of extends Flow> {
   complete: () => void;
 }
 
+export interface AccountProps<Of extends Flow> {
+  answers: Partial<OnboardingAnswers<Of>>;
+  choose: (method: AccountMethod) => void;
+}
+
+export interface TipProps<Of extends Flow> {
+  step: Extract<StepIn<Of>, { kind: "tip" }>["id"];
+  answers: Partial<OnboardingAnswers<Of>>;
+}
+
 type Has<Of extends Flow, Kind extends string> = [Extract<StepIn<Of>, { kind: Kind }>] extends [
   never,
 ]
   ? false
   : true;
 
-type Slots<Of extends Flow> = { Paywall: ComponentType<PaywallProps<Of>> } & (Has<
-  Of,
-  "promise"
-> extends true
-  ? { Promise?: ComponentType }
-  : unknown) &
+type Slots<Of extends Flow> = {
+  Paywall: ComponentType<PaywallProps<Of>>;
+  Account: ComponentType<AccountProps<Of>>;
+} & (Has<Of, "tip"> extends true ? { Tip?: ComponentType<TipProps<Of>> } : unknown) &
+  (Has<Of, "promise"> extends true ? { Promise?: ComponentType } : unknown) &
   (Has<Of, "demo"> extends true ? { Demo: ComponentType } : unknown) &
   (Has<Of, "reveal"> extends true ? { Reveal: ComponentType<RevealProps<Of>> } : unknown);
 
@@ -63,6 +76,10 @@ export type OnboardingFlowProps<Of extends Flow> = {
   copy: OnboardingCopy<Of>;
   onEvent: (event: OnboardingEvent) => void;
   onComplete: (answers: Partial<OnboardingAnswers<Of>>) => void;
+  saved: SavedJourney | null | undefined;
+  onSave: (saved: SavedJourney) => void;
+  accountReady: boolean;
+  onSignIn: () => void;
 } & Slots<Of>;
 
 export interface StepCopy extends Words {
@@ -71,6 +88,8 @@ export interface StepCopy extends Words {
 }
 
 export interface Copy {
+  readonly start: string;
+  readonly signIn: { readonly prompt: string; readonly link: string };
   readonly continue: string;
   readonly back: string;
   readonly skip?: string;
@@ -81,6 +100,8 @@ export interface Copy {
 
 export interface AnySlots {
   Paywall: ComponentType<{ answers: Answers; complete: () => void }>;
+  Account: ComponentType<{ answers: Answers; choose: (method: AccountMethod) => void }>;
+  Tip?: ComponentType<{ step: string; answers: Answers }>;
   Promise?: ComponentType;
   Demo?: ComponentType;
   Reveal?: ComponentType<{ answers: Answers }>;
@@ -93,6 +114,10 @@ export function looseProps<Of extends Flow>(props: OnboardingFlowProps<Of>) {
     slots: props as unknown as AnySlots,
     onEvent: props.onEvent,
     onComplete: props.onComplete as (answers: Answers) => void,
+    saved: props.saved,
+    onSave: props.onSave,
+    accountReady: props.accountReady,
+    onSignIn: props.onSignIn,
   };
 }
 
