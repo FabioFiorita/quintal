@@ -240,11 +240,23 @@ describe("what the form refuses before it sends", () => {
     );
     expect(noTime).toEqual({
       ok: false,
-      problems: { "schedules.0.times.0.time": { kind: "missingTime" } },
+      problems: { "schedules.0.times.0.time": { kind: "missingTime", verb: "take" } },
     });
     expect(noRows).toEqual({
       ok: false,
-      problems: { "schedules.0.times": { kind: "missingTime" } },
+      problems: { "schedules.0.times": { kind: "missingTime", verb: "take" } },
+    });
+  });
+
+  test("a cream's missing time asks when to use it", () => {
+    const checked = createInput(
+      draft({ form: "cream", schedules: [schedule({ kind: "interval", times: [] })] }),
+      id,
+      today,
+    );
+    expect(checked).toEqual({
+      ok: false,
+      problems: { "schedules.0.times": { kind: "missingTime", verb: "use" } },
     });
   });
 

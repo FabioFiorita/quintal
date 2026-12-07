@@ -37,7 +37,7 @@ export type Device = Omit<ReminderDevice, "accountId" | "pushToken">;
 export type RegisterDevice = Pick<
   ReminderDevice,
   "id" | "pushToken" | "platform" | "language" | "criticalAlertsEnabled"
->;
+> & { reminderVerbs?: ReminderDevice["reminderVerbs"] };
 
 export interface DevicesContext {
   reminders: DeviceStore;
@@ -51,6 +51,7 @@ function deviceOf(device: ReminderDevice): Device {
     platform: device.platform,
     language: device.language,
     criticalAlertsEnabled: device.criticalAlertsEnabled,
+    reminderVerbs: device.reminderVerbs,
     disabledAt: device.disabledAt,
     createdAt: device.createdAt,
     updatedAt: device.updatedAt,
@@ -72,6 +73,7 @@ export async function registerDevice(
   );
   await context.reminders.saveDevice({
     ...input,
+    reminderVerbs: input.reminderVerbs ?? ["take"],
     accountId: context.accountId,
     disabledAt: null,
     createdAt: known?.createdAt ?? now,

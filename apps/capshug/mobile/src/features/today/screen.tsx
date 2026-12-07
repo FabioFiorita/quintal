@@ -5,7 +5,7 @@ import {
   useIsOffline,
   useMedicines,
 } from "@capshug/client";
-import type { Dose, Medicine, Today } from "@capshug/contracts";
+import { doseVerb, type Dose, type Medicine, type Today } from "@capshug/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -183,9 +183,15 @@ function TodayList({
         <RemindersBlocked medicines={medicines} />
         {nothingToday ? (
           whenNeeded.length > 0 ? (
-            <Text variant="quiet">{t("today.nothingToday")}</Text>
+            <Text variant="quiet">
+              {t("today.nothingToday", { context: doseVerb(...medicines.map(({ form }) => form)) })}
+            </Text>
           ) : hasMedicines ? (
-            <EmptyState title={t("today.nothingToday")} />
+            <EmptyState
+              title={t("today.nothingToday", {
+                context: doseVerb(...medicines.map(({ form }) => form)),
+              })}
+            />
           ) : (
             <EmptyState title={t("medicines.empty")}>
               <View className="mt-2 self-stretch">
@@ -202,7 +208,11 @@ function TodayList({
           <Text variant="quiet">{t("today.allDone")}</Text>
         ) : null}
         {dueNow.length > 0 ? (
-          <Section title={t("today.dueNow")}>
+          <Section
+            title={t("today.dueNow", {
+              context: doseVerb(...dueNow.map(({ medicine }) => medicine.form)),
+            })}
+          >
             {dueNow.map((row) => {
               const time = dueTime(clock, row.dose);
               const late = isLateBy(row.dose, now);
@@ -240,7 +250,9 @@ function TodayList({
                 <View className="flex-1">
                   <Button
                     kind="secondary"
-                    label={t("today.tookAll")}
+                    label={t("today.tookAll", {
+                      context: doseVerb(...dueNow.map(({ medicine }) => medicine.form)),
+                    })}
                     onPress={() => actions.takeAll(dueNow)}
                   />
                 </View>
@@ -249,7 +261,11 @@ function TodayList({
           </Section>
         ) : null}
         {missed.length > 0 ? (
-          <Section title={t("today.missed")}>
+          <Section
+            title={t("today.missed", {
+              context: doseVerb(...missed.map(({ medicine }) => medicine.form)),
+            })}
+          >
             {missed.map((row) => (
               <DoseLine
                 key={row.dose.id}
@@ -265,8 +281,11 @@ function TodayList({
                 <Button
                   kind="secondary"
                   size="compact"
-                  label={t("today.tookIt")}
-                  accessibilityLabel={t("today.tookItNamed", { name: row.medicine.name })}
+                  label={t("today.tookIt", { context: doseVerb(row.medicine.form) })}
+                  accessibilityLabel={t("today.tookItNamed", {
+                    name: row.medicine.name,
+                    context: doseVerb(row.medicine.form),
+                  })}
                   onPress={() => actions.tookIt(row)}
                 />
               </DoseLine>
@@ -292,7 +311,7 @@ function TodayList({
                 locale,
                 row.dose,
                 row.medicine,
-                doneText(t, clock, row.dose),
+                doneText(t, clock, row.dose, row.medicine),
               );
               const willSync = waiting.has(row.dose.id);
               const date = row.dose.localDue.slice(0, 10);
@@ -358,8 +377,11 @@ function WhenNeeded({ medicines }: { medicines: readonly Medicine[] }) {
           <Button
             kind="secondary"
             size="compact"
-            label={t("today.take")}
-            accessibilityLabel={t("today.takeNamed", { name: medicine.name })}
+            label={t("today.take", { context: doseVerb(medicine.form) })}
+            accessibilityLabel={t("today.takeNamed", {
+              name: medicine.name,
+              context: doseVerb(medicine.form),
+            })}
             onPress={() => take(medicine)}
           />
         </DoseLine>
@@ -389,8 +411,11 @@ function OpenDoseButtons({
       <Button
         kind={take}
         size="compact"
-        label={t("today.take")}
-        accessibilityLabel={t("today.takeNamed", { name: row.medicine.name })}
+        label={t("today.take", { context: doseVerb(row.medicine.form) })}
+        accessibilityLabel={t("today.takeNamed", {
+          name: row.medicine.name,
+          context: doseVerb(row.medicine.form),
+        })}
         onPress={() => actions.take(row)}
       />
     </>

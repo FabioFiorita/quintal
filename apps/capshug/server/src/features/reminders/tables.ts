@@ -8,7 +8,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { deviceLanguages, devicePlatforms, pushKinds } from "@capshug/contracts";
+import { deviceLanguages, devicePlatforms, pushKinds, type DoseVerb } from "@capshug/contracts";
 import { user } from "@quintal/auth/server";
 import { doses } from "../doses/tables.ts";
 
@@ -27,6 +27,10 @@ export const devices = sqliteTable(
     disabledAt: text("disabled_at"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
+    reminderVerbs: text("reminder_verbs", { mode: "json" })
+      .$type<DoseVerb[]>()
+      .notNull()
+      .default(sql`'["take"]'`),
   },
   (table) => [
     index("devices_account").on(table.accountId),

@@ -1,4 +1,5 @@
 import {
+  doseVerb,
   limits,
   newMedicineDefaults,
   unitForForm,
@@ -7,6 +8,7 @@ import {
   type CourseEnd,
   type CreateMedicine,
   type DoseUnit,
+  type DoseVerb,
   type Medicine,
   type MedicineColor,
   type MedicineForm,
@@ -67,7 +69,7 @@ export type FieldProblem =
   | { readonly kind: "tooLong"; readonly max: number }
   | { readonly kind: "stock" }
   | { readonly kind: "dose" }
-  | { readonly kind: "missingTime" }
+  | { readonly kind: "missingTime"; readonly verb: DoseVerb }
   | { readonly kind: "whole"; readonly max: number }
   | { readonly kind: "lastDay" }
   | { readonly kind: "stopAt" }
@@ -179,6 +181,12 @@ export function courseEndDraftOf(medicine: Medicine, locale: string): CourseEndD
 class Checker {
   readonly problems: Record<string, FieldProblem> = {};
 
+  readonly verb: DoseVerb;
+
+  constructor(verb: DoseVerb) {
+    this.verb = verb;
+  }
+
   flag(field: string, problem: FieldProblem) {
     if (!(field in this.problems)) this.problems[field] = problem;
   }
@@ -198,7 +206,7 @@ class Checker {
   }
 
   time(field: string, value: string | null) {
-    if (value === null) this.flag(field, { kind: "missingTime" });
+    if (value === null) this.flag(field, { kind: "missingTime", verb: this.verb });
     return value ?? "08:00";
   }
 
@@ -233,7 +241,7 @@ function scheduleInput(check: Checker, schedule: ScheduleDraft, index: number): 
     amount: check.dose(fieldOf.dose(index, row), dose.amount),
   }));
   if (schedule.kind !== "as_needed" && doses.length === 0) {
-    check.flag(field("times"), { kind: "missingTime" });
+    check.flag(field("times"), { kind: "missingTime", verb: check.verb });
   }
   switch (schedule.kind) {
     case "times": {
@@ -345,7 +353,7 @@ export function createInput(
   id: string,
   today: string,
 ): Checked<CreateMedicine> {
-  const check = new Checker();
+  const check = new Checker(doseVerb(draft.form));
   const fields = medicineFields(check, draft);
   const stock = stockOf(check, "stock", draft.stock, { kind: "stock" });
   const end = courseEndOf(check, draft.courseEnd, today, stock !== null);
@@ -366,7 +374,7 @@ export function updateInput(
   medicine: Medicine,
   version: number,
 ): Checked<UpdateMedicine> {
-  const check = new Checker();
+  const check = new Checker(doseVerb(draft.form));
   const fields = medicineFields(check, draft);
   refuseStartsAfterEnd(check, fields.schedules, medicine, startsOnField);
   return result(check, { version, ...fields });
@@ -377,7 +385,7 @@ export function courseEndInput(
   medicine: Medicine,
   today: string,
 ): Checked<CourseEnd> {
-  const check = new Checker();
+  const check = new Checker(doseVerb(medicine.form));
   const end = courseEndOf(check, draft, today, medicine.stock !== null);
   refuseStartsAfterEnd(check, medicine.schedules, end, () => "lastDay");
   return result(check, end);

@@ -1,5 +1,12 @@
 import { useSkipDoses, useSnoozeDoses, useTakeDoses, useUndoDoses } from "@capshug/client";
-import { snoozeMinutes, type Dose, type Medicine, type SnoozeMinutes } from "@capshug/contracts";
+import {
+  doseVerb,
+  snoozeMinutes,
+  type Dose,
+  type DoseVerb,
+  type Medicine,
+  type SnoozeMinutes,
+} from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
@@ -20,6 +27,7 @@ export interface Undoable {
   readonly status: "taken" | "skipped";
   readonly doseIds: readonly string[];
   readonly names: readonly string[];
+  readonly verb: DoseVerb;
   readonly offeredAt: string;
 }
 
@@ -51,6 +59,7 @@ export function useDoseActions(now: string) {
       status,
       doseIds: rows.map(({ dose }) => dose.id),
       names: rows.map(({ medicine }) => medicine.name),
+      verb: doseVerb(...rows.map(({ medicine }) => medicine.form)),
       offeredAt: new Date().toISOString(),
     };
     setOffered(offer);
@@ -79,24 +88,32 @@ export function useDoseActions(now: string) {
     dismissUndo: () => setOffered(undefined),
     take: whenSubscribed((row: DoseRow) => {
       const { dose, medicine } = row;
+      const verb = doseVerb(medicine.form);
       const cancel = { text: t("today.cancel"), style: "cancel" as const };
       const check = takeCheck(dose, medicine.nextDoseAt, new Date().toISOString());
       switch (check.kind) {
         case "early":
           return Alert.alert(
-            t("today.earlyTitle", { name: medicine.name }),
+            t("today.earlyTitle", { name: medicine.name, context: verb }),
             t("today.earlyDetail", { time: dueTime(clock, dose) }),
-            [cancel, { text: t("today.takeNow"), onPress: () => recordTaken([row]) }],
+            [
+              cancel,
+              { text: t("today.takeNow", { context: verb }), onPress: () => recordTaken([row]) },
+            ],
           );
         case "veryLate":
           return Alert.alert(
             t("today.veryLateTitle", { name: medicine.name }),
             t("today.veryLateDetail", {
               time: clock.writeTime(wallTimeOf(check.nextDoseAt, dose)),
+              context: verb,
             }),
             [
-              { text: t("today.takeAnyway"), onPress: () => recordTaken([row]) },
-              { text: t("today.useNext"), onPress: () => recordSkipped([row]) },
+              {
+                text: t("today.takeAnyway", { context: verb }),
+                onPress: () => recordTaken([row]),
+              },
+              { text: t("today.useNext", { context: verb }), onPress: () => recordSkipped([row]) },
               cancel,
             ],
           );
@@ -106,10 +123,14 @@ export function useDoseActions(now: string) {
     }),
     takeAll: whenSubscribed((rows: readonly DoseRow[]) => recordTaken(rows)),
     skip: whenSubscribed((row: DoseRow) => {
-      Alert.alert(t("today.skipTitle", { name: row.medicine.name }), t("today.skipDetail"), [
-        { text: t("today.cancel"), style: "cancel" },
-        { text: t("today.skip"), style: "destructive", onPress: () => recordSkipped([row]) },
-      ]);
+      Alert.alert(
+        t("today.skipTitle", { name: row.medicine.name }),
+        t("today.skipDetail", { context: doseVerb(row.medicine.form) }),
+        [
+          { text: t("today.cancel"), style: "cancel" },
+          { text: t("today.skip"), style: "destructive", onPress: () => recordSkipped([row]) },
+        ],
+      );
     }),
     snooze: whenSubscribed((rows: readonly DoseRow[]) => {
       const doses = versions(rows.map(({ dose }) => dose));

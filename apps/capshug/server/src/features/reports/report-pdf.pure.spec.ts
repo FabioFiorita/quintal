@@ -1,3 +1,4 @@
+import { doseVerb } from "@capshug/contracts";
 import { translator, type Locale } from "@capshug/i18n";
 import { extractText, getDocumentProxy } from "unpdf";
 import { expect, test } from "vitest";
@@ -34,7 +35,8 @@ async function pagesOf(bytes: Uint8Array) {
 }
 
 function pdfIn(language: Locale, report: Report) {
-  return reportPdf(report, language, (key, values) => translator(language)(key, values)).bytes;
+  return reportPdf(report, language, (key, values) => translator(language)(key, values), doseVerb)
+    .bytes;
 }
 
 function reportWith(medicines: ReportMedicineFacts[]) {
