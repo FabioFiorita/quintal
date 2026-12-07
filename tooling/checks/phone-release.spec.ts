@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
 import {
+  appleTargetSources,
   fingerprintProblems,
   podPaths,
+  podsInsideTargets,
   releaseProblems,
   unhashedNativeSources,
   unknownExcludes,
@@ -127,4 +129,23 @@ test("reads where each pod in a target's pods.rb lives, and flags one it can't p
       "targets/widget",
     ),
   ).toEqual(["node_modules/@quintal/apple/ios/Kit", null]);
+});
+
+test("finds the pods each Apple target links, where the Podfile loads them", () => {
+  expect(appleTargetSources(new URL("../../apps/capshug/mobile/", import.meta.url))).toEqual(
+    expect.arrayContaining(["targets/widget", "../../../packages/apple/ios/Kit"]),
+  );
+});
+
+test("refuses a pods.rb inside an Apple target's folder, which would ship inside the extension", () => {
+  const [problem, ...rest] = podsInsideTargets([
+    "targets/widget/expo-target.config.json",
+    "targets/widget/pods.rb",
+    "targets/_pods/widget/pods.rb",
+  ]);
+  expect(rest).toEqual([]);
+  expect(problem).toMatch(/^targets\/widget\/pods\.rb is inside the widget target's folder/);
+  expect(
+    podsInsideTargets(["targets/widget/expo-target.config.json", "targets/_pods/widget/pods.rb"]),
+  ).toEqual([]);
 });

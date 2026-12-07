@@ -159,22 +159,37 @@ export function podPaths(podsRb: string, target: string) {
   });
 }
 
+export function podsInsideTargets(files: readonly string[]) {
+  const targets = new Set(
+    files.flatMap((file) =>
+      /^targets\/[^/]+\/expo-target\.config\.(json|js)$/.test(file) ? [posix.dirname(file)] : [],
+    ),
+  );
+  return files
+    .filter((file) => posix.basename(file) === "pods.rb" && targets.has(posix.dirname(file)))
+    .map((file) => {
+      const target = posix.basename(posix.dirname(file));
+      return `${file} is inside the ${target} target's folder. @bacons/apple-targets syncs every file in that folder into the extension, so it would ship inside the app as a resource. Move it to targets/_pods/${target}/pods.rb: the Podfile loads every targets/**/pods.rb and names the target after its folder, so the pods stay linked. Count one more '..' in its File.join(__dir__, ...) paths.`;
+    });
+}
+
+function targetFiles(mobile: URL) {
+  return globSync("targets/**/*", { cwd: fileURLToPath(mobile) });
+}
+
 export function appleTargetSources(mobile: URL) {
   const root = fileURLToPath(mobile);
-  return globSync("targets/*/", { cwd: root }).flatMap((dir) => {
-    const target = dir.replace(/\/+$/, "");
-    const pods = globSync(`${target}/pods.rb`, { cwd: root });
-    return [
-      target,
-      ...pods.flatMap((file) =>
-        podPaths(readFileSync(join(root, file), "utf8"), target).map((path) => {
-          if (path === null) return `${file} (a pod without :path => File.join(__dir__, ...))`;
-          const absolute = join(root, path);
-          return existsSync(absolute) ? relative(root, realpathSync(absolute)) : path;
-        }),
-      ),
-    ];
-  });
+  const targets = globSync("targets/*/expo-target.config.@(json|js)", { cwd: root }).map((file) =>
+    posix.dirname(file),
+  );
+  const pods = globSync("targets/**/pods.rb", { cwd: root }).flatMap((file) =>
+    podPaths(readFileSync(join(root, file), "utf8"), posix.dirname(file)).map((path) => {
+      if (path === null) return `${file} (a pod without :path => File.join(__dir__, ...))`;
+      const absolute = join(root, path);
+      return existsSync(absolute) ? relative(root, realpathSync(absolute)) : path;
+    }),
+  );
+  return [...targets, ...pods];
 }
 
 export function unhashedNativeSources(
@@ -248,6 +263,7 @@ export function checkPhoneRelease(release: PhoneRelease) {
     ...iosEntitlementProblems(phoneApp(release.mobile), release.mobile),
     ...checkFingerprint(release),
     ...unknownExcludes(release.excludes, productAndPackageFiles(release.mobile)),
+    ...podsInsideTargets(targetFiles(release.mobile)),
   ];
   if (before.length) throw new Error(before.join("\n"));
   const verify = new URL(".verify/", release.mobile);

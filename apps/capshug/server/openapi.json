@@ -11780,6 +11780,139 @@
         }
       }
     },
+    "/api/widgets/snapshot": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "What the home screen widget shows: the doses still to take through the end of tomorrow, with their medicine names. The app saves it for the widget after each change; the widget asks again after its Take. Works without a subscription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "timeZone": {
+                      "type": ["string", "null"],
+                      "description": "The person's time zone; null before the first medicine."
+                    },
+                    "doses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Sent back with Take, so a dose changed elsewhere answers 409."
+                          },
+                          "medicineId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "The medicine's name."
+                          },
+                          "localDue": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
+                            "description": "The due date and time on the person's wall clock, YYYY-MM-DDTHH:MM."
+                          },
+                          "dueAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "missedAt": {
+                            "type": ["string", "null"],
+                            "format": "date-time",
+                            "description": "When the dose stops being the next one to take because the next dose of its schedule arrives; null when nothing follows it."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "version",
+                          "medicineId",
+                          "name",
+                          "localDue",
+                          "dueAt",
+                          "missedAt"
+                        ]
+                      },
+                      "description": "Doses still to take that Take accepts, earliest first: late ones that aren't missed yet, then every dose through the end of tomorrow on the person's wall clock. The widget moves to the next one as time passes, without asking again."
+                    }
+                  },
+                  "required": ["timeZone", "doses"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/doses/take": {
       "post": {
         "requestBody": {

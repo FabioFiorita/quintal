@@ -1,7 +1,7 @@
 import ExpoModulesCore
 import WidgetKit
 
-final class AppGroupUnavailableException: GenericException<String> {
+final class AppGroupUnavailableException: GenericException<String>, @unchecked Sendable {
   override var reason: String {
     "The app can't open the App Group \(param), so its widgets can't read what to show. Check the application-groups entitlement in app.config.ts."
   }
