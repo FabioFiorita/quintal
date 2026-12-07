@@ -30,6 +30,8 @@ export function problemMessage(
       return t("signIn.error.wrong_code");
     case "sign_in_expired":
       return t("signIn.error.sign_in_expired");
+    case "sign_in_method_in_use":
+      return t("signIn.error.sign_in_method_in_use");
     case "too_many_requests":
       return t("signIn.error.too_many_requests");
     case "too_many_changes":

@@ -176,7 +176,10 @@ export function testSocialSignIn<Client extends AccountClient>(
           idToken: await idToken("google", google),
         });
         await client.signOut();
-        await client.signInWithIdToken({ provider: "apple", idToken: await idToken("apple", relay) });
+        await client.signInWithIdToken({
+          provider: "apple",
+          idToken: await idToken("apple", relay),
+        });
         await rejectsWith(
           client.addSignInMethod({ provider: "google", idToken: await idToken("google", google) }),
           409,

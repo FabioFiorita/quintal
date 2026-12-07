@@ -111,7 +111,9 @@ async function appleAuthorizationCode(request: Request) {
       .json()
       .catch(() => null),
   );
-  return body.success ? { code: body.data.authorizationCode, adding: pathname === addSignInMethodPath } : null;
+  return body.success
+    ? { code: body.data.authorizationCode, adding: pathname === addSignInMethodPath }
+    : null;
 }
 
 function withoutSessionInAppAddress(response: Response) {

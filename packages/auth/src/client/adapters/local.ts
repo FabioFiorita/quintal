@@ -234,7 +234,10 @@ export function localAccount(
     if (!parsed.success) fail(400, "sign_in_expired");
     const link = new URL(`${product.origin}/local-sign-in/${parsed.data.provider}`);
     link.searchParams.set("state", newToken());
-    link.searchParams.set("redirect_uri", `${product.origin}/api/auth/callback/${parsed.data.provider}`);
+    link.searchParams.set(
+      "redirect_uri",
+      `${product.origin}/api/auth/callback/${parsed.data.provider}`,
+    );
     return link.href;
   };
   const sendVerification = (email: string) => {

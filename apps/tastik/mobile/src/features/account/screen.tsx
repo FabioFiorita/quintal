@@ -1,7 +1,15 @@
 import { AiFeaturesRows } from "@quintal/ai/mobile";
 import { AccountScreen as SharedAccountScreen } from "@quintal/auth/mobile";
 import { SubscriptionSection } from "@quintal/subscriptions/mobile";
-import { useDeleteAccount, useSession, useSignOut, useSignOutEverywhere } from "@tastik/client";
+import {
+  useAddSignInMethod,
+  useDeleteAccount,
+  useRequestPasswordReset,
+  useSession,
+  useSignInMethods,
+  useSignOut,
+  useSignOutEverywhere,
+} from "@tastik/client";
 import { siteOrigin, sitePath, supportEmail, supportMail, type SitePage } from "@tastik/i18n/site";
 import { useRouter } from "expo-router";
 import { Alert, Linking } from "react-native";
@@ -48,7 +56,7 @@ function HelpSections() {
 
 export function AccountScreen() {
   const subscription = useManageSubscription();
-  const { devTools, importDevTools, aiChoice } = useIntegrations();
+  const { devTools, importDevTools, aiChoice, nativeSignIn } = useIntegrations();
   const { t } = useLanguage();
   const router = useRouter();
   return (
@@ -59,6 +67,12 @@ export function AccountScreen() {
       signOutEverywhere={useSignOutEverywhere()}
       deleteAccount={useDeleteAccount()}
       openTwoStep={() => router.navigate("/account/two-step")}
+      signInMethods={{
+        methods: useSignInMethods().data,
+        nativeSignIn,
+        add: useAddSignInMethod(),
+        addPassword: useRequestPasswordReset(),
+      }}
       profile={<NameRow />}
       settings={
         <>

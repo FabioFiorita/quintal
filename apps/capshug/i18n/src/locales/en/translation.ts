@@ -94,6 +94,26 @@ export default {
   "signIn.error.wrong_code": "That code isn't right. Check the app and try again.",
   "signIn.error.sign_in_expired": "That took too long. Sign in again.",
   "signIn.error.too_many_requests": "Too many tries at once. Wait a minute and try again.",
+  "signIn.error.sign_in_method_in_use":
+    "That way to sign in already belongs to another Capshug account.",
+  "signInMethods.title": "Ways to sign in",
+  "signInMethods.apple": "Apple",
+  "signInMethods.google": "Google",
+  "signInMethods.password": "Password",
+  "signInMethods.added": "Added",
+  "signInMethods.passwordAdded": "Added",
+  "signInMethods.addApple": "Add Apple",
+  "signInMethods.addGoogle": "Add Google",
+  "signInMethods.addPassword": "Add a password",
+  "signInMethods.passwordConfirm": "Add a password?",
+  "signInMethods.passwordDetail":
+    "We'll email a link to {{email}}. After you choose the password, sign in again on each of your devices.",
+  "signInMethods.passwordSend": "Send the link",
+  "signInMethods.passwordSent": "We sent the link to {{email}}.",
+  "signInMethods.inUseApple":
+    "This Apple account already has its own Capshug account. To use it here, sign in with Apple, delete that account in Account, then come back and add it.",
+  "signInMethods.inUseGoogle":
+    "This Google account already has its own Capshug account. To use it here, sign in with Google, delete that account in Account, then come back and add it.",
   "signUp.title": "Create your account",
   "signUp.lead": "Use an email you can read. Capshug sends a link to confirm it.",
   "signUp.passwordHint": "At least 8 characters.",

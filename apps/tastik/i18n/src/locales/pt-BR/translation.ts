@@ -520,6 +520,25 @@ export default {
   "signIn.error.wrong_code": "Esse código não está certo. Confira o app e tente de novo.",
   "signIn.error.sign_in_expired": "Demorou demais. Entre de novo.",
   "signIn.error.invalid_name": "Use um nome com 1 a 60 caracteres.",
+  "signIn.error.sign_in_method_in_use": "Essa forma de entrar já pertence a outra conta do Tastik.",
+  "signInMethods.title": "Formas de entrar",
+  "signInMethods.apple": "Apple",
+  "signInMethods.google": "Google",
+  "signInMethods.password": "Senha",
+  "signInMethods.added": "Adicionado",
+  "signInMethods.passwordAdded": "Adicionada",
+  "signInMethods.addApple": "Adicionar Apple",
+  "signInMethods.addGoogle": "Adicionar Google",
+  "signInMethods.addPassword": "Criar uma senha",
+  "signInMethods.passwordConfirm": "Criar uma senha?",
+  "signInMethods.passwordDetail":
+    "Vamos enviar um link para {{email}}. Depois de escolher a senha, entre de novo em cada um dos seus aparelhos.",
+  "signInMethods.passwordSend": "Enviar o link",
+  "signInMethods.passwordSent": "Enviamos o link para {{email}}.",
+  "signInMethods.inUseApple":
+    "Esta conta Apple já tem sua própria conta no Tastik. Para usá-la aqui, entre com a Apple, apague aquela conta em Conta e depois volte para adicioná-la.",
+  "signInMethods.inUseGoogle":
+    "Esta conta do Google já tem sua própria conta no Tastik. Para usá-la aqui, entre com o Google, apague aquela conta em Conta e depois volte para adicioná-la.",
   "twoStep.title": "Verificação em duas etapas",
   "twoStep.codeLead":
     "Digite o código de 6 dígitos do seu app autenticador ou um dos seus códigos de backup.",

@@ -2,7 +2,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vit
 import type { SocialIdentity } from "../client/adapters/local.ts";
 import { appOriginHeader, tokenSessionHeader, type SocialProvider } from "../contracts/schemas.ts";
 import { testIdentityProviders } from "../testing/identity-providers.ts";
-import { createAuthTestServer, testOrigin, testPhoneOrigin, testSocialProviders } from "./testing.ts";
+import {
+  createAuthTestServer,
+  testOrigin,
+  testPhoneOrigin,
+  testSocialProviders,
+} from "./testing.ts";
 
 let server: Awaited<ReturnType<typeof createAuthTestServer>>;
 const providers = await testIdentityProviders({
