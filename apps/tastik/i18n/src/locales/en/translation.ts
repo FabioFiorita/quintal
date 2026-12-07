@@ -495,6 +495,8 @@ export default {
   "list.addHint": "Enter adds the item. Shift+Enter opens it with more details.",
   "smartAdd.hint": "Smart Add turns what you type into items",
   "smartAdd.placeholder": "Describe your items…",
+  "smartAdd.tooLong":
+    "Smart Add takes up to {{number}} characters at a time. Shorten the text or add it in parts.",
   "list.addShortcut": "Add (Enter)",
   "account.devices": "Signed-in devices",
   "account.everything": "Your account and lists",
