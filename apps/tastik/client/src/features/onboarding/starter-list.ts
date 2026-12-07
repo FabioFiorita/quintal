@@ -1,0 +1,58 @@
+import type { DeviceStorage } from "@quintal/onboarding/client";
+import {
+  createStarterListSchema,
+  type CreateStarterList,
+  type ListDetail,
+} from "@tastik/contracts";
+import type { TastikClient } from "../../client.ts";
+import { TastikApiError } from "../../errors.ts";
+
+const key = "onboarding.tastik_first_run.starter_list";
+
+export interface StarterListOnDevice {
+  saved(): Promise<CreateStarterList | null>;
+  save(list: CreateStarterList): Promise<void>;
+  forget(): Promise<void>;
+}
+
+export function starterListOnDevice(storage: DeviceStorage): StarterListOnDevice {
+  return {
+    async saved() {
+      try {
+        const text = await storage.getItem(key);
+        if (text === null) return null;
+        const read: unknown = JSON.parse(text);
+        return createStarterListSchema.safeParse(read).success ? (read as CreateStarterList) : null;
+      } catch {
+        return null;
+      }
+    },
+    async save(list) {
+      await storage.setItem(key, JSON.stringify(list));
+    },
+    async forget() {
+      await storage.removeItem(key);
+    },
+  };
+}
+
+const madeElsewhere = new Set(["starter_list_made", "id_taken"]);
+
+export async function makeSavedStarterList(
+  client: TastikClient,
+  device: StarterListOnDevice,
+): Promise<ListDetail | undefined> {
+  const saved = await device.saved();
+  if (saved === null) return undefined;
+  try {
+    const list = await client.createStarterList(saved);
+    await device.forget();
+    return list;
+  } catch (error) {
+    if (error instanceof TastikApiError && madeElsewhere.has(error.body.error)) {
+      await device.forget();
+      return undefined;
+    }
+    throw error;
+  }
+}
