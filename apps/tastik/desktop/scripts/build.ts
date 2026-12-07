@@ -23,7 +23,9 @@ function serverOrigin(server: DesktopServer) {
   if (server === "local") return null;
   if (server === "development" || server === "production") return servers[server];
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(server)) {
-    throw new Error(`A desktop build talks to a named server or one on this machine, not ${server}.`);
+    throw new Error(
+      `A desktop build talks to a named server or one on this machine, not ${server}.`,
+    );
   }
   return server;
 }

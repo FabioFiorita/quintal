@@ -251,7 +251,12 @@ describe("signing in with Apple and Google", () => {
 
   test("on the Mac, Cancel and a sign-in that didn't finish both bring the buttons back, in Portuguese", async () => {
     const browser = browserOnTheMac();
-    open("/sign-in", { signedOut: true, desktop: true, signInInBrowser: browser.signIn, locale: "pt-BR" });
+    open("/sign-in", {
+      signedOut: true,
+      desktop: true,
+      signInInBrowser: browser.signIn,
+      locale: "pt-BR",
+    });
     const google = page.getByRole("button", { name: "Continuar com o Google" });
     await google.click();
     await expect.element(page.getByRole("status")).toHaveTextContent("Continue no seu navegador.");
