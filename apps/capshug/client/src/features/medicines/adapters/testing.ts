@@ -64,6 +64,10 @@ export function testCapshugMedicines(
       };
     }
 
+    test("answers with the phone's time zone it sends with each change", () => {
+      expect(client.timeZone()).toBe(saoPaulo);
+    });
+
     test("starts empty, then keeps the medicine as sent, with the form's unit and the defaults", async () => {
       expect(await client.listMedicines()).toEqual([]);
       const input = medicine({ name: "  Dipirona \t 500 mg ", form: "liquid" });

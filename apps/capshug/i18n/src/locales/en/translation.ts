@@ -973,4 +973,43 @@ export default {
     "These terms follow the laws of Brazil. If you live elsewhere, the consumer protections where you live still apply.",
   "terms.contact.title": "Contact",
   "terms.contact.1": "Questions about these terms: {{email}}.",
+  "import.offerTitle": "Your medicines from before the update",
+  "import.offerBody":
+    "Capshug found the medicines you kept on this device before the update. Bring them into your account with their history, refills and badges.",
+  "import.bringIn": "Bring them in",
+  "import.notNow": "Not now",
+  "import.bringing": "Bringing your medicines in",
+  "import.doneTitle": "Your medicines are in",
+  "import.doneBody":
+    "They're in your account now. Reminders come from Capshug from here on, so the old app's reminders on this device were turned off.",
+  "import.failedTitle": "Your medicines didn't come in",
+  "import.failedBody":
+    "Your medicines are still on this device. Check your connection and try again.",
+  "import.tryAgain": "Try again",
+  "import.continue": "Continue",
+  "import.waitingTitle": "Your medicines are safe on this device",
+  "import.waitingBody":
+    "Some of them are kept where this version of Capshug can't reach yet. A coming update brings them all in together.",
+  "import.receiptTitle": "Your medicines are already in",
+  "import.receiptBody":
+    "This account brought in its medicines on {{date}}. Each account does this once, so nothing more was added.",
+  "import.adjustedOne":
+    "1 name, schedule or number was changed to fit, like a blank name that became “Unnamed medicine”.",
+  "import.adjusted":
+    "{{number}} names, schedules or numbers were changed to fit, like a blank name that became “Unnamed medicine”.",
+  "import.leftBehindOne":
+    "1 entry from your old history was incomplete, repeated or past Capshug's limits, so it wasn't brought in.",
+  "import.leftBehind":
+    "{{number}} entries from your old history were incomplete, repeated or past Capshug's limits, so they weren't brought in.",
+  "import.medicines": "Medicines",
+  "import.doses": "Doses in history",
+  "import.refills": "Refills",
+  "import.badges": "Badges",
+  "import.unnamed": "Unnamed medicine",
+  "import.section": "From before the update",
+  "import.row": "Bring in your medicines",
+  "import.rowDetail": "Medicines you kept on this device before the update.",
+  "import.rowWaiting": "Your medicines are safe on this device",
+  "import.rowWaitingDetail": "A coming update brings them in.",
+  "import.rowImported": "Medicines brought in",
 } as const;

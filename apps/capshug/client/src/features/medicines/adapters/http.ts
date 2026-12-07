@@ -74,6 +74,7 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
   return {
     ...httpAccount({ baseUrl, fetch: request, session: options.session, product: capshugAccount }),
     newId: options.newId,
+    timeZone: options.timeZone,
     async subscription(signal?: AbortSignal) {
       return read(await subscription.$get(undefined, { init: { signal } }), subscriptionSchema);
     },

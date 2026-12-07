@@ -3,6 +3,8 @@ import { rateLimits } from "@quintal/api/server";
 import { limits, liveSocket, phoneOrigins } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
 import { accountStore, createAuth, socialSignInFromEnv } from "@quintal/auth/server";
+import { runReportedJob } from "@quintal/integrations/server";
+import { startServerErrorReporting } from "@quintal/integrations/server/posthog";
 import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import { resendAccountEmails, tastikEmailConfirmed } from "./features/accounts/email.ts";
@@ -77,13 +79,19 @@ export default {
       ai: { model: createGeminiModel(env.GEMINI_API_KEY), usage: aiUsageStore(env.DB) },
       assistants: assistantStore(env.DB),
       origin,
+      reporting: startServerErrorReporting(env.POSTHOG_KEY, (work) => ctx.waitUntil(work)),
     });
   },
-  async scheduled(_controller, env) {
-    await removeDeletedFiles({ store: attachmentStore(env.DB), files: r2Files(env.FILES) });
-    await removeExpiredAccess({
-      store: assistantStore(env.DB),
-      now: () => new Date().toISOString(),
-    });
+  async scheduled(_controller, env, ctx) {
+    const reporting = startServerErrorReporting(env.POSTHOG_KEY, (work) => ctx.waitUntil(work));
+    await runReportedJob(reporting, "deleted-files", () =>
+      removeDeletedFiles({ store: attachmentStore(env.DB), files: r2Files(env.FILES) }),
+    );
+    await runReportedJob(reporting, "expired-access", () =>
+      removeExpiredAccess({
+        store: assistantStore(env.DB),
+        now: () => new Date().toISOString(),
+      }),
+    );
   },
 } satisfies ExportedHandler<Env>;
