@@ -1,16 +1,20 @@
 import type { ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach } from "vitest";
+import { page } from "vitest/browser";
 import { setUses24hourClock } from "./native/expo-localization.ts";
 import { forgetRouterNavigations } from "./native/expo-router.tsx";
 import { forgetWindowBackground } from "./native/expo-system-ui.ts";
 import { setPlatform } from "./native/react-native.tsx";
 import { resetAppearance } from "./native/uniwind.tsx";
 
+const phoneWindow = { width: 414, height: 896 } as const;
+
 export function useScreenRoot() {
   const state = {} as { root: Root; container: HTMLDivElement };
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await page.viewport(phoneWindow.width, phoneWindow.height);
     forgetRouterNavigations();
     setPlatform("ios");
     setUses24hourClock(false);

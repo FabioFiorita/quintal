@@ -56,6 +56,10 @@ const planted: Record<string, Planted> = {
   "product-rules/router-navigate": {
     source: 'import { router } from "expo-router";\nrouter.push("/lists");',
   },
+  "product-rules/window-size": {
+    source:
+      'import { useWindowDimensions } from "react-native";\nexport const useSize = () => useWindowDimensions();',
+  },
   "product-rules/no-format-to-parts": {
     source: 'export const parts = new Intl.NumberFormat("en").formatToParts(1);',
   },
