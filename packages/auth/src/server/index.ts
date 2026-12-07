@@ -35,7 +35,7 @@ export {
   type TranslateResetPassword,
 } from "./reset-password.ts";
 export type { AccountPageBrand } from "./page.ts";
-export { authRoute, type AuthDependencies } from "./routes/auth.ts";
+export { accountRecoveryPaths, authRoute, type AuthDependencies } from "./routes/auth.ts";
 export { resetPasswordRoute } from "./routes/reset-password.ts";
 export { accountStore } from "./store.ts";
 export { account, session, twoFactor, user, verification } from "./tables.ts";

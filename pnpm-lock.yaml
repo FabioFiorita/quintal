@@ -1399,6 +1399,9 @@ importers:
       '@quintal/ai':
         specifier: workspace:*
         version: link:../../../packages/ai
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../../../packages/api
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth

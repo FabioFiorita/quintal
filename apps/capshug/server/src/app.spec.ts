@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
+import { appVersionHeader } from "@quintal/api/contracts";
 import { workerEnvironments } from "@quintal/api/testing";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { appleAppSiteAssociationPath } from "@quintal/auth/server";
@@ -25,6 +26,40 @@ test("paths outside /api are not the server's", async () => {
 test("the committed OpenAPI document matches the routes", async () => {
   const committed = await readFile(new URL("../openapi.json", import.meta.url), "utf8");
   expect(JSON.parse(committed), "Run pnpm openapi:generate").toEqual(openApiDocument());
+});
+
+test("asks a build older than the minimum to update before it signs in, and still lets it sign out or delete the account", async () => {
+  const raised = await createTestApp({ appVersion: { version: "6.1.0", minimum: "6.1.0" } });
+  try {
+    const old = { [appVersionHeader]: "6.0.0" };
+    for (const [method, path] of [
+      ["GET", "/api/auth/get-session"],
+      ["POST", "/api/auth/sign-in/email"],
+      ["GET", "/api/medicines"],
+    ] as const) {
+      const response = await raised.fetch(path, { method, headers: old });
+      expect(response.status, path).toBe(426);
+      expect(await response.json()).toEqual({ error: "app_update_required" });
+    }
+    for (const path of [
+      "/api/auth/sign-out",
+      "/api/auth/revoke-sessions",
+      "/api/auth/delete-user",
+    ]) {
+      const response = await raised.fetch(path, {
+        method: "POST",
+        headers: { ...old, "content-type": "application/json" },
+        body: "{}",
+      });
+      expect(response.status, path).not.toBe(426);
+    }
+    expect(
+      (await raised.fetch("/api/auth/get-session", { headers: { [appVersionHeader]: "6.1.0" } }))
+        .status,
+    ).toBe(200);
+  } finally {
+    await raised.dispose();
+  }
 });
 
 test("names the sign-in headers for CORS but opens the API to no other site", async () => {

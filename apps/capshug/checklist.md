@@ -1002,6 +1002,12 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Surfaces: ios, server
 - Check: phone: the local AI adapter set to "Apple unavailable" → the add goes to the server; set to "available" → it doesn't; "available" but returning no times → the add goes to the server.
 
+### PLT-16 Update required
+
+- Does: The phone app sends its version with every request. When it's below the minimum in Capshug's version file, the server answers `app_update_required`, and the app shows only "Update Capshug", with one button to the App Store. Nothing typed or queued offline is lost. A request with no version, sign-out and account deletion are never blocked, and a network error never shows the screen.
+- Surfaces: ios, server
+- Check: server: a version below the minimum gets 426 with the code, signed in or not; sign-out and account deletion don't. Phone: a development build against a local server with the minimum raised → the screen in both languages, and the button opens the App Store.
+
 ## After the first release
 
 - **MED-7 Search medicines:** Find a medicine by name in a long list.

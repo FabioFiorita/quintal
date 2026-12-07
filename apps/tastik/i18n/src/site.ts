@@ -4,6 +4,8 @@ export const siteOrigin = "https://tastik.fabiofiorita.com";
 export const appPath = "/app/";
 export const supportEmail = "support@tastik.fabiofiorita.com";
 export const supportMail = `mailto:${supportEmail}`;
+export const macDownloads =
+  "https://github.com/FabioFiorita/quintal/releases?q=tastik-v&expanded=true";
 
 export const sitePages = ["home", "privacy", "terms", "support", "assistants"] as const;
 export type SitePage = (typeof sitePages)[number];

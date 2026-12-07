@@ -18,6 +18,7 @@ import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
+import { UpdateRequiredScreen } from "../features/update-required/screen.tsx";
 import { startClient } from "../server.ts";
 import { fontFamily } from "../ui/font.ts";
 import {
@@ -39,7 +40,7 @@ const integrations = startIntegrations(locale);
 reportUncaughtErrors(integrations.reporting);
 refetchWhenAppReturns();
 followNetwork();
-const { client, keepsData } = startClient();
+const { client, keepsData, versionGate } = startClient();
 
 const queryClient = createTastikQueryClient(client);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
@@ -193,6 +194,7 @@ export default function RootLayout() {
       <Suspense fallback={<Starting />}>
         <Navigator />
       </Suspense>
+      <UpdateRequiredScreen gate={versionGate} />
     </Providers>
   );
 }

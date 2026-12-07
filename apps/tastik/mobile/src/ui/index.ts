@@ -24,6 +24,7 @@ export {
   Text,
   TextField,
   TextLink,
+  UpdateRequired,
   useReportOnce,
   useSavedChanges,
   useSheets,

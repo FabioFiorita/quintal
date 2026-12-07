@@ -1,3 +1,4 @@
+import type { AppVersionGate } from "@quintal/api/client";
 import { aiChoiceOnDevice, type AiChoice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import { socialProviders } from "@quintal/auth/contracts";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
@@ -66,6 +67,7 @@ export function useTestApp(width: number) {
       speech = {},
       firstRunOnThisDevice = false,
       desktop = false,
+      versionGate,
       aiChoice = { enabled: true, consented: true },
     }: {
       locale?: Locale;
@@ -82,6 +84,7 @@ export function useTestApp(width: number) {
       before?: (client: ReturnType<typeof createLocalTastikClient>) => void;
       firstRunOnThisDevice?: boolean;
       desktop?: boolean;
+      versionGate?: AppVersionGate;
       aiChoice?: AiChoice;
     } = {},
   ) {
@@ -147,6 +150,9 @@ export function useTestApp(width: number) {
         locale={locale}
         queryClient={queryClient}
         router={state.router}
+        updateRequired={
+          versionGate && { gate: versionGate, openInBrowser: (url) => state.opened.push(url) }
+        }
       />,
     );
     return state.client;

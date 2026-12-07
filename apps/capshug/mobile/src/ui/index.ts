@@ -20,6 +20,7 @@ export {
   Text,
   TextField,
   TextLink,
+  UpdateRequired,
   useRenderAgainAt,
   useReportOnce,
   useSavedChanges,

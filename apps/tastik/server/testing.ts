@@ -1,3 +1,4 @@
+import type { AppVersionFile } from "@quintal/api/contracts";
 import { limits, phoneOrigins } from "@tastik/contracts";
 import { testDatabase, testRateLimits, testWorkerBindings } from "@quintal/api/testing";
 import { testAccountEmails } from "@quintal/auth/testing";
@@ -56,6 +57,7 @@ export async function createTestApp(
   overrides: Partial<Pick<ListsDependencies, "now">> & {
     limits?: () => Partial<ListsDependencies["limits"]> | undefined;
     onAccountEmail?: (message: AccountEmail) => void;
+    appVersion?: AppVersionFile;
   } = {},
 ) {
   const [database, worker] = await Promise.all([
@@ -90,7 +92,7 @@ export async function createTestApp(
       emailConfirmedPage: tastikEmailConfirmed,
       deleteAccountData: deleteAccountData(lists, store.revenueCat),
     });
-    const app = createApp();
+    const app = createApp({ appVersion: overrides.appVersion });
     const dependencies = {
       auth,
       allowAuthAttempt: rateLimits.allowAuthAttempt,

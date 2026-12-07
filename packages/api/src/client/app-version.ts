@@ -1,0 +1,61 @@
+import { useSyncExternalStore } from "react";
+import { appUpdateRequiredSchema, appVersionHeader } from "../contracts/app-version.ts";
+
+export interface AppVersionGate {
+  readonly fetch: typeof fetch;
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly updateRequired: () => boolean;
+}
+
+async function asksForUpdate(response: Response) {
+  if (response.status !== 426) return false;
+  const body: unknown = await response
+    .clone()
+    .json()
+    .catch(() => undefined);
+  return appUpdateRequiredSchema.safeParse(body).success;
+}
+
+function heldUntilUpdated(signal: AbortSignal | null | undefined) {
+  return new Promise<Response>((_resolve, reject) => {
+    if (signal?.aborted) reject(signal.reason);
+    signal?.addEventListener("abort", () => reject(signal.reason), { once: true });
+  });
+}
+
+export function appVersionGate(
+  version: string,
+  send: typeof fetch = (input, init) => fetch(input, init),
+): AppVersionGate {
+  let required = false;
+  const listeners = new Set<() => void>();
+  return {
+    fetch: async (input, init) => {
+      if (required) return heldUntilUpdated(init?.signal);
+      const headers = new Headers(init?.headers);
+      headers.set(appVersionHeader, version);
+      const response = await send(input, { ...init, headers });
+      if (!(await asksForUpdate(response))) return response;
+      if (!required) {
+        required = true;
+        for (const listener of listeners) listener();
+      }
+      return heldUntilUpdated(init?.signal);
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    updateRequired: () => required,
+  };
+}
+
+const neverRequired: AppVersionGate = {
+  fetch: (input, init) => fetch(input, init),
+  subscribe: () => () => undefined,
+  updateRequired: () => false,
+};
+
+export function useUpdateRequired(gate: AppVersionGate = neverRequired) {
+  return useSyncExternalStore(gate.subscribe, gate.updateRequired, gate.updateRequired);
+}

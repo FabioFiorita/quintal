@@ -33,3 +33,4 @@ export { SwitchRow } from "./switch-row.tsx";
 export { Text } from "./text.tsx";
 export { TextField } from "./text-field.tsx";
 export { TextLink } from "./text-link.tsx";
+export { UpdateRequired } from "./update-required.tsx";

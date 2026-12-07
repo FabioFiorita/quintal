@@ -1,4 +1,6 @@
+import { appVersionGate, type AppVersionGate } from "@quintal/api/client";
 import type { SessionStore } from "@quintal/auth/client";
+import appVersion from "@tastik/contracts/app-version.json";
 import { createTastikClient, type TastikClient } from "@tastik/client";
 import { randomUUID } from "expo-crypto";
 import { createURL } from "expo-linking";
@@ -12,7 +14,11 @@ export const secureSessionStore: SessionStore = {
   set: (token) => (token ? setItemAsync(sessionKey, token) : deleteItemAsync(sessionKey)),
 };
 
-export function startClient(): { client: TastikClient; keepsData: boolean } {
+export function startClient(): {
+  client: TastikClient;
+  keepsData: boolean;
+  versionGate?: AppVersionGate;
+} {
   const server = process.env.EXPO_PUBLIC_TASTIK_SERVER?.trim();
   if (__DEV__ && !server) {
     const development = require("./development.ts") as typeof import("./development.ts");
@@ -21,13 +27,16 @@ export function startClient(): { client: TastikClient; keepsData: boolean } {
   if (!server) {
     throw new Error("Set EXPO_PUBLIC_TASTIK_SERVER when building the Tastik app for release.");
   }
+  const versionGate = appVersionGate(appVersion.version);
   return {
     client: createTastikClient(server, {
+      fetch: versionGate.fetch,
       files: createExpoFileTransport(),
       session: secureSessionStore,
       appOrigin: createURL(""),
       newId: randomUUID,
     }),
     keepsData: true,
+    versionGate,
   };
 }
