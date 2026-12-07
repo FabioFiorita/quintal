@@ -1,4 +1,5 @@
 import { windowBackground } from "@quintal/mobile-testing/expo-system-ui";
+import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { setThemeVariables, Uniwind } from "@quintal/mobile-testing/uniwind";
 import { describe, expect, test } from "vitest";
@@ -44,6 +45,7 @@ describe("the window behind every screen", () => {
   });
 
   test("screens inside the app follow the keyboard frame by frame as it rises and is swiped away", async () => {
+    setPlatform("android");
     render(
       <AppRoot>
         <FormScreen>

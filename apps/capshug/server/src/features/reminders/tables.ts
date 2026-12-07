@@ -51,6 +51,7 @@ export const deliveries = sqliteTable(
     kind: text({ enum: pushKinds }).notNull(),
     key: text().notNull(),
     createdAt: text("created_at").notNull(),
+    ticket: text(),
   },
   (table) => [
     uniqueIndex("deliveries_once").on(table.deviceId, table.key),

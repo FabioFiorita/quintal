@@ -1,5 +1,6 @@
 import { appVersionGate, type AppVersionGate } from "@quintal/api/client";
 import type { SessionStore } from "@quintal/auth/client";
+import type { BrowserSignIn } from "@quintal/auth/web";
 import { accountRecoveryPaths } from "@quintal/auth/contracts";
 import appVersion from "@tastik/contracts/app-version.json";
 import type { AccountEmailKind } from "@quintal/auth/client/local";
@@ -14,6 +15,7 @@ declare global {
     tastikDesktop?: {
       titleBar?: "inset" | "system";
       session: SessionStore;
+      signIn?: BrowserSignIn;
       updates: DesktopAppUpdates;
       onOpen: (listener: (path: string) => void) => void;
     };

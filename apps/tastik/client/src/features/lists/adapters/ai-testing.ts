@@ -1,4 +1,4 @@
-import type { SmartAddDraft } from "@tastik/contracts";
+import { limits, type SmartAddDraft } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import type { TastikClientSources } from "./local.ts";
@@ -125,12 +125,39 @@ export function testSmartLists(
       expect((await ana.getList(list.id)).items).toEqual(added.items);
     });
 
+    test("an answer with more items than Smart Add adds at once keeps the first ones and says it was cut", async () => {
+      let roomyIds = 0;
+      const roomy = await freshSetup({
+        limits: { ...testLimits, itemsPerList: 200, aiRequestsPerMonth: 2 },
+        now: () => start,
+        newId: () => `00000000-0000-4000-8000-${String(++roomyIds).padStart(12, "0")}`,
+      });
+      const bia = await roomy.person("bia@example.com", "Bia");
+      const list = await bia.createList({ id: bia.newId(), name: "Moving", kind: "simple" });
+      const things = (count: number) =>
+        Array.from({ length: count }, (_, index) => draft({ name: `Thing ${index + 1}` }));
+      roomy.model.answer(
+        { items: things(limits.smartAddItems + 1) },
+        { items: things(limits.smartAddItems) },
+      );
+      const over = await bia.smartAddItems(list.id, { note: "a long brain dump" });
+      expect(over.cut).toBe(true);
+      expect(over.fallback).toBe(false);
+      expect(over.items).toHaveLength(limits.smartAddItems);
+      expect(over.items.at(-1)?.name).toBe(`Thing ${limits.smartAddItems}`);
+      const exact = await bia.smartAddItems(list.id, { note: "another long brain dump" });
+      expect(exact.cut).toBe(false);
+      expect(exact.items).toHaveLength(limits.smartAddItems);
+      expect((await bia.getList(list.id)).items).toHaveLength(2 * limits.smartAddItems);
+    });
+
     test("when the model fails, Smart Add keeps the note as one plain item", async () => {
       const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "stepper" });
       setup.model.breakDown();
       const added = await ana.smartAddItems(list.id, { note: "  milk,   a dozen eggs " });
       expect(added).toEqual({
         fallback: true,
+        cut: false,
         items: [expect.objectContaining({ name: "milk, a dozen eggs", kind: "stepper", count: 1 })],
       });
       expect((await ana.getList(list.id)).items).toEqual(added.items);
@@ -145,9 +172,14 @@ export function testSmartLists(
       const first = await ana.smartAddItems(list.id, { note: "milk" });
       const second = await ana.smartAddItems(list.id, { note: "paint the fence" });
       expect([first, second]).toEqual([
-        { fallback: true, items: [expect.objectContaining({ name: "milk", stage: "todo" })] },
         {
           fallback: true,
+          cut: false,
+          items: [expect.objectContaining({ name: "milk", stage: "todo" })],
+        },
+        {
+          fallback: true,
+          cut: false,
           items: [expect.objectContaining({ name: "paint the fence", stage: "todo" })],
         },
       ]);

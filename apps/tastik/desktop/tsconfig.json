@@ -6,5 +6,6 @@
     "types": ["node"],
     "skipLibCheck": true
   },
-  "include": ["scripts", "src", "testing", "*.ts"]
+  "include": ["scripts", "src", "testing", "*.ts"],
+  "exclude": ["testing/sign-in.spec.ts"]
 }

@@ -19,7 +19,7 @@ export { Choice, MultiChoice } from "./choice.tsx";
 export { EmptyState } from "./empty-state.tsx";
 export { entryDecision, firstAnswerPending, LoadingWhile } from "./entry-decision.tsx";
 export { ErrorState } from "./error-state.tsx";
-export { KeepFirstScreenUnder, useGoBack } from "./first-screen-under.tsx";
+export { KeepFirstScreenUnder, useCloseWhenSubscribed, useGoBack } from "./first-screen-under.tsx";
 export { FormScreen } from "./form-screen.tsx";
 export { Icon, type IconName } from "./icon.tsx";
 export { IconButton } from "./icon-button.tsx";

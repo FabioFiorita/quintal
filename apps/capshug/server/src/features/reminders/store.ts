@@ -1,4 +1,19 @@
-import { and, asc, eq, exists, gt, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  exists,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
 import { user } from "@quintal/auth/server";
@@ -204,6 +219,66 @@ export function reminderStore(binding: D1Database): ReminderStore {
         ),
       );
       return new Set(claimed.flat().map(deliveryId));
+    },
+    async recordTickets(sent) {
+      const parametersPerDelivery = 5;
+      await runBatch(
+        db,
+        chunks(sent, Math.floor(boundParametersPerQuery / parametersPerDelivery)).map((part) =>
+          db
+            .update(deliveries)
+            .set({
+              ticket: sql`case ${sql.join(
+                part.map(
+                  ({ deviceId, key, ticket }) =>
+                    sql`when ${deliveries.deviceId} = ${deviceId} and ${deliveries.key} = ${key} then ${ticket}`,
+                ),
+                sql` `,
+              )} end`,
+            })
+            .where(
+              or(
+                ...part.map(({ deviceId, key }) =>
+                  and(eq(deliveries.deviceId, deviceId), eq(deliveries.key, key)),
+                ),
+              ),
+            ),
+        ),
+      );
+    },
+    async unreadReceipts(sentFrom, sentBefore, limit) {
+      const unread = await db
+        .select({ deviceId: deliveries.deviceId, key: deliveries.key, ticket: deliveries.ticket })
+        .from(deliveries)
+        .where(
+          and(
+            gte(deliveries.createdAt, sentFrom),
+            lte(deliveries.createdAt, sentBefore),
+            isNotNull(deliveries.ticket),
+          ),
+        )
+        .orderBy(asc(deliveries.createdAt))
+        .limit(limit);
+      return unread.flatMap(({ ticket, ...delivery }) =>
+        ticket === null ? [] : [{ ...delivery, ticket }],
+      );
+    },
+    async receiptsRead(read) {
+      await runBatch(
+        db,
+        chunks(read, Math.floor(boundParametersPerQuery / 2)).map((part) =>
+          db
+            .update(deliveries)
+            .set({ ticket: null })
+            .where(
+              or(
+                ...part.map(({ deviceId, key }) =>
+                  and(eq(deliveries.deviceId, deviceId), eq(deliveries.key, key)),
+                ),
+              ),
+            ),
+        ),
+      );
     },
     async disable(deviceIds, now) {
       await runBatch(
