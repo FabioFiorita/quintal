@@ -3,6 +3,7 @@ import { useAfterHiding } from "../ui/hooks/use-after-hiding.ts";
 
 type AccessibilityRole =
   | "button"
+  | "checkbox"
   | "link"
   | "header"
   | "alert"
@@ -26,6 +27,7 @@ const domRoles: Record<AccessibilityRole, string> = {
   alert: "alert",
   progressbar: "progressbar",
   switch: "switch",
+  checkbox: "checkbox",
   image: "img",
 };
 
