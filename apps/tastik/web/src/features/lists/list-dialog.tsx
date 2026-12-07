@@ -5,6 +5,7 @@ import {
   listColors,
   listIcons,
   listKinds,
+  listSettingsFor,
   newListDefaults,
   updateListSchema,
   type ListColor,
@@ -76,15 +77,31 @@ interface ListValues {
   readonly icon: ListIcon;
   readonly color: ListColor;
   readonly hideCheckboxes: boolean;
-  readonly showTotal: boolean;
+  readonly showTotal: boolean | null;
 }
 
-const newList = ({ name, kind, icon, color }: ListValues) =>
-  newListSchema.safeParse({ name, kind, icon, color });
+function newList({ name, kind, icon, color, hideCheckboxes, showTotal }: ListValues) {
+  const applies = listSettingsFor(kind);
+  return newListSchema.safeParse({
+    name,
+    kind,
+    icon,
+    color,
+    hideCheckboxes: applies.hideCheckboxes ? hideCheckboxes : undefined,
+    showTotal: applies.showTotal ? (showTotal ?? undefined) : undefined,
+  });
+}
 const describedList = ({ description }: ListValues) =>
   describedListSchema.safeParse({ description });
 const editedList = ({ name, kind, icon, color, hideCheckboxes, showTotal }: ListValues) =>
-  updateListSchema.safeParse({ name, kind, icon, color, hideCheckboxes, showTotal });
+  updateListSchema.safeParse({
+    name,
+    kind,
+    icon,
+    color,
+    hideCheckboxes,
+    showTotal: showTotal ?? undefined,
+  });
 
 function checkList(value: ListValues, list: ListDetail | undefined, aiFeatures: boolean) {
   if (list !== undefined) return editedList(value);
@@ -139,8 +156,8 @@ function ListForm({
     kind: list?.kind ?? "simple",
     icon: list?.icon ?? newListDefaults.icon,
     color: list?.color ?? newListDefaults.color,
-    hideCheckboxes: list?.hideCheckboxes ?? false,
-    showTotal: list?.showTotal ?? true,
+    hideCheckboxes: list?.hideCheckboxes ?? newListDefaults.hideCheckboxes,
+    showTotal: list?.showTotal ?? null,
   };
   const form = useForm({
     defaultValues,
@@ -170,6 +187,7 @@ function ListForm({
   });
   const way = useStore(form.store, (state) => state.values.way);
   const kind = useStore(form.store, (state) => state.values.kind);
+  const applies = listSettingsFor(kind);
   const describing = list === undefined && aiFeatures && way === "describe";
 
   const problem = describing
@@ -315,9 +333,9 @@ function ListForm({
                 )}
               </form.Field>
             </FieldSet>
-            {list === undefined ? null : (
+            {applies.hideCheckboxes || applies.showTotal ? (
               <div className="grid gap-4">
-                {kind === "kanban" ? null : (
+                {applies.hideCheckboxes ? (
                   <form.Field name="hideCheckboxes">
                     {(toggle) => (
                       <SwitchField
@@ -327,20 +345,20 @@ function ListForm({
                       />
                     )}
                   </form.Field>
-                )}
-                {kind === "calculator" || kind === "multi" ? (
+                ) : null}
+                {applies.showTotal ? (
                   <form.Field name="showTotal">
                     {(toggle) => (
                       <SwitchField
                         label={t("editList.showTotal")}
-                        checked={toggle.state.value}
+                        checked={toggle.state.value ?? applies.showsTotalWhenNew}
                         onCheckedChange={toggle.handleChange}
                       />
                     )}
                   </form.Field>
                 ) : null}
               </div>
-            )}
+            ) : null}
           </>
         )}
         {problem === undefined ? null : (

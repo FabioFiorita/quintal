@@ -194,6 +194,14 @@ export const newListDefaults = {
   hideCheckboxes: false,
 } as const satisfies { icon: ListIcon; color: ListColor; hideCheckboxes: boolean };
 
+export function listSettingsFor(kind: ListKind) {
+  return {
+    hideCheckboxes: kind !== "kanban",
+    showTotal: kind === "calculator" || kind === "multi",
+    showsTotalWhenNew: kind === "calculator",
+  };
+}
+
 export const listPreferencesSchema = z.object({
   showCompleted: z.boolean(),
   itemSort: z.object({ by: z.enum(itemSorts), ascending: z.boolean() }),
