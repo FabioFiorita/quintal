@@ -13,6 +13,7 @@ describe("where the phone app opens", () => {
       { subscription: undefined, medicineCount: undefined, reachedAccount: false },
     ]) {
       expect(entry({ signedIn: true, verified: false, ...facts })).toEqual({
+        signsIn: false,
         confirmsEmail: true,
         ready: false,
         lapsed: false,
@@ -34,6 +35,7 @@ describe("where the phone app opens", () => {
         reachedAccount: true,
       }),
     ).toEqual({
+      signsIn: true,
       confirmsEmail: false,
       ready: false,
       lapsed: false,
@@ -47,6 +49,7 @@ describe("where the phone app opens", () => {
   test("SUB-1: a brand-new account without a subscription picks the first run up only where this device left it at the account step, else opens the paywall", () => {
     const first = { signedIn: true, verified: true, subscription: lapsed, medicineCount: 0 };
     expect(entry({ ...first, reachedAccount: true })).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       lapsed: true,
@@ -68,6 +71,7 @@ describe("where the phone app opens", () => {
         reachedAccount: true,
       }),
     ).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       lapsed: true,
@@ -88,6 +92,7 @@ describe("where the phone app opens", () => {
         reachedAccount: true,
       }),
     ).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       lapsed: false,
@@ -108,6 +113,7 @@ describe("where the phone app opens", () => {
         reachedAccount: true,
       }),
     ).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       lapsed: false,

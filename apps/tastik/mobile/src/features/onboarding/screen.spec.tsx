@@ -1,16 +1,17 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { localPassword } from "@quintal/auth/client/local";
-import { tastikOnboarding, useSession, useSignOut } from "@tastik/client";
+import { tastikOnboarding, useSession, useSignIn, useSignOut } from "@tastik/client";
 import { Pressable, Text } from "react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
+import { EntryGate } from "../paywall/entry-gate.tsx";
 import { useSavedOnboarding } from "./device.ts";
 import { OnboardingScreen } from "./screen.tsx";
 
 const flow = "tastik_first_run";
 const answers = tastikOnboarding.steps.flatMap((step) =>
-  step.kind === "question" ? step.options : [],
+  step.kind === "question" && step.id !== "found_us" ? step.options : [],
 );
 
 const words = {
@@ -25,13 +26,16 @@ const words = {
     expenses: "Shared expenses",
     sharesWith: "Do you share your lists?",
     family: "With a partner or family",
+    foundUs: "How did you find Tastik?",
+    foundUsLead: "Tastik is made by one person, so this really helps.",
+    friend: "A friend or family member",
     settingUp: "Setting up your first list",
     lines: ["Picking the right kind of list", "Adding a few items to start"],
     reveal: "Here's how your list could look",
     starter: ["Calculator", "Dinner out", "Total", "186.5"],
     shareLine: "Share it with your partner or family, and you both see every change.",
     missing: "Pick one to go on.",
-    position: "Step 2 of 7",
+    position: "Step 2 of 8",
     start: "Get started",
     signIn: "Have an account or an invitation? Sign in",
     save: "Save your list",
@@ -53,13 +57,16 @@ const words = {
     expenses: "Despesas divididas",
     sharesWith: "Você divide suas listas?",
     family: "Com parceiro ou família",
+    foundUs: "Como você conheceu o Tastik?",
+    foundUsLead: "O Tastik é feito por uma pessoa só, então isso ajuda muito.",
+    friend: "Amigo ou família",
     settingUp: "Preparando sua primeira lista",
     lines: ["Escolhendo o tipo de lista certo", "Adicionando alguns itens para começar"],
     reveal: "Assim pode ficar sua lista",
     starter: ["Calculadora", "Jantar fora", "Total", "186,5"],
     shareLine: "Divida com seu parceiro ou sua família, e vocês veem cada mudança.",
     missing: "Escolha uma opção para continuar.",
-    position: "Etapa 2 de 7",
+    position: "Etapa 2 de 8",
     start: "Começar",
     signIn: "Já tem conta ou um convite? Entrar",
     save: "Salve sua lista",
@@ -75,12 +82,15 @@ const words = {
 function viewed(step: string, kind: string, position: number) {
   return {
     event: "onboarding_step_viewed",
-    properties: { flow, step, kind, position, step_count: 8 },
+    properties: { flow, step, kind, position, step_count: 9 },
   };
 }
 
-function answered(step: string) {
-  return { event: "onboarding_question_answered", properties: { flow, step } };
+function answered(step: string, answer?: string) {
+  return {
+    event: "onboarding_question_answered",
+    properties: { flow, step, ...(answer ? { answer } : {}) },
+  };
 }
 
 function CheckSession() {
@@ -91,6 +101,32 @@ function CheckSession() {
       accessibilityLabel="Check the session"
       onPress={() => void session.refetch()}
     />
+  );
+}
+
+function WelcomeOrElsewhere() {
+  const session = useSession();
+  const signIn = useSignIn();
+  return (
+    <EntryGate
+      signedIn={session.data != null}
+      verified={session.data?.account.emailVerified === true}
+    >
+      {({ welcomes, firstScreen }) =>
+        welcomes ? (
+          <>
+            <OnboardingScreen />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Sign in as you"
+              onPress={() => signIn.mutate({ email: "you@example.com", password: localPassword })}
+            />
+          </>
+        ) : (
+          <Text>{`Opened ${firstScreen}`}</Text>
+        )
+      }
+    </EntryGate>
   );
 }
 
@@ -125,7 +161,7 @@ describe("onboarding on the phone", () => {
   });
 
   test.each(["en", "pt-BR"] as const)(
-    "in %s, walks from the welcome to the account, creates it by email and hands over to the paywall signed in, never sending an answer or the email",
+    "in %s, walks from the welcome to the account, creates it by email and hands over to the paywall signed in, sending only how they found Tastik, never another answer or the email",
     async (locale) => {
       const w = words[locale];
       const { analytics, onboarding, client, purchases } = await show(
@@ -170,6 +206,11 @@ describe("onboarding on the phone", () => {
       await button(w.family).click();
       await button(w.continue).click();
 
+      await expect.element(heading()).toHaveTextContent(w.foundUs);
+      await expect.element(page.getByText(w.foundUsLead)).toBeVisible();
+      await button(w.friend).click();
+      await button(w.continue).click();
+
       await expect.element(heading()).toHaveTextContent(w.settingUp);
       await expect.element(button(w.continue)).not.toBeInTheDocument();
       await vi.advanceTimersByTimeAsync(2400);
@@ -188,7 +229,11 @@ describe("onboarding on the phone", () => {
       await expect.element(button(w.create)).toBeVisible();
       expect(await onboarding.saved()).toEqual({
         step: "save_list",
-        answers: { lists_most: ["expenses"], shares_with: ["partner_or_family"] },
+        answers: {
+          lists_most: ["expenses"],
+          shares_with: ["partner_or_family"],
+          found_us: ["friend_or_family"],
+        },
       });
       await page.getByRole("textbox", { name: w.email }).fill("ana@example.com");
       await page.getByLabelText(w.password).fill(localPassword);
@@ -211,7 +256,7 @@ describe("onboarding on the phone", () => {
       expect(purchases.read()).toEqual([]);
       const funnel = analytics.read();
       expect(funnel.filter((entry) => entry.event.startsWith("onboarding_"))).toEqual([
-        { event: "onboarding_started", properties: { flow, step_count: 8 } },
+        { event: "onboarding_started", properties: { flow, step_count: 9 } },
         viewed("promise", "promise", 1),
         viewed("demo", "demo", 2),
         viewed("lists_most", "question", 3),
@@ -221,18 +266,23 @@ describe("onboarding on the phone", () => {
         answered("lists_most"),
         viewed("shares_with", "question", 4),
         answered("shares_with"),
-        viewed("setting_up", "progress", 5),
-        viewed("starter_list", "reveal", 6),
-        viewed("save_list", "account", 7),
+        viewed("found_us", "question", 5),
+        answered("found_us", "friend_or_family"),
+        viewed("setting_up", "progress", 6),
+        viewed("starter_list", "reveal", 7),
+        viewed("save_list", "account", 8),
         {
           event: "onboarding_account_completed",
           properties: { flow, step: "save_list", method: "email" },
         },
-        viewed("paywall", "paywall", 8),
+        viewed("paywall", "paywall", 9),
         { event: "onboarding_completed", properties: { flow } },
       ]);
       const sent = JSON.stringify(funnel);
       expect(answers.filter((answer) => sent.includes(answer))).toEqual([]);
+      expect(funnel.filter((entry) => "answer" in entry.properties)).toEqual([
+        answered("found_us", "friend_or_family"),
+      ]);
       expect(sent).not.toContain("ana@example.com");
     },
   );
@@ -250,12 +300,12 @@ describe("onboarding on the phone", () => {
       subscribed: false,
       onboardingLeftAt: {
         step: "save_list",
-        answers: { lists_most: ["packing"], shares_with: ["just_me"] },
+        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
       },
     });
     await expect.element(heading()).toHaveTextContent("Save your list");
     await expect.element(button("Continue with Apple")).toBeVisible();
-    await expect.poll(() => analytics.read()).toEqual([viewed("save_list", "account", 7)]);
+    await expect.poll(() => analytics.read()).toEqual([viewed("save_list", "account", 8)]);
   });
 
   test("a device that reached the paywall, signed out, reopens on the account step, never the paywall", async () => {
@@ -264,7 +314,7 @@ describe("onboarding on the phone", () => {
       subscribed: false,
       onboardingLeftAt: {
         step: "paywall",
-        answers: { lists_most: ["packing"], shares_with: ["just_me"] },
+        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
       },
     });
     await expect.element(heading()).toHaveTextContent("Save your list");
@@ -278,7 +328,7 @@ describe("onboarding on the phone", () => {
       subscribed: false,
       onboardingLeftAt: {
         step: "save_list",
-        answers: { lists_most: ["packing"], shares_with: ["just_me"] },
+        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
       },
     });
     await button("Continue with Apple").click();
@@ -293,7 +343,7 @@ describe("onboarding on the phone", () => {
     const { client, onboarding } = await show(<SignOutWatch />, {
       onboardingLeftAt: {
         step: "paywall",
-        answers: { lists_most: ["packing"], shares_with: ["just_me"] },
+        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
       },
     });
     await expect.element(page.getByText("Saved: paywall")).toBeVisible();
@@ -301,5 +351,40 @@ describe("onboarding on the phone", () => {
     await expect.element(page.getByText("Saved: nothing")).toBeVisible();
     expect(await client.session()).toBeNull();
     expect(await onboarding.saved()).toBeNull();
+  });
+
+  test("#400: a subscribed account signing in at the account step opens its lists, and the first run never completes", async () => {
+    const { analytics } = await show(<WelcomeOrElsewhere />, {
+      signedOut: true,
+      onboardingLeftAt: {
+        step: "save_list",
+        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
+      },
+    });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await button("Sign in as you").click();
+    await expect.element(page.getByText("Opened /")).toBeVisible();
+    const events = analytics.read().map((entry) => entry.event);
+    expect(events).not.toContain("onboarding_account_completed");
+    expect(events).not.toContain("onboarding_completed");
+    expect(routerNavigations()).toEqual([]);
+  });
+
+  test("#400: an account with nothing yet, signing in at the account step, waits for the check, then completes once and opens the paywall", async () => {
+    const { analytics } = await show(<WelcomeOrElsewhere />, {
+      signedOut: true,
+      subscribed: false,
+      onboardingLeftAt: {
+        step: "save_list",
+        answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
+      },
+    });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await button("Sign in as you").click();
+    await expect.poll(() => routerNavigations()).toEqual(["/subscribe"]);
+    const events = analytics.read().map((entry) => entry.event);
+    expect(events.filter((event) => event === "onboarding_account_completed")).toHaveLength(1);
+    expect(events).not.toContain("onboarding_started");
+    expect(page.getByText("Opened /").query()).toBeNull();
   });
 });

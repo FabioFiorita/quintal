@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { defineOnboarding } from "./index.ts";
+import { defineOnboarding, foundUsQuestion } from "./index.ts";
 import {
   back,
   begin,
@@ -113,6 +113,30 @@ describe("moving through an onboarding", () => {
     const done = finish(flow, at(5));
     expect(done.events).toEqual([{ event: "onboarding_completed", properties: { flow: "plan" } }]);
     expect(finish(flow, done.journey).events).toEqual([]);
+  });
+});
+
+describe("answers in the funnel", () => {
+  const found = defineOnboarding({
+    id: "found",
+    steps: [
+      { kind: "promise", id: "promise" },
+      { kind: "question", id: "goal", choice: "one", options: ["a", "b"] },
+      foundUsQuestion,
+      { kind: "account", id: "save" },
+      { kind: "paywall", id: "paywall" },
+    ],
+  });
+
+  test("reports how people found the product as its code, and no other answer", () => {
+    expect(next(found, at(1, { goal: ["a"] }), 10).events[0]).toEqual({
+      event: "onboarding_question_answered",
+      properties: { flow: "found", step: "goal" },
+    });
+    expect(next(found, at(2, { goal: ["a"], found_us: ["tiktok"] }), 20).events[0]).toEqual({
+      event: "onboarding_question_answered",
+      properties: { flow: "found", step: "found_us", answer: "tiktok" },
+    });
   });
 });
 

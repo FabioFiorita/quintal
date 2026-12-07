@@ -85,7 +85,7 @@ describe("ONB-3: after subscribing", () => {
       subscribed: false,
       onboardingLeftAt: {
         step: "paywall",
-        answers: { medicines: ["one_or_two"], trouble: ["forgetting"] },
+        answers: { medicines: ["one_or_two"], trouble: ["forgetting"], found_us: ["google"] },
       },
     });
     await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();

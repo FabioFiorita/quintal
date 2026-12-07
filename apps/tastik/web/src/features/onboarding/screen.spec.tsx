@@ -7,7 +7,7 @@ import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
 const flow = "tastik_first_run";
 const answers = tastikOnboarding.steps.flatMap((step) =>
-  step.kind === "question" ? step.options : [],
+  step.kind === "question" && step.id !== "found_us" ? step.options : [],
 );
 
 const words = {
@@ -24,6 +24,9 @@ const words = {
     sharesWith: "Do you share your lists?",
     team: "With a small team",
     justMe: "Just me",
+    foundUs: "How did you find Tastik?",
+    foundUsLead: "Tastik is made by one person, so this really helps.",
+    instagram: "Instagram",
     settingUp: "Setting up your first list",
     lines: ["Picking the right kind of list", "Adding a few items to start"],
     reveal: "Here's how your list could look",
@@ -31,7 +34,7 @@ const words = {
     team_line: "Share it with your team, and everyone sees every change.",
     just_me_line: "Just for you, on all your devices.",
     missing: "Pick one to go on.",
-    position: "Step 2 of 7",
+    position: "Step 2 of 8",
     start: "Get started",
     signIn: "Sign in",
     save: "Save your list",
@@ -58,6 +61,9 @@ const words = {
     sharesWith: "Você divide suas listas?",
     team: "Com uma equipe pequena",
     justMe: "Só eu",
+    foundUs: "Como você conheceu o Tastik?",
+    foundUsLead: "O Tastik é feito por uma pessoa só, então isso ajuda muito.",
+    instagram: "Instagram",
     settingUp: "Preparando sua primeira lista",
     lines: ["Escolhendo o tipo de lista certo", "Adicionando alguns itens para começar"],
     reveal: "Assim pode ficar sua lista",
@@ -65,7 +71,7 @@ const words = {
     team_line: "Divida com sua equipe, e todo mundo vê cada mudança.",
     just_me_line: "Só para você, em todos os seus aparelhos.",
     missing: "Escolha uma opção para continuar.",
-    position: "Etapa 2 de 7",
+    position: "Etapa 2 de 8",
     start: "Começar",
     signIn: "Entrar",
     save: "Salve sua lista",
@@ -84,17 +90,20 @@ const words = {
 function viewed(step: string, kind: string, position: number) {
   return {
     event: "onboarding_step_viewed",
-    properties: { flow, step, kind, position, step_count: 8 },
+    properties: { flow, step, kind, position, step_count: 9 },
   };
 }
 
-function answered(step: string) {
-  return { event: "onboarding_question_answered", properties: { flow, step } };
+function answered(step: string, answer?: string) {
+  return {
+    event: "onboarding_question_answered",
+    properties: { flow, step, ...(answer ? { answer } : {}) },
+  };
 }
 
 const atAccount = {
   step: "save_list",
-  answers: { lists_most: ["packing"], shares_with: ["just_me"] },
+  answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
 } as const;
 
 describe.each([1280, 320])("onboarding at %i pixels", (width) => {
@@ -120,6 +129,8 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     await button(w.continue).click();
     await radio(w.team).click();
     await button(w.continue).click();
+    await radio(w.instagram).click();
+    await button(w.continue).click();
     await vi.advanceTimersByTimeAsync(2400);
     await button(w.continue).click();
     await button(w.continue).click();
@@ -127,7 +138,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
   }
 
   test.each(["en", "pt-BR"] as const)(
-    "in %s, someone new walks from the welcome to the account, confirms the email, then buys signed in, and the funnel never sees an answer or the email",
+    "in %s, someone new walks from the welcome to the account, confirms the email, then buys signed in, and the funnel sees only how they found Tastik, never another answer or the email",
     async (locale) => {
       const w = words[locale];
       const client = open("/", { signedOut: true, subscribed: false, locale });
@@ -159,6 +170,11 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
 
       await expect.element(heading()).toHaveTextContent(w.sharesWith);
       await radio(w.team).click();
+      await button(w.continue).click();
+
+      await expect.element(heading()).toHaveTextContent(w.foundUs);
+      await expect.element(page.getByText(w.foundUsLead)).toBeVisible();
+      await radio(w.instagram).click();
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.settingUp);
@@ -195,26 +211,31 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       expect(await state.onboarding.saved()).toBeNull();
 
       expect(onboardingEvents()).toEqual([
-        { event: "onboarding_started", properties: { flow, step_count: 8 } },
+        { event: "onboarding_started", properties: { flow, step_count: 9 } },
         viewed("promise", "promise", 1),
         viewed("demo", "demo", 2),
         viewed("lists_most", "question", 3),
         answered("lists_most"),
         viewed("shares_with", "question", 4),
         answered("shares_with"),
-        viewed("setting_up", "progress", 5),
-        viewed("starter_list", "reveal", 6),
-        viewed("save_list", "account", 7),
-        viewed("save_list", "account", 7),
+        viewed("found_us", "question", 5),
+        answered("found_us", "instagram"),
+        viewed("setting_up", "progress", 6),
+        viewed("starter_list", "reveal", 7),
+        viewed("save_list", "account", 8),
+        viewed("save_list", "account", 8),
         {
           event: "onboarding_account_completed",
           properties: { flow, step: "save_list", method: "email" },
         },
-        viewed("paywall", "paywall", 8),
+        viewed("paywall", "paywall", 9),
         { event: "onboarding_completed", properties: { flow } },
       ]);
       const sent = JSON.stringify(state.analytics.read());
       expect(answers.filter((answer) => sent.includes(answer))).toEqual([]);
+      expect(state.analytics.read().filter((entry) => "answer" in entry.properties)).toEqual([
+        answered("found_us", "instagram"),
+      ]);
       expect(sent).not.toContain("ana@example.com");
 
       await page
@@ -265,12 +286,12 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     });
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     expect(onboardingEvents()).toEqual([
-      viewed("save_list", "account", 7),
+      viewed("save_list", "account", 8),
       {
         event: "onboarding_account_completed",
         properties: { flow, step: "save_list", method: "google" },
       },
-      viewed("paywall", "paywall", 8),
+      viewed("paywall", "paywall", 9),
       { event: "onboarding_completed", properties: { flow } },
     ]);
   });

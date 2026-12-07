@@ -37,6 +37,19 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
           small_team: t("onboarding.sharesWith.smallTeam"),
         },
       },
+      found_us: {
+        title: t("onboarding.foundUs.title"),
+        lead: t("onboarding.foundUs.lead"),
+        options: {
+          app_store: t("onboarding.foundUs.appStore"),
+          friend_or_family: t("onboarding.foundUs.friendOrFamily"),
+          instagram: t("onboarding.foundUs.instagram"),
+          tiktok: t("onboarding.foundUs.tiktok"),
+          youtube: t("onboarding.foundUs.youtube"),
+          google: t("onboarding.foundUs.google"),
+          somewhere_else: t("onboarding.foundUs.somewhereElse"),
+        },
+      },
       setting_up: {
         title: t("onboarding.settingUp.title"),
         lines: [t("onboarding.settingUp.kind"), t("onboarding.settingUp.items")],

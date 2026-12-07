@@ -34,6 +34,7 @@ describe("where the phone app opens", () => {
       },
     ]) {
       expect(entry({ signedIn: true, verified: false, ...facts })).toEqual({
+        signsIn: false,
         confirmsEmail: true,
         ready: false,
         reads: false,
@@ -54,6 +55,7 @@ describe("where the phone app opens", () => {
         reachedAccount: false,
       }),
     ).toEqual({
+      signsIn: true,
       confirmsEmail: false,
       ready: false,
       reads: false,
@@ -71,6 +73,7 @@ describe("where the phone app opens", () => {
       invitations: [],
     };
     expect(entry({ ...first, reachedAccount: true })).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: false,
@@ -78,6 +81,7 @@ describe("where the phone app opens", () => {
       firstScreen: "/welcome",
     });
     expect(entry({ ...first, reachedAccount: false })).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: false,
@@ -97,6 +101,7 @@ describe("where the phone app opens", () => {
         reachedAccount: true,
       }),
     ).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: true,
@@ -116,6 +121,7 @@ describe("where the phone app opens", () => {
         reachedAccount: true,
       }),
     ).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: true,
@@ -148,6 +154,7 @@ describe("where the phone app opens", () => {
         reachedAccount: true,
       }),
     ).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: true,
@@ -167,6 +174,7 @@ describe("where the phone app opens", () => {
         reachedAccount: true,
       }),
     ).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: true,
@@ -186,6 +194,7 @@ describe("where the phone app opens", () => {
         reachedAccount: false,
       }),
     ).toEqual({
+      signsIn: false,
       confirmsEmail: false,
       ready: true,
       reads: true,
