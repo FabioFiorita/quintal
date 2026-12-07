@@ -16,7 +16,7 @@ import { importStore } from "./src/features/imports/store.ts";
 import { reminderStore } from "./src/features/reminders/store.ts";
 import { createLocalCatalog } from "./src/integrations/catalog/local.pure.ts";
 import { createLocalPush } from "./src/integrations/push/local.ts";
-import { runScheduledJobs } from "./src/jobs.ts";
+import { runScheduledJobs, type JobDependencies } from "./src/jobs.ts";
 import type { MedicinesDependencies } from "./src/features/medicines/routes/shared.ts";
 import { medicineStore } from "./src/features/medicines/store.ts";
 
@@ -213,7 +213,11 @@ export async function createTestApp(
           }>();
         return results.map((row) => ({ ...row, times: JSON.parse(row.times) as unknown }));
       },
-      async runJob(at = dependencies.now(), binding: D1Database = db) {
+      async runJob(
+        at = dependencies.now(),
+        binding: D1Database = db,
+        instead: Partial<Pick<JobDependencies, "push" | "reporting">> = {},
+      ) {
         await runScheduledJobs(
           {
             db: binding,
@@ -221,6 +225,7 @@ export async function createTestApp(
             revenueCat: store.revenueCat,
             sendEmail: async (email) => void trialEmails.push(email),
             reporting: errors.reporting,
+            ...instead,
           },
           at,
         );

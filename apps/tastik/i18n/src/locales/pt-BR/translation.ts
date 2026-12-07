@@ -516,6 +516,8 @@ export default {
   "list.addHint": "Enter adiciona o item. Shift+Enter abre com mais detalhes.",
   "smartAdd.hint": "A adição inteligente transforma o que você digitar em itens",
   "smartAdd.placeholder": "Descreva os itens…",
+  "smartAdd.tooLong":
+    "A adição inteligente aceita até {{number}} caracteres por vez. Encurte o texto ou adicione em partes.",
   "list.addShortcut": "Adicionar (Enter)",
   "account.devices": "Aparelhos conectados",
   "account.everything": "Sua conta e suas listas",
@@ -898,6 +900,8 @@ export default {
   "import.leftBehindOne": "1 lista, item ou etiqueta passou dos limites do Tastik e não veio.",
   "import.leftBehind":
     "{{number}} listas, itens ou etiquetas passaram dos limites do Tastik e não vieram.",
+  "import.olderLater":
+    "Listas mais antigas, que ainda não foram transferidas, chegam numa próxima atualização.",
   "import.sharedNote":
     "Listas que outras pessoas compartilharam com você ficam com elas. Peça para compartilharem de novo.",
   "import.lists": "Listas",

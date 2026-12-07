@@ -16,7 +16,3 @@ export function oldStores(
   if (savedFlag(settings, flags.moved)) return "current";
   return savedFlag(settings, flags.offered) || olderStoreOnDevice ? "current-and-older" : "current";
 }
-
-export function canImportNow(stores: OldStores) {
-  return stores === "current";
-}

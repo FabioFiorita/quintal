@@ -1,3 +1,4 @@
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
@@ -18,6 +19,18 @@ describe("a list on the phone", () => {
     await expect
       .element(page.getByRole("button", { name: "Pack the books: Doing. Move to Done" }))
       .toBeVisible();
+  });
+
+  test("an item's checkbox is its own control beside the row, so VoiceOver can tick it", async () => {
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      lists: [{ name: "Groceries", kind: "simple", items: [{ name: "Lemons" }] }],
+    });
+    const checkbox = page.getByRole("checkbox", { name: "Lemons" });
+    await expect.element(checkbox).not.toBeChecked();
+    expect(checkbox.element().parentElement?.closest("button")).toBeNull();
+    await checkbox.click();
+    await expect.element(checkbox).toBeChecked();
+    expect(routerNavigations()).toEqual([]);
   });
 
   test("a list filtered to one tag doesn't repeat the tag as a heading", async () => {

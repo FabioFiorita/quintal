@@ -878,9 +878,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ONB-4 Ask for notifications when they're needed
 
-- Does: Asked when the first scheduled medicine is saved, not during onboarding.
+- Does: Asked when the first scheduled medicine is saved, or on Continue after an import brings in one, not during onboarding.
 - Surfaces: ios
-- Check: phone: save the first scheduled medicine → the system prompt.
+- Check: phone: save the first scheduled medicine → the system prompt; on a phone that never answered it, import the old app's scheduled medicines from Account and press Continue → the system prompt.
 
 ### ONB-5 Ask for critical alerts and alarms when they're chosen
 
@@ -910,13 +910,13 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### IMP-1 The update leaves the old data alone
 
-- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People whose 4.x medicines are still on the device, never moved by 5.x, wait for the App Group import.
+- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People whose 4.x medicines are still on the device, never moved by 5.x, bring their 5.x medicines in now and are told the older ones come later; with no 5.x medicines yet, they wait. The 4.x medicines need the App Group import with its own import and receipt, since the account's one import holds the 5.x medicines.
 - Surfaces: ios
 - Check: iOS simulator: install a build of the old app, add a medicine, install Capshug over it → the old database file is still in the app's folder.
 
 ### IMP-2 Import 5.x data from the phone
 
-- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. Data that lived only in iCloud isn't imported.
+- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. A weekly plan keeps its start's weekday, named in the schedule. Data that lived only in iCloud isn't imported.
 - Surfaces: ios, server
 - Check: iOS simulator: the IMP-1 install → Import → the server has the seeded medicine and its doses.
 

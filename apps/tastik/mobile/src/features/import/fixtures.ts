@@ -177,3 +177,8 @@ export const tastik3EmptyStore: OldAppFixture = {
   ...tastik3StillOnDevice,
   files: { ...tastik3StillOnDevice.files, [oldTastik3Store]: {} },
 };
+
+export const skippedMoveNothingYet: OldAppFixture = {
+  ...oldTastikPhones.skippedMove,
+  files: { [oldTastikDatabase]: {} },
+};

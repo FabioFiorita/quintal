@@ -1,5 +1,5 @@
 import {
-  canImportNow,
+  foundOldData,
   oldStores,
   type FoundOldData,
   type OldMoveFlags,
@@ -92,7 +92,10 @@ export async function findOldCapshug(
     oldCapshugFlags,
     Object.values(files[oldCapshug4Store] ?? {}).some((rows) => rows.length > 0),
   );
-  if (!canImportNow(stores)) return { kind: "waiting", stores, summary };
-  if (summary.medicines === 0 && report.leftBehind === 0) return { kind: "none" };
-  return { kind: "ready", payload, summary, report };
+  return foundOldData(stores, {
+    payload,
+    summary,
+    report,
+    empty: summary.medicines === 0 && report.leftBehind === 0,
+  });
 }

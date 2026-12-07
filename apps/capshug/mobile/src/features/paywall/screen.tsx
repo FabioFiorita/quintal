@@ -1,8 +1,13 @@
-import { purchasesUserId, useRefreshSubscription, useSession } from "@capshug/client";
+import {
+  purchasesUserId,
+  useRefreshSubscription,
+  useSession,
+  useSubscription,
+} from "@capshug/client";
 import { StorePaywall, type PaywallText, type PlanChoice } from "@quintal/subscriptions/mobile";
 import { Stack, useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { ErrorState, Loading, useLanguage } from "../../ui/index.ts";
+import { ErrorState, Loading, useCloseWhenSubscribed, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../account/problems.ts";
 import { AccountButton } from "../account/tab-header.tsx";
 import { useNoteFirstPlanBought } from "./entry-gate.tsx";
@@ -18,6 +23,11 @@ export function AccountHeader() {
   const router = useRouter();
   if (router.canGoBack()) return null;
   return <Stack.Screen options={{ headerLeft: () => <AccountButton /> }} />;
+}
+
+export function SubscribeScreen() {
+  useCloseWhenSubscribed(useSubscription().data?.active === true, "account");
+  return <PaywallScreen />;
 }
 
 export function PaywallScreen({

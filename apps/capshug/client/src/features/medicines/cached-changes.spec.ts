@@ -142,7 +142,7 @@ test("a take refused for a lapsed subscription or a conflict puts Today and the 
   await settled(queryClient);
   expect({ medicines: medicines(), day: day() }).toEqual({
     ...before,
-    day: { ...before.day, remindersStopOn: "2027-01-03" },
+    day: { ...before.day, remindersStopOn: "2027-01-03", remindersStopReason: "plan_ended" },
   });
 
   client.subscribe();

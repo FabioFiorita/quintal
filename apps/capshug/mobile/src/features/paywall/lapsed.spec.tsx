@@ -71,6 +71,65 @@ describe("when the subscription ends", () => {
     expect(await stock(client)).toBe(10);
   });
 
+  test.each([
+    {
+      locale: "en",
+      noPlan: "You don't have a plan yet",
+      noPlanBody: "Reminders keep coming until January 3. Subscribe to keep them after that.",
+      ended: "Your subscription ended",
+      subscribe: "Subscribe",
+    },
+    {
+      locale: "pt-BR",
+      noPlan: "Você ainda não tem um plano",
+      noPlanBody: "Os lembretes continuam até 3 de janeiro. Assine para mantê-los depois disso.",
+      ended: "Sua assinatura terminou",
+      subscribe: "Assinar",
+    },
+  ] as const)(
+    "SUB-12: an account that never had a plan reads that it has none yet, never that one ended ($locale)",
+    async ({ locale, noPlan, noPlanBody, ended, subscribe }) => {
+      await show(<TodayRoute />, {
+        locale,
+        timeZone: () => timeZone,
+        before: async (client) => {
+          await addLosartana(client);
+          client.lapse({ hadPlan: false });
+        },
+      });
+      await expect.element(page.getByText(noPlan)).toBeVisible();
+      await expect.element(page.getByText(noPlanBody)).toBeVisible();
+      await expect.element(page.getByText(ended)).not.toBeInTheDocument();
+      await page.getByRole("button", { name: subscribe, exact: true }).click();
+      expect(routerNavigations()).toEqual(["/subscribe"]);
+    },
+  );
+
+  test.each([
+    {
+      locale: "en",
+      ended: "Your subscription ended",
+      endedBody:
+        "Reminders stop on January 3. Subscribe again to mark doses as taken or change your medicines.",
+      noPlan: "You don't have a plan yet",
+    },
+    {
+      locale: "pt-BR",
+      ended: "Sua assinatura terminou",
+      endedBody:
+        "Os lembretes param em 3 de janeiro. Assine de novo para marcar doses como tomadas ou mudar seus remédios.",
+      noPlan: "Você ainda não tem um plano",
+    },
+  ] as const)(
+    "SUB-12: an account whose plan ended keeps saying it ended ($locale)",
+    async ({ locale, ended, endedBody, noPlan }) => {
+      await show(<TodayRoute />, { locale, timeZone: () => timeZone, before: lapsedWithLosartana });
+      await expect.element(page.getByText(ended)).toBeVisible();
+      await expect.element(page.getByText(endedBody)).toBeVisible();
+      await expect.element(page.getByText(noPlan)).not.toBeInTheDocument();
+    },
+  );
+
   test("SUB-12: Medicines keeps reading, and adding, editing, pausing or deleting opens the paywall", async () => {
     await show(<MedicinesRoute />, { before: lapsedWithLosartana, locale: "pt-BR" });
     await expect.element(page.getByText("Losartana")).toBeVisible();

@@ -124,6 +124,23 @@ describe("quick add on the phone", () => {
     await expect.element(field("Add an item")).toHaveValue("");
   });
 
+  test("Smart Add says when a note is over its 1,000 characters, keeps it, and adds nothing", async () => {
+    const { client } = await show(list, { lists: [groceries] });
+    const long = "milk, eggs, ".repeat(84);
+    await button("Smart Add").click();
+    await field("Add an item").fill(long);
+    await button("Add").click();
+    await expect
+      .element(
+        page.getByText(
+          "Smart Add takes up to 1,000 characters at a time. Shorten the text or add it in parts.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(field("Add an item")).toHaveValue(long);
+    expect(await itemNames(client)).toEqual(["Bread"]);
+  });
+
   test("Smart Add names the day the monthly limit resets and keeps the note", async () => {
     await show(list, {
       lists: [groceries],

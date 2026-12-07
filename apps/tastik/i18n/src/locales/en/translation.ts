@@ -505,6 +505,8 @@ export default {
   "list.addHint": "Enter adds the item. Shift+Enter opens it with more details.",
   "smartAdd.hint": "Smart Add turns what you type into items",
   "smartAdd.placeholder": "Describe your items…",
+  "smartAdd.tooLong":
+    "Smart Add takes up to {{number}} characters at a time. Shorten the text or add it in parts.",
   "list.addShortcut": "Add (Enter)",
   "account.devices": "Signed-in devices",
   "account.everything": "Your account and lists",
@@ -882,6 +884,7 @@ export default {
   "import.leftBehindOne": "1 list, item or tag went past Tastik's limits and wasn't brought in.",
   "import.leftBehind":
     "{{number}} lists, items or tags went past Tastik's limits and weren't brought in.",
+  "import.olderLater": "Older lists that haven't been moved yet come in with a coming update.",
   "import.sharedNote":
     "Lists other people shared with you stay with them. Ask them to share again.",
   "import.lists": "Lists",

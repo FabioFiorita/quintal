@@ -50,14 +50,17 @@ describe("keyboard on the phone", () => {
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", String(header));
   });
 
-  test("on the iPhone a form's scroll view makes room for the keyboard itself, also inside a sheet", async () => {
+  test("on the iPhone a form's scroll view is the screen itself, so the header finds it, and makes room for the keyboard", async () => {
     setPlatform("ios", "26.1");
     render(
       <FormScreen>
         <Text>Name</Text>
       </FormScreen>,
     );
-    await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "false");
+    await expect
+      .element(page.getByTestId("scroll-view"))
+      .toHaveAttribute("data-keyboard-insets", "true");
+    expect(avoiding().query()).toBeNull();
   });
 
   test("on Android a form keeps padding itself above the keyboard", async () => {
