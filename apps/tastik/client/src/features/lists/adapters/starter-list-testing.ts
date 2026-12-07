@@ -90,7 +90,12 @@ export function testStarterList(
       const computer = await setup.anotherDevice();
       const [fromPhone, fromComputer] = await Promise.all([
         phone.createStarterList(groceries(phone)),
-        computer.createStarterList({ ...groceries(computer), name: "Packing", kind: "simple" }),
+        computer.createStarterList({
+          ...groceries(computer),
+          name: "Packing",
+          kind: "simple",
+          items: [{ name: "Passport" }],
+        }),
       ]);
       expect(fromComputer.id).toBe(fromPhone.id);
       expect(await phone.listLists()).toHaveLength(1);
