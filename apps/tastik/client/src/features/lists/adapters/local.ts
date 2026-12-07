@@ -9,6 +9,8 @@ import {
   createListSchema,
   describedListAnswerSchema,
   describeListSchema,
+  createStarterListSchema,
+  type CreateStarterList,
   itemFromDraft,
   noteAsItem,
   smartAddAnswerSchema,
@@ -189,6 +191,7 @@ export interface LocalTastikWorld {
   readonly files: Map<string, Blob>;
   readonly watchers: Set<ListWatcher>;
   readonly subscribed: Map<string, () => boolean>;
+  readonly starterLists: Map<string, string>;
   readonly newAccountId: () => string;
 }
 
@@ -201,6 +204,7 @@ export function createLocalTastikWorld(): LocalTastikWorld {
     files: new Map(),
     watchers: new Set(),
     subscribed: new Map(),
+    starterLists: new Map(),
     newAccountId: () => `local-${(accounts += 1)}`,
   };
 }
@@ -527,12 +531,17 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     return findItem(list, itemId);
   }
 
+  function kindIn(listKind: List["kind"], requested: Item["kind"] | undefined, fields: UpdateItem) {
+    const kind = requested ?? (listKind === "multi" ? "simple" : listKind);
+    if (listKind !== "multi" && kind !== listKind) fail(400, "item_kind_not_allowed");
+    if (fieldsOutsideKind(kind, fields).length > 0) fail(400, "invalid_input");
+    return kind;
+  }
+
   function createItem(me: Person, listId: string, input: CreateItem): Item {
     const list = findList(me, listId);
     const { id, kind: requested, name, ...fields } = parse(createItemSchema, input);
-    const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
-    if (list.kind !== "multi" && kind !== list.kind) fail(400, "item_kind_not_allowed");
-    if (fieldsOutsideKind(kind, fields).length > 0) fail(400, "invalid_input");
+    const kind = kindIn(list.kind, requested, fields);
     requireTag(list, fields.tagId);
     const replayed = replayedAdd(list, id);
     if (replayed) return checked(itemSchema, replayed);
@@ -633,6 +642,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
         if (!kept.has(fileKey)) world.files.delete(fileKey);
       }
       world.people.delete(me.id);
+      world.starterLists.delete(me.id);
       preferencesByAccount.delete(me.id);
       v4Imports.delete(me.id);
       assistantsByAccount.delete(me.id);
@@ -646,6 +656,9 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     subscribe: subscription.subscribe,
     lapse: subscription.lapse,
+    forgetStarterList() {
+      world.starterLists.delete(signedIn().id);
+    },
     holdNext(operation: Operation) {
       let resolve = () => {};
       const promise = new Promise<void>((done) => {
@@ -1118,6 +1131,29 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       replaceList(next);
       return checked(listDetailSchema, detail(me, next));
     },
+    async createStarterList(input: CreateStarterList) {
+      const me = await beginSubscribed("createStarterList");
+      const { id, items, ...settings } = parse(createStarterListSchema, input);
+      const made = world.starterLists.get(me.id);
+      if (made !== undefined) {
+        const first = world.lists.find((list) => list.id === made && list.owner === me.id);
+        return first
+          ? checked(listDetailSchema, detail(me, first))
+          : fail(409, "starter_list_made");
+      }
+      if (items.length > itemsPerList) fail(409, "item_limit_reached");
+      const fitted = items.map(({ kind: requested, name, ...fields }) => ({
+        name,
+        ...fields,
+        kind: kindIn(settings.kind, requested, fields),
+      }));
+      if (world.lists.some((list) => list.id === id)) fail(409, "id_taken");
+      createList(me, { id, ...settings });
+      world.starterLists.set(me.id, id);
+      const { next } = withNewItems(me, findList(me, id), fitted);
+      replaceList(next);
+      return checked(listDetailSchema, detail(me, next));
+    },
     async receivedInvitations(signal?: AbortSignal) {
       stopIfAborted(signal);
       const me = await begin("receivedInvitations");
@@ -1289,6 +1325,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     openLink: (link: string) => Promise<void>;
     subscribe(): void;
     lapse(): void;
+    forgetStarterList(): void;
     registerAssistant(input: { clientName: string | null; redirectUri: string }): string;
   };
 }

@@ -29,8 +29,9 @@ describe("onboarding on the phone", () => {
     vi.useRealTimers();
   });
 
-  async function waitForProgress() {
-    await expect.element(heading()).toHaveTextContent("Making your list");
+  async function waitForProgress(goal: string) {
+    await expect.element(heading()).toHaveTextContent(`Making your ${goal} list`);
+    await expect.element(page.getByText(`Tally for ${goal}`)).toBeVisible();
     await expect.element(button("Continue")).not.toBeInTheDocument();
     await vi.advanceTimersByTimeAsync(1000);
     await expect.element(page.getByText("Picking the first items")).toBeVisible();
@@ -73,12 +74,13 @@ describe("onboarding on the phone", () => {
     await expect.element(button("Friends")).toHaveAttribute("aria-checked", "false");
     await button("Continue").click();
 
-    await waitForProgress();
+    await waitForProgress("packing");
     await button("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("Your first list is ready");
     await expect.element(page.getByText("packing for partner and family")).toBeVisible();
-    await button("Continue").click();
+    await expect.element(button("Continue")).not.toBeInTheDocument();
+    await button("Keep this list").click();
 
     await expect.element(heading()).toHaveTextContent("Save your list");
     await expect.element(page.getByText("Account for packing")).toBeVisible();
@@ -86,7 +88,7 @@ describe("onboarding on the phone", () => {
     await expect.element(button("Continue")).not.toBeInTheDocument();
     await link("Back").click();
     await expect.element(heading()).toHaveTextContent("Your first list is ready");
-    await button("Continue").click();
+    await button("Keep this list").click();
     await button("Continue with Apple").click();
     expect(device.saved).toEqual({
       step: "save_list",

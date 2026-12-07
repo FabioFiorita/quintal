@@ -13,6 +13,12 @@ import type { Locale } from "@tastik/i18n";
 import { createLocalTastikClient } from "@tastik/client/local";
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import { randomUUID } from "expo-crypto";
+import type { ImportOnDevice, ImportStorage } from "@quintal/import/client";
+import type { OldAppData } from "@quintal/import/device";
+import { createDevelopmentOldAppData } from "@quintal/import/device/local";
+import { createImportDevTools } from "@quintal/import/mobile/dev-tools";
+import { useSession } from "@tastik/client";
+import { oldTastikPhones } from "./features/import/fixtures.ts";
 import { tastikDevTools } from "./development-tools.ts";
 import { createLocalHaptics } from "./integrations/haptics/local.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
@@ -34,9 +40,47 @@ export function developmentDevTools(onboarding: OnboardingOnDevice) {
   return tastikDevTools(() => localClient, onboarding);
 }
 
+const oldTastikPhoneLabels = {
+  everyday: "Tastik 4 lists",
+  untidy: "Untidy Tastik 4 lists",
+  skippedMove: "Skipped the move to Tastik 4",
+  none: "No old app",
+} as const;
+
+export function developmentOldAppData(
+  phone: OldAppData,
+  importDevice: ImportOnDevice,
+  storage: ImportStorage,
+) {
+  const development = createDevelopmentOldAppData({
+    phone,
+    fixtures: oldTastikPhones,
+    storage,
+    key: "tastik.development.old-app",
+  });
+  return {
+    oldAppData: development.data,
+    importDevTools: createImportDevTools({
+      oldAppData: development,
+      labels: oldTastikPhoneLabels,
+      failNextImport: () =>
+        localClient?.failNext("importV4Data", new TypeError("Network request failed")),
+      device: importDevice,
+      useAccountId: () => useSession().data?.account.id,
+    }),
+  };
+}
+
 export function developmentIntegrations(): Omit<
   Integrations,
-  "purchases" | "files" | "onboarding" | "aiChoice" | "reviewPrompt" | "nativeSignIn"
+  | "purchases"
+  | "files"
+  | "onboarding"
+  | "aiChoice"
+  | "reviewPrompt"
+  | "nativeSignIn"
+  | "oldAppData"
+  | "importDevice"
 > {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`TASTIK_ANALYTICS ${JSON.stringify(entry)}`),

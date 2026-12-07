@@ -3,6 +3,7 @@ import { cors } from "hono/cors";
 import { appleAppIds, type ApiError } from "@capshug/contracts";
 import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import { healthRoute } from "@quintal/api/server";
+import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import {
   appleAppSiteAssociationRoute,
@@ -87,7 +88,7 @@ export function createApp() {
       }
       throw error;
     })
-    .route("/", healthRoute)
+    .route("/", healthRoute(appVersion.version))
     .route("/", authRoute)
     .route("/", getSubscriptionRoute)
     .route("/", getSubscriptionManagementRoute)
