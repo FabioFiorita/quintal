@@ -5,26 +5,17 @@ import {
   tastikOnboarding,
   useTastikClient,
 } from "@tastik/client";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { createContext, use, type ReactNode } from "react";
-import { Loading, useLanguage, useLastDecision } from "../../ui/index.ts";
+import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import { entryDecision, firstAnswerPending, useLanguage } from "../../ui/index.ts";
 import { reachedAccount } from "@quintal/onboarding/contracts";
 import { useSavedOnboarding } from "../onboarding/device.ts";
 import { entry } from "./entry.ts";
 
 type Entry = ReturnType<typeof entry>;
 
-const DecidedEntry = createContext<Entry | undefined>(undefined);
-
-export function useEntry() {
-  const decided = use(DecidedEntry);
-  if (!decided) throw new Error("useEntry reads the decision of an EntryGate above it.");
-  return decided;
-}
-
-function firstAnswerPending({ isPending, fetchStatus, isFetched }: UseQueryResult) {
-  return isPending && fetchStatus === "fetching" && !isFetched;
-}
+const { KeepEntry, useEntry } = entryDecision<Entry>();
+export { useEntry };
 
 export function EntryGate({
   signedIn,
@@ -51,18 +42,19 @@ export function EntryGate({
     (unsubscribed
       ? firstAnswerPending(lists) || firstAnswerPending(invitations)
       : firstAnswerPending(subscription));
-  const opens = useLastDecision(
-    checking
-      ? undefined
-      : entry({
-          signedIn,
-          verified,
-          subscription: subscription.data,
-          lists: lists.data,
-          invitations: invitations.data,
-          reachedAccount: reachedAccount(tastikOnboarding, saved ?? null),
-        }),
+  const decided = checking
+    ? undefined
+    : entry({
+        signedIn,
+        verified,
+        subscription: subscription.data,
+        lists: lists.data,
+        invitations: invitations.data,
+        reachedAccount: reachedAccount(tastikOnboarding, saved ?? null),
+      });
+  return (
+    <KeepEntry decided={decided} label={t("app.title")}>
+      {children}
+    </KeepEntry>
   );
-  if (!opens) return <Loading label={t("app.title")} />;
-  return <DecidedEntry value={opens}>{children(opens)}</DecidedEntry>;
 }

@@ -6,7 +6,6 @@ declare module "uniwind" {
   }
 }
 
-export { useLastDecision } from "../ui/hooks/use-last-decision.ts";
 export { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
 export { useReportOnce } from "../ui/hooks/use-report-once.ts";
 export { useSavedChanges } from "../ui/hooks/use-saved-changes.ts";
@@ -16,6 +15,7 @@ export { AppRoot } from "./app-root.tsx";
 export { Button } from "./button.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";
 export { EmptyState } from "./empty-state.tsx";
+export { entryDecision, firstAnswerPending, LoadingWhile } from "./entry-decision.tsx";
 export { ErrorState } from "./error-state.tsx";
 export { FormScreen } from "./form-screen.tsx";
 export { Icon, type IconName } from "./icon.tsx";

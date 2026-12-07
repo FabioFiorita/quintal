@@ -2,7 +2,7 @@ import { useRefreshSubscription, useSession } from "@capshug/client";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/mobile";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Loading, useLanguage } from "../../ui/index.ts";
+import { Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
 import { AccountHeader, PaywallScreen } from "../paywall/screen.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
@@ -16,10 +16,14 @@ function SavePlan({ choose }: AccountProps<FirstRunFlow>) {
   const { t } = useLanguage();
   const session = useSession();
   const { ready } = useEntry();
-  if (session.data?.account.emailVerified === true && !ready) {
-    return <Loading label={t("app.title")} />;
-  }
-  return <CreateAccountForm onStart={choose} />;
+  return (
+    <LoadingWhile
+      waiting={session.data?.account.emailVerified === true && !ready}
+      label={t("app.title")}
+    >
+      <CreateAccountForm onStart={choose} />
+    </LoadingWhile>
+  );
 }
 
 function OnboardingPaywall({ complete }: PaywallProps<FirstRunFlow>) {

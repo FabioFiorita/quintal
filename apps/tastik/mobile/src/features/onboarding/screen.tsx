@@ -7,7 +7,7 @@ import {
 } from "@tastik/client";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Loading, useLanguage, useReportOnce } from "../../ui/index.ts";
+import { Loading, LoadingWhile, useLanguage, useReportOnce } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { OnboardingDemo } from "./demo.tsx";
@@ -23,10 +23,14 @@ function SaveList({ choose }: AccountProps<TastikOnboarding>) {
   const { t } = useLanguage();
   const session = useSession();
   const { ready } = useEntry();
-  if (session.data?.account.emailVerified === true && !ready) {
-    return <Loading label={t("app.title")} />;
-  }
-  return <CreateAccountForm onStart={choose} />;
+  return (
+    <LoadingWhile
+      waiting={session.data?.account.emailVerified === true && !ready}
+      label={t("app.title")}
+    >
+      <CreateAccountForm onStart={choose} />
+    </LoadingWhile>
+  );
 }
 
 export function OnboardingScreen() {

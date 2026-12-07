@@ -17,7 +17,7 @@ import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useAccountScreenProduct } from "../account/product.ts";
-import { Loading, useLanguage } from "../../ui/index.ts";
+import { LoadingWhile, useLanguage } from "../../ui/index.ts";
 
 function SignInFields() {
   const { analytics, nativeSignIn } = useIntegrations();
@@ -91,7 +91,11 @@ function TwoStepCodeFields() {
 function UntilSignedIn({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
   const session = useSession();
-  return session.data == null ? children : <Loading label={t("app.title")} />;
+  return (
+    <LoadingWhile waiting={session.data != null} label={t("app.title")}>
+      {children}
+    </LoadingWhile>
+  );
 }
 
 export function SignInScreen() {
