@@ -54,7 +54,7 @@ export function features() {
               undo: t("today.undo"),
               takeAnyway: t("today.takeAnyway"),
               useNext: t("today.useNext"),
-              offline: t("today.offline"),
+              willSync: t("today.willSync"),
               subscriptionEnded: t("paywall.ended"),
               remindersOff: t("reminders.off"),
               openSettings: t("reminders.openSettings"),

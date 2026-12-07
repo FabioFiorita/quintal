@@ -1,5 +1,10 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { CapshugApiError, useCapshugClient, useCreateMedicine } from "@capshug/client";
+import {
+  CapshugApiError,
+  useCapshugClient,
+  useCreateMedicine,
+  useTakeAsNeeded,
+} from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
 import { focusManager, onlineManager } from "@tanstack/react-query";
@@ -55,6 +60,16 @@ function add(
     stock: 10,
     schedules: [daily(client, times)],
     ...medicine,
+  });
+}
+
+function asNeeded(client: LocalCapshugClient, name: string) {
+  return client.createMedicine({
+    id: client.newId(),
+    name,
+    form: "pill",
+    stock: 10,
+    schedules: [{ id: client.newId(), kind: "as_needed", startsOn: today }],
   });
 }
 
@@ -115,6 +130,24 @@ function AddLosartana() {
       }
     >
       Add Losartana
+    </button>
+  );
+}
+
+function TakeTwoNow({ medicineId }: { medicineId: () => string }) {
+  const client = useCapshugClient();
+  const take = useTakeAsNeeded();
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        take.mutate({
+          medicineId: medicineId(),
+          dose: { id: client.newId(), amount: 2, takenAt: at(8, 10).toISOString() },
+        })
+      }
+    >
+      Take 2 now
     </button>
   );
 }
@@ -567,18 +600,142 @@ describe("Capshug's Today screen", () => {
     expect(routerNavigations().at(-1)).toBe("/medicines/add");
   });
 
-  test("a day with only as-needed medicines has nothing to take", async () => {
+  test("SCH-11: a day with only as-needed medicines has nothing scheduled, and each one offers Take", async () => {
+    let dipironaId = "";
     await show(<TodayRoute />, {
       timeZone: () => timeZone,
-      before: (client) =>
-        client.createMedicine({
-          id: client.newId(),
-          name: "Dipirona",
-          form: "pill",
-          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: today }],
-        }),
+      before: async (client) => {
+        dipironaId = (await asNeeded(client, "Dipirona")).id;
+        const paused = await asNeeded(client, "Buscopan");
+        await client.pauseMedicine(paused.id, { until: null });
+      },
     });
     await expect.element(page.getByText("Nothing to take today")).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "When needed" })).toBeVisible();
+    await expect.element(page.getByText("Buscopan")).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Take Dipirona" }).click();
+    expect(routerNavigations().at(-1)).toBe(`/medicines/${dipironaId}/take`);
+  });
+
+  test("SCH-11: a medicine taken when needed shows under Done with how many, and still offers Take", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["20:00"]);
+        const dipirona = await asNeeded(client, "Dipirona");
+        vi.setSystemTime(at(10));
+        await client.takeAsNeeded(dipirona.id, { id: client.newId(), amount: 2 });
+      },
+    });
+    await expect.element(page.getByText("1 dose left today")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: `Dipirona, Taken at ${clock(10)} · 2 at once` }))
+      .toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Take Dipirona" })).toBeVisible();
+  });
+
+  test("SUB-12: after the subscription ends, Take on a medicine taken when needed opens the paywall", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await asNeeded(client, "Dipirona");
+        client.lapse();
+      },
+    });
+    forgetRouterNavigations();
+    await page.getByRole("button", { name: "Take Dipirona" }).click();
+    expect(routerNavigations()).toEqual(["/subscribe"]);
+  });
+
+  test("TOD-9: Snooze asks how long, and Today says when the reminder comes again", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        await add(client, "Metformina", ["08:00"]);
+        vi.setSystemTime(at(8, 10));
+      },
+    });
+    await page.getByRole("button", { name: "Snooze" }).click();
+    const asked = page.getByRole("alertdialog", { name: "Snooze for how long?" });
+    await expect.element(asked.getByRole("button", { name: "5 minutes" })).toBeVisible();
+    await asked.getByRole("button", { name: "15 minutes" }).click();
+    await expect.element(page.getByText(`Reminder again at ${clock(8, 25)}`)).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
+    await expect
+      .poll(async () => (await client.day(today)).groups.flatMap(({ doses }) => doses))
+      .toMatchObject([
+        { snoozedUntil: expect.stringMatching(at(8, 25).toISOString().slice(0, 16)) },
+        { snoozedUntil: expect.stringMatching(at(8, 25).toISOString().slice(0, 16)) },
+      ]);
+  });
+
+  test("TOD-9: Cancel leaves the dose as it was, and a later dose has no Snooze", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00", "20:00"]);
+        vi.setSystemTime(at(8, 10));
+      },
+    });
+    await expect.element(page.getByRole("button", { name: "Snooze" })).toBeVisible();
+    expect(page.getByRole("button", { name: "Snooze" }).elements()).toHaveLength(1);
+    await page.getByRole("button", { name: "Snooze" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Snooze for how long?" })
+      .getByRole("button", { name: "Cancel" })
+      .click();
+    await expect.element(page.getByText(/Reminder again/)).not.toBeInTheDocument();
+    expect((await client.day(today)).groups.flatMap(({ doses }) => doses)).toMatchObject([
+      { snoozedUntil: null },
+      { snoozedUntil: null },
+    ]);
+  });
+
+  test("PLT-14: offline, Snooze shows the new time at once and is sent when back online", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        vi.setSystemTime(at(8, 10));
+      },
+    });
+    await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
+    onlineManager.setOnline(false);
+    await page.getByRole("button", { name: "Snooze" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Snooze for how long?" })
+      .getByRole("button", { name: "5 minutes" })
+      .click();
+    await expect
+      .element(page.getByText(`Reminder again at ${clock(8, 15)} · Will sync`))
+      .toBeVisible();
+    expect((await client.day(today)).groups[0]?.doses[0]?.snoozedUntil).toBeNull();
+
+    vi.setSystemTime(at(8, 12));
+    onlineManager.setOnline(true);
+    await expect
+      .poll(async () => (await client.day(today)).groups[0]?.doses[0]?.snoozedUntil?.slice(0, 16))
+      .toBe(at(8, 15).toISOString().slice(0, 16));
+    await expect
+      .element(page.getByText(`Reminder again at ${clock(8, 15)}`, { exact: true }))
+      .toBeVisible();
+  });
+
+  test("SUB-12: after the subscription ends, Snooze opens the paywall without changing the dose", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        vi.setSystemTime(at(8, 10));
+        client.lapse();
+      },
+    });
+    forgetRouterNavigations();
+    await page.getByRole("button", { name: "Snooze" }).click();
+    expect(routerNavigations()).toEqual(["/subscribe"]);
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+    expect((await client.day(today)).groups[0]?.doses[0]?.snoozedUntil).toBeNull();
   });
 
   test("offline, Take is saved for later, and Undo says it needs a connection", async () => {
@@ -591,13 +748,12 @@ describe("Capshug's Today screen", () => {
     });
     await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
     onlineManager.setOnline(false);
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(
-        "You're offline. Doses you take are saved and sent when you're back online.",
-      );
     await page.getByRole("button", { name: "Take Losartana" }).click();
-    await expect.element(page.getByText(`Taken at ${clock(8, 10)}`)).toBeVisible();
+    await expect
+      .element(
+        page.getByRole("button", { name: `Losartana, Taken at ${clock(8, 10)} · Will sync` }),
+      )
+      .toBeVisible();
     expect((await client.day(today)).left).toBe(1);
     await page.getByRole("button", { name: "Undo" }).click();
     await expect
@@ -610,6 +766,83 @@ describe("Capshug's Today screen", () => {
       .toMatchObject([
         { status: "taken", takenAt: expect.stringMatching(at(8, 10).toISOString().slice(0, 16)) },
       ]);
+    await expect
+      .element(page.getByRole("button", { name: `Losartana, Taken at ${clock(8, 10)}` }))
+      .toBeVisible();
+  });
+
+  test("PLT-14: a dose skipped, snoozed or taken when needed offline says Will sync until the server has it", async () => {
+    let dipirona = "";
+    const { client } = await show(
+      <>
+        <TodayRoute />
+        <TakeTwoNow medicineId={() => dipirona} />
+      </>,
+      {
+        timeZone: () => timeZone,
+        before: async (client) => {
+          await add(client, "Losartana", ["08:00"]);
+          await add(client, "Metformina", ["08:00"]);
+          dipirona = (await asNeeded(client, "Dipirona")).id;
+          vi.setSystemTime(at(8, 10));
+        },
+      },
+    );
+    await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
+    onlineManager.setOnline(false);
+    await page.getByRole("button", { name: "Skip Metformina" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Skip Metformina?" })
+      .getByRole("button", { name: "Skip" })
+      .click();
+    await expect
+      .element(page.getByRole("button", { name: "Metformina, Skipped · Will sync" }))
+      .toBeVisible();
+    await page.getByRole("button", { name: "Snooze" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Snooze for how long?" })
+      .getByRole("button", { name: "5 minutes" })
+      .click();
+    await expect
+      .element(page.getByText(`Reminder again at ${clock(8, 15)} · Will sync`))
+      .toBeVisible();
+    await page.getByRole("button", { name: "Take 2 now" }).click();
+    await expect
+      .element(
+        page.getByRole("button", {
+          name: `Dipirona, Taken at ${clock(8, 10)} · 2 at once · Will sync`,
+        }),
+      )
+      .toBeVisible();
+
+    onlineManager.setOnline(true);
+    await expect.poll(async () => (await client.day(today)).done).toHaveLength(2);
+    await expect.element(page.getByText(/Will sync/)).not.toBeInTheDocument();
+    await expect
+      .element(page.getByText(`Reminder again at ${clock(8, 15)}`, { exact: true }))
+      .toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Metformina, Skipped" })).toBeVisible();
+  });
+
+  test("PLT-14: a dose taken online shows no Will sync, even while the one before it is still sending", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        await add(client, "Metformina", ["08:00"]);
+        vi.setSystemTime(at(8, 10));
+      },
+    });
+    const release = client.holdNext("takeDoses");
+    await page.getByRole("button", { name: "Take Losartana" }).click();
+    await page.getByRole("button", { name: "Take Metformina" }).click();
+    await expect
+      .element(page.getByRole("button", { name: `Metformina, Taken at ${clock(8, 10)}` }))
+      .toBeVisible();
+    await expect.element(page.getByText(/Will sync/)).not.toBeInTheDocument();
+    release();
+    await expect.poll(async () => (await client.day(today)).done).toHaveLength(2);
+    await expect.element(page.getByText(/Will sync/)).not.toBeInTheDocument();
   });
 
   test("offline before Today was ever loaded, it says so", async () => {
@@ -749,7 +982,6 @@ describe("Capshug's Today screen", () => {
       .element(page.getByRole("button", { name: `${clock(8)} · 1 medicine` }))
       .toBeVisible();
     onlineManager.setOnline(false);
-    await expect.element(page.getByText("You're offline.", { exact: false })).toBeVisible();
     await vi.advanceTimersByTimeAsync(4_000);
     await expect.element(page.getByRole("heading", { name: "Due now" })).toBeVisible();
     await expect.element(page.getByText(clock(8), { exact: true })).toBeVisible();
@@ -825,7 +1057,7 @@ describe("Capshug's Today screen", () => {
     expect((await client.day(today)).done).toMatchObject([{ status: "taken", timing: "early" }]);
   });
 
-  test("in Portuguese, Took all, all done, offline and Undo read in plain words", async () => {
+  test("in Portuguese, Took all, all done and Undo offline read in plain words", async () => {
     await show(<TodayRoute />, {
       locale: "pt-BR",
       timeZone: () => timeZone,
@@ -840,17 +1072,37 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText("Tudo certo por hoje")).toBeVisible();
     await expect.element(page.getByRole("heading", { name: "Feitas" })).toBeVisible();
     onlineManager.setOnline(false);
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(
-        "Você está offline. As doses que você marcar ficam salvas e são enviadas quando voltar a ficar online.",
-      );
     await page.getByRole("button", { name: "Desfazer" }).click();
     await expect
       .element(page.getByRole("alertdialog"))
       .toHaveAccessibleName(
         "Essa mudança precisa de conexão. Tente de novo quando estiver online.",
       );
+  });
+
+  test("in Portuguese, Snooze, Will sync and the medicines taken when needed read in plain words, on a 24-hour phone", async () => {
+    setUses24hourClock(true);
+    await show(<TodayRoute />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        await asNeeded(client, "Dipirona");
+        vi.setSystemTime(at(8, 10));
+      },
+    });
+    await expect.element(page.getByRole("heading", { name: "Quando precisar" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Tomar Dipirona" })).toBeVisible();
+    await page.getByRole("button", { name: "Adiar" }).click();
+    const asked = page.getByRole("alertdialog", { name: "Adiar por quanto tempo?" });
+    await expect.element(asked.getByRole("button", { name: "5 minutos" })).toBeVisible();
+    await asked.getByRole("button", { name: "15 minutos" }).click();
+    await expect.element(page.getByText("Novo lembrete às 08:25")).toBeVisible();
+    onlineManager.setOnline(false);
+    await page.getByRole("button", { name: "Tomar Losartana" }).click();
+    await expect
+      .element(page.getByRole("button", { name: "Losartana, Tomado às 08:10 · Vai sincronizar" }))
+      .toBeVisible();
   });
 
   test("in Portuguese, an empty day and a failed load say so", async () => {
