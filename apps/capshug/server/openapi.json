@@ -323,7 +323,7 @@
                       },
                       "createdVia": {
                         "type": "string",
-                        "enum": ["manual", "photo", "text"]
+                        "enum": ["manual", "photo", "text", "voice"]
                       },
                       "version": {
                         "type": "integer",
@@ -797,7 +797,7 @@
                   },
                   "createdVia": {
                     "type": "string",
-                    "enum": ["manual", "photo", "text"]
+                    "enum": ["manual", "photo", "text", "voice"]
                   },
                   "schedules": {
                     "type": "array",
@@ -1155,7 +1155,7 @@
                     },
                     "createdVia": {
                       "type": "string",
-                      "enum": ["manual", "photo", "text"]
+                      "enum": ["manual", "photo", "text", "voice"]
                     },
                     "version": {
                       "type": "integer",
@@ -3486,7 +3486,7 @@
                     },
                     "createdVia": {
                       "type": "string",
-                      "enum": ["manual", "photo", "text"]
+                      "enum": ["manual", "photo", "text", "voice"]
                     },
                     "version": {
                       "type": "integer",
@@ -4755,7 +4755,7 @@
                     },
                     "createdVia": {
                       "type": "string",
-                      "enum": ["manual", "photo", "text"]
+                      "enum": ["manual", "photo", "text", "voice"]
                     },
                     "version": {
                       "type": "integer",
@@ -5622,7 +5622,7 @@
                     },
                     "createdVia": {
                       "type": "string",
-                      "enum": ["manual", "photo", "text"]
+                      "enum": ["manual", "photo", "text", "voice"]
                     },
                     "version": {
                       "type": "integer",
@@ -6489,7 +6489,7 @@
                     },
                     "createdVia": {
                       "type": "string",
-                      "enum": ["manual", "photo", "text"]
+                      "enum": ["manual", "photo", "text", "voice"]
                     },
                     "version": {
                       "type": "integer",
@@ -7295,7 +7295,7 @@
                     },
                     "createdVia": {
                       "type": "string",
-                      "enum": ["manual", "photo", "text"]
+                      "enum": ["manual", "photo", "text", "voice"]
                     },
                     "version": {
                       "type": "integer",
@@ -8124,7 +8124,7 @@
                     },
                     "createdVia": {
                       "type": "string",
-                      "enum": ["manual", "photo", "text"]
+                      "enum": ["manual", "photo", "text", "voice"]
                     },
                     "version": {
                       "type": "integer",
@@ -9002,7 +9002,7 @@
                     },
                     "createdVia": {
                       "type": "string",
-                      "enum": ["manual", "photo", "text"]
+                      "enum": ["manual", "photo", "text", "voice"]
                     },
                     "version": {
                       "type": "integer",
@@ -9902,7 +9902,7 @@
                     },
                     "createdVia": {
                       "type": "string",
-                      "enum": ["manual", "photo", "text"]
+                      "enum": ["manual", "photo", "text", "voice"]
                     },
                     "version": {
                       "type": "integer",
@@ -10706,7 +10706,7 @@
                     },
                     "createdVia": {
                       "type": "string",
-                      "enum": ["manual", "photo", "text"]
+                      "enum": ["manual", "photo", "text", "voice"]
                     },
                     "version": {
                       "type": "integer",
@@ -12017,7 +12017,7 @@
                           },
                           "createdVia": {
                             "type": "string",
-                            "enum": ["manual", "photo", "text"]
+                            "enum": ["manual", "photo", "text", "voice"]
                           },
                           "version": {
                             "type": "integer",
@@ -13003,7 +13003,7 @@
                           },
                           "createdVia": {
                             "type": "string",
-                            "enum": ["manual", "photo", "text"]
+                            "enum": ["manual", "photo", "text", "voice"]
                           },
                           "version": {
                             "type": "integer",
@@ -14002,7 +14002,7 @@
                           },
                           "createdVia": {
                             "type": "string",
-                            "enum": ["manual", "photo", "text"]
+                            "enum": ["manual", "photo", "text", "voice"]
                           },
                           "version": {
                             "type": "integer",
@@ -14988,7 +14988,7 @@
                           },
                           "createdVia": {
                             "type": "string",
-                            "enum": ["manual", "photo", "text"]
+                            "enum": ["manual", "photo", "text", "voice"]
                           },
                           "version": {
                             "type": "integer",
@@ -15980,7 +15980,7 @@
                           },
                           "createdVia": {
                             "type": "string",
-                            "enum": ["manual", "photo", "text"]
+                            "enum": ["manual", "photo", "text", "voice"]
                           },
                           "version": {
                             "type": "integer",
@@ -17266,7 +17266,7 @@
                           },
                           "createdVia": {
                             "type": "string",
-                            "enum": ["manual", "photo", "text"]
+                            "enum": ["manual", "photo", "text", "voice"]
                           },
                           "version": {
                             "type": "integer",
@@ -18252,7 +18252,7 @@
                           },
                           "createdVia": {
                             "type": "string",
-                            "enum": ["manual", "photo", "text"]
+                            "enum": ["manual", "photo", "text", "voice"]
                           },
                           "version": {
                             "type": "integer",

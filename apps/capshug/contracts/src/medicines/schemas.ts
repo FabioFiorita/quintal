@@ -58,7 +58,7 @@ export const medicineColors = [
 ] as const;
 export const medicineStatuses = ["active", "paused", "archived"] as const;
 export const alertKinds = ["notification", "critical", "alarm"] as const;
-export const createdVia = ["manual", "photo", "text"] as const;
+export const createdVia = ["manual", "photo", "text", "voice"] as const;
 export const scheduleKinds = ["times", "interval", "after_last", "as_needed"] as const;
 export const repeatUnits = ["day", "week", "month", "year"] as const;
 export const stockMovementKinds = ["refill", "dose", "adjust"] as const;

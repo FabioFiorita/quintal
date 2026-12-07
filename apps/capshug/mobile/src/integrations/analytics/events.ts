@@ -1,4 +1,4 @@
-import { reportPeriods } from "@capshug/contracts";
+import { createdVia, reportPeriods } from "@capshug/contracts";
 import { locales } from "@capshug/i18n/locales";
 import { onboardingEventSchemas, type OnboardingEvent } from "@quintal/onboarding/contracts";
 import { z } from "zod";
@@ -42,6 +42,7 @@ export const eventSchemas = {
   purchases_restored: z.object({}),
   subscription_checked: z.object({ active: z.boolean() }),
   dose_taken: z.object({ timing: z.enum(doseTakenTimings) }),
+  medicine_added: z.object({ created_via: z.enum(createdVia) }),
   ...onboardingEventSchemas,
 };
 
@@ -61,6 +62,7 @@ export interface Analytics {
   purchasesRestored(): void;
   subscriptionChecked(properties: Events["subscription_checked"]): void;
   doseTaken(properties: Events["dose_taken"]): void;
+  medicineAdded(properties: Events["medicine_added"]): void;
   onboarding(event: OnboardingEvent): void;
 }
 
@@ -78,6 +80,7 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
     purchasesRestored: () => emit("purchases_restored", {}),
     subscriptionChecked: (properties) => emit("subscription_checked", properties),
     doseTaken: (properties) => emit("dose_taken", properties),
+    medicineAdded: (properties) => emit("medicine_added", properties),
     onboarding: ({ event, properties }) => emit(event, properties as never),
   };
 }
