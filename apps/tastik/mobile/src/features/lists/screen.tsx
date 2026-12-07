@@ -6,6 +6,7 @@ import {
   useIsOffline,
   useLists,
   usePreferences,
+  useRefreshLists,
 } from "@tastik/client";
 import { newAccountPreferences, type AccountPreferences, type List } from "@tastik/contracts";
 import { Stack, useRouter } from "expo-router";
@@ -146,12 +147,14 @@ function ListsInView({
   const router = useRouter();
   const { shown, lists: visible } = listsInView(lists, view);
   const anyShared = lists.some((list) => list.shared);
+  const refresh = useRefreshLists();
 
   return (
     <ListScreen
       entries={sortedLists(visible, sort)}
       keyOf={(list) => list.id}
       render={(list) => <ListCard list={list} />}
+      onRefresh={refresh}
       header={
         <View className="gap-3">
           {header}

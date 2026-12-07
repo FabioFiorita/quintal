@@ -6,6 +6,25 @@ import { ListDetailScreen } from "./screen.tsx";
 describe("a list on the phone", () => {
   const { show } = useTestScreen();
 
+  test("SHR-11: pulling down an open list shows items added elsewhere", async () => {
+    const ids = { list: "" };
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }] }],
+        before: async (local) => {
+          ids.list = (await local.listLists())[0]?.id ?? "";
+        },
+      },
+    );
+    await expect.element(page.getByText("Dishes")).toBeVisible();
+    await client.createItem(ids.list, { id: crypto.randomUUID(), name: "Lawn" });
+    const control = page.getByTestId("refresh-control");
+    await expect.element(control).toBeInTheDocument();
+    (control.element() as unknown as { pull: () => void }).pull();
+    await expect.element(page.getByText("Lawn")).toBeVisible();
+  });
+
   test("a kanban item in a multi list shows its stage and moves to the next one", async () => {
     await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
       lists: [

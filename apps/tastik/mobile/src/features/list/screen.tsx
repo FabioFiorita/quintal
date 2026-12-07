@@ -14,6 +14,7 @@ import {
   useSession,
   useUpdatePreferences,
   visibleItems,
+  useRefreshLists,
 } from "@tastik/client";
 import { Stack, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
@@ -53,6 +54,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   const preferences = usePreferences();
   const updatePreferences = useUpdatePreferences();
   const moveItem = useMoveItem();
+  const refresh = useRefreshLists();
   const [viewing, setViewing] = useState(false);
   const [filterId, setFilterId] = useState(tagId);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -185,6 +187,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
         entries={[items]}
         keyOf={() => "board"}
         render={(shown) => (empty ? <>{empty}</> : <Board items={shown} />)}
+        onRefresh={refresh}
         header={header}
         footer={footer}
       />
@@ -221,6 +224,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
             addedBy={addedByName(detail, item, me)}
           />
         )}
+        onRefresh={refresh}
         header={header}
         footer={footer}
         empty={empty}
@@ -230,6 +234,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
   return (
     <ListScreen
       entries={sections}
+      onRefresh={refresh}
       keyOf={(section) => section.tag?.id ?? "untagged"}
       render={(section) => (
         <View className="gap-2">
