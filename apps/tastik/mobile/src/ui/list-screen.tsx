@@ -1,12 +1,7 @@
-import { useState, type ReactElement, type ReactNode } from "react";
+import { useMemo, type ReactElement, type ReactNode } from "react";
 import { Icon, KeyboardScreen, Text, usePullToRefresh } from "@quintal/ui/mobile";
 import { FlatList, Pressable, View } from "react-native";
-import {
-  NestedReorderableList,
-  ScrollViewContainer,
-  useReorderableDrag,
-} from "react-native-reorderable-list";
-import { scheduleOnRN } from "react-native-worklets";
+import ReorderableList, { useReorderableDrag } from "react-native-reorderable-list";
 
 const dragDelay = 150;
 
@@ -55,6 +50,33 @@ export interface ReorderGroup<Entry> {
   entries: readonly Entry[];
 }
 
+type ReorderRow<Entry> =
+  | { kind: "heading"; key: string; title: string; first: boolean }
+  | { kind: "entry"; entry: Entry; group: ReorderGroup<Entry>; start: number; index: number };
+
+function reorderRows<Entry>(groups: readonly ReorderGroup<Entry>[]) {
+  const rows: ReorderRow<Entry>[] = [];
+  const bounds: (readonly [number, number])[] = [];
+  for (const group of groups) {
+    if (group.title !== undefined) {
+      bounds.push([rows.length, rows.length]);
+      rows.push({
+        kind: "heading",
+        key: `heading:${group.key}`,
+        title: group.title,
+        first: rows.length === 0,
+      });
+    }
+    const start = rows.length;
+    const last = start + group.entries.length - 1;
+    group.entries.forEach((entry, index) => {
+      bounds.push([start, last]);
+      rows.push({ kind: "entry", entry, group, start, index });
+    });
+  }
+  return { rows, bounds };
+}
+
 export function ReorderScreen<Entry>({
   groups,
   keyOf,
@@ -74,49 +96,39 @@ export function ReorderScreen<Entry>({
   footer?: ReactNode;
   empty?: ReactNode;
 }) {
-  const [dragging, setDragging] = useState<string>();
+  const { rows, bounds } = useMemo(() => reorderRows(groups), [groups]);
   const refreshControl = usePullToRefresh(onRefresh);
   return (
     <KeyboardScreen>
-      <ScrollViewContainer
+      <ReorderableList
+        data={rows}
+        dragBounds={bounds}
+        keyExtractor={(row) => (row.kind === "heading" ? row.key : keyOf(row.entry))}
+        onReorder={({ from, to }) => {
+          const row = rows[from];
+          if (row?.kind === "entry") onReorder(row.group, from - row.start, to - row.start);
+        }}
+        panActivateAfterLongPress={dragDelay + 20}
+        renderItem={({ item: row }) =>
+          row.kind === "heading" ? (
+            <View className={row.first ? "pb-2" : "pt-4 pb-2"}>
+              <Text variant="label">{row.title}</Text>
+            </View>
+          ) : (
+            <ReorderCell first={row.index === 0} last={row.index === row.group.entries.length - 1}>
+              {render(row.entry, row.group)}
+            </ReorderCell>
+          )
+        }
+        ListHeaderComponent={listHeader(header)}
+        ListEmptyComponent={empty ? <View>{empty}</View> : undefined}
         contentContainerClassName="px-4 pt-3 pb-6"
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         refreshControl={refreshControl}
         className="flex-1"
-      >
-        {listHeader(header)}
-        {groups.length === 0 ? empty : null}
-        <View className="gap-4">
-          {groups.map((group) => (
-            <View key={group.key} className={dragging === group.key ? "z-10 gap-2" : "gap-2"}>
-              {group.title ? <Text variant="label">{group.title}</Text> : null}
-              <NestedReorderableList
-                data={[...group.entries]}
-                keyExtractor={keyOf}
-                onReorder={({ from, to }) => onReorder(group, from, to)}
-                onDragStart={() => {
-                  "worklet";
-                  scheduleOnRN(setDragging, group.key);
-                }}
-                onDragEnd={() => {
-                  "worklet";
-                  scheduleOnRN(setDragging, undefined);
-                }}
-                className="overflow-visible"
-                renderItem={({ item, index }) => (
-                  <ReorderCell first={index === 0} last={index === group.entries.length - 1}>
-                    {render(item, group)}
-                  </ReorderCell>
-                )}
-                scrollable={false}
-                scrollEnabled={false}
-              />
-            </View>
-          ))}
-        </View>
-      </ScrollViewContainer>
+      />
       <ListFooter footer={footer} />
     </KeyboardScreen>
   );

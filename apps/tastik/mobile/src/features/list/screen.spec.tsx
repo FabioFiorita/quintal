@@ -96,13 +96,56 @@ describe("a list on the phone", () => {
     for (const name of ["Dishes", "Laundry", "Lawn", "Windows"])
       await expect.element(page.getByRole("button", { name: `Move ${name}` })).toBeVisible();
 
-    const [, untagged] = page.getByTestId("reorderable").elements();
-    (untagged as unknown as { reorder: (event: { from: number; to: number }) => void }).reorder({
-      from: 1,
-      to: 0,
-    });
     const names = async () => (await client.getList(ids.list)).items.map(({ name }) => name);
+    // Rows: Home, Dishes, Laundry, No tag, Lawn, Windows.
+    dragRow(5, 4);
     await expect.poll(names).toEqual(["Dishes", "Windows", "Lawn", "Laundry"]);
+  });
+
+  test("on Manual, a row dragged past a tag's heading stops at the edge of its own tag", async () => {
+    const ids = { list: "" };
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [
+          {
+            name: "Chores",
+            kind: "simple",
+            items: [
+              { name: "Dishes" },
+              { name: "Lawn" },
+              { name: "Laundry" },
+              { name: "Windows" },
+              { name: "Roof" },
+            ],
+          },
+        ],
+        before: async (local) => {
+          const [list] = await local.listLists();
+          ids.list = list?.id ?? "";
+          const home = crypto.randomUUID();
+          await local.createTag(ids.list, { id: home, name: "Home" });
+          const [dishes, , laundry] = (await local.getList(ids.list)).items;
+          await local.bulkItems(ids.list, {
+            action: "tag",
+            itemIds: [dishes?.id ?? "", laundry?.id ?? ""],
+            tagId: home,
+          });
+        },
+      },
+    );
+    await expect.element(page.getByRole("button", { name: "Move Roof" })).toBeVisible();
+    const names = async () => (await client.getList(ids.list)).items.map(({ name }) => name);
+    // Rows: Home, Dishes, Laundry, No tag, Lawn, Windows, Roof.
+    // Roof is dropped over the "No tag" heading.
+    dragRow(6, 3);
+    await expect.poll(names).toEqual(["Dishes", "Roof", "Lawn", "Laundry", "Windows"]);
+    // Rows: Home, Dishes, Laundry, No tag, Roof, Lawn, Windows. Roof is dropped over Dishes, in Home.
+    dragRow(4, 1);
+    await expect.poll(names).toEqual(["Dishes", "Roof", "Lawn", "Laundry", "Windows"]);
+    // Dishes is dropped over Windows, past the "No tag" heading.
+    dragRow(1, 6);
+    await expect.poll(names).toEqual(["Laundry", "Dishes", "Roof", "Lawn", "Windows"]);
   });
 
   test("swiping a row offers Delete, which asks first and then removes only that item", async () => {
@@ -206,3 +249,8 @@ describe("a list on the phone", () => {
     expect(shown).toEqual(new Set(["Milk", "Eggs"]));
   });
 });
+
+function dragRow(from: number, over: number) {
+  const [list] = page.getByTestId("reorderable").elements();
+  (list as unknown as { drag: (from: number, over: number) => void }).drag(from, over);
+}
