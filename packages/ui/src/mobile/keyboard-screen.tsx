@@ -49,7 +49,7 @@ export function KeyboardSheetArea({ children }: { children: ReactNode }) {
   );
 }
 
-export function FixedHeader({ children }: { children: ReactNode }) {
+function FixedHeader({ children }: { children?: ReactNode }) {
   return (
     <BelowTheBars edges={["top"]} className="bg-background px-5 pt-2">
       {children}
@@ -72,7 +72,7 @@ export function KeyboardFooterScreen({
   const [footerHeight, setFooterHeight] = useState(0);
   return (
     <View className="flex-1 bg-background">
-      {header ? <FixedHeader>{header}</FixedHeader> : null}
+      <FixedHeader>{header}</FixedHeader>
       <KeyboardAwareScroll
         ref={(node) => {
           scrollRef.current = node;

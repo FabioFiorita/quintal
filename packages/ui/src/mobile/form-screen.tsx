@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { ScrollView, View, type HostInstance, type ScrollViewInstance } from "react-native";
 import { useRevealProblems } from "../ui/hooks/use-reveal-problems.ts";
 import { ProblemSpotsContext, type ProblemSpots } from "./form-problems.ts";
-import { FixedHeader, KeyboardFooterScreen, KeyboardScreen } from "./keyboard-screen.tsx";
+import { KeyboardFooterScreen, KeyboardScreen } from "./keyboard-screen.tsx";
 import { createPinnedAction, PinnedActionButton, PinnedActionContext } from "./pinned-action.tsx";
 import { readableWidth } from "./wide-screen.ts";
 
@@ -47,7 +47,6 @@ export function FormScreen({
   }
   return (
     <KeyboardScreen scrollAdjustsOnIos>
-      {top ? <FixedHeader>{top}</FixedHeader> : null}
       <ScrollView
         ref={scroll}
         className="flex-1"
