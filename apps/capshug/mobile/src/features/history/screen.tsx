@@ -27,17 +27,17 @@ export function HistoryScreen() {
   const [picked, setPicked] = useState<string | null>(null);
   const date = picked !== null && picked < today ? picked : today;
   return (
-    <View className="flex-1 bg-background">
+    <>
       <TabHeader />
       <ScrollView
-        className="flex-1"
+        className="flex-1 bg-background"
         contentContainerClassName="gap-3 px-4 pt-3 pb-10"
         contentInsetAdjustmentBehavior="automatic"
       >
         <DayBar date={date} today={today} onChange={(day) => setPicked(day < today ? day : null)} />
         <HistoryDay date={date} />
       </ScrollView>
-    </View>
+    </>
   );
 }
 

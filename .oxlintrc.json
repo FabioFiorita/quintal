@@ -61,6 +61,20 @@
       }
     },
     {
+      "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/mobile/**/*.tsx"],
+      "excludeFiles": ["**/*.spec.tsx", "packages/ui/src/mobile/sheet.tsx"],
+      "rules": {
+        "product-rules/scroll-root": "error"
+      }
+    },
+    {
+      "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/mobile/**/*.tsx"],
+      "excludeFiles": ["**/*.spec.tsx"],
+      "rules": {
+        "product-rules/switch-alignment": "error"
+      }
+    },
+    {
       "files": ["apps/*/mobile/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "packages/ui/src/mobile/navigation.ts"],
       "rules": {

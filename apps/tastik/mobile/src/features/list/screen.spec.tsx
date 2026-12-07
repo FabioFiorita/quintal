@@ -6,15 +6,18 @@ import { ListDetailScreen } from "./screen.tsx";
 describe("a list on the phone", () => {
   const { show } = useTestScreen();
 
-  test("a kanban item in a multi list says the stage it moves to", async () => {
+  test("a kanban item in a multi list shows its stage and moves to the next one", async () => {
     await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
       lists: [
         { name: "Moving", kind: "multi", items: [{ name: "Pack the books", kind: "kanban" }] },
       ],
     });
+    await expect.element(page.getByText("To do", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Pack the books: To do. Move to Doing" }).click();
+    await expect.element(page.getByText("Doing", { exact: true })).toBeVisible();
     await expect
-      .element(page.getByRole("button", { name: "Pack the books: To do. Move to Doing" }))
-      .toHaveTextContent("Move to Doing");
+      .element(page.getByRole("button", { name: "Pack the books: Doing. Move to Done" }))
+      .toBeVisible();
   });
 
   test("a list filtered to one tag doesn't repeat the tag as a heading", async () => {

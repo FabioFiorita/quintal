@@ -37,6 +37,13 @@ const planted: Record<string, Planted> = {
   },
   "product-rules/no-ad-hoc-timers": { source: "export const later = setTimeout;" },
   "product-rules/scroll-insets": jsx("<ScrollView />"),
+  "product-rules/scroll-root": jsx(
+    '<View><ScrollView contentInsetAdjustmentBehavior="automatic" /></View>',
+  ),
+  "product-rules/switch-alignment": {
+    source: 'import { Switch } from "react-native";\nexport const Sample = () => <Switch value />;',
+    jsx: true,
+  },
   "product-rules/sheet-presentation": {
     source: 'export const options = { presentation: "modal" };',
   },

@@ -8,6 +8,7 @@ import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Checkbox,
   DragHandle,
+  IconButton,
   Pill,
   Row,
   Stepper,
@@ -70,6 +71,11 @@ export function ItemRow({
         <Text struck={item.kind !== "kanban" && isDone(item)} lines={3}>
           {item.name}
         </Text>
+        {item.kind === "kanban" ? (
+          <Text variant="quiet" lines={1}>
+            {t(`try.stage.${item.stage}`)}
+          </Text>
+        ) : null}
         {firstNote ? (
           <Text variant="quiet" lines={1}>
             {firstNote}
@@ -113,9 +119,9 @@ export function ItemRow({
         />
       ) : null}
       {item.kind === "kanban" ? (
-        <Pill
-          label={t("try.moveNext", { next: t(`try.stage.${nextStage(item.stage)}`) })}
-          accessibilityLabel={t("try.moveTo", {
+        <IconButton
+          icon="advance"
+          label={t("try.moveTo", {
             name: item.name,
             stage: t(`try.stage.${item.stage}`),
             next: t(`try.stage.${nextStage(item.stage)}`),
