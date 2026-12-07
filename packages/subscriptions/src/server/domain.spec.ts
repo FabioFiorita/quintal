@@ -19,6 +19,7 @@ function setup() {
     save: async (accountId, subscription) => {
       rows.set(accountId, subscription);
     },
+    rememberReader: async () => {},
   };
   const local = createLocalRevenueCat();
   let now = start;
