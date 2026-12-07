@@ -47,6 +47,23 @@ export interface Person {
   timeZone: string;
 }
 
+export interface DoseMove {
+  id: string;
+  version: number;
+  dueAt: string;
+  localDue: string;
+  missedAfter: string;
+}
+
+export interface TimeZoneMove {
+  personId: string;
+  timeZone: string;
+  at: string;
+  nextPlanAt: string;
+  nextDailyNoticeAt: string;
+  doses: DoseMove[];
+}
+
 export interface PersonToPlan extends Person {
   hasMedicines: boolean;
 }
@@ -271,6 +288,7 @@ export interface MedicineStore {
   peopleToPlan(now: string, limit: number): Promise<PersonToPlan[]>;
   setNextPlans(plans: { personId: string; nextPlanAt: string }[]): Promise<void>;
   insertSelfPerson(person: Person, createdAt: string): Promise<void>;
+  moveTimeZone(move: TimeZoneMove): Promise<void>;
   medicines(accountId: string, dosesSince: string): Promise<MedicineState[]>;
   medicine(
     accountId: string,

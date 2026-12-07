@@ -35,6 +35,7 @@ import type {
   Today,
   UpdateMedicine,
   UpdateReminderPreferences,
+  PersonTimeZone,
 } from "@capshug/contracts";
 
 export interface CapshugClient extends AccountClient {
@@ -78,4 +79,5 @@ export interface CapshugClient extends AccountClient {
   reportAlarmCoverage(deviceId: string, input: AlarmCoverage): Promise<void>;
   reminderPreferences(signal?: AbortSignal): Promise<ReminderPreferences>;
   updateReminderPreferences(input: UpdateReminderPreferences): Promise<ReminderPreferences>;
+  followTimeZone(input: PersonTimeZone): Promise<PersonTimeZone>;
 }
