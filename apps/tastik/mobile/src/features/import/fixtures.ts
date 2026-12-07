@@ -126,6 +126,22 @@ export const untidyLists = {
   ],
 };
 
+export const edgeLists = {
+  lists: [
+    list(31, { name: `${"a".repeat(119)}😀`, type: "stepper" }),
+    list(32, { name: "Tiny steps", type: "stepper" }),
+  ],
+  list_tags: [tag(31, 31, `${"t".repeat(119)}🍎`)],
+  items: [
+    item(31, 31, {
+      name: `${"i".repeat(119)}🎉`,
+      tag_id: id(2031),
+      notes: `${"n".repeat(9_999)}📝`,
+    }),
+    item(32, 32, { name: "Grams", value: 1, step: 0.0004 }),
+  ],
+};
+
 const settled = { [oldTastikFlags.moved]: true, [oldTastikFlags.offered]: true };
 
 export const oldTastikPhones = {
@@ -142,3 +158,8 @@ export const oldTastikPhones = {
 } satisfies Record<string, OldAppFixture>;
 
 export type OldTastikPhone = keyof typeof oldTastikPhones;
+
+export const edgeTastikPhone: OldAppFixture = {
+  files: { [oldTastikDatabase]: edgeLists },
+  settings: settled,
+};
