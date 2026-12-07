@@ -17,6 +17,7 @@ export {
   Row,
   Rows,
   pickLocale,
+  readableWidth,
   refetchWhenAppReturns,
   Sheet,
   SheetOption,

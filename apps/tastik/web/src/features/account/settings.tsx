@@ -28,6 +28,7 @@ import { useAiChoice } from "@quintal/ai/client";
 import { Switch } from "@quintal/ui/shadcn/switch";
 import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@quintal/ui/shadcn/tabs";
+import { AppUpdateSettings } from "../app-update/row.tsx";
 import { ConnectAssistant } from "../assistants/connect-assistant.tsx";
 import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
 import { accountSections, type AccountSection } from "../workspace/dialogs.ts";
@@ -203,6 +204,7 @@ function ProfilePanel() {
         <DisplayName />
       </SettingsGroup>
       <AiFeatures />
+      <AppUpdateSettings />
       <SettingsSection title={t("account.danger")} danger>
         <DeleteAccount
           triggerVariant="destructive"

@@ -111,3 +111,11 @@ export const tags = sqliteTable(
   },
   (table) => [uniqueIndex("tags_list_name").on(table.listId, table.nameKey)],
 );
+
+export const starterLists = sqliteTable("starter_lists", {
+  accountId: text("account_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  listId: text("list_id").notNull(),
+  createdAt: text("created_at").notNull(),
+});

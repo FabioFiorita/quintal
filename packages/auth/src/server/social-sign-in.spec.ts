@@ -308,6 +308,39 @@ describe("Apple token revocation when an account is deleted (App Store 5.1.1(v))
     await expectClientSecretFor(testSocialProviders.apple.clientId, revoke?.form.client_secret);
   });
 
+  test("a sign-in that returns to an app's address never carries the session in that address", async () => {
+    const started = await server.fetch(`${testOrigin}/api/auth/sign-in/social`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: testPhoneOrigin },
+      body: JSON.stringify({
+        provider: "apple",
+        callbackURL: `${testPhoneOrigin}signed-in`,
+        disableRedirect: true,
+      }),
+    });
+    const { url } = (await started.json()) as { url: string };
+    const callback = await server.fetch(`${testOrigin}/api/auth/callback/apple`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+        origin: "https://appleid.apple.com",
+        cookie: cookieFrom(started),
+      },
+      body: new URLSearchParams({
+        code: providers.authorizationCode(relay),
+        state: new URL(url).searchParams.get("state") ?? "",
+      }),
+    });
+    const landing = await server.fetch(callback.headers.get("location") ?? "", {
+      headers: { cookie: cookieFrom(started) },
+    });
+    const location = landing.headers.get("location") ?? "";
+    expect(location.startsWith(`${testPhoneOrigin}signed-in`)).toBe(true);
+    expect(await server.rowsIn("session")).toBe(1);
+    expect(new URL(location).searchParams.has("cookie")).toBe(false);
+    expect(location).not.toContain("session_token");
+  });
+
   test("a web sign-in the person cancels at Apple returns to the page they started from", async () => {
     const started = await server.fetch(`${testOrigin}/api/auth/sign-in/social`, {
       method: "POST",

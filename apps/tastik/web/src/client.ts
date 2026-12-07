@@ -4,6 +4,7 @@ import { accountRecoveryPaths } from "@quintal/auth/contracts";
 import appVersion from "@tastik/contracts/app-version.json";
 import type { AccountEmailKind } from "@quintal/auth/client/local";
 import { createTastikClient, type TastikClient } from "@tastik/client";
+import type { DesktopAppUpdates } from "@tastik/contracts/desktop";
 
 declare global {
   interface Window {
@@ -13,6 +14,7 @@ declare global {
     tastikDesktop?: {
       titleBar?: "inset" | "system";
       session: SessionStore;
+      updates: DesktopAppUpdates;
       onOpen: (listener: (path: string) => void) => void;
     };
   }

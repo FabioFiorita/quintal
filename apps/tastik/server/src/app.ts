@@ -50,6 +50,7 @@ import { liveTicketRoute } from "./features/live/routes/live-ticket.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
 import { describeListRoute } from "./features/lists/routes/describe-list.ts";
+import { createStarterListRoute } from "./features/lists/routes/create-starter-list.ts";
 import { smartAddRoute } from "./features/lists/routes/smart-add.ts";
 import { bulkItemsRoute } from "./features/lists/routes/bulk-items.ts";
 import { searchRoute } from "./features/lists/routes/search.ts";
@@ -150,6 +151,7 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
     .route("/", listListsRoute)
     .route("/", createListRoute)
     .route("/", describeListRoute)
+    .route("/", createStarterListRoute)
     .route("/", getListRoute)
     .route("/", liveTicketRoute)
     .route("/", updateListRoute)

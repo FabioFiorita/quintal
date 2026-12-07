@@ -8,6 +8,7 @@ import { testTastikSharing } from "./sharing-testing.ts";
 import { testAttachments } from "./attachments-testing.ts";
 import { testTastikClient } from "./testing.ts";
 import { testSmartLists } from "./ai-testing.ts";
+import { testStarterList } from "./starter-list-testing.ts";
 import type { TastikClient } from "../../../client.ts";
 
 const url = "http://tastik.test";
@@ -62,6 +63,28 @@ const people = {
     await person.subscription();
   },
 };
+
+testStarterList("HTTP starter list through local D1", async (nextSources) => {
+  sources = nextSources;
+  await server.reset();
+  return {
+    device: () => signedIn("ana@example.com"),
+    async anotherDevice() {
+      const client = createTastikClient(url, {
+        fetch: server.fetch,
+        session: memorySessionStore(),
+        newId: () => sources.newId(),
+        openLiveSocket: server.openLiveSocket,
+      });
+      await client.signIn({ email: "ana@example.com", password: "correct horse battery" });
+      return client;
+    },
+    async lapse(client) {
+      server.store.subscribeEveryone = false;
+      await client.subscription();
+    },
+  };
+});
 
 testTastikSharing("HTTP clients sharing through local D1", async (nextSources) => {
   sources = nextSources;
@@ -280,4 +303,19 @@ test("deleting an account deletes its AI usage", async () => {
   expect(await server.rowsIn("ai_usage")).toBe(1);
   await client.deleteAccount();
   expect(await server.rowsIn("ai_usage")).toBe(0);
+});
+
+test("deleting an account deletes its starter list's record", async () => {
+  sources = { now: () => "2026-01-15T10:00:00.000Z", newId: () => crypto.randomUUID() };
+  await server.reset();
+  const client = await signedIn("ada@example.com");
+  await client.createStarterList({
+    id: client.newId(),
+    name: "Groceries",
+    kind: "stepper",
+    items: [{ name: "Milk", count: 2 }],
+  });
+  expect(await server.rowsIn("starter_lists")).toBe(1);
+  await client.deleteAccount();
+  expect(await server.rowsIn("starter_lists")).toBe(0);
 });
