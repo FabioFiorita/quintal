@@ -31,6 +31,7 @@ import {
   AppRoot,
   ErrorState,
   KeepFirstScreenUnder,
+  StartOverWhenSignedOut,
   LanguageProvider,
   Loading,
   pickLocale,
@@ -94,6 +95,7 @@ function Navigator() {
       }) => (
         <>
           <KeepFirstScreenUnder sheets={sheetsOverFirstScreen} firstScreen={firstScreen} />
+          <StartOverWhenSignedOut signedOut={signsIn} />
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
             <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
               <Stack.Screen

@@ -26,6 +26,7 @@ import { fontFamily } from "../ui/font.ts";
 import {
   AppRoot,
   KeepFirstScreenUnder,
+  StartOverWhenSignedOut,
   ErrorState,
   LanguageProvider,
   Loading,
@@ -79,6 +80,7 @@ function Navigator() {
         <>
           <OpenPaywallOnRefusal />
           <KeepFirstScreenUnder sheets={sheetsOverFirstScreen} firstScreen={firstScreen} />
+          <StartOverWhenSignedOut signedOut={signsIn} />
           <AskForReview />
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
             <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
