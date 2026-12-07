@@ -393,8 +393,7 @@ export default {
   "subscription.forGood": "Sua assinatura não tem data para terminar.",
   "subscription.yearly": "Plano anual",
   "subscription.monthly": "Plano mensal",
-  "subscription.trialEnds":
-    "Sua semana grátis termina em {{date}}. Para não pagar, cancele pelo menos um dia antes.",
+  "subscription.trialEnds": "Sua semana grátis termina em {{date}}, e seu plano começa nesse dia.",
   "signIn.password": "Senha",
   "signIn.forgot": "Esqueceu a senha?",
   "signIn.toSignUp": "Ainda não usa o Tastik? Crie uma conta",

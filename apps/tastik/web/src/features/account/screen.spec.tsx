@@ -157,10 +157,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     {
       locale: "en",
       tab: "Subscription",
-      trial: [
-        "Yearly plan",
-        "Your free week ends on January 4, 2027. To avoid paying, cancel at least a day before.",
-      ],
+      trial: ["Yearly plan", "Your free week ends on January 4, 2027, and your plan starts then."],
       monthly: ["Monthly plan", "Your subscription renews on January 4, 2027."],
     },
     {
@@ -168,7 +165,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       tab: "Assinatura",
       trial: [
         "Plano anual",
-        "Sua semana grátis termina em 4 de janeiro de 2027. Para não pagar, cancele pelo menos um dia antes.",
+        "Sua semana grátis termina em 4 de janeiro de 2027, e seu plano começa nesse dia.",
       ],
       monthly: ["Plano mensal", "Sua assinatura renova em 4 de janeiro de 2027."],
     },
