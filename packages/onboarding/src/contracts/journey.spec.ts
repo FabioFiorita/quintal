@@ -4,12 +4,17 @@ import {
   back,
   begin,
   canGoBack,
+  choose,
   finish,
   next,
+  opened,
   pick,
   progressSchedule,
+  reachedAccount,
+  resume,
+  saved,
+  signedIn,
   skip,
-  opened,
   viewed,
   type Journey,
 } from "./journey.ts";
@@ -21,6 +26,7 @@ const flow = defineOnboarding({
     { kind: "question", id: "goal", choice: "one", options: ["a", "b"] },
     { kind: "progress", id: "building", milliseconds: 1000 },
     { kind: "reveal", id: "plan" },
+    { kind: "account", id: "save" },
     { kind: "paywall", id: "paywall" },
   ],
 });
@@ -34,11 +40,11 @@ function at(position: number, answers: Journey["answers"] = {}): Journey {
 describe("moving through an onboarding", () => {
   test("starts on the first step", () => {
     expect(begin()).toMatchObject({ position: 0, answers: {}, failures: 0, finished: false });
-    expect(opened(flow)).toEqual([
-      { event: "onboarding_started", properties: { flow: "plan", step_count: 5 } },
+    expect(opened(flow, begin(), false)).toEqual([
+      { event: "onboarding_started", properties: { flow: "plan", step_count: 6 } },
       {
         event: "onboarding_step_viewed",
-        properties: { flow: "plan", step: "promise", kind: "promise", position: 1, step_count: 5 },
+        properties: { flow: "plan", step: "promise", kind: "promise", position: 1, step_count: 6 },
       },
     ]);
   });
@@ -82,11 +88,11 @@ describe("moving through an onboarding", () => {
   test("has no way back from the first step or the paywall", () => {
     expect(canGoBack(flow, begin())).toBe(false);
     expect(back(flow, begin(), 50)).toEqual({ journey: begin(), events: [] });
-    expect(canGoBack(flow, at(4))).toBe(false);
-    expect(next(flow, at(4), 50)).toEqual({ journey: at(4), events: [] });
+    expect(canGoBack(flow, at(5))).toBe(false);
+    expect(next(flow, at(5), 50)).toEqual({ journey: at(5), events: [] });
   });
 
-  test("skips to the paywall only when the product allows it", () => {
+  test("skips to the account step only when the product allows it, never past it", () => {
     expect(skip(flow, at(1), 60)).toEqual({ journey: at(1), events: [] });
     expect(skip(skippable, at(1, { goal: ["a"] }), 60)).toEqual({
       journey: { ...at(4, { goal: ["a"] }), enteredAt: 60 },
@@ -99,13 +105,102 @@ describe("moving through an onboarding", () => {
       ],
     });
     expect(skip(skippable, at(4), 60).events).toEqual([]);
+    expect(skip(skippable, at(5), 60).events).toEqual([]);
   });
 
   test("completes once, and only from the paywall", () => {
-    expect(finish(flow, at(3)).events).toEqual([]);
-    const done = finish(flow, at(4));
+    expect(finish(flow, at(4)).events).toEqual([]);
+    const done = finish(flow, at(5));
     expect(done.events).toEqual([{ event: "onboarding_completed", properties: { flow: "plan" } }]);
     expect(finish(flow, done.journey).events).toEqual([]);
+  });
+});
+
+describe("the account step", () => {
+  test("waits for an account: Continue does nothing there", () => {
+    expect(next(flow, at(4, { goal: ["a"] }), 70)).toEqual({
+      journey: at(4, { goal: ["a"] }),
+      events: [],
+    });
+  });
+
+  test("moves to the paywall once an account exists, naming how it was made", () => {
+    const chosen = choose(at(4, { goal: ["a"] }), "google");
+    expect(signedIn(flow, chosen, 80)).toEqual({
+      journey: { ...chosen, position: 5, enteredAt: 80 },
+      events: [
+        {
+          event: "onboarding_account_completed",
+          properties: { flow: "plan", step: "save", method: "google" },
+        },
+        viewed(flow, 5),
+      ],
+    });
+    expect(signedIn(flow, at(4), 80).events[0]).toEqual({
+      event: "onboarding_account_completed",
+      properties: { flow: "plan", step: "save" },
+    });
+    expect(signedIn(flow, at(3), 80)).toEqual({ journey: at(3), events: [] });
+  });
+});
+
+describe("a device that left the flow", () => {
+  const now = { now: 90 };
+
+  test("keeps only the step, the answers and how the person chose to sign in", () => {
+    const journey = { ...choose(at(4, { goal: ["b"] }), "email"), failures: 3, enteredAt: 5 };
+    expect(saved(flow, journey)).toEqual({
+      step: "save",
+      answers: { goal: ["b"] },
+      method: "email",
+    });
+    expect(saved(flow, at(1))).toEqual({ step: "goal", answers: {} });
+  });
+
+  test("picks up at the step it left, telling analytics it resumed rather than started", () => {
+    const back = resume(
+      flow,
+      { step: "plan", answers: { goal: ["a"] } },
+      { signedIn: false, ...now },
+    );
+    expect(back).toEqual({ ...at(3, { goal: ["a"] }), enteredAt: 90 });
+    expect(opened(flow, back, true)).toEqual([viewed(flow, 3)]);
+  });
+
+  test("reopens on the account step when it reached it, and on the paywall only with an account", () => {
+    const atPaywall = { step: "paywall", answers: { goal: ["a"] }, method: "apple" };
+    expect(resume(flow, atPaywall, { signedIn: false, ...now })).toMatchObject({
+      position: 4,
+      method: "apple",
+    });
+    expect(resume(flow, atPaywall, { signedIn: true, ...now })).toMatchObject({ position: 5 });
+    expect(
+      resume(flow, { step: "save", answers: { goal: ["a"] } }, { signedIn: false, ...now }),
+    ).toMatchObject({ position: 4 });
+  });
+
+  test("starts over from nothing, an unknown step or a value an earlier version kept", () => {
+    for (const stored of [null, undefined, "finished", { step: "gone", answers: {} }]) {
+      expect(resume(flow, stored, { signedIn: false, ...now })).toEqual(begin());
+    }
+  });
+
+  test("asks again a question whose answer no longer fits the flow", () => {
+    expect(
+      resume(
+        flow,
+        { step: "save", answers: { goal: ["z"], old: ["x"] } },
+        { signedIn: false, ...now },
+      ),
+    ).toEqual({ ...at(1), enteredAt: 90 });
+  });
+
+  test("knows when signing in should pick the flow up rather than skip it", () => {
+    expect(reachedAccount(flow, { step: "save", answers: {} })).toBe(true);
+    expect(reachedAccount(flow, { step: "paywall", answers: {} })).toBe(true);
+    expect(reachedAccount(flow, { step: "plan", answers: {} })).toBe(false);
+    expect(reachedAccount(flow, null)).toBe(false);
+    expect(reachedAccount(flow, "finished")).toBe(false);
   });
 });
 

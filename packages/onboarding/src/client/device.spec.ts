@@ -1,15 +1,17 @@
 import { expect, test } from "vitest";
 import { memoryStorage, onboardingOnDevice } from "./index.ts";
 
-test("remembers on this device that a flow was finished, for that flow only", async () => {
+const atAccount = { step: "save_list", answers: { goal: ["packing"] }, method: "apple" } as const;
+
+test("keeps where this device left a flow, for that flow only", async () => {
   const storage = memoryStorage();
   const first = onboardingOnDevice(storage, { id: "first_run" });
   const other = onboardingOnDevice(storage, { id: "other_run" });
-  expect(await first.finished()).toBe(false);
-  await first.finish();
-  expect(await first.finished()).toBe(true);
-  expect(await onboardingOnDevice(storage, { id: "first_run" }).finished()).toBe(true);
-  expect(await other.finished()).toBe(false);
+  expect(await first.saved()).toBeNull();
+  await first.save(atAccount);
+  expect(await first.saved()).toEqual(atAccount);
+  expect(await onboardingOnDevice(storage, { id: "first_run" }).saved()).toEqual(atAccount);
+  expect(await other.saved()).toBeNull();
 });
 
 test("works with storage that answers later, like the phone's", async () => {
@@ -24,17 +26,23 @@ test("works with storage that answers later, like the phone's", async () => {
     },
   };
   const device = onboardingOnDevice(later, { id: "first_run" });
-  await device.finish();
-  expect(await device.finished()).toBe(true);
+  await device.save(atAccount);
+  expect(await device.saved()).toEqual(atAccount);
 });
 
-test("forgets a finished flow, so the device shows it again, and keeps other flows", async () => {
+test("forgets a flow, so the next person starts fresh, and keeps other flows", async () => {
   const storage = memoryStorage();
   const first = onboardingOnDevice(storage, { id: "first_run" });
   const other = onboardingOnDevice(storage, { id: "other_run" });
-  await first.finish();
-  await other.finish();
+  await first.save(atAccount);
+  await other.save(atAccount);
   await first.forget();
-  expect(await first.finished()).toBe(false);
-  expect(await other.finished()).toBe(true);
+  expect(await first.saved()).toBeNull();
+  expect(await other.saved()).toEqual(atAccount);
+});
+
+test("reads what an earlier version kept, a bare finished mark, as nothing to resume", async () => {
+  const storage = memoryStorage();
+  storage.setItem("onboarding.first_run", "finished");
+  expect(await onboardingOnDevice(storage, { id: "first_run" }).saved()).toBeNull();
 });

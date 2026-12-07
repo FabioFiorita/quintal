@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { codeSchema, stepKinds } from "./flow.ts";
+import { accountMethods, codeSchema, stepKinds } from "./flow.ts";
 
 const position = z.number().int().positive();
 
@@ -13,6 +13,11 @@ export const onboardingEventSchemas = {
     step_count: position,
   }),
   onboarding_question_answered: z.object({ flow: codeSchema, step: codeSchema }),
+  onboarding_account_completed: z.object({
+    flow: codeSchema,
+    step: codeSchema,
+    method: z.enum(accountMethods).optional(),
+  }),
   onboarding_skipped: z.object({ flow: codeSchema, step: codeSchema, position }),
   onboarding_completed: z.object({ flow: codeSchema }),
 };

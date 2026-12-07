@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@quintal/ui": "workspace:*",
+    "@tanstack/react-query": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

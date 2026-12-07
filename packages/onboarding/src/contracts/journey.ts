@@ -1,15 +1,19 @@
 import { onboardingEvent, type OnboardingEvent } from "./events.ts";
 import {
   answerProblem,
+  savedJourneySchema,
+  type AccountMethod,
   type AnswerProblem,
   type Answers,
   type OnboardingFlow,
   type OnboardingStep,
+  type SavedJourney,
 } from "./flow.ts";
 
 export interface Journey {
   readonly position: number;
   readonly answers: Answers;
+  readonly method?: AccountMethod;
   readonly enteredAt: number;
   readonly problem?: AnswerProblem;
   readonly failures: number;
@@ -31,10 +35,64 @@ export function stepAt(flow: OnboardingFlow, position: number): OnboardingStep {
   return step;
 }
 
-export function opened(flow: OnboardingFlow): readonly OnboardingEvent[] {
+function accountPosition(flow: OnboardingFlow) {
+  return flow.steps.findIndex((step) => step.kind === "account");
+}
+
+/** What the device keeps between launches: where the person is, what they answered and how they chose to sign in. */
+export function saved(flow: OnboardingFlow, journey: Journey): SavedJourney {
+  return {
+    step: stepAt(flow, journey.position).id,
+    answers: journey.answers,
+    ...(journey.method ? { method: journey.method } : {}),
+  };
+}
+
+/**
+ * Where a device that left the flow picks it up again. Unknown steps and answers that no longer
+ * fit the flow are dropped, a question that lost its answer is asked again, and a signed-out
+ * device never gets past the account step.
+ */
+export function resume(
+  flow: OnboardingFlow,
+  stored: unknown,
+  { signedIn, now }: { signedIn: boolean; now: number },
+): Journey {
+  const parsed = savedJourneySchema.safeParse(stored);
+  if (!parsed.success) return begin();
+  const { step, answers, method } = parsed.data;
+  let position = flow.steps.findIndex((candidate) => candidate.id === step);
+  if (position < 0) return begin();
+  const kept: Record<string, readonly string[]> = {};
+  for (const [index, candidate] of flow.steps.entries()) {
+    if (candidate.kind !== "question") continue;
+    const picked = answers[candidate.id];
+    if (picked && answerProblem(candidate, picked) === undefined) kept[candidate.id] = picked;
+    else if (index < position) position = index;
+  }
+  if (!signedIn) position = Math.min(position, accountPosition(flow));
+  return {
+    ...begin(),
+    position,
+    answers: kept,
+    enteredAt: now,
+    ...(method ? { method } : {}),
+  };
+}
+
+/** True when the device left the flow at the account step or later, so signing in picks it up there. */
+export function reachedAccount(flow: OnboardingFlow, stored: unknown) {
+  const parsed = savedJourneySchema.safeParse(stored);
+  if (!parsed.success) return false;
+  const position = flow.steps.findIndex((step) => step.id === parsed.data.step);
+  return position >= accountPosition(flow);
+}
+
+export function opened(flow: OnboardingFlow, journey: Journey, resumed: boolean) {
+  if (resumed) return [viewed(flow, journey.position)];
   return [
     onboardingEvent("onboarding_started", { flow: flow.id, step_count: flow.steps.length }),
-    viewed(flow, 0),
+    viewed(flow, journey.position),
   ];
 }
 
@@ -63,9 +121,32 @@ export function pick(journey: Journey, question: string, picked: readonly string
   return { ...journey, answers: { ...journey.answers, [question]: picked }, problem: undefined };
 }
 
+/** The person started signing in one way. The device keeps it, since some ways leave the app. */
+export function choose(journey: Journey, method: AccountMethod): Journey {
+  return { ...journey, method };
+}
+
+/** An account exists now, so the account step is done and the paywall comes next. */
+export function signedIn(flow: OnboardingFlow, journey: Journey, now: number): Move {
+  const step = stepAt(flow, journey.position);
+  if (step.kind !== "account") return { journey, events: [] };
+  const position = journey.position + 1;
+  return {
+    journey: { ...journey, position, enteredAt: now, problem: undefined },
+    events: [
+      onboardingEvent("onboarding_account_completed", {
+        flow: flow.id,
+        step: step.id,
+        ...(journey.method ? { method: journey.method } : {}),
+      }),
+      viewed(flow, position),
+    ],
+  };
+}
+
 export function next(flow: OnboardingFlow, journey: Journey, now: number): Move {
   const step = stepAt(flow, journey.position);
-  if (step.kind === "paywall") return { journey, events: [] };
+  if (step.kind === "paywall" || step.kind === "account") return { journey, events: [] };
   const events: OnboardingEvent[] = [];
   if (step.kind === "question") {
     const problem = answerProblem(step, journey.answers[step.id] ?? []);
@@ -104,17 +185,17 @@ export function back(flow: OnboardingFlow, journey: Journey, now: number): Move 
 
 export function skip(flow: OnboardingFlow, journey: Journey, now: number): Move {
   const step = stepAt(flow, journey.position);
-  if (!flow.skippable || step.kind === "paywall") return { journey, events: [] };
-  const paywall = flow.steps.length - 1;
+  const account = accountPosition(flow);
+  if (!flow.skippable || journey.position >= account) return { journey, events: [] };
   return {
-    journey: { ...journey, position: paywall, enteredAt: now, problem: undefined },
+    journey: { ...journey, position: account, enteredAt: now, problem: undefined },
     events: [
       onboardingEvent("onboarding_skipped", {
         flow: flow.id,
         step: step.id,
         position: journey.position + 1,
       }),
-      viewed(flow, paywall),
+      viewed(flow, account),
     ],
   };
 }

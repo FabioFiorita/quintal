@@ -1,14 +1,39 @@
 import { z } from "zod";
 
-export const stepKinds = ["promise", "demo", "question", "progress", "reveal", "paywall"] as const;
+export const stepKinds = [
+  "promise",
+  "demo",
+  "question",
+  "tip",
+  "progress",
+  "reveal",
+  "account",
+  "paywall",
+] as const;
 export type StepKind = (typeof stepKinds)[number];
+
+const phases = {
+  promise: 0,
+  demo: 1,
+  question: 2,
+  tip: 2,
+  progress: 3,
+  reveal: 4,
+  account: 5,
+  paywall: 6,
+} as const satisfies Record<StepKind, number>;
+const order = "promise → demo → questions and tips → progress → reveal → account → paywall";
+
+export const accountMethods = ["apple", "google", "email"] as const;
+export type AccountMethod = (typeof accountMethods)[number];
 
 export const codeSchema = z
   .string()
   .regex(/^[a-z][a-z0-9_]*$/, "Use a snake_case code, like first_list.");
 
-const plainStep = <Kind extends "promise" | "demo" | "reveal" | "paywall">(kind: Kind) =>
-  z.strictObject({ kind: z.literal(kind), id: codeSchema }).readonly();
+const plainStep = <Kind extends "promise" | "demo" | "tip" | "reveal" | "account" | "paywall">(
+  kind: Kind,
+) => z.strictObject({ kind: z.literal(kind), id: codeSchema }).readonly();
 
 export const questionStepSchema = z
   .strictObject({
@@ -35,8 +60,10 @@ export const onboardingStepSchema = z.discriminatedUnion("kind", [
   plainStep("promise"),
   plainStep("demo"),
   questionStepSchema,
+  plainStep("tip"),
   progressStepSchema,
   plainStep("reveal"),
+  plainStep("account"),
   plainStep("paywall"),
 ]);
 export type OnboardingStep = z.infer<typeof onboardingStepSchema>;
@@ -54,16 +81,28 @@ function flowProblems(steps: readonly OnboardingStep[]) {
   }
   steps.forEach((step, index) => {
     const before = steps[index - 1];
-    if (before && stepKinds.indexOf(before.kind) > stepKinds.indexOf(step.kind)) {
+    if (before && phases[before.kind] > phases[step.kind]) {
       problems.push(
-        `Step ${step.id} (${step.kind}) comes after ${before.id} (${before.kind}). Keep the order ${stepKinds.join(" → ")}.`,
+        `Step ${step.id} (${step.kind}) comes after ${before.id} (${before.kind}). Keep the order ${order}.`,
+      );
+    }
+    if (step.kind === "tip" && before?.kind !== "question") {
+      problems.push(
+        `Tip ${step.id} gives something back for an answer, so put it right after a question.`,
       );
     }
   });
   for (const kind of stepKinds) {
     const count = steps.filter((step) => step.kind === kind).length;
     if (kind === "question" && count === 0) problems.push("Ask at least one question.");
-    if (kind !== "question" && count > 1) problems.push(`Use one ${kind} step, not ${count}.`);
+    if (kind !== "question" && kind !== "tip" && count > 1) {
+      problems.push(`Use one ${kind} step, not ${count}.`);
+    }
+  }
+  if (!steps.some((step) => step.kind === "account")) {
+    problems.push(
+      "Add an account step right before the paywall, so people buy signed in to the account the server checks.",
+    );
   }
   if (steps.at(-1)?.kind !== "paywall") problems.push("End with the paywall step.");
   for (const step of steps) {
@@ -126,3 +165,10 @@ type QuestionIn<Flow extends OnboardingFlow> = Extract<StepIn<Flow>, { kind: "qu
 export type OnboardingAnswers<Flow extends OnboardingFlow> = {
   readonly [Question in QuestionIn<Flow> as Question["id"]]: readonly Question["options"][number][];
 };
+
+export const savedJourneySchema = z.strictObject({
+  step: codeSchema,
+  answers: onboardingAnswersSchema,
+  method: z.enum(accountMethods).optional(),
+});
+export type SavedJourney = z.infer<typeof savedJourneySchema>;

@@ -8,7 +8,9 @@ import {
   type QuestionStep,
 } from "./index.ts";
 
+const account = { kind: "account", id: "save" } as const;
 const paywall = { kind: "paywall", id: "paywall" } as const;
+const tip = { kind: "tip", id: "goal_tip" } as const;
 const goal = {
   kind: "question",
   id: "goal",
@@ -22,16 +24,19 @@ function problems(flow: unknown) {
 }
 
 describe("an onboarding flow", () => {
-  test("accepts the full sequence from promise to paywall", () => {
+  test("accepts the full sequence from promise through the account to the paywall", () => {
     const flow = {
       id: "full",
       steps: [
         { kind: "promise", id: "promise" },
         { kind: "demo", id: "demo" },
         goal,
+        tip,
         { kind: "question", id: "pains", choice: "many", options: ["a", "b", "c"], min: 2 },
+        { kind: "tip", id: "pains_tip" },
         { kind: "progress", id: "building", milliseconds: 2500 },
         { kind: "reveal", id: "plan" },
+        account,
         paywall,
       ],
     };
@@ -40,27 +45,92 @@ describe("an onboarding flow", () => {
   });
 
   test("accepts a short flow sized to a low-pain product", () => {
-    expect(problems({ id: "short", steps: [goal, paywall] })).toEqual([]);
+    expect(problems({ id: "short", steps: [goal, account, paywall] })).toEqual([]);
   });
 
   test("keeps the playbook order", () => {
     expect(
-      problems({ id: "shuffled", steps: [goal, { kind: "promise", id: "promise" }, paywall] }),
+      problems({
+        id: "shuffled",
+        steps: [goal, { kind: "promise", id: "promise" }, account, paywall],
+      }),
     ).toEqual([
-      "Step promise (promise) comes after goal (question). Keep the order promise → demo → question → progress → reveal → paywall.",
+      "Step promise (promise) comes after goal (question). Keep the order promise → demo → questions and tips → progress → reveal → account → paywall.",
     ]);
   });
 
   test("ends with exactly one paywall", () => {
-    expect(problems({ id: "no_paywall", steps: [goal] })).toEqual(["End with the paywall step."]);
+    expect(problems({ id: "no_paywall", steps: [goal, account] })).toEqual([
+      "End with the paywall step.",
+    ]);
     expect(
-      problems({ id: "two_paywalls", steps: [goal, paywall, { kind: "paywall", id: "again" }] }),
+      problems({
+        id: "two_paywalls",
+        steps: [goal, account, paywall, { kind: "paywall", id: "again" }],
+      }),
     ).toEqual(["Use one paywall step, not 2."]);
+  });
+
+  test("creates the account right before the paywall, exactly once, so the purchase happens signed in", () => {
+    expect(problems({ id: "no_account", steps: [goal, paywall] })).toEqual([
+      "Add an account step right before the paywall, so people buy signed in to the account the server checks.",
+    ]);
+    expect(problems({ id: "early_account", steps: [account, goal, paywall] })).toEqual([
+      "Step goal (question) comes after save (account). Keep the order promise → demo → questions and tips → progress → reveal → account → paywall.",
+    ]);
+    expect(
+      problems({
+        id: "account_after_reveal_gap",
+        steps: [goal, account, { kind: "reveal", id: "plan" }, paywall],
+      }),
+    ).toEqual([
+      "Step plan (reveal) comes after save (account). Keep the order promise → demo → questions and tips → progress → reveal → account → paywall.",
+    ]);
+    expect(
+      problems({
+        id: "two_accounts",
+        steps: [goal, account, { ...account, id: "again" }, paywall],
+      }),
+    ).toEqual(["Use one account step, not 2."]);
+  });
+
+  test("puts each tip right after the question it answers, as many as the product wants", () => {
+    expect(
+      problems({
+        id: "tips",
+        steps: [
+          goal,
+          tip,
+          { ...goal, id: "second" },
+          { ...tip, id: "second_tip" },
+          account,
+          paywall,
+        ],
+      }),
+    ).toEqual([]);
+    expect(problems({ id: "tip_first", steps: [tip, goal, account, paywall] })).toEqual([
+      "Tip goal_tip gives something back for an answer, so put it right after a question.",
+    ]);
+    expect(
+      problems({
+        id: "tips_in_a_row",
+        steps: [goal, tip, { ...tip, id: "again" }, account, paywall],
+      }),
+    ).toEqual(["Tip again gives something back for an answer, so put it right after a question."]);
+    expect(
+      problems({
+        id: "tip_late",
+        steps: [goal, { kind: "reveal", id: "plan" }, tip, account, paywall],
+      }),
+    ).toEqual([
+      "Step goal_tip (tip) comes after plan (reveal). Keep the order promise → demo → questions and tips → progress → reveal → account → paywall.",
+      "Tip goal_tip gives something back for an answer, so put it right after a question.",
+    ]);
   });
 
   test("asks at least one question", () => {
     expect(
-      problems({ id: "no_questions", steps: [{ kind: "promise", id: "p" }, paywall] }),
+      problems({ id: "no_questions", steps: [{ kind: "promise", id: "p" }, account, paywall] }),
     ).toEqual(["Ask at least one question."]);
   });
 
@@ -68,7 +138,7 @@ describe("an onboarding flow", () => {
     expect(
       onboardingFlowSchema.safeParse({
         id: "rating",
-        steps: [goal, { kind: "rating", id: "rate_us" }, paywall],
+        steps: [goal, { kind: "rating", id: "rate_us" }, account, paywall],
       }).success,
     ).toBe(false);
   });
@@ -82,6 +152,7 @@ describe("an onboarding flow", () => {
           { ...goal, choice: "many", options: ["a", "a"] },
           { kind: "question", id: "limits", choice: "many", options: ["a", "b"], min: 3 },
           { kind: "question", id: "single", choice: "one", options: ["a", "b"], max: 1 },
+          account,
           paywall,
         ],
       }),
@@ -94,13 +165,13 @@ describe("an onboarding flow", () => {
   });
 
   test("uses snake_case codes, so analytics and answers stay stable", () => {
-    expect(problems({ id: "First Run", steps: [goal, paywall] })).toEqual([
+    expect(problems({ id: "First Run", steps: [goal, account, paywall] })).toEqual([
       "Use a snake_case code, like first_list.",
     ]);
   });
 
   test("refuses an invalid flow where the product defines it", () => {
-    expect(() => defineOnboarding({ id: "broken", steps: [goal] })).toThrow(
+    expect(() => defineOnboarding({ id: "broken", steps: [goal, account] })).toThrow(
       "End with the paywall step.",
     );
   });

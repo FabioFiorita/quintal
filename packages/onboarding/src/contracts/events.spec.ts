@@ -6,6 +6,7 @@ test("names the funnel events a product spreads into its analytics schemas", () 
     "onboarding_started",
     "onboarding_step_viewed",
     "onboarding_question_answered",
+    "onboarding_account_completed",
     "onboarding_skipped",
     "onboarding_completed",
   ]);
@@ -31,6 +32,28 @@ test("refuses a step view without the kind the paywall rate is counted from", ()
       step: "paywall",
       position: 4,
       step_count: 4,
+    } as never),
+  ).toThrow();
+});
+
+test("names how the account was made with a code, never the email or the name", () => {
+  expect(
+    onboardingEvent("onboarding_account_completed", {
+      flow: "tastik_first_run",
+      step: "save_list",
+      method: "email",
+      email: "ana@example.com",
+      name: "Ana",
+    } as never),
+  ).toEqual({
+    event: "onboarding_account_completed",
+    properties: { flow: "tastik_first_run", step: "save_list", method: "email" },
+  });
+  expect(() =>
+    onboardingEvent("onboarding_account_completed", {
+      flow: "tastik_first_run",
+      step: "save_list",
+      method: "ana@example.com",
     } as never),
   ).toThrow();
 });
