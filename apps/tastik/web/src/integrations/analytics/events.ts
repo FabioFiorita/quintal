@@ -3,7 +3,7 @@ import { assistantScopes, listKinds } from "@tastik/contracts";
 import { locales } from "@tastik/i18n/locales";
 import { z } from "zod";
 import { screens } from "../../screens.ts";
-import { planPeriods } from "../purchases/periods.ts";
+import { planPeriods } from "@quintal/subscriptions/contracts";
 
 export const eventSchemas = {
   screen_viewed: z.object({ screen: z.enum(screens), locale: z.enum(locales) }),

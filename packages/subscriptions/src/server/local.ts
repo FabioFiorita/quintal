@@ -1,4 +1,4 @@
-import type { Store } from "../contracts/codes.pure.ts";
+import { planPeriods, type PlanPeriod, type Store } from "../contracts/codes.pure.ts";
 import {
   appStoreSubscriptionsUrl,
   SubscriptionsError,
@@ -19,6 +19,7 @@ export function createLocalRevenueCat() {
     subscribeEveryone: false,
     subscribers: new Map<string, string | null>(),
     stores: new Map<string, Store>(),
+    plans: new Map<string, PlanPeriod>(),
     trials: new Set<string>(),
     cancelled: new Set<string>(),
     deleted: [] as string[],
@@ -46,8 +47,16 @@ export function createLocalRevenueCat() {
             renews: local.subscribers.get(accountId) !== null && !local.cancelled.has(id),
             trialing: local.trials.has(accountId),
             managementUrl: store === "app_store" ? appStoreSubscriptionsUrl : null,
+            productId:
+              local.subscribers.get(accountId) === null
+                ? null
+                : `local-${local.plans.get(accountId) ?? "yearly"}`,
           },
         ];
+      },
+      async plan(productId: string) {
+        reachable();
+        return planPeriods.find((period) => productId === `local-${period}`) ?? null;
       },
       async portalLink(subscriptionId: string) {
         reachable();
@@ -61,6 +70,7 @@ export function createLocalRevenueCat() {
         reachable();
         local.subscribers.delete(accountId);
         local.stores.delete(accountId);
+        local.plans.delete(accountId);
         local.trials.delete(accountId);
         local.deleted.push(accountId);
       },
@@ -70,9 +80,11 @@ export function createLocalRevenueCat() {
       expiresAt: string | null = null,
       store: Store = "app_store",
       trialing = false,
+      plan: PlanPeriod = "yearly",
     ) => {
       local.subscribers.set(accountId, expiresAt);
       local.stores.set(accountId, store);
+      local.plans.set(accountId, plan);
       if (trialing) local.trials.add(accountId);
       else local.trials.delete(accountId);
     },
@@ -80,6 +92,7 @@ export function createLocalRevenueCat() {
       local.subscribeEveryone = false;
       local.subscribers.clear();
       local.stores.clear();
+      local.plans.clear();
       local.trials.clear();
       local.cancelled.clear();
       local.deleted.length = 0;

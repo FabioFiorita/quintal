@@ -6,7 +6,7 @@ import {
   type Package,
 } from "@revenuecat/purchases-js";
 import type { PurchasesUserId } from "@tastik/client";
-import { planPeriods, type PlanPeriod } from "./periods.ts";
+import { planPeriods, type PlanPeriod } from "@quintal/subscriptions/contracts";
 import { PurchaseFailedError, type Plan, type Purchases } from "./plans.ts";
 
 const periods: Partial<Record<PackageType, PlanPeriod>> = {

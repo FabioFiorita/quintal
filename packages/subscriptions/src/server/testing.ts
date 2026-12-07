@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { Store } from "../contracts/codes.pure.ts";
+import type { PlanPeriod, Store } from "../contracts/codes.pure.ts";
 import { inFreeTrial, subscriptionManagement, type RevenueCat } from "./domain.ts";
 
 export interface RevenueCatSetup {
@@ -9,6 +9,7 @@ export interface RevenueCatSetup {
     expiresAt: string | null,
     store?: Store,
     trialing?: boolean,
+    plan?: PlanPeriod,
   ) => void;
   breakDown: () => void;
 }
@@ -23,6 +24,8 @@ export function testRevenueCat(name: string, setup: () => RevenueCatSetup) {
         store: null,
         renews: false,
         url: null,
+        plan: null,
+        trial: false,
       });
       expect(await revenueCat.entitlement("never-seen")).toEqual({
         active: false,
@@ -59,6 +62,8 @@ export function testRevenueCat(name: string, setup: () => RevenueCatSetup) {
         store: "app_store",
         renews: true,
         url: "https://apps.apple.com/account/subscriptions",
+        plan: "yearly",
+        trial: false,
       });
     });
 
@@ -86,6 +91,36 @@ export function testRevenueCat(name: string, setup: () => RevenueCatSetup) {
       expect(await inFreeTrial(revenueCat, "trying")).toBe(true);
       expect(await inFreeTrial(revenueCat, "paying")).toBe(false);
       expect(await inFreeTrial(revenueCat, "never-seen")).toBe(false);
+    });
+
+    test("SET-1: says whether the plan is yearly or monthly, on the App Store and on the web", async () => {
+      const { revenueCat, subscribe } = setup();
+      subscribe("phone-yearly", nextYear, "app_store", false, "yearly");
+      subscribe("phone-monthly", nextYear, "app_store", false, "monthly");
+      subscribe("web-monthly", nextYear, "web", false, "monthly");
+      for (const [account, plan] of [
+        ["phone-yearly", "yearly"],
+        ["phone-monthly", "monthly"],
+        ["web-monthly", "monthly"],
+      ] as const) {
+        expect(await subscriptionManagement(revenueCat, account)).toMatchObject({ plan });
+      }
+    });
+
+    test("SET-1: a yearly plan in its free trial says both", async () => {
+      const { revenueCat, subscribe } = setup();
+      subscribe("trying", nextYear, "app_store", true, "yearly");
+      expect(await subscriptionManagement(revenueCat, "trying")).toMatchObject({
+        plan: "yearly",
+        trial: true,
+        renews: true,
+      });
+    });
+
+    test("a purchase that never ends has no plan", async () => {
+      const { revenueCat, subscribe } = setup();
+      subscribe("for-good", null);
+      expect(await subscriptionManagement(revenueCat, "for-good")).toMatchObject({ plan: null });
     });
 
     test("deleting a customer forgets their purchases, and an unknown one is already gone", async () => {
