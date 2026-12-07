@@ -6,6 +6,7 @@ declare module "uniwind" {
   }
 }
 
+export { useLastDecision } from "../ui/hooks/use-last-decision.ts";
 export { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
 export { useReportOnce } from "../ui/hooks/use-report-once.ts";
 export { useSavedChanges } from "../ui/hooks/use-saved-changes.ts";

@@ -21,12 +21,14 @@ import {
   tastikOnboarding,
   TastikClientProvider,
   useLists,
+  useSession,
 } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
 import type { Locale } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { tastikDevTools } from "../development-tools.ts";
+import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { createAnalytics } from "../integrations/analytics/events.ts";
@@ -39,6 +41,19 @@ import { startReviewPrompt } from "../integrations/review/prompt.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
 type LocalClient = ReturnType<typeof createLocalTastikClient>;
+
+function DecidedEntry({ children }: { children: ReactNode }) {
+  const session = useSession();
+  if (session.isPending) return null;
+  return (
+    <EntryGate
+      signedIn={session.data != null}
+      verified={session.data?.account.emailVerified === true}
+    >
+      {() => children}
+    </EntryGate>
+  );
+}
 
 export function useTestScreen() {
   const { render } = useScreenRoot();
@@ -114,7 +129,7 @@ export function useTestScreen() {
             <QueryClientProvider client={queryClient}>
               <OpenPaywallOnRefusal />
               <AskForReview />
-              {screen}
+              <DecidedEntry>{screen}</DecidedEntry>
             </QueryClientProvider>
           </TastikClientProvider>
         </IntegrationsProvider>

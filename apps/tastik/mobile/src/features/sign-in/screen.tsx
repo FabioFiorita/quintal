@@ -11,12 +11,15 @@ import {
   useSignInWithIdToken,
   useSignUp,
   useVerifyTwoFactor,
+  useSession,
 } from "@tastik/client";
 import { useRouter } from "expo-router";
+import type { ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useAccountScreenProduct } from "../account/product.ts";
+import { Loading, useLanguage } from "../../ui/index.ts";
 
-export function SignInScreen() {
+function SignInFields() {
   const { analytics, nativeSignIn } = useIntegrations();
   const router = useRouter();
   const signInWithIdToken = useSignInWithIdToken();
@@ -74,7 +77,7 @@ export function ForgotPasswordScreen({ email }: { email?: string }) {
   );
 }
 
-export function TwoStepCodeScreen() {
+function TwoStepCodeFields() {
   const { analytics } = useIntegrations();
   return (
     <SharedTwoStepCodeScreen
@@ -82,5 +85,27 @@ export function TwoStepCodeScreen() {
       verifyTwoFactor={useVerifyTwoFactor()}
       onSignedIn={() => analytics.signedIn()}
     />
+  );
+}
+
+function UntilSignedIn({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
+  const session = useSession();
+  return session.data == null ? children : <Loading label={t("app.title")} />;
+}
+
+export function SignInScreen() {
+  return (
+    <UntilSignedIn>
+      <SignInFields />
+    </UntilSignedIn>
+  );
+}
+
+export function TwoStepCodeScreen() {
+  return (
+    <UntilSignedIn>
+      <TwoStepCodeFields />
+    </UntilSignedIn>
   );
 }

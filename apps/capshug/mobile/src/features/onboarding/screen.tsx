@@ -3,6 +3,7 @@ import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/o
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Loading, useLanguage } from "../../ui/index.ts";
+import { useEntry } from "../paywall/entry-gate.tsx";
 import { AccountHeader, PaywallScreen } from "../paywall/screen.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { onboardingCopy } from "./copy.ts";
@@ -12,6 +13,12 @@ import { firstRunFlow, type FirstRunFlow } from "./flow.ts";
 import { RevealRoutine } from "./reveal.tsx";
 
 function SavePlan({ choose }: AccountProps<FirstRunFlow>) {
+  const { t } = useLanguage();
+  const session = useSession();
+  const { ready } = useEntry();
+  if (session.data?.account.emailVerified === true && !ready) {
+    return <Loading label={t("app.title")} />;
+  }
   return <CreateAccountForm onStart={choose} />;
 }
 
@@ -26,6 +33,7 @@ export function OnboardingScreen() {
   const session = useSession();
   const saved = useSavedOnboarding();
   const refresh = useRefreshSubscription();
+  const { ready } = useEntry();
   if (saved === undefined) return <Loading label={t("app.title")} />;
   const signedIn = session.data != null;
   return (
@@ -40,7 +48,7 @@ export function OnboardingScreen() {
         Paywall={OnboardingPaywall}
         saved={saved}
         onSave={(journey) => void onboarding.save(journey)}
-        accountReady={session.data?.account.emailVerified === true}
+        accountReady={ready}
         onSignIn={() => router.navigate("/sign-in")}
         onEvent={(event) => analytics.onboarding(event)}
         onComplete={() => {

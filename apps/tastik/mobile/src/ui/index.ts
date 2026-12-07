@@ -23,6 +23,7 @@ export {
   Text,
   TextField,
   TextLink,
+  useLastDecision,
   useReportOnce,
   useSavedChanges,
   useSheets,

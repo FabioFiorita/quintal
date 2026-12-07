@@ -6,11 +6,21 @@ import {
   useTastikClient,
 } from "@tastik/client";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import type { ReactNode } from "react";
-import { Loading, useLanguage } from "../../ui/index.ts";
+import { createContext, use, type ReactNode } from "react";
+import { Loading, useLanguage, useLastDecision } from "../../ui/index.ts";
 import { reachedAccount } from "@quintal/onboarding/contracts";
 import { useSavedOnboarding } from "../onboarding/device.ts";
 import { entry } from "./entry.ts";
+
+type Entry = ReturnType<typeof entry>;
+
+const DecidedEntry = createContext<Entry | undefined>(undefined);
+
+export function useEntry() {
+  const decided = use(DecidedEntry);
+  if (!decided) throw new Error("useEntry reads the decision of an EntryGate above it.");
+  return decided;
+}
 
 function firstAnswerPending({ isPending, fetchStatus, isFetched }: UseQueryResult) {
   return isPending && fetchStatus === "fetching" && !isFetched;
@@ -23,7 +33,7 @@ export function EntryGate({
 }: {
   signedIn: boolean;
   verified: boolean;
-  children: (opens: ReturnType<typeof entry>) => ReactNode;
+  children: (opens: Entry) => ReactNode;
 }) {
   const { t } = useLanguage();
   const client = useTastikClient();
@@ -41,15 +51,18 @@ export function EntryGate({
     (unsubscribed
       ? firstAnswerPending(lists) || firstAnswerPending(invitations)
       : firstAnswerPending(subscription));
-  if (checking) return <Loading label={t("app.title")} />;
-  return children(
-    entry({
-      signedIn,
-      verified,
-      subscription: subscription.data,
-      lists: lists.data,
-      invitations: invitations.data,
-      reachedAccount: reachedAccount(tastikOnboarding, saved ?? null),
-    }),
+  const opens = useLastDecision(
+    checking
+      ? undefined
+      : entry({
+          signedIn,
+          verified,
+          subscription: subscription.data,
+          lists: lists.data,
+          invitations: invitations.data,
+          reachedAccount: reachedAccount(tastikOnboarding, saved ?? null),
+        }),
   );
+  if (!opens) return <Loading label={t("app.title")} />;
+  return <DecidedEntry value={opens}>{children(opens)}</DecidedEntry>;
 }

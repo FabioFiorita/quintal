@@ -21,6 +21,7 @@ export {
   TextField,
   TextLink,
   useRenderAgainAt,
+  useLastDecision,
   useReportOnce,
   useSavedChanges,
   useSheets,
