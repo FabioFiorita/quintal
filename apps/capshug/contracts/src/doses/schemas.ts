@@ -101,6 +101,11 @@ export const todaySchema = z.object({
     .int()
     .min(0)
     .describe("How many doses are still to take, the count of every group's doses."),
+  remindersStopOn: localDate
+    .nullable()
+    .describe(
+      "Without a subscription, the local date dose reminders stop: 30 days after the plan ended, or after the account was created when it never had one. Null while subscribed.",
+    ),
 });
 
 const doseVersions = z

@@ -702,6 +702,7 @@ export default {
   "aiAdd.confirmName": "Confirm {{name}}",
   "aiAdd.confirmAll": "Confirm all",
   "reminders.list": "{{rest}} and {{last}}",
+  "reminders.stopsOn": "Reminders stop on {{date}}.",
   "reminders.dueOne": "Time to take {{name}}",
   "reminders.dueOne_use": "Time to use {{name}}",
   "reminders.dueOne_apply": "Time to apply {{name}}",
@@ -754,7 +755,10 @@ export default {
   "paywall.required": "Subscribe to make changes.",
   "paywall.ended": "Your subscription ended",
   "paywall.endedBody":
-    "Reminders keep coming. Subscribe again to mark doses as taken or change your medicines.",
+    "Reminders stop on {{date}}. Subscribe again to mark doses as taken or change your medicines.",
+  "paywall.endedChanges": "Subscribe again to mark doses as taken or change your medicines.",
+  "paywall.endedStopped":
+    "Reminders have stopped. Subscribe again to get them back, mark doses as taken or change your medicines.",
   "subscription.checkFailed": "Capshug couldn't check your subscription just now. Try again.",
   "subscription.manage": "Manage subscription",
   "subscription.renews": "Your subscription renews on {{date}}.",
@@ -871,8 +875,7 @@ export default {
   "features.anvisa.1":
     "In Brazil, Capshug suggests medicine names from Anvisa's catalog as you type and opens each medicine's leaflet.",
   "price.title": "One subscription, with everything in it.",
-  "price.cancel":
-    "Cancel anytime in your Apple Account settings. If you cancel, reminders for the medicines you saved keep coming.",
+  "price.cancel": "Cancel anytime in your Apple Account settings.",
   "price.where": "Prices in US dollars. The App Store shows the price where you live.",
   "footer.publisher": "Made by Fábio Fiorita",
   "footer.assistants": "For AI assistants",
@@ -888,7 +891,7 @@ export default {
   "terms.account.2":
     "You can delete your account at any time in Account. That deletes every medicine, dose and refill in it. An App Store subscription keeps renewing until you cancel it.",
   "terms.subscription.2":
-    "When a subscription ends, reminders for the medicines you saved keep coming and you can still read your history. Subscribe again to mark doses as taken or change your medicines.",
+    "When a subscription ends, you can still read your medicines and history, and nothing is deleted. Reminders for the medicines you saved keep coming for 30 days, then stop. Subscribe again to get them back, mark doses as taken or change your medicines.",
   "terms.site.title": "This website",
   "terms.site.1":
     "These terms also cover this website. You can read, share and link to it. Don't present its text or design as your own.",
@@ -901,7 +904,7 @@ export default {
     "Open Account and check that Notifications under Reminders says On. If it doesn't, allow notifications for Capshug in Settings. Reminders come from Capshug's server, so your phone needs a connection when a dose is due.",
   "support.cancel.title": "Cancel your subscription",
   "support.cancel.1":
-    "In Capshug, open Account and choose Manage subscription, or open Settings on your iPhone, tap your name, then Subscriptions. Reminders for the medicines you saved keep coming after it ends.",
+    "In Capshug, open Account and choose Manage subscription, or open Settings on your iPhone, tap your name, then Subscriptions. After it ends, reminders keep coming for 30 days, then stop.",
   "support.leaflet.title": "Find a medicine's leaflet",
   "support.leaflet.1":
     "For a medicine from Anvisa's catalog, open it and choose Leaflet on Anvisa.",
@@ -956,7 +959,7 @@ export default {
   "privacy.changes.title": "Changes",
   "privacy.changes.1": "When this policy changes, the date at the top changes too.",
   "terms.title": "Terms of Use",
-  "terms.updated": "Updated December 6, 2026",
+  "terms.updated": "Updated December 7, 2026",
   "terms.intro": "These terms cover using Capshug on your phone and its server.",
   "terms.what.title": "What Capshug is",
   "terms.what.1":

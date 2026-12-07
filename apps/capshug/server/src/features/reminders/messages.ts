@@ -14,6 +14,14 @@ function names(notices: readonly { name: string }[]) {
   );
 }
 
+function dayAndMonth(date: string, device: ReminderDevice) {
+  return new Intl.DateTimeFormat(device.language, {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(Date.parse(date));
+}
+
 export function listed(t: Translate, items: readonly string[]) {
   if (items.length < 2) return items.join("");
   return t("reminders.list", { rest: items.slice(0, -1).join(", "), last: items.at(-1) ?? "" });
@@ -24,6 +32,7 @@ export function doseNotice(
   group: NoticeGroup,
   notices: readonly DueNotice[],
   device: ReminderDevice,
+  stopsOn: string | null,
 ): PushMessage {
   const medicines = names(notices);
   const [only] = medicines;
@@ -42,12 +51,19 @@ export function doseNotice(
     kind: "alert",
     token: device.pushToken,
     title,
-    body: one ? null : listed(t, medicines),
+    body:
+      [
+        one ? null : listed(t, medicines),
+        stopsOn === null ? null : t("reminders.stopsOn", { date: dayAndMonth(stopsOn, device) }),
+      ]
+        .filter((line) => line !== null)
+        .join("\n") || null,
     level: interruptionLevel(
       notices.map(({ alert }) => alert),
       device,
     ),
-    category: doseCategories[device.reminderVerbs.includes(verb) ? verb : "take"],
+    category:
+      stopsOn === null ? doseCategories[device.reminderVerbs.includes(verb) ? verb : "take"] : null,
     data,
   };
 }

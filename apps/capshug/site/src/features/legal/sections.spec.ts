@@ -74,7 +74,9 @@ describe("the privacy, terms and support pages", () => {
     const text = pageText("en", "terms");
     expect(text).toContain("Capshug doesn't give medical advice");
     expect(text).toContain("You can cancel at any time in the App Store's subscription settings");
-    expect(text).toContain("reminders for the medicines you saved keep coming");
+    expect(text).toContain(
+      "Reminders for the medicines you saved keep coming for 30 days, then stop",
+    );
     expect(text).toContain("You can delete your account at any time in Account");
   });
 });

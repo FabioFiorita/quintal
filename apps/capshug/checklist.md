@@ -128,9 +128,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-12 When the subscription ends
 
-- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding and editing open the paywall. Reminders keep coming for the medicines already saved, so no dose is missed, and Today notes that the subscription ended. Apple's billing grace period is on.
+- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding, editing, pausing and deleting medicines open the paywall; deleting the account stays free. Dose reminders keep coming for 30 days after the plan's last known end (30 days after sign-up for an account that never had a plan), without Take or Snooze, each with the date they stop, and Today names the same date. After that nothing is sent and nothing is deleted; subscribing again resumes reminders. Apple's billing grace period is on and still counts as active.
 - Surfaces: ios, server
-- Check: server: an expired entitlement → reads succeed, changes return 402, the reminder job keeps sending dose reminders and follow-ups for active medicines and none for paused, archived or finished ones, and no "reminders stopped" notification goes out.
+- Check: server: an expired entitlement → reads succeed, changes return 402, dose reminders carry "Reminders stop on <date>." with no actions until 30 days after the stored end, then none are sent, and resubscribing brings back the actions; a never-paid account stops 30 days after it was created; a store check that finds the plan inactive keeps the last known end.
 
 ### SUB-13 A reminder before the free week ends
 

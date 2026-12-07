@@ -103,6 +103,8 @@ import {
   readReportPdf,
   readToday,
   recordStock,
+  remindersStopAt,
+  localDateOf,
   registerDevice,
   reminderPreferences,
   removeDevice,
@@ -784,6 +786,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     { ...capshugAccount, origin: "http://capshug.local" },
     controls.runNext,
   );
+  let planEndedAt = now();
   const subscription = localSubscription(options, {
     refused: (status, error) => new CapshugApiError(status, { error }),
     runNext: controls.runNext,
@@ -860,7 +863,10 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     openLink: account.openLink,
     requireAccount: () => account.requireAccount(),
     subscribe: subscription.subscribe,
-    lapse: subscription.lapse,
+    lapse: () => {
+      planEndedAt = now();
+      subscription.lapse();
+    },
     holdNext: controls.holdNext,
     failNext: controls.failNext,
     ai: drafts.controls,
@@ -964,7 +970,13 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       stopIfAborted(signal);
       await begin("day");
       const query = parse(todayQuerySchema, { date });
-      return checked(todaySchema, await refusing(() => readToday(context, query.date)));
+      const today = await refusing(() => readToday(context, query.date));
+      return checked(todaySchema, {
+        ...today,
+        remindersStopOn: subscription.active()
+          ? null
+          : localDateOf(remindersStopAt(planEndedAt), today.timeZone ?? "UTC"),
+      });
     },
     async takeDoses(input: TakeDoses) {
       await beginChange("takeDoses");
