@@ -87,24 +87,44 @@ export function Text({ ref, ...props }: Accessible & { ref?: Ref<HTMLSpanElement
   );
 }
 
+interface LayoutEvent {
+  nativeEvent: { layout: { x: number; y: number; width: number; height: number } };
+}
+
 export function ScrollView({
   ref,
   children,
   automaticallyAdjustKeyboardInsets = false,
   scrollToOverflowEnabled = false,
+  onLayout,
+  onContentSizeChange,
 }: {
   ref?: Ref<HTMLDivElement>;
   children?: ReactNode;
   automaticallyAdjustKeyboardInsets?: boolean;
   scrollToOverflowEnabled?: boolean;
+  onLayout?: (event: LayoutEvent) => void;
+  onContentSizeChange?: (width: number, height: number) => void;
 }) {
   const scroller = (node: HTMLDivElement | null) => {
     if (node !== null) Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
-    return hostRef(ref, {
+    const release = hostRef(ref, {
       scrollTo: ({ y = 0 }: { y?: number }) => {
         if (node) node.scrollTop = y;
       },
     })(node);
+    if (node === null) return release;
+    const sizes = new ResizeObserver(() => {
+      const layout = { x: 0, y: 0, width: node.clientWidth, height: node.clientHeight };
+      onLayout?.({ nativeEvent: { layout } });
+      onContentSizeChange?.(node.scrollWidth, node.scrollHeight);
+    });
+    sizes.observe(node);
+    for (const child of node.children) sizes.observe(child);
+    return () => {
+      sizes.disconnect();
+      if (typeof release === "function") release();
+    };
   };
   return (
     <div
