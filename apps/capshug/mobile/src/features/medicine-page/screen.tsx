@@ -1,5 +1,5 @@
 import { useIsOffline, useMedicineActivity, useMedicineInfo, useReport } from "@capshug/client";
-import { isRunningLow, type Medicine } from "@capshug/contracts";
+import { doseVerb, isRunningLow, type Medicine } from "@capshug/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, Pressable, ScrollView, View } from "react-native";
@@ -120,9 +120,12 @@ function Summary({ medicine, actions }: { medicine: Medicine; actions: MedicineA
         </View>
         {takesAsNeeded(medicine) ? (
           <Button
-            label={t("today.take")}
+            label={t("today.take", { context: doseVerb(medicine.form) })}
             kind={low ? "secondary" : "primary"}
-            accessibilityLabel={t("today.takeNamed", { name: medicine.name })}
+            accessibilityLabel={t("today.takeNamed", {
+              name: medicine.name,
+              context: doseVerb(medicine.form),
+            })}
             onPress={() => takeAsNeeded(medicine)}
           />
         ) : null}
@@ -185,7 +188,7 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
                 key={dose.id}
                 day={formatDay(date, locale)}
                 detail={[
-                  doseStatusText(t, clock, dose),
+                  doseStatusText(t, clock, dose, medicine),
                   amountText(t, locale, dose, medicine),
                   dose.label,
                 ]

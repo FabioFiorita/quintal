@@ -332,6 +332,28 @@ describe("Capshug's Today screen", () => {
     expect(routerNavigations().at(-1)).toBe(`/doses/${missedDose?.id}/taken`);
   });
 
+  test("a cream reads as used, not taken: Use, the early question, the confirmation and Used it", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Hidratante", ["06:00", "10:00", "14:00"], { form: "cream", unit: "g" });
+        vi.setSystemTime(at(10, 15));
+      },
+    });
+    await expect.element(page.getByRole("button", { name: "Used Hidratante" })).toBeVisible();
+    await page.getByRole("button", { name: "Use Hidratante" }).last().click();
+    const asked = page.getByRole("alertdialog", { name: "Use Hidratante early?" });
+    await asked.getByRole("button", { name: "Use now" }).click();
+    await expect
+      .element(
+        page.getByRole("button", { name: `Hidratante, Used early, at ${clock(10, 15)} · 1 g` }),
+      )
+      .toBeVisible();
+    await expect.element(page.getByText("Hidratante used")).toBeVisible();
+    expect(page.getByRole("button", { name: /^(Take|Took)\b/ }).elements()).toHaveLength(0);
+    expect(page.getByText(/\b(taken|Taken)\b/).elements()).toHaveLength(0);
+  });
+
   test("TOD-6: taking more than 30 minutes early asks first, and Cancel leaves it pending", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,
@@ -1055,6 +1077,31 @@ describe("Capshug's Today screen", () => {
     await early.getByRole("button", { name: "Tomar agora" }).click();
     await expect.element(page.getByText("Tomado antes da hora, às 08:15")).toBeVisible();
     expect((await client.day(today)).done).toMatchObject([{ status: "taken", timing: "early" }]);
+  });
+
+  test("in Portuguese, a cream reads as usado, not tomado, on a 24-hour phone", async () => {
+    setUses24hourClock(true);
+    await show(<TodayRoute />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Hidratante", ["06:00", "10:00", "14:00"], { form: "cream", unit: "g" });
+        vi.setSystemTime(at(10, 15));
+      },
+    });
+    await expect.element(page.getByRole("heading", { name: "Na hora de usar" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Não usados" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Usei Hidratante" })).toBeVisible();
+    await page.getByRole("button", { name: "Usar Hidratante" }).last().click();
+    const asked = page.getByRole("alertdialog", { name: "Usar Hidratante antes da hora?" });
+    await asked.getByRole("button", { name: "Usar agora" }).click();
+    await expect
+      .element(
+        page.getByRole("button", { name: "Hidratante, Usado antes da hora, às 10:15 · 1 g" }),
+      )
+      .toBeVisible();
+    await expect.element(page.getByText("Hidratante usado")).toBeVisible();
+    expect(page.getByText(/tom(ar|ei|ado)/i).elements()).toHaveLength(0);
   });
 
   test("in Portuguese, Took all, all done and Undo offline read in plain words", async () => {

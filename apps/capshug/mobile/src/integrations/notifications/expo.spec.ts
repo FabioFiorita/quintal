@@ -170,10 +170,10 @@ describe("expo notifications", () => {
       silentPush: (data) =>
         runBackgroundTask({ notification: null, data: { dataString: JSON.stringify(data) } }),
       delivered: () => phone.shown.map(({ data }) => data),
-      categories: () =>
-        ((phone.categories.get("dose") ?? []) as { identifier: string; buttonTitle: string }[]).map(
-          ({ identifier, buttonTitle }) => ({ id: identifier, label: buttonTitle }),
-        ),
+      categories: (category) =>
+        (
+          (phone.categories.get(category) ?? []) as { identifier: string; buttonTitle: string }[]
+        ).map(({ identifier, buttonTitle }) => ({ id: identifier, label: buttonTitle })),
       settingsOpened: () => phone.settingsOpened,
     };
   });
@@ -181,14 +181,16 @@ describe("expo notifications", () => {
   test("the reminder's buttons act from the lock screen without opening the app", async () => {
     await createExpoNotifications({ storage: memoryStorage(), newId }).registerCategories({
       channel: "Reminders",
-      take: "Mark as taken",
+      take: { take: "Mark as taken", use: "Mark as used" },
       snooze: { 5: "Snooze 5 min", 15: "Snooze 15 min" },
     });
-    expect(phone.categories.get("dose")).toEqual(
-      ["take", "snooze-5", "snooze-15"].map((identifier) =>
-        expect.objectContaining({ identifier, options: { opensAppToForeground: false } }),
-      ),
-    );
+    for (const category of ["dose", "dose_use"]) {
+      expect(phone.categories.get(category)).toEqual(
+        ["take", "snooze-5", "snooze-15"].map((identifier) =>
+          expect.objectContaining({ identifier, options: { opensAppToForeground: false } }),
+        ),
+      );
+    }
     expect(phone.channels).toEqual(new Map());
   });
 
@@ -196,7 +198,7 @@ describe("expo notifications", () => {
     phone.os = "android";
     await createExpoNotifications({ storage: memoryStorage(), newId }).registerCategories({
       channel: "Lembretes",
-      take: "Marcar como tomado",
+      take: { take: "Marcar como tomado", use: "Marcar como usado" },
       snooze: { 5: "Adiar 5 min", 15: "Adiar 15 min" },
     });
     expect(phone.channels.get("default")).toEqual({ name: "Lembretes", importance: 4 });

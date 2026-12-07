@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { deviceIdSchema, versionSchema } from "@quintal/api/contracts";
 import { doseVersionsSchema } from "../doses/schemas.ts";
-import { instant, limits, timestamp } from "../medicines/schemas.ts";
+import { instant, limits, timestamp, type DoseVerb } from "../medicines/schemas.ts";
 import { reportLanguages } from "../reports/schemas.ts";
 
 export const devicePlatforms = ["ios", "android"] as const;
@@ -106,7 +106,10 @@ export const reminderPreferencesSchema = z.object({
 
 export const updateReminderPreferencesSchema = reminderPreferencesSchema.partial();
 
-export const doseCategory = "dose";
+export const doseCategories = { take: "dose", use: "dose_use" } as const satisfies Record<
+  DoseVerb,
+  string
+>;
 
 export type RegisterDevice = z.input<typeof registerDeviceSchema>;
 export type Device = z.infer<typeof deviceSchema>;

@@ -321,6 +321,14 @@ describe("adding a medicine by hand on the phone", () => {
     expect((await client.listMedicines())[0]).toMatchObject({ unit: "iu", stock: 300 });
   });
 
+  test("in Portuguese, an ointment's schedules ask when to use it", async () => {
+    await show(addByHand, { locale: "pt-BR" });
+    await expect.element(page.getByText("Quando tomar", { exact: true })).toBeVisible();
+    await button("Pomada").click();
+    await expect.element(page.getByText("Quando usar", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Quando tomar", { exact: true })).not.toBeInTheDocument();
+  });
+
   test("on iPhone, one tap on the last day of treatment sets nothing", async () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Losartana");

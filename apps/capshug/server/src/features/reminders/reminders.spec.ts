@@ -187,6 +187,37 @@ describe("REM-1 and REM-2: devices and reminders from the server", () => {
     expect(await server.rowsIn("deliveries")).toBe(2);
   });
 
+  test("a cream's reminder asks to use it, in both languages, with Mark as used, and a reminder with a pill too asks to take them", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Hidratante", { form: "cream" });
+    const phone = await register(ana.token);
+    const tablet = await register(ana.token, { platform: "ios", language: "pt-BR" });
+    const titles = () =>
+      server.push.sent
+        .splice(0)
+        .map((message) =>
+          message.kind === "silent" ? null : [message.token, message.title, message.category],
+        );
+
+    await runAt(eightAm);
+    expect(titles()).toEqual([
+      [phone.pushToken, "Time to use Hidratante", "dose_use"],
+      [tablet.pushToken, "Hora de usar Hidratante", "dose_use"],
+    ]);
+    await runAt(minutesAfter(eightAm, 30));
+    expect(titles()).toEqual([
+      [phone.pushToken, "Did you use Hidratante?", "dose_use"],
+      [tablet.pushToken, "Você usou Hidratante?", "dose_use"],
+    ]);
+
+    await create(ana.token, "Losartana");
+    await runAt("2026-12-05T11:00:00.000Z");
+    expect(titles()).toEqual([
+      [phone.pushToken, "It's time to take your medicines", "dose"],
+      [tablet.pushToken, "Hora de tomar seus remédios", "dose"],
+    ]);
+  });
+
   test("running the job again, one after the other or at once, sends nothing more", async () => {
     const ana = await signUp();
     await create(ana.token, "Losartana");

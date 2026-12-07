@@ -371,7 +371,7 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
   test("REM-5: the reminder's buttons read in English on an English phone", async () => {
     const english = await show(<TodayRoute />, { timeZone: () => timeZone });
     await expect
-      .poll(() => english.notifications.categories())
+      .poll(() => english.notifications.categories("dose"))
       .toEqual([
         { id: "take", label: "Mark as taken" },
         { id: "snooze-5", label: "Snooze 5 min" },
@@ -383,7 +383,7 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
   test("REM-5: the reminder's buttons read in Portuguese on a Portuguese phone", async () => {
     const portuguese = await show(<TodayRoute />, { locale: "pt-BR", timeZone: () => timeZone });
     await expect
-      .poll(() => portuguese.notifications.categories())
+      .poll(() => portuguese.notifications.categories("dose"))
       .toEqual([
         { id: "take", label: "Marcar como tomado" },
         { id: "snooze-5", label: "Adiar 5 min" },

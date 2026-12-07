@@ -1,5 +1,6 @@
 import { useIsOffline, useMedicines, useReport, useReportPdf } from "@capshug/client";
 import {
+  doseVerb,
   reportPeriods,
   type Report,
   type ReportPeriod,
@@ -36,6 +37,7 @@ import {
   dosesText,
   edgeText,
   outcomeKinds,
+  outcomeLabel,
   outcomeParts,
   outcomesText,
   periodLabels,
@@ -208,9 +210,14 @@ function ShareReport({ query, offline }: { query: ReportQuery; offline: boolean 
   );
 }
 
+function scheduledVerb(report: Report) {
+  return doseVerb(...report.byMedicine.filter(({ total }) => total > 0).map(({ form }) => form));
+}
+
 export function Outcomes({ report }: { report: Report }) {
   const { t } = useLanguage();
   const { outcomes } = report;
+  const verb = scheduledVerb(report);
   if (outcomes.total === 0 && outcomes.asNeeded === 0) return null;
   return (
     <Section title={t("reports.doses")}>
@@ -218,7 +225,7 @@ export function Outcomes({ report }: { report: Report }) {
         <View className="flex-row items-center gap-5 py-2">
           <Donut
             parts={outcomeParts(outcomes)}
-            label={`${outcomesText(t, outcomes)}. ${t("reports.onTimePercent", { percent: outcomes.onTimePercent ?? 0 })}`}
+            label={`${outcomesText(t, outcomes, verb)}. ${t("reports.onTimePercent", { percent: outcomes.onTimePercent ?? 0 })}`}
           >
             <Text variant="title">{`${outcomes.onTimePercent ?? 0}%`}</Text>
             <Text variant="quiet">{t("reports.onTimeShare")}</Text>
@@ -228,7 +235,7 @@ export function Outcomes({ report }: { report: Report }) {
               <View key={kind.key} className="flex-row items-center gap-2">
                 <Swatch tone={kind.tone} />
                 <View className="flex-1">
-                  <Text variant="quiet">{t(kind.label)}</Text>
+                  <Text variant="quiet">{outcomeLabel(t, kind.key, verb)}</Text>
                 </View>
                 <Text variant="amount">{outcomes[kind.key]}</Text>
               </View>
@@ -237,7 +244,15 @@ export function Outcomes({ report }: { report: Report }) {
         </View>
       ) : null}
       {outcomes.asNeeded > 0 ? (
-        <Text variant="quiet">{asNeededText(t, outcomes.asNeeded)}</Text>
+        <Text variant="quiet">
+          {asNeededText(
+            t,
+            outcomes.asNeeded,
+            doseVerb(
+              ...report.byMedicine.filter(({ asNeeded }) => asNeeded > 0).map(({ form }) => form),
+            ),
+          )}
+        </Text>
       ) : null}
     </Section>
   );
@@ -266,7 +281,7 @@ function ByMedicine({ report }: { report: Report }) {
               entry.onTimePercent === null
                 ? null
                 : t("reports.onTimePercent", { percent: entry.onTimePercent }),
-              entry.asNeeded > 0 ? asNeededText(t, entry.asNeeded) : null,
+              entry.asNeeded > 0 ? asNeededText(t, entry.asNeeded, doseVerb(entry.form)) : null,
             ]
               .filter((part) => part !== null)
               .join(" · ")}
@@ -275,7 +290,7 @@ function ByMedicine({ report }: { report: Report }) {
             <StackedBar
               parts={outcomeParts(entry)}
               of={most}
-              label={`${entry.name}: ${outcomesText(t, entry)}`}
+              label={`${entry.name}: ${outcomesText(t, entry, doseVerb(entry.form))}`}
             />
           ) : null}
         </View>
@@ -287,6 +302,7 @@ function ByMedicine({ report }: { report: Report }) {
 export function OverTime({ report }: { report: Report }) {
   const { t, locale } = useLanguage();
   if (report.outcomes.total === 0) return null;
+  const verb = scheduledVerb(report);
   return (
     <Section title={t("reports.overTime")}>
       <View className="pt-2">
@@ -295,7 +311,7 @@ export function OverTime({ report }: { report: Report }) {
             key: bucket.startDate,
             label: t("reports.when", {
               when: bucketText(t, locale, report.period, bucket),
-              what: outcomesText(t, bucket),
+              what: outcomesText(t, bucket, verb),
             }),
             parts: outcomeParts(bucket),
           }))}

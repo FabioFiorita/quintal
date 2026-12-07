@@ -1,6 +1,6 @@
 import { useDay, useIsOffline, useMedicines, useTakeDoses } from "@capshug/client";
-import type { Dose, Medicine } from "@capshug/contracts";
-import { useRouter } from "expo-router";
+import { doseVerb, type Dose, type Medicine } from "@capshug/contracts";
+import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Button,
@@ -73,6 +73,7 @@ function TookItForm({
   const [time, setTime] = useState(() => wallTimeOf(now, dose));
   const [invalid, setInvalid] = useState(false);
   const takenAt = takenAtFor(time, dose, now);
+  const context = doseVerb(medicine.form);
 
   function save() {
     if (takenAt === null) {
@@ -88,12 +89,13 @@ function TookItForm({
 
   return (
     <FormScreen>
+      <Stack.Screen options={{ title: t("tookIt.title", { context }) }} />
       <Text variant="name">{medicine.name}</Text>
       <Text variant="quiet">
         {doseDetail(t, locale, dose, medicine, t("today.missedAt", { time: dueTime(clock, dose) }))}
       </Text>
       <TimeField
-        label={t("tookIt.when")}
+        label={t("tookIt.when", { context })}
         value={time}
         onChange={(value) => {
           setTime(value);
@@ -104,7 +106,9 @@ function TookItForm({
       {take.isError ? <Text variant="error">{problemMessage(t, take.error)}</Text> : null}
       <Button
         label={
-          takenAt === null ? t("tookIt.title") : t("tookIt.save", { time: clock.writeTime(time) })
+          takenAt === null
+            ? t("tookIt.title", { context })
+            : t("tookIt.save", { time: clock.writeTime(time), context })
         }
         disabled={take.isPending}
         onPress={save}

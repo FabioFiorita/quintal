@@ -1,5 +1,6 @@
 import {
   alertKinds,
+  doseVerb,
   limits,
   medicineColors,
   medicineForms,
@@ -462,7 +463,9 @@ export function MedicineFields({
       >
         {(color) => <ColorDot color={color} />}
       </SwatchPicker>
-      <Text variant="heading">{t("medicineForm.schedules")}</Text>
+      <Text variant="heading">
+        {t("medicineForm.schedules", { context: doseVerb(draft.form) })}
+      </Text>
       {schedules.map((schedule, index) => (
         <ScheduleBlock
           key={schedule.id}

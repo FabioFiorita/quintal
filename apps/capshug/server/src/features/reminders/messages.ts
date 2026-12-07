@@ -1,4 +1,4 @@
-import type { PushData } from "@capshug/contracts";
+import { doseCategories, doseVerb, type PushData } from "@capshug/contracts";
 import type { PushMessage } from "../../integrations/push/messages.ts";
 import {
   interruptionLevel,
@@ -29,9 +29,10 @@ export function doseNotice(
   const [only] = medicines;
   const one = medicines.length === 1 && only !== undefined;
   const followUp = group.kind === "follow_up";
+  const verb = doseVerb(...notices.map(({ form }) => form));
   const title = one
-    ? t(followUp ? "reminders.followUpOne" : "reminders.dueOne", { name: only })
-    : t(followUp ? "reminders.followUpMany" : "reminders.dueMany");
+    ? t(followUp ? "reminders.followUpOne" : "reminders.dueOne", { name: only, context: verb })
+    : t(followUp ? "reminders.followUpMany" : "reminders.dueMany", { context: verb });
   const data: PushData = {
     kind: followUp ? "doses_follow_up" : "doses_due",
     dueAt: group.dueAt,
@@ -46,7 +47,7 @@ export function doseNotice(
       notices.map(({ alert }) => alert),
       device,
     ),
-    category: "dose",
+    category: doseCategories[verb],
     data,
   };
 }

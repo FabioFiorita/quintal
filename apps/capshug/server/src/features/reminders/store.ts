@@ -118,6 +118,7 @@ export function reminderStore(binding: D1Database): ReminderStore {
           accountId: people.accountId,
           medicineId: medicines.id,
           name: medicines.name,
+          form: medicines.form,
           alert: medicines.alert,
           dueAt: doses.dueAt,
           nextNotifyAt: doses.nextNotifyAt,

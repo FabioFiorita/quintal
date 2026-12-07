@@ -22,6 +22,16 @@ export const doseUnits = ["count", "ml", "puff", "drop", "spray", "g", "iu"] as 
 export type MedicineForm = (typeof medicineForms)[number];
 export type DoseUnit = (typeof doseUnits)[number];
 
+export const doseVerbs = ["take", "use"] as const;
+export type DoseVerb = (typeof doseVerbs)[number];
+
+const formsPeopleUse: readonly MedicineForm[] = ["cream"];
+
+export function doseVerb(...forms: readonly MedicineForm[]): DoseVerb {
+  const used = forms.length > 0 && forms.every((form) => formsPeopleUse.includes(form));
+  return used ? "use" : "take";
+}
+
 export const unitsForForm = {
   capsule: ["count"],
   pill: ["count"],

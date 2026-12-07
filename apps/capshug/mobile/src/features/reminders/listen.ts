@@ -16,7 +16,7 @@ import { requiresSubscription } from "../paywall/refusal.ts";
 export function reminderLabels(t: Translate): ReminderLabels {
   return {
     channel: t("reminders.channel"),
-    take: t("reminders.take"),
+    take: { take: t("reminders.take"), use: t("reminders.take", { context: "use" }) },
     snooze: { 5: t("reminders.snooze5"), 15: t("reminders.snooze15") },
   };
 }

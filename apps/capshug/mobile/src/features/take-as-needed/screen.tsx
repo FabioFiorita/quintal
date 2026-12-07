@@ -1,10 +1,9 @@
 import { useIsOffline, useNewId, useTakeAsNeeded } from "@capshug/client";
-import type { Medicine } from "@capshug/contracts";
-import { useRouter } from "expo-router";
+import { doseVerb, type Medicine } from "@capshug/contracts";
+import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, FormScreen, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
-import { howMuchLabel } from "../medicines/wording.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../today/problems.ts";
 
@@ -26,6 +25,7 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
   const [doseId] = useState(newId);
   const [amount, setAmount] = useState(medicine.unit === "count" ? amountField(1, locale) : "");
   const [invalid, setInvalid] = useState(false);
+  const context = doseVerb(medicine.form);
 
   function save() {
     const taken = readAmount(amount);
@@ -43,22 +43,24 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
 
   return (
     <FormScreen>
+      <Stack.Screen options={{ title: t("takeAsNeeded.title", { context }) }} />
       <Text variant="name">{medicine.name}</Text>
       <TextField
-        label={howMuchLabel(t, medicine.unit, {
-          many: "takeAsNeeded.howMany",
-          much: "takeAsNeeded.howMuch",
-        })}
+        label={
+          medicine.unit === "count"
+            ? t("takeAsNeeded.howMany", { context })
+            : t("takeAsNeeded.howMuch", { unit: t(`unit.${medicine.unit}`), context })
+        }
         value={amount}
         onChange={(value) => {
           setAmount(value);
           setInvalid(false);
         }}
         keyboard="decimal"
-        error={invalid ? t("takeAsNeeded.invalid") : undefined}
+        error={invalid ? t("takeAsNeeded.invalid", { context }) : undefined}
       />
       {take.isError ? <Text variant="error">{problemMessage(t, take.error)}</Text> : null}
-      <Button label={t("today.take")} disabled={take.isPending} onPress={save} />
+      <Button label={t("today.take", { context })} disabled={take.isPending} onPress={save} />
     </FormScreen>
   );
 }
