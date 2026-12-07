@@ -526,6 +526,9 @@ export default {
     "We'll email a link to {{email}}. After you choose the password, sign in again on each of your devices.",
   "signInMethods.passwordSend": "Send the link",
   "signInMethods.passwordSent": "We sent the link to {{email}}.",
+  "signInMethods.passwordDetailApple":
+    "We'll email a link to the address you use with Apple. After you choose the password, sign in again on each of your devices.",
+  "signInMethods.passwordSentApple": "We sent the link to the address you use with Apple.",
   "signInMethods.inUseApple":
     "This Apple account already has its own Tastik account. To use it here, sign in with Apple, delete that account in Account, then come back and add it.",
   "signInMethods.inUseGoogle":

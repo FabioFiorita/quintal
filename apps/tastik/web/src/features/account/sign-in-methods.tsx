@@ -120,7 +120,7 @@ export function SignInMethods() {
           title={t(names.password)}
           description={t("signInMethods.passwordAdded")}
         />
-      ) : isAppleRelayEmail(email) ? null : (
+      ) : (
         <AddPassword email={email} />
       )}
     </SettingsSection>
@@ -131,8 +131,12 @@ function AddPassword({ email }: { email: string }) {
   const { t } = useLanguage();
   const send = useRequestPasswordReset();
   const [asking, setAsking] = useState(false);
+  const hidden = isAppleRelayEmail(email);
   let description: ReactNode;
-  if (send.isSuccess) description = t("signInMethods.passwordSent", { email });
+  if (send.isSuccess)
+    description = t(hidden ? "signInMethods.passwordSentApple" : "signInMethods.passwordSent", {
+      email,
+    });
   else if (send.isError)
     description = (
       <span role="alert" className="text-destructive">
@@ -163,7 +167,10 @@ function AddPassword({ email }: { email: string }) {
         open={asking}
         onOpenChange={setAsking}
         title={t("signInMethods.passwordConfirm")}
-        description={t("signInMethods.passwordDetail", { email })}
+        description={t(
+          hidden ? "signInMethods.passwordDetailApple" : "signInMethods.passwordDetail",
+          { email },
+        )}
         confirm={t("signInMethods.passwordSend")}
         cancel={t("list.cancel")}
         destructive={false}

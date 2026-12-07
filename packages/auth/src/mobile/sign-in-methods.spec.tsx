@@ -81,15 +81,27 @@ describe("ways to sign in on the phone", () => {
     expect(account.lastEmail(google.email, "reset_password")).toBeDefined();
   });
 
-  test("offers no password to a Hide My Email account until the owner decides how", async () => {
-    await showAccount({
+  test("adds a password to a Hide My Email account without printing Apple's address", async () => {
+    const { account } = await showAccount({
       before: async (local) => {
         await local.signOut();
         await local.signInWithIdToken({ provider: "apple", idToken: localIdToken("apple", apple) });
       },
     });
-    await expect.element(button("Add Google")).toBeVisible();
-    await expect.element(button("Add a password")).not.toBeInTheDocument();
+    await button("Add a password").click();
+    const asked = page.getByRole("alertdialog", { name: "Add a password?" });
+    await expect
+      .element(
+        asked.getByText(
+          "We'll email a link to the address you use with Apple. After you choose the password, sign in again on each of your devices.",
+        ),
+      )
+      .toBeVisible();
+    await asked.getByRole("button", { name: "Send the link" }).click();
+    await expect
+      .element(page.getByText("We sent the link to the address you use with Apple."))
+      .toBeVisible();
+    expect(account.lastEmail(apple.email, "reset_password")).toBeDefined();
   });
 
   test("words it in Brazilian Portuguese", async () => {

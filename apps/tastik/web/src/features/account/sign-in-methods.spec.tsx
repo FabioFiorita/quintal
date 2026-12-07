@@ -87,15 +87,24 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
     expect(await client.session()).not.toBeNull();
   });
 
-  test("leaves the password out for a Hide My Email account", async () => {
+  test("adds a password to a Hide My Email account without printing Apple's address", async () => {
     open(security, {
       account: "hidden@privaterelay.appleid.com",
       before: signsInWith(["apple"]),
     });
-    const ways = page.getByRole("region", { name: "Ways to sign in" });
-    await expect.element(ways.getByText("Apple")).toBeVisible();
-    await expect.element(button("Add Google")).toBeVisible();
-    expect(ways.getByText("Password").elements()).toHaveLength(0);
+    await button("Add a password").click();
+    const asked = page.getByRole("alertdialog", { name: "Add a password?" });
+    await expect
+      .element(
+        asked.getByText(
+          "We'll email a link to the address you use with Apple. After you choose the password, sign in again on each of your devices.",
+        ),
+      )
+      .toBeVisible();
+    await asked.getByRole("button", { name: "Send the link" }).click();
+    await expect
+      .element(page.getByText("We sent the link to the address you use with Apple."))
+      .toBeVisible();
   });
 
   test("the desktop app shows the ways the account has and offers only a password", async () => {

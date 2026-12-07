@@ -45,6 +45,7 @@ export function SignInMethodsRows({
   signInMethods: AccountSignInMethods;
 }) {
   const t = wordsFor(product);
+  const hidden = isAppleRelayEmail(email);
   const [problem, setProblem] = useState<string>();
   const [asking, setAsking] = useState(false);
   if (methods === undefined) return null;
@@ -76,22 +77,25 @@ export function SignInMethodsRows({
   }
 
   function confirmPassword() {
-    Alert.alert(t("signInMethods.passwordConfirm"), t("signInMethods.passwordDetail", { email }), [
-      { text: t("account.cancel"), style: "cancel" },
-      {
-        text: t("signInMethods.passwordSend"),
-        onPress: () => {
-          setProblem(undefined);
-          addPassword.mutate(
-            { email },
-            { onError: (error) => setProblem(product.failure(error).message) },
-          );
+    Alert.alert(
+      t("signInMethods.passwordConfirm"),
+      t(hidden ? "signInMethods.passwordDetailApple" : "signInMethods.passwordDetail", { email }),
+      [
+        { text: t("account.cancel"), style: "cancel" },
+        {
+          text: t("signInMethods.passwordSend"),
+          onPress: () => {
+            setProblem(undefined);
+            addPassword.mutate(
+              { email },
+              { onError: (error) => setProblem(product.failure(error).message) },
+            );
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
-  const offersPassword = !isAppleRelayEmail(email);
   return (
     <>
       <Rows title={t("signInMethods.title")}>
@@ -113,10 +117,12 @@ export function SignInMethodsRows({
         })}
         {methods.includes("password") ? (
           <InfoRow label={t("signInMethods.password")} value={t("signInMethods.passwordAdded")} />
-        ) : !offersPassword ? null : addPassword.isSuccess ? (
+        ) : addPassword.isSuccess ? (
           <InfoRow
             label={t("signInMethods.password")}
-            detail={t("signInMethods.passwordSent", { email })}
+            detail={t(hidden ? "signInMethods.passwordSentApple" : "signInMethods.passwordSent", {
+              email,
+            })}
           />
         ) : (
           <ActionRow

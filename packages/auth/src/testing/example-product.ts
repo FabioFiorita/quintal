@@ -66,6 +66,9 @@ const wording: Record<ExampleLocale, Record<ExampleKey, string>> = {
       "We'll email a link to {{email}}. After you choose the password, sign in again on each of your devices.",
     "signInMethods.passwordSend": "Send the link",
     "signInMethods.passwordSent": "We sent the link to {{email}}.",
+    "signInMethods.passwordDetailApple":
+      "We'll email a link to the address you use with Apple. After you choose the password, sign in again on each of your devices.",
+    "signInMethods.passwordSentApple": "We sent the link to the address you use with Apple.",
     "signInMethods.inUseApple":
       "This Apple account already has its own Example account. To use it here, sign in with Apple, delete that account in Account, then come back and add it.",
     "signInMethods.inUseGoogle":
@@ -157,6 +160,9 @@ const wording: Record<ExampleLocale, Record<ExampleKey, string>> = {
       "Vamos enviar um link para {{email}}. Depois de escolher a senha, entre de novo em cada um dos seus aparelhos.",
     "signInMethods.passwordSend": "Enviar o link",
     "signInMethods.passwordSent": "Enviamos o link para {{email}}.",
+    "signInMethods.passwordDetailApple":
+      "Vamos enviar um link para o e-mail que você usa com a Apple. Depois de escolher a senha, entre de novo em cada um dos seus aparelhos.",
+    "signInMethods.passwordSentApple": "Enviamos o link para o e-mail que você usa com a Apple.",
     "signInMethods.inUseApple":
       "Esta conta Apple já tem sua própria conta no Example. Para usá-la aqui, entre com a Apple, apague aquela conta em Conta e depois volte para adicioná-la.",
     "signInMethods.inUseGoogle":
