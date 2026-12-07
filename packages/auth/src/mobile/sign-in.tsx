@@ -19,7 +19,11 @@ import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
 import type { AccountScreenProduct } from "./wording.ts";
 
-type Mode = "signIn" | "signUp";
+export type SignInMode = "signIn" | "signUp";
+type Mode = SignInMode;
+
+/** How someone started to sign in: a provider, or email and password. */
+export type SignInMethod = SocialProvider | "email";
 
 export type { SocialCredential } from "../native-sign-in/native-sign-in.ts";
 
@@ -32,15 +36,23 @@ const socialLabels = {
   google: "signIn.withGoogle",
 } as const satisfies Record<SocialProvider, string>;
 
-export interface SignInScreenProps {
+export interface SignInFormProps {
   product: AccountScreenProduct;
   signIn: AccountMutation<Credentials, SignInResult>;
   signUp: AccountMutation<Credentials, Session>;
   onSignedIn: () => void;
   onForgotPassword: (email: string) => void;
   onCodeNeeded: () => void;
-  brand?: { name: string; logo: ReactNode };
   social?: SocialSignIn;
+  /** Which form shows first. The first-run account step opens on creating an account. */
+  startIn?: SignInMode;
+  onModeChange?: (mode: SignInMode) => void;
+  /** Called when someone taps a provider or sends the form, before anything leaves the app. */
+  onStart?: (method: SignInMethod) => void;
+}
+
+export interface SignInScreenProps extends Omit<SignInFormProps, "startIn" | "onModeChange"> {
+  brand?: { name: string; logo: ReactNode };
 }
 
 function useEmailField(product: AccountScreenProduct, initial = "") {
@@ -57,18 +69,39 @@ function useEmailField(product: AccountScreenProduct, initial = "") {
   return { email, setEmail, emailProblem, setEmailProblem, validEmail };
 }
 
-export function SignInScreen({
+export function SignInScreen({ brand, ...form }: SignInScreenProps) {
+  const t = wordsFor(form.product);
+  const [mode, setMode] = useState<Mode>("signIn");
+  return (
+    <FormScreen>
+      <Stack.Screen
+        options={{ title: mode === "signUp" ? t("signUp.title") : t("signIn.title") }}
+      />
+      {brand ? (
+        <View accessible accessibilityRole="image" accessibilityLabel={brand.name}>
+          {brand.logo}
+        </View>
+      ) : null}
+      <SignInForm {...form} onModeChange={setMode} />
+    </FormScreen>
+  );
+}
+
+/** The providers and the email form, for a screen of their own or a step inside another flow. */
+export function SignInForm({
   product,
   signIn,
   signUp,
   onSignedIn,
   onForgotPassword,
   onCodeNeeded,
-  brand,
   social,
-}: SignInScreenProps) {
+  startIn = "signIn",
+  onModeChange,
+  onStart,
+}: SignInFormProps) {
   const t = wordsFor(product);
-  const [mode, setMode] = useState<Mode>("signIn");
+  const [mode, setMode] = useState<Mode>(startIn);
   const { email, setEmail, emailProblem, setEmailProblem, validEmail } = useEmailField(product);
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string>();
@@ -79,6 +112,7 @@ export function SignInScreen({
 
   function switchTo(next: Mode) {
     setMode(next);
+    onModeChange?.(next);
     setProblem(undefined);
     setEmailProblem(undefined);
     setSocialProblem(undefined);
@@ -89,6 +123,7 @@ export function SignInScreen({
     setProblem(undefined);
     setEmailProblem(undefined);
     setSocialProblem(undefined);
+    onStart?.(provider);
     setAskingProvider(true);
     const credential = await social
       .credential(provider)
@@ -123,6 +158,7 @@ export function SignInScreen({
       return;
     }
     const credentials = { email: address, password };
+    onStart?.("email");
     if (mode === "signUp") {
       signUp.mutate(credentials, { onSuccess: () => onSignedIn(), onError });
       return;
@@ -139,13 +175,7 @@ export function SignInScreen({
   const signingUp = mode === "signUp";
   const providers = socialProviders.filter((provider) => social?.providers.includes(provider));
   return (
-    <FormScreen>
-      <Stack.Screen options={{ title: signingUp ? t("signUp.title") : t("signIn.title") }} />
-      {brand ? (
-        <View accessible accessibilityRole="image" accessibilityLabel={brand.name}>
-          {brand.logo}
-        </View>
-      ) : null}
+    <>
       {providers.map((provider) => (
         <ProviderButton
           key={provider}
@@ -193,7 +223,7 @@ export function SignInScreen({
         label={signingUp ? t("signUp.toSignIn") : t("signIn.toSignUp")}
         onPress={() => switchTo(signingUp ? "signIn" : "signUp")}
       />
-    </FormScreen>
+    </>
   );
 }
 

@@ -11,7 +11,13 @@ export {
   type ResetPasswordScreenProps,
 } from "./password-reset.tsx";
 export { SignInScreen, type SignInScreenProps } from "./sign-in.tsx";
-export { SignUpScreen, type SignUpScreenProps } from "./sign-up.tsx";
+export {
+  SignUpForm,
+  SignUpScreen,
+  type SignInMethod,
+  type SignUpFormProps,
+  type SignUpScreenProps,
+} from "./sign-up.tsx";
 export type { SocialSignIn } from "./social.tsx";
 export type { SessionCheck } from "../client/verify-email.ts";
 export { VerifyEmailScreen, type VerifyEmailScreenProps } from "./verify-email.tsx";
