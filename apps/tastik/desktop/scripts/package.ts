@@ -1,9 +1,9 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs, promisify } from "node:util";
-import { buildDesktop, desktopDirectory, refuseInMemoryClient } from "./build.ts";
+import { buildDesktop, desktopDirectory, refuseInMemoryClient, type ReleaseFeed } from "./build.ts";
 import { appContentsProblem } from "./contents.ts";
 
 const exec = promisify(execFile);
@@ -59,6 +59,51 @@ export function notarizedBuild(env: Env, keyPath: string) {
 
 const zipWithoutMacDiskImageTools = ["zip:arm64"];
 
+export const githubReleases =
+  "https://api.github.com/repos/FabioFiorita/quintal/releases?per_page=100";
+
+export function releaseFeed(
+  server: "development" | "production",
+  releases: string | undefined,
+): ReleaseFeed | null {
+  if (releases !== undefined) return { list: releases, platforms: ["darwin", "linux"] };
+  return server === "production" ? { list: githubReleases, platforms: ["darwin"] } : null;
+}
+
+interface ReleaseFlags {
+  readonly server: string;
+  readonly notarize?: boolean;
+  readonly releases?: string;
+}
+
+export function releasesProblem({ server, notarize, releases }: ReleaseFlags) {
+  if (releases === undefined || (server !== "production" && !notarize)) return undefined;
+  return "--releases points the app at a test release list, so a production or notarized build packaged with it would never see Tastik's GitHub releases and would never update. Package production and notarized builds without --releases.";
+}
+
+const macUpdateFile = "latest-mac.yml";
+
+export async function macUpdateProblem(packages: string) {
+  const file = join(packages, macUpdateFile);
+  const text = await readFile(file, "utf8").catch(() => undefined);
+  if (text === undefined) {
+    return `${file} is missing. The Mac app finds each update through it, so a release without it tells everyone they have the latest version. Keep the Mac zip target and the publish entry in electron-builder.json.`;
+  }
+  const urls = [...text.matchAll(/^\s*-\s+url:\s*(\S+)\s*$/gm)].map(([, url]) => url ?? "");
+  const [zip] = urls;
+  if (urls.length !== 1 || zip === undefined || !/arm64.*\.zip$/.test(zip)) {
+    return `${macUpdateFile} must name exactly one Apple silicon ZIP, and names ${urls.join(", ") || "none"}. The Mac app installs the ZIP it lists, so keep the Mac zip target arm64 only in electron-builder.json.`;
+  }
+  const found = await access(join(packages, zip)).then(
+    () => true,
+    () => false,
+  );
+  if (!found) {
+    return `${macUpdateFile} names ${zip}, which isn't in ${packages}, so the release would offer an update nobody can download. Package the Mac app again.`;
+  }
+  return undefined;
+}
+
 interface PackageFlags {
   readonly mac?: boolean;
   readonly linux?: boolean;
@@ -94,6 +139,7 @@ async function packageDesktop() {
       linux: { type: "boolean" },
       notarize: { type: "boolean" },
       server: { type: "string", default: "development" },
+      releases: { type: "string" },
     },
   });
   const targets = platformTargets(values, process.platform);
@@ -102,6 +148,8 @@ async function packageDesktop() {
   if (server !== "development" && server !== "production") {
     throw new Error(`--server takes development or production, not ${server}.`);
   }
+  const releasesRefused = releasesProblem(values);
+  if (releasesRefused) throw new Error(releasesRefused);
   if (values.notarize) {
     const problem = notarizeProblem(process.env, process.platform);
     if (problem) throw new Error(problem);
@@ -114,7 +162,10 @@ async function packageDesktop() {
     await readFile(join(desktopDirectory, "node_modules/electron/package.json"), "utf8"),
   ) as { version: string };
 
-  await buildDesktop(join(desktopDirectory, "dist/app"), server);
+  await buildDesktop(join(desktopDirectory, "dist/app"), server, {
+    releases: releaseFeed(server, values.releases),
+  });
+  await rm(join(desktopDirectory, "dist/packages", macUpdateFile), { force: true });
   await refuseInMemoryClient(join(desktopDirectory, "dist/app"));
 
   const keyDirectory = privateKey ? await mkdtemp(join(tmpdir(), "tastik-notarize-")) : null;
@@ -146,6 +197,10 @@ async function packageDesktop() {
     if (keyDirectory) await rm(keyDirectory, { recursive: true, force: true });
   }
   await refuseBundledPackages(join(desktopDirectory, "dist/packages"), targets);
+  if (targets.includes("--mac")) {
+    const problem = await macUpdateProblem(join(desktopDirectory, "dist/packages"));
+    if (problem) throw new Error(problem);
+  }
   console.log("Packaged Tastik desktop in dist/packages.");
 }
 

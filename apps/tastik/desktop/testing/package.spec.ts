@@ -8,11 +8,16 @@ import { noRuntimeDependencies } from "../scripts/contents.ts";
 import {
   decodePrivateKey,
   developerIdTeam,
+  githubReleases,
   notarizedBuild,
   notarizeProblem,
   platformTargets,
   refuseBundledPackages,
+  macUpdateProblem,
+  releaseFeed,
+  releasesProblem,
 } from "../scripts/package.ts";
+import { releaseTag } from "../src/updates.mjs";
 
 interface MacConfig {
   target: { target: string; arch: string[] }[];
@@ -23,11 +28,15 @@ interface MacConfig {
   entitlementsInherit: string;
 }
 
+async function builderConfig() {
+  return JSON.parse(await readFile(join(desktopDirectory, "electron-builder.json"), "utf8")) as {
+    mac: MacConfig;
+    publish: { provider: string; url: string };
+  };
+}
+
 async function macConfig() {
-  const config = JSON.parse(
-    await readFile(join(desktopDirectory, "electron-builder.json"), "utf8"),
-  ) as { mac: MacConfig };
-  return config.mac;
+  return (await builderConfig()).mac;
 }
 
 const ascKey = {
@@ -180,4 +189,69 @@ test("signs with the Developer ID, fails instead of shipping unsigned, and notar
   });
   expect(build.env).not.toHaveProperty("APPLE_ID");
   expect(build.env).not.toHaveProperty("APPLE_APP_SPECIFIC_PASSWORD");
+});
+
+test("writes update files that point each version at its own Tastik release", async () => {
+  expect((await builderConfig()).publish).toEqual({
+    provider: "generic",
+    url: `https://github.com/FabioFiorita/quintal/releases/download/${releaseTag("${version}")}`,
+  });
+});
+
+test("updates production Mac builds from GitHub, and Linux only from a named test list", () => {
+  expect(releaseFeed("production", undefined)).toEqual({
+    list: githubReleases,
+    platforms: ["darwin"],
+  });
+  expect(githubReleases).toBe(
+    "https://api.github.com/repos/FabioFiorita/quintal/releases?per_page=100",
+  );
+  expect(releaseFeed("development", undefined)).toBeNull();
+  expect(releaseFeed("development", "http://127.0.0.1:4000/releases")).toEqual({
+    list: "http://127.0.0.1:4000/releases",
+    platforms: ["darwin", "linux"],
+  });
+});
+
+test("refuses a test release list in a production or notarized build", () => {
+  const releases = "http://127.0.0.1:4000/releases";
+  expect(releasesProblem({ server: "development", releases })).toBeUndefined();
+  expect(releasesProblem({ server: "production" })).toBeUndefined();
+  expect(releasesProblem({ server: "production", releases })).toMatch(
+    /would never update\. Package production and notarized builds without --releases\./,
+  );
+  expect(releasesProblem({ server: "development", notarize: true, releases })).toBeDefined();
+});
+
+async function macPackages(files: Record<string, string>) {
+  const packages = await mkdtemp(join(tmpdir(), "tastik-mac-packages-"));
+  for (const [name, text] of Object.entries(files)) await writeFile(join(packages, name), text);
+  return packages;
+}
+
+const latestMac = (...zips: string[]) =>
+  ["version: 5.0.0", "files:", ...zips.flatMap((zip) => [`  - url: ${zip}`, "    size: 1"])].join(
+    "\n",
+  );
+
+test("refuses a Mac package whose update file is missing or doesn't name its one Apple silicon ZIP", async () => {
+  const zip = "Tastik-5.0.0-arm64-mac.zip";
+  const cases: [Record<string, string>, RegExp | undefined][] = [
+    [{ "latest-mac.yml": latestMac(zip), [zip]: "" }, undefined],
+    [{ [zip]: "" }, /latest-mac\.yml is missing\. .* tells everyone they have the latest version/],
+    [{ "latest-mac.yml": latestMac("Tastik-5.0.0-mac.zip") }, /names Tastik-5\.0\.0-mac\.zip\./],
+    [
+      { "latest-mac.yml": latestMac(zip, "Tastik-5.0.0-mac.zip"), [zip]: "" },
+      /exactly one Apple silicon ZIP/,
+    ],
+    [{ "latest-mac.yml": latestMac() }, /and names none\./],
+    [{ "latest-mac.yml": latestMac(zip) }, /names Tastik-5\.0\.0-arm64-mac\.zip, which isn't in/],
+  ];
+  for (const [files, problem] of cases) {
+    const packages = await macPackages(files);
+    const found = await macUpdateProblem(packages);
+    if (problem === undefined) expect(found).toBeUndefined();
+    else expect(found).toMatch(problem);
+    await rm(packages, { recursive: true });
+  }
 });

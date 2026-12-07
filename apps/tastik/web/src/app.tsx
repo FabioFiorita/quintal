@@ -17,6 +17,7 @@ import {
   stringifySearchWith,
   type RouterHistory,
 } from "@tanstack/react-router";
+import type { AppUpdateStore } from "./features/app-update/store.ts";
 import { IntegrationsProvider } from "./integrations/index.tsx";
 import type { Integrations } from "./integrations/startup.ts";
 import { LanguageProvider } from "./language.tsx";
@@ -43,6 +44,7 @@ export interface TastikServices {
   starterList: StarterListOnDevice;
   leave: (address: string) => void;
   signInProviders: readonly SocialProvider[];
+  appUpdates?: AppUpdateStore;
 }
 
 export interface TastikRouterContext extends TastikServices {

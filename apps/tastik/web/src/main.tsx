@@ -12,6 +12,7 @@ import {
 import { onlineManager } from "@tanstack/react-query";
 import { createTastikRouter, TastikWeb } from "./app.tsx";
 import { startClient } from "./client.ts";
+import { appUpdateStore } from "./features/app-update/store.ts";
 import { followColorScheme } from "./color-scheme.ts";
 import { startIntegrations } from "./integrations/startup.ts";
 import { preferredLocale } from "./language.tsx";
@@ -36,6 +37,7 @@ const router = createTastikRouter(integrations, locale, {
   starterList: starterListOnDevice(localStorage),
   leave: (address) => window.location.assign(address),
   signInProviders: window.tastikDesktop ? [] : socialProviders,
+  appUpdates: window.tastikDesktop && appUpdateStore(window.tastikDesktop.updates),
 });
 
 window.tastikDesktop?.onOpen((path) => void router.router.navigate({ href: path }));

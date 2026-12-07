@@ -272,17 +272,20 @@ export function useWindowDimensions() {
 
 type PlatformName = "ios" | "android";
 
-export const Platform: { OS: PlatformName; Version: string | number } = {
+export const Platform: { OS: PlatformName; Version: string | number; isPad: boolean } = {
   OS: "ios",
   Version: "26.0",
+  isPad: false,
 };
 
 export function setPlatform(
   os: PlatformName,
   version: string | number = os === "ios" ? "26.0" : 36,
+  { pad = false }: { pad?: boolean } = {},
 ) {
   Platform.OS = os;
   Platform.Version = version;
+  Platform.isPad = os === "ios" && pad;
 }
 
 export const Keyboard = {
