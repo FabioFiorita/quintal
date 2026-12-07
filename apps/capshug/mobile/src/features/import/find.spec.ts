@@ -6,9 +6,20 @@ import { createPhoneOldAppData } from "@quintal/import/device/mobile";
 import { phoneContainer, writeOldDatabase } from "@quintal/import/device/testing";
 import { legacyImportPayloadSchema, normalizeLegacyImport } from "@capshug/contracts";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { findOldCapshug, oldCapshugDatabase, type FoundOldCapshug } from "./find.ts";
-import { oldCapshugPhones, type OldCapshugPhone } from "./fixtures.ts";
-import { capshug500Schema, capshug501Schema } from "./testing.ts";
+import appGroup from "../../../app-group.json" with { type: "json" };
+import {
+  findOldCapshug,
+  oldCapshug4Store,
+  oldCapshugDatabase,
+  type FoundOldCapshug,
+} from "./find.ts";
+import {
+  capshug4EmptyStore,
+  capshug4StillOnDevice,
+  oldCapshugPhones,
+  type OldCapshugPhone,
+} from "./fixtures.ts";
+import { capshug4StoreSchema, capshug500Schema, capshug501Schema } from "./testing.ts";
 
 const phone = vi.hoisted(() => ({ root: "", settings: null as Record<string, unknown> | null }));
 
@@ -42,15 +53,24 @@ function iPhoneWith(fixture: OldAppFixture, layout = capshug501Schema): OldAppDa
       writeFileSync(join(container.applicationSupport, name), "not a database");
       continue;
     }
-    writeOldDatabase(container.applicationSupport, { name, schema: layout, tables }).abandon();
+    const older = name === oldCapshug4Store;
+    writeOldDatabase(older ? container.appGroup(appGroup.id) : container.applicationSupport, {
+      name,
+      schema: older ? capshug4StoreSchema : layout,
+      tables,
+    }).abandon();
   }
   return createPhoneOldAppData({ newId: () => `copy-${(copies += 1)}` });
 }
 
+const fixture = (phone: OldCapshugPhone | OldAppFixture) =>
+  typeof phone === "string" ? oldCapshugPhones[phone] : phone;
+
 const phones = {
-  "the files the medication app 5.x left on an iPhone": (name: OldCapshugPhone) =>
-    iPhoneWith(oldCapshugPhones[name], layouts[name]),
-  "a fixture": (name: OldCapshugPhone) => createLocalOldAppData(oldCapshugPhones[name]).data,
+  "the files the medication app 5.x left on an iPhone": (phone: OldCapshugPhone | OldAppFixture) =>
+    iPhoneWith(fixture(phone), typeof phone === "string" ? layouts[phone] : undefined),
+  "a fixture": (phone: OldCapshugPhone | OldAppFixture) =>
+    createLocalOldAppData(fixture(phone)).data,
 };
 
 let ids = 0;
@@ -204,6 +224,19 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
       kind: "waiting",
       stores: "current-and-older",
       summary: { medicines: 5 },
+    });
+  });
+
+  test("waits when 4.x medicines are still on the device and 5.x never moved them, as after a swiped-away move or a restore", async () => {
+    expect(await findOldCapshug(phoneWith(capshug4StillOnDevice), options())).toMatchObject({
+      kind: "waiting",
+      stores: "current-and-older",
+    });
+  });
+
+  test("goes ahead when the 4.x store 5.x opened on its first run is empty", async () => {
+    expect(await findOldCapshug(phoneWith(capshug4EmptyStore), options())).toMatchObject({
+      kind: "ready",
     });
   });
 

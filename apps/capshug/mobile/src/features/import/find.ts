@@ -6,9 +6,11 @@ import {
 } from "@quintal/import/client";
 import type { OldAppData, OldDatabaseFile } from "@quintal/import/device";
 import type { LegacyImportPayload } from "@capshug/contracts";
+import appGroup from "../../../app-group.json" with { type: "json" };
 import { cleanOldCapshug, type OldCapshugSummary } from "./clean.ts";
 
 export const oldCapshugDatabase = "SQLiteData.db";
+export const oldCapshug4Store = "default.store";
 
 export const oldCapshugFile: OldDatabaseFile = {
   name: oldCapshugDatabase,
@@ -55,6 +57,12 @@ export const oldCapshugFile: OldDatabaseFile = {
   },
 };
 
+export const oldCapshug4File: OldDatabaseFile = {
+  name: oldCapshug4Store,
+  group: appGroup.id,
+  tables: { ZMEDICATION: ["Z_PK"], ZHISTORIC: ["Z_PK"], ZPRICERECORD: ["Z_PK"] },
+};
+
 export const oldCapshugFlags: OldMoveFlags = {
   moved: "has_completed_legacy_migration",
   offered: "has_seen_legacy_migration_prompt",
@@ -66,7 +74,7 @@ export async function findOldCapshug(
   data: OldAppData,
   options: Parameters<typeof cleanOldCapshug>[1],
 ): Promise<FoundOldCapshug> {
-  const files = await data.read([oldCapshugFile]);
+  const files = await data.read([oldCapshugFile, oldCapshug4File]);
   const database = files[oldCapshugDatabase];
   if (!database) return { kind: "none" };
   const { payload, summary, report } = cleanOldCapshug(
@@ -79,7 +87,11 @@ export async function findOldCapshug(
     },
     options,
   );
-  const stores = oldStores(await data.settings(Object.values(oldCapshugFlags)), oldCapshugFlags);
+  const stores = oldStores(
+    await data.settings(Object.values(oldCapshugFlags)),
+    oldCapshugFlags,
+    Object.values(files[oldCapshug4Store] ?? {}).some((rows) => rows.length > 0),
+  );
   if (!canImportNow(stores)) return { kind: "waiting", stores, summary };
   if (summary.medicines === 0 && report.leftBehind === 0) return { kind: "none" };
   return { kind: "ready", payload, summary, report };

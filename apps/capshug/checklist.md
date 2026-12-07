@@ -903,7 +903,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### IMP-1 The update leaves the old data alone
 
-- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People who skipped 5.x's move of their 4.x medicines wait for the App Group import.
+- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People whose 4.x medicines are still on the device, never moved by 5.x, wait for the App Group import.
 - Surfaces: ios
 - Check: iOS simulator: install a build of the old app, add a medicine, install Capshug over it → the old database file is still in the app's folder.
 

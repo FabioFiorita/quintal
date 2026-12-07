@@ -1,6 +1,6 @@
 import type { OldRow } from "@quintal/import/device";
 import type { OldAppFixture } from "@quintal/import/device/local";
-import { oldCapshugDatabase, oldCapshugFlags } from "./find.ts";
+import { oldCapshug4Store, oldCapshugDatabase, oldCapshugFlags } from "./find.ts";
 
 const october = (day: number, hour = 11, minute = 0) =>
   `2026-10-${String(day).padStart(2, "0")} ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00.000`;
@@ -274,3 +274,16 @@ export const oldCapshugPhones = {
 } satisfies Record<string, OldAppFixture>;
 
 export type OldCapshugPhone = keyof typeof oldCapshugPhones;
+
+export const capshug4StillOnDevice: OldAppFixture = {
+  files: {
+    [oldCapshugDatabase]: everydayMedicines,
+    [oldCapshug4Store]: { ZMEDICATION: [{ Z_PK: 1, ZNAME: "Losartana" }] },
+  },
+  settings: {},
+};
+
+export const capshug4EmptyStore: OldAppFixture = {
+  ...capshug4StillOnDevice,
+  files: { ...capshug4StillOnDevice.files, [oldCapshug4Store]: {} },
+};

@@ -61,3 +61,9 @@ UPDATE schedule_plans SET schedule_type = (
 );
 ALTER TABLE medications ADD COLUMN missed_doses_ignored_before TEXT;
 `;
+
+export const capshug4StoreSchema = `
+  CREATE TABLE "ZMEDICATION" ("Z_PK" INTEGER PRIMARY KEY, "ZNAME" VARCHAR);
+  CREATE TABLE "ZHISTORIC" ("Z_PK" INTEGER PRIMARY KEY, "ZDATE" TIMESTAMP);
+  CREATE TABLE "ZPRICERECORD" ("Z_PK" INTEGER PRIMARY KEY, "ZPRICE" FLOAT);
+`;
