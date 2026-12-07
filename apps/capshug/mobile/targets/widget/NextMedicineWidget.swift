@@ -61,8 +61,8 @@ struct NextMedicineView: View {
           .font(.title2.bold())
         Text(dose.name)
           .font(.headline)
-          .lineLimit(2)
-        if more > 0 {
+          .lineLimit(problem == nil ? 2 : 1)
+        if more > 0, problem == nil {
           Text(String(format: String(localized: "widget.more"), String(more)))
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -70,9 +70,10 @@ struct NextMedicineView: View {
         Spacer(minLength: 0)
         if let problem {
           Text(problemText(problem))
-            .font(.caption)
+            .font(.caption2)
             .lineLimit(3)
-        } else {
+        }
+        if problem != .subscribe {
           Button(intent: TakeDoseIntent(doseId: dose.id, version: dose.version)) {
             Text("widget.take")
               .frame(maxWidth: .infinity)

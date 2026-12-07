@@ -16,30 +16,30 @@ export function createLocalWidgetShelf() {
 }
 
 export interface LocalKeychainItem {
-  readonly group: string | null;
+  readonly group: string;
   readonly key: string;
   readonly value: string;
   readonly accessible: number | null;
 }
 
-export function createLocalKeychain() {
-  const items = new Map<string, LocalKeychainItem>();
-  const slot = (key: string, options?: KeychainOptions) => `${options?.accessGroup ?? ""}\n${key}`;
+export function createLocalKeychain({ ownGroup }: { ownGroup: string }) {
+  let items: LocalKeychainItem[] = [];
+  const matches = (key: string, options?: KeychainOptions) => (item: LocalKeychainItem) =>
+    item.key === key && (options?.accessGroup === undefined || item.group === options.accessGroup);
   const keychain: Keychain = {
     async getItemAsync(key, options) {
-      return items.get(slot(key, options))?.value ?? null;
+      return items.find(matches(key, options))?.value ?? null;
     },
     async setItemAsync(key, value, options) {
-      items.set(slot(key, options), {
-        group: options?.accessGroup ?? null,
-        key,
-        value,
-        accessible: options?.keychainAccessible ?? null,
-      });
+      const group = options?.accessGroup ?? ownGroup;
+      items = [
+        ...items.filter((item) => !(item.key === key && item.group === group)),
+        { group, key, value, accessible: options?.keychainAccessible ?? null },
+      ];
     },
     async deleteItemAsync(key, options) {
-      items.delete(slot(key, options));
+      items = items.filter((item) => !matches(key, options)(item));
     },
   };
-  return { keychain, items: () => [...items.values()] };
+  return { keychain, items: () => items };
 }

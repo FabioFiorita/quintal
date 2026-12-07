@@ -1,5 +1,6 @@
 import type { SessionStore } from "@quintal/auth/client";
 import { createCapshugClient, type CapshugClient } from "@capshug/client";
+import { appleAppIds } from "@capshug/contracts";
 import { randomUUID } from "expo-crypto";
 import { createURL } from "expo-linking";
 import { appleSharedSession } from "@quintal/apple/mobile";
@@ -7,7 +8,11 @@ import { getCalendars } from "expo-localization";
 import appGroup from "../app-group.json" with { type: "json" };
 import { sessionKey } from "./session-key.ts";
 
-const sessionStore: SessionStore = appleSharedSession(sessionKey, appGroup.id);
+const sessionStore: SessionStore = appleSharedSession({
+  key: sessionKey,
+  appGroup: appGroup.id,
+  appId: appleAppIds[0],
+});
 
 export function deviceTimeZone() {
   const timeZone = getCalendars()[0]?.timeZone;

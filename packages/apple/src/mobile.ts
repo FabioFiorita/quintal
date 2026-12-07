@@ -8,10 +8,19 @@ interface QuintalAppleModule {
   reloadAllTimelines(): void;
 }
 
-export function appleSharedSession(key: string, appGroup: string) {
+export function appleSharedSession({
+  key,
+  appGroup,
+  appId,
+}: {
+  key: string;
+  appGroup: string;
+  appId: string;
+}) {
   return sharedSessionStore({
     key,
     appGroup,
+    ownGroup: appId,
     keychain: SecureStore,
     afterFirstUnlock: SecureStore.AFTER_FIRST_UNLOCK,
   });

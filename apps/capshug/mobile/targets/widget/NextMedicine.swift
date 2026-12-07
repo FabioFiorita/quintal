@@ -70,7 +70,7 @@ enum NextMedicine {
     let open = snapshot.doses.filter { dose in dose.missedAt.map { $0 > date } ?? true }
     guard let next = open.first else { return .nothingToTake }
     let more = open.filter { $0.dueAt == next.dueAt }.count - 1
-    let tomorrow = !calendar.isDate(next.dueAt, inSameDayAs: date)
+    let tomorrow = calendar.startOfDay(for: next.dueAt) > calendar.startOfDay(for: date)
     return .dose(
       next, more: more, tomorrow: tomorrow, timeZone: calendar.timeZone, problem: problem)
   }

@@ -3,13 +3,15 @@ import { createLocalKeychain } from "./local.ts";
 import { sharedSessionStore } from "./session.ts";
 
 const appGroup = "group.com.example.app";
+const ownGroup = "TEAM123456.com.example.app";
 const afterFirstUnlock = 1;
 
 function setUp() {
-  const local = createLocalKeychain();
+  const local = createLocalKeychain({ ownGroup });
   const store = sharedSessionStore({
     key: "app.session",
     appGroup,
+    ownGroup,
     keychain: local.keychain,
     afterFirstUnlock,
   });

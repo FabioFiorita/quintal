@@ -106,6 +106,10 @@ test("SYS-1: the Next medicine widget takes the old widget's bundle ID and share
     target.entitlements,
     "With no App Groups of its own, the widget gets the app's, so the two read one folder",
   ).toEqual({});
+  expect(
+    config.ios?.entitlements,
+    "The session moves out of the app's default keychain group, its app ID; a keychain-access-groups entitlement would change that group and leave the old session behind",
+  ).not.toHaveProperty("keychain-access-groups");
   const swift = readFileSync(new URL("./targets/widget/Capshug.swift", import.meta.url), "utf8");
   expect(swift).toContain(`static let appGroup = "${appGroup.id}"`);
   expect(swift).toContain(`static let sessionKey = "${sessionKey}"`);
