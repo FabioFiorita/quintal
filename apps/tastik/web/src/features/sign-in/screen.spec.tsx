@@ -30,8 +30,8 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     expect(state.router.router.state.location.pathname).toBe("/lists/kitchen");
   });
 
-  test("lands on the lists after signing in from the start", async () => {
-    open("/", { signedOut: true });
+  test("lands on the lists after signing in", async () => {
+    open("/sign-in", { signedOut: true });
     await signInAs("you@example.com", localPassword);
     await expect.element(heading()).toHaveTextContent("Your lists");
     expect(state.analytics.read()).toEqual([
@@ -41,7 +41,7 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
   });
 
   test("gives the same answer for a wrong password and an unknown email", async () => {
-    open("/", { signedOut: true });
+    open("/sign-in", { signedOut: true });
     await signInAs("you@example.com", "not-the-password");
     await expect
       .element(page.getByRole("alert"))
@@ -57,7 +57,7 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
   });
 
   test("marks the email, not the password, when the email doesn't look right", async () => {
-    open("/", { signedOut: true });
+    open("/sign-in", { signedOut: true });
     await signInAs("you@", localPassword);
     const problem = page.getByRole("alert");
     await expect.element(problem).toHaveTextContent("That email address doesn't look right.");
@@ -70,7 +70,7 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
   });
 
   test("says when there were too many tries or the connection failed", async () => {
-    const client = open("/", { signedOut: true });
+    const client = open("/sign-in", { signedOut: true });
     client.failNext("signIn", new TastikApiError(429, { error: "too_many_requests" }));
     await signInAs("you@example.com", localPassword);
     await expect
@@ -125,7 +125,7 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Your lists");
     await openAccountMenu();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
     await expect
       .element(page.getByRole("button", { name: /^Your account:/ }))
@@ -160,7 +160,7 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
   });
 
   test("speaks Portuguese", async () => {
-    open("/", { signedOut: true, locale: "pt-BR" });
+    open("/sign-in", { signedOut: true, locale: "pt-BR" });
     await expect.element(heading()).toHaveTextContent("Entrar");
     await page.getByRole("textbox", { name: "E-mail" }).fill("you@example.com");
     await page.getByLabelText("Senha").fill("errada-errada");
@@ -212,7 +212,7 @@ describe("signing in with Apple and Google", () => {
   );
 
   test("puts Apple and Google above the email form, in Portuguese", async () => {
-    open("/", { signedOut: true, locale: "pt-BR" });
+    open("/sign-in", { signedOut: true, locale: "pt-BR" });
     const apple = page.getByRole("button", { name: "Continuar com a Apple" });
     await expect.element(apple).toBeVisible();
     await expect
@@ -225,7 +225,7 @@ describe("signing in with Apple and Google", () => {
   });
 
   test("the desktop app keeps to email and password, since it can't follow the provider's page", async () => {
-    open("/", { signedOut: true, desktop: true });
+    open("/sign-in", { signedOut: true, desktop: true });
     await expect.element(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
     expect(page.getByRole("button", { name: /Continue with/ }).elements()).toHaveLength(0);
   });

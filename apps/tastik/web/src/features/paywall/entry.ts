@@ -1,8 +1,11 @@
+import { reachedAccount } from "@quintal/onboarding/contracts";
 import {
   listsQueryOptions,
+  opensOnOnboarding,
   opensOnPaywall,
   receivedInvitationsQueryOptions,
   subscriptionQueryOptions,
+  tastikOnboarding,
 } from "@tastik/client";
 import type { TastikServices } from "../../app.tsx";
 
@@ -18,8 +21,10 @@ export async function firstScreen({
       queryClient.ensureQueryData(listsQueryOptions(client)),
       queryClient.ensureQueryData(receivedInvitationsQueryOptions(client)),
     ]);
-    if (!opensOnPaywall({ subscription, lists, invitations })) return "lists";
-    return (await onboarding.finished()) ? "paywall" : "onboarding";
+    const account = { subscription, lists, invitations };
+    if (!opensOnPaywall(account)) return "lists";
+    const reached = reachedAccount(tastikOnboarding, await onboarding.saved());
+    return opensOnOnboarding(account, reached) ? "onboarding" : "paywall";
   } catch {
     return "lists";
   }
