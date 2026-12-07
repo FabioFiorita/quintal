@@ -597,8 +597,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### IMP-1 Bring my v4 lists into my account
 
-- Does: Once, on the iPhone or iPad that has the v4 data.
-  - Reads v4's local SQLite (lists, tags, items and their settings).
+- Does: Once, on the iPhone or iPad that has the v4 data, right after sign-in and before the rest of onboarding and the paywall.
+  - Reads v4's local SQLite (lists, tags, items and their settings) from a copy, so the old files stay untouched.
+  - People who skipped v4's move of their 3.x lists wait for the App Group import.
   - Shows "Lists: n / Items: n" and imports them with new IDs.
   - Negative stepper values become 0, and the import says how many rows changed.
   - A second try returns the first receipt ("You can import once into this account").
