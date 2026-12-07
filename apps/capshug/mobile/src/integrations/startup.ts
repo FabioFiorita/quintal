@@ -1,5 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
+import { importOnDevice, type ImportOnDevice } from "@quintal/import/client";
+import type { OldAppData } from "@quintal/import/device";
+import { createPhoneOldAppData } from "@quintal/import/device/mobile";
+import type { ImportDevTools } from "@quintal/import/mobile/dev-tools";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
 import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
 import { Platform } from "react-native";
@@ -42,7 +46,10 @@ export interface Integrations {
   aiChoice: AiChoiceOnDevice;
   notifications: Notifications;
   reviewPrompt: ReviewPrompt;
+  oldAppData: OldAppData;
+  importDevice: ImportOnDevice;
   devTools?: DevTools;
+  importDevTools?: ImportDevTools;
   errorDetail?: (error: Error) => string;
 }
 
@@ -75,6 +82,14 @@ function phoneNotifications() {
   return createExpoNotifications({ storage: AsyncStorage, newId: randomUUID });
 }
 
+function phoneOldAppData() {
+  return createPhoneOldAppData({ newId: () => randomUUID() });
+}
+
+function onDevice() {
+  return importOnDevice(AsyncStorage, "capshug");
+}
+
 function keptOnDevice(
   key: string | undefined,
 ): Pick<Integrations, "analytics" | "reporting" | "reviewPrompt" | "errorDetail"> {
@@ -102,6 +117,12 @@ export function startIntegrations(locale: Locale): Integrations {
   const firstRun = createDeviceFirstRun(AsyncStorage);
   const aiChoice = aiChoiceOnDevice(AsyncStorage);
   if (__DEV__ && !key) {
+    const importDevice = onDevice();
+    const oldApp = development().developmentOldAppData(
+      phoneOldAppData(),
+      importDevice,
+      AsyncStorage,
+    );
     return {
       ...development().developmentIntegrations(),
       sharing: createExpoSharing(),
@@ -111,6 +132,9 @@ export function startIntegrations(locale: Locale): Integrations {
       aiChoice,
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
       devTools: development().developmentDevTools(firstRun),
+      oldAppData: oldApp.oldAppData,
+      importDevice,
+      importDevTools: oldApp.importDevTools,
     };
   }
   if (process.env.EXPO_PUBLIC_CAPSHUG_INTEGRATIONS === "development") {
@@ -124,6 +148,8 @@ export function startIntegrations(locale: Locale): Integrations {
       firstRun,
       aiChoice,
       notifications: phoneNotifications(),
+      oldAppData: phoneOldAppData(),
+      importDevice: onDevice(),
     };
   }
   if (!key) {
@@ -146,5 +172,7 @@ export function startIntegrations(locale: Locale): Integrations {
     aiChoice,
     notifications: phoneNotifications(),
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
+    oldAppData: phoneOldAppData(),
+    importDevice: onDevice(),
   };
 }

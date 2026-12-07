@@ -2,6 +2,7 @@ import { medicinesQueryOptions, subscriptionQueryOptions, useCapshugClient } fro
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Loading, useLanguage } from "../../ui/index.ts";
+import { useCapshugImport } from "../import/offer.ts";
 import { entry } from "./entry.ts";
 
 function firstAnswerPending({ isPending, fetchStatus, isFetched }: UseQueryResult) {
@@ -25,7 +26,8 @@ export function EntryGate({
   const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: ready });
   const lapsed = subscription.data?.active === false;
   const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: ready && lapsed });
-  if (firstAnswerPending(lapsed ? medicines : subscription)) {
+  const oldMedicines = useCapshugImport({ enabled: ready });
+  if (oldMedicines.checking || firstAnswerPending(lapsed ? medicines : subscription)) {
     return <Loading label={t("app.title")} />;
   }
   return children(
@@ -35,6 +37,7 @@ export function EntryGate({
       subscription: subscription.data,
       medicineCount: medicines.data?.length,
       onboarded,
+      importing: oldMedicines.offer.opens !== null,
     }),
   );
 }

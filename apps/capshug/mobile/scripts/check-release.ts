@@ -23,6 +23,7 @@ checkPhoneRelease({
     "mobile/src/integrations/first-run/device.ts",
     "mobile/src/integrations/notifications/expo.ts",
     "integrations/src/review/mobile.ts",
+    "import/src/device/mobile.ts",
   ],
   excludes: [
     "mobile/src/development.ts",
@@ -45,8 +46,11 @@ checkPhoneRelease({
     "mobile/src/integrations/first-run/local.ts",
     "mobile/src/integrations/notifications/local.ts",
     "integrations/src/review/local.ts",
+    "import/src/device/local.ts",
+    "import/src/mobile/dev-tools.tsx",
+    "mobile/src/features/import/fixtures.ts",
   ],
 });
 console.log(
-  "Verified the iOS and Android release bundles include PostHog, RevenueCat, the phone's speech recognizer, photo picker, file sharing, first-run memory, notifications and the store's review prompt, and the server client, and exclude the local adapters and the server's domain code, and that the preview and production profiles and launch colours are right.",
+  "Verified the iOS and Android release bundles include PostHog, RevenueCat, the phone's speech recognizer, photo picker, file sharing, first-run memory, notifications, the store's review prompt and the old-app reader, and the server client, and exclude the local adapters and the server's domain code, and that the preview and production profiles and launch colours are right.",
 );

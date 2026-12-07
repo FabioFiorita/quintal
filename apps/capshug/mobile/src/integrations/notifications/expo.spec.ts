@@ -15,6 +15,7 @@ const phone = vi.hoisted(() => ({
   answer: "granted",
   projectId: "capshug-project" as string | null,
   shown: [] as Shown[],
+  scheduled: [] as string[],
   categories: new Map<string, unknown[]>(),
   channels: new Map<string, unknown>(),
   tasks: new Map<string, (body: { data: unknown }) => Promise<unknown>>(),
@@ -77,6 +78,9 @@ vi.mock("expo-notifications", () => ({
   },
   getPresentedNotificationsAsync: async () =>
     phone.shown.map(({ identifier, data }) => notification(identifier, data)),
+  cancelAllScheduledNotificationsAsync: async () => {
+    phone.scheduled = [];
+  },
   dismissNotificationAsync: async (identifier: string) => {
     phone.shown = phone.shown.filter((shown) => shown.identifier !== identifier);
   },
@@ -145,6 +149,7 @@ describe("expo notifications", () => {
       answer: "granted",
       projectId: "capshug-project",
       shown: [],
+      scheduled: [],
       registeredTasks: [],
       onResponse: [],
       onReceived: [],
@@ -175,6 +180,10 @@ describe("expo notifications", () => {
           ({ identifier, buttonTitle }) => ({ id: identifier, label: buttonTitle }),
         ),
       settingsOpened: () => phone.settingsOpened,
+      leftByOldApp(ids) {
+        phone.scheduled.push(...ids);
+      },
+      scheduled: () => [...phone.scheduled],
     };
   });
 

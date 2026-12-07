@@ -791,4 +791,43 @@ export default {
     "Estes termos seguem as leis do Brasil. Se você mora em outro país, as proteções ao consumidor de lá continuam valendo.",
   "terms.contact.title": "Contato",
   "terms.contact.1": "Dúvidas sobre estes termos: {{email}}.",
+  "import.offerTitle": "Seus remédios de antes da atualização",
+  "import.offerBody":
+    "O Capshug encontrou os remédios que você guardava neste celular antes da atualização. Traga para a sua conta com o histórico, as reposições e as conquistas.",
+  "import.bringIn": "Trazer os remédios",
+  "import.notNow": "Agora não",
+  "import.bringing": "Trazendo seus remédios",
+  "import.doneTitle": "Seus remédios chegaram",
+  "import.doneBody":
+    "Eles já estão na sua conta. Daqui em diante os lembretes vêm do Capshug, então os lembretes do app antigo neste celular foram desligados.",
+  "import.failedTitle": "Seus remédios não vieram",
+  "import.failedBody":
+    "Nada mudou na sua conta, e seus remédios continuam neste celular. Confira sua conexão e tente de novo.",
+  "import.tryAgain": "Tentar de novo",
+  "import.continue": "Continuar",
+  "import.waitingTitle": "Seus remédios estão seguros neste celular",
+  "import.waitingBody":
+    "Alguns estão guardados num lugar que esta versão do Capshug ainda não alcança. Uma próxima atualização traz todos juntos.",
+  "import.receiptTitle": "Seus remédios já estão aqui",
+  "import.receiptBody":
+    "Esta conta trouxe os remédios em {{date}}. Cada conta faz isso uma vez, então nada mais foi adicionado.",
+  "import.adjustedOne":
+    "1 nome, horário ou número mudou um pouco para caber, como um nome vazio que virou “Remédio sem nome”.",
+  "import.adjusted":
+    "{{number}} nomes, horários ou números mudaram um pouco para caber, como um nome vazio que virou “Remédio sem nome”.",
+  "import.leftBehindOne":
+    "1 registro do seu histórico antigo estava incompleto, repetido ou além dos limites do Capshug, então não veio.",
+  "import.leftBehind":
+    "{{number}} registros do seu histórico antigo estavam incompletos, repetidos ou além dos limites do Capshug, então não vieram.",
+  "import.medicines": "Remédios",
+  "import.doses": "Doses no histórico",
+  "import.refills": "Reposições",
+  "import.badges": "Conquistas",
+  "import.unnamed": "Remédio sem nome",
+  "import.section": "De antes da atualização",
+  "import.row": "Trazer seus remédios",
+  "import.rowDetail": "Remédios que você guardava neste celular antes da atualização.",
+  "import.rowWaiting": "Seus remédios estão seguros neste celular",
+  "import.rowWaitingDetail": "Uma próxima atualização traz eles.",
+  "import.rowImported": "Remédios trazidos",
 } as const satisfies Record<keyof typeof en, string>;

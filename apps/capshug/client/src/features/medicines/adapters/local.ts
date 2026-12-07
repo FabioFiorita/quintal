@@ -828,6 +828,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
 
   return {
     newId,
+    timeZone: () => options.timeZone?.() ?? "UTC",
     ...account.methods,
     ...subscription.methods,
     async deleteAccount() {
