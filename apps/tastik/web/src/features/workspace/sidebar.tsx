@@ -1,36 +1,15 @@
-import {
-  listsInView,
-  sortedLists,
-  useLists,
-  usePreferences,
-  useSession,
-  useSignOut,
-} from "@tastik/client";
+import { listsInView, sortedLists, useLists, usePreferences } from "@tastik/client";
 import { newAccountPreferences } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
 import { SortLists } from "../lists/sort-lists.tsx";
 import { Invitations } from "../sharing/invitations.tsx";
-import {
-  BotIcon,
-  ChevronsUpDownIcon,
-  LogOutIcon,
-  PlusIcon,
-  SearchIcon,
-  UserIcon,
-  UsersIcon,
-} from "../../ui/icons.ts";
+import { ChevronsUpDownIcon, PlusIcon, SearchIcon, UsersIcon } from "../../ui/icons.ts";
 import { ListMark } from "../../ui/list-badge.tsx";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../../ui/menu.tsx";
+import { DropdownMenu, DropdownMenuTrigger } from "../../ui/menu.tsx";
+import { AccountAvatar, AccountMenuContent, useAccountName } from "../account/account-menu.tsx";
 import { useShortcutHint } from "../../ui/shortcuts.ts";
-import { Avatar, AvatarFallback } from "@quintal/ui/shadcn/avatar";
 import { IconButton } from "@quintal/ui/web";
 import {
   Sidebar,
@@ -111,7 +90,7 @@ export function WorkspaceSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="p-2">
-        <AccountMenu />
+        <SidebarAccount />
       </SidebarFooter>
     </Sidebar>
   );
@@ -164,16 +143,11 @@ function SidebarLists({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-function AccountMenu() {
+function SidebarAccount() {
   const { t } = useLanguage();
-  const account = useSession().data?.account;
-  const signOut = useSignOut();
-  const navigate = useNavigate();
+  const { shown, name, email, initial } = useAccountName();
   const { isMobile, setOpenMobile } = useSidebar();
   const { openAccount } = useWorkspace();
-  const email = account?.email ?? "";
-  const shown = account?.name || email;
-  const initial = shown.trim().charAt(0).toUpperCase();
   const open = (section: AccountSection) => {
     setOpenMobile(false);
     openAccount(section);
@@ -192,44 +166,21 @@ function AccountMenu() {
               />
             }
           >
-            <Avatar className="size-8 rounded-sm after:rounded-sm">
-              <AvatarFallback className="rounded-sm bg-sidebar-primary text-sm font-medium text-sidebar-primary-foreground">
-                {initial}
-              </AvatarFallback>
-            </Avatar>
+            <AccountAvatar initial={initial} />
             <span className="grid min-w-0 flex-1 text-left leading-tight">
               <span className="truncate font-medium">{shown}</span>
-              {account?.name ? (
+              {name ? (
                 <span className="truncate text-xs text-sidebar-foreground/60">{email}</span>
               ) : null}
             </span>
             <ChevronsUpDownIcon className="ml-auto text-sidebar-foreground/60" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent
+          <AccountMenuContent
             side={isMobile ? "top" : "right"}
             align="end"
-            sideOffset={8}
-            className="w-56"
-          >
-            <DropdownMenuItem onSelect={() => open("profile")}>
-              <UserIcon />
-              {t("account.title")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => open("assistants")}>
-              <BotIcon />
-              {t("assistants.title")}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              disabled={signOut.isPending}
-              onSelect={() =>
-                signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/welcome" }) })
-              }
-            >
-              <LogOutIcon />
-              {t("app.signOut")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
+            onAccount={() => open("profile")}
+            onAssistants={() => open("assistants")}
+          />
         </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>
