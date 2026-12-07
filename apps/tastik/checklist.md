@@ -777,7 +777,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 - Does: The Expo app, with a layout for iPad. It ships as the update of the existing App Store app (`com.fabiofiorita.Tastik`).
 - Surfaces: ios
-- Check: iOS simulator, iPhone and iPad: sign in, open a list, add an item.
+- Check: iOS simulator, iPhone and iPad: sign in, open a list, add an item. On iPad, an open list has your lists beside it and choosing another opens it in its place; Back goes to Your lists; in split-screen at a narrow width it is the phone layout. Android tablet (verify-mobile): the same at full width, portrait and landscape.
 
 ### PLT-4 Mac app (site promises this)
 
@@ -801,7 +801,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 - Does: New list, new item, find, save, refresh and Escape to close.
 - Surfaces: web, desktop, ios (iPad keyboard)
-- Check: web: press N on Your lists → the new-list field has focus; ⌘F or Ctrl+F → search.
+- Check: web: press N on Your lists → the new-list field has focus; ⌘F or Ctrl+F → search; R → the lists and the open list fetch what changed elsewhere, without reloading the page (`search/search-dialog.spec.tsx`; the desktop runs the same web app). iPad keyboard: not built yet, it needs a native module (see the PLT-8 pull request).
 
 ### PLT-9 App deep links
 
