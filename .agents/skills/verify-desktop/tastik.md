@@ -39,6 +39,6 @@ with `pnpm --filter @tastik/desktop package:production` instead; `inspect` then 
 `integrations: "posthog"`, and `posthog` lists the requests the app tried, each with
 status 0.
 
-`pnpm --filter @tastik/desktop package -- --mac` builds unsigned macOS zips for Apple
-silicon and Intel on Linux, and DMGs as well on a Mac. Signing, notarization and
-Gatekeeper need a Mac.
+`pnpm --filter @tastik/desktop package --mac` builds an unsigned macOS ZIP for Apple
+silicon on Linux, and the DMG as well on a Mac; there is no Intel build. Signing,
+notarization and Gatekeeper need a Mac.
