@@ -17,7 +17,7 @@ import {
   releaseFeed,
   releasesProblem,
 } from "../scripts/package.ts";
-import { releaseTag } from "../src/updates.mjs";
+import { releaseTag } from "@tastik/contracts/releases";
 
 interface MacConfig {
   target: { target: string; arch: string[] }[];

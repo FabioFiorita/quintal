@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { Release } from "../../features/mac-download/release.ts";
+import type { Release } from "@tastik/contracts/releases";
 import { tastikRelease } from "../../features/mac-download/sample-releases.ts";
 import type { MacReleases } from "./releases.ts";
 

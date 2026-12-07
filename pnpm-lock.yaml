@@ -1004,10 +1004,16 @@ importers:
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
       zod:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@types/semver':
+        specifier: 'catalog:'
+        version: 7.8.0
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -1050,9 +1056,6 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
 
   apps/tastik/i18n:
     dependencies:
@@ -1383,9 +1386,6 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
-      semver:
-        specifier: 'catalog:'
-        version: 7.8.6
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -1402,9 +1402,6 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
-      '@types/semver':
-        specifier: 'catalog:'
-        version: 7.8.0
       shadcn:
         specifier: 'catalog:'
         version: 4.23.1(supports-color@10.2.2)

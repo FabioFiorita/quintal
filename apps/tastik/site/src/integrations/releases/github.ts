@@ -1,6 +1,6 @@
 import { request } from "@octokit/request";
-import { z } from "zod";
-import { newestMacDownload, releaseSchema } from "../../features/mac-download/release.ts";
+import { releasesSchema } from "@tastik/contracts/releases";
+import { newestMacDownload } from "../../features/mac-download/release.ts";
 import type { MacReleases } from "./releases.ts";
 
 const repository = { owner: "FabioFiorita", repo: "quintal" };
@@ -21,7 +21,7 @@ export function createGitHubReleases({
           per_page: 100,
           page,
         });
-        const found = newestMacDownload(z.array(releaseSchema).parse(response.data));
+        const found = newestMacDownload(releasesSchema.parse(response.data));
         if (found !== undefined) return found;
         if (!/rel="next"/.test(response.headers.link ?? "")) return undefined;
       }
