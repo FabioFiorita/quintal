@@ -17,7 +17,7 @@ Verify with `--app capshug`: phone app changes on the Android emulator with the 
 
 The decisions that shape the code:
 
-- **Hard paywall.** There is no free plan. A monthly plan costs US$3.99 (R$ 19,90 in Brazil), and a yearly plan costs US$19.99 (R$ 79,99) with a 7-day free trial. A lapsed subscriber keeps reading Today, Medicines, History and Reports; taking, adding and editing open the paywall, and reminders keep coming for the medicines already saved.
+- **Hard paywall.** There is no free plan. A monthly plan costs US$3.99 (R$ 19,90 in Brazil), and a yearly plan costs US$19.99 (R$ 79,99) with a 7-day free trial. A lapsed subscriber keeps reading Today, Medicines, History and Reports; taking, adding, editing, pausing and deleting medicines open the paywall. Dose reminders keep coming for 30 days after the plan ends, then stop until they subscribe again; nothing is deleted.
 - **Reminders come from the server.** A cron job runs every minute and sends due reminders as pushes to every signed-in device. The phone schedules no dose notifications of its own, except AlarmKit alarms for alarm-mode medicines. Doses due at the same time share one reminder and, 30 minutes later, one follow-up. Taking a dose on one device clears its reminder on the others.
 - **AI through `@quintal/ai/server`.** Adding a medicine with AI goes through `createGeminiModel` from `@quintal/ai/server` (Google Gemini Flash, which the privacy policy names), and every request counts against the account's monthly limit. Development builds and checks use the local adapter.
 - **Old data comes along.** The first release imports the earlier app's data from the phone into the account. The update never deletes the old files, so the import can run again.

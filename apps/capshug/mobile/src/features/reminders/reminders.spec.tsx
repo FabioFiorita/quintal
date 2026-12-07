@@ -180,7 +180,7 @@ describe("ONB-6: Today explains blocked reminders", () => {
     await expect.element(page.getByText("Reminders are off")).not.toBeInTheDocument();
   });
 
-  test("SUB-12: still shows after the subscription ended, since reminders keep coming", async () => {
+  test("SUB-12: still shows after the subscription ended, since reminders keep coming for 30 days", async () => {
     await show(<TodayRoute />, {
       timeZone: () => timeZone,
       notifications: { permission: "denied" },

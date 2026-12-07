@@ -50,7 +50,7 @@ afterEach(() => {
 describe("when the subscription ends", () => {
   const { show } = useTestScreen();
 
-  test("SUB-12: Today keeps reading, says reminders keep coming, and Take opens the paywall", async () => {
+  test("SUB-12: Today keeps reading, names the day reminders stop, and Take opens the paywall", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,
       before: lapsedWithLosartana,
@@ -59,7 +59,7 @@ describe("when the subscription ends", () => {
     await expect
       .element(
         page.getByText(
-          "Reminders keep coming. Subscribe again to mark doses as taken or change your medicines.",
+          "Reminders stop on January 3. Subscribe again to mark doses as taken or change your medicines.",
         ),
       )
       .toBeVisible();
@@ -71,13 +71,18 @@ describe("when the subscription ends", () => {
     expect(await stock(client)).toBe(10);
   });
 
-  test("SUB-12: Medicines keeps reading, and adding or editing opens the paywall", async () => {
+  test("SUB-12: Medicines keeps reading, and adding, editing, pausing or deleting opens the paywall", async () => {
     await show(<MedicinesRoute />, { before: lapsedWithLosartana, locale: "pt-BR" });
     await expect.element(page.getByText("Losartana")).toBeVisible();
     await page.getByRole("button", { name: "Adicionar remédio" }).click();
     await page.getByRole("button", { name: "Ações de Losartana" }).click();
     await page.getByRole("button", { name: "Editar" }).click();
-    expect(routerNavigations()).toEqual(["/subscribe", "/subscribe"]);
+    await page.getByRole("button", { name: "Ações de Losartana" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Pausar" }).click();
+    await page.getByRole("button", { name: "Ações de Losartana" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Apagar" }).click();
+    expect(routerNavigations()).toEqual(["/subscribe", "/subscribe", "/subscribe", "/subscribe"]);
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   test("a subscription that ends while Today is open opens the paywall on the next change", async () => {

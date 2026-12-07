@@ -1,6 +1,7 @@
 export {
   appStoreSubscriptionsUrl,
   confirmedLapsed,
+  entitled,
   forgetCustomer,
   inFreeTrial,
   freshSubscription,

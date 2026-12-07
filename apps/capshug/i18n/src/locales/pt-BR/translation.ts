@@ -553,6 +553,7 @@ export default {
   "aiAdd.confirmName": "Confirmar {{name}}",
   "aiAdd.confirmAll": "Confirmar todos",
   "reminders.list": "{{rest}} e {{last}}",
+  "reminders.stopsOn": "Os lembretes param em {{date}}.",
   "reminders.dueOne": "Hora de tomar {{name}}",
   "reminders.dueMany": "Hora de tomar seus remédios",
   "reminders.followUpOne": "Você tomou {{name}}?",
@@ -590,7 +591,9 @@ export default {
   "paywall.required": "Assine para fazer alterações.",
   "paywall.ended": "Sua assinatura terminou",
   "paywall.endedBody":
-    "Os lembretes continuam chegando. Assine de novo para marcar doses como tomadas ou mudar seus remédios.",
+    "Os lembretes param em {{date}}. Assine de novo para marcar doses como tomadas ou mudar seus remédios.",
+  "paywall.endedStopped":
+    "Os lembretes pararam. Assine de novo para voltar a recebê-los, marcar doses como tomadas ou mudar seus remédios.",
   "subscription.checkFailed":
     "O Capshug não conseguiu verificar sua assinatura agora. Tente de novo.",
   "subscription.manage": "Gerenciar assinatura",
@@ -711,7 +714,7 @@ export default {
     "No Brasil, o Capshug sugere nomes de remédios do catálogo da Anvisa enquanto você digita e abre a bula de cada remédio.",
   "price.title": "Uma assinatura, com tudo dentro.",
   "price.cancel":
-    "Cancele quando quiser nos ajustes da sua Conta Apple. Se cancelar, os lembretes dos remédios que você salvou continuam chegando.",
+    "Cancele quando quiser nos ajustes da sua Conta Apple.",
   "price.where": "Preços em reais. A App Store mostra o preço do lugar onde você mora.",
   "footer.publisher": "Feito por Fábio Fiorita",
   "footer.assistants": "Para assistentes de IA",
@@ -728,7 +731,7 @@ export default {
   "terms.account.2":
     "Você pode apagar sua conta quando quiser, em Conta. Isso apaga todos os remédios, doses e reposições dela. Uma assinatura da App Store continua sendo renovada até você cancelar.",
   "terms.subscription.2":
-    "Quando a assinatura termina, os lembretes dos remédios que você salvou continuam chegando e você ainda pode ver seu histórico. Assine de novo para marcar doses como tomadas ou mudar seus remédios.",
+    "Quando a assinatura termina, você ainda pode ver seus remédios e seu histórico, e nada é apagado. Os lembretes dos remédios que você salvou continuam por 30 dias e depois param. Assine de novo para voltar a recebê-los, marcar doses como tomadas ou mudar seus remédios.",
   "terms.site.title": "Este site",
   "terms.site.1":
     "Estes termos também valem para este site. Você pode ler, compartilhar e colocar links para ele. Não apresente o texto ou o design dele como seus.",
@@ -741,7 +744,7 @@ export default {
     "Abra Conta e confira se Notificações, em Lembretes, está como Ativadas. Se não estiver, permita as notificações do Capshug nos Ajustes. Os lembretes vêm do servidor do Capshug, então o celular precisa de conexão na hora da dose.",
   "support.cancel.title": "Cancelar a assinatura",
   "support.cancel.1":
-    "No Capshug, abra Conta e escolha Gerenciar assinatura, ou abra os Ajustes do iPhone, toque no seu nome e depois em Assinaturas. Os lembretes dos remédios que você salvou continuam chegando depois que ela termina.",
+    "No Capshug, abra Conta e escolha Gerenciar assinatura, ou abra os Ajustes do iPhone, toque no seu nome e depois em Assinaturas. Depois que ela termina, os lembretes continuam por 30 dias e depois param.",
   "support.leaflet.title": "Encontrar a bula de um remédio",
   "support.leaflet.1":
     "Para um remédio do catálogo da Anvisa, abra o remédio e escolha Bula na Anvisa.",
@@ -794,7 +797,7 @@ export default {
   "privacy.changes.title": "Mudanças",
   "privacy.changes.1": "Quando esta política mudar, a data no topo também muda.",
   "terms.title": "Termos de Uso",
-  "terms.updated": "Atualizados em 6 de dezembro de 2026",
+  "terms.updated": "Atualizados em 7 de dezembro de 2026",
   "terms.intro": "Estes termos valem para o uso do Capshug no seu celular e no servidor dele.",
   "terms.what.title": "O que é o Capshug",
   "terms.what.1":

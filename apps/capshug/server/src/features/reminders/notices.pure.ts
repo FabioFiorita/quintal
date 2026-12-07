@@ -52,13 +52,15 @@ export interface ReminderValues {
   name: string;
   rest: string;
   last: string;
+  date: string;
 }
 
-export const blankReminderValues: ReminderValues = { name: "", rest: "", last: "" };
+export const blankReminderValues: ReminderValues = { name: "", rest: "", last: "", date: "" };
 
 export type Translate = (
   key:
     | "reminders.list"
+    | "reminders.stopsOn"
     | "reminders.dueOne"
     | "reminders.dueMany"
     | "reminders.followUpOne"

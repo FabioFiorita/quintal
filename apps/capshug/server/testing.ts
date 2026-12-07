@@ -161,6 +161,9 @@ export async function createTestApp(
       ) {
         return database.rowsIn(table);
       },
+      async forgetSubscription(accountId: string) {
+        await db.prepare("DELETE FROM subscriptions WHERE account_id = ?").bind(accountId).run();
+      },
       async people() {
         const { results } = await db
           .prepare("SELECT is_self AS isSelf, time_zone AS timeZone FROM people ORDER BY sequence")

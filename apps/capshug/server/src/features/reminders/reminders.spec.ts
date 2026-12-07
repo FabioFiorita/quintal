@@ -10,7 +10,7 @@ import {
   type Today,
 } from "@capshug/contracts";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
-import { afterAll, beforeEach, describe, expect, test } from "vitest";
+import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
 
 const start = "2026-12-04T10:00:00.000Z";
@@ -811,30 +811,75 @@ describe("SUB-8 and SUB-12: reminders and the subscription", () => {
     expect(sent()).toMatchObject([{ title: "Time to take Losartana", kind: "doses_due" }]);
   });
 
-  test("SUB-12: a lapsed subscriber keeps getting reminders for saved medicines, with no notice that they stopped", async () => {
+  function pushed() {
+    return server.push.sent.splice(0).map((message) =>
+      message.kind === "silent"
+        ? { silent: message.data.kind }
+        : {
+            title: message.title,
+            body: message.body,
+            category: message.category,
+            kind: message.data.kind,
+          },
+    );
+  }
+
+  test("SUB-12: after the plan ends, reminders come for 30 days with no buttons and the day they stop, then stop", async () => {
     const ana = await subscriberUntil(periodEnd);
     server.store.subscribers.delete(ana.accountId);
-    const reminder = (title: string, kind: string) => ({
-      to: ana.phone.pushToken,
+    const lastDays = (title: string, kind: string) => ({
       title,
-      body: null,
-      level: "time-sensitive",
+      body: "Reminders stop on January 3.",
+      category: null,
       kind,
     });
 
     await runAt(eightAm);
-    expect(sent()).toEqual([reminder("Time to take Losartana", "doses_due")]);
+    expect(pushed()).toEqual([lastDays("Time to take Losartana", "doses_due")]);
     const taking = await call(ana.token, "POST", "/doses/take", {
       doses: (await dueDoses(ana.token)).map(({ id, version }) => ({ id, version })),
     });
     expect(taking.status).toBe(402);
     expect(await taking.json()).toEqual({ error: "subscription_required" });
     await runAt(minutesAfter(eightAm, 30));
-    expect(sent()).toEqual([reminder("Did you take Losartana?", "doses_follow_up")]);
-    await runAt("2026-12-04T23:00:00.000Z");
-    expect(sent()).toEqual([reminder("Time to take Losartana", "doses_due")]);
-    await runAt("2026-12-08T11:00:00.000Z");
-    expect(sent()).toMatchObject([{ kind: "doses_due", title: "Time to take Losartana" }]);
+    expect(pushed()).toEqual([lastDays("Did you take Losartana?", "doses_follow_up")]);
+    await runAt("2027-01-02T23:00:00.000Z");
+    expect(pushed()).toContainEqual(lastDays("Time to take Losartana", "doses_due"));
+    await runAt("2027-01-03T11:00:00.000Z");
+    expect(pushed()).toEqual([]);
+    await runAt("2027-01-03T23:00:00.000Z");
+    expect(pushed()).toEqual([]);
+
+    server.store.subscribe(ana.accountId, "2028-01-01T00:00:00.000Z");
+    await runAt("2027-01-04T11:00:00.000Z");
+    expect(pushed()).toContainEqual({
+      title: "Time to take Losartana",
+      body: null,
+      category: "dose",
+      kind: "doses_due",
+    });
+  });
+
+  test("SUB-12: an account that never had a plan gets reminders for 30 days from when it was created", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(start) });
+    const ana = await signUp();
+    vi.useRealTimers();
+    await create(ana.token, "Losartana", { schedules: [daily(["08:00"])] });
+    await register(ana.token, { language: "pt-BR" });
+    server.store.subscribeEveryone = false;
+    await server.forgetSubscription(ana.accountId);
+
+    await runAt(eightAm);
+    expect(pushed()).toEqual([
+      {
+        title: "Hora de tomar Losartana",
+        body: "Os lembretes param em 3 de janeiro.",
+        category: null,
+        kind: "doses_due",
+      },
+    ]);
+    await runAt("2027-01-03T11:00:00.000Z");
+    expect(pushed()).toEqual([]);
   });
 
   test("SUB-12: after the subscription lapses, paused, archived and finished medicines still get no reminders", async () => {
