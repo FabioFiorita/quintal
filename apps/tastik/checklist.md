@@ -185,6 +185,13 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: web, ios, desktop, server
 - Check: server: the 1,001st list → `list_limit_exceeded`; the 101st tag → `tag_limit_exceeded`; the 61st change in a minute → 429 `too_many_changes`.
 
+### PAY-15 A reminder before the free week ends
+
+- Does: Two days before the free week ends, one email in the account's language says the day it ends and that the plan starts then (the account's local date, no clock time), and where the subscription is managed: in Settings on the iPhone or iPad, or from Account for a web subscription. It never asks anyone to cancel. A cancelled, converted or ended trial gets nothing, and nobody gets it twice.
+- Surfaces: server
+- Check: server: the shared trial-reminder suite against local D1 with the hourly schedule → one email in English or Portuguese for a renewing trial ending within two days, none for cancelled, converted, ended or trial-less subscriptions, none twice across repeated or overlapping runs, and a failed send or RevenueCat outage retried on the next run.
+  - Integration: a sandbox trial on the iPhone and a Web Billing sandbox trial → each email arrives two days before the trial ends, including at a Hide My Email address.
+
 ## Lists
 
 ### LST-1 Your lists

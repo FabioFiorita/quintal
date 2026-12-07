@@ -25,6 +25,7 @@ export type MedicineForm =
   | "spray"
   | "cream"
   | "powder";
+export type DoseVerb = "take" | "use" | "apply" | "inject";
 export type DoseUnit = "count" | "ml" | "puff" | "drop" | "spray" | "g" | "iu";
 export type MedicineColor =
   | "red"
@@ -271,6 +272,7 @@ export interface MedicineRules {
   };
   doseWindows: DoseWindows;
   inListOrder: (medicines: Medicine[]) => Medicine[];
+  doseVerb: (...forms: readonly MedicineForm[]) => DoseVerb;
   doseTiming: (
     dose: Pick<DoseRecord, "source" | "dueAt">,
     takenAt: string | null,

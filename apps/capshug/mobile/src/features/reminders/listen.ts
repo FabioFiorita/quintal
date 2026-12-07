@@ -3,6 +3,7 @@ import {
   takeDosesMutationOptions,
   type CapshugClient,
 } from "@capshug/client";
+import { doseVerb } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
 import { MutationObserver, type QueryClient } from "@tanstack/react-query";
@@ -16,7 +17,12 @@ import { requiresSubscription } from "../paywall/refusal.ts";
 export function reminderLabels(t: Translate): ReminderLabels {
   return {
     channel: t("reminders.channel"),
-    take: t("reminders.take"),
+    take: {
+      take: t("reminders.take", { context: doseVerb() }),
+      use: t("reminders.take", { context: doseVerb("cream") }),
+      apply: t("reminders.take", { context: doseVerb("patch") }),
+      inject: t("reminders.take", { context: doseVerb("injection") }),
+    },
     snooze: { 5: t("reminders.snooze5"), 15: t("reminders.snooze15") },
   };
 }

@@ -88,7 +88,7 @@ test("ADD-5: what the AI couldn't read stays empty instead of a guess", () => {
     ok: false,
     problems: {
       name: { kind: "missingName" },
-      "schedules.0.times.0.time": { kind: "missingTime" },
+      "schedules.0.times.0.time": { kind: "missingTime", verb: "take" },
       "schedules.0.times.0.amount": { kind: "dose" },
     },
   });

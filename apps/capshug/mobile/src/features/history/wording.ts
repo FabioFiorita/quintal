@@ -1,10 +1,10 @@
-import type { Dose, Medicine, Refill } from "@capshug/contracts";
+import { doseVerb, type Dose, type Medicine, type Refill } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { formatPrice } from "../medicines/amounts.ts";
 import { quantityText } from "../medicines/wording.ts";
 import { doneText, doseDetail, dueTime, type Clock } from "../today/wording.ts";
 
-export function doseStatusText(t: Translate, clock: Clock, dose: Dose) {
+export function doseStatusText(t: Translate, clock: Clock, dose: Dose, medicine: Medicine) {
   const time = dueTime(clock, dose);
   switch (dose.status) {
     case "pending":
@@ -12,11 +12,11 @@ export function doseStatusText(t: Translate, clock: Clock, dose: Dose) {
     case "late":
       return t("today.lateSince", { time });
     case "missed":
-      return t("history.missedAt", { time });
+      return t("history.missedAt", { time, context: doseVerb(medicine.form) });
     case "skipped":
       return t("history.skippedAt", { time });
     case "taken":
-      return doneText(t, clock, dose);
+      return doneText(t, clock, dose, medicine);
   }
 }
 
@@ -27,7 +27,7 @@ export function historyDoseText(
   dose: Dose,
   medicine: Medicine,
 ) {
-  return doseDetail(t, locale, dose, medicine, doseStatusText(t, clock, dose));
+  return doseDetail(t, locale, dose, medicine, doseStatusText(t, clock, dose, medicine));
 }
 
 export function refillText(t: Translate, locale: Locale, refill: Refill, medicine: Medicine) {

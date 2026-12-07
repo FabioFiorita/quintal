@@ -30,6 +30,7 @@ export function llmsText(site: URL): string {
     `- [Privacy](${new URL(sitePath("en", "privacy"), site).href}): what the site collects; in Portuguese at ${new URL(sitePath("pt-BR", "privacy"), site).href}`,
     `- [Terms](${new URL(sitePath("en", "terms"), site).href}): the terms for this site; in Portuguese at ${new URL(sitePath("pt-BR", "terms"), site).href}`,
     `- [Support](${new URL(sitePath("en", "support"), site).href}): write to ${supportEmail}; in Portuguese at ${new URL(sitePath("pt-BR", "support"), site).href}`,
+    `- [Tastik for Mac](${new URL(sitePath("en", "download"), site).href}): the latest Mac app for Apple silicon, or a note that it isn't out yet; in Portuguese at ${new URL(sitePath("pt-BR", "download"), site).href}`,
     `- [Connect an assistant](${new URL(sitePath("en", "assistants"), site).href}): how a person connects an AI assistant to Tastik's MCP server at ${connectorUrl}, which signs in with OAuth; in Portuguese at ${new URL(sitePath("pt-BR", "assistants"), site).href}`,
     "",
   ].join("\n");

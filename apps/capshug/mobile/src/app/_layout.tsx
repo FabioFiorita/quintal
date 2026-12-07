@@ -7,6 +7,7 @@ import {
   sessionQueryOptions,
   useSession,
 } from "@capshug/client";
+import { doseVerb } from "@capshug/contracts";
 import { forgetJourneyOnSignOut } from "@quintal/onboarding/client";
 import { translator } from "@capshug/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -142,7 +143,7 @@ function Navigator() {
             />
             <Stack.Screen
               name="doses/[doseId]/taken"
-              options={sheet(t("tookIt.title"))}
+              options={sheet(t("tookIt.title", { context: doseVerb() }))}
               listeners={{ focus: () => analytics.screenViewed({ screen: "took-it", locale }) }}
             />
             <Stack.Screen
@@ -175,7 +176,7 @@ function Navigator() {
             />
             <Stack.Screen
               name="medicines/[medicineId]/take"
-              options={sheet(t("takeAsNeeded.title"))}
+              options={sheet(t("takeAsNeeded.title", { context: doseVerb() }))}
               listeners={{
                 focus: () => analytics.screenViewed({ screen: "take-as-needed", locale }),
               }}

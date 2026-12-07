@@ -78,6 +78,13 @@
       "when": 1796638951076,
       "tag": "0010_starter_lists",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796658749411,
+      "tag": "0011_trial_reminders",
+      "breakpoints": true
     }
   ]
 }

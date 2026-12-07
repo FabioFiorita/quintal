@@ -58,7 +58,7 @@ describe("Tastik's account route", () => {
       locale: "en",
       options: { subscribedPlan: "yearly", inFreeTrial: true },
       plan: "Yearly plan",
-      date: "Your free week ends on January 4, 2027. To avoid paying, cancel at least a day before.",
+      date: "Your free week ends on January 4, 2027, and your plan starts then.",
       manage: "Manage subscription",
     },
     {
@@ -72,7 +72,7 @@ describe("Tastik's account route", () => {
       locale: "pt-BR",
       options: { subscribedPlan: "yearly", inFreeTrial: true },
       plan: "Plano anual",
-      date: "Sua semana grátis termina em 4 de janeiro de 2027. Para não pagar, cancele pelo menos um dia antes.",
+      date: "Sua semana grátis termina em 4 de janeiro de 2027, e seu plano começa nesse dia.",
       manage: "Gerenciar assinatura",
     },
     {

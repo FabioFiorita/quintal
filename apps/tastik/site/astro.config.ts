@@ -15,7 +15,10 @@ export default defineConfig({
       tailwindcss(),
       checkSiteProductionBuild({
         integrationsVariable: "PUBLIC_TASTIK_INTEGRATIONS",
-        localModules: [new URL("./src/integrations/analytics/local.ts", import.meta.url)],
+        localModules: [
+          new URL("./src/integrations/analytics/local.ts", import.meta.url),
+          new URL("./src/integrations/releases/local.ts", import.meta.url),
+        ],
       }),
     ],
   },
