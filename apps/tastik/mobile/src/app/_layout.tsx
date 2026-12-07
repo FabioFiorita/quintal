@@ -78,7 +78,11 @@ function Navigator() {
       {({ signsIn, confirmsEmail, ready, reads, welcomes, firstScreen }) => (
         <>
           <OpenPaywallOnRefusal />
-          <KeepFirstScreenUnder sheets={sheetsOverFirstScreen} firstScreen={firstScreen} />
+          <KeepFirstScreenUnder
+            sheets={sheetsOverFirstScreen}
+            firstScreen={firstScreen}
+            allowed={ready}
+          />
           <AskForReview />
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
             <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
