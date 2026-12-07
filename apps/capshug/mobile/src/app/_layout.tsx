@@ -1,8 +1,14 @@
 import "../ui/theme.css";
 import { followNetwork, restoreOffline } from "@quintal/api/mobile";
 import { reportUncaughtErrors } from "@quintal/integrations/mobile";
-import { CapshugClientProvider, keepOffline, useSession } from "@capshug/client";
+import {
+  CapshugClientProvider,
+  keepOffline,
+  sessionQueryOptions,
+  useSession,
+} from "@capshug/client";
 import { doseVerb } from "@capshug/contracts";
+import { forgetJourneyOnSignOut } from "@quintal/onboarding/client";
 import { translator } from "@capshug/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
@@ -40,8 +46,8 @@ refetchWhenAppReturns();
 followNetwork();
 const { client, keepsData } = startClient();
 const queryClient = createAppQueryClient(client);
+forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
-const onboardedAtLaunch = integrations.firstRun.onboarded().catch(() => false);
 listenForReminders({
   notifications: integrations.notifications,
   client,
@@ -53,11 +59,9 @@ listenForReminders({
 
 function Navigator() {
   use(restored);
-  const onboarded = use(onboardedAtLaunch);
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
   const session = useSession();
-  const signedIn = session.data != null;
   const verified = session.data?.account.emailVerified === true;
   const screenOptions = useStackOptions({ headingFont });
   const { screenLayout, sheet } = useSheets({ closeLabel: t("medicines.close") });
@@ -72,19 +76,21 @@ function Navigator() {
     );
   }
   return (
-    <EntryGate account={session.data?.account.id} verified={verified} onboarded={onboarded}>
+    <EntryGate account={session.data?.account.id} verified={verified}>
       {({
+        signsIn,
         confirmsEmail,
         ready,
         lapsed,
         newcomer,
+        welcomes,
         reads,
         firstScreen,
         opensAddMedicine,
         openedAddMedicine,
       }) => (
         <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
-          <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
+          <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
             <Stack.Screen
               name="sign-in"
               options={{ title: t("signIn.title") }}
@@ -108,7 +114,7 @@ function Navigator() {
               }}
             />
           </Stack.Protected>
-          <Stack.Protected guard={newcomer && !onboarded} redirectTo={firstScreen}>
+          <Stack.Protected guard={welcomes} redirectTo={firstScreen}>
             <Stack.Screen
               name="onboarding"
               options={{ title: "", headerLargeTitle: false }}

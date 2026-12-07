@@ -15,6 +15,7 @@ export { AppRoot } from "./app-root.tsx";
 export { Button } from "./button.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";
 export { EmptyState } from "./empty-state.tsx";
+export { entryDecision, firstAnswerPending, LoadingWhile } from "./entry-decision.tsx";
 export { ErrorState } from "./error-state.tsx";
 export { FormScreen } from "./form-screen.tsx";
 export { Icon, type IconName } from "./icon.tsx";

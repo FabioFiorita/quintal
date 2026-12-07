@@ -63,7 +63,10 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
       account: "bea@example.com",
       name: "Bea",
       subscribed: false,
-      firstRunOnThisDevice: true,
+      onboardingLeftAt: {
+        step: "save_list",
+        answers: { lists_most: ["groceries"], shares_with: ["just_me"] },
+      },
     });
     await page.getByRole("button", { name: "Accept Groceries" }).click();
     await page.getByRole("link", { name: "Groceries", exact: true }).click();

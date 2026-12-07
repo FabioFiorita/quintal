@@ -31,6 +31,7 @@ export function features() {
               demoTake: t("onboarding.demoTake"),
               medicines: t("onboarding.medicines"),
               trouble: t("onboarding.trouble"),
+              foundUs: t("onboarding.foundUs"),
               preparing: t("onboarding.preparing"),
               reveal: t("onboarding.reveal"),
               continue: t("onboarding.continue"),

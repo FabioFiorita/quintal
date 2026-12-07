@@ -25,10 +25,12 @@ export function SocialButtons({
   social,
   product,
   disabled,
+  onStart,
 }: {
   social: SocialSignIn;
   product: WebAccountScreenProduct;
   disabled: boolean;
+  onStart?: (provider: SocialProvider) => void;
 }) {
   const t = wordsFor(product);
   const [problem, setProblem] = useState<string>();
@@ -36,6 +38,7 @@ export function SocialButtons({
   function continueWith(provider: SocialProvider) {
     if (disabled || social.link.isPending) return;
     setProblem(undefined);
+    onStart?.(provider);
     social.link.mutate(
       { provider, returnTo: social.returnTo, returnOnFailure: social.returnOnFailure },
       {

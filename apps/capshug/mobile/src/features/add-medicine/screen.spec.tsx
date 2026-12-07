@@ -137,6 +137,7 @@ describe("adding a medicine by hand on the phone", () => {
   test("ADD-12: offline the name is typed without a list or a problem, and a name Anvisa doesn't know saves as typed", async () => {
     const { client } = await show(addByHand);
     const asked = vi.spyOn(client, "catalogMedicines");
+    await expect.element(textbox("Name")).toBeVisible();
     onlineManager.setOnline(false);
     await textbox("Name").fill("Dipi");
     await expect.element(textbox("Name")).toHaveValue("Dipi");

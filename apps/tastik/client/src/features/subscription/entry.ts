@@ -11,6 +11,6 @@ export function opensOnPaywall({ subscription, lists, invitations }: AccountAtEn
   return !subscription.active && lists.length === 0 && invitations.length === 0;
 }
 
-export function opensOnOnboarding(account: AccountAtEntry, onboardedOnDevice: boolean) {
-  return opensOnPaywall(account) && !onboardedOnDevice;
+export function opensOnOnboarding(account: AccountAtEntry, reachedAccountOnDevice: boolean) {
+  return opensOnPaywall(account) && reachedAccountOnDevice;
 }
