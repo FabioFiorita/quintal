@@ -50,6 +50,14 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
+    unless: { files: "packages/integrations/src/server/posthog.ts" },
+    mode: "deny",
+    modules: /^posthog-node(?:\/|$)/,
+    message:
+      "Only packages/integrations/src/server/posthog.ts imports PostHog's server SDK, so both servers send the same anonymous, privacy-filtered error reports. A server passes its key and the request's waitUntil to startServerErrorReporting from @quintal/integrations/server/posthog.",
+  },
+  {
+    files: "**/*",
     unless: { files: "packages/integrations/src/speech/mobile{,.spec}.ts" },
     mode: "deny",
     modules: /^expo-speech-recognition(?:\/|$)/,

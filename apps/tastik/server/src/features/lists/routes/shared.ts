@@ -1,3 +1,4 @@
+import type { ServerErrorReporting } from "@quintal/integrations/server";
 import {
   apiErrorSchema,
   apiErrorWithAiSchema,
@@ -60,6 +61,7 @@ export interface ListsDependencies extends SubscriptionsDependencies, SignedInDe
   rooms: ListRooms;
   liveSecret: string;
   ai: Pick<AiContext, "model" | "usage">;
+  reporting: ServerErrorReporting;
 }
 
 export type ListsEnv = { Bindings: ListsDependencies };

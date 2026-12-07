@@ -22,7 +22,10 @@
     "./mobile/unexpected-error": "./src/mobile/unexpected-error.tsx",
     "./web/posthog": "./src/web/posthog.ts",
     "./build/check-site-production": "./src/build/check-site-production.ts",
-    "./web/uncaught-errors": "./src/web/uncaught-errors.ts"
+    "./web/uncaught-errors": "./src/web/uncaught-errors.ts",
+    "./server": "./src/server/error-reporting.ts",
+    "./server/local": "./src/server/local.ts",
+    "./server/posthog": "./src/server/posthog.ts"
   },
   "scripts": {
     "typecheck": "tsc",
@@ -43,6 +46,7 @@
     "expo-store-review": "catalog:",
     "playwright": "catalog:",
     "posthog-js": "catalog:",
+    "posthog-node": "catalog:",
     "posthog-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
@@ -54,6 +58,7 @@
     "expo-speech-recognition": "catalog:",
     "expo-store-review": "catalog:",
     "posthog-js": "catalog:",
+    "posthog-node": "catalog:",
     "posthog-react-native": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
@@ -67,6 +72,9 @@
       "optional": true
     },
     "posthog-js": {
+      "optional": true
+    },
+    "posthog-node": {
       "optional": true
     },
     "vite": {

@@ -1,3 +1,4 @@
+import { reportRequestError } from "@quintal/integrations/server";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { appleAppIds, type ApiError } from "@capshug/contracts";
@@ -84,6 +85,7 @@ export function createApp() {
       if (error instanceof AiError) {
         return context.json(aiErrorBody(error) satisfies ApiError, aiErrorStatus[error.code]);
       }
+      reportRequestError(context.env.reporting, context.req, error);
       throw error;
     })
     .route("/", healthRoute)

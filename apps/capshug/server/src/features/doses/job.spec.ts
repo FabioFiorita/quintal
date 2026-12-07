@@ -134,3 +134,49 @@ test("the job reads and writes through indexes, never a whole table", async () =
     ),
   ).toEqual([]);
 });
+
+test("an account whose doses can't be planned is reported as the doses job, without the account, and the others still plan", async () => {
+  await create("ana@example.com");
+  const fine = await create("bia@example.com");
+  const before = server.errorReports().length;
+  const ana = await server.db
+    .prepare("SELECT id FROM user WHERE email = ?")
+    .bind("ana@example.com")
+    .first<{ id: string }>();
+  const failsFor = ana?.id;
+  const failing = new Proxy(server.db, {
+    get(target, key) {
+      if (key !== "prepare") {
+        const value: unknown = Reflect.get(target, key, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      }
+      return (query: string) => {
+        const statement = target.prepare(query);
+        if (!/from "schedules"/i.test(query)) return statement;
+        return new Proxy(statement, {
+          get(inner, name) {
+            if (name !== "bind") {
+              const value: unknown = Reflect.get(inner, name, inner);
+              return typeof value === "function" ? value.bind(inner) : value;
+            }
+            return (...params: unknown[]) => {
+              if (params.includes(failsFor)) throw new Error("D1_ERROR: no such table: schedules");
+              return inner.bind(...params);
+            };
+          },
+        });
+      };
+    },
+  });
+
+  await server.runJob("2026-12-08T10:00:00.000Z", failing);
+
+  expect(await lastDue(fine.id)).toBe("2026-12-11T08:00");
+  const reports = server.errorReports().slice(before);
+  expect(reports).toContainEqual({
+    message: "D1_ERROR: no such table: schedules",
+    where: "job",
+    task: "doses",
+  });
+  expect(JSON.stringify(reports)).not.toMatch(/ana@example\.com|bia@example\.com/);
+});

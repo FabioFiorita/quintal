@@ -964,6 +964,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Does: Its own integration, with a local version.
 - Surfaces: ios, server
 - Check: phone: trigger the debug crash → the local adapter records it.
+- Check: server: a request or a scheduled job (the dose and reminder job every minute, the daily catalog sync) that fails → the local adapter records it with the route pattern or job name, and the PostHog adapter sends no account, address or request detail.
 
 ### PLT-10 Release builds refuse local adapters
 

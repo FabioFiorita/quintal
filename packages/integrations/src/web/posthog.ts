@@ -1,6 +1,7 @@
 import { PostHog, type BeforeSendFn } from "posthog-js/no-external";
 import type { ZodObject, z } from "zod";
 import { declaredProperties } from "../analytics/declared-properties.ts";
+import { withoutAddressQueries } from "../error-reporting/addresses.ts";
 import { createErrorReporting, type ErrorReporting } from "../error-reporting/reports.ts";
 
 export interface WebPostHogOptions {
@@ -82,19 +83,6 @@ const errorProperties = [
   "$os",
   "$os_version",
 ];
-
-function withoutAddressQueries(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(withoutAddressQueries);
-  if (typeof value === "string") return withoutQuery(value);
-  if (typeof value !== "object" || value === null) return value;
-  return Object.fromEntries(
-    Object.entries(value).map(([name, entry]) => [name, withoutAddressQueries(entry)]),
-  );
-}
-
-function withoutQuery(text: string): string {
-  return text.replace(/(https?:\/\/[^\s?#"']*)[?#][^\s"']*/g, "$1");
-}
 
 export function createPostHogErrorReporting<Schema extends ZodObject>(
   key: string,

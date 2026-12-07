@@ -93,6 +93,7 @@
         "APPLE_KEY_ID": "5JF94Y8MTS",
         "GOOGLE_CLIENT_ID": "986081474354-qpq12hgg0j4vo4lrg6nb60ogvuqscutm.apps.googleusercontent.com",
         "GOOGLE_IOS_CLIENT_ID": "986081474354-pvfqh1fqjr8f8v67erqbcnaa7g467aev.apps.googleusercontent.com",
+        "POSTHOG_KEY": "phc_s79XJGn2LT6rPvKa8DAWN8KmvchHyfHJsMzvhXYQJ6dv",
       },
       "secrets": {
         "required": [

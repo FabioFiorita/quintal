@@ -429,6 +429,9 @@ catalogs:
     posthog-js:
       specifier: 1.455.4
       version: 1.455.4
+    posthog-node:
+      specifier: 6.7.0
+      version: 6.7.0
     posthog-react-native:
       specifier: 4.87.3
       version: 4.87.3
@@ -827,6 +830,9 @@ importers:
       '@quintal/email':
         specifier: workspace:*
         version: link:../../../packages/email
+      '@quintal/integrations':
+        specifier: workspace:*
+        version: link:../../../packages/integrations
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions
@@ -836,6 +842,9 @@ importers:
       hono:
         specifier: 'catalog:'
         version: 4.13.23
+      posthog-node:
+        specifier: 'catalog:'
+        version: 6.7.0
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1271,6 +1280,9 @@ importers:
       '@quintal/email':
         specifier: workspace:*
         version: link:../../../packages/email
+      '@quintal/integrations':
+        specifier: workspace:*
+        version: link:../../../packages/integrations
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions
@@ -1289,6 +1301,9 @@ importers:
       hono:
         specifier: 'catalog:'
         version: 4.13.23
+      posthog-node:
+        specifier: 'catalog:'
+        version: 6.7.0
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1770,6 +1785,9 @@ importers:
       posthog-js:
         specifier: 'catalog:'
         version: 1.455.4(@types/react@19.3.3)(react@19.3.1)
+      posthog-node:
+        specifier: 'catalog:'
+        version: 6.7.0
       posthog-react-native:
         specifier: 'catalog:'
         version: 4.87.3(5ffc235c3b9b218e3b6852b940ae469e)
@@ -4666,8 +4684,14 @@ packages:
   '@posthog/core@1.69.8':
     resolution: {integrity: sha512-hFzuSQVH9sRaY/+W9lZ8PPjIGPf3uyqoQE/i0LQz250xXR3sgZYkazJOJ3qPwdaLYEolU66i1qzby31jRHu6zw==}
 
+  '@posthog/core@1.71.5':
+    resolution: {integrity: sha512-Pb4naVWUO6EwdlB1PkBp0sQxQVCTFPCYD1uHIktlIOWbsiwxz85KyHjrGMaj80evf6H4dC7IJXXMQMXi0jInSQ==}
+
   '@posthog/types@1.428.0':
     resolution: {integrity: sha512-L/sVni5NqCy1bgXvHPQo5bQiTRY5OHMxKU2m4dN8GyrjoHn1+c/zpQXauS7kBhVjVgr4F6kHfBTx3WKSnQnfrQ==}
+
+  '@posthog/types@1.428.1':
+    resolution: {integrity: sha512-Aq35UVDX/fUIlsfIYtau18Rn10ZCcNy9fEwkED6GfsvCjYn+VGE1EtXj/qZN+3RmBkltBxRAzNw2XTXgxuXD7Q==}
 
   '@protobufjs/aspromise@1.1.2':
     resolution: {integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==}
@@ -9153,6 +9177,21 @@ packages:
       react:
         optional: true
 
+  posthog-node@6.7.0:
+    resolution: {integrity: sha512-EK+VhBgOcM1pb0N3nTAgLq5ApA0X/GsnQKjvzvF6MMdg16IJiHmyfEI0aCMZ17eyMeuDSnbYizDc8PnSWzO6UA==}
+    engines: {node: '>=22.22.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.2.0
+      '@react-email/render': ^2.1.0
+      rxjs: ^7.0.0
+    peerDependenciesMeta:
+      '@opentelemetry/api':
+        optional: true
+      '@react-email/render':
+        optional: true
+      rxjs:
+        optional: true
+
   posthog-react-native@4.87.3:
     resolution: {integrity: sha512-QocxAr8wk4ez77kmT8CS24haqOjj1G01WXcsMXeJcigbn/XogMhai0TIOVKg/6DHyHOui0Upz0fMr+fdPBw4eQ==}
     hasBin: true
@@ -13049,7 +13088,13 @@ snapshots:
     dependencies:
       '@posthog/types': 1.428.0
 
+  '@posthog/core@1.71.5':
+    dependencies:
+      '@posthog/types': 1.428.1
+
   '@posthog/types@1.428.0': {}
+
+  '@posthog/types@1.428.1': {}
 
   '@protobufjs/aspromise@1.1.2': {}
 
@@ -18024,6 +18069,10 @@ snapshots:
       react: 19.3.1
     transitivePeerDependencies:
       - preact-render-to-string
+
+  posthog-node@6.7.0:
+    dependencies:
+      '@posthog/core': 1.71.5
 
   posthog-react-native@4.87.3(5ffc235c3b9b218e3b6852b940ae469e):
     dependencies:

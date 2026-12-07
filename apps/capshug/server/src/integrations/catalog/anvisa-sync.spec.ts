@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { testDatabase } from "@quintal/api/testing";
+import { createLocalServerErrorReporting } from "@quintal/integrations/server/local";
 import { createLocalRevenueCat } from "@quintal/subscriptions/server";
 import { afterAll, beforeEach, describe, expect, test } from "vitest";
 import { recordStatements } from "../../../testing.ts";
@@ -339,7 +340,13 @@ describe("the daily catalog cron", () => {
     const push = createLocalPush();
     const { revenueCat } = createLocalRevenueCat();
     const recording = recordStatements(db);
-    const dependencies = { db: recording.db, push: push.push, revenueCat, request: site.request };
+    const dependencies = {
+      db: recording.db,
+      push: push.push,
+      revenueCat,
+      request: site.request,
+      reporting: createLocalServerErrorReporting(() => {}).reporting,
+    };
 
     await runCron("* * * * *", dependencies, firstRun);
     expect(site.asked).toEqual([]);
@@ -350,5 +357,24 @@ describe("the daily catalog cron", () => {
     expect(site.asked).toHaveLength(1);
     expect(recording.statements.every(({ sql }) => sql.includes("anvisa_"))).toBe(true);
     expect(await storedMedicines()).toEqual(anvisaSampleMedicines);
+  });
+
+  test("a failed daily catalog sync is reported as the catalog job and still fails", async () => {
+    const site = anvisa(anvisaSample);
+    site.status = 503;
+    const errors = createLocalServerErrorReporting(() => {});
+    const { revenueCat } = createLocalRevenueCat();
+    const dependencies = {
+      db,
+      push: createLocalPush().push,
+      revenueCat,
+      request: site.request,
+      reporting: errors.reporting,
+    };
+
+    await expect(runCron(catalogSyncCron, dependencies, firstRun)).rejects.toThrow(AnvisaFileError);
+    expect(errors.read()).toEqual([
+      { message: "Anvisa answered 503 for the medicines file.", where: "job", task: "catalog" },
+    ]);
   });
 });
