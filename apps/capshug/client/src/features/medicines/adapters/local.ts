@@ -8,6 +8,7 @@ import {
   createMedicineSchema,
   doseChangesSchema,
   doseTiming,
+  doseVerb,
   doseVersionsSchema,
   doseWindows,
   inListOrder,
@@ -69,12 +70,15 @@ import {
   type TakeDoses,
   type UpdateMedicine,
   type UpdateReminderPreferences,
+  personTimeZoneSchema,
+  type PersonTimeZone,
 } from "@capshug/contracts";
 import {
   archiveMedicine,
   awardAchievements,
   catalogSample,
   createDosesContext,
+  followTimeZone,
   createLocalCatalog,
   createMedicine,
   deleteDoses,
@@ -373,6 +377,18 @@ function inMemoryDatabase(newId: () => string) {
     async setNextPlans() {},
     async insertSelfPerson(self) {
       person ??= self;
+    },
+    async moveTimeZone(move) {
+      if (person?.id !== move.personId) return;
+      person = { ...person, timeZone: move.timeZone };
+      doses = doses.map((dose) => {
+        const moved = move.doses.find(
+          ({ id, version }) => id === dose.id && version === dose.version,
+        );
+        if (!moved || dose.status !== "pending") return dose;
+        const { dueAt, localDue, missedAfter } = moved;
+        return { ...dose, dueAt, localDue, missedAfter, version: dose.version + 1 };
+      });
     },
     medicines: async (_accountId, since) => medicines.map((medicine) => stateOf(medicine, since)),
     async medicine(_accountId, medicineId, since) {
@@ -805,6 +821,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       doseWindows,
       doseTiming,
       inListOrder,
+      doseVerb,
     },
     accountId: localAccountId,
     now,
@@ -831,6 +848,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
 
   return {
     newId,
+    timeZone: () => options.timeZone?.() ?? "UTC",
     ...account.methods,
     ...subscription.methods,
     async deleteAccount() {
@@ -1091,6 +1109,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
         reminderPreferencesSchema,
         await refusing(() => updateReminderPreferences(preferencesContext, changes, timeZone)),
       );
+    },
+    async followTimeZone(input: PersonTimeZone) {
+      await begin("followTimeZone");
+      const { timeZone } = parse(personTimeZoneSchema, input);
+      return checked(personTimeZoneSchema, await refusing(() => followTimeZone(context, timeZone)));
     },
   } satisfies CapshugClient & {
     holdNext(operation: Operation): () => void;

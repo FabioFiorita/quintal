@@ -1,8 +1,10 @@
+import { reportRequestError } from "@quintal/integrations/server";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { appleAppIds, type ApiError } from "@capshug/contracts";
 import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import { healthRoute } from "@quintal/api/server";
+import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import {
   appleAppSiteAssociationRoute,
@@ -53,6 +55,7 @@ import { registerDeviceRoute } from "./features/reminders/routes/register-device
 import { removeDeviceRoute } from "./features/reminders/routes/remove-device.ts";
 import { reportAlarmsRoute } from "./features/reminders/routes/report-alarms.ts";
 import { updateReminderPreferencesRoute } from "./features/reminders/routes/update-reminder-preferences.ts";
+import { followTimeZoneRoute } from "./features/time-zone/routes/follow-time-zone.ts";
 import { getReportPdfRoute } from "./features/reports/routes/get-report-pdf.ts";
 import { getReportRoute } from "./features/reports/routes/get-report.ts";
 
@@ -84,9 +87,10 @@ export function createApp() {
       if (error instanceof AiError) {
         return context.json(aiErrorBody(error) satisfies ApiError, aiErrorStatus[error.code]);
       }
+      reportRequestError(context.env.reporting, context.req, error);
       throw error;
     })
-    .route("/", healthRoute)
+    .route("/", healthRoute(appVersion.version))
     .route("/", authRoute)
     .route("/", getSubscriptionRoute)
     .route("/", getSubscriptionManagementRoute)
@@ -121,6 +125,7 @@ export function createApp() {
     .route("/", reportAlarmsRoute)
     .route("/", getReminderPreferencesRoute)
     .route("/", updateReminderPreferencesRoute)
+    .route("/", followTimeZoneRoute)
     .route("/", getReportRoute)
     .route("/", getReportPdfRoute)
     .route("/", listAchievementsRoute)

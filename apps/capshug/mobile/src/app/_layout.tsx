@@ -7,6 +7,7 @@ import {
   sessionQueryOptions,
   useSession,
 } from "@capshug/client";
+import { doseVerb } from "@capshug/contracts";
 import { forgetJourneyOnSignOut } from "@quintal/onboarding/client";
 import { translator } from "@capshug/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -17,6 +18,7 @@ import { problemMessage } from "../features/account/problems.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
+import { RecordMedicineAdded } from "../features/add-medicine/record-medicine-added.tsx";
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
@@ -141,7 +143,7 @@ function Navigator() {
             />
             <Stack.Screen
               name="doses/[doseId]/taken"
-              options={sheet(t("tookIt.title"))}
+              options={sheet(t("tookIt.title", { context: doseVerb() }))}
               listeners={{ focus: () => analytics.screenViewed({ screen: "took-it", locale }) }}
             />
             <Stack.Screen
@@ -174,7 +176,7 @@ function Navigator() {
             />
             <Stack.Screen
               name="medicines/[medicineId]/take"
-              options={sheet(t("takeAsNeeded.title"))}
+              options={sheet(t("takeAsNeeded.title", { context: doseVerb() }))}
               listeners={{
                 focus: () => analytics.screenViewed({ screen: "take-as-needed", locale }),
               }}
@@ -198,6 +200,11 @@ function Navigator() {
             />
           </Stack.Protected>
           <Stack.Protected guard={ready} redirectTo={firstScreen}>
+            <Stack.Screen
+              name="import"
+              options={{ title: "", headerLargeTitle: false, gestureEnabled: false }}
+              listeners={{ focus: () => analytics.screenViewed({ screen: "import", locale }) }}
+            />
             <Stack.Screen
               name="account"
               options={{ ...sheet(t("account.title")), headerShown: false }}
@@ -233,6 +240,7 @@ export default function RootLayout() {
     <Providers>
       <AskForReview />
       <RecordDosesTaken />
+      <RecordMedicineAdded />
       <Suspense fallback={<Starting />}>
         <Navigator />
       </Suspense>

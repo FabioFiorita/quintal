@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeAll, expect } from "vitest";
@@ -70,6 +71,56 @@ export function lintSamples(args: string[] = []) {
       add({ parent: ".", files: { [filename]: source } }),
     apps: (files: Record<string, string>) => add({ parent: "apps", files }),
     packages: (files: Record<string, string>) => add({ parent: "packages", files }),
+  };
+}
+
+export function lintRepositoryFiles(files: string[]) {
+  let diagnostics: string[] | undefined;
+  beforeAll(() => {
+    const config = JSON.parse(readFileSync(join(root, ".oxlintrc.json"), "utf8")) as {
+      options?: Record<string, unknown>;
+    };
+    // Type-aware rules build a TypeScript program for each file's project, which costs seconds
+    // per linter start. `pnpm lint` runs them on these same files, so this check runs
+    // .oxlintrc.json with only them turned off. The config sits at the root because its plugin
+    // paths and file globs are relative to where it is.
+    const narrowed = join(root, `.lint-snippet-${randomUUID()}.json`);
+    try {
+      writeFileSync(
+        narrowed,
+        JSON.stringify({ ...config, options: { ...config.options, typeAware: false } }),
+      );
+      const result = spawnSync(
+        process.execPath,
+        [
+          oxlint,
+          "--config",
+          relative(root, narrowed),
+          "--disable-nested-config",
+          "--format",
+          "unix",
+          ...files.filter((file) => existsSync(join(root, file))),
+        ],
+        { cwd: root, encoding: "utf8" },
+      );
+      if (result.error) throw result.error;
+      expect(result.stderr).toBe("");
+      diagnostics = result.stdout
+        .split("\n")
+        .filter((line) => line !== "" && !/^\d+ problems?$/.test(line));
+      expect(
+        diagnostics.filter((line) => !files.some((file) => line.startsWith(`${file}:`))),
+        "every diagnostic names a linted file",
+      ).toEqual([]);
+      expect(result.status, result.stdout).toBe(diagnostics.length > 0 ? 1 : 0);
+    } finally {
+      rmSync(narrowed, { force: true });
+    }
+  });
+  return (file: string) => {
+    if (!diagnostics) throw new Error("Read linted files inside a test, after beforeAll ran.");
+    expect(existsSync(join(root, file)), `${file} exists`).toBe(true);
+    return diagnostics.filter((line) => line.startsWith(`${file}:`));
   };
 }
 

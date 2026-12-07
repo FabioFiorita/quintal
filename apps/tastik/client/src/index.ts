@@ -87,6 +87,15 @@ export {
 export { deleteListMutationOptions, useDeleteList } from "./features/lists/delete-list.ts";
 export { describeListMutationOptions, useDescribeList } from "./features/lists/describe-list.ts";
 export {
+  makeSavedStarterList,
+  starterListOnDevice,
+  type StarterListOnDevice,
+} from "./features/onboarding/starter-list.ts";
+export {
+  createStarterListMutationOptions,
+  useCreateStarterList,
+} from "./features/lists/create-starter-list.ts";
+export {
   duplicateItemMutationOptions,
   useDuplicateItem,
   type DuplicateItemVariables,
@@ -195,11 +204,18 @@ export {
   opensOnPaywall,
   type AccountAtEntry,
 } from "./features/subscription/entry.ts";
-export { onboardingCopy, starterListWords } from "./features/onboarding/copy.ts";
 export {
+  helpsTitle,
+  helpWords,
+  onboardingCopy,
+  starterListWords,
+} from "./features/onboarding/copy.ts";
+export {
+  helpsWith,
   starterList,
   starterLists,
   tastikOnboarding,
+  type HelpLine,
   type SharedWith,
   type StarterList,
   type StarterListName,

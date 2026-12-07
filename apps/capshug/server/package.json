@@ -9,8 +9,8 @@
     "./testing": "./testing.ts"
   },
   "scripts": {
-    "deploy:development": "wrangler d1 migrations apply DB --env development --remote && wrangler deploy --env development",
-    "deploy:production": "wrangler d1 migrations apply DB --env production --remote && wrangler deploy --env production",
+    "deploy:development": "node ../../../tooling/release/deploy.ts server --app capshug --env development",
+    "deploy:production": "node ../../../tooling/release/deploy.ts server --app capshug --env production",
     "typecheck": "pnpm types:generate && tsc && tsc -p tsconfig.node.json",
     "types:generate": "mkdir -p .wrangler && wrangler types .wrangler/worker.d.ts",
     "prepare:types": "test -f .wrangler/worker.d.ts || pnpm types:generate",
@@ -27,9 +27,11 @@
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/email": "workspace:*",
+    "@quintal/integrations": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
+    "posthog-node": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

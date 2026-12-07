@@ -4,12 +4,14 @@ import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { createTastikQueryClient, tastikOnboarding } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
+import type { DesktopAppUpdates } from "@tastik/contracts/desktop";
 import type { Locale } from "@tastik/i18n";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach } from "vitest";
 import { page } from "vitest/browser";
 import { createTastikRouter, TastikWeb } from "./app.tsx";
+import { appUpdateStore } from "./features/app-update/store.ts";
 import { createLocalAnalytics } from "./integrations/analytics/local.ts";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
@@ -66,6 +68,7 @@ export function useTestApp(width: number) {
       speech = {},
       onboardingLeftAt,
       desktop = false,
+      appUpdates,
       aiChoice = { enabled: true, consented: true },
     }: {
       locale?: Locale;
@@ -82,6 +85,7 @@ export function useTestApp(width: number) {
       before?: (client: ReturnType<typeof createLocalTastikClient>) => void;
       onboardingLeftAt?: SavedJourney;
       desktop?: boolean;
+      appUpdates?: DesktopAppUpdates;
       aiChoice?: AiChoice;
     } = {},
   ) {
@@ -133,6 +137,7 @@ export function useTestApp(width: number) {
         onboarding: state.onboarding,
         leave: (address) => state.left.push(address),
         signInProviders: desktop ? [] : socialProviders,
+        appUpdates: appUpdates && appUpdateStore(appUpdates),
       },
       createMemoryHistory({
         initialEntries: [typeof path === "string" ? path : path(state.client)],

@@ -25,16 +25,19 @@ import {
   type Translate,
 } from "./notices.pure.ts";
 import { localDateOf } from "../medicines/occurrences.pure.ts";
+import { reportJobError, type ServerErrorReporting } from "@quintal/integrations/server";
 
 export const noticesPerRun = 500;
 export const dailyNoticePeoplePerRun = 20;
 export const keepDeliveriesDays = 7;
+export const reminderJobName = "reminders";
 
 export interface ReminderJobContext extends PushContext {
   reminders: ReminderStore;
   doses: Pick<DoseStore, "dosesDue">;
   medicines: Pick<MedicineStore, "medicines">;
   subscriptions: SubscriptionsContext;
+  reporting: ServerErrorReporting;
 }
 
 interface Outgoing extends Delivery {
@@ -135,11 +138,7 @@ export async function sendDoseNotices(context: ReminderJobContext, now: string) 
       );
     } catch (error) {
       retry.add(accountId);
-      console.error(
-        "Couldn't prepare an account's reminders; trying again next minute",
-        accountId,
-        error,
-      );
+      reportJobError(context.reporting, reminderJobName, error);
     }
   }
   await claimAndSend(context, outgoing, now);
@@ -208,7 +207,7 @@ export async function sendDailyNotices(context: ReminderJobContext, now: string)
     try {
       outgoing.push(...(await dailyNotices(context, person, now)));
     } catch (error) {
-      console.error("Couldn't prepare an account's daily reminders", person.accountId, error);
+      reportJobError(context.reporting, reminderJobName, error);
     }
   }
   await claimAndSend(context, outgoing, now);

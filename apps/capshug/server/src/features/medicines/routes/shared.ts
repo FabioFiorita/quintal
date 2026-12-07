@@ -1,7 +1,9 @@
+import type { ServerErrorReporting } from "@quintal/integrations/server";
 import {
   apiErrorSchema,
   type Badge,
   doseTiming,
+  doseVerb,
   doseWindows,
   inListOrder,
   limits,
@@ -44,6 +46,7 @@ export interface MedicinesDependencies extends SubscriptionsDependencies, Signed
   catalog: MedicineCatalog;
   now: () => string;
   ai: AiContext;
+  reporting: ServerErrorReporting;
 }
 
 export type MedicinesEnv = { Bindings: MedicinesDependencies };
@@ -102,6 +105,7 @@ export async function medicinesContext(
       doseWindows,
       doseTiming,
       inListOrder,
+      doseVerb,
     },
     accountId: signedIn,
     now,

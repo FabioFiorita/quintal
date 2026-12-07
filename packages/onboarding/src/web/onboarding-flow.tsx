@@ -208,7 +208,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
     );
   }
 
-  const words = wordsFor(copy, step.id);
+  const words = wordsFor(copy, step.id, journey.answers);
   const steps = flow.steps.length - 1;
   const welcome = step.kind === "promise";
   const goBack = canGoBack(flow, journey) ? (
@@ -227,7 +227,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
         {goBack}
         {ready ? (
           <Button type="submit" size="lg" className="flex-1 sm:ml-auto sm:min-w-36 sm:flex-none">
-            {welcome ? copy.start : copy.continue}
+            {welcome ? copy.start : (words.action ?? copy.continue)}
           </Button>
         ) : null}
       </div>
@@ -252,6 +252,10 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
       case "tip": {
         const { Tip } = slots;
         return Tip ? <Tip step={step.id} answers={journey.answers} /> : null;
+      }
+      case "progress": {
+        const { Progress } = slots;
+        return Progress ? <Progress answers={journey.answers} /> : null;
       }
       case "reveal": {
         const { Reveal } = slots;
@@ -324,13 +328,16 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
       <div key={journey.position} className={stage}>
         {header}
         {step.kind === "progress" ? (
-          <ProgressLines
-            key={journey.enteredAt}
-            lines={words.lines ?? []}
-            from={journey.enteredAt}
-            milliseconds={step.milliseconds}
-            actions={actions}
-          />
+          <>
+            {body()}
+            <ProgressLines
+              key={journey.enteredAt}
+              lines={words.lines ?? []}
+              from={journey.enteredAt}
+              milliseconds={step.milliseconds}
+              actions={actions}
+            />
+          </>
         ) : (
           <>
             <div className="grid flex-1 content-start gap-6">

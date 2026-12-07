@@ -2,7 +2,7 @@ import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { CapshugApiError } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
-import type { Dose } from "@capshug/contracts";
+import type { CreateMedicine, Dose } from "@capshug/contracts";
 import { focusManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -21,13 +21,18 @@ function clock(hours: number, minutes = 0) {
   return new Intl.DateTimeFormat("en", { timeStyle: "short" }).format(at(4, hours, minutes));
 }
 
-async function addLosartana(client: LocalCapshugClient, schedule: "daily" | "as_needed" = "daily") {
+async function addLosartana(
+  client: LocalCapshugClient,
+  schedule: "daily" | "as_needed" = "daily",
+  medicine: Partial<CreateMedicine> = {},
+) {
   vi.setSystemTime(at(4, 7));
   return client.createMedicine({
     id: client.newId(),
     name: "Losartana",
     form: "pill",
     stock: 10,
+    ...medicine,
     schedules: [
       schedule === "daily"
         ? {
@@ -68,6 +73,12 @@ async function takenAtEight(client: LocalCapshugClient) {
 
 async function missedYesterday(client: LocalCapshugClient) {
   await addLosartana(client);
+  vi.setSystemTime(at(5, 10));
+  return (await morningOf(client))!;
+}
+
+async function creamMissedYesterday(client: LocalCapshugClient) {
+  await addLosartana(client, "daily", { name: "Hidratante", form: "cream", unit: "g", stock: 50 });
   vi.setSystemTime(at(5, 10));
   return (await morningOf(client))!;
 }
@@ -212,6 +223,17 @@ describe("Capshug's Edit dose screen", () => {
       .poll(() => morningOf(client))
       .toMatchObject({ status: "taken", takenAt: at(4, 9, 10).toISOString(), timing: "late" });
     expect(await stock(client)).toBe(9);
+  });
+
+  test("HIS-3: in Portuguese, a cream reads as não usado and usado, and asks when it was used", async () => {
+    setUses24hourClock(true);
+    const { client } = await showDose(creamMissedYesterday, "pt-BR");
+    await expect.element(button("Não usado")).toHaveAttribute("aria-selected", "true");
+    await button("Usado").click();
+    await pick(pickerField("Que horas você usou?"), "09:10");
+    await button("Salvar").click();
+    await expect.poll(() => morningOf(client)).toMatchObject({ status: "taken" });
+    expect(page.getByText(/tom(ar|ado|ou)/i).elements()).toHaveLength(0);
   });
 
   test("HIS-3: a missed dose can be marked skipped, and stock stays", async () => {

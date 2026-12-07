@@ -1,4 +1,4 @@
-import type { Dose, Medicine } from "@capshug/contracts";
+import { doseVerb, type Dose, type DoseVerb, type Medicine } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { formatAmount } from "../medicines/amounts.ts";
 import { quantityText } from "../medicines/wording.ts";
@@ -48,23 +48,28 @@ export function withWillSync(t: Translate, text: string, waiting: boolean) {
   return waiting ? `${text} · ${t("today.willSync")}` : text;
 }
 
-export function doneText(t: Translate, clock: Clock, dose: Dose) {
+export function doneText(t: Translate, clock: Clock, dose: Dose, medicine: Medicine) {
   if (dose.status !== "taken" || dose.takenAt === null) return t("today.skipped");
   const time = clock.writeTime(wallTimeOf(dose.takenAt, dose));
-  if (dose.timing === "late") return t("today.takenLateAt", { time });
-  if (dose.timing === "early") return t("today.takenEarlyAt", { time });
-  return t("today.takenAt", { time });
+  const context = doseVerb(medicine.form);
+  if (dose.timing === "late") return t("today.takenLateAt", { time, context });
+  if (dose.timing === "early") return t("today.takenEarlyAt", { time, context });
+  return t("today.takenAt", { time, context });
 }
 
 export function undoText(
   t: Translate,
-  change: { readonly status: "taken" | "skipped"; readonly names: readonly string[] },
+  change: {
+    readonly status: "taken" | "skipped";
+    readonly names: readonly string[];
+    readonly verb: DoseVerb;
+  },
 ) {
   const [name] = change.names;
   if (change.names.length === 1 && name !== undefined) {
     return change.status === "taken"
-      ? t("today.takenOne", { name })
+      ? t("today.takenOne", { name, context: change.verb })
       : t("today.skippedOne", { name });
   }
-  return t("today.takenMany", { number: change.names.length });
+  return t("today.takenMany", { number: change.names.length, context: change.verb });
 }
