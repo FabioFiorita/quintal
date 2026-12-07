@@ -51,20 +51,24 @@ export const tastik: WebApp = {
         `fetch("/__verify/backup-code").then((answer) => answer.ok ? answer.json() : "Start with --server to read a backup code, or use local-backup-1 with the local client.")`,
       ]),
       subscription: {
-        usage: "subscription <on|off|unreachable> | subscription <app-store|web> <email>",
+        usage:
+          "subscription <on|off|unreachable> | subscription <app-store|web> <email> [yearly|monthly|free-week]",
         run: async (args: string[], id: string) => {
-          const [mode, email] = args;
+          const [mode, email, plan] = args;
           const everyone = ["on", "off", "unreachable"].includes(mode ?? "") && args.length === 1;
-          const store = ["app-store", "web"].includes(mode ?? "") && args.length === 2;
+          const store =
+            ["app-store", "web"].includes(mode ?? "") &&
+            (args.length === 2 ||
+              (args.length === 3 && ["yearly", "monthly", "free-week"].includes(plan ?? "")));
           if (!everyone && !store)
             throw new Error(
-              "Use subscription <on|off|unreachable>, or subscription <app-store|web> <email>.",
+              "Use subscription <on|off|unreachable>, or subscription <app-store|web> <email> [yearly|monthly|free-week].",
             );
           const run = await readRun(id);
           if (!run) throw new Error(`Run start --run ${id} before switching the subscription.`);
           const answer = await fetch(new URL("/__verify/subscription", run.url), {
             method: "POST",
-            body: JSON.stringify({ mode, email }),
+            body: JSON.stringify({ mode, email, plan }),
           });
           if (!answer.headers.get("content-type")?.includes("json"))
             throw new Error("Start with --server to switch the subscription.");
