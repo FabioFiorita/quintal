@@ -6,6 +6,8 @@
   "main": "expo-router/entry",
   "scripts": {
     "android:build": "node ../../../tooling/verify/android.ts .",
+    "build:ios": "node ../../../tooling/release/build.ts --app capshug",
+    "credentials:ios": "node ../../../tooling/release/credentials.ts --app capshug",
     "dev": "expo start --dev-client",
     "typecheck": "tsc",
     "test": "vitest run && vitest run -c vitest.browser.config.ts && pnpm release:check",

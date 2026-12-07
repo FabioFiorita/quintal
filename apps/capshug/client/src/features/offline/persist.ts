@@ -1,6 +1,8 @@
 import {
   doseVersionsSchema,
   medicinesSchema,
+  snoozeDosesSchema,
+  takeAsNeededSchema,
   takeDosesSchema,
   todayQuerySchema,
   todaySchema,
@@ -12,10 +14,15 @@ import {
 } from "@quintal/api/client";
 import { offlineAccount } from "@quintal/auth/client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
-import type { z } from "zod";
+import { z } from "zod";
 import { CapshugOfflineError } from "../../errors.ts";
 import { accountScope } from "../account/scope.ts";
-import { skipDosesChange, takeDosesChange } from "../doses/keys.ts";
+import {
+  skipDosesChange,
+  snoozeDosesChange,
+  takeAsNeededChange,
+  takeDosesChange,
+} from "../doses/keys.ts";
 
 export type { OfflineStorage };
 
@@ -36,6 +43,11 @@ export const capshugOffline: OfflineProduct = {
   queuedChanges: [
     { mutationKey: takeDosesChange.mutationKey, variables: takeDosesSchema.required() },
     { mutationKey: skipDosesChange.mutationKey, variables: doseVersionsSchema },
+    { mutationKey: snoozeDosesChange.mutationKey, variables: snoozeDosesSchema.required() },
+    {
+      mutationKey: takeAsNeededChange.mutationKey,
+      variables: z.object({ medicineId: z.uuid(), dose: takeAsNeededSchema.required() }),
+    },
   ],
   offlineError: () => new CapshugOfflineError(),
 };

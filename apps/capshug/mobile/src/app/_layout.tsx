@@ -168,6 +168,13 @@ function Navigator() {
               listeners={{ focus: () => analytics.screenViewed({ screen: "refill", locale }) }}
             />
             <Stack.Screen
+              name="medicines/[medicineId]/take"
+              options={sheet(t("takeAsNeeded.title"))}
+              listeners={{
+                focus: () => analytics.screenViewed({ screen: "take-as-needed", locale }),
+              }}
+            />
+            <Stack.Screen
               name="medicines/[medicineId]/stock"
               options={sheet(t("correctStock.title"))}
               listeners={{

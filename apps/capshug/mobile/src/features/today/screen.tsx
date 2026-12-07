@@ -1,4 +1,10 @@
-import { dayQueryOptions, useCapshugClient, useIsOffline, useMedicines } from "@capshug/client";
+import {
+  dayQueryOptions,
+  useCapshugClient,
+  useDosesWaiting,
+  useIsOffline,
+  useMedicines,
+} from "@capshug/client";
 import type { Dose, Medicine, Today } from "@capshug/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
@@ -12,7 +18,6 @@ import {
   Icon,
   IconButton,
   Loading,
-  OfflineNote,
   Text,
   useClock,
   useLanguage,
@@ -24,11 +29,29 @@ import { TabHeader } from "../account/tab-header.tsx";
 import { useLapsed, useWhenSubscribed } from "../paywall/gate.ts";
 import { openPaywall } from "../paywall/refusal.ts";
 import { RemindersBlocked } from "../reminders/blocked.tsx";
+import { takesAsNeeded } from "../take-as-needed/eligible.ts";
+import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
 import { useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
 import { DoseLine, Section } from "./dose-line.tsx";
-import { isLateBy, laterOpenAtFirst, nextChangeAt, todayPlan, type LaterGroup } from "./plan.ts";
+import { wallTimeOf } from "./clock-time.ts";
+import {
+  isLateBy,
+  laterOpenAtFirst,
+  nextChangeAt,
+  snoozedUntil,
+  todayPlan,
+  type LaterGroup,
+} from "./plan.ts";
 import { loadProblem } from "./problems.ts";
-import { doneText, doseDetail, dueTime, laterText, leftText, undoText } from "./wording.ts";
+import {
+  doneText,
+  doseDetail,
+  dueTime,
+  laterText,
+  leftText,
+  undoText,
+  withWillSync,
+} from "./wording.ts";
 
 const second = 1000;
 
@@ -96,7 +119,6 @@ function TodayContent() {
       day={day.data}
       readAt={new Date(day.dataUpdatedAt).toISOString()}
       medicines={medicines.data}
-      offline={offline}
     />
   );
 }
@@ -105,12 +127,10 @@ function TodayList({
   day,
   readAt,
   medicines,
-  offline,
 }: {
   day: Today;
   readAt: string;
   medicines: readonly Medicine[];
-  offline: boolean;
 }) {
   const { t, locale } = useLanguage();
   const clock = useClock();
@@ -118,6 +138,7 @@ function TodayList({
   const now = latest(useNow(), readAt);
   const actions = useDoseActions(now);
   const lapsed = useLapsed();
+  const waiting = useDosesWaiting();
   const whenSubscribed = useWhenSubscribed();
   const [toggled, setToggled] = useState<Readonly<Record<string, boolean>>>({});
   const byId = new Map(medicines.map((medicine) => [medicine.id, medicine]));
@@ -128,15 +149,20 @@ function TodayList({
     });
   const plan = todayPlan(day, now);
   const nextChange = nextChangeAt(day, now);
+  const snoozed = snoozedUntil(plan.dueNow, now);
   useRenderAgainAt(
     wholeSecondAfterSoonest(
       nextChange === null ? null : Date.parse(nextChange),
       actions.undoEndsAt,
+      snoozed === null ? null : Date.parse(snoozed.until),
     ),
   );
   const dueNow = rows(plan.dueNow);
   const missed = rows(plan.missed);
   const done = rows(plan.done);
+  const whenNeeded = medicines
+    .filter(takesAsNeeded)
+    .sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: "base" }));
   const nothingToday = plan.left === 0 && missed.length === 0 && done.length === 0;
   const hasMedicines = medicines.some(({ status }) => status !== "archived");
   const openAtFirst = laterOpenAtFirst(plan);
@@ -150,11 +176,12 @@ function TodayList({
         contentInsetAdjustmentBehavior="automatic"
         onScrollBeginDrag={actions.dismissUndo}
       >
-        {offline ? <OfflineNote>{t("today.offline")}</OfflineNote> : null}
         {lapsed ? <SubscriptionEnded /> : null}
         <RemindersBlocked medicines={medicines} />
         {nothingToday ? (
-          hasMedicines ? (
+          whenNeeded.length > 0 ? (
+            <Text variant="quiet">{t("today.nothingToday")}</Text>
+          ) : hasMedicines ? (
             <EmptyState title={t("today.nothingToday")} />
           ) : (
             <EmptyState title={t("medicines.empty")}>
@@ -179,7 +206,7 @@ function TodayList({
               return (
                 <DoseLine
                   key={row.dose.id}
-                  row={row}
+                  medicine={row.medicine}
                   late={late ? { label: t("today.lateSince", { time }), time } : undefined}
                   detail={doseDetail(t, locale, row.dose, row.medicine, late ? null : time)}
                 >
@@ -187,15 +214,35 @@ function TodayList({
                 </DoseLine>
               );
             })}
-            {dueNow.length > 1 ? (
-              <View className="pt-2">
+            {snoozed ? (
+              <Text variant="quiet">
+                {withWillSync(
+                  t,
+                  t("today.snoozedUntil", {
+                    time: clock.writeTime(wallTimeOf(snoozed.until, snoozed.dose)),
+                  }),
+                  waiting.has(snoozed.dose.id),
+                )}
+              </Text>
+            ) : null}
+            <View className="flex-row gap-2 pt-2">
+              <View className="flex-1">
                 <Button
                   kind="secondary"
-                  label={t("today.tookAll")}
-                  onPress={() => actions.takeAll(dueNow)}
+                  label={t("today.snooze")}
+                  onPress={() => actions.snooze(dueNow)}
                 />
               </View>
-            ) : null}
+              {dueNow.length > 1 ? (
+                <View className="flex-1">
+                  <Button
+                    kind="secondary"
+                    label={t("today.tookAll")}
+                    onPress={() => actions.takeAll(dueNow)}
+                  />
+                </View>
+              ) : null}
+            </View>
           </Section>
         ) : null}
         {missed.length > 0 ? (
@@ -203,7 +250,7 @@ function TodayList({
             {missed.map((row) => (
               <DoseLine
                 key={row.dose.id}
-                row={row}
+                medicine={row.medicine}
                 detail={doseDetail(t, locale, row.dose, row.medicine, dueTime(clock, row.dose))}
               >
                 <IconButton
@@ -233,6 +280,7 @@ function TodayList({
             actions={actions}
           />
         ))}
+        {whenNeeded.length > 0 ? <WhenNeeded medicines={whenNeeded} /> : null}
         {done.length > 0 ? (
           <Section title={t("today.done")}>
             {done.map((row) => {
@@ -243,18 +291,23 @@ function TodayList({
                 row.medicine,
                 doneText(t, clock, row.dose),
               );
+              const willSync = waiting.has(row.dose.id);
               const date = row.dose.localDue.slice(0, 10);
               return (
                 <Pressable
                   key={row.dose.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`${row.medicine.name}, ${detail}`}
+                  accessibilityLabel={withWillSync(t, `${row.medicine.name}, ${detail}`, willSync)}
                   onPress={whenSubscribed(() =>
                     router.navigate(`/history/${date}/doses/${row.dose.id}`),
                   )}
                   className="active:opacity-70"
                 >
-                  <DoseLine row={row} detail={detail}>
+                  <DoseLine
+                    medicine={row.medicine}
+                    detail={detail}
+                    status={willSync ? t("today.willSync") : undefined}
+                  >
                     <Icon name="next" tone="quiet" />
                   </DoseLine>
                 </Pressable>
@@ -289,6 +342,26 @@ function SubscriptionEnded() {
       </View>
       <Button label={t("paywall.subscribe")} onPress={openPaywall} />
     </View>
+  );
+}
+
+function WhenNeeded({ medicines }: { medicines: readonly Medicine[] }) {
+  const { t } = useLanguage();
+  const take = useOpenTakeAsNeeded();
+  return (
+    <Section title={t("today.whenNeeded")}>
+      {medicines.map((medicine) => (
+        <DoseLine key={medicine.id} medicine={medicine} detail={medicine.strength ?? ""}>
+          <Button
+            kind="secondary"
+            size="compact"
+            label={t("today.take")}
+            accessibilityLabel={t("today.takeNamed", { name: medicine.name })}
+            onPress={() => take(medicine)}
+          />
+        </DoseLine>
+      ))}
+    </Section>
   );
 }
 
@@ -355,7 +428,7 @@ function LaterTime({
         ? rows.map((row) => (
             <DoseLine
               key={row.dose.id}
-              row={row}
+              medicine={row.medicine}
               detail={doseDetail(t, locale, row.dose, row.medicine, null)}
             >
               <OpenDoseButtons row={row} actions={actions} take="secondary" />

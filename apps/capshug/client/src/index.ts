@@ -95,6 +95,7 @@ export {
   useTakeAsNeeded,
   type TakeAsNeededVariables,
 } from "./features/doses/take-as-needed.ts";
+export { useDosesWaiting } from "./features/doses/waiting.ts";
 export {
   takeDosesMutationOptions,
   useTakeDoses,

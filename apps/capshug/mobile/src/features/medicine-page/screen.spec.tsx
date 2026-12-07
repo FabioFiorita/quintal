@@ -132,6 +132,7 @@ describe("Capshug's medicine page", () => {
     await expect.element(page.getByText("Reminder: Notification")).toBeVisible();
     await expect.element(page.getByText("Keep away from heat")).toBeVisible();
     await expect.element(button("Refill")).toBeVisible();
+    await expect.element(button("Take Losartana Potássica")).not.toBeInTheDocument();
 
     await expect.element(page.getByRole("heading", { name: "Last 30 days" })).toBeVisible();
     await expect
@@ -220,6 +221,38 @@ describe("Capshug's medicine page", () => {
       .click();
     await expect.poll(routerNavigations).toEqual(["back"]);
     expect(await client.listMedicines()).toEqual([]);
+  });
+
+  test("SCH-11: a medicine taken when needed offers Take, which opens how many; one on a schedule doesn't", async () => {
+    await show(<MedicinePageScreen medicineId={losartanaId} />, {
+      before: (client) =>
+        client.createMedicine({
+          id: losartanaId,
+          name: "Dipirona",
+          form: "pill",
+          stock: 10,
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
+        }),
+    });
+    await button("Take Dipirona").click();
+    expect(routerNavigations()).toEqual([`/medicines/${losartanaId}/take`]);
+  });
+
+  test("SCH-11 in Portuguese: a paused medicine taken when needed has no Take until it resumes", async () => {
+    await show(<MedicinePageScreen medicineId={losartanaId} />, {
+      locale: "pt-BR",
+      before: async (client) => {
+        await client.createMedicine({
+          id: losartanaId,
+          name: "Dipirona",
+          form: "pill",
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
+        });
+        await client.pauseMedicine(losartanaId, { until: null });
+      },
+    });
+    await expect.element(page.getByText("Pausado", { exact: true })).toBeVisible();
+    await expect.element(button("Tomar Dipirona")).not.toBeInTheDocument();
   });
 
   test("MPG-1 in Portuguese: a paused medicine reads in Portuguese, with the leaflet", async () => {

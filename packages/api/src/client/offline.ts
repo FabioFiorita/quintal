@@ -95,6 +95,19 @@ function isQueuedChange(
   );
 }
 
+interface ChangeState {
+  readonly state: { readonly status: string; readonly isPaused: boolean };
+}
+
+const keptOnThePhone = new WeakSet<ChangeState>();
+
+export function waitsOnThePhone(mutation: ChangeState) {
+  return (
+    mutation.state.status === "pending" &&
+    (keptOnThePhone.has(mutation) || (mutation.state.isPaused && !onlineManager.isOnline()))
+  );
+}
+
 export interface OfflineQueryClientOptions {
   readonly onError?: (error: unknown) => void;
 }
@@ -116,13 +129,11 @@ export function createOfflineQueryClient(
     queryCache: new QueryCache({ onError: failed }),
     mutationCache: new MutationCache({
       onMutate: (variables, mutation) => {
-        if (
-          onlineManager.isOnline() ||
-          queuesOffline(product, mutation.options.mutationKey, variables)
-        ) {
-          return;
+        if (onlineManager.isOnline()) return;
+        if (!queuesOffline(product, mutation.options.mutationKey, variables)) {
+          throw product.offlineError();
         }
-        throw product.offlineError();
+        keptOnThePhone.add(mutation);
       },
       onError: failed,
     }),
@@ -209,6 +220,9 @@ export async function keepOffline(
   });
   rememberStoredCopy(queryClient, () => void storage.removeItem(product.storageKey));
   await restoring;
+  for (const mutation of queryClient.getMutationCache().getAll()) {
+    if (mutation.state.isPaused) keptOnThePhone.add(mutation);
+  }
   if (
     onlineManager.isOnline() &&
     queryClient.getQueryData(product.account.sessionKey) !== undefined

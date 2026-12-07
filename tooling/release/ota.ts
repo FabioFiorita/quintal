@@ -97,7 +97,7 @@ export function fingerprintProblem(
   local: string,
   builds: readonly ListedBuild[],
 ): string | undefined {
-  const rebuild = `Build first with \`eas build --platform ios --profile ${options.channel}\` from apps/${options.app}/mobile, or pass --skip-fingerprint-check if you mean to publish for a build that hasn't been made yet.`;
+  const rebuild = `Build first with \`pnpm build:ios --profile ${options.channel}\` from apps/${options.app}/mobile, or pass --skip-fingerprint-check if you mean to publish for a build that hasn't been made yet.`;
   const [latest] = builds;
   if (!latest) return `No finished iOS build listens on the ${options.channel} channel. ${rebuild}`;
   const built = latest.runtime?.version ?? latest.fingerprint?.hash;
