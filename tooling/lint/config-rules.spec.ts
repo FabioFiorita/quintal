@@ -352,6 +352,7 @@ test("the Hermes rule covers every workspace package the mobile apps bundle", ()
               !entry.endsWith("/testing") &&
               !entry.endsWith("/web") &&
               !entry.startsWith("./web/") &&
+              !entry.startsWith("./server/") &&
               !entry.startsWith("./build/") &&
               !entry.startsWith("./shadcn/"),
           )
