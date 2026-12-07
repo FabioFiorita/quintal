@@ -35,6 +35,7 @@ export interface ImportWords {
   readonly receiptBody: (importedOn: string) => string;
   readonly adjusted: (count: number) => string;
   readonly leftBehind: (count: number) => string;
+  readonly olderLater: string;
 }
 
 export interface ImportScreenEvents {
@@ -58,19 +59,22 @@ function Notes({
   words,
   report,
   note,
+  olderLater,
 }: {
   words: ImportWords;
   report: ImportReport | undefined;
   note: string | undefined;
+  olderLater: boolean;
 }) {
   const adjusted = report?.adjusted ?? 0;
   const leftBehind = report?.leftBehind ?? 0;
-  if (adjusted === 0 && leftBehind === 0 && !note) return null;
+  if (adjusted === 0 && leftBehind === 0 && !note && !olderLater) return null;
   return (
     <View className="gap-2">
       {adjusted > 0 ? <Text variant="quiet">{words.adjusted(adjusted)}</Text> : null}
       {leftBehind > 0 ? <Text variant="quiet">{words.leftBehind(leftBehind)}</Text> : null}
       {note ? <Text variant="quiet">{note}</Text> : null}
+      {olderLater ? <Text variant="quiet">{words.olderLater}</Text> : null}
     </View>
   );
 }
@@ -96,6 +100,7 @@ export function ImportScreen({
   summary,
   report,
   note,
+  olderLater = false,
   receipt,
   send,
   onNotNow,
@@ -107,6 +112,7 @@ export function ImportScreen({
   summary: readonly ImportCount[];
   report?: ImportReport;
   note?: string;
+  olderLater?: boolean;
   receipt?: ImportReceiptView;
   send: () => Promise<ImportSent>;
   onNotNow: () => void;
@@ -142,7 +148,9 @@ export function ImportScreen({
           <Message title={words.doneTitle} body={words.doneBody} />
         )}
         <Counts counts={sent.counts} />
-        {sent.alreadyImported ? null : <Notes words={words} report={report} note={note} />}
+        {sent.alreadyImported ? null : (
+          <Notes words={words} report={report} note={note} olderLater={olderLater} />
+        )}
         <Button label={words.continue} onPress={onDone} />
       </FormScreen>
     );
@@ -164,6 +172,7 @@ export function ImportScreen({
       <FormScreen>
         <Message title={words.receiptTitle} body={words.receiptBody(receipt.importedOn)} />
         <Counts counts={receipt.counts} />
+        <Notes words={words} report={undefined} note={undefined} olderLater={olderLater} />
         <Button label={words.continue} onPress={onDone} />
       </FormScreen>
     );
@@ -183,7 +192,7 @@ export function ImportScreen({
     <FormScreen>
       <Message title={words.offerTitle} body={words.offerBody} />
       <Counts counts={summary} />
-      <Notes words={words} report={report} note={note} />
+      <Notes words={words} report={report} note={note} olderLater={olderLater} />
       <Button label={words.bringIn} onPress={bringIn} />
       <Button label={words.notNow} kind="secondary" onPress={onNotNow} />
     </FormScreen>

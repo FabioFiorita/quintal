@@ -867,6 +867,7 @@ export default {
   "import.leftBehindOne": "1 list, item or tag went past Tastik's limits and wasn't brought in.",
   "import.leftBehind":
     "{{number}} lists, items or tags went past Tastik's limits and weren't brought in.",
+  "import.olderLater": "Older lists that haven't been moved yet come in with a coming update.",
   "import.sharedNote":
     "Lists other people shared with you stay with them. Ask them to share again.",
   "import.lists": "Lists",

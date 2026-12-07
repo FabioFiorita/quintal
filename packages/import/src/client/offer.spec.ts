@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { importOnDevice } from "./device.ts";
-import { importOffer } from "./offer.ts";
+import { foundOldData, importOffer } from "./offer.ts";
 
 function memory() {
   const values = new Map<string, string>();
@@ -89,5 +89,39 @@ describe("what this phone remembers about the import", () => {
     const { storage, values } = memory();
     values.set("tastik.import.ana", "{oops");
     await expect(importOnDevice(storage, "tastik").answer("ana")).resolves.toBeNull();
+  });
+});
+
+describe("what the old app's data offers", () => {
+  const current = {
+    payload: "payload",
+    summary: "summary",
+    report: { adjusted: 0, leftBehind: 0 },
+  };
+
+  test("current data is offered now, and says when older data comes later", () => {
+    expect(foundOldData("current", { ...current, empty: false })).toMatchObject({
+      kind: "ready",
+      olderLater: false,
+    });
+    expect(foundOldData("current-and-older", { ...current, empty: false })).toMatchObject({
+      kind: "ready",
+      olderLater: true,
+    });
+  });
+
+  test("with nothing current, older data waits and no data is nothing", () => {
+    expect(foundOldData("current-and-older", { ...current, empty: true })).toMatchObject({
+      kind: "waiting",
+      stores: "current-and-older",
+    });
+    expect(foundOldData("current", { ...current, empty: true })).toEqual({ kind: "none" });
+  });
+
+  test("settings that can't be read wait rather than guess", () => {
+    expect(foundOldData("unknown", { ...current, empty: false })).toMatchObject({
+      kind: "waiting",
+      stores: "unknown",
+    });
   });
 });

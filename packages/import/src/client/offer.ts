@@ -13,7 +13,18 @@ export type FoundOldData<Payload, Summary> =
       readonly payload: Payload;
       readonly summary: Summary;
       readonly report: ImportReport;
+      readonly olderLater: boolean;
     };
+
+export function foundOldData<Payload, Summary>(
+  stores: OldStores,
+  current: { payload: Payload; summary: Summary; report: ImportReport; empty: boolean },
+): FoundOldData<Payload, Summary> {
+  const { payload, summary, report, empty } = current;
+  if (stores === "unknown") return { kind: "waiting", stores, summary };
+  if (empty) return stores === "current" ? { kind: "none" } : { kind: "waiting", stores, summary };
+  return { kind: "ready", payload, summary, report, olderLater: stores === "current-and-older" };
+}
 
 export type ImportAnswer = "not-now" | "seen";
 

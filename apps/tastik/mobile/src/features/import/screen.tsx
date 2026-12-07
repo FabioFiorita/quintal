@@ -30,6 +30,7 @@ function importWords(t: Translate, number: (value: number) => string): ImportWor
       count === 1 ? t("import.adjustedOne") : t("import.adjusted", { number: number(count) }),
     leftBehind: (count) =>
       count === 1 ? t("import.leftBehindOne") : t("import.leftBehind", { number: number(count) }),
+    olderLater: t("import.olderLater"),
   };
 }
 

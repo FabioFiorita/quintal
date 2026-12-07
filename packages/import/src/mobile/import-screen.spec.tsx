@@ -22,6 +22,7 @@ const words: ImportWords = {
   receiptBody: (day) => `They came in on ${day}. You can import once into this account.`,
   adjusted: (count) => `${count} changed to fit.`,
   leftBehind: (count) => `${count} couldn't come in.`,
+  olderLater: "Older notes you left to move later come in with a coming update.",
 };
 
 const sent: ImportSent = {
@@ -40,10 +41,12 @@ describe("bringing the old app's data in on the phone", () => {
     state = "offer",
     report,
     answers = [sent],
+    olderLater,
   }: {
     state?: ImportScreenState;
     report?: ImportReport;
     answers?: (ImportSent | "fails")[];
+    olderLater?: boolean;
   } = {}) {
     const calls = { sends: 0, notNow: 0, done: 0, failed: 0 };
     render(
@@ -52,6 +55,7 @@ describe("bringing the old app's data in on the phone", () => {
         words={words}
         summary={[{ label: "Notes", value: "3" }]}
         report={report}
+        olderLater={olderLater}
         receipt={{ counts: [{ label: "Notes", value: "3" }], importedOn: "December 1" }}
         send={async () => {
           const answer = answers[calls.sends] ?? sent;
@@ -95,6 +99,22 @@ describe("bringing the old app's data in on the phone", () => {
     await button("Bring them in").click();
     await button("Not now").click();
     expect(calls).toMatchObject({ sends: 1, notNow: 2 });
+  });
+
+  test("says older data comes later only to people who still have some", async () => {
+    show({ olderLater: true });
+    const later = page.getByText(
+      "Older notes you left to move later come in with a coming update.",
+    );
+    await expect.element(later).toBeVisible();
+    await button("Bring them in").click();
+    await expect.element(heading()).toHaveTextContent("Your notes are in your account");
+    await expect.element(later).toBeVisible();
+  });
+
+  test("says nothing about older data when there is none", async () => {
+    show();
+    await expect.element(page.getByText("come in with a coming update")).not.toBeInTheDocument();
   });
 
   test("says plainly what couldn't come in", async () => {

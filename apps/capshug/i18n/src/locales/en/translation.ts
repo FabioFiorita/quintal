@@ -1008,6 +1008,7 @@ export default {
     "1 entry from your old history was incomplete, repeated or past Capshug's limits, so it wasn't brought in.",
   "import.leftBehind":
     "{{number}} entries from your old history were incomplete, repeated or past Capshug's limits, so they weren't brought in.",
+  "import.olderLater": "Older medicines that haven't been moved yet come in with a coming update.",
   "import.medicines": "Medicines",
   "import.doses": "Doses in history",
   "import.refills": "Refills",

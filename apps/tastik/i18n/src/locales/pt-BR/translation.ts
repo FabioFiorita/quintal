@@ -883,6 +883,8 @@ export default {
   "import.leftBehindOne": "1 lista, item ou etiqueta passou dos limites do Tastik e não veio.",
   "import.leftBehind":
     "{{number}} listas, itens ou etiquetas passaram dos limites do Tastik e não vieram.",
+  "import.olderLater":
+    "Listas mais antigas, que ainda não foram transferidas, chegam numa próxima atualização.",
   "import.sharedNote":
     "Listas que outras pessoas compartilharam com você ficam com elas. Peça para compartilharem de novo.",
   "import.lists": "Listas",

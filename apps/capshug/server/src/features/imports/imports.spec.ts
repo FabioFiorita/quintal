@@ -366,6 +366,52 @@ test("IMP-2: a 5.x import brings in medicines, schedules, doses, refills, pauses
   ]);
 });
 
+test("IMP-2: weekly schedules keep their weekday, so the next doses fall on Monday and Thursday", async () => {
+  const ana = await signUp();
+  const weekly = (startsOn: string, weekday: number, time: string) => ({
+    kind: "times",
+    startsOn,
+    times: [{ time, amount: 4 }],
+    every: 1,
+    unit: "week",
+    weekdays: [weekday],
+  });
+  const medicine = (name: string, schedules: unknown[]) => ({
+    name,
+    form: "pill",
+    status: "active",
+    stock: null,
+    schedules,
+    doses: [],
+    refills: [],
+    createdAt: "2026-10-01T12:00:00.000Z",
+  });
+  await json<LegacyImportResult>(
+    await call(ana.token, "POST", "/imports/legacy", {
+      sourceVersion: "5.x",
+      timeZone: saoPaulo,
+      medicines: [
+        medicine("Metotrexato", [
+          { id: ids.losartana, ...weekly("2026-10-05", 1, "07:00") },
+          { id: ids.dipirona, ...weekly("2026-10-08", 4, "07:00") },
+        ]),
+        medicine("Vitamina D", [{ id: ids.vitamin, ...weekly("2026-10-05", 1, "08:00") }]),
+      ],
+      badges: [],
+    }),
+    201,
+  );
+  const medicines = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
+  expect(byName(medicines, "Vitamina D").nextDoseAt).toBe("2026-12-07T11:00:00.000Z");
+  expect(byName(medicines, "Metotrexato").schedules).toEqual([
+    expect.objectContaining({ weekdays: [1] }),
+    expect.objectContaining({ weekdays: [4] }),
+  ]);
+  clock.now = "2026-12-07T12:00:00.000Z";
+  const later = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
+  expect(byName(later, "Metotrexato").nextDoseAt).toBe("2026-12-10T10:00:00.000Z");
+});
+
 test("IMP-3: a 4.x import brings in its medicine and doses with matching counts", async () => {
   const ana = await signUp();
   expect(
