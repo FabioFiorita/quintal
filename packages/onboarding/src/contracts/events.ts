@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { accountMethods, codeSchema, stepKinds } from "./flow.ts";
+import { foundUsQuestion } from "./found-us.ts";
 
 const position = z.number().int().positive();
 
@@ -12,7 +13,16 @@ export const onboardingEventSchemas = {
     position,
     step_count: position,
   }),
-  onboarding_question_answered: z.object({ flow: codeSchema, step: codeSchema }),
+  onboarding_question_answered: z
+    .object({
+      flow: codeSchema,
+      step: codeSchema,
+      answer: z.enum(foundUsQuestion.options).optional(),
+    })
+    .refine(({ step, answer }) => answer === undefined || step === foundUsQuestion.id, {
+      path: ["answer"],
+      message: `Only ${foundUsQuestion.id} sends its answer to analytics; every other answer stays on the device.`,
+    }),
   onboarding_account_completed: z.object({
     flow: codeSchema,
     step: codeSchema,

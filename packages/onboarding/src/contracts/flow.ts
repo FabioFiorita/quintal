@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { foundUsQuestion, isSharedFoundUs } from "./found-us.ts";
 
 export const stepKinds = [
   "promise",
@@ -117,6 +118,11 @@ function flowProblems(steps: readonly OnboardingStep[]) {
     }
     if (step.choice === "one" && (step.min !== undefined || step.max !== undefined)) {
       problems.push(`Question ${step.id} picks one option, so it takes no min or max.`);
+    }
+    if (step.id === foundUsQuestion.id && !isSharedFoundUs(step)) {
+      problems.push(
+        `Question ${foundUsQuestion.id} is the one answer analytics accepts, as one of its shared codes. Put foundUsQuestion from @quintal/onboarding in the flow as it is.`,
+      );
     }
     const { min, max } = answerLimits(step);
     if (min > max || max > step.options.length) {

@@ -41,8 +41,8 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       { screen: "lists", locale: "en" },
       ...(sidebar ? [{ screen: "list", locale: "en" }] : []),
       { screen: "account", locale: "en" },
-      { flow: "tastik_first_run", step_count: 8 },
-      { flow: "tastik_first_run", step: "promise", kind: "promise", position: 1, step_count: 8 },
+      { flow: "tastik_first_run", step_count: 9 },
+      { flow: "tastik_first_run", step: "promise", kind: "promise", position: 1, step_count: 9 },
       { screen: "onboarding", locale: "en" },
     ]);
   });

@@ -3,6 +3,7 @@ import {
   answerLimits,
   answerProblem,
   defineOnboarding,
+  foundUsQuestion,
   onboardingAnswersSchema,
   onboardingFlowSchema,
   type QuestionStep,
@@ -172,6 +173,42 @@ describe("an onboarding flow", () => {
       "Question limits asks for 3 to 2 of 2 options.",
       "Question single picks one option, so it takes no min or max.",
     ]);
+  });
+
+  test("takes found_us only as the shared question, so analytics gets one of its codes", () => {
+    const steps = (question: object) => [promise, goal, question, account, paywall];
+    expect(problems({ id: "found", steps: steps(foundUsQuestion) })).toEqual([]);
+    const shared =
+      "Question found_us is the one answer analytics accepts, as one of its shared codes. Put foundUsQuestion from @quintal/onboarding in the flow as it is.";
+    expect(
+      problems({
+        id: "radio",
+        steps: steps({ ...foundUsQuestion, options: [...foundUsQuestion.options, "radio"] }),
+      }),
+    ).toEqual([shared]);
+    expect(problems({ id: "many", steps: steps({ ...foundUsQuestion, choice: "many" }) })).toEqual([
+      shared,
+    ]);
+    expect(
+      problems({ id: "own", steps: steps({ ...goal, id: "found_us", options: ["a", "b"] }) }),
+    ).toEqual([shared]);
+  });
+
+  test("asks how people found the product with the same codes in every app", () => {
+    expect(foundUsQuestion).toEqual({
+      kind: "question",
+      id: "found_us",
+      choice: "one",
+      options: [
+        "app_store",
+        "friend_or_family",
+        "instagram",
+        "tiktok",
+        "youtube",
+        "google",
+        "somewhere_else",
+      ],
+    });
   });
 
   test("uses snake_case codes, so analytics and answers stay stable", () => {

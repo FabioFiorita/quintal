@@ -16,12 +16,15 @@ const heading = () => page.getByRole("heading").first();
 function viewed(step: string, kind: string, position: number) {
   return {
     event: "onboarding_step_viewed",
-    properties: { flow, step, kind, position, step_count: 8 },
+    properties: { flow, step, kind, position, step_count: 9 },
   };
 }
 
-function answered(step: string) {
-  return { event: "onboarding_question_answered", properties: { flow, step } };
+function answered(step: string, answer?: string) {
+  return {
+    event: "onboarding_question_answered",
+    properties: { flow, step, ...(answer ? { answer } : {}) },
+  };
 }
 
 function CheckSession() {
@@ -65,10 +68,10 @@ describe("Capshug's onboarding on the phone", () => {
   };
   const atAccount = {
     step: "save_plan",
-    answers: { medicines: ["one_or_two"], trouble: ["forgetting"] },
+    answers: { medicines: ["one_or_two"], trouble: ["forgetting"], found_us: ["google"] },
   };
 
-  test("ONB-1: walks someone new from the welcome through the account to the paywall, buying signed in and reporting each step without the answers or the email", async () => {
+  test("ONB-1: walks someone new from the welcome through the account to the paywall, buying signed in and reporting each step with how they found Capshug and no other answer or the email", async () => {
     const { client, analytics, onboarding, purchases } = await show(
       <>
         <OnboardingRoute />
@@ -104,6 +107,13 @@ describe("Capshug's onboarding on the phone", () => {
     await button("Running out of stock").click();
     await button("Continue").click();
 
+    await expect.element(heading()).toHaveTextContent("How did you find Capshug?");
+    await expect
+      .element(page.getByText("Capshug is made by one person, so this really helps."))
+      .toBeVisible();
+    await button("YouTube").click();
+    await button("Continue").click();
+
     await expect.element(heading()).toHaveTextContent("Preparing your routine");
     await expect.element(button("Continue")).not.toBeInTheDocument();
     await vi.advanceTimersByTimeAsync(2400);
@@ -126,7 +136,7 @@ describe("Capshug's onboarding on the phone", () => {
       .toBeVisible();
     expect(await onboarding.saved()).toEqual({
       step: "save_plan",
-      answers: { medicines: ["caregiver"], trouble: ["stock"] },
+      answers: { medicines: ["caregiver"], trouble: ["stock"], found_us: ["youtube"] },
     });
     expect(purchases.read()).toEqual([]);
     await page.getByRole("textbox", { name: "Email" }).fill("ana@example.com");
@@ -152,29 +162,75 @@ describe("Capshug's onboarding on the phone", () => {
     await expect
       .poll(() => analytics.read().filter((entry) => entry.event !== "signed_in"))
       .toEqual([
-        { event: "onboarding_started", properties: { flow, step_count: 8 } },
+        { event: "onboarding_started", properties: { flow, step_count: 9 } },
         viewed("promise", "promise", 1),
         viewed("demo", "demo", 2),
         viewed("medicines", "question", 3),
         answered("medicines"),
         viewed("trouble", "question", 4),
         answered("trouble"),
-        viewed("preparing", "progress", 5),
-        viewed("reveal", "reveal", 6),
-        viewed("save_plan", "account", 7),
+        viewed("found_us", "question", 5),
+        answered("found_us", "youtube"),
+        viewed("preparing", "progress", 6),
+        viewed("reveal", "reveal", 7),
+        viewed("save_plan", "account", 8),
         {
           event: "onboarding_account_completed",
           properties: { flow, step: "save_plan", method: "email" },
         },
-        viewed("paywall", "paywall", 8),
+        viewed("paywall", "paywall", 9),
         { event: "purchase_started", properties: { period: "yearly" } },
         { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
         { event: "onboarding_completed", properties: { flow } },
       ]);
     const sent = JSON.stringify(analytics.read());
     expect(sent).not.toMatch(/caregiver|stock|forgetting|times/);
+    expect(analytics.read().filter((entry) => "answer" in entry.properties)).toEqual([
+      answered("found_us", "youtube"),
+    ]);
     expect(sent).not.toContain("ana@example.com");
   });
+
+  test.each([
+    [
+      "en",
+      "How did you find Capshug?",
+      "Capshug is made by one person, so this really helps.",
+      "A friend or family member",
+      "Continue",
+      "Preparing your routine",
+    ],
+    [
+      "pt-BR",
+      "Como você conheceu o Capshug?",
+      "O Capshug é feito por uma pessoa só, então isso ajuda muito.",
+      "Amigo ou família",
+      "Continuar",
+      "Preparando sua rotina",
+    ],
+  ] as const)(
+    "in %s, asks how people found Capshug and reports only that answer, as its code",
+    async (locale, title, lead, friend, next, preparing) => {
+      const { analytics } = await show(<OnboardingRoute />, {
+        ...signedOut,
+        locale,
+        onboardingLeftAt: {
+          step: "found_us",
+          answers: { medicines: ["one_or_two"], trouble: ["forgetting"] },
+        },
+      });
+      await expect.element(heading()).toHaveTextContent(title);
+      await expect.element(page.getByText(lead)).toBeVisible();
+      await button(friend).click();
+      await button(next).click();
+      await expect.element(heading()).toHaveTextContent(preparing);
+      expect(analytics.read()).toEqual([
+        viewed("found_us", "question", 5),
+        answered("found_us", "friend_or_family"),
+        viewed("preparing", "progress", 6),
+      ]);
+    },
+  );
 
   test("the welcome's Sign in link leaves the first run without a question", async () => {
     const { onboarding } = await show(<OnboardingRoute />, signedOut);
@@ -190,7 +246,7 @@ describe("Capshug's onboarding on the phone", () => {
     });
     await expect.element(heading()).toHaveTextContent("Create your account to save your plan");
     await expect.element(button("Continue with Apple")).toBeVisible();
-    await expect.poll(() => analytics.read()).toEqual([viewed("save_plan", "account", 7)]);
+    await expect.poll(() => analytics.read()).toEqual([viewed("save_plan", "account", 8)]);
     expect(purchases.read()).toEqual([]);
   });
 
@@ -215,7 +271,7 @@ describe("Capshug's onboarding on the phone", () => {
       event: "onboarding_account_completed",
       properties: { flow, step: "save_plan", method: "apple" },
     });
-    expect(analytics.read()).toContainEqual(viewed("paywall", "paywall", 8));
+    expect(analytics.read()).toContainEqual(viewed("paywall", "paywall", 9));
     expect(purchases.read()).toEqual([]);
   });
 
@@ -259,7 +315,7 @@ describe("Capshug's onboarding on the phone", () => {
     await button("Continuar").click();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Etapa 3 de 7");
+      .toHaveAttribute("aria-valuetext", "Etapa 3 de 8");
     await expect.element(button("Para alguém de quem eu cuido")).toBeVisible();
   });
 });
