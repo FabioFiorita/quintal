@@ -791,6 +791,14 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 - Surfaces: desktop
 - Check: verify-desktop --app tastik: sign in; the session survives a restart; an external link opens in the browser.
 
+### PLT-16 The Mac app updates itself
+
+- Does: Account shows the version that's running and checks Tastik's GitHub releases for a newer one. "Update and restart" downloads the signed Apple silicon ZIP and restarts into it, still signed in. It follows only `tastik-v…` releases, so another product's newer release is never offered and never shows an error. A failed check or download ends in "Try again" with the app unchanged. When the Mac refuses to install a downloaded update, it says to move Tastik to the Applications folder, and "Try again" installs the same download again. Development builds, Linux and packages made without the release feed say updates aren't available.
+- Surfaces: desktop
+- Check: desktop: `testing/updates.spec.ts` plants a newer `capshug-v9.9.9` release on top of the feed → up to date; a newer `tastik-v5.0.1` under it → offered, downloaded, restarted. `updates.spec.ts` also covers a refused install → "couldn't install" and Try again installs without checking. `testing/package.spec.ts` reads `electron-builder.json` → Mac targets are arm64 only and the update files point at the `tastik-v${version}` download folder; production follows GitHub on the Mac only; `--releases` is refused in production and notarized builds; `pnpm package` refuses a Mac package whose `latest-mac.yml` is missing or doesn't name the one arm64 ZIP beside it. `web/src/features/app-update/row.spec.tsx` walks each state in English and Portuguese.
+  - verify-desktop --app tastik: an AppImage packaged with `--releases` at a served feed finds the newer build, downloads it and restarts into it, still signed in.
+  - Integration: a notarized Mac build of the previous version updates to the new release on an Apple silicon Mac, still signed in; opened from a mounted DMG or from Downloads, it says to move Tastik to the Applications folder.
+
 ### PLT-6 Lists on every device (site promises this)
 
 - Does: The server keeps the lists, so every device sees the same ones.
