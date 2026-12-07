@@ -7,6 +7,7 @@ declare module "uniwind" {
 }
 
 export { useDrawnInTurn } from "./drawn-in-turn.ts";
+export { useReducedMotion } from "./reduced-motion.ts";
 export { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
 export { useReportOnce } from "../ui/hooks/use-report-once.ts";
 export { useSavedChanges } from "../ui/hooks/use-saved-changes.ts";

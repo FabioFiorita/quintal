@@ -19,26 +19,37 @@ const words = {
     count: "Bottles of water",
     move: "Book the hotel: To do. Move to Doing",
     doing: "Doing",
-    listsMost: "What do you list most?",
+    listsMost: "What will your first list be?",
+    listsMostLead: "Tastik sets it up for you.",
     counts: "Counts and habits",
-    sharesWith: "Do you share your lists?",
-    team: "With a small team",
+    sharesWith: "Who else will use it?",
+    sharesWithLead: "People you invite edit for free.",
+    team: "Friends or a small team",
+    inTheWay: "What gets in the way today?",
+    inTheWayPick: "Not knowing who's doing what",
     justMe: "Just me",
     foundUs: "How did you find Tastik?",
     foundUsLead: "Tastik is made by one person, so this really helps.",
     instagram: "Instagram",
-    settingUp: "Setting up your first list",
-    lines: ["Picking the right kind of list", "Adding a few items to start"],
+    settingUp: "Setting up your Habits list",
+    lines: [
+      "A list that ticks and counts",
+      "A few things to start",
+      "Ready to share with friends or your team",
+    ],
     reveal: "Here's how your list could look",
     starter: ["Habits", "Stepper", "Glasses of water", "Pages read", "Walks"],
-    team_line: "Share it with your team, and everyone sees every change.",
+    team_line: "Share it with friends or your team, and everyone sees every change.",
     just_me_line: "Just for you, on all your devices.",
     missing: "Pick one to go on.",
-    position: "Step 2 of 8",
+    position: "Step 2 of 9",
     start: "Get started",
     signIn: "Sign in",
     save: "Save your list",
     saveLead: "Create your account to keep it on your iPhone, iPad, Mac and the web.",
+    helps: "How Tastik helps with what you picked",
+    helpLine: "Everyone sees each change as it happens",
+    invitation: "I have an invitation",
     create: "Create account",
     checkEmail: "Check your email",
     paywall: "Subscribe to keep your lists",
@@ -56,26 +67,37 @@ const words = {
     count: "Garrafas de água",
     move: "Reservar o hotel: A fazer. Mover para Fazendo",
     doing: "Fazendo",
-    listsMost: "Que tipo de lista você mais usa?",
+    listsMost: "Qual vai ser sua primeira lista?",
+    listsMostLead: "O Tastik monta para você.",
     counts: "Contagens e hábitos",
-    sharesWith: "Você divide suas listas?",
-    team: "Com uma equipe pequena",
+    sharesWith: "Quem mais vai usar?",
+    sharesWithLead: "Quem você convidar edita de graça.",
+    team: "Amigos ou uma equipe pequena",
+    inTheWay: "O que atrapalha hoje?",
+    inTheWayPick: "Não saber quem está fazendo o quê",
     justMe: "Só eu",
     foundUs: "Como você conheceu o Tastik?",
     foundUsLead: "O Tastik é feito por uma pessoa só, então isso ajuda muito.",
     instagram: "Instagram",
-    settingUp: "Preparando sua primeira lista",
-    lines: ["Escolhendo o tipo de lista certo", "Adicionando alguns itens para começar"],
+    settingUp: "Preparando sua lista de Hábitos",
+    lines: [
+      "Uma lista que marca e conta",
+      "Algumas coisas para começar",
+      "Pronta para dividir com amigos ou a equipe",
+    ],
     reveal: "Assim pode ficar sua lista",
     starter: ["Hábitos", "Contador", "Copos de água", "Páginas lidas", "Caminhadas"],
-    team_line: "Divida com sua equipe, e todo mundo vê cada mudança.",
+    team_line: "Divida com amigos ou sua equipe, e todo mundo vê cada mudança.",
     just_me_line: "Só para você, em todos os seus aparelhos.",
     missing: "Escolha uma opção para continuar.",
-    position: "Etapa 2 de 8",
+    position: "Etapa 2 de 9",
     start: "Começar",
     signIn: "Entrar",
     save: "Salve sua lista",
     saveLead: "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
+    helps: "Como o Tastik ajuda no que você escolheu",
+    helpLine: "Todo mundo vê cada mudança na hora",
+    invitation: "Tenho um convite",
     create: "Criar conta",
     checkEmail: "Confirme seu e-mail",
     paywall: "Assine para guardar suas listas",
@@ -90,7 +112,7 @@ const words = {
 function viewed(step: string, kind: string, position: number) {
   return {
     event: "onboarding_step_viewed",
-    properties: { flow, step, kind, position, step_count: 9 },
+    properties: { flow, step, kind, position, step_count: 10 },
   };
 }
 
@@ -103,7 +125,12 @@ function answered(step: string, answer?: string) {
 
 const atAccount = {
   step: "save_list",
-  answers: { lists_most: ["packing"], shares_with: ["just_me"], found_us: ["google"] },
+  answers: {
+    lists_most: ["packing"],
+    shares_with: ["just_me"],
+    gets_in_way: [],
+    found_us: ["google"],
+  },
 } as const;
 
 describe.each([1280, 320])("onboarding at %i pixels", (width) => {
@@ -128,6 +155,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     await radio(w.counts).click();
     await button(w.continue).click();
     await radio(w.team).click();
+    await button(w.continue).click();
     await button(w.continue).click();
     await radio(w.instagram).click();
     await button(w.continue).click();
@@ -163,13 +191,19 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.listsMost);
+      await expect.element(page.getByText(w.listsMostLead)).toBeVisible();
       await button(w.continue).click();
       await expect.element(page.getByRole("alert")).toHaveTextContent(w.missing);
       await radio(w.counts).click();
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.sharesWith);
+      await expect.element(page.getByText(w.sharesWithLead)).toBeVisible();
       await radio(w.team).click();
+      await button(w.continue).click();
+
+      await expect.element(heading()).toHaveTextContent(w.inTheWay);
+      await page.getByRole("checkbox", { name: w.inTheWayPick }).click();
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.foundUs);
@@ -193,6 +227,9 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
 
       await expect.element(heading()).toHaveTextContent(w.save);
       await expect.element(page.getByText(w.saveLead)).toBeVisible();
+      await expect.element(page.getByText(w.helps)).toBeVisible();
+      await expect.element(page.getByText(w.helpLine)).toBeVisible();
+      await expect.element(button(w.invitation)).toBeVisible();
       expect(document.documentElement.scrollWidth).toBe(width);
       expect(state.purchases.read()).toEqual([]);
       await page
@@ -211,24 +248,26 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       expect(await state.onboarding.saved()).toBeNull();
 
       expect(onboardingEvents()).toEqual([
-        { event: "onboarding_started", properties: { flow, step_count: 9 } },
+        { event: "onboarding_started", properties: { flow, step_count: 10 } },
         viewed("promise", "promise", 1),
         viewed("demo", "demo", 2),
         viewed("lists_most", "question", 3),
         answered("lists_most"),
         viewed("shares_with", "question", 4),
         answered("shares_with"),
-        viewed("found_us", "question", 5),
+        viewed("gets_in_way", "question", 5),
+        answered("gets_in_way"),
+        viewed("found_us", "question", 6),
         answered("found_us", "instagram"),
-        viewed("setting_up", "progress", 6),
-        viewed("starter_list", "reveal", 7),
-        viewed("save_list", "account", 8),
-        viewed("save_list", "account", 8),
+        viewed("setting_up", "progress", 7),
+        viewed("starter_list", "reveal", 8),
+        viewed("save_list", "account", 9),
+        viewed("save_list", "account", 9),
         {
           event: "onboarding_account_completed",
           properties: { flow, step: "save_list", method: "email" },
         },
-        viewed("paywall", "paywall", 9),
+        viewed("paywall", "paywall", 10),
         { event: "onboarding_completed", properties: { flow } },
       ]);
       const sent = JSON.stringify(state.analytics.read());
@@ -279,6 +318,13 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     });
   });
 
+  test("I have an invitation, at the account step, leaves for sign-in", async () => {
+    open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await button("I have an invitation").click();
+    await expect.element(heading()).toHaveTextContent("Sign in");
+  });
+
   test("coming back from Apple or Google with a new account goes on to the paywall", async () => {
     open("/", {
       subscribed: false,
@@ -286,12 +332,12 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     });
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     expect(onboardingEvents()).toEqual([
-      viewed("save_list", "account", 8),
+      viewed("save_list", "account", 9),
       {
         event: "onboarding_account_completed",
         properties: { flow, step: "save_list", method: "google" },
       },
-      viewed("paywall", "paywall", 9),
+      viewed("paywall", "paywall", 10),
       { event: "onboarding_completed", properties: { flow } },
     ]);
   });
@@ -336,6 +382,46 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       "onboarding_started",
       "onboarding_step_viewed",
     ]);
+  });
+
+  test("an invited account signing in at the account step opens the invitation, not the paywall", async () => {
+    const world = createLocalTastikWorld();
+    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+    await ana.invite(list.id, { email: "bea@example.com" });
+    open("/", {
+      world,
+      account: "bea@example.com",
+      signedOut: true,
+      subscribed: false,
+      onboardingLeftAt: atAccount,
+    });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await button("Already have an account? Sign in").click();
+    await expect.element(page.getByText("How Tastik helps", { exact: true })).toBeVisible();
+    await expect.element(button("I have an invitation")).toBeVisible();
+    await page.getByRole("textbox", { name: "Email" }).fill("bea@example.com");
+    await page.getByLabelText("Password").fill(localPassword);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect.element(page.getByRole("button", { name: "Accept Groceries" })).toBeVisible();
+    expect(page.getByRole("heading", { name: "Subscribe to keep your lists" }).query()).toBeNull();
+  });
+
+  test("an invited person with no account can create one from sign-in and opens the invitation", async () => {
+    const world = createLocalTastikWorld();
+    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+    await ana.invite(list.id, { email: "cleo@example.com" });
+    const client = open("/sign-in", { world, signedOut: true, subscribed: false });
+    await page.getByRole("link", { name: "New to Tastik? Create an account" }).click();
+    await page.getByRole("textbox", { name: "Email" }).fill("cleo@example.com");
+    await page.getByLabelText("Password").fill(localPassword);
+    await button("Create account").click();
+    await expect.element(heading()).toHaveTextContent("Check your email");
+    await client.openLink(client.lastEmail("cleo@example.com", "verify_email")!.link);
+    await button("I've confirmed").click();
+    await expect.element(page.getByRole("button", { name: "Accept Groceries" })).toBeVisible();
+    expect(page.getByRole("heading", { name: "Subscribe to keep your lists" }).query()).toBeNull();
   });
 
   test("signing out returns to the welcome, and the next person starts with no answers", async () => {

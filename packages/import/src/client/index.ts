@@ -15,3 +15,4 @@ export {
   type ImportScreenState,
 } from "./offer.ts";
 export { canImportNow, oldStores, type OldMoveFlags, type OldStores } from "./stores.ts";
+export { cutBetweenCharacters } from "./text.ts";
