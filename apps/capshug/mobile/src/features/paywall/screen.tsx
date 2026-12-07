@@ -5,6 +5,7 @@ import { useIntegrations } from "../../integrations/provider.ts";
 import { ErrorState, Loading, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../account/problems.ts";
 import { AccountButton } from "../account/tab-header.tsx";
+import { useNoteFirstPlanBought } from "./entry-gate.tsx";
 
 const wording = {
   checkAgain: "paywall.checkAgain",
@@ -30,6 +31,7 @@ export function PaywallScreen({
   const { analytics, purchases } = useIntegrations();
   const session = useSession().data;
   const check = useRefreshSubscription();
+  const noteFirstPlanBought = useNoteFirstPlanBought();
   const loading = <Loading label={t("app.title")} />;
   if (!session) return loading;
   const user = purchasesUserId(session);
@@ -43,6 +45,7 @@ export function PaywallScreen({
         purchaseStarted: (plan) => analytics.purchaseStarted({ period: plan.period }),
         purchaseCompleted: (plan) => {
           analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
+          noteFirstPlanBought();
           onSubscribed?.();
         },
         purchasesRestored: () => {
