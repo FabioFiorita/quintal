@@ -15,6 +15,14 @@ export default {
   "resetEmail.ignore":
     "If you didn't ask for this, you can ignore this email. Your password stays the same.",
   "email.fallback": "If the button doesn't work, copy and paste this link into your browser:",
+  "trialEmail.subject": "Your Capshug free week ends on {{date}}",
+  "trialEmail.preheader": "Your plan starts on {{date}}.",
+  "trialEmail.heading": "Your free week ends soon",
+  "trialEmail.intro": "Your free week of Capshug ends on {{date}}, and your plan starts then.",
+  "trialEmail.manageOnPhone":
+    "You can manage your subscription in Settings on your iPhone or iPad: tap your name, then Subscriptions.",
+  "trialEmail.openSubscriptions": "Open Subscriptions",
+  "trialEmail.keep": "If you'd like to keep Capshug, there's nothing to do.",
   "emailConfirmed.title": "Email confirmed",
   "emailConfirmed.lead": "You can go back to Capshug now.",
   "emailExpired.title": "This link has expired",
@@ -900,7 +908,7 @@ export default {
   "support.delete.1":
     "In Account, choose Delete account. Your account and every medicine, dose and refill in it are deleted. An App Store subscription keeps renewing until you cancel it.",
   "privacy.title": "Privacy Policy",
-  "privacy.updated": "Updated December 6, 2026",
+  "privacy.updated": "Updated December 7, 2026",
   "privacy.intro":
     "This policy explains what Capshug keeps about you, why, and what you can do about it. It follows Brazil's data protection law, the LGPD.",
   "privacy.who.title": "Who is responsible",
@@ -915,6 +923,8 @@ export default {
     "Medicines and doses are health information, which the LGPD treats as sensitive. Capshug uses them only to remind you, show your history and reports, and keep track of your stock. They're never sold or used for advertising.",
   "privacy.server.4":
     "For each phone you sign in on, the server keeps a sign-in record with its IP address and system, to protect your account, plus the phone's notification address and time zone, so reminders reach it at the right hour. Signing out deletes them.",
+  "privacy.server.5":
+    "If you start the free week, Capshug emails you once, two days before it ends, to say when it ends and where to manage the subscription. To write it in your language, with the date where you are, the server keeps your phone's language and the time zone it connects from, as of the last time it checked your subscription. The email has no advertising.",
   "privacy.reminders.title": "Reminders",
   "privacy.reminders.1":
     "The server sends reminders through Expo's push service and Apple's notification service. A reminder includes the medicine's name, so you know what to take.",
@@ -933,7 +943,7 @@ export default {
   "privacy.analytics.3": "No profile of you is built for advertising.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
-    "Cloudflare runs the server and stores your account and medicines. Resend sends account emails and handles support email. Expo and Apple deliver reminders. PostHog stores analytics and crash reports, in the United States. RevenueCat keeps track of your subscription with your account's ID and what you bought, never your medicines. The App Store handles payment.",
+    "Cloudflare runs the server and stores your account and medicines. Resend sends account emails and the reminder before your free week ends, and handles support email. Expo and Apple deliver reminders. PostHog stores analytics and crash reports, in the United States. RevenueCat keeps track of your subscription with your account's ID and what you bought, never your medicines. The App Store handles payment.",
   "privacy.rights.title": "Your rights",
   "privacy.rights.1":
     "Under the LGPD, you can ask what data about you exists, get a copy, correct it or have it deleted. Write to {{email}}.",

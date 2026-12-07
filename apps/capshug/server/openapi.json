@@ -42,7 +42,7 @@
     },
     "/api/subscription": {
       "get": {
-        "description": "Asks the store again and remembers the answer. Call it after a purchase so the app opens right away.",
+        "description": "Asks the store again and remembers the answer, with the language and time zone to write the account's subscription emails in. Call it after a purchase so the app opens right away.",
         "responses": {
           "200": {
             "description": "Whether the account's subscription is active",
