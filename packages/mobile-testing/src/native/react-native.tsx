@@ -91,10 +91,12 @@ export function ScrollView({
   ref,
   children,
   automaticallyAdjustKeyboardInsets = false,
+  scrollToOverflowEnabled = false,
 }: {
   ref?: Ref<HTMLDivElement>;
   children?: ReactNode;
   automaticallyAdjustKeyboardInsets?: boolean;
+  scrollToOverflowEnabled?: boolean;
 }) {
   const scroller = (node: HTMLDivElement | null) => {
     if (node !== null) Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
@@ -109,6 +111,7 @@ export function ScrollView({
       ref={scroller}
       data-testid="scroll-view"
       data-keyboard-insets={String(automaticallyAdjustKeyboardInsets)}
+      data-scroll-to-overflow={String(scrollToOverflowEnabled)}
     >
       {children}
     </div>

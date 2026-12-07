@@ -63,6 +63,18 @@ describe("keyboard on the phone", () => {
     expect(avoiding().query()).toBeNull();
   });
 
+  test("on the iPhone the keyboard leaves a form where it is, instead of pushing it under the header", async () => {
+    setPlatform("ios", "26.1");
+    render(
+      <FormScreen>
+        <Text>Name</Text>
+      </FormScreen>,
+    );
+    await expect
+      .element(page.getByTestId("scroll-view"))
+      .toHaveAttribute("data-scroll-to-overflow", "true");
+  });
+
   test("on Android a form keeps padding itself above the keyboard", async () => {
     setPlatform("android");
     render(
