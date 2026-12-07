@@ -24,6 +24,7 @@ import { startClient } from "../server.ts";
 import { fontFamily } from "../ui/font.ts";
 import {
   AppRoot,
+  KeepFirstScreenUnder,
   ErrorState,
   LanguageProvider,
   Loading,
@@ -36,6 +37,8 @@ import {
 } from "../ui/index.ts";
 
 export const unstable_settings = { initialRouteName: "index" };
+
+const sheetsOverFirstScreen = ["/account"] as const;
 
 const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
 const integrations = startIntegrations(locale);
@@ -73,6 +76,7 @@ function Navigator() {
       {({ signsIn, confirmsEmail, ready, reads, welcomes, firstScreen }) => (
         <>
           <OpenPaywallOnRefusal />
+          <KeepFirstScreenUnder sheets={sheetsOverFirstScreen} firstScreen={firstScreen} />
           <AskForReview />
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
             <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
