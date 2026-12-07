@@ -6,6 +6,7 @@ import {
   dayNumber,
   localDateOf,
   localDay,
+  localDueOf,
   nextOccurrence,
   startOfDay,
   type DoseTime,
@@ -45,6 +46,23 @@ export interface Person {
   id: string;
   accountId: string;
   timeZone: string;
+}
+
+export interface DoseMove {
+  id: string;
+  version: number;
+  dueAt: string;
+  localDue: string;
+  missedAfter: string;
+}
+
+export interface TimeZoneMove {
+  personId: string;
+  timeZone: string;
+  at: string;
+  nextPlanAt: string;
+  nextDailyNoticeAt: string;
+  doses: DoseMove[];
 }
 
 export interface PersonToPlan extends Person {
@@ -271,6 +289,7 @@ export interface MedicineStore {
   peopleToPlan(now: string, limit: number): Promise<PersonToPlan[]>;
   setNextPlans(plans: { personId: string; nextPlanAt: string }[]): Promise<void>;
   insertSelfPerson(person: Person, createdAt: string): Promise<void>;
+  moveTimeZone(move: TimeZoneMove): Promise<void>;
   medicines(accountId: string, dosesSince: string): Promise<MedicineState[]>;
   medicine(
     accountId: string,
@@ -468,10 +487,21 @@ export function nextDoseAt(state: MedicineState, now: string) {
   if (medicine.status === "archived" || isFinished(state, now)) return null;
   const pause = pauseInForce(state.latestPause, now);
   if (pause && pause.endsAt === null) return null;
+  const nowLocal = localDueOf(now, state.timeZone);
+  const keptAfterMove = state.doses
+    .filter(
+      (dose) =>
+        dose.source === "schedule" &&
+        dose.status === "pending" &&
+        dose.dueAt >= now &&
+        dose.localDue < nowLocal,
+    )
+    .map(({ dueAt }) => dueAt);
   const planned = planMedicineDoses(state, now, now).wanted.find(
     ({ dueAt, existing }) => dueAt >= now && (existing === null || existing.status === "pending"),
   );
-  if (planned) return planned.dueAt;
+  const soonest = [...keptAfterMove, ...(planned ? [planned.dueAt] : [])].sort()[0];
+  if (soonest) return soonest;
   const horizon = planAheadUntil(state.timeZone, now);
   const after = pause?.endsAt && pause.endsAt > horizon ? pause.endsAt : horizon;
   const next = state.schedules

@@ -155,6 +155,21 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText("Omeprazol")).toBeVisible();
   });
 
+  test("SCH-15: after the phone's time zone changes, Today tells the server and shows the dose at 08:00 on the phone's clock", async () => {
+    const phone = { timeZone: timeZone === "Asia/Tokyo" ? "Europe/Lisbon" : "Asia/Tokyo" };
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => phone.timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        phone.timeZone = timeZone;
+        vi.setSystemTime(at(6));
+      },
+    });
+    await expect.poll(async () => (await client.day(today)).timeZone).toBe(timeZone);
+    await expect.element(page.getByText("Losartana")).toBeVisible();
+    await expect.element(page.getByText(clock(8), { exact: false }).first()).toBeVisible();
+  });
+
   test("a single later dose shows open, and tapping its time closes and reopens it", async () => {
     await show(<TodayRoute />, {
       timeZone: () => timeZone,

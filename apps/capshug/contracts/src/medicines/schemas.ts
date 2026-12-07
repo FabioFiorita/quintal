@@ -186,6 +186,13 @@ export const timeZoneSchema = z
   })
   .describe("An IANA time zone, such as America/Sao_Paulo.");
 
+export const personTimeZoneSchema = z.object({
+  timeZone: timeZoneSchema.describe(
+    "The phone's time zone. Doses not yet due follow it: an 08:00 dose becomes 08:00 there.",
+  ),
+});
+export type PersonTimeZone = z.infer<typeof personTimeZoneSchema>;
+
 const text = (max: number) => spacedTextSchema.min(1).max(max);
 const optionalText = (max: number) => text(max).nullable().optional();
 export const instant = z.iso.datetime();

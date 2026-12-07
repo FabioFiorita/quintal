@@ -190,8 +190,13 @@ function afterLast(input: PlanInput, revision: PlanRevision, until: string): Pla
 }
 
 export function planDoses(input: PlanInput): DosePlan {
+  const windowStart = localDueOf(input.from, input.timeZone);
   const upcoming = input.doses.filter(
-    (dose) => dose.source === "schedule" && dose.status === "pending" && dose.dueAt >= input.now,
+    (dose) =>
+      dose.source === "schedule" &&
+      dose.status === "pending" &&
+      dose.dueAt >= input.now &&
+      dose.localDue >= windowStart,
   );
   const until = [input.until, ...upcoming.map(({ dueAt }) => later(dueAt, minute))].sort().at(-1);
   const bySlot = new Map(
