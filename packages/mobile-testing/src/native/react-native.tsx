@@ -264,6 +264,10 @@ export function setPlatform(
   Platform.Version = version;
 }
 
+export const Keyboard = {
+  dismiss: () => {},
+};
+
 export const AppState = {
   currentState: "active",
   addEventListener: () => ({ remove: () => {} }),

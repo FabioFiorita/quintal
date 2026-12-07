@@ -1,8 +1,17 @@
 import type { ReactNode } from "react";
-import { Modal, Platform, Pressable, ScrollView, Text as NativeText, View } from "react-native";
+import {
+  Keyboard,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text as NativeText,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import { useAfterClosing } from "../ui/hooks/use-after-closing.ts";
+import { useOnOpening } from "../ui/hooks/use-on-opening.ts";
 import { Icon } from "./icon.tsx";
 import { IconButton } from "./icon-button.tsx";
 import { KeyboardSheetArea } from "./keyboard-screen.tsx";
@@ -28,6 +37,7 @@ export function Sheet({
   children: ReactNode;
 }) {
   const dismissReported = Platform.OS === "ios";
+  useOnOpening(open, () => Keyboard.dismiss());
   useAfterClosing(open, () => {
     if (!dismissReported) onClosed?.();
   });

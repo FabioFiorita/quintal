@@ -9,7 +9,7 @@ export const recordFile = "shadcn.lock.json";
 export const shadcnPart = "packages/ui";
 const partFolders = ["apps/*/*", "packages/*"];
 
-export const shadcnMessage = `${shadcnFolder} holds only files the shadcn CLI wrote, formatted by pnpm format, because the lint rules that disagree with shadcn's output and the React Compiler skip that folder, so code written by hand there goes unchecked. Put your own components in the app's src/ui/. To add a shadcn component, or to take shadcn's latest version of one, run pnpm shadcn:add <component> [--overwrite], which runs the shadcn CLI in ${shadcnPart}, formats what it wrote and records each file's hash in ${shadcnPart}/${recordFile}.`;
+export const shadcnMessage = `${shadcnFolder} holds only files the shadcn CLI wrote, formatted by pnpm format, because the lint rules that disagree with shadcn's output and the React Compiler skip that folder, so code written by hand there goes unchecked. Put your own components in the app's src/ui/. To add a shadcn component or a registry item like @svgl/apple, or to take the latest version of one, run pnpm shadcn:add <component|@registry/item> [--overwrite], which runs the shadcn CLI in ${shadcnPart}, formats what it wrote and records each file's hash in ${shadcnPart}/${recordFile}.`;
 
 export const shadcnPlacementMessage = `shadcn components live only in ${shadcnPart}/${shadcnFolder}, recorded in ${shadcnPart}/${recordFile}, and web apps import them from @quintal/ui/shadcn/<component>, so every web app and site renders the same version and no copy drifts. Delete this copy, import the component from @quintal/ui/shadcn/<component>, and add one that is missing with pnpm shadcn:add <component>.`;
 
@@ -78,19 +78,42 @@ export function shadcnProblems(root: string): string[] {
   return problems;
 }
 
+export const shadcnAddMessage = `pnpm shadcn:add takes shadcn component names, like button, or items from a registry named in ${shadcnPart}/components.json, like @svgl/apple, and writes every file to ${shadcnPart}/${shadcnFolder}, which web apps import from @quintal/ui/shadcn/<file>. Run pnpm shadcn:add <component|@registry/item>, and register a new registry under "registries" in ${shadcnPart}/components.json first.`;
+
+const componentName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const registryItem = /^(@[a-z0-9]+(?:-[a-z0-9]+)*)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+
+export function shadcnAddRuns(components: readonly string[], registries: readonly string[]) {
+  const plain: string[] = [];
+  const scoped: string[] = [];
+  for (const component of components) {
+    const registry = registryItem.exec(component)?.[1];
+    if (registry && registries.includes(registry)) scoped.push(component);
+    else if (componentName.test(component)) plain.push(component);
+    else
+      throw new Error(
+        `${component} isn't a shadcn component or a registered registry item. ${shadcnAddMessage}`,
+      );
+  }
+  return [
+    ...(plain.length > 0 ? [plain] : []),
+    ...(scoped.length > 0 ? [[...scoped, "--path", shadcnFolder]] : []),
+  ];
+}
+
 function add(root: string, components: string[], overwrite: boolean) {
-  const folder = components.find((component) => component.includes("/"));
-  if (folder)
-    throw new Error(
-      `pnpm shadcn:add takes component names only, and ${folder} is a path. It always writes to ${shadcnPart}/${shadcnFolder}, which web apps import from @quintal/ui/shadcn/<component>. Run pnpm shadcn:add <component>.`,
-    );
   const directory = resolve(root, shadcnPart);
+  const { registries = {} } = JSON.parse(
+    readFileSync(join(directory, "components.json"), "utf8"),
+  ) as { registries?: Record<string, unknown> };
+  const runs = shadcnAddRuns(components, Object.keys(registries));
   const before = folderHashes(directory);
-  execFileSync(
-    "pnpm",
-    ["exec", "shadcn", "add", ...components, "--yes", ...(overwrite ? ["--overwrite"] : [])],
-    { cwd: directory, stdio: "inherit" },
-  );
+  for (const run of runs)
+    execFileSync(
+      "pnpm",
+      ["exec", "shadcn", "add", ...run, "--yes", ...(overwrite ? ["--overwrite"] : [])],
+      { cwd: directory, stdio: "inherit" },
+    );
   const written = [...folderHashes(directory)]
     .filter(([name, hash]) => hash !== null && before.get(name) !== hash)
     .map(([name]) => name);
@@ -120,7 +143,7 @@ if (import.meta.main) {
   const [command, ...components] = positionals;
   if (command === "add") {
     if (components.length === 0)
-      throw new Error("Use pnpm shadcn:add <component...> [--overwrite].");
+      throw new Error("Use pnpm shadcn:add <component|@registry/item...> [--overwrite].");
     add(root, components, values.overwrite);
   } else {
     const problems = shadcnProblems(root);

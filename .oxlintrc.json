@@ -365,8 +365,12 @@
       }
     },
     {
-      "files": ["packages/ui/src/mobile/provider-button.tsx"],
+      "files": [
+        "packages/ui/src/mobile/brand-logos.tsx",
+        "packages/ui/src/ui/shadcn/{apple,appleDark,google,googleWordmark}.tsx"
+      ],
       "rules": {
+        "shadcn/no-raw-colors": "off",
         "ui-rules/no-raw-colors": "off"
       }
     },

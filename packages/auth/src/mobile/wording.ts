@@ -21,6 +21,7 @@ export type AccountScreenKey =
   | "signIn.error.invalid_email"
   | "signIn.error.invalid_password"
   | "signIn.forgot"
+  | "signIn.or"
   | "signIn.password"
   | "signIn.submit"
   | "signIn.title"

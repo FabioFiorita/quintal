@@ -153,6 +153,21 @@ describe("signing in on the web", () => {
         .element(page.getByRole("button", { name: "Sign in", exact: true }))
         .toBeVisible();
       expect(page.getByRole("button", { name: /Continue with/ }).elements()).toHaveLength(0);
+      expect(page.getByText("or", { exact: true }).elements()).toHaveLength(0);
+    });
+
+    test("sets the email form apart from Apple and Google with an or, in both languages", async () => {
+      await show("signIn", { social: ["apple", "google"], locale: "pt-BR" });
+      const or = page.getByText("ou", { exact: true });
+      await expect.element(or).toBeVisible();
+      const google = page.getByRole("button", { name: "Continuar com o Google" }).element();
+      const email = page.getByRole("textbox", { name: "E-mail" }).element();
+      expect(
+        google.compareDocumentPosition(or.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        or.element().compareDocumentPosition(email) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
     });
 
     test("opens the provider's page that returns to where the product asked", async () => {

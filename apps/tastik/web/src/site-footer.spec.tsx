@@ -60,7 +60,7 @@ describe.each([1280, 320])("the footer at %i pixels", (width) => {
   );
 
   test("sits at the bottom of the window on a short screen", async () => {
-    open("/sign-in", { signedOut: true });
+    open("/forgot-password", { signedOut: true });
     await expect.element(footer()).toBeVisible();
     expect(footer().element().getBoundingClientRect().bottom).toBe(window.innerHeight);
   });
