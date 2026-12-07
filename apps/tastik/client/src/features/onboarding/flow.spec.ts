@@ -4,6 +4,13 @@ import { opensOnOnboarding, opensOnPaywall, type AccountAtEntry } from "../subsc
 import { onboardingCopy, starterListWords } from "./copy.ts";
 import { starterList, tastikOnboarding } from "./flow.ts";
 
+interface Words {
+  title: string;
+  lead?: string;
+  options?: Record<string, string>;
+  lines?: readonly string[];
+}
+
 const inactive = { active: false, expiresAt: null };
 const active = { active: true, expiresAt: "2027-01-01T00:00:00.000Z" };
 
@@ -89,12 +96,15 @@ describe("Tastik's first run", () => {
       copy.continue,
       copy.back,
       copy.position(1, 6),
-      ...Object.values(copy.steps).flatMap((step) => [
-        step.title,
-        ...("lead" in step && step.lead ? [step.lead] : []),
-        ...("options" in step ? Object.values(step.options) : []),
-        ...("lines" in step ? step.lines : []),
-      ]),
+      ...Object.values(copy.steps).flatMap((entry) => {
+        const step: Words = typeof entry === "function" ? entry({}) : entry;
+        return [
+          step.title,
+          ...(step.lead ? [step.lead] : []),
+          ...Object.values(step.options ?? {}),
+          ...(step.lines ?? []),
+        ];
+      }),
       ...Object.values(words.names),
       ...Object.values(words.sharing),
       ...Object.values(words.items),
