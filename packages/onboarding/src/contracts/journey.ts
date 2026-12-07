@@ -142,13 +142,16 @@ export function next(flow: OnboardingFlow, journey: Journey, now: number): Move 
   const step = stepAt(flow, journey.position);
   if (step.kind === "paywall" || step.kind === "account") return { journey, events: [] };
   const events: OnboardingEvent[] = [];
+  let answers = journey.answers;
   if (step.kind === "question") {
-    const problem = answerProblem(step, journey.answers[step.id] ?? []);
+    const picked = journey.answers[step.id] ?? [];
+    const problem = answerProblem(step, picked);
     if (problem) {
       return { journey: { ...journey, problem, failures: journey.failures + 1 }, events };
     }
-    const picked = journey.answers[step.id]?.[0];
-    const answer = step.id === foundUsQuestion.id && isFoundUs(picked) ? picked : undefined;
+    answers = { ...answers, [step.id]: picked };
+    const first = picked[0];
+    const answer = step.id === foundUsQuestion.id && isFoundUs(first) ? first : undefined;
     events.push(
       onboardingEvent("onboarding_question_answered", {
         flow: flow.id,
@@ -159,7 +162,7 @@ export function next(flow: OnboardingFlow, journey: Journey, now: number): Move 
   }
   const position = journey.position + 1;
   return {
-    journey: { ...journey, position, enteredAt: now, problem: undefined },
+    journey: { ...journey, answers, position, enteredAt: now, problem: undefined },
     events: [...events, viewed(flow, position)],
   };
 }
