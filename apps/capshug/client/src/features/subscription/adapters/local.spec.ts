@@ -8,7 +8,16 @@ const timeZone = () => "America/Sao_Paulo";
 
 testCapshugSubscription("in-memory subscription", async () => {
   const client = createLocalCapshugClient({ newId, now, timeZone, subscribed: false });
-  return { client, subscribe: client.subscribe, lapse: client.lapse };
+  return {
+    client,
+    subscribe: (plan) =>
+      client.subscribe({
+        plan: plan?.plan ?? "yearly",
+        trial: plan?.trial,
+        until: "2027-01-04T10:00:00.000Z",
+      }),
+    lapse: client.lapse,
+  };
 });
 
 test("starts subscribed so screens can be built without the paywall", async () => {
@@ -23,6 +32,8 @@ test("a subscription bought on the web is managed in RevenueCat's portal", async
     store: "web",
     renews: true,
     url: "https://portal.revenuecat.local/subscription",
+    plan: null,
+    trial: false,
   });
 });
 

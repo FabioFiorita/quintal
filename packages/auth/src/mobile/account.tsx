@@ -1,6 +1,6 @@
-import { ActionRow, FormScreen, InfoRow, LinkRow, Rows, Text } from "@quintal/ui/mobile";
+import { ActionRow, Button, FormScreen, InfoRow, LinkRow, Rows, Text } from "@quintal/ui/mobile";
 import { useState, type ReactNode } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
 import type { Session } from "../contracts/schemas.ts";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import type { AccountScreenProduct } from "./wording.ts";
@@ -36,6 +36,7 @@ export function AccountScreen({
 }: AccountScreenProps) {
   const t = wordsFor(product);
   const [problem, setProblem] = useState<string>();
+  const [deleting, setDeleting] = useState(false);
   const email = session?.account.email ?? "";
   const onError = (error: unknown) => setProblem(product.failure(error).message);
 
@@ -72,13 +73,36 @@ export function AccountScreen({
         style: "destructive",
         onPress: () => {
           setProblem(undefined);
-          deleteAccount.mutate(undefined, { onError });
+          setDeleting(true);
         },
       },
     ]);
   }
 
   const busy = signOut.isPending || signOutEverywhere.isPending || deleteAccount.isPending;
+  if (deleting) {
+    return (
+      <FormScreen>
+        <View className="gap-3">
+          <Text variant="heading">{t("deleteAccount.finalTitle")}</Text>
+          <Text>{t("deleteAccount.finalDetail", { email })}</Text>
+        </View>
+        <View className="gap-3">
+          <Button label={t("deleteAccount.keep")} onPress={() => setDeleting(false)} />
+          <Button
+            kind="danger"
+            label={t("deleteAccount.finalAction")}
+            disabled={busy}
+            onPress={() => {
+              setProblem(undefined);
+              deleteAccount.mutate(undefined, { onError });
+            }}
+          />
+        </View>
+        {problem ? <Text variant="error">{problem}</Text> : null}
+      </FormScreen>
+    );
+  }
   return (
     <FormScreen>
       <Rows>

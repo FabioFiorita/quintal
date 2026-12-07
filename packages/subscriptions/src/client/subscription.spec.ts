@@ -20,6 +20,8 @@ test("a screen left open asks for a new portal link before the old one expires",
       store: "web" as const,
       renews: true,
       url: `https://portal.revenuecat.local/${links}`,
+      plan: "yearly" as const,
+      trial: false,
     });
   };
   const queryClient = new QueryClient();

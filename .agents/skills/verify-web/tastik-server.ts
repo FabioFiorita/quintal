@@ -84,9 +84,10 @@ async function control(request: IncomingMessage, response: ServerResponse) {
     return;
   }
   if (url.pathname === "/__verify/subscription" && request.method === "POST") {
-    const { mode, email } = JSON.parse((await body(request)).toString()) as {
+    const { mode, email, plan } = JSON.parse((await body(request)).toString()) as {
       mode: string;
       email?: string;
+      plan?: "yearly" | "monthly" | "free-week";
     };
     if (mode === "app-store" || mode === "web") {
       const accountId = accounts.get(email ?? "");
@@ -97,8 +98,15 @@ async function control(request: IncomingMessage, response: ServerResponse) {
         );
         return;
       }
-      const renewsOn = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
-      server.store.subscribe(accountId, renewsOn, storeSubscriptions[mode]);
+      const days = { yearly: 365, monthly: 30, "free-week": 7 }[plan ?? "yearly"];
+      const renewsOn = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+      server.store.subscribe(
+        accountId,
+        renewsOn,
+        storeSubscriptions[mode],
+        plan === "free-week",
+        plan === "monthly" ? "monthly" : "yearly",
+      );
     } else {
       server.store.reset();
       server.store.subscribeEveryone = mode === "on";

@@ -19,6 +19,7 @@ export {
   Sheet,
   SheetHeading,
   SheetOption,
+  SwipeRow,
   SwitchRow,
   Text,
   TextField,

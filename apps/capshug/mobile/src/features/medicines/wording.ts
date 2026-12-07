@@ -54,12 +54,14 @@ export function howMuchLabel(
       | "refill.howMany"
       | "correctStock.howMany"
       | "medicineForm.stockHowMany"
-      | "courseEnd.stopAtMany";
+      | "courseEnd.stopAtMany"
+      | "takeAsNeeded.howMany";
     much:
       | "refill.howMuch"
       | "correctStock.howMuch"
       | "medicineForm.stockHowMuch"
-      | "courseEnd.stopAtMuch";
+      | "courseEnd.stopAtMuch"
+      | "takeAsNeeded.howMuch";
   },
 ) {
   return unit === "count" ? t(keys.many) : t(keys.much, { unit: t(`unit.${unit}`) });

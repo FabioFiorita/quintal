@@ -25,6 +25,8 @@ import { ActionsSheet } from "../medicines/actions-sheet.tsx";
 import { useMedicineActions, type MedicineActions } from "../medicines/actions.ts";
 import { PackPicture } from "../medicines/medicine-pack.tsx";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
+import { takesAsNeeded } from "../take-as-needed/eligible.ts";
+import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
 import { scheduleText, statusText, stockText } from "../medicines/wording.ts";
 import { Section } from "../today/dose-line.tsx";
 import { amountText } from "../today/wording.ts";
@@ -92,6 +94,7 @@ function Summary({ medicine, actions }: { medicine: Medicine; actions: MedicineA
   const { uses24hourClock } = useClock();
   const today = useToday();
   const info = useMedicineInfo(medicine.id);
+  const takeAsNeeded = useOpenTakeAsNeeded();
   const ingredient = medicine.activeIngredient ?? info.data?.activeIngredient ?? null;
   const low = isRunningLow(medicine);
   const status = statusText(t, locale, uses24hourClock, medicine, today);
@@ -115,6 +118,14 @@ function Summary({ medicine, actions }: { medicine: Medicine; actions: MedicineA
           <StockText low={low}>{stockText(t, locale, medicine)}</StockText>
           {status ? <StockText>{status}</StockText> : null}
         </View>
+        {takesAsNeeded(medicine) ? (
+          <Button
+            label={t("today.take")}
+            kind={low ? "secondary" : "primary"}
+            accessibilityLabel={t("today.takeNamed", { name: medicine.name })}
+            onPress={() => takeAsNeeded(medicine)}
+          />
+        ) : null}
         {medicine.status === "archived" ? null : (
           <Button
             label={t("medicines.refill")}

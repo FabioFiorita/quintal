@@ -1,9 +1,9 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { appVersion } from "@tastik/contracts";
+import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { expect, inject, test } from "vitest";
-import { desktopDirectory } from "../scripts/build.ts";
+import { desktopDirectory, packagedAppImage } from "../scripts/build.ts";
 import { noRuntimeDependencies } from "../scripts/contents.ts";
 import {
   decodePrivateKey,
@@ -42,8 +42,14 @@ test("packages the desktop app at Tastik's shared app version", async () => {
   const manifest = JSON.parse(
     await readFile(join(inject("desktopApp"), "package.json"), "utf8"),
   ) as { version: string };
-  expect(manifest.version).toBe(appVersion);
+  expect(manifest.version).toBe(appVersion.version);
   expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
+});
+
+test("names the packaged AppImage after the shared app version", () => {
+  expect(packagedAppImage).toBe(
+    join(desktopDirectory, `dist/packages/Tastik-${appVersion.version}.AppImage`),
+  );
 });
 
 test("packages the Mac app as one DMG and one ZIP, for Apple silicon only", async () => {

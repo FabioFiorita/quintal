@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
-import { appVersion, appleAppIds, phoneSchemes, webCredentialHosts } from "@tastik/contracts";
+import { appleAppIds, phoneSchemes, webCredentialHosts } from "@tastik/contracts";
+import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { expect, test } from "vitest";
 import { fontName, fontNameIds } from "../../../tooling/checks/font-names.ts";
 import {
@@ -10,6 +11,7 @@ import {
 } from "../../../tooling/checks/ios-permission-reasons.ts";
 import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
 import config, { dictationPermissions, revenueCatPaywallFonts } from "./app.config.ts";
+import { appStoreUrl } from "./src/store-listing.ts";
 import { fontFamily } from "./src/ui/font.ts";
 
 function pluginOptions(name: string) {
@@ -24,7 +26,8 @@ test("every phone build is the one store app, so sign-in, purchases and pushes n
   expect(phoneSchemes, "The server trusts the phone's scheme, so sign-in works from it").toEqual([
     config.scheme,
   ]);
-  expect(config.version).toBe(appVersion);
+  expect(config.version).toBe(appVersion.version);
+  expect(config.ios?.appStoreUrl).toBe(appStoreUrl);
 });
 
 test("the phone draws body text and headings in the theme's font, embedded under that family name", () => {
