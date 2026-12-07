@@ -30,6 +30,7 @@ import { headingFont } from "../ui/font.ts";
 import {
   AppRoot,
   ErrorState,
+  KeepFirstScreenUnder,
   LanguageProvider,
   Loading,
   pickLocale,
@@ -40,6 +41,8 @@ import {
 } from "../ui/index.ts";
 
 export const unstable_settings = { initialRouteName: "(tabs)" };
+
+const sheetsOverFirstScreen = ["/account"] as const;
 
 const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
 const integrations = startIntegrations(locale);
@@ -91,127 +94,136 @@ function Navigator() {
         opensAddMedicine,
         openedAddMedicine,
       }) => (
-        <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
-          <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
-            <Stack.Screen
-              name="sign-in"
-              options={{ title: t("signIn.title") }}
-              listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
-            />
-            <Stack.Screen
-              name="forgot-password"
-              options={{ title: t("forgot.title"), headerLargeTitle: false }}
-            />
-            <Stack.Screen
-              name="two-step-code"
-              options={{ title: t("twoStep.title"), headerLargeTitle: false }}
-            />
-          </Stack.Protected>
-          <Stack.Protected guard={confirmsEmail} redirectTo={firstScreen}>
-            <Stack.Screen
-              name="verify-email"
-              options={{ title: t("verifyEmail.title") }}
-              listeners={{
-                focus: () => analytics.screenViewed({ screen: "verify-email", locale }),
-              }}
-            />
-          </Stack.Protected>
-          <Stack.Protected guard={welcomes} redirectTo={firstScreen}>
-            <Stack.Screen
-              name="onboarding"
-              options={{ title: "", headerLargeTitle: false }}
-              listeners={{ focus: () => analytics.screenViewed({ screen: "onboarding", locale }) }}
-            />
-          </Stack.Protected>
-          <Stack.Protected guard={lapsed} redirectTo={firstScreen}>
-            <Stack.Screen
-              name="subscribe"
-              options={newcomer ? { title: "", headerLargeTitle: false } : sheet("")}
-              listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
-            />
-          </Stack.Protected>
-          <Stack.Protected guard={reads} redirectTo={firstScreen}>
-            <Stack.Screen
-              name="(tabs)"
-              options={{ headerShown: false, gestureEnabled: false, title: t("today.title") }}
-              listeners={{
-                focus: () => {
-                  if (!opensAddMedicine) return;
-                  openedAddMedicine();
-                  router.navigate("/medicines/add");
-                },
-              }}
-            />
-            <Stack.Screen
-              name="doses/[doseId]/taken"
-              options={sheet(t("tookIt.title", { context: doseVerb() }))}
-              listeners={{ focus: () => analytics.screenViewed({ screen: "took-it", locale }) }}
-            />
-            <Stack.Screen
-              name="medicines/add"
-              options={{ ...sheet(t("medicineForm.newTitle")), headerShown: false }}
-            />
-            <Stack.Screen
-              name="medicines/[medicineId]/edit"
-              options={sheet(t("medicineForm.editTitle"))}
-              listeners={{
-                focus: () => analytics.screenViewed({ screen: "edit-medicine", locale }),
-              }}
-            />
-            <Stack.Screen
-              name="medicines/[medicineId]/treatment-limit"
-              options={sheet(t("courseEnd.title"))}
-              listeners={{
-                focus: () => analytics.screenViewed({ screen: "treatment-limit", locale }),
-              }}
-            />
-            <Stack.Screen
-              name="medicines/[medicineId]/pause"
-              options={sheet(t("pause.title"))}
-              listeners={{ focus: () => analytics.screenViewed({ screen: "pause-until", locale }) }}
-            />
-            <Stack.Screen
-              name="medicines/[medicineId]/refill"
-              options={sheet(t("refill.title"))}
-              listeners={{ focus: () => analytics.screenViewed({ screen: "refill", locale }) }}
-            />
-            <Stack.Screen
-              name="medicines/[medicineId]/take"
-              options={sheet(t("takeAsNeeded.title", { context: doseVerb() }))}
-              listeners={{
-                focus: () => analytics.screenViewed({ screen: "take-as-needed", locale }),
-              }}
-            />
-            <Stack.Screen
-              name="medicines/[medicineId]/stock"
-              options={sheet(t("correctStock.title"))}
-              listeners={{
-                focus: () => analytics.screenViewed({ screen: "correct-stock", locale }),
-              }}
-            />
-            <Stack.Screen
-              name="history/[date]/doses/[doseId]"
-              options={sheet(t("editDose.title"))}
-              listeners={{ focus: () => analytics.screenViewed({ screen: "edit-dose", locale }) }}
-            />
-            <Stack.Screen
-              name="history/[date]/refills/[refillId]"
-              options={sheet(t("editRefill.title"))}
-              listeners={{ focus: () => analytics.screenViewed({ screen: "edit-refill", locale }) }}
-            />
-          </Stack.Protected>
-          <Stack.Protected guard={ready} redirectTo={firstScreen}>
-            <Stack.Screen
-              name="import"
-              options={{ title: "", headerLargeTitle: false, gestureEnabled: false }}
-              listeners={{ focus: () => analytics.screenViewed({ screen: "import", locale }) }}
-            />
-            <Stack.Screen
-              name="account"
-              options={{ ...sheet(t("account.title")), headerShown: false }}
-            />
-          </Stack.Protected>
-        </Stack>
+        <>
+          <KeepFirstScreenUnder sheets={sheetsOverFirstScreen} firstScreen={firstScreen} />
+          <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
+            <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
+              <Stack.Screen
+                name="sign-in"
+                options={{ title: t("signIn.title") }}
+                listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
+              />
+              <Stack.Screen
+                name="forgot-password"
+                options={{ title: t("forgot.title"), headerLargeTitle: false }}
+              />
+              <Stack.Screen
+                name="two-step-code"
+                options={{ title: t("twoStep.title"), headerLargeTitle: false }}
+              />
+            </Stack.Protected>
+            <Stack.Protected guard={confirmsEmail} redirectTo={firstScreen}>
+              <Stack.Screen
+                name="verify-email"
+                options={{ title: t("verifyEmail.title") }}
+                listeners={{
+                  focus: () => analytics.screenViewed({ screen: "verify-email", locale }),
+                }}
+              />
+            </Stack.Protected>
+            <Stack.Protected guard={welcomes} redirectTo={firstScreen}>
+              <Stack.Screen
+                name="onboarding"
+                options={{ title: "", headerLargeTitle: false }}
+                listeners={{
+                  focus: () => analytics.screenViewed({ screen: "onboarding", locale }),
+                }}
+              />
+            </Stack.Protected>
+            <Stack.Protected guard={lapsed} redirectTo={firstScreen}>
+              <Stack.Screen
+                name="subscribe"
+                options={newcomer ? { title: "", headerLargeTitle: false } : sheet("")}
+                listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
+              />
+            </Stack.Protected>
+            <Stack.Protected guard={reads} redirectTo={firstScreen}>
+              <Stack.Screen
+                name="(tabs)"
+                options={{ headerShown: false, gestureEnabled: false, title: t("today.title") }}
+                listeners={{
+                  focus: () => {
+                    if (!opensAddMedicine) return;
+                    openedAddMedicine();
+                    router.navigate("/medicines/add");
+                  },
+                }}
+              />
+              <Stack.Screen
+                name="doses/[doseId]/taken"
+                options={sheet(t("tookIt.title", { context: doseVerb() }))}
+                listeners={{ focus: () => analytics.screenViewed({ screen: "took-it", locale }) }}
+              />
+              <Stack.Screen
+                name="medicines/add"
+                options={{ ...sheet(t("medicineForm.newTitle")), headerShown: false }}
+              />
+              <Stack.Screen
+                name="medicines/[medicineId]/edit"
+                options={sheet(t("medicineForm.editTitle"))}
+                listeners={{
+                  focus: () => analytics.screenViewed({ screen: "edit-medicine", locale }),
+                }}
+              />
+              <Stack.Screen
+                name="medicines/[medicineId]/treatment-limit"
+                options={sheet(t("courseEnd.title"))}
+                listeners={{
+                  focus: () => analytics.screenViewed({ screen: "treatment-limit", locale }),
+                }}
+              />
+              <Stack.Screen
+                name="medicines/[medicineId]/pause"
+                options={sheet(t("pause.title"))}
+                listeners={{
+                  focus: () => analytics.screenViewed({ screen: "pause-until", locale }),
+                }}
+              />
+              <Stack.Screen
+                name="medicines/[medicineId]/refill"
+                options={sheet(t("refill.title"))}
+                listeners={{ focus: () => analytics.screenViewed({ screen: "refill", locale }) }}
+              />
+              <Stack.Screen
+                name="medicines/[medicineId]/take"
+                options={sheet(t("takeAsNeeded.title", { context: doseVerb() }))}
+                listeners={{
+                  focus: () => analytics.screenViewed({ screen: "take-as-needed", locale }),
+                }}
+              />
+              <Stack.Screen
+                name="medicines/[medicineId]/stock"
+                options={sheet(t("correctStock.title"))}
+                listeners={{
+                  focus: () => analytics.screenViewed({ screen: "correct-stock", locale }),
+                }}
+              />
+              <Stack.Screen
+                name="history/[date]/doses/[doseId]"
+                options={sheet(t("editDose.title"))}
+                listeners={{ focus: () => analytics.screenViewed({ screen: "edit-dose", locale }) }}
+              />
+              <Stack.Screen
+                name="history/[date]/refills/[refillId]"
+                options={sheet(t("editRefill.title"))}
+                listeners={{
+                  focus: () => analytics.screenViewed({ screen: "edit-refill", locale }),
+                }}
+              />
+            </Stack.Protected>
+            <Stack.Protected guard={ready} redirectTo={firstScreen}>
+              <Stack.Screen
+                name="import"
+                options={{ title: "", headerLargeTitle: false, gestureEnabled: false }}
+                listeners={{ focus: () => analytics.screenViewed({ screen: "import", locale }) }}
+              />
+              <Stack.Screen
+                name="account"
+                options={{ ...sheet(t("account.title")), headerShown: false }}
+              />
+            </Stack.Protected>
+          </Stack>
+        </>
       )}
     </EntryGate>
   );

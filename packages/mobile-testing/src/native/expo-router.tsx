@@ -65,6 +65,7 @@ interface RouterHistory {
   canGoBack: boolean;
   pathname: string;
   headerBack?: boolean;
+  focused?: boolean;
   params?: Record<string, string>;
 }
 
@@ -86,6 +87,14 @@ export function forgetRouterNavigations() {
 
 export function setRouterHistory(next: Partial<RouterHistory>) {
   history = { ...history, ...next };
+}
+
+export function useIsFocused() {
+  return history.focused ?? true;
+}
+
+export function useCanGoBack() {
+  return history.canGoBack;
 }
 
 export function usePathname() {
