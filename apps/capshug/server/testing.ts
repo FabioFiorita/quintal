@@ -1,3 +1,4 @@
+import { createLocalServerErrorReporting } from "@quintal/integrations/server/local";
 import { limits } from "@capshug/contracts";
 import { aiUsageStore, createLocalAiModel, type AiContext } from "@quintal/ai/server";
 import { accountStore, type AccountEmail } from "@quintal/auth/server";
@@ -109,6 +110,7 @@ export async function createTestApp(
       monthlyLimit: limits.aiDraftsPerMonth,
       now,
     };
+    const errors = createLocalServerErrorReporting(() => {});
     const dependencies = {
       auth,
       allowAuthAttempt: rateLimits.allowAuthAttempt,
@@ -125,9 +127,17 @@ export async function createTestApp(
       allowChange: rateLimits.allowChange,
       subscriptions: subscriptionStore(db),
       revenueCat: store.revenueCat,
+      reporting: errors.reporting,
     };
     return {
       app,
+      db,
+      errorReports: errors.read,
+      fetchWith: (
+        changes: Partial<typeof dependencies>,
+        input: RequestInfo | URL,
+        init?: RequestInit,
+      ) => app.request(input, init, { ...dependencies, ...changes }),
       store,
       push,
       catalog,
@@ -196,7 +206,15 @@ export async function createTestApp(
         return results.map((row) => ({ ...row, times: JSON.parse(row.times) as unknown }));
       },
       async runJob(at = dependencies.now(), binding: D1Database = db) {
-        await runScheduledJobs({ db: binding, push: push.push, revenueCat: store.revenueCat }, at);
+        await runScheduledJobs(
+          {
+            db: binding,
+            push: push.push,
+            revenueCat: store.revenueCat,
+            reporting: errors.reporting,
+          },
+          at,
+        );
       },
       async jobQueryPlans(at = dependencies.now()) {
         const recording = recordStatements(db);

@@ -824,27 +824,26 @@ export default {
   "onboarding.item.swimsuit": "Swimsuit",
   "import.offerTitle": "Your lists from before the update",
   "import.offerBody":
-    "Tastik found the lists you kept on this phone before the update. Bring them into your account to have them wherever you sign in.",
+    "Tastik found the lists you kept on this device before the update. Bring them into your account to have them wherever you sign in.",
   "import.bringIn": "Bring them in",
   "import.notNow": "Not now",
   "import.bringing": "Bringing your lists in",
   "import.doneTitle": "Your lists are in",
   "import.doneBody": "They're in your account now, on every device where you sign in.",
   "import.failedTitle": "Your lists didn't come in",
-  "import.failedBody":
-    "Nothing changed in your account, and your lists are still on this phone. Check your connection and try again.",
+  "import.failedBody": "Your lists are still on this device. Check your connection and try again.",
   "import.tryAgain": "Try again",
   "import.continue": "Continue",
-  "import.waitingTitle": "Your lists are safe on this phone",
+  "import.waitingTitle": "Your lists are safe on this device",
   "import.waitingBody":
     "Some of them are kept where this version of Tastik can't reach yet. A coming update brings them all in together.",
   "import.receiptTitle": "Your lists are already in",
   "import.receiptBody":
     "This account brought in its lists on {{date}}. Each account does this once, so nothing more was added.",
   "import.adjustedOne":
-    "1 name, note or number was changed slightly to fit, like a blank name that became “Untitled list”.",
+    "1 name, note or number was changed to fit, like a blank name that became “Untitled list”.",
   "import.adjusted":
-    "{{number}} names, notes or numbers were changed slightly to fit, like a blank name that became “Untitled list”.",
+    "{{number}} names, notes or numbers were changed to fit, like a blank name that became “Untitled list”.",
   "import.leftBehindOne": "1 list, item or tag went past Tastik's limits and wasn't brought in.",
   "import.leftBehind":
     "{{number}} lists, items or tags went past Tastik's limits and weren't brought in.",
@@ -857,8 +856,8 @@ export default {
   "import.untitledItem": "Untitled item",
   "import.section": "From before the update",
   "import.row": "Bring in your lists",
-  "import.rowDetail": "Lists you kept on this phone before the update.",
-  "import.rowWaiting": "Your lists are safe on this phone",
+  "import.rowDetail": "Lists you kept on this device before the update.",
+  "import.rowWaiting": "Your lists are safe on this device",
   "import.rowWaitingDetail": "A coming update brings them in.",
   "import.rowImported": "Lists brought in",
 } as const;

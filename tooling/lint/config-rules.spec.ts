@@ -187,7 +187,7 @@ function samplePath(glob: string, directory: string, needsJsx: boolean): string 
     ? `packages/${directory}/src/${packageFolder}`.replace(/\/$/, "")
     : glob.startsWith("apps/")
       ? `apps/${directory}/${appPart(glob)}/src`
-      : `tooling/lint/${directory}`;
+      : directory;
   const name = glob.endsWith("*.pure}.ts") ? "sample.pure" : `sample${spec}`;
   return `${base}/${name}.${extension}`;
 }
@@ -221,9 +221,7 @@ test("every rule in .oxlintrc.json has a planted violation", () => {
 });
 
 function lintFiles(directory: string, files: { path: string; source: string }[], args: string[]) {
-  const created = ["apps", "packages", "tooling/lint"].map((parent) =>
-    join(root, parent, directory),
-  );
+  const created = ["apps", "packages", "."].map((parent) => join(root, parent, directory));
   const packagesExisted = existsSync(join(root, "packages"));
   try {
     for (const { path, source } of files) {
@@ -357,6 +355,7 @@ test("the Hermes rule covers every workspace package the mobile apps bundle", ()
               !entry.endsWith("/testing") &&
               !entry.endsWith("/web") &&
               !entry.startsWith("./web/") &&
+              !entry.startsWith("./server/") &&
               !entry.startsWith("./build/") &&
               !entry.startsWith("./shadcn/"),
           )
