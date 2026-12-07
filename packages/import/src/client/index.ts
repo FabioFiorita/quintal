@@ -7,6 +7,7 @@ export {
 } from "./colors.ts";
 export { importOnDevice, type ImportOnDevice, type ImportStorage } from "./device.ts";
 export {
+  foundOldData,
   importOffer,
   type FoundOldData,
   type ImportAnswer,
@@ -14,5 +15,5 @@ export {
   type ImportReport,
   type ImportScreenState,
 } from "./offer.ts";
-export { canImportNow, oldStores, type OldMoveFlags, type OldStores } from "./stores.ts";
+export { oldStores, type OldMoveFlags, type OldStores } from "./stores.ts";
 export { cutBetweenCharacters } from "./text.ts";

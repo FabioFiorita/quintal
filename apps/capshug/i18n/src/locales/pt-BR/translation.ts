@@ -1031,6 +1031,8 @@ export default {
     "1 registro do seu histórico antigo estava incompleto, repetido ou além dos limites do Capshug, então não veio.",
   "import.leftBehind":
     "{{number}} registros do seu histórico antigo estavam incompletos, repetidos ou além dos limites do Capshug, então não vieram.",
+  "import.olderLater":
+    "Remédios mais antigos, que ainda não foram transferidos, chegam numa próxima atualização.",
   "import.medicines": "Remédios",
   "import.doses": "Doses no histórico",
   "import.refills": "Reposições",

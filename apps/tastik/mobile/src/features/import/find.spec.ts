@@ -17,6 +17,7 @@ import {
 import {
   edgeTastikPhone,
   oldTastikPhones,
+  skippedMoveNothingYet,
   tastik3EmptyStore,
   tastik3StillOnDevice,
 } from "./fixtures.ts";
@@ -198,21 +199,29 @@ describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phone
     expect(cut.map((text) => text?.length)).toEqual([119, 119, 119, 9_999]);
   });
 
-  test("waits when the person skipped 4.0.0's move of their 3.x lists, which are elsewhere", async () => {
+  test("offers the 4.x lists now when the person skipped 4.0.0's move of their 3.x lists, which come later", async () => {
     const found = await findOldTastik(phoneWith(oldTastikPhones.skippedMove), options);
+    expect(found).toMatchObject({ kind: "ready", olderLater: true });
+  });
+
+  test("waits when the person skipped the move and has no 4.x lists yet", async () => {
+    const found = await findOldTastik(phoneWith(skippedMoveNothingYet), options);
     expect(found).toMatchObject({ kind: "waiting", stores: "current-and-older" });
   });
 
-  test("waits when 3.x lists are still on the device and 4.0.0 never moved them, as after 4.1.0 or a restore", async () => {
+  test("offers the 4.x lists now when 3.x lists are still on the device and 4.0.0 never moved them, as after 4.1.0 or a restore", async () => {
     const found = await findOldTastik(phoneWith(tastik3StillOnDevice), options);
-    expect(found).toMatchObject({ kind: "waiting", stores: "current-and-older" });
+    expect(found).toMatchObject({ kind: "ready", olderLater: true });
     const without = { ...tastik3StillOnDevice, files: oldTastikPhones.everyday.files };
-    expect(await findOldTastik(phoneWith(without), options)).toMatchObject({ kind: "ready" });
+    expect(await findOldTastik(phoneWith(without), options)).toMatchObject({
+      kind: "ready",
+      olderLater: false,
+    });
   });
 
   test("goes ahead when the 3.x store 4.0.0 opens on every launch is empty", async () => {
     const found = await findOldTastik(phoneWith(tastik3EmptyStore), options);
-    expect(found).toMatchObject({ kind: "ready" });
+    expect(found).toMatchObject({ kind: "ready", olderLater: false });
   });
 
   test("waits when the old app's flags can't be read, rather than guessing", async () => {
