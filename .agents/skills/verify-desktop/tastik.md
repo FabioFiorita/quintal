@@ -24,6 +24,7 @@ as the browser:
 
 ```sh
 v start --server
+v click button 'Sign in'                   # the signed-out app opens on the welcome
 v click button 'Continue with Google'
 v wait 'Continue in your browser.'
 v opened                                   # the start address the app recorded
@@ -43,6 +44,8 @@ The stand-in page has an Email field (`ana@example.com` unless changed), Continu
 Cancel. Cancel shows the app "Signing in didn't finish. Try again." once its link is
 handed over, and Cancel in the app ends the wait at any time. A `tastik://sign-in` link
 the app didn't start is ignored. Pass `deep-link` only links from this run's browser.
+The test server counts every account as subscribed, so a sign-in lands on Your lists;
+the welcome's Save your list step shows the same two buttons.
 
 The signed Mac build delivers `tastik://` through `open-url` and opens the real browser,
 which only a Mac can check.
