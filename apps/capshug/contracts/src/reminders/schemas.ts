@@ -118,10 +118,12 @@ export const reminderPreferencesSchema = z.object({
 
 export const updateReminderPreferencesSchema = reminderPreferencesSchema.partial();
 
-export const doseCategories = { take: "dose", use: "dose_use" } as const satisfies Record<
-  DoseVerb,
-  string
->;
+export const doseCategories = {
+  take: "dose",
+  use: "dose_use",
+  apply: "dose_apply",
+  inject: "dose_inject",
+} as const satisfies Record<DoseVerb, string>;
 
 export type RegisterDevice = z.input<typeof registerDeviceSchema>;
 export type Device = z.infer<typeof deviceSchema>;

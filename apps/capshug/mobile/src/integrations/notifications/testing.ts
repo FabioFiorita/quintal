@@ -37,7 +37,12 @@ const dueAtNine: PushData = {
 
 const labels = {
   channel: "Reminders",
-  take: { take: "Mark as taken", use: "Mark as used" },
+  take: {
+    take: "Mark as taken",
+    use: "Mark as used",
+    apply: "Mark as applied",
+    inject: "Mark as injected",
+  },
   snooze: { 5: "Snooze 5 min", 15: "Snooze 15 min" },
 };
 
@@ -69,7 +74,7 @@ export function testNotifications(
     await expect(notifications.deviceId()).resolves.toBe(first);
   });
 
-  test("REM-5: a dose reminder offers Mark as taken and both snoozes, and a cream's offers Mark as used", async () => {
+  test("REM-5: a dose reminder offers Mark as taken and both snoozes, a cream's Mark as used and an injection's Mark as injected", async () => {
     const phone = await create("granted");
     await phone.notifications.registerCategories(labels);
     expect(phone.categories("dose")).toEqual([
@@ -79,6 +84,11 @@ export function testNotifications(
     ]);
     expect(phone.categories("dose_use")).toEqual([
       { id: "take", label: "Mark as used" },
+      { id: "snooze-5", label: "Snooze 5 min" },
+      { id: "snooze-15", label: "Snooze 15 min" },
+    ]);
+    expect(phone.categories("dose_inject")).toEqual([
+      { id: "take", label: "Mark as injected" },
       { id: "snooze-5", label: "Snooze 5 min" },
       { id: "snooze-15", label: "Snooze 15 min" },
     ]);

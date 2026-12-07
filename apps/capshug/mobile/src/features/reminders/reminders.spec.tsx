@@ -260,7 +260,7 @@ describe("REM-2 and ACC-5: this phone gets reminders while signed in", () => {
           platform: "ios",
           language: "pt-BR",
           criticalAlertsEnabled: false,
-          reminderVerbs: ["take", "use"],
+          reminderVerbs: ["take", "use", "apply", "inject"],
         }),
       ]);
   });
@@ -383,6 +383,14 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
       { id: "snooze-5", label: "Snooze 5 min" },
       { id: "snooze-15", label: "Snooze 15 min" },
     ]);
+    expect(english.notifications.categories("dose_apply")?.[0]).toEqual({
+      id: "take",
+      label: "Mark as applied",
+    });
+    expect(english.notifications.categories("dose_inject")?.[0]).toEqual({
+      id: "take",
+      label: "Mark as injected",
+    });
     expect(english.notifications.channel()).toBe("Reminders");
   });
 
@@ -400,6 +408,10 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
       { id: "snooze-5", label: "Adiar 5 min" },
       { id: "snooze-15", label: "Adiar 15 min" },
     ]);
+    expect(portuguese.notifications.categories("dose_inject")?.[0]).toEqual({
+      id: "take",
+      label: "Marcar como aplicado",
+    });
     expect(portuguese.notifications.channel()).toBe("Lembretes");
   });
 });

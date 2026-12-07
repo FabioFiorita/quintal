@@ -307,7 +307,7 @@ describe("Capshug's Today screen", () => {
     });
     await expect.element(page.getByText(`${clock(8)} · 10 units`, { exact: true })).toBeVisible();
     await expect.element(page.getByText(clock(8), { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Take Lantus" }).click();
+    await page.getByRole("button", { name: "Inject Lantus" }).click();
     await expect.poll(() => stockOf(client, "Lantus")).toBe(290);
   });
 
@@ -352,6 +352,21 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText("Hidratante used")).toBeVisible();
     expect(page.getByRole("button", { name: /^(Take|Took)\b/ }).elements()).toHaveLength(0);
     expect(page.getByText(/\b(taken|Taken)\b/).elements()).toHaveLength(0);
+  });
+
+  test("an injection reads as injected and a spray as used, each on its own row", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Ozempic", ["10:00"], { form: "injection", unit: "count" });
+        await add(client, "Nasal", ["10:00"], { form: "spray", unit: "spray" });
+        vi.setSystemTime(at(10, 5));
+      },
+    });
+    await page.getByRole("button", { name: "Inject Ozempic" }).click();
+    await expect.element(page.getByText("Ozempic injected")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Use Nasal" })).toBeVisible();
+    expect(page.getByRole("button", { name: /^(Take|Took)\b/ }).elements()).toHaveLength(0);
   });
 
   test("TOD-6: taking more than 30 minutes early asks first, and Cancel leaves it pending", async () => {
@@ -1120,6 +1135,21 @@ describe("Capshug's Today screen", () => {
       )
       .toBeVisible();
     await expect.element(page.getByText("Hidratante usado")).toBeVisible();
+    expect(page.getByText(/tom(ar|ei|ado)/i).elements()).toHaveLength(0);
+  });
+
+  test("in Portuguese, a patch reads as aplicado, not tomado", async () => {
+    await show(<TodayRoute />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Adesivo", ["10:00"], { form: "patch", unit: "count" });
+        vi.setSystemTime(at(10, 5));
+      },
+    });
+    await expect.element(page.getByRole("heading", { name: "Na hora de aplicar" })).toBeVisible();
+    await page.getByRole("button", { name: "Aplicar Adesivo" }).click();
+    await expect.element(page.getByText("Adesivo aplicado")).toBeVisible();
     expect(page.getByText(/tom(ar|ei|ado)/i).elements()).toHaveLength(0);
   });
 

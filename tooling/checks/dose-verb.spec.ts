@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import { callsWithoutVerb, doseVerbProblems, keysWithVerb } from "./dose-verb.ts";
+import { callsWithoutVerb, doseVerbProblems, keysWithVerb, missingVerbs } from "./dose-verb.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const keys = keysWithVerb({
@@ -71,6 +71,19 @@ const e = t(\`unit.\${unit}\`);`,
     "apps/capshug/mobile/src/features/today/screen.tsx:2 today.take",
     "apps/capshug/mobile/src/features/today/screen.tsx:3 status.open, status.done",
   ]);
+});
+
+test("a sentence with a _use variant has every other verb too, so no form falls back to take", () => {
+  expect(
+    missingVerbs({
+      "today.take": "Take",
+      "today.take_use": "Use",
+      "today.take_inject": "Inject",
+      "today.takeNow": "Take now",
+      "today.takeNow_use": "Use now",
+      "signIn.error.email_taken": "Taken",
+    }),
+  ).toEqual(["today.takeNow_inject"]);
 });
 
 test("every product's sentences with a _use variant pass the verb", async () => {

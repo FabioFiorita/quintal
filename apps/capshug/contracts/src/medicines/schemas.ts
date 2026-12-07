@@ -22,14 +22,23 @@ export const doseUnits = ["count", "ml", "puff", "drop", "spray", "g", "iu"] as 
 export type MedicineForm = (typeof medicineForms)[number];
 export type DoseUnit = (typeof doseUnits)[number];
 
-export const doseVerbs = ["take", "use"] as const;
+export const doseVerbs = ["take", "use", "apply", "inject"] as const;
 export type DoseVerb = (typeof doseVerbs)[number];
 
-const formsPeopleUse: readonly MedicineForm[] = ["cream"];
+const verbForForm: Readonly<Partial<Record<MedicineForm, DoseVerb>>> = {
+  cream: "use",
+  spray: "use",
+  drops: "use",
+  inhaler: "use",
+  suppository: "use",
+  patch: "apply",
+  injection: "inject",
+};
 
 export function doseVerb(...forms: readonly MedicineForm[]): DoseVerb {
-  const used = forms.length > 0 && forms.every((form) => formsPeopleUse.includes(form));
-  return used ? "use" : "take";
+  const verbs = new Set(forms.map((form) => verbForForm[form] ?? "take"));
+  const [only] = verbs;
+  return verbs.size === 1 && only !== undefined ? only : "take";
 }
 
 export const unitsForForm = {

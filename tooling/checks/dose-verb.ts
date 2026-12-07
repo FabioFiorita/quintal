@@ -5,13 +5,28 @@ import { productWording } from "./action-labels.ts";
 import { trackedFiles } from "./privacy-guards.ts";
 
 export const doseVerbMessage =
-  'A sentence with a _use variant says what someone does with a medicine, and the owner decided a cream is used, not taken. The verb comes from one rule, doseVerb in the product\'s contracts, so each call to such a key passes it: t(key, { context: doseVerb(medicine.form) }), or doseVerb() with no forms, which is "take", where no medicine is known yet. A hard-coded verb is refused, since only doseVerb knows which forms are used. A key built from a template needs the verb when every key it can name has a _use variant.';
+  'A sentence with a _use variant says what someone does with a medicine, and the owner decided that creams, sprays, drops, inhalers and suppositories are used, patches are applied and injections are injected, not taken. The verb comes from one rule, doseVerb in the product\'s contracts, so each call to such a key passes it: t(key, { context: doseVerb(medicine.form) }), or doseVerb() with no forms, which is "take", where no medicine is known yet. A hard-coded verb is refused, since only doseVerb knows which verb each form takes. A key built from a template needs the verb when every key it can name has a _use variant. Every sentence with a _use variant has one for each verb, in every language, or that form would fall back to take.';
 
 type Wording = Readonly<Record<string, string>>;
 
 export function keysWithVerb(english: Wording) {
   return new Set(
     Object.keys(english).flatMap((key) => (key.endsWith("_use") ? [key.slice(0, -4)] : [])),
+  );
+}
+
+export function missingVerbs(wording: Wording) {
+  const bases = keysWithVerb(wording);
+  const verbs = new Set(
+    Object.keys(wording).flatMap((key) => {
+      const cut = key.lastIndexOf("_");
+      return cut > 0 && bases.has(key.slice(0, cut)) ? [key.slice(cut + 1)] : [];
+    }),
+  );
+  return [...bases].flatMap((base) =>
+    [...verbs].flatMap((verb) =>
+      Object.hasOwn(wording, `${base}_${verb}`) ? [] : [`${base}_${verb}`],
+    ),
   );
 }
 
@@ -95,11 +110,17 @@ export async function doseVerbProblems(root: string) {
     const keys = keysWithVerb(english);
     if (keys.size === 0) return [];
     const allKeys = new Set(Object.keys(english));
-    return files
-      .filter((path) => path.startsWith(`apps/${product}/`) && !path.includes("/i18n/"))
-      .flatMap((path) =>
-        callsWithoutVerb(path, readFileSync(join(root, path), "utf8"), keys, allKeys),
-      );
+    const missing = Object.entries(wording).flatMap(([locale, words]) =>
+      missingVerbs(words).map((key) => `apps/${product}/i18n ${locale} has no ${key}`),
+    );
+    return [
+      ...missing,
+      ...files
+        .filter((path) => path.startsWith(`apps/${product}/`) && !path.includes("/i18n/"))
+        .flatMap((path) =>
+          callsWithoutVerb(path, readFileSync(join(root, path), "utf8"), keys, allKeys),
+        ),
+    ];
   });
 }
 

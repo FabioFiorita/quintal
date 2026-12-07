@@ -181,10 +181,15 @@ describe("expo notifications", () => {
   test("the reminder's buttons act from the lock screen without opening the app", async () => {
     await createExpoNotifications({ storage: memoryStorage(), newId }).registerCategories({
       channel: "Reminders",
-      take: { take: "Mark as taken", use: "Mark as used" },
+      take: {
+        take: "Mark as taken",
+        use: "Mark as used",
+        apply: "Mark as applied",
+        inject: "Mark as injected",
+      },
       snooze: { 5: "Snooze 5 min", 15: "Snooze 15 min" },
     });
-    for (const category of ["dose", "dose_use"]) {
+    for (const category of ["dose", "dose_use", "dose_apply", "dose_inject"]) {
       expect(phone.categories.get(category)).toEqual(
         ["take", "snooze-5", "snooze-15"].map((identifier) =>
           expect.objectContaining({ identifier, options: { opensAppToForeground: false } }),
@@ -198,7 +203,12 @@ describe("expo notifications", () => {
     phone.os = "android";
     await createExpoNotifications({ storage: memoryStorage(), newId }).registerCategories({
       channel: "Lembretes",
-      take: { take: "Marcar como tomado", use: "Marcar como usado" },
+      take: {
+        take: "Marcar como tomado",
+        use: "Marcar como usado",
+        apply: "Marcar como aplicado",
+        inject: "Marcar como aplicado",
+      },
       snooze: { 5: "Adiar 5 min", 15: "Adiar 15 min" },
     });
     expect(phone.channels.get("default")).toEqual({ name: "Lembretes", importance: 4 });

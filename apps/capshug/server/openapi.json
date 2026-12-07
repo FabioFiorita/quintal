@@ -19015,7 +19015,7 @@
                         "type": "array",
                         "items": {
                           "type": "string",
-                          "enum": ["take", "use"]
+                          "enum": ["take", "use", "apply", "inject"]
                         },
                         "default": ["take"],
                         "description": "The verbs whose reminder buttons the device has; take when it registered none or the server is older than this field."
@@ -19146,7 +19146,7 @@
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "enum": ["take", "use"]
+                      "enum": ["take", "use", "apply", "inject"]
                     },
                     "description": "The verbs whose reminder buttons this app registered, each a category in doseCategories. An app that sends none only knows the take buttons, so every reminder it gets uses the dose category."
                   }
@@ -19183,7 +19183,7 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": ["take", "use"]
+                        "enum": ["take", "use", "apply", "inject"]
                       },
                       "default": ["take"],
                       "description": "The verbs whose reminder buttons the device has; take when it registered none or the server is older than this field."
