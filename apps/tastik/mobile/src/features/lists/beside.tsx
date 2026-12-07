@@ -44,7 +44,7 @@ function SidebarList({ list, open }: { list: List; open: boolean }) {
       onPress={() => {
         if (!open) router.replace(`/lists/${list.id}`);
       }}
-      className={`flex-row items-center gap-3 rounded-xl px-2 py-1.5 ${open ? "bg-selected" : "active:bg-muted"}`}
+      className={`flex-row items-center gap-3 rounded-xl px-2 py-1.5 ${open ? "bg-selected/15 dark:bg-selected/25" : "active:bg-muted"}`}
     >
       <ListMark icon={list.icon} color={list.color} size="small" />
       <View className="flex-1">
