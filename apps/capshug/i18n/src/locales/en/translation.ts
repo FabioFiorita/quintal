@@ -750,8 +750,7 @@ export default {
   "subscription.forGood": "Your subscription has no end date.",
   "subscription.yearly": "Yearly plan",
   "subscription.monthly": "Monthly plan",
-  "subscription.trialEnds":
-    "Your free week ends on {{date}}. To avoid paying, cancel at least a day before.",
+  "subscription.trialEnds": "Your free week ends on {{date}}, and your plan starts then.",
   "subscription.none": "You don't have a subscription.",
   "deleteAccount.keepsRenewing": "Your subscription keeps renewing until you cancel it.",
   "deleteAccount.cancelsWeb": "Deleting also cancels your subscription.",
