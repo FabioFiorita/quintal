@@ -73,11 +73,15 @@ test("every deployed web-credential host sends the app association to the Worker
   expect(deployed).toEqual(deployed.map((entry) => ({ ...entry, answers: true })));
 });
 
-test("every environment names the Apple team, web client and app, so Apple sign-in turns on once its key is set", () => {
+test("every environment names the public Apple and Google sign-in IDs, so social sign-in turns on once secrets are set", () => {
   const apple = {
     APPLE_TEAM_ID: "9QH8M89WF9",
     APPLE_CLIENT_ID: "com.fabiofiorita.meuMedicamento",
     APPLE_APP_BUNDLE_ID: "com.fabiofiorita.meuMedicamento",
+    APPLE_KEY_ID: "5JF94Y8MTS",
+    GOOGLE_CLIENT_ID: "986081474354-qpq12hgg0j4vo4lrg6nb60ogvuqscutm.apps.googleusercontent.com",
+    GOOGLE_IOS_CLIENT_ID:
+      "986081474354-pvfqh1fqjr8f8v67erqbcnaa7g467aev.apps.googleusercontent.com",
   };
   const environments = workerEnvironments(new URL("../wrangler.jsonc", import.meta.url).href);
   expect(environments.length).toBeGreaterThan(0);
