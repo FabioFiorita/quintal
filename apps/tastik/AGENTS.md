@@ -16,7 +16,7 @@ On the web, sign-in, sign-up, forgot password, reset password and Check your ema
 - **First release.**
   - The web app at `/app`, which browsers can install. Windows and Linux users get Tastik this way.
   - The iPhone and iPad app.
-  - The Mac app (Electron).
+  - The Mac app (Electron), signed and notarized, in a DMG and a ZIP on GitHub Releases. Build it on a Mac with the Developer ID Application certificate in the keychain: `secret appstore -- pnpm --filter @tastik/desktop package:production --notarize`.
   - The server under `/api`.
   - Android doesn't ship, but the Android emulator is the everyday check for the phone app during work.
 - **UI style.** shadcn/ui on the ui-sdk base, from preset `b1G4EpcTQ` taken as it comes, with Lucide icons, except the corners: `web/src/theme.css` sets `--radius` to shadcn's 0.625rem and maps the preset's capsule radius (`rounded-4xl` on buttons, fields and toggles) to `--radius` and `rounded-2xl` and `rounded-3xl` to the card radius, so controls are crisp instead of pill-shaped. Dialogs take `rounded-xl` and icon buttons `rounded-md`. Calm and unhurried, never productivity-styled.

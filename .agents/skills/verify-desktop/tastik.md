@@ -40,4 +40,5 @@ with `pnpm --filter @tastik/desktop package:production` instead; `inspect` then 
 status 0.
 
 `pnpm --filter @tastik/desktop package -- --mac` builds unsigned macOS zips for Apple
-silicon and Intel on Linux. Signing and Gatekeeper need a Mac.
+silicon and Intel on Linux, and DMGs as well on a Mac. Signing, notarization and
+Gatekeeper need a Mac.
