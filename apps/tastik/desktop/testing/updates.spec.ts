@@ -65,7 +65,10 @@ afterEach(() => new Promise((resolve) => server.close(resolve)));
 function genericFeedUpdater(running: string) {
   const events = new EventEmitter();
   const calls = { feeds: [] as string[], downloads: 0, installs: 0 };
-  let download = (): Promise<unknown> => Promise.resolve([]);
+  let download = (): Promise<unknown> => {
+    events.emit("update-downloaded");
+    return Promise.resolve([]);
+  };
   const updater: Updater = {
     setFeedURL: ({ url }) => {
       calls.feeds.push(url);
@@ -93,6 +96,12 @@ function genericFeedUpdater(running: string) {
     calls,
     failDownload: () => {
       download = () => Promise.reject(new Error("The connection dropped."));
+    },
+    refuseInstall: () => {
+      download = () => {
+        events.emit("update-downloaded");
+        return Promise.reject(new Error("The app is on a read-only volume."));
+      };
     },
   };
 }
@@ -215,13 +224,43 @@ test("ends a failed download in failed without installing, and a new check offer
   expect(states.at(-1)).toEqual({ status: "available", version: "5.0.1" });
 });
 
-test("ends in failed when the installer refuses the update while restarting", async () => {
+test("says the update didn't install when the installer refuses it while restarting", async () => {
   pages = [[release(releaseTag("5.0.1"))]];
   const { updates, events } = open("5.0.0");
   await updates.check();
   await updates.install();
   events.emit("error", new Error("Code signature did not match."));
+  expect(updates.read()).toEqual({ status: "failed", step: "install" });
+});
+
+test("says the update didn't install when the installer refuses a downloaded update, and Try again installs it without checking", async () => {
+  pages = [[release(releaseTag("5.0.1"))]];
+  const { updates, states, calls, refuseInstall } = open("5.0.0");
+  await updates.check();
+  refuseInstall();
+  await updates.install();
+  expect(states.slice(2)).toEqual([
+    { status: "downloading", version: "5.0.1" },
+    { status: "failed", step: "install" },
+  ]);
+  expect(calls.installs).toBe(0);
+  const listed = listRequests;
+  await updates.install();
+  expect(calls.downloads).toBe(2);
+  expect(calls.feeds).toHaveLength(1);
+  expect(listRequests).toBe(listed);
+  expect(states.at(-2)).toEqual({ status: "downloading", version: "5.0.1" });
+});
+
+test("only installs again after an install failure, not after a failed download", async () => {
+  pages = [[release(releaseTag("5.0.1"))]];
+  const { updates, calls, failDownload } = open("5.0.0");
+  await updates.check();
+  failDownload();
+  await updates.install();
   expect(updates.read()).toEqual({ status: "failed", step: "download" });
+  await updates.install();
+  expect(calls.downloads).toBe(1);
 });
 
 test("ignores a check while an update is downloading", async () => {

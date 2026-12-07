@@ -15,14 +15,15 @@ export function AppUpdateSettings() {
   );
 }
 
+const failures = {
+  check: "appUpdate.checkFailed",
+  download: "appUpdate.downloadFailed",
+  install: "appUpdate.installFailed",
+} as const;
+
 function AppUpdateRow({ updates }: { updates: AppUpdateStore }) {
   const { t } = useLanguage();
   const state = useSyncExternalStore(updates.subscribe, updates.state);
-  const retry = (
-    <Button variant="outline" type="button" onClick={() => void updates.check()}>
-      {t("app.retry")}
-    </Button>
-  );
   let description: string;
   let action: ReactNode;
   switch (state.status) {
@@ -51,10 +52,16 @@ function AppUpdateRow({ updates }: { updates: AppUpdateStore }) {
       description = t("appUpdate.restarting");
       break;
     case "failed":
-      description = t(
-        state.step === "check" ? "appUpdate.checkFailed" : "appUpdate.downloadFailed",
+      description = t(failures[state.step]);
+      action = (
+        <Button
+          variant="outline"
+          type="button"
+          onClick={() => void (state.step === "install" ? updates.install() : updates.check())}
+        >
+          {t("app.retry")}
+        </Button>
       );
-      action = retry;
       break;
   }
   const busy = ["idle", "checking", "downloading", "restarting"].includes(state.status);

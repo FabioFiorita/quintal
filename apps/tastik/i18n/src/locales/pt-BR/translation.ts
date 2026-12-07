@@ -709,6 +709,8 @@ export default {
   "appUpdate.restarting": "Reiniciando para concluir a atualização…",
   "appUpdate.checkFailed": "O Tastik não conseguiu procurar atualizações.",
   "appUpdate.downloadFailed": "A atualização não foi baixada.",
+  "appUpdate.installFailed":
+    "O Tastik não conseguiu instalar a atualização. Mova-o para a pasta Aplicativos, abra de novo e tente outra vez.",
   "lists.nameIt": "Nomear uma lista",
   "lists.describeIt": "Descrever uma lista",
   "lists.description": "Descrição",

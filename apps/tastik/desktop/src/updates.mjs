@@ -65,7 +65,7 @@ export async function newestRelease({ releases, channel, fetch }) {
   return newest;
 }
 
-/** @typedef {{ setFeedURL(options: { provider: "generic", url: string }): void, checkForUpdates(): Promise<{ isUpdateAvailable: boolean, updateInfo: { version: string } } | null>, downloadUpdate(): Promise<unknown>, quitAndInstall(): void, on(event: "error", listener: (error: Error) => void): unknown }} Updater */
+/** @typedef {{ setFeedURL(options: { provider: "generic", url: string }): void, checkForUpdates(): Promise<{ isUpdateAvailable: boolean, updateInfo: { version: string } } | null>, downloadUpdate(): Promise<unknown>, quitAndInstall(): void, on(event: "error" | "update-downloaded", listener: (error: Error) => void): unknown }} Updater */
 
 /** @typedef {import("@tastik/contracts/desktop").AppUpdateState} AppUpdateState */
 
@@ -86,12 +86,19 @@ export function appUpdates({ feed, running, fetch, receive }) {
   };
   const status = () => state.status;
   const busy = () => ["checking", "downloading", "restarting"].includes(status());
+  /** @type {string | undefined} */
+  let offered;
+  let downloaded = false;
+  const failInstalling = () => {
+    publish({ status: "failed", step: downloaded ? "install" : "download" });
+  };
 
+  feed?.updater.on("update-downloaded", () => {
+    if (status() === "downloading") downloaded = true;
+  });
   feed?.updater.on("error", (error) => {
     console.error(error);
-    if (status() === "downloading" || status() === "restarting") {
-      publish({ status: "failed", step: "download" });
-    }
+    if (status() === "downloading" || status() === "restarting") failInstalling();
   });
 
   return {
@@ -111,7 +118,8 @@ export function appUpdates({ feed, running, fetch, receive }) {
         const result = await updater.checkForUpdates();
         if (result === null) publish({ status: "unavailable" });
         else if (result.isUpdateAvailable) {
-          publish({ status: "available", version: result.updateInfo.version });
+          offered = result.updateInfo.version;
+          publish({ status: "available", version: offered });
         } else publish({ status: "current" });
       } catch (error) {
         console.error(error);
@@ -120,15 +128,18 @@ export function appUpdates({ feed, running, fetch, receive }) {
     },
 
     async install() {
-      if (feed === undefined || state.status !== "available") return;
+      const again = state.status === "failed" && state.step === "install";
+      if (feed === undefined || offered === undefined) return;
+      if (state.status !== "available" && !again) return;
       const { updater } = feed;
-      const { version } = state;
+      const version = offered;
+      downloaded = false;
       publish({ status: "downloading", version });
       try {
         await updater.downloadUpdate();
       } catch (error) {
         console.error(error);
-        if (status() === "downloading") publish({ status: "failed", step: "download" });
+        if (status() === "downloading") failInstalling();
         return;
       }
       if (status() !== "downloading") return;

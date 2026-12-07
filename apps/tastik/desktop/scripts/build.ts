@@ -40,10 +40,15 @@ async function bundleMain(directory: string) {
   });
 }
 
+export interface ReleaseFeed {
+  readonly list: string;
+  readonly platforms: readonly NodeJS.Platform[];
+}
+
 export async function buildDesktop(
   directory: string,
   server: DesktopServer,
-  { releases = null }: { releases?: string | null } = {},
+  { releases = null }: { releases?: ReleaseFeed | null } = {},
 ) {
   const origin = server === "local" ? null : servers[server];
   await rm(directory, { recursive: true, force: true });

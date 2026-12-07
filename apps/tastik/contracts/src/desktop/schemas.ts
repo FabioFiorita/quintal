@@ -10,7 +10,7 @@ export const appUpdateStateSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("available"), version }),
   z.object({ status: z.literal("downloading"), version }),
   z.object({ status: z.literal("restarting"), version }),
-  z.object({ status: z.literal("failed"), step: z.enum(["check", "download"]) }),
+  z.object({ status: z.literal("failed"), step: z.enum(["check", "download", "install"]) }),
 ]);
 
 export type AppUpdateState = z.infer<typeof appUpdateStateSchema>;

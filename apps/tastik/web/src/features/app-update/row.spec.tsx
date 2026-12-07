@@ -76,6 +76,20 @@ describe.each([1280, 360])("the app update row at %i pixels", (width) => {
     expect(updates.calls.checks).toBe(2);
   });
 
+  test("tells people to move Tastik to Applications when the update won't install, and installs again", async () => {
+    const updates = desktopUpdates({ status: "failed", step: "install" });
+    open("/account", { desktop: true, appUpdates: updates.bridge });
+    await expect
+      .element(row())
+      .toHaveTextContent(
+        "Tastik couldn't install the update. Move it to your Applications folder, open it again, then try again.",
+      );
+    await page.getByRole("button", { name: "Try again" }).click();
+    expect(updates.calls.installs).toBe(1);
+    expect(updates.calls.checks).toBe(0);
+    expect(document.documentElement.scrollWidth).toBe(width);
+  });
+
   test("says updates are unavailable in a build without them, and doesn't check", async () => {
     const updates = desktopUpdates({ status: "unavailable" });
     open("/account", { desktop: true, appUpdates: updates.bridge });
@@ -101,5 +115,11 @@ describe.each([1280, 360])("the app update row at %i pixels", (width) => {
     updates.send({ status: "failed", step: "download" });
     await expect.element(row()).toHaveTextContent("A atualização não foi baixada.");
     await expect.element(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
+    updates.send({ status: "failed", step: "install" });
+    await expect
+      .element(row())
+      .toHaveTextContent(
+        "O Tastik não conseguiu instalar a atualização. Mova-o para a pasta Aplicativos, abra de novo e tente outra vez.",
+      );
   });
 });

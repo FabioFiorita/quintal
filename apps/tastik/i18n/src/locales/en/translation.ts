@@ -694,6 +694,8 @@ export default {
   "appUpdate.restarting": "Restarting to finish the update…",
   "appUpdate.checkFailed": "Tastik couldn't check for updates.",
   "appUpdate.downloadFailed": "The update didn't download.",
+  "appUpdate.installFailed":
+    "Tastik couldn't install the update. Move it to your Applications folder, open it again, then try again.",
   "lists.nameIt": "Name a list",
   "lists.describeIt": "Describe a list",
   "lists.description": "Description",

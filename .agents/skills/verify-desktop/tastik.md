@@ -45,10 +45,11 @@ there is no Intel build. Signing, notarization and Gatekeeper need a Mac.
 
 ## Updates
 
-Account shows the running version and its update. Only production packages check
-GitHub; a development run and `pnpm --filter @tastik/desktop package` say updates
-aren't available. To check updating, serve a stand-in for the GitHub release list
-(`tag_name`, `draft`, `prerelease`, and `assets` with `name` and
+Account shows the running version and its update. Only production Mac packages check
+GitHub; Linux, a development run and `pnpm --filter @tastik/desktop package` say
+updates aren't available. `--releases` turns updates on for Linux too, and production
+and notarized packages refuse it. To check updating, serve a stand-in for the GitHub
+release list (`tag_name`, `draft`, `prerelease`, and `assets` with `name` and
 `browser_download_url`) and each release's files, then package against it:
 
 ```sh

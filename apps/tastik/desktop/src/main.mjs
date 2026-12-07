@@ -55,10 +55,11 @@ async function serve(request) {
 function releaseFeed() {
   const channel = channelFile(process.platform, process.arch);
   if (releases === null || channel === undefined) return undefined;
+  if (!releases.platforms.includes(process.platform)) return undefined;
   const updater = electronUpdater.autoUpdater;
   if (!updater.isUpdaterActive()) return undefined;
   updater.autoDownload = false;
-  return { updater, releases, channel };
+  return { updater, releases: releases.list, channel };
 }
 
 const primary = app.requestSingleInstanceLock();
