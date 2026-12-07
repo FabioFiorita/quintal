@@ -31,6 +31,7 @@ import {
   inviteSchema,
   listPreferencesSchema,
   newAccountPreferences,
+  listSettingsFor,
   newListDefaults,
   newListPreferences,
   receivedInvitationsSchema,
@@ -481,7 +482,10 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   }
 
   function createList(me: Person, input: CreateList): List {
-    const { id, name, kind, showTotal, ...settings } = parse(createListSchema, input);
+    const { id, name, kind, icon, color, hideCheckboxes, showTotal } = parse(
+      createListSchema,
+      input,
+    );
     if (ownedCount(me) >= listsPerAccount) fail(409, "list_limit_reached");
     if (world.lists.some((list) => list.id === id)) fail(409, "id_taken");
     const createdAt = now();
@@ -489,9 +493,10 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       id,
       name,
       kind,
-      ...newListDefaults,
-      ...settings,
-      showTotal: showTotal ?? kind === "calculator",
+      icon: icon ?? newListDefaults.icon,
+      color: color ?? newListDefaults.color,
+      hideCheckboxes: hideCheckboxes ?? newListDefaults.hideCheckboxes,
+      showTotal: showTotal ?? listSettingsFor(kind).showsTotalWhenNew,
       createdAt,
       updatedAt: createdAt,
       owner: me.id,
