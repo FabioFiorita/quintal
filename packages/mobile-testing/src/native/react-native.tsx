@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode, Ref } from "react";
+import { useSyncExternalStore, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { useAfterHiding } from "../ui/hooks/use-after-hiding.ts";
 
 type AccessibilityRole =
@@ -247,6 +247,20 @@ export function FlatList<Item>({
       {ListFooterComponent}
     </div>
   );
+}
+
+function followWindowSize(changed: () => void) {
+  window.addEventListener("resize", changed);
+  return () => window.removeEventListener("resize", changed);
+}
+
+function windowSize() {
+  return `${window.innerWidth}x${window.innerHeight}`;
+}
+
+export function useWindowDimensions() {
+  const [width, height] = useSyncExternalStore(followWindowSize, windowSize).split("x").map(Number);
+  return { width: width ?? 0, height: height ?? 0, scale: 1, fontScale: 1 };
 }
 
 type PlatformName = "ios" | "android";
