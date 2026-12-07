@@ -214,7 +214,13 @@ export function AddItem({
           onPress={submit}
         />
       </View>
-      {note === undefined ? null : <Text variant="error">{note}</Text>}
+      {note !== undefined ? (
+        <Text variant="error">{note}</Text>
+      ) : smartAdd.data?.cut ? (
+        <Text variant="quiet">
+          {t("smartAdd.cut", { number: numbers(locale)(limits.smartAddItems) })}
+        </Text>
+      ) : null}
     </View>
   );
 }

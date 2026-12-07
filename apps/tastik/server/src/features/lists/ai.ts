@@ -26,7 +26,7 @@ export function smartAddRequest(
   return {
     schema: smartAddAnswerSchema,
     instructions: `You turn a note the person entered in Smart Add into items for one list in Tastik, a calm list app without dates. The note may be a quick brain-dump, a pasted paragraph or a message someone sent.
-Split the note into one item per thing, in the note's order, and never add things the note doesn't mention. A long note about one thing is one item, not one item per sentence.
+Split the note into one item per thing, in the note's order, and never add things the note doesn't mention. A long note about one thing is one item, not one item per sentence. Make at most ${limits.smartAddItems} items. When the note holds more things than that, put closely related small things into one item and list the others in its notes, so nothing the note mentions is left out.
 Each name is a short title someone can scan on a list, a few words and rarely more than 60 characters, written the way the person would, in the note's language, starting with a capital letter.
 When the note says more about a thing than its name holds, such as a description, instructions, a reason, an address or contact details, put those details in notes in the note's own words and language, and keep the name short. Leave notes null when the name says it all, and never repeat the name in notes.
 Put a web link the note gives for an item in url, not in the name or notes. Leave url null when there is none.

@@ -508,6 +508,7 @@ export default {
   "smartAdd.placeholder": "Descreva os itens…",
   "smartAdd.tooLong":
     "A adição inteligente aceita até {{number}} caracteres por vez. Encurte o texto ou adicione em partes.",
+  "smartAdd.cut": "Só os primeiros {{number}} itens foram adicionados.",
   "list.addShortcut": "Adicionar (Enter)",
   "account.devices": "Aparelhos conectados",
   "account.everything": "Sua conta e suas listas",

@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { limits } from "@tastik/contracts";
 import { smartAddRequest } from "./ai.ts";
 
 const house = { name: "House", kind: "simple" } as const;
@@ -29,4 +30,10 @@ test("Smart Add shows the model the list's tags and asks for a short name with t
 
 test("Smart Add says when the list has no tags", () => {
   expect(smartAddRequest(house, [], "milk").prompt).toContain("Tags: none");
+});
+
+test("Smart Add tells the model how many items it may make, and to group small things rather than leave any out", () => {
+  const request = smartAddRequest(house, [], "a very long note");
+  expect(request.instructions).toContain(`at most ${limits.smartAddItems} items`);
+  expect(request.instructions).toMatch(/nothing the note mentions is left out/);
 });
