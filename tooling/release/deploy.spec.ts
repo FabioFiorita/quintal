@@ -35,27 +35,38 @@ const production = serverOptions(["--app", "tastik", "--env", "production"]);
 const site = siteOptions(["--app", "tastik"]);
 
 interface Fake {
-  /** Commits /api/health answers, one per request; the last one repeats. */
+  /** Commits /api/health answers after the deploy, one per request; the last one repeats. */
   health?: string[];
+  /** The status /api/health answers before the deploy, from the version that was live. */
+  healthBefore?: number;
   live?: string | undefined;
   failing?: string;
+  /** `wrangler deploy` activates the new version, then fails attaching routes or triggers. */
+  deployFailsAfterActivating?: boolean;
   siteStatus?: number;
 }
 
 function fakeTools(fake: Fake) {
-  const { health = [commit], failing, siteStatus = 200 } = fake;
+  const { health = [commit], healthBefore = 200, failing, siteStatus = 200 } = fake;
   // An explicit `live: undefined` is a Worker that never deployed.
   const live = "live" in fake ? fake.live : "version-before";
   const commands: string[] = [];
   const summary: string[] = [];
+  const outputs: Record<string, string> = {};
   let waited = 0;
   let healthAnswers = 0;
+  let deployed = false;
   let current = live;
   const ok = (stdout = ""): Result => ({ status: 0, stdout, stderr: "" });
   const tools: Tools = {
     run: (_command, args) => {
       const line = args.slice(2).join(" ");
       commands.push(line);
+      if (line.startsWith("deploy ") && fake.deployFailsAfterActivating) {
+        deployed = true;
+        current = "version-new";
+        return { status: 1, stdout: "", stderr: "failed attaching the custom domain" };
+      }
       if (failing !== undefined && line.startsWith(failing))
         return { status: 1, stdout: "", stderr: "failed" };
       if (line.startsWith("deployments status")) {
@@ -65,12 +76,16 @@ function fakeTools(fake: Fake) {
       }
       if (line.startsWith("d1 time-travel info")) return ok(JSON.stringify({ bookmark: "bm-1" }));
       if (line.startsWith("rollback")) current = args[3];
-      if (line.startsWith("deploy ") && !line.includes("--dry-run")) current = "version-new";
+      if (line.startsWith("deploy ") && !line.includes("--dry-run")) {
+        deployed = true;
+        current = "version-new";
+      }
       return ok();
     },
     fetch: async (url) => {
       const { pathname } = new URL(url);
       if (pathname === "/api/health") {
+        if (!deployed) return { status: healthBefore, text: async () => "" };
         const answer = health[Math.min(healthAnswers++, health.length - 1)];
         const body = JSON.stringify({ status: "ok", version: "5.0.1", commit: answer });
         return { status: 200, text: async () => body };
@@ -84,10 +99,14 @@ function fakeTools(fake: Fake) {
     },
     log: () => {},
     summary: (markdown) => summary.push(markdown),
+    output: (name, value) => {
+      outputs[name] = value;
+    },
   };
   return {
     tools,
     commands,
+    outputs,
     summary: () => summary.join("\n"),
     waited: () => waited,
   };
@@ -106,6 +125,7 @@ test("records the live version and a D1 restore point, migrates, then deploys wi
     "`pnpm exec wrangler d1 time-travel restore tastik --bookmark=bm-1 --env production`",
   );
   expect(fake.summary()).toContain("Smoke test passed");
+  expect(fake.outputs).toEqual({ url: "https://tastik.fabiofiorita.com" });
 });
 
 test("waits for the new version to reach the edge before judging it", async () => {
@@ -127,13 +147,52 @@ test("rolls the Worker back to the version that was live when the new one never 
   expect(fake.summary()).not.toContain("Cloudflare reports");
 });
 
-test("says so, with the command, when Wrangler leaves the new version live", async () => {
+test("says so, with the likely causes and the command, when Wrangler leaves the new version live", async () => {
   const fake = fakeTools({ health: ["older"], failing: "rollback" });
   expect(await deployServer(production, tastik, fake.tools)).toBe(1);
   expect(fake.summary()).toContain(
     "The rollback to version-before didn't take: Cloudflare reports version-new live.",
   );
+  expect(fake.summary()).toContain("Durable Object migration");
+  expect(fake.summary()).not.toContain("secret");
   expect(fake.summary()).toContain("`pnpm exec wrangler rollback version-before --env production`");
+});
+
+test("rolls back only to a version that answered /api/health before the migration", async () => {
+  const fake = fakeTools({ health: ["older"], healthBefore: 503 });
+  expect(await deployServer(production, tastik, fake.tools)).toBe(1);
+  expect(fake.commands.some((line) => line.startsWith("rollback"))).toBe(false);
+  expect(fake.summary()).toContain(
+    "- Live before: version-before, which didn't answer https://tastik.fabiofiorita.com/api/health, so it isn't a safe version to roll back to",
+  );
+  expect(fake.summary()).toContain(
+    "Nothing safe to roll back to, so the failing version is still live",
+  );
+  expect(fake.summary()).toContain("`pnpm exec wrangler rollback version-before --env production`");
+});
+
+test("a deploy that fails before the new version goes live leaves the previous one serving", async () => {
+  const fake = fakeTools({ failing: "deploy " });
+  expect(await deployServer(production, tastik, fake.tools)).toBe(1);
+  expect(fake.commands.slice(4)).toEqual(["deployments status --env production --json"]);
+  expect(fake.summary()).toContain(
+    "Deploy failed before the new version went live: version-before still serves",
+  );
+});
+
+test("a deploy that fails after the new version went live is smoke tested and rolled back", async () => {
+  const fake = fakeTools({ deployFailsAfterActivating: true });
+  expect(await deployServer(production, tastik, fake.tools)).toBe(1);
+  expect(fake.commands.slice(4)).toEqual([
+    "deployments status --env production --json",
+    `rollback version-before --env production --yes --message Deploy failed for 5.0.1 at ${commit}`,
+    "deployments status --env production --json",
+  ]);
+  expect(fake.summary()).toContain(
+    "Deploy failed after version-new went live (Wrangler activates a new version before it attaches routes, custom domains and cron triggers), so it is handled like a failed smoke test.",
+  );
+  expect(fake.summary()).toContain("Smoke test passed");
+  expect(fake.summary()).toContain("Rolled the Worker back to version-before");
 });
 
 test("says the failing version stays live when the Worker had nothing to roll back to", async () => {
@@ -187,6 +246,15 @@ test("deploys the site and rolls it back when a page stops answering", async () 
     `rollback version-before --yes --message Smoke test failed for 5.0.1 at ${commit}`,
   );
   expect(failing.summary()).toContain("https://tastik.fabiofiorita.com/pt-BR answered 500");
+});
+
+test("rolls the site back when its deploy fails after the new version went live", async () => {
+  const fake = fakeTools({ deployFailsAfterActivating: true });
+  expect(await deploySite(site, tastik, fake.tools)).toBe(1);
+  expect(fake.commands).toContain(
+    `rollback version-before --yes --message Deploy failed for 5.0.1 at ${commit}`,
+  );
+  expect(fake.summary()).toContain("Deploy failed after version-new went live");
 });
 
 test("a site rehearsal builds and checks the live site without deploying", async () => {

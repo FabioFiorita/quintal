@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { expect, test } from "vitest";
 import { releaseTarget, type Trigger } from "./plan.ts";
 
@@ -40,4 +41,27 @@ test("starting it by hand from main rehearses the product's next release against
   expect(() => target({ event: "pull_request", refType: "branch", refName: "main" })).toThrow(
     "not from pull_request",
   );
+});
+
+test("plan.ts loads with nothing installed, because the plan job runs it without pnpm install", () => {
+  // Node resolves plan.ts's real import graph; every specifier that isn't node: or a file is a package.
+  const script = `
+    import { registerHooks } from "node:module";
+    const packages = [];
+    registerHooks({
+      resolve(specifier, context, next) {
+        if (!/^(node:|\\.|\\/|file:)/.test(specifier)) packages.push(specifier);
+        return next(specifier, context);
+      },
+    });
+    await import(${JSON.stringify(new URL("plan.ts", import.meta.url).href)});
+    console.log(JSON.stringify(packages));`;
+  const result = spawnSync(process.execPath, ["--input-type=module", "--eval", script], {
+    encoding: "utf8",
+  });
+  expect(result.status, result.stderr).toBe(0);
+  expect(
+    JSON.parse(result.stdout),
+    "The release workflow's plan job runs `node tooling/release/plan.ts` without installing packages, so it stays fast and sees no secrets. Import only node: modules on its path, and put what it shares with deploy.ts in products.ts.",
+  ).toEqual([]);
 });

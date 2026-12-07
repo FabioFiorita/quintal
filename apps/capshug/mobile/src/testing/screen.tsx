@@ -1,3 +1,5 @@
+import { importOnDevice } from "@quintal/import/client";
+import { createLocalOldAppData, noOldApp, type OldAppFixture } from "@quintal/import/device/local";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
@@ -72,6 +74,7 @@ export function useTestScreen() {
       devTools = false,
       nativeSignIn: nativeSignInOptions,
       notifications: notificationOptions,
+      oldApp = noOldApp,
       ...options
     }: Partial<LocalCapshugClientOptions> & {
       locale?: Locale;
@@ -80,6 +83,7 @@ export function useTestScreen() {
       devTools?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
       notifications?: LocalNotificationsOptions;
+      oldApp?: OldAppFixture;
       before?: (client: LocalCapshugClient) => Promise<unknown>;
       speech?: LocalSpeechOptions;
     } = {},
@@ -102,6 +106,8 @@ export function useTestScreen() {
     if (aiChoice.consented) await deviceAiChoice.allow();
     if (!aiChoice.enabled) await deviceAiChoice.setEnabled(false);
     const notifications = createLocalNotifications(notificationOptions);
+    const oldAppData = createLocalOldAppData(oldApp);
+    const importDevice = importOnDevice(memoryStorage(), "capshug");
     const errorReporting = createLocalErrorReporting(errorContextSchema);
     const reporting = errorReporting.reporting;
     const queryClient = createAppQueryClient(client);
@@ -122,6 +128,8 @@ export function useTestScreen() {
       onboarding,
       aiChoice: deviceAiChoice,
       notifications: notifications.notifications,
+      oldAppData: oldAppData.data,
+      importDevice,
       reviewPrompt: {
         recordAction() {
           review.actions += 1;
@@ -164,6 +172,8 @@ export function useTestScreen() {
       onboarding,
       aiChoice: deviceAiChoice,
       notifications,
+      oldAppData,
+      importDevice,
       reported: errorReporting.read,
       review: {
         clock,

@@ -1,5 +1,6 @@
 import { createdVia, reportPeriods } from "@capshug/contracts";
 import { locales } from "@capshug/i18n/locales";
+import { importEventSchemas, type ImportEvent } from "@quintal/import/contracts";
 import { onboardingEventSchemas, type OnboardingEvent } from "@quintal/onboarding/contracts";
 import { z } from "zod";
 
@@ -28,6 +29,7 @@ export const screens = [
   "archived-medicines",
   "privacy",
   "terms",
+  "import",
 ] as const;
 export type ScreenName = (typeof screens)[number];
 
@@ -45,6 +47,7 @@ export const eventSchemas = {
   dose_taken: z.object({ timing: z.enum(doseTakenTimings) }),
   medicine_added: z.object({ created_via: z.enum(createdVia) }),
   ...onboardingEventSchemas,
+  ...importEventSchemas,
 };
 
 type EventName = keyof typeof eventSchemas;
@@ -65,6 +68,7 @@ export interface Analytics {
   doseTaken(properties: Events["dose_taken"]): void;
   medicineAdded(properties: Events["medicine_added"]): void;
   onboarding(event: OnboardingEvent): void;
+  import(event: ImportEvent): void;
 }
 
 export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analytics {
@@ -83,5 +87,6 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
     doseTaken: (properties) => emit("dose_taken", properties),
     medicineAdded: (properties) => emit("medicine_added", properties),
     onboarding: ({ event, properties }) => emit(event, properties as never),
+    import: ({ event, properties }) => emit(event, properties as never),
   };
 }
