@@ -3,7 +3,7 @@ import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
-import { CapshugClientProvider } from "@capshug/client";
+import { CapshugClientProvider, sessionQueryOptions, useSession } from "@capshug/client";
 import {
   createLocalCapshugClient,
   type LocalCapshugClient,
@@ -16,17 +16,23 @@ import {
 } from "@quintal/auth/native-sign-in/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { aiChoiceOnDevice, type AiChoice } from "@quintal/ai/client";
-import { memoryStorage } from "@quintal/onboarding/client";
+import {
+  forgetJourneyOnSignOut,
+  memoryStorage,
+  onboardingOnDevice,
+} from "@quintal/onboarding/client";
+import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { capshugDevTools } from "../development-tools.ts";
+import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
 import { RecordMedicineAdded } from "../features/add-medicine/record-medicine-added.tsx";
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { createAnalytics } from "../integrations/analytics/events.ts";
-import { createLocalFirstRun } from "../integrations/first-run/local.ts";
+import { firstRunFlow } from "../features/onboarding/flow.ts";
 import {
   createLocalNotifications,
   type LocalNotificationsOptions,
@@ -39,6 +45,19 @@ import { startReviewPrompt } from "../integrations/review/prompt.ts";
 import { createLocalSharing } from "../integrations/share/local.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
+function DecidedEntry({ children }: { children: ReactNode }) {
+  const session = useSession();
+  if (session.isPending) return session.fetchStatus === "paused" ? children : null;
+  return (
+    <EntryGate
+      account={session.data?.account.id}
+      verified={session.data?.account.emailVerified === true}
+    >
+      {() => children}
+    </EntryGate>
+  );
+}
+
 export function useTestScreen() {
   const { render } = useScreenRoot();
 
@@ -48,7 +67,7 @@ export function useTestScreen() {
       locale = "en",
       before,
       speech: speechOptions,
-      onboarded = true,
+      onboardingLeftAt,
       aiChoice = { enabled: true, consented: true },
       devTools = false,
       nativeSignIn: nativeSignInOptions,
@@ -56,7 +75,7 @@ export function useTestScreen() {
       ...options
     }: Partial<LocalCapshugClientOptions> & {
       locale?: Locale;
-      onboarded?: boolean;
+      onboardingLeftAt?: SavedJourney;
       aiChoice?: AiChoice;
       devTools?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
@@ -77,7 +96,8 @@ export function useTestScreen() {
       labels: localPaywallLabels(locale),
       onBought: client.subscribe,
     });
-    const firstRun = createLocalFirstRun({ onboarded });
+    const onboarding = onboardingOnDevice(memoryStorage(), firstRunFlow);
+    if (onboardingLeftAt) await onboarding.save(onboardingLeftAt);
     const deviceAiChoice = aiChoiceOnDevice(memoryStorage());
     if (aiChoice.consented) await deviceAiChoice.allow();
     if (!aiChoice.enabled) await deviceAiChoice.setEnabled(false);
@@ -85,6 +105,7 @@ export function useTestScreen() {
     const errorReporting = createLocalErrorReporting(errorContextSchema);
     const reporting = errorReporting.reporting;
     const queryClient = createAppQueryClient(client);
+    forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, onboarding);
     const storeReview = createLocalStoreReview();
     const clock = { today: new Date() };
     const prompt = startReviewPrompt(storeReview.review, memoryStorage(), () => clock.today);
@@ -98,7 +119,7 @@ export function useTestScreen() {
       photos: photos.photos,
       sharing: sharing.sharing,
       purchases: purchases.purchases,
-      firstRun: firstRun.firstRun,
+      onboarding,
       aiChoice: deviceAiChoice,
       notifications: notifications.notifications,
       reviewPrompt: {
@@ -108,7 +129,7 @@ export function useTestScreen() {
           return review.recorded;
         },
       },
-      devTools: devTools ? capshugDevTools(() => client, firstRun.firstRun) : undefined,
+      devTools: devTools ? capshugDevTools(() => client, onboarding) : undefined,
     };
     listenForReminders({
       notifications: notifications.notifications,
@@ -126,7 +147,7 @@ export function useTestScreen() {
               <AskForReview />
               <RecordDosesTaken />
               <RecordMedicineAdded />
-              {screen}
+              <DecidedEntry>{screen}</DecidedEntry>
             </QueryClientProvider>
           </CapshugClientProvider>
         </IntegrationsProvider>
@@ -140,7 +161,7 @@ export function useTestScreen() {
       photos,
       shared: sharing.shared,
       purchases,
-      firstRun,
+      onboarding,
       aiChoice: deviceAiChoice,
       notifications,
       reported: errorReporting.read,

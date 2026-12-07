@@ -16,8 +16,8 @@ import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { randomUUID } from "expo-crypto";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
-import { createDeviceFirstRun } from "./first-run/device.ts";
-import type { FirstRun } from "./first-run/first-run.ts";
+import { onboardingOnDevice, type OnboardingOnDevice } from "@quintal/onboarding/client";
+import { firstRunFlow } from "../features/onboarding/flow.ts";
 import { createExpoNotifications } from "./notifications/expo.ts";
 import type { Notifications } from "./notifications/notifications.ts";
 import { createExpoPhotos } from "./photo-picker/expo.ts";
@@ -38,7 +38,7 @@ export interface Integrations {
   sharing: FileSharing;
   purchases: Purchases;
   nativeSignIn: NativeSignIn;
-  firstRun: FirstRun;
+  onboarding: OnboardingOnDevice;
   aiChoice: AiChoiceOnDevice;
   notifications: Notifications;
   reviewPrompt: ReviewPrompt;
@@ -99,7 +99,7 @@ function keptOnDevice(
 
 export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
-  const firstRun = createDeviceFirstRun(AsyncStorage);
+  const onboarding = onboardingOnDevice(AsyncStorage, firstRunFlow);
   const aiChoice = aiChoiceOnDevice(AsyncStorage);
   if (__DEV__ && !key) {
     return {
@@ -107,10 +107,10 @@ export function startIntegrations(locale: Locale): Integrations {
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
       nativeSignIn: startNativeSignIn(),
-      firstRun,
+      onboarding,
       aiChoice,
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
-      devTools: development().developmentDevTools(firstRun),
+      devTools: development().developmentDevTools(onboarding),
     };
   }
   if (process.env.EXPO_PUBLIC_CAPSHUG_INTEGRATIONS === "development") {
@@ -121,7 +121,7 @@ export function startIntegrations(locale: Locale): Integrations {
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
       nativeSignIn: startNativeSignIn(),
-      firstRun,
+      onboarding,
       aiChoice,
       notifications: phoneNotifications(),
     };
@@ -142,7 +142,7 @@ export function startIntegrations(locale: Locale): Integrations {
     sharing: createExpoSharing(),
     purchases: startPurchases(locale),
     nativeSignIn: startNativeSignIn(),
-    firstRun,
+    onboarding,
     aiChoice,
     notifications: phoneNotifications(),
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),

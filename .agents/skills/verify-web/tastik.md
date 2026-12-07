@@ -16,7 +16,8 @@ v viewport 1280 900
 v inspect
 v screenshot "$e/lists-en-1280.png"
 v click button 'Your account: you@example.com'
-v click menuitem 'Sign out'
+v click menuitem 'Sign out'         # signing out opens the welcome
+v click button 'Sign in'
 v click link 'New to Tastik? Create an account'
 v fill textbox Email ana@example.com
 v fill-label Password 'correct horse battery'
@@ -30,6 +31,7 @@ v click button "I've confirmed"
 v wait 'Your lists'
 v click button 'Your account: ana@example.com'
 v click menuitem 'Sign out'
+v click button 'Sign in'
 v fill textbox Email you@example.com
 v fill-label Password a-local-password
 v click button 'Sign in'
@@ -109,16 +111,15 @@ real offering and the Test Store's dialog.
 
 ```sh
 v start --server
-v open /app/
-v click link 'New to Tastik? Create an account'
+v open /app/sign-up
 v fill textbox Email ana@tastik.test
 v fill-label Password 'correct horse battery'
 v click button 'Create account'   # Check your email opens until the address is confirmed
 v email-link ana@tastik.test verify_email
 v open '/api/auth/verify-email?…' # the printed link's path, without http://tastik.test; the server
                                   # confirms the address and sends the browser to /app/
-                                  # no subscription, no lists and a new browser, so onboarding opens
-v open /app/subscribe             # or walk onboarding with Continue and choose; its last step opens the paywall
+                                  # no subscription and no lists, so the paywall opens; the first run
+                                  # starts signed out at /app/welcome and its account step leads here too
 v click button 'Subscribe'        # the yearly plan's button comes first
 v click button 'Test valid purchase'
 v subscription on                 # what RevenueCat would now tell the server
