@@ -13,7 +13,7 @@
       "get": {
         "responses": {
           "200": {
-            "description": "Server is running",
+            "description": "Server is running, with the version and commit it runs",
             "content": {
               "application/json": {
                 "schema": {
@@ -22,9 +22,17 @@
                     "status": {
                       "type": "string",
                       "enum": ["ok"]
+                    },
+                    "version": {
+                      "type": "string",
+                      "description": "The product's version, from its app-version.json"
+                    },
+                    "commit": {
+                      "type": "string",
+                      "description": "The deployed commit, or \"local\" outside a deploy"
                     }
                   },
-                  "required": ["status"]
+                  "required": ["status", "version", "commit"]
                 }
               }
             }

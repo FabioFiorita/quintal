@@ -2,6 +2,7 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import { healthRoute } from "@quintal/api/server";
+import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import {
   appleAppSiteAssociationRoute,
@@ -130,7 +131,7 @@ export function createApp() {
       }
       throw error;
     })
-    .route("/", healthRoute)
+    .route("/", healthRoute(appVersion.version))
     .route("/", authRoute)
     .route("/", getSubscriptionRoute)
     .route("/", getSubscriptionManagementRoute)

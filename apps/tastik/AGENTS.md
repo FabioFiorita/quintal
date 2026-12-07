@@ -30,8 +30,8 @@ On the web, sign-in, sign-up, forgot password, reset password and Check your ema
 Each environment is one Worker, built from `server/wrangler.jsonc`, that answers `/api` with the Hono app and serves the web app at `/app` from Workers Static Assets. The marketing site is its own Worker and owns `tastik.fabiofiorita.com`.
 
 - **local:** `wrangler dev` and the test app, with a local D1 per run.
-- **development:** the Worker `tastik-development` owns `dev.tastik.fabiofiorita.com`, with the D1 `tastik-development`. Its data can be wiped. Deploy with `pnpm --filter @tastik/server run deploy:development`, which builds the web app, applies the migrations and deploys. Preview phone builds and packaged desktop apps talk to it.
-- **production:** the Worker `tastik-production` claims `tastik.fabiofiorita.com/api/*`, `/app`, `/app/*`, `/.well-known/oauth-*` and `/.well-known/apple-app-site-association` with zone routes, which take precedence over the site's custom domain, and uses the D1 `tastik`. A single `/app*` pattern would also take site paths such as `/apple-touch-icon.png`. It stays offline until the owner approves the first release.
+- **development:** the Worker `tastik-development` owns `dev.tastik.fabiofiorita.com`, with the D1 `tastik-development`. Its data can be wiped. Deploy with `pnpm --filter @tastik/server run deploy:development`, which builds the web app, applies the migrations, deploys and checks that `/api/health` answers the deployed commit. Preview phone builds and packaged desktop apps talk to it.
+- **production:** the Worker `tastik-production` claims `tastik.fabiofiorita.com/api/*`, `/app`, `/app/*`, `/.well-known/oauth-*` and `/.well-known/apple-app-site-association` with zone routes, which take precedence over the site's custom domain, and uses the D1 `tastik`. A single `/app*` pattern would also take site paths such as `/apple-touch-icon.png`. It deploys only through the release workflow, after the owner approves; the [release skill](../../.agents/skills/release/SKILL.md) has the procedure and the way back.
 
 Builds for the development server send nothing to PostHog. They are built with `VITE_TASTIK_INTEGRATIONS=development` (web and desktop) or `EXPO_PUBLIC_TASTIK_INTEGRATIONS=development` (the `preview` profile in `eas.json`), keep analytics and error reports in memory and refuse a PostHog key; on web and desktop, `window.__tastik` reads what they recorded. Only production builds carry the key (`pnpm --filter @tastik/web build:production`, `pnpm --filter @tastik/desktop package:production` and the `production` profile in `eas.json`). To test the PostHog integration itself, build for production on purpose and delete the test events from the project afterwards. posthog-js drops events from automated browsers, so an agent-browser run sends nothing unless it sets a regular user agent and hides `navigator.webdriver`.
 
@@ -40,8 +40,6 @@ AI assistants connect to the MCP server at `/api/mcp` with OAuth. The server als
 The web app is built with the base `/app/` into `web/dist/app/`, and its `index.html` is copied to the root of `web/dist`: single-page-application fallback serves the root `index.html` for deep links like `/app/lists/<id>`. The Worker runs first for `/api/*` and for `/`, which it redirects to `/app/`.
 
 Each environment has its own secrets, set from the owner's 1Password Environment with `secret pipe Personal TASTIK_… -- pnpm exec wrangler secret put … --env <environment>`. Creating a Cloudflare resource means deleting the earlier one it replaces.
-
-After deploying production, check that the site's home page, `/pt-BR` and `/privacy` still load.
 
 ## Subscriptions
 

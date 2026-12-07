@@ -1,0 +1,122 @@
+# Releases a product's server (with Tastik's web app) and site. A tag <product>-v<version> releases
+# to production; starting it by hand from main rehearses the same steps against development. The
+# deploy job waits for the owner's approval on the GitHub Environment it deploys to, and is the only
+# job that sees the Cloudflare token. Nothing here runs for pull requests, so a fork can't start it.
+# The procedure, approvals and the way back: .agents/skills/release/SKILL.md.
+name: Release
+
+on:
+  push:
+    tags: ["tastik-v*", "capshug-v*"]
+  workflow_dispatch:
+    inputs:
+      product:
+        description: Product whose release to rehearse against its development environment
+        type: choice
+        options: [tastik, capshug]
+        required: true
+      rehearse_rollback:
+        description: Fail the server's smoke test on purpose, so development rolls back for real
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      product: ${{ steps.plan.outputs.product }}
+      version: ${{ steps.plan.outputs.version }}
+      environment: ${{ steps.plan.outputs.environment }}
+      url: ${{ steps.plan.outputs.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - id: plan
+        run: node tooling/release/plan.ts
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          PRODUCT: ${{ inputs.product }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      PRODUCT: ${{ needs.plan.outputs.product }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
+      - name: Migrations only add to the last release's database
+        run: node tooling/migrations/additive.ts --app "$PRODUCT"
+      - name: Server builds for every environment and passes its tests
+        run: pnpm --filter "@$PRODUCT/server" run test
+      - name: Site builds and passes its tests
+        run: pnpm --filter "@$PRODUCT/site" run test
+      - name: Web app builds
+        if: needs.plan.outputs.product == 'tastik'
+        run: pnpm --filter @tastik/web run "build:$ENVIRONMENT"
+        env:
+          ENVIRONMENT: ${{ needs.plan.outputs.environment }}
+
+  deploy:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    environment:
+      name: ${{ needs.plan.outputs.environment }}
+      url: ${{ needs.plan.outputs.url }}
+    concurrency:
+      group: release-${{ needs.plan.outputs.product }}-${{ needs.plan.outputs.environment }}
+      cancel-in-progress: false
+    env:
+      PRODUCT: ${{ needs.plan.outputs.product }}
+      ENVIRONMENT: ${{ needs.plan.outputs.environment }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
+      - name: Server, then a smoke test that rolls it back on failure
+        run: pnpm --filter "@$PRODUCT/server" run "deploy:$ENVIRONMENT" $REHEARSE_ROLLBACK
+        env:
+          REHEARSE_ROLLBACK: ${{ inputs.rehearse_rollback && '--rehearse-rollback' || '' }}
+      - name: Site, after the server
+        run: pnpm --filter "@$PRODUCT/site" run deploy $SITE_REHEARSAL
+        env:
+          SITE_REHEARSAL: ${{ needs.plan.outputs.environment == 'development' && '--rehearsal' || '' }}
