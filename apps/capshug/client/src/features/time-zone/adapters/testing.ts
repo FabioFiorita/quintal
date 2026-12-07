@@ -1,7 +1,5 @@
-import { QueryClient } from "@tanstack/react-query";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { CapshugClient } from "../../../client.ts";
-import { dayQueryOptions } from "../../doses/day.ts";
 import type { CapshugClientSources } from "../../medicines/adapters/local.ts";
 import { daily, rejectsWith, saoPaulo, sequentialIds } from "../../medicines/adapters/testing.ts";
 
@@ -48,20 +46,6 @@ export function testCapshugTimeZone(
         "invalid_input",
       );
       expect((await client.day("2026-12-04")).timeZone).toBe(saoPaulo);
-    });
-
-    test("SCH-15: Today tells the server when the phone's zone differs, and shows the day in the new zone", async () => {
-      const queryClient = new QueryClient();
-      expect((await queryClient.fetchQuery(dayQueryOptions(client, "2026-12-05"))).timeZone).toBe(
-        saoPaulo,
-      );
-      phone.timeZone = lisbon;
-      const day = await queryClient.fetchQuery({
-        ...dayQueryOptions(client, "2026-12-05"),
-        staleTime: 0,
-      });
-      expect(day.timeZone).toBe(lisbon);
-      expect(day.groups.map(({ dueAt }) => dueAt)).toEqual(["2026-12-05T08:00:00.000Z"]);
     });
   });
 }

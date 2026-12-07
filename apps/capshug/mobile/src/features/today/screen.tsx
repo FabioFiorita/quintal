@@ -32,6 +32,7 @@ import { RemindersBlocked } from "../reminders/blocked.tsx";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
 import { useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
+import { useFollowPhoneTimeZone } from "./follow-time-zone.ts";
 import { DoseLine, Section } from "./dose-line.tsx";
 import { wallTimeOf } from "./clock-time.ts";
 import {
@@ -91,6 +92,7 @@ function TodayContent() {
   const { t } = useLanguage();
   const today = useToday();
   const day = useDayAsItChanges(today);
+  useFollowPhoneTimeZone(day.data, day.dataUpdatedAt);
   const medicines = useMedicines();
   const offline = useIsOffline();
 

@@ -21,6 +21,8 @@ function at(hours: number, minutes = 0) {
   return new Date(2026, 11, 4, hours, minutes);
 }
 
+const away = timeZone === "Asia/Kolkata" ? "America/Sao_Paulo" : "Asia/Kolkata";
+
 function clock(hours: number, minutes = 0) {
   return new Intl.DateTimeFormat("en", { timeStyle: "short" }).format(at(hours, minutes));
 }
@@ -80,7 +82,12 @@ function letTimersRun() {
   });
 }
 
-function appReturns() {
+function dueNow() {
+  return page.getByRole("heading", { name: "Due now" });
+}
+
+function appReturns(time?: Date) {
+  if (time) vi.setSystemTime(time);
   focusManager.setFocused(false);
   focusManager.setFocused(true);
 }
@@ -188,34 +195,81 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText("Omeprazol")).toBeVisible();
   });
 
-  test("SCH-15: after the phone's time zone changes, Today tells the server and shows the dose at 08:00 on the phone's clock", async () => {
-    const phone = { timeZone: timeZone === "Asia/Tokyo" ? "Europe/Lisbon" : "Asia/Tokyo" };
+  test("SCH-15: when Today opens after the phone's zone changed, it tells the server and a 20:00 dose comes due at 20:00 on the phone's clock", async () => {
+    const phone = { timeZone: away };
     const { client } = await show(<TodayRoute />, {
       timeZone: () => phone.timeZone,
       before: async (client) => {
-        await add(client, "Losartana", ["08:00"]);
+        await add(client, "Losartana", ["20:00"]);
+        vi.setSystemTime(at(7));
         phone.timeZone = timeZone;
-        vi.setSystemTime(at(6));
       },
     });
     await expect.poll(async () => (await client.day(today)).timeZone).toBe(timeZone);
-    await expect.element(page.getByText("Losartana")).toBeVisible();
-    await expect.element(page.getByText(clock(8), { exact: false }).first()).toBeVisible();
+
+    appReturns(at(12));
+
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+    await expect.element(dueNow()).not.toBeInTheDocument();
   });
 
-  test("SCH-15: when the app comes back after the phone's time zone changed, Today tells the server", async () => {
-    const phone = { timeZone };
+  test("SCH-15: when the app comes back after the phone's zone changed, Today follows it", async () => {
+    const phone = { timeZone: away };
     const { client } = await show(<TodayRoute />, {
       timeZone: () => phone.timeZone,
       before: async (client) => {
-        await add(client, "Losartana", ["08:00"]);
-        vi.setSystemTime(at(6));
+        await add(client, "Losartana", ["20:00"]);
+        vi.setSystemTime(at(7));
       },
     });
-    await expect.element(page.getByText("Losartana")).toBeVisible();
-    phone.timeZone = timeZone === "Asia/Tokyo" ? "Europe/Lisbon" : "Asia/Tokyo";
-    appReturns();
-    await expect.poll(async () => (await client.day(today)).timeZone).toBe(phone.timeZone);
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+
+    phone.timeZone = timeZone;
+    appReturns(at(7, 1));
+    await expect.poll(async () => (await client.day(today)).timeZone).toBe(timeZone);
+    appReturns(at(12));
+
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+    await expect.element(dueNow()).not.toBeInTheDocument();
+  });
+
+  test("SCH-15: a failed follow is reported, Today keeps the old zone, and the next return follows", async () => {
+    const phone = { timeZone: away };
+    const { client, reported } = await show(<TodayRoute />, {
+      timeZone: () => phone.timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["20:00"]);
+        vi.setSystemTime(at(7));
+      },
+    });
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+    client.failNext("followTimeZone", new Error("The connection dropped."));
+
+    phone.timeZone = timeZone;
+    appReturns(at(7, 1));
+    await expect
+      .poll(reported)
+      .toEqual([{ message: "The connection dropped.", where: "app", fatal: false }]);
+    expect((await client.day(today)).timeZone).toBe(away);
+
+    appReturns(at(7, 2));
+    await expect.poll(async () => (await client.day(today)).timeZone).toBe(timeZone);
+    appReturns(at(12));
+
+    await expect.element(page.getByText("Losartana").first()).toBeVisible();
+    await expect.element(dueNow()).not.toBeInTheDocument();
+  });
+
+  test("SCH-15: without a follow, the same 20:00 dose comes due at noon on the phone's clock", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => away,
+      before: async (client) => {
+        await add(client, "Losartana", ["20:00"]);
+        vi.setSystemTime(at(12));
+      },
+    });
+
+    await expect.element(dueNow()).toBeVisible();
   });
 
   test("a single later dose shows open, and tapping its time closes and reopens it", async () => {

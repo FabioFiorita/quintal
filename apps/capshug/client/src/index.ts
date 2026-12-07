@@ -86,6 +86,12 @@ export {
   type UpdateMedicineVariables,
 } from "./features/medicines/update-medicine.ts";
 export { dayQueryOptions, useDay } from "./features/doses/day.ts";
+export {
+  followTimeZoneMutationOptions,
+  phoneTimeZoneToFollow,
+  timeZoneChange,
+  useFollowTimeZone,
+} from "./features/time-zone/follow-time-zone.ts";
 export { dayKey, doseChange } from "./features/doses/keys.ts";
 export { isDoseTaken, takenDoseTimings } from "./features/doses/dose-taken.ts";
 export { skipDosesMutationOptions, useSkipDoses } from "./features/doses/skip-doses.ts";
