@@ -7,7 +7,9 @@ import { wordsFor, type AccountFailure, type AccountMutation } from "../client/s
 import type { Credentials, Session, SignInResult, TwoFactorCode } from "../contracts/schemas.ts";
 import type { AccountPages } from "./pages.ts";
 import { failsOnEmail, FormProblem } from "./problem.tsx";
+import type { SignInMethod } from "./sign-up.tsx";
 import { SocialButtons, type SocialSignIn } from "./social.tsx";
+import type { WebAccountScreenProduct } from "./wording.ts";
 
 export interface SignInScreenProps {
   pages: AccountPages;
@@ -19,82 +21,27 @@ export interface SignInScreenProps {
 }
 
 export function SignInScreen({
-  pages: { product, Page, Link },
+  pages,
   signIn,
   verifyTwoFactor,
   onSignedIn,
   ended,
   social,
 }: SignInScreenProps) {
+  const { product, Page, Link } = pages;
   const t = wordsFor(product);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [code, setCode] = useState("");
   const [askingForCode, setAskingForCode] = useState(false);
-  const [problem, setProblem] = useState<AccountFailure>();
-  const [codeProblem, setCodeProblem] = useState<string>();
-  const emailFailed = failsOnEmail(problem);
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (signIn.isPending) return;
-    setProblem(undefined);
-    signIn.mutate(
-      { email: email.trim(), password },
-      {
-        onSuccess: (result) => {
-          if ("account" in result) onSignedIn();
-          else setAskingForCode(true);
-        },
-        onError: (error) => setProblem(product.failure(error)),
-      },
-    );
-  }
-
-  function submitCode(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (verifyTwoFactor.isPending) return;
-    setCodeProblem(undefined);
-    verifyTwoFactor.mutate(
-      { code },
-      {
-        onSuccess: () => onSignedIn(),
-        onError: (error) => setCodeProblem(product.failure(error).message),
-      },
-    );
-  }
 
   if (askingForCode) {
     return (
       <Page title={t("twoStep.title")}>
         <Card>
           <CardContent>
-            <form
-              noValidate
-              onSubmit={submitCode}
-              aria-label={t("twoStep.title")}
-              className="grid gap-4"
-            >
-              <p className="text-muted-foreground">{t("twoStep.codeLead")}</p>
-              <TextField
-                label={t("twoStep.code")}
-                type="code"
-                autoComplete="one-time-code"
-                value={code}
-                onChange={(value) => {
-                  setCode(value);
-                  setCodeProblem(undefined);
-                }}
-                invalid={codeProblem !== undefined}
-                focusOnMount
-              />
-              <FormProblem message={codeProblem} />
-              <div>
-                <Button size="lg" type="submit" disabled={verifyTwoFactor.isPending}>
-                  {t("twoStep.continue")}
-                </Button>
-              </div>
-            </form>
+            <TwoStepCodeForm
+              product={product}
+              verifyTwoFactor={verifyTwoFactor}
+              onSignedIn={onSignedIn}
+            />
           </CardContent>
         </Card>
       </Page>
@@ -110,49 +57,154 @@ export function SignInScreen({
       ) : null}
       <Card>
         <CardContent>
-          <form noValidate onSubmit={submit} aria-label={t("signIn.title")} className="grid gap-4">
-            {social ? (
-              <SocialButtons social={social} product={product} disabled={signIn.isPending} />
-            ) : null}
-            <TextField
-              label={t("signIn.email")}
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(value) => {
-                setEmail(value);
-                setProblem(undefined);
-              }}
-              invalid={emailFailed}
-              focusOnMount
-            />
-            {emailFailed ? <FormProblem message={problem?.message} /> : null}
-            <TextField
-              label={t("signIn.password")}
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(value) => {
-                setPassword(value);
-                setProblem(undefined);
-              }}
-              invalid={problem !== undefined && !emailFailed}
-            />
-            {emailFailed ? null : <FormProblem message={problem?.message} />}
-            <div className="flex flex-wrap items-center gap-2">
-              <Button size="lg" type="submit" disabled={signIn.isPending}>
-                {t("signIn.submit")}
-              </Button>
-              <Link to="forgotPassword" className={buttonVariants({ variant: "ghost" })}>
-                {t("signIn.forgot")}
-              </Link>
-            </div>
-          </form>
+          <SignInForm
+            pages={pages}
+            signIn={signIn}
+            social={social}
+            onSignedIn={onSignedIn}
+            onCodeNeeded={() => setAskingForCode(true)}
+          />
         </CardContent>
       </Card>
       <Link to="signUp" className={buttonVariants({ variant: "link", className: "w-fit" })}>
         {t("signIn.toSignUp")}
       </Link>
     </Page>
+  );
+}
+
+export interface SignInFormProps {
+  pages: Pick<AccountPages, "product" | "Link">;
+  signIn: AccountMutation<Credentials, SignInResult>;
+  onSignedIn: () => void;
+  onCodeNeeded: () => void;
+  social?: SocialSignIn;
+  onStart?: (method: SignInMethod) => void;
+}
+
+export function SignInForm({
+  pages: { product, Link },
+  signIn,
+  onSignedIn,
+  onCodeNeeded,
+  social,
+  onStart,
+}: SignInFormProps) {
+  const t = wordsFor(product);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [problem, setProblem] = useState<AccountFailure>();
+  const emailFailed = failsOnEmail(problem);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (signIn.isPending) return;
+    setProblem(undefined);
+    onStart?.("email");
+    signIn.mutate(
+      { email: email.trim(), password },
+      {
+        onSuccess: (result) => {
+          if ("account" in result) onSignedIn();
+          else onCodeNeeded();
+        },
+        onError: (error) => setProblem(product.failure(error)),
+      },
+    );
+  }
+
+  return (
+    <form noValidate onSubmit={submit} aria-label={t("signIn.title")} className="grid gap-4">
+      {social ? (
+        <SocialButtons
+          social={social}
+          product={product}
+          disabled={signIn.isPending}
+          onStart={onStart}
+        />
+      ) : null}
+      <TextField
+        label={t("signIn.email")}
+        type="email"
+        autoComplete="email"
+        value={email}
+        onChange={(value) => {
+          setEmail(value);
+          setProblem(undefined);
+        }}
+        invalid={emailFailed}
+        focusOnMount
+      />
+      {emailFailed ? <FormProblem message={problem?.message} /> : null}
+      <TextField
+        label={t("signIn.password")}
+        type="password"
+        autoComplete="current-password"
+        value={password}
+        onChange={(value) => {
+          setPassword(value);
+          setProblem(undefined);
+        }}
+        invalid={problem !== undefined && !emailFailed}
+      />
+      {emailFailed ? null : <FormProblem message={problem?.message} />}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="lg" type="submit" disabled={signIn.isPending}>
+          {t("signIn.submit")}
+        </Button>
+        <Link to="forgotPassword" className={buttonVariants({ variant: "ghost" })}>
+          {t("signIn.forgot")}
+        </Link>
+      </div>
+    </form>
+  );
+}
+
+export interface TwoStepCodeFormProps {
+  product: WebAccountScreenProduct;
+  verifyTwoFactor: AccountMutation<TwoFactorCode, Session>;
+  onSignedIn: () => void;
+}
+
+export function TwoStepCodeForm({ product, verifyTwoFactor, onSignedIn }: TwoStepCodeFormProps) {
+  const t = wordsFor(product);
+  const [code, setCode] = useState("");
+  const [codeProblem, setCodeProblem] = useState<string>();
+
+  function submitCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (verifyTwoFactor.isPending) return;
+    setCodeProblem(undefined);
+    verifyTwoFactor.mutate(
+      { code },
+      {
+        onSuccess: () => onSignedIn(),
+        onError: (error) => setCodeProblem(product.failure(error).message),
+      },
+    );
+  }
+
+  return (
+    <form noValidate onSubmit={submitCode} aria-label={t("twoStep.title")} className="grid gap-4">
+      <p className="text-muted-foreground">{t("twoStep.codeLead")}</p>
+      <TextField
+        label={t("twoStep.code")}
+        type="code"
+        autoComplete="one-time-code"
+        value={code}
+        onChange={(value) => {
+          setCode(value);
+          setCodeProblem(undefined);
+        }}
+        invalid={codeProblem !== undefined}
+        focusOnMount
+      />
+      <FormProblem message={codeProblem} />
+      <div>
+        <Button size="lg" type="submit" disabled={verifyTwoFactor.isPending}>
+          {t("twoStep.continue")}
+        </Button>
+      </div>
+    </form>
   );
 }

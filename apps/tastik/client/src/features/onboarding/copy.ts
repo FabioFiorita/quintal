@@ -4,6 +4,8 @@ import type { SharedWith, StarterItem, StarterListName, TastikOnboarding } from 
 
 export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
   return {
+    start: t("onboarding.start"),
+    signIn: { prompt: t("onboarding.signIn.prompt"), link: t("onboarding.signIn.link") },
     continue: t("onboarding.continue"),
     back: t("onboarding.back"),
     position: (position, count) => t("onboarding.position", { position, total: count }),
@@ -35,6 +37,19 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
           small_team: t("onboarding.sharesWith.smallTeam"),
         },
       },
+      found_us: {
+        title: t("onboarding.foundUs.title"),
+        lead: t("onboarding.foundUs.lead"),
+        options: {
+          app_store: t("onboarding.foundUs.appStore"),
+          friend_or_family: t("onboarding.foundUs.friendOrFamily"),
+          instagram: t("onboarding.foundUs.instagram"),
+          tiktok: t("onboarding.foundUs.tiktok"),
+          youtube: t("onboarding.foundUs.youtube"),
+          google: t("onboarding.foundUs.google"),
+          somewhere_else: t("onboarding.foundUs.somewhereElse"),
+        },
+      },
       setting_up: {
         title: t("onboarding.settingUp.title"),
         lines: [t("onboarding.settingUp.kind"), t("onboarding.settingUp.items")],
@@ -42,6 +57,10 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
       starter_list: {
         title: t("onboarding.starterList.title"),
         lead: t("onboarding.starterList.lead"),
+      },
+      save_list: {
+        title: t("onboarding.saveList.title"),
+        lead: t("onboarding.saveList.lead"),
       },
     },
   };
