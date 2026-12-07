@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { testErrorReporting } from "../testing/index.ts";
 import { createPostHogServerErrorReporting } from "./posthog.ts";
+import { testServerErrorReporting } from "./suite/index.ts";
 
 interface SentEvent {
   event: string;
@@ -34,27 +34,29 @@ function recordPostHog() {
   return { reporting, sent, settled: () => Promise.all(pending) };
 }
 
-const serverContexts = [
-  { where: "request", task: "GET /api/medicines/:id" },
-  { where: "job", task: "doses" },
-] as const;
-
 describe("PostHog server error reporting", () => {
-  testErrorReporting(() => {
-    const { reporting, sent } = recordPostHog();
+  testServerErrorReporting(() => {
+    const { reporting, sent, settled } = recordPostHog();
     return {
       reporting,
-      read: () =>
-        sent.map(({ properties }) => {
-          const [exception] = properties["$exception_list"] as { value: string }[];
+      read: async () => {
+        await settled();
+        return sent.map(({ properties }) => {
+          const [exception, ...causes] = properties["$exception_list"] as { type: string }[];
           return {
-            message: exception?.value,
+            type: exception?.type,
+            causes: causes.map(({ type }) => type),
             where: properties["where"],
             task: properties["task"],
           };
-        }),
+        });
+      },
+      sent: async () => {
+        await settled();
+        return JSON.stringify(sent);
+      },
     };
-  }, serverContexts);
+  });
 });
 
 test("each report waits until it is sent, so the Worker doesn't stop before it leaves", async () => {
@@ -90,9 +92,25 @@ test("sends no person, address or request detail, only the exception and where i
   );
   expect(first?.properties["$geoip_disable"]).toBe(true);
   expect(first?.options).toEqual({ process_person_profile: false });
-  expect(JSON.stringify(first?.properties["$exception_list"])).not.toContain("ana@example.test");
-  expect(JSON.stringify(first?.properties["$exception_list"])).toContain(
-    "https://api.example.test/v1/users",
-  );
+  expect(JSON.stringify(first?.properties["$exception_list"])).not.toContain("example.test");
   expect(first?.distinct_id).not.toBe(second?.distinct_id);
+});
+
+test("keeps the stack frames that show where the error was thrown", async () => {
+  const { reporting, sent, settled } = recordPostHog();
+  function saveStock() {
+    return new Error("Ana's stock");
+  }
+  reporting.report(saveStock(), { where: "job", task: "doses" });
+  await settled();
+  const [exception] = sent[0]?.properties["$exception_list"] as {
+    type: string;
+    value?: string;
+    stacktrace: { frames: { function: string; filename: string; lineno: number }[] };
+  }[];
+  expect(exception?.type).toBe("Error");
+  expect(exception).not.toHaveProperty("value");
+  const thrownAt = exception?.stacktrace.frames.find((frame) => frame.function === "saveStock");
+  expect(thrownAt?.filename).toContain("posthog.spec.ts");
+  expect(thrownAt?.lineno).toBeGreaterThan(0);
 });

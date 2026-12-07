@@ -124,7 +124,7 @@ test("a request that fails unexpectedly is reported with its route pattern, not 
       ),
     ).rejects.toThrow("database is locked");
     expect(server.errorReports()).toEqual([
-      { message: "D1_ERROR: database is locked", where: "request", task: "GET /api/lists" },
+      { type: "Error", causes: [], where: "request", task: "GET /api/lists" },
     ]);
   } finally {
     await server.dispose();

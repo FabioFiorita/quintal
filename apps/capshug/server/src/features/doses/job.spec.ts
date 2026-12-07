@@ -174,9 +174,10 @@ test("an account whose doses can't be planned is reported as the doses job, with
   expect(await lastDue(fine.id)).toBe("2026-12-11T08:00");
   const reports = server.errorReports().slice(before);
   expect(reports).toContainEqual({
-    message: "D1_ERROR: no such table: schedules",
+    type: "Error",
+    causes: [],
     where: "job",
     task: "doses",
   });
-  expect(JSON.stringify(reports)).not.toMatch(/ana@example\.com|bia@example\.com/);
+  expect(JSON.stringify(reports)).not.toMatch(/ana@example\.com|bia@example\.com|schedules/);
 });

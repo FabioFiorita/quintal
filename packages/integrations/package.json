@@ -41,6 +41,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
+    "drizzle-orm": "catalog:",
     "expo": "catalog:",
     "expo-speech-recognition": "catalog:",
     "expo-store-review": "catalog:",

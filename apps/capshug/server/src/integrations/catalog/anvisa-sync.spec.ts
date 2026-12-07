@@ -374,7 +374,7 @@ describe("the daily catalog cron", () => {
 
     await expect(runCron(catalogSyncCron, dependencies, firstRun)).rejects.toThrow(AnvisaFileError);
     expect(errors.read()).toEqual([
-      { message: "Anvisa answered 503 for the medicines file.", where: "job", task: "catalog" },
+      { type: "AnvisaFileError", causes: [], where: "job", task: "catalog" },
     ]);
   });
 });
