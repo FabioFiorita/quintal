@@ -28,33 +28,47 @@ import { looseProps, optionsFor, wordsFor, type OnboardingFlowProps } from "../c
 
 const subscribeNever = () => () => {};
 
+function useProgressTicks(lines: number, from: number, milliseconds: number) {
+  const schedule = progressSchedule(milliseconds, lines, from);
+  const ticks = useSyncExternalStore(subscribeNever, () => schedule.ticksAt(Date.now()));
+  useRenderAgainAt(schedule.nextAt(ticks));
+  return { ticks, done: ticks === schedule.count };
+}
+
 function ProgressLines({
   lines,
   from,
   milliseconds,
-  actions,
 }: {
   lines: readonly string[];
   from: number;
   milliseconds: number;
-  actions: (ready: boolean) => ReactNode;
 }) {
-  const schedule = progressSchedule(milliseconds, lines.length, from);
-  const ticks = useSyncExternalStore(subscribeNever, () => schedule.ticksAt(Date.now()));
-  useRenderAgainAt(schedule.nextAt(ticks));
+  const { ticks } = useProgressTicks(lines.length, from, milliseconds);
   return (
-    <>
-      <ul className="grid flex-1 content-start gap-3 sm:text-lg" aria-live="polite">
-        {lines.slice(0, ticks).map((line) => (
-          <li key={line} className="flex items-center gap-3">
-            <CheckIcon aria-hidden className="size-4 text-muted-foreground" />
-            {line}
-          </li>
-        ))}
-      </ul>
-      {actions(ticks === schedule.count)}
-    </>
+    <ul className="grid flex-1 content-start gap-3 sm:text-lg" aria-live="polite">
+      {lines.slice(0, ticks).map((line) => (
+        <li key={line} className="flex items-center gap-3">
+          <CheckIcon aria-hidden className="size-4 text-muted-foreground" />
+          {line}
+        </li>
+      ))}
+    </ul>
   );
+}
+
+function WhenProgressDone({
+  lines,
+  from,
+  milliseconds,
+  children,
+}: {
+  lines: number;
+  from: number;
+  milliseconds: number;
+  children: ReactNode;
+}) {
+  return useProgressTicks(lines, from, milliseconds).done ? children : null;
 }
 
 function StepBar({ position, count, label }: { position: number; count: number; label: string }) {
@@ -221,20 +235,11 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
     </IconButton>
   ) : null;
 
-  function actions(ready: boolean) {
-    return (
-      <div
-        data-pinned-action
-        className="flex min-h-10 items-center max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-10 max-sm:bg-background max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
-      >
-        {ready ? (
-          <Button type="submit" size="lg" className="flex-1 sm:ml-auto sm:min-w-36 sm:flex-none">
-            {welcome ? copy.start : (words.action ?? copy.continue)}
-          </Button>
-        ) : null}
-      </div>
-    );
-  }
+  const continueButton = (
+    <Button type="submit" size="lg" className="flex-1 sm:ml-auto sm:min-w-36 sm:flex-none">
+      {welcome ? copy.start : (words.action ?? copy.continue)}
+    </Button>
+  );
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -329,7 +334,12 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   }
 
   return (
-    <form noValidate onSubmit={submit} aria-label={words.title} className={`${frame} max-sm:pb-24`}>
+    <form
+      noValidate
+      onSubmit={submit}
+      aria-label={words.title}
+      className={`${frame} max-sm:min-h-[calc(100dvh-5rem)]`}
+    >
       {bar}
       <div key={journey.position} className={stage}>
         {header}
@@ -341,31 +351,27 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
               lines={words.lines ?? []}
               from={journey.enteredAt}
               milliseconds={step.milliseconds}
-              actions={actions}
             />
           </>
         ) : (
-          <>
-            <div className="grid flex-1 content-start gap-6">
-              {body()}
-              {journey.problem && step.kind === "question" ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {copy.problem(journey.problem, answerLimits(step))}
-                </p>
-              ) : null}
-            </div>
-            {actions(true)}
-          </>
+          <div className="grid flex-1 content-start gap-6">
+            {body()}
+            {journey.problem && step.kind === "question" ? (
+              <p role="alert" className="text-sm text-destructive">
+                {copy.problem(journey.problem, answerLimits(step))}
+              </p>
+            ) : null}
+          </div>
         )}
-        {welcome ? (
-          <p className="text-center text-sm text-muted-foreground sm:text-start">
-            {copy.signIn.prompt}{" "}
-            <Button type="button" variant="link" className="h-auto px-0" onClick={onSignIn}>
-              {copy.signIn.link}
-            </Button>
-          </p>
-        ) : null}
       </div>
+      {welcome ? (
+        <p className="text-center text-sm text-muted-foreground sm:text-start">
+          {copy.signIn.prompt}{" "}
+          <Button type="button" variant="link" className="h-auto px-0" onClick={onSignIn}>
+            {copy.signIn.link}
+          </Button>
+        </p>
+      ) : null}
       {flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
         <Button
           type="button"
@@ -376,6 +382,23 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
           {copy.skip}
         </Button>
       ) : null}
+      <div
+        data-pinned-action
+        className="flex min-h-10 items-center max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:bg-background max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
+      >
+        {step.kind === "progress" ? (
+          <WhenProgressDone
+            key={journey.enteredAt}
+            lines={(words.lines ?? []).length}
+            from={journey.enteredAt}
+            milliseconds={step.milliseconds}
+          >
+            {continueButton}
+          </WhenProgressDone>
+        ) : (
+          continueButton
+        )}
+      </div>
     </form>
   );
 }
