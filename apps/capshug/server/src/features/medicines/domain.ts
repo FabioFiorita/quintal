@@ -39,12 +39,29 @@ export type MedicineColor =
   | "stone";
 export type MedicineStatus = "active" | "paused" | "archived";
 export type AlertKind = "notification" | "critical" | "alarm";
-export type CreatedVia = "manual" | "photo" | "text";
+export type CreatedVia = "manual" | "photo" | "text" | "voice";
 
 export interface Person {
   id: string;
   accountId: string;
   timeZone: string;
+}
+
+export interface DoseMove {
+  id: string;
+  version: number;
+  dueAt: string;
+  localDue: string;
+  missedAfter: string;
+}
+
+export interface TimeZoneMove {
+  personId: string;
+  timeZone: string;
+  at: string;
+  nextPlanAt: string;
+  nextDailyNoticeAt: string;
+  doses: DoseMove[];
 }
 
 export interface PersonToPlan extends Person {
@@ -271,6 +288,7 @@ export interface MedicineStore {
   peopleToPlan(now: string, limit: number): Promise<PersonToPlan[]>;
   setNextPlans(plans: { personId: string; nextPlanAt: string }[]): Promise<void>;
   insertSelfPerson(person: Person, createdAt: string): Promise<void>;
+  moveTimeZone(move: TimeZoneMove): Promise<void>;
   medicines(accountId: string, dosesSince: string): Promise<MedicineState[]>;
   medicine(
     accountId: string,

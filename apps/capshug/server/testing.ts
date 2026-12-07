@@ -1,3 +1,4 @@
+import { createLocalServerErrorReporting } from "@quintal/integrations/server/local";
 import { limits } from "@capshug/contracts";
 import { aiUsageStore, createLocalAiModel, type AiContext } from "@quintal/ai/server";
 import { accountStore, type AccountEmail } from "@quintal/auth/server";
@@ -111,6 +112,7 @@ export async function createTestApp(
       monthlyLimit: limits.aiDraftsPerMonth,
       now,
     };
+    const errors = createLocalServerErrorReporting(() => {});
     const dependencies = {
       auth,
       allowAuthAttempt: rateLimits.allowAuthAttempt,
@@ -127,9 +129,17 @@ export async function createTestApp(
       allowChange: rateLimits.allowChange,
       subscriptions: subscriptionStore(db),
       revenueCat: store.revenueCat,
+      reporting: errors.reporting,
     };
     return {
       app,
+      db,
+      errorReports: errors.read,
+      fetchWith: (
+        changes: Partial<typeof dependencies>,
+        input: RequestInfo | URL,
+        init?: RequestInit,
+      ) => app.request(input, init, { ...dependencies, ...changes }),
       store,
       push,
       catalog,
@@ -205,6 +215,7 @@ export async function createTestApp(
             push: push.push,
             revenueCat: store.revenueCat,
             sendEmail: async (email) => void trialEmails.push(email),
+            reporting: errors.reporting,
           },
           at,
         );

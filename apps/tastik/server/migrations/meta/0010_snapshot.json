@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "28db2376-a532-4a9b-b960-4f2a7f11297a",
+  "id": "5913326c-a948-4e31-ac89-254536a78400",
   "prevId": "757c538c-2379-4925-98de-2a43f5c17ec2",
   "tables": {
     "assistant_tokens": {
@@ -970,6 +970,47 @@
         }
       }
     },
+    "starter_lists": {
+      "name": "starter_lists",
+      "columns": {
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "list_id": {
+          "name": "list_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "starter_lists_account_id_user_id_fk": {
+          "name": "starter_lists_account_id_user_id_fk",
+          "tableFrom": "starter_lists",
+          "tableTo": "user",
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "tags": {
       "name": "tags",
       "columns": {
@@ -1576,20 +1617,6 @@
           "notNull": true,
           "autoincrement": false,
           "default": false
-        },
-        "locale": {
-          "name": "locale",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "time_zone": {
-          "name": "time_zone",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
         }
       },
       "indexes": {
@@ -1694,13 +1721,7 @@
           "autoincrement": false
         }
       },
-      "indexes": {
-        "subscriptions_expires_at": {
-          "name": "subscriptions_expires_at",
-          "columns": ["expires_at"],
-          "isUnique": false
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "subscriptions_account_id_user_id_fk": {
           "name": "subscriptions_account_id_user_id_fk",
@@ -1715,64 +1736,6 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
-    },
-    "trial_reminders": {
-      "name": "trial_reminders",
-      "columns": {
-        "account_id": {
-          "name": "account_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "period_ends_at": {
-          "name": "period_ends_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "state": {
-          "name": "state",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "trial_reminders_account_id_user_id_fk": {
-          "name": "trial_reminders_account_id_user_id_fk",
-          "tableFrom": "trial_reminders",
-          "tableTo": "user",
-          "columnsFrom": ["account_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "trial_reminders_account_id_period_ends_at_pk": {
-          "columns": ["account_id", "period_ends_at"],
-          "name": "trial_reminders_account_id_period_ends_at_pk"
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "trial_reminders_state": {
-          "name": "trial_reminders_state",
-          "value": "\"trial_reminders\".\"state\" in ('sending', 'sent', 'not_a_trial')"
-        }
-      }
     }
   },
   "views": {},

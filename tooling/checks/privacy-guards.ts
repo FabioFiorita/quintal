@@ -4,11 +4,12 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const anonymousAnalyticsMessage =
-  'PostHog stays strictly anonymous, so the App Store privacy label can say "Data Not Linked to You": it gets a random device ID and never an account ID, email or person profile. Don\'t call identify, don\'t attach $posthogUserId to RevenueCat, and keep person_profiles (personProfiles) at "never".';
+  'PostHog stays strictly anonymous, so the App Store privacy label can say "Data Not Linked to You": it gets a random ID and never an account ID, email or person profile. Don\'t call identify or pass a distinctId, don\'t attach $posthogUserId to RevenueCat, and keep person_profiles (personProfiles) at "never".';
 
 const anonymousRules: readonly { pattern: RegExp; found: string }[] = [
   { pattern: /\.\s*identify\s*\(/, found: "calls .identify(" },
   { pattern: /\$posthogUserId/, found: "sets $posthogUserId" },
+  { pattern: /\bdistinctId\s*:/, found: "passes PostHog a distinctId" },
   {
     pattern: /\b(?:person_profiles|personProfiles)\s*:\s*(?!["']never["']|false\b)[^\s,}]/,
     found: 'sets person profiles to something other than "never"',

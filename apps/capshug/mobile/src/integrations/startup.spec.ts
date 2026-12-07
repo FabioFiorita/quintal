@@ -23,6 +23,7 @@ vi.mock("expo-file-system", () => ({
   Paths: { cache: "file:///cache" },
 }));
 vi.mock("expo-sharing", () => ({}));
+vi.mock("expo-sqlite", () => ({}));
 vi.mock("expo-crypto", () => ({ randomUUID: () => "00000000-0000-4000-8000-000000000001" }));
 vi.mock("expo-task-manager", () => ({ defineTask: () => {} }));
 vi.mock("react-native", () => ({ Linking: {}, Platform: { OS: "ios" } }));
@@ -142,10 +143,12 @@ test("preview and release builds have no Developer section", async () => {
 
   vi.stubEnv("EXPO_PUBLIC_CAPSHUG_INTEGRATIONS", "development");
   expect(startIntegrations("en").devTools).toBeUndefined();
+  expect(startIntegrations("en").importDevTools).toBeUndefined();
 
   vi.stubEnv("EXPO_PUBLIC_CAPSHUG_INTEGRATIONS", "");
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
   expect(startIntegrations("en").devTools).toBeUndefined();
+  expect(startIntegrations("en").importDevTools).toBeUndefined();
 });
 
 test("a preview build names a crash on the error screen, and a release build doesn't", async () => {

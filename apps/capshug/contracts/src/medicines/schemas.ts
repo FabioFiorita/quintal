@@ -58,7 +58,7 @@ export const medicineColors = [
 ] as const;
 export const medicineStatuses = ["active", "paused", "archived"] as const;
 export const alertKinds = ["notification", "critical", "alarm"] as const;
-export const createdVia = ["manual", "photo", "text"] as const;
+export const createdVia = ["manual", "photo", "text", "voice"] as const;
 export const scheduleKinds = ["times", "interval", "after_last", "as_needed"] as const;
 export const repeatUnits = ["day", "week", "month", "year"] as const;
 export const stockMovementKinds = ["refill", "dose", "adjust"] as const;
@@ -185,6 +185,13 @@ export const timeZoneSchema = z
     }
   })
   .describe("An IANA time zone, such as America/Sao_Paulo.");
+
+export const personTimeZoneSchema = z.object({
+  timeZone: timeZoneSchema.describe(
+    "The phone's time zone. Doses not yet due follow it: an 08:00 dose becomes 08:00 there.",
+  ),
+});
+export type PersonTimeZone = z.infer<typeof personTimeZoneSchema>;
 
 const text = (max: number) => spacedTextSchema.min(1).max(max);
 const optionalText = (max: number) => text(max).nullable().optional();

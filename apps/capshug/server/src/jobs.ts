@@ -1,4 +1,5 @@
 import type { SendEmail } from "@quintal/email";
+import { runReportedJob, type ServerErrorReporting } from "@quintal/integrations/server";
 import {
   remindTrialsEnding,
   subscriptionStore,
@@ -7,10 +8,10 @@ import {
 } from "@quintal/subscriptions/server";
 import { capshugTrialEnding } from "./features/accounts/email.ts";
 import type { PushSender } from "./integrations/push/messages.ts";
-import { runDoseJob } from "./features/doses/job.ts";
+import { doseJobName, runDoseJob } from "./features/doses/job.ts";
 import { doseStore } from "./features/doses/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
-import { runReminderJob } from "./features/reminders/job.ts";
+import { reminderJobName, runReminderJob } from "./features/reminders/job.ts";
 import { reminderStore } from "./features/reminders/store.ts";
 import { syncAnvisaCatalog } from "./integrations/catalog/anvisa-sync.ts";
 import { anvisaCatalogStore } from "./integrations/catalog/store.ts";
@@ -20,36 +21,46 @@ export interface JobDependencies {
   push: PushSender;
   revenueCat: RevenueCat;
   sendEmail: SendEmail;
+  reporting: ServerErrorReporting;
 }
 
 export const catalogSyncCron = "0 6 * * *";
+export const catalogJobName = "catalog";
+export const trialJobName = "trial-reminders";
 
 const caught = (error: unknown) => ({ error });
 
 export async function runScheduledJobs(
-  { db, push, revenueCat, sendEmail }: JobDependencies,
+  { db, push, revenueCat, sendEmail, reporting }: JobDependencies,
   now: string,
 ) {
   const medicines = medicineStore(db);
   const doses = doseStore(db);
-  const doseJob = await runDoseJob({ store: medicines, doses }, now).then(() => null, caught);
-  const reminderJob = await runReminderJob(
-    {
-      reminders: reminderStore(db),
-      doses,
-      medicines,
-      push,
-      subscriptions: { store: subscriptionStore(db), revenueCat, now: () => now },
-    },
-    now,
+  const doseJob = await runReportedJob(reporting, doseJobName, () =>
+    runDoseJob({ store: medicines, doses, reporting }, now),
   ).then(() => null, caught);
-  const trialJob = await remindTrialsEnding({
-    store: trialReminderStore(db),
-    revenueCat,
-    send: sendEmail,
-    email: capshugTrialEnding(),
-    now,
-  }).then(() => null, caught);
+  const reminderJob = await runReportedJob(reporting, reminderJobName, () =>
+    runReminderJob(
+      {
+        reminders: reminderStore(db),
+        doses,
+        medicines,
+        push,
+        subscriptions: { store: subscriptionStore(db), revenueCat, now: () => now },
+        reporting,
+      },
+      now,
+    ),
+  ).then(() => null, caught);
+  const trialJob = await runReportedJob(reporting, trialJobName, () =>
+    remindTrialsEnding({
+      store: trialReminderStore(db),
+      revenueCat,
+      send: sendEmail,
+      email: capshugTrialEnding(),
+      now,
+    }),
+  ).then(() => null, caught);
   const failed = doseJob ?? reminderJob ?? trialJob;
   if (failed) throw failed.error;
 }
@@ -60,7 +71,9 @@ export async function runCron(
   now: string,
 ) {
   if (cron === catalogSyncCron) {
-    await syncAnvisaCatalog(anvisaCatalogStore(dependencies.db), dependencies.request, now);
+    await runReportedJob(dependencies.reporting, catalogJobName, () =>
+      syncAnvisaCatalog(anvisaCatalogStore(dependencies.db), dependencies.request, now),
+    );
     return;
   }
   await runScheduledJobs(dependencies, now);

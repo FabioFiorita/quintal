@@ -17,6 +17,7 @@ import { problemMessage } from "../features/account/problems.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
+import { RecordMedicineAdded } from "../features/add-medicine/record-medicine-added.tsx";
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
@@ -199,6 +200,11 @@ function Navigator() {
           </Stack.Protected>
           <Stack.Protected guard={ready} redirectTo={firstScreen}>
             <Stack.Screen
+              name="import"
+              options={{ title: "", headerLargeTitle: false, gestureEnabled: false }}
+              listeners={{ focus: () => analytics.screenViewed({ screen: "import", locale }) }}
+            />
+            <Stack.Screen
               name="account"
               options={{ ...sheet(t("account.title")), headerShown: false }}
             />
@@ -233,6 +239,7 @@ export default function RootLayout() {
     <Providers>
       <AskForReview />
       <RecordDosesTaken />
+      <RecordMedicineAdded />
       <Suspense fallback={<Starting />}>
         <Navigator />
       </Suspense>

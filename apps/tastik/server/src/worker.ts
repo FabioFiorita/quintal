@@ -4,6 +4,8 @@ import { limits, liveSocket, phoneOrigins } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
 import { accountStore, createAuth, socialSignInFromEnv } from "@quintal/auth/server";
 import { resendEmail } from "@quintal/email";
+import { runReportedJob } from "@quintal/integrations/server";
+import { startServerErrorReporting } from "@quintal/integrations/server/posthog";
 import {
   createRevenueCat,
   remindTrialsEnding,
@@ -92,19 +94,30 @@ export default {
       ai: { model: createGeminiModel(env.GEMINI_API_KEY), usage: aiUsageStore(env.DB) },
       assistants: assistantStore(env.DB),
       origin,
+      reporting: startServerErrorReporting(env.POSTHOG_KEY, (work) => ctx.waitUntil(work)),
     });
   },
-  async scheduled(controller, env) {
+  async scheduled(controller, env, ctx) {
+    const reporting = startServerErrorReporting(env.POSTHOG_KEY, (work) => ctx.waitUntil(work));
     const jobs = await Promise.allSettled([
-      removeDeletedFiles({ store: attachmentStore(env.DB), files: r2Files(env.FILES) }),
-      removeExpiredAccess({ store: assistantStore(env.DB), now: () => new Date().toISOString() }),
-      remindTrialsEnding({
-        store: trialReminderStore(env.DB),
-        revenueCat: connectRevenueCat(env),
-        send: resendEmail({ apiKey: env.RESEND_API_KEY, from: tastikEmail.from }),
-        email: tastikTrialEnding(env.ORIGIN),
-        now: new Date(controller.scheduledTime).toISOString(),
-      }),
+      runReportedJob(reporting, "deleted-files", () =>
+        removeDeletedFiles({ store: attachmentStore(env.DB), files: r2Files(env.FILES) }),
+      ),
+      runReportedJob(reporting, "expired-access", () =>
+        removeExpiredAccess({
+          store: assistantStore(env.DB),
+          now: () => new Date().toISOString(),
+        }),
+      ),
+      runReportedJob(reporting, "trial-reminders", () =>
+        remindTrialsEnding({
+          store: trialReminderStore(env.DB),
+          revenueCat: connectRevenueCat(env),
+          send: resendEmail({ apiKey: env.RESEND_API_KEY, from: tastikEmail.from }),
+          email: tastikTrialEnding(env.ORIGIN),
+          now: new Date(controller.scheduledTime).toISOString(),
+        }),
+      ),
     ]);
     const failed = jobs.find((job) => job.status === "rejected");
     if (failed) throw failed.reason;

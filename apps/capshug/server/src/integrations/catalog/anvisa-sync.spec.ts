@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { testDatabase } from "@quintal/api/testing";
+import { createLocalServerErrorReporting } from "@quintal/integrations/server/local";
 import { createLocalRevenueCat } from "@quintal/subscriptions/server";
 import { afterAll, beforeEach, describe, expect, test } from "vitest";
 import { recordStatements } from "../../../testing.ts";
@@ -345,6 +346,7 @@ describe("the daily catalog cron", () => {
       revenueCat,
       sendEmail: async () => {},
       request: site.request,
+      reporting: createLocalServerErrorReporting(() => {}).reporting,
     };
 
     await runCron("* * * * *", dependencies, firstRun);
@@ -356,5 +358,24 @@ describe("the daily catalog cron", () => {
     expect(site.asked).toHaveLength(1);
     expect(recording.statements.every(({ sql }) => sql.includes("anvisa_"))).toBe(true);
     expect(await storedMedicines()).toEqual(anvisaSampleMedicines);
+  });
+
+  test("a failed daily catalog sync is reported as the catalog job and still fails", async () => {
+    const site = anvisa(anvisaSample);
+    site.status = 503;
+    const errors = createLocalServerErrorReporting(() => {});
+    const { revenueCat } = createLocalRevenueCat();
+    const dependencies = {
+      db,
+      push: createLocalPush().push,
+      revenueCat,
+      request: site.request,
+      reporting: errors.reporting,
+    };
+
+    await expect(runCron(catalogSyncCron, dependencies, firstRun)).rejects.toThrow(AnvisaFileError);
+    expect(errors.read()).toEqual([
+      { type: "AnvisaFileError", causes: [], where: "job", task: "catalog" },
+    ]);
   });
 });

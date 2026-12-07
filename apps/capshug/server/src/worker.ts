@@ -3,6 +3,7 @@ import { aiUsageStore, createGeminiModel } from "@quintal/ai/server";
 import { rateLimits } from "@quintal/api/server";
 import { accountStore, socialSignInFromEnv } from "@quintal/auth/server";
 import { resendEmail } from "@quintal/email";
+import { startServerErrorReporting } from "@quintal/integrations/server/posthog";
 import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { createApp } from "./app.ts";
 import { capshugAuth } from "./features/accounts/auth.ts";
@@ -29,7 +30,7 @@ function connectRevenueCat(env: Env) {
 }
 
 export default {
-  fetch(request, env) {
+  fetch(request, env, ctx) {
     const medicines = medicineStore(env.DB);
     const revenueCat = connectRevenueCat(env);
     const auth = capshugAuth({
@@ -61,9 +62,10 @@ export default {
       accountId: auth.accountId,
       subscriptions: subscriptionStore(env.DB),
       revenueCat,
+      reporting: startServerErrorReporting(env.POSTHOG_KEY, (work) => ctx.waitUntil(work)),
     });
   },
-  async scheduled(controller, env) {
+  async scheduled(controller, env, ctx) {
     await runCron(
       controller.cron,
       {
@@ -72,6 +74,7 @@ export default {
         revenueCat: connectRevenueCat(env),
         sendEmail: resendEmail({ apiKey: env.RESEND_API_KEY, from: capshugEmail.from }),
         request: fetch,
+        reporting: startServerErrorReporting(env.POSTHOG_KEY, (work) => ctx.waitUntil(work)),
       },
       new Date(controller.scheduledTime).toISOString(),
     );

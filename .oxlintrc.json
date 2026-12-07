@@ -97,6 +97,13 @@
       }
     },
     {
+      "files": ["apps/*/mobile/src/**/*.{ts,tsx}", "packages/*/src/mobile/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}", "packages/ui/src/mobile/wide-screen.ts"],
+      "rules": {
+        "product-rules/window-size": "error"
+      }
+    },
+    {
       "files": ["apps/*/web/src/**/*.tsx", "packages/*/src/web/**/*.tsx"],
       "excludeFiles": [
         "**/*.spec.tsx",
@@ -306,6 +313,7 @@
         "packages/*/src/speech/**/*.{ts,tsx}",
         "packages/*/src/review/**/*.{ts,tsx}",
         "packages/*/src/native-sign-in/**/*.{ts,tsx}",
+        "packages/*/src/device/**/*.{ts,tsx}",
         "packages/*/src/ui/hooks/**/*.{ts,tsx}"
       ],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "**/testing.ts"],
