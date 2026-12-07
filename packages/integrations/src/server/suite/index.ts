@@ -13,7 +13,7 @@ interface ServerRecorder {
 }
 
 export function testServerErrorReporting(create: () => ServerRecorder) {
-  test("reports each error by its type, its causes' types and where it happened", async () => {
+  test("reports each error by its type, its causes' types and where it happened, in whichever order the sends finish", async () => {
     const { reporting, read } = create();
     reporting.report(new TypeError("Ana's stock", { cause: new RangeError("ana@example.test") }), {
       where: "request",
@@ -21,15 +21,18 @@ export function testServerErrorReporting(create: () => ServerRecorder) {
     });
     reportJobError(reporting, "doses", "Ana's dose");
 
-    await expect.poll(read).toEqual([
-      {
-        type: "TypeError",
-        causes: ["RangeError"],
-        where: "request",
-        task: "GET /api/medicines/:medicineId",
-      },
-      { type: "Error", causes: [], where: "job", task: "doses" },
-    ]);
+    await expect.poll(read).toEqual(
+      expect.arrayContaining([
+        {
+          type: "TypeError",
+          causes: ["RangeError"],
+          where: "request",
+          task: "GET /api/medicines/:medicineId",
+        },
+        { type: "Error", causes: [], where: "job", task: "doses" },
+      ]),
+    );
+    expect(await read()).toHaveLength(2);
   });
 
   test("a failed database query reports its type, never its SQL or the person's values", async () => {

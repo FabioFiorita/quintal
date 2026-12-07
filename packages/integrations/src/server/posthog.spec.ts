@@ -77,7 +77,9 @@ test("sends no person, address or request detail, only the exception and where i
   );
   reporting.report(new Error("second"), { where: "job", task: "reminders" });
   await settled();
-  const [first, second] = sent;
+  const sentFor = (task: string) => sent.find(({ properties }) => properties["task"] === task);
+  const first = sentFor("POST /api/medicines");
+  const second = sentFor("reminders");
   expect(first?.event).toBe("$exception");
   expect(Object.keys(first?.properties ?? {}).toSorted()).toEqual(
     [

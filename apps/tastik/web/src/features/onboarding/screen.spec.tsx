@@ -177,6 +177,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     await button(w.continue).click();
     await vi.advanceTimersByTimeAsync(2400);
     await button(w.continue).click();
+    await expect.element(page.getByRole("textbox", { name: w.listName })).toHaveValue(w.listValue);
     await button(w.saveList).click();
     await expect.element(heading()).toHaveTextContent(w.save);
   }
