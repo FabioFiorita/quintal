@@ -1,5 +1,11 @@
 import { useRef, useState, type ReactNode } from "react";
-import { ScrollView, View, type HostInstance, type ScrollViewInstance } from "react-native";
+import {
+  Platform,
+  ScrollView,
+  View,
+  type HostInstance,
+  type ScrollViewInstance,
+} from "react-native";
 import { useRevealProblems } from "../ui/hooks/use-reveal-problems.ts";
 import { ProblemSpotsContext, type ProblemSpots } from "./form-problems.ts";
 import { KeyboardScreen } from "./keyboard-screen.tsx";
@@ -16,20 +22,19 @@ export function FormScreen({
   const content = useRef<HostInstance>(null);
   const [spots] = useState<ProblemSpots>(() => new Set());
   useRevealProblems(failedSaves, scroll, content, spots);
-  return (
-    <KeyboardScreen scrollAdjustsOnIos>
-      <ScrollView
-        ref={scroll}
-        className="flex-1"
-        contentContainerClassName="px-5 pt-5 pb-10"
-        contentInsetAdjustmentBehavior="automatic"
-        automaticallyAdjustKeyboardInsets
-        keyboardShouldPersistTaps="handled"
-      >
-        <View ref={content} className={`${readableWidth} gap-5`}>
-          <ProblemSpotsContext value={spots}>{children}</ProblemSpotsContext>
-        </View>
-      </ScrollView>
-    </KeyboardScreen>
+  const form = (
+    <ScrollView
+      ref={scroll}
+      className="flex-1 bg-background"
+      contentContainerClassName="px-5 pt-5 pb-10"
+      contentInsetAdjustmentBehavior="automatic"
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+    >
+      <View ref={content} className={`${readableWidth} gap-5`}>
+        <ProblemSpotsContext value={spots}>{children}</ProblemSpotsContext>
+      </View>
+    </ScrollView>
   );
+  return Platform.OS === "ios" ? form : <KeyboardScreen>{form}</KeyboardScreen>;
 }

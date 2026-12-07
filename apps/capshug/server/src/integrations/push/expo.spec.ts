@@ -1,52 +1,12 @@
 import { expect, test } from "vitest";
-import { expoPush, expoPushUrl } from "./expo.ts";
+import { expoPush } from "./expo.ts";
 import type { PushData } from "@capshug/contracts";
 import type { PushMessage } from "./messages.ts";
-import { testPushSender } from "./testing.ts";
-
-function expoApi() {
-  const state = { down: false, rejected: new Set<string>(), requests: [] as unknown[][] };
-  const delivered: string[] = [];
-  const request: typeof fetch = async (input, init) => {
-    const incoming = new Request(input, init);
-    if (incoming.url !== expoPushUrl || incoming.method !== "POST") {
-      return Response.json({ errors: [{ code: "NOT_FOUND" }] }, { status: 404 });
-    }
-    if (state.down) {
-      return Response.json({ errors: [{ code: "INTERNAL_SERVER_ERROR" }] }, { status: 503 });
-    }
-    const messages = (await incoming.json()) as { to: string }[];
-    state.requests.push(messages);
-    if (messages.length > 100) {
-      return Response.json({ errors: [{ code: "PUSH_TOO_MANY_NOTIFICATIONS" }] }, { status: 400 });
-    }
-    return Response.json({
-      data: messages.map(({ to }) => {
-        if (state.rejected.has(to)) {
-          return {
-            status: "error",
-            message: `"${to}" is not a registered push notification recipient`,
-            details: { error: "DeviceNotRegistered" },
-          };
-        }
-        delivered.push(to);
-        return { status: "ok", id: crypto.randomUUID() };
-      }),
-    });
-  };
-  return { state, delivered, request };
-}
+import { fakeExpoApi, testPushSender } from "./testing.ts";
 
 testPushSender("Expo push against a fake Expo API", () => {
-  const api = expoApi();
-  return {
-    push: expoPush(api.request),
-    delivered: () => api.delivered,
-    reject: (token) => api.state.rejected.add(token),
-    breakDown: () => {
-      api.state.down = true;
-    },
-  };
+  const api = fakeExpoApi();
+  return api.setup(expoPush(api.request));
 });
 
 const doseId = "6f1c8a4e-2a8b-4a57-9d0c-1f2e3d4c5b6a";
@@ -57,7 +17,7 @@ const data: PushData = {
 };
 
 test("a critical reminder carries Apple's critical sound and interruption level", async () => {
-  const api = expoApi();
+  const api = fakeExpoApi();
   const message = {
     kind: "alert",
     token: "ExponentPushToken[a]",
@@ -93,7 +53,7 @@ test("a critical reminder carries Apple's critical sound and interruption level"
 });
 
 test("a silent push wakes the app in the background with no alert", async () => {
-  const api = expoApi();
+  const api = fakeExpoApi();
   const resolved: PushData = { kind: "doses_resolved", doseIds: [doseId] };
   await expoPush(api.request).send([
     { kind: "silent", token: "ExponentPushToken[a]", data: resolved },
@@ -104,7 +64,7 @@ test("a silent push wakes the app in the background with no alert", async () => 
 });
 
 test("sends at most 100 messages per request, keeping each outcome in order", async () => {
-  const api = expoApi();
+  const api = fakeExpoApi();
   api.state.rejected.add("ExponentPushToken[150]");
   const messages = Array.from({ length: 250 }, (_, index): PushMessage => ({
     kind: "silent",
@@ -114,8 +74,8 @@ test("sends at most 100 messages per request, keeping each outcome in order", as
   const outcomes = await expoPush(api.request).send(messages);
   expect(api.state.requests.map((batch) => batch.length)).toEqual([100, 100, 50]);
   expect(outcomes).toHaveLength(250);
-  expect(outcomes.filter((outcome) => outcome === "rejected")).toEqual(["rejected"]);
-  expect(outcomes[150]).toBe("rejected");
+  expect(outcomes.filter(({ status }) => status === "rejected")).toHaveLength(1);
+  expect(outcomes[150]).toEqual({ status: "rejected" });
 });
 
 test("gives up on a push service that doesn't answer, so taking a dose never hangs", async () => {
@@ -130,5 +90,15 @@ test("gives up on a push service that doesn't answer, so taking a dose never han
       data: { kind: "doses_resolved", doseIds: [crypto.randomUUID()] },
     },
   ]);
-  expect(outcomes).toEqual(["failed"]);
+  expect(outcomes).toEqual([
+    { status: "failed", problem: { code: "PushServiceUnreachable", provider: null } },
+  ]);
+});
+
+test("reads at most 1000 receipts per request", async () => {
+  const api = fakeExpoApi();
+  const tickets = Array.from({ length: 2500 }, () => crypto.randomUUID());
+  const receipts = await expoPush(api.request).receipts(tickets);
+  expect(api.state.receiptRequests.map((batch) => batch.length)).toEqual([1000, 1000, 500]);
+  expect(receipts.size).toBe(0);
 });

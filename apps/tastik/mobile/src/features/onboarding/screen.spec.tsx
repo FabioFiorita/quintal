@@ -220,8 +220,9 @@ describe("onboarding on the phone", () => {
       await expect
         .element(page.getByRole("progressbar"))
         .toHaveAttribute("aria-valuetext", w.position);
-      await button(w.tick).click();
-      await expect.element(button(w.tick)).toHaveAttribute("aria-checked", "true");
+      const tick = page.getByRole("checkbox", { name: w.tick, exact: true });
+      await tick.click();
+      await expect.element(tick).toBeChecked();
       await button(w.more).click();
       await expect.element(page.getByText("3", { exact: true })).toBeVisible();
       await button(w.move).click();
@@ -244,7 +245,9 @@ describe("onboarding on the phone", () => {
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.inTheWay);
-      for (const pick of w.inTheWayPicks) await button(pick).click();
+      for (const pick of w.inTheWayPicks) {
+        await page.getByRole("checkbox", { name: pick, exact: true }).click();
+      }
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.foundUs);
