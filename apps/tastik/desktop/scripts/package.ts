@@ -91,6 +91,9 @@ async function packageDesktop() {
     const problem = notarizeProblem(process.env, process.platform);
     if (problem) throw new Error(problem);
   }
+  const privateKey = values.notarize
+    ? decodePrivateKey(process.env.ASC_PRIVATE_KEY_B64 ?? "")
+    : null;
 
   const electron = JSON.parse(
     await readFile(join(desktopDirectory, "node_modules/electron/package.json"), "utf8"),
@@ -99,14 +102,12 @@ async function packageDesktop() {
   await buildDesktop(join(desktopDirectory, "dist/app"), server);
   await refuseInMemoryClient(join(desktopDirectory, "dist/app"));
 
-  const keyDirectory = values.notarize ? await mkdtemp(join(tmpdir(), "tastik-notarize-")) : null;
+  const keyDirectory = privateKey ? await mkdtemp(join(tmpdir(), "tastik-notarize-")) : null;
   try {
     let signing = { args: [] as string[], env: process.env as Env };
-    if (keyDirectory) {
+    if (privateKey && keyDirectory) {
       const keyPath = join(keyDirectory, `AuthKey_${process.env.ASC_KEY_ID}.p8`);
-      await writeFile(keyPath, decodePrivateKey(process.env.ASC_PRIVATE_KEY_B64 ?? ""), {
-        mode: 0o600,
-      });
+      await writeFile(keyPath, privateKey, { mode: 0o600 });
       signing = notarizedBuild(process.env, keyPath);
     }
     const { stdout, stderr } = await exec(
