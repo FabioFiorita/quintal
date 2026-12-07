@@ -60,10 +60,12 @@ export const Stack = { Screen };
 export function usePreventRemove() {}
 
 const navigations: string[] = [];
+const replacements: string[] = [];
 interface RouterHistory {
   canGoBack: boolean;
   pathname: string;
   headerBack?: boolean;
+  focused?: boolean;
   params?: Record<string, string>;
 }
 
@@ -73,13 +75,26 @@ export function routerNavigations(): readonly string[] {
   return [...navigations];
 }
 
+export function routerReplacements(): readonly string[] {
+  return [...replacements];
+}
+
 export function forgetRouterNavigations() {
   navigations.length = 0;
+  replacements.length = 0;
   history = { canGoBack: false, pathname: "/" };
 }
 
 export function setRouterHistory(next: Partial<RouterHistory>) {
   history = { ...history, ...next };
+}
+
+export function useIsFocused() {
+  return history.focused ?? true;
+}
+
+export function useCanGoBack() {
+  return history.canGoBack;
 }
 
 export function usePathname() {
@@ -93,7 +108,10 @@ export function useLocalSearchParams() {
 export const router = {
   push: (path: string) => navigations.push(path),
   navigate: (path: string) => navigations.push(path),
-  replace: (path: string) => navigations.push(path),
+  replace: (path: string) => {
+    replacements.push(path);
+    return navigations.push(path);
+  },
   dismissTo: (path: string) => navigations.push(path),
   back: () => navigations.push("back"),
   canGoBack: () => history.canGoBack,

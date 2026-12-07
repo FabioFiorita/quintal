@@ -14,10 +14,14 @@
     "@tastik/contracts": "workspace:*",
     "@tastik/web": "workspace:*",
     "@types/node": "catalog:",
+    "@types/semver": "catalog:",
     "electron": "catalog:",
     "electron-builder": "catalog:",
+    "electron-updater": "catalog:",
     "playwright": "catalog:",
+    "semver": "catalog:",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   }
 }

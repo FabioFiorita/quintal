@@ -1,4 +1,7 @@
+import { appVersionGate, type AppVersionGate } from "@quintal/api/client";
 import type { SessionStore } from "@quintal/auth/client";
+import appVersion from "@capshug/contracts/app-version.json";
+import { capshugRecoveryPaths } from "@capshug/contracts";
 import { createCapshugClient, type CapshugClient } from "@capshug/client";
 import { randomUUID } from "expo-crypto";
 import { createURL } from "expo-linking";
@@ -22,7 +25,11 @@ export function deviceTimeZone() {
   return timeZone;
 }
 
-export function startClient(): { client: CapshugClient; keepsData: boolean } {
+export function startClient(): {
+  client: CapshugClient;
+  keepsData: boolean;
+  versionGate?: AppVersionGate;
+} {
   const server = process.env.EXPO_PUBLIC_CAPSHUG_SERVER?.trim();
   if (__DEV__ && !server) {
     const development = require("./development.ts") as typeof import("./development.ts");
@@ -31,13 +38,16 @@ export function startClient(): { client: CapshugClient; keepsData: boolean } {
   if (!server) {
     throw new Error("Set EXPO_PUBLIC_CAPSHUG_SERVER when building the Capshug app for release.");
   }
+  const versionGate = appVersionGate(appVersion.version, { open: capshugRecoveryPaths });
   return {
     client: createCapshugClient(server, {
+      fetch: versionGate.fetch,
       session: secureSessionStore,
       appOrigin: createURL(""),
       newId: randomUUID,
       timeZone: deviceTimeZone,
     }),
     keepsData: true,
+    versionGate,
   };
 }

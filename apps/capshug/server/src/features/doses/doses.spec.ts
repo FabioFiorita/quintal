@@ -146,6 +146,7 @@ test("TOD-15: a new account has an empty Today, and after adding one it counts t
     missed: [],
     done: [],
     left: 0,
+    remindersStopOn: null,
   });
   await create(token, { schedules: [daily(["08:00", "14:00", "20:00"])] });
   expect(await readToday(token)).toMatchObject({ timeZone: saoPaulo, left: 3 });

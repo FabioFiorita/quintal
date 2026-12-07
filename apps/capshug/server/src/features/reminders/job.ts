@@ -6,6 +6,7 @@ import type { DoseStore } from "../doses/domain.ts";
 import { dosesSince, medicineOf, type MedicineStore } from "../medicines/domain.ts";
 import type { PersonForDailyNotice, ReminderStore } from "./domain.ts";
 import { courseEndNotice, doseNotice, lowStockNotice } from "./messages.ts";
+import { remindersStop, type RemindersStop } from "./plan-ended.ts";
 import { sendPushes, type PushContext } from "./push.ts";
 import {
   blankReminderValues,
@@ -24,16 +25,19 @@ import {
   type Translate,
 } from "./notices.pure.ts";
 import { localDateOf } from "../medicines/occurrences.pure.ts";
+import { reportJobError, type ServerErrorReporting } from "@quintal/integrations/server";
 
 export const noticesPerRun = 500;
 export const dailyNoticePeoplePerRun = 20;
 export const keepDeliveriesDays = 7;
+export const reminderJobName = "reminders";
 
 export interface ReminderJobContext extends PushContext {
   reminders: ReminderStore;
   doses: Pick<DoseStore, "dosesDue">;
   medicines: Pick<MedicineStore, "medicines">;
   subscriptions: SubscriptionsContext;
+  reporting: ServerErrorReporting;
 }
 
 interface Outgoing extends Delivery {
@@ -78,11 +82,15 @@ async function groupNotices(
 
 async function accountNotices(
   context: ReminderJobContext,
+  accountId: string,
   groups: NoticeGroup[],
   devices: ReminderDevice[],
   covered: Set<string>,
+  now: string,
 ): Promise<Outgoing[]> {
   if (devices.length === 0) return [];
+  const stop: RemindersStop | null = await remindersStop(context, accountId);
+  if (stop !== null && stop.at <= now) return [];
   const messages: Outgoing[] = [];
   for (const group of groups) {
     const notices = await groupNotices(context, group, covered);
@@ -93,7 +101,7 @@ async function accountNotices(
         accountId: group.accountId,
         kind: group.kind === "follow_up" ? "doses_follow_up" : "doses_due",
         key: group.key,
-        message: doseNotice(translate(device), group, notices, device),
+        message: doseNotice(translate(device), group, notices, device, stop?.on ?? null),
       });
     }
   }
@@ -119,15 +127,18 @@ export async function sendDoseNotices(context: ReminderJobContext, now: string) 
   for (const [accountId, accountGroups] of byAccount) {
     try {
       outgoing.push(
-        ...(await accountNotices(context, accountGroups, devices.get(accountId) ?? [], covered)),
+        ...(await accountNotices(
+          context,
+          accountId,
+          accountGroups,
+          devices.get(accountId) ?? [],
+          covered,
+          now,
+        )),
       );
     } catch (error) {
       retry.add(accountId);
-      console.error(
-        "Couldn't prepare an account's reminders; trying again next minute",
-        accountId,
-        error,
-      );
+      reportJobError(context.reporting, reminderJobName, error);
     }
   }
   await claimAndSend(context, outgoing, now);
@@ -196,7 +207,7 @@ export async function sendDailyNotices(context: ReminderJobContext, now: string)
     try {
       outgoing.push(...(await dailyNotices(context, person, now)));
     } catch (error) {
-      console.error("Couldn't prepare an account's daily reminders", person.accountId, error);
+      reportJobError(context.reporting, reminderJobName, error);
     }
   }
   await claimAndSend(context, outgoing, now);

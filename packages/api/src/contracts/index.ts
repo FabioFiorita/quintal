@@ -7,3 +7,14 @@ export const deviceIdSchema = z
 export const versionSchema = z.int().min(1);
 
 export const spacedTextSchema = z.string().overwrite((value) => value.trim().replace(/\s+/g, " "));
+
+export {
+  appUpdateRequiredCode,
+  appUpdateRequiredSchema,
+  appVersionFileSchema,
+  appVersionHeader,
+  isOlderVersion,
+  isOpenPath,
+  parseAppVersion,
+  type AppVersionFile,
+} from "./app-version.ts";

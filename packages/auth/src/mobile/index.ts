@@ -1,5 +1,11 @@
 export { AccountScreen, type AccountScreenProps } from "./account.tsx";
 export {
+  AccountExitLinks,
+  useAccountExit,
+  type AccountExit,
+  type AccountExitOptions,
+} from "./account-exit.tsx";
+export {
   ForgotPasswordScreen,
   type ForgotPasswordScreenProps,
   SignInForm,

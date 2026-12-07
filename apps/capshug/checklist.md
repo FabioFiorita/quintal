@@ -128,9 +128,16 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-12 When the subscription ends
 
-- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding and editing open the paywall. Reminders keep coming for the medicines already saved, so no dose is missed, and Today notes that the subscription ended. Apple's billing grace period is on.
+- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding, editing, pausing and deleting medicines open the paywall; deleting the account stays free. Dose reminders keep coming for 30 days after the plan's last known end (30 days after sign-up for an account that never had a plan), without Take or Snooze, each with the date they stop, and Today names the same date. After that nothing is sent and nothing is deleted; subscribing again resumes reminders. Apple's billing grace period is on and still counts as active.
 - Surfaces: ios, server
-- Check: server: an expired entitlement → reads succeed, changes return 402, the reminder job keeps sending dose reminders and follow-ups for active medicines and none for paused, archived or finished ones, and no "reminders stopped" notification goes out.
+- Check: server: an expired entitlement → reads succeed, changes return 402, dose reminders carry "Reminders stop on <date>." with no actions until 30 days after the stored end, then none are sent, and resubscribing brings back the actions; a never-paid account stops 30 days after it was created; a store check that finds the plan inactive keeps the last known end.
+
+### SUB-13 A reminder before the free week ends
+
+- Does: Two days before the free week ends, one email in the account's language says the day it ends and that the plan starts then (the account's local date, no clock time), and that the subscription is managed in Settings on the iPhone or iPad. It never asks anyone to cancel. A cancelled, converted or ended trial gets nothing, and nobody gets it twice.
+- Surfaces: server
+- Check: server: the shared trial-reminder suite against local D1 with the minute schedule → one email in English or Portuguese for a renewing trial ending within two days, none for cancelled, converted, ended or trial-less subscriptions, none twice across repeated or overlapping runs, and a failed send or RevenueCat outage retried on the next run.
+  - Integration: a sandbox trial on the iPhone → the email arrives two days before it ends, including at a Hide My Email address.
 
 ## Adding a medicine (AI-first)
 
@@ -526,7 +533,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### REM-17 Clear what the old app left scheduled
 
-- Does: On first launch after the update, remove the local notifications and AlarmKit alarms that the old app scheduled up to 30 days ahead, so they don't ring next to the server's reminders. Whether they survive an app update is unverified.
+- Does: After the import, remove the local notifications the old app scheduled up to 30 days ahead, so they don't ring next to the server's reminders; AlarmKit alarms wait for native code. Whether they survive an app update is unverified.
 - Surfaces: ios
 - Check: iOS simulator: install a build of the old app with an Alarm medicine due in 10 minutes, update to Capshug → only the server's reminder or Capshug's alarm arrives, and the debug list of pending local notifications is empty.
 
@@ -903,13 +910,13 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### IMP-1 The update leaves the old data alone
 
-- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails.
+- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People whose 4.x medicines are still on the device, never moved by 5.x, bring their 5.x medicines in now and are told the older ones come later; with no 5.x medicines yet, they wait. The 4.x medicines need the App Group import with its own import and receipt, since the account's one import holds the 5.x medicines.
 - Surfaces: ios
 - Check: iOS simulator: install a build of the old app, add a medicine, install Capshug over it → the old database file is still in the app's folder.
 
 ### IMP-2 Import 5.x data from the phone
 
-- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. Data that lived only in iCloud isn't imported.
+- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. A weekly plan keeps its start's weekday, named in the schedule. Data that lived only in iCloud isn't imported.
 - Surfaces: ios, server
 - Check: iOS simulator: the IMP-1 install → Import → the server has the seeded medicine and its doses.
 
@@ -939,7 +946,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: A sidebar in place of the tab bar.
 - Surfaces: ios
-- Check: iOS simulator: iPad simulator → the sidebar with Today, Medicines, History and Reports.
+- Check: iOS simulator: iPad simulator → the sidebar with Today, Medicines, History and Reports; iPhone keeps the tab bar, in landscape too. Android tablet (verify-mobile): the tab screens and forms keep a readable width, portrait and landscape.
 
 ### PLT-6 Server and addresses
 
@@ -965,6 +972,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Does: Its own integration, with a local version.
 - Surfaces: ios, server
 - Check: phone: trigger the debug crash → the local adapter records it.
+- Check: server: a request or a scheduled job (the dose and reminder job every minute, the daily catalog sync) that fails → the local adapter records it with the route pattern or job name, and the PostHog adapter sends no account, address or request detail.
 
 ### PLT-10 Release builds refuse local adapters
 
@@ -1002,6 +1010,12 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Does: Apple's model is one provider behind the same AI integration as the vendor model. On an iPhone that supports Apple Intelligence, typed and spoken adds run on Apple's model on the phone, and photos go through the phone's text recognition and then Apple's model. When Apple's model is unavailable, fails, or leaves the name or the times empty, the add goes to the vendor model on the server. The private-cloud-compute entitlement stays.
 - Surfaces: ios, server
 - Check: phone: the local AI adapter set to "Apple unavailable" → the add goes to the server; set to "available" → it doesn't; "available" but returning no times → the add goes to the server.
+
+### PLT-16 Update required
+
+- Does: The phone app sends its version with every request. When it's below the minimum in Capshug's version file, the server answers `app_update_required`, and the app shows only "Update Capshug", with one button to the App Store. Someone signed in also sees Sign out and Delete account below it, the same steps as in Account. Take, Skip and Snooze waiting on the phone stay there and are sent once the app is updated, if that happens within 7 days. A request with no version, sign-out and account deletion are never blocked, and a network error never shows the screen.
+- Surfaces: ios, server
+- Check: server: a version below the minimum gets 426 with the code, signed in or not; sign-out and account deletion don't. Phone: a development build against a local server with the minimum raised → the screen in both languages, and the button opens the App Store. On the screen, Sign out stops reminders on this phone and signs out, and Delete account deletes after both confirmations.
 
 ## After the first release
 

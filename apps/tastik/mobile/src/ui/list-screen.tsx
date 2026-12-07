@@ -1,5 +1,5 @@
 import { useMemo, type ReactElement, type ReactNode } from "react";
-import { Icon, KeyboardScreen, Text, usePullToRefresh } from "@quintal/ui/mobile";
+import { Icon, KeyboardScreen, readableWidth, Text, usePullToRefresh } from "@quintal/ui/mobile";
 import { FlatList, Pressable, View } from "react-native";
 import ReorderableList, { useReorderableDrag } from "react-native-reorderable-list";
 
@@ -32,7 +32,7 @@ export function ListScreen<Entry>({
         ListHeaderComponent={listHeader(header)}
         ListEmptyComponent={empty ? <View>{empty}</View> : undefined}
         ItemSeparatorComponent={() => <View className="h-2.5" />}
-        contentContainerClassName="px-4 pt-3 pb-6"
+        contentContainerClassName={`${readableWidth} px-4 pt-3 pb-6`}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
@@ -122,7 +122,7 @@ export function ReorderScreen<Entry>({
         }
         ListHeaderComponent={listHeader(header)}
         ListEmptyComponent={empty ? <View>{empty}</View> : undefined}
-        contentContainerClassName="px-4 pt-3 pb-6"
+        contentContainerClassName={`${readableWidth} px-4 pt-3 pb-6`}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"

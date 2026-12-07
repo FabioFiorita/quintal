@@ -9,6 +9,8 @@ import {
 } from "@quintal/auth/native-sign-in/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { aiChoiceOnDevice, type AiChoice } from "@quintal/ai/client";
+import { importOnDevice } from "@quintal/import/client";
+import { createLocalOldAppData, noOldApp, type OldAppFixture } from "@quintal/import/device/local";
 import {
   forgetJourneyOnSignOut,
   memoryStorage,
@@ -18,12 +20,14 @@ import type { SavedJourney } from "@quintal/onboarding/contracts";
 import {
   createTastikQueryClient,
   sessionQueryOptions,
+  starterListOnDevice,
   tastikOnboarding,
   TastikClientProvider,
   useLists,
   useSession,
 } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
+import type { CreateStarterList } from "@tastik/contracts";
 import type { Locale } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -68,14 +72,18 @@ export function useTestScreen() {
       devTools = false,
       nativeSignIn: nativeSignInOptions,
       aiChoice = { enabled: true, consented: true },
+      oldApp = noOldApp,
       onboardingLeftAt,
+      starterListLeft,
       ...options
     }: Omit<LocalTastikClientOptions, "signedIn"> & {
       locale?: Locale;
       onboardingLeftAt?: SavedJourney;
+      starterListLeft?: CreateStarterList;
       devTools?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
       aiChoice?: AiChoice;
+      oldApp?: OldAppFixture;
       signedOut?: boolean;
       speech?: LocalSpeechOptions;
       before?: (client: LocalClient) => Promise<void>;
@@ -93,6 +101,8 @@ export function useTestScreen() {
     const speech = createLocalSpeech(speechOptions);
     const onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
     if (onboardingLeftAt) await onboarding.save(onboardingLeftAt);
+    const starterList = starterListOnDevice(memoryStorage());
+    if (starterListLeft) await starterList.save(starterListLeft);
     const deviceAiChoice = aiChoiceOnDevice(memoryStorage());
     if (aiChoice.consented) await deviceAiChoice.allow();
     if (!aiChoice.enabled) await deviceAiChoice.setEnabled(false);
@@ -101,13 +111,19 @@ export function useTestScreen() {
     const prompt = startReviewPrompt(storeReview.review, memoryStorage(), () => clock.today);
     const review = { actions: 0, recorded: Promise.resolve() };
     const nativeSignIn = createLocalNativeSignIn(nativeSignInOptions);
+    const errors = createLocalErrorReporting(errorContextSchema);
+    const oldAppData = createLocalOldAppData(oldApp);
+    const importDevice = importOnDevice(memoryStorage(), "tastik");
     const integrations = {
+      oldAppData: oldAppData.data,
+      importDevice,
       nativeSignIn: nativeSignIn.nativeSignIn,
       onboarding,
+      starterList,
       aiChoice: deviceAiChoice,
       speech: speech.speech,
       analytics: analytics.analytics,
-      reporting: createLocalErrorReporting(errorContextSchema).reporting,
+      reporting: errors.reporting,
       haptics: createLocalHaptics().haptics,
       files: files.files,
       purchases: purchases.purchases,
@@ -122,6 +138,7 @@ export function useTestScreen() {
     };
     const queryClient = createTastikQueryClient(client);
     forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, onboarding);
+    forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, starterList);
     render(
       <LanguageProvider locale={locale}>
         <IntegrationsProvider integrations={integrations}>
@@ -142,8 +159,12 @@ export function useTestScreen() {
       purchases,
       files,
       speech,
+      errors,
       onboarding,
+      starterList,
       aiChoice: deviceAiChoice,
+      oldAppData,
+      importDevice,
       review: {
         clock,
         requests: storeReview.requests,

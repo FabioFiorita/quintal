@@ -1,10 +1,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
+import { importOnDevice, type ImportOnDevice } from "@quintal/import/client";
+import type { OldAppData } from "@quintal/import/device";
+import { createPhoneOldAppData } from "@quintal/import/device/mobile";
+import type { ImportDevTools } from "@quintal/import/mobile/dev-tools";
+import { randomUUID } from "expo-crypto";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
 import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
 import { Platform } from "react-native";
 import { onboardingOnDevice, type OnboardingOnDevice } from "@quintal/onboarding/client";
-import { tastikOnboarding } from "@tastik/client";
+import { starterListOnDevice, tastikOnboarding, type StarterListOnDevice } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
 import type { ReviewPrompt } from "@quintal/integrations/review";
@@ -36,9 +41,13 @@ export interface Integrations {
   nativeSignIn: NativeSignIn;
   speech: SpeechRecognition;
   onboarding: OnboardingOnDevice;
+  starterList: StarterListOnDevice;
   aiChoice: AiChoiceOnDevice;
   reviewPrompt: ReviewPrompt;
+  oldAppData: OldAppData;
+  importDevice: ImportOnDevice;
   devTools?: DevTools;
+  importDevTools?: ImportDevTools;
   errorDetail?: (error: Error) => string;
 }
 
@@ -50,6 +59,14 @@ function startNativeSignIn(): NativeSignIn {
       iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() || undefined,
     },
   });
+}
+
+function phoneOldAppData() {
+  return createPhoneOldAppData({ newId: () => randomUUID() });
+}
+
+function onDevice() {
+  return importOnDevice(AsyncStorage, "tastik");
 }
 
 function development() {
@@ -93,15 +110,25 @@ export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
   if (__DEV__ && !key) {
     const onboarding = onboardingOnDevice(AsyncStorage, tastikOnboarding);
+    const importDevice = onDevice();
+    const oldApp = development().developmentOldAppData(
+      phoneOldAppData(),
+      importDevice,
+      AsyncStorage,
+    );
     return {
       ...development().developmentIntegrations(),
       files: createExpoFiles(),
       purchases: startPurchases(locale),
       nativeSignIn: startNativeSignIn(),
       onboarding,
+      starterList: starterListOnDevice(AsyncStorage),
       aiChoice: aiChoiceOnDevice(AsyncStorage),
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
       devTools: development().developmentDevTools(onboarding),
+      oldAppData: oldApp.oldAppData,
+      importDevice,
+      importDevTools: oldApp.importDevTools,
     };
   }
   if (process.env.EXPO_PUBLIC_TASTIK_INTEGRATIONS === "development") {
@@ -113,7 +140,10 @@ export function startIntegrations(locale: Locale): Integrations {
       nativeSignIn: startNativeSignIn(),
       speech: createExpoSpeech(),
       onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
+      starterList: starterListOnDevice(AsyncStorage),
       aiChoice: aiChoiceOnDevice(AsyncStorage),
+      oldAppData: phoneOldAppData(),
+      importDevice: onDevice(),
     };
   }
   if (!key) {
@@ -133,7 +163,10 @@ export function startIntegrations(locale: Locale): Integrations {
     nativeSignIn: startNativeSignIn(),
     speech: createExpoSpeech(),
     onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
+    starterList: starterListOnDevice(AsyncStorage),
     aiChoice: aiChoiceOnDevice(AsyncStorage),
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
+    oldAppData: phoneOldAppData(),
+    importDevice: onDevice(),
   };
 }

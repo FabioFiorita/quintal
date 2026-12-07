@@ -321,6 +321,38 @@ export function medicineStore(binding: D1Database): MedicineStore {
       const [first, ...rest] = statements;
       if (first) await db.batch([first, ...rest]);
     },
+    async moveTimeZone(move) {
+      await db.batch([
+        db
+          .update(people)
+          .set({
+            timeZone: move.timeZone,
+            nextPlanAt: move.nextPlanAt,
+            nextDailyNoticeAt: move.nextDailyNoticeAt,
+            updatedAt: move.at,
+          })
+          .where(eq(people.id, move.personId)),
+        ...move.doses.map((dose) =>
+          db
+            .update(doses)
+            .set({
+              dueAt: dose.dueAt,
+              localDue: dose.localDue,
+              missedAfter: dose.missedAfter,
+              nextNotifyAt: dose.dueAt,
+              version: dose.version + 1,
+              updatedAt: move.at,
+            })
+            .where(
+              and(
+                eq(doses.id, dose.id),
+                eq(doses.version, dose.version),
+                eq(doses.status, "pending"),
+              ),
+            ),
+        ),
+      ]);
+    },
     async insertSelfPerson(person, createdAt) {
       await db
         .insert(people)

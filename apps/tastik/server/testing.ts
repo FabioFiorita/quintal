@@ -1,3 +1,5 @@
+import type { AppVersionFile } from "@quintal/api/contracts";
+import { createLocalServerErrorReporting } from "@quintal/integrations/server/local";
 import { limits, phoneOrigins } from "@tastik/contracts";
 import { testDatabase, testRateLimits, testWorkerBindings } from "@quintal/api/testing";
 import { testAccountEmails } from "@quintal/auth/testing";
@@ -56,6 +58,7 @@ export async function createTestApp(
   overrides: Partial<Pick<ListsDependencies, "now">> & {
     limits?: () => Partial<ListsDependencies["limits"]> | undefined;
     onAccountEmail?: (message: AccountEmail) => void;
+    appVersion?: AppVersionFile;
   } = {},
 ) {
   const [database, worker] = await Promise.all([
@@ -90,7 +93,8 @@ export async function createTestApp(
       emailConfirmedPage: tastikEmailConfirmed,
       deleteAccountData: deleteAccountData(lists, store.revenueCat),
     });
-    const app = createApp();
+    const app = createApp({ appVersion: overrides.appVersion });
+    const errors = createLocalServerErrorReporting(() => {});
     const dependencies = {
       auth,
       allowAuthAttempt: rateLimits.allowAuthAttempt,
@@ -114,9 +118,16 @@ export async function createTestApp(
       ai: { model: ai.model, usage: aiUsageStore(db) },
       assistants: assistantStore(db),
       origin: testOrigin,
+      reporting: errors.reporting,
     };
     return {
       app,
+      errorReports: errors.read,
+      fetchWith: (
+        changes: Partial<typeof dependencies>,
+        input: RequestInfo | URL,
+        init?: RequestInit,
+      ) => app.request(input, init, { ...dependencies, ...changes }),
       blocked: rateLimits.blocked,
       store,
       lists,
@@ -140,6 +151,7 @@ export async function createTestApp(
           | "attachments"
           | "ai_usage"
           | "v4_imports"
+          | "starter_lists"
           | "oauth_clients"
           | "oauth_codes"
           | "assistants"

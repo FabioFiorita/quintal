@@ -1,16 +1,27 @@
+import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import { expect, test } from "vitest";
-import { webCredentialHosts } from "@tastik/contracts";
+import { phoneOrigins, webCredentialHosts } from "@tastik/contracts";
+import { appVersionHeader } from "@quintal/api/contracts";
 import { workerEnvironments } from "@quintal/api/testing";
-import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
+import {
+  appOriginHeader,
+  tokenSessionHeader,
+  twoFactorCookieHeader,
+} from "@quintal/auth/contracts";
 import { appleAppSiteAssociationPath } from "@quintal/auth/server";
+import { createTestApp, testOrigin } from "../testing.ts";
 import { createApp, desktopOrigin, openApiDocument } from "./app.ts";
 
 test("the server answers its health check under /api", async () => {
   const response = await createApp().request("/api/health");
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ status: "ok" });
+  expect(await response.json()).toEqual({
+    status: "ok",
+    version: appVersion.version,
+    commit: "local",
+  });
 });
 
 test("paths outside /api are not the server's", async () => {
@@ -28,7 +39,7 @@ test("lets the desktop app call the API with its token from tastik://app", async
     headers: {
       origin: desktopOrigin,
       "access-control-request-method": "POST",
-      "access-control-request-headers": `authorization, content-type, ${tokenSessionHeader}, ${twoFactorCookieHeader}`,
+      "access-control-request-headers": `authorization, content-type, ${tokenSessionHeader}, ${twoFactorCookieHeader}, ${appVersionHeader}`,
     },
   });
   expect(response.headers.get("access-control-allow-origin")).toBe(desktopOrigin);
@@ -36,10 +47,51 @@ test("lets the desktop app call the API with its token from tastik://app", async
     expect.arrayContaining(["POST", "PUT", "DELETE"]),
   );
   expect(response.headers.get("access-control-allow-headers")?.split(",")).toEqual(
-    expect.arrayContaining(["authorization", tokenSessionHeader, twoFactorCookieHeader]),
+    expect.arrayContaining([
+      "authorization",
+      tokenSessionHeader,
+      twoFactorCookieHeader,
+      appVersionHeader,
+    ]),
   );
   const signIn = await createApp().request("/api/health", { headers: { origin: desktopOrigin } });
   expect(signIn.headers.get("access-control-expose-headers")).toContain("set-auth-token");
+});
+
+test("asks a build older than the minimum to update before it signs in, and still lets it sign out or delete the account", async () => {
+  const server = await createTestApp({ appVersion: { version: "5.1.0", minimum: "5.1.0" } });
+  try {
+    const old = { [appVersionHeader]: "5.0.0", origin: desktopOrigin };
+    for (const [method, path] of [
+      ["GET", "/api/auth/get-session"],
+      ["POST", "/api/auth/sign-in/email"],
+      ["POST", "/api/invitations/00000000-0000-4000-8000-000000000000/accept"],
+      ["GET", "/api/lists"],
+    ] as const) {
+      const response = await server.fetch(`${testOrigin}${path}`, { method, headers: old });
+      expect(response.status, path).toBe(426);
+      expect(await response.json()).toEqual({ error: "app_update_required" });
+      expect(response.headers.get("access-control-allow-origin")).toBe(desktopOrigin);
+    }
+    for (const path of [
+      "/api/auth/sign-out",
+      "/api/auth/revoke-sessions",
+      "/api/auth/delete-user",
+    ]) {
+      const response = await server.fetch(`${testOrigin}${path}`, {
+        method: "POST",
+        headers: { ...old, "content-type": "application/json" },
+        body: "{}",
+      });
+      expect(response.status, path).not.toBe(426);
+    }
+    const current = await server.fetch(`${testOrigin}/api/auth/get-session`, {
+      headers: { [appVersionHeader]: "5.1.0" },
+    });
+    expect(current.status).toBe(200);
+  } finally {
+    await server.dispose();
+  }
 });
 
 test("doesn't open the API to other sites", async () => {
@@ -88,4 +140,50 @@ test("every environment names the public Apple and Google sign-in IDs, so social
   expect(environments.map(({ env, vars }) => ({ env, vars }))).toEqual(
     environments.map(({ env }) => ({ env, vars: expect.objectContaining(apple) })),
   );
+});
+
+test("a request that fails unexpectedly is reported with its route pattern, not its address or account", async () => {
+  const server = await createTestApp();
+  try {
+    const signUp = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        [tokenSessionHeader]: "true",
+        [appOriginHeader]: phoneOrigins[0] ?? "",
+      },
+      body: JSON.stringify({
+        email: "ada@example.com",
+        password: "correct horse battery",
+        name: "",
+      }),
+    });
+    const token = signUp.headers.get("set-auth-token") ?? "";
+    const broken = new Proxy(server.lists, {
+      get: () => () => Promise.reject(new Error("D1_ERROR: database is locked")),
+    });
+
+    await expect(
+      Promise.resolve(
+        server.fetchWith({ lists: broken }, `${testOrigin}/api/lists`, {
+          headers: { authorization: `Bearer ${token}` },
+        }),
+      ),
+    ).rejects.toThrow("database is locked");
+    expect(server.errorReports()).toEqual([
+      { type: "Error", causes: [], where: "request", task: "GET /api/lists" },
+    ]);
+  } finally {
+    await server.dispose();
+  }
+});
+
+test("production sends server errors to PostHog; development and local runs keep them in the log", () => {
+  const keys = Object.fromEntries(
+    workerEnvironments(new URL("../wrangler.jsonc", import.meta.url).href).map(({ env, vars }) => [
+      env,
+      vars["POSTHOG_KEY"],
+    ]),
+  );
+  expect(keys).toEqual({ development: undefined, production: expect.stringMatching(/^phc_/) });
 });

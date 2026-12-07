@@ -219,6 +219,24 @@ describe("a device that left the flow", () => {
     ).toEqual({ ...at(1), enteredAt: 90 });
   });
 
+  test("a pick-any question left empty counts as answered, so a device that quit later reopens where it left", () => {
+    const pickAny = defineOnboarding({
+      id: "pick_any",
+      steps: [
+        { kind: "promise", id: "promise" },
+        { kind: "question", id: "worries", choice: "many", min: 0, options: ["a", "b"] },
+        { kind: "reveal", id: "plan" },
+        { kind: "account", id: "save" },
+        { kind: "paywall", id: "paywall" },
+      ],
+    });
+    const moved = next(pickAny, at(1), 50).journey;
+    expect(moved.position).toBe(2);
+    const left = saved(pickAny, { ...moved, position: 3 });
+    expect(left.answers).toEqual({ worries: [] });
+    expect(resume(pickAny, left, { accountReady: false, ...now }).position).toBe(3);
+  });
+
   test("knows when signing in should pick the flow up rather than skip it", () => {
     expect(reachedAccount(flow, { step: "save", answers: {} })).toBe(true);
     expect(reachedAccount(flow, { step: "paywall", answers: {} })).toBe(true);

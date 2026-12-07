@@ -1,0 +1,33 @@
+import { useDeleteAccount, useSession } from "@capshug/client";
+import { appStoreUrl } from "@capshug/i18n/site";
+import { useUpdateRequired, type AppVersionGate } from "@quintal/api/client";
+import { AccountExitLinks, useAccountExit } from "@quintal/auth/mobile";
+import { UpdateRequired, useLanguage } from "../../ui/index.ts";
+import { useDeleteChoices } from "../account/delete-choices.ts";
+import { useAccountScreenProduct } from "../account/product.ts";
+import { useSignOutHere } from "../reminders/device.ts";
+
+export function UpdateRequiredScreen({ gate }: { gate?: AppVersionGate }) {
+  const { t } = useLanguage();
+  const product = useAccountScreenProduct();
+  const session = useSession().data;
+  const exit = useAccountExit({
+    product,
+    email: session?.account.email ?? "",
+    signOut: useSignOutHere(),
+    deleteAccount: useDeleteAccount(),
+    ...useDeleteChoices(),
+  });
+  return (
+    <UpdateRequired
+      visible={useUpdateRequired(gate)}
+      title={t("update.title")}
+      detail={t("update.detail")}
+      actionLabel={t("update.appStore")}
+      appStoreUrl={appStoreUrl}
+      cannotOpen={t("update.cannotOpen")}
+      actions={session ? <AccountExitLinks product={product} exit={exit} /> : null}
+      replacement={exit.finalStep}
+    />
+  );
+}
