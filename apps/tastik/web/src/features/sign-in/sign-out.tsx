@@ -19,7 +19,7 @@ export function SignOut() {
         type="button"
         disabled={signOut.isPending}
         onClick={() =>
-          signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/sign-in" }) })
+          signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/welcome" }) })
         }
       >
         {t("app.signOut")}

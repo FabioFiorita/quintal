@@ -1,6 +1,7 @@
 import { aiChoiceOnDevice, type AiChoice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import { socialProviders } from "@quintal/auth/contracts";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
+import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { createTastikQueryClient, tastikOnboarding } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
 import type { Locale } from "@tastik/i18n";
@@ -38,7 +39,6 @@ export function useTestApp(width: number) {
     state.analytics = createLocalAnalytics();
     state.errors = createLocalErrorReporting(errorContextSchema);
     state.onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
-    await state.onboarding.finish();
     state.container = document.createElement("div");
     document.body.append(state.container);
     state.root = createRoot(state.container);
@@ -64,7 +64,7 @@ export function useTestApp(width: number) {
       name,
       now,
       speech = {},
-      firstRunOnThisDevice = false,
+      onboardingLeftAt,
       desktop = false,
       aiChoice = { enabled: true, consented: true },
     }: {
@@ -80,14 +80,12 @@ export function useTestApp(width: number) {
       checkout?: string;
       speech?: LocalSpeechOptions | SpeechRecognition;
       before?: (client: ReturnType<typeof createLocalTastikClient>) => void;
-      firstRunOnThisDevice?: boolean;
+      onboardingLeftAt?: SavedJourney;
       desktop?: boolean;
       aiChoice?: AiChoice;
     } = {},
   ) {
-    if (firstRunOnThisDevice) {
-      state.onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
-    }
+    if (onboardingLeftAt) void state.onboarding.save(onboardingLeftAt);
     state.root.unmount();
     state.root = createRoot(state.container);
     state.client = createLocalTastikClient({

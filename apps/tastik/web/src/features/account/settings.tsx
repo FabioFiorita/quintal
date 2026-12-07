@@ -153,7 +153,7 @@ export function AccountFooter({
         }`}
         disabled={signOut.isPending}
         onClick={() =>
-          signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/sign-in" }) })
+          signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/welcome" }) })
         }
       >
         <LogOutIcon aria-hidden="true" />
@@ -195,7 +195,7 @@ function useLeave() {
       setFailed(true);
       return;
     }
-    await navigate({ to: "/sign-in", replace: true });
+    await navigate({ to: "/welcome", replace: true });
   }
 
   return { leave, failed };

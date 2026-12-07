@@ -1,4 +1,5 @@
 export const signedOutScreens = [
+  "onboarding",
   "sign_in",
   "sign_up",
   "forgot_password",
@@ -8,7 +9,6 @@ export const signedOutScreens = [
 export const screens = [
   ...signedOutScreens,
   "verify_email",
-  "onboarding",
   "paywall",
   "lists",
   "list",

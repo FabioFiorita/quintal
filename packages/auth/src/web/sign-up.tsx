@@ -42,13 +42,11 @@ export interface SignUpFormProps {
   signUp: AccountMutation<Credentials, Session>;
   onSignedIn: () => void;
   social?: SocialSignIn;
-  /** Called when someone picks a provider or sends the form, before the browser leaves the page. */
   onStart?: (method: SignInMethod) => void;
 }
 
 export type SignInMethod = SocialProvider | "email";
 
-/** The providers and the email form that create an account, on their own page or inside another flow. */
 export function SignUpForm({ product, signUp, onSignedIn, social, onStart }: SignUpFormProps) {
   const t = wordsFor(product);
   const [email, setEmail] = useState("");

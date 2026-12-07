@@ -15,7 +15,6 @@ function App({ paywallOverToday = false }: { paywallOverToday?: boolean }) {
     <EntryGate
       account={session.data?.account.id}
       verified={session.data?.account.emailVerified === true}
-      onboarded
     >
       {({ firstScreen, opensAddMedicine, openedAddMedicine }) => (
         <>

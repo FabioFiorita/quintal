@@ -72,7 +72,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Ends this device's session. "Your lists stay in your account."
 - Surfaces: web, ios, desktop, server
-- Check: web: Sign out → `/app/sign-in`; opening `/app/lists/<id>` → sign-in.
+- Check: web: Sign out → the welcome (`/app/welcome`), with the device's first-run answers forgotten; opening `/app/lists/<id>` → sign-in.
 
 ### ACC-8 Sign out everywhere
 
@@ -751,11 +751,12 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 ### ONB-1 New onboarding
 
-- Does: A new account without a subscription or lists, on a device that hasn't finished it, opens on a first-run flow before the paywall (approved by the owner on 2026-12-05): the promise (every list in one place, synced everywhere), a demo to tick an item, step a count and move a kanban card, two questions (what you list most; whether you share lists), a short "Setting up your first list" step, a starter list shaped by the answers (name, kind, items, a line about sharing), then Tastik's paywall with the yearly plan's free week. No rating prompt. Each step sends its funnel event to PostHog, never the answers. Once it reaches the paywall, the device remembers and opens on the paywall from then on.
+- Does: Someone signed out opens on a first-run flow (approved by the owner on 2026-12-05, account step on 2026-12-07): the promise (every list in one place, synced everywhere) with Get started and a quiet "Have an account or an invitation? Sign in" link, a demo to tick an item, step a count and move a kanban card, two questions (what you list most; whether you share lists), a short "Setting up your first list" step, a starter list shaped by the answers, then "Save your list": Apple, then Google, then email, opening on creating an account. A new email account stops on Check your email; Apple and Google go straight on. Then Tastik's paywall with the yearly plan's free week, bought signed in. The step, the answers and the sign-in method stay on the device and never reach the server or analytics. Each step sends its funnel event to PostHog, never the answers or the email; the account step reports `onboarding_account_completed` with the method as a code. A device that quit at the account step reopens there; one that reached the paywall reopens on it. Signing in through the welcome link skips the questions: subscribed → the lists, unsubscribed → the paywall, a pending invitation → the lists. Signing out forgets the device's answers and returns to the welcome. No rating prompt.
 - Surfaces: web, ios, desktop
-- Check: web: `web/src/features/onboarding/screen.spec.tsx` at 1280 and 320 pixels, in English and Portuguese: walk from the promise through the demo, both questions (with a missing answer and Back), the progress step and the starter list into the paywall → the onboarding events arrive in order, none carries an answer, and opening the app again goes straight to the paywall.
-  - phone: `mobile/src/features/onboarding/screen.spec.tsx` in English and Portuguese: the same walk hands over to `/subscribe` and the device remembers it.
-  - verify-web --app tastik: walk `/app/welcome` in both languages, light and dark, at desktop and phone widths.
+- Check: web: `web/src/features/onboarding/screen.spec.tsx` at 1280 and 320 pixels, in English and Portuguese: walk from the promise through the demo, both questions (with a missing answer and Back), the progress step, the starter list and Save your list with a new email, confirm it, into the paywall and buy → the onboarding events arrive in order, none carries an answer or the email. Quit at the account step → reopens there; signed in with the device at the paywall → the paywall; the welcome link with a subscribed, unsubscribed or invited account; sign out → the welcome with no answers.
+  - phone: `mobile/src/features/onboarding/screen.spec.tsx` and `paywall/entry-gate.spec.tsx` in English and Portuguese: the same walk, resume at the account step, the welcome link and sign out.
+  - shared: `packages/onboarding` specs: the account and tip steps' order rules, resuming, and the account step's events on the phone and the web.
+  - verify-web --app tastik and verify-mobile --app tastik: walk the welcome to the paywall in both languages, light and dark. Apple and Google can't finish on the emulator; the local adapter covers them.
 
 ### ONB-5 Try a list on the site (site promises this)
 

@@ -39,7 +39,6 @@ function accountPosition(flow: OnboardingFlow) {
   return flow.steps.findIndex((step) => step.kind === "account");
 }
 
-/** What the device keeps between launches: where the person is, what they answered and how they chose to sign in. */
 export function saved(flow: OnboardingFlow, journey: Journey): SavedJourney {
   return {
     step: stepAt(flow, journey.position).id,
@@ -48,11 +47,6 @@ export function saved(flow: OnboardingFlow, journey: Journey): SavedJourney {
   };
 }
 
-/**
- * Where a device that left the flow picks it up again. Unknown steps and answers that no longer
- * fit the flow are dropped, a question that lost its answer is asked again, and a signed-out
- * device never gets past the account step.
- */
 export function resume(
   flow: OnboardingFlow,
   stored: unknown,
@@ -70,7 +64,9 @@ export function resume(
     if (picked && answerProblem(candidate, picked) === undefined) kept[candidate.id] = picked;
     else if (index < position) position = index;
   }
-  if (!signedIn) position = Math.min(position, accountPosition(flow));
+  const account = accountPosition(flow);
+  if (!signedIn) position = Math.min(position, account);
+  else if (reachedAccount(flow, stored)) position = Math.max(position, account);
   return {
     ...begin(),
     position,
@@ -80,7 +76,6 @@ export function resume(
   };
 }
 
-/** True when the device left the flow at the account step or later, so signing in picks it up there. */
 export function reachedAccount(flow: OnboardingFlow, stored: unknown) {
   const parsed = savedJourneySchema.safeParse(stored);
   if (!parsed.success) return false;
@@ -121,12 +116,10 @@ export function pick(journey: Journey, question: string, picked: readonly string
   return { ...journey, answers: { ...journey.answers, [question]: picked }, problem: undefined };
 }
 
-/** The person started signing in one way. The device keeps it, since some ways leave the app. */
 export function choose(journey: Journey, method: AccountMethod): Journey {
   return { ...journey, method };
 }
 
-/** An account exists now, so the account step is done and the paywall comes next. */
 export function signedIn(flow: OnboardingFlow, journey: Journey, now: number): Move {
   const step = stepAt(flow, journey.position);
   if (step.kind !== "account") return { journey, events: [] };

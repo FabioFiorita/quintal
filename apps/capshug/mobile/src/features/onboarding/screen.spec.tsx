@@ -1,7 +1,9 @@
+import { localPassword } from "@quintal/auth/client/local";
 import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import AccountRoute from "../../app/account/index.tsx";
 import OnboardingRoute from "../../app/onboarding.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
@@ -12,7 +14,7 @@ const heading = () => page.getByRole("heading").first();
 function viewed(step: string, kind: string, position: number) {
   return {
     event: "onboarding_step_viewed",
-    properties: { flow, step, kind, position, step_count: 7 },
+    properties: { flow, step, kind, position, step_count: 8 },
   };
 }
 
@@ -30,24 +32,33 @@ afterEach(() => {
 
 describe("Capshug's onboarding on the phone", () => {
   const { show } = useTestScreen();
+  const signedOut = {
+    subscribed: false,
+    before: (client: { signOut(): Promise<unknown> }) => client.signOut(),
+  };
+  const atAccount = {
+    step: "save_plan",
+    answers: { medicines: ["one_or_two"], trouble: ["forgetting"] },
+  };
 
-  test("ONB-1: walks a new account from the promise to the paywall, reporting each step without the answers", async () => {
-    const { client, analytics, firstRun } = await show(<OnboardingRoute />, {
-      subscribed: false,
-      onboarded: false,
-    });
+  test("ONB-1: walks someone new from the welcome through the account to the paywall, buying signed in and reporting each step without the answers or the email", async () => {
+    const { client, analytics, onboarding, purchases } = await show(<OnboardingRoute />, signedOut);
 
     await expect
       .element(heading())
       .toHaveTextContent("Never wonder if you already took your medicine");
-    await button("Continue").click();
+    await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Account" })).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("link", { name: "Already have an account? Sign in" }))
+      .toBeVisible();
+    await button("Get started").click();
 
     await expect.element(heading()).toHaveTextContent("Tap Take and watch the pack empty");
     await expect.element(page.getByText("Time to take Losartana")).toBeVisible();
     await button("Take").click();
     await expect.element(page.getByText(/^Taken at 8:00\sAM$/)).toBeVisible();
     await expect.element(page.getByLabelText("Blister pack with 9 of 10 left")).toBeInTheDocument();
-    await expect.element(page.getByText("Time to take Losartana")).not.toBeInTheDocument();
     await button("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("How many daily medicines do you track?");
@@ -70,28 +81,38 @@ describe("Capshug's onboarding on the phone", () => {
     await expect
       .element(
         page.getByText(
-          "Each blister pack empties as you take your doses, and Capshug tells you when to refill.",
-        ),
-      )
-      .toBeVisible();
-    await expect
-      .element(
-        page.getByText(
           "Add their medicines to your account and keep track of every dose for them.",
         ),
       )
       .toBeVisible();
-    expect(await firstRun.firstRun.onboarded()).toBe(false);
     await button("Continue").click();
+
+    await expect.element(heading()).toHaveTextContent("Create your account to save your plan");
+    await expect
+      .element(page.getByText("Your medicines stay safe and show up on all your devices."))
+      .toBeVisible();
+    expect(await onboarding.saved()).toEqual({
+      step: "save_plan",
+      answers: { medicines: ["caregiver"], trouble: ["stock"] },
+    });
+    expect(purchases.read()).toEqual([]);
+    await page.getByRole("textbox", { name: "Email" }).fill("ana@example.com");
+    await page.getByLabelText("Password").fill(localPassword);
+    await button("Create account").click();
 
     await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
-    expect(await firstRun.firstRun.onboarded()).toBe(true);
+    const account = await client.session();
+    expect(account?.account.email).toBe("ana@example.com");
+    expect(purchases.read()).toEqual([
+      expect.objectContaining({ user: expect.stringContaining(account!.account.id) }),
+    ]);
+    expect(await onboarding.saved()).toBeNull();
 
     await expect
-      .poll(() => analytics.read())
+      .poll(() => analytics.read().filter((entry) => entry.event !== "signed_in"))
       .toEqual([
-        { event: "onboarding_started", properties: { flow, step_count: 7 } },
+        { event: "onboarding_started", properties: { flow, step_count: 8 } },
         viewed("promise", "promise", 1),
         viewed("demo", "demo", 2),
         viewed("medicines", "question", 3),
@@ -100,55 +121,77 @@ describe("Capshug's onboarding on the phone", () => {
         answered("trouble"),
         viewed("preparing", "progress", 5),
         viewed("reveal", "reveal", 6),
-        viewed("paywall", "paywall", 7),
+        viewed("save_plan", "account", 7),
+        {
+          event: "onboarding_account_completed",
+          properties: { flow, step: "save_plan", method: "email" },
+        },
+        viewed("paywall", "paywall", 8),
         { event: "purchase_started", properties: { period: "yearly" } },
         { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
         { event: "onboarding_completed", properties: { flow } },
       ]);
-    expect(JSON.stringify(analytics.read())).not.toMatch(/caregiver|stock|forgetting|times/);
+    const sent = JSON.stringify(analytics.read());
+    expect(sent).not.toMatch(/caregiver|stock|forgetting|times/);
+    expect(sent).not.toContain("ana@example.com");
   });
 
-  test("remembers it reached the paywall, so a person who leaves there skips onboarding next time", async () => {
-    const { firstRun } = await show(<OnboardingRoute />, { subscribed: false, onboarded: false });
-    await button("Continue").click();
-    await button("Continue").click();
-    await button("1–2").click();
-    await button("Continue").click();
-    await button("Forgetting doses").click();
-    await button("Continue").click();
-    await vi.advanceTimersByTimeAsync(2400);
-    await button("Continue").click();
-    await expect
-      .element(
-        page.getByText(
-          "Capshug reminds you when each dose is due, and again 30 minutes later if you haven't taken it.",
-        ),
-      )
-      .toBeVisible();
-    await button("Continue").click();
+  test("the welcome's Sign in link leaves the first run without a question", async () => {
+    const { onboarding } = await show(<OnboardingRoute />, signedOut);
+    await page.getByRole("link", { name: "Already have an account? Sign in" }).click();
+    expect(routerNavigations()).toEqual(["/sign-in"]);
+    expect(await onboarding.saved()).toBeNull();
+  });
+
+  test("a device that quit at the account step reopens there, signed out never on the paywall", async () => {
+    const { analytics, purchases } = await show(<OnboardingRoute />, {
+      ...signedOut,
+      onboardingLeftAt: { ...atAccount, step: "paywall" },
+    });
+    await expect.element(heading()).toHaveTextContent("Create your account to save your plan");
+    await expect.element(button("Continue with Apple")).toBeVisible();
+    expect(analytics.read()).toEqual([viewed("save_plan", "account", 7)]);
+    expect(purchases.read()).toEqual([]);
+  });
+
+  test("a signed-in device that reached the paywall reopens on it, with Account to sign out", async () => {
+    await show(<OnboardingRoute />, {
+      subscribed: false,
+      onboardingLeftAt: { ...atAccount, step: "paywall" },
+    });
     await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
-    await expect.poll(() => firstRun.onboarded()).toBe(true);
-  });
-
-  test("opens Account from any step, so people can sign out", async () => {
-    await show(<OnboardingRoute />, { subscribed: false, onboarded: false });
     await page.getByRole("button", { name: "Account" }).click();
     expect(routerNavigations()).toEqual(["/account"]);
   });
 
+  test("ACC-5: signing out forgets this device's answers, so the next person starts on the welcome", async () => {
+    const { client, onboarding } = await show(<AccountRoute />, {
+      subscribed: false,
+      onboardingLeftAt: { ...atAccount, step: "paywall" },
+    });
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Sign out", exact: true })
+      .click();
+    await expect.poll(() => client.session()).toBeNull();
+    expect(await onboarding.saved()).toBeNull();
+  });
+
   test("speaks Portuguese, on a 24-hour phone", async () => {
     setUses24hourClock(true);
-    await show(<OnboardingRoute />, { subscribed: false, onboarded: false, locale: "pt-BR" });
+    await show(<OnboardingRoute />, { ...signedOut, locale: "pt-BR" });
     await expect
       .element(heading())
       .toHaveTextContent("Nunca mais fique na dúvida se já tomou seu remédio");
-    await button("Continuar").click();
+    await expect.element(page.getByRole("link", { name: "Já tem conta? Entrar" })).toBeVisible();
+    await button("Começar").click();
     await button("Tomar").click();
     await expect.element(page.getByText("Tomado às 08:00")).toBeVisible();
     await button("Continuar").click();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Etapa 3 de 6");
+      .toHaveAttribute("aria-valuetext", "Etapa 3 de 7");
     await expect.element(button("Para alguém de quem eu cuido")).toBeVisible();
   });
 });

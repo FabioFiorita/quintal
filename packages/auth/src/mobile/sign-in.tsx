@@ -22,7 +22,6 @@ import type { AccountScreenProduct } from "./wording.ts";
 export type SignInMode = "signIn" | "signUp";
 type Mode = SignInMode;
 
-/** How someone started to sign in: a provider, or email and password. */
 export type SignInMethod = SocialProvider | "email";
 
 export type { SocialCredential } from "../native-sign-in/native-sign-in.ts";
@@ -44,10 +43,8 @@ export interface SignInFormProps {
   onForgotPassword: (email: string) => void;
   onCodeNeeded: () => void;
   social?: SocialSignIn;
-  /** Which form shows first. The first-run account step opens on creating an account. */
   startIn?: SignInMode;
   onModeChange?: (mode: SignInMode) => void;
-  /** Called when someone taps a provider or sends the form, before anything leaves the app. */
   onStart?: (method: SignInMethod) => void;
 }
 
@@ -87,7 +84,6 @@ export function SignInScreen({ brand, ...form }: SignInScreenProps) {
   );
 }
 
-/** The providers and the email form, for a screen of their own or a step inside another flow. */
 export function SignInForm({
   product,
   signIn,

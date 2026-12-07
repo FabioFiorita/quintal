@@ -49,7 +49,6 @@ export interface PaywallProps<Of extends Flow> {
 
 export interface AccountProps<Of extends Flow> {
   answers: Partial<OnboardingAnswers<Of>>;
-  /** Call when the person starts signing in one way, before any screen or browser it opens. */
   choose: (method: AccountMethod) => void;
 }
 
@@ -77,12 +76,9 @@ export type OnboardingFlowProps<Of extends Flow> = {
   copy: OnboardingCopy<Of>;
   onEvent: (event: OnboardingEvent) => void;
   onComplete: (answers: Partial<OnboardingAnswers<Of>>) => void;
-  /** Where this device left the flow, from onboardingOnDevice. */
   saved: SavedJourney | null | undefined;
   onSave: (saved: SavedJourney) => void;
-  /** An account exists on this device, so the account step moves on to the paywall. */
   signedIn: boolean;
-  /** The quiet link on the first step, for people who already have an account or an invitation. */
   onSignIn: () => void;
 } & Slots<Of>;
 

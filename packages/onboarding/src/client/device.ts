@@ -6,15 +6,13 @@ export interface DeviceStorage {
   removeItem(key: string): void | Promise<void>;
 }
 
-/**
- * Where this device left the first run: the step, the answers and the way the person chose to
- * sign in. It stays on the device and never goes to the server or to analytics.
- */
 export interface OnboardingOnDevice {
   readonly flow: string;
-  saved(): Promise<SavedJourney | null>;
-  save(journey: SavedJourney): Promise<void>;
-  forget(): Promise<void>;
+  readonly current: () => SavedJourney | null | undefined;
+  readonly saved: () => Promise<SavedJourney | null>;
+  readonly save: (journey: SavedJourney) => Promise<void>;
+  readonly forget: () => Promise<void>;
+  readonly subscribe: (listener: () => void) => () => void;
 }
 
 function parse(text: string | null) {
@@ -27,18 +25,58 @@ function parse(text: string | null) {
   }
 }
 
-export function onboardingOnDevice(storage: DeviceStorage, flow: { id: string }) {
+export function onboardingOnDevice(
+  storage: DeviceStorage,
+  flow: { id: string },
+): OnboardingOnDevice {
   const key = `onboarding.${flow.id}`;
+  const listeners = new Set<() => void>();
+  let journey: SavedJourney | null | undefined;
+  let loading: Promise<SavedJourney | null> | undefined;
+
+  function settle(next: SavedJourney | null) {
+    journey = next;
+    for (const listener of listeners) listener();
+  }
+
+  function saved() {
+    if (journey !== undefined) return Promise.resolve(journey);
+    loading ??= Promise.resolve()
+      .then(() => storage.getItem(key))
+      .then(parse, () => null)
+      .then((read) => {
+        if (journey === undefined) settle(read);
+        return journey ?? null;
+      });
+    return loading;
+  }
+
+  async function keep(write: () => void | Promise<void>) {
+    try {
+      await write();
+    } catch {
+      return;
+    }
+  }
+
   return {
     flow: flow.id,
-    saved: async () => parse(await storage.getItem(key)),
-    save: async (journey) => {
-      await storage.setItem(key, JSON.stringify(journey));
+    current: () => journey,
+    saved,
+    save: (next) => {
+      settle(next);
+      return keep(() => storage.setItem(key, JSON.stringify(next)));
     },
-    forget: async () => {
-      await storage.removeItem(key);
+    forget: () => {
+      settle(null);
+      return keep(() => storage.removeItem(key));
     },
-  } satisfies OnboardingOnDevice;
+    subscribe: (listener) => {
+      listeners.add(listener);
+      void saved();
+      return () => listeners.delete(listener);
+    },
+  };
 }
 
 export function memoryStorage(): DeviceStorage {

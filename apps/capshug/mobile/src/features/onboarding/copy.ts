@@ -4,6 +4,8 @@ import type { FirstRunFlow } from "./flow.ts";
 
 export function onboardingCopy(t: Translate): OnboardingCopy<FirstRunFlow> {
   return {
+    start: t("onboarding.start"),
+    signIn: { prompt: t("onboarding.signIn.prompt"), link: t("onboarding.signIn.link") },
     continue: t("onboarding.continue"),
     back: t("onboarding.back"),
     position: (position, count) => t("onboarding.position", { position, total: count }),
@@ -38,6 +40,7 @@ export function onboardingCopy(t: Translate): OnboardingCopy<FirstRunFlow> {
         ],
       },
       reveal: { title: t("onboarding.reveal") },
+      save_plan: { title: t("onboarding.savePlan"), lead: t("onboarding.savePlanLead") },
     },
   };
 }

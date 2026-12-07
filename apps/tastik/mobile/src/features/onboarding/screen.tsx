@@ -1,10 +1,16 @@
-import { OnboardingFlow, type PaywallProps } from "@quintal/onboarding/mobile";
-import { onboardingCopy, tastikOnboarding, type TastikOnboarding } from "@tastik/client";
+import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/mobile";
+import {
+  onboardingCopy,
+  tastikOnboarding,
+  useSession,
+  type TastikOnboarding,
+} from "@tastik/client";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { useLanguage, useReportOnce } from "../../ui/index.ts";
+import { Loading, useLanguage, useReportOnce } from "../../ui/index.ts";
+import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { OnboardingDemo } from "./demo.tsx";
-import { useFinishOnboarding } from "./device.ts";
+import { useSavedOnboarding } from "./device.ts";
 import { StarterListPreview } from "./starter-list.tsx";
 
 function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
@@ -12,11 +18,17 @@ function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
   return null;
 }
 
+function SaveList({ choose }: AccountProps<TastikOnboarding>) {
+  return <CreateAccountForm onStart={choose} />;
+}
+
 export function OnboardingScreen() {
   const { t } = useLanguage();
-  const { analytics } = useIntegrations();
+  const { analytics, onboarding } = useIntegrations();
   const router = useRouter();
-  const finish = useFinishOnboarding();
+  const session = useSession();
+  const saved = useSavedOnboarding();
+  if (saved === undefined) return <Loading label={t("app.title")} />;
 
   return (
     <OnboardingFlow
@@ -24,9 +36,17 @@ export function OnboardingScreen() {
       copy={onboardingCopy(t)}
       Demo={OnboardingDemo}
       Reveal={StarterListPreview}
+      Account={SaveList}
       Paywall={OnToPaywall}
+      saved={saved}
+      onSave={(journey) => void onboarding.save(journey)}
+      signedIn={session.data != null}
+      onSignIn={() => router.navigate("/sign-in")}
       onEvent={(event) => analytics.onboarding(event)}
-      onComplete={() => finish.mutate(undefined, { onSettled: () => router.replace("/subscribe") })}
+      onComplete={() => {
+        void onboarding.forget();
+        router.replace("/subscribe");
+      }}
     />
   );
 }

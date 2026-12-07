@@ -223,7 +223,7 @@ function AccountMenu() {
             <DropdownMenuItem
               disabled={signOut.isPending}
               onSelect={() =>
-                signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/sign-in" }) })
+                signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/welcome" }) })
               }
             >
               <LogOutIcon />

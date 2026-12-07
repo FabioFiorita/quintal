@@ -1,4 +1,4 @@
-import { defineOnboarding, type OnboardingEvent } from "@quintal/onboarding/contracts";
+import { defineOnboarding } from "@quintal/onboarding/contracts";
 
 export const firstRunFlow = defineOnboarding({
   id: "capshug_first_run",
@@ -14,12 +14,9 @@ export const firstRunFlow = defineOnboarding({
     { kind: "question", id: "trouble", choice: "one", options: ["forgetting", "times", "stock"] },
     { kind: "progress", id: "preparing", milliseconds: 2400 },
     { kind: "reveal", id: "reveal" },
+    { kind: "account", id: "save_plan" },
     { kind: "paywall", id: "paywall" },
   ],
 });
 
 export type FirstRunFlow = typeof firstRunFlow;
-
-export function reachesPaywall(event: OnboardingEvent) {
-  return event.event === "onboarding_step_viewed" && event.properties.kind === "paywall";
-}
