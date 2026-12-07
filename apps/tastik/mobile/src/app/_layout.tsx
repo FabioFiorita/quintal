@@ -4,9 +4,11 @@ import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import {
   createTastikQueryClient,
   keepOffline,
+  sessionQueryOptions,
   TastikClientProvider,
   useSession,
 } from "@tastik/client";
+import { forgetJourneyOnSignOut } from "@quintal/onboarding/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import { Suspense, use, type ReactNode } from "react";
@@ -43,6 +45,7 @@ followNetwork();
 const { client, keepsData } = startClient();
 
 const queryClient = createTastikQueryClient(client);
+forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 
 function Navigator() {
@@ -67,12 +70,12 @@ function Navigator() {
   }
   return (
     <EntryGate signedIn={signedIn} verified={verified}>
-      {({ confirmsEmail, ready, reads, welcomes, firstScreen }) => (
+      {({ signsIn, confirmsEmail, ready, reads, welcomes, firstScreen }) => (
         <>
           <OpenPaywallOnRefusal />
           <AskForReview />
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
-            <Stack.Protected guard={!signedIn} redirectTo={firstScreen}>
+            <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
               <Stack.Screen
                 name="sign-in"
                 options={{ title: t("signIn.title") }}

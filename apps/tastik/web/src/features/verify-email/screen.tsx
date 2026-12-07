@@ -29,7 +29,7 @@ export function VerifyEmailScreen() {
       session={session}
       resendVerification={resendVerification}
       signOut={signOut}
-      onSignedOut={() => void navigate({ to: "/sign-in" })}
+      onSignedOut={() => void navigate({ to: "/welcome" })}
     />
   );
 }
