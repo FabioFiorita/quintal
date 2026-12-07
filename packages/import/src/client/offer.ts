@@ -39,7 +39,7 @@ export function importOffer({
   if (found === undefined || imported === undefined || answer === undefined) return nothing;
   if (imported) {
     if (found === "none") return { opens: null, screen: null, row: "imported" };
-    return { opens: answer === "seen" ? null : "receipt", screen: "receipt", row: "imported" };
+    return { opens: answer === null ? "receipt" : null, screen: "receipt", row: "imported" };
   }
   if (found === "none") return nothing;
   const state = found === "ready" ? "offer" : "waiting";

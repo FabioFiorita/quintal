@@ -49,6 +49,14 @@ describe("what the phone shows about the old data", () => {
     });
   });
 
+  test("after Not now, bringing the lists in from Account doesn't reopen the import as the first screen", () => {
+    expect(importOffer({ found: "ready", imported: true, answer: "not-now" })).toEqual({
+      opens: null,
+      screen: "receipt",
+      row: "imported",
+    });
+  });
+
   test("old data that can't come in yet says so once and stays in Account", () => {
     expect(importOffer({ found: "waiting", imported: false, answer: null })).toEqual({
       opens: "waiting",
