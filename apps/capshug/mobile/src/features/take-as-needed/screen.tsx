@@ -10,7 +10,7 @@ import { problemMessage } from "../today/problems.ts";
 export function TakeAsNeededScreen({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
   return (
-    <WithMedicine medicineId={medicineId} title={t("takeAsNeeded.title")}>
+    <WithMedicine medicineId={medicineId} title={t("takeAsNeeded.title", { context: doseVerb() })}>
       {(medicine) => <TakeAsNeededForm medicine={medicine} />}
     </WithMedicine>
   );

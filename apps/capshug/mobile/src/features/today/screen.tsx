@@ -180,9 +180,15 @@ function TodayList({
         <RemindersBlocked medicines={medicines} />
         {nothingToday ? (
           whenNeeded.length > 0 ? (
-            <Text variant="quiet">{t("today.nothingToday")}</Text>
+            <Text variant="quiet">
+              {t("today.nothingToday", { context: doseVerb(...medicines.map(({ form }) => form)) })}
+            </Text>
           ) : hasMedicines ? (
-            <EmptyState title={t("today.nothingToday")} />
+            <EmptyState
+              title={t("today.nothingToday", {
+                context: doseVerb(...medicines.map(({ form }) => form)),
+              })}
+            />
           ) : (
             <EmptyState title={t("medicines.empty")}>
               <View className="mt-2 self-stretch">

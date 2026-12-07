@@ -327,6 +327,8 @@ describe("adding a medicine by hand on the phone", () => {
     await button("Pomada").click();
     await expect.element(page.getByText("Quando usar", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Quando tomar", { exact: true })).not.toBeInTheDocument();
+    await page.getByRole("switch", { name: "Fazer pausas" }).click();
+    await expect.element(textbox("Dias usando")).toBeVisible();
   });
 
   test("on iPhone, one tap on the last day of treatment sets nothing", async () => {

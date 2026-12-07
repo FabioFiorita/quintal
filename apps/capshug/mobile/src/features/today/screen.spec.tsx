@@ -1079,6 +1079,25 @@ describe("Capshug's Today screen", () => {
     expect((await client.day(today)).done).toMatchObject([{ status: "taken", timing: "early" }]);
   });
 
+  test("in Portuguese, a day with only a cream used when needed says nothing to use", async () => {
+    await show(<TodayRoute />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await client.createMedicine({
+          id: client.newId(),
+          name: "Hidratante",
+          form: "cream",
+          unit: "g",
+          stock: 50,
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: today }],
+        });
+      },
+    });
+    await expect.element(page.getByText("Nada para usar hoje")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Usar Hidratante" })).toBeVisible();
+  });
+
   test("in Portuguese, a cream reads as usado, not tomado, on a 24-hour phone", async () => {
     setUses24hourClock(true);
     await show(<TodayRoute />, {

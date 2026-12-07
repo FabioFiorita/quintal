@@ -24,7 +24,8 @@ export function TookItScreen({ doseId }: { doseId: string }) {
   const day = useDay(today);
   const medicines = useMedicines();
   const take = useTakeDoses();
-  if (day.isPending || medicines.isPending) return <Loading label={t("tookIt.title")} />;
+  if (day.isPending || medicines.isPending)
+    return <Loading label={t("tookIt.title", { context: doseVerb() })} />;
   if (!day.data || !medicines.data) {
     return (
       <ErrorState

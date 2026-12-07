@@ -477,6 +477,7 @@ describe("a seeded account", () => {
     );
     const english = await pdfLines(await call(cia, "GET", "/reports/pdf?period=month&language=en"));
     expect(english).toContain("Used as needed: 1 time");
+    expect(english.join("\n")).toMatch(/Used as needed 1$/m);
     expect(english.join("\n")).not.toMatch(/Taken as needed: 1 time/);
     const portuguese = await pdfLines(
       await call(cia, "GET", "/reports/pdf?period=month&language=pt-BR"),

@@ -2,6 +2,7 @@ import "../ui/theme.css";
 import { followNetwork, restoreOffline } from "@quintal/api/mobile";
 import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import { CapshugClientProvider, keepOffline, useSession } from "@capshug/client";
+import { doseVerb } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
@@ -135,7 +136,7 @@ function Navigator() {
             />
             <Stack.Screen
               name="doses/[doseId]/taken"
-              options={sheet(t("tookIt.title"))}
+              options={sheet(t("tookIt.title", { context: doseVerb() }))}
               listeners={{ focus: () => analytics.screenViewed({ screen: "took-it", locale }) }}
             />
             <Stack.Screen
@@ -168,7 +169,7 @@ function Navigator() {
             />
             <Stack.Screen
               name="medicines/[medicineId]/take"
-              options={sheet(t("takeAsNeeded.title"))}
+              options={sheet(t("takeAsNeeded.title", { context: doseVerb() }))}
               listeners={{
                 focus: () => analytics.screenViewed({ screen: "take-as-needed", locale }),
               }}

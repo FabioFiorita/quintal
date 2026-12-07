@@ -377,6 +377,11 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
         { id: "snooze-5", label: "Snooze 5 min" },
         { id: "snooze-15", label: "Snooze 15 min" },
       ]);
+    expect(english.notifications.categories("dose_use")).toEqual([
+      { id: "take", label: "Mark as used" },
+      { id: "snooze-5", label: "Snooze 5 min" },
+      { id: "snooze-15", label: "Snooze 15 min" },
+    ]);
     expect(english.notifications.channel()).toBe("Reminders");
   });
 
@@ -389,6 +394,11 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
         { id: "snooze-5", label: "Adiar 5 min" },
         { id: "snooze-15", label: "Adiar 15 min" },
       ]);
+    expect(portuguese.notifications.categories("dose_use")).toEqual([
+      { id: "take", label: "Marcar como usado" },
+      { id: "snooze-5", label: "Adiar 5 min" },
+      { id: "snooze-15", label: "Adiar 15 min" },
+    ]);
     expect(portuguese.notifications.channel()).toBe("Lembretes");
   });
 });

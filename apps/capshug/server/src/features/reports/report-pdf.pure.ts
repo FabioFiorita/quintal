@@ -399,7 +399,13 @@ export function reportPdf(
   layout.line(11, "regular", onTimeLine(wording, outcomes), ink, 18);
   const counts = (["onTime", "late", "missed", "skipped"] as const)
     .map((key) => `${t(`reportPdf.${key}`, { context: verb })} ${outcomes[key]}`)
-    .concat(outcomes.asNeeded > 0 ? [`${t("reportPdf.asNeeded")} ${outcomes.asNeeded}`] : []);
+    .concat(
+      outcomes.asNeeded > 0
+        ? [
+            `${t("reportPdf.asNeeded", { context: verbOf(...report.byMedicine.filter(({ asNeeded }) => asNeeded > 0).map(({ form }) => form)) })} ${outcomes.asNeeded}`,
+          ]
+        : [],
+    );
   layout.line(10, "regular", counts.join(" · "), softInk, 16);
   layout.down(14);
   layout.line(13, "bold", t("reportPdf.byMedicine"), ink, 18);
