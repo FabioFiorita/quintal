@@ -1,3 +1,4 @@
+import type { ServerErrorReporting } from "@quintal/integrations/server";
 import {
   apiErrorSchema,
   type Badge,
@@ -44,6 +45,7 @@ export interface MedicinesDependencies extends SubscriptionsDependencies, Signed
   catalog: MedicineCatalog;
   now: () => string;
   ai: AiContext;
+  reporting: ServerErrorReporting;
 }
 
 export type MedicinesEnv = { Bindings: MedicinesDependencies };

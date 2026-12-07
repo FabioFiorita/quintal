@@ -33,7 +33,6 @@ jobs:
       product: ${{ steps.plan.outputs.product }}
       version: ${{ steps.plan.outputs.version }}
       environment: ${{ steps.plan.outputs.environment }}
-      url: ${{ steps.plan.outputs.url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -92,7 +91,9 @@ jobs:
       contents: read
     environment:
       name: ${{ needs.plan.outputs.environment }}
-      url: ${{ needs.plan.outputs.url }}
+      # deploy.ts reads the server's origin from wrangler.jsonc, which the plan job can't parse
+      # without installing packages.
+      url: ${{ steps.server.outputs.url }}
     concurrency:
       group: release-${{ needs.plan.outputs.product }}-${{ needs.plan.outputs.environment }}
       cancel-in-progress: false
@@ -112,6 +113,7 @@ jobs:
           cache: true
       - run: pnpm install --frozen-lockfile
       - name: Server, then a smoke test that rolls it back on failure
+        id: server
         run: pnpm --filter "@$PRODUCT/server" run "deploy:$ENVIRONMENT" $REHEARSE_ROLLBACK
         env:
           REHEARSE_ROLLBACK: ${{ inputs.rehearse_rollback && '--rehearse-rollback' || '' }}

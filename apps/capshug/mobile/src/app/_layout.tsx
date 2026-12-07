@@ -199,6 +199,11 @@ function Navigator() {
           </Stack.Protected>
           <Stack.Protected guard={ready} redirectTo={firstScreen}>
             <Stack.Screen
+              name="import"
+              options={{ title: "", headerLargeTitle: false, gestureEnabled: false }}
+              listeners={{ focus: () => analytics.screenViewed({ screen: "import", locale }) }}
+            />
+            <Stack.Screen
               name="account"
               options={{ ...sheet(t("account.title")), headerShown: false }}
             />
