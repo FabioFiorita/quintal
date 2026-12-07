@@ -23,6 +23,7 @@ vi.mock("expo-file-system", () => ({
   Paths: { cache: "file:///cache" },
 }));
 vi.mock("expo-sharing", () => ({}));
+vi.mock("expo-sqlite", () => ({}));
 vi.mock("expo-speech-recognition", () => ({
   ExpoSpeechRecognitionModule: { isRecognitionAvailable: () => true },
 }));
@@ -149,10 +150,12 @@ test("preview and release builds have no Developer section", async () => {
 
   vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "development");
   expect(startIntegrations("en").devTools).toBeUndefined();
+  expect(startIntegrations("en").importDevTools).toBeUndefined();
 
   vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "");
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
   expect(startIntegrations("en").devTools).toBeUndefined();
+  expect(startIntegrations("en").importDevTools).toBeUndefined();
 });
 
 test("a preview build names a crash on the error screen, and a release build doesn't", async () => {
