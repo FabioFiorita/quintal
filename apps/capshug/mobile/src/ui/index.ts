@@ -37,6 +37,7 @@ export {
   type SwipeAction,
 } from "@quintal/ui/mobile";
 export { addDays, atWallClock } from "./dates.ts";
+export { CapsuleHeart } from "./capsule-heart.tsx";
 export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
 export { DateField, OptionalDateField, TimeField } from "./date-time-fields.tsx";
 export { useClock } from "./hooks/use-clock.ts";

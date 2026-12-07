@@ -24,6 +24,7 @@ export const nativeStandIns = {
   "expo-localization": native("expo-localization.ts"),
   "@react-native-community/datetimepicker": native("datetimepicker.tsx"),
   "react-native-svg": native("react-native-svg.tsx"),
+  "react-native-reanimated": native("react-native-reanimated.tsx"),
   uniwind: native("uniwind.tsx"),
   "lucide-react-native": "lucide-react",
 };

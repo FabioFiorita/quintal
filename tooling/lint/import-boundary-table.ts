@@ -359,6 +359,22 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
+    unless: { files: "packages/ui/src/mobile/motion.tsx" },
+    mode: "deny",
+    modules: /^react-native-(?:reanimated|worklets)(?:\/|$)/,
+    message:
+      "Only packages/ui/src/mobile/motion.tsx imports Reanimated, so every drawing that moves in both phone apps runs on the UI thread and shows its finished pose at once for people who turned on reduced motion. Build the motion from DrawnStroke or Hug in @quintal/ui/mobile, or add the piece to motion.tsx with its reduced-motion case.",
+  },
+  {
+    files: "**/*",
+    mode: "deny",
+    modules: /^react-native$/,
+    names: ["Animated", "LayoutAnimation"],
+    message:
+      "React Native's Animated and LayoutAnimation ignore reduced motion unless each screen checks it. Build the motion from DrawnStroke or Hug in @quintal/ui/mobile, or add the piece to packages/ui/src/mobile/motion.tsx with its reduced-motion case.",
+  },
+  {
+    files: "**/*",
     mode: "deny",
     modules: /^react-native$/,
     names: ["KeyboardAvoidingView"],

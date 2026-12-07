@@ -110,6 +110,7 @@ describe("Capshug's onboarding on the phone", () => {
     await expect
       .element(heading())
       .toHaveTextContent("Never wonder if you already took your medicine");
+    expect(document.querySelectorAll("svg")).toHaveLength(2);
     await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Account" })).not.toBeInTheDocument();
     await expect

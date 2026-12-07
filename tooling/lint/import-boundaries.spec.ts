@@ -26,6 +26,26 @@ const rejected = {
     'import { KeyboardStickyView } from "react-native-keyboard-controller";',
     "packages/ui/src/mobile/keyboard-screen.tsx",
   ],
+  "mobile/src/ui/heart.tsx": [
+    'import Animated, { useSharedValue } from "react-native-reanimated";',
+    "packages/ui/src/mobile/motion.tsx",
+  ],
+  "mobile/src/features/onboarding/welcome.tsx": [
+    'import * as Reanimated from "react-native-reanimated";',
+    "packages/ui/src/mobile/motion.tsx",
+  ],
+  "mobile/src/ui/worklet.ts": [
+    'import { scheduleOnRN } from "react-native-worklets";',
+    "packages/ui/src/mobile/motion.tsx",
+  ],
+  "mobile/src/ui/fade.tsx": [
+    'import { Animated } from "react-native";',
+    "ignore reduced motion",
+  ],
+  "mobile/src/features/list/row.tsx": [
+    'import { LayoutAnimation as Layout } from "react-native";',
+    "ignore reduced motion",
+  ],
   "mobile/src/ui/form.tsx": [
     'import { KeyboardAvoidingView as Avoiding } from "react-native";',
     "animates after the keyboard",
@@ -525,6 +545,17 @@ test("the shared window background hook may import expo-system-ui", () => {
   expect(result.status, result.stdout).toBe(0);
 });
 
+test("only the shared motion module may import Reanimated", () => {
+  const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+  const result = spawnSync(
+    process.execPath,
+    [oxlint, "--format", "unix", "packages/ui/src/mobile/motion.tsx"],
+    { cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8" },
+  );
+  if (result.error) throw result.error;
+  expect(result.status, result.stdout).toBe(0);
+});
+
 test("only the shared keyboard module may import react-native-keyboard-controller", () => {
   const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
   const result = spawnSync(
@@ -706,6 +737,14 @@ const rejectedInPackages = {
   "src/mobile/app-root.tsx": [
     'import { KeyboardProvider } from "react-native-keyboard-controller";',
     "packages/ui/src/mobile/keyboard-screen.tsx",
+  ],
+  "src/mobile/sheet-motion.tsx": [
+    'export { useSharedValue } from "react-native-reanimated";',
+    "packages/ui/src/mobile/motion.tsx",
+  ],
+  "src/mobile/keyboard-screen.tsx": [
+    'import type { SharedValue } from "react-native-reanimated";',
+    "packages/ui/src/mobile/motion.tsx",
   ],
   "src/mobile/sheet.tsx": [
     'import "@ui-sdk/react/dialog";',
