@@ -92,7 +92,7 @@ const words = {
     listValue: "Contas divididas",
     firstItem: "Mercado",
     removeGas: "Remover Gasolina",
-    add: "Adicionar um item",
+    add: "Adicionar item",
     saveList: "Salvar minha lista",
     typed: "Pizza com a Bia",
     rent: "Aluguel",

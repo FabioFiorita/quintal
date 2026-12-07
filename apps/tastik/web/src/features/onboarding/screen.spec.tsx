@@ -99,7 +99,7 @@ const words = {
     listValue: "Hábitos",
     firstItem: "Copos de água",
     removeWalks: "Remover Caminhadas",
-    add: "Adicionar um item",
+    add: "Adicionar item",
     saveList: "Salvar minha lista",
     smartAdd: "Adicione qualquer coisa. Digite várias de uma vez e a adição inteligente separa.",
     typed: "Páginas do livro da Bia",

@@ -769,7 +769,7 @@ export default {
   "onboarding.starterList.save": "Salvar minha lista",
   "onboarding.starterList.listName": "Nome da lista",
   "onboarding.starterList.itemName": "Item {{position}}",
-  "onboarding.starterList.add": "Adicionar um item",
+  "onboarding.starterList.add": "Adicionar item",
   "onboarding.starterList.remove": "Remover {{name}}",
   "onboarding.starterList.removeEmpty": "Remover o item {{position}}",
   "onboarding.made.trial":
