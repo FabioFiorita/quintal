@@ -183,7 +183,7 @@ export function testSocialSignIn<Client extends AccountClient>(
         await rejectsWith(
           client.addSignInMethod({ provider: "google", idToken: await idToken("google", google) }),
           409,
-          "sign_in_method_in_use",
+          "sign_in_method_taken",
         );
         expect(await client.signInMethods()).toEqual(["apple"]);
         await client.signOut();

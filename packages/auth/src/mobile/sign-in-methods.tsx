@@ -68,7 +68,7 @@ export function SignInMethodsRows({
         onError: (error) => {
           const failure = product.failure(error);
           setProblem(
-            failure.code === "sign_in_method_in_use" ? t(inUse[provider]) : failure.message,
+            failure.code === "sign_in_method_taken" ? t(inUse[provider]) : failure.message,
           );
         },
       },

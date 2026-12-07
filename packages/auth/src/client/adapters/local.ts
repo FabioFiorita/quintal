@@ -320,7 +320,7 @@ export function localAccount(
       if (!claims?.emailVerified) fail(401, "sign_in_expired");
       const identity = `${parsed.data.provider}:${claims.subject}`;
       const holder = [...accounts.values()].find(({ identities }) => identities.includes(identity));
-      if (holder && holder !== now.account) fail(409, "sign_in_method_in_use");
+      if (holder && holder !== now.account) fail(409, "sign_in_method_taken");
       if (!holder) now.account.identities.push(identity);
       return methodsOf(now.account);
     },

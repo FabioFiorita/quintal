@@ -520,7 +520,7 @@ export default {
   "signIn.error.wrong_code": "Esse código não está certo. Confira o app e tente de novo.",
   "signIn.error.sign_in_expired": "Demorou demais. Entre de novo.",
   "signIn.error.invalid_name": "Use um nome com 1 a 60 caracteres.",
-  "signIn.error.sign_in_method_in_use": "Essa forma de entrar já pertence a outra conta do Tastik.",
+  "signIn.error.sign_in_method_taken": "Essa forma de entrar já pertence a outra conta do Tastik.",
   "signInMethods.title": "Formas de entrar",
   "signInMethods.apple": "Apple",
   "signInMethods.google": "Google",

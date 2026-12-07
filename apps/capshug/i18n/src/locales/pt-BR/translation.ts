@@ -97,8 +97,7 @@ export default {
   "signIn.error.sign_in_expired": "Demorou demais. Entre de novo.",
   "signIn.error.too_many_requests":
     "Muitas tentativas de uma vez. Espere um minuto e tente de novo.",
-  "signIn.error.sign_in_method_in_use":
-    "Essa forma de entrar já pertence a outra conta do Capshug.",
+  "signIn.error.sign_in_method_taken": "Essa forma de entrar já pertence a outra conta do Capshug.",
   "signInMethods.title": "Formas de entrar",
   "signInMethods.apple": "Apple",
   "signInMethods.google": "Google",

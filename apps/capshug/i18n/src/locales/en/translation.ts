@@ -94,7 +94,7 @@ export default {
   "signIn.error.wrong_code": "That code isn't right. Check the app and try again.",
   "signIn.error.sign_in_expired": "That took too long. Sign in again.",
   "signIn.error.too_many_requests": "Too many tries at once. Wait a minute and try again.",
-  "signIn.error.sign_in_method_in_use":
+  "signIn.error.sign_in_method_taken":
     "That way to sign in already belongs to another Capshug account.",
   "signInMethods.title": "Ways to sign in",
   "signInMethods.apple": "Apple",

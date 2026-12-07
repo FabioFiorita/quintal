@@ -509,7 +509,7 @@ export default {
   "signIn.error.wrong_code": "That code isn't right. Check the app and try again.",
   "signIn.error.sign_in_expired": "That took too long. Sign in again.",
   "signIn.error.invalid_name": "Use a name with 1 to 60 characters.",
-  "signIn.error.sign_in_method_in_use":
+  "signIn.error.sign_in_method_taken":
     "That way to sign in already belongs to another Tastik account.",
   "signInMethods.title": "Ways to sign in",
   "signInMethods.apple": "Apple",

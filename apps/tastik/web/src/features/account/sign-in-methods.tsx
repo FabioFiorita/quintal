@@ -63,7 +63,7 @@ export function SignInMethods() {
     if (returned.adding !== provider) return undefined;
     const code = addSignInMethodProblem(returned.error ?? null);
     if (code === undefined) return undefined;
-    return code === "sign_in_method_in_use" ? t(inUse[provider]) : t(`signIn.error.${code}`);
+    return code === "sign_in_method_taken" ? t(inUse[provider]) : t(`signIn.error.${code}`);
   }
 
   function add(provider: SocialProvider) {

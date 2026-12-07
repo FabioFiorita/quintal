@@ -24,7 +24,7 @@ export const accountErrorCodes = [
   "sign_in_expired",
   "too_many_requests",
   "invalid_name",
-  "sign_in_method_in_use",
+  "sign_in_method_taken",
 ] as const;
 
 export type AccountErrorCode = (typeof accountErrorCodes)[number];

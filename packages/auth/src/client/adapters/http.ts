@@ -78,10 +78,10 @@ function methodsFrom(accounts: z.infer<typeof linkedAccounts>) {
 
 export function addSignInMethodProblem(
   error: string | null,
-): "sign_in_method_in_use" | "sign_in_expired" | undefined {
+): "sign_in_method_taken" | "sign_in_expired" | undefined {
   if (error === null || error === "") return undefined;
   return error === "account_already_linked_to_different_user"
-    ? "sign_in_method_in_use"
+    ? "sign_in_method_taken"
     : "sign_in_expired";
 }
 
@@ -164,7 +164,7 @@ export function httpAccount({
     const body = betterAuthError.safeParse(await response.json().catch(() => ({})));
     const answers: Record<string, AccountFailureCode> = {
       UNAUTHORIZED: "not_signed_in",
-      SOCIAL_ACCOUNT_ALREADY_LINKED: "sign_in_method_in_use",
+      SOCIAL_ACCOUNT_ALREADY_LINKED: "sign_in_method_taken",
     };
     fail(response.status, answers[body.data?.code ?? ""] ?? "sign_in_expired");
   }
