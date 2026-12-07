@@ -3,7 +3,12 @@ import { reportUncaughtPageErrors } from "@quintal/integrations/web/uncaught-err
 import { onboardingOnDevice } from "@quintal/onboarding/client";
 import { translator } from "@tastik/i18n";
 import { createRoot } from "react-dom/client";
-import { createTastikQueryClient, keepOffline, tastikOnboarding } from "@tastik/client";
+import {
+  createTastikQueryClient,
+  keepOffline,
+  starterListOnDevice,
+  tastikOnboarding,
+} from "@tastik/client";
 import { onlineManager } from "@tanstack/react-query";
 import { createTastikRouter, TastikWeb } from "./app.tsx";
 import { startClient } from "./client.ts";
@@ -29,6 +34,7 @@ const router = createTastikRouter(integrations, locale, {
   client,
   queryClient,
   onboarding,
+  starterList: starterListOnDevice(localStorage),
   leave: (address) => window.location.assign(address),
   signInProviders: window.tastikDesktop ? [] : socialProviders,
   appUpdates: window.tastikDesktop && appUpdateStore(window.tastikDesktop.updates),

@@ -37,8 +37,17 @@ const words = {
       "A few things to start",
       "Ready to share with friends or your team",
     ],
-    reveal: "Here's how your list could look",
-    starter: ["Habits", "Stepper", "Glasses of water", "Pages read", "Walks"],
+    reveal: "Your Habits list",
+    revealLead: "Change anything now or later.",
+    listName: "List name",
+    listValue: "Habits",
+    firstItem: "Glasses of water",
+    removeWalks: "Remove Walks",
+    add: "Add an item",
+    saveList: "Save my list",
+    smartAdd: "Add anything. Type a few things at once and Smart Add splits them.",
+    typed: "Pages of the Bia book",
+    added: "Stretch",
     team_line: "Share it with friends or your team, and everyone sees every change.",
     just_me_line: "Just for you, on all your devices.",
     missing: "Pick one to go on.",
@@ -55,7 +64,6 @@ const words = {
     paywall: "Subscribe to keep your lists",
     yearly: "a year",
     subscribe: "Subscribe",
-    lists: "Your lists",
     continue: "Continue",
     back: "Back",
   },
@@ -85,8 +93,17 @@ const words = {
       "Algumas coisas para começar",
       "Pronta para dividir com amigos ou a equipe",
     ],
-    reveal: "Assim pode ficar sua lista",
-    starter: ["Hábitos", "Contador", "Copos de água", "Páginas lidas", "Caminhadas"],
+    reveal: "Sua lista de Hábitos",
+    revealLead: "Mude o que quiser agora ou depois.",
+    listName: "Nome da lista",
+    listValue: "Hábitos",
+    firstItem: "Copos de água",
+    removeWalks: "Remover Caminhadas",
+    add: "Adicionar item",
+    saveList: "Salvar minha lista",
+    smartAdd: "Adicione qualquer coisa. Digite várias de uma vez e a adição inteligente separa.",
+    typed: "Páginas do livro da Bia",
+    added: "Alongar",
     team_line: "Divida com amigos ou sua equipe, e todo mundo vê cada mudança.",
     just_me_line: "Só para você, em todos os seus aparelhos.",
     missing: "Escolha uma opção para continuar.",
@@ -103,7 +120,6 @@ const words = {
     paywall: "Assine para guardar suas listas",
     yearly: "por ano",
     subscribe: "Assinar",
-    lists: "Suas listas",
     continue: "Continuar",
     back: "Voltar",
   },
@@ -161,7 +177,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     await button(w.continue).click();
     await vi.advanceTimersByTimeAsync(2400);
     await button(w.continue).click();
-    await button(w.continue).click();
+    await button(w.saveList).click();
     await expect.element(heading()).toHaveTextContent(w.save);
   }
 
@@ -218,12 +234,25 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.reveal);
-      for (const text of w.starter) {
-        await expect.element(page.getByText(text, { exact: true })).toBeVisible();
-      }
+      await expect.element(page.getByText(w.revealLead)).toBeVisible();
+      await expect
+        .element(page.getByRole("textbox", { name: w.listName }))
+        .toHaveValue(w.listValue);
+      await expect.element(page.getByRole("textbox", { name: "Item 1" })).toHaveValue(w.firstItem);
+      await page.getByRole("textbox", { name: "Item 2" }).fill(w.typed);
+      await button(w.removeWalks).click();
+      await button(w.add).click();
+      await expect.element(page.getByRole("textbox", { name: "Item 3" })).toHaveFocus();
+      await page.getByRole("textbox", { name: "Item 3" }).fill(w.added);
       await expect.element(page.getByText(w.team_line)).toBeVisible();
       expect(document.documentElement.scrollWidth).toBe(width);
-      await button(w.continue).click();
+      await expect.element(button(w.continue)).not.toBeInTheDocument();
+      await button(w.saveList).click();
+      expect(await state.starterList.saved()).toMatchObject({
+        name: w.listValue,
+        kind: "stepper",
+        items: [{ name: w.firstItem, count: 6 }, { name: w.typed, count: 20 }, { name: w.added }],
+      });
 
       await expect.element(heading()).toHaveTextContent(w.save);
       await expect.element(page.getByText(w.saveLead)).toBeVisible();
@@ -276,13 +305,17 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
         answered("found_us", "instagram"),
       ]);
       expect(sent).not.toContain("ana@example.com");
+      expect(sent).not.toContain(w.typed);
+      expect(JSON.stringify(state.errors.read())).not.toContain(w.typed);
 
       await page
         .getByRole("listitem")
         .filter({ hasText: w.yearly })
         .getByRole("button", { name: w.subscribe })
         .click();
-      await expect.element(heading()).toHaveTextContent(w.lists);
+      await expect.element(heading()).toHaveTextContent(w.listValue);
+      await expect.element(page.getByText(w.smartAdd)).toBeVisible();
+      expect((await client.listLists()).map((list) => list.name)).toEqual([w.listValue]);
       const account = await client.session();
       expect(state.purchases.read()).toEqual([
         { user: expect.stringContaining(account!.account.id), planId: "$rc_annual" },
@@ -298,7 +331,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Save your list");
     await page.getByRole("button", { name: "Back" }).click();
     await expect.element(page.getByText("Groceries")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Habits", { exact: true })).toBeVisible();
+    await expect.element(page.getByRole("textbox", { name: "List name" })).toHaveValue("Habits");
     expect(onboardingEvents().filter((entry) => entry.event === "onboarding_started")).toHaveLength(
       1,
     );
@@ -436,6 +469,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
     expect(await state.onboarding.saved()).toBeNull();
+    expect(await state.starterList.saved()).toBeNull();
     await button("Get started").click();
     await button("Continue").click();
     await expect.element(radio("Counts and habits")).not.toBeChecked();

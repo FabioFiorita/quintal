@@ -2,7 +2,13 @@ import { aiChoiceOnDevice, type AiChoice, type AiChoiceOnDevice } from "@quintal
 import { socialProviders } from "@quintal/auth/contracts";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
-import { createTastikQueryClient, tastikOnboarding } from "@tastik/client";
+import {
+  createTastikQueryClient,
+  starterListOnDevice,
+  tastikOnboarding,
+  type StarterListOnDevice,
+} from "@tastik/client";
+import type { CreateStarterList } from "@tastik/contracts";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
 import type { DesktopAppUpdates } from "@tastik/contracts/desktop";
 import type { Locale } from "@tastik/i18n";
@@ -33,6 +39,7 @@ export function useTestApp(width: number) {
     opened: string[];
     left: string[];
     onboarding: ReturnType<typeof onboardingOnDevice>;
+    starterList: StarterListOnDevice;
     aiChoice: AiChoiceOnDevice;
   };
 
@@ -41,6 +48,7 @@ export function useTestApp(width: number) {
     state.analytics = createLocalAnalytics();
     state.errors = createLocalErrorReporting(errorContextSchema);
     state.onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
+    state.starterList = starterListOnDevice(memoryStorage());
     state.container = document.createElement("div");
     document.body.append(state.container);
     state.root = createRoot(state.container);
@@ -67,6 +75,8 @@ export function useTestApp(width: number) {
       now,
       speech = {},
       onboardingLeftAt,
+      starterListLeft,
+      inFreeTrial,
       desktop = false,
       appUpdates,
       aiChoice = { enabled: true, consented: true },
@@ -84,12 +94,15 @@ export function useTestApp(width: number) {
       speech?: LocalSpeechOptions | SpeechRecognition;
       before?: (client: ReturnType<typeof createLocalTastikClient>) => void;
       onboardingLeftAt?: SavedJourney;
+      starterListLeft?: CreateStarterList;
+      inFreeTrial?: boolean;
       desktop?: boolean;
       appUpdates?: DesktopAppUpdates;
       aiChoice?: AiChoice;
     } = {},
   ) {
     if (onboardingLeftAt) void state.onboarding.save(onboardingLeftAt);
+    if (starterListLeft) void state.starterList.save(starterListLeft);
     state.root.unmount();
     state.root = createRoot(state.container);
     state.client = createLocalTastikClient({
@@ -97,6 +110,7 @@ export function useTestApp(width: number) {
       signedIn: !signedOut,
       subscribed,
       subscribedThrough,
+      inFreeTrial,
       world,
       account,
       name,
@@ -135,6 +149,7 @@ export function useTestApp(width: number) {
         client: state.client,
         queryClient,
         onboarding: state.onboarding,
+        starterList: state.starterList,
         leave: (address) => state.left.push(address),
         signInProviders: desktop ? [] : socialProviders,
         appUpdates: appUpdates && appUpdateStore(appUpdates),

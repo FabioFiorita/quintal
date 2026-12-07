@@ -35,8 +35,16 @@ const words = {
     friend: "A friend or family member",
     settingUp: "Setting up your Shared costs list",
     lines: ["A list that adds it up", "A few things to start", "Ready to share with your family"],
-    reveal: "Here's how your list could look",
-    starter: ["Calculator", "Dinner out", "Total", "186.5"],
+    reveal: "Your Shared costs list",
+    revealLead: "Change anything now or later.",
+    listName: "List name",
+    listValue: "Shared costs",
+    firstItem: "Groceries",
+    removeGas: "Remove Gas",
+    add: "Add an item",
+    saveList: "Save my list",
+    typed: "Pizza with Bia",
+    rent: "Rent",
     shareLine:
       "Share it with your family or the people you live with, and everyone sees every change.",
     missing: "Pick one to go on.",
@@ -78,8 +86,16 @@ const words = {
       "Algumas coisas para começar",
       "Pronta para dividir com a família",
     ],
-    reveal: "Assim pode ficar sua lista",
-    starter: ["Calculadora", "Jantar fora", "Total", "186,5"],
+    reveal: "Sua lista de Contas divididas",
+    revealLead: "Mude o que quiser agora ou depois.",
+    listName: "Nome da lista",
+    listValue: "Contas divididas",
+    firstItem: "Mercado",
+    removeGas: "Remover Gasolina",
+    add: "Adicionar item",
+    saveList: "Salvar minha lista",
+    typed: "Pizza com a Bia",
+    rent: "Aluguel",
     shareLine: "Divida com sua família ou quem mora com você, e todo mundo vê cada mudança.",
     missing: "Escolha uma opção para continuar.",
     position: "Etapa 2 de 9",
@@ -183,7 +199,7 @@ describe("onboarding on the phone", () => {
     "in %s, walks from the welcome to the account, creates it by email and hands over to the paywall signed in, sending only how they found Tastik, never another answer or the email",
     async (locale) => {
       const w = words[locale];
-      const { analytics, onboarding, client, purchases } = await show(
+      const { analytics, errors, onboarding, starterList, client, purchases } = await show(
         <>
           <OnboardingScreen />
           <CheckSession />
@@ -243,11 +259,27 @@ describe("onboarding on the phone", () => {
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.reveal);
-      for (const text of w.starter) {
-        await expect.element(page.getByText(text, { exact: true })).toBeVisible();
-      }
+      await expect.element(page.getByText(w.revealLead)).toBeVisible();
+      await expect
+        .element(page.getByRole("textbox", { name: w.listName }))
+        .toHaveValue(w.listValue);
+      await expect.element(page.getByRole("textbox", { name: "Item 1" })).toHaveValue(w.firstItem);
+      await page.getByRole("textbox", { name: "Item 2" }).fill(w.typed);
+      await button(w.removeGas).click();
+      await button(w.add).click();
+      await page.getByRole("textbox", { name: "Item 3" }).fill(w.rent);
       await expect.element(page.getByText(w.shareLine)).toBeVisible();
-      await button(w.continue).click();
+      await expect.element(button(w.continue)).not.toBeInTheDocument();
+      await button(w.saveList).click();
+      expect(await starterList.saved()).toMatchObject({
+        name: w.listValue,
+        kind: "calculator",
+        items: [
+          { name: w.firstItem, amount: 84.5 },
+          { name: w.typed, amount: 62 },
+          { name: w.rent },
+        ],
+      });
 
       await expect.element(heading()).toHaveTextContent(w.save);
       await expect.element(page.getByText(w.saveLead)).toBeVisible();
@@ -315,6 +347,8 @@ describe("onboarding on the phone", () => {
         answered("found_us", "friend_or_family"),
       ]);
       expect(sent).not.toContain("ana@example.com");
+      expect(sent).not.toContain(w.typed);
+      expect(JSON.stringify(errors.read())).not.toContain(w.typed);
     },
   );
 
@@ -405,8 +439,16 @@ describe("onboarding on the phone", () => {
     });
   });
 
-  test("signing out forgets this device's answers, so the next person starts fresh", async () => {
-    const { client, onboarding } = await show(<SignOutWatch />, {
+  test("signing out forgets this device's answers and edited list, so the next person starts fresh", async () => {
+    const { client, onboarding, starterList } = await show(<SignOutWatch />, {
+      starterListLeft: {
+        id: "00000000-0000-4000-8000-0000000000d1",
+        name: "Trip",
+        kind: "simple",
+        icon: "luggage",
+        color: "sky",
+        items: [{ name: "Passport" }],
+      },
       onboardingLeftAt: {
         step: "paywall",
         answers: {
@@ -422,6 +464,7 @@ describe("onboarding on the phone", () => {
     await expect.element(page.getByText("Saved: nothing")).toBeVisible();
     expect(await client.session()).toBeNull();
     expect(await onboarding.saved()).toBeNull();
+    expect(await starterList.saved()).toBeNull();
   });
 
   test("#400: a subscribed account signing in at the account step opens its lists, and the first run never completes", async () => {

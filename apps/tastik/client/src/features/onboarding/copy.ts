@@ -89,10 +89,13 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
           ],
         };
       },
-      starter_list: {
-        title: t("onboarding.starterList.title"),
+      starter_list: ({ lists_most }) => ({
+        title: t("onboarding.starterList.title", {
+          name: starter.names[lists_most?.[0] ?? "groceries"],
+        }),
         lead: t("onboarding.starterList.lead"),
-      },
+        action: t("onboarding.starterList.save"),
+      }),
       save_list: {
         title: t("onboarding.saveList.title"),
         lead: t("onboarding.saveList.lead"),
