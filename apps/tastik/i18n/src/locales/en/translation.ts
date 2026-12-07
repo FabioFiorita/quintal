@@ -218,6 +218,11 @@ export default {
   "app.notFoundDetail":
     "This address doesn't lead to a list. It may have been deleted, or the link has a typo.",
   "app.signOut": "Sign out",
+  "update.title": "Update Tastik",
+  "update.detail": "This version is too old to sync your lists.",
+  "update.appStore": "Open the App Store",
+  "update.cannotOpen": "Open the App Store app and search for Tastik.",
+  "update.download": "Download the new version",
   "signIn.title": "Sign in",
   "signIn.email": "Email",
   "signIn.emailPlaceholder": "you@example.com",

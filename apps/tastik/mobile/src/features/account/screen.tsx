@@ -12,6 +12,7 @@ import { useIntegrations } from "../../integrations/provider.ts";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { ImportSection } from "../import/screen.tsx";
 import { NameRow } from "../sharing/display-name.tsx";
+import { useDeleteChoices } from "./delete-choices.ts";
 import { useAccountScreenProduct } from "./product.ts";
 
 function useOpenSitePage() {
@@ -77,12 +78,7 @@ export function AccountScreen() {
           {importDevTools ? <importDevTools.Section /> : null}
         </>
       }
-      deleteNotice={subscription.renewal}
-      deleteAlternative={
-        subscription.offerBeforeDeleting && subscription.open
-          ? { label: subscription.words.manage, onPress: subscription.open }
-          : undefined
-      }
+      {...useDeleteChoices()}
     />
   );
 }

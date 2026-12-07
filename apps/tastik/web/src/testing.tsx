@@ -1,3 +1,4 @@
+import type { AppVersionGate } from "@quintal/api/client";
 import { aiChoiceOnDevice, type AiChoice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import { socialProviders } from "@quintal/auth/contracts";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
@@ -78,6 +79,7 @@ export function useTestApp(width: number) {
       starterListLeft,
       inFreeTrial,
       desktop = false,
+      versionGate,
       appUpdates,
       aiChoice = { enabled: true, consented: true },
     }: {
@@ -97,6 +99,7 @@ export function useTestApp(width: number) {
       starterListLeft?: CreateStarterList;
       inFreeTrial?: boolean;
       desktop?: boolean;
+      versionGate?: AppVersionGate;
       appUpdates?: DesktopAppUpdates;
       aiChoice?: AiChoice;
     } = {},
@@ -165,6 +168,9 @@ export function useTestApp(width: number) {
         locale={locale}
         queryClient={queryClient}
         router={state.router}
+        updateRequired={
+          versionGate && { gate: versionGate, openInBrowser: (url) => state.opened.push(url) }
+        }
       />,
     );
     return state.client;

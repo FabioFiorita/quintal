@@ -22,6 +22,7 @@ import { RecordMedicineAdded } from "../features/add-medicine/record-medicine-ad
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
+import { UpdateRequiredScreen } from "../features/update-required/screen.tsx";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { startClient } from "../server.ts";
@@ -45,7 +46,7 @@ const integrations = startIntegrations(locale);
 reportUncaughtErrors(integrations.reporting);
 refetchWhenAppReturns();
 followNetwork();
-const { client, keepsData } = startClient();
+const { client, keepsData, versionGate } = startClient();
 const queryClient = createAppQueryClient(client);
 forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
@@ -244,6 +245,7 @@ export default function RootLayout() {
       <Suspense fallback={<Starting />}>
         <Navigator />
       </Suspense>
+      <UpdateRequiredScreen gate={versionGate} />
     </Providers>
   );
 }
