@@ -7,6 +7,10 @@ import appVersion from "@tastik/contracts/app-version.json" with { type: "json" 
 const exec = promisify(execFile);
 export const desktopDirectory = resolve(import.meta.dirname, "..");
 const root = resolve(desktopDirectory, "../../..");
+export const packagedAppImage = join(
+  desktopDirectory,
+  `dist/packages/Tastik-${appVersion.version}.AppImage`,
+);
 
 export const servers = {
   development: "https://dev.tastik.fabiofiorita.com",

@@ -1,5 +1,8 @@
-import { join } from "node:path";
-import { buildDesktop, desktopDirectory } from "../../../apps/tastik/desktop/scripts/build.ts";
+import {
+  buildDesktop,
+  desktopDirectory,
+  packagedAppImage,
+} from "../../../apps/tastik/desktop/scripts/build.ts";
 import {
   ensureElectron,
   handOverLink,
@@ -10,7 +13,7 @@ import type { DesktopApp } from "../../../tooling/verify/desktop.ts";
 export const tastik: DesktopApp = {
   directory: desktopDirectory,
   scheme: "tastik",
-  packaged: join(desktopDirectory, "dist/packages/Tastik-0.1.0.AppImage"),
+  packaged: packagedAppImage,
   packageCommand: "pnpm --filter @tastik/desktop package",
   features: new URL("../../../apps/tastik/web/features.ts", import.meta.url),
   ensureElectron,

@@ -1007,14 +1007,13 @@ importers:
         version: 7.0.2
 
   apps/tastik/desktop:
-    dependencies:
+    devDependencies:
       '@tastik/contracts':
         specifier: workspace:*
         version: link:../contracts
       '@tastik/web':
         specifier: workspace:*
         version: link:../web
-    devDependencies:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
