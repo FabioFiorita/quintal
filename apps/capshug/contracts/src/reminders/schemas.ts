@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { deviceIdSchema, versionSchema } from "@quintal/api/contracts";
 import { doseVersionsSchema } from "../doses/schemas.ts";
-import { instant, limits } from "../medicines/schemas.ts";
+import { instant, limits, timestamp } from "../medicines/schemas.ts";
 import { reportLanguages } from "../reports/schemas.ts";
 
 export const devicePlatforms = ["ios", "android"] as const;
@@ -64,7 +64,12 @@ export const snoozeDosesSchema = doseVersionsSchema.extend({
   minutes: z
     .union(snoozeMinutes.map((minutes) => z.literal(minutes)))
     .describe(
-      "The reminder comes again this many minutes from now, instead of the follow-up. A dose already taken or skipped is left as it is.",
+      "The reminder comes again this many minutes after `snoozedAt`, instead of the follow-up. A dose already taken or skipped is left as it is.",
+    ),
+  snoozedAt: timestamp
+    .optional()
+    .describe(
+      "When the person asked, so a snooze sent after the phone was offline counts from the tap; defaults to now, and a time ahead of the server's clock counts as now. A reminder whose time has already passed comes at the next run.",
     ),
 });
 

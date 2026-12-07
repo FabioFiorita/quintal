@@ -20,6 +20,13 @@ export const takeDosesChange = {
 export const takeAsNeededChange = {
   mutationKey: [...doseChange.mutationKey, "as-needed"],
   scope: doseChange.scope,
+  retry: retryTransient,
+} as const;
+
+export const snoozeDosesChange = {
+  mutationKey: [...doseChange.mutationKey, "snooze"],
+  scope: doseChange.scope,
+  retry: retryTransient,
 } as const;
 
 export const skipDosesChange = {

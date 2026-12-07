@@ -51,6 +51,7 @@ export function listenForReminders({
     await new MutationObserver(queryClient, snoozeDosesMutationOptions(client)).mutate({
       doses,
       minutes: action.minutes,
+      snoozedAt: new Date().toISOString(),
     });
   }
 
