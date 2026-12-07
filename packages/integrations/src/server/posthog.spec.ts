@@ -103,7 +103,7 @@ test("keeps the stack frames that show where the error was thrown", async () => 
   }
   reporting.report(saveStock(), { where: "job", task: "doses" });
   await settled();
-  const [exception] = sent[0]?.properties["$exception_list"] as {
+  const [exception] = (sent[0]?.properties["$exception_list"] ?? []) as {
     type: string;
     value?: string;
     stacktrace: { frames: { function: string; filename: string; lineno: number }[] };
