@@ -21,7 +21,7 @@ import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { OnboardingDemo } from "./demo.tsx";
 import { useSavedOnboarding } from "./device.ts";
 import { HowTastikHelps } from "./helps.tsx";
-import { StarterListPreview } from "./starter-list.tsx";
+import { StarterListEditor } from "./starter-list.tsx";
 
 function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
   useReportOnce("paywall", () => complete());
@@ -64,7 +64,7 @@ export function OnboardingScreen() {
       copy={onboardingCopy(t)}
       Demo={OnboardingDemo}
       Progress={TallyDrawing}
-      Reveal={StarterListPreview}
+      Reveal={StarterListEditor}
       Account={SaveList}
       Paywall={OnToPaywall}
       saved={saved}

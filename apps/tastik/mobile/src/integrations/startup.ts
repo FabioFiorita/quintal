@@ -9,7 +9,7 @@ import type { NativeSignIn } from "@quintal/auth/native-sign-in";
 import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
 import { Platform } from "react-native";
 import { onboardingOnDevice, type OnboardingOnDevice } from "@quintal/onboarding/client";
-import { tastikOnboarding } from "@tastik/client";
+import { starterListOnDevice, tastikOnboarding, type StarterListOnDevice } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
 import type { ReviewPrompt } from "@quintal/integrations/review";
@@ -41,6 +41,7 @@ export interface Integrations {
   nativeSignIn: NativeSignIn;
   speech: SpeechRecognition;
   onboarding: OnboardingOnDevice;
+  starterList: StarterListOnDevice;
   aiChoice: AiChoiceOnDevice;
   reviewPrompt: ReviewPrompt;
   oldAppData: OldAppData;
@@ -121,6 +122,7 @@ export function startIntegrations(locale: Locale): Integrations {
       purchases: startPurchases(locale),
       nativeSignIn: startNativeSignIn(),
       onboarding,
+      starterList: starterListOnDevice(AsyncStorage),
       aiChoice: aiChoiceOnDevice(AsyncStorage),
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
       devTools: development().developmentDevTools(onboarding),
@@ -138,6 +140,7 @@ export function startIntegrations(locale: Locale): Integrations {
       nativeSignIn: startNativeSignIn(),
       speech: createExpoSpeech(),
       onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
+      starterList: starterListOnDevice(AsyncStorage),
       aiChoice: aiChoiceOnDevice(AsyncStorage),
       oldAppData: phoneOldAppData(),
       importDevice: onDevice(),
@@ -160,6 +163,7 @@ export function startIntegrations(locale: Locale): Integrations {
     nativeSignIn: startNativeSignIn(),
     speech: createExpoSpeech(),
     onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
+    starterList: starterListOnDevice(AsyncStorage),
     aiChoice: aiChoiceOnDevice(AsyncStorage),
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
     oldAppData: phoneOldAppData(),

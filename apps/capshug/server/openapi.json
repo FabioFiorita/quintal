@@ -42,7 +42,7 @@
     },
     "/api/subscription": {
       "get": {
-        "description": "Asks the store again and remembers the answer. Call it after a purchase so the app opens right away.",
+        "description": "Asks the store again and remembers the answer, with the language and time zone to write the account's subscription emails in. Call it after a purchase so the app opens right away.",
         "responses": {
           "200": {
             "description": "Whether the account's subscription is active",
@@ -11629,9 +11629,22 @@
                       "type": "integer",
                       "minimum": 0,
                       "description": "How many doses are still to take, the count of every group's doses."
+                    },
+                    "remindersStopOn": {
+                      "type": ["string", "null"],
+                      "format": "date",
+                      "description": "Without a subscription, the local date dose reminders stop: 30 days after the plan ended, or after the account was created when it never had one. Null while subscribed."
                     }
                   },
-                  "required": ["date", "timeZone", "groups", "missed", "done", "left"]
+                  "required": [
+                    "date",
+                    "timeZone",
+                    "groups",
+                    "missed",
+                    "done",
+                    "left",
+                    "remindersStopOn"
+                  ]
                 }
               }
             }
@@ -19019,6 +19032,15 @@
                       "criticalAlertsEnabled": {
                         "type": "boolean"
                       },
+                      "reminderVerbs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": ["take", "use", "apply", "inject"]
+                        },
+                        "default": ["take"],
+                        "description": "The verbs whose reminder buttons the device has; take when it registered none or the server is older than this field."
+                      },
                       "disabledAt": {
                         "type": ["string", "null"],
                         "format": "date-time",
@@ -19140,6 +19162,14 @@
                   "criticalAlertsEnabled": {
                     "type": "boolean",
                     "description": "Whether the person allowed critical alerts. Without it, a Critical medicine's reminder is sent as Time Sensitive."
+                  },
+                  "reminderVerbs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["take", "use", "apply", "inject"]
+                    },
+                    "description": "The verbs whose reminder buttons this app registered, each a category in doseCategories. An app that sends none only knows the take buttons, so every reminder it gets uses the dose category."
                   }
                 },
                 "required": ["id", "pushToken", "platform", "language", "criticalAlertsEnabled"]
@@ -19169,6 +19199,15 @@
                     },
                     "criticalAlertsEnabled": {
                       "type": "boolean"
+                    },
+                    "reminderVerbs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": ["take", "use", "apply", "inject"]
+                      },
+                      "default": ["take"],
+                      "description": "The verbs whose reminder buttons the device has; take when it registered none or the server is older than this field."
                     },
                     "disabledAt": {
                       "type": ["string", "null"],

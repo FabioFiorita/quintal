@@ -22,6 +22,7 @@ export function createLocalRevenueCat() {
     plans: new Map<string, PlanPeriod>(),
     trials: new Set<string>(),
     cancelled: new Set<string>(),
+    ended: new Set<string>(),
     deleted: [] as string[],
     unreachable: false,
     checks: 0,
@@ -29,7 +30,7 @@ export function createLocalRevenueCat() {
       async entitlement(accountId: string): Promise<Entitlement> {
         local.checks += 1;
         reachable();
-        if (local.subscribers.has(accountId)) {
+        if (local.subscribers.has(accountId) && !local.ended.has(accountId)) {
           return { active: true, expiresAt: local.subscribers.get(accountId) ?? null };
         }
         return { active: local.subscribeEveryone, expiresAt: null };
@@ -39,18 +40,21 @@ export function createLocalRevenueCat() {
         if (!local.subscribers.has(accountId)) return [];
         const id = idOf(accountId);
         const store = local.stores.get(accountId) ?? "app_store";
+        const expiresAt = local.subscribers.get(accountId) ?? null;
+        const ended = local.ended.has(accountId);
         return [
           {
             id,
             store,
-            givesAccess: true,
-            renews: local.subscribers.get(accountId) !== null && !local.cancelled.has(id),
-            trialing: local.trials.has(accountId),
+            givesAccess: !ended,
+            renews: expiresAt !== null && !ended && !local.cancelled.has(id),
+            trialing: local.trials.has(accountId) && !ended,
             managementUrl: store === "app_store" ? appStoreSubscriptionsUrl : null,
             productId:
               local.subscribers.get(accountId) === null
                 ? null
                 : `local-${local.plans.get(accountId) ?? "yearly"}`,
+            periodEndsAt: expiresAt,
           },
         ];
       },
@@ -85,8 +89,16 @@ export function createLocalRevenueCat() {
       local.subscribers.set(accountId, expiresAt);
       local.stores.set(accountId, store);
       local.plans.set(accountId, plan);
+      local.ended.delete(accountId);
+      local.cancelled.delete(idOf(accountId));
       if (trialing) local.trials.add(accountId);
       else local.trials.delete(accountId);
+    },
+    stopRenewing: (accountId: string) => {
+      local.cancelled.add(idOf(accountId));
+    },
+    end: (accountId: string) => {
+      local.ended.add(accountId);
     },
     reset: () => {
       local.subscribeEveryone = false;
@@ -95,6 +107,7 @@ export function createLocalRevenueCat() {
       local.plans.clear();
       local.trials.clear();
       local.cancelled.clear();
+      local.ended.clear();
       local.deleted.length = 0;
       local.unreachable = false;
       local.checks = 0;

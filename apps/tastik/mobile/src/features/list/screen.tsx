@@ -32,6 +32,7 @@ import {
 } from "../../ui/index.ts";
 import { changeProblem, problemMessage } from "../lists/problems.ts";
 import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
+import { MadeListNote } from "../onboarding/made-note.tsx";
 import { ReadOnlyNote } from "../paywall/read-only-note.tsx";
 import { AddItem } from "./add-item.tsx";
 import { Board } from "./board.tsx";
@@ -43,7 +44,15 @@ import { ListViewSheet } from "./view-sheet.tsx";
 
 const allItems = "all";
 
-export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: string }) {
+export function ListDetailScreen({
+  listId,
+  tagId,
+  started = false,
+}: {
+  listId: string;
+  tagId?: string;
+  started?: boolean;
+}) {
   const { t, locale } = useLanguage();
   const router = useRouter();
   const navigation = useNavigation();
@@ -110,6 +119,7 @@ export function ListDetailScreen({ listId, tagId }: { listId: string; tagId?: st
       />
       <OfflineNote />
       <ReadOnlyNote />
+      {started ? <MadeListNote /> : null}
       {detail.itemCount === 0 ? null : (
         <Text variant="quiet">
           {t("try.progress", { done: detail.doneCount, total: detail.itemCount })}

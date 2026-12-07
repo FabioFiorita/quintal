@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { View } from "react-native";
 import { Button } from "./button.tsx";
 import { Text } from "./text.tsx";
@@ -7,11 +8,13 @@ export function ErrorState({
   detail,
   retryLabel,
   onRetry,
+  children,
 }: {
   title: string;
   detail?: string;
   retryLabel: string;
   onRetry: () => void;
+  children?: ReactNode;
 }) {
   return (
     <View className="flex-1 items-center justify-center gap-4 bg-background px-6">
@@ -24,6 +27,7 @@ export function ErrorState({
         </Text>
       )}
       <Button label={retryLabel} onPress={onRetry} />
+      {children}
     </View>
   );
 }

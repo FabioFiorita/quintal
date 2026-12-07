@@ -1,7 +1,9 @@
+import type { AppVersionFile } from "@quintal/api/contracts";
 import { createLocalServerErrorReporting } from "@quintal/integrations/server/local";
 import { limits } from "@capshug/contracts";
 import { aiUsageStore, createLocalAiModel, type AiContext } from "@quintal/ai/server";
 import { accountStore, type AccountEmail } from "@quintal/auth/server";
+import type { Email } from "@quintal/email";
 import { testDatabase, testRateLimits } from "@quintal/api/testing";
 import { testAccountEmails } from "@quintal/auth/testing";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
@@ -81,6 +83,7 @@ export function recordStatements(db: D1Database) {
 export async function createTestApp(
   overrides: Partial<Pick<MedicinesDependencies, "now">> & {
     onAccountEmail?: (message: AccountEmail) => void;
+    appVersion?: AppVersionFile;
   } = {},
 ) {
   const database = await testDatabase<D1Database>(import.meta.url);
@@ -88,12 +91,13 @@ export async function createTestApp(
   try {
     const emails = testAccountEmails(overrides.onAccountEmail);
     const rateLimits = testRateLimits();
-    const app = createApp();
+    const app = createApp({ appVersion: overrides.appVersion });
     const store = createLocalRevenueCat();
     store.subscribeEveryone = true;
     const medicines = medicineStore(db);
     const doses = doseStore(db);
     const push = createLocalPush();
+    const trialEmails: Email[] = [];
     const catalog = createLocalCatalog();
     const auth = capshugAuth({
       database: accountStore(db),
@@ -149,6 +153,7 @@ export async function createTestApp(
       imports: dependencies.imports,
       blocked: rateLimits.blocked,
       lastEmail: emails.last,
+      trialEmails,
       async rowsIn(
         table:
           | "user"
@@ -170,6 +175,9 @@ export async function createTestApp(
           | "legacy_imports",
       ) {
         return database.rowsIn(table);
+      },
+      async forgetSubscription(accountId: string) {
+        await db.prepare("DELETE FROM subscriptions WHERE account_id = ?").bind(accountId).run();
       },
       async people() {
         const { results } = await db
@@ -211,6 +219,7 @@ export async function createTestApp(
             db: binding,
             push: push.push,
             revenueCat: store.revenueCat,
+            sendEmail: async (email) => void trialEmails.push(email),
             reporting: errors.reporting,
           },
           at,
@@ -264,6 +273,7 @@ export async function createTestApp(
       },
       async reset() {
         emails.clear();
+        trialEmails.length = 0;
         rateLimits.reset();
         ai.reset();
         push.reset();

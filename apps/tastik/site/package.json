@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@astrojs/react": "catalog:",
+    "@octokit/request": "catalog:",
     "@quintal/integrations": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tailwindcss/vite": "catalog:",

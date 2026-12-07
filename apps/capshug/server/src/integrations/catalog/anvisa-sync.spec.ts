@@ -344,6 +344,7 @@ describe("the daily catalog cron", () => {
       db: recording.db,
       push: push.push,
       revenueCat,
+      sendEmail: async () => {},
       request: site.request,
       reporting: createLocalServerErrorReporting(() => {}).reporting,
     };
@@ -368,6 +369,7 @@ describe("the daily catalog cron", () => {
       db,
       push: createLocalPush().push,
       revenueCat,
+      sendEmail: async () => {},
       request: site.request,
       reporting: errors.reporting,
     };

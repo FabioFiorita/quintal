@@ -2,9 +2,13 @@ import { reportRequestError } from "@quintal/integrations/server";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
-import { healthRoute } from "@quintal/api/server";
-import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
-import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
+import { appVersionHeader, type AppVersionFile } from "@quintal/api/contracts";
+import { healthRoute, requireAppVersion } from "@quintal/api/server";
+import {
+  accountRecoveryPaths,
+  tokenSessionHeader,
+  twoFactorCookieHeader,
+} from "@quintal/auth/contracts";
 import {
   appleAppSiteAssociationRoute,
   authRoute,
@@ -17,6 +21,7 @@ import {
   subscriptionStatus,
 } from "@quintal/subscriptions/server";
 import { appleAppIds, type ApiError } from "@tastik/contracts";
+import tastikAppVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { AssistantsError, OAuthError } from "./features/assistants/domain.ts";
 import { approveConsentRoute } from "./features/assistants/routes/approve-consent.ts";
 import { authorizationServerMetadataRoute } from "./features/assistants/routes/authorization-server-metadata.ts";
@@ -85,7 +90,7 @@ type TastikBindings = ListsDependencies &
   AuthDependencies &
   AssistantsDependencies;
 
-export function createApp() {
+export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppVersionFile } = {}) {
   const site = new OpenAPIHono<{ Bindings: TastikBindings }>()
     .route("/", appleAppSiteAssociationRoute({ appIds: appleAppIds }))
     .route("/", protectedResourceMetadataRoute)
@@ -95,11 +100,18 @@ export function createApp() {
     cors({
       origin: [desktopOrigin],
       allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-      allowHeaders: ["authorization", "content-type", tokenSessionHeader, twoFactorCookieHeader],
+      allowHeaders: [
+        "authorization",
+        "content-type",
+        tokenSessionHeader,
+        twoFactorCookieHeader,
+        appVersionHeader,
+      ],
       exposeHeaders: ["set-auth-token", twoFactorCookieHeader],
       maxAge: 600,
     }),
   );
+  app.use(requireAppVersion(appVersion, { open: accountRecoveryPaths }));
   app.use("/lists/:listId/*", async (context, next) => {
     await next();
     const listId: string | undefined = context.req.param("listId");

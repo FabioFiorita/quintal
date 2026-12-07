@@ -20,10 +20,12 @@ import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
+import { UpdateRequiredScreen } from "../features/update-required/screen.tsx";
 import { startClient } from "../server.ts";
 import { fontFamily } from "../ui/font.ts";
 import {
   AppRoot,
+  KeepFirstScreenUnder,
   ErrorState,
   LanguageProvider,
   Loading,
@@ -37,15 +39,18 @@ import {
 
 export const unstable_settings = { initialRouteName: "index" };
 
+const sheetsOverFirstScreen = ["/account"] as const;
+
 const locale = pickLocale(getLocales().map(({ languageTag }) => languageTag));
 const integrations = startIntegrations(locale);
 reportUncaughtErrors(integrations.reporting);
 refetchWhenAppReturns();
 followNetwork();
-const { client, keepsData } = startClient();
+const { client, keepsData, versionGate } = startClient();
 
 const queryClient = createTastikQueryClient(client);
 forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);
+forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.starterList);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 
 function Navigator() {
@@ -73,6 +78,7 @@ function Navigator() {
       {({ signsIn, confirmsEmail, ready, reads, welcomes, firstScreen }) => (
         <>
           <OpenPaywallOnRefusal />
+          <KeepFirstScreenUnder sheets={sheetsOverFirstScreen} firstScreen={firstScreen} />
           <AskForReview />
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
             <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
@@ -207,6 +213,7 @@ export default function RootLayout() {
       <Suspense fallback={<Starting />}>
         <Navigator />
       </Suspense>
+      <UpdateRequiredScreen gate={versionGate} />
     </Providers>
   );
 }
