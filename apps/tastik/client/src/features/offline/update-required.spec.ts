@@ -12,7 +12,7 @@ import { memoryOfflineStorage } from "./testing.ts";
 
 afterEach(() => onlineManager.setOnline(true));
 
-test("a tick made offline stays on the phone while an update is required, and is sent once the app is updated", async () => {
+test("PLT-17: a tick made offline stays on the phone while an update is required, and is sent once the app is updated", async () => {
   const server = await createTestApp({ appVersion: { version: "5.1.0", minimum: "5.1.0" } });
   try {
     const session = memorySessionStore();
