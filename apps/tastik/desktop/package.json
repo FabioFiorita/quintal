@@ -10,11 +10,9 @@
     "typecheck": "tsc",
     "test": "vitest run"
   },
-  "dependencies": {
-    "@tastik/contracts": "workspace:*",
-    "@tastik/web": "workspace:*"
-  },
   "devDependencies": {
+    "@tastik/contracts": "workspace:*",
+    "@tastik/web": "workspace:*",
     "@types/node": "catalog:",
     "electron": "catalog:",
     "electron-builder": "catalog:",
