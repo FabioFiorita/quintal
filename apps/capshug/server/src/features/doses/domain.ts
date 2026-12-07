@@ -395,10 +395,18 @@ export async function skipDoses(context: DosesContext, asked: DoseVersion[]) {
   );
 }
 
-export async function snoozeDoses(context: DosesContext, asked: DoseVersion[], minutes: number) {
+export async function snoozeDoses(
+  context: DosesContext,
+  asked: DoseVersion[],
+  minutes: number,
+  snoozedAt: string | undefined,
+) {
   const action = await loadAction(context, asked);
   const { now, doses } = action;
-  const until = new Date(Date.parse(now) + minutes * 60_000).toISOString();
+  const from = snoozedAt !== undefined && snoozedAt < now ? snoozedAt : now;
+  const until = new Date(
+    Math.max(Date.parse(from) + minutes * 60_000, Date.parse(now)),
+  ).toISOString();
   const writes: DoseWrite[] = [];
   for (const { dose, state, version } of doses) {
     if (dose.status === "taken" || dose.status === "skipped") continue;

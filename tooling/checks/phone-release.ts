@@ -8,7 +8,14 @@ import {
   mobileTokens,
   type LaunchConfig,
 } from "../lint/mobile-tokens.ts";
-import { previewEnvProblems, productionEnvProblems, readEasJson } from "../release/eas-profile.ts";
+import {
+  phoneApps,
+  previewEnvProblems,
+  productionEnvProblems,
+  readEasJson,
+  type PhoneApp,
+} from "../release/eas-profile.ts";
+import { iosEntitlementProblems } from "./ios-entitlements.ts";
 
 export interface PhoneRelease {
   readonly mobile: URL;
@@ -171,10 +178,18 @@ export function checkFeaturesLoadInNode(mobile: URL) {
   }
 }
 
+function phoneApp(mobile: URL): PhoneApp {
+  const app = basename(fileURLToPath(new URL("../", mobile)));
+  if (!phoneApps.includes(app as PhoneApp))
+    throw new Error(`${app} isn't in phoneApps in tooling/release/eas-profile.ts.`);
+  return app as PhoneApp;
+}
+
 export function checkPhoneRelease(release: PhoneRelease) {
   checkFeaturesLoadInNode(release.mobile);
   const before = [
     ...configProblems(release),
+    ...iosEntitlementProblems(phoneApp(release.mobile), release.mobile),
     ...checkFingerprint(release),
     ...unknownExcludes(release.excludes, productAndPackageFiles(release.mobile)),
   ];
