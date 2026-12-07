@@ -44,6 +44,10 @@ export function doseDetail(
     .join(" · ");
 }
 
+export function withWillSync(t: Translate, text: string, waiting: boolean) {
+  return waiting ? `${text} · ${t("today.willSync")}` : text;
+}
+
 export function doneText(t: Translate, clock: Clock, dose: Dose) {
   if (dose.status !== "taken" || dose.takenAt === null) return t("today.skipped");
   const time = clock.writeTime(wallTimeOf(dose.takenAt, dose));
