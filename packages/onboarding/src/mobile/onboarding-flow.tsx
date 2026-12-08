@@ -138,8 +138,8 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   const words = wordsFor(copy, step.id, journey.answers);
   const bar = place(flow, journey.position, leftOut);
   const welcome = step.kind === "promise";
-  const { Scene } = slots;
-  const moves = Scene !== undefined;
+  const moves = slots.scene !== undefined;
+  const picture = slots.scene?.({ step: step.id, answers: journey.answers });
   const moveOn = (ready: boolean) => apply(next(flow, journey, Date.now(), { leftOut, ready }));
   const continueButton = (
     <MainAction
@@ -269,9 +269,9 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
       }
     >
       <View key={journey.position} className="gap-5">
-        {Scene ? (
+        {picture ? (
           <Part moves={moves} order={0}>
-            <Scene step={step.id} answers={journey.answers} />
+            {picture}
           </Part>
         ) : null}
         <Part moves={moves} order={1}>

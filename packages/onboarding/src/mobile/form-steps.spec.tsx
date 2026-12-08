@@ -86,8 +86,10 @@ function Harness({ events, cleared }: { events: OnboardingEvent[]; cleared: stri
     return <Text>{`Times for ${pill.name}`}</Text>;
   }
 
-  function Scene({ step }: SceneProps<Flow>) {
-    return <Text>{`Picture of ${step} for ${pill.name || "nothing yet"}`}</Text>;
+  function scene({ step }: SceneProps<Flow>) {
+    return step === "worries" ? null : (
+      <Text>{`Picture of ${step} for ${pill.name || "nothing yet"}`}</Text>
+    );
   }
 
   return (
@@ -102,7 +104,7 @@ function Harness({ events, cleared }: { events: OnboardingEvent[]; cleared: stri
         setPill({ ...pill, count: "" });
       }}
       leftOut={pill.whenNeeded ? ["times"] : []}
-      Scene={Scene}
+      scene={scene}
       Account={() => null}
       Paywall={() => null}
       saved={null}
@@ -178,6 +180,7 @@ describe("form steps on the phone", () => {
     await button("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("What gets in the way?");
+    await expect.element(page.getByText(/^Picture of/)).not.toBeInTheDocument();
     await expect.element(page.getByText("A reminder on time")).not.toBeInTheDocument();
     await page.getByRole("checkbox", { name: "I forget" }).click();
     await expect.element(page.getByText("A reminder on time")).toBeVisible();

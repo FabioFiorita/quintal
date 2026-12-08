@@ -50,7 +50,7 @@ function weekdayName(day: string, locale: string) {
   );
 }
 
-function DoseRows({
+export function DoseRows({
   number,
   times,
   unit,
@@ -128,6 +128,81 @@ function DoseRows({
   );
 }
 
+export function WeekdayPicker({
+  weekdays: picked,
+  onChange,
+}: {
+  weekdays: readonly number[];
+  onChange: (weekdays: number[]) => void;
+}) {
+  const { t, locale } = useLanguage();
+  return (
+    <View className="gap-1.5">
+      <Text variant="label">{t("schedule.weekdays")}</Text>
+      <MultiChoice
+        label={t("schedule.weekdays")}
+        value={picked.map(String)}
+        onChange={(days) => onChange(days.map(Number))}
+        options={weekdays.map((day) => ({ value: day, label: weekdayName(day, locale) }))}
+      />
+      {picked.length === 0 ? <Text variant="quiet">{t("schedule.weekdaysHint")}</Text> : null}
+    </View>
+  );
+}
+
+export function IntervalFields({
+  number,
+  schedule,
+  unit,
+  problem,
+  onChange,
+}: {
+  number: number;
+  schedule: ScheduleDraft;
+  unit: DoseUnit;
+  problem: ProblemText;
+  onChange: (changes: Partial<ScheduleDraft>) => void;
+}) {
+  const { t } = useLanguage();
+  const first = schedule.times[0];
+  return (
+    <>
+      <TextField
+        label={schedule.kind === "after_last" ? t("schedule.hoursAfter") : t("schedule.everyHours")}
+        value={schedule.everyHours}
+        onChange={(everyHours) => onChange({ everyHours })}
+        keyboard="number"
+        error={problem(fieldOf.schedule(number - 1, "everyHours"))}
+      />
+      {first ? (
+        <View className="flex-row items-start gap-3">
+          <View className="flex-1">
+            <TimeField
+              label={t("schedule.firstDose")}
+              error={problem(fieldOf.time(number - 1, 0))}
+              value={first.time}
+              onChange={(time) =>
+                onChange({ times: [{ ...first, time }, ...schedule.times.slice(1)] })
+              }
+            />
+          </View>
+          <View className="flex-1">
+            <TextField
+              label={doseLabel(t, unit)}
+              value={first.amount}
+              onChange={(amount) =>
+                onChange({ times: [{ ...first, amount }, ...schedule.times.slice(1)] })
+              }
+              keyboard="decimal"
+              error={problem(fieldOf.dose(number - 1, 0))}
+            />
+          </View>
+        </View>
+      ) : null}
+    </>
+  );
+}
+
 function Repeat({
   number,
   schedule,
@@ -141,7 +216,7 @@ function Repeat({
   problem: ProblemText;
   onChange: (changes: Partial<ScheduleDraft>) => void;
 }) {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const field = (name: string) => fieldOf.schedule(number - 1, name);
   const plural = schedule.every.trim() !== "1";
   const unitWords = {
@@ -172,18 +247,10 @@ function Repeat({
       />
       {problem(field("every")) ? <Text variant="error">{problem(field("every"))}</Text> : null}
       {schedule.unit === "week" ? (
-        <View className="gap-1.5">
-          <Text variant="label">{t("schedule.weekdays")}</Text>
-          <MultiChoice
-            label={t("schedule.weekdays")}
-            value={schedule.weekdays.map(String)}
-            onChange={(days) => onChange({ weekdays: days.map(Number) })}
-            options={weekdays.map((day) => ({ value: day, label: weekdayName(day, locale) }))}
-          />
-          {schedule.weekdays.length === 0 ? (
-            <Text variant="quiet">{t("schedule.weekdaysHint")}</Text>
-          ) : null}
-        </View>
+        <WeekdayPicker
+          weekdays={schedule.weekdays}
+          onChange={(picked) => onChange({ weekdays: picked })}
+        />
       ) : null}
       {daily ? (
         <>
@@ -242,7 +309,6 @@ function ScheduleBlock({
   const { t } = useLanguage();
   const field = (name: string) => fieldOf.schedule(number - 1, name);
   const set = (changes: Partial<ScheduleDraft>) => onChange({ ...schedule, ...changes });
-  const first = schedule.times[0];
   return (
     <View className="gap-4 rounded-2xl border border-border bg-card p-4">
       {onRemove ? (
@@ -277,42 +343,13 @@ function ScheduleBlock({
         </>
       ) : null}
       {schedule.kind === "interval" || schedule.kind === "after_last" ? (
-        <>
-          <TextField
-            label={
-              schedule.kind === "interval" ? t("schedule.everyHours") : t("schedule.hoursAfter")
-            }
-            value={schedule.everyHours}
-            onChange={(everyHours) => set({ everyHours })}
-            keyboard="number"
-            error={problem(field("everyHours"))}
-          />
-          {first ? (
-            <View className="flex-row items-start gap-3">
-              <View className="flex-1">
-                <TimeField
-                  label={t("schedule.firstDose")}
-                  error={problem(fieldOf.time(number - 1, 0))}
-                  value={first.time}
-                  onChange={(time) =>
-                    set({ times: [{ ...first, time }, ...schedule.times.slice(1)] })
-                  }
-                />
-              </View>
-              <View className="flex-1">
-                <TextField
-                  label={doseLabel(t, unit)}
-                  value={first.amount}
-                  onChange={(amount) =>
-                    set({ times: [{ ...first, amount }, ...schedule.times.slice(1)] })
-                  }
-                  keyboard="decimal"
-                  error={problem(fieldOf.dose(number - 1, 0))}
-                />
-              </View>
-            </View>
-          ) : null}
-        </>
+        <IntervalFields
+          number={number}
+          schedule={schedule}
+          unit={unit}
+          problem={problem}
+          onChange={set}
+        />
       ) : null}
       {schedule.kind === "as_needed" ? (
         <Text variant="quiet">{t("schedule.asNeededHint")}</Text>

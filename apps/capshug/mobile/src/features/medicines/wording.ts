@@ -1,4 +1,4 @@
-import type { Medicine, Schedule } from "@capshug/contracts";
+import type { Medicine, ScheduleInput } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { formatAmount } from "./amounts.ts";
 import { localDate, writeTime } from "../../ui/dates.ts";
@@ -126,7 +126,7 @@ function isCountedForm(form: Medicine["form"]): form is (typeof countedForms)[nu
   return countedForms.some((counted) => counted === form);
 }
 
-function doseAmountText(
+export function doseAmountText(
   t: Translate,
   locale: Locale,
   amount: number,
@@ -153,7 +153,7 @@ export function scheduleText(
   t: Translate,
   locale: Locale,
   writeClock: (time: string) => string,
-  schedule: Schedule,
+  schedule: ScheduleInput,
   medicine: Pick<Medicine, "form" | "unit">,
 ) {
   const at = (time: string, amount: number) =>

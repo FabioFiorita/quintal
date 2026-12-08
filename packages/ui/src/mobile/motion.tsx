@@ -26,10 +26,15 @@ export function useReducedMotion(): boolean {
   return useSystemReducedMotion();
 }
 
-function useProgress(delay: number, duration: number, easing: (value: number) => number) {
+function useProgress(
+  delay: number,
+  duration: number,
+  easing: (value: number) => number,
+  held = false,
+) {
   const reduced = useReducedMotion();
   const progress = useSharedValue(reduced ? 1 : 0);
-  useOnOpening(!reduced, () => {
+  useOnOpening(!reduced && !held, () => {
     progress.set(withDelay(delay, withTiming(1, { duration, easing })));
   });
   return progress;
@@ -99,20 +104,21 @@ export interface HugProps {
   height: number;
   viewBox: { width: number; height: number };
   delay?: number;
+  apart?: boolean;
 }
 
-export function Hug({ left, right, width, height, viewBox, delay = 0 }: HugProps) {
-  const progress = useProgress(delay, 700, Easing.out(Easing.back(1.6)));
-  const apart = viewBox.width * 0.16;
+export function Hug({ left, right, width, height, viewBox, delay = 0, apart = false }: HugProps) {
+  const progress = useProgress(delay, 700, Easing.out(Easing.back(1.6)), apart);
+  const spread = viewBox.width * 0.16;
   const centreX = viewBox.width / 2;
   const centreY = viewBox.height / 2;
   const leftProps = useAnimatedProps(() => {
     const away = 1 - progress.get();
-    return { matrix: swungOut(-apart * away, -14 * away, centreX, centreY) };
+    return { matrix: swungOut(-spread * away, -14 * away, centreX, centreY) };
   });
   const rightProps = useAnimatedProps(() => {
     const away = 1 - progress.get();
-    return { matrix: swungOut(apart * away, 14 * away, centreX, centreY) };
+    return { matrix: swungOut(spread * away, 14 * away, centreX, centreY) };
   });
   return (
     <View aria-hidden>

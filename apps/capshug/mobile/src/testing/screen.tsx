@@ -154,7 +154,7 @@ export function useTestScreen() {
           return review.recorded;
         },
       },
-      devTools: devTools ? capshugDevTools(() => client, onboarding) : undefined,
+      devTools: devTools ? capshugDevTools(() => client, onboarding, firstMedicine) : undefined,
     };
     listenForReminders({
       notifications: notifications.notifications,

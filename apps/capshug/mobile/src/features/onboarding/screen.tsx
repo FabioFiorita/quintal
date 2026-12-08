@@ -1,16 +1,19 @@
 import { useRefreshSubscription, useSession } from "@capshug/client";
+import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/mobile";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { CapsuleHeart, Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
+import { Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
 import { AccountHeader, PaywallScreen } from "../paywall/screen.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { onboardingCopy } from "./copy.ts";
-import { DemoPack } from "./demo.tsx";
 import { useSavedOnboarding } from "./device.ts";
+import { useFirstMedicineKept } from "./first-medicine.ts";
+import { FirstRunProvider, useFirstRun } from "./first-run.tsx";
 import { firstRunFlow, type FirstRunFlow } from "./flow.ts";
-import { RevealRoutine } from "./reveal.tsx";
+import { useShowing } from "./showing.ts";
+import { AnswerOption, FirstRunForm, FirstRunReveal, firstRunScene, TakeNudge } from "./steps.tsx";
 
 function SavePlan({ choose }: AccountProps<FirstRunFlow>) {
   const { t } = useLanguage();
@@ -30,37 +33,60 @@ function OnboardingPaywall({ complete }: PaywallProps<FirstRunFlow>) {
   return <PaywallScreen accountHeader={false} onSubscribed={complete} />;
 }
 
-export function OnboardingScreen() {
+function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
   const { t } = useLanguage();
   const { analytics, onboarding } = useIntegrations();
   const router = useRouter();
-  const session = useSession();
-  const saved = useSavedOnboarding();
   const refresh = useRefreshSubscription();
   const { ready } = useEntry();
-  if (saved === undefined) return <Loading label={t("app.title")} />;
-  const signedIn = session.data != null;
+  const run = useFirstRun();
+  const showing = useShowing();
+  const copy = onboardingCopy(t, {
+    repetition: showing.repetition,
+    time: showing.next ? showing.writeTime(showing.next) : null,
+    manyTimes: showing.repetition === "every_few_hours" || showing.times.length > 1,
+    taken: run.taken,
+    counted: showing.stock !== null,
+  });
+  return (
+    <OnboardingFlow
+      flow={firstRunFlow}
+      copy={copy}
+      scene={firstRunScene}
+      OptionMark={AnswerOption}
+      Form={FirstRunForm}
+      stepDone={run.done}
+      clearForm={() => run.change({ ...run.draft, stock: "" })}
+      leftOut={showing.repetition === "when_needed" ? ["times"] : []}
+      Demo={TakeNudge}
+      Reveal={FirstRunReveal}
+      Account={SavePlan}
+      Paywall={OnboardingPaywall}
+      saved={saved}
+      onSave={(journey) => void onboarding.save(journey)}
+      accountReady={ready}
+      onSignIn={() => router.navigate("/sign-in")}
+      onEvent={(event) => analytics.onboarding(event)}
+      onComplete={() => {
+        const forget = () => onboarding.forget();
+        void refresh.mutateAsync().then(forget, forget);
+      }}
+    />
+  );
+}
+
+export function OnboardingScreen() {
+  const { t } = useLanguage();
+  const session = useSession();
+  const saved = useSavedOnboarding();
+  const kept = useFirstMedicineKept();
+  if (saved === undefined || kept === undefined) return <Loading label={t("app.title")} />;
   return (
     <>
-      {signedIn ? <AccountHeader /> : null}
-      <OnboardingFlow
-        flow={firstRunFlow}
-        copy={onboardingCopy(t)}
-        Promise={CapsuleHeart}
-        Demo={DemoPack}
-        Reveal={RevealRoutine}
-        Account={SavePlan}
-        Paywall={OnboardingPaywall}
-        saved={saved}
-        onSave={(journey) => void onboarding.save(journey)}
-        accountReady={ready}
-        onSignIn={() => router.navigate("/sign-in")}
-        onEvent={(event) => analytics.onboarding(event)}
-        onComplete={() => {
-          const forget = () => onboarding.forget();
-          void refresh.mutateAsync().then(forget, forget);
-        }}
-      />
+      {session.data != null ? <AccountHeader /> : null}
+      <FirstRunProvider kept={kept}>
+        <FirstRunJourney saved={saved} />
+      </FirstRunProvider>
     </>
   );
 }

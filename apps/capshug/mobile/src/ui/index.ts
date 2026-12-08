@@ -34,7 +34,12 @@ export {
   useStackOptions,
   useWhenReady,
   Choice,
+  Enter,
+  Exit,
   MultiChoice,
+  Rise,
+  useBeats,
+  useLoop,
   SwatchPicker,
   SwitchRow,
   SwipeRow,
@@ -54,3 +59,4 @@ export { StockText } from "./stock-text.tsx";
 export { TabStack, useTabColors } from "./tab-stack.tsx";
 export { FloatingBar } from "./floating-bar.tsx";
 export { Columns, Donut, StackedBar, Swatch, type ChartPart, type Column } from "./charts.tsx";
+export { AnswerMark, isAnswerGlyph, ReminderGlyph, type AnswerGlyph } from "./answer-mark.tsx";

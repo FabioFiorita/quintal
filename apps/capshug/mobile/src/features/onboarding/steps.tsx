@@ -1,0 +1,177 @@
+import { useSession } from "@capshug/client";
+import {
+  OptionCards,
+  ReviewList,
+  type DemoProps,
+  type FormProps,
+  type OptionMarkProps,
+  type RevealProps,
+  type ReviewRow,
+  type SceneProps,
+} from "@quintal/onboarding/mobile";
+import { View } from "react-native";
+import {
+  AnswerMark,
+  isAnswerGlyph,
+  ReminderGlyph,
+  Text,
+  TextField,
+  useLanguage,
+} from "../../ui/index.ts";
+import { repetitions } from "../medicine-form/draft.ts";
+import { DoseRows, IntervalFields, StockField, WeekdayPicker } from "../medicine-form/fields.tsx";
+import { NameSuggestions } from "../medicine-form/name-suggestions.tsx";
+import { problemText } from "../medicine-form/problems.ts";
+import { problemsOf, useFirstRun } from "./first-run.tsx";
+import type { FirstRunFlow } from "./flow.ts";
+import {
+  MedicineScene,
+  NoticeScene,
+  RevealScene,
+  ScheduleScene,
+  StockScene,
+  TakeScene,
+  TodayCard,
+  TodayLoop,
+} from "./scenes.tsx";
+import { useShowing } from "./showing.ts";
+
+export function firstRunScene({ step }: SceneProps<FirstRunFlow>) {
+  switch (step) {
+    case "promise":
+      return <TodayLoop />;
+    case "medicine":
+      return <MedicineScene />;
+    case "how_often":
+      return <ScheduleScene />;
+    case "times":
+      return <NoticeScene />;
+    case "stock":
+      return <StockScene />;
+    case "take":
+      return <TakeScene />;
+    case "reveal":
+      return <RevealScene />;
+    default:
+      return null;
+  }
+}
+
+export function AnswerOption({ option, picked }: OptionMarkProps<FirstRunFlow>) {
+  return isAnswerGlyph(option) ? <AnswerMark name={option} picked={picked} /> : null;
+}
+
+export function FirstRunForm({ step, checked }: FormProps<FirstRunFlow>) {
+  const { t, locale } = useLanguage();
+  const run = useFirstRun();
+  const signedIn = useSession().data != null;
+  const problem = problemText(t, locale, checked ? problemsOf(run.problems, step) : {});
+  switch (step) {
+    case "medicine":
+      return (
+        <View className="gap-3">
+          <TextField
+            label={t("onboarding.medicineName")}
+            hideLabel
+            value={run.draft.name}
+            onChange={(name) => run.change({ ...run.draft, name })}
+            error={problem("name")}
+          />
+          {signedIn ? (
+            <NameSuggestions typed={run.draft.name} chosen={run.chosen} onPick={run.pick} />
+          ) : null}
+        </View>
+      );
+    case "how_often":
+      return (
+        <View className="gap-4">
+          <OptionCards
+            label={t("onboarding.howOften")}
+            options={repetitions.map((repetition) => ({
+              value: repetition,
+              label: t(`onboarding.howOften.${repetition}`),
+            }))}
+            picked={[run.repetition]}
+            many={false}
+            mark={(option, picked) =>
+              isAnswerGlyph(option) ? <AnswerMark name={option} picked={picked} /> : null
+            }
+            onChange={([picked]) => {
+              const repetition = repetitions.find((one) => one === picked);
+              if (repetition) run.repeat(repetition);
+            }}
+          />
+          {run.repetition === "some_weekdays" ? (
+            <WeekdayPicker
+              weekdays={run.schedule.weekdays}
+              onChange={(weekdays) => run.changeSchedule({ weekdays })}
+            />
+          ) : null}
+        </View>
+      );
+    case "times":
+      return run.repetition === "every_few_hours" ? (
+        <View className="gap-3">
+          <IntervalFields
+            number={1}
+            schedule={run.schedule}
+            unit={run.draft.unit}
+            problem={problem}
+            onChange={run.changeSchedule}
+          />
+        </View>
+      ) : (
+        <DoseRows
+          number={1}
+          times={run.schedule.times}
+          unit={run.draft.unit}
+          problem={problem}
+          onChange={(times) => run.changeSchedule({ times })}
+          newKey={run.newId}
+        />
+      );
+    case "stock":
+      return (
+        <StockField
+          value={run.draft.stock}
+          unit={run.draft.unit}
+          problem={problem}
+          onChange={(stock) => run.change({ ...run.draft, stock })}
+        />
+      );
+  }
+}
+
+export function TakeNudge({ checked }: DemoProps) {
+  const { t } = useLanguage();
+  const { taken } = useFirstRun();
+  return checked && !taken ? <Text variant="error">{t("onboarding.takeFirst")}</Text> : null;
+}
+
+export function FirstRunReveal({ answers }: RevealProps<FirstRunFlow>) {
+  const { t } = useLanguage();
+  const showing = useShowing();
+  const rows: ReviewRow[] = [
+    ...(showing.summary
+      ? [
+          {
+            key: "schedule",
+            label: showing.summary,
+            mark: showing.repetition === "when_needed" ? undefined : <ReminderGlyph />,
+          },
+        ]
+      : []),
+    ...(showing.left
+      ? [{ key: "stock", label: t("onboarding.revealStock", { left: showing.left }) }]
+      : []),
+    ...answers.trouble
+      .filter((trouble) => !(trouble === "stock" && showing.left))
+      .map((trouble) => ({ key: trouble, label: t(`onboarding.troubleReply.${trouble}`) })),
+  ];
+  return (
+    <View className="gap-4">
+      <TodayCard />
+      <ReviewList rows={rows} />
+    </View>
+  );
+}

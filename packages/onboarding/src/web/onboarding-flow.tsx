@@ -247,7 +247,6 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   const words = wordsFor(copy, step.id, journey.answers);
   const shown = place(flow, journey.position, leftOut);
   const welcome = step.kind === "promise";
-  const { Scene } = slots;
   const moveOn = (ready: boolean) => apply(next(flow, journey, Date.now(), { leftOut, ready }));
   const goBack = canGoBack(flow, journey, leftOut) ? (
     <IconButton
@@ -337,7 +336,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   );
   const header = (
     <header className="grid gap-3">
-      {Scene ? <Scene step={step.id} answers={journey.answers} /> : null}
+      {slots.scene?.({ step: step.id, answers: journey.answers }) ?? null}
       <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
         {words.title}
       </h1>

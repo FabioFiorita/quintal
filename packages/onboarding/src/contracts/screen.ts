@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { OnboardingEvent } from "./events.ts";
 import type {
   AccountMethod,
@@ -116,7 +116,7 @@ type Slots<Of extends Flow> = {
         clearForm?: (step: FormId<Of>) => void;
       }
     : unknown) & {
-    Scene?: ComponentType<SceneProps<Of>>;
+    scene?: (props: SceneProps<Of>) => ReactNode;
     OptionMark?: ComponentType<OptionMarkProps<Of>>;
     leftOut?: readonly StepIn<Of>["id"][];
   };
@@ -161,7 +161,7 @@ export interface AnySlots {
   Form?: ComponentType<{ step: string; answers: Answers; checked: boolean }>;
   stepDone?: (step: string) => boolean;
   clearForm?: (step: string) => void;
-  Scene?: ComponentType<{ step: string; answers: Answers }>;
+  scene?: (props: { step: string; answers: Answers }) => ReactNode;
   OptionMark?: ComponentType<{ step: string; option: string; picked: boolean }>;
   leftOut?: readonly string[];
 }
