@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { deviceIdSchema, versionSchema } from "@quintal/api/contracts";
 import { doseVersionsSchema } from "../doses/schemas.ts";
-import { doseVerbs, instant, limits, timestamp, type DoseVerb } from "../medicines/schemas.ts";
+import { instant, limits, timestamp } from "../medicines/schemas.ts";
+import { doseVerbs, type DoseVerb } from "../medicines/verbs.ts";
 import { reportLanguages } from "../reports/schemas.ts";
 
 export const devicePlatforms = ["ios", "android"] as const;

@@ -70,10 +70,14 @@ const t = translator(locale);
       <slot />
     </main>
     <Footer locale={locale} />
+    <slot name="after" />
     <script>
+      import { followStickyBar, playWhenSeen } from "@quintal/landing/web";
       import { watchPage } from "../integrations/startup.ts";
 
       watchPage();
+      playWhenSeen();
+      followStickyBar();
     </script>
   </body>
 </html>

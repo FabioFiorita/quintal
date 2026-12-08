@@ -1,10 +1,9 @@
-import type { Medicine, Schedule } from "@capshug/contracts";
+import { runsOut, type Medicine, type RunsOut, type Schedule } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { formatAmount } from "./amounts.ts";
 import { localDate, writeTime } from "../../ui/dates.ts";
 import { courseEndOf, formatDay, type CourseEnd } from "./course.ts";
 import { packOf } from "./pack.ts";
-import { runsOut, type RunsOut } from "./supply.ts";
 
 function unitWord(t: Translate, unit: Exclude<Medicine["unit"], "count">, amount: number) {
   if (amount === 1 && (unit === "puff" || unit === "drop" || unit === "spray" || unit === "iu")) {
