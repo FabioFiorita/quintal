@@ -52,7 +52,11 @@ export function landing(locale: Locale) {
   const questions: Question[] = [
     { question: t("faq.afterTrial"), answer: t("faq.afterTrial.answer", { price: price.yearly }) },
     { question: t("faq.devices"), answer: t("faq.devices.answer") },
-    { question: t("faq.pro"), answer: t("faq.pro.answer") },
+    {
+      question: t("faq.pro"),
+      answer: t("faq.pro.answer"),
+      link: { text: t("faq.pro.link"), href: sitePath(locale, "support") },
+    },
     {
       question: t("faq.data"),
       answer: t("faq.data.answer"),

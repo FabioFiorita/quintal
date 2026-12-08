@@ -938,17 +938,18 @@ export default {
   "price.day5": "Day 5",
   "price.day5.what": "We email you, before any charge.",
   "price.day7": "Day 7",
-  "price.day7.what": "The yearly plan starts. Cancel before then and you pay nothing.",
+  "price.day7.what": "The yearly plan starts. Cancel at least a day before and you pay nothing.",
   "faq.title": "Questions",
   "faq.afterTrial": "What happens after the free week?",
   "faq.afterTrial.answer":
-    "On day 5 we email you to say when it ends. On day 7 the yearly plan starts, at {{price}} a year. Cancel before then and you pay nothing.",
+    "On day 5 we email you to say when it ends. On day 7 the yearly plan starts, at {{price}} a year. Cancel at least a day before it ends and you pay nothing.",
   "faq.devices": "Which devices does it work on?",
   "faq.devices.answer":
     "iPhone and iPad, with iOS 27 or later. Capshug isn't on Android. One subscription covers both, and your medicines show up on each.",
   "faq.pro": "I bought Pro in the old app. Do I pay again?",
   "faq.pro.answer":
-    "No. If your Apple ID bought Pro, tap Restore purchases in Capshug and the subscription is yours for good, on iPhone and iPad.",
+    "No. Sign in, then tap Restore purchases with the Apple ID that bought Pro. If Pro doesn't come back, write to support and we'll sort it out.",
+  "faq.pro.link": "support",
   "faq.data": "What about my health data?",
   "faq.data.answer":
     "Your medicines stay in your account so they show up on your devices. Usage statistics never include medicine names, amounts or times, and no profile of you is built for advertising. You can delete your account and everything in it whenever you like. The privacy policy says what Capshug keeps.",

@@ -954,17 +954,18 @@ export default {
   "price.day5": "Dia 5",
   "price.day5.what": "Avisamos por e-mail, antes de qualquer cobrança.",
   "price.day7": "Dia 7",
-  "price.day7.what": "Começa o plano anual. Cancele antes disso e você não paga nada.",
+  "price.day7.what": "Começa o plano anual. Cancele até um dia antes e você não paga nada.",
   "faq.title": "Perguntas",
   "faq.afterTrial": "O que acontece depois da semana grátis?",
   "faq.afterTrial.answer":
-    "No dia 5, mandamos um e-mail dizendo quando ela termina. No dia 7, começa o plano anual, por {{price}} por ano. Cancele antes disso e você não paga nada.",
+    "No dia 5, mandamos um e-mail dizendo quando ela termina. No dia 7, começa o plano anual, por {{price}} por ano. Cancele até um dia antes do fim e você não paga nada.",
   "faq.devices": "Funciona em quais aparelhos?",
   "faq.devices.answer":
     "No iPhone e no iPad, com iOS 27 ou mais recente. O Capshug não tem versão para Android. Uma assinatura vale nos dois, e seus remédios aparecem em cada um.",
   "faq.pro": "Comprei o Pro no app antigo. Pago de novo?",
   "faq.pro.answer":
-    "Não. Se o seu ID Apple comprou o Pro, toque em Restaurar compras no Capshug e a assinatura fica sua para sempre, no iPhone e no iPad.",
+    "Não. Entre na sua conta e toque em Restaurar compras com o ID Apple que comprou o Pro. Se o Pro não voltar, escreva para o suporte e a gente resolve.",
+  "faq.pro.link": "suporte",
   "faq.data": "E os meus dados de saúde?",
   "faq.data.answer":
     "Seus remédios ficam na sua conta para aparecer nos seus aparelhos. As estatísticas de uso nunca levam nomes de remédios, quantidades ou horários, e nenhum perfil seu é montado para publicidade. Você pode apagar sua conta e tudo o que há nela quando quiser. A política de privacidade explica o que o Capshug guarda.",
