@@ -1,7 +1,7 @@
 import { appStoreUrl, sitePages, sitePath } from "@capshug/i18n/site";
 import { locales, translator, pricing } from "@capshug/i18n";
 import { supportEmail } from "../../site.ts";
-import { highlights } from "../home/highlights.ts";
+import { landing } from "../home/landing.ts";
 import { markdownPath } from "./pages.ts";
 
 const languageNames = { en: "English", "pt-BR": "Brazilian Portuguese" } as const;
@@ -17,7 +17,11 @@ export function llmsText(site: URL): string {
     "",
     t("hero.lead"),
     "",
-    `What it does: ${highlights.map((highlight) => t(highlight.title)).join(", ")}. The home page describes each one.`,
+    "What it does:",
+    "",
+    ...landing("en").plans.includes.features.map((feature) => `- ${feature}`),
+    "",
+    "The home page describes each one.",
     "",
     `Get it on the App Store: ${appStoreUrl}`,
     "",

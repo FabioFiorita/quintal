@@ -2,9 +2,11 @@
 
 @import "tailwindcss";
 @import "shadcn/tailwind.css";
+@import "@quintal/ui/web/motion.css";
 @import "@fontsource-variable/outfit";
 
 @source "../../node_modules/@quintal/ui/src/ui/shadcn";
+@source "../../../../../packages/landing/src";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -32,7 +34,9 @@
   --color-background: var(--background);
   --color-running-low: var(--running-low);
   --color-foil: var(--foil);
+  --color-foil-edge: var(--foil-edge);
   --color-cavity: var(--cavity);
+  --color-coral: var(--coral);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -50,6 +54,9 @@
   --breakpoint-md: 600px;
   --breakpoint-lg: 640px;
   --breakpoint-xl: 900px;
+  --font-weight-title: 600;
+  --tracking-title: -0.025em;
+  --tracking-heading: -0.02em;
 }
 
 :root {
@@ -75,7 +82,9 @@
   --ring: #6d3be6;
   --running-low: #b45309;
   --foil: #e4e2eb;
+  --foil-edge: #c4bfd3;
   --cavity: #bab3cc;
+  --coral: #ff6f61;
 }
 
 .dark {
@@ -100,7 +109,9 @@
   --ring: #bba4ff;
   --running-low: #fbbf24;
   --foil: #3a3550;
+  --foil-edge: #57506f;
   --cavity: #1b1629;
+  --coral: #ff8e80;
 }
 
 @layer base {

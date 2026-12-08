@@ -5,7 +5,7 @@
   "tsx": true,
   "tailwind": {
     "config": "",
-    "css": "../../apps/tastik/web/src/theme.css",
+    "css": "../../apps/tastik/site/src/styles/site.css",
     "baseColor": "taupe",
     "cssVariables": true,
     "prefix": ""

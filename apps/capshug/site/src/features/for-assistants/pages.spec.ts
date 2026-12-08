@@ -1,6 +1,5 @@
 import { locales, translator } from "@capshug/i18n";
 import { describe, expect, it } from "vitest";
-import { highlights } from "../home/highlights.ts";
 import { llmsText, robotsText, sitemapXml } from "./llms.ts";
 import { homeMarkdown } from "./pages.ts";
 import { structuredData } from "./structured-data.ts";
@@ -16,19 +15,30 @@ describe("the pages for AI assistants", () => {
       expect(page).toContain(t("meta.description"));
       expect(page).toContain(t("hero.lead"));
       expect(page).toContain("https://apps.apple.com/app/id1580757092");
-      for (const highlight of highlights) {
-        expect(page).toContain(`### ${t(highlight.title)}`);
-        expect(page).toContain(t(highlight.text));
+      expect(page).toContain(t("landing.note"));
+      for (const choice of ["daily", "weekdays", "hours", "as_needed"] as const) {
+        expect(page).toContain(`- ${t(`try.${choice}`)}: ${t(`try.${choice}.note`)}`);
       }
+      for (const section of ["remind", "catalog", "packs"] as const) {
+        expect(page).toContain(`## ${t(`${section}.title`)}`);
+        expect(page).toContain(t(`${section}.lead`));
+      }
+      expect(page).toContain(`### ${t("faq.pro")}`);
       expect(page).not.toMatch(/\{\{?\w+\}?\}/);
     }
   });
 
-  it("prices each language in its own currency, with the trial on the yearly plan", () => {
-    expect(homeMarkdown("en", site)).toContain("- $19.99 a year, first week free");
-    expect(homeMarkdown("en", site)).toContain("- $3.99 a month");
-    expect(homeMarkdown("pt-BR", site)).toContain("R$ 79,99 por ano");
-    expect(homeMarkdown("pt-BR", site)).toContain("R$ 19,90 por mês");
+  it("prices each language in its own currency, with the free week on the yearly plan", () => {
+    expect(homeMarkdown("en", site)).toContain(
+      "- Yearly: $19.99 a year. Works out to $1.67 a month. 7 days free.",
+    );
+    expect(homeMarkdown("en", site)).toContain("- Monthly: $3.99 a month. No free week.");
+    expect(homeMarkdown("pt-BR", site)).toContain(
+      "- Anual: R$\u00a079,99 por ano. Sai por R$\u00a06,67 por mês. 7 dias grátis.",
+    );
+    expect(homeMarkdown("pt-BR", site)).toContain(
+      "- Mensal: R$\u00a019,90 por mês. Sem semana grátis.",
+    );
   });
 
   it("links each language, the App Store, the prices and the privacy page in llms.txt", () => {

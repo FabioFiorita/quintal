@@ -3,6 +3,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@quintal/ui/web/motion.css";
 @import "@fontsource-variable/figtree";
 
 @source "../../../../packages/ui/src/ui/shadcn";
@@ -68,61 +69,12 @@
 @theme {
   --container-page: 1180px;
   --container-lead: 34rem;
-  --ease-settle: cubic-bezier(0.2, 1, 0.3, 1);
   --breakpoint-*: initial;
   --breakpoint-xs: 360px;
   --breakpoint-sm: 481px;
   --breakpoint-md: 600px;
   --breakpoint-lg: 640px;
   --breakpoint-xl: 900px;
-  --animate-arrive: arrive 300ms var(--ease-settle) both;
-  --animate-rise: rise 700ms var(--ease-settle) both;
-  --animate-pop: pop 240ms var(--ease-settle) both;
-  --animate-settle: settle 320ms var(--ease-settle) both;
-  --animate-roll-up: roll-up 260ms var(--ease-settle) both;
-  --animate-roll-down: roll-down 260ms var(--ease-settle) both;
-
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
-
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(18px);
-    }
-  }
-
-  @keyframes pop {
-    from {
-      opacity: 0;
-      scale: 0.4;
-    }
-  }
-
-  @keyframes roll-up {
-    from {
-      opacity: 0;
-      transform: translateY(0.8em);
-    }
-  }
-
-  @keyframes roll-down {
-    from {
-      opacity: 0;
-      transform: translateY(-0.8em);
-    }
-  }
-
-  @keyframes settle {
-    from {
-      opacity: 0.25;
-      transform: translateY(-0.3em);
-    }
-  }
 }
 
 :root {

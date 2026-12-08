@@ -1,6 +1,5 @@
-import { dailyUse, isRunningLow, type Schedule } from "@capshug/contracts";
+import { dailyUse, isRunningLow, runsOut, type Schedule } from "@capshug/contracts";
 import { expect, test } from "vitest";
-import { runsOut } from "./supply.ts";
 
 const base = {
   id: "s",

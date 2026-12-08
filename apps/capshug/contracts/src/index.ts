@@ -20,8 +20,6 @@ export {
   medicineColors,
   medicineErrorCodes,
   medicineForms,
-  doseVerb,
-  doseVerbs,
   medicineSchema,
   medicineInfoSchema,
   catalogMedicinesSchema,
@@ -62,7 +60,6 @@ export {
   type MedicineColor,
   type MedicineErrorCode,
   type MedicineForm,
-  type DoseVerb,
   type MedicineInfo,
   type CatalogMedicine,
   type CatalogMedicines,
@@ -148,7 +145,15 @@ export {
   type ReportQuery,
   type ReportSpending,
 } from "./reports/schemas.ts";
-export { dailyUse, daysOfStockLeft, isRunningLow, type Supply } from "./medicines/supply.ts";
+export {
+  dailyUse,
+  daysOfStockLeft,
+  isRunningLow,
+  runsOut,
+  type RunsOut,
+  type Supply,
+} from "./medicines/supply.ts";
+export { doseVerb, doseVerbs, type DoseVerb } from "./medicines/verbs.ts";
 export {
   alarmCoverageSchema,
   deviceLanguages,
