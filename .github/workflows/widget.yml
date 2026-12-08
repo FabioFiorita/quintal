@@ -1,0 +1,59 @@
+# Compiles each phone app's widget for the iOS Simulator, so a Swift error shows on the pull
+# request instead of on the Mac. It needs no signing and no secrets, so it runs the same on a
+# fork's pull request. It is not a required check: the owner decides whether it becomes one.
+name: Widget
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "apps/*/mobile/targets/**"
+      - "apps/*/mobile/app.config.ts"
+      - "apps/*/mobile/app-group.json"
+      - "apps/*/mobile/package.json"
+      - "packages/apple/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/widget.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: compile (${{ matrix.app }})
+    runs-on: xcode-27
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [capshug]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}/mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile --filter "@${{ matrix.app }}/mobile..."
+      - run: pnpm exec expo prebuild -p ios --clean
+      - name: Compile the widget for the iOS Simulator
+        run: |
+          workspace=$(ls -d ios/*.xcworkspace)
+          xcodebuild -list -workspace "$workspace"
+          xcodebuild build \
+            -workspace "$workspace" \
+            -scheme widget \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO

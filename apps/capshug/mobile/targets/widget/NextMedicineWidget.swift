@@ -8,6 +8,8 @@ struct CapshugWidgets: WidgetBundle {
   }
 }
 
+let plantedCompileError: Int = "planted"
+
 struct NextMedicineWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: NextMedicine.kind, provider: NextMedicineProvider()) { entry in
