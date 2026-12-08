@@ -1,6 +1,6 @@
 import { limits } from "@capshug/contracts";
 import { aiUsageStore, createGeminiModel } from "@quintal/ai/server";
-import { rateLimits } from "@quintal/api/server";
+import { perConnection, rateLimits } from "@quintal/api/server";
 import { accountStore, socialSignInFromEnv } from "@quintal/auth/server";
 import { resendEmail } from "@quintal/email";
 import { startServerErrorReporting } from "@quintal/integrations/server/posthog";
@@ -52,6 +52,7 @@ export default {
       imports: importStore(env.DB),
       push: expoPush(),
       catalog: anvisaCatalog(anvisaCatalogStore(env.DB)),
+      allowSearch: perConnection(env.CATALOG_SEARCHES),
       now,
       ai: {
         model: createGeminiModel(env.GEMINI_API_KEY),

@@ -46,6 +46,26 @@ export function writeWeekday(date: string, locale: string) {
   }).format(Date.parse(`${date}T00:00:00Z`));
 }
 
+export function writeWeekdayName(date: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(
+    Date.parse(`${date}T00:00:00Z`),
+  );
+}
+
+export function isWeekend(date: string) {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return weekday === 0 || weekday === 6;
+}
+
+export function wallTimeIn(instant: string, timeZone?: string) {
+  return new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone,
+  }).format(Date.parse(instant));
+}
+
 export function laterTime(time: string, hours: number) {
   const [hour = 0, minutes = 0] = time.split(":").map(Number);
   const later = (hour + hours) % 24;

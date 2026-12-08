@@ -45,6 +45,7 @@ export interface MedicinesDependencies extends SubscriptionsDependencies, Signed
   imports: ImportStore<Badge>;
   push: PushSender;
   catalog: MedicineCatalog;
+  allowSearch: (request: Request) => Promise<boolean>;
   now: () => string;
   ai: AiContext;
   reporting: ServerErrorReporting;

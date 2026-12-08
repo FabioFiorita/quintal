@@ -229,6 +229,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Surfaces: ios, server
 - Check: server: a draft for "Losartana Potássica 50 mg" → `active_ingredient: "losartana"` and the fixture catalog code.
   - server: `GET /api/catalog/medicines?name=lo` → one suggestion per name, written as on a box, from an index range; one letter → none, without a query.
+  - server: the same search works before signing in, so the first run can use it; each connection gets 120 searches a minute, then `too_many_searches` (429), which the app shows as no suggestions while the name can still be typed (`medicine-info.spec.ts`, `catalog-medicines.spec.ts`).
   - phone: type "Losa" in Enter by hand → tap Losartana Potássica → saved with its ingredient and catalog code; a name Anvisa doesn't know saves as typed.
   - phone: describe "Losartana Potássica 50 mg" → Confirm → its medicine page links to the leaflet; renaming the draft before Confirm saves it without the match.
 
@@ -453,9 +454,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### TOD-15 Count for the day and the empty state
 
-- Does: A line says how many doses are left today. With no medicines, an Add button.
+- Does: A line says how many doses are left today. With no medicines, an Add button. With medicines but nothing left to take today, the empty state names the next scheduled dose, such as "Next dose tomorrow at 08:00", with the day as today, tomorrow, a weekday within the week, or a date. Medicines taken when needed don't count as a next dose.
 - Surfaces: ios
-- Check: phone: a new account → the empty state with Add; after adding → "3 doses left today".
+- Check: phone: a new account → the empty state with Add; after adding → "3 doses left today"; a medicine that starts tomorrow → "Next dose tomorrow at 08:00" / "Próxima dose amanhã às 08:00".
 
 ## Reminders
 
