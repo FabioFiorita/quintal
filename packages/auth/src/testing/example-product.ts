@@ -55,6 +55,29 @@ const wording: Record<ExampleLocale, Record<ExampleKey, string>> = {
     "signOutEverywhere.action": "Sign out everywhere",
     "signOutEverywhere.confirm": "Sign out on every device?",
     "signOutEverywhere.detail": "Example signs {{email}} out here and on every other device.",
+    "signIn.appleUnfinished":
+      "Sign in with Apple didn't finish. Check that this device is signed in to an Apple Account in Settings, then try again.",
+    "signInMethods.title": "Ways to sign in",
+    "signInMethods.apple": "Apple",
+    "signInMethods.google": "Google",
+    "signInMethods.password": "Password",
+    "signInMethods.added": "Added",
+    "signInMethods.passwordAdded": "Added",
+    "signInMethods.addApple": "Add Apple",
+    "signInMethods.addGoogle": "Add Google",
+    "signInMethods.addPassword": "Add a password",
+    "signInMethods.passwordConfirm": "Add a password?",
+    "signInMethods.passwordDetail":
+      "We'll email a link to {{email}}. After you choose the password, sign in again on each of your devices.",
+    "signInMethods.passwordSend": "Send the link",
+    "signInMethods.passwordSent": "We sent the link to {{email}}.",
+    "signInMethods.passwordDetailApple":
+      "We'll email a link to the address you use with Apple. After you choose the password, sign in again on each of your devices.",
+    "signInMethods.passwordSentApple": "We sent the link to the address you use with Apple.",
+    "signInMethods.inUseApple":
+      "This Apple account already has its own Example account. To use it here, sign in with Apple, delete that account in Account, then come back and add it.",
+    "signInMethods.inUseGoogle":
+      "This Google account already has its own Example account. To use it here, sign in with Google, delete that account in Account, then come back and add it.",
     "signUp.lead": "Use an email you can read.",
     "signUp.passwordHint": "At least 8 characters.",
     "signUp.submit": "Create account",
@@ -131,6 +154,29 @@ const wording: Record<ExampleLocale, Record<ExampleKey, string>> = {
     "signOutEverywhere.confirm": "Sair em todos os aparelhos?",
     "signOutEverywhere.detail":
       "O Example desconecta {{email}} aqui e em todos os outros aparelhos.",
+    "signIn.appleUnfinished":
+      "A entrada com a Apple não terminou. Confira se este aparelho tem uma Conta Apple em Ajustes e tente de novo.",
+    "signInMethods.title": "Formas de entrar",
+    "signInMethods.apple": "Apple",
+    "signInMethods.google": "Google",
+    "signInMethods.password": "Senha",
+    "signInMethods.added": "Adicionado",
+    "signInMethods.passwordAdded": "Adicionada",
+    "signInMethods.addApple": "Adicionar Apple",
+    "signInMethods.addGoogle": "Adicionar Google",
+    "signInMethods.addPassword": "Criar uma senha",
+    "signInMethods.passwordConfirm": "Criar uma senha?",
+    "signInMethods.passwordDetail":
+      "Vamos enviar um link para {{email}}. Depois de escolher a senha, entre de novo em cada um dos seus aparelhos.",
+    "signInMethods.passwordSend": "Enviar o link",
+    "signInMethods.passwordSent": "Enviamos o link para {{email}}.",
+    "signInMethods.passwordDetailApple":
+      "Vamos enviar um link para o e-mail que você usa com a Apple. Depois de escolher a senha, entre de novo em cada um dos seus aparelhos.",
+    "signInMethods.passwordSentApple": "Enviamos o link para o e-mail que você usa com a Apple.",
+    "signInMethods.inUseApple":
+      "Esta conta Apple já tem sua própria conta no Example. Para usá-la aqui, entre com a Apple, apague aquela conta em Conta e depois volte para adicioná-la.",
+    "signInMethods.inUseGoogle":
+      "Esta conta do Google já tem sua própria conta no Example. Para usá-la aqui, entre com o Google, apague aquela conta em Conta e depois volte para adicioná-la.",
     "signUp.lead": "Use um e-mail que você consegue ler.",
     "signUp.passwordHint": "Pelo menos 8 caracteres.",
     "signUp.submit": "Criar conta",

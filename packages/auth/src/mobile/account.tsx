@@ -2,6 +2,7 @@ import { ActionRow, FormScreen, InfoRow, LinkRow, Rows, Text } from "@quintal/ui
 import type { ReactNode } from "react";
 import { Alert } from "react-native";
 import { useAccountExit } from "./account-exit.tsx";
+import { SignInMethodsRows, type AccountSignInMethods } from "./sign-in-methods.tsx";
 import type { Session } from "../contracts/schemas.ts";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import type { AccountScreenProduct } from "./wording.ts";
@@ -13,6 +14,7 @@ export interface AccountScreenProps {
   signOutEverywhere: AccountMutation<void>;
   deleteAccount: AccountMutation<void>;
   openTwoStep: () => void;
+  signInMethods: AccountSignInMethods;
   profile?: ReactNode;
   settings?: ReactNode;
   help?: ReactNode;
@@ -28,6 +30,7 @@ export function AccountScreen({
   signOutEverywhere,
   deleteAccount,
   openTwoStep,
+  signInMethods,
   profile,
   settings,
   help,
@@ -69,6 +72,7 @@ export function AccountScreen({
         {profile}
       </Rows>
       {settings}
+      <SignInMethodsRows product={product} email={email} signInMethods={signInMethods} />
       <Rows title={t("account.security")}>
         <LinkRow
           label={t("twoStep.title")}

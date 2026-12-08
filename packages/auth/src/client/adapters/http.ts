@@ -8,6 +8,7 @@ import {
   passwordCheckSchema,
   requestPasswordResetSchema,
   resetPasswordSchema,
+  signInMethods,
   socialSignInLinkSchema,
   tokenSessionHeader,
   twoFactorCodeSchema,
@@ -19,6 +20,7 @@ import {
   type RequestPasswordReset,
   type ResetPassword,
   type Session,
+  type SignInMethod,
   type SignInResult,
   type SocialSignInLink,
   type TwoFactorCode,
@@ -62,6 +64,28 @@ const emailHasPasswordAccount = z.object({
   message: z.literal("account not linked"),
 });
 const socialSignInStarted = z.object({ url: z.url() });
+const linkedAccounts = z.array(z.object({ providerId: z.string() }));
+const methodOfProvider: Record<string, SignInMethod> = {
+  credential: "password",
+  apple: "apple",
+  google: "google",
+};
+
+function methodsFrom(accounts: z.infer<typeof linkedAccounts>) {
+  const held = new Set(accounts.map(({ providerId }) => methodOfProvider[providerId]));
+  return signInMethods.filter((method) => held.has(method));
+}
+
+const cancelledOnProviderPage = new Set(["access_denied", "user_cancelled_authorize"]);
+
+export function addSignInMethodProblem(
+  error: string | null,
+): "sign_in_method_taken" | "sign_in_expired" | undefined {
+  if (error === null || error === "" || cancelledOnProviderPage.has(error)) return undefined;
+  return error === "account_already_linked_to_different_user"
+    ? "sign_in_method_taken"
+    : "sign_in_expired";
+}
 
 function asSession(user: z.infer<typeof betterAuthUser>): Session {
   return {
@@ -135,6 +159,24 @@ export function httpAccount({
     if (response.status === 429) fail(429, "too_many_requests");
     const body = betterAuthError.safeParse(await response.json().catch(() => ({})));
     fail(response.status, accountErrors[body.data?.code ?? ""] ?? fallback);
+  }
+
+  async function refuseAdding(response: Response): Promise<never> {
+    if (response.status === 429) fail(429, "too_many_requests");
+    const body = betterAuthError.safeParse(await response.json().catch(() => ({})));
+    const answers: Record<string, AccountFailureCode> = {
+      UNAUTHORIZED: "not_signed_in",
+      SOCIAL_ACCOUNT_ALREADY_LINKED: "sign_in_method_taken",
+    };
+    fail(response.status, answers[body.data?.code ?? ""] ?? "sign_in_expired");
+  }
+
+  async function signInMethodsNow() {
+    const response = await request(`${baseUrl}/api/auth/list-accounts`, {});
+    if (!response.ok) await refuse(response, "not_signed_in");
+    const body = linkedAccounts.safeParse(await response.json());
+    if (!body.success) throw failures.malformed(response.status, body.error);
+    return methodsFrom(body.data);
   }
 
   async function refuseSocial(response: Response): Promise<never> {
@@ -231,6 +273,33 @@ export function httpAccount({
         disableRedirect: true,
       });
       if (!response.ok) await refuseSocial(response);
+      const body = socialSignInStarted.safeParse(await response.json());
+      if (!body.success) throw failures.malformed(response.status, body.error);
+      return body.data.url;
+    },
+    signInMethods: signInMethodsNow,
+    async addSignInMethod(input: IdTokenSignIn) {
+      const parsed = idTokenSignInSchema.safeParse(input);
+      if (!parsed.success) fail(400, "sign_in_expired");
+      const { provider, idToken, nonce, authorizationCode } = parsed.data;
+      const response = await post("/link-social", {
+        provider,
+        idToken: { token: idToken, nonce },
+        authorizationCode,
+      });
+      if (!response.ok) await refuseAdding(response);
+      return signInMethodsNow();
+    },
+    async addSignInMethodLink(input: SocialSignInLink) {
+      const parsed = socialSignInLinkSchema.safeParse(input);
+      if (!parsed.success) fail(400, "sign_in_expired");
+      const response = await post("/link-social", {
+        provider: parsed.data.provider,
+        callbackURL: parsed.data.returnTo,
+        errorCallbackURL: parsed.data.returnOnFailure,
+        disableRedirect: true,
+      });
+      if (!response.ok) await refuseAdding(response);
       const body = socialSignInStarted.safeParse(await response.json());
       if (!body.success) throw failures.malformed(response.status, body.error);
       return body.data.url;

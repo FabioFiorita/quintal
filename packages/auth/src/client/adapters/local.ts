@@ -7,6 +7,7 @@ import {
   passwordCheckSchema,
   requestPasswordResetSchema,
   resetPasswordSchema,
+  signInMethods,
   socialSignInLinkSchema,
   twoFactorCodeSchema,
   type ChangeName,
@@ -16,6 +17,7 @@ import {
   type IdTokenSignIn,
   type ResetPassword,
   type Session,
+  type SignInMethod,
   type SignInResult,
   type SocialProvider,
   type SocialSignInLink,
@@ -221,6 +223,23 @@ export function localAccount(
     mail.push(message);
     options.deliverEmail?.(message);
   };
+  const methodsOf = (account: LocalAccount): SignInMethod[] =>
+    signInMethods.filter((method) =>
+      method === "password"
+        ? account.password !== null
+        : account.identities.some((identity) => identity.startsWith(`${method}:`)),
+    );
+  const browserSignIn = (input: SocialSignInLink) => {
+    const parsed = socialSignInLinkSchema.safeParse(input);
+    if (!parsed.success) fail(400, "sign_in_expired");
+    const link = new URL(`${product.origin}/local-sign-in/${parsed.data.provider}`);
+    link.searchParams.set("state", newToken());
+    link.searchParams.set(
+      "redirect_uri",
+      `${product.origin}/api/auth/callback/${parsed.data.provider}`,
+    );
+    return link.href;
+  };
   const sendVerification = (email: string) => {
     const token = newToken();
     verifications.set(token, email);
@@ -283,15 +302,32 @@ export function localAccount(
     },
     async socialSignInLink(input: SocialSignInLink) {
       await runNext("socialSignInLink");
-      const parsed = socialSignInLinkSchema.safeParse(input);
+      return browserSignIn(input);
+    },
+    async signInMethods() {
+      await runNext("signInMethods");
+      const now = current();
+      if (!now) fail(401, "not_signed_in");
+      return methodsOf(now.account);
+    },
+    async addSignInMethod(input: IdTokenSignIn) {
+      await runNext("addSignInMethod");
+      const now = current();
+      if (!now) fail(401, "not_signed_in");
+      const parsed = idTokenSignInSchema.safeParse(input);
       if (!parsed.success) fail(400, "sign_in_expired");
-      const link = new URL(`${product.origin}/local-sign-in/${parsed.data.provider}`);
-      link.searchParams.set("state", newToken());
-      link.searchParams.set(
-        "redirect_uri",
-        `${product.origin}/api/auth/callback/${parsed.data.provider}`,
-      );
-      return link.href;
+      const claims = localIdTokenClaims(parsed.data.provider, parsed.data.idToken);
+      if (!claims?.emailVerified) fail(401, "sign_in_expired");
+      const identity = `${parsed.data.provider}:${claims.subject}`;
+      const holder = [...accounts.values()].find(({ identities }) => identities.includes(identity));
+      if (holder && holder !== now.account) fail(409, "sign_in_method_taken");
+      if (!holder) now.account.identities.push(identity);
+      return methodsOf(now.account);
+    },
+    async addSignInMethodLink(input: SocialSignInLink) {
+      await runNext("addSignInMethodLink");
+      if (!current()) fail(401, "not_signed_in");
+      return browserSignIn(input);
     },
     async verifyTwoFactor(input: TwoFactorCode) {
       await runNext("verifyTwoFactor");

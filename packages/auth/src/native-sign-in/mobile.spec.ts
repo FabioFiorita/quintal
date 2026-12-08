@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { SocialProvider } from "../contracts/schemas.ts";
 import { createNativeSignIn } from "./mobile.ts";
+import { AppleSignInUnfinished } from "./native-sign-in.ts";
 import { testNativeSignIn } from "./testing.ts";
 
 const phone = vi.hoisted(() => ({
@@ -130,4 +131,16 @@ test("lets any other failure reach the screen", async () => {
   await expect(createNativeSignIn({ platform: "ios", google }).credential("apple")).rejects.toThrow(
     "network connection",
   );
+});
+
+test("reports an Apple sign-in iOS ends without saying why, like closing its no-Apple-Account alert", async () => {
+  phone.failure = Object.assign(
+    new Error("The authorization attempt failed for an unknown reason"),
+    {
+      code: "ERR_REQUEST_UNKNOWN",
+    },
+  );
+  await expect(
+    createNativeSignIn({ platform: "ios", google }).credential("apple"),
+  ).rejects.toBeInstanceOf(AppleSignInUnfinished);
 });

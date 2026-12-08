@@ -1,4 +1,5 @@
 export { AccountScreen, type AccountScreenProps } from "./account.tsx";
+export type { AccountSignInMethods } from "./sign-in-methods.tsx";
 export {
   AccountExitLinks,
   useAccountExit,
@@ -10,7 +11,7 @@ export {
   type ForgotPasswordScreenProps,
   SignInForm,
   type SignInFormProps,
-  type SignInMethod,
+  type SignInStart,
   type SignInMode,
   SignInScreen,
   type SignInScreenProps,

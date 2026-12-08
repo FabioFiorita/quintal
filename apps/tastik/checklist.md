@@ -70,6 +70,15 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Check: server: turn it on → a password sign-in without a code is refused; a valid code signs in; each backup code works once.
   - web: turn it on with a code generated from the shown secret → sign out → sign in asks for the code.
 
+### ACC-15 Add a way to sign in
+
+- Does: Account → Security lists the ways the account signs in (Apple, Google, password) and adds a missing one from a signed-in session. The account's email stays the same, even when the added Apple or Google account uses another address. An Apple or Google account that already has its own Tastik account is refused with a sentence that says how to get out of it; nothing is merged. "Add a password" sends the reset link (ACC-4) to the account's email; for a Hide My Email account it says the link goes to the address the person uses with Apple. The desktop app shows the ways the account has and offers only a password.
+- Surfaces: web, ios, desktop, server
+- Check: server: signed-out sign-in keeps matching by email exactly as before, and adding needs a session, refuses an identity another account holds, is rate limited, and revokes an added Apple identity on Delete account (`packages/auth/src/server/sign-in-methods.spec.ts`).
+  - phone and web: add Google, the refusal sentence, the password through the reset email, a password for Hide My Email worded around Apple, in both languages (`packages/auth/src/mobile/sign-in-methods.spec.tsx`, `apps/tastik/web/src/features/account/sign-in-methods.spec.tsx`).
+  - iOS simulator: Add Apple opens the native sheet and the row turns to Added.
+  - Integration: a real Google account added to an Apple Hide My Email account → both sign in to the same lists.
+
 ### ACC-7 Sign out
 
 - Does: Ends this device's session. "Your lists stay in your account."

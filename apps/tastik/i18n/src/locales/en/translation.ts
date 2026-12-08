@@ -520,6 +520,32 @@ export default {
   "signIn.error.wrong_code": "That code isn't right. Check the app and try again.",
   "signIn.error.sign_in_expired": "That took too long. Sign in again.",
   "signIn.error.invalid_name": "Use a name with 1 to 60 characters.",
+  "signIn.error.sign_in_method_taken":
+    "That way to sign in already belongs to another Tastik account.",
+  "signIn.appleUnfinished":
+    "Sign in with Apple didn't finish. Check that this device is signed in to an Apple Account in Settings, then try again.",
+  "signInMethods.title": "Ways to sign in",
+  "signInMethods.apple": "Apple",
+  "signInMethods.google": "Google",
+  "signInMethods.password": "Password",
+  "signInMethods.add": "Add",
+  "signInMethods.added": "Added",
+  "signInMethods.passwordAdded": "Added",
+  "signInMethods.addApple": "Add Apple",
+  "signInMethods.addGoogle": "Add Google",
+  "signInMethods.addPassword": "Add a password",
+  "signInMethods.passwordConfirm": "Add a password?",
+  "signInMethods.passwordDetail":
+    "We'll email a link to {{email}}. After you choose the password, sign in again on each of your devices.",
+  "signInMethods.passwordSend": "Send the link",
+  "signInMethods.passwordSent": "We sent the link to {{email}}.",
+  "signInMethods.passwordDetailApple":
+    "We'll email a link to the address you use with Apple. After you choose the password, sign in again on each of your devices.",
+  "signInMethods.passwordSentApple": "We sent the link to the address you use with Apple.",
+  "signInMethods.inUseApple":
+    "This Apple account already has its own Tastik account. To use it here, sign in with Apple, delete that account in Account, then come back and add it.",
+  "signInMethods.inUseGoogle":
+    "This Google account already has its own Tastik account. To use it here, sign in with Google, delete that account in Account, then come back and add it.",
   "twoStep.title": "Two-step sign-in",
   "twoStep.codeLead":
     "Enter the 6-digit code from your authenticator app, or one of your backup codes.",

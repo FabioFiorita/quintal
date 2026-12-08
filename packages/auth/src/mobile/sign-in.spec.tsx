@@ -8,6 +8,7 @@ import {
 } from "../client/adapters/local.ts";
 import type { AccountClient } from "../client/account.ts";
 import type { SocialProvider } from "../contracts/schemas.ts";
+import { AppleSignInUnfinished } from "../native-sign-in/native-sign-in.ts";
 import type { SocialCredential } from "./sign-in.tsx";
 import { useAccountTestScreen } from "./testing/screen.tsx";
 
@@ -283,6 +284,20 @@ describe("sign-in on the phone", () => {
       answer = await signedInAs("apple");
       await apple.click();
       await expect.poll(() => signedIn).toEqual(["signed_in"]);
+    });
+
+    test("says to check the Apple Account when Apple's sign-in doesn't finish", async () => {
+      const { social } = providers(async () => {
+        throw new AppleSignInUnfinished();
+      });
+      const { signedIn } = await showSignIn({ social });
+      await page.getByRole("button", { name: "Continue with Apple" }).click();
+      await expect
+        .element(page.getByRole("alert"))
+        .toHaveTextContent(
+          "Sign in with Apple didn't finish. Check that this device is signed in to an Apple Account in Settings, then try again.",
+        );
+      expect(signedIn).toEqual([]);
     });
 
     test("says when the sign-in doesn't go through", async () => {
