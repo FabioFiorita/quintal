@@ -34,6 +34,13 @@ export function doseTiming(
   return minutesLate > doseWindows.lateAfterMinutes ? "late" : "on_time";
 }
 
+export function deleteReopens(
+  dose: { readonly source: DoseSource; readonly localDue: string },
+  today: string,
+) {
+  return dose.source === "schedule" && dose.localDue.slice(0, 10) >= today;
+}
+
 export const doseSchema = z.object({
   id: z.uuid(),
   medicineId: z.uuid(),
@@ -82,6 +89,9 @@ export const doseGroupSchema = z.object({
   doses: z.array(doseSchema).min(1),
 });
 
+export const remindersStopReasons = ["plan_ended", "never_subscribed"] as const;
+export type RemindersStopReason = (typeof remindersStopReasons)[number];
+
 export const todaySchema = z.object({
   date: localDate,
   timeZone: z
@@ -105,6 +115,12 @@ export const todaySchema = z.object({
     .nullable()
     .describe(
       "Without a subscription, the local date dose reminders stop: 30 days after the plan ended, or after the account was created when it never had one. Null while subscribed.",
+    ),
+  remindersStopReason: z
+    .enum(remindersStopReasons)
+    .nullable()
+    .describe(
+      "Why reminders stop on remindersStopOn: plan_ended when the account had a plan that ended, never_subscribed when it never had one. Null while subscribed.",
     ),
 });
 

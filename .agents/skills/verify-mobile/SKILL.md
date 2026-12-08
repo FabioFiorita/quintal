@@ -17,7 +17,9 @@ run uses the emulator at a time: if another app's run holds it, wait for it.
 
 `start` builds the development APK (the native build is skipped when the lockfile,
 `app.config.ts` and `package.json` are unchanged), installs it, forwards Metro's port
-and starts Metro. The build refuses to start above a one-minute load of 10.
+and starts Metro. Builds from every worktree take turns, and a build stops before it
+starts when the machine has under 6 GB free or a one-minute load above 10; free memory
+or wait, then rerun.
 
 ```sh
 cli=.agents/skills/verify-mobile/cli.ts

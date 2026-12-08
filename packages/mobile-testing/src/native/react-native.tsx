@@ -3,6 +3,7 @@ import { useAfterHiding } from "../ui/hooks/use-after-hiding.ts";
 
 type AccessibilityRole =
   | "button"
+  | "checkbox"
   | "link"
   | "header"
   | "alert"
@@ -26,6 +27,7 @@ const domRoles: Record<AccessibilityRole, string> = {
   alert: "alert",
   progressbar: "progressbar",
   switch: "switch",
+  checkbox: "checkbox",
   image: "img",
 };
 
@@ -60,7 +62,13 @@ function hostRef<Node extends Element>(ref: Ref<Node> | undefined, extra: object
       const base = relativeTo.getBoundingClientRect();
       onSuccess(own.left - base.left, own.top - base.top, own.width, own.height);
     };
-    Object.assign(node, { measureLayout }, extra);
+    const measureInWindow = (
+      onSuccess: (left: number, top: number, width: number, height: number) => void,
+    ) => {
+      const own = node.getBoundingClientRect();
+      onSuccess(own.left, own.top, own.width, own.height);
+    };
+    Object.assign(node, { measureLayout, measureInWindow }, extra);
     if (typeof ref === "function") return ref(node);
     if (ref) ref.current = node;
     return () => {
@@ -69,9 +77,31 @@ function hostRef<Node extends Element>(ref: Ref<Node> | undefined, extra: object
   };
 }
 
-export function View({ ref, ...props }: Accessible & { ref?: Ref<HTMLDivElement> }) {
+export function View({
+  ref,
+  onLayout,
+  ...props
+}: Accessible & { ref?: Ref<HTMLDivElement>; onLayout?: (event: LayoutEvent) => void }) {
+  const attach = (node: HTMLDivElement | null) => {
+    const release = hostRef(ref)(node);
+    if (node === null || onLayout === undefined) return release;
+    const sizes = new ResizeObserver(() => {
+      const layout = {
+        x: node.offsetLeft,
+        y: node.offsetTop,
+        width: node.clientWidth,
+        height: node.clientHeight,
+      };
+      onLayout({ nativeEvent: { layout } });
+    });
+    sizes.observe(node);
+    return () => {
+      sizes.disconnect();
+      if (typeof release === "function") release();
+    };
+  };
   return (
-    <div ref={hostRef(ref)} {...accessible(props)}>
+    <div ref={attach} {...accessible(props)}>
       {props.children}
     </div>
   );
@@ -85,23 +115,75 @@ export function Text({ ref, ...props }: Accessible & { ref?: Ref<HTMLSpanElement
   );
 }
 
+interface LayoutEvent {
+  nativeEvent: { layout: { x: number; y: number; width: number; height: number } };
+}
+
+export interface NativeScroll {
+  contentOffset: { x: number; y: number };
+  contentSize: { width: number; height: number };
+  layoutMeasurement: { width: number; height: number };
+  contentInset: { top: number; left: number; bottom: number; right: number };
+}
+
+const nativeScroll = "native-scroll";
+
+export function reportScroll(scrollView: Element, nativeEvent: NativeScroll) {
+  scrollView.dispatchEvent(new CustomEvent(nativeScroll, { detail: nativeEvent }));
+}
+
 export function ScrollView({
   ref,
   children,
+  automaticallyAdjustKeyboardInsets = false,
+  scrollToOverflowEnabled = false,
+  onLayout,
+  onContentSizeChange,
+  onScroll,
 }: {
   ref?: Ref<HTMLDivElement>;
   children?: ReactNode;
+  automaticallyAdjustKeyboardInsets?: boolean;
+  scrollToOverflowEnabled?: boolean;
+  onLayout?: (event: LayoutEvent) => void;
+  onContentSizeChange?: (width: number, height: number) => void;
+  onScroll?: (event: { nativeEvent: NativeScroll }) => void;
+  scrollEventThrottle?: number;
   contentInsetAdjustmentBehavior?: "automatic" | "never";
 }) {
   const scroller = (node: HTMLDivElement | null) => {
     if (node !== null) Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
-    return hostRef(ref, {
+    const release = hostRef(ref, {
       scrollTo: ({ y = 0 }: { y?: number }) => {
         if (node) node.scrollTop = y;
       },
     })(node);
+    if (node === null) return release;
+    const sizes = new ResizeObserver(() => {
+      const layout = { x: 0, y: 0, width: node.clientWidth, height: node.clientHeight };
+      onLayout?.({ nativeEvent: { layout } });
+      onContentSizeChange?.(node.scrollWidth, node.scrollHeight);
+    });
+    sizes.observe(node);
+    for (const child of node.children) sizes.observe(child);
+    const scrolled = (event: Event) => onScroll?.({ nativeEvent: (event as CustomEvent).detail });
+    node.addEventListener(nativeScroll, scrolled);
+    return () => {
+      node.removeEventListener(nativeScroll, scrolled);
+      sizes.disconnect();
+      if (typeof release === "function") release();
+    };
   };
-  return <div ref={scroller}>{children}</div>;
+  return (
+    <div
+      ref={scroller}
+      data-testid="scroll-view"
+      data-keyboard-insets={String(automaticallyAdjustKeyboardInsets)}
+      data-scroll-to-overflow={String(scrollToOverflowEnabled)}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function ActivityIndicator(props: Accessible) {
@@ -226,7 +308,14 @@ export function Modal({
   ) : null;
 }
 
+export interface FlatListHandle {
+  getNativeScrollRef: () => HTMLDivElement;
+  getScrollResponder: () => { getInnerViewRef: () => HTMLDivElement | null };
+  scrollToOffset: (params: { offset: number; animated?: boolean }) => void;
+}
+
 export function FlatList<Item>({
+  ref,
   data,
   renderItem,
   keyExtractor,
@@ -234,6 +323,7 @@ export function FlatList<Item>({
   ListEmptyComponent,
   ListFooterComponent,
   keyboardDismissMode,
+  refreshControl,
 }: {
   data: readonly Item[];
   renderItem: (entry: { item: Item; index: number }) => ReactNode;
@@ -242,18 +332,60 @@ export function FlatList<Item>({
   ListEmptyComponent?: ReactNode;
   ListFooterComponent?: ReactNode;
   keyboardDismissMode?: "none" | "on-drag" | "interactive";
+  refreshControl?: ReactNode;
+  contentInsetAdjustmentBehavior?: "automatic" | "never";
+  scrollToOverflowEnabled?: boolean;
+  ref?: Ref<FlatListHandle>;
 }) {
+  let content: HTMLDivElement | null = null;
+  const scroller = (node: HTMLDivElement | null) => {
+    if (node === null) return;
+    Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
+    hostRef<HTMLDivElement>(undefined)(node);
+    const handle: FlatListHandle = {
+      getNativeScrollRef: () => node,
+      getScrollResponder: () => ({ getInnerViewRef: () => content }),
+      scrollToOffset: ({ offset }) => {
+        node.scrollTop = offset;
+      },
+    };
+    if (typeof ref === "function") return ref(handle);
+    if (ref) ref.current = handle;
+    return () => {
+      if (ref) ref.current = null;
+    };
+  };
+  const inner = (node: HTMLDivElement | null) => {
+    content = node;
+    return hostRef<HTMLDivElement>(undefined)(node);
+  };
   return (
-    <div data-testid="list" data-keyboard-dismiss={keyboardDismissMode}>
-      {ListHeaderComponent}
-      {data.length === 0
-        ? ListEmptyComponent
-        : data.map((item, index) => (
-            <div key={keyExtractor(item, index)}>{renderItem({ item, index })}</div>
-          ))}
-      {ListFooterComponent}
+    <div ref={scroller} data-testid="list" data-keyboard-dismiss={keyboardDismissMode}>
+      <div ref={inner}>
+        {refreshControl}
+        {ListHeaderComponent}
+        {data.length === 0
+          ? ListEmptyComponent
+          : data.map((item, index) => (
+              <div key={keyExtractor(item, index)}>{renderItem({ item, index })}</div>
+            ))}
+        {ListFooterComponent}
+      </div>
     </div>
   );
+}
+
+export function RefreshControl({
+  refreshing,
+  onRefresh,
+}: {
+  refreshing: boolean;
+  onRefresh?: () => void;
+}) {
+  const control = (node: HTMLDivElement | null) => {
+    if (node !== null) Object.assign(node, { pull: () => onRefresh?.() });
+  };
+  return <div ref={control} data-testid="refresh-control" data-refreshing={String(refreshing)} />;
 }
 
 function followWindowSize(changed: () => void) {
@@ -288,9 +420,26 @@ export function setPlatform(
   Platform.isPad = os === "ios" && pad;
 }
 
+type KeyboardEventName = "keyboardWillShow" | "keyboardWillHide";
+
+const keyboardListeners = new Map<KeyboardEventName, Set<() => void>>();
+
 export const Keyboard = {
   dismiss: () => {},
+  addListener: (event: KeyboardEventName, listener: () => void) => {
+    const listeners = keyboardListeners.get(event) ?? new Set();
+    keyboardListeners.set(event, listeners.add(listener));
+    return { remove: () => listeners.delete(listener) };
+  },
 };
+
+export function keyboardListened(event: KeyboardEventName) {
+  return (keyboardListeners.get(event)?.size ?? 0) > 0;
+}
+
+export function emitKeyboard(event: KeyboardEventName) {
+  for (const listener of keyboardListeners.get(event) ?? []) listener();
+}
 
 export const AccessibilityInfo = {
   isReduceMotionEnabled: async () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,

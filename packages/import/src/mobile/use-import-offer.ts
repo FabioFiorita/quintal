@@ -5,7 +5,8 @@ import {
   type UseQueryOptions,
   type UseQueryResult,
 } from "@tanstack/react-query";
-import type { ImportOnDevice } from "../client/device.ts";
+import { recordCheckOnce, type ImportOnDevice } from "../client/device.ts";
+import type { ImportEvent } from "../contracts/events.ts";
 import { importOffer, type FoundOldData, type ImportAnswer } from "../client/offer.ts";
 
 export const importQueryKey = ["quintal", "import"] as const;
@@ -23,12 +24,14 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
   device,
   receipt,
   imported,
+  record,
 }: {
   accountId: string | undefined;
   find: () => Promise<FoundOldData<Payload, Summary>>;
   device: ImportOnDevice;
   receipt: UseQueryOptions<Receipt, Error, Receipt, Key>;
   imported: (receipt: Receipt) => boolean;
+  record: (event: ImportEvent) => void;
 }) {
   const queryClient = useQueryClient();
   const signedIn = accountId !== undefined;
@@ -50,6 +53,20 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
     retry: false,
   });
   const kind = seen || found.isError ? "none" : found.data?.kind;
+  useQuery({
+    queryKey: [...importQueryKey, "checked", accountId ?? null],
+    queryFn: () =>
+      recordCheckOnce({
+        device,
+        accountId: accountId ?? "",
+        checked: found.data?.checked ?? "failed",
+        record,
+      }),
+    enabled: signedIn && (found.isSuccess || found.isError),
+    networkMode: "always",
+    staleTime: Infinity,
+    retry: false,
+  });
   const server = useQuery({
     ...receipt,
     enabled: signedIn && kind !== undefined && (seen || kind !== "none"),

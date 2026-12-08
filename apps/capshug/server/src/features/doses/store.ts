@@ -2,8 +2,9 @@ import { and, asc, desc, eq, gte, inArray, lt, lte, ne, or, sql } from "drizzle-
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
 import { medicines, people, schedules, stockMovements } from "../medicines/tables.ts";
+import { nextNotifyAfterUndo } from "../reminders/notices.pure.ts";
 import type { DoseStore } from "./domain.ts";
-import type { DoseRecord } from "./plan.pure.ts";
+import type { DoseRecord, PlannedDose } from "./plan.pure.ts";
 import { doses } from "./tables.ts";
 
 export const doseColumns = {
@@ -68,26 +69,28 @@ export function doseStore(binding: D1Database): DoseStore {
       )
       .onConflictDoNothing();
 
+  const plannedRow = (medicineId: string, planned: PlannedDose, now: string) => ({
+    id: crypto.randomUUID(),
+    medicineId,
+    scheduleId: planned.scheduleId,
+    seriesId: planned.seriesId,
+    localDue: planned.localDue,
+    dueAt: planned.dueAt,
+    amount: planned.amount,
+    status: "pending" as const,
+    source: "schedule" as const,
+    missedAfter: planned.missedAfter,
+    nextNotifyAt: planned.dueAt >= now ? planned.dueAt : null,
+    version: 1,
+    createdAt: now,
+    updatedAt: now,
+  });
+
   return {
     async applyPlan(changes, now) {
       const removed = changes.flatMap(({ remove }) => remove);
       const rows = changes.flatMap(({ medicineId, insert }) =>
-        insert.map((planned) => ({
-          id: crypto.randomUUID(),
-          medicineId,
-          scheduleId: planned.scheduleId,
-          seriesId: planned.seriesId,
-          localDue: planned.localDue,
-          dueAt: planned.dueAt,
-          amount: planned.amount,
-          status: "pending" as const,
-          source: "schedule" as const,
-          missedAfter: planned.missedAfter,
-          nextNotifyAt: planned.dueAt >= now ? planned.dueAt : null,
-          version: 1,
-          createdAt: now,
-          updatedAt: now,
-        })),
+        insert.map((planned) => plannedRow(medicineId, planned, now)),
       );
       const columns = Object.keys(rows[0] ?? {}).length || 1;
       const statements: BatchItem<"sqlite">[] = [
@@ -100,6 +103,54 @@ export function doseStore(binding: D1Database): DoseStore {
       ];
       const [first, ...rest] = statements;
       if (first) await db.batch([first, ...rest]);
+    },
+    async moveToday(medicineId, { move, insert, remove }, now) {
+      const open = inArray(doses.status, ["pending", "missed"]);
+      const statements: BatchItem<"sqlite">[] = [
+        ...remove.map((id) => db.delete(doses).where(and(eq(doses.id, id), open))),
+        ...move.map(({ dose }) =>
+          db
+            .update(doses)
+            .set({ localDue: `moving:${dose.id}`, version: dose.version + 1 })
+            .where(and(eq(doses.id, dose.id), eq(doses.version, dose.version), open)),
+        ),
+        ...move.map(({ dose, to }) =>
+          db
+            .update(doses)
+            .set({
+              scheduleId: to.scheduleId,
+              localDue: to.localDue,
+              dueAt: to.dueAt,
+              amount: to.amount,
+              missedAfter: to.missedAfter,
+              status: "pending",
+              ...(to.dueAt === dose.dueAt
+                ? {}
+                : { nextNotifyAt: nextNotifyAfterUndo(to.dueAt, now), snoozedUntil: null }),
+              updatedAt: now,
+            })
+            .where(and(eq(doses.id, dose.id), eq(doses.localDue, `moving:${dose.id}`))),
+        ),
+        ...insert.map((planned) =>
+          db
+            .insert(doses)
+            .values({
+              ...plannedRow(medicineId, planned, now),
+              nextNotifyAt: nextNotifyAfterUndo(planned.dueAt, now),
+            })
+            .onConflictDoNothing(),
+        ),
+      ];
+      const [first, ...rest] = statements;
+      if (first) await db.batch([first, ...rest]);
+    },
+    async seriesStarted(seriesIds) {
+      const rows = await db
+        .select({ seriesId: schedules.seriesId, at: sql<string>`min(${schedules.effectiveFrom})` })
+        .from(schedules)
+        .where(inArray(schedules.seriesId, seriesIds))
+        .groupBy(schedules.seriesId);
+      return Object.fromEntries(rows.map(({ seriesId, at }) => [seriesId, at]));
     },
     async dosesById(accountId, ids) {
       const found = await Promise.all(

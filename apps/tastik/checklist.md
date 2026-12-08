@@ -26,17 +26,19 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: One tap creates or opens the account. Hide-my-email addresses work. Desktop signs in through the browser.
 - Surfaces: web, ios, desktop, server
 - Check: server: a stubbed Apple ID token creates a session and `GET /api/auth/get-session` returns the account; a second sign-in returns the same account.
-  - phone and web: the Apple button signs in with the local adapter on the phone, and starts Apple's page on the web (`sign-in/screen.spec.tsx` in each app). The desktop app shows no provider buttons until it can sign in through the browser.
+  - phone and web: the Apple button signs in with the local adapter on the phone, and starts Apple's page on the web (`sign-in/screen.spec.tsx` in each app).
+  - desktop: the Mac app opens the sign-in in the person's own browser and waits with Cancel; the browser's last page hands back `tastik://sign-in`, and the app trades its one-time code for a session. `packages/auth/src/server/desktop-sign-in.spec.ts`: the round trip with Apple and Google, the browser's own Tastik session and other devices' sessions untouched, a code useless without the app's verifier, used once, dead after a minute. `desktop/testing/sign-in.spec.ts`: a link the app didn't start, a stray state, a replay, a late link, Cancel and trying again. verify-desktop `start --server` walks it with agent-browser as the browser (`verify-desktop/tastik.md`).
   - iOS simulator: the native button signs in with the local adapter.
-  - Integration: a real Apple ID on the web and on an iOS preview → the paywall or the lists open.
+  - Integration: a real Apple ID on the web, on an iOS preview and in the signed Mac app → the paywall or the lists open.
 
 ### ACC-2 Sign in with Google
 
-- Does: One tap creates or opens the account with a Google account.
+- Does: One tap creates or opens the account with a Google account. Desktop signs in through the browser.
 - Surfaces: web, ios, desktop, server
 - Check: server: a stubbed Google ID token creates a session, and a second sign-in returns the same account; the iPhone app's own Google client ID is accepted.
   - phone and web: the Google button signs in with the local adapter on the phone, and starts Google's page on the web.
-  - Integration: a real Google account on the web and on an iOS preview → the paywall or the lists open.
+  - desktop: as ACC-1, through the person's own browser.
+  - Integration: a real Google account on the web, on an iOS preview and in the signed Mac app → the paywall or the lists open.
 
 ### ACC-3 Sign up and sign in with email and password
 
@@ -67,6 +69,15 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: web, ios, desktop, server
 - Check: server: turn it on → a password sign-in without a code is refused; a valid code signs in; each backup code works once.
   - web: turn it on with a code generated from the shown secret → sign out → sign in asks for the code.
+
+### ACC-15 Add a way to sign in
+
+- Does: Account → Security lists the ways the account signs in (Apple, Google, password) and adds a missing one from a signed-in session. The account's email stays the same, even when the added Apple or Google account uses another address. An Apple or Google account that already has its own Tastik account is refused with a sentence that says how to get out of it; nothing is merged. "Add a password" sends the reset link (ACC-4) to the account's email; for a Hide My Email account it says the link goes to the address the person uses with Apple. The desktop app shows the ways the account has and offers only a password.
+- Surfaces: web, ios, desktop, server
+- Check: server: signed-out sign-in keeps matching by email exactly as before, and adding needs a session, refuses an identity another account holds, is rate limited, and revokes an added Apple identity on Delete account (`packages/auth/src/server/sign-in-methods.spec.ts`).
+  - phone and web: add Google, the refusal sentence, the password through the reset email, a password for Hide My Email worded around Apple, in both languages (`packages/auth/src/mobile/sign-in-methods.spec.tsx`, `apps/tastik/web/src/features/account/sign-in-methods.spec.tsx`).
+  - iOS simulator: Add Apple opens the native sheet and the row turns to Added.
+  - Integration: a real Google account added to an Apple Hide My Email account → both sign in to the same lists.
 
 ### ACC-7 Sign out
 
@@ -367,9 +378,10 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-14 Reorder items by hand
 
-- Does: Drag items into your own order. Choosing it sets the list's sort to Manual. On the web it uses ui-sdk's reorder behavior; the keyboard can move a row too.
+- Does: Drag items into your own order, also in a list grouped by tags, where each row moves within its tag. Choosing it sets the list's sort to Manual. On the web it uses ui-sdk's reorder behavior; the keyboard can move a row too.
 - Surfaces: web, ios, desktop, server
 - Check: drag the third item to the top → the order holds after a reload and on the other surface; keyboard: move a row up → it moves and is announced.
+  - phone and web: in a list grouped by tags, each row has a handle and moves within its own tag (`list/screen.spec.tsx` in the phone app); a row can't be dragged into another tag.
 
 ### ITM-15 "Changed elsewhere" protection
 
@@ -529,6 +541,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: Shared lists refresh on focus and with pull to refresh.
 - Surfaces: web, ios, desktop
 - Check: B adds an item → A switches back to the tab → the item is there.
+  - phone: pull down on Your lists or an open list → lists and items added elsewhere appear; when the pull fails or there's no connection, the rows on screen stay (`lists/screen.spec.tsx`, `list/screen.spec.tsx`), through `usePullToRefresh` in `@quintal/ui/mobile`.
 
 ### SHR-12 "Shared with Me" and "Shared by Me"
 

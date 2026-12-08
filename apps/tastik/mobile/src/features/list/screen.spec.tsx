@@ -1,10 +1,30 @@
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "./screen.tsx";
 
 describe("a list on the phone", () => {
   const { show } = useTestScreen();
+
+  test("SHR-11: pulling down an open list shows items added elsewhere", async () => {
+    const ids = { list: "" };
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }] }],
+        before: async (local) => {
+          ids.list = (await local.listLists())[0]?.id ?? "";
+        },
+      },
+    );
+    await expect.element(page.getByText("Dishes")).toBeVisible();
+    await client.createItem(ids.list, { id: crypto.randomUUID(), name: "Lawn" });
+    const control = page.getByTestId("refresh-control");
+    await expect.element(control).toBeInTheDocument();
+    (control.element() as unknown as { pull: () => void }).pull();
+    await expect.element(page.getByText("Lawn")).toBeVisible();
+  });
 
   test("a kanban item in a multi list shows its stage and moves to the next one", async () => {
     await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
@@ -18,6 +38,18 @@ describe("a list on the phone", () => {
     await expect
       .element(page.getByRole("button", { name: "Pack the books: Doing. Move to Done" }))
       .toBeVisible();
+  });
+
+  test("an item's checkbox is its own control beside the row, so VoiceOver can tick it", async () => {
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      lists: [{ name: "Groceries", kind: "simple", items: [{ name: "Lemons" }] }],
+    });
+    const checkbox = page.getByRole("checkbox", { name: "Lemons" });
+    await expect.element(checkbox).not.toBeChecked();
+    expect(checkbox.element().parentElement?.closest("button")).toBeNull();
+    await checkbox.click();
+    await expect.element(checkbox).toBeChecked();
+    expect(routerNavigations()).toEqual([]);
   });
 
   test("a list filtered to one tag doesn't repeat the tag as a heading", async () => {
@@ -45,6 +77,84 @@ describe("a list on the phone", () => {
     await expect.element(page.getByText("Dishes")).toBeVisible();
     await expect.element(page.getByText("Lawn")).not.toBeInTheDocument();
     expect(page.getByText("Home", { exact: true }).elements()).toHaveLength(1);
+  });
+
+  test("in a list with tags on Manual, every row has a handle and moves within its tag", async () => {
+    const ids = { list: "" };
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [
+          {
+            name: "Chores",
+            kind: "simple",
+            items: [{ name: "Dishes" }, { name: "Lawn" }, { name: "Laundry" }, { name: "Windows" }],
+          },
+        ],
+        before: async (local) => {
+          const [list] = await local.listLists();
+          ids.list = list?.id ?? "";
+          const home = crypto.randomUUID();
+          await local.createTag(ids.list, { id: home, name: "Home" });
+          const [dishes, , laundry] = (await local.getList(ids.list)).items;
+          await local.bulkItems(ids.list, {
+            action: "tag",
+            itemIds: [dishes?.id ?? "", laundry?.id ?? ""],
+            tagId: home,
+          });
+        },
+      },
+    );
+    await expect.element(page.getByText("No tag", { exact: true })).toBeVisible();
+    for (const name of ["Dishes", "Laundry", "Lawn", "Windows"])
+      await expect.element(page.getByRole("button", { name: `Move ${name}` })).toBeVisible();
+
+    const names = async () => (await client.getList(ids.list)).items.map(({ name }) => name);
+    dragRow(["Home", "Dishes", "Laundry", "No tag", "Lawn", "Windows"], "Windows", "Lawn");
+    await expect.poll(names).toEqual(["Dishes", "Windows", "Lawn", "Laundry"]);
+  });
+
+  test("on Manual, a row dragged past a tag's heading stops at the edge of its own tag", async () => {
+    const ids = { list: "" };
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [
+          {
+            name: "Chores",
+            kind: "simple",
+            items: [
+              { name: "Dishes" },
+              { name: "Lawn" },
+              { name: "Laundry" },
+              { name: "Windows" },
+              { name: "Roof" },
+            ],
+          },
+        ],
+        before: async (local) => {
+          const [list] = await local.listLists();
+          ids.list = list?.id ?? "";
+          const home = crypto.randomUUID();
+          await local.createTag(ids.list, { id: home, name: "Home" });
+          const [dishes, , laundry] = (await local.getList(ids.list)).items;
+          await local.bulkItems(ids.list, {
+            action: "tag",
+            itemIds: [dishes?.id ?? "", laundry?.id ?? ""],
+            tagId: home,
+          });
+        },
+      },
+    );
+    await expect.element(page.getByRole("button", { name: "Move Roof" })).toBeVisible();
+    const names = async () => (await client.getList(ids.list)).items.map(({ name }) => name);
+    dragRow(["Home", "Dishes", "Laundry", "No tag", "Lawn", "Windows", "Roof"], "Roof", "No tag");
+    await expect.poll(names).toEqual(["Dishes", "Roof", "Lawn", "Laundry", "Windows"]);
+    const afterRoof = ["Home", "Dishes", "Laundry", "No tag", "Roof", "Lawn", "Windows"];
+    dragRow(afterRoof, "Roof", "Dishes");
+    await expect.poll(names).toEqual(["Dishes", "Roof", "Lawn", "Laundry", "Windows"]);
+    dragRow(afterRoof, "Dishes", "Windows");
+    await expect.poll(names).toEqual(["Laundry", "Dishes", "Roof", "Lawn", "Windows"]);
   });
 
   test("swiping a row offers Delete, which asks first and then removes only that item", async () => {
@@ -147,4 +257,88 @@ describe("a list on the phone", () => {
     expect(blinks).toEqual([]);
     expect(shown).toEqual(new Set(["Milk", "Eggs"]));
   });
+
+  describe("an item added to a long list comes into view above the add field", () => {
+    const rows = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({
+        name: `Row ${String(index + 1).padStart(2, "0")}`,
+      }));
+    const list = () => page.getByTestId("list").element() as HTMLElement;
+    const inView = (name: string) => {
+      const row = page.getByText(name, { exact: true }).query();
+      if (row === null) return false;
+      const frame = list().getBoundingClientRect();
+      const own = row.getBoundingClientRect();
+      return own.top >= frame.top && own.bottom <= frame.bottom;
+    };
+    const addWithReturn = async (name: string) => {
+      await page.getByRole("textbox", { name: "Add an item" }).click();
+      await userEvent.keyboard(`${name}{Enter}`);
+      await expect.element(page.getByText(name, { exact: true })).toBeInTheDocument();
+    };
+    const scrollToEnd = async () => {
+      await expect.element(page.getByText("Row 40", { exact: true })).toBeInTheDocument();
+      list().scrollTop = list().scrollHeight;
+      await expect.poll(() => list().scrollTop).toBeGreaterThan(0);
+    };
+
+    test("on Manual, each item added at the end shows above the add field", async () => {
+      await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+        lists: [{ name: "Groceries", kind: "simple", items: rows(40) }],
+      });
+      await scrollToEnd();
+      await addWithReturn("Added one");
+      await expect.poll(() => inView("Added one")).toBe(true);
+      await addWithReturn("Added two");
+      await expect.poll(() => inView("Added two")).toBe(true);
+    });
+
+    test("sorted by name in a list with tags, an item landing among the rows above comes into view", async () => {
+      await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+        lists: [{ name: "Groceries", kind: "simple", items: rows(40) }],
+        before: async (local) => {
+          const [entry] = await local.listLists();
+          const listId = entry?.id ?? "";
+          await local.updateListPreferences(listId, { itemSort: { by: "name", ascending: true } });
+          const tagId = crypto.randomUUID();
+          await local.createTag(listId, { id: tagId, name: "Pantry" });
+          const { items } = await local.getList(listId);
+          await local.bulkItems(listId, {
+            action: "tag",
+            itemIds: items.slice(0, 20).map((item) => item.id),
+            tagId,
+          });
+        },
+      });
+      await scrollToEnd();
+      await addWithReturn("Aaa");
+      await expect.poll(() => inView("Aaa")).toBe(true);
+    });
+
+    test("an item that lands among the rows already in view leaves the list where it is", async () => {
+      await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+        lists: [{ name: "Groceries", kind: "simple", items: rows(40) }],
+        before: async (local) => {
+          const [entry] = await local.listLists();
+          await local.updateListPreferences(entry?.id ?? "", {
+            itemSort: { by: "name", ascending: true },
+          });
+        },
+      });
+      await scrollToEnd();
+      const scrolled = list().scrollTop;
+      await addWithReturn("Row 39b");
+      await expect.poll(() => inView("Row 39b")).toBe(true);
+      await new Promise(requestAnimationFrame);
+      expect(list().scrollTop).toBe(scrolled);
+    });
+  });
 });
+
+function dragRow(rows: readonly string[], dragged: string, over: string) {
+  const [list] = page.getByTestId("reorderable").elements();
+  (list as unknown as { drag: (from: number, over: number) => void }).drag(
+    rows.indexOf(dragged),
+    rows.indexOf(over),
+  );
+}

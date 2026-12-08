@@ -44,6 +44,24 @@ through `open-url` instead, which only a Mac can check. `click`, `fill`, `upload
 saves the same bytes.
 `scheme light|dark` and `record <path|stop>` work as in the verify-web skill.
 
+## Nothing opens a real browser
+
+An unpackaged app (the tests and every `start` without `--packaged`) never opens the
+system browser. Each address it would have opened, such as a sign-in page or a Privacy
+link, is added to `opened-in-browser.txt` in the run's profile, and `opened` prints them.
+Open such an address in agent-browser yourself when the flow continues there.
+
+Only a packaged build opens the real browser. On a machine someone uses, don't click
+Continue with Apple or Continue with Google, Subscribe, or a web link in `start --packaged`.
+
+## With the product's test server
+
+`start --server` builds the app against the product's test server on a free local port
+and runs it alongside the window, so the app signs in to accounts that exist only on this
+run. Apple's and Google's pages are replaced by a stand-in page on that server, so the
+browser half of a sign-in runs in headless agent-browser with no real account. The
+[app's page](tastik.md) shows the steps.
+
 ## Packaged builds
 
 `start --packaged` runs the app's packaged AppImage instead, with every PostHog host

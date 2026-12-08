@@ -1,3 +1,4 @@
+import type { BrowserSignIn } from "@quintal/auth/web";
 import type { AppVersionGate } from "@quintal/api/client";
 import { aiChoiceOnDevice, type AiChoice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import { socialProviders } from "@quintal/auth/contracts";
@@ -79,6 +80,7 @@ export function useTestApp(width: number) {
       starterListLeft,
       inFreeTrial,
       desktop = false,
+      signInInBrowser,
       versionGate,
       appUpdates,
       aiChoice = { enabled: true, consented: true },
@@ -99,6 +101,7 @@ export function useTestApp(width: number) {
       starterListLeft?: CreateStarterList;
       inFreeTrial?: boolean;
       desktop?: boolean;
+      signInInBrowser?: BrowserSignIn;
       versionGate?: AppVersionGate;
       appUpdates?: DesktopAppUpdates;
       aiChoice?: AiChoice;
@@ -154,7 +157,8 @@ export function useTestApp(width: number) {
         onboarding: state.onboarding,
         starterList: state.starterList,
         leave: (address) => state.left.push(address),
-        signInProviders: desktop ? [] : socialProviders,
+        signInProviders: desktop && !signInInBrowser ? [] : socialProviders,
+        signInInBrowser,
         appUpdates: appUpdates && appUpdateStore(appUpdates),
       },
       createMemoryHistory({

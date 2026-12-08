@@ -25,6 +25,7 @@ import { deleteDosesRoute } from "./features/doses/routes/delete-doses.ts";
 import { editDoseRoute } from "./features/doses/routes/edit-dose.ts";
 import { readHistoryRoute } from "./features/doses/routes/read-history.ts";
 import { readTodayRoute } from "./features/doses/routes/read-today.ts";
+import { readWidgetSnapshotRoute } from "./features/widgets/routes/read-snapshot.ts";
 import { skipDosesRoute } from "./features/doses/routes/skip-doses.ts";
 import { snoozeDosesRoute } from "./features/doses/routes/snooze-doses.ts";
 import { takeAsNeededRoute } from "./features/doses/routes/take-as-needed.ts";
@@ -115,6 +116,7 @@ export function createApp({
     .route("/", editRefillRoute)
     .route("/", deleteRefillRoute)
     .route("/", readTodayRoute)
+    .route("/", readWidgetSnapshotRoute)
     .route("/", takeDosesRoute)
     .route("/", skipDosesRoute)
     .route("/", snoozeDosesRoute)

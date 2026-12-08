@@ -18,6 +18,11 @@ import {
   type AppleSignInOptions,
 } from "./apple.ts";
 import { localeFrom, type AccountEmailLocale, type SendAccountEmail } from "./email.ts";
+import {
+  desktopSignIn,
+  type DesktopSignInOptions,
+  type StartSocialSignIn,
+} from "./desktop-sign-in.ts";
 import { emailConfirmedLanding, type EmailConfirmedPage } from "./email-confirmed.ts";
 
 export type { AppleSignInOptions } from "./apple.ts";
@@ -43,10 +48,12 @@ export interface AuthOptions {
   emailConfirmedPage: EmailConfirmedPage;
   deleteAccountData: (accountId: string) => Promise<void>;
   socialSignIn?: SocialSignInOptions;
+  desktopSignIn?: DesktopSignInOptions;
 }
 
 const resetLinkLifetime = 60 * 60;
 const socialSignInPath = "/api/auth/sign-in/social";
+const addSignInMethodPath = "/api/auth/link-social";
 
 function displayName(name: unknown) {
   const parsed = displayNameSchema.safeParse(typeof name === "string" ? name : "");
@@ -101,14 +108,17 @@ const signedInUser = z.object({ user: z.object({ id: z.string() }) });
 
 async function appleAuthorizationCode(request: Request) {
   const { pathname } = new URL(request.url);
-  if (request.method !== "POST" || pathname !== socialSignInPath) return null;
+  if (request.method !== "POST") return null;
+  if (pathname !== socialSignInPath && pathname !== addSignInMethodPath) return null;
   const body = appleCodeRequest.safeParse(
     await request
       .clone()
       .json()
       .catch(() => null),
   );
-  return body.success ? body.data.authorizationCode : null;
+  return body.success
+    ? { code: body.data.authorizationCode, adding: pathname === addSignInMethodPath }
+    : null;
 }
 
 function withoutSessionInAppAddress(response: Response) {
@@ -132,6 +142,7 @@ export function createAuth({
   emailConfirmedPage,
   deleteAccountData,
   socialSignIn = {},
+  desktopSignIn: desktop,
 }: AuthOptions) {
   const locale = (request: Request | undefined) =>
     localeFrom(request?.headers.get("accept-language"));
@@ -141,15 +152,9 @@ export function createAuth({
     return accounts.find((account) => account.providerId === "apple");
   };
 
-  async function keepAppleRefreshToken(
-    apple: AppleSignInOptions,
-    response: Response,
-    code: string,
-  ) {
+  async function keepAppleRefreshToken(apple: AppleSignInOptions, userId: string, code: string) {
     try {
-      const signedIn = signedInUser.safeParse(await response.clone().json());
-      if (!signedIn.success) return;
-      const account = await appleAccount(signedIn.data.user.id);
+      const account = await appleAccount(userId);
       if (!account) return;
       const tokens = await exchangeAppleCode(apple, code);
       if (tokenClaimsOf(tokens.idToken)?.sub !== account.accountId) {
@@ -160,6 +165,17 @@ export function createAuth({
     } catch (error) {
       console.error("Couldn't keep Apple's refresh token for a sign-in", error);
     }
+  }
+
+  async function appleHolder(request: Request, response: Response, adding: boolean) {
+    if (adding) return (await auth.api.getSession({ headers: request.headers }))?.user.id;
+    const signedIn = signedInUser.safeParse(
+      await response
+        .clone()
+        .json()
+        .catch(() => null),
+    );
+    return signedIn.success ? signedIn.data.user.id : undefined;
   }
 
   async function revokeApple(apple: AppleSignInOptions, userId: string) {
@@ -175,6 +191,16 @@ export function createAuth({
     }
   }
 
+  const startSocial: StartSocialSignIn = async (body, headers) => {
+    const { headers: answer, response } = await auth.api.signInSocial({
+      body: { ...body, disableRedirect: true },
+      headers,
+      returnHeaders: true,
+    });
+    if (!response.url) throw new Error(`${body.provider} gave no sign-in address.`);
+    return { url: response.url, cookies: answer.getSetCookie() };
+  };
+
   const auth = betterAuth({
     database,
     secret,
@@ -184,6 +210,9 @@ export function createAuth({
     socialProviders: socialProviders(socialSignIn),
     advanced: { disableOriginCheck: false },
     session: { freshAge: 0 },
+    account: {
+      accountLinking: { allowDifferentEmails: true },
+    },
     emailAndPassword: {
       enabled: true,
       autoSignIn: true,
@@ -235,14 +264,20 @@ export function createAuth({
         },
       },
     },
-    plugins: [expo(), bearer(), twoFactor({ issuer, backupCodeOptions: { amount: 10 } })],
+    plugins: [
+      expo(),
+      bearer(),
+      twoFactor({ issuer, backupCodeOptions: { amount: 10 } }),
+      ...(desktop ? [desktopSignIn(desktop, startSocial)] : []),
+    ],
   });
   return {
     handler: async (request: Request) => {
-      const code = socialSignIn.apple ? await appleAuthorizationCode(request) : null;
+      const apple = socialSignIn.apple ? await appleAuthorizationCode(request) : null;
       const response = withoutSessionInAppAddress(await auth.handler(request));
-      if (code !== null && socialSignIn.apple && response.ok) {
-        await keepAppleRefreshToken(socialSignIn.apple, response, code);
+      if (apple !== null && socialSignIn.apple && response.ok) {
+        const userId = await appleHolder(request, response, apple.adding);
+        if (userId) await keepAppleRefreshToken(socialSignIn.apple, userId, apple.code);
       }
       return response;
     },

@@ -1,0 +1,7 @@
+{
+  "type": "widget",
+  "displayName": "Capshug",
+  "bundleIdentifier": ".meuMedicamentoWidgets",
+  "deploymentTarget": "27.0",
+  "entitlements": {}
+}

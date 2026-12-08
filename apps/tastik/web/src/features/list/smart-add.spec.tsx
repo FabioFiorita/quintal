@@ -24,6 +24,8 @@ const limitReached = new TastikApiError(429, {
   resetsAt: "2027-01-01T00:00:00.000Z",
 });
 
+const noteOf = (length: number) => "milk, eggs, ".repeat(400).slice(0, length);
+
 describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const field = (name: string) => page.getByRole("textbox", { name });
@@ -41,16 +43,46 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     return { client, listId: summary?.id ?? "" };
   }
 
-  test("says when a note is over its 1,000 characters, keeps it, and adds nothing", async () => {
+  test("takes a note of 4,000 characters", async () => {
+    const { client, listId } = await openGroceries("en", (local) =>
+      local.ai.answer({ items: [draft({ name: "Milk" })] }),
+    );
+    await field("New item").fill(noteOf(4_000));
+    await page.getByRole("button", { name: "Smart Add" }).click();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect.element(page.getByText("Milk", { exact: true })).toBeVisible();
+    await expect.element(field("New item")).toHaveValue("");
+    expect((await client.getList(listId)).items.map((item) => item.name)).toEqual([
+      "Bread",
+      "Milk",
+    ]);
+  });
+
+  test("says when only the first 50 items were added", async () => {
+    const { client, listId } = await openGroceries("en", (local) =>
+      local.ai.answer({
+        items: Array.from({ length: 51 }, (_, index) => draft({ name: `Thing ${index + 1}` })),
+      }),
+    );
+    await field("New item").fill("a very long list");
+    await page.getByRole("button", { name: "Smart Add" }).click();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect
+      .element(page.getByRole("status").filter({ hasText: "Only the first 50 items were added." }))
+      .toBeVisible();
+    expect((await client.getList(listId)).items).toHaveLength(51);
+  });
+
+  test("says when a note is over its 4,000 characters, keeps it, and adds nothing", async () => {
     const { client, listId } = await openGroceries();
-    const long = "milk, eggs, ".repeat(84);
+    const long = noteOf(4_001);
     await field("New item").fill(long);
     await page.getByRole("button", { name: "Smart Add" }).click();
     await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect
       .element(
         page.getByText(
-          "Smart Add takes up to 1,000 characters at a time. Shorten the text or add it in parts.",
+          "Smart Add takes up to 4,000 characters at a time. Shorten the text or add it in parts.",
         ),
       )
       .toBeVisible();

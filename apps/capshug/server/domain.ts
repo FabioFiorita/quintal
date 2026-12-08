@@ -5,6 +5,7 @@ export {
   readHistory,
   readMedicineActivity,
   readToday,
+  readUpcoming,
   skipDoses,
   snoozeDoses,
   takeAsNeeded,

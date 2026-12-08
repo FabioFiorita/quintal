@@ -1,5 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { globSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+} from "node:fs";
 import { basename, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -140,6 +148,68 @@ export function fingerprintProblems(
   ];
 }
 
+const podPath = /:path\s*=>\s*File\.join\(\s*__dir__\s*((?:,\s*'[^']*'\s*)*)\)/g;
+
+export function podPaths(podsRb: string, target: string) {
+  return [...podsRb.matchAll(/^\s*pod\s.*$/gm)].map(([line]) => {
+    const [match] = [...line.matchAll(podPath)];
+    if (!match) return null;
+    const parts = [...(match[1] ?? "").matchAll(/'([^']*)'/g)].map(([, part]) => part ?? "");
+    return posix.join(target, ...parts);
+  });
+}
+
+export function podsInsideTargets(files: readonly string[]) {
+  const targets = new Set(
+    files.flatMap((file) =>
+      /^targets\/[^/]+\/expo-target\.config\.(json|js)$/.test(file) ? [posix.dirname(file)] : [],
+    ),
+  );
+  return files
+    .filter((file) => posix.basename(file) === "pods.rb" && targets.has(posix.dirname(file)))
+    .map((file) => {
+      const target = posix.basename(posix.dirname(file));
+      return `${file} is inside the ${target} target's folder. @bacons/apple-targets syncs every file in that folder into the extension, so it would ship inside the app as a resource. Move it to targets/_pods/${target}/pods.rb: the Podfile loads every targets/**/pods.rb and names the target after its folder, so the pods stay linked. Count one more '..' in its File.join(__dir__, ...) paths.`;
+    });
+}
+
+function targetFiles(mobile: URL) {
+  return globSync("targets/**/*", { cwd: fileURLToPath(mobile) });
+}
+
+export function appleTargetSources(mobile: URL) {
+  const root = fileURLToPath(mobile);
+  const targets = globSync("targets/*/expo-target.config.@(json|js)", { cwd: root }).map((file) =>
+    posix.dirname(file),
+  );
+  const pods = globSync("targets/**/pods.rb", { cwd: root }).flatMap((file) =>
+    podPaths(readFileSync(join(root, file), "utf8"), posix.dirname(file)).map((path) => {
+      if (path === null) return `${file} (a pod without :path => File.join(__dir__, ...))`;
+      const absolute = join(root, path);
+      return existsSync(absolute) ? relative(root, realpathSync(absolute)) : path;
+    }),
+  );
+  return [...targets, ...pods];
+}
+
+export function unhashedNativeSources(
+  sources: readonly FingerprintSource[],
+  native: readonly string[],
+  mobile: string,
+) {
+  const hashed = sources
+    .filter(({ type, filePath }) => type === "dir" && filePath)
+    .map(({ filePath }) => posix.normalize(filePath ?? ""));
+  const missing = native.filter((path) => {
+    const normalized = posix.normalize(path);
+    return !hashed.some((dir) => normalized === dir || normalized.startsWith(`${dir}/`));
+  });
+  if (!missing.length) return [];
+  return [
+    `Expo's fingerprint doesn't hash this native code in ${mobile}:\n${missing.map((path) => `  - ${path}`).join("\n")}\nA change to it needs a new store build, but the runtime version wouldn't change, so an over-the-air update would reach builds without it. Add the folder to extraSources in ${mobile}/fingerprint.config.cjs, or link the pod from a package Expo autolinks.`,
+  ];
+}
+
 function checkFingerprint({ mobile, env }: Pick<PhoneRelease, "mobile" | "env">) {
   const root = fileURLToPath(new URL("../../../", mobile));
   // Updates ship to iOS only (tooling/release/ota.ts), and both platforms load the same config.
@@ -156,10 +226,11 @@ function checkFingerprint({ mobile, env }: Pick<PhoneRelease, "mobile" | "env">)
   const { fingerprintSources } = JSON.parse(output) as {
     fingerprintSources: FingerprintSource[] | null;
   };
-  return fingerprintProblems(
-    fingerprintSources ?? [],
-    relative(root, fileURLToPath(mobile)).replace(/\/+$/, ""),
-  );
+  const app = relative(root, fileURLToPath(mobile)).replace(/\/+$/, "");
+  return [
+    ...fingerprintProblems(fingerprintSources ?? [], app),
+    ...unhashedNativeSources(fingerprintSources ?? [], appleTargetSources(mobile), app),
+  ];
 }
 
 export function checkFeaturesLoadInNode(mobile: URL) {
@@ -192,6 +263,7 @@ export function checkPhoneRelease(release: PhoneRelease) {
     ...iosEntitlementProblems(phoneApp(release.mobile), release.mobile),
     ...checkFingerprint(release),
     ...unknownExcludes(release.excludes, productAndPackageFiles(release.mobile)),
+    ...podsInsideTargets(targetFiles(release.mobile)),
   ];
   if (before.length) throw new Error(before.join("\n"));
   const verify = new URL(".verify/", release.mobile);

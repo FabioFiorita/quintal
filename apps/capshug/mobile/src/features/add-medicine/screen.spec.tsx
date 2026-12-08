@@ -160,7 +160,9 @@ describe("adding a medicine by hand on the phone", () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Metotrexato");
     await button("week").click();
-    for (const day of ["Mon", "Wed", "Fri"]) await button(day).click();
+    for (const day of ["Mon", "Wed", "Fri"]) {
+      await page.getByRole("checkbox", { name: day, exact: true }).click();
+    }
     await pick(pickerField("Time 1"), "09:00");
     await button("Add another schedule").click();
     await button("As needed").nth(1).click();

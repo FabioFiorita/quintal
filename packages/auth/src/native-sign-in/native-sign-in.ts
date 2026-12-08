@@ -6,3 +6,10 @@ export interface NativeSignIn {
   providers: readonly SocialProvider[];
   credential: (provider: SocialProvider) => Promise<SocialCredential | null>;
 }
+
+export class AppleSignInUnfinished extends Error {
+  constructor() {
+    super("Sign in with Apple ended without a credential or a cancel.");
+    this.name = "AppleSignInUnfinished";
+  }
+}

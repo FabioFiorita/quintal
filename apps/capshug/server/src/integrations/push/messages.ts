@@ -14,8 +14,38 @@ export type PushMessage =
     }
   | { readonly kind: "silent"; readonly token: string; readonly data: PushData };
 
-export type PushOutcome = "sent" | "rejected" | "failed";
+export interface PushProblem {
+  readonly code: string;
+  readonly provider: string | null;
+}
+
+export type PushOutcome =
+  | { readonly status: "sent"; readonly ticket: string }
+  | { readonly status: "rejected" }
+  | { readonly status: "failed"; readonly problem: PushProblem };
+
+export type PushReceipt =
+  | { readonly status: "delivered" }
+  | { readonly status: "rejected" }
+  | { readonly status: "failed"; readonly problem: PushProblem };
 
 export interface PushSender {
   send(messages: readonly PushMessage[]): Promise<PushOutcome[]>;
+  receipts(tickets: readonly string[]): Promise<Map<string, PushReceipt>>;
+}
+
+export const pushServiceUnreachable = "PushServiceUnreachable";
+
+const problemName = /^[A-Za-z][A-Za-z0-9]{0,63}$/;
+
+function nameOrNull(value: unknown) {
+  return typeof value === "string" && problemName.test(value) ? value : null;
+}
+
+export function pushProblem(code: unknown, provider: unknown = null): PushProblem {
+  return { code: nameOrNull(code) ?? "UnknownPushError", provider: nameOrNull(provider) };
+}
+
+export function unreachable(): PushOutcome {
+  return { status: "failed", problem: pushProblem(pushServiceUnreachable) };
 }

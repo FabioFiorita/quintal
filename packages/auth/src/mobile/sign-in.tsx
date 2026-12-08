@@ -26,11 +26,12 @@ import {
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
 import type { AccountScreenProduct } from "./wording.ts";
+import { nativeSignInProblem } from "./native-problem.ts";
 
 export type SignInMode = "signIn" | "signUp";
 type Mode = SignInMode;
 
-export type SignInMethod = SocialProvider | "email";
+export type SignInStart = SocialProvider | "email";
 
 export type { SocialCredential } from "../native-sign-in/native-sign-in.ts";
 
@@ -53,7 +54,7 @@ export interface SignInFormProps {
   social?: SocialSignIn;
   startIn?: SignInMode;
   onModeChange?: (mode: SignInMode) => void;
-  onStart?: (method: SignInMethod) => void;
+  onStart?: (method: SignInStart) => void;
 }
 
 export interface SignInScreenProps extends Omit<SignInFormProps, "startIn" | "onModeChange"> {
@@ -132,7 +133,7 @@ export function SignInForm({
     const credential = await social
       .credential(provider)
       .catch((error: unknown) => {
-        setSocialProblem(product.failure(error).message);
+        setSocialProblem(nativeSignInProblem(product, error));
         return null;
       })
       .finally(() => setAskingProvider(false));

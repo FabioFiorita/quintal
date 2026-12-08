@@ -1,6 +1,8 @@
 import { createContext, use, type ReactNode, type Ref } from "react";
 import { ScrollView } from "./react-native.tsx";
 
+type ScrollViewProps = Parameters<typeof ScrollView>[0];
+
 const Tracking = createContext(false);
 
 export function KeyboardProvider({ children }: { children?: ReactNode }) {
@@ -36,14 +38,23 @@ export function KeyboardAwareScrollView({
   ref,
   children,
   bottomOffset = 0,
+  onLayout,
+  onContentSizeChange,
 }: {
   ref?: Ref<HTMLDivElement>;
   children?: ReactNode;
   bottomOffset?: number;
+  onLayout?: ScrollViewProps["onLayout"];
+  onContentSizeChange?: ScrollViewProps["onContentSizeChange"];
 }) {
   return (
     <div data-testid="keyboard-aware-scroll" data-keyboard-bottom-offset={bottomOffset}>
-      <ScrollView ref={ref} contentInsetAdjustmentBehavior="automatic">
+      <ScrollView
+        ref={ref}
+        contentInsetAdjustmentBehavior="automatic"
+        onLayout={onLayout}
+        onContentSizeChange={onContentSizeChange}
+      >
         {children}
       </ScrollView>
     </div>

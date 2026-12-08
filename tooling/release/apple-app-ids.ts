@@ -152,7 +152,8 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
       {
         bundleIdentifier: "com.fabiofiorita.meuMedicamento.meuMedicamentoWidgets",
         capabilities: ["APP_GROUPS", "IN_APP_PURCHASE"],
-        reason: oldWidgets,
+        reason:
+          "The Next medicine widget, built from apps/capshug/mobile/targets/widget under the old widget extension's ID so a widget already on a Home Screen can stay. It reads the app's App Group, and the account's session through that group's keychain.",
       },
     ],
   },

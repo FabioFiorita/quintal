@@ -1,12 +1,15 @@
+import { getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { WorkspacePage } from "../workspace/page.tsx";
 import type { AccountSection } from "../workspace/dialogs.ts";
 import { AccountFooter, AccountPanels, AccountSettings, AccountTabs } from "./settings.tsx";
 
+const route = getRouteApi("/_signedIn/_workspace/account");
+
 export function AccountScreen() {
   const { t } = useLanguage();
-  const [section, setSection] = useState<AccountSection>("profile");
+  const [section, setSection] = useState<AccountSection>(route.useSearch().section ?? "profile");
   return (
     <WorkspacePage title={t("account.title")}>
       <AccountSettings

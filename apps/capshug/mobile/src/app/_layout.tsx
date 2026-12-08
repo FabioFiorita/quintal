@@ -23,6 +23,7 @@ import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
 import { UpdateRequiredScreen } from "../features/update-required/screen.tsx";
+import { startWidgets } from "../features/widgets/start.ts";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { startClient } from "../server.ts";
@@ -49,7 +50,7 @@ const integrations = startIntegrations(locale);
 reportUncaughtErrors(integrations.reporting);
 refetchWhenAppReturns();
 followNetwork();
-const { client, keepsData, versionGate } = startClient();
+const { client, server, keepsData, versionGate } = startClient();
 const queryClient = createAppQueryClient(client);
 forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
@@ -61,6 +62,7 @@ listenForReminders({
   ready: restored,
   reporting: integrations.reporting,
 });
+startWidgets({ client, queryClient, server, ready: restored, reporting: integrations.reporting });
 
 function Navigator() {
   use(restored);
@@ -86,8 +88,6 @@ function Navigator() {
         signsIn,
         confirmsEmail,
         ready,
-        lapsed,
-        newcomer,
         welcomes,
         reads,
         firstScreen,
@@ -95,7 +95,11 @@ function Navigator() {
         openedAddMedicine,
       }) => (
         <>
-          <KeepFirstScreenUnder sheets={sheetsOverFirstScreen} firstScreen={firstScreen} />
+          <KeepFirstScreenUnder
+            sheets={sheetsOverFirstScreen}
+            firstScreen={firstScreen}
+            allowed={ready}
+          />
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
             <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
               <Stack.Screen
@@ -128,13 +132,6 @@ function Navigator() {
                 listeners={{
                   focus: () => analytics.screenViewed({ screen: "onboarding", locale }),
                 }}
-              />
-            </Stack.Protected>
-            <Stack.Protected guard={lapsed} redirectTo={firstScreen}>
-              <Stack.Screen
-                name="subscribe"
-                options={newcomer ? { title: "", headerLargeTitle: false } : sheet("")}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
               />
             </Stack.Protected>
             <Stack.Protected guard={reads} redirectTo={firstScreen}>
@@ -212,6 +209,13 @@ function Navigator() {
               />
             </Stack.Protected>
             <Stack.Protected guard={ready} redirectTo={firstScreen}>
+              <Stack.Screen
+                name="subscribe"
+                options={({ navigation }) =>
+                  navigation.canGoBack() ? sheet("") : { title: "", headerLargeTitle: false }
+                }
+                listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
+              />
               <Stack.Screen
                 name="import"
                 options={{ title: "", headerLargeTitle: false, gestureEnabled: false }}

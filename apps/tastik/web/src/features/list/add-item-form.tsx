@@ -237,11 +237,15 @@ export function AddItemForm({
             </div>
           </div>
         </div>
-        {problem === undefined ? null : (
+        {problem !== undefined ? (
           <p role="alert" className="text-sm text-destructive">
             {problem}
           </p>
-        )}
+        ) : smartAdd.data?.cut ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t("smartAdd.cut", { number: numbers(locale)(limits.smartAddItems) })}
+          </p>
+        ) : null}
       </form>
       {consent.dialog}
     </>

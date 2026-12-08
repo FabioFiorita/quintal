@@ -11,7 +11,10 @@ import {
 } from "@capshug/contracts";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { createPostHogServerErrorReporting } from "@quintal/integrations/server/posthog";
 import { createTestApp, testOrigin } from "../../../testing.ts";
+import { expoPush } from "../../integrations/push/expo.ts";
+import { fakeExpoApi } from "../../integrations/push/testing.ts";
 
 const start = "2026-12-04T10:00:00.000Z";
 const clock = { now: start };
@@ -996,23 +999,33 @@ describe("SUB-8 and SUB-12: reminders and the subscription", () => {
   async function stopsOn(token: string) {
     const response = await call(token, "GET", "/today?date=2026-12-04");
     expect(response.status).toBe(200);
-    return ((await response.json()) as Today).remindersStopOn;
+    const { remindersStopOn, remindersStopReason } = (await response.json()) as Today;
+    return { on: remindersStopOn, reason: remindersStopReason };
   }
 
-  test("SUB-12: Today names the day reminders stop, for an ended plan and for an account that never paid", async () => {
+  test("SUB-12: Today names the day reminders stop, and whether a plan ended or the account never had one", async () => {
     vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(start) });
     const bia = await signUp("bia@example.com");
     vi.useRealTimers();
     await create(bia.token, "Losartana", { schedules: [daily(["08:00"])] });
-    expect(await stopsOn(bia.token)).toBeNull();
+    expect(await stopsOn(bia.token)).toEqual({ on: null, reason: null });
     server.store.subscribeEveryone = false;
     await server.forgetSubscription(bia.accountId);
-    expect(await stopsOn(bia.token)).toBe("2027-01-03");
+    expect(await stopsOn(bia.token)).toEqual({ on: "2027-01-03", reason: "never_subscribed" });
+    clock.now = minutesAfter(start, 2);
+    const refused = await call(bia.token, "POST", "/medicines", {
+      id: crypto.randomUUID(),
+      name: "Metformina",
+      form: "pill",
+      schedules: [daily(["20:00"])],
+    } satisfies CreateMedicine);
+    expect(refused.status).toBe(402);
+    expect(await stopsOn(bia.token)).toEqual({ on: "2027-01-03", reason: "never_subscribed" });
 
     const ana = await subscriberUntil(periodEnd);
-    expect(await stopsOn(ana.token)).toBeNull();
+    expect(await stopsOn(ana.token)).toEqual({ on: null, reason: null });
     clock.now = eightAm;
-    expect(await stopsOn(ana.token)).toBe("2027-01-03");
+    expect(await stopsOn(ana.token)).toEqual({ on: "2027-01-03", reason: "plan_ended" });
   });
 
   test("SUB-12: an account that never had a plan gets reminders for 30 days from when it was created", async () => {
@@ -1124,4 +1137,138 @@ test("the reminder job reads and writes through indexes, never a whole table", a
       plan.some((step) => /^SCAN (?!CONSTANT ROW|\d+-ROW VALUES CLAUSE)/.test(step)),
     ),
   ).toEqual([]);
+});
+
+describe("a reminder that never reaches the phone is reported", () => {
+  function reportsSince(before: number) {
+    return server.errorReports().slice(before);
+  }
+
+  test("a reminder the push service refuses is reported once, with its code, and the phone stays on", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana");
+    const phone = await register(ana.token);
+    server.push.refuse(phone.pushToken, "MessageTooBig");
+    const before = server.errorReports().length;
+
+    await runAt(eightAm);
+    await runAt(minutesAfter(eightAm, 1));
+    await runAt(minutesAfter(eightAm, 16));
+
+    expect(reportsSince(before)).toEqual([
+      { type: "MessageTooBig", causes: [], where: "job", task: "reminders push" },
+    ]);
+    expect(await devices(ana.token)).toMatchObject([{ id: phone.id, disabledAt: null }]);
+  });
+
+  test("Apple's refusal arrives in the receipt: read 15 minutes later, reported once, and the phone stays on", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana");
+    const phone = await register(ana.token);
+    server.push.refuseLater(phone.pushToken, "DeveloperError", "BadDeviceToken");
+    const before = server.errorReports().length;
+
+    await runAt(eightAm);
+    expect(sent()).toHaveLength(1);
+    await runAt(minutesAfter(eightAm, 14));
+    expect(reportsSince(before)).toEqual([]);
+    await runAt(minutesAfter(eightAm, 15));
+    await runAt(minutesAfter(eightAm, 16));
+    await runAt(minutesAfter(eightAm, 17));
+
+    expect(reportsSince(before)).toEqual([
+      {
+        type: "DeveloperError",
+        causes: ["BadDeviceToken"],
+        where: "job",
+        task: "reminders receipts",
+      },
+    ]);
+    expect(await devices(ana.token)).toMatchObject([{ id: phone.id, disabledAt: null }]);
+  });
+
+  test("a phone the push service drops after accepting the reminder is turned off when its receipt is read", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana");
+    const kept = await register(ana.token);
+    const gone = await register(ana.token);
+    server.push.rejectLater(gone.pushToken);
+    const before = server.errorReports().length;
+
+    await runAt(eightAm);
+    expect(sent().map(({ to }) => to)).toEqual([kept.pushToken, gone.pushToken]);
+    const readAt = minutesAfter(eightAm, 15);
+    await runAt(readAt);
+
+    expect(await devices(ana.token)).toMatchObject([
+      { id: kept.id, disabledAt: null },
+      { id: gone.id, disabledAt: readAt },
+    ]);
+    expect(reportsSince(before)).toEqual([]);
+    await runAt(minutesAfter(eightAm, 30));
+    expect(sent().map(({ to }) => to)).toEqual([kept.pushToken]);
+  });
+
+  test("when the push service can't be reached, the reminder is lost and reported, and never sent twice", async () => {
+    const ana = await signUp();
+    await create(ana.token, "Losartana");
+    await register(ana.token);
+    server.push.unreachable = true;
+    const before = server.errorReports().length;
+
+    await runAt(eightAm);
+    server.push.unreachable = false;
+    await runAt(minutesAfter(eightAm, 1));
+
+    expect(sent()).toEqual([]);
+    expect(reportsSince(before)).toEqual([
+      { type: "PushServiceUnreachable", causes: [], where: "job", task: "reminders push" },
+    ]);
+  });
+
+  test("what reaches error reporting carries no push token, medicine name or reminder text", async () => {
+    const marked = "MARK7f3a";
+    const ana = await signUp();
+    await create(ana.token, `Losartana ${marked}`);
+    const refusedNow = await register(ana.token, { pushToken: `ExponentPushToken[${marked}-now]` });
+    const refusedLater = await register(ana.token, {
+      pushToken: `ExponentPushToken[${marked}-later]`,
+    });
+    const expo = fakeExpoApi();
+    expo.state.refused.set(refusedNow.pushToken, { code: "MessageTooBig" });
+    expo.state.later.set(refusedLater.pushToken, {
+      code: "DeveloperError",
+      provider: "BadDeviceToken",
+    });
+    const bodies: string[] = [];
+    const pending: Promise<unknown>[] = [];
+    const reporting = createPostHogServerErrorReporting("phc_reminder_privacy_test", {
+      host: "https://posthog.test",
+      waitUntil: (work) => pending.push(work),
+      fetch: async (_url, init) => {
+        const request = new Request("https://posthog.test", { method: "POST", ...init });
+        const gzipped = request.headers.get("content-encoding") === "gzip";
+        const body = gzipped
+          ? request.body?.pipeThrough(new DecompressionStream("gzip"))
+          : request.body;
+        bodies.push(await new Response(body).text());
+        return Response.json({ results: {} });
+      },
+    });
+    const instead = { push: expoPush(expo.request), reporting };
+
+    clock.now = eightAm;
+    await server.runJob(eightAm, undefined, instead);
+    clock.now = minutesAfter(eightAm, 15);
+    await server.runJob(clock.now, undefined, instead);
+    await Promise.all(pending);
+
+    const sentText = bodies.join("\n");
+    expect(sentText).toContain("MessageTooBig");
+    expect(sentText).toContain("BadDeviceToken");
+    expect(sentText).not.toContain(marked);
+    expect(sentText).not.toContain("ExponentPushToken");
+    expect(sentText).not.toContain("Losartana");
+    expect(sentText).not.toContain("time to take");
+  });
 });

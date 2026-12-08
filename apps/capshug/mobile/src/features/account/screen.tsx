@@ -1,7 +1,14 @@
 import { AiFeaturesRows } from "@quintal/ai/mobile";
 import { AccountScreen as SharedAccountScreen } from "@quintal/auth/mobile";
 import { SubscriptionSection } from "@quintal/subscriptions/mobile";
-import { useDeleteAccount, useMedicines, useSession } from "@capshug/client";
+import {
+  useAddSignInMethod,
+  useDeleteAccount,
+  useMedicines,
+  useRequestPasswordReset,
+  useSession,
+  useSignInMethods,
+} from "@capshug/client";
 import { useRouter } from "expo-router";
 import { Linking, Share } from "react-native";
 import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
@@ -64,7 +71,7 @@ function HelpSections() {
 
 export function AccountScreen() {
   const subscription = useManageSubscription();
-  const { devTools, importDevTools, aiChoice } = useIntegrations();
+  const { devTools, importDevTools, aiChoice, nativeSignIn } = useIntegrations();
   const { t } = useLanguage();
   const router = useRouter();
   return (
@@ -75,6 +82,12 @@ export function AccountScreen() {
       signOutEverywhere={useSignOutEverywhereHere()}
       deleteAccount={useDeleteAccount()}
       openTwoStep={() => router.navigate("/account/two-step")}
+      signInMethods={{
+        methods: useSignInMethods().data,
+        nativeSignIn,
+        add: useAddSignInMethod(),
+        addPassword: useRequestPasswordReset(),
+      }}
       settings={
         <>
           <SubscriptionSection

@@ -7,6 +7,7 @@ import {
   courseEndSchema,
   createMedicineSchema,
   doseChangesSchema,
+  deleteReopens,
   doseTiming,
   doseVerb,
   doseVersionsSchema,
@@ -47,6 +48,7 @@ import {
   todayQuerySchema,
   updateReminderPreferencesSchema,
   todaySchema,
+  widgetSnapshotSchema,
   unitFits,
   unitForForm,
   updateMedicineSchema,
@@ -102,6 +104,7 @@ import {
   readReport,
   readReportPdf,
   readToday,
+  readUpcoming,
   recordStock,
   remindersStopAt,
   localDateOf,
@@ -193,6 +196,7 @@ interface StoredMovement {
   readonly currency: string | null;
   readonly doseId: string | null;
   readonly occurredAt: string;
+  readonly createdAt?: string;
 }
 
 type StoredDose = Omit<DoseRecord, "label">;
@@ -272,8 +276,16 @@ function inMemoryDatabase(newId: () => string) {
     for (const movement of movements.filter(({ medicineId }) => medicineId === medicine.id)) {
       stockTotal += movement.quantity;
       if (movement.kind !== "dose") {
-        const { kind, priceCents, currency } = movement;
-        stockMarks.push({ kind, totalAfter: stockTotal, priceCents, currency });
+        const { kind, quantity, priceCents, currency, createdAt } = movement;
+        stockMarks.push({
+          kind,
+          quantity,
+          totalAfter: stockTotal,
+          importCorrection:
+            kind === "adjust" && createdAt !== undefined && createdAt === receipt?.importedAt,
+          priceCents,
+          currency,
+        });
       }
     }
     const latestPause = pauses
@@ -533,6 +545,38 @@ function inMemoryDatabase(newId: () => string) {
         }
       }
     },
+    async moveToday(medicineId, { move, insert, remove }, now) {
+      const removed = new Set(remove);
+      const open = (status: string) => status === "pending" || status === "missed";
+      doses = doses.filter(({ id, status }) => !(removed.has(id) && open(status)));
+      doses = doses.map((dose) => {
+        const moved = move.find((entry) => entry.dose.id === dose.id);
+        if (!moved || dose.version !== moved.dose.version || !open(dose.status)) return dose;
+        const { to } = moved;
+        return {
+          ...dose,
+          scheduleId: to.scheduleId,
+          localDue: to.localDue,
+          dueAt: to.dueAt,
+          amount: to.amount,
+          missedAfter: to.missedAfter,
+          status: "pending",
+          snoozedUntil: to.dueAt === dose.dueAt ? dose.snoozedUntil : null,
+          version: dose.version + 1,
+        };
+      });
+      await doseStore.applyPlan([{ medicineId, insert, remove: [] }], now);
+    },
+    seriesStarted: async (seriesIds) =>
+      Object.fromEntries(
+        seriesIds.map((seriesId) => [
+          seriesId,
+          schedules
+            .filter((revision) => revision.seriesId === seriesId)
+            .map(({ effectiveFrom }) => effectiveFrom)
+            .sort()[0]!,
+        ]),
+      ),
     dosesById: async (_accountId, ids) =>
       doses
         .filter(({ id }) => ids.includes(id))
@@ -698,7 +742,11 @@ function inMemoryDatabase(newId: () => string) {
         doses = [...doses, ...records];
         movements = [
           ...movements,
-          ...moved.map((movement) => ({ ...movement, medicineId: medicine.id })),
+          ...moved.map((movement) => ({
+            ...movement,
+            medicineId: medicine.id,
+            createdAt: imported.importedAt,
+          })),
         ];
       }
       const known = new Set(earned.map(({ badge }) => badge));
@@ -786,7 +834,8 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     { ...capshugAccount, origin: "http://capshug.local" },
     controls.runNext,
   );
-  let planEndedAt = now();
+  const createdAt = now();
+  let planEndedAt: string | null = null;
   const subscription = localSubscription(options, {
     refused: (status, error) => new CapshugApiError(status, { error }),
     runNext: controls.runNext,
@@ -820,6 +869,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       newMedicineDefaults,
       doseWindows,
       doseTiming,
+      deleteReopens,
       inListOrder,
       doseVerb,
     },
@@ -863,8 +913,8 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     openLink: account.openLink,
     requireAccount: () => account.requireAccount(),
     subscribe: subscription.subscribe,
-    lapse: () => {
-      planEndedAt = now();
+    lapse: ({ hadPlan = true }: { hadPlan?: boolean } = {}) => {
+      planEndedAt = hadPlan ? now() : null;
       subscription.lapse();
     },
     holdNext: controls.holdNext,
@@ -975,7 +1025,20 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
         ...today,
         remindersStopOn: subscription.active()
           ? null
-          : localDateOf(remindersStopAt(planEndedAt), today.timeZone ?? "UTC"),
+          : localDateOf(remindersStopAt(planEndedAt ?? createdAt), today.timeZone ?? "UTC"),
+        remindersStopReason: subscription.active()
+          ? null
+          : planEndedAt === null
+            ? "never_subscribed"
+            : "plan_ended",
+      });
+    },
+    async widgetSnapshot(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("widgetSnapshot");
+      return checked(widgetSnapshotSchema, {
+        ...(await refusing(() => readUpcoming(context))),
+        subscriptionRequired: !subscription.active(),
       });
     },
     async takeDoses(input: TakeDoses) {

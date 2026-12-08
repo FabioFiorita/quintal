@@ -45,6 +45,14 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: ios, server
 - Check: server: request a reset → the local mail adapter holds a link → POST a new password → the new one signs in and the old one fails.
 
+### ACC-7 Add a way to sign in
+
+- Does: Account lists the ways the account signs in (Apple, Google, password) and adds a missing one. The account's email stays the same, even when the added Apple or Google account uses another address. An Apple or Google account that already has its own Capshug account is refused with a sentence that says how to get out of it; nothing is merged. "Add a password" sends the reset link (ACC-4) to the account's email; for a Hide My Email account it says the link goes to the address the person uses with Apple.
+- Surfaces: ios, server
+- Check: server: signed-out sign-in keeps matching by email exactly as before, and adding needs a session, refuses an identity another account holds, is rate limited, and revokes an added Apple identity on Delete account (`packages/auth/src/server/sign-in-methods.spec.ts`).
+  - phone: add Google, the refusal sentence, the password through the reset email, a password for Hide My Email worded around Apple, in both languages (`packages/auth/src/mobile/sign-in-methods.spec.tsx`).
+  - Integration: Add Apple on the preview build opens the native sheet and the row turns to Added.
+
 ### ACC-5 Sign out
 
 - Does: Ends this device's session and stops this device's reminders.
@@ -204,8 +212,10 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 ### ADD-10 Editing keeps past records
 
 - Does: Changing a time, a frequency or an amount closes the old schedule and starts a new one, so past doses and reports stay as they were.
+- Does: After a change, today looks as if the new schedule had been in force all day. Each dose not yet taken or skipped takes its new time: late or missed if that time has passed, reminded at it if it is ahead. Taken and skipped doses stay as they are.
 - Surfaces: ios, server
 - Check: server: create a medicine, take a dose, move 08:00 to 09:00 → the past dose still says 08:00 and tomorrow's says 09:00.
+- Check: phone: after 18:30, move an untaken 18:30 dose to 12:30 → Today shows it late at 12:30; move it to 22:00 → it waits for 22:00.
 
 ### ADD-11 Delete a medicine
 
@@ -878,9 +888,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ONB-4 Ask for notifications when they're needed
 
-- Does: Asked when the first scheduled medicine is saved, not during onboarding.
+- Does: Asked when the first scheduled medicine is saved, or on Continue after an import brings in one, not during onboarding.
 - Surfaces: ios
-- Check: phone: save the first scheduled medicine → the system prompt.
+- Check: phone: save the first scheduled medicine → the system prompt; on a phone that never answered it, import the old app's scheduled medicines from Account and press Continue → the system prompt.
 
 ### ONB-5 Ask for critical alerts and alarms when they're chosen
 

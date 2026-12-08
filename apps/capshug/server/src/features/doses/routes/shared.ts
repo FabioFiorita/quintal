@@ -17,5 +17,8 @@ export async function clearResolvedReminders(
   const resolved = changes.doses
     .filter(({ status }) => status === "taken" || status === "skipped")
     .map(({ id }) => id);
-  await clearReminders(context.env, accountId, resolved, context.env.now());
+  await clearReminders(context.env, accountId, resolved, context.env.now(), {
+    where: "request",
+    task: `${context.req.method} ${context.req.routePath}`,
+  });
 }

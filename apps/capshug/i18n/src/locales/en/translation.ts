@@ -94,6 +94,31 @@ export default {
   "signIn.error.wrong_code": "That code isn't right. Check the app and try again.",
   "signIn.error.sign_in_expired": "That took too long. Sign in again.",
   "signIn.error.too_many_requests": "Too many tries at once. Wait a minute and try again.",
+  "signIn.error.sign_in_method_taken":
+    "That way to sign in already belongs to another Capshug account.",
+  "signIn.appleUnfinished":
+    "Sign in with Apple didn't finish. Check that this device is signed in to an Apple Account in Settings, then try again.",
+  "signInMethods.title": "Ways to sign in",
+  "signInMethods.apple": "Apple",
+  "signInMethods.google": "Google",
+  "signInMethods.password": "Password",
+  "signInMethods.added": "Added",
+  "signInMethods.passwordAdded": "Added",
+  "signInMethods.addApple": "Add Apple",
+  "signInMethods.addGoogle": "Add Google",
+  "signInMethods.addPassword": "Add a password",
+  "signInMethods.passwordConfirm": "Add a password?",
+  "signInMethods.passwordDetail":
+    "We'll email a link to {{email}}. After you choose the password, sign in again on each of your devices.",
+  "signInMethods.passwordSend": "Send the link",
+  "signInMethods.passwordSent": "We sent the link to {{email}}.",
+  "signInMethods.passwordDetailApple":
+    "We'll email a link to the address you use with Apple. After you choose the password, sign in again on each of your devices.",
+  "signInMethods.passwordSentApple": "We sent the link to the address you use with Apple.",
+  "signInMethods.inUseApple":
+    "This Apple account already has its own Capshug account. To use it here, sign in with Apple, delete that account in Account, then come back and add it.",
+  "signInMethods.inUseGoogle":
+    "This Google account already has its own Capshug account. To use it here, sign in with Google, delete that account in Account, then come back and add it.",
   "signUp.title": "Create your account",
   "signUp.lead": "Use an email you can read. Capshug sends a link to confirm it.",
   "signUp.passwordHint": "At least 8 characters.",
@@ -768,6 +793,10 @@ export default {
   "paywall.endedChanges": "Subscribe again to mark doses as taken or change your medicines.",
   "paywall.endedStopped":
     "Reminders have stopped. Subscribe again to get them back, mark doses as taken or change your medicines.",
+  "paywall.noPlan": "You don't have a plan yet",
+  "paywall.noPlanBody": "Reminders keep coming until {{date}}. Subscribe to keep them after that.",
+  "paywall.noPlanStopped":
+    "Reminders have stopped. Subscribe to get them back, mark doses as taken or change your medicines.",
   "subscription.checkFailed": "Capshug couldn't check your subscription just now. Try again.",
   "subscription.manage": "Manage subscription",
   "subscription.renews": "Your subscription renews on {{date}}.",
@@ -955,7 +984,7 @@ export default {
   "privacy.analytics.1":
     "Capshug counts which screens are opened and which doses are taken, and records crashes, through PostHog, to improve the app. PostHog gets only a random ID kept on your phone, never your account or email.",
   "privacy.analytics.2":
-    "They never carry medicine names, amounts, times, your onboarding answers or other health details. They record which screen or step you opened, its language, which plan you chose and, for each dose taken, only whether it was on time or late. A crash records the error and your phone's system.",
+    "They never carry medicine names, amounts, times, your onboarding answers or other health details. They record which screen or step you opened, its language, which plan you chose and, for each dose taken, only whether it was on time or late, and, for the move from the old app, only whether its data was found on this phone and whether it came in. A crash records the error and your phone's system.",
   "privacy.analytics.3": "No profile of you is built for advertising.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
@@ -998,6 +1027,18 @@ export default {
     "These terms follow the laws of Brazil. If you live elsewhere, the consumer protections where you live still apply.",
   "terms.contact.title": "Contact",
   "terms.contact.1": "Questions about these terms: {{email}}.",
+  "widget.name": "Next medicine",
+  "widget.description": "See your next dose and take it from the Home Screen.",
+  "widget.take": "Take",
+  "widget.tomorrow": "Tomorrow",
+  "widget.more": "+{{count}} at this time",
+  "widget.nothingToTake": "Nothing to take",
+  "widget.signIn": "Open Capshug to sign in",
+  "widget.subscribe": "Subscribe in Capshug to mark doses as taken",
+  "widget.offline": "You're offline. Try again when you're back online.",
+  "widget.failed": "Couldn't mark it as taken. Try again.",
+  "widget.dose": "Dose",
+  "widget.doseVersion": "Dose version",
   "import.offerTitle": "Your medicines from before the update",
   "import.offerBody":
     "Capshug found the medicines you kept on this device before the update. Bring them into your account with their history, refills and badges.",

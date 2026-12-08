@@ -7,10 +7,8 @@ vi.mock("expo-localization", () => ({
 }));
 vi.mock("expo-crypto", () => ({ randomUUID: () => crypto.randomUUID() }));
 vi.mock("expo-linking", () => ({ createURL: (path: string) => `capshug://${path}` }));
-vi.mock("expo-secure-store", () => ({
-  getItemAsync: async () => null,
-  setItemAsync: async () => {},
-  deleteItemAsync: async () => {},
+vi.mock("@quintal/apple/mobile", () => ({
+  appleSharedSession: () => ({ get: async () => null, set: async () => {} }),
 }));
 
 test("uses the phone's time zone for the account's clock", async () => {

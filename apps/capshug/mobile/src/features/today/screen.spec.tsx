@@ -282,6 +282,31 @@ describe("Capshug's Today screen", () => {
     await expect.element(dueNow()).not.toBeInTheDocument();
   });
 
+  test("the day Today shows is written under the title", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["20:00"]);
+        vi.setSystemTime(at(8));
+      },
+    });
+    await expect.element(page.getByText("Friday, December 4")).toBeVisible();
+  });
+
+  test("when the account's zone is still behind the phone's, the date is the phone's day, the same day as the doses", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => away,
+      before: async (client) => {
+        await add(client, "Losartana", ["20:00"], {
+          schedules: [{ ...daily(client, ["20:00"]), startsOn: "2026-12-05" }],
+        });
+        vi.setSystemTime(new Date(2026, 11, 5, 0, 30));
+      },
+    });
+    await expect.element(page.getByText("Saturday, December 5")).toBeVisible();
+    await expect.element(page.getByText("1 dose left today")).toBeVisible();
+  });
+
   test("a single later dose shows open, and tapping its time closes and reopens it", async () => {
     await show(<TodayRoute />, {
       timeZone: () => timeZone,
@@ -978,12 +1003,14 @@ describe("Capshug's Today screen", () => {
 
   test("offline before Today was ever loaded, it says so", async () => {
     onlineManager.setOnline(false);
+    vi.setSystemTime(at(8));
     await show(<TodayRoute />);
     await expect
       .element(
         page.getByText("Today isn't on this phone yet. It shows up when you're back online."),
       )
       .toBeVisible();
+    await expect.element(page.getByText("Friday, December 4")).toBeVisible();
   });
 
   test("a day that fails to load offers Try again", async () => {
@@ -996,6 +1023,7 @@ describe("Capshug's Today screen", () => {
       },
     });
     await expect.element(page.getByText("Today didn't load.")).toBeVisible();
+    await expect.element(page.getByText("Friday, December 4")).toBeVisible();
     await page.getByRole("button", { name: "Try again" }).click();
     await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
   });
@@ -1130,8 +1158,10 @@ describe("Capshug's Today screen", () => {
       },
     });
     await expect.element(page.getByText("Nothing to take today")).toBeVisible();
+    await expect.element(page.getByText("Friday, December 4")).toBeVisible();
     await vi.advanceTimersByTimeAsync(4_000);
     await expect.element(page.getByText("1 dose left today")).toBeVisible();
+    await expect.element(page.getByText("Saturday, December 5")).toBeVisible();
   });
 
   test("in Portuguese, missed, early and very late doses ask in plain words, on a 24-hour phone", async () => {
@@ -1257,6 +1287,7 @@ describe("Capshug's Today screen", () => {
         vi.setSystemTime(at(8));
       },
     });
+    await expect.element(page.getByText("sexta-feira, 4 de dezembro")).toBeVisible();
     await page.getByRole("button", { name: "Tomei todos" }).click();
     await expect.element(page.getByText("2 doses tomadas")).toBeVisible();
     await expect.element(page.getByText("Tudo certo por hoje")).toBeVisible();

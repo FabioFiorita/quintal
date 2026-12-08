@@ -36,6 +36,7 @@ import { DeleteAccount } from "./delete-account.tsx";
 import { DisplayName } from "./display-name.tsx";
 import { LeaveFailure, useLeave } from "./leave.tsx";
 import { ManageSubscription } from "./manage-subscription.tsx";
+import { SignInMethods } from "./sign-in-methods.tsx";
 import { TwoStepSignIn } from "./two-step.tsx";
 
 const sectionIcons = {
@@ -250,6 +251,7 @@ function SecurityPanel() {
           }
         />
       </SettingsGroup>
+      <SignInMethods />
       <LeaveFailure failed={failed} />
     </>
   );

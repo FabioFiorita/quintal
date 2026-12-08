@@ -293,6 +293,17 @@ export const skippedMoveNothingYet: OldAppFixture = {
   files: { [oldCapshugDatabase]: {} },
 };
 
+export const asNeededPhone: OldAppFixture = {
+  files: {
+    [oldCapshugDatabase]: {
+      medications: everydayMedicines.medications.filter(
+        ({ schedule_type }) => schedule_type === "asNeeded",
+      ),
+    },
+  },
+  settings: settled,
+};
+
 export const weeklyPhone: OldAppFixture = {
   files: {
     [oldCapshugDatabase]: {

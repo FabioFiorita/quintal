@@ -1,0 +1,27 @@
+{
+  "name": "@quintal/apple",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/mobile/index.ts",
+    "./local": "./src/mobile/local.ts",
+    "./mobile": "./src/mobile/native.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "expo": "catalog:",
+    "expo-secure-store": "catalog:",
+    "react-native": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "expo": "catalog:",
+    "expo-secure-store": "catalog:"
+  }
+}
