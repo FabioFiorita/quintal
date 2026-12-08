@@ -378,6 +378,18 @@ describe("Capshug's first run on the phone", () => {
       });
   });
 
+  test("ONB-1: taking the first dose from an empty pack leaves 0, never a negative count", async () => {
+    await show(<OnboardingRoute />, {
+      ...signedOut,
+      onboardingLeftAt: { step: "take", answers },
+      firstMedicineKept: { ...keptOmeprazol, stock: 0 },
+    });
+    await button("Take Omeprazol").click();
+    await expect.element(page.getByText(/^Taken at 8:00\sAM$/)).toBeVisible();
+    await expect.element(page.getByLabelText("0 left", { exact: true })).toBeInTheDocument();
+    await expect.element(page.getByText(/-\d/)).not.toBeInTheDocument();
+  });
+
   test("ONB-1: preparing a counted liquid talks about what's left, not a blister pack", async () => {
     await show(<OnboardingRoute />, {
       ...signedOut,
