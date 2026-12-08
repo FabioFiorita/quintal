@@ -77,15 +77,29 @@ describe("the Developer section in a development build", () => {
     expect((await client.subscription()).active).toBe(false);
   });
 
-  test("Reset onboarding forgets where this device left the first run and restarts the app", async () => {
+  test("Reset onboarding forgets where this device left the first run and its medicine, and restarts the app", async () => {
     const reload = vi.spyOn(DevSettings, "reload");
-    const { onboarding } = await show(<AccountRoute />, {
+    const { onboarding, firstMedicine } = await show(<AccountRoute />, {
       devTools: true,
-      onboardingLeftAt: { step: "save_plan", answers: { medicines: ["one_or_two"] } },
+      onboardingLeftAt: { step: "save_plan", answers: { for_whom: ["me"] } },
+      firstMedicineKept: {
+        id: "00000000-0000-4000-8000-0000000000d1",
+        name: "Losartana",
+        form: "pill",
+        stock: null,
+        schedules: [
+          {
+            id: "00000000-0000-4000-8000-0000000000d2",
+            kind: "as_needed",
+            startsOn: "2026-12-04",
+          },
+        ],
+      },
     });
     await page.getByRole("button", { name: "Reset onboarding" }).click();
     await expect.poll(() => reload.mock.calls.length).toBe(1);
     expect(await onboarding.saved()).toBeNull();
+    expect(await firstMedicine.saved()).toBeNull();
   });
 
   test("without devTools, as in preview and release builds, Account has no Developer section", async () => {

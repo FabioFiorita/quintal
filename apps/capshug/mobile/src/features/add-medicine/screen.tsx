@@ -13,7 +13,7 @@ import { problemText } from "../medicine-form/problems.ts";
 import { problemMessage } from "../medicines/problems.ts";
 import { useAddMedicineFlow } from "../ai-add/flow.tsx";
 import { useAskForReminders } from "../reminders/permission.ts";
-import { NameSuggestions } from "./name-suggestions.tsx";
+import { NameSuggestions } from "../medicine-form/name-suggestions.tsx";
 
 export function AddMedicineScreen() {
   const { t, locale } = useLanguage();

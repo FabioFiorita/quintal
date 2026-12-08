@@ -1,24 +1,28 @@
+import { sessionSchema } from "@quintal/auth/contracts";
 import { hashKey, type QueryClient, type QueryKey } from "@tanstack/react-query";
 import { useState, useSyncExternalStore } from "react";
-import type { SavedJourney } from "../contracts/flow.ts";
-import type { OnboardingOnDevice } from "./device.ts";
+import type { KeptOnDevice } from "./device.ts";
 
-export function useSavedJourney(device: OnboardingOnDevice): SavedJourney | null | undefined {
+export function useKeptOnDevice<Value>(device: KeptOnDevice<Value>): Value | null | undefined {
   return useSyncExternalStore(device.subscribe, device.current, device.current);
+}
+
+function neverConfirmed(session: unknown) {
+  return sessionSchema.safeParse(session).data?.account.emailVerified === false;
 }
 
 export function forgetJourneyOnSignOut(
   queryClient: QueryClient,
   sessionKey: QueryKey,
-  device: Pick<OnboardingOnDevice, "forget">,
+  device: Pick<KeptOnDevice<unknown>, "forget">,
 ) {
   const session = hashKey(sessionKey);
-  let signedIn = queryClient.getQueryData(sessionKey) != null;
+  let current: unknown = queryClient.getQueryData(sessionKey) ?? null;
   return queryClient.getQueryCache().subscribe((event) => {
     if (event.type === "removed" || event.query.queryHash !== session) return;
-    const wasSignedIn = signedIn;
-    signedIn = event.query.state.data != null;
-    if (wasSignedIn && !signedIn) void device.forget();
+    const ended = current;
+    current = event.query.state.data ?? null;
+    if (ended != null && current == null && !neverConfirmed(ended)) void device.forget();
   });
 }
 

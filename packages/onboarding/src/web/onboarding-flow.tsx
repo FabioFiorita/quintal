@@ -14,6 +14,7 @@ import {
   next,
   opened,
   pick,
+  place,
   progressSchedule,
   resume,
   saved,
@@ -91,12 +92,29 @@ function StepBar({ position, count, label }: { position: number; count: number; 
   );
 }
 
-function ChoiceCard({ id, label, control }: { id: string; label: string; control: ReactNode }) {
+interface Option {
+  value: string;
+  label: string;
+  reply?: string;
+}
+
+function ChoiceCard({
+  id,
+  label,
+  reply,
+  control,
+}: {
+  id: string;
+  label: string;
+  reply?: string;
+  control: ReactNode;
+}) {
   return (
     <FieldLabel htmlFor={id}>
       <Field orientation="horizontal">
         <FieldContent>
           <FieldTitle className="text-base font-normal">{label}</FieldTitle>
+          {reply ? <p className="text-sm font-medium">{reply}</p> : null}
         </FieldContent>
         {control}
       </Field>
@@ -111,7 +129,7 @@ function OneChoice({
   onChange,
 }: {
   label: string;
-  options: readonly { value: string; label: string }[];
+  options: readonly Option[];
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -129,6 +147,7 @@ function OneChoice({
           key={option.value}
           id={`${id}-${option.value}`}
           label={option.label}
+          reply={option.value === value ? option.reply : undefined}
           control={<RadioGroupItem value={option.value} id={`${id}-${option.value}`} />}
         />
       ))}
@@ -143,7 +162,7 @@ function ManyChoices({
   onChange,
 }: {
   label: string;
-  options: readonly { value: string; label: string }[];
+  options: readonly Option[];
   value: readonly string[];
   onChange: (value: readonly string[]) => void;
 }) {
@@ -155,6 +174,7 @@ function ManyChoices({
           key={option.value}
           id={`${id}-${option.value}`}
           label={option.label}
+          reply={value.includes(option.value) ? option.reply : undefined}
           control={
             <Checkbox
               id={`${id}-${option.value}`}
@@ -184,9 +204,11 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
 function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
   const { flow, copy, slots, onEvent, onComplete, onSave, accountReady, onSignIn } =
     looseProps(props);
+  const leftOut = slots.leftOut ?? [];
+  const stepDone = slots.stepDone ?? (() => true);
   const [start] = useState(() => ({
     resumed: props.saved != null,
-    journey: resume(flow, props.saved, { accountReady, now: Date.now() }),
+    journey: resume(flow, props.saved, { accountReady, now: Date.now(), leftOut, stepDone }),
   }));
   const [journey, setJourney] = useState<Journey>(start.journey);
   useReportOnce(flow.id, () => {
@@ -223,13 +245,13 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   }
 
   const words = wordsFor(copy, step.id, journey.answers);
-  const steps = flow.steps.length - 1;
+  const shown = place(flow, journey.position, leftOut);
   const welcome = step.kind === "promise";
-  const goBack = canGoBack(flow, journey) ? (
+  const goBack = canGoBack(flow, journey, leftOut) ? (
     <IconButton
       label={copy.back}
       size="icon-lg"
-      onClick={() => apply(back(flow, journey, Date.now()))}
+      onClick={() => apply(back(flow, journey, Date.now(), leftOut))}
     >
       <ChevronLeftIcon aria-hidden="true" />
     </IconButton>
@@ -243,7 +265,8 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    apply(next(flow, journey, Date.now()));
+    const ready = step.kind === "form" || step.kind === "demo" ? stepDone(step.id) : true;
+    apply(next(flow, journey, Date.now(), { leftOut, ready }));
   }
 
   function body() {
@@ -254,7 +277,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
       }
       case "demo": {
         const { Demo } = slots;
-        return Demo ? <Demo /> : null;
+        return Demo ? <Demo checked={journey.checked} /> : null;
       }
       case "tip": {
         const { Tip } = slots;
@@ -267,6 +290,12 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
       case "reveal": {
         const { Reveal } = slots;
         return Reveal ? <Reveal answers={journey.answers} /> : null;
+      }
+      case "form": {
+        const { Form } = slots;
+        return Form ? (
+          <Form step={step.id} answers={journey.answers} checked={journey.checked} />
+        ) : null;
       }
       case "question": {
         const options = optionsFor(words, step);
@@ -298,15 +327,16 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
       <div className="flex size-10 shrink-0 items-center justify-center">{goBack}</div>
       <div className="flex-1">
         <StepBar
-          position={journey.position}
-          count={steps}
-          label={copy.position(journey.position + 1, steps)}
+          position={shown.position}
+          count={shown.count}
+          label={copy.position(shown.position + 1, shown.count)}
         />
       </div>
     </div>
   );
   const header = (
     <header className="grid gap-3">
+      {slots.scene?.({ step: step.id, answers: journey.answers }) ?? null}
       <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
         {words.title}
       </h1>

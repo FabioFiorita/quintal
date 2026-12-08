@@ -4,14 +4,18 @@ export const firstRunFlow = defineOnboarding({
   id: "capshug_first_run",
   steps: [
     { kind: "promise", id: "promise" },
-    { kind: "demo", id: "demo" },
+    { kind: "question", id: "for_whom", choice: "one", options: ["me", "someone"] },
+    { kind: "form", id: "medicine" },
+    { kind: "form", id: "how_often" },
+    { kind: "form", id: "times" },
+    { kind: "form", id: "stock" },
+    { kind: "demo", id: "take" },
     {
       kind: "question",
-      id: "medicines",
-      choice: "one",
-      options: ["one_or_two", "three_to_five", "six_or_more", "caregiver"],
+      id: "trouble",
+      choice: "many",
+      options: ["forgetting", "unsure", "stock", "times", "caring"],
     },
-    { kind: "question", id: "trouble", choice: "one", options: ["forgetting", "times", "stock"] },
     foundUsQuestion,
     { kind: "progress", id: "preparing", milliseconds: 2400 },
     { kind: "reveal", id: "reveal" },
@@ -21,3 +25,5 @@ export const firstRunFlow = defineOnboarding({
 });
 
 export type FirstRunFlow = typeof firstRunFlow;
+
+export type FirstRunStep = FirstRunFlow["steps"][number]["id"];

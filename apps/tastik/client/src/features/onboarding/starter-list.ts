@@ -1,4 +1,4 @@
-import type { DeviceStorage } from "@quintal/onboarding/client";
+import { keptOnDevice, type DeviceStorage, type KeptOnDevice } from "@quintal/onboarding/client";
 import {
   createStarterListSchema,
   type CreateStarterList,
@@ -10,34 +10,10 @@ import type { TastikClient } from "../../client.ts";
 import { TastikApiError } from "../../errors.ts";
 import { listKey, settleCachedLists, summaryOf, withListAdded } from "../lists/keys.ts";
 
-const key = "onboarding.tastik_first_run.starter_list";
-
-export interface StarterListOnDevice {
-  saved(): Promise<CreateStarterList | null>;
-  save(list: CreateStarterList): Promise<void>;
-  forget(): Promise<void>;
-}
+export type StarterListOnDevice = KeptOnDevice<CreateStarterList>;
 
 export function starterListOnDevice(storage: DeviceStorage): StarterListOnDevice {
-  return {
-    async saved() {
-      try {
-        const text = await storage.getItem(key);
-        if (text === null) return null;
-        const read: unknown = JSON.parse(text);
-        return createStarterListSchema.safeParse(read).success ? (read as CreateStarterList) : null;
-      } catch {
-        return null;
-      }
-    },
-    async save(list) {
-      createStarterListSchema.parse(list);
-      await storage.setItem(key, JSON.stringify(list));
-    },
-    async forget() {
-      await storage.removeItem(key);
-    },
-  };
+  return keptOnDevice(storage, "onboarding.tastik_first_run.starter_list", createStarterListSchema);
 }
 
 const madeElsewhere = new Set(["starter_list_made", "id_taken"]);
