@@ -8,7 +8,7 @@ import {
 import { doseVerb, type Dose, type Medicine, type Today } from "@capshug/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import {
   Button,
@@ -26,6 +26,7 @@ import {
   useRenderAgainAt,
   useToday,
 } from "../../ui/index.ts";
+import { writeWeekday } from "../../ui/dates.ts";
 import { TabHeader } from "../account/tab-header.tsx";
 import { useLapsed, useWhenSubscribed } from "../paywall/gate.ts";
 import { openPaywall } from "../paywall/refusal.ts";
@@ -80,6 +81,29 @@ function latest(...instants: readonly string[]) {
   return new Date(Math.max(...instants.map((instant) => Date.parse(instant)))).toISOString();
 }
 
+function TodayPage({
+  date,
+  onScrollBeginDrag,
+  children,
+}: {
+  date: string;
+  onScrollBeginDrag?: () => void;
+  children: ReactNode;
+}) {
+  const { locale } = useLanguage();
+  return (
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerClassName={`${readableWidth} gap-3 px-4 pt-3 pb-28`}
+      contentInsetAdjustmentBehavior="automatic"
+      onScrollBeginDrag={onScrollBeginDrag}
+    >
+      <Text variant="quiet">{writeWeekday(date, locale)}</Text>
+      {children}
+    </ScrollView>
+  );
+}
+
 export function TodayScreen() {
   return (
     <>
@@ -99,22 +123,30 @@ function TodayContent() {
 
   if ((day.isPending || medicines.isPending) && offline) {
     return (
-      <View className="flex-1 bg-background px-4 pt-3">
+      <TodayPage date={today}>
         <EmptyState title={t("today.notSaved")} />
-      </View>
+      </TodayPage>
     );
   }
-  if (day.isPending || medicines.isPending) return <Loading label={t("today.title")} />;
+  if (day.isPending || medicines.isPending) {
+    return (
+      <TodayPage date={today}>
+        <Loading label={t("today.title")} />
+      </TodayPage>
+    );
+  }
   if (!day.data || !medicines.data) {
     return (
-      <ErrorState
-        title={loadProblem(t, day.error ?? medicines.error)}
-        retryLabel={t("app.retry")}
-        onRetry={() => {
-          if (day.isError) void day.refetch();
-          if (medicines.isError) void medicines.refetch();
-        }}
-      />
+      <TodayPage date={today}>
+        <ErrorState
+          title={loadProblem(t, day.error ?? medicines.error)}
+          retryLabel={t("app.retry")}
+          onRetry={() => {
+            if (day.isError) void day.refetch();
+            if (medicines.isError) void medicines.refetch();
+          }}
+        />
+      </TodayPage>
     );
   }
   return (
@@ -173,12 +205,7 @@ function TodayList({
 
   return (
     <>
-      <ScrollView
-        className="flex-1 bg-background"
-        contentContainerClassName={`${readableWidth} gap-3 px-4 pt-3 pb-28`}
-        contentInsetAdjustmentBehavior="automatic"
-        onScrollBeginDrag={actions.dismissUndo}
-      >
+      <TodayPage date={day.date} onScrollBeginDrag={actions.dismissUndo}>
         {lapsed ? (
           <SubscriptionEnded
             today={day.date}
@@ -343,7 +370,7 @@ function TodayList({
             })}
           </Section>
         ) : null}
-      </ScrollView>
+      </TodayPage>
       {actions.undoable ? (
         <FloatingBar>
           <View className="flex-1">
