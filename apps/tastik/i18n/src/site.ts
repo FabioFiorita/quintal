@@ -2,6 +2,7 @@ import type { Locale } from "./locales.ts";
 
 export const siteOrigin = "https://tastik.fabiofiorita.com";
 export const appPath = "/app/";
+export const appStoreUrl = "https://apps.apple.com/app/id6459197048";
 export const supportEmail = "support@tastik.fabiofiorita.com";
 export const supportMail = `mailto:${supportEmail}`;
 export const macDownloads: Record<Locale, string> = {

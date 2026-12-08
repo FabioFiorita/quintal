@@ -1,5 +1,10 @@
 ---
-import { translator, type Locale, pricing } from "@tastik/i18n";
+import { Actions, FinalCall, Plans, Questions, StickyBar, landing as styles } from "@quintal/landing/web";
+import { translator, type Locale } from "@tastik/i18n";
+import { FiveKinds } from "../features/five-kinds/five-kinds.tsx";
+import { landing } from "../features/home/landing.ts";
+import { ShareDemo } from "../features/sharing/share-demo.tsx";
+import { SmartAddDemo } from "../features/smart-add/smart-add-demo.tsx";
 import { TryAList } from "../features/try-a-list/try-a-list.tsx";
 import Layout from "./layout.astro";
 
@@ -9,147 +14,60 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = translator(locale);
-const price = pricing(locale);
-
-const can = [
-  t("assistant.can.make"),
-  t("assistant.can.change"),
-  t("assistant.can.attach"),
-  t("assistant.can.find"),
-];
-const steps = [t("assistant.step.made"), t("assistant.step.added"), t("assistant.step.attached")];
-const items = [
-  t("assistant.item.passport"),
-  t("assistant.item.jacket"),
-  t("assistant.item.shoes"),
-  t("assistant.item.charger"),
-  t("assistant.item.sunscreen"),
-];
-const features = [
-  t("price.feature.kinds"),
-  t("price.feature.widgets"),
-  t("price.feature.siri"),
-  t("price.feature.devices"),
-  t("price.feature.share"),
-  t("price.feature.assistant"),
-];
-
-const wrap = "mx-auto max-w-page px-[max(5vw,16px)]";
-const section = `${wrap} py-20 border-t border-border`;
-const pair = "grid gap-10 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:items-start xl:gap-16";
-const heading = "text-[clamp(32px,4.6vw,48px)] leading-[1.05] font-bold tracking-[-0.03em]";
-const lead = "mt-4 max-w-lead text-lg text-muted-foreground";
-const played =
-  "[@media(scripting:enabled)]:[animation-play-state:paused] group-data-shown/play:[animation-play-state:running]";
-const dash =
-  "relative pl-6.5 before:absolute before:top-[0.5em] before:left-0 before:h-0.5 before:w-3 before:rounded-full before:bg-primary before:content-['']";
-const stepDelays = ["[animation-delay:900ms]", "[animation-delay:1350ms]", "[animation-delay:1800ms]"];
-const itemDelays = [
-  "[animation-delay:2350ms]",
-  "[animation-delay:2460ms]",
-  "[animation-delay:2570ms]",
-  "[animation-delay:2680ms]",
-  "[animation-delay:2790ms]",
-];
+const page = landing(locale);
 ---
 
 <Layout locale={locale} page="home" title={t("meta.title")} description={t("meta.description")}>
-    <section
-      class={`${wrap} ${pair} pt-10 pb-20 xl:pt-16`}
-      aria-labelledby="hero-title"
-    >
-      <div>
-        <h1
-          id="hero-title"
-          class="animate-rise text-[clamp(32px,10.5vw,44px)] sm:text-[clamp(44px,7vw,76px)] leading-[1.02] font-bold tracking-[-0.035em] [animation-delay:80ms]"
-        >
-          {t("hero.title")}
-        </h1>
-        <p class="mt-5 max-w-lead animate-rise text-lg text-muted-foreground [animation-delay:160ms]">
-          {t("hero.lead")}
-        </p>
+  <section class={`${styles.wrap} ${styles.pair} pt-4 pb-16 xl:items-start xl:pt-14 xl:pb-24`} aria-labelledby="hero-title">
+    <div class="xl:pt-8">
+      <h1 id="hero-title" class={`${styles.title} animate-rise [animation-delay:80ms]`}>
+        {t("hero.title")}
+      </h1>
+      <p class={`${styles.lead} animate-rise [animation-delay:160ms]`}>{t("hero.lead")}</p>
+      <div class="mt-7 animate-rise [animation-delay:220ms]">
+        <Actions place="hero" primary={page.start} secondary={page.elsewhere} note={page.note} />
       </div>
-      <TryAList client:load locale={locale} />
-    </section>
+    </div>
+    <TryAList client:load locale={locale} />
+  </section>
 
-    <section class={`${section} ${pair}`} aria-labelledby="assistant-title">
-      <div>
-        <h2 id="assistant-title" class={heading}>{t("assistant.title")}</h2>
-        <p class={lead}>{t("assistant.lead")}</p>
-        <ul class="mt-7 grid gap-2.5">
-          {
-            can.map((line) => (
-              <li class={dash}>
-                {line}
-              </li>
-            ))
-          }
-        </ul>
-        <p class="mt-6 text-sm text-muted-foreground">{t("assistant.promise")}</p>
-      </div>
-      <figure class="group/play grid gap-3" data-play>
-        <p
-          class={`max-w-[30rem] animate-rise justify-self-end rounded-[18px_18px_6px_18px] bg-primary px-4 py-3 text-primary-foreground ${played}`}
-        >
-          {t("assistant.ask")}
-        </p>
-        <div
-          class={`animate-rise rounded-2xl bg-card text-card-foreground px-5 pt-4.5 pb-3 ring-1 ring-foreground/10 [animation-delay:350ms] ${played}`}
-        >
-          <ul class="mb-4 grid gap-1 text-sm text-muted-foreground">
-            {
-              steps.map((step, index) => (
-                <li
-                  class={`flex animate-arrive items-baseline gap-2 before:font-bold before:text-primary before:content-['✓'] ${stepDelays[index]} ${played}`}
-                >
-                  {step}
-                </li>
-              ))
-            }
-          </ul>
-          <h3 class={`mb-1 animate-arrive text-xl font-bold [animation-delay:2200ms] ${played}`}>
-            {t("assistant.list")}
-          </h3>
-          <ul class="grid content-start">
-            {
-              items.map((item, index) => (
-                <li
-                  class={`flex min-h-12 animate-arrive flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-1.5 last:border-b-0 ${itemDelays[index]} ${played}`}
-                >
-                  <span class="size-5.5 flex-none rounded-[7px] border-2 border-input" aria-hidden="true" />
-                  <span class="shrink-0 grow basis-auto overflow-hidden text-ellipsis">{item}</span>
-                  {index === 0 ? (
-                    <span
-                      class={`flex-none animate-pop rounded-full px-2.5 py-1 text-xs font-medium text-foreground ring-1 ring-foreground/10 [animation-delay:3000ms] ${played}`}
-                    >
-                      {t("assistant.attached")}
-                    </span>
-                  ) : null}
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </figure>
-    </section>
+  <section class={styles.section} aria-labelledby="kinds-title">
+    <h2 id="kinds-title" class={styles.heading}>{t("kinds.title")}</h2>
+    <p class={styles.lead}>{t("kinds.lead")}</p>
+    <div class="mt-10">
+      <FiveKinds client:visible locale={locale} />
+    </div>
+  </section>
 
-    <section class={`${section} ${pair}`} aria-labelledby="price-title">
-      <div>
-        <h2 id="price-title" class={heading}>{t("price.title")}</h2>
-        <p class="mt-6 text-xl font-bold">{t("price.yearly", { price: price.yearly })}</p>
-        <p class="mt-2 max-w-lead text-lg text-muted-foreground">
-          {t("price.monthly", { price: price.monthly })}
-        </p>
-        <p class="mt-4 text-sm text-muted-foreground">{t("price.where")}</p>
-      </div>
-      <ul class="grid gap-3 md:grid-cols-2 xl:pt-3">
-        {
-          features.map((feature) => (
-            <li class={dash}>
-              {feature}
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+  <section class={`${styles.section} ${styles.pair}`} aria-labelledby="share-title">
+    <div>
+      <h2 id="share-title" class={styles.heading}>{t("share.title")}</h2>
+      <p class={styles.strong}>{t("share.strong")}</p>
+      <p class={styles.lead}>{t("share.lead")}</p>
+    </div>
+    <ShareDemo client:visible locale={locale} />
+  </section>
+
+  <section class={`${styles.section} ${styles.pair}`} aria-labelledby="smart-title">
+    <div>
+      <h2 id="smart-title" class={styles.heading}>{t("smart.title")}</h2>
+      <p class={styles.lead}>{t("smart.lead")}</p>
+    </div>
+    <SmartAddDemo client:visible locale={locale} />
+  </section>
+
+  <Plans copy={page.plans} action={page.start} />
+
+  <Questions title={t("faq.title")} questions={page.questions} />
+
+  <FinalCall
+    icon="/favicon.svg"
+    title={t("final.title")}
+    lead={t("final.lead")}
+    primary={page.start}
+    secondary={page.elsewhere}
+    note={page.note}
+  />
+
+  <StickyBar slot="after" action={page.start} note={page.note} />
 </Layout>

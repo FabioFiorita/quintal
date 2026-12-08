@@ -1,3 +1,3 @@
-export const appStoreUrl = "https://apps.apple.com/app/id6459197048";
+import { appStoreUrl } from "@tastik/i18n/site";
 
 export const writeReviewUrl = `${appStoreUrl}?action=write-review`;

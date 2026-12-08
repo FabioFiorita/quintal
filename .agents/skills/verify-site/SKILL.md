@@ -47,7 +47,10 @@ Islands hydrate when they scroll into view, so `hydrated` grows as you scroll. C
 `v console` and `v errors` before stopping the run.
 
 `scheme` switches between light and dark, `record <path>` / `record stop` captures a
-video, and `throw` raises an uncaught error on the page. A viewport taller than the
+video, and `throw` raises an uncaught error on the page. `call-to-action <place> <label>`
+presses a landing page's call to action (`hero`, `price`, `final` or `sticky`) without
+leaving the page and prints where it leads, so `integrations` still shows the click it
+recorded. A viewport taller than the
 screen, such as `v viewport 1280 3400`, captures the whole page in one screenshot.
 
 Use a distinct run ID for concurrent reviews. The run directory holds Astro's

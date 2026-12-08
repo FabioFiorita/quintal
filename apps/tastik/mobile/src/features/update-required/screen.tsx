@@ -1,7 +1,7 @@
 import { useUpdateRequired, type AppVersionGate } from "@quintal/api/client";
 import { AccountExitLinks, useAccountExit } from "@quintal/auth/mobile";
 import { useDeleteAccount, useSession, useSignOut } from "@tastik/client";
-import { appStoreUrl } from "../../store-listing.ts";
+import { appStoreUrl } from "@tastik/i18n/site";
 import { UpdateRequired, useLanguage } from "../../ui/index.ts";
 import { useDeleteChoices } from "../account/delete-choices.ts";
 import { useAccountScreenProduct } from "../account/product.ts";

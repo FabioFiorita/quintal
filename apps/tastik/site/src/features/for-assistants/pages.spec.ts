@@ -1,7 +1,6 @@
 import { locales, translator } from "@tastik/i18n";
 import { describe, expect, it } from "vitest";
-import { examples } from "../try-a-list/examples.ts";
-import { listTypes } from "../try-a-list/list.ts";
+import { choiceKinds, examples, listChoices } from "../try-a-list/examples.ts";
 import { llmsText, robotsText, sitemapXml } from "./llms.ts";
 import { homeMarkdown } from "./pages.ts";
 import { structuredData } from "./structured-data.ts";
@@ -16,32 +15,45 @@ describe("the pages for AI assistants", () => {
       expect(page).toContain(`# ${t("meta.title")}`);
       expect(page).toContain(t("meta.description"));
       expect(page).toContain(t("hero.lead"));
-      for (const type of listTypes) {
-        expect(page).toContain(`### ${t(`try.kind.${type}`)}`);
-        expect(page).toContain(examples(t)[type].note);
+      for (const choice of listChoices) {
+        expect(page).toContain(
+          `### ${t(`try.${choice}`)} (${t(`try.kind.${choiceKinds[choice]}`)})`,
+        );
+        expect(page).toContain(examples(t)[choice].note);
+      }
+      for (const heading of ["kinds.title", "share.title", "smart.title", "faq.title"] as const) {
+        expect(page).toContain(`## ${t(heading)}`);
       }
       expect(page).not.toMatch(/\{\{?\w+\}?\}/);
     }
   });
 
-  it("prices each language in its own currency", () => {
-    expect(homeMarkdown("en", site)).toContain("$14.99 a year, first week free.");
-    expect(homeMarkdown("en", site)).toContain("Or $2.99 a month. Everything is in both.");
-    expect(homeMarkdown("pt-BR", site)).toContain("R$\u00a059,90 por ano");
-    expect(homeMarkdown("pt-BR", site)).toContain("Ou R$\u00a014,90 por mês");
+  it("prices each language in its own currency, with the free week and how to start", () => {
+    const en = homeMarkdown("en", site);
+    expect(en).toContain("- Yearly: $14.99 a year. Works out to $1.25 a month. 7 days free.");
+    expect(en).toContain("- Monthly: $2.99 a month. No free week.");
+    expect(en).toContain("- Day 5: We email you, before any charge.");
+    expect(en).toContain("[Start your free week](https://tastik.fabiofiorita.com/app/)");
+    expect(en).toContain("[Download on the App Store](https://apps.apple.com/app/id6459197048)");
+    const pt = homeMarkdown("pt-BR", site);
+    expect(pt).toContain(
+      "- Anual: R$\u00a059,90 por ano. Sai a R$\u00a04,99 por mês. 7 dias grátis.",
+    );
+    expect(pt).toContain("- Mensal: R$\u00a014,90 por mês. Sem semana grátis.");
+    expect(pt).toContain("[App para Mac](https://tastik.fabiofiorita.com/pt-BR/download)");
   });
 
   it("writes amounts and totals the way each language does", () => {
-    expect(homeMarkdown("en", site)).toContain("- [ ] Deposit: 1,500");
-    expect(homeMarkdown("pt-BR", site)).toContain("- [ ] Caução: 1.500");
-    expect(homeMarkdown("en", site)).toContain("- Total: 520.8");
+    expect(homeMarkdown("en", site)).toContain("- [ ] Drinks: 118.5");
+    expect(homeMarkdown("pt-BR", site)).toContain("- [ ] Bebidas: 118,5");
+    expect(homeMarkdown("en", site)).toContain("- Total: 293.5");
   });
 
   it("shows ticks, counts and stages as an assistant would read them", () => {
     const page = homeMarkdown("en", site);
-    expect(page).toContain("- [x] Passport");
-    expect(page).toContain("- [ ] Eggs: 12");
-    expect(page).toContain("- Quote from the plumber (Doing)");
+    expect(page).toContain("- [x] Bread");
+    expect(page).toContain("- [ ] Toilet paper: 8");
+    expect(page).toContain("- Take the photos (Doing)");
   });
 
   it("links each language, the prices and the privacy page in llms.txt", () => {
