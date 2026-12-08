@@ -8,7 +8,7 @@ import type { Credentials, Session, SignInResult, TwoFactorCode } from "../contr
 import type { AccountPages } from "./pages.ts";
 import { failsOnEmail, FormProblem } from "./problem.tsx";
 import type { SignInStart } from "./sign-up.tsx";
-import { SocialButtons, type SocialSignIn } from "./social.tsx";
+import { SocialButtons, useProviderSignIn, type SocialSignIn } from "./social.tsx";
 import type { WebAccountScreenProduct } from "./wording.ts";
 
 export interface SignInScreenProps {
@@ -95,10 +95,12 @@ export function SignInForm({
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<AccountFailure>();
   const emailFailed = failsOnEmail(problem);
+  const providerSignIn = useProviderSignIn(social, product, onStart);
+  const busy = signIn.isPending || providerSignIn.working !== undefined;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (signIn.isPending) return;
+    if (busy) return;
     setProblem(undefined);
     onStart?.("email");
     signIn.mutate(
@@ -116,12 +118,7 @@ export function SignInForm({
   return (
     <form noValidate onSubmit={submit} aria-label={t("signIn.title")} className="grid gap-4">
       {social ? (
-        <SocialButtons
-          social={social}
-          product={product}
-          disabled={signIn.isPending}
-          onStart={onStart}
-        />
+        <SocialButtons social={social} product={product} signIn={providerSignIn} busy={busy} />
       ) : null}
       <TextField
         label={t("signIn.email")}
@@ -149,7 +146,7 @@ export function SignInForm({
       />
       {emailFailed ? null : <FormProblem message={problem?.message} />}
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="lg" type="submit" disabled={signIn.isPending}>
+        <Button size="lg" type="submit" disabled={busy}>
           {t("signIn.submit")}
         </Button>
         <Link to="forgotPassword" className={buttonVariants({ variant: "ghost" })}>
