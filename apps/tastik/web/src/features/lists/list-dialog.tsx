@@ -39,7 +39,7 @@ import { ToggleGroup, ToggleGroupItem } from "@quintal/ui/shadcn/toggle-group";
 import { useAiConsent, useAiFeatures } from "../ai/consent.tsx";
 import { aiFailure, saveFailure } from "../saving.ts";
 
-const ways = ["name", "describe"] as const;
+const ways = ["describe", "name"] as const;
 type Way = (typeof ways)[number];
 
 export function ListDialog({
@@ -150,7 +150,7 @@ function ListForm({
   }
 
   const defaultValues: ListValues = {
-    way: "name",
+    way: "describe",
     description: "",
     name: list?.name ?? "",
     kind: list?.kind ?? "simple",

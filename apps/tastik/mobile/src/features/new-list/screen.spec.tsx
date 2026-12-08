@@ -28,6 +28,30 @@ describe("a new list on the phone", () => {
     await page.getByRole("button", { name: labels.create, exact: true }).click();
   }
 
+  async function nameByHand(label = english.name) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+  }
+
+  test("offers Describe a list first, and starts on it, when AI features are on", async () => {
+    await show(<NewListScreen />);
+    const describeWay = page.getByRole("button", { name: english.describe, exact: true });
+    const nameWay = page.getByRole("button", { name: english.name, exact: true });
+    await expect.element(describeWay).toHaveAttribute("aria-selected", "true");
+    await expect.element(nameWay).toHaveAttribute("aria-selected", "false");
+    expect(
+      describeWay.element().compareDocumentPosition(nameWay.element()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await expect.element(page.getByRole("textbox", { name: english.description })).toBeVisible();
+    expect(page.getByRole("textbox", { name: "List name" }).query()).toBeNull();
+  });
+
+  test("with AI features off, opens on naming a list with no choice of way", async () => {
+    await show(<NewListScreen />, { aiChoice: { enabled: false, consented: false } });
+    await expect.element(page.getByRole("textbox", { name: "List name" })).toBeVisible();
+    expect(page.getByRole("button", { name: english.describe }).query()).toBeNull();
+  });
+
   test("Describe a list opens the list it made, with its items", async () => {
     const { client, analytics } = await show(<NewListScreen />, {
       before: async (local) => local.ai.answer(beachWeekend),
@@ -71,6 +95,7 @@ describe("a new list on the phone", () => {
 
   test("still names a list by hand, with a Create button that doesn't repeat the title", async () => {
     const { client } = await show(<NewListScreen />);
+    await nameByHand();
     await page.getByRole("textbox", { name: "List name" }).fill("Kitchen");
     expect(page.getByText("Create list").query()).toBeNull();
     await page.getByRole("button", { name: "Create", exact: true }).click();
@@ -81,9 +106,10 @@ describe("a new list on the phone", () => {
 
   test("opens with no field focused, and Return doesn't create the list", async () => {
     const { client } = await show(<NewListScreen />);
-    const name = page.getByRole("textbox", { name: "List name" });
-    await expect.element(name).toBeVisible();
+    await expect.element(page.getByRole("textbox", { name: english.description })).toBeVisible();
     expect(document.activeElement?.tagName).not.toMatch(/INPUT|TEXTAREA/);
+    await nameByHand();
+    const name = page.getByRole("textbox", { name: "List name" });
     await name.click();
     await userEvent.keyboard("Kitchen{Enter}");
     await new Promise(requestAnimationFrame);
@@ -93,6 +119,7 @@ describe("a new list on the phone", () => {
 
   test("names a list with the icon and colour picked for it", async () => {
     const { client } = await show(<NewListScreen />);
+    await nameByHand();
     await page.getByRole("textbox", { name: "List name" }).fill("Trip");
     await page.getByLabelText("Plane", { exact: true }).click();
     await page.getByLabelText("Teal", { exact: true }).click();
@@ -107,6 +134,7 @@ describe("a new list on the phone", () => {
   test.each([
     {
       locale: "en",
+      nameIt: "Name a list",
       name: "List name",
       kanban: "Kanban",
       multi: "Multi",
@@ -117,6 +145,7 @@ describe("a new list on the phone", () => {
     },
     {
       locale: "pt-BR",
+      nameIt: "Nomear uma lista",
       name: "Nome da lista",
       kanban: "Kanban",
       multi: "Misto",
@@ -129,6 +158,7 @@ describe("a new list on the phone", () => {
     "offers Edit list's settings for the kinds they mean something for, in $locale",
     async (w) => {
       const { client } = await show(<NewListScreen />, { locale: w.locale });
+      await nameByHand(w.nameIt);
       const hide = page.getByRole("switch", { name: w.hide });
       const total = page.getByRole("switch", { name: w.total });
       await expect.element(hide).toBeVisible();
@@ -158,9 +188,15 @@ describe("a new list on the phone", () => {
   });
 });
 
-const english = { describe: "Describe a list", description: "Description", create: "Create" };
+const english = {
+  describe: "Describe a list",
+  name: "Name a list",
+  description: "Description",
+  create: "Create",
+};
 const portuguese = {
   describe: "Descrever uma lista",
+  name: "Nomear uma lista",
   description: "Descrição",
   create: "Criar",
 };

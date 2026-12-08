@@ -36,6 +36,7 @@ v fill textbox Email you@example.com
 v fill-label Password a-local-password
 v click button 'Sign in'
 v click button 'New list'
+v click button 'Name it'
 v fill textbox 'Name' Kitchen
 v choose Kanban
 v click button 'Create'

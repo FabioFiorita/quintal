@@ -8,7 +8,7 @@ import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
 import { aiProblemMessage, changeProblem, validName } from "../lists/problems.ts";
 
-const ways = ["name", "describe"] as const;
+const ways = ["describe", "name"] as const;
 type Way = (typeof ways)[number];
 
 export function NewListScreen() {
@@ -20,7 +20,7 @@ export function NewListScreen() {
   const newId = useNewId();
   const aiFeatures = useAiFeatures();
   const afterConsent = useAiConsent();
-  const [chosenWay, setWay] = useState<Way>("name");
+  const [chosenWay, setWay] = useState<Way>("describe");
   const way: Way = aiFeatures ? chosenWay : "name";
   const fields = useListFields();
   const [description, setDescription] = useState("");

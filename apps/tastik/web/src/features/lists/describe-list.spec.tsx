@@ -26,6 +26,23 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
     await page.getByRole("button", { name: labels.create, exact: true }).click();
   }
 
+  test("offers Describe it first and starts on it, with the description focused", async () => {
+    open("/");
+    await page.getByRole("button", { name: "New list" }).first().click();
+    const ways = page.getByRole("group", { name: "New list" }).getByRole("button");
+    await expect.element(ways.first()).toHaveAccessibleName("Describe it");
+    await expect.element(ways.last()).toHaveAccessibleName("Name it");
+    await expect.element(ways.first()).toHaveAttribute("aria-pressed", "true");
+    await expect.element(page.getByRole("textbox", { name: "Description" })).toHaveFocus();
+  });
+
+  test("with AI features off, starts on naming the list with no choice of way", async () => {
+    open("/", { aiChoice: { enabled: false, consented: false } });
+    await page.getByRole("button", { name: "New list" }).first().click();
+    await expect.element(page.getByRole("textbox", { name: "Name", exact: true })).toHaveFocus();
+    expect(page.getByRole("button", { name: "Describe it" }).query()).toBeNull();
+  });
+
   test("opens the list the description made, with its items", async () => {
     const client = open("/", { before: (local) => local.ai.answer(beachWeekend) });
     await describeList("Packing for a beach weekend");
@@ -72,7 +89,6 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
   test("still names a list by hand", async () => {
     open("/");
     await page.getByRole("button", { name: "New list" }).first().click();
-    await page.getByRole("button", { name: "Describe it" }).click();
     await page.getByRole("button", { name: "Name it" }).click();
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Kitchen");
     await page.getByRole("button", { name: "Create", exact: true }).click();

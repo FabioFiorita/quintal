@@ -270,6 +270,7 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
   test("creates a list of the chosen kind and opens it", async () => {
     open("/");
     await newList().click();
+    await page.getByRole("button", { name: "Name it" }).click();
     await name().fill("Kitchen");
     await page.getByRole("radio", { name: "Kanban" }).click();
     await create().click();
@@ -288,6 +289,7 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
   test("asks for a name before creating a list", async () => {
     open("/");
     await newList().click();
+    await page.getByRole("button", { name: "Name it" }).click();
     await name().fill("   ");
     await create().click();
     await expect
@@ -300,6 +302,7 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
     const client = open("/");
     client.failNext("createList", new TastikApiError(409, { error: "list_limit_reached" }));
     await newList().click();
+    await page.getByRole("button", { name: "Name it" }).click();
     await name().fill("One more");
     await create().click();
     await expect
