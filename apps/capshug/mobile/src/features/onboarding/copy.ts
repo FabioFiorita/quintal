@@ -87,13 +87,22 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
           times: t("onboarding.trouble.times"),
           caring: t("onboarding.trouble.caring"),
         },
-        replies: {
-          forgetting: t("onboarding.troubleReply.forgetting"),
-          unsure: t("onboarding.troubleReply.unsure"),
-          stock: t("onboarding.troubleReply.stock"),
-          times: t("onboarding.troubleReply.times"),
-          caring: t("onboarding.troubleReply.caring"),
-        },
+        replies:
+          facts.repetition === "when_needed"
+            ? {
+                forgetting: t("onboarding.troubleReplyWhenNeeded.forgetting"),
+                unsure: t("onboarding.troubleReply.unsure"),
+                stock: t("onboarding.troubleReplyWhenNeeded.stock"),
+                times: t("onboarding.troubleReplyWhenNeeded.times"),
+                caring: t("onboarding.troubleReply.caring"),
+              }
+            : {
+                forgetting: t("onboarding.troubleReply.forgetting"),
+                unsure: t("onboarding.troubleReply.unsure"),
+                stock: t("onboarding.troubleReply.stock"),
+                times: t("onboarding.troubleReply.times"),
+                caring: t("onboarding.troubleReply.caring"),
+              },
       },
       found_us: {
         title: t("onboarding.foundUs"),

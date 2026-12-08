@@ -514,6 +514,32 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(page.getByText(/heads-up before it runs out/)).not.toBeInTheDocument();
   });
 
+  test("ONB-1: for a medicine taken when needed, what gets in the way is answered without a reminder, set times or a heads-up before it runs out", async () => {
+    await show(<OnboardingRoute />, {
+      ...signedOut,
+      onboardingLeftAt: { step: "trouble", answers: { for_whom: ["me"] } },
+      firstMedicineKept: { ...keptWhenNeeded, stock: 20 },
+    });
+    await expect.element(title("What gets in the way most?")).toBeVisible();
+    await checkbox("Running out").click();
+    await checkbox("Forgetting doses").click();
+    await checkbox("Mixing up the times").click();
+    await expect.element(page.getByText("Capshug keeps count of what's left")).toBeVisible();
+    await expect
+      .element(page.getByText("Reminders on time for medicines with set times"))
+      .toBeVisible();
+    await expect
+      .element(page.getByText("Your day in order, for medicines with set times"))
+      .toBeVisible();
+    await expect.element(page.getByText("A heads-up before it runs out")).not.toBeInTheDocument();
+    await expect
+      .element(page.getByText("A reminder on time, even with the app closed"))
+      .not.toBeInTheDocument();
+    await expect
+      .element(page.getByText("Your day in order, one time after another"))
+      .not.toBeInTheDocument();
+  });
+
   test("a device that quit after the medicine with nothing kept goes back to the medicine", async () => {
     await show(<OnboardingRoute />, {
       ...signedOut,
