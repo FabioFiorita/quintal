@@ -1,6 +1,7 @@
 import Foundation
 
 public let widgetSnapshotFile = "widget-snapshot.json"
+public let widgetProblemFile = "widget-problem.json"
 
 public struct SavedSnapshot<Snapshot: Decodable & Sendable>: Decodable, Sendable {
   public let server: URL?

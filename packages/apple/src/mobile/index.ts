@@ -6,4 +6,9 @@ export {
   type SharedSessionStore,
 } from "./session.ts";
 export { stringCatalog, type StringCatalog, type Wording } from "./strings.ts";
-export { widgetSnapshotFile, type SavedSnapshot, type WidgetShelf } from "./widgets.ts";
+export {
+  widgetProblemFile,
+  widgetSnapshotFile,
+  type SavedSnapshot,
+  type WidgetShelf,
+} from "./widgets.ts";

@@ -1,7 +1,7 @@
 import { requireNativeModule } from "expo";
 import * as SecureStore from "expo-secure-store";
 import { sharedSessionStore } from "./session.ts";
-import { widgetSnapshotFile, type WidgetShelf } from "./widgets.ts";
+import { widgetProblemFile, widgetSnapshotFile, type WidgetShelf } from "./widgets.ts";
 
 interface QuintalAppleModule {
   writeAppGroupFile(appGroup: string, name: string, contents: string | null): Promise<void>;
@@ -36,6 +36,7 @@ export function createAppleWidgetShelf(appGroup: string): WidgetShelf {
         widgetSnapshotFile,
         saved === null ? null : JSON.stringify(saved),
       );
+      await native().writeAppGroupFile(appGroup, widgetProblemFile, null);
     },
     async reloadWidgets() {
       native().reloadAllTimelines();

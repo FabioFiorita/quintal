@@ -23,6 +23,11 @@ enum TakeProblem: String, Codable, Sendable {
   case failed
 }
 
+struct NotedProblem: Codable, Sendable {
+  let problem: TakeProblem
+  let doseId: String
+}
+
 struct NextMedicineEntry: TimelineEntry {
   enum State {
     case signedOut
@@ -36,7 +41,7 @@ struct NextMedicineEntry: TimelineEntry {
 
 enum NextMedicine {
   static let kind = "ItsMedTimeNextMedication"
-  private static let problemFile = AppGroupFile("widget-problem.json", appGroup: Capshug.appGroup)
+  private static let problemFile = AppGroupFile(widgetProblemFile, appGroup: Capshug.appGroup)
   private static let freshFor: TimeInterval = 15 * 60
 
   static func saved() -> SavedSnapshot<WidgetSnapshot>? {
@@ -53,24 +58,25 @@ enum NextMedicine {
     let timeZone = snapshot.timeZone.flatMap(TimeZone.init(identifier:)) ?? .current
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = timeZone
-    let problem = currentProblem()
+    let noted = notedProblem()
     let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))
     let changes = snapshot.doses.compactMap(\.missedAt) + [midnight].compactMap { $0 }
     let dates = [now] + Set(changes.filter { $0 > now }).sorted().prefix(48)
     return dates.map { date in
       NextMedicineEntry(
         date: date,
-        state: state(of: snapshot, at: date, calendar: calendar, problem: problem))
+        state: state(of: snapshot, at: date, calendar: calendar, noted: noted))
     }
   }
 
   private static func state(
-    of snapshot: WidgetSnapshot, at date: Date, calendar: Calendar, problem: TakeProblem?
+    of snapshot: WidgetSnapshot, at date: Date, calendar: Calendar, noted: NotedProblem?
   ) -> NextMedicineEntry.State {
     let open = snapshot.doses.filter { dose in dose.missedAt.map { $0 > date } ?? true }
     guard let next = open.first else { return .nothingToTake }
     let more = open.filter { $0.dueAt == next.dueAt }.count - 1
     let tomorrow = calendar.startOfDay(for: next.dueAt) > calendar.startOfDay(for: date)
+    let problem = noted?.doseId == next.id ? noted?.problem : nil
     return .dose(
       next, more: more, tomorrow: tomorrow, timeZone: calendar.timeZone, problem: problem)
   }
@@ -121,16 +127,19 @@ enum NextMedicine {
         SnapshotShelf.write(snapshot: data, server: client.server, appGroup: Capshug.appGroup)
       }
     case .refused(status: 409, code: _):
-      if await refresh(with: client) { return }
-      record(.failed)
+      if await refresh(with: client) {
+        problemFile.remove()
+        return
+      }
+      record(.failed, doseId: doseId)
     case .refused(status: 401, code: _):
       signOut()
     case .refused(status: 402, code: _):
-      record(.subscribe)
+      record(.subscribe, doseId: doseId)
     case .offline:
-      record(.offline)
+      record(.offline, doseId: doseId)
     case .refused, .failed:
-      record(.failed)
+      record(.failed, doseId: doseId)
     }
   }
 
@@ -139,21 +148,14 @@ enum NextMedicine {
     problemFile.remove()
   }
 
-  private static func record(_ problem: TakeProblem) {
-    guard let data = try? JSONEncoder().encode(problem) else { return }
+  private static func record(_ problem: TakeProblem, doseId: String) {
+    guard let data = try? JSONEncoder().encode(NotedProblem(problem: problem, doseId: doseId))
+    else { return }
     problemFile.write(data)
   }
 
-  private static func currentProblem() -> TakeProblem? {
-    guard let data = problemFile.read(),
-      let problem = try? JSONDecoder().decode(TakeProblem.self, from: data),
-      let problemAt = problemFile.modifiedAt
-    else { return nil }
-    if let snapshotAt = SnapshotShelf.modifiedAt(appGroup: Capshug.appGroup),
-      snapshotAt > problemAt
-    {
-      return nil
-    }
-    return problem
+  private static func notedProblem() -> NotedProblem? {
+    guard let data = problemFile.read() else { return nil }
+    return try? JSONDecoder().decode(NotedProblem.self, from: data)
   }
 }

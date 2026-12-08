@@ -9,7 +9,7 @@ import {
   permissionReasons,
   untranslatedPermissionReasons,
 } from "../../../tooling/checks/ios-permission-reasons.ts";
-import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
+import { mobileTokens, themeFont } from "../../../tooling/lint/mobile-tokens.ts";
 import { appleAppIds as appleRegistrations } from "../../../tooling/release/apple-app-ids.ts";
 import appGroup from "./app-group.json" with { type: "json" };
 import config, { headingFontFiles } from "./app.config.ts";
@@ -113,6 +113,18 @@ test("SYS-1: the Next medicine widget takes the old widget's bundle ID and share
   const swift = readFileSync(new URL("./targets/widget/Capshug.swift", import.meta.url), "utf8");
   expect(swift).toContain(`static let appGroup = "${appGroup.id}"`);
   expect(swift).toContain(`static let sessionKey = "${sessionKey}"`);
+  const theme = mobileTokens(readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8"));
+  for (const variant of [theme.light, theme.dark]) {
+    const [red, green, blue] = (variant.get("--primary")?.value.match(/[0-9a-f]{2}/gi) ?? []).map(
+      (pair) => Number.parseInt(pair, 16),
+    );
+    expect(
+      swift,
+      "The widget's Take button uses the app's violet, --primary in src/ui/theme.css, in light and dark",
+    ).toContain(
+      `static let violet = Color(red: ${red} / 255, green: ${green} / 255, blue: ${blue} / 255)`,
+    );
+  }
   expect(
     readFileSync(new URL("./targets/widget/Localizable.xcstrings", import.meta.url), "utf8"),
     "Run pnpm --filter @capshug/mobile widget:strings after changing the widget's wording",
