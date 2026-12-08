@@ -65,6 +65,25 @@ test("an account that already has a medicine by the same name keeps just that on
   expect(await device.saved()).toBeNull();
 });
 
+test("an archived medicine by the same name stays archived, and the first run's medicine is made beside it", async () => {
+  const { client, device } = setup();
+  client.subscribe();
+  const archived = await client.createMedicine({
+    ...losartana,
+    id: "00000000-0000-4000-8000-0000000000c1",
+    schedules: [{ ...losartana.schedules[0]!, id: "00000000-0000-4000-8000-0000000000c2" }],
+  });
+  await client.archiveMedicine(archived.id);
+  await device.save(losartana);
+  const made = await makeSavedFirstMedicine(client, device, "2026-12-08");
+  expect(made?.id).toBe(losartana.id);
+  expect((await client.listMedicines()).map(({ name, status }) => [name, status])).toEqual([
+    ["Losartana", "active"],
+    ["Losartana", "archived"],
+  ]);
+  expect(await device.saved()).toBeNull();
+});
+
 test("before the plan, the medicine stays on the phone and nothing reaches the account", async () => {
   const { client, device } = setup();
   await device.save(losartana);

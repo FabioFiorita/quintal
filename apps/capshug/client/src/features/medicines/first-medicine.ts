@@ -43,7 +43,9 @@ export async function makeSavedFirstMedicine(
   const saved = await device.saved();
   if (saved === null) return undefined;
   const medicines = await client.listMedicines();
-  const sameName = medicines.find(({ name }) => nameKey(name) === nameKey(saved.name));
+  const sameName = medicines.find(
+    ({ name, status }) => status !== "archived" && nameKey(name) === nameKey(saved.name),
+  );
   if (sameName) {
     await device.forget();
     return sameName.id === saved.id ? sameName : undefined;
