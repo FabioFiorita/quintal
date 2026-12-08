@@ -52,10 +52,7 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
       times: (answers) =>
         facts.repetition === "every_few_hours"
           ? { title: t("onboarding.timesFirst"), lead: t("onboarding.timesFirstLead") }
-          : {
-              title: forSomeone(answers) ? t("onboarding.timesSomeone") : t("onboarding.times"),
-              lead: t("onboarding.timesLead"),
-            },
+          : { title: forSomeone(answers) ? t("onboarding.timesSomeone") : t("onboarding.times") },
       stock: {
         title: t("onboarding.stock"),
         lead: t("onboarding.stockLead"),
@@ -66,7 +63,6 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
               facts.repetition === "every_day"
                 ? t("onboarding.takeDoneDaily")
                 : t("onboarding.takeDone"),
-            lead: t("onboarding.takeDoneLead"),
           }
         : { title: t("onboarding.take"), lead: t("onboarding.takeLead") },
       trouble: {

@@ -159,9 +159,11 @@ function MedicineRow({
         <Text variant="name" lines={1}>
           {name || (someone ? t("onboarding.medicineEmptySomeone") : t("onboarding.medicineEmpty"))}
         </Text>
-        <Text variant="quiet" lines={1}>
-          {detail}
-        </Text>
+        {detail ? (
+          <Text variant="quiet" lines={1}>
+            {detail}
+          </Text>
+        ) : null}
       </View>
       {right}
     </View>
@@ -335,17 +337,19 @@ export function TakeScene() {
   );
 }
 
+export function HeartScene() {
+  return (
+    <Panel>
+      <View className="items-center">
+        <CapsuleHeart width={120} delay={200} />
+      </View>
+    </Panel>
+  );
+}
+
 export function RevealScene() {
   const showing = useShowing();
-  if (showing.repetition === "when_needed") {
-    return (
-      <Panel>
-        <View className="items-center">
-          <CapsuleHeart width={120} delay={200} />
-        </View>
-      </Panel>
-    );
-  }
+  if (showing.repetition === "when_needed") return <HeartScene />;
   return (
     <View className="flex-row items-center gap-3">
       <CapsuleHeart width={72} delay={200} />
