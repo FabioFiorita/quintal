@@ -94,7 +94,7 @@ function TodayPage({
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName={`${readableWidth} grow gap-3 px-4 pt-3 pb-28`}
+      contentContainerClassName={`${readableWidth} gap-3 px-4 pt-3 pb-28`}
       contentInsetAdjustmentBehavior="automatic"
       onScrollBeginDrag={onScrollBeginDrag}
     >
