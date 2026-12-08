@@ -13,6 +13,7 @@ The monorepo where the owner builds their apps. Products ship to the web, phones
 1. **Going live without the owner.** A deploy, a domain change, a release, a migration, a destructive action or a rule change needs the owner's approval unless they already gave it.
 2. **Using another run's resources.** Concurrent runs get their own ports and data; leave what other runs own alone. Steps that need the same simulator or emulator run one at a time.
 3. **Picking an open question yourself.** When a question that sets a pattern for other apps (a tool that does the same job as one the repo uses, styling, structure, a vendor) is unanswered, ask the owner again with a recommendation and list it under the PR's "Open questions". Keep working only on parts that don't depend on it.
+4. **Running whole suites locally.** Run the tests you touched; CI runs every suite.
 
 ## Hit every surface
 
@@ -49,7 +50,7 @@ The common defect is a change that works where it was tested and is missing ever
 
 ## Working here
 
-- **Scripts are the interface.** Packages expose `typecheck` and `test`; the root runs `pnpm lint`, `pnpm format` and `pnpm check`. Keep a script when someone will run it again to make work reliable or a check reproducible.
+- **Scripts are the interface.** Packages expose `typecheck` and `test`; the root runs `pnpm lint` and `pnpm format`. Keep a script when someone will run it again to make work reliable or a check reproducible.
 - If a check still fails after three attempts at fixing it, stop and ask the owner.
 - Fix root causes. Trace a failure to the first place the system went wrong and explain why the repair changes the outcome. If two failed fixes rest on the same assumption, test that assumption directly before a third.
 - Handle a failure properly when people will clearly hit it in normal use. Name a rare failure in one line and leave it at "Try again" until someone reports it; weigh what extra handling costs to maintain.
