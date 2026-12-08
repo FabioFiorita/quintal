@@ -2,7 +2,7 @@
 
 @import "tailwindcss";
 @import "shadcn/tailwind.css";
-@import "@quintal/ui/motion.css";
+@import "@quintal/ui/web/motion.css";
 @import "@fontsource-variable/outfit";
 
 @source "../../node_modules/@quintal/ui/src/ui/shadcn";
