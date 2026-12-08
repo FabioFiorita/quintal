@@ -277,6 +277,7 @@ export interface MedicineRules {
     dose: Pick<DoseRecord, "source" | "dueAt">,
     takenAt: string | null,
   ) => DoseTiming | null;
+  deleteReopens: (dose: Pick<DoseRecord, "source" | "localDue">, today: string) => boolean;
 }
 
 export interface RevisionChanges {

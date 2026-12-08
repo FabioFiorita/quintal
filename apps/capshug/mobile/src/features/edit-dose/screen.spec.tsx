@@ -71,6 +71,34 @@ async function takenAtEight(client: LocalCapshugClient) {
   return morning!;
 }
 
+async function eveningSkippedAfterMovingToNoon(client: LocalCapshugClient) {
+  const made = await addLosartana(client);
+  vi.setSystemTime(at(4, 21));
+  await client.updateMedicine(made.id, {
+    version: made.version,
+    schedules: [
+      {
+        id: made.schedules[0]!.id,
+        kind: "times",
+        startsOn: day,
+        times: [
+          { time: "08:00", amount: 1 },
+          { time: "12:30", amount: 1 },
+        ],
+        every: 1,
+        unit: "day",
+      },
+    ],
+  });
+  const evening = (await client.history(day)).doses.find(({ localDue }) =>
+    localDue.endsWith("20:00"),
+  );
+  const skipped = await client.skipDoses({
+    doses: [{ id: evening!.id, version: evening!.version }],
+  });
+  return skipped.doses[0]!;
+}
+
 async function missedYesterday(client: LocalCapshugClient) {
   await addLosartana(client);
   vi.setSystemTime(at(5, 10));
@@ -205,6 +233,23 @@ describe("Capshug's Edit dose screen", () => {
     await asked.getByRole("button", { name: "Delete" }).click();
     await expect.poll(() => morningOf(client)).toMatchObject({ status: "late", takenAt: null });
     expect(await stock(client)).toBe(10);
+  });
+
+  test("in Portuguese, deleting today's skipped dose after its time changed puts it back to take, as asked", async () => {
+    const { client } = await showDose(eveningSkippedAfterMovingToNoon, "pt-BR");
+    await button("Apagar").click();
+    const asked = page.getByRole("alertdialog", { name: "Apagar esta dose de Losartana?" });
+    await expect
+      .element(asked.getByText("Ela volta a ficar como não tomada. Não dá para desfazer."))
+      .toBeVisible();
+    await asked.getByRole("button", { name: "Apagar" }).click();
+    await expect.poll(() => routerNavigations().at(-1)).toBe("back");
+    expect(
+      (await client.history(day)).doses.map(({ localDue, status }) => [localDue, status]),
+    ).toEqual([
+      [`${day}T08:00`, "missed"],
+      [`${day}T20:00`, "late"],
+    ]);
   });
 
   test("HIS-3: in Portuguese on a 24-hour phone, a missed dose is corrected to taken at 09:10", async () => {

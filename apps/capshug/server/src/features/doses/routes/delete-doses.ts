@@ -11,7 +11,7 @@ const route = createRoute({
   request: { body: jsonBody(doseVersionsSchema) },
   responses: {
     200: doseChangesResponse(
-      "Doses deleted from the history with their stock movements, so a taken dose gives its stock back. A scheduled dose from today on comes back as not taken, since its schedule still has it.",
+      "Doses deleted from the history with their stock movements, so a taken dose gives its stock back. A scheduled dose from today on goes back to not taken instead, even after its schedule changed or its medicine was paused or archived; `deleteReopens` in the contracts says which.",
     ),
     400: errorResponses[400],
     401: errorResponses[401],

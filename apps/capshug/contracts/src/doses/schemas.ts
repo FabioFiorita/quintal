@@ -34,6 +34,13 @@ export function doseTiming(
   return minutesLate > doseWindows.lateAfterMinutes ? "late" : "on_time";
 }
 
+export function deleteReopens(
+  dose: { readonly source: DoseSource; readonly localDue: string },
+  today: string,
+) {
+  return dose.source === "schedule" && dose.localDue.slice(0, 10) >= today;
+}
+
 export const doseSchema = z.object({
   id: z.uuid(),
   medicineId: z.uuid(),

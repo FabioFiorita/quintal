@@ -18062,7 +18062,7 @@
         },
         "responses": {
           "200": {
-            "description": "Doses deleted from the history with their stock movements, so a taken dose gives its stock back. A scheduled dose from today on comes back as not taken, since its schedule still has it.",
+            "description": "Doses deleted from the history with their stock movements, so a taken dose gives its stock back. A scheduled dose from today on goes back to not taken instead, even after its schedule changed or its medicine was paused or archived; `deleteReopens` in the contracts says which.",
             "content": {
               "application/json": {
                 "schema": {

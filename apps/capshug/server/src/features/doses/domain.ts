@@ -425,6 +425,10 @@ export async function snoozeDoses(
   );
 }
 
+function reopened(dose: DoseRecord, now: string): DoseWrite {
+  return { kind: "undo", dose, nextNotifyAt: nextNotifyAfterUndo(dose.dueAt, now) };
+}
+
 export async function undoDoses(context: DosesContext, asked: DoseVersion[]) {
   const action = await loadAction(context, asked);
   const { now, doses } = action;
@@ -432,11 +436,7 @@ export async function undoDoses(context: DosesContext, asked: DoseVersion[]) {
   for (const { dose, version } of doses) {
     if (dose.status === "pending") continue;
     refuseChanged(dose, version, ["taken", "skipped"]);
-    writes.push(
-      dose.source === "as_needed"
-        ? { kind: "remove", dose }
-        : { kind: "undo", dose, nextNotifyAt: nextNotifyAfterUndo(dose.dueAt, now) },
-    );
+    writes.push(dose.source === "as_needed" ? { kind: "remove", dose } : reopened(dose, now));
   }
   return finish(
     context,
@@ -499,10 +499,12 @@ export async function editDose(
 
 export async function deleteDoses(context: DosesContext, asked: DoseVersion[]) {
   const action = await loadAction(context, asked);
-  const { doses } = action;
-  const writes = doses.map(({ dose, version }): DoseWrite => {
+  const { now, doses } = action;
+  const writes = doses.flatMap(({ dose, state, version }): DoseWrite[] => {
     if (dose.version !== version) throw new MedicinesError("dose_changed");
-    return { kind: "remove", dose };
+    const today = localDateOf(now, state.timeZone);
+    if (!context.rules.deleteReopens(dose, today)) return [{ kind: "remove", dose }];
+    return dose.status === "taken" || dose.status === "skipped" ? [reopened(dose, now)] : [];
   });
   return finish(
     context,
