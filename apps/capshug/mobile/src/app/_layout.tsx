@@ -15,6 +15,7 @@ import { getLocales } from "expo-localization";
 import { router, Stack, type ErrorBoundaryProps } from "expo-router";
 import { Suspense, use, type ReactNode } from "react";
 import { problemMessage } from "../features/account/problems.ts";
+import { onboardingRoute } from "../features/onboarding/route.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
@@ -133,7 +134,7 @@ function Navigator() {
             <Stack.Protected guard={welcomes} redirectTo={firstScreen}>
               <Stack.Screen
                 name="onboarding"
-                options={{ headerShown: false }}
+                options={onboardingRoute}
                 listeners={{
                   focus: () => analytics.screenViewed({ screen: "onboarding", locale }),
                 }}

@@ -3,13 +3,14 @@ import type { CreateMedicine } from "@capshug/contracts";
 import { localPassword } from "@quintal/auth/client/local";
 import { Pressable, Text } from "react-native";
 import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
-import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import AccountRoute from "../../app/account/index.tsx";
 import OnboardingRoute from "../../app/onboarding.tsx";
 import VerifyEmailRoute from "../../app/verify-email.tsx";
 import { EntryGate } from "../paywall/entry-gate.tsx";
+import { onboardingRoute } from "./route.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const flow = "capshug_first_run";
@@ -139,6 +140,7 @@ afterEach(() => {
 
 describe("Capshug's first run on the phone", () => {
   const { show } = useTestScreen();
+  beforeEach(() => setRouterHistory({ routeHeaderShown: onboardingRoute.headerShown }));
   const signedOut = {
     subscribed: false,
     before: (client: { signOut(): Promise<unknown> }) => client.signOut(),
@@ -554,6 +556,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(button("$3.99 a month")).toBeVisible();
     await button("Sign out from Account").click();
     await expect.element(title("Your medicines on time, without a doubt.")).toBeVisible();
+    await expect.element(button("Account")).not.toBeInTheDocument();
     await button("Get started").click();
     await button("For me").click();
     await button("Continue").click();
