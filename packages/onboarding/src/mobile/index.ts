@@ -1,5 +1,8 @@
 export type {
   AccountProps,
+  FormProps,
+  OptionMarkProps,
+  SceneProps,
   OnboardingCopy,
   OnboardingFlowProps,
   PaywallProps,

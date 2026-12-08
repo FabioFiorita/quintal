@@ -1,15 +1,22 @@
-import type { ComponentType, ReactNode } from "react";
+import { useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { View } from "react-native";
 import Animated, {
   Easing,
+  FadeInDown,
+  FadeInLeft,
+  FadeInUp,
+  FadeOut,
   useAnimatedProps,
   useReducedMotion as useSystemReducedMotion,
   useSharedValue,
   withDelay,
   withTiming,
+  ZoomIn,
+  ZoomOut,
 } from "react-native-reanimated";
 import Svg, { G, Line, type GProps } from "react-native-svg";
 import { useOnOpening } from "../ui/hooks/use-on-opening.ts";
+import { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
 
 const AnimatedLine = Animated.createAnimatedComponent(Line);
 type NativeGroupProps = GProps & { matrix?: number[] };
@@ -115,4 +122,73 @@ export function Hug({ left, right, width, height, viewBox, delay = 0 }: HugProps
       </Svg>
     </View>
   );
+}
+
+export type EnterFrom = "below" | "above" | "start" | "small";
+
+const entrances = {
+  below: FadeInDown,
+  above: FadeInUp,
+  start: FadeInLeft,
+  small: ZoomIn,
+} as const;
+
+export interface EnterProps {
+  children: ReactNode;
+  delay?: number;
+  from?: EnterFrom;
+  duration?: number;
+  spring?: boolean;
+}
+
+export function Enter({
+  children,
+  delay = 0,
+  from = "below",
+  duration = 420,
+  spring = false,
+}: EnterProps) {
+  const reduced = useReducedMotion();
+  const builder = entrances[from].delay(delay);
+  return (
+    <Animated.View
+      entering={reduced ? undefined : spring ? builder.springify() : builder.duration(duration)}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+export function Rise({ children, order = 0 }: { children: ReactNode; order?: number }) {
+  return (
+    <Enter delay={order * 80} from="below">
+      {children}
+    </Enter>
+  );
+}
+
+export function Exit({ children, pop = false }: { children: ReactNode; pop?: boolean }) {
+  const reduced = useReducedMotion();
+  const leaving = pop ? ZoomOut.duration(260) : FadeOut.duration(260);
+  return <Animated.View exiting={reduced ? undefined : leaving}>{children}</Animated.View>;
+}
+
+const subscribeNever = () => () => {};
+
+export function useBeats(count: number, every: number) {
+  const reduced = useReducedMotion();
+  const [from] = useState(() => Date.now());
+  const beat = useSyncExternalStore(subscribeNever, () =>
+    Math.min(count, Math.floor((Date.now() - from) / every)),
+  );
+  useRenderAgainAt(reduced || beat >= count ? null : from + (beat + 1) * every);
+  return reduced ? count : beat;
+}
+
+export function useLoop(every: number) {
+  const reduced = useReducedMotion();
+  const [from] = useState(() => Date.now());
+  const round = useSyncExternalStore(subscribeNever, () => Math.floor((Date.now() - from) / every));
+  useRenderAgainAt(reduced ? null : from + (round + 1) * every);
+  return reduced ? 0 : round;
 }

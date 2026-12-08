@@ -8,9 +8,16 @@ declare module "uniwind" {
 
 export {
   DrawnStroke,
+  Enter,
+  Exit,
   Hug,
+  Rise,
+  useBeats,
+  useLoop,
   useReducedMotion,
   type DrawnStrokeProps,
+  type EnterFrom,
+  type EnterProps,
   type HugProps,
 } from "./motion.tsx";
 export { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";

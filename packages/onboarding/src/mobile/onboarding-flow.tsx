@@ -5,6 +5,7 @@ import {
   IconButton,
   MainAction,
   MultiChoice,
+  Rise,
   Text,
   TextLink,
   useRenderAgainAt,
@@ -21,6 +22,7 @@ import {
   next,
   opened,
   pick,
+  place,
   progressSchedule,
   resume,
   saved,
@@ -32,6 +34,7 @@ import {
 } from "../contracts/journey.ts";
 import { useSignOuts } from "../client/saved-journey.ts";
 import { looseProps, optionsFor, wordsFor, type OnboardingFlowProps } from "../contracts/screen.ts";
+import { OptionCards } from "./option-cards.tsx";
 
 const subscribeNever = () => () => {};
 
@@ -85,12 +88,18 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
   return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
 }
 
+function Part({ moves, order, children }: { moves: boolean; order: number; children: ReactNode }) {
+  return moves ? <Rise order={order}>{children}</Rise> : children;
+}
+
 function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
   const { flow, copy, slots, onEvent, onComplete, onSave, accountReady, onSignIn } =
     looseProps(props);
+  const leftOut = slots.leftOut ?? [];
+  const formDone = slots.formDone ?? (() => true);
   const [start] = useState(() => ({
     resumed: props.saved != null,
-    journey: resume(flow, props.saved, { accountReady, now: Date.now() }),
+    journey: resume(flow, props.saved, { accountReady, now: Date.now(), leftOut, formDone }),
   }));
   const [journey, setJourney] = useState<Journey>(start.journey);
   useReportOnce(flow.id, () => {
@@ -127,12 +136,15 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   }
 
   const words = wordsFor(copy, step.id, journey.answers);
-  const steps = flow.steps.length - 1;
+  const bar = place(flow, journey.position, leftOut);
   const welcome = step.kind === "promise";
+  const { Scene } = slots;
+  const moves = Scene !== undefined;
+  const moveOn = (ready: boolean) => apply(next(flow, journey, Date.now(), { leftOut, ready }));
   const continueButton = (
     <MainAction
       label={welcome ? copy.start : (words.action ?? copy.continue)}
-      onPress={() => apply(next(flow, journey, Date.now()))}
+      onPress={() => moveOn(step.kind === "form" ? formDone(step.id) : true)}
     />
   );
 
@@ -164,10 +176,35 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
           <Account answers={journey.answers} choose={(method) => keep(choose(journey, method))} />
         );
       }
+      case "form": {
+        const { Form } = slots;
+        return Form ? (
+          <Form step={step.id} answers={journey.answers} checked={journey.checked} />
+        ) : null;
+      }
       case "question": {
         const options = optionsFor(words, step);
         const picked = journey.answers[step.id] ?? [];
         const choosePicked = (values: readonly string[]) => keep(pick(journey, step.id, values));
+        const { OptionMark } = slots;
+        if (OptionMark || options.some((option) => "reply" in option)) {
+          return (
+            <OptionCards
+              label={words.title}
+              options={options}
+              picked={picked}
+              many={step.choice === "many"}
+              mark={
+                OptionMark
+                  ? (option, chosen) => (
+                      <OptionMark step={step.id} option={option} picked={chosen} />
+                    )
+                  : undefined
+              }
+              onChange={choosePicked}
+            />
+          );
+        }
         return step.choice === "one" ? (
           <Choice
             label={words.title}
@@ -212,32 +249,52 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
         welcome ? undefined : (
           <View className="-ml-2 h-11 flex-row items-center gap-3">
             <View className="size-11 items-center justify-center">
-              {canGoBack(flow, journey) ? (
+              {canGoBack(flow, journey, leftOut) ? (
                 <IconButton
                   icon="back"
                   label={copy.back}
-                  onPress={() => apply(back(flow, journey, Date.now()))}
+                  onPress={() => apply(back(flow, journey, Date.now(), leftOut))}
                 />
               ) : null}
             </View>
             <StepBar
-              position={journey.position}
-              count={steps}
-              label={copy.position(journey.position + 1, steps)}
+              position={bar.position}
+              count={bar.count}
+              label={copy.position(bar.position + 1, bar.count)}
             />
           </View>
         )
       }
     >
-      <View className="gap-2">
-        <Text variant="title">{words.title}</Text>
-        {words.lead ? <Text variant="quiet">{words.lead}</Text> : null}
+      <View key={journey.position} className="gap-5">
+        {Scene ? (
+          <Part moves={moves} order={0}>
+            <Scene step={step.id} answers={journey.answers} />
+          </Part>
+        ) : null}
+        <Part moves={moves} order={1}>
+          <View className="gap-2">
+            <Text variant="title">{words.title}</Text>
+            {words.lead ? <Text variant="quiet">{words.lead}</Text> : null}
+          </View>
+        </Part>
+        <Part moves={moves} order={2}>
+          {body()}
+        </Part>
       </View>
-      {body()}
       {journey.problem && step.kind === "question" ? (
         <Text variant="error">{copy.problem(journey.problem, answerLimits(step))}</Text>
       ) : null}
       {action()}
+      {step.kind === "form" && step.optional && words.skip ? (
+        <TextLink
+          label={words.skip}
+          onPress={() => {
+            slots.clearForm?.(step.id);
+            moveOn(true);
+          }}
+        />
+      ) : null}
       {welcome ? (
         <View className="flex-row flex-wrap items-center justify-center gap-x-1">
           <Text variant="quiet">{copy.signIn.prompt}</Text>
