@@ -6,6 +6,7 @@ import { createContext, use, useState, type ReactNode } from "react";
 import { entryDecision, firstAnswerPending, useLanguage } from "../../ui/index.ts";
 import { firstRunFlow } from "../onboarding/flow.ts";
 import { useSavedOnboarding } from "../onboarding/device.ts";
+import { useMakeFirstMedicine } from "../onboarding/first-medicine.ts";
 import { useCapshugImport } from "../import/offer.ts";
 import { entry } from "./entry.ts";
 
@@ -59,14 +60,15 @@ export function EntryGate({
         reachedAccount: reachedAccount(firstRunFlow, saved ?? null),
         importing: oldMedicines.offer.opens !== null,
       });
-  const opensAddMedicine =
-    boughtBy !== undefined && boughtBy === account && subscription.data?.active === true;
+  const subscribed = subscription.data?.active === true;
+  const firstMedicine = useMakeFirstMedicine(ready ? account : undefined, subscribed);
+  const opensAddMedicine = boughtBy !== undefined && boughtBy === account && subscribed;
   return (
     <KeepEntry decided={decided} hold={(last) => onImport && !last.imports} label={t("app.title")}>
       {(opens) => (
         <FirstPlanBought
           value={() => {
-            if (opens.newcomer) setBoughtBy(account);
+            if (opens.newcomer && firstMedicine == null) setBoughtBy(account);
           }}
         >
           {children({

@@ -13,7 +13,6 @@ import {
   type MedicineColor,
   type MedicineForm,
   type RepeatUnit,
-  type Schedule,
   type ScheduleErrorCode,
   type ScheduleInput,
   type ScheduleKind,
@@ -127,7 +126,7 @@ export function newMedicineDraft(
   };
 }
 
-function scheduleDraftOf(schedule: Schedule, locale: string): ScheduleDraft {
+function scheduleDraftOf(schedule: ScheduleInput, locale: string): ScheduleDraft {
   const base = newSchedule(schedule.id, `${schedule.id}-0`, schedule.startsOn);
   const doses = (times: readonly { time: string; amount: number }[]) =>
     times.map(({ time, amount }, row) => ({
@@ -144,7 +143,7 @@ function scheduleDraftOf(schedule: Schedule, locale: string): ScheduleDraft {
         every: String(schedule.every),
         unit: schedule.unit,
         weekdays: schedule.weekdays ?? [],
-        breaks: schedule.cycle !== null,
+        breaks: schedule.cycle != null,
         daysOn: String(schedule.cycle?.onDays ?? base.daysOn),
         daysOff: String(schedule.cycle?.offDays ?? base.daysOff),
       };
@@ -169,13 +168,76 @@ export function medicineDraftOf(medicine: Medicine, locale: string): MedicineDra
   };
 }
 
-export function courseEndDraftOf(medicine: Medicine, locale: string): CourseEndDraft {
+export function courseEndDraftOf(
+  end: { readonly courseEndsAt?: string | null; readonly courseEndsAtStock?: number | null },
+  locale: string,
+): CourseEndDraft {
   return {
-    lastDay:
-      medicine.courseEndsAt === null ? null : localDate(Date.parse(medicine.courseEndsAt) - 1),
-    stopAt:
-      medicine.courseEndsAtStock === null ? "" : amountField(medicine.courseEndsAtStock, locale),
+    lastDay: end.courseEndsAt == null ? null : localDate(Date.parse(end.courseEndsAt) - 1),
+    stopAt: end.courseEndsAtStock == null ? "" : amountField(end.courseEndsAtStock, locale),
   };
+}
+
+export function newMedicineDraftOf(input: CreateMedicine, locale: string): NewMedicineDraft {
+  return {
+    name: input.name,
+    form: input.form,
+    unit: input.unit ?? unitForForm(input.form),
+    strength: input.strength ?? "",
+    color: input.color ?? newMedicineDefaults.color,
+    alert: input.alert ?? newMedicineDefaults.alert,
+    notes: input.notes ?? "",
+    schedules: input.schedules.map((schedule) => scheduleDraftOf(schedule, locale)),
+    stock: input.stock == null ? "" : amountField(input.stock, locale),
+    courseEnd: courseEndDraftOf(input, locale),
+  };
+}
+
+export const repetitions = [
+  "every_day",
+  "some_weekdays",
+  "every_few_hours",
+  "when_needed",
+] as const;
+
+export type Repetition = (typeof repetitions)[number];
+
+export function repetitionOf(schedule: ScheduleDraft): Repetition | null {
+  const once = schedule.every.trim() === "1";
+  switch (schedule.kind) {
+    case "as_needed":
+      return "when_needed";
+    case "interval":
+      return "every_few_hours";
+    case "after_last":
+      return null;
+    case "times":
+      if (once && schedule.unit === "day" && !schedule.breaks) return "every_day";
+      return once && schedule.unit === "week" ? "some_weekdays" : null;
+  }
+}
+
+export function withRepetition(
+  schedule: ScheduleDraft,
+  repetition: Repetition,
+  weekday: number,
+): ScheduleDraft {
+  const repeats = { kind: "times", every: "1", breaks: false } as const;
+  switch (repetition) {
+    case "every_day":
+      return { ...schedule, ...repeats, unit: "day" };
+    case "some_weekdays":
+      return {
+        ...schedule,
+        ...repeats,
+        unit: "week",
+        weekdays: schedule.weekdays.length > 0 ? schedule.weekdays : [weekday],
+      };
+    case "every_few_hours":
+      return { ...schedule, kind: "interval" };
+    case "when_needed":
+      return { ...schedule, kind: "as_needed" };
+  }
 }
 
 class Checker {

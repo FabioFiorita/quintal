@@ -46,6 +46,42 @@ describe("an onboarding flow", () => {
     expect(defineOnboarding(flow as never)).toBe(flow);
   });
 
+  test("lets the product ask for its own fields as form steps, with the demo after them so people try what they just entered", () => {
+    const flow = {
+      id: "first_medicine",
+      steps: [
+        promise,
+        { kind: "question", id: "for_whom", choice: "one", options: ["me", "someone"] },
+        { kind: "form", id: "medicine" },
+        { kind: "form", id: "stock" },
+        { kind: "demo", id: "take" },
+        goal,
+        { kind: "reveal", id: "review" },
+        account,
+        paywall,
+      ],
+    };
+    expect(problems(flow)).toEqual([]);
+  });
+
+  test("keeps form steps after the promise and before the progress step", () => {
+    expect(
+      problems({
+        id: "late_form",
+        steps: [
+          promise,
+          goal,
+          { kind: "reveal", id: "plan" },
+          { kind: "form", id: "late" },
+          account,
+          paywall,
+        ],
+      }),
+    ).toEqual([
+      "Step late (form) comes after plan (reveal). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → paywall.",
+    ]);
+  });
+
   test("accepts a short flow sized to a low-pain product", () => {
     expect(problems({ id: "short", steps: [promise, goal, account, paywall] })).toEqual([]);
   });
@@ -63,7 +99,7 @@ describe("an onboarding flow", () => {
         steps: [goal, promise, account, paywall],
       }),
     ).toEqual([
-      "Step promise (promise) comes after goal (question). Keep the order promise → demo → questions and tips → progress → reveal → account → paywall.",
+      "Step promise (promise) comes after goal (question). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → paywall.",
       "Start with the promise step: it carries the Sign in link that people with an account or an invitation use to skip the questions. Put a promise step first.",
     ]);
   });
@@ -85,7 +121,7 @@ describe("an onboarding flow", () => {
       "Add an account step right before the paywall, so people buy signed in to the account the server checks.",
     ]);
     expect(problems({ id: "early_account", steps: [promise, account, goal, paywall] })).toEqual([
-      "Step goal (question) comes after save (account). Keep the order promise → demo → questions and tips → progress → reveal → account → paywall.",
+      "Step goal (question) comes after save (account). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → paywall.",
     ]);
     expect(
       problems({
@@ -93,7 +129,7 @@ describe("an onboarding flow", () => {
         steps: [promise, goal, account, { kind: "reveal", id: "plan" }, paywall],
       }),
     ).toEqual([
-      "Step plan (reveal) comes after save (account). Keep the order promise → demo → questions and tips → progress → reveal → account → paywall.",
+      "Step plan (reveal) comes after save (account). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → paywall.",
     ]);
     expect(
       problems({
@@ -133,7 +169,7 @@ describe("an onboarding flow", () => {
         steps: [promise, goal, { kind: "reveal", id: "plan" }, tip, account, paywall],
       }),
     ).toEqual([
-      "Step goal_tip (tip) comes after plan (reveal). Keep the order promise → demo → questions and tips → progress → reveal → account → paywall.",
+      "Step goal_tip (tip) comes after plan (reveal). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → paywall.",
       "Tip goal_tip gives something back for an answer, so put it right after a question.",
     ]);
   });

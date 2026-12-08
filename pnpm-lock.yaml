@@ -565,6 +565,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/onboarding':
+        specifier: workspace:*
+        version: link:../../../packages/onboarding
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions
@@ -2061,6 +2064,9 @@ importers:
 
   packages/onboarding:
     dependencies:
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../auth
       '@quintal/ui':
         specifier: workspace:*
         version: link:../ui
