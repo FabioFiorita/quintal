@@ -11,7 +11,7 @@ import {
 } from "../../../tooling/checks/ios-permission-reasons.ts";
 import { themeFont } from "../../../tooling/lint/mobile-tokens.ts";
 import config, { dictationPermissions, revenueCatPaywallFonts } from "./app.config.ts";
-import { appStoreUrl } from "./src/store-listing.ts";
+import { appStoreUrl } from "@tastik/i18n/site";
 import { fontFamily } from "./src/ui/font.ts";
 
 function pluginOptions(name: string) {
