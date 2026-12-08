@@ -1,7 +1,8 @@
-import { appStoreUrl, sitePath } from "@capshug/i18n/site";
-import { translator, type Locale, pricing } from "@capshug/i18n";
+import { sitePath } from "@capshug/i18n/site";
+import { translator, type Locale } from "@capshug/i18n";
 import { otherLocale } from "../../site.ts";
-import { highlights } from "../home/highlights.ts";
+import { landing } from "../home/landing.ts";
+import { scheduleChoices } from "../try-a-schedule/schedule.ts";
 
 export function markdownPath(locale: Locale): string {
   return locale === "en" ? "/index.md" : `/${locale}.md`;
@@ -9,8 +10,9 @@ export function markdownPath(locale: Locale): string {
 
 export function homeMarkdown(locale: Locale, site: URL): string {
   const t = translator(locale);
-  const price = pricing(locale);
   const other = otherLocale(locale);
+  const page = landing(locale);
+  const { plans } = page;
   return [
     `# ${t("meta.title")}`,
     "",
@@ -20,20 +22,46 @@ export function homeMarkdown(locale: Locale, site: URL): string {
     "",
     t("hero.lead"),
     "",
-    `[${t("hero.download")}](${appStoreUrl})`,
+    `[${page.download.label}](${page.download.href})`,
     "",
-    `## ${t("features.title")}`,
+    page.note,
     "",
-    ...highlights.flatMap((highlight) => [`### ${t(highlight.title)}`, "", t(highlight.text), ""]),
-    `## ${t("price.title")}`,
+    `## ${t("schedule.kind")}`,
     "",
-    `- ${t("paywall.yearlyTrial", { price: price.yearly })}`,
-    `- ${t("paywall.monthly", { price: price.monthly })}`,
+    ...scheduleChoices.map((choice) => `- ${t(`try.${choice}`)}: ${t(`try.${choice}.note`)}`),
     "",
-    t("price.cancel"),
+    `## ${t("remind.title")}`,
     "",
-    t("price.where"),
+    t("remind.lead"),
     "",
+    `## ${t("catalog.title")}`,
+    "",
+    t("catalog.lead"),
+    "",
+    `## ${t("packs.title")}`,
+    "",
+    t("packs.lead"),
+    "",
+    `## ${plans.title}`,
+    "",
+    `- ${plans.yearly.name}: ${plans.yearly.price}. ${plans.yearly.perMonth}. ${plans.yearly.badge}.`,
+    `- ${plans.monthly.name}: ${plans.monthly.price}. ${plans.monthly.note}.`,
+    "",
+    plans.includes.title,
+    "",
+    ...plans.includes.features.map((feature) => `- ${feature}`),
+    "",
+    `### ${plans.trial.title}`,
+    "",
+    ...plans.trial.steps.map((step) => `- ${step.when}: ${step.what}`),
+    "",
+    plans.cancel,
+    "",
+    plans.where,
+    "",
+    `## ${t("faq.title")}`,
+    "",
+    ...page.questions.flatMap((entry) => [`### ${entry.question}`, "", entry.answer, ""]),
     `## ${t("md.links")}`,
     "",
     `- [${t("nav.language")}](${new URL(markdownPath(other), site).href})`,

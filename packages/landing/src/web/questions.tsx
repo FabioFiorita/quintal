@@ -43,7 +43,7 @@ export function Questions({ title, questions }: { title: string; questions: read
             name="questions"
           >
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-semibold [&::-webkit-details-marker]:hidden">
-              {entry.question}
+              <span className="text-balance">{entry.question}</span>
               <ChevronDownIcon
                 className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
                 aria-hidden="true"

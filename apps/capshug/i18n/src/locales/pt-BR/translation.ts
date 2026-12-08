@@ -908,32 +908,79 @@ export default {
   "hero.lead":
     "O Capshug lembra você na hora de cada dose, registra o que você tomou e avisa quando é hora de repor. No iPhone e no iPad.",
   "hero.download": "Baixar na App Store",
-  "preview.losartan": "Losartana 50 mg",
-  "preview.metformin": "Metformina 850 mg",
-  "preview.vitamin": "Vitamina D 2.000 UI",
-  "preview.left": "Restam {{left}}",
-  "features.title": "Como o Capshug ajuda",
-  "features.reminders.title": "Lembretes que não param",
-  "features.reminders.1":
-    "Cada dose avisa você em todos os aparelhos em que você entrou, e de novo 30 minutos depois se você ainda não tomou. Marque como tomada ou adie direto na notificação.",
-  "features.schedules.title": "Qualquer horário",
-  "features.schedules.1":
-    "Em horários fixos, a cada tantas horas, depois da última dose ou quando precisar. Repita em dias da semana escolhidos, a cada alguns dias ou com pausas.",
-  "features.stock.title": "Estoque e reposição",
-  "features.stock.1":
-    "Cada remédio é uma cartela que esvazia conforme você toma as doses. O Capshug avisa quando é hora de repor.",
-  "features.add.title": "Adicione por foto ou voz",
-  "features.add.1":
-    "Fotografe a caixa ou a receita, ou diga o remédio e o horário do seu jeito. Confira os dados e salve. Você sempre pode preencher à mão.",
-  "features.history.title": "Histórico e relatórios",
-  "features.history.1":
-    "Veja cada dose tomada, atrasada, esquecida ou pulada, e compartilhe um relatório em PDF com seu médico.",
-  "features.anvisa.title": "Anvisa no Brasil",
-  "features.anvisa.1":
-    "No Brasil, o Capshug sugere nomes de remédios do catálogo da Anvisa enquanto você digita e abre a bula de cada remédio.",
+  "landing.note": "7 dias grátis no plano anual · Cancele quando quiser",
+  "try.daily": "Todo dia",
+  "try.weekdays": "Dias da semana",
+  "try.hours": "A cada tantas horas",
+  "try.as_needed": "Quando precisar",
+  "try.daily.name": "Losartana 50 mg",
+  "try.daily.note":
+    "Horários fixos todo dia, com uma quantidade diferente em cada horário, se precisar.",
+  "try.weekdays.name": "Vitamina D 2.000 UI",
+  "try.weekdays.note": "Só nos dias que você escolher, como segunda, quarta e sexta.",
+  "try.hours.name": "Amoxicilina 500 mg",
+  "try.hours.note": "A cada 8 horas a partir da primeira dose, ou o intervalo que você definir.",
+  "try.as_needed.name": "Dipirona 500 mg",
+  "try.as_needed.note":
+    "Sem lembretes. Toque em Tomar quando precisar, e a cartela continua contando.",
+  "try.unsaved": "Experimente. Nada aqui é salvo.",
+  "remind.title": "Lembretes que voltam a avisar.",
+  "remind.lead":
+    "Quando há doses na hora, um só lembrete mostra todas. Se alguma continuar pendente 30 minutos depois, o Capshug pergunta mais uma vez. Marque como tomado ou adie direto na notificação.",
+  "remind.now": "agora",
+  "remind.medicine": "Metformina 850 mg",
+  "catalog.title": "Digite poucas letras. Escolha o remédio.",
+  "catalog.lead":
+    "No Brasil, o Capshug sugere nomes do catálogo da Anvisa enquanto você digita, cada um com o princípio ativo. Você também pode adicionar um remédio pela foto da caixa ou falando.",
+  "packs.title": "Cada dose estoura uma bolha.",
+  "packs.lead":
+    "Cada remédio é uma cartela, então você vê de relance o que sobrou. Quando falta menos de uma semana, ela fica âmbar com o botão Repor, e um lembrete avisa que é hora de comprar mais.",
+  "packs.syrup": "Xarope para tosse",
   "price.title": "Uma assinatura, com tudo dentro.",
   "price.cancel": "Cancele quando quiser nos ajustes da sua Conta Apple.",
   "price.where": "Preços em reais. A App Store mostra o preço do lugar onde você mora.",
+  "price.yearlyPlan": "Anual",
+  "price.monthlyPlan": "Mensal",
+  "price.freeWeek": "7 dias grátis",
+  "price.perYear": "{{price}} por ano",
+  "price.perMonth": "{{price}} por mês",
+  "price.worksOut": "Sai por {{price}} por mês",
+  "price.noFreeWeek": "Sem semana grátis",
+  "price.includes": "Os dois planos incluem tudo:",
+  "price.feature.reminders": "Lembretes na hora, com um segundo aviso",
+  "price.feature.schedules": "Qualquer esquema, de horários fixos a quando precisar",
+  "price.feature.packs": "Cartelas que avisam antes de acabar",
+  "price.feature.photo": "Adicione remédios por foto ou por voz",
+  "price.feature.history": "Seu histórico e um relatório em PDF para o médico",
+  "price.feature.devices": "Seus remédios no iPhone e no iPad",
+  "price.trial": "Como funciona sua semana grátis",
+  "price.today": "Hoje",
+  "price.today.what": "Acesso completo a tudo.",
+  "price.day5": "Dia 5",
+  "price.day5.what": "Avisamos por e-mail, antes de qualquer cobrança.",
+  "price.day7": "Dia 7",
+  "price.day7.what": "Começa o plano anual. Cancele até um dia antes e você não paga nada.",
+  "faq.title": "Perguntas",
+  "faq.afterTrial": "O que acontece depois da semana grátis?",
+  "faq.afterTrial.answer":
+    "No dia 5, mandamos um e-mail dizendo quando ela termina. No dia 7, começa o plano anual, por {{price}} por ano. Cancele até um dia antes do fim e você não paga nada.",
+  "faq.devices": "Funciona em quais aparelhos?",
+  "faq.devices.answer":
+    "No iPhone e no iPad, com iOS 27 ou mais recente. O Capshug não tem versão para Android. Uma assinatura vale nos dois, e seus remédios aparecem em cada um.",
+  "faq.pro": "Comprei o Pro no app antigo. Pago de novo?",
+  "faq.pro.answer":
+    "Não. Entre na sua conta e toque em Restaurar compras com o ID Apple que comprou o Pro. Se o Pro não voltar, escreva para o suporte e a gente resolve.",
+  "faq.pro.link": "suporte",
+  "faq.data": "E os meus dados de saúde?",
+  "faq.data.answer":
+    "Seus remédios ficam na sua conta para aparecer nos seus aparelhos. As estatísticas de uso nunca levam nomes de remédios, quantidades ou horários, e nenhum perfil seu é montado para publicidade. Você pode apagar sua conta e tudo o que há nela quando quiser. A política de privacidade explica o que o Capshug guarda.",
+  "faq.data.link": "política de privacidade",
+  "faq.cancel": "Posso cancelar?",
+  "faq.cancel.answer":
+    "Sim, quando quiser. No Capshug, abra Conta e escolha Gerenciar assinatura, ou cancele nos Ajustes do iPhone. Depois que ela termina, nada é apagado, e os lembretes continuam por 30 dias.",
+  "final.title": "Experimente o Capshug grátis por uma semana.",
+  "final.lead":
+    "Adicione seu primeiro remédio hoje. Avisamos por e-mail antes de qualquer cobrança.",
   "footer.publisher": "Feito por Fábio Fiorita",
   "footer.assistants": "Para assistentes de IA",
   "md.links": "Links",
@@ -942,7 +989,7 @@ export default {
     "O provedor de IA do Capshug é a API Gemini, do Google. O Google lê a foto ou o texto só para responder ao Capshug e não usa nada disso para treinar os modelos dele. Adicionar com IA é opcional, e você sempre pode preencher um remédio à mão.",
   "privacy.site.title": "Este site",
   "privacy.site.1":
-    "Este site conta as visitas às páginas pelo PostHog. Ele registra a página e o idioma e, num erro, a mensagem e o seu navegador e sistema. Ele não usa cookies e não guarda nada no seu aparelho, então as visitas não ficam ligadas umas às outras nem à sua conta. A Cloudflare serve o site.",
+    "Este site conta as visitas às páginas pelo PostHog. Ele registra a página e o idioma, o exemplo de horário que você experimenta e o botão que você toca para baixar o app e, num erro, a mensagem e o seu navegador e sistema. Ele não usa cookies e não guarda nada no seu aparelho, então as visitas não ficam ligadas umas às outras nem à sua conta. A Cloudflare serve o site.",
   "privacy.services.2":
     "A API Gemini, do Google, lê as fotos e descrições que você adiciona com IA.",
   "terms.description": "Os termos de uso do Capshug e deste site.",
@@ -973,7 +1020,7 @@ export default {
   "support.delete.1":
     "Em Conta, escolha Apagar conta. Sua conta e todos os remédios, doses e reposições dela são apagados. Uma assinatura da App Store continua sendo renovada até você cancelar.",
   "privacy.title": "Política de Privacidade",
-  "privacy.updated": "Atualizada em 7 de dezembro de 2026",
+  "privacy.updated": "Atualizada em 8 de dezembro de 2026",
   "privacy.intro":
     "Esta política explica o que o Capshug guarda sobre você, por quê, e o que você pode fazer a respeito. Ela segue a Lei Geral de Proteção de Dados (LGPD).",
   "privacy.who.title": "Quem é o responsável",

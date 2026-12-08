@@ -1,7 +1,13 @@
 import { sitePages } from "@capshug/i18n/site";
 import { locales } from "@capshug/i18n/locales";
 import { reportUncaughtPageErrors } from "@quintal/integrations/web/uncaught-errors";
-import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
+import { followCallsToAction } from "@quintal/landing/web";
+import {
+  callsToAction,
+  createAnalytics,
+  eventSchemas,
+  type Analytics,
+} from "./analytics/events.ts";
 import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
 
 interface Integrations {
@@ -42,6 +48,10 @@ function withIntegrations(use: (integrations: Integrations) => void) {
 
 export const analytics: Analytics = {
   pageViewed: (view) => withIntegrations((integrations) => integrations.analytics.pageViewed(view)),
+  callToActionClicked: (click) =>
+    withIntegrations((integrations) => integrations.analytics.callToActionClicked(click)),
+  heroChoiceChosen: (choice) =>
+    withIntegrations((integrations) => integrations.analytics.heroChoiceChosen(choice)),
 };
 
 export const errorReporting: ErrorReporting = {
@@ -57,4 +67,5 @@ export function watchPage() {
     errorReporting.report(error, { where: from === "error" ? "page" : "promise", page }),
   );
   if (locale) analytics.pageViewed({ page, locale });
+  followCallsToAction(callsToAction, (click) => analytics.callToActionClicked(click));
 }

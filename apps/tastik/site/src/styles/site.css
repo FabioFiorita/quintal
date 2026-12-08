@@ -2,6 +2,12 @@
 
 @source "../../../../../packages/landing/src";
 
+@theme {
+  --font-weight-title: 700;
+  --tracking-title: -0.035em;
+  --tracking-heading: -0.03em;
+}
+
 @layer base {
   li {
     @apply text-pretty;
