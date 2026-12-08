@@ -17,11 +17,7 @@ describe("the paywall on the phone", () => {
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     expect(purchases.read()).toEqual([{ user: "local-1", period: "yearly" }]);
     await expect
-      .poll(() =>
-        analytics
-          .read()
-          .filter(({ event }) => event !== "screen_viewed" && event !== "import_checked"),
-      )
+      .poll(() => analytics.read().filter(({ event }) => event !== "screen_viewed"))
       .toEqual([
         { event: "purchase_started", properties: { period: "yearly" } },
         { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
@@ -34,11 +30,7 @@ describe("the paywall on the phone", () => {
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     expect(purchases.read()).toEqual([{ user: "local-1", period: "monthly" }]);
     await expect
-      .poll(() =>
-        analytics
-          .read()
-          .filter(({ event }) => event !== "screen_viewed" && event !== "import_checked"),
-      )
+      .poll(() => analytics.read().filter(({ event }) => event !== "screen_viewed"))
       .toEqual([
         { event: "purchase_started", properties: { period: "monthly" } },
         { event: "purchase_completed", properties: { period: "monthly", free_trial: false } },

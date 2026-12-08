@@ -20,6 +20,10 @@ export const importEventSchemas = {
   }),
 };
 
+export const unpromptedImportEvents = [
+  "import_checked",
+] as const satisfies readonly ImportEventName[];
+
 export type ImportEventName = keyof typeof importEventSchemas;
 type Properties = { [Name in ImportEventName]: z.infer<(typeof importEventSchemas)[Name]> };
 export type ImportEvent = {

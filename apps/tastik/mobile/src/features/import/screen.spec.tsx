@@ -10,9 +10,7 @@ import { oldTastikPhones, skippedMoveNothingYet } from "./fixtures.ts";
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const imports = (entries: readonly { event: string }[]) =>
-  entries
-    .filter(({ event }) => event.startsWith("import_") && event !== "import_checked")
-    .map(({ event }) => event);
+  entries.filter(({ event }) => event.startsWith("import_")).map(({ event }) => event);
 
 afterEach(() => {
   forgetRouterNavigations();
@@ -177,7 +175,7 @@ describe("what the check for old data found", () => {
       </>,
       { oldApp: oldTastikPhones.none },
     );
-    const checks = () => analytics.read().filter(({ event }) => event === "import_checked");
+    const checks = () => analytics.readAll().filter(({ event }) => event === "import_checked");
     await expect.poll(checks).toEqual([
       {
         event: "import_checked",
