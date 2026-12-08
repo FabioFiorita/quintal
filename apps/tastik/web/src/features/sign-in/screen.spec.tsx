@@ -188,6 +188,26 @@ describe("signing in with Apple and Google", () => {
     return asked;
   }
 
+  test("keeps each provider's logo beside its label, centred, with the button's gap", async () => {
+    open("/lists/kitchen", { signedOut: true });
+    for (const name of ["Continue with Apple", "Continue with Google"]) {
+      await expect.element(page.getByRole("button", { name })).toBeVisible();
+      const button = page.getByRole("button", { name }).element();
+      const logo = button.querySelector("svg")?.getBoundingClientRect();
+      const texts = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+      let label = texts.nextNode();
+      while (label && label.textContent !== name) label = texts.nextNode();
+      if (!logo || !label) throw new Error(`${name} has no logo or label`);
+      const words = document.createRange();
+      words.selectNodeContents(label);
+      const text = words.getBoundingClientRect();
+      expect(text.left - logo.right).toBeCloseTo(6, 0);
+      expect(
+        Math.abs(text.top + text.height / 2 - (logo.top + logo.height / 2)),
+      ).toBeLessThanOrEqual(1);
+    }
+  });
+
   test.each([
     ["Continue with Apple", "apple"],
     ["Continue with Google", "google"],
