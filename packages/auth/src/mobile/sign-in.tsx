@@ -1,4 +1,12 @@
-import { Button, FormScreen, ProviderButton, Text, TextField, TextLink } from "@quintal/ui/mobile";
+import {
+  Button,
+  FormScreen,
+  MainAction,
+  ProviderButton,
+  Text,
+  TextField,
+  TextLink,
+} from "@quintal/ui/mobile";
 import { Stack } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
@@ -208,7 +216,7 @@ export function SignInForm({
         error={problem}
       />
       {signingUp ? <Text variant="quiet">{t("signUp.passwordHint")}</Text> : null}
-      <Button
+      <MainAction
         label={signingUp ? t("signUp.submit") : t("signIn.submit")}
         onPress={submit}
         disabled={busy}

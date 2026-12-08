@@ -1,8 +1,10 @@
 import {
+  ArrowLeft,
   ArrowUp,
   ArrowUpDown,
   Camera,
   Check,
+  ChevronLeft,
   ChevronRight,
   CircleUser,
   CornerRightDown,
@@ -22,12 +24,14 @@ import {
   Square,
   X,
 } from "lucide-react-native";
+import { Platform } from "react-native";
 import { withUniwind } from "uniwind";
 
 const icons = {
   account: withUniwind(CircleUser),
   advance: withUniwind(CornerRightDown),
   attachment: withUniwind(Paperclip),
+  back: withUniwind(Platform.OS === "android" ? ArrowLeft : ChevronLeft),
   camera: withUniwind(Camera),
   check: withUniwind(Check),
   close: withUniwind(X),

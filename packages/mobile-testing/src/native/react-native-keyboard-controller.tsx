@@ -1,4 +1,7 @@
-import { createContext, use, type ReactNode } from "react";
+import { createContext, use, type ReactNode, type Ref } from "react";
+import { ScrollView } from "./react-native.tsx";
+
+type ScrollViewProps = Parameters<typeof ScrollView>[0];
 
 const Tracking = createContext(false);
 
@@ -26,6 +29,47 @@ export function KeyboardAvoidingView({
       data-keyboard-offset={keyboardVerticalOffset}
       data-keyboard-tracked={String(tracked)}
     >
+      {children}
+    </div>
+  );
+}
+
+export function KeyboardAwareScrollView({
+  ref,
+  children,
+  bottomOffset = 0,
+  onLayout,
+  onContentSizeChange,
+}: {
+  ref?: Ref<HTMLDivElement>;
+  children?: ReactNode;
+  bottomOffset?: number;
+  onLayout?: ScrollViewProps["onLayout"];
+  onContentSizeChange?: ScrollViewProps["onContentSizeChange"];
+}) {
+  return (
+    <div data-testid="keyboard-aware-scroll" data-keyboard-bottom-offset={bottomOffset}>
+      <ScrollView
+        ref={ref}
+        contentInsetAdjustmentBehavior="automatic"
+        onLayout={onLayout}
+        onContentSizeChange={onContentSizeChange}
+      >
+        {children}
+      </ScrollView>
+    </div>
+  );
+}
+
+export function KeyboardStickyView({
+  children,
+  offset = {},
+}: {
+  children?: ReactNode;
+  offset?: { closed?: number; opened?: number };
+}) {
+  return (
+    <div data-testid="keyboard-sticky" data-keyboard-opened-offset={offset.opened ?? 0}>
       {children}
     </div>
   );

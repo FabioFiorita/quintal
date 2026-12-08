@@ -2,12 +2,13 @@ import { useSession, useSignIn, useSignOut } from "@capshug/client";
 import { localPassword } from "@quintal/auth/client/local";
 import { Pressable, Text } from "react-native";
 import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
-import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import AccountRoute from "../../app/account/index.tsx";
 import OnboardingRoute from "../../app/onboarding.tsx";
 import { EntryGate } from "../paywall/entry-gate.tsx";
+import { onboardingRoute } from "./route.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const flow = "capshug_first_run";
@@ -89,6 +90,7 @@ afterEach(() => {
 
 describe("Capshug's onboarding on the phone", () => {
   const { show } = useTestScreen();
+  beforeEach(() => setRouterHistory({ routeHeaderShown: onboardingRoute.headerShown }));
   const signedOut = {
     subscribed: false,
     before: (client: { signOut(): Promise<unknown> }) => client.signOut(),
@@ -327,6 +329,7 @@ describe("Capshug's onboarding on the phone", () => {
       .element(heading())
       .toHaveTextContent("Never wonder if you already took your medicine");
     await expect.element(button("Get started")).toBeVisible();
+    await expect.element(button("Account")).not.toBeInTheDocument();
   });
 
   test("speaks Portuguese, on a 24-hour phone", async () => {

@@ -149,6 +149,7 @@ export function ScrollView({
   onContentSizeChange?: (width: number, height: number) => void;
   onScroll?: (event: { nativeEvent: NativeScroll }) => void;
   scrollEventThrottle?: number;
+  contentInsetAdjustmentBehavior?: "automatic" | "never";
 }) {
   const scroller = (node: HTMLDivElement | null) => {
     if (node !== null) Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
