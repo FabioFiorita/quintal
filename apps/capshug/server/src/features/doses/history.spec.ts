@@ -317,6 +317,22 @@ test("HIS-2: a dose skipped before its time changed comes back at its own time w
   ).toEqual([[skipped!.id, "2026-12-04T18:30", "late"]]);
 });
 
+test("HIS-2: a dose taken before its time changed comes back at its own time with its stock when deleted", async () => {
+  const token = await signUp();
+  const schedule = daily(["18:30"]);
+  const made = await create(token, { schedules: [schedule] });
+  clock.now = "2026-12-04T21:40:00.000Z";
+  const [taken] = await take(token, await openDoses(token));
+  clock.now = "2026-12-04T23:54:00.000Z";
+  await moveTime(token, made, schedule, "12:30");
+  const deleted = await remove(token, taken!);
+  expect(deleted.medicines).toMatchObject([{ id: made.id, stock: 30 }]);
+  expect(await server.doseMovements(made.id)).toEqual([]);
+  expect(
+    (await openDoses(token)).map(({ id, localDue, status }) => [id, localDue, status]),
+  ).toEqual([[taken!.id, "2026-12-04T18:30", "late"]]);
+});
+
 test("HIS-2: a taken dose due today comes back with its stock when deleted, after its time changed", async () => {
   const token = await signUp();
   const { made, dose } = await eveningMovedToNoon(token);

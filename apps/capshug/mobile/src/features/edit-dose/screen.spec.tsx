@@ -71,7 +71,7 @@ async function takenAtEight(client: LocalCapshugClient) {
   return morning!;
 }
 
-async function eveningSkippedAfterMovingToNoon(client: LocalCapshugClient) {
+async function skippedAfterMovingEveningToNoon(client: LocalCapshugClient) {
   const made = await addLosartana(client);
   vi.setSystemTime(at(4, 21));
   await client.updateMedicine(made.id, {
@@ -90,11 +90,11 @@ async function eveningSkippedAfterMovingToNoon(client: LocalCapshugClient) {
       },
     ],
   });
-  const evening = (await client.history(day)).doses.find(({ localDue }) =>
-    localDue.endsWith("20:00"),
+  const moved = (await client.history(day)).doses.find(({ localDue }) =>
+    localDue.endsWith("12:30"),
   );
   const skipped = await client.skipDoses({
-    doses: [{ id: evening!.id, version: evening!.version }],
+    doses: [{ id: moved!.id, version: moved!.version }],
   });
   return skipped.doses[0]!;
 }
@@ -236,7 +236,7 @@ describe("Capshug's Edit dose screen", () => {
   });
 
   test("in Portuguese, deleting today's skipped dose after its time changed puts it back to take, as asked", async () => {
-    const { client } = await showDose(eveningSkippedAfterMovingToNoon, "pt-BR");
+    const { client } = await showDose(skippedAfterMovingEveningToNoon, "pt-BR");
     await button("Apagar").click();
     const asked = page.getByRole("alertdialog", { name: "Apagar esta dose de Losartana?" });
     await expect
@@ -248,7 +248,7 @@ describe("Capshug's Edit dose screen", () => {
       (await client.history(day)).doses.map(({ localDue, status }) => [localDue, status]),
     ).toEqual([
       [`${day}T08:00`, "missed"],
-      [`${day}T20:00`, "late"],
+      [`${day}T12:30`, "late"],
     ]);
   });
 
