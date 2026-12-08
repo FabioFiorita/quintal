@@ -18,17 +18,25 @@ afterEach(async () => {
 });
 
 test("a build refuses to start without the memory it needs, and starts when it is there", () => {
-  const short = roomProblem("the site build", 3072, { load: 0.3, availableMiB: 2048 });
+  const short = roomProblem(
+    "the site build",
+    { memoryMiB: 3072 },
+    { load: 0.3, availableMiB: 2048 },
+  );
   expect(short).toContain(
     "Stopped before the site build: 2.0 GB of memory is free and it needs 3.0 GB.",
   );
-  expect(roomProblem("the site build", 3072, { load: 0.3, availableMiB: 22_000 })).toBeUndefined();
+  expect(
+    roomProblem("the site build", { memoryMiB: 3072 }, { load: 0.3, availableMiB: 22_000 }),
+  ).toBeUndefined();
 });
 
-test("a build refuses to start on a busy machine", () => {
-  expect(roomProblem("the Android build", 6144, { load: 41.56, availableMiB: 22_000 })).toContain(
-    "the one-minute load is 41.56 and the build limit is 10",
+test("a long build refuses to start on a busy machine, and a short one only needs memory", () => {
+  const busy = { load: 41.56, availableMiB: 22_000 };
+  expect(roomProblem("the Android build", { memoryMiB: 6144, maxLoad: 10 }, busy)).toContain(
+    "the one-minute load is 41.56 and the limit for this build is 10",
   );
+  expect(roomProblem("the site build", { memoryMiB: 3072 }, busy)).toBeUndefined();
 });
 
 test("builds take turns in the machine's build slot", async () => {

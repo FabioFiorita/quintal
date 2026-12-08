@@ -115,7 +115,9 @@ export class VerifyDesktop extends VerifyCli {
     const serverPort = this.#build === "server" ? await freePort() : undefined;
     const server =
       serverPort === undefined ? undefined : (`http://127.0.0.1:${serverPort}` as const);
-    await heavyStep("the desktop build", desktopBuildMemoryMiB, () => this.#app.build(app, server));
+    await heavyStep("the desktop build", { memoryMiB: desktopBuildMemoryMiB }, () =>
+      this.#app.build(app, server),
+    );
     const { mode } = await this.#app.sandboxMode(app);
     await writeFile(
       join(run.directory, "desktop.json"),

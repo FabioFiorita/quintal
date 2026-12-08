@@ -12,6 +12,7 @@ export function metroEnvironment(environment: NodeJS.ProcessEnv): NodeJS.Process
 export const androidLimits = {
   /** Expo prebuild, Gradle with its workers and the native compilers need about this much free. */
   buildMemoryMiB: 6144,
+  buildLoad: 10,
   niceness: 19,
   gradleWorkers: 4,
 };
@@ -76,37 +77,41 @@ export async function buildAndroid(mobileDirectory: string) {
     if (found) return apk;
   }
 
-  await heavyStep("the Android build", androidLimits.buildMemoryMiB, async () => {
-    await rm(fingerprint, { force: true });
-    run(
-      "nice",
-      [
-        "-n",
-        String(androidLimits.niceness),
-        "pnpm",
-        "exec",
-        "expo",
-        "prebuild",
-        "--platform",
-        "android",
-        "--no-install",
-      ],
-      mobileDirectory,
-    );
-    run(
-      "nice",
-      [
-        "-n",
-        String(androidLimits.niceness),
-        "./gradlew",
-        "--no-daemon",
-        `--max-workers=${androidLimits.gradleWorkers}`,
-        ":app:assembleDebug",
-        `-PreactNativeArchitectures=${abi}`,
-      ],
-      androidDirectory,
-    );
-  });
+  await heavyStep(
+    "the Android build",
+    { memoryMiB: androidLimits.buildMemoryMiB, maxLoad: androidLimits.buildLoad },
+    async () => {
+      await rm(fingerprint, { force: true });
+      run(
+        "nice",
+        [
+          "-n",
+          String(androidLimits.niceness),
+          "pnpm",
+          "exec",
+          "expo",
+          "prebuild",
+          "--platform",
+          "android",
+          "--no-install",
+        ],
+        mobileDirectory,
+      );
+      run(
+        "nice",
+        [
+          "-n",
+          String(androidLimits.niceness),
+          "./gradlew",
+          "--no-daemon",
+          `--max-workers=${androidLimits.gradleWorkers}`,
+          ":app:assembleDebug",
+          `-PreactNativeArchitectures=${abi}`,
+        ],
+        androidDirectory,
+      );
+    },
+  );
   await access(apk);
   await mkdir(join(mobileDirectory, ".verify"), { recursive: true });
   await writeFile(fingerprint, digest);

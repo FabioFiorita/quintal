@@ -12,7 +12,6 @@ import { promisify } from "node:util";
  * and the ones known to run away get a hard memory cap.
  */
 export const machineLimits = {
-  load: 10,
   slotWaitMs: 15 * 60_000,
   slotCheckMs: 2_000,
   slotReportMs: 30_000,
@@ -41,13 +40,20 @@ export async function readRoom(): Promise<Room | undefined> {
 
 const gib = (mib: number) => `${(mib / 1024).toFixed(1)} GB`;
 
+/** What one build needs free: memory always, and for long builds a one-minute load at or under `maxLoad`. */
+export interface Need {
+  memoryMiB: number;
+  maxLoad?: number;
+}
+
 /** Says why `operation` must not start on a machine in this state, or nothing when it may. */
-export function roomProblem(operation: string, needMiB: number, room: Room) {
+export function roomProblem(operation: string, need: Need, room: Room) {
+  const needMiB = need.memoryMiB;
   if (room.availableMiB < needMiB) {
     return `Stopped before ${operation}: ${gib(room.availableMiB)} of memory is free and it needs ${gib(needMiB)}. A build started without room pushes the machine into swap, and on 8 Dec that took every agent session down. Stop runs you no longer need (status, stop --run) or close the emulator, then rerun.`;
   }
-  if (room.load > machineLimits.load) {
-    return `Stopped before ${operation}: the one-minute load is ${room.load} and the build limit is ${machineLimits.load}. Wait for the other work to finish, then rerun.`;
+  if (need.maxLoad !== undefined && room.load > need.maxLoad) {
+    return `Stopped before ${operation}: the one-minute load is ${room.load} and the limit for this build is ${need.maxLoad}. Wait for the other work to finish, then rerun.`;
   }
   return undefined;
 }
@@ -130,12 +136,12 @@ export async function withBuildSlot<T>(
 
 const buildSlot = join(process.env.XDG_RUNTIME_DIR ?? tmpdir(), "quintal-verify-build-slot");
 
-/** Runs a heavy verify build: it waits for the machine's build slot, then starts only with `needMiB` free. */
-export function heavyStep<T>(operation: string, needMiB: number, work: () => Promise<T>) {
+/** Runs a heavy verify build: it waits for the machine's build slot, then starts only when the machine has what it needs. */
+export function heavyStep<T>(operation: string, need: Need, work: () => Promise<T>) {
   return withBuildSlot(buildSlot, operation, async () => {
     const room = await readRoom();
     if (room) {
-      const problem = roomProblem(operation, needMiB, room);
+      const problem = roomProblem(operation, need, room);
       if (problem) throw new Error(problem);
       console.error(
         `Starting ${operation} with ${gib(room.availableMiB)} free and a one-minute load of ${room.load}.`,
@@ -166,6 +172,11 @@ export async function runCapped(
   options: { cwd: string; env?: NodeJS.ProcessEnv; capMiB: number },
 ) {
   const { cwd, env, capMiB } = options;
+  console.error(
+    memoryScopes()
+      ? `Capping ${operation} at ${gib(capMiB)} of memory.`
+      : `Running ${operation} without a memory cap: this machine has no user systemd to cap it with.`,
+  );
   const [command, commandArgs] = memoryScopes()
     ? [
         "systemd-run",
