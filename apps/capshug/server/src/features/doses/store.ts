@@ -2,6 +2,7 @@ import { and, asc, desc, eq, gte, inArray, lt, lte, ne, or, sql } from "drizzle-
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
 import { medicines, people, schedules, stockMovements } from "../medicines/tables.ts";
+import { nextNotifyAfterUndo } from "../reminders/notices.pure.ts";
 import type { DoseStore } from "./domain.ts";
 import type { DoseRecord, PlannedDose } from "./plan.pure.ts";
 import { doses } from "./tables.ts";
@@ -108,6 +109,18 @@ export function doseStore(binding: D1Database): DoseStore {
         ...remove.map((id) =>
           db.delete(doses).where(and(eq(doses.id, id), eq(doses.status, "pending"))),
         ),
+        ...move.map(({ dose }) =>
+          db
+            .update(doses)
+            .set({ localDue: `moving:${dose.id}`, version: dose.version + 1 })
+            .where(
+              and(
+                eq(doses.id, dose.id),
+                eq(doses.version, dose.version),
+                eq(doses.status, "pending"),
+              ),
+            ),
+        ),
         ...move.map(({ dose, to }) =>
           db
             .update(doses)
@@ -119,17 +132,10 @@ export function doseStore(binding: D1Database): DoseStore {
               missedAfter: to.missedAfter,
               ...(to.dueAt === dose.dueAt
                 ? {}
-                : { nextNotifyAt: to.dueAt >= now ? to.dueAt : null, snoozedUntil: null }),
-              version: dose.version + 1,
+                : { nextNotifyAt: nextNotifyAfterUndo(to.dueAt, now), snoozedUntil: null }),
               updatedAt: now,
             })
-            .where(
-              and(
-                eq(doses.id, dose.id),
-                eq(doses.version, dose.version),
-                eq(doses.status, "pending"),
-              ),
-            ),
+            .where(and(eq(doses.id, dose.id), eq(doses.localDue, `moving:${dose.id}`))),
         ),
         ...insert.map((planned) =>
           db

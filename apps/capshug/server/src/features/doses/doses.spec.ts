@@ -436,18 +436,72 @@ async function retime(
   expect(edited.status).toBe(200);
 }
 
-test("08:00 and 12:00 changed to 12:00 and 16:00 at 09:00: the 12:00 dose stays, the 08:00 one moves to 16:00", async () => {
+async function twiceDaily(times: string[]) {
   clock.now = "2026-12-04T10:00:00.000Z";
   const token = await signUp();
-  const schedule = daily(["08:00", "12:00"]);
+  const schedule = daily(times);
   const made = await create(token, { schedules: [schedule] });
+  return { token, schedule, made };
+}
+
+const opened = (day: Today) =>
+  pendingOf(day).map(({ id, localDue, status }) => [id, localDue, status]);
+
+test("08:00 taken, 12:00 open, changed to 12:00 and 16:00 at 09:00: the open dose moves to 16:00 and reminds then", async () => {
+  const { token, schedule, made } = await twiceDaily(["08:00", "12:00"]);
+  clock.now = "2026-12-04T12:00:00.000Z";
+  const [eight, noon] = pendingOf(await readToday(token));
+  await act(token, "take", [eight!]);
+  await retime(token, made, schedule, ["12:00", "16:00"]);
+  expect(opened(await readToday(token))).toEqual([[noon!.id, "2026-12-04T16:00", "pending"]]);
+  const rows = await server.doseRows(made.id);
+  expect(rows.find(({ id }) => id === noon!.id)?.nextNotifyAt).toBe("2026-12-04T19:00:00.000Z");
+});
+
+test("08:00 and 12:00 both open, changed to 12:00 and 16:00 at 09:00: each dose takes the next time", async () => {
+  const { token, schedule, made } = await twiceDaily(["08:00", "12:00"]);
   clock.now = "2026-12-04T12:00:00.000Z";
   const [eight, noon] = pendingOf(await readToday(token));
   await retime(token, made, schedule, ["12:00", "16:00"]);
-  expect(pendingOf(await readToday(token)).map(({ id, localDue }) => [id, localDue])).toEqual([
-    [noon!.id, "2026-12-04T12:00"],
-    [eight!.id, "2026-12-04T16:00"],
+  expect(opened(await readToday(token))).toEqual([
+    [eight!.id, "2026-12-04T12:00", "pending"],
+    [noon!.id, "2026-12-04T16:00", "pending"],
   ]);
+});
+
+test("08:00 taken, 20:00 open, changed to 20:00 and 22:00 at 13:00: the open dose moves to 22:00", async () => {
+  const { token, schedule, made } = await twiceDaily(["08:00", "20:00"]);
+  clock.now = "2026-12-04T11:05:00.000Z";
+  const [eight, evening] = pendingOf(await readToday(token));
+  await act(token, "take", [eight!]);
+  clock.now = "2026-12-04T16:00:00.000Z";
+  await retime(token, made, schedule, ["20:00", "22:00"]);
+  expect(opened(await readToday(token))).toEqual([[evening!.id, "2026-12-04T22:00", "pending"]]);
+});
+
+test("08:00 and 20:00 open at 13:00, changed to 07:00 and 12:00: 08:00 stays late, 20:00 moves to 12:00, nothing deleted", async () => {
+  const { token, schedule, made } = await twiceDaily(["08:00", "20:00"]);
+  clock.now = "2026-12-04T16:00:00.000Z";
+  const [eight, evening] = pendingOf(await readToday(token));
+  await retime(token, made, schedule, ["07:00", "12:00"]);
+  expect(opened(await readToday(token))).toEqual([
+    [eight!.id, "2026-12-04T08:00", "late"],
+    [evening!.id, "2026-12-04T12:00", "late"],
+  ]);
+});
+
+test("a dose moved to a time that passed 14 minutes ago gets its one follow-up reminder", async () => {
+  const token = await signUp();
+  const schedule = daily(["18:30"]);
+  const made = await create(token, { schedules: [schedule] });
+  clock.now = "2026-12-04T23:54:00.000Z";
+  await readToday(token);
+  await retime(token, made, schedule, ["20:40"]);
+  const [row] = await server.doseRows(made.id);
+  expect(row).toMatchObject({
+    localDue: "2026-12-04T20:40",
+    nextNotifyAt: "2026-12-05T00:10:00.000Z",
+  });
 });
 
 test("a medicine added at 10:06 whose 20:00 moves to 12:30 at 20:54 shows 12:30 late and no 08:00", async () => {

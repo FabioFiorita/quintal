@@ -117,17 +117,32 @@ function isReplaced(dose: DoseRecord, now: string) {
   return dose.status === "pending" && dose.dueAt >= now;
 }
 
+function doseSlot(input: PlanInput, dose: DoseRecord) {
+  const rule = dose.scheduleId === null ? undefined : input.rules[dose.scheduleId];
+  return rule ? slotIndex(rule, input.timeZone, dose.localDue) : -1;
+}
+
 function usedSlots(input: PlanInput, revision: PlanRevision) {
   const slots = new Set<string>();
   for (const dose of input.doses) {
     if (dose.seriesId !== revision.seriesId || isReplaced(dose, input.now)) continue;
-    if (dose.scheduleId === null || dose.scheduleId === revision.id) continue;
-    const rule = input.rules[dose.scheduleId];
-    if (!rule) continue;
-    const index = slotIndex(rule, input.timeZone, dose.localDue);
+    if (dose.scheduleId === revision.id) continue;
+    const index = doseSlot(input, dose);
     if (index >= 0) slots.add(`${dose.localDue.slice(0, 10)}#${index}`);
   }
   return slots;
+}
+
+function plannedAt(revision: PlanRevision, timeZone: string, occurrence: Occurrence): PlannedDose {
+  return {
+    scheduleId: revision.id,
+    seriesId: revision.seriesId,
+    localDue: localDueOfOccurrence(occurrence, timeZone),
+    dueAt: occurrence.at,
+    amount: occurrence.amount,
+    missedAfter: missedAfter(revision.rule, timeZone, occurrence.at),
+    existing: null,
+  };
 }
 
 function onTimes(input: PlanInput, revision: PlanRevision, until: string): PlannedDose[] {
@@ -139,20 +154,12 @@ function onTimes(input: PlanInput, revision: PlanRevision, until: string): Plann
   const planned: PlannedDose[] = [];
   for (const occurrence of occurrencesBetween(rule, timeZone, start, until)) {
     if (stopped(input.stops, occurrence.at)) continue;
-    const localDue = localDueOfOccurrence(occurrence, timeZone);
+    const dose = plannedAt(revision, timeZone, occurrence);
     if (used.size > 0) {
-      const slot = `${localDue.slice(0, 10)}#${slotIndex(rule, timeZone, localDue)}`;
+      const slot = `${dose.localDue.slice(0, 10)}#${slotIndex(rule, timeZone, dose.localDue)}`;
       if (used.has(slot)) continue;
     }
-    planned.push({
-      scheduleId: revision.id,
-      seriesId: revision.seriesId,
-      localDue,
-      dueAt: occurrence.at,
-      amount: occurrence.amount,
-      missedAfter: missedAfter(rule, timeZone, occurrence.at),
-      existing: null,
-    });
+    planned.push(dose);
   }
   return planned;
 }
@@ -235,9 +242,10 @@ export function todaysMove(
   const { timeZone, now } = input;
   const today = localDateOf(now, timeZone);
   const result: TodaysMove = { move: [], insert: [], remove: [] };
+  const open = (planned: PlannedDose) =>
+    planned.missedAfter > now && !stopped(input.stops, planned.dueAt);
   for (const revision of changed) {
-    const { rule } = revision;
-    if (rule.kind === "after_last" || rule.kind === "as_needed") continue;
+    if (revision.rule.kind === "after_last" || revision.rule.kind === "as_needed") continue;
     const earlier = input.doses.filter(
       (dose) =>
         dose.source === "schedule" &&
@@ -245,37 +253,41 @@ export function todaysMove(
         dose.scheduleId !== revision.id &&
         dose.localDue.startsWith(today),
     );
-    const started = seriesStarted[revision.seriesId] ?? revision.effectiveFrom;
-    const dayStart = startOfDay(today, timeZone);
-    const free = occurrencesBetween(
-      rule,
+    const bySlot = new Map(earlier.map((dose) => [doseSlot(input, dose), dose]));
+    const wanted = occurrencesBetween(
+      revision.rule,
       timeZone,
-      started > dayStart ? started : dayStart,
+      startOfDay(today, timeZone),
       startOfDay(addDays(today, 1), timeZone),
-    ).map((occurrence): PlannedDose => ({
-      scheduleId: revision.id,
-      seriesId: revision.seriesId,
-      localDue: localDueOfOccurrence(occurrence, timeZone),
-      dueAt: occurrence.at,
-      amount: occurrence.amount,
-      missedAfter: missedAfter(rule, timeZone, occurrence.at),
-      existing: null,
-    }));
-    const kept = earlier.map((dose) => {
-      const at = free.findIndex(({ localDue }) => localDue === dose.localDue);
-      return { dose, to: at < 0 ? undefined : free.splice(at, 1)[0] };
+    ).map((occurrence) => plannedAt(revision, timeZone, occurrence));
+    const moves = wanted.flatMap((planned, slot) => {
+      const dose = bySlot.get(slot);
+      return dose && !dealtWith(dose, now) && open(planned) ? [{ dose, to: planned }] : [];
     });
-    const paired = kept
-      .sort((a, b) => a.dose.localDue.localeCompare(b.dose.localDue))
-      .map(({ dose, to }) => ({ dose, to: to ?? free.shift() }));
-    const open = (planned: PlannedDose) =>
-      planned.missedAfter > now && !stopped(input.stops, planned.dueAt);
-    for (const { dose, to } of paired) {
-      if (dealtWith(dose, now)) continue;
-      if (to && open(to)) result.move.push({ dose, to: { ...to, existing: dose } });
-      else result.remove.push(dose.id);
+    const leaving = new Set(moves.map(({ dose }) => dose.id));
+    const removed = earlier.filter(
+      (dose) => !dealtWith(dose, now) && doseSlot(input, dose) >= wanted.length,
+    );
+    for (const { id } of removed) leaving.add(id);
+    const held = new Set(earlier.filter(({ id }) => !leaving.has(id)).map((dose) => dose.localDue));
+    const moved = [...moves];
+    const blocked = () => moved.findIndex(({ to }) => held.has(to.localDue));
+    for (let at = blocked(); at >= 0; at = blocked()) {
+      held.add(moved.splice(at, 1)[0]!.dose.localDue);
     }
-    result.insert.push(...free.filter(open));
+    for (const { to } of moved) held.add(to.localDue);
+    const started = seriesStarted[revision.seriesId] ?? revision.effectiveFrom;
+    result.move.push(...moved.map(({ dose, to }) => ({ dose, to: { ...to, existing: dose } })));
+    result.remove.push(...removed.map(({ id }) => id));
+    result.insert.push(
+      ...wanted.filter(
+        (planned, slot) =>
+          !bySlot.has(slot) &&
+          planned.dueAt >= started &&
+          open(planned) &&
+          !held.has(planned.localDue),
+      ),
+    );
   }
   return result;
 }
