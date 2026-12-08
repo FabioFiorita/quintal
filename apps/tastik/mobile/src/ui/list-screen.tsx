@@ -1,4 +1,11 @@
-import type { ReactElement, ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useRef,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   Icon,
   KeyboardScreen,
@@ -7,10 +14,62 @@ import {
   useHeaderOverlap,
   usePullToRefresh,
 } from "@quintal/ui/mobile";
-import { FlatList, Pressable, View } from "react-native";
+import { FlatList, Pressable, View, type HostInstance } from "react-native";
 import ReorderableList, { useReorderableDrag } from "react-native-reorderable-list";
+import { offsetToShow } from "./offset-to-show.ts";
 
 const dragDelay = 150;
+
+type ShowRow = (row: HostInstance) => void;
+
+const ShowRowContext = createContext<ShowRow>(() => {});
+
+function useShowRow<Row>(list: RefObject<FlatList<Row> | null>, hiddenTop: number): ShowRow {
+  return (row) => {
+    const frame = list.current?.getNativeScrollRef();
+    const content = list.current?.getScrollResponder()?.getInnerViewRef();
+    if (!frame || !content) return;
+    row.measureLayout(content, (_left, top, _width, height) => {
+      row.measureInWindow((_x, rowTop) => {
+        frame.measureInWindow((_frameX, frameTop, _frameWidth, frameHeight) => {
+          const offset = offsetToShow(
+            { top, height },
+            { scrolled: top - (rowTop - frameTop), frameHeight, hiddenTop },
+          );
+          if (offset !== undefined) list.current?.scrollToOffset({ offset, animated: true });
+        });
+      });
+    });
+  };
+}
+
+export function AddedRow({
+  added,
+  onShown,
+  children,
+}: {
+  added: boolean;
+  onShown: () => void;
+  children: ReactNode;
+}) {
+  const showRow = use(ShowRowContext);
+  const row = useRef<HostInstance>(null);
+  return (
+    <View
+      ref={row}
+      onLayout={
+        added
+          ? () => {
+              if (row.current) showRow(row.current);
+              onShown();
+            }
+          : undefined
+      }
+    >
+      {children}
+    </View>
+  );
+}
 
 export function ListScreen<Entry>({
   entries,
@@ -30,22 +89,28 @@ export function ListScreen<Entry>({
   empty?: ReactNode;
 }) {
   const refreshControl = usePullToRefresh(onRefresh);
+  const list = useRef<FlatList<Entry>>(null);
+  const showRow = useShowRow(list, useHeaderOverlap());
   return (
     <KeyboardScreen>
-      <FlatList
-        data={entries}
-        keyExtractor={keyOf}
-        renderItem={({ item, index }) => render(item, index)}
-        ListHeaderComponent={listHeader(header)}
-        ListEmptyComponent={empty ? <View>{empty}</View> : undefined}
-        ItemSeparatorComponent={() => <View className="h-2.5" />}
-        contentContainerClassName={`${readableWidth} px-4 pt-3 pb-6`}
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        refreshControl={refreshControl}
-        className="flex-1"
-      />
+      <ShowRowContext value={showRow}>
+        <FlatList
+          ref={list}
+          data={entries}
+          keyExtractor={keyOf}
+          renderItem={({ item, index }) => render(item, index)}
+          ListHeaderComponent={listHeader(header)}
+          ListEmptyComponent={empty ? <View>{empty}</View> : undefined}
+          ItemSeparatorComponent={() => <View className="h-2.5" />}
+          contentContainerClassName={`${readableWidth} px-4 pt-3 pb-6`}
+          contentInsetAdjustmentBehavior="automatic"
+          scrollToOverflowEnabled
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          refreshControl={refreshControl}
+          className="flex-1"
+        />
+      </ShowRowContext>
       <ListFooter footer={footer} />
     </KeyboardScreen>
   );
@@ -106,39 +171,47 @@ export function ReorderScreen<Entry>({
   const { rows, bounds } = reorderRows(groups);
   const refreshControl = usePullToRefresh(onRefresh);
   const hiddenTop = useHeaderOverlap();
+  const list = useRef<FlatList<ReorderRow<Entry>>>(null);
+  const showRow = useShowRow(list, hiddenTop);
   return (
     <KeyboardScreen>
-      <ReorderableList
-        data={rows}
-        dragBounds={bounds}
-        autoscrollThresholdOffset={{ top: hiddenTop }}
-        scrollToOverflowEnabled
-        keyExtractor={(row) => (row.kind === "heading" ? row.key : keyOf(row.entry))}
-        onReorder={({ from, to }) => {
-          const row = rows[from];
-          if (row?.kind === "entry") onReorder(row.group, from - row.start, to - row.start);
-        }}
-        panActivateAfterLongPress={dragDelay + 20}
-        renderItem={({ item: row }) =>
-          row.kind === "heading" ? (
-            <View className={row.first ? "pb-2" : "pt-4 pb-2"}>
-              <Text variant="label">{row.title}</Text>
-            </View>
-          ) : (
-            <ReorderCell first={row.index === 0} last={row.index === row.group.entries.length - 1}>
-              {render(row.entry, row.group)}
-            </ReorderCell>
-          )
-        }
-        ListHeaderComponent={listHeader(header)}
-        ListEmptyComponent={empty ? <View>{empty}</View> : undefined}
-        contentContainerClassName={`${readableWidth} px-4 pt-3 pb-6`}
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        refreshControl={refreshControl}
-        className="flex-1"
-      />
+      <ShowRowContext value={showRow}>
+        <ReorderableList
+          ref={list}
+          data={rows}
+          dragBounds={bounds}
+          autoscrollThresholdOffset={{ top: hiddenTop }}
+          scrollToOverflowEnabled
+          keyExtractor={(row) => (row.kind === "heading" ? row.key : keyOf(row.entry))}
+          onReorder={({ from, to }) => {
+            const row = rows[from];
+            if (row?.kind === "entry") onReorder(row.group, from - row.start, to - row.start);
+          }}
+          panActivateAfterLongPress={dragDelay + 20}
+          renderItem={({ item: row }) =>
+            row.kind === "heading" ? (
+              <View className={row.first ? "pb-2" : "pt-4 pb-2"}>
+                <Text variant="label">{row.title}</Text>
+              </View>
+            ) : (
+              <ReorderCell
+                first={row.index === 0}
+                last={row.index === row.group.entries.length - 1}
+              >
+                {render(row.entry, row.group)}
+              </ReorderCell>
+            )
+          }
+          ListHeaderComponent={listHeader(header)}
+          ListEmptyComponent={empty ? <View>{empty}</View> : undefined}
+          contentContainerClassName={`${readableWidth} px-4 pt-3 pb-6`}
+          contentInsetAdjustmentBehavior="automatic"
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          refreshControl={refreshControl}
+          className="flex-1"
+        />
+      </ShowRowContext>
       <ListFooter footer={footer} />
     </KeyboardScreen>
   );

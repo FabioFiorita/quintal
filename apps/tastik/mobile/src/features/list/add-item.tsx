@@ -16,12 +16,14 @@ export function AddItem({
   tagId,
   smart: smartChosen,
   onSmartChange,
+  onAdded,
 }: {
   listId: string;
   listKind: ListKind;
   tagId?: string;
   smart: boolean;
   onSmartChange: (smart: boolean) => void;
+  onAdded: (itemId: string) => void;
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
@@ -68,16 +70,18 @@ export function AddItem({
     setProblem(undefined);
     setName("");
     setAmount("");
+    const id = newId();
     createItem.mutate({
       listId,
       item: {
-        id: newId(),
+        id,
         name: valid,
         kind: itemKind,
         ...(tagId === undefined ? {} : { tagId }),
         ...(value === undefined ? {} : { amount: value }),
       },
     });
+    onAdded(id);
   }
 
   function addSmartly() {
@@ -99,6 +103,8 @@ export function AddItem({
       {
         onSuccess: ({ items }) => {
           setName("");
+          const last = items.at(-1);
+          if (last) onAdded(last.id);
           if (tagId === undefined || items.length === 0) return;
           tagging.mutate({
             listId,

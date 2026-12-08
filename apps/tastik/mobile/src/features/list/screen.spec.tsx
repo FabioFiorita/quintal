@@ -1,6 +1,6 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "./screen.tsx";
 
@@ -256,6 +256,82 @@ describe("a list on the phone", () => {
     watch.disconnect();
     expect(blinks).toEqual([]);
     expect(shown).toEqual(new Set(["Milk", "Eggs"]));
+  });
+
+  describe("an item added to a long list comes into view above the add field", () => {
+    const rows = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({
+        name: `Row ${String(index + 1).padStart(2, "0")}`,
+      }));
+    const list = () => page.getByTestId("list").element() as HTMLElement;
+    const inView = (name: string) => {
+      const row = page.getByText(name, { exact: true }).query();
+      if (row === null) return false;
+      const frame = list().getBoundingClientRect();
+      const own = row.getBoundingClientRect();
+      return own.top >= frame.top && own.bottom <= frame.bottom;
+    };
+    const addWithReturn = async (name: string) => {
+      await page.getByRole("textbox", { name: "Add an item" }).click();
+      await userEvent.keyboard(`${name}{Enter}`);
+      await expect.element(page.getByText(name, { exact: true })).toBeInTheDocument();
+    };
+    const scrollToEnd = async () => {
+      await expect.element(page.getByText("Row 40", { exact: true })).toBeInTheDocument();
+      list().scrollTop = list().scrollHeight;
+      await expect.poll(() => list().scrollTop).toBeGreaterThan(0);
+    };
+
+    test("on Manual, each item added at the end shows above the add field", async () => {
+      await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+        lists: [{ name: "Groceries", kind: "simple", items: rows(40) }],
+      });
+      await scrollToEnd();
+      await addWithReturn("Added one");
+      await expect.poll(() => inView("Added one")).toBe(true);
+      await addWithReturn("Added two");
+      await expect.poll(() => inView("Added two")).toBe(true);
+    });
+
+    test("sorted by name in a list with tags, an item landing among the rows above comes into view", async () => {
+      await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+        lists: [{ name: "Groceries", kind: "simple", items: rows(40) }],
+        before: async (local) => {
+          const [entry] = await local.listLists();
+          const listId = entry?.id ?? "";
+          await local.updateListPreferences(listId, { itemSort: { by: "name", ascending: true } });
+          const tagId = crypto.randomUUID();
+          await local.createTag(listId, { id: tagId, name: "Pantry" });
+          const { items } = await local.getList(listId);
+          await local.bulkItems(listId, {
+            action: "tag",
+            itemIds: items.slice(0, 20).map((item) => item.id),
+            tagId,
+          });
+        },
+      });
+      await scrollToEnd();
+      await addWithReturn("Aaa");
+      await expect.poll(() => inView("Aaa")).toBe(true);
+    });
+
+    test("an item that lands among the rows already in view leaves the list where it is", async () => {
+      await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+        lists: [{ name: "Groceries", kind: "simple", items: rows(40) }],
+        before: async (local) => {
+          const [entry] = await local.listLists();
+          await local.updateListPreferences(entry?.id ?? "", {
+            itemSort: { by: "name", ascending: true },
+          });
+        },
+      });
+      await scrollToEnd();
+      const scrolled = list().scrollTop;
+      await addWithReturn("Row 39b");
+      await expect.poll(() => inView("Row 39b")).toBe(true);
+      await new Promise(requestAnimationFrame);
+      expect(list().scrollTop).toBe(scrolled);
+    });
   });
 });
 
