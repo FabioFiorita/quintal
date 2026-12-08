@@ -103,17 +103,19 @@ export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>
             mark={(option, picked) =>
               isAnswerGlyph(option) ? <AnswerMark name={option} picked={picked} /> : null
             }
+            under={(option) =>
+              option === "some_weekdays" ? (
+                <WeekdayPicker
+                  weekdays={run.schedule.weekdays}
+                  onChange={(weekdays) => run.changeSchedule({ weekdays })}
+                />
+              ) : null
+            }
             onChange={([picked]) => {
               const repetition = repetitions.find((one) => one === picked);
               if (repetition) run.repeat(repetition);
             }}
           />
-          {run.repetition === "some_weekdays" ? (
-            <WeekdayPicker
-              weekdays={run.schedule.weekdays}
-              onChange={(weekdays) => run.changeSchedule({ weekdays })}
-            />
-          ) : null}
         </View>
       );
     case "times":

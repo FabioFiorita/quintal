@@ -1,5 +1,5 @@
 import { Enter, Icon, Text } from "@quintal/ui/mobile";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 export interface CardOption {
@@ -60,6 +60,7 @@ export function OptionCards({
   picked,
   many,
   mark,
+  under,
   onChange,
 }: {
   label: string;
@@ -67,6 +68,7 @@ export function OptionCards({
   picked: readonly string[];
   many: boolean;
   mark?: (option: string, picked: boolean) => ReactNode;
+  under?: (option: string) => ReactNode;
   onChange: (picked: readonly string[]) => void;
 }) {
   return (
@@ -78,22 +80,24 @@ export function OptionCards({
       {options.map((option) => {
         const chosen = picked.includes(option.value);
         return (
-          <Card
-            key={option.value}
-            option={option}
-            picked={chosen}
-            many={many}
-            mark={mark?.(option.value, chosen)}
-            onPress={() =>
-              onChange(
-                !many
-                  ? [option.value]
-                  : chosen
-                    ? picked.filter((value) => value !== option.value)
-                    : [...picked, option.value],
-              )
-            }
-          />
+          <Fragment key={option.value}>
+            <Card
+              option={option}
+              picked={chosen}
+              many={many}
+              mark={mark?.(option.value, chosen)}
+              onPress={() =>
+                onChange(
+                  !many
+                    ? [option.value]
+                    : chosen
+                      ? picked.filter((value) => value !== option.value)
+                      : [...picked, option.value],
+                )
+              }
+            />
+            {chosen ? under?.(option.value) : null}
+          </Fragment>
         );
       })}
     </View>

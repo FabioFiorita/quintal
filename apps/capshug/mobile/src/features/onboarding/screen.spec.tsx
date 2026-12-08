@@ -303,7 +303,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.poll(() => firstMedicine.saved()).toMatchObject({ name: "Omep" });
   });
 
-  test("ONB-1: on some weekdays, the days picked are kept, starting with today", async () => {
+  test("ONB-1: on some weekdays, the days open right under that choice, and the days picked are kept, starting with today", async () => {
     const { firstMedicine } = await show(<OnboardingRoute />, {
       ...signedOut,
       onboardingLeftAt: { step: "how_often", answers: { for_whom: ["someone"] } },
@@ -312,6 +312,10 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(title("How often do they take it?")).toBeVisible();
     await button("On some days of the week").click();
     await expect.element(checkbox("Wed")).toBeChecked();
+    expect(
+      checkbox("Sun").element().compareDocumentPosition(button("Every few hours").element()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     await checkbox("Mon").click();
     await button("Continue").click();
     await expect.element(title("What time do they take it?")).toBeVisible();
