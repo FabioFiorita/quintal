@@ -3,7 +3,7 @@ import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
 import { medicines, people, schedules, stockMovements } from "../medicines/tables.ts";
 import type { DoseStore } from "./domain.ts";
-import type { DoseRecord } from "./plan.pure.ts";
+import type { DoseRecord, PlannedDose } from "./plan.pure.ts";
 import { doses } from "./tables.ts";
 
 export const doseColumns = {
@@ -68,26 +68,28 @@ export function doseStore(binding: D1Database): DoseStore {
       )
       .onConflictDoNothing();
 
+  const plannedRow = (medicineId: string, planned: PlannedDose, now: string) => ({
+    id: crypto.randomUUID(),
+    medicineId,
+    scheduleId: planned.scheduleId,
+    seriesId: planned.seriesId,
+    localDue: planned.localDue,
+    dueAt: planned.dueAt,
+    amount: planned.amount,
+    status: "pending" as const,
+    source: "schedule" as const,
+    missedAfter: planned.missedAfter,
+    nextNotifyAt: planned.dueAt >= now ? planned.dueAt : null,
+    version: 1,
+    createdAt: now,
+    updatedAt: now,
+  });
+
   return {
     async applyPlan(changes, now) {
       const removed = changes.flatMap(({ remove }) => remove);
       const rows = changes.flatMap(({ medicineId, insert }) =>
-        insert.map((planned) => ({
-          id: crypto.randomUUID(),
-          medicineId,
-          scheduleId: planned.scheduleId,
-          seriesId: planned.seriesId,
-          localDue: planned.localDue,
-          dueAt: planned.dueAt,
-          amount: planned.amount,
-          status: "pending" as const,
-          source: "schedule" as const,
-          missedAfter: planned.missedAfter,
-          nextNotifyAt: planned.dueAt >= now ? planned.dueAt : null,
-          version: 1,
-          createdAt: now,
-          updatedAt: now,
-        })),
+        insert.map((planned) => plannedRow(medicineId, planned, now)),
       );
       const columns = Object.keys(rows[0] ?? {}).length || 1;
       const statements: BatchItem<"sqlite">[] = [
@@ -96,6 +98,44 @@ export function doseStore(binding: D1Database): DoseStore {
         ),
         ...chunks(rows, Math.floor(boundParametersPerQuery / columns)).map((values) =>
           db.insert(doses).values(values).onConflictDoNothing(),
+        ),
+      ];
+      const [first, ...rest] = statements;
+      if (first) await db.batch([first, ...rest]);
+    },
+    async moveToday(medicineId, { move, insert, remove }, now) {
+      const statements: BatchItem<"sqlite">[] = [
+        ...remove.map((id) =>
+          db.delete(doses).where(and(eq(doses.id, id), eq(doses.status, "pending"))),
+        ),
+        ...move.map(({ dose, to }) =>
+          db
+            .update(doses)
+            .set({
+              scheduleId: to.scheduleId,
+              localDue: to.localDue,
+              dueAt: to.dueAt,
+              amount: to.amount,
+              missedAfter: to.missedAfter,
+              ...(to.dueAt === dose.dueAt
+                ? {}
+                : { nextNotifyAt: to.dueAt >= now ? to.dueAt : null, snoozedUntil: null }),
+              version: dose.version + 1,
+              updatedAt: now,
+            })
+            .where(
+              and(
+                eq(doses.id, dose.id),
+                eq(doses.version, dose.version),
+                eq(doses.status, "pending"),
+              ),
+            ),
+        ),
+        ...insert.map((planned) =>
+          db
+            .insert(doses)
+            .values(plannedRow(medicineId, planned, now))
+            .onConflictDoNothing(),
         ),
       ];
       const [first, ...rest] = statements;

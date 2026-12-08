@@ -139,7 +139,7 @@ async function eveningMovedToNoon(token: string) {
   clock.now = "2026-12-04T23:55:00.000Z";
   await moveTime(token, made, schedule, "12:30");
   const [dose] = await openDoses(token);
-  expect(dose).toMatchObject({ localDue: "2026-12-04T18:30", status: "late" });
+  expect(dose).toMatchObject({ localDue: "2026-12-04T12:30", status: "late" });
   return { made, dose: dose! };
 }
 
@@ -300,7 +300,21 @@ test("HIS-2: a skipped dose due today comes back as not taken when deleted, afte
   await remove(token, skipped!);
   expect(
     (await openDoses(token)).map(({ id, localDue, status }) => [id, localDue, status]),
-  ).toEqual([[dose.id, "2026-12-04T18:30", "late"]]);
+  ).toEqual([[dose.id, "2026-12-04T12:30", "late"]]);
+});
+
+test("HIS-2: a dose skipped before its time changed comes back at its own time when deleted", async () => {
+  const token = await signUp();
+  const schedule = daily(["18:30"]);
+  const made = await create(token, { schedules: [schedule] });
+  clock.now = "2026-12-04T21:40:00.000Z";
+  const [skipped] = await skip(token, await openDoses(token));
+  clock.now = "2026-12-04T23:54:00.000Z";
+  await moveTime(token, made, schedule, "12:30");
+  await remove(token, skipped!);
+  expect(
+    (await openDoses(token)).map(({ id, localDue, status }) => [id, localDue, status]),
+  ).toEqual([[skipped!.id, "2026-12-04T18:30", "late"]]);
 });
 
 test("HIS-2: a taken dose due today comes back with its stock when deleted, after its time changed", async () => {

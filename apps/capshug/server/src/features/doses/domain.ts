@@ -4,6 +4,7 @@ import {
   medicineOf,
   MedicinesError,
   pauseInForce,
+  planInput,
   planMedicineDoses,
   stockOf,
   type Medicine,
@@ -13,7 +14,7 @@ import {
 } from "../medicines/domain.ts";
 import { addDays, localDateOf, localDueOf, startOfDay } from "../medicines/occurrences.pure.ts";
 import { nextNotifyAfterUndo } from "../reminders/notices.pure.ts";
-import type { DoseRecord, PlannedDose } from "./plan.pure.ts";
+import { todaysMove, type DoseRecord, type PlannedDose, type TodaysMove } from "./plan.pure.ts";
 import { doseState, isMissedBy, type DoseState, type DoseTiming } from "./status.pure.ts";
 
 export type DoseWrite =
@@ -42,6 +43,7 @@ export interface PlanChanges {
 
 export interface DoseStore {
   applyPlan(changes: PlanChanges[], now: string): Promise<void>;
+  moveToday(medicineId: string, changes: TodaysMove, now: string): Promise<void>;
   dosesById(accountId: string, ids: string[]): Promise<DoseRecord[]>;
   dosesDue(accountId: string, from: string, until: string): Promise<DoseRecord[]>;
   recentDoses(medicineId: string, now: string, limit: number): Promise<DoseRecord[]>;
@@ -132,12 +134,25 @@ export async function planAhead(
   if (changes.length > 0) await doses.applyPlan(changes, now);
 }
 
-export function createDosesContext(parts: Omit<DosesContext, "syncDoses">): DosesContext {
+export function createDosesContext(
+  parts: Omit<DosesContext, "syncDoses" | "moveTodaysDoses">,
+): DosesContext {
   const context: DosesContext = {
     ...parts,
     syncDoses: (medicineIds) => syncDoses(context, medicineIds),
+    moveTodaysDoses: (medicineId, seriesIds) => moveTodaysDoses(context, medicineId, seriesIds),
   };
   return context;
+}
+
+async function moveTodaysDoses(context: DosesContext, medicineId: string, seriesIds: string[]) {
+  const now = context.now();
+  const state = await context.store.medicine(context.accountId, medicineId, dosesSince(now));
+  if (!state) return;
+  const changed = state.schedules.filter(({ seriesId }) => seriesIds.includes(seriesId));
+  const changes = todaysMove(planInput(state, now, now, now), changed);
+  if (changes.move.length + changes.insert.length + changes.remove.length === 0) return;
+  await context.doses.moveToday(medicineId, changes, now);
 }
 
 function statesOf(states: MedicineState[], medicineIds: string[]) {

@@ -336,6 +336,7 @@ export interface MedicinesContext {
   now(): string;
   newId(): string;
   syncDoses(medicineIds: string[]): Promise<MedicineState[]>;
+  moveTodaysDoses(medicineId: string, seriesIds: string[]): Promise<void>;
 }
 
 const recentDoseHours = 48;
@@ -755,6 +756,10 @@ export async function updateMedicine(
     updatedAt: now,
   };
   await context.store.updateMedicine(next, revisions, now);
+  const retimed = revisions.started
+    .map(({ seriesId }) => seriesId)
+    .filter((seriesId) => state.schedules.some((revision) => revision.seriesId === seriesId));
+  if (retimed.length > 0) await context.moveTodaysDoses(medicineId, retimed);
   return synced(context, medicineId);
 }
 

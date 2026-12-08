@@ -212,6 +212,68 @@ function dosesKeptAtTheirOldTimeAfterAMove(
   });
 }
 
+export interface DoseMove {
+  dose: DoseRecord;
+  to: PlannedDose;
+}
+
+export interface TodaysMove {
+  move: DoseMove[];
+  insert: PlannedDose[];
+  remove: string[];
+}
+
+function dealtWith(dose: DoseRecord, now: string) {
+  return dose.status !== "pending" || (dose.missedAfter !== null && dose.missedAfter <= now);
+}
+
+export function todaysMove(input: PlanInput, changed: PlanRevision[]): TodaysMove {
+  const { timeZone, now } = input;
+  const today = localDateOf(now, timeZone);
+  const result: TodaysMove = { move: [], insert: [], remove: [] };
+  for (const revision of changed) {
+    const { rule } = revision;
+    if (rule.kind === "after_last" || rule.kind === "as_needed") continue;
+    const earlier = input.doses.filter(
+      (dose) =>
+        dose.source === "schedule" &&
+        dose.seriesId === revision.seriesId &&
+        dose.scheduleId !== revision.id &&
+        dose.localDue.startsWith(today),
+    );
+    const free = occurrencesBetween(
+      rule,
+      timeZone,
+      startOfDay(today, timeZone),
+      startOfDay(addDays(today, 1), timeZone),
+    ).map((occurrence): PlannedDose => ({
+      scheduleId: revision.id,
+      seriesId: revision.seriesId,
+      localDue: localDueOfOccurrence(occurrence, timeZone),
+      dueAt: occurrence.at,
+      amount: occurrence.amount,
+      missedAfter: missedAfter(rule, timeZone, occurrence.at),
+      existing: null,
+    }));
+    const kept = earlier.map((dose) => {
+      const at = free.findIndex(({ localDue }) => localDue === dose.localDue);
+      return { dose, to: at < 0 ? undefined : free.splice(at, 1)[0] };
+    });
+    const paired = kept
+      .sort((a, b) => a.dose.localDue.localeCompare(b.dose.localDue))
+      .map(({ dose, to }) => ({ dose, to: to ?? free.shift() }));
+    const open = (planned: PlannedDose) =>
+      planned.missedAfter > now && !stopped(input.stops, planned.dueAt);
+    for (const { dose, to } of paired) {
+      if (dealtWith(dose, now)) continue;
+      if (to && open(to)) result.move.push({ dose, to: { ...to, existing: dose } });
+      else result.remove.push(dose.id);
+    }
+    result.insert.push(...free.filter(open));
+  }
+  return result;
+}
+
 export function planDoses(input: PlanInput): DosePlan {
   const upcoming = input.doses.filter(
     (dose) => dose.source === "schedule" && dose.status === "pending" && dose.dueAt >= input.now,

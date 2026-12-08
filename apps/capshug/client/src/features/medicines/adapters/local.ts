@@ -543,6 +543,26 @@ function inMemoryDatabase(newId: () => string) {
         }
       }
     },
+    async moveToday(medicineId, { move, insert, remove }, now) {
+      const removed = new Set(remove);
+      doses = doses.filter(({ id, status }) => !(removed.has(id) && status === "pending"));
+      doses = doses.map((dose) => {
+        const moved = move.find((entry) => entry.dose.id === dose.id);
+        if (!moved || dose.version !== moved.dose.version || dose.status !== "pending") return dose;
+        const { to } = moved;
+        return {
+          ...dose,
+          scheduleId: to.scheduleId,
+          localDue: to.localDue,
+          dueAt: to.dueAt,
+          amount: to.amount,
+          missedAfter: to.missedAfter,
+          snoozedUntil: to.dueAt === dose.dueAt ? dose.snoozedUntil : null,
+          version: dose.version + 1,
+        };
+      });
+      await doseStore.applyPlan([{ medicineId, insert, remove: [] }], now);
+    },
     dosesById: async (_accountId, ids) =>
       doses
         .filter(({ id }) => ids.includes(id))
