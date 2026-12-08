@@ -135,7 +135,7 @@ export default {
     "On the web, a cookie keeps you signed in. It's the only cookie Tastik itself sets, and the website sets none. If you subscribe on the web, the payment form from Stripe may set its own cookies.",
   "privacy.collect.title": "Visits and errors",
   "privacy.collect.1":
-    "The website and the apps count screens opened and record errors through PostHog, which never gets your account or email. To count visits from the same device together, the phone app keeps a random number on your phone, the web app keeps one in your browser and the desktop app keeps one on your computer. The website keeps nothing.",
+    "The website and the apps count screens opened and record errors through PostHog, which never gets your account or email. For the move from the old app, the phone app records only whether its data was found on this phone and whether it came in. To count visits from the same device together, the phone app keeps a random number on your phone, the web app keeps one in your browser and the desktop app keeps one on your computer. The website keeps nothing.",
   "privacy.collect.2":
     "For a visit: the page or screen you opened, its language, and each kind of list you tried or made.",
   "privacy.collect.3":
