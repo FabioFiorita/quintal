@@ -63,14 +63,16 @@ export async function testWorkerBindings<WorkerEnv>(fileInServer: string) {
 }
 
 export function testRateLimits() {
-  const blocked = { changes: false, authAttempts: false };
+  const blocked = { changes: false, authAttempts: false, searches: false };
   return {
     blocked,
     allowAuthAttempt: async () => !blocked.authAttempts,
     allowChange: async () => !blocked.changes,
+    allowSearch: async () => !blocked.searches,
     reset() {
       blocked.changes = false;
       blocked.authAttempts = false;
+      blocked.searches = false;
     },
   };
 }
