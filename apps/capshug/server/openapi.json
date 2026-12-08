@@ -11982,6 +11982,7 @@
                         "sign_in_expired",
                         "too_many_requests",
                         "invalid_name",
+                        "sign_in_method_taken",
                         "subscription_required",
                         "subscription_check_failed",
                         "ai_limit_reached",
