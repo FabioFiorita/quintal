@@ -1,6 +1,7 @@
 import {
   ActionScreen,
   Choice,
+  ChoiceCards,
   Icon,
   IconButton,
   MainAction,
@@ -34,7 +35,6 @@ import {
 } from "../contracts/journey.ts";
 import { useSignOuts } from "../client/saved-journey.ts";
 import { looseProps, optionsFor, wordsFor, type OnboardingFlowProps } from "../contracts/screen.ts";
-import { OptionCards } from "./option-cards.tsx";
 
 const subscribeNever = () => () => {};
 
@@ -191,7 +191,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
         const { OptionMark } = slots;
         if (OptionMark || options.some((option) => "reply" in option)) {
           return (
-            <OptionCards
+            <ChoiceCards
               label={words.title}
               options={options}
               picked={picked}

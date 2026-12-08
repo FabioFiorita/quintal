@@ -1,21 +1,24 @@
-import { Enter, Icon, Text } from "@quintal/ui/mobile";
 import { Fragment, type ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, Text as NativeText, View } from "react-native";
+import { Icon } from "./icon.tsx";
+import { Enter } from "./motion.tsx";
+import { Text } from "./text.tsx";
 
-export interface CardOption {
-  value: string;
+export interface ChoiceCard<Value extends string = string> {
+  value: Value;
   label: string;
+  detail?: string;
   reply?: string;
 }
 
-function Card({
+function Card<Value extends string>({
   option,
   picked,
   many,
   mark,
   onPress,
 }: {
-  option: CardOption;
+  option: ChoiceCard<Value>;
   picked: boolean;
   many: boolean;
   mark: ReactNode;
@@ -25,14 +28,22 @@ function Card({
     <Pressable
       accessibilityRole={many ? "checkbox" : "radio"}
       accessibilityLabel={option.label}
+      accessibilityHint={option.detail}
       accessibilityState={many ? { checked: picked } : { selected: picked }}
       onPress={onPress}
       className={`gap-3 rounded-2xl border-2 px-4 py-4 ${picked ? "border-selected bg-selected/10" : "border-border bg-card active:bg-muted"}`}
     >
       <View className="flex-row items-center gap-4">
         {mark}
-        <View className="min-w-0 flex-1">
-          <Text variant="label">{option.label}</Text>
+        <View className="min-w-0 flex-1 gap-0.5">
+          <NativeText className="font-sans text-[17px] leading-[22px] font-semibold text-foreground">
+            {option.label}
+          </NativeText>
+          {option.detail ? (
+            <NativeText className="font-sans text-[15px] leading-[20px] text-muted-foreground">
+              {option.detail}
+            </NativeText>
+          ) : null}
         </View>
         <View
           className={`size-6 items-center justify-center border-2 ${many ? "rounded-md" : "rounded-full"} ${picked ? "border-selected bg-selected" : "border-input"}`}
@@ -54,22 +65,22 @@ function Card({
   );
 }
 
-export function OptionCards({
+export function ChoiceCards<Value extends string>({
   label,
   options,
   picked,
-  many,
+  many = false,
   mark,
   under,
   onChange,
 }: {
   label: string;
-  options: readonly CardOption[];
-  picked: readonly string[];
-  many: boolean;
-  mark?: (option: string, picked: boolean) => ReactNode;
-  under?: (option: string) => ReactNode;
-  onChange: (picked: readonly string[]) => void;
+  options: readonly ChoiceCard<Value>[];
+  picked: readonly Value[];
+  many?: boolean;
+  mark?: (option: Value, picked: boolean) => ReactNode;
+  under?: (option: Value) => ReactNode;
+  onChange: (picked: readonly Value[]) => void;
 }) {
   return (
     <View

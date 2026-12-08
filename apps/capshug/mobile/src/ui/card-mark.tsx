@@ -3,11 +3,14 @@ import {
   Bell,
   CalendarDays,
   CalendarRange,
+  Camera,
   Clock,
   Hand,
   HandHeart,
   MessageCircleQuestion,
+  MessageSquareText,
   PackageOpen,
+  PenLine,
   Shuffle,
   User,
 } from "lucide-react-native";
@@ -26,23 +29,26 @@ const glyphs = {
   some_weekdays: withUniwind(CalendarRange),
   every_few_hours: withUniwind(Clock),
   when_needed: withUniwind(Hand),
+  photo: withUniwind(Camera),
+  describe: withUniwind(MessageSquareText),
+  byHand: withUniwind(PenLine),
   reminder: withUniwind(Bell),
 } as const;
 
-export type AnswerGlyph = keyof typeof glyphs;
+export type CardGlyph = keyof typeof glyphs;
 
-export function isAnswerGlyph(name: string): name is AnswerGlyph {
+export function isCardGlyph(name: string): name is CardGlyph {
   return Object.hasOwn(glyphs, name);
 }
 
-export function AnswerMark({ name, picked }: { name: AnswerGlyph; picked: boolean }) {
+export function CardMark({ name, picked }: { name: CardGlyph; picked: boolean }) {
   const Glyph = glyphs[name];
   return (
     <View
-      className={`size-12 items-center justify-center rounded-full ${picked ? "bg-selected/20" : "bg-muted"}`}
+      className={`size-11 items-center justify-center rounded-full ${picked ? "bg-selected/15" : "bg-muted"}`}
     >
       <Glyph
-        size={24}
+        size={22}
         strokeWidth={2}
         colorClassName={picked ? "accent-selected" : "accent-muted-foreground"}
       />

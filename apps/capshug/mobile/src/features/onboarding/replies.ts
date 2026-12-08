@@ -9,9 +9,6 @@ export interface ReplyFacts {
   readonly counted: boolean;
 }
 
-// The one place that words Capshug's answer to each thing that gets in the way, so the
-// trouble step and the reveal can't promise different things. A medicine taken when needed
-// has no reminders or set times, and nothing warns before a stock nobody counted runs out.
 export function replyFor(t: Translate, trouble: Trouble, facts: ReplyFacts): string {
   const whenNeeded = facts.repetition === "when_needed";
   switch (trouble) {
@@ -49,8 +46,6 @@ export function troubleReplies(t: Translate, facts: ReplyFacts): Record<Trouble,
   };
 }
 
-// The reveal repeats the same words, leaving out a counted stock, which its stock row
-// already shows, and, for a medicine taken when needed, the replies about set times.
 export function revealReplies(t: Translate, troubles: readonly Trouble[], facts: ReplyFacts) {
   const whenNeeded = facts.repetition === "when_needed";
   return troubles

@@ -28,6 +28,7 @@ export { refetchWhenAppReturns } from "./app-focus.ts";
 export { AppRoot } from "./app-root.tsx";
 export { Button } from "./button.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";
+export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
 export { EmptyState } from "./empty-state.tsx";
 export { entryDecision, firstAnswerPending, LoadingWhile } from "./entry-decision.tsx";
 export { ErrorState } from "./error-state.tsx";

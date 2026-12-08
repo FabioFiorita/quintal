@@ -1,5 +1,4 @@
 import {
-  OptionCards,
   ReviewList,
   type DemoProps,
   type FormProps,
@@ -11,8 +10,9 @@ import {
 import { doseVerb } from "@capshug/contracts";
 import { View } from "react-native";
 import {
-  AnswerMark,
-  isAnswerGlyph,
+  CardMark,
+  ChoiceCards,
+  isCardGlyph,
   ReminderGlyph,
   Text,
   TextField,
@@ -68,7 +68,7 @@ export function firstRunScene({ step, answers }: SceneProps<FirstRunFlow>) {
 }
 
 export function AnswerOption({ option, picked }: OptionMarkProps<FirstRunFlow>) {
-  return isAnswerGlyph(option) ? <AnswerMark name={option} picked={picked} /> : null;
+  return isCardGlyph(option) ? <CardMark name={option} picked={picked} /> : null;
 }
 
 export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>) {
@@ -97,7 +97,7 @@ export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>
     case "how_often":
       return (
         <View className="gap-4">
-          <OptionCards
+          <ChoiceCards
             label={
               answers.for_whom?.[0] === "someone"
                 ? t("onboarding.howOftenSomeone", { context: doseVerb(run.draft.form) })
@@ -110,7 +110,7 @@ export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>
             picked={[run.repetition]}
             many={false}
             mark={(option, picked) =>
-              isAnswerGlyph(option) ? <AnswerMark name={option} picked={picked} /> : null
+              isCardGlyph(option) ? <CardMark name={option} picked={picked} /> : null
             }
             under={(option) =>
               option === "some_weekdays" ? (
