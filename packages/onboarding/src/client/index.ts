@@ -6,4 +6,4 @@ export {
   type KeptOnDevice,
   type OnboardingOnDevice,
 } from "./device.ts";
-export { forgetJourneyOnSignOut, useKeptOnDevice } from "./saved-journey.ts";
+export { forgetJourneyOnSignOut, useKeptOnDevice, useSignOuts } from "./saved-journey.ts";

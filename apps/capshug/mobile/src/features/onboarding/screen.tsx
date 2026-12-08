@@ -1,4 +1,5 @@
 import { useRefreshSubscription, useSession } from "@capshug/client";
+import { useSignOuts } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/mobile";
 import { useRouter } from "expo-router";
@@ -80,11 +81,13 @@ export function OnboardingScreen() {
   const session = useSession();
   const saved = useSavedOnboarding();
   const kept = useFirstMedicineKept();
+  const { ready } = useEntry();
+  const signOuts = useSignOuts(ready);
   if (saved === undefined || kept === undefined) return <Loading label={t("app.title")} />;
   return (
     <>
       {session.data != null ? <AccountHeader /> : null}
-      <FirstRunProvider kept={kept}>
+      <FirstRunProvider key={signOuts} kept={kept}>
         <FirstRunJourney saved={saved} />
       </FirstRunProvider>
     </>

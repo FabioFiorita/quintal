@@ -50,6 +50,21 @@ test("after the first plan, the medicine set up in the first run is made once, f
   expect(await client.listMedicines()).toHaveLength(1);
 });
 
+test("an account that already has a medicine by the same name keeps just that one, and the phone forgets its copy", async () => {
+  const { client, device } = setup();
+  client.subscribe();
+  await client.createMedicine({
+    ...losartana,
+    id: "00000000-0000-4000-8000-0000000000c1",
+    name: "losartana ",
+    schedules: [{ ...losartana.schedules[0]!, id: "00000000-0000-4000-8000-0000000000c2" }],
+  });
+  await device.save(losartana);
+  expect(await makeSavedFirstMedicine(client, device, "2026-12-08")).toBeUndefined();
+  expect((await client.listMedicines()).map(({ name }) => name)).toEqual(["losartana"]);
+  expect(await device.saved()).toBeNull();
+});
+
 test("before the plan, the medicine stays on the phone and nothing reaches the account", async () => {
   const { client, device } = setup();
   await device.save(losartana);

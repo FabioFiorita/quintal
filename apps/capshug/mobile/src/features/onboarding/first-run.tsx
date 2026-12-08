@@ -30,7 +30,7 @@ export function problemsOf(problems: Problems, step: FormStep): Problems {
   return Object.fromEntries(Object.entries(problems).filter(([field]) => ownedBy[step](field)));
 }
 
-function isoWeekday(date: string) {
+export function isoWeekday(date: string) {
   const day = new Date(`${date}T12:00:00Z`).getUTCDay();
   return day === 0 ? 7 : day;
 }

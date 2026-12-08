@@ -291,9 +291,11 @@ describe("Capshug's first run on the phone", () => {
   test("ONB-1: signed out, the name is kept as typed without asking Anvisa", async () => {
     const { client, firstMedicine } = await show(<OnboardingRoute />, {
       ...signedOut,
-      onboardingLeftAt: { step: "medicine", answers: { for_whom: ["me"] } },
+      onboardingLeftAt: { step: "medicine", answers: { for_whom: ["someone"] } },
     });
     const asked = vi.spyOn(client, "catalogMedicines");
+    await expect.element(title("Which medicine do they take?")).toBeVisible();
+    await expect.element(title("Their medicine")).toBeVisible();
     await textbox("Medicine name").fill("Omep");
     await vi.advanceTimersByTimeAsync(100);
     await expect.element(button("Omeprazol")).not.toBeInTheDocument();
@@ -494,7 +496,11 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(button("$3.99 a month")).toBeVisible();
     await button("Sign out from Account").click();
     await expect.element(title("Your medicines on time, without a doubt.")).toBeVisible();
-    await expect.element(button("Get started")).toBeVisible();
+    await button("Get started").click();
+    await button("For me").click();
+    await button("Continue").click();
+    await expect.element(title("Which medicine do you take?")).toBeVisible();
+    await expect.element(textbox("Medicine name")).toHaveValue("");
   });
 
   test("speaks Portuguese, on a 24-hour phone", async () => {

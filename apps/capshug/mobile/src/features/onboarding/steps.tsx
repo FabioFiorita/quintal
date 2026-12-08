@@ -36,12 +36,12 @@ import {
 } from "./scenes.tsx";
 import { useShowing } from "./showing.ts";
 
-export function firstRunScene({ step }: SceneProps<FirstRunFlow>) {
+export function firstRunScene({ step, answers }: SceneProps<FirstRunFlow>) {
   switch (step) {
     case "promise":
       return <TodayLoop />;
     case "medicine":
-      return <MedicineScene />;
+      return <MedicineScene someone={answers.for_whom?.[0] === "someone"} />;
     case "how_often":
       return <ScheduleScene />;
     case "times":
@@ -61,7 +61,7 @@ export function AnswerOption({ option, picked }: OptionMarkProps<FirstRunFlow>) 
   return isAnswerGlyph(option) ? <AnswerMark name={option} picked={picked} /> : null;
 }
 
-export function FirstRunForm({ step, checked }: FormProps<FirstRunFlow>) {
+export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>) {
   const { t, locale } = useLanguage();
   const run = useFirstRun();
   const signedIn = useSession().data != null;
@@ -86,7 +86,11 @@ export function FirstRunForm({ step, checked }: FormProps<FirstRunFlow>) {
       return (
         <View className="gap-4">
           <OptionCards
-            label={t("onboarding.howOften")}
+            label={
+              answers.for_whom?.[0] === "someone"
+                ? t("onboarding.howOftenSomeone")
+                : t("onboarding.howOften")
+            }
             options={repetitions.map((repetition) => ({
               value: repetition,
               label: t(`onboarding.howOften.${repetition}`),

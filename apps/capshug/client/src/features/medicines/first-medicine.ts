@@ -33,6 +33,8 @@ const neverMade = new Set<string>([
   ...scheduleErrorCodes,
 ]);
 
+const nameKey = (name: string) => name.trim().toLocaleLowerCase();
+
 export async function makeSavedFirstMedicine(
   client: CapshugClient,
   device: FirstMedicineOnDevice,
@@ -40,6 +42,12 @@ export async function makeSavedFirstMedicine(
 ): Promise<Medicine | undefined> {
   const saved = await device.saved();
   if (saved === null) return undefined;
+  const medicines = await client.listMedicines();
+  const sameName = medicines.find(({ name }) => nameKey(name) === nameKey(saved.name));
+  if (sameName) {
+    await device.forget();
+    return sameName.id === saved.id ? sameName : undefined;
+  }
   try {
     const medicine = await client.createMedicine(startingFrom(saved, today));
     await device.forget();

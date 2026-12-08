@@ -17,7 +17,7 @@ import {
   type PackColor,
 } from "../../ui/index.ts";
 import type { Pack } from "../medicines/pack.ts";
-import { useFirstRun } from "./first-run.tsx";
+import { isoWeekday, useFirstRun } from "./first-run.tsx";
 import { useShowing } from "./showing.ts";
 
 function Panel({ children }: { children: ReactNode }) {
@@ -141,10 +141,12 @@ function MedicineRow({
   time,
   detail,
   right,
+  someone = false,
 }: {
   time?: string;
   detail: string;
   right?: ReactNode;
+  someone?: boolean;
 }) {
   const { t } = useLanguage();
   const { draft } = useFirstRun();
@@ -155,7 +157,7 @@ function MedicineRow({
       <View className="min-w-0 flex-1 gap-0.5">
         {time ? <Text variant="section">{time}</Text> : null}
         <Text variant="name" lines={1}>
-          {name || t("onboarding.medicineEmpty")}
+          {name || (someone ? t("onboarding.medicineEmptySomeone") : t("onboarding.medicineEmpty"))}
         </Text>
         <Text variant="quiet" lines={1}>
           {detail}
@@ -170,12 +172,12 @@ function Card({ children }: { children: ReactNode }) {
   return <View className="gap-3 rounded-2xl border border-border bg-card p-4">{children}</View>;
 }
 
-export function MedicineScene() {
+export function MedicineScene({ someone }: { someone: boolean }) {
   const showing = useShowing();
   return (
     <Panel>
       <Card>
-        <MedicineRow detail={showing.detail} />
+        <MedicineRow detail={showing.detail} someone={someone} />
         {showing.name === "" ? (
           <View className="h-9 self-stretch rounded-xl border-2 border-dashed border-border" />
         ) : null}
@@ -197,6 +199,7 @@ export function ScheduleScene() {
   const { schedule } = useFirstRun();
   const showing = useShowing();
   const daily = showing.repetition === "every_day" || showing.repetition === "every_few_hours";
+  const picked = schedule.weekdays.length > 0 ? schedule.weekdays : [isoWeekday(schedule.startsOn)];
   return (
     <Panel>
       <Card>
@@ -204,7 +207,7 @@ export function ScheduleScene() {
         {showing.repetition === "when_needed" ? null : (
           <View className="flex-row justify-between" aria-hidden>
             {weekdays.map((day) => {
-              const on = daily || schedule.weekdays.includes(day);
+              const on = daily || picked.includes(day);
               return (
                 <View key={day} className="items-center gap-1.5">
                   <Text variant="section">{weekdayLetter(day, locale)}</Text>
@@ -262,7 +265,6 @@ export function NoticeScene() {
 }
 
 export function StockScene() {
-  const { t } = useLanguage();
   const showing = useShowing();
   const pack = showing.pack(false);
   return (
@@ -272,7 +274,7 @@ export function StockScene() {
         {pack.kind === "uncounted" ? (
           <View className="h-9 self-stretch rounded-xl border-2 border-dashed border-border" />
         ) : (
-          <PackPicture pack={pack} label={showing.left ?? t("onboarding.medicineEmpty")} />
+          <PackPicture pack={pack} label={showing.left ?? ""} />
         )}
       </Card>
     </Panel>

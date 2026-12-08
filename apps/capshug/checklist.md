@@ -882,9 +882,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ONB-3 Start with the first medicine
 
-- Does: The medicine set up in the first run is made right after the first plan is bought, so Today opens with it, its reminders are asked for and `medicine_added` is reported without its name. With no medicine kept, Today opens Add medicine once. A medicine that can never be made is forgotten; one already made is not made twice; without a connection it stays on the device for the next try.
+- Does: The medicine set up in the first run is made right after the first plan is bought, so Today opens with it, its reminders are asked for and `medicine_added` is reported without its name. With no medicine kept, Today opens Add medicine once. An account that already has a medicine with the same name (ignoring case and spaces) keeps just that one, so walking the first run again on a new phone adds no duplicate. A medicine that can never be made is forgotten; one already made is not made twice; without a connection it stays on the device for the next try.
 - Surfaces: ios
-- Check: phone: `paywall/first-medicine.spec.tsx`: buy with a medicine kept → Today with it, never Add medicine; buy with none → Today, then Add medicine once. `@capshug/client` `first-medicine.spec.ts`: made once, forgotten on a code that can never succeed, kept on a network failure, starting today.
+- Check: phone: `paywall/first-medicine.spec.tsx`: buy with a medicine kept → Today with it, never Add medicine; buy with none → Today, then Add medicine once. `@capshug/client` `first-medicine.spec.ts`: made once, not again when the account has one by that name, forgotten on a code that can never succeed, kept on a network failure, starting today.
 
 ### ONB-4 Ask for notifications when they're needed
 
