@@ -1,4 +1,4 @@
-import { Button, ChoiceCards, useLanguage } from "../../ui/index.ts";
+import { Button, CardMark, ChoiceCards, useLanguage } from "../../ui/index.ts";
 
 export type Method = "photo" | "describe" | "byHand";
 
@@ -16,27 +16,15 @@ export function MethodChoice({
     <>
       <ChoiceCards
         label={t("aiAdd.methods")}
-        value={method}
-        onChange={onChange}
+        picked={[method]}
+        onChange={([chosen]) => {
+          if (chosen) onChange(chosen);
+        }}
+        mark={(option, picked) => <CardMark name={option} picked={picked} />}
         options={[
-          {
-            value: "photo",
-            icon: "camera",
-            title: t("aiAdd.photo"),
-            detail: t("aiAdd.photoDetail"),
-          },
-          {
-            value: "describe",
-            icon: "describe",
-            title: t("aiAdd.describe"),
-            detail: t("aiAdd.describeDetail"),
-          },
-          {
-            value: "byHand",
-            icon: "byHand",
-            title: t("aiAdd.addManually"),
-            detail: t("aiAdd.byHandDetail"),
-          },
+          { value: "photo", label: t("aiAdd.photo"), detail: t("aiAdd.photoDetail") },
+          { value: "describe", label: t("aiAdd.describe"), detail: t("aiAdd.describeDetail") },
+          { value: "byHand", label: t("aiAdd.addManually"), detail: t("aiAdd.byHandDetail") },
         ]}
       />
       <Button label={t("aiAdd.continue")} onPress={onContinue} />

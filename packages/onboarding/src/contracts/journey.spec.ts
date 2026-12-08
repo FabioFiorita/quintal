@@ -9,6 +9,7 @@ import {
   next,
   opened,
   pick,
+  place,
   progressSchedule,
   reachedAccount,
   resume,
@@ -243,6 +244,68 @@ describe("a device that left the flow", () => {
     expect(reachedAccount(flow, { step: "plan", answers: {} })).toBe(false);
     expect(reachedAccount(flow, null)).toBe(false);
     expect(reachedAccount(flow, "finished")).toBe(false);
+  });
+});
+
+describe("form steps the product fills in", () => {
+  const medicine = defineOnboarding({
+    id: "medicine",
+    steps: [
+      { kind: "promise", id: "promise" },
+      { kind: "form", id: "name" },
+      { kind: "form", id: "times" },
+      { kind: "form", id: "stock" },
+      { kind: "demo", id: "take" },
+      { kind: "question", id: "worries", choice: "many", options: ["a", "b"] },
+      { kind: "account", id: "save" },
+      { kind: "paywall", id: "paywall" },
+    ],
+  });
+  const now = { now: 70 };
+
+  test("holds on a form step until the product says its fields are done, marking it checked so the fields show their problems", () => {
+    const held = next(medicine, at(1), 10, { ready: false });
+    expect(held).toEqual({ journey: { ...at(1), checked: true, failures: 1 }, events: [] });
+    const moved = next(medicine, held.journey, 20, { ready: true });
+    expect(moved.journey).toMatchObject({ position: 2, checked: false, failures: 1 });
+    expect(moved.events).toEqual([viewed(medicine, 2)]);
+    expect(moved.events.map(({ event }) => event)).not.toContain("onboarding_question_answered");
+  });
+
+  test("holds on a demo step until the person has tried it, so Continue can't skip the product working", () => {
+    const held = next(medicine, at(4), 10, { ready: false });
+    expect(held).toEqual({ journey: { ...at(4), checked: true, failures: 1 }, events: [] });
+    expect(next(medicine, held.journey, 20).journey).toMatchObject({ position: 5, checked: false });
+  });
+
+  test("steps over a step the product leaves out, both ways, and counts the bar without it", () => {
+    const leftOut = ["times"];
+    const moved = next(medicine, at(1), 10, { leftOut });
+    expect(moved.journey.position).toBe(3);
+    expect(moved.events).toEqual([viewed(medicine, 3)]);
+    expect(back(medicine, moved.journey, 20, leftOut).journey.position).toBe(1);
+    expect(place(medicine, 3, leftOut)).toEqual({ position: 2, count: 6 });
+    expect(place(medicine, 3)).toEqual({ position: 3, count: 7 });
+  });
+
+  test("reopens on the first form step the product no longer has, so the demo never opens without what it shows", () => {
+    const left = { step: "take", answers: {} };
+    expect(
+      resume(medicine, left, { accountReady: false, ...now, stepDone: (step) => step !== "times" }),
+    ).toMatchObject({ position: 2 });
+    expect(
+      resume(medicine, left, { accountReady: false, ...now, stepDone: () => true }),
+    ).toMatchObject({ position: 4 });
+  });
+
+  test("reopens past a step the product now leaves out, and never asks for its fields", () => {
+    expect(
+      resume(
+        medicine,
+        { step: "times", answers: {} },
+        { accountReady: false, ...now, leftOut: ["times"], stepDone: (step) => step !== "times" },
+      ),
+    ).toMatchObject({ position: 3 });
   });
 });
 

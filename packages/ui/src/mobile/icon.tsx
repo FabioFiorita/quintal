@@ -60,6 +60,7 @@ const tones = {
   quiet: "accent-muted-foreground",
   brand: "accent-selected",
   onTick: "accent-primary-foreground",
+  onSelected: "accent-background",
   onAction: "accent-primary-foreground",
 } as const;
 

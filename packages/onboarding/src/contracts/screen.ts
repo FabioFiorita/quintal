@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { OnboardingEvent } from "./events.ts";
 import type {
   AccountMethod,
@@ -22,7 +22,10 @@ type StepWords<Step> = Step extends {
   kind: "question";
   options: readonly (infer Option extends string)[];
 }
-  ? Words & { readonly options: Readonly<Record<Option, string>> }
+  ? Words & {
+      readonly options: Readonly<Record<Option, string>>;
+      readonly replies?: Readonly<Partial<Record<Option, string>>>;
+    }
   : Step extends { kind: "progress" }
     ? Words & { readonly lines: readonly string[] }
     : Words;
@@ -59,6 +62,30 @@ export interface ProgressProps<Of extends Flow> {
   answers: Partial<OnboardingAnswers<Of>>;
 }
 
+type FormId<Of extends Flow> = Extract<StepIn<Of>, { kind: "form" }>["id"];
+type HeldId<Of extends Flow> = Extract<StepIn<Of>, { kind: "form" | "demo" }>["id"];
+
+export interface DemoProps {
+  checked: boolean;
+}
+
+export interface FormProps<Of extends Flow> {
+  step: FormId<Of>;
+  answers: Partial<OnboardingAnswers<Of>>;
+  checked: boolean;
+}
+
+export interface SceneProps<Of extends Flow> {
+  step: StepIn<Of>["id"];
+  answers: Partial<OnboardingAnswers<Of>>;
+}
+
+export interface OptionMarkProps<Of extends Flow> {
+  step: Extract<StepIn<Of>, { kind: "question" }>["id"];
+  option: string;
+  picked: boolean;
+}
+
 export interface TipProps<Of extends Flow> {
   step: Extract<StepIn<Of>, { kind: "tip" }>["id"];
   answers: Partial<OnboardingAnswers<Of>>;
@@ -75,9 +102,21 @@ type Slots<Of extends Flow> = {
   Account: ComponentType<AccountProps<Of>>;
 } & (Has<Of, "tip"> extends true ? { Tip?: ComponentType<TipProps<Of>> } : unknown) &
   (Has<Of, "promise"> extends true ? { Promise?: ComponentType } : unknown) &
-  (Has<Of, "demo"> extends true ? { Demo: ComponentType } : unknown) &
+  (Has<Of, "demo"> extends true
+    ? { Demo: ComponentType<DemoProps>; stepDone?: (step: HeldId<Of>) => boolean }
+    : unknown) &
   (Has<Of, "progress"> extends true ? { Progress?: ComponentType<ProgressProps<Of>> } : unknown) &
-  (Has<Of, "reveal"> extends true ? { Reveal: ComponentType<RevealProps<Of>> } : unknown);
+  (Has<Of, "reveal"> extends true ? { Reveal: ComponentType<RevealProps<Of>> } : unknown) &
+  (Has<Of, "form"> extends true
+    ? {
+        Form: ComponentType<FormProps<Of>>;
+        stepDone: (step: HeldId<Of>) => boolean;
+      }
+    : unknown) & {
+    scene?: (props: SceneProps<Of>) => ReactNode;
+    OptionMark?: ComponentType<OptionMarkProps<Of>>;
+    leftOut?: readonly StepIn<Of>["id"][];
+  };
 
 export type OnboardingFlowProps<Of extends Flow> = {
   flow: Of;
@@ -92,6 +131,7 @@ export type OnboardingFlowProps<Of extends Flow> = {
 
 export interface StepCopy extends Words {
   readonly options?: Readonly<Record<string, string>>;
+  readonly replies?: Readonly<Partial<Record<string, string>>>;
   readonly lines?: readonly string[];
 }
 
@@ -111,9 +151,14 @@ export interface AnySlots {
   Account: ComponentType<{ answers: Answers; choose: (method: AccountMethod) => void }>;
   Tip?: ComponentType<{ step: string; answers: Answers }>;
   Promise?: ComponentType;
-  Demo?: ComponentType;
+  Demo?: ComponentType<DemoProps>;
   Progress?: ComponentType<{ answers: Answers }>;
   Reveal?: ComponentType<{ answers: Answers }>;
+  Form?: ComponentType<{ step: string; answers: Answers; checked: boolean }>;
+  stepDone?: (step: string) => boolean;
+  scene?: (props: { step: string; answers: Answers }) => ReactNode;
+  OptionMark?: ComponentType<{ step: string; option: string; picked: boolean }>;
+  leftOut?: readonly string[];
 }
 
 export function looseProps<Of extends Flow>(props: OnboardingFlowProps<Of>) {
@@ -142,6 +187,7 @@ export function optionsFor(words: StepCopy, step: QuestionStep) {
     if (label === undefined) {
       throw new Error(`The onboarding copy has no label for ${step.id} option ${value}.`);
     }
-    return { value, label };
+    const reply = words.replies?.[value];
+    return reply === undefined ? { value, label } : { value, label, reply };
   });
 }

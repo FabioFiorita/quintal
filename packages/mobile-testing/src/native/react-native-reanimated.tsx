@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 
 export interface RecordedTiming {
   to: number;
@@ -75,5 +75,55 @@ export function createAnimatedComponent<Props extends object>(Component: Compone
   };
 }
 
-const Animated = { createAnimatedComponent };
+class Movement {
+  readonly name: string;
+
+  readonly steps: readonly string[];
+
+  constructor(name: string, steps: readonly string[] = []) {
+    this.name = name;
+    this.steps = steps;
+  }
+
+  delay(milliseconds: number) {
+    return new Movement(this.name, [...this.steps, `delay ${milliseconds}`]);
+  }
+
+  duration(milliseconds: number) {
+    return new Movement(this.name, [...this.steps, `duration ${milliseconds}`]);
+  }
+
+  springify() {
+    return new Movement(this.name, [...this.steps, "spring"]);
+  }
+
+  describe() {
+    return [this.name, ...this.steps].join(", ");
+  }
+}
+
+export const FadeInDown = new Movement("FadeInDown");
+export const FadeInUp = new Movement("FadeInUp");
+export const FadeInLeft = new Movement("FadeInLeft");
+export const ZoomIn = new Movement("ZoomIn");
+export const FadeOut = new Movement("FadeOut");
+export const ZoomOut = new Movement("ZoomOut");
+
+function AnimatedView({
+  entering,
+  exiting,
+  children,
+}: {
+  entering?: Movement;
+  exiting?: Movement;
+  children?: ReactNode;
+}) {
+  return (
+    <div data-entering={entering?.describe()} data-exiting={exiting?.describe()}>
+      {children}
+    </div>
+  );
+}
+
+const Animated = { createAnimatedComponent, View: AnimatedView };
 export default Animated;

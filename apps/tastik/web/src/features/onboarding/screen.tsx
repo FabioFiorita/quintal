@@ -1,5 +1,5 @@
 import { SignInForm, SignUpForm, TwoStepCodeForm } from "@quintal/auth/web";
-import { useSavedJourney } from "@quintal/onboarding/client";
+import { useKeptOnDevice } from "@quintal/onboarding/client";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/web";
 import { useReportOnce } from "@quintal/ui/web";
 import { Button } from "@quintal/ui/shadcn/button";
@@ -104,7 +104,7 @@ export function OnboardingScreen() {
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
   const { onboarding } = route.useRouteContext();
-  const saved = useSavedJourney(onboarding);
+  const saved = useKeptOnDevice(onboarding);
   const session = useSession();
   const router = useRouter();
   if (saved === undefined) return null;

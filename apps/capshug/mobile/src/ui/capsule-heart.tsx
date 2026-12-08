@@ -40,7 +40,15 @@ function Capsule({
   );
 }
 
-export function CapsuleHeart() {
+export function CapsuleHeart({
+  width = 150,
+  delay = 0,
+  apart = false,
+}: {
+  width?: number;
+  delay?: number;
+  apart?: boolean;
+}) {
   const [cap, left, right] = useCSSVariable([
     "--color-primary",
     "--color-medicine-violet",
@@ -49,9 +57,11 @@ export function CapsuleHeart() {
 
   return (
     <Hug
-      width={150}
-      height={111}
+      width={width}
+      height={Math.round((width * box.height) / box.width)}
       viewBox={box}
+      delay={delay}
+      apart={apart}
       left={<Capsule lobe={{ x: 140, y: 140 }} cap={cap} body={left} />}
       right={<Capsule lobe={{ x: 440, y: 140 }} cap={cap} body={right} />}
     />

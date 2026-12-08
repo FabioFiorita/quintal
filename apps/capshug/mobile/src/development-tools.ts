@@ -1,6 +1,7 @@
 import { useMedicines, useSubscription, useSubscriptionManagement } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { createDevTools, devSubscriptionState } from "@quintal/subscriptions/mobile/dev-tools";
+import type { FirstMedicineOnDevice } from "@capshug/client";
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 
 function useSubscriptionState() {
@@ -15,6 +16,7 @@ function useSubscriptionState() {
 export function capshugDevTools(
   client: () => LocalCapshugClient | undefined,
   onboarding: OnboardingOnDevice,
+  firstMedicine: FirstMedicineOnDevice,
 ) {
   return createDevTools({
     useSubscriptionState,
@@ -24,7 +26,9 @@ export function capshugDevTools(
       return {
         subscribe: local.subscribe,
         lapse: local.lapse,
-        forgetOnboarding: () => onboarding.forget(),
+        forgetOnboarding: async () => {
+          await Promise.all([onboarding.forget(), firstMedicine.forget()]);
+        },
         deleteEverything: async () => {
           for (const { id } of await local.listMedicines()) await local.deleteMedicine(id);
         },
