@@ -454,9 +454,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### TOD-15 Count for the day and the empty state
 
-- Does: A line says how many doses are left today. With no medicines, an Add button.
+- Does: A line says how many doses are left today. With no medicines, an Add button. With medicines but nothing left to take today, the empty state names the next scheduled dose, such as "Next dose tomorrow at 08:00", with the day as today, tomorrow, a weekday within the week, or a date. Medicines taken when needed don't count as a next dose.
 - Surfaces: ios
-- Check: phone: a new account → the empty state with Add; after adding → "3 doses left today".
+- Check: phone: a new account → the empty state with Add; after adding → "3 doses left today"; a medicine that starts tomorrow → "Next dose tomorrow at 08:00" / "Próxima dose amanhã às 08:00".
 
 ## Reminders
 
