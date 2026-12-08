@@ -20,6 +20,7 @@ import { Stack, useNavigation, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import {
+  AddedRow,
   Choice,
   EmptyState,
   ErrorState,
@@ -72,6 +73,7 @@ export function ListDetailScreen({
   const [smartAdd, setSmartAdd] = useState(false);
   const [menuProblem, setMenuProblem] = useState<string>();
   const [selection, setSelection] = useState<ReadonlySet<string>>();
+  const [added, setAdded] = useState<string>();
   const number = numbers(locale);
 
   useWhenReady(list.data ? listId : undefined, (opened) => {
@@ -179,6 +181,7 @@ export function ListDetailScreen({
           tagId={filter}
           smart={smartAdd}
           onSmartChange={setSmartAdd}
+          onAdded={setAdded}
         />
       )}
     </View>
@@ -241,12 +244,14 @@ export function ListDetailScreen({
           )
         }
         render={(item, group) => (
-          <ItemRow
-            item={item}
-            hideCheckbox={detail.hideCheckboxes}
-            draggable={group.entries.length > 1}
-            addedBy={addedByName(detail, item, me)}
-          />
+          <AddedRow added={item.id === added} onShown={() => setAdded(undefined)}>
+            <ItemRow
+              item={item}
+              hideCheckbox={detail.hideCheckboxes}
+              draggable={group.entries.length > 1}
+              addedBy={addedByName(detail, item, me)}
+            />
+          </AddedRow>
         )}
         onRefresh={refresh}
         header={header}
@@ -275,12 +280,17 @@ export function ListDetailScreen({
                   onToggle={() => setSelection(toggled(selection, item.id))}
                 />
               ) : (
-                <ItemRow
+                <AddedRow
                   key={item.id}
-                  item={item}
-                  hideCheckbox={detail.hideCheckboxes}
-                  addedBy={addedByName(detail, item, me)}
-                />
+                  added={item.id === added}
+                  onShown={() => setAdded(undefined)}
+                >
+                  <ItemRow
+                    item={item}
+                    hideCheckbox={detail.hideCheckboxes}
+                    addedBy={addedByName(detail, item, me)}
+                  />
+                </AddedRow>
               ),
             )}
           </Rows>
