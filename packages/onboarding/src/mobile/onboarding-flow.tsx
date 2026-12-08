@@ -96,10 +96,10 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   const { flow, copy, slots, onEvent, onComplete, onSave, accountReady, onSignIn } =
     looseProps(props);
   const leftOut = slots.leftOut ?? [];
-  const formDone = slots.formDone ?? (() => true);
+  const stepDone = slots.stepDone ?? (() => true);
   const [start] = useState(() => ({
     resumed: props.saved != null,
-    journey: resume(flow, props.saved, { accountReady, now: Date.now(), leftOut, formDone }),
+    journey: resume(flow, props.saved, { accountReady, now: Date.now(), leftOut, stepDone }),
   }));
   const [journey, setJourney] = useState<Journey>(start.journey);
   useReportOnce(flow.id, () => {
@@ -144,7 +144,9 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   const continueButton = (
     <MainAction
       label={welcome ? copy.start : (words.action ?? copy.continue)}
-      onPress={() => moveOn(step.kind === "form" ? formDone(step.id) : true)}
+      onPress={() =>
+        moveOn(step.kind === "form" || step.kind === "demo" ? stepDone(step.id) : true)
+      }
     />
   );
 
@@ -156,7 +158,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
       }
       case "demo": {
         const { Demo } = slots;
-        return Demo ? <Demo /> : null;
+        return Demo ? <Demo checked={journey.checked} /> : null;
       }
       case "tip": {
         const { Tip } = slots;

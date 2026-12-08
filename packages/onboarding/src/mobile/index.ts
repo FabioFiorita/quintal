@@ -1,5 +1,6 @@
 export type {
   AccountProps,
+  DemoProps,
   FormProps,
   OptionMarkProps,
   SceneProps,

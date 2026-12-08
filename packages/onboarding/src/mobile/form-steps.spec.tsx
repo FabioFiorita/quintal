@@ -96,7 +96,7 @@ function Harness({ events, cleared }: { events: OnboardingEvent[]; cleared: stri
       copy={copy}
       Demo={() => <Text>{`Take ${pill.name}`}</Text>}
       Form={Form}
-      formDone={(step) => step !== "name" || pill.name !== ""}
+      stepDone={(step) => step !== "name" || pill.name !== ""}
       clearForm={(step) => {
         cleared.push(step);
         setPill({ ...pill, count: "" });

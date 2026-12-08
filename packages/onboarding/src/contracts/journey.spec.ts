@@ -272,6 +272,12 @@ describe("form steps the product fills in", () => {
     expect(moved.events.map(({ event }) => event)).not.toContain("onboarding_question_answered");
   });
 
+  test("holds on a demo step until the person has tried it, so Continue can't skip the product working", () => {
+    const held = next(medicine, at(4), 10, { ready: false });
+    expect(held).toEqual({ journey: { ...at(4), checked: true, failures: 1 }, events: [] });
+    expect(next(medicine, held.journey, 20).journey).toMatchObject({ position: 5, checked: false });
+  });
+
   test("steps over a step the product leaves out, both ways, and counts the bar without it", () => {
     const leftOut = ["times"];
     const moved = next(medicine, at(1), 10, { leftOut });
@@ -285,10 +291,10 @@ describe("form steps the product fills in", () => {
   test("reopens on the first form step the product no longer has, so the demo never opens without what it shows", () => {
     const left = { step: "take", answers: {} };
     expect(
-      resume(medicine, left, { accountReady: false, ...now, formDone: (step) => step !== "times" }),
+      resume(medicine, left, { accountReady: false, ...now, stepDone: (step) => step !== "times" }),
     ).toMatchObject({ position: 2 });
     expect(
-      resume(medicine, left, { accountReady: false, ...now, formDone: () => true }),
+      resume(medicine, left, { accountReady: false, ...now, stepDone: () => true }),
     ).toMatchObject({ position: 4 });
   });
 
@@ -297,7 +303,7 @@ describe("form steps the product fills in", () => {
       resume(
         medicine,
         { step: "times", answers: {} },
-        { accountReady: false, ...now, leftOut: ["times"], formDone: (step) => step !== "times" },
+        { accountReady: false, ...now, leftOut: ["times"], stepDone: (step) => step !== "times" },
       ),
     ).toMatchObject({ position: 3 });
   });

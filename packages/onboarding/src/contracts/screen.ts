@@ -65,6 +65,11 @@ export interface ProgressProps<Of extends Flow> {
 }
 
 type FormId<Of extends Flow> = Extract<StepIn<Of>, { kind: "form" }>["id"];
+type HeldId<Of extends Flow> = Extract<StepIn<Of>, { kind: "form" | "demo" }>["id"];
+
+export interface DemoProps {
+  checked: boolean;
+}
 
 export interface FormProps<Of extends Flow> {
   step: FormId<Of>;
@@ -99,13 +104,15 @@ type Slots<Of extends Flow> = {
   Account: ComponentType<AccountProps<Of>>;
 } & (Has<Of, "tip"> extends true ? { Tip?: ComponentType<TipProps<Of>> } : unknown) &
   (Has<Of, "promise"> extends true ? { Promise?: ComponentType } : unknown) &
-  (Has<Of, "demo"> extends true ? { Demo: ComponentType } : unknown) &
+  (Has<Of, "demo"> extends true
+    ? { Demo: ComponentType<DemoProps>; stepDone?: (step: HeldId<Of>) => boolean }
+    : unknown) &
   (Has<Of, "progress"> extends true ? { Progress?: ComponentType<ProgressProps<Of>> } : unknown) &
   (Has<Of, "reveal"> extends true ? { Reveal: ComponentType<RevealProps<Of>> } : unknown) &
   (Has<Of, "form"> extends true
     ? {
         Form: ComponentType<FormProps<Of>>;
-        formDone: (step: FormId<Of>) => boolean;
+        stepDone: (step: HeldId<Of>) => boolean;
         clearForm?: (step: FormId<Of>) => void;
       }
     : unknown) & {
@@ -148,11 +155,11 @@ export interface AnySlots {
   Account: ComponentType<{ answers: Answers; choose: (method: AccountMethod) => void }>;
   Tip?: ComponentType<{ step: string; answers: Answers }>;
   Promise?: ComponentType;
-  Demo?: ComponentType;
+  Demo?: ComponentType<DemoProps>;
   Progress?: ComponentType<{ answers: Answers }>;
   Reveal?: ComponentType<{ answers: Answers }>;
   Form?: ComponentType<{ step: string; answers: Answers; checked: boolean }>;
-  formDone?: (step: string) => boolean;
+  stepDone?: (step: string) => boolean;
   clearForm?: (step: string) => void;
   Scene?: ComponentType<{ step: string; answers: Answers }>;
   OptionMark?: ComponentType<{ step: string; option: string; picked: boolean }>;

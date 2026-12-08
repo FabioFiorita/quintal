@@ -69,12 +69,12 @@ export function resume(
     accountReady,
     now,
     leftOut = [],
-    formDone = () => true,
+    stepDone = () => true,
   }: {
     accountReady: boolean;
     now: number;
     leftOut?: LeftOut;
-    formDone?: (step: string) => boolean;
+    stepDone?: (step: string) => boolean;
   },
 ): Journey {
   const parsed = savedJourneySchema.safeParse(stored);
@@ -85,7 +85,7 @@ export function resume(
   const kept: Record<string, readonly string[]> = {};
   for (const [index, candidate] of flow.steps.entries()) {
     if (candidate.kind === "form") {
-      const missing = !leftOut.includes(candidate.id) && !formDone(candidate.id);
+      const missing = !leftOut.includes(candidate.id) && !stepDone(candidate.id);
       if (missing && index < position) position = index;
       continue;
     }
@@ -177,7 +177,7 @@ export function next(
   const step = stepAt(flow, journey.position);
   if (step.kind === "paywall" || step.kind === "account") return { journey, events: [] };
   const events: OnboardingEvent[] = [];
-  if (step.kind === "form" && !ready) {
+  if ((step.kind === "form" || step.kind === "demo") && !ready) {
     return { journey: { ...journey, checked: true, failures: journey.failures + 1 }, events };
   }
   let answers = journey.answers;
