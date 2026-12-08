@@ -26,7 +26,7 @@ jobs:
   compile:
     name: compile (${{ matrix.app }})
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -46,14 +46,11 @@ jobs:
           cache: true
       - run: pnpm install --frozen-lockfile --filter "@${{ matrix.app }}/mobile..."
       - run: pnpm exec expo prebuild -p ios --clean
+      # Builds only the widget and its pods. The scheme Xcode makes for an extension also builds
+      # the app that hosts it, every React Native pod included, which took over half an hour.
       - name: Compile the widget for the iOS Simulator
         run: |
-          workspace=$(ls -d ios/*.xcworkspace)
-          xcodebuild -list -workspace "$workspace"
-          xcodebuild build \
-            -workspace "$workspace" \
-            -scheme widget \
-            -configuration Debug \
-            -sdk iphonesimulator \
-            -destination "generic/platform=iOS Simulator" \
-            CODE_SIGNING_ALLOWED=NO
+          build=(-sdk iphonesimulator -configuration Debug ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/ios/build")
+          xcodebuild build -project ios/Pods/Pods.xcodeproj -target Pods-widget "${build[@]}"
+          xcodebuild build -project "$(ls -d ios/*.xcodeproj)" -target widget "${build[@]}"
