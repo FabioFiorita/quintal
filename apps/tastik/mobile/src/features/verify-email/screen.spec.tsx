@@ -18,4 +18,30 @@ describe("Tastik's Check your email route", () => {
     await page.getByRole("link", { name: "Usar outro e-mail" }).click();
     await expect.poll(() => client.session()).toBeNull();
   });
+
+  test("Use a different email keeps this device's answers and edited list, so the first run picks up at the account step", async () => {
+    const answers = {
+      lists_most: ["packing"],
+      shares_with: ["just_me"],
+      gets_in_way: [],
+      found_us: ["google"],
+    };
+    const trip = {
+      id: "00000000-0000-4000-8000-0000000000d1",
+      name: "Trip",
+      kind: "simple",
+      icon: "luggage",
+      color: "sky",
+      items: [{ name: "Passport" }],
+    } as const;
+    const { client, onboarding, starterList } = await show(<VerifyEmailRoute />, {
+      before: (client) => client.signUp(ana).then(() => undefined),
+      onboardingLeftAt: { step: "save_list", answers },
+      starterListLeft: trip,
+    });
+    await page.getByRole("link", { name: "Use a different email" }).click();
+    await expect.poll(() => client.session()).toBeNull();
+    expect(await onboarding.saved()).toEqual({ step: "save_list", answers });
+    expect(await starterList.saved()).toEqual(trip);
+  });
 });
