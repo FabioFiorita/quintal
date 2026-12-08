@@ -545,6 +545,35 @@ export function testCapshugMedicines(
       expect(await client.day("2026-12-04")).toMatchObject({ timeZone: saoPaulo, left: 0 });
       await rejectsWith(client.day("4 Dec"), 400, "invalid_input");
     });
+
+    test("SYS-1: the widget lists the doses through tomorrow earliest first, and one taken leaves it", async () => {
+      expect(await client.widgetSnapshot()).toEqual({
+        timeZone: null,
+        doses: [],
+        subscriptionRequired: false,
+      });
+      await client.createMedicine(
+        medicine({ schedules: [daily(client.newId(), ["08:00", "20:00"])] }),
+      );
+      const { timeZone, doses } = await client.widgetSnapshot();
+      expect(timeZone).toBe(saoPaulo);
+      expect(doses.map(({ name, localDue }) => [name, localDue])).toEqual([
+        ["Dipirona", "2026-12-04T08:00"],
+        ["Dipirona", "2026-12-04T20:00"],
+        ["Dipirona", "2026-12-05T08:00"],
+        ["Dipirona", "2026-12-05T20:00"],
+      ]);
+      const [next] = doses;
+      if (!next) throw new Error("The widget listed no dose.");
+      await client.takeDoses({ doses: [{ id: next.id, version: next.version }] });
+      expect((await client.widgetSnapshot()).doses.map(({ localDue }) => localDue)).toEqual([
+        "2026-12-04T20:00",
+        "2026-12-05T08:00",
+        "2026-12-05T20:00",
+      ]);
+      await client.signOut();
+      await rejectsWith(client.widgetSnapshot(), 401, "not_signed_in");
+    });
   });
 }
 

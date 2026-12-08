@@ -48,6 +48,7 @@ import {
   todayQuerySchema,
   updateReminderPreferencesSchema,
   todaySchema,
+  widgetSnapshotSchema,
   unitFits,
   unitForForm,
   updateMedicineSchema,
@@ -103,6 +104,7 @@ import {
   readReport,
   readReportPdf,
   readToday,
+  readUpcoming,
   recordStock,
   remindersStopAt,
   localDateOf,
@@ -1029,6 +1031,14 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
           : planEndedAt === null
             ? "never_subscribed"
             : "plan_ended",
+      });
+    },
+    async widgetSnapshot(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("widgetSnapshot");
+      return checked(widgetSnapshotSchema, {
+        ...(await refusing(() => readUpcoming(context))),
+        subscriptionRequired: !subscription.active(),
       });
     },
     async takeDoses(input: TakeDoses) {

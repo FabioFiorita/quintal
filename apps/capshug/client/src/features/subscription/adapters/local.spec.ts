@@ -44,3 +44,10 @@ test("a subscription can carry the date its period ends, and loses it when it la
   client.lapse();
   expect(await client.subscription()).toEqual({ active: false, expiresAt: null });
 });
+
+test("SYS-3: the widget's snapshot says Take needs a subscription once it lapses", async () => {
+  const client = createLocalCapshugClient({ newId, now, timeZone });
+  expect(await client.widgetSnapshot()).toMatchObject({ subscriptionRequired: false });
+  client.lapse();
+  expect(await client.widgetSnapshot()).toMatchObject({ subscriptionRequired: true });
+});

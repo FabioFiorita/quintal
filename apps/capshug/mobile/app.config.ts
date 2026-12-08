@@ -44,6 +44,7 @@ const config: ExpoConfig = {
   backgroundColor: backgrounds.light,
   ios: {
     bundleIdentifier: appId,
+    appleTeamId: "9QH8M89WF9",
     infoPlist: { CFBundleAllowMixedLocalizations: true },
     appStoreUrl: "https://apps.apple.com/app/id1580757092",
     deploymentTarget: "27.0",
@@ -68,6 +69,7 @@ const config: ExpoConfig = {
     ["expo-localization", { supportedLocales: { ios: ["en", "pt-BR"] } }],
     "expo-secure-store",
     "expo-dev-client",
+    "@bacons/apple-targets",
     ...nativeSignInPlugins(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID),
     ["expo-notifications", { enableBackgroundRemoteNotifications: true }],
     [

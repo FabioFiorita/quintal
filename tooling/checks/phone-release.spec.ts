@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { fingerprintProblems, releaseProblems, unknownExcludes } from "./phone-release.ts";
+import {
+  appleTargetSources,
+  fingerprintProblems,
+  podPaths,
+  podsInsideTargets,
+  releaseProblems,
+  unhashedNativeSources,
+  unknownExcludes,
+} from "./phone-release.ts";
 
 const tastik = {
   includes: ["client/src/features/lists/adapters/http.ts"],
@@ -87,4 +95,57 @@ test("fails when Expo couldn't load the app config, instead of passing on an emp
   expect(fingerprintProblems([], "apps/capshug/mobile")).toEqual([
     "Expo's fingerprint has no app config, so apps/capshug/mobile/app.config.ts failed to load and the fingerprint can't tell a native change from a JavaScript one. Run `pnpm exec expo config` in apps/capshug/mobile to see why.",
   ]);
+});
+
+test("passes Apple targets and the pods they link when the fingerprint hashes a folder holding each", () => {
+  expect(
+    unhashedNativeSources(
+      [
+        { type: "dir", filePath: "targets", reasons: ["appleTargets"] },
+        { type: "dir", filePath: "../../../packages/apple/ios", reasons: ["expoAutolinkingIos"] },
+      ],
+      ["targets/widget", "../../../packages/apple/ios/Kit"],
+      "apps/capshug/mobile",
+    ),
+  ).toEqual([]);
+});
+
+test("names an Apple target the fingerprint doesn't hash, so an update can't skip its store build", () => {
+  const [problem, ...rest] = unhashedNativeSources(
+    [{ type: "dir", filePath: "../../../packages/apple/ios", reasons: ["expoAutolinkingIos"] }],
+    ["targets/widget", "../../../packages/apple/ios/Kit", "targets-old/widget"],
+    "apps/capshug/mobile",
+  );
+  expect(rest).toEqual([]);
+  expect(problem).toMatch(
+    /^Expo's fingerprint doesn't hash this native code in apps\/capshug\/mobile:\n {2}- targets\/widget\n {2}- targets-old\/widget\nA change to it needs a new store build/,
+  );
+});
+
+test("reads where each pod in a target's pods.rb lives, and flags one it can't place", () => {
+  expect(
+    podPaths(
+      "pod 'QuintalAppleKit', :path => File.join(__dir__, '..', '..', 'node_modules', '@quintal', 'apple', 'ios', 'Kit')\npod 'Other'\n",
+      "targets/widget",
+    ),
+  ).toEqual(["node_modules/@quintal/apple/ios/Kit", null]);
+});
+
+test("finds the pods each Apple target links, where the Podfile loads them", () => {
+  expect(appleTargetSources(new URL("../../apps/capshug/mobile/", import.meta.url))).toEqual(
+    expect.arrayContaining(["targets/widget", "../../../packages/apple/ios/Kit"]),
+  );
+});
+
+test("refuses a pods.rb inside an Apple target's folder, which would ship inside the extension", () => {
+  const [problem, ...rest] = podsInsideTargets([
+    "targets/widget/expo-target.config.json",
+    "targets/widget/pods.rb",
+    "targets/_pods/widget/pods.rb",
+  ]);
+  expect(rest).toEqual([]);
+  expect(problem).toMatch(/^targets\/widget\/pods\.rb is inside the widget target's folder/);
+  expect(
+    podsInsideTargets(["targets/widget/expo-target.config.json", "targets/_pods/widget/pods.rb"]),
+  ).toEqual([]);
 });

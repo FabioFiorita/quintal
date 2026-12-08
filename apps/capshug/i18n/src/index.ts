@@ -20,6 +20,11 @@ declare module "i18next" {
 export type TranslationKey = keyof typeof en;
 export type Translate = TFunction<"translation">;
 
+export const wording: Readonly<Record<Locale, Readonly<Record<TranslationKey, string>>>> = {
+  en,
+  "pt-BR": ptBR,
+};
+
 const instances = new Map<Locale, Translate>();
 
 export function translator(locale: Locale): Translate {

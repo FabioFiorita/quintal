@@ -1,0 +1,56 @@
+export type Wording = Readonly<Record<string, string>>;
+
+export interface StringCatalog {
+  readonly sourceLanguage: string;
+  readonly strings: Record<
+    string,
+    {
+      readonly extractionState: "manual";
+      readonly localizations: Record<
+        string,
+        { readonly stringUnit: { readonly state: "translated"; readonly value: string } }
+      >;
+    }
+  >;
+  readonly version: "1.0";
+}
+
+const placeholder = /\{\{\s*(\w+)\s*\}\}/g;
+
+function placeholdersOf(value: string) {
+  return [...value.matchAll(placeholder)].map(([, name]) => name ?? "");
+}
+
+function formatOf(value: string, order: readonly string[], where: string) {
+  return value.replaceAll("%", "%%").replace(placeholder, (_, name: string) => {
+    const position = order.indexOf(name);
+    if (position === -1) throw new Error(`${where} uses {{${name}}}, which the source text lacks.`);
+    return `%${position + 1}$@`;
+  });
+}
+
+export function stringCatalog(
+  languages: Readonly<Record<string, Wording>>,
+  keys: readonly string[],
+  sourceLanguage = "en",
+): StringCatalog {
+  const source = languages[sourceLanguage];
+  if (!source) throw new Error(`The wording has no ${sourceLanguage}, the source language.`);
+  const strings: Record<string, StringCatalog["strings"][string]> = {};
+  for (const key of [...keys].sort()) {
+    const sourceValue = source[key];
+    if (sourceValue === undefined) throw new Error(`${sourceLanguage} has no ${key}.`);
+    const order = placeholdersOf(sourceValue);
+    const localizations: Record<string, StringCatalog["strings"][string]["localizations"][string]> =
+      {};
+    for (const [language, wording] of Object.entries(languages)) {
+      const value = wording[key];
+      if (value === undefined) throw new Error(`${language} has no ${key}.`);
+      localizations[language] = {
+        stringUnit: { state: "translated", value: formatOf(value, order, `${language} ${key}`) },
+      };
+    }
+    strings[key] = { extractionState: "manual", localizations };
+  }
+  return { sourceLanguage, strings, version: "1.0" };
+}
