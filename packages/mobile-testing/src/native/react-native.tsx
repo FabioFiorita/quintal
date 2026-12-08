@@ -297,6 +297,7 @@ export function FlatList<Item>({
   ListFooterComponent?: ReactNode;
   keyboardDismissMode?: "none" | "on-drag" | "interactive";
   refreshControl?: ReactNode;
+  contentInsetAdjustmentBehavior?: "automatic" | "never";
 }) {
   return (
     <div data-testid="list" data-keyboard-dismiss={keyboardDismissMode}>

@@ -10,7 +10,7 @@ import { describe, expect, test } from "vitest";
 import { View } from "react-native";
 import { page } from "vitest/browser";
 import { FormScreen, Text } from "./index.ts";
-import { ListScreen } from "./list-screen.tsx";
+import { ListScreen, ReorderScreen } from "./list-screen.tsx";
 
 const header = 98;
 
@@ -128,8 +128,8 @@ describe("keyboard on the phone", () => {
   test("swiping down a reorderable list pulls the keyboard away with the finger", async () => {
     setPlatform("ios", "26.1");
     render(
-      <ListScreen
-        entries={["Milk"]}
+      <ReorderScreen
+        groups={[{ key: "untagged", entries: ["Milk"] }]}
         keyOf={(entry) => entry}
         render={(entry) => <Text>{entry}</Text>}
         onReorder={() => {}}

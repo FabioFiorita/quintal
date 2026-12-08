@@ -79,6 +79,84 @@ describe("a list on the phone", () => {
     expect(page.getByText("Home", { exact: true }).elements()).toHaveLength(1);
   });
 
+  test("in a list with tags on Manual, every row has a handle and moves within its tag", async () => {
+    const ids = { list: "" };
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [
+          {
+            name: "Chores",
+            kind: "simple",
+            items: [{ name: "Dishes" }, { name: "Lawn" }, { name: "Laundry" }, { name: "Windows" }],
+          },
+        ],
+        before: async (local) => {
+          const [list] = await local.listLists();
+          ids.list = list?.id ?? "";
+          const home = crypto.randomUUID();
+          await local.createTag(ids.list, { id: home, name: "Home" });
+          const [dishes, , laundry] = (await local.getList(ids.list)).items;
+          await local.bulkItems(ids.list, {
+            action: "tag",
+            itemIds: [dishes?.id ?? "", laundry?.id ?? ""],
+            tagId: home,
+          });
+        },
+      },
+    );
+    await expect.element(page.getByText("No tag", { exact: true })).toBeVisible();
+    for (const name of ["Dishes", "Laundry", "Lawn", "Windows"])
+      await expect.element(page.getByRole("button", { name: `Move ${name}` })).toBeVisible();
+
+    const names = async () => (await client.getList(ids.list)).items.map(({ name }) => name);
+    dragRow(["Home", "Dishes", "Laundry", "No tag", "Lawn", "Windows"], "Windows", "Lawn");
+    await expect.poll(names).toEqual(["Dishes", "Windows", "Lawn", "Laundry"]);
+  });
+
+  test("on Manual, a row dragged past a tag's heading stops at the edge of its own tag", async () => {
+    const ids = { list: "" };
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [
+          {
+            name: "Chores",
+            kind: "simple",
+            items: [
+              { name: "Dishes" },
+              { name: "Lawn" },
+              { name: "Laundry" },
+              { name: "Windows" },
+              { name: "Roof" },
+            ],
+          },
+        ],
+        before: async (local) => {
+          const [list] = await local.listLists();
+          ids.list = list?.id ?? "";
+          const home = crypto.randomUUID();
+          await local.createTag(ids.list, { id: home, name: "Home" });
+          const [dishes, , laundry] = (await local.getList(ids.list)).items;
+          await local.bulkItems(ids.list, {
+            action: "tag",
+            itemIds: [dishes?.id ?? "", laundry?.id ?? ""],
+            tagId: home,
+          });
+        },
+      },
+    );
+    await expect.element(page.getByRole("button", { name: "Move Roof" })).toBeVisible();
+    const names = async () => (await client.getList(ids.list)).items.map(({ name }) => name);
+    dragRow(["Home", "Dishes", "Laundry", "No tag", "Lawn", "Windows", "Roof"], "Roof", "No tag");
+    await expect.poll(names).toEqual(["Dishes", "Roof", "Lawn", "Laundry", "Windows"]);
+    const afterRoof = ["Home", "Dishes", "Laundry", "No tag", "Roof", "Lawn", "Windows"];
+    dragRow(afterRoof, "Roof", "Dishes");
+    await expect.poll(names).toEqual(["Dishes", "Roof", "Lawn", "Laundry", "Windows"]);
+    dragRow(afterRoof, "Dishes", "Windows");
+    await expect.poll(names).toEqual(["Laundry", "Dishes", "Roof", "Lawn", "Windows"]);
+  });
+
   test("swiping a row offers Delete, which asks first and then removes only that item", async () => {
     const ids = { list: "" };
     const { client } = await show(
@@ -180,3 +258,11 @@ describe("a list on the phone", () => {
     expect(shown).toEqual(new Set(["Milk", "Eggs"]));
   });
 });
+
+function dragRow(rows: readonly string[], dragged: string, over: string) {
+  const [list] = page.getByTestId("reorderable").elements();
+  (list as unknown as { drag: (from: number, over: number) => void }).drag(
+    rows.indexOf(dragged),
+    rows.indexOf(over),
+  );
+}
