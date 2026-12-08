@@ -371,12 +371,12 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(title("How often do you take it?")).toBeVisible();
   });
 
-  test("ONB-1: a medicine taken when needed is shown back without a reminder", async () => {
+  test("ONB-1: a medicine taken when needed, with nothing counted, is shown back without a reminder or a stock warning", async () => {
     await show(<OnboardingRoute />, {
       ...signedOut,
       onboardingLeftAt: {
         step: "reveal",
-        answers: { ...answers, trouble: ["forgetting", "times", "unsure"] },
+        answers: { ...answers, trouble: ["forgetting", "times", "stock", "unsure"] },
       },
       firstMedicineKept: keptWhenNeeded,
     });
@@ -392,6 +392,7 @@ describe("Capshug's first run on the phone", () => {
     await expect
       .element(page.getByText("Your day in order, one time after another"))
       .not.toBeInTheDocument();
+    await expect.element(page.getByText("A heads-up before it runs out")).not.toBeInTheDocument();
   });
 
   test("a device that quit after the medicine with nothing kept goes back to the medicine", async () => {
