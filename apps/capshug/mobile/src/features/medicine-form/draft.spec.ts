@@ -8,8 +8,11 @@ import {
   medicineDraftOf,
   newDoseTime,
   newMedicineDraft,
+  newMedicineDraftOf,
   newSchedule,
+  repetitionOf,
   updateInput,
+  withRepetition,
   type NewMedicineDraft,
   type ScheduleDraft,
 } from "./draft.ts";
@@ -456,5 +459,70 @@ describe("editing a medicine", () => {
       ok: true,
       input: { courseEndsAt: null, courseEndsAtStock: null },
     });
+  });
+});
+
+describe("a medicine kept on the phone before it is made", () => {
+  test("reads back into the same form, so the first run picks up where it was left", () => {
+    const filled = draft({
+      stock: "30",
+      schedules: [
+        schedule({
+          unit: "week",
+          weekdays: [1, 3, 5],
+          times: times(["08:00", "1"], ["20:00", "0.5"]),
+        }),
+      ],
+    });
+    const kept = createInput(filled, id, today);
+    if (!kept.ok) throw new Error("The filled form should check");
+    const again = createInput(newMedicineDraftOf(kept.input, "en"), id, today);
+    expect(again).toEqual(kept);
+  });
+});
+
+describe("how often, as the first run asks it", () => {
+  const thursday = 4;
+  const kindOf = (repetition: Parameters<typeof withRepetition>[1]) => {
+    const changed = withRepetition(schedule({}), repetition, thursday);
+    const checked = createInput(draft({ schedules: [changed] }), id, today);
+    if (!checked.ok) throw new Error(`${repetition} should check`);
+    return { back: repetitionOf(changed), sent: checked.input.schedules[0] };
+  };
+
+  test("every day sends daily times", () => {
+    const { back, sent } = kindOf("every_day");
+    expect(back).toBe("every_day");
+    expect(sent).toMatchObject({
+      kind: "times",
+      every: 1,
+      unit: "day",
+      weekdays: null,
+      cycle: null,
+    });
+  });
+
+  test("some weekdays sends weekly times, starting from today's weekday", () => {
+    const { back, sent } = kindOf("some_weekdays");
+    expect(back).toBe("some_weekdays");
+    expect(sent).toMatchObject({ kind: "times", every: 1, unit: "week", weekdays: [thursday] });
+  });
+
+  test("every few hours sends an interval from the first dose", () => {
+    const { back, sent } = kindOf("every_few_hours");
+    expect(back).toBe("every_few_hours");
+    expect(sent).toMatchObject({ kind: "interval", everyHours: 8, first: { time: "08:00" } });
+  });
+
+  test("when needed sends no times", () => {
+    const { back, sent } = kindOf("when_needed");
+    expect(back).toBe("when_needed");
+    expect(sent).toMatchObject({ kind: "as_needed" });
+  });
+
+  test("a cycle or a monthly repeat is none of the four, and stays in Add medicine", () => {
+    expect(repetitionOf(schedule({ breaks: true }))).toBeNull();
+    expect(repetitionOf(schedule({ unit: "month" }))).toBeNull();
+    expect(repetitionOf(schedule({ every: "2" }))).toBeNull();
   });
 });

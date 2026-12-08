@@ -1,3 +1,4 @@
+import { Exit } from "@quintal/ui/mobile";
 import { View } from "react-native";
 
 const fills = {
@@ -21,12 +22,14 @@ export function Bubbles({
   color,
   label,
   quiet = false,
+  pops = false,
 }: {
   full: number;
   popped: number;
   color: PackColor;
   label: string;
   quiet?: boolean;
+  pops?: boolean;
 }) {
   return (
     <View
@@ -34,14 +37,22 @@ export function Bubbles({
       accessibilityLabel={label}
       className={`max-w-68 flex-row flex-wrap gap-1.5 self-start rounded-xl border border-foil-edge bg-foil p-2 ${quiet ? "opacity-50" : ""}`}
     >
-      {Array.from({ length: full }, (_, index) => (
-        <View
-          key={`full-${index}`}
-          className={`size-5 rounded-full border border-b-2 border-shade/25 p-[3px] ${fills[color]}`}
-        >
-          <View className="size-1.5 rounded-full bg-gloss/70" />
-        </View>
-      ))}
+      {Array.from({ length: full }, (_, index) => {
+        const bubble = (
+          <View
+            className={`size-5 rounded-full border border-b-2 border-shade/25 p-[3px] ${fills[color]}`}
+          >
+            <View className="size-1.5 rounded-full bg-gloss/70" />
+          </View>
+        );
+        return pops ? (
+          <Exit key={`full-${index}`} pop>
+            {bubble}
+          </Exit>
+        ) : (
+          <View key={`full-${index}`}>{bubble}</View>
+        );
+      })}
       {Array.from({ length: popped }, (_, index) => (
         <View
           key={`popped-${index}`}

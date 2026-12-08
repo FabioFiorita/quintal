@@ -12,6 +12,9 @@ const variants = {
   section: "font-sans text-[15px] leading-[20px] font-semibold text-muted-foreground",
   error: "font-sans text-[15px] leading-[20px] text-destructive",
   amount: "font-sans text-[17px] leading-[24px] font-semibold text-foreground tabular-nums",
+  action: "font-sans text-[15px] leading-[20px] font-semibold text-primary-foreground",
+  clock:
+    "font-heading text-[56px] leading-[64px] font-semibold text-primary-foreground tabular-nums",
 } as const;
 
 const roles: Partial<Record<keyof typeof variants, "header" | "alert">> = {

@@ -458,31 +458,34 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     expect(page.getByRole("heading", { name: "Subscribe to keep your lists" }).query()).toBeNull();
   });
 
-  test("signing out returns to the welcome, and the next person starts with no answers", async () => {
+  test("Use a different email on Check your email goes back to the account step, keeping the answers and the list", async () => {
     const client = open("/", { signedOut: true, subscribed: false });
     await walkToAccount(words.en);
-    await page.getByRole("textbox", { name: "Email" }).fill("ana@example.com");
+    await page.getByRole("textbox", { name: "Email" }).fill("ana@exmaple.com");
     await page.getByLabelText("Password").fill(localPassword);
     await button("Create account").click();
     await expect.element(heading()).toHaveTextContent("Check your email");
 
     await page.getByRole("button", { name: "Use a different email" }).click();
-    await expect.element(heading()).toHaveTextContent("Every list in one place");
+    await expect.element(heading()).toHaveTextContent("Save your list");
     expect(await client.session()).toBeNull();
-    expect(await state.onboarding.saved()).toBeNull();
-    expect(await state.starterList.saved()).toBeNull();
-    await button("Get started").click();
-    await button("Continue").click();
-    await expect.element(radio("Counts and habits")).not.toBeChecked();
+    expect(await state.onboarding.saved()).toMatchObject({
+      answers: { lists_most: ["counts"], found_us: ["instagram"] },
+    });
+    expect(await state.starterList.saved()).not.toBeNull();
   });
 
-  test("signing out of the app returns to the welcome", async () => {
+  test("signing out of the app returns to the welcome, and the next person starts with no answers", async () => {
     const client = open("/", { onboardingLeftAt: atAccount });
     await expect.element(heading()).toHaveTextContent("Your lists");
     await openAccountMenu();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
+    expect(await state.onboarding.saved()).toBeNull();
+    await button("Get started").click();
+    await button("Continue").click();
+    await expect.element(radio("Counts and habits")).not.toBeChecked();
   });
 
   test("an account with lists or a subscription never sees it", async () => {

@@ -17,6 +17,7 @@
     "@capshug/server": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
+    "@quintal/onboarding": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "hono": "catalog:",

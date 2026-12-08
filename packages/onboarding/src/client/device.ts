@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { savedJourneySchema, type SavedJourney } from "../contracts/flow.ts";
 
 export interface DeviceStorage {
@@ -6,47 +7,51 @@ export interface DeviceStorage {
   removeItem(key: string): void | Promise<void>;
 }
 
-export interface OnboardingOnDevice {
-  readonly flow: string;
-  readonly current: () => SavedJourney | null | undefined;
-  readonly saved: () => Promise<SavedJourney | null>;
-  readonly save: (journey: SavedJourney) => Promise<void>;
+export interface KeptOnDevice<Value> {
+  readonly current: () => Value | null | undefined;
+  readonly saved: () => Promise<Value | null>;
+  readonly save: (value: Value) => Promise<void>;
   readonly forget: () => Promise<void>;
   readonly subscribe: (listener: () => void) => () => void;
 }
 
-function parse(text: string | null) {
-  if (text === null) return null;
-  try {
-    const saved = savedJourneySchema.safeParse(JSON.parse(text));
-    return saved.success ? saved.data : null;
-  } catch {
-    return null;
-  }
+export interface OnboardingOnDevice extends KeptOnDevice<SavedJourney> {
+  readonly flow: string;
 }
 
-export function onboardingOnDevice(
+export function keptOnDevice<Schema extends z.ZodType>(
   storage: DeviceStorage,
-  flow: { id: string },
-): OnboardingOnDevice {
-  const key = `onboarding.${flow.id}`;
+  key: string,
+  schema: Schema,
+): KeptOnDevice<z.input<Schema>> {
+  type Value = z.input<Schema>;
   const listeners = new Set<() => void>();
-  let journey: SavedJourney | null | undefined;
-  let loading: Promise<SavedJourney | null> | undefined;
+  let value: Value | null | undefined;
+  let loading: Promise<Value | null> | undefined;
 
-  function settle(next: SavedJourney | null) {
-    journey = next;
+  function parse(text: string | null): Value | null {
+    if (text === null) return null;
+    try {
+      const read: unknown = JSON.parse(text);
+      return schema.safeParse(read).success ? (read as Value) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function settle(next: Value | null) {
+    value = next;
     for (const listener of listeners) listener();
   }
 
   function saved() {
-    if (journey !== undefined) return Promise.resolve(journey);
+    if (value !== undefined) return Promise.resolve(value);
     loading ??= Promise.resolve()
       .then(() => storage.getItem(key))
       .then(parse, () => null)
       .then((read) => {
-        if (journey === undefined) settle(read);
-        return journey ?? null;
+        if (value === undefined) settle(read);
+        return value ?? null;
       });
     return loading;
   }
@@ -60,10 +65,11 @@ export function onboardingOnDevice(
   }
 
   return {
-    flow: flow.id,
-    current: () => journey,
+    current: () => value,
     saved,
     save: (next) => {
+      const checked = schema.safeParse(next);
+      if (!checked.success) return Promise.reject(checked.error);
       settle(next);
       return keep(() => storage.setItem(key, JSON.stringify(next)));
     },
@@ -76,6 +82,16 @@ export function onboardingOnDevice(
       void saved();
       return () => listeners.delete(listener);
     },
+  };
+}
+
+export function onboardingOnDevice(
+  storage: DeviceStorage,
+  flow: { id: string },
+): OnboardingOnDevice {
+  return {
+    flow: flow.id,
+    ...keptOnDevice(storage, `onboarding.${flow.id}`, savedJourneySchema),
   };
 }
 

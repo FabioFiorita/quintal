@@ -4,6 +4,18 @@ import { forgetJourneyOnSignOut, memoryStorage, onboardingOnDevice } from "./ind
 
 const atAccount = { step: "save_list", answers: { goal: ["packing"] }, method: "apple" } as const;
 
+function ana(emailVerified: boolean) {
+  return {
+    account: {
+      id: "ana",
+      email: "ana@example.com",
+      name: "",
+      emailVerified,
+      twoFactorEnabled: false,
+    },
+  };
+}
+
 test("keeps where this device left a flow, for that flow only", async () => {
   const storage = memoryStorage();
   const first = onboardingOnDevice(storage, { id: "first_run" });
@@ -67,7 +79,7 @@ test("forgets the first run when the device signs out, so the next person starts
   forgetJourneyOnSignOut(queryClient, sessionKey, device);
 
   await device.save(atAccount);
-  queryClient.setQueryData(sessionKey, { account: { id: "ana" } });
+  queryClient.setQueryData(sessionKey, ana(true));
   expect(await device.saved()).toEqual(atAccount);
 
   queryClient.setQueryData(sessionKey, null);
@@ -81,6 +93,18 @@ test("keeps the first run when someone signs in, which finishes its account step
   const device = onboardingOnDevice(memoryStorage(), { id: "first_run" });
   forgetJourneyOnSignOut(queryClient, sessionKey, device);
   await device.save(atAccount);
-  queryClient.setQueryData(sessionKey, { account: { id: "ana" } });
+  queryClient.setQueryData(sessionKey, ana(true));
+  expect(await device.saved()).toEqual(atAccount);
+});
+
+test("keeps the first run when an account that was never confirmed signs out, so a mistyped email can be changed", async () => {
+  const queryClient = new QueryClient();
+  const sessionKey = ["app", "session"];
+  const device = onboardingOnDevice(memoryStorage(), { id: "first_run" });
+  forgetJourneyOnSignOut(queryClient, sessionKey, device);
+
+  await device.save(atAccount);
+  queryClient.setQueryData(sessionKey, ana(false));
+  queryClient.setQueryData(sessionKey, null);
   expect(await device.saved()).toEqual(atAccount);
 });

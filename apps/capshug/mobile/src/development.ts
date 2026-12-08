@@ -8,7 +8,7 @@ import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import type { StoreReview } from "@quintal/integrations/review";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
-import { useSession, type CapshugClient } from "@capshug/client";
+import { useSession, type CapshugClient, type FirstMedicineOnDevice } from "@capshug/client";
 import type { ImportOnDevice, ImportStorage } from "@quintal/import/client";
 import type { OldAppData } from "@quintal/import/device";
 import { createDevelopmentOldAppData } from "@quintal/import/device/local";
@@ -37,8 +37,11 @@ export function developmentPurchases(locale: Locale) {
   }).purchases;
 }
 
-export function developmentDevTools(onboarding: OnboardingOnDevice) {
-  return capshugDevTools(() => localClient, onboarding);
+export function developmentDevTools(
+  onboarding: OnboardingOnDevice,
+  firstMedicine: FirstMedicineOnDevice,
+) {
+  return capshugDevTools(() => localClient, onboarding, firstMedicine);
 }
 
 const oldCapshugPhoneLabels = {
@@ -78,6 +81,7 @@ export function developmentIntegrations(): Omit<
   | "sharing"
   | "purchases"
   | "onboarding"
+  | "firstMedicine"
   | "aiChoice"
   | "reviewPrompt"
   | "nativeSignIn"
