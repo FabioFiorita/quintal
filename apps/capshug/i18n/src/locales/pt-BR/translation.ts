@@ -975,7 +975,7 @@ export default {
   "privacy.analytics.1":
     "O Capshug conta quais telas são abertas e quais doses são tomadas, e registra erros, pelo PostHog, para melhorar o app. O PostHog recebe só um número aleatório guardado no seu celular, nunca sua conta ou seu e-mail.",
   "privacy.analytics.2":
-    "Eles nunca levam nomes de remédios, quantidades, horários, suas respostas do início ou outras informações de saúde. Eles registram qual tela ou etapa você abriu, o idioma, o plano escolhido e, para cada dose tomada, só se foi na hora ou com atraso. Um erro registra a mensagem do erro e o sistema do seu celular.",
+    "Eles nunca levam nomes de remédios, quantidades, horários, suas respostas do início ou outras informações de saúde. Eles registram qual tela ou etapa você abriu, o idioma, o plano escolhido e, para cada dose tomada, só se foi na hora ou com atraso, e, na mudança do app antigo, só se os dados dele foram encontrados neste celular e se vieram. Um erro registra a mensagem do erro e o sistema do seu celular.",
   "privacy.analytics.3": "Nenhum perfil seu é montado para publicidade.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":

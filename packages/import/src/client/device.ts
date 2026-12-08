@@ -1,4 +1,5 @@
-import type { ImportAnswer } from "./offer.ts";
+import { importEvent, type ImportEvent } from "../contracts/events.ts";
+import type { ImportAnswer, OldDataChecked } from "./offer.ts";
 
 export interface ImportStorage {
   getItem(key: string): Promise<string | null> | string | null;
@@ -9,6 +10,7 @@ export interface ImportStorage {
 interface Remembered {
   answer?: ImportAnswer;
   afterImport?: true;
+  checked?: true;
 }
 
 export function importOnDevice(storage: ImportStorage, app: string) {
@@ -34,6 +36,8 @@ export function importOnDevice(storage: ImportStorage, app: string) {
     remember: (accountId: string, answer: ImportAnswer) => write(accountId, { answer }),
     afterImportRan: async (accountId: string) => (await read(accountId)).afterImport === true,
     markAfterImportRan: (accountId: string) => write(accountId, { afterImport: true }),
+    checked: async (accountId: string) => (await read(accountId)).checked === true,
+    markChecked: (accountId: string) => write(accountId, { checked: true }),
     forget: async (accountId: string) => {
       await storage.removeItem(key(accountId));
     },
@@ -41,3 +45,34 @@ export function importOnDevice(storage: ImportStorage, app: string) {
 }
 
 export type ImportOnDevice = ReturnType<typeof importOnDevice>;
+
+export function importCheckedEvent(checked: OldDataChecked | "failed"): ImportEvent {
+  return importEvent(
+    "import_checked",
+    checked === "failed"
+      ? { result: "failed", current_store: "unknown", older_store: "unknown", stores: "not_read" }
+      : {
+          result: checked.result,
+          current_store: checked.currentStore,
+          older_store: checked.olderStore,
+          stores: checked.stores === "current-and-older" ? "current_and_older" : checked.stores,
+        },
+  );
+}
+
+export async function recordCheckOnce({
+  device,
+  accountId,
+  checked,
+  record,
+}: {
+  device: ImportOnDevice;
+  accountId: string;
+  checked: OldDataChecked | "failed";
+  record: (event: ImportEvent) => void;
+}) {
+  if (await device.checked(accountId)) return false;
+  record(importCheckedEvent(checked));
+  await device.markChecked(accountId);
+  return true;
+}

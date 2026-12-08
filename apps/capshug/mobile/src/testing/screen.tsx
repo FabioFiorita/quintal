@@ -2,7 +2,9 @@ import { importOnDevice } from "@quintal/import/client";
 import { createLocalOldAppData, noOldApp, type OldAppFixture } from "@quintal/import/device/local";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
+import { unpromptedImportEvents } from "@quintal/import/contracts";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
+import { screenAnalytics } from "@quintal/mobile-testing/analytics";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
 import { CapshugClientProvider, sessionQueryOptions, useSession } from "@capshug/client";
@@ -92,7 +94,10 @@ export function useTestScreen() {
     const newId = () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`;
     const client = createLocalCapshugClient({ newId, ...options });
     await before?.(client);
-    const analytics = createLocalAnalytics(createAnalytics);
+    const analytics = screenAnalytics(
+      createLocalAnalytics(createAnalytics),
+      unpromptedImportEvents,
+    );
     const speech = createLocalSpeech(speechOptions);
     const photos = createLocalPhotos();
     const sharing = createLocalSharing();

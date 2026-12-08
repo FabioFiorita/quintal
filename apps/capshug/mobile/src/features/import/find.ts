@@ -1,5 +1,6 @@
 import {
   foundOldData,
+  noOldDatabase,
   oldStores,
   type FoundOldData,
   type OldMoveFlags,
@@ -76,7 +77,10 @@ export async function findOldCapshug(
 ): Promise<FoundOldCapshug> {
   const files = await data.read([oldCapshugFile, oldCapshug4File]);
   const database = files[oldCapshugDatabase];
-  if (!database) return { kind: "none" };
+  const olderStoreHasData = Object.values(files[oldCapshug4Store] ?? {}).some(
+    (rows) => rows.length > 0,
+  );
+  if (!database) return noOldDatabase(olderStoreHasData);
   const { payload, summary, report } = cleanOldCapshug(
     {
       medications: database.medications ?? [],
@@ -90,12 +94,13 @@ export async function findOldCapshug(
   const stores = oldStores(
     await data.settings(Object.values(oldCapshugFlags)),
     oldCapshugFlags,
-    Object.values(files[oldCapshug4Store] ?? {}).some((rows) => rows.length > 0),
+    olderStoreHasData,
   );
   return foundOldData(stores, {
     payload,
     summary,
     report,
     empty: summary.medicines === 0 && report.leftBehind === 0,
+    olderStoreHasData,
   });
 }

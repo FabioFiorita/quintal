@@ -959,7 +959,7 @@ export default {
   "privacy.analytics.1":
     "Capshug counts which screens are opened and which doses are taken, and records crashes, through PostHog, to improve the app. PostHog gets only a random ID kept on your phone, never your account or email.",
   "privacy.analytics.2":
-    "They never carry medicine names, amounts, times, your onboarding answers or other health details. They record which screen or step you opened, its language, which plan you chose and, for each dose taken, only whether it was on time or late. A crash records the error and your phone's system.",
+    "They never carry medicine names, amounts, times, your onboarding answers or other health details. They record which screen or step you opened, its language, which plan you chose and, for each dose taken, only whether it was on time or late, and, for the move from the old app, only whether its data was found on this phone and whether it came in. A crash records the error and your phone's system.",
   "privacy.analytics.3": "No profile of you is built for advertising.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
