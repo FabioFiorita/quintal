@@ -1,4 +1,3 @@
-import { useSession } from "@capshug/client";
 import {
   OptionCards,
   ReviewList,
@@ -9,6 +8,7 @@ import {
   type ReviewRow,
   type SceneProps,
 } from "@quintal/onboarding/mobile";
+import { doseVerb } from "@capshug/contracts";
 import { View } from "react-native";
 import {
   AnswerMark,
@@ -19,7 +19,13 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { repetitions } from "../medicine-form/draft.ts";
-import { DoseRows, IntervalFields, StockField, WeekdayPicker } from "../medicine-form/fields.tsx";
+import {
+  DoseRows,
+  FormFields,
+  IntervalFields,
+  StockField,
+  WeekdayPicker,
+} from "../medicine-form/fields.tsx";
 import { NameSuggestions } from "../medicine-form/name-suggestions.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { problemsOf, useFirstRun } from "./first-run.tsx";
@@ -67,7 +73,6 @@ export function AnswerOption({ option, picked }: OptionMarkProps<FirstRunFlow>) 
 export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>) {
   const { t, locale } = useLanguage();
   const run = useFirstRun();
-  const signedIn = useSession().data != null;
   const problem = problemText(t, locale, checked ? problemsOf(run.problems, step) : {});
   switch (step) {
     case "medicine":
@@ -80,9 +85,12 @@ export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>
             onChange={(name) => run.change({ ...run.draft, name })}
             error={problem("name")}
           />
-          {signedIn ? (
-            <NameSuggestions typed={run.draft.name} chosen={run.chosen} onPick={run.pick} />
-          ) : null}
+          <NameSuggestions typed={run.draft.name} chosen={run.chosen} onPick={run.pick} />
+          <FormFields
+            form={run.draft.form}
+            unit={run.draft.unit}
+            onChange={(shape) => run.change({ ...run.draft, ...shape })}
+          />
         </View>
       );
     case "how_often":
@@ -91,8 +99,8 @@ export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>
           <OptionCards
             label={
               answers.for_whom?.[0] === "someone"
-                ? t("onboarding.howOftenSomeone")
-                : t("onboarding.howOften")
+                ? t("onboarding.howOftenSomeone", { context: doseVerb(run.draft.form) })
+                : t("onboarding.howOften", { context: doseVerb(run.draft.form) })
             }
             options={repetitions.map((repetition) => ({
               value: repetition,
@@ -154,8 +162,10 @@ export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>
 
 export function TakeNudge({ checked }: DemoProps) {
   const { t } = useLanguage();
-  const { taken } = useFirstRun();
-  return checked && !taken ? <Text variant="error">{t("onboarding.takeFirst")}</Text> : null;
+  const { taken, draft } = useFirstRun();
+  return checked && !taken ? (
+    <Text variant="error">{t("onboarding.takeFirst", { context: doseVerb(draft.form) })}</Text>
+  ) : null;
 }
 
 const answeredBySetTimes: ReadonlySet<string> = new Set(["forgetting", "times"]);
@@ -168,7 +178,15 @@ export function FirstRunReveal({ answers }: RevealProps<FirstRunFlow>) {
       ? [{ key: "schedule", label: showing.summary, mark: <ReminderGlyph /> }]
       : []),
     ...(showing.left
-      ? [{ key: "stock", label: t("onboarding.revealStock", { left: showing.left }) }]
+      ? [
+          {
+            key: "stock",
+            label:
+              showing.repetition === "when_needed"
+                ? showing.left
+                : t("onboarding.revealStock", { left: showing.left }),
+          },
+        ]
       : []),
     ...answers.trouble
       .filter(

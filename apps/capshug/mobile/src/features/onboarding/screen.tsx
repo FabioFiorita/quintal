@@ -1,4 +1,5 @@
 import { useRefreshSubscription, useSession } from "@capshug/client";
+import { doseVerb } from "@capshug/contracts";
 import { useSignOuts } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/mobile";
@@ -48,6 +49,8 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
     manyTimes: showing.repetition === "every_few_hours" || showing.times.length > 1,
     taken: run.taken,
     counted: showing.stock !== null,
+    verb: doseVerb(run.draft.form),
+    unit: run.draft.unit,
   });
   return (
     <OnboardingFlow

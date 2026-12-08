@@ -312,7 +312,7 @@ describe("Capshug's first run on the phone", () => {
       });
   });
 
-  test("ONB-1: signed out, the name is kept as typed without asking Anvisa", async () => {
+  test("ONB-1: signed out, Anvisa names show under the name too, and a name not picked is kept as typed", async () => {
     const { client, firstMedicine } = await show(<OnboardingRoute />, {
       ...signedOut,
       onboardingLeftAt: { step: "medicine", answers: { for_whom: ["someone"] } },
@@ -322,9 +322,76 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(title("Their medicine")).toBeVisible();
     await textbox("Medicine name").fill("Omep");
     await vi.advanceTimersByTimeAsync(100);
-    await expect.element(button("Omeprazol")).not.toBeInTheDocument();
-    expect(asked).not.toHaveBeenCalled();
+    await expect.element(button("Omeprazol")).toBeVisible();
+    expect(asked).toHaveBeenCalled();
     await expect.poll(() => firstMedicine.saved()).toMatchObject({ name: "Omep" });
+  });
+
+  test("ONB-1: the form picked under the name sets the dose unit, the count and the pack on the later steps", async () => {
+    const { firstMedicine } = await show(<OnboardingRoute />, {
+      ...signedOut,
+      onboardingLeftAt: { step: "medicine", answers: { for_whom: ["me"] } },
+    });
+    await textbox("Medicine name").fill("Lacrifilm");
+    await expect.element(button("Pill")).toHaveAttribute("aria-selected", "true");
+    await button("Drops").click();
+    await expect.element(button("Drops")).toHaveAttribute("aria-selected", "true");
+    await button("Continue").click();
+
+    await expect.element(title("How often do you use it?")).toBeVisible();
+    await button("Continue").click();
+
+    await expect.element(title("What time do you use it?")).toBeVisible();
+    await expect.element(page.getByText("It's time to use Lacrifilm")).toBeVisible();
+    await expect.element(page.getByText("Dose in drops", { exact: true })).toBeVisible();
+    await expect.element(textbox("Dose at time 1")).toHaveValue("1");
+    await button("Continue").click();
+
+    await expect.element(title("How much is left?")).toBeVisible();
+    await expect.element(page.getByText("Capshug tells you before it runs out.")).toBeVisible();
+    await page
+      .getByRole("textbox", { name: "How much do you have, in drops? (optional)" })
+      .fill("200");
+    await expect.element(page.getByText("200 drops left").first()).toBeVisible();
+    await button("Continue").click();
+
+    await expect.element(title("Tap Use")).toBeVisible();
+    await button("Continue").click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Tap Use to see how it works.");
+    await button("Use Lacrifilm").click();
+    await expect.element(page.getByText(/^Used at 8:00\sAM$/)).toBeVisible();
+    await expect.element(page.getByLabelText("199 drops left")).toBeInTheDocument();
+    await expect.element(page.getByText(/pill/i)).not.toBeInTheDocument();
+
+    await expect
+      .poll(() => firstMedicine.saved())
+      .toMatchObject({
+        name: "Lacrifilm",
+        form: "drops",
+        unit: "drop",
+        stock: 200,
+        schedules: [{ kind: "times", times: [{ time: "08:00", amount: 1 }] }],
+      });
+  });
+
+  test("ONB-1: preparing a counted liquid talks about what's left, not a blister pack", async () => {
+    await show(<OnboardingRoute />, {
+      ...signedOut,
+      onboardingLeftAt: { step: "preparing", answers },
+      firstMedicineKept: {
+        ...keptOmeprazol,
+        name: "Xarope",
+        form: "liquid",
+        unit: "ml",
+        stock: 120,
+      },
+    });
+    await expect.element(title("Preparing your routine")).toBeVisible();
+    await vi.advanceTimersByTimeAsync(2400);
+    await expect.element(page.getByText("Keeping count of what's left")).toBeVisible();
+    await expect
+      .element(page.getByText("Making room for your blister pack"))
+      .not.toBeInTheDocument();
   });
 
   test("ONB-1: on some weekdays, the days open right under that choice, and the days picked are kept, starting with today", async () => {
@@ -380,6 +447,7 @@ describe("Capshug's first run on the phone", () => {
     await expect
       .element(page.getByRole("progressbar"))
       .toHaveAttribute("aria-valuetext", "Step 5 of 11");
+    await expect.element(page.getByText(/before (it runs|they run) out/)).not.toBeInTheDocument();
     await expect
       .element(page.getByText("Leave it empty if you don't want to count."))
       .toBeVisible();
@@ -417,6 +485,17 @@ describe("Capshug's first run on the phone", () => {
       .element(page.getByText("Your day in order, one time after another"))
       .not.toBeInTheDocument();
     await expect.element(page.getByText("A heads-up before it runs out")).not.toBeInTheDocument();
+  });
+
+  test("ONB-1: a medicine taken when needed with a count is shown back with the count alone, never a heads-up before it runs out", async () => {
+    await show(<OnboardingRoute />, {
+      ...signedOut,
+      onboardingLeftAt: { step: "reveal", answers },
+      firstMedicineKept: { ...keptWhenNeeded, stock: 20 },
+    });
+    await expect.element(title("All set for when it's needed")).toBeVisible();
+    await expect.element(page.getByText("20 left", { exact: true })).toBeVisible();
+    await expect.element(page.getByText(/heads-up before it runs out/)).not.toBeInTheDocument();
   });
 
   test("a device that quit after the medicine with nothing kept goes back to the medicine", async () => {

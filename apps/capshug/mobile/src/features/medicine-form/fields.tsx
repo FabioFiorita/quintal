@@ -10,6 +10,7 @@ import {
   unitsForForm,
   type DoseUnit,
   type DoseVerb,
+  type MedicineForm,
 } from "@capshug/contracts";
 import type { ReactNode } from "react";
 import { View } from "react-native";
@@ -442,6 +443,46 @@ export function CourseEndFields({
   );
 }
 
+export function FormFields({
+  form,
+  unit,
+  onChange,
+}: {
+  form: MedicineForm;
+  unit: DoseUnit;
+  onChange: (shape: { form: MedicineForm; unit: DoseUnit }) => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <>
+      <View className="gap-1.5">
+        <Text variant="label">{t("medicineForm.form")}</Text>
+        <Choice
+          label={t("medicineForm.form")}
+          value={form}
+          onChange={(chosen) => onChange({ form: chosen, unit: unitForForm(chosen, unit) })}
+          options={medicineForms.map((choice) => ({ value: choice, label: t(`form.${choice}`) }))}
+        />
+      </View>
+      {form === "injection" ? (
+        <View className="gap-1.5">
+          <Text variant="label">{t("medicineForm.injectionUnit")}</Text>
+          <Choice
+            label={t("medicineForm.injectionUnit")}
+            value={unit}
+            onChange={(chosen) => onChange({ form, unit: chosen })}
+            options={unitsForForm.injection.map((choice) => ({
+              value: choice,
+              label: t(`medicineForm.injectionUnit.${choice}`),
+            }))}
+            fill
+          />
+        </View>
+      ) : null}
+    </>
+  );
+}
+
 export function MedicineFields({
   draft,
   problem,
@@ -473,30 +514,7 @@ export function MedicineFields({
         error={problem("name")}
       />
       {afterName}
-      <View className="gap-1.5">
-        <Text variant="label">{t("medicineForm.form")}</Text>
-        <Choice
-          label={t("medicineForm.form")}
-          value={draft.form}
-          onChange={(form) => set({ form, unit: unitForForm(form, unit) })}
-          options={medicineForms.map((form) => ({ value: form, label: t(`form.${form}`) }))}
-        />
-      </View>
-      {draft.form === "injection" ? (
-        <View className="gap-1.5">
-          <Text variant="label">{t("medicineForm.injectionUnit")}</Text>
-          <Choice
-            label={t("medicineForm.injectionUnit")}
-            value={unit}
-            onChange={(chosen) => set({ unit: chosen })}
-            options={unitsForForm.injection.map((choice) => ({
-              value: choice,
-              label: t(`medicineForm.injectionUnit.${choice}`),
-            }))}
-            fill
-          />
-        </View>
-      ) : null}
+      <FormFields form={draft.form} unit={unit} onChange={set} />
       <TextField
         label={t("medicineForm.strength")}
         value={draft.strength}

@@ -1,3 +1,4 @@
+import type { DoseUnit, DoseVerb } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
 import type { OnboardingCopy } from "@quintal/onboarding/mobile";
 import type { Repetition } from "../medicine-form/draft.ts";
@@ -9,6 +10,8 @@ export interface CopyFacts {
   readonly manyTimes: boolean;
   readonly taken: boolean;
   readonly counted: boolean;
+  readonly verb: DoseVerb;
+  readonly unit: DoseUnit;
 }
 
 type Answers = { readonly for_whom?: readonly string[] };
@@ -47,15 +50,21 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
         lead: t("onboarding.medicineLead"),
       }),
       how_often: (answers) => ({
-        title: forSomeone(answers) ? t("onboarding.howOftenSomeone") : t("onboarding.howOften"),
+        title: forSomeone(answers)
+          ? t("onboarding.howOftenSomeone", { context: facts.verb })
+          : t("onboarding.howOften", { context: facts.verb }),
       }),
       times: (answers) =>
         facts.repetition === "every_few_hours"
           ? { title: t("onboarding.timesFirst"), lead: t("onboarding.timesFirstLead") }
-          : { title: forSomeone(answers) ? t("onboarding.timesSomeone") : t("onboarding.times") },
+          : {
+              title: forSomeone(answers)
+                ? t("onboarding.timesSomeone", { context: facts.verb })
+                : t("onboarding.times", { context: facts.verb }),
+            },
       stock: {
-        title: t("onboarding.stock"),
-        lead: t("onboarding.stockLead"),
+        title: facts.unit === "count" ? t("onboarding.stock") : t("onboarding.stockMuch"),
+        ...(facts.repetition === "when_needed" ? {} : { lead: t("onboarding.stockLead") }),
       },
       take: facts.taken
         ? {
@@ -64,7 +73,10 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
                 ? t("onboarding.takeDoneDaily")
                 : t("onboarding.takeDone"),
           }
-        : { title: t("onboarding.take"), lead: t("onboarding.takeLead") },
+        : {
+            title: t("onboarding.take", { context: facts.verb }),
+            lead: t("onboarding.takeLead"),
+          },
       trouble: {
         title: t("onboarding.trouble"),
         lead: t("onboarding.troubleLead"),
@@ -101,7 +113,13 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
         lines: [
           t("onboarding.preparingToday"),
           ...(facts.repetition === "when_needed" ? [] : [t("onboarding.preparingReminders")]),
-          ...(facts.counted ? [t("onboarding.preparingPacks")] : []),
+          ...(facts.counted
+            ? [
+                facts.unit === "count"
+                  ? t("onboarding.preparingPacks")
+                  : t("onboarding.preparingLevel"),
+              ]
+            : []),
         ],
       },
       reveal: (answers) => ({ title: revealTitle(t, facts, forSomeone(answers)) }),
