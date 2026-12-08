@@ -153,6 +153,8 @@ export function TakeNudge({ checked }: DemoProps) {
   return checked && !taken ? <Text variant="error">{t("onboarding.takeFirst")}</Text> : null;
 }
 
+const answeredBySetTimes: ReadonlySet<string> = new Set(["forgetting", "times"]);
+
 export function FirstRunReveal({ answers }: RevealProps<FirstRunFlow>) {
   const { t } = useLanguage();
   const showing = useShowing();
@@ -164,7 +166,10 @@ export function FirstRunReveal({ answers }: RevealProps<FirstRunFlow>) {
       ? [{ key: "stock", label: t("onboarding.revealStock", { left: showing.left }) }]
       : []),
     ...answers.trouble
-      .filter((trouble) => !(trouble === "stock" && showing.left))
+      .filter((trouble) => {
+        if (trouble === "stock") return !showing.left;
+        return showing.repetition !== "when_needed" || !answeredBySetTimes.has(trouble);
+      })
       .map((trouble) => ({ key: trouble, label: t(`onboarding.troubleReply.${trouble}`) })),
   ];
   return (
