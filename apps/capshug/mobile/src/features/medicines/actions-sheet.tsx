@@ -5,11 +5,13 @@ import type { MedicineActions } from "./actions.ts";
 export function ActionsSheet({
   medicine,
   actions,
+  offersRefill,
   onClose,
   onGone,
 }: {
   medicine: Medicine;
   actions: MedicineActions;
+  offersRefill: boolean;
   onClose: () => void;
   onGone?: () => void;
 }) {
@@ -27,7 +29,9 @@ export function ActionsSheet({
       onClose={onClose}
     >
       <SheetOption label={t("medicines.edit")} onPress={act(actions.edit)} />
-      <SheetOption label={t("medicines.refill")} onPress={act(actions.refill)} />
+      {offersRefill ? (
+        <SheetOption label={t("medicines.refill")} onPress={act(actions.refill)} />
+      ) : null}
       <SheetOption label={t("medicines.correctStock")} onPress={act(actions.correctStock)} />
       <SheetOption label={t("medicines.treatmentLimit")} onPress={act(actions.treatmentLimit)} />
       {actions.canPause(medicine) ? (

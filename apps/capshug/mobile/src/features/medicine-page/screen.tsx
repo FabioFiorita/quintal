@@ -82,6 +82,7 @@ function MedicinePage({ medicine, actions }: { medicine: Medicine; actions: Medi
         <ActionsSheet
           medicine={medicine}
           actions={actions}
+          offersRefill={false}
           onClose={() => setActing(false)}
           onGone={() => router.back()}
         />

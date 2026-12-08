@@ -119,7 +119,6 @@ export function features() {
             editMedicine: {
               title: t("medicineForm.editTitle"),
               save: t("medicineForm.save"),
-              delete: t("medicineForm.delete"),
             },
             treatmentLimit: { title: t("courseEnd.title"), save: t("courseEnd.save") },
             pauseUntil: { title: t("pause.title"), save: t("pause.save") },
