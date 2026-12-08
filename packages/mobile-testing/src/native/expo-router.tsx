@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
+import { useSetOptions } from "../ui/hooks/use-set-options.ts";
 
 const fonts = {
   regular: { fontFamily: "System", fontWeight: "400" },
@@ -37,15 +38,38 @@ export function ThemeProvider({ children }: { children?: ReactNode }) {
   return <>{children}</>;
 }
 
+let headerShownByScreens: boolean | undefined;
+const headerListeners = new Set<() => void>();
+
+function showHeader(shown: boolean) {
+  if (shown === headerShownByScreens) return;
+  headerShownByScreens = shown;
+  for (const listener of headerListeners) listener();
+}
+
+function useHeaderShown() {
+  const shown = useSyncExternalStore(
+    (listener) => {
+      headerListeners.add(listener);
+      return () => headerListeners.delete(listener);
+    },
+    () => headerShownByScreens,
+  );
+  return shown ?? history.routeHeaderShown ?? true;
+}
+
 function Screen({
   options,
 }: {
   options?: {
     title?: string;
+    headerShown?: boolean;
     headerLeft?: (props: { canGoBack: boolean }) => ReactNode;
     headerRight?: () => ReactNode;
   };
 }) {
+  useSetOptions(options?.headerShown, showHeader);
+  if (!useHeaderShown()) return null;
   return (
     <>
       {options?.title ? <h1>{options.title}</h1> : null}
@@ -64,6 +88,7 @@ const replacements: string[] = [];
 interface RouterHistory {
   canGoBack: boolean;
   pathname: string;
+  routeHeaderShown?: boolean;
   headerBack?: boolean;
   focused?: boolean;
   params?: Record<string, string>;
@@ -84,6 +109,7 @@ export function forgetRouterNavigations() {
   navigations.length = 0;
   replacements.length = 0;
   history = { canGoBack: false, pathname: "/" };
+  headerShownByScreens = undefined;
 }
 
 export function setRouterHistory(next: Partial<RouterHistory>) {
