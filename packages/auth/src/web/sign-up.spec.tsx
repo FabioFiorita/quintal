@@ -77,6 +77,8 @@ describe("creating an account on the web", () => {
     await expect
       .poll(() => opened.map((url) => new URL(url).pathname))
       .toEqual(["/local-sign-in/apple"]);
+    await expect.element(page.getByRole("button", { name: "Continue with Apple" })).toBeDisabled();
+    await expect.element(create()).toBeDisabled();
   });
 
   test("keeps the note about the email beside the email field, below Apple and Google", async () => {
@@ -91,13 +93,14 @@ describe("creating an account on the web", () => {
     expect(or.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  test("creates the account inside another flow, saying which way the person started", async () => {
+  test("creates the account inside another flow after coming back from Google, saying which way the person started", async () => {
     const { client, places, opened, started } = await show("accountStep", {
       social: ["apple", "google"],
     });
     await page.getByRole("button", { name: "Continue with Google" }).click();
     await expect.poll(() => opened).toHaveLength(1);
     expect(started).toEqual(["google"]);
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
     await email().fill("ana@example.com");
     await password().fill("correct horse battery");
     await create().click();
